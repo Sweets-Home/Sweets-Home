@@ -16,6 +16,18 @@ fi
 
 bash "$(dirname "$0")/codex-start-db.sh"
 
+# Node.js 24 is the plans' runtime. If the environment's default is older, use the image's nvm to install it.
+if ! node -v 2>/dev/null | grep -q '^v24'; then
+  NVM_SH="${NVM_DIR:-$HOME/.nvm}/nvm.sh"
+  if [ -s "$NVM_SH" ]; then
+    # shellcheck disable=SC1090
+    . "$NVM_SH"; nvm install 24; nvm alias default 24; nvm use 24
+  else
+    echo "codex-setup: Node.js 24 not found and no nvm; choose Node 24 in the Codex environment settings" >&2
+  fi
+fi
+node -v
+
 # Sandbox role and databases (match .env.example). Tests create their own sah_test_<run id> databases through the
 # maintenance connection, so only the role needs CREATEDB; SUPERUSER is needed for CREATE EXTENSION postgis.
 $SUDO -u postgres psql -v ON_ERROR_STOP=1 -tc "SELECT 1 FROM pg_roles WHERE rolname = 'sah'" | grep -q 1 || \

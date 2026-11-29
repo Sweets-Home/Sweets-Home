@@ -40,7 +40,7 @@ QA rule: an agent never QA-signs its own work. CL-1 checks the Codex lanes. CX-4
 ## How a day runs
 
 1. **Start a ticket.** For each Codex agent, open a new Codex task on the repository with the one-line prompt from its lane file, for example: *"You are CX-2. Do ticket O3 as described in AGENTS.md and docs/delivery/agents/CX-2-orders.md."* Each Codex task ends in one pull request.
-2. **Integrate.** CX-1 merges ready pull requests in dependency order and keeps `main` green. Only CX-1 updates `board.md`; everyone else reports through their pull request and handoff note.
+2. **Integrate.** Codex agents cannot merge. CX-1 lists the ready pull requests, in dependency order, in `docs/delivery/merge-queue.md`, and a founder clicks Merge on GitHub in that order once CI is green. Only CX-1 updates `board.md`; everyone else reports through their pull request and handoff note.
 3. **Review.** CL-1 reviews the server and web pull requests that touch stock, money or concurrency, and records QA evidence in `docs/delivery/qa/`.
 4. **Decide.** Founders read the handoff notes (and the HQ), answer requests, and give human sign-off where required.
 
@@ -59,6 +59,7 @@ QA rule: an agent never QA-signs its own work. CL-1 checks the Codex lanes. CX-4
 
 | File | What it is |
 |---|---|
+| `docs/delivery/codex-walkthrough.md` | Step by step: connecting Codex, the environment, running a ticket, day 1 |
 | `AGENTS.md` (repo root) | The rules every agent follows |
 | `docs/delivery/board.md` | Every ticket, its owner, dependencies and status |
 | `docs/delivery/agents/*.md` | One file per lane: owned paths, tickets in order, start prompts |

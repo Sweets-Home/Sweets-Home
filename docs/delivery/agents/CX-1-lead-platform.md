@@ -21,7 +21,7 @@ Edits outside your folders that the plan lists, which you may make and the owner
 | L3 | P01 Task 5 | "You are CX-1. Do ticket L3 (identity, HTTP commands, market pause)." |
 | L5 | P01 Task 17 + R2-17a/b | "You are CX-1. Do ticket L5 (resilience), including R2-17a/b and their R3 clarification." |
 | L6 | P01 Task 18 | "You are CX-1. Do ticket L6 (sandbox runtime and scenarios)." |
-| L4 | Integration, continuous | "You are CX-1. Do ticket L4: review open pull requests, merge the ready ones in dependency order (board.md), regenerate package-lock.json on conflicts, keep main green, and update board.md from the handoff notes." |
+| L4 | Integration, continuous | "You are CX-1. Do ticket L4: read the handoff notes of merged and open tickets, update board.md, and write docs/delivery/merge-queue.md listing the open pull requests that are ready, in the order a founder should merge them, with any conflict to resolve first." |
 
 ## Notes for T01 in Codex cloud
 
@@ -31,7 +31,8 @@ Edits outside your folders that the plan lists, which you may make and the owner
 
 ## Lead duties (L4)
 
-- Merge order follows the board's dependencies. Never merge a PR labelled `needs-human-signoff` without the named human engineering owner's approval.
+- Codex cannot merge pull requests: a founder clicks Merge on GitHub. You decide the order: `docs/delivery/merge-queue.md` follows the board's dependencies. A PR labelled `needs-human-signoff` is listed only with the named human engineering owner's approval noted.
+- When a PR conflicts with `main` (most often `package-lock.json` or an append-only file), say so in the merge queue; the PR's own agent is asked to rebase, or you open a small fix-up PR.
 - After each merge, read the ticket's handoff note and update its board row. Copy any request to another lane into that lane's next ticket.
 - If two lanes need the same shared line (for example both append to `routes.ts`), resolve the conflict by keeping both appends in the plan's task order.
 - Escalate to the founders: a business-policy question, a two-strike defect, or a missing founder decision.

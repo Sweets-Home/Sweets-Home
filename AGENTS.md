@@ -13,7 +13,7 @@ The product authority is `Online-Cook-Portal-Implementation-Specification-2.pdf`
 
 ## Working rules
 
-1. **One ticket per branch and pull request.** Branch `<lane>/<ticket>-<short-name>`, for example `cx2/O1-domain`. PR title `[O1] Money, allocation and pricing`. Branch from the latest `main`.
+1. **One ticket per task, branch and pull request.** Start from the latest `main`. The PR title starts with the ticket ID, for example `[O1] Money, allocation and pricing`. Codex cloud names its own branch; when you choose the branch, use `<lane>/<ticket>-<short-name>`, for example `cx2/O1-domain`. Agents never merge: a founder merges on GitHub, in the order CX-1 recommends.
 2. **Stay in your paths.** Change only the paths your lane file lists. If you need a change elsewhere, do not make it: write a request in your handoff note (rule 7) and continue with what you can do.
 3. **Shared files have one owner.** The root `package.json`, `package-lock.json`, `tsconfig.base.json`, `.github/`, `docker-compose.yml` and `scripts/` belong to CX-1. Each lane may add dependencies to its own workspace `package.json`. If `package-lock.json` conflicts, CX-1 regenerates it at merge. `apps/api/src/routes.ts`, `apps/api/src/jobs/registry.ts`, `apps/api/src/sandbox/driver.ts` and `apps/api/src/sandbox/seed.ts` are append-only: add your lines, never reorder or edit others' lines.
 4. **The client contract has one owner.** Only CX-4 changes `packages/contracts` (schemas, client, fixtures). Server lanes publish response examples in their handoff notes; CX-4 turns them into schemas and fixtures. Mobile (CL-1) consumes the contract and never edits it.
