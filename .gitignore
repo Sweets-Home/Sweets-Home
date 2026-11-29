@@ -9,3 +9,5 @@ evidence/runs/
 # Review and kickoff bundles are distributed separately, not versioned
 docs/*.zip
 tools/plan-checks/work/
+# Personal Claude Code settings
+.claude/settings.local.json
