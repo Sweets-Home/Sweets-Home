@@ -1,0 +1,82 @@
+✔ purchase ID: stable per buyer and draft, a valid UUID, different for a new generation (4.0574ms)
+✔ randomId works without crypto.randomUUID and refuses without secure randomness (3.341ms)
+✔ two tabs with their own previews make one purchase (Web Locks available) (17.797ms)
+✔ two tabs with their own previews make one purchase (Web Locks unavailable) (16.3984ms)
+✔ a stale tab is shown the earlier result; only an explicit repeat makes a second purchase (33.6863ms)
+✔ a lost reply is recovered under the original purchase ID and never resent when it committed (16.6843ms)
+✔ a late reply never clears a newer attempt saved by another tab (1.1281ms)
+✔ a failed duplicate lookup is "unavailable", never "no duplicate"; a pending purchase skips preview and lookup (3.3708ms)
+✔ server change detection names the allergen added, the price and the pickup place, and keeps reasons on expiry (1.7395ms)
+✔ both clients say each change with its values (1.5869ms)
+✔ a revision has one ID per original purchase and maker, and the merged view prefers the newest outcome (2.1527ms)
+✔ a draft is created once and only an explicit repeat moves to the next generation (0.7066ms)
+⚠ R3-A1: two fresh tabs opening at the same moment get one draft (no Web Locks) (8.3466ms) # closed by R3-A1 (transactional cart store)
+⚠ R3-A1: a cake basket in another tab is its own purchase, not the brownie result (13.3741ms) # closed by R3-A1 (purchase bound to cart version)
+⚠ R3-A2: removing maker B after a prompt never sends B with the old offers (23.9992ms) # closed by R3-A2 (consent bound to cart version)
+✔ the corrected mixed fixture is consistent: seller, listing, changed value and sums agree (R3) (0.5066ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 3
+ℹ duration_ms 837.5852
+
+✖ failing tests:
+
+test at scenarios.test.mts:169:1
+⚠ R3-A1: two fresh tabs opening at the same moment get one draft (no Web Locks) (8.3466ms) # closed by R3-A1 (transactional cart store)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   draftId: '17462e74-07a1-433e-bdc2-195a341fe2d2',
+  -   draftId: '95f4f895-96ee-4f2f-b1ad-40cb4c351ac6',
+      generation: 1
+    }
+  
+      at TestContext.<anonymous> (file:///C:/Users/amsal/AppData/Local/Temp/claude/53cd3da7ff7623e1/48a17b11-d924-4729-add2-dbe55d1d0964/scratchpad/build/r3/checks/scenarios.test.mts:172:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { draftId: '17462e74-07a1-433e-bdc2-195a341fe2d2', generation: 1 },
+    expected: { draftId: '95f4f895-96ee-4f2f-b1ad-40cb4c351ac6', generation: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scenarios.test.mts:175:1
+⚠ R3-A1: a cake basket in another tab is its own purchase, not the brownie result (13.3741ms) # closed by R3-A1 (purchase bound to cart version)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/amsal/AppData/Local/Temp/claude/53cd3da7ff7623e1/48a17b11-d924-4729-add2-dbe55d1d0964/scratchpad/build/r3/checks/scenarios.test.mts:180:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scenarios.test.mts:184:1
+⚠ R3-A2: removing maker B after a prompt never sends B with the old offers (23.9992ms) # closed by R3-A2 (consent bound to cart version)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(step.step !== 'send' || step.offers.every((o     ) => o.makerId === 'a'))
+  
+      at TestContext.<anonymous> (file:///C:/Users/amsal/AppData/Local/Temp/claude/53cd3da7ff7623e1/48a17b11-d924-4729-add2-dbe55d1d0964/scratchpad/build/r3/checks/scenarios.test.mts:189:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

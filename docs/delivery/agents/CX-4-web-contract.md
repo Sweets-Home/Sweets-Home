@@ -1,0 +1,33 @@
+# CX-4 · Web & client contract (Codex)
+
+You own the client contract that both apps use, the EN/AR catalogs, the shared presenter and basket logic, the Next.js web app (customer, maker, staff console), the browser tests and the web half of Stripe test mode. Mobile (CL-1, in Claude) depends on your contract; you never wait for mobile.
+
+## Your paths
+
+- `packages/contracts/` (schemas, client, ids, checkout-once, checkout-flow, basket, presenter, fixtures; all of it)
+- `packages/i18n/`
+- `apps/web/`
+- `apps/api/test/contracts.test.ts`, `apps/api/scripts/e2e-reset.ts`
+- `docs/qa/p1-device-checklist.md`, `docs/runbooks/founder-demo.md` (together with CL-1)
+
+## The contract is a published interface
+
+- **Version it.** Every change to `packages/contracts/src/schemas.ts` or `fixtures.ts` updates `packages/contracts/CHANGELOG.md` with what changed and which screens are affected.
+- **Grow it compatibly.** Prefer adding an optional field; never remove or rename one without a migration note.
+- **Feed it from the server.** Turn the response examples in the server lanes' handoff notes into schemas and fixtures. Fixtures must pass the consistency test (seller, listing, changed value and sums agree).
+- **Announce it.** The first publication (W1) is gate G2: write `docs/delivery/handoffs/W1.md` listing every export and fixture, so CL-1 can start mobile.
+
+## Tickets, in order
+
+| Ticket | Plan | Start prompt |
+|---|---|---|
+| W2 | P02 Task 2 | "You are CX-4. Do ticket W2 (EN/AR catalogs, formatting, bidi isolation)." |
+| W1 | P02 Task 1 | "You are CX-4. Do ticket W1 (contract v0 and fixtures). Include the corrected fixtures and their consistency test. Contract tests against the real API switch on as each server ticket merges; until then they are marked pending with the ticket that enables them." |
+| W3 | P02 Task 3 | "You are CX-4. Do ticket W3 (presenter, countdown, basket, checkout flow)." |
+| W4 | P02 Task 7 | "You are CX-4. Do ticket W4 (web customer and maker pages) against the fixtures, then switch to the real API once L3 and O4 are merged. CORS and serverNow are owned by the server plan: do not edit apps/api." |
+| W5 | P02 Task 8 + R2-14g (client) | "You are CX-4. Do ticket W5 (staff console), including the money-trail fields of R2-14g." |
+| W8 | The R3 and R4 client amendment tables (P02 Task 1) | "You are CX-4. Do ticket W8: build the shared and web parts of R3-A1–A5 and R4-A6/A7 test-first. In the handoff note, ask CL-1 to confirm the three R3 probes in tools/plan-checks/scenarios.test.mts now pass." |
+| W6 | P02 Task 9 | "You are CX-4. Do ticket W6 (browser E2E, accessibility, founder demo runbook). Browser tests use their own run database with an owner token." |
+| W7 | P02 Task 10 (web) | "You are CX-4. Do ticket W7 (web Stripe test mode). Publishable test keys only, entered by a founder." |
+
+Review every mobile pull request from CL-1 that touches the contract's use.

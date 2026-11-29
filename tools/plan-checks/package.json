@@ -1,0 +1,1 @@
+{"name":"sah-plan-checks","private":true,"type":"commonjs","dependencies":{"@noble/hashes":"1.4.0","@types/node":"20.11.0","@types/pg":"8.20.0","pg":"8.22.0","typescript":"5.9.3","zod":"3.25.76"}}

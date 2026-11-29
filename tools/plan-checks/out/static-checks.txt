@@ -1,0 +1,11 @@
+typescript 5.9.3; plans D:\Sweets@Home\docs\superpowers\plans; baseline C:\Users\amsal\AppData\Local\Temp\claude\53cd3da7ff7623e1\48a17b11-d924-4729-add2-dbe55d1d0964\scratchpad\build\r3\checks\baseline
+2026-11-19-01-server-core-ready-pickup.md: 440 fence lines (balanced)
+  code blocks changed since baseline: 9, syntax errors: 0
+2026-11-19-02-mobile-web-clients-slice.md: 294 fence lines (balanced)
+  code blocks changed since baseline: 3, syntax errors: 0
+2026-11-19-00-roadmap.md: 4 fence lines (balanced)
+  code blocks changed since baseline: 0, syntax errors: 0
+2026-11-19-review-brief.md: 0 fence lines (balanced)
+  code blocks changed since baseline: 0, syntax errors: 0
+ticket and amendment rows in Plan 01: 30 (R2-04a, R3-A1, R3-A3, R3-A4, R3-A5, R4-A6, R4-A7, R3-T, R2-11a, R2-11b, R2-11c, R2-11d, R2-11e, R2-12a, R2-12b, R2-12c, R2-14a, R2-14b, R2-14c, R2-14d, R2-14e, R2-14f, R2-14g, R2-15a, R2-15b, R2-15c, R2-15d, R2-15e, R2-17a, R2-17b)
+ALL STATIC CHECKS PASSED

@@ -1,0 +1,5 @@
+typescript 5.9.3, zod 3.25.76, @noble/hashes 1.4.0, @types/node 20.11.0
+  [client] client\src\schemas.ts:149 Type 'string' is not assignable to type 'number'.
+client: type-checked 11 plan files (plus their imports): 1 errors
+  [server] server\src\modules\orders\checkout.ts:504 Type 'string' is not assignable to type 'number'.
+server: type-checked 4 plan files (plus their imports): 1 errors
