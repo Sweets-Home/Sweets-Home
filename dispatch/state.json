@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:24:50.832Z",
+  "updatedAt": "2026-11-30T11:28:26.226Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,24 +100,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:19:53.634Z",
       "evidence": "P0 data-integrity/replay and dependency-security prerequisites to launch: repair4concretesemanticblockers plus monotonic OPS history; evaluate migration from audited affectedZod3 to patched4.6.7 withoutlegacyalias. First bounded review-repair. PriorW3author positively submitted/surrendered; no concurrentwriter."
-    },
-    {
-      "id": "lina-l3-qa-mx36hp6s",
-      "ownerToken": "lina-l3-qa-mx36hp6s",
-      "ticketId": "Q2-L3",
-      "employeeId": "qa",
-      "task": "Independent L3 sandbox identity, scoped authority and command concurrency review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_w1_review",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:22:41.470Z",
-      "evidence": "P0 backenddependency; permission/auth/revocation/concurrency requirexhigh. Codepreparationonly; PR21needs-human-signoff, namedhumanapprovalstillrequired evenaftertechnicalQA/CI."
     }
   ],
   "releases": [
@@ -993,6 +975,28 @@
       "releasedAt": "2026-11-30T11:24:50.832Z",
       "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after primary-source/reachability/minimal-remediation S1 triage.",
       "releaseEvidence": "DirectcontractsZod3.25.76 affected/no patched3; patched4.6.7 tested earlybounds andwirecompat read-only; Rami informed.20moderate nodes are2toolingadvisories withno appcontrolledpathestablished; no incompatiblemajoroverrides. No codeQA/acceptance claimed."
+    },
+    {
+      "id": "lina-l3-qa-mx36hp6s",
+      "ownerToken": "lina-l3-qa-mx36hp6s",
+      "ticketId": "Q2-L3",
+      "employeeId": "qa",
+      "task": "Independent L3 sandbox identity, scoped authority and command concurrency review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_w1_review",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:22:41.470Z",
+      "evidence": "P0 backenddependency; permission/auth/revocation/concurrency requirexhigh. Codepreparationonly; PR21needs-human-signoff, namedhumanapprovalstillrequired evenaftertechnicalQA/CI.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T11:28:26.226Z",
+      "releaseReason": "Observed independent technical-QA accepted FINAL_ANSWER and explicit clean surrender; this is not human approval.",
+      "releaseEvidence": "PR21 exactdac7fde0/base6cda3c91;23sourceblobs, PostgreSQL16migration/13identitycases/ownedoverlap/allCI pass. needs-human-signoff remains, namedhumanowner/approvalabsent; no merge."
     }
   ],
   "ticketOwners": {
