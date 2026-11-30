@@ -102,6 +102,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T09:44:51.311Z",
       "evidence": "P0 prerequisite for reviewed F1 ownership recovery: fail-closed v1 state/epoch/quarantine validation and meaningful tests, no new service."
+    },
+    {
+      "id": "lina-w1-review-mx337ato",
+      "ownerToken": "lina-w1-review-mx337ato",
+      "ticketId": "Q2-W1",
+      "employeeId": "qa",
+      "task": "Independent W1 shared-contract and checkout-recovery review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:50:05.196Z",
+      "evidence": "Critical shared checkout/purchase recovery requires independent extra-high reasoning. Lina authored only Q1, not W1."
     }
   ],
   "releases": [
