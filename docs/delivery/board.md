@@ -18,11 +18,11 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
 | L0 Workspace skeleton (gate G0) | P01 T1 steps 1–2 | — | Root `package.json` with workspaces, `tsconfig.base.json`, `.env.example` merged (`.gitignore` already exists: keep its extra lines); every lane can branch | Integrated |
-| L1 T01 database and CI (gate G1) | P01 T1 + R4 kickoff criteria | L0 | 7 foundation tests and `test:overlap` pass on PostgreSQL 16; the six R4 race proofs pass; the automatic sweep stays off | In progress |
-| L2 Platform kernel | P01 T4 + R2-04a | L1 | Plan's kernel tests pass, including the lease-ownership test | Backlog |
+| L1 T01 database and CI (gate G1) | P01 T1 + R4 kickoff criteria | L0 | 7 foundation tests and `test:overlap` pass on PostgreSQL 16; the six R4 race proofs pass; the automatic sweep stays off | Integrated |
+| L2 Platform kernel | P01 T4 + R2-04a | L1 | Plan's kernel tests pass, including the lease-ownership test | Ready |
 | L3 Identity, HTTP commands, market pause | P01 T5 | L2 | Plan's identity and command tests pass; CORS owned here | Backlog |
-| M0 QA merge delegation and Platform split | Founder decision | L0 | Exact-revision merge policy, fourth-worker scope and dependency corrections independently reviewed | In review |
-| L4 Integration (continuous) | — | L0 | `main` green; PRs merged in dependency order; board updated daily | Ongoing |
+| M0 QA merge delegation and Platform split | Founder decision | L0 | Exact-revision merge policy, fourth-worker scope and dependency corrections independently reviewed | Integrated |
+| L4 Integration (continuous) | — | L0 | `main` green; PRs merged in dependency order; board updated daily | In review |
 | L5 Resilience | P01 T17 + R2-17a/b | O5, F4 | Restore drill through both entrypoints makes zero external calls | Backlog |
 | L6 Sandbox runtime and scenarios | P01 T18 | O6, F7 | `npm run scenarios` writes the evidence file; day-12 demo runs from the sandbox | Backlog |
 
@@ -41,7 +41,8 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | Fake-provider tests pass, fee and net coherent | Ready after L1 and O1 |
+| F0 Payment preparation | P01 T3, T10, T11 preflight | — | Dependencies and provider questions recorded; independent exact-revision review and risk classification complete | In review |
+| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | Fake-provider tests pass, fee and net coherent | Ready after O1 |
 | F2 Ledger, payables, statement | P01 T10 | L2, O1, O4 | Ledger tests pass, journals balanced and append-only | Backlog |
 | F3 Payment send and verified events | P01 T11 + R2-11a–e | O5, F2 | $21.20 charged once; restart and late-event tests pass | Backlog |
 | F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3 | Retry, bank-action and deadline tests pass | Backlog |
@@ -66,7 +67,7 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| P0 Root-safe sandbox bootstrap | Founder-authorized Platform split | L0 for integration; mocked shell checks are independent | Root/non-root execution, version/privilege/port checks and failure paths pass; real runtime availability reported separately | In progress |
+| P0 Root-safe sandbox bootstrap | Founder-authorized Platform split | L0 for integration; mocked shell checks are independent | Root/non-root execution, version/privilege/port checks and failure paths pass; real runtime availability reported separately | Integrated |
 
 ## CL-1 Mobile & QA (Claude)
 
@@ -80,20 +81,34 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 | Q2 Independent review (continuous) | — | each PR | Review notes on PRs touching stock, money or concurrency; defects filed to the owning lane | Ongoing |
 | Q3 Day-12 and day-30 rehearsals; device checklist | P02 T9 | O5, M2, M3, W4 | Evidence recorded for each case in `docs/delivery/qa/` | Backlog |
 
-## Day 1 start (all five in parallel)
+## Dispatch readiness (planned lanes)
 
-| Agent | First ticket | Can start |
+The four authorized Work workers are capacity, not a claim that every planned lane is running. This record changes readiness only; it does not launch the next tickets.
+
+| Lane | Next ticket | Current dependency state |
 |---|---|---|
-| CX-1 | L0, then L1 | Immediately |
-| CX-2 | O1 (domain package only) | As soon as L0 is merged |
-| CX-3 | F1 | After L1 and O1; until then, review P01 T3, T10 and T11 and list questions in a handoff note |
-| CX-4 | W2 (catalogs), then W1 after O1 | As soon as L0 is merged |
-| CL-1 | Q1 (QA expectations), then M1 once W1's fixtures are published | Immediately |
+| CX-1 | L2 Platform kernel | Ready: L1/G1 is integrated with real PostgreSQL 16 evidence |
+| CX-2 | O1 domain package | Ready: L0/G0 is integrated |
+| CX-3 | F1 provider port and fake | Waits for O1; L1 is integrated. F0 PR #2 remains in review |
+| CX-4 | W2 catalogs, then W1 contract | W2 is ready after L0; W1 still waits for O1 |
+| CX-5 | Next explicitly assigned runtime task | P0 is integrated; no new runtime ticket is launched here |
+| CL-1 | Q1 expectations, then M1 after W1 | Separately managed lane; no Claude session or product acceptance pass is claimed |
 
 ## Current coordination evidence
 
-- L0 PR #1 merged at `bdca4b86fcb8e991c08a2b1d8b783cbff8f547ee` after independent exact-head QA; G0 is open. No A01–A12 case is thereby verified.
-- Zain is implementing L1. This executor is Debian 13 without sudo or PostgreSQL; local R4/database proofs remain blocked, not passed. Required CI/service evidence must close G1.
-- Kareem's P0 bootstrap patch is in repair after independent QA reproduced two failure-path defects. Mocked checks do not provision or prove the missing real runtime.
-- F0 PR #2 records F1's O1 dependency and F2's O4 dependency, now reflected above. Money implementation still waits for its real dependencies.
-- M0 records the founder's current QA-gated merge delegation and fourth-worker authorization; it does not alter GitHub account permissions or claim server-enforced protection.
+Snapshot: default branch `main` at `a8ac8f4f5bed0071e5d4feeae135c395160a7139`. [Post-merge main CI](https://github.com/Sweets-Home/Sweets-Home/actions/runs/46338968203) is completed/success. The merged tree `d05d3e0382903eced590d3b1cec022e80a42e4da` matches the independently accepted L1 head `557da6a0e193af801b377ab82608dc95a56dc9ac`.
+
+| Integrated ticket | Pull request | Merge SHA | Evidence scope |
+|---|---|---|---|
+| L0 | [#1](https://github.com/Sweets-Home/Sweets-Home/pull/1) | `bdca4b86fcb8e991c08a2b1d8b783cbff8f547ee` | Workspace/configuration checks and independent exact-head review; G0 open |
+| M0 | [#3](https://github.com/Sweets-Home/Sweets-Home/pull/3) | `af8076d759611c9f2511850ec562aa7f7e200d0d` | QA-gated routine merge delegation, fourth-worker scope and dependency corrections |
+| P0 | [#4](https://github.com/Sweets-Home/Sweets-Home/pull/4) | `729aec866e912d0a9622174e82ab6234ac5ee925` | Root/non-root bootstrap control-flow repairs; 15 dependency-free regression checks pass |
+| L1 | [#5](https://github.com/Sweets-Home/Sweets-Home/pull/5) | `a8ac8f4f5bed0071e5d4feeae135c395160a7139` | Real PostgreSQL 16.4/PostGIS foundation, R4 and overlap proofs; G1 open |
+
+- [Independent L1 acceptance](https://github.com/Sweets-Home/Sweets-Home/pull/5#pullrequestreview-6106109131) records the exact head/base and [actual CI job](https://github.com/Sweets-Home/Sweets-Home/actions/runs/46338582919/job/141584588342): 6 foundation tests + 1 isolation probe, 8 R4 cases covering all six required proofs, two separate overlap processes preserving their fixtures, 15 non-DB checks, 15 P0 bootstrap checks and typecheck all passed. Both push and pull-request CI runs for that head completed/success.
+- The local executor still lacks sudo/PostgreSQL. That local runtime gap remains distinct from the now-observed real PostgreSQL 16.4 CI proof. P0 is integrated, and L1 is no longer an untested implementation draft. Earlier handoff limitations describe their preparation-time snapshot; this record supplies the current integration outcome.
+- F0 [PR #2](https://github.com/Sweets-Home/Sweets-Home/pull/2) remains open at `cd9df3d5d8f5e140489b241048721034ae938f99`. Independent exact-revision review and classification under the [current merge policy](merge-policy.md) are pending. Its current `needs-human-signoff` label is not waived here, and this record supplies no named human approval. F1 still depends on O1; F2 still depends on O4 in addition to L2/O1.
+- L2, O1 and W2 are ready, with no launch implied by this documentation change. The authorized roster remains Zain, Maya, Lina and Kareem; no always-on runner or scheduled dispatch is established.
+- Automatic database sweeping remains **OFF**. Explicit R4 test proofs do not authorize enabling automatic cleanup. Product A01–A12 acceptance cases remain **unverified**; the four completed tickets above are **Integrated**, not **Verified**.
+
+See [merge queue](merge-queue.md) and [L4 handoff](handoffs/L4.md) for review gates and the evidence snapshot.
