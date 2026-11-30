@@ -2,6 +2,8 @@
 
 The delivery blueprint has five Codex lanes (CX-1 to CX-5) and the separately managed Claude mobile/acceptance lane (CL-1). The founder currently authorizes four ChatGPT Work workers: Zain (Platform), Maya (Finance), Lina (independent review), and Kareem (additional Platform Runtime). This roster is capacity, not a claim that all lanes are active. Each implementation task owns a lane: a set of plan tasks and the folders those tasks write to. Agents never edit each other's folders. They meet in three places only: `main` (through pull requests), the client contract package (owned by CX-4), and the handoff notes in `docs/delivery/handoffs/`.
 
+Atlas is the CTO and owns intake, priorities, development sequencing and dispatch under [the CTO charter](cto.md). The four-worker roster remains Zain, Maya, Lina and Kareem. Scoped assignments may temporarily cross lanes only when the CTO records exclusive paths in both lane files; the lane's ownership contract still applies. A task being assigned, a session ending, independent QA accepting a PR and integrated product acceptance are distinct events.
+
 **Independence:**
 - No Codex lane waits for Claude.
 - Claude's lane, mobile, reads only the contract published by CX-4. Until the real API exists, it builds against that contract's example fixtures.
@@ -40,7 +42,7 @@ QA rule: an agent never QA-signs its own work. Lina may independently accept a r
 
 ## How a day runs
 
-1. **Start a ticket.** For each Codex agent, open a new Codex task on the repository with the one-line prompt from its lane file, for example: *"You are CX-2. Do ticket O3 as described in AGENTS.md and docs/delivery/agents/CX-2-orders.md."* Each Codex task ends in one pull request.
+1. **Start a ticket.** Atlas accepts a concrete ticket, checks dependencies and capacity, and assigns an eligible developer a fresh bounded task using its lane prompt. Founders can still start a task directly. For example: *"You are CX-2. Do ticket O3 as described in AGENTS.md and docs/delivery/agents/CX-2-orders.md."* Each Codex task ends in one pull request.
 2. **Integrate.** The integration coordinator may merge routine PRs after independent QA accepts their exact current head and base, required checks pass, and dependencies are merged. Use `docs/delivery/merge-policy.md` and a SHA-guarded merge. Human-signoff changes retain their separate approval. Only CX-1/the integration coordinator updates `board.md`; everyone else reports through their PR and handoff note.
 3. **Review.** CL-1 reviews the server and web pull requests that touch stock, money or concurrency, and records QA evidence in `docs/delivery/qa/`.
 4. **Decide.** Founders read the handoff notes (and the HQ), answer requests, and give human sign-off where required.
@@ -62,6 +64,7 @@ QA rule: an agent never QA-signs its own work. Lina may independently accept a r
 |---|---|
 | `docs/delivery/codex-walkthrough.md` | Step by step: connecting Codex, the environment, running a ticket, day 1 |
 | `AGENTS.md` (repo root) | The rules every agent follows |
+| `docs/delivery/cto.md` | Atlas CTO charter, technical acceptance, dispatch and execution limits |
 | `docs/delivery/merge-policy.md` | Standing QA-gated merge delegation and its enforcement limits |
 | `docs/delivery/board.md` | Every ticket, its owner, dependencies and status |
 | `docs/delivery/agents/*.md` | One file per lane: owned paths, tickets in order, start prompts |
