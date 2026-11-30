@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T19:04:00.801Z",
+  "updatedAt": "2026-11-30T19:06:33.257Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -88,8 +88,8 @@
       "employeeId": "finance",
       "task": "First F3 correction: DL21 retained race outcomes, prior queued cancel and strict charge/refund reply identity",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/maya_o4_finance_qa",
       "parentReservationId": "atlas-cto10-mx3m6jwv",
       "exclusiveWritePaths": [
         "apps/api/src/db/migrations/008_payments.sql",
@@ -114,8 +114,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T19:04:00.801Z",
-      "evidence": "P0 payment/data/build integrity firstfix. Allthree exactoldheadbd46/base15breviews6118536227/6118537257/6118538223 ownfinalCHANGESREQUIREDandcleanclosed189fe94f, initialMayasourceb04typedsubmittedclosed87c. Normal same-branch epoch2 newtoken afterpositivecloseout, no activeexclusiveoverwrite/quarantine/unknownreplacement. Oldall16F3PGcasespassedbutbothrealCI326pass3O5fail7TODO/overlapskipped. MatchingCX2/CX3coordinator-owned records nowexplicitlydelegate onlymaker-queue.test.ts additionally; retain liveblocker/winner/oneopjob/races, updatefollow-onunsentcancelunderbindingDL21provefreestockrelease/zero dispatch/terminaloperation, preservedispatchedcancelcoverage. FixreachablepriorO5acceptedcancelRequestedheldstockpendingopreadystartjobzeroattempt state inreadyjob/authorizedretrywithoutclaiminguncertaindispatchsafe; independentactualfunctionstatement-doubleprovedstranding(noPG). KnownchargeobjectstillrequiresoriginaloperationKey; nullorconflictingidentitystayunresolved. Synchronousrefundsend/retrievereplymustbindpreparedA; strictactualhandlerport/query-doublewrongvalidBreplysettlesB/acksA(noPG)requiresreconcile+RetryLater/Aoriginalkey/Bunchanged/newownedPGtestthenAexactonce, genericverifiedwebhookmatcherpreserved. WithdrawnFKdeadlocknotpending. Sourcecontinueisolatedsweets-f3 parentb04, rootpublishes16sourceblobs overactualmainfa47includingacceptedC2/PDFs. FreshnewrealPG/fullchecks+separatecurrentOrders/runtime/securityQAmandatory; firstrepair/twostrikes. Draftneeds-human-signoff/bindingHUMANAbdulrahmanR2-11c11dapprovalbeforemerge,noearlyemailuntilconcretereviewable result. NootherAPItest/ledger006007/F1fakefactory/providerkeys/config/root/contracts/deps/grants/destruction/prod/sweep/purchases/Acase. Originalactuallyappliedsol/xhighinherited/runtimeconfirmationunavailable; lower7 inclunknown/reviewroom. Existingdeterministicbranch/actualPR41headbd46draftlabelreconciledbeforeadmission; no newbranch orretry. Exactnextnativewillbindonlyafteronce-onlyfollowup; noeditsbeforebinding."
+      "observedAt": "2026-11-30T19:06:33.257Z",
+      "evidence": "P0 payment/data/build integrity firstfix. Allthree exactoldheadbd46/base15breviews6118536227/6118537257/6118538223 ownfinalCHANGESREQUIREDandcleanclosed189fe94f, initialMayasourceb04typedsubmittedclosed87c. Normal same-branch epoch2 newtoken afterpositivecloseout, no activeexclusiveoverwrite/quarantine/unknownreplacement. Oldall16F3PGcasespassedbutbothrealCI326pass3O5fail7TODO/overlapskipped. MatchingCX2/CX3coordinator-owned records nowexplicitlydelegate onlymaker-queue.test.ts additionally; retain liveblocker/winner/oneopjob/races, updatefollow-onunsentcancelunderbindingDL21provefreestockrelease/zero dispatch/terminaloperation, preservedispatchedcancelcoverage. FixreachablepriorO5acceptedcancelRequestedheldstockpendingopreadystartjobzeroattempt state inreadyjob/authorizedretrywithoutclaiminguncertaindispatchsafe; independentactualfunctionstatement-doubleprovedstranding(noPG). KnownchargeobjectstillrequiresoriginaloperationKey; nullorconflictingidentitystayunresolved. Synchronousrefundsend/retrievereplymustbindpreparedA; strictactualhandlerport/query-doublewrongvalidBreplysettlesB/acksA(noPG)requiresreconcile+RetryLater/Aoriginalkey/Bunchanged/newownedPGtestthenAexactonce, genericverifiedwebhookmatcherpreserved. WithdrawnFKdeadlocknotpending. Sourcecontinueisolatedsweets-f3 parentb04, rootpublishes16sourceblobs overactualmainfa47includingacceptedC2/PDFs. FreshnewrealPG/fullchecks+separatecurrentOrders/runtime/securityQAmandatory; firstrepair/twostrikes. Draftneeds-human-signoff/bindingHUMANAbdulrahmanR2-11c11dapprovalbeforemerge,noearlyemailuntilconcretereviewable result. NootherAPItest/ledger006007/F1fakefactory/providerkeys/config/root/contracts/deps/grants/destruction/prod/sweep/purchases/Acase. Originalactuallyappliedsol/xhighinherited/runtimeconfirmationunavailable; lower7 inclunknown/reviewroom. Existingdeterministicbranch/actualPR41headbd46draftlabelreconciledbeforeadmission; no newbranch orretry. Exactnextnativewillbindonlyafteronce-onlyfollowup; noeditsbeforebinding. Supportedknownnativefollowupinvokedexactlyonce and nativeagenttreepositivelyrunning /root/maya_o4_finance_qa; firstrepairbindconfirmed. Currentmainfa47actualpushCI46490474299successbeforeinvocation, sameincludedruntime/originalsolxhighinherited/runtimeconfirmedunavailable."
     }
   ],
   "releases": [
