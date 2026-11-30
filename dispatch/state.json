@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:25:01.250Z",
+  "updatedAt": "2026-11-30T13:25:34.491Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -85,16 +85,16 @@
       "employeeId": "qa",
       "task": "Separate exact-head/current-main W4 second bounded receipt repair review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w1_review",
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T13:25:01.250Z",
-      "evidence": "P0 checkout outcome/cart capability integrity; source ce1d909 submitted after second bounded receipt-category repair. Independent shared-HTTP canonical first-terminal regression plus retained freshness/auth/privacy/browser/production checks. Inherited requested supported xhigh, runtime unavailable. No source writes or nested launches; fail category stops approach under rule8."
+      "observedAt": "2026-11-30T13:25:34.491Z",
+      "evidence": "P0 checkout outcome/cart capability integrity; source ce1d909 submitted after second bounded receipt-category repair. Independent shared-HTTP canonical first-terminal regression plus retained freshness/auth/privacy/browser/production checks. Inherited requested supported xhigh, runtime unavailable. No source writes or nested launches; fail category stops approach under rule8. Actual native followup returned once; independent current-head review active, runtime exact settings unavailable."
     }
   ],
   "releases": [
