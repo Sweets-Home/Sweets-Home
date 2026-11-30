@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:54:12.367Z",
+  "updatedAt": "2026-11-30T13:54:48.315Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -145,17 +145,17 @@
       "employeeId": "qa",
       "task": "Independent exact-head/current-main L3 PR21 refresh acceptance after explicit founder approval",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_l3_refresh",
       "parentReservationId": "l3-refresh-45ffcb-mx3brpcb",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T13:54:05.525Z",
+      "observedAt": "2026-11-30T13:54:48.315Z",
       "ticketId": "Q2-L3",
-      "evidence": "P0 permission/integrity prerequisite to launch delivery. Independent read-only reviewer, not the L3 source author or base-refresh integrator; explicit supported gpt-6.2-sol/xhigh requested for permissions/idempotency/races. ExactPR21 head95f626ca6c043276a9f542604c2b5556f6e6f936/base d5f8e260392424c24f2ad0583a8f4d28a4b65f4c. Named human engineering owner Abdulrahman Ibrahim expressly approved unchanged23blob L3 scope in current user message. No source edits, grant executions, nested launches or paid services.",
+      "evidence": "P0 permission/integrity prerequisite to launch delivery. Independent read-only reviewer, not the L3 source author or base-refresh integrator; explicit supported gpt-6.2-sol/xhigh requested for permissions/idempotency/races. ExactPR21 head95f626ca6c043276a9f542604c2b5556f6e6f936/base d5f8e260392424c24f2ad0583a8f4d28a4b65f4c. Named human engineering owner Abdulrahman Ibrahim expressly approved unchanged23blob L3 scope in current user message. No source edits, grant executions, nested launches or paid services. Actual collaboration.spawn_agent returned /root/lina_l3_refresh once with explicitly requested gpt-6.2-sol/xhigh. Runtime-confirmed exact model/effort unavailable.",
       "ownerToken": "lina-l3-refresh-45ffcb-mx3bx3dh"
     }
   ],
