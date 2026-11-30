@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:21:44.092Z",
+  "updatedAt": "2026-11-30T15:22:18.091Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -87,8 +87,8 @@
       "employeeId": "security",
       "task": "Independent current-head/main atomic stock, reservation lifecycle and public discovery QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f1_review",
       "parentReservationId": "atlas-cto6-mx3ceibk",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -96,7 +96,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:21:39.209Z",
-      "evidence": "P1 O3 launch prerequisite with data-integrity/concurrency risk warrants xhigh. PR29 actual1ad67d27/base240c09e2, typed source7b42bba0/tokenkareem-o3-mx3ef7fr currentepoch1 releasedsubmitted.10exactscopedblobs,3sharedfiles insertion-only; no root/catalog/payment edits. Require actualPG16 9inventory+4discovery/2unit,50last-unit/realblocking/atomicrejection/idempotentresolution/disposition, independentauth/privacy/publishedversion/market and currentR1/source/realhead gates. Inherit explicitly applied original gpt-6.2-sol/xhigh, runtimeunavailable; read-only no actual money/provider/grants/destruction/production/A-case acceptance."
+      "evidence": "P1 O3 launch prerequisite with data-integrity/concurrency risk warrants xhigh. PR29 actual1ad67d27/base240c09e2, typed source7b42bba0/tokenkareem-o3-mx3ef7fr currentepoch1 releasedsubmitted.10exactscopedblobs,3sharedfiles insertion-only; no root/catalog/payment edits. Require actualPG16 9inventory+4discovery/2unit,50last-unit/realblocking/atomicrejection/idempotentresolution/disposition, independentauth/privacy/publishedversion/market and currentR1/source/realhead gates. Inherit explicitly applied original gpt-6.2-sol/xhigh, runtimeunavailable; read-only no actual money/provider/grants/destruction/production/A-case acceptance. Actual existing native followup returned once; inherited originally applied requestedxhigh, runtime-confirmed identity unavailable."
     }
   ],
   "releases": [
