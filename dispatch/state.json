@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:37:05.987Z",
+  "updatedAt": "2026-11-30T15:38:03.232Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -129,8 +129,8 @@
     {
       "repository": "Sweets-Home/Sweets-Home",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto7_scope_qa",
       "parentReservationId": "atlas-cto7-mx3f7xbr",
       "requestedModel": "gpt-6.2-sol",
       "confirmedModel": null,
@@ -143,7 +143,7 @@
       "task": "Independent exact-head coordinator O1C/O4 paired scope and binding-requirement QA",
       "exclusiveWritePaths": [],
       "requestedReasoning": "xhigh",
-      "evidence": "P0/P1 foundation prerequisite review; xhigh for cross-version purchase claims, recovery/current OPS authority and Finance read-boundary consistency despite docs-onlydiff. Qualified independent Lina actualHQqa, previoussource/review scopes closed. PR30head7a15b872/base8bae9631,7source3b61Markdownblobs, sole coordinator branchpaths/noimplementationbypass. Verify concretepreflight/R4scope/refinements notnewbusinesspolicy,15/30mintimings, exact humanrisk/provider/device/A-case holds, safe stagedDDL/jobs and current typedprovenance/admission. Required exactPG16CI/links/modes/remainingtree. Explicit supported fresh gpt-6.2-sol/xhigh spawn, runtimeunavailable. No remote engineering/review/state/email actions."
+      "evidence": "P0/P1 foundation prerequisite review; xhigh for cross-version purchase claims, recovery/current OPS authority and Finance read-boundary consistency despite docs-onlydiff. Qualified independent Lina actualHQqa, previoussource/review scopes closed. PR30head7a15b872/base8bae9631,7source3b61Markdownblobs, sole coordinator branchpaths/noimplementationbypass. Verify concretepreflight/R4scope/refinements notnewbusinesspolicy,15/30mintimings, exact humanrisk/provider/device/A-case holds, safe stagedDDL/jobs and current typedprovenance/admission. Required exactPG16CI/links/modes/remainingtree. Explicit supported fresh gpt-6.2-sol/xhigh spawn, runtimeunavailable. No remote engineering/review/state/email actions. Actual supported spawn returned /root/lina_cto7_scope_qa once with explicitly applied gpt-6.2-sol/xhigh; runtime confirmation unavailable."
     }
   ],
   "releases": [
