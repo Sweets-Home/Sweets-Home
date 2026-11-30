@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:30:20.643Z",
+  "updatedAt": "2026-11-30T10:34:18.280Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -69,24 +69,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:20:50.522Z",
       "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher. Coordination-only policy source is reserved as ops/CTO4-continuation-recovery under these existing exclusive documentation paths; no worker or implementation token exception."
-    },
-    {
-      "id": "lina-cto4-recovery-mx34gn6k",
-      "ownerToken": "lina-cto4-recovery-mx34gn6k",
-      "ticketId": "Q2-CTO4-recovery",
-      "employeeId": "qa",
-      "task": "Independent CTO4 original-F1 recovery protocol and exact transition review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_w1_review",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:26:01.534Z",
-      "evidence": "P0 F1 blocker; concurrency/recovery requires extra-high reasoning and separate concrete protocol QA beyond general high-reasoning documentation review. No authoring or operational actions."
     },
     {
       "id": "maya-f1-recovery-mx34e6xt",
@@ -561,6 +543,28 @@
       "releasedAt": "2026-11-30T10:27:43.984Z",
       "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender of Q2 source/policy reviews.",
       "releaseEvidence": "Accepted exact O1D/Q1/repairedR1/generalCTO4 heads/bases/CI; concrete live F1 transition still requires Lina xhigh and current preflight."
+    },
+    {
+      "id": "lina-cto4-recovery-mx34gn6k",
+      "ownerToken": "lina-cto4-recovery-mx34gn6k",
+      "ticketId": "Q2-CTO4-recovery",
+      "employeeId": "qa",
+      "task": "Independent CTO4 original-F1 recovery protocol and exact transition review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_w1_review",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:26:01.534Z",
+      "evidence": "P0 F1 blocker; concurrency/recovery requires extra-high reasoning and separate concrete protocol QA beyond general high-reasoning documentation review. No authoring or operational actions.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T10:34:18.280Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after exact policy, candidate, published state and launch eligibility verification.",
+      "releaseEvidence": "PR17 exactacceptedtree; state5a8151a6/blob9095732e; distinctbranchcurrentmain;142 shared source blobs match, compiled planning PDF omitted; no actual launch/termination claimed."
     }
   ],
   "ticketOwners": {
