@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:44:37.020Z",
+  "updatedAt": "2026-11-30T16:46:21.570Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,24 +78,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T16:13:44.153Z",
       "evidence": "Same positively continuous native /root; prior completed/merged CTO7 docs scope explicitly surrendered. Fresh current mainb684d543 policies/exactadmin preflight shows zero othercoordinators, existing O4/W8-C1 source reservations and unknownlegacy held. This is one shared workflow and no executor/independentdispatcher restart. Self settings inherited/unavailable, never claimed applied. Scope records actual O1C/W1-O3 integration and separately scoped canonical CX4 fixture precursor while whole W8 remains O4-gated; no new product policy, money/grants/production or purchases. Parent closeout doesnot end child reservations; R1 preserves their originalparent/history. Lower7countedcap. Deterministic coordination branch positively created once from currentmain after winning shared reservation. Continuous native tool/store evidence proves same /root, no competing coordinator or new native executor."
-    },
-    {
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/maya_o4_finance_qa",
-      "parentReservationId": "atlas-cto8-mx3gwnqh",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T16:34:11.074Z",
-      "id": "maya-o4-mx3hmyf2",
-      "ownerToken": "maya-o4-mx3hmyf2",
-      "ticketId": "Q2-O4-finance",
-      "employeeId": "finance",
-      "task": "Independent O4 pricing/amount evidence, fake setup and market recovery Finance QA",
-      "requestedReasoning": "xhigh",
-      "evidence": "P0/P1 financial integrity/read boundaries/recovery warrants explicitly configured xhigh. QualifiedMaya new separate read-only actualsession, never olduninspectable /root/maya_f1/token or branch replacement. LegacyFinanceF1unknown remainsfullycounted/quarantined/no canonicalwrites; this unrelatedO4review countsan additional slot and proves no termination. Maya earlierF5/W5 scopes positivelyclosed; no selfapproval of her unchangedF1/F5 source. PR35head6e64c89e/baseb684d543,20typedKareemsourcef035blobs. Reviewactualrisk/succeededamount notordertotal/currency/policy/claims/customerpaymentownership/FakeOnlyguard/mixedpermakerOPS/seededvsnaturalproof/F3F7O5boundaries and actualPGCI; no actualproviderkey/call, grants/destruction/production or A-casewaiver. No newhumanapproval inferred. Freshactualspawn, runtimeunavailable. Actual supported spawn returned /root/maya_o4_finance_qa once with explicitly applied gpt-6.2-sol/xhigh; runtime-confirmed values unavailable. Original /root/maya_f1 reservation is untouched and still counted unknown."
     }
   ],
   "releases": [
@@ -2365,6 +2347,28 @@
       "releasedAt": "2026-11-30T16:44:37.020Z",
       "releaseReason": "Own terminal CHANGES REQUIRED message and explicit clean read-only surrender.",
       "releaseEvidence": "PR35 exact6e64c89e891b9f0ddf891ef9a4f07d4fa61d6d07/baseb684d543; real PGCI253pass+11TODO/checkout123 does not cover stranded final job/manual child wait/revision omitted-card/settled-claim cutoff. Independent real-handler scratch probes not represented as localPG. No acceptance."
+    },
+    {
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/maya_o4_finance_qa",
+      "parentReservationId": "atlas-cto8-mx3gwnqh",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T16:34:11.074Z",
+      "id": "maya-o4-mx3hmyf2",
+      "ownerToken": "maya-o4-mx3hmyf2",
+      "ticketId": "Q2-O4-finance",
+      "employeeId": "finance",
+      "task": "Independent O4 pricing/amount evidence, fake setup and market recovery Finance QA",
+      "requestedReasoning": "xhigh",
+      "evidence": "P0/P1 financial integrity/read boundaries/recovery warrants explicitly configured xhigh. QualifiedMaya new separate read-only actualsession, never olduninspectable /root/maya_f1/token or branch replacement. LegacyFinanceF1unknown remainsfullycounted/quarantined/no canonicalwrites; this unrelatedO4review countsan additional slot and proves no termination. Maya earlierF5/W5 scopes positivelyclosed; no selfapproval of her unchangedF1/F5 source. PR35head6e64c89e/baseb684d543,20typedKareemsourcef035blobs. Reviewactualrisk/succeededamount notordertotal/currency/policy/claims/customerpaymentownership/FakeOnlyguard/mixedpermakerOPS/seededvsnaturalproof/F3F7O5boundaries and actualPGCI; no actualproviderkey/call, grants/destruction/production or A-casewaiver. No newhumanapproval inferred. Freshactualspawn, runtimeunavailable. Actual supported spawn returned /root/maya_o4_finance_qa once with explicitly applied gpt-6.2-sol/xhigh; runtime-confirmed values unavailable. Original /root/maya_f1 reservation is untouched and still counted unknown.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T16:46:21.570Z",
+      "releaseReason": "Own native CHANGES REQUIRED FINAL_ANSWER and explicit clean surrender.",
+      "releaseEvidence": "PR35head6e64c89e/baseb684; real PGCI253+11TODO/123checkout passed; independent actualFastify+fake persistentSQLite stand-in reproduced restart setup cross-buyer completion, exactSQL wrong-currency sum2308vs1975, actualregistration silentrevisioncard switch. No localPG claim/no approval/zerocharges. Repaired diff needs new independent QA/CI/risk check; oldF1unknown untouched."
     }
   ],
   "ticketOwners": {
