@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:44:38.400Z",
+  "updatedAt": "2026-11-30T10:45:35.524Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -69,24 +69,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:20:50.522Z",
       "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher. Coordination-only policy source is reserved as ops/CTO4-continuation-recovery under these existing exclusive documentation paths; no worker or implementation token exception."
-    },
-    {
-      "id": "lina-w1-final-mx34t865",
-      "ownerToken": "lina-w1-final-mx34t865",
-      "ticketId": "Q2-W1",
-      "employeeId": "qa",
-      "task": "Independent W1 epoch-2 material purchase binding and outcome review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_w1_review",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:35:49.335Z",
-      "evidence": "P1 G2 launch prerequisite; new exacthead27d7d901/currentbase1d7c1436,70 contracttests, combined R1/W2 lock. Fresh independent checkout/concurrency/recovery QA after prior rejections; earlier tokens surrendered."
     }
   ],
   "releases": [
@@ -626,6 +608,28 @@
         "observedAt": "2026-11-30T10:44:38.400Z",
         "branch": "cx3/F1-provider-fake-recovery-v2"
       }
+    },
+    {
+      "id": "lina-w1-final-mx34t865",
+      "ownerToken": "lina-w1-final-mx34t865",
+      "ticketId": "Q2-W1",
+      "employeeId": "qa",
+      "task": "Independent W1 epoch-2 material purchase binding and outcome review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_w1_review",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:35:49.335Z",
+      "evidence": "P1 G2 launch prerequisite; new exacthead27d7d901/currentbase1d7c1436,70 contracttests, combined R1/W2 lock. Fresh independent checkout/concurrency/recovery QA after prior rejections; earlier tokens surrendered.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T10:45:35.524Z",
+      "releaseReason": "Observed independent exact-head/base accepted FINAL_ANSWER and explicit clean surrender.",
+      "releaseEvidence": "PR14 exact7e108c1b, currentbase1d7c1436, all prior/new probes and both CI pass;74 contracts, no product/device acceptance."
     }
   ],
   "ticketOwners": {
