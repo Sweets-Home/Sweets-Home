@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:12:23.716Z",
+  "updatedAt": "2026-11-30T14:17:06.996Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -79,24 +79,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T14:08:46.363Z",
       "evidence": "Same positively observed native /root in workspacebc43ddceb4a9, old owner atlas-client-wave-mx35977p explicitly surrendered at088a892 before any further engineering. New scope/coordination branch only after preflight sees no other coordinator. No new executor or independent dispatcher; settings inherited/unavailable. M1 conflict fix0b7d73de/299tests is published and draft/device-held; current CI and separate QA pending. Current main b6ddc4ae includes outside19/23/25 and separately human-approvedL3. Reconcile real evidence, never infer A-cases or human signoff from merges; oldF1unknown held. Reserve lower7 actual capacity, includedonly, no purchases/keys/sweeping. Deterministic coordinator branch was positively created once from current main; mark launching before binding the existing native foreground. Native collaboration tree and continuous tool/store context positively prove this same /root; binds the existing admitted foreground run, not a new executor or second dispatcher."
-    },
-    {
-      "id": "nabil-m1-current-mx3cjisq",
-      "ownerToken": "nabil-m1-current-mx3cjisq",
-      "ticketId": "Q2-M1",
-      "employeeId": "security",
-      "task": "Independent current-head/current-main M1 conflict-resolution, transport/async and combined web/mobile dependency validation",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/nabil_f1_review",
-      "parentReservationId": "atlas-cto6-mx3ceibk",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:12:23.716Z",
-      "evidence": "P0 user-requested M1 merge conflicts resolved at0b7d73de/currentmainb6ddc4ae;299localtests andbothrealCI pass.29typedsource9536781 blobs unchanged, root lock+DL25 integration only. Nabil previously independently accepted M1 security repair, did not author code/root integration. Inherited supported requested xhigh for auth transport/concurrency boundary and shared dependency recovery, runtime unavailable. Read-only exact31blob/R1/CI/SDK/1React/browser+release isolation QA; actual device/screenreader gate remains missing and draft mandatory. Actual native followup returned once; inherited requested xhigh, runtime exact identity unavailable."
     }
   ],
   "releases": [
@@ -1656,6 +1638,28 @@
       "releasedAt": "2026-11-30T14:06:59.824Z",
       "releaseReason": "Own explicit clean surrender of CTO5 engineering/merge/dispatch actions; no further engineering without fresh admission.",
       "releaseEvidence": "Same native root checkpoint: W4PR24 merge d5f8e260 with6113023043; W5source924556f3 passed original-base independent Finance but approval withheld on drift, later outside merge. Outside19/23 and separately approvedL3 integrated in actualmain b6ddc4ae154265437c88f8cedea5795bc9ca2e4e. M1conflicts resolvedPR22 head 0b7d73de06239523d65b39492212d9ef21a57364,299tests/TC/Nextbuild pass, draft/device hold, freshCI pending. OldF1unknown held; no child slot released without own terminal. Next: re-admit CTO6 exact branch/scope, current integrated QA and newly eligible finite server/client prerequisites. No extra purchases/provider keys/A01–A12 pass."
+    },
+    {
+      "id": "nabil-m1-current-mx3cjisq",
+      "ownerToken": "nabil-m1-current-mx3cjisq",
+      "ticketId": "Q2-M1",
+      "employeeId": "security",
+      "task": "Independent current-head/current-main M1 conflict-resolution, transport/async and combined web/mobile dependency validation",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/nabil_f1_review",
+      "parentReservationId": "atlas-cto6-mx3ceibk",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T14:12:23.716Z",
+      "evidence": "P0 user-requested M1 merge conflicts resolved at0b7d73de/currentmainb6ddc4ae;299localtests andbothrealCI pass.29typedsource9536781 blobs unchanged, root lock+DL25 integration only. Nabil previously independently accepted M1 security repair, did not author code/root integration. Inherited supported requested xhigh for auth transport/concurrency boundary and shared dependency recovery, runtime unavailable. Read-only exact31blob/R1/CI/SDK/1React/browser+release isolation QA; actual device/screenreader gate remains missing and draft mandatory. Actual native followup returned once; inherited requested xhigh, runtime exact identity unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T14:17:06.995Z",
+      "releaseReason": "Own native technical-acceptance FINAL_ANSWER and explicit clean read-only surrender; device hold retained.",
+      "releaseEvidence": "Exact M1PR22head0b7d73de/baseb6ddc4ae:29unchangedNoorblobs,rootlock+DL25only,oneReact;22mobile+2independentredirect/pollprobes,TC/Nextprod/dev+releaseexports,20knownmoderate/nohighcritical,exactrealPG16CI/API89+13TODO pass. Actualdevice/TalkBack/VoiceOver/A01–A12 absent; staysdraftunmerged."
     }
   ],
   "ticketOwners": {
