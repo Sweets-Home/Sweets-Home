@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:50:02.267Z",
+  "updatedAt": "2026-11-30T10:50:06.135Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,6 +100,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:49:57.460Z",
       "evidence": "P1 dependency-complete after W1PR14 and W2PR16; duplicate checkout, cross-tab transactional storage, consent/race/recovery require xhigh. Explicit source scope persisted before launch in CTO5 lane commit. Scope commit baf81759f9c7645cbdc0749ea376228a7bbd953f"
+    },
+    {
+      "id": "noor-m1-mx35cgr9",
+      "ownerToken": "noor-m1-mx35cgr9",
+      "ticketId": "M1",
+      "branch": "cl1/M1-expo-shell",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "M1 native Expo shell, sandbox providers, persona sign-in and EN/AR banners",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/M1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:50:06.135Z",
+      "evidence": "P1 mobile-first client after integrated W1/W2; multi-framework shell/provider/locale integration requires high reasoning. Current native Work delegation and disjoint W3 paths persisted in CTO5 lane commit; no Claude/device execution inferred. Scope commit baf81759f9c7645cbdc0749ea376228a7bbd953f"
     }
   ],
   "releases": [
