@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:42:10.493Z",
+  "updatedAt": "2026-11-30T17:42:42.114Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -141,8 +141,8 @@
       "employeeId": "platform",
       "task": "Independent four ready real checkout contract gate QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_o4_recovery_qa",
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -150,7 +150,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:42:05.504Z",
-      "evidence": "P0/P1 duplicate-purchase/cross-client checkout validation inherits approvedpriority; xhigh for concurrentrealPG/transportlostreply/binding/receipt proofs. QualifiedZain independentofRami author, previousO4reviewownclosed; originalappliedsol/xhighinheritedthroughknownnative/runtimeunavailable. PR36heade4d04b2abc1eed17541ffc98549ac25725b5d577/actualmain5e3489ac684e1352cfbf94fcc68d0ed6131b7de3,typedsource86205f85parent91005e24/exact2paths100644. Exactly4existingTODOs promoted;3realoldbodies+7futureTODOsbyteidentical, meaningfultestactualSQL/blockers/currentclientflows/no stubPG. BothactualnewPG16CIrequired, expectedactualAPI275+7TODOonlyfromobservedlogs, checkout141/contracts166/fullretainedchecks, quarantineactualref/currentR1epoch1/source/ownership/unrelatedPDFs. No O4selfacceptance/wholeW8/mobile/A-cases/providerkeys/calls/sweep/purchases. Readonly/no nested/remoteedits."
+      "evidence": "P0/P1 duplicate-purchase/cross-client checkout validation inherits approvedpriority; xhigh for concurrentrealPG/transportlostreply/binding/receipt proofs. QualifiedZain independentofRami author, previousO4reviewownclosed; originalappliedsol/xhighinheritedthroughknownnative/runtimeunavailable. PR36heade4d04b2abc1eed17541ffc98549ac25725b5d577/actualmain5e3489ac684e1352cfbf94fcc68d0ed6131b7de3,typedsource86205f85parent91005e24/exact2paths100644. Exactly4existingTODOs promoted;3realoldbodies+7futureTODOsbyteidentical, meaningfultestactualSQL/blockers/currentclientflows/no stubPG. BothactualnewPG16CIrequired, expectedactualAPI275+7TODOonlyfromobservedlogs, checkout141/contracts166/fullretainedchecks, quarantineactualref/currentR1epoch1/source/ownership/unrelatedPDFs. No O4selfacceptance/wholeW8/mobile/A-cases/providerkeys/calls/sweep/purchases. Readonly/no nested/remoteedits. Actual supported existing-native followup invoked once, original actuallyappliedgpt-6.2-sol/xhighinherited/runtimeconfirmationunavailable."
     }
   ],
   "releases": [
