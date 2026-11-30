@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:48:22.970Z",
+  "updatedAt": "2026-11-30T15:49:12.647Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -104,8 +104,8 @@
       "employeeId": "platform",
       "task": "Independent real public listing/discovery contract gate promotion QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_w1o3_qa",
       "parentReservationId": "atlas-cto7-mx3f7xbr",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -113,7 +113,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:45:13.956Z",
-      "evidence": "P0/P1 bounded2file real API contract prerequisite, medium adequate. QualifiedverifiedPlatformZainindependentofRami sourcec6537530. ActualPR32head5fb29988/base8bae9631,epoch1releasedtyped2blobs; realPG16assertionexecution/API130+11TODO expectedonlyafterlogs,health/L3/11TODO unchanged, published/currentavailability/allergen/private/marketassertions meaningful. No app/schema/helper changes or mockedlocalintegrationclaim/A-case. Explicitsupportedgpt-6.2-sol/medium freshspawn, runtimeunavailable. CurrentR1/actualrepo-refquarantinefirst/provenance/head/base/CI/modes required; read-only. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance. Actual first invocation target is PR32 heada603fe5fdf3c998fd468a10e9674250c32675c1c / currentmain7710f3c4de4ce0f722c6eb7e62226f865f1d39d3 after accepted scope-only base refresh, exact worker blobs unchanged. No actual invocation has yet occurred and no source/acceptance rerun is claimed."
+      "evidence": "P0/P1 bounded2file real API contract prerequisite, medium adequate. QualifiedverifiedPlatformZainindependentofRami sourcec6537530. ActualPR32head5fb29988/base8bae9631,epoch1releasedtyped2blobs; realPG16assertionexecution/API130+11TODO expectedonlyafterlogs,health/L3/11TODO unchanged, published/currentavailability/allergen/private/marketassertions meaningful. No app/schema/helper changes or mockedlocalintegrationclaim/A-case. Explicitsupportedgpt-6.2-sol/medium freshspawn, runtimeunavailable. CurrentR1/actualrepo-refquarantinefirst/provenance/head/base/CI/modes required; read-only. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance. Actual first invocation target is PR32 heada603fe5fdf3c998fd468a10e9674250c32675c1c / currentmain7710f3c4de4ce0f722c6eb7e62226f865f1d39d3 after accepted scope-only base refresh, exact worker blobs unchanged. No actual invocation has yet occurred and no source/acceptance rerun is claimed. Actual supported spawn returned /root/zain_w1o3_qa once with explicitly applied gpt-6.2-sol/medium; runtime-confirmed settings unavailable."
     }
   ],
   "releases": [
