@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:24:57.987Z",
+  "updatedAt": "2026-11-30T14:25:03.441Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,7 +132,7 @@
       "employeeId": "qa",
       "task": "Independent exact-head/current-main real L3 contract-promotion QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto6-mx3ceibk",
       "exclusiveWritePaths": [],
@@ -140,7 +140,7 @@
       "requestedReasoning": "medium",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:24:57.987Z",
+      "observedAt": "2026-11-30T14:25:03.441Z",
       "evidence": "P0/P1 prerequisite inherited from existing W1L3 contract gate. Bounded2file test+handoff review warrants medium; explicit actual spawn settings required. Source3a9dcb3e releasedtyped, PR26headb4eb6e18/baseb6ddc4ae; no app/schema/helper mutations. Required realPG16CI assertion execution/retained12TODOs, owner/source/R1/modes and separate review, no claimed localDB pass/A01 outcome."
     }
   ],
