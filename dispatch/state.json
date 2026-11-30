@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:20:45.346Z",
+  "updatedAt": "2026-11-30T10:20:50.522Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -60,8 +60,8 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:41:16.101Z",
-      "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher."
+      "observedAt": "2026-11-30T10:20:50.522Z",
+      "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher. Coordination-only policy source is reserved as ops/CTO4-continuation-recovery under these existing exclusive documentation paths; no worker or implementation token exception."
     },
     {
       "id": "nabil-q2-mx32iid0",
