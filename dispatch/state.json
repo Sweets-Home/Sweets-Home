@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:46:21.570Z",
+  "updatedAt": "2026-11-30T16:47:43.328Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,6 +78,57 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T16:13:44.153Z",
       "evidence": "Same positively continuous native /root; prior completed/merged CTO7 docs scope explicitly surrendered. Fresh current mainb684d543 policies/exactadmin preflight shows zero othercoordinators, existing O4/W8-C1 source reservations and unknownlegacy held. This is one shared workflow and no executor/independentdispatcher restart. Self settings inherited/unavailable, never claimed applied. Scope records actual O1C/W1-O3 integration and separately scoped canonical CX4 fixture precursor while whole W8 remains O4-gated; no new product policy, money/grants/production or purchases. Parent closeout doesnot end child reservations; R1 preserves their originalparent/history. Lower7countedcap. Deterministic coordination branch positively created once from currentmain after winning shared reservation. Continuous native tool/store evidence proves same /root, no competing coordinator or new native executor."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto8-mx3gwnqh",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T16:47:43.328Z",
+      "id": "kareem-o4-fix-mx3i4c6e",
+      "ownerToken": "kareem-o4-fix-mx3i4c6e",
+      "ticketId": "O4",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "branch": "cx2/O4-checkout",
+      "task": "First bounded O4 repair after independent runtime and Finance rejection",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/006_orders.sql",
+        "apps/api/src/policy.ts",
+        "apps/api/src/modules/orders/",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/operations/checkout-recovery.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/sandbox/driver.ts",
+        "apps/api/test/checkout.test.ts",
+        "docs/delivery/handoffs/O4.md"
+      ],
+      "evidence": "P0 integrity/recovery corrections, same existing branch/scope after source and both reviewers own closeouts. Normal epoch2, not quarantine/replacement; immutable epoch1sourcef035/history retained. Mainb684 requiredchecks pass and remote6e64 observed. Correct restart-stable buyer-bound fake customer/setup identities entirely inside O4 routes/006 or request outside-scope change; real PG restart tests. Filter succeeded amounts by authoritative currency. Preserve revision parent card on omission and explicit changed-card consent. Durable final-attempt/expired-lease recovery never strands pending, bounded initial OPS wait releases four permits, settled claim cutoff and duplicate-maker one-outcome/logical material. All binding R2/R3/R4, old123cases/80realblocking runs preserved plus focused new PG regressions. First repair attempt, two-strike rule perdefect. Original applied gpt-6.2-sol/xhigh inherited via known native; runtimeconfirmed unavailable. No root/platformkernel/fakeprovider/contracts edits delegated. No realprovider/keys/money/grants/destruction/production/sweep/A-caseclaim; distinct independent fresh QA/CI/risk aftersubmission."
+    },
+    {
+      "id": "lina-c1-functional-mx3i4c6e",
+      "ownerToken": "lina-c1-functional-mx3i4c6e",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "Q2-W8-C1-functional",
+      "employeeId": "qa",
+      "task": "Independent ordinary client compatibility, existing regressions and fixture browser QA",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto8-mx3gwnqh",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T16:47:43.328Z",
+      "evidence": "P0 client purchase-identity compatibility warrants xhigh. QualifiedLina separatefromRami source5c122148, prior own docsreview closed. PR34exact4696c80d/baseb684. This distinct narrower ordinary functionalQA executes existing166tests/retainedbrowser fixture, checks11sourceblob/modes/currentmain/CI and reviews normal serialization, crossversion matching, legacy/card/revision/reload behavior. No adversarial exploitation or new security probes, no retry of Nabil flagged request; Nabil terminal noverdict retained, no approval inferred. Any unresolved required coverage remainsheld. Explicit supported fresh sol/xhigh planned, actualreturnednative/confirmation later; no remote writes/no A-case/liveAPI/deviceclaim."
     }
   ],
   "releases": [
@@ -2485,12 +2536,12 @@
       "status": "released"
     },
     "O4": {
-      "epoch": 1,
-      "reservationId": "kareem-o4-mx3gke1c",
-      "ownerToken": "kareem-o4-mx3gke1c",
+      "epoch": 2,
+      "reservationId": "kareem-o4-fix-mx3i4c6e",
+      "ownerToken": "kareem-o4-fix-mx3i4c6e",
       "branch": "cx2/O4-checkout",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "W8-C1": {
       "epoch": 1,
