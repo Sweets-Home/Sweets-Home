@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:55:44.498Z",
+  "updatedAt": "2026-11-30T11:56:10.401Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -87,7 +87,7 @@
       "employeeId": "web",
       "task": "W4 Next.js customer and maker pages against integrated shared fixtures and consent flow",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [
