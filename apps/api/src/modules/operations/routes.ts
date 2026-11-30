@@ -5,7 +5,7 @@ import { DomainError, err } from '../../platform/errors';
 import { runIdempotent } from '../../platform/idempotency';
 import type { RouteModule } from '../../routes';
 import { loadActor, requireAnyRole } from '../identity/actor';
-import { withAdmissionPermit } from '../orders/checkout';
+import { isAdmissionBusy, setAdmissionLockTimeout, withAdmissionTransaction } from '../orders/checkout';
 import { uuid } from '../orders/validation';
 import { requireCurrentCheckoutOps, resolveCheckoutAttention, reviewCheckoutAttention } from './checkout-recovery';
 
@@ -36,7 +36,8 @@ export const operationsRoutes: RouteModule = (app, deps) => {
       if (typeof key !== 'string' || key.length < 8 || key.length > 200 || key.includes(',')) throw err.invalid('idempotency_key_required');
       const { childId } = z.strictObject({ childId: uuid }).parse(req.params);
       const input = (action === 'admit' ? admit : reject).parse(req.body);
-      const result = await withAdmissionPermit(() => withTx(deps.pool, async (tx) => {
+      const result = await withAdmissionTransaction(deps, async (tx) => {
+        await setAdmissionLockTimeout(tx);
         const now = deps.clock.now();
         requireAnyRole(await loadActor(tx, personId, now), ['OPS'], input.marketId);
         const persisted = await runIdempotent(tx, {
@@ -50,7 +51,10 @@ export const operationsRoutes: RouteModule = (app, deps) => {
         // A replay can bypass the handler. Re-check current authority after the idempotency wait, before sending anything.
         await requireCurrentCheckoutOps(tx, deps, personId, input.marketId);
         return persisted;
-      }));
+      }).catch((error: unknown) => {
+        if (isAdmissionBusy(error)) throw err.unavailable('checkout_attention_busy');
+        throw error;
+      });
       return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed))
         .header('cache-control', 'no-store').send(result.body);
     });

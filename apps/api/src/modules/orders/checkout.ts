@@ -5,7 +5,7 @@ import { recordAudit } from '../../platform/audit';
 import type { Deps } from '../../platform/deps';
 import { DomainError, err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
-import { LeaseLost, RetryLater, type JobHandler } from '../../platform/jobs';
+import { enqueueJob, LeaseLost, RetryLater, type JobHandler } from '../../platform/jobs';
 import { getMarket } from '../markets/markets';
 import { connectWithin } from './budget';
 import { createOffer, createSellerOrder, OFFER_SELECT, repriceOffer, termChanges, type OfferRow } from './offers';
@@ -58,9 +58,13 @@ async function moveToAttention(tx: Tx, child: Child, now: Date): Promise<void> {
 
 const deadline = (at: Date) => addMs(at, ORDER_POLICY.admitGiveUpMs);
 
+export async function setAdmissionLockTimeout(tx: Tx): Promise<void> {
+  await tx.query(`SET LOCAL lock_timeout = '${ORDER_POLICY.admitLockTimeoutMs}ms'`);
+}
+
 /** A new order takes child, offer, sorted stock, sorted listings, maker and market locks before sampling business time. */
 export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: string, manual?: ManualAdmission): Promise<void> {
-  await tx.query(`SET LOCAL lock_timeout = '${ORDER_POLICY.admitLockTimeoutMs}ms'`);
+  await setAdmissionLockTimeout(tx);
   const child = await lockChild(tx, childId);
   if (manual && (!child || child.marketId !== manual.marketId)) throw err.notFound('checkout_child_not_found');
   if (manual && child?.status !== 'needs_attention') throw err.conflict('checkout_attention_not_open');
@@ -170,6 +174,10 @@ const leavePending = new Set(['55P03', ...retryNow]);
 
 class AdmissionConnectionUnavailable extends Error {}
 
+export function isAdmissionBusy(error: unknown): boolean {
+  return error instanceof AdmissionConnectionUnavailable || (error as { code?: string } | null)?.code === '55P03';
+}
+
 async function withAdmissionConnection<T>(deps: AdmissionDeps, use: (client: Tx) => Promise<T>): Promise<T> {
   return withAdmissionPermit(async () => {
     const client = await connectWithin(deps.pool, ORDER_POLICY.admitLockTimeoutMs);
@@ -182,24 +190,29 @@ async function withAdmissionConnection<T>(deps: AdmissionDeps, use: (client: Tx)
   });
 }
 
+export async function withAdmissionTransaction<T>(deps: AdmissionDeps, write: (tx: Tx) => Promise<T>): Promise<T> {
+  return withAdmissionConnection(deps, async (tx) => {
+    await tx.query('BEGIN');
+    try {
+      const result = await write(tx);
+      await tx.query('COMMIT');
+      return result;
+    } catch (error) {
+      await tx.query('ROLLBACK');
+      throw error;
+    }
+  });
+}
+
 async function admitOne(deps: AdmissionDeps, childId: string): Promise<boolean> {
   for (let attempt = 1; ; attempt += 1) {
     try {
-      await withAdmissionConnection(deps, async (tx) => {
-        await tx.query('BEGIN');
-        try {
-          await admitChild(tx, deps, childId);
-          await tx.query('COMMIT');
-        } catch (error) {
-          await tx.query('ROLLBACK');
-          throw error;
-        }
-      });
+      await withAdmissionTransaction(deps, (tx) => admitChild(tx, deps, childId));
       return true;
     } catch (error) {
       const code = (error as { code?: string }).code ?? '';
       if (retryNow.has(code) && attempt < 3) continue;
-      if (error instanceof AdmissionConnectionUnavailable || leavePending.has(code)) return false;
+      if (isAdmissionBusy(error) || leavePending.has(code)) return false;
       throw error;
     }
   }
@@ -232,8 +245,9 @@ export async function admitWithin(deps: AdmissionDeps, sessionId: string, childI
 }
 
 export function admissionRetryDelay(attempts: number, now: Date, giveUp: Date): number {
-  return Math.max(1, Math.min(ORDER_POLICY.admitBackstopMs * 2 ** Math.max(0, attempts - 1),
-    ORDER_POLICY.admitMaxRetryMs, giveUp.getTime() - now.getTime()));
+  const backoff = Math.min(ORDER_POLICY.admitBackstopMs * 2 ** Math.max(0, attempts - 1), ORDER_POLICY.admitMaxRetryMs);
+  const untilDeadline = giveUp.getTime() - now.getTime();
+  return untilDeadline > 0 ? Math.min(backoff, untilDeadline) : backoff;
 }
 
 export const handleCheckoutAdmit: JobHandler = async (job, deps, lease) => {
@@ -243,7 +257,20 @@ export const handleCheckoutAdmit: JobHandler = async (job, deps, lease) => {
       'SELECT created_at AS "createdAt" FROM checkout_sessions WHERE id = $1', [sessionId],
     );
     if (!rows[0]) return null;
-    return { giveUp: deadline(rows[0].createdAt), children: await pendingChildren(tx, sessionId) };
+    const giveUp = deadline(rows[0].createdAt);
+    const children = await pendingChildren(tx, sessionId);
+    const continued = children.length > 0 && job.attempts >= job.maxAttempts;
+    if (continued) {
+      // Arm one idempotent successor under the current lease before attempting any child lock.
+      // This remains durable even if this attempt times out, loses its lease or cannot update its job.
+      const now = deps.clock.now();
+      await enqueueJob(tx, {
+        kind: 'checkout.admit', operationKey: `checkout.admit:${sessionId}:continuation:${job.id}`,
+        payload: { sessionId }, dueAt: addMs(now, admissionRetryDelay(job.attempts, now, giveUp)),
+        now, maxAttempts: ORDER_POLICY.admitMaxAttempts,
+      });
+    }
+    return { giveUp, children, continued };
   }));
   if (!initial) return;
 
@@ -254,7 +281,7 @@ export const handleCheckoutAdmit: JobHandler = async (job, deps, lease) => {
           await admitChild(tx, deps, childId);
           return;
         }
-        await tx.query(`SET LOCAL lock_timeout = '${ORDER_POLICY.admitLockTimeoutMs}ms'`);
+        await setAdmissionLockTimeout(tx);
         const child = await lockChild(tx, childId);
         if (child?.status === 'pending') await moveToAttention(tx, child, deps.clock.now());
       }));
@@ -265,8 +292,11 @@ export const handleCheckoutAdmit: JobHandler = async (job, deps, lease) => {
   }
 
   const remaining = await withAdmissionPermit(() => lease.withLease(async (tx) => {
+    await setAdmissionLockTimeout(tx);
     await refreshSession(tx, sessionId);
     return (await pendingChildren(tx, sessionId)).length;
   }));
-  if (remaining) throw new RetryLater('Checkout admission is pending', admissionRetryDelay(job.attempts, deps.clock.now(), initial.giveUp));
+  if (remaining && !initial.continued) {
+    throw new RetryLater('Checkout admission is pending', admissionRetryDelay(job.attempts, deps.clock.now(), initial.giveUp));
+  }
 };

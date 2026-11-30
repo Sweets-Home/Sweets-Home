@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { matchesCheckoutResult, matchesClaim, matchesResultIdentity } from './checkout-binding';
+import { hasValidExpectedContents, matchesCheckoutResult, matchesResultIdentity, readBoundPurchaseConflict } from './checkout-binding';
 import { ApiError } from './client';
 import type { BuyerState, CheckoutCart, PendingCheckout, StoredCheckoutResult } from './checkout-store';
 import { purchaseIntentId } from './ids';
-import { CheckoutResult, CheckoutRevision, IntentBodyChanged, PurchaseInProgress } from './schemas';
+import { CheckoutResult, CheckoutRevision, IntentBodyChanged } from './schemas';
 
 // A technical budget for local decoding. Checkout rate and basket policy are owned by the server.
 const maxTextUnits = 2 * 1024 * 1024;
@@ -78,6 +78,7 @@ const savedIdempotencyKey = z.string().min(8).max(200).refine((key) =>
 );
 const pending = z.strictObject({
   key: savedIdempotencyKey, startedAt: z.iso.datetime({ offset: true }), draft: purchaseDraft, body: checkoutBody,
+  expectedBasketContentsDigest: CheckoutResult.shape.basketContentsDigest,
 });
 const receipt = z.union([
   z.strictObject({ attempt: pending, result: CheckoutResult }),
@@ -98,7 +99,8 @@ export type StoredBuyerState = z.infer<typeof buyerRecord>;
 
 function matchesAttempt(personId: string, attempt: PendingCheckout): boolean {
   const { draft, body } = attempt;
-  if (draft.marketId !== body.marketId || purchaseIntentId(personId, draft, body.revises) !== body.clientIntentId
+  if (!hasValidExpectedContents(attempt)
+    || draft.marketId !== body.marketId || purchaseIntentId(personId, draft, body.revises) !== body.clientIntentId
     || body.repeatOf === body.clientIntentId || new Set(body.offers.map((offer) => offer.offerId)).size !== body.offers.length) return false;
   if (!body.revises) return true;
   return body.repeatOf === undefined && body.offers.length === 1 && body.offers[0].digest === body.revises.offerDigest;
@@ -110,8 +112,7 @@ function matchesReceipt(personId: string, intentId: string, record: StoredChecko
   if ('result' in record) return matchesCheckoutResult(body, record.result);
   const { details } = record.conflict;
   if (record.conflict.code === 'purchase_in_progress') {
-    const parsed = PurchaseInProgress.safeParse(details);
-    return parsed.success && matchesClaim(body, parsed.data.purchase);
+    return readBoundPurchaseConflict(record.attempt, details) !== null;
   }
   const parsed = IntentBodyChanged.safeParse(details);
   if (!parsed.success || parsed.data.clientIntentId !== intentId) return false;

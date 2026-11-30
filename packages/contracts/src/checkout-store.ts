@@ -23,6 +23,7 @@ export interface PendingCheckout {
   body: CheckoutRequest;
   draft: PurchaseDraft;
   startedAt: string;
+  expectedBasketContentsDigest?: string;
 }
 
 export type StoredCheckoutResult = { attempt: PendingCheckout } & (

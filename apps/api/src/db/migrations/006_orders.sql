@@ -3,13 +3,24 @@ CREATE TABLE payment_customers (
   provider text NOT NULL,
   customer_ref text NOT NULL,
   default_payment_method_ref text,
-  created_at timestamptz NOT NULL
+  created_at timestamptz NOT NULL,
+  UNIQUE (provider, customer_ref)
 );
 
 CREATE TABLE payment_methods (
   person_id uuid NOT NULL REFERENCES payment_customers(person_id),
   payment_method_ref text NOT NULL,
   PRIMARY KEY (person_id, payment_method_ref)
+);
+
+-- Public fake setup IDs outlive a provider instance's internal sequence.
+CREATE TABLE fake_payment_setups (
+  id text PRIMARY KEY,
+  person_id uuid NOT NULL REFERENCES payment_customers(person_id),
+  provider_instance_id uuid NOT NULL,
+  provider_setup_id text NOT NULL,
+  created_at timestamptz NOT NULL,
+  UNIQUE (provider_instance_id, provider_setup_id)
 );
 
 -- A01: one row per buyer intent. The client saves client_intent_id with its request before sending it.
@@ -153,6 +164,7 @@ CREATE TABLE checkout_children (
   CHECK (status NOT IN ('pending', 'needs_attention', 'admitted') OR (maker_id IS NOT NULL AND offer_id IS NOT NULL))
 );
 CREATE INDEX checkout_children_pending ON checkout_children (session_id) WHERE status = 'pending';
+CREATE UNIQUE INDEX checkout_children_one_maker ON checkout_children (session_id, maker_id) WHERE maker_id IS NOT NULL;
 
 -- Approved Task 11 read substrate, available before the finance workers.
 CREATE TABLE payment_attempts (

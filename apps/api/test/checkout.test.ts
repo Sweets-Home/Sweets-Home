@@ -8,7 +8,8 @@ import { loadActor } from '../src/modules/identity/actor';
 import { connectWithin } from '../src/modules/orders/budget';
 import { admissionRetryDelay, admitChild, registerCheckout, settleAdmissions } from '../src/modules/orders/checkout';
 import type { PreviewInput } from '../src/modules/orders/offers';
-import { api, checkout, checkoutOne, drain, getOrderAs, preview, setupPayment, type Sandbox } from '../src/sandbox/driver';
+import { claimJobs } from '../src/platform/jobs';
+import { api, checkout, checkoutOne, createSandbox, drain, getOrderAs, preview, setupPayment, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../src/sandbox/seed';
 import { freshWorld } from './helpers/sandbox';
 
@@ -359,6 +360,36 @@ describe('checkout with owned PostgreSQL', () => {
       expect(res.body.error.code).toBe('payment_method_required');
     });
 
+    it('binds fake setup and customer ownership across an actual provider restart', async () => {
+      const start = (personId: string) => api(sb, personId, 'POST', '/v1/payment-methods/setup');
+      const complete = (personId: string, setupId: string) =>
+        api(sb, personId, 'POST', '/v1/payment-methods/complete', { setupId });
+      const first = await start(P.buyer1);
+      expect(first.status).toBe(200);
+      const { pool } = sb.deps;
+      const { clock, fake: oldProvider } = sb;
+      await sb.app.close();
+      sb = await createSandbox({ pool, clock });
+      expect(sb.fake).not.toBe(oldProvider);
+
+      const other = await start(P.support);
+      const newFirst = await start(P.buyer1);
+      expect(other.status).toBe(200);
+      expect(newFirst.status).toBe(200);
+      expect(other.body.customerRef).not.toBe(first.body.customerRef);
+      expect(newFirst.body.customerRef).toBe(first.body.customerRef);
+      expect(new Set([first.body.setupId, other.body.setupId, newFirst.body.setupId]).size).toBe(3);
+      expect((await complete(P.buyer1, first.body.setupId)).status).toBe(422);
+      expect((await complete(P.support, first.body.setupId)).status).toBe(422);
+      expect((await complete(P.buyer1, other.body.setupId)).status).toBe(422);
+      expect((await complete(P.support, newFirst.body.setupId)).status).toBe(422);
+      expect((await complete(P.support, other.body.setupId)).status).toBe(200);
+      expect((await complete(P.buyer1, newFirst.body.setupId)).status).toBe(200);
+      const { rows } = await pool.query('SELECT customer_ref FROM payment_customers');
+      expect(new Set(rows.map((row) => row.customer_ref)).size).toBe(rows.length);
+      expect([oldProvider.chargeCount(), sb.fake.chargeCount()]).toEqual([0, 0]);
+    });
+
     it('replaces an offer older than 15 minutes with a fresh one to accept (DL-33)', async () => {
       const quote = await preview(sb, P.buyer1, { sellers: [trayA] });
       sb.clock.advance(15 * 60_000);
@@ -660,6 +691,113 @@ describe('checkout with owned PostgreSQL', () => {
       expect(await count('SELECT count(*)::int AS n FROM seller_orders')).toBe(0);
     });
 
+    it('keeps the consented card when a linked revision omits it after the default changed', async () => {
+      const old = await quoteFor();
+      await publishAllergens(['wheat', 'milk', 'egg', 'peanut']);
+      const original = bodyView(await submit(P.buyer1, old));
+      const retry = original.rejected[0].offer;
+      const revises = { clientIntentId: original.clientIntentId, makerId: C.makers.a, offerDigest: retry.digest };
+      await sb.deps.pool.query("INSERT INTO payment_methods (person_id, payment_method_ref) VALUES ($1, 'pm_fake_other')", [P.buyer1]);
+      await sb.deps.pool.query("UPDATE payment_customers SET default_payment_method_ref = 'pm_fake_other' WHERE person_id = $1", [P.buyer1]);
+      const [omitted, selected] = await Promise.all([
+        submit(P.buyer1, [retry], randomUUID(), undefined, undefined, { revises }),
+        submit(P.buyer1, [retry], randomUUID(), undefined, original.paymentMethodRef, { revises }),
+      ]);
+      expect(bodyView(omitted)).toMatchObject({ paymentMethodRef: original.paymentMethodRef, revises });
+      expect(bodyView(selected).sessionId).toBe(bodyView(omitted).sessionId);
+      const alternate = await submit(P.buyer1, [retry], randomUUID(), undefined, 'pm_fake_other', { revises });
+      expect(alternate).toMatchObject({ status: 409, body: { error: { code: 'purchase_in_progress',
+        differs: ['payment_method'], purchase: { sessionId: bodyView(omitted).sessionId, paymentMethodRef: original.paymentMethodRef } } } });
+      expect(await count('SELECT count(*)::int AS n FROM seller_orders')).toBe(1);
+    });
+
+    it('rejects a conflicting owned card before linking a successor and permits the consented card', async () => {
+      const originalOffers = await quoteFor();
+      await publishAllergens(['wheat', 'milk', 'egg', 'peanut']);
+      const original = bodyView(await submit(P.buyer1, originalOffers));
+      const retry = original.rejected[0].offer;
+      const revises = { clientIntentId: original.clientIntentId, makerId: C.makers.a, offerDigest: retry.digest };
+      await sb.deps.pool.query("INSERT INTO payment_methods (person_id, payment_method_ref) VALUES ($1, 'pm_fake_other')", [P.buyer1]);
+      await sb.deps.pool.query("UPDATE payment_customers SET default_payment_method_ref = 'pm_fake_other' WHERE person_id = $1", [P.buyer1]);
+      const selected = await submit(P.buyer1, [retry], randomUUID(), undefined, 'pm_fake_other', { revises });
+      expect(selected).toMatchObject({ status: 409, body: { error: { code: 'checkout_revision_payment_method_changed',
+        clientIntentId: original.clientIntentId, differs: ['payment_method'] } } });
+      expect(await count('SELECT count(*)::int AS n FROM seller_orders')).toBe(0);
+      const consented = await submit(P.buyer1, [retry], randomUUID(), undefined, original.paymentMethodRef, { revises });
+      expect(consented).toMatchObject({ status: 201, body: { paymentMethodRef: original.paymentMethodRef, revises } });
+      expect(await count('SELECT count(*)::int AS n FROM seller_orders')).toBe(1);
+    });
+
+    it.each(['accepted', 'confirmed', 'canceled', 'completed', 'declined', 'expired'] as const)(
+      'expires a settled %s purchase claim at thirty minutes',
+      async (status) => {
+        await addTray();
+        const first = await submit(P.buyer1, await quoteFor());
+        expect(first.status).toBe(201);
+        await sb.deps.pool.query('UPDATE seller_orders SET status = $2 WHERE id = $1', [first.body.orders[0].sellerOrderId, status]);
+        sb.clock.advance(30 * 60_000 - 1);
+        const within = await submit(P.buyer1, await quoteFor());
+        expect(within.body.claimedBy).toBe(first.body.clientIntentId);
+        sb.clock.advance(1);
+        const next = await submit(P.buyer1, await quoteFor());
+        expect(next.status).toBe(201);
+        expect(next.body.claimedBy).toBeUndefined();
+        expect(next.body.sessionId).not.toBe(first.body.sessionId);
+        expect(await count('SELECT count(*)::int AS n FROM seller_orders')).toBe(2);
+      },
+    );
+
+    it('keeps a maker-pending purchase claimed after the window', async () => {
+      await addTray();
+      const first = await submit(P.buyer1, await quoteFor());
+      sb.clock.advance(5 * 60_000);
+      await drain(sb);
+      sb.clock.advance(25 * 60_000);
+      const revived = await submit(P.buyer1, await quoteFor());
+      expect(revived.body.claimedBy).toBe(first.body.clientIntentId);
+      expect(revived.body.orders[0].currentStatus).toBe('maker_pending');
+      expect(await count('SELECT count(*)::int AS n FROM seller_orders')).toBe(1);
+    });
+
+    it('keeps one duplicate-maker rejection and excludes its ambiguous quantity from a mixed purchase claim', async () => {
+      const [one] = await quoteFor();
+      const [two] = await quoteFor([{ makerId: C.makers.a, lines: [{ listingVersionId: C.versions.brownies, quantity: 2 }] }]);
+      const [other] = await quoteFor([boxB()]);
+      const result = await submit(P.buyer1, [two, other, one]);
+      expect(result.status).toBe(201);
+      expect(result.body.rejected).toEqual([{ makerId: C.makers.a, code: 'duplicate_maker' }]);
+      expect(result.body.orders).toEqual([expect.objectContaining({ makerId: C.makers.b })]);
+      expect(result.body.basketContentsDigest).toBe(basketContentsDigest([
+        { makerId: C.makers.b, lines: [{ listingId: C.listings.ghorayeba, quantity: 1 }] },
+      ]));
+      expect((await sb.deps.pool.query('SELECT maker_id, status FROM checkout_children ORDER BY maker_id')).rows).toEqual([
+        { maker_id: C.makers.a, status: 'rejected' }, { maker_id: C.makers.b, status: 'admitted' },
+      ]);
+      expect((await getAvailability(sb.deps.pool, C.listings.brownies)).held).toBe(0);
+    });
+
+    it('keeps an owned digest mismatch visible alongside an independently pending portion in the durable receipt', async () => {
+      const [first, second] = await quoteFor([trayA, boxB()]);
+      const intent = randomUUID();
+      const response = await register([{ ...first, digest: 'd'.repeat(64) }, second], intent);
+      expect(CheckoutResult.parse(response.body.receipt)).toMatchObject({ clientIntentId: intent,
+        pendingMakers: [C.makers.b], rejected: [{ makerId: C.makers.a, code: 'offer_digest_mismatch' }], orders: [] });
+    });
+
+    it('does not attribute another order’s succeeded payment to this checkout', async () => {
+      const owned = await submit(P.buyer1, await quoteFor());
+      const other = await submit(P.buyer2, await quoteFor([boxB()], P.buyer2));
+      expect([owned.status, other.status]).toEqual([201, 201]);
+      await sb.deps.pool.query(`INSERT INTO payment_attempts (seller_order_id, attempt_no, operation_key, provider,
+        provider_account, environment, customer_ref, payment_method_ref, amount_minor, currency, status, created_at, updated_at)
+        VALUES ($1, 1, 'o4-other-order-attempt', 'fake', 'sandbox', 'test', 'cus_synthetic', 'pm_fake_visa', 900, 'USD', 'succeeded', $2, $2)`,
+      [other.body.orders[0].sellerOrderId, sb.clock.now()]);
+      const found = await api(sb, P.buyer1, 'GET', `/v1/checkout-intents/${owned.body.clientIntentId}`);
+      expect(CheckoutResult.parse(found.body).orders.map((order) => order.chargedMinor)).toEqual([0]);
+      const foundOther = await api(sb, P.buyer2, 'GET', `/v1/checkout-intents/${other.body.clientIntentId}`);
+      expect(CheckoutResult.parse(foundOther.body).orders.map((order) => order.chargedMinor)).toEqual([900]);
+    });
+
     it('stores known rejections in the receipt and responds without another connection when admissions cannot connect', async () => {
       const [known] = await quoteFor();
       const unknown = { offerId: randomUUID(), digest: 'a'.repeat(64) };
@@ -783,7 +921,8 @@ describe('checkout with owned PostgreSQL', () => {
         environment, customer_ref, payment_method_ref, amount_minor, currency, status, created_at, updated_at)
         VALUES ($1, 1, 'o4-synthetic-attempt-one', 'fake', 'sandbox', 'test', 'cus_synthetic', 'pm_fake_visa', 1000, 'USD', 'succeeded', $2, $2),
           ($1, 2, 'o4-synthetic-attempt-two', 'fake', 'sandbox', 'test', 'cus_synthetic', 'pm_fake_visa', 975, 'USD', 'succeeded', $2, $2),
-          ($1, 3, 'o4-synthetic-attempt-failed', 'fake', 'sandbox', 'test', 'cus_synthetic', 'pm_fake_visa', 2120, 'USD', 'definite_failure', $2, $2)`,
+          ($1, 3, 'o4-synthetic-attempt-failed', 'fake', 'sandbox', 'test', 'cus_synthetic', 'pm_fake_visa', 2120, 'USD', 'definite_failure', $2, $2),
+          ($1, 4, 'o4-synthetic-attempt-foreign-currency', 'fake', 'sandbox', 'test', 'cus_synthetic', 'pm_fake_visa', 333, 'GBP', 'succeeded', $2, $2)`,
       [order, sb.clock.now()]);
       expect((await api(sb, P.founderB, 'GET', ops)).body.checkoutAttention).toEqual([]);
       sb.clock.advance(30 * 60_000);
@@ -912,6 +1051,92 @@ describe('checkout with owned PostgreSQL', () => {
       expect(await count("SELECT count(*)::int AS n FROM audit_events WHERE action = 'checkout.ops_admit'")).toBe(0);
     });
 
+    it.each(['final ready attempt', 'repeated leases expired at the attempt limit'] as const)(
+      'keeps a durable attention continuation when a child lock spans the %s',
+      async (mode) => {
+        const intent = randomUUID();
+        const { body } = await register(await quoteFor(), intent);
+        const { sessionId } = body.receipt;
+        const childId = body.childIds[0];
+        sb.clock.advance(30 * 60_000);
+        await sb.deps.pool.query("UPDATE jobs SET attempts = max_attempts - 1 WHERE operation_key = $1", [`checkout.admit:${sessionId}`]);
+        if (mode === 'repeated leases expired at the attempt limit') {
+          const [first] = await claimJobs(sb.deps.pool, { now: sb.clock.now(), leaseMs: 100 });
+          expect(first.attempts).toBe(first.maxAttempts);
+          sb.clock.advance(100);
+          const [second] = await claimJobs(sb.deps.pool, { now: sb.clock.now(), leaseMs: 100 });
+          expect(second.id).toBe(first.id);
+          expect(second.leaseToken).not.toBe(first.leaseToken);
+          expect(second.attempts).toBe(second.maxAttempts + 1);
+          sb.clock.advance(100);
+        }
+        const holder = await sb.deps.pool.connect();
+        let processing: Promise<number> | undefined;
+        try {
+          await holder.query('BEGIN');
+          await holder.query('SELECT id FROM checkout_children WHERE id = $1 FOR UPDATE', [childId]);
+          const { pid } = (await holder.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0];
+          processing = drain(sb);
+          await untilBlockedBy({ pid }, 'checkout_children');
+          const armed = await sb.deps.pool.query(`SELECT operation_key FROM jobs
+            WHERE kind = 'checkout.admit' AND payload->>'sessionId' = $1 AND status = 'ready'`, [sessionId]);
+          expect(armed.rows).toHaveLength(1);
+          await processing;
+          expect((await sb.deps.pool.query('SELECT status FROM checkout_children WHERE id = $1', [childId])).rows[0].status).toBe('pending');
+          expect((await api(sb, P.founderB, 'GET', ops)).body.checkoutAttention).toEqual([]);
+        } finally {
+          await holder.query('ROLLBACK');
+          holder.release();
+        }
+        const { rows } = await sb.deps.pool.query<{ due: Date }>(`SELECT due_at AS due FROM jobs
+          WHERE kind = 'checkout.admit' AND payload->>'sessionId' = $1 AND status = 'ready' ORDER BY due_at`, [sessionId]);
+        expect(rows).toHaveLength(1);
+        expect(rows[0].due.getTime() - sb.clock.now().getTime()).toBeGreaterThanOrEqual(30_000);
+        sb.clock.set(rows[0].due.toISOString());
+        await drain(sb);
+        expect(await attentionChild(sessionId)).toBe(childId);
+        expect((await api(sb, P.founderB, 'GET', ops)).body.checkoutAttention).toHaveLength(1);
+        expect(await count("SELECT count(*)::int AS n FROM audit_events WHERE action = 'checkout.needs_attention'")).toBe(1);
+        expect(await count('SELECT count(*)::int AS n FROM seller_orders')).toBe(0);
+      },
+    );
+
+    it('bounds the first OPS child lock, rolls back, frees the permits and retries successfully', async () => {
+      const { body } = await register(await quoteFor());
+      const childId = body.childIds[0];
+      const route = recover(childId, 'admit');
+      await sb.deps.pool.query("UPDATE checkout_children SET status = 'needs_attention', decided_at = $2 WHERE id = $1",
+        [childId, sb.clock.now()]);
+      const holder = await sb.deps.pool.connect();
+      const outcomes: number[] = [];
+      let pending: Promise<unknown[]> | undefined;
+      const runOps = (index: number) => api(sb, P.founderB, 'POST', route, { marketId: pilot },
+        { idempotencyKey: `o4-first-wait-${index}` });
+      try {
+        await holder.query('BEGIN');
+        await holder.query('SELECT id FROM checkout_children WHERE id = $1 FOR UPDATE', [childId]);
+        const { pid } = (await holder.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0];
+        const started = performance.now();
+        pending = Promise.allSettled(Array.from({ length: 4 }, (_, i) => runOps(i).then((res) => {
+          outcomes.push(res.status);
+          return res;
+        })));
+        await untilBlockedBy({ pid }, 'checkout_children');
+        await vi.waitFor(() => expect(outcomes).toEqual([503, 503, 503, 503]), { timeout: 12_500, interval: 25 });
+        expect(performance.now() - started).toBeGreaterThanOrEqual(10_000);
+        expect(await attentionChild(body.receipt.sessionId)).toBe(childId);
+        expect(await count("SELECT count(*)::int AS n FROM audit_events WHERE action = 'checkout.ops_admit'")).toBe(0);
+        const separate = await submit(P.buyer1, await quoteFor([boxB()]));
+        expect(separate.status).toBe(201);
+      } finally {
+        await holder.query('ROLLBACK');
+        holder.release();
+        await pending;
+      }
+      expect((await runOps(0)).status).toBe(200);
+      expect(await count("SELECT count(*)::int AS n FROM audit_events WHERE action = 'checkout.ops_admit'")).toBe(1);
+    });
+
     it('finds a 200-line purchase by its 64-hex digest without consulting history pages', async () => {
       const sellers: PreviewInput['sellers'] = [];
       await withTx(sb.deps.pool, async (tx) => {
@@ -961,6 +1186,12 @@ describe('checkout validation', () => {
     expect(admissionRetryDelay(2, now, giveUp)).toBe(60_000);
     expect(admissionRetryDelay(10, now, giveUp)).toBe(300_000);
     expect(admissionRetryDelay(10, new Date('2026-12-07T15:29:45Z'), giveUp)).toBe(15_000);
+  });
+
+  it('keeps a bounded recovery delay after the deadline instead of a near-zero retry loop', () => {
+    const giveUp = new Date('2026-12-07T15:30:00Z');
+    expect(admissionRetryDelay(1, giveUp, giveUp)).toBe(30_000);
+    expect(admissionRetryDelay(64, giveUp, giveUp)).toBe(300_000);
   });
 
   it('returns a late acquisition to the pool when its wait times out', async () => {

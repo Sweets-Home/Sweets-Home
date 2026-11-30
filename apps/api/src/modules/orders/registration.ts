@@ -29,6 +29,7 @@ interface Candidate {
   suppliedDigest: string;
   offer?: OfferRow;
   rejection?: 'offer_not_found' | 'offer_digest_mismatch' | 'duplicate_maker';
+  rejectedGroupDigest?: string;
 }
 export interface RegisteredCheckout {
   receipt: IntentView;
@@ -65,25 +66,39 @@ async function ownedCandidates(tx: Tx, customerId: string, input: SubmitInput): 
     [[...seen], customerId, input.marketId],
   );
   const offers = new Map(rows.map((row) => [row.id, row]));
-  const makerCounts = new Map<string, number>();
-  for (const row of rows) makerCounts.set(row.makerId, (makerCounts.get(row.makerId) ?? 0) + 1);
-  return input.offers.map(({ offerId, digest: suppliedDigest }) => {
+  const groups = new Map<string, Candidate[]>();
+  const candidates: Candidate[] = [];
+  for (const { offerId, digest: suppliedDigest } of input.offers) {
     const offer = offers.get(offerId);
     const candidate: Candidate = { chosenId: offerId, suppliedDigest, offer };
-    if (!offer) candidate.rejection = 'offer_not_found';
-    else if (offer.digest !== suppliedDigest) candidate.rejection = 'offer_digest_mismatch';
-    else if ((makerCounts.get(offer.makerId) ?? 0) > 1) candidate.rejection = 'duplicate_maker';
-    return candidate;
-  });
+    if (!offer) {
+      candidates.push({ ...candidate, rejection: 'offer_not_found' });
+      continue;
+    }
+    if (offer.digest !== suppliedDigest) candidate.rejection = 'offer_digest_mismatch';
+    const group = groups.get(offer.makerId);
+    if (group) group.push(candidate);
+    else groups.set(offer.makerId, [candidate]);
+  }
+  for (const group of groups.values()) {
+    if (group.length === 1) {
+      candidates.push(group[0]);
+      continue;
+    }
+    group.sort((a, b) => a.chosenId < b.chosenId ? -1 : 1);
+    candidates.push({ ...group[0], rejection: 'duplicate_maker',
+      rejectedGroupDigest: digest(group.map(({ chosenId, suppliedDigest }) => ({ chosenId, suppliedDigest }))) });
+  }
+  return candidates;
 }
 
 function material(candidates: Candidate[]) {
-  // A known server offer still describes a rejected portion's cart. An unknown/foreign offer supplies no identity.
-  const offers = candidates.flatMap(({ offer }) => offer ? [offer] : []);
+  // An ambiguous duplicate group has no authoritative quantity, and an unknown offer has no owned terms.
+  const offers = candidates.flatMap(({ offer, rejection }) => offer && rejection !== 'duplicate_maker' ? [offer] : []);
   const version = basketDigest(offers.map((offer) => offer.terms));
   const contents = basketContentsDigest(offers.map((offer) => offer.terms));
   const terms = candidates.map((c) => c.rejection
-    ? `${c.rejection}:${c.chosenId}:${c.suppliedDigest}`
+    ? `${c.rejection}:${c.rejectedGroupDigest ?? `${c.chosenId}:${c.suppliedDigest}`}`
     : c.offer!.digest).sort();
   return { version, contents, terms, offers };
 }
@@ -103,7 +118,7 @@ async function activeFamily(tx: Tx, customerId: string, marketId: string, conten
      WHERE pc.customer_id = $1 AND pc.market_id = $2 AND pc.basket_contents_digest = $3 AND pc.generation <= $4
        AND (s.created_at > $5 OR EXISTS (
          SELECT 1 FROM checkout_children c LEFT JOIN seller_orders o ON o.id = c.seller_order_id
-         WHERE c.session_id = s.id AND (c.status IN ('pending', 'needs_attention') OR o.status IN ('held', 'maker_pending', 'accepted'))
+         WHERE c.session_id = s.id AND (c.status IN ('pending', 'needs_attention') OR o.status IN ('held', 'maker_pending'))
        )) ORDER BY pc.generation DESC LIMIT 1`,
     [customerId, marketId, contents, generation, addMs(now, -ORDER_POLICY.duplicateWindowMs)],
   );
@@ -180,14 +195,17 @@ export async function registerCheckout({ tx, actor, deps }: TxContext, input: Su
 
   await lockIdentity(tx, `intent:${customerId}:${input.clientIntentId}`);
   const prior = await findIntent(tx, customerId, input.clientIntentId);
-  const paymentMethodRef = await resolveCard(tx, customerId, input.paymentMethodRef);
+  const priorParent = prior?.revisesSessionId ? await loadSession(tx, prior.revisesSessionId) : undefined;
+  const parent = !prior && input.revises ? await revisionParent(tx, customerId, input, candidates) : undefined;
+  const revisionCard = input.revises ? (parent ?? priorParent)?.paymentMethodRef : undefined;
+  const paymentMethodRef = await resolveCard(tx, customerId, input.paymentMethodRef ?? revisionCard);
   const requestDigest = digest({
     marketId: input.marketId, paymentMethodRef, offers: [...input.offers].sort((a, b) => a.offerId < b.offerId ? -1 : 1),
     repeatOf: input.repeatOf, revises: input.revises,
   });
   if (prior) {
     const differences = compareMaterial(prior, current, input.marketId, paymentMethodRef);
-    const priorRevision = prior.revisesSessionId ? (await loadSession(tx, prior.revisesSessionId)).clientIntentId : undefined;
+    const priorRevision = priorParent?.clientIntentId;
     const priorRepeat = prior.repeatOfSessionId ? (await loadSession(tx, prior.repeatOfSessionId)).clientIntentId : undefined;
     if (input.repeatOf !== priorRepeat || input.revises?.clientIntentId !== priorRevision
       || (input.revises?.makerId ?? null) !== prior.revisesMakerId || (input.revises?.offerDigest ?? null) !== prior.revisesOfferDigest) {
@@ -204,7 +222,6 @@ export async function registerCheckout({ tx, actor, deps }: TxContext, input: Su
     if (!repeat || repeat.marketId !== input.marketId) throw err.notFound('intent_not_found');
     if (repeat.basketContentsDigest !== current.contents || !current.offers.length) throw err.conflict('checkout_repeat_mismatch');
   }
-  const parent = input.revises ? await revisionParent(tx, customerId, input, candidates) : undefined;
   if (parent && input.revises) {
     const { rows } = await tx.query<SessionRow>(
       `SELECT ${SESSION_COLUMNS} FROM checkout_sessions s
@@ -218,6 +235,11 @@ export async function registerCheckout({ tx, actor, deps }: TxContext, input: Su
         differs: await detailedDifferences(tx, successor, differences, current), purchase: await intentView(tx, successor),
       });
       return existingReceipt(tx, successor, { claimedBy: successor.clientIntentId });
+    }
+    if (paymentMethodRef !== parent.paymentMethodRef) {
+      throw err.conflict('checkout_revision_payment_method_changed', {
+        clientIntentId: parent.clientIntentId, differs: ['payment_method'],
+      });
     }
   }
 
@@ -264,7 +286,8 @@ export async function registerCheckout({ tx, actor, deps }: TxContext, input: Su
     const { rows: children } = await tx.query<{ id: string }>(
       `INSERT INTO checkout_children (session_id, child_key, maker_id, offer_id, status, outcome, created_at, decided_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-      [sessionId, `${customerId}:${input.clientIntentId}:${candidate.chosenId}`, candidate.offer?.makerId ?? null, candidate.offer?.id ?? null,
+      [sessionId, `${customerId}:${input.clientIntentId}:${candidate.chosenId}`, candidate.offer?.makerId ?? null,
+        candidate.rejection === 'duplicate_maker' ? null : candidate.offer?.id ?? null,
         candidate.rejection ? 'rejected' : 'pending', candidate.rejection ? JSON.stringify({ code: candidate.rejection }) : null,
         now, candidate.rejection ? now : null],
     );
