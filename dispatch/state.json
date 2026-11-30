@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:19:00.890Z",
+  "updatedAt": "2026-11-30T14:19:06.127Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -122,13 +122,13 @@
       "ownerToken": "rami-w1l3-mx3cpjj4",
       "repository": "Sweets-Home/Sweets-Home",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto6-mx3ceibk",
       "requestedModel": "gpt-6.2-sol",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:18:08.497Z"
+      "observedAt": "2026-11-30T14:19:06.127Z"
     }
   ],
   "releases": [
