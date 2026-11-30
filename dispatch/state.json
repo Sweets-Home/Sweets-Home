@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:16:20.239Z",
+  "updatedAt": "2026-11-30T10:16:39.919Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -106,15 +106,15 @@
       "employeeId": "qa",
       "task": "Independent exact-revision W1 checkout recovery repair review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w1_review",
       "parentReservationId": "atlas-continuation-mx323jv1",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:16:16.488Z",
+      "observedAt": "2026-11-30T10:16:39.919Z",
       "evidence": "P1 launch gate; review caller aliasing, duplicate purchase and authenticated receipt lookup. Separate from author; original reviewer requires re-admission."
     }
   ],
