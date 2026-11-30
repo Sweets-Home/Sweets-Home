@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   ApiError, checkRecentDuplicate, clearCartIfVersion, createApiClient, getOrCreateCart, memoryCheckoutStore, mergeIntents,
-  purchaseIntentId, purchaseState, randomId, replaceCartLines, resumePendingCheckout, revisionOf, startRepeatPurchase,
+  pollCheckoutReceipt, purchaseIntentId, purchaseState, randomId, replaceCartLines, resumePendingCheckout, revisionOf, startRepeatPurchase,
   submitCheckoutOnce, type ApiClient, type CheckoutCart, type CheckoutRequest, type Offer, type PendingCheckout,
 } from '../src';
 import { fixtureIntent, fixtureMixed, fixtureMixedPreview, fixtureOffer, fixtureProcessing } from '../src/fixtures';
@@ -100,6 +100,64 @@ describe('checkout recovery', () => {
     expect(checkout.mock.calls[0][0]).not.toHaveProperty('repeatOf');
     expect(await pending()).toBeNull();
     expect(await purchaseState(store, personId, draft)).toBe('sent');
+  });
+
+  it('polls an initial recovery receipt whose authoritative GET omitted the lookup, without a second POST', async () => {
+    const { store, draft, input, pending } = await setupCart();
+    const clientIntentId = purchaseIntentId(personId, draft);
+    const lookup = `/v1/checkout-intents/${clientIntentId}`;
+    let submitted: CheckoutRequest;
+    let lookups = 0;
+    const fetchImpl = vi.fn<typeof fetch>(async (_url, options) => {
+      if (options?.method === 'POST') {
+        submitted = JSON.parse(options.body as string);
+        throw new TypeError('checkout reply lost');
+      }
+      const { lookup: _lookup, ...view } = answer(submitted);
+      lookups++;
+      const result = lookups === 1
+        ? { ...view, status: 'processing', orders: [], pendingMakers: ['a'] }
+        : view;
+      return new Response(JSON.stringify(result), { status: 200 });
+    });
+    const client = createApiClient({ baseUrl: 'https://api.test', getToken: () => 'token', fetchImpl });
+
+    await expect(submitCheckoutOnce(client, store, input, () => 'original-key')).rejects.toMatchObject({ code: 'network_error' });
+    expect(await resumePendingCheckout(client, store, personId)).toMatchObject({
+      disposition: 'own', result: { clientIntentId, status: 'processing' },
+    });
+    expect(await pending()).toBeNull();
+
+    const cached = await submitCheckoutOnce(client, store, input);
+    expect(cached).toMatchObject({ alreadySent: true, result: { status: 'processing' } });
+    const terminal = await pollCheckoutReceipt(client, cached.result);
+    expect(cached.result.lookup).toBe(lookup);
+    expect(terminal).toMatchObject({ clientIntentId, status: 'complete', orders: [{ makerId: 'a' }] });
+    expect(fetchImpl.mock.calls.map(([url, options]) => [url, options?.method])).toEqual([
+      ['https://api.test/v1/checkouts', 'POST'],
+      [`https://api.test${lookup}`, 'GET'],
+      [`https://api.test${lookup}`, 'GET'],
+    ]);
+  });
+
+  it.each(['', '/health', '//other.test/intent'])('keeps an explicit invalid recovery lookup %j for the polling guard', async (lookup) => {
+    const { store, draft, input } = await setupCart();
+    const checkout = vi.fn(async () => { throw new ApiError(0, 'network_error'); });
+    const processing = fixtureProcessing({
+      clientIntentId: purchaseIntentId(personId, draft), lookup,
+      basketDigest: fixtureIntent().basketDigest, orders: [], pendingMakers: ['a'], rejected: [],
+    });
+    const client = { checkout, intent: vi.fn(async () => processing) };
+    const fetchImpl = vi.fn<typeof fetch>();
+    const getToken = vi.fn(() => 'token');
+    const pollClient = createApiClient({ baseUrl: 'https://api.test', getToken, fetchImpl });
+
+    await expect(submitCheckoutOnce(client, store, input)).rejects.toMatchObject({ code: 'network_error' });
+    const recovered = await resumePendingCheckout(client, store, personId);
+    expect(recovered?.result.lookup).toBe(lookup);
+    await expect(pollCheckoutReceipt(pollClient, recovered!.result)).rejects.toMatchObject({ code: 'invalid_checkout_lookup' });
+    expect(getToken).not.toHaveBeenCalled();
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it.each([

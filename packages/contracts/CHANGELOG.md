@@ -13,3 +13,5 @@
 
 - Bind checkout results, rejections and follow-up receipts to the purchase and its observable material. A same-intent recovery lookup that confirms another basket or card records an `intent_body_changed` conflict for customer result screens.
 - Keep an admitted maker's order and charge visible when a separate offer for that maker was rejected during registration. A later revision can still select a fresh offer for its own maker.
+
+- After a lost checkout reply, the basket's recovery flow can poll the original intent when the first processing lookup omits its polling path. Explicit invalid paths still fail before a request is sent.

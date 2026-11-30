@@ -173,7 +173,11 @@ async function finish(client: CheckoutClient, store: PendingCheckoutStore, perso
     await persistConflict(store, personId, attempt, conflict);
     throw conflict;
   }
-  return settle(store, personId, attempt, result);
+  // The intent GET may omit a lookup path that the checkout POST includes in its receipt.
+  const receipt = result.status === 'processing' && result.lookup === undefined
+    ? { ...result, lookup: `/v1/checkout-intents/${encodeURIComponent(body.clientIntentId)}` }
+    : result;
+  return settle(store, personId, attempt, receipt);
 }
 
 function assertEquivalent(body: CheckoutRequest, attempt: PendingCheckout, purchase?: CheckoutResult): void {
