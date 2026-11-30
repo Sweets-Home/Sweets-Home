@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:47:43.328Z",
+  "updatedAt": "2026-11-30T16:47:53.807Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -82,7 +82,7 @@
     {
       "repository": "Sweets-Home/Sweets-Home",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "requestedModel": "gpt-6.2-sol",
@@ -119,7 +119,7 @@
       "employeeId": "qa",
       "task": "Independent ordinary client compatibility, existing regressions and fixture browser QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
