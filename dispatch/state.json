@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:35:04.871Z",
+  "updatedAt": "2026-11-30T10:35:08.419Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -93,6 +93,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:35:04.871Z",
       "evidence": "P0 F1 blocks L3/server launch plan; CTO4 exact independent policy/concrete QA and both saved prompt gates integrated. Separate counted replacement slot; no old-branch or root/shared writes, external calls/keys, merges, production or sweeping. Independent Lina accepted exact published admission and launch eligibility. Isolated checkout matches all142 shared remote blob/mode/types; only compiled docs/Online-Cook-Portal-Implementation-Plans.pdf omitted, with authoritative Markdown plans and specification PDF exact."
+    },
+    {
+      "id": "lina-w1-final-mx34t865",
+      "ownerToken": "lina-w1-final-mx34t865",
+      "ticketId": "Q2-W1",
+      "employeeId": "qa",
+      "task": "Independent W1 epoch-2 material purchase binding and outcome review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:35:08.419Z",
+      "evidence": "P1 G2 launch prerequisite; new exacthead27d7d901/currentbase1d7c1436,70 contracttests, combined R1/W2 lock. Fresh independent checkout/concurrency/recovery QA after prior rejections; earlier tokens surrendered."
     }
   ],
   "releases": [
