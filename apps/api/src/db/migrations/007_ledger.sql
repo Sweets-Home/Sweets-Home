@@ -155,6 +155,13 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'maker adjustment journal must belong to the same order and currency';
   END IF;
+  -- An orderless link cannot borrow the journal evidence of a different maker.
+  IF NEW.journal_id IS NOT NULL AND NEW.seller_order_id IS NULL AND NOT EXISTS (
+    SELECT 1 FROM postings p WHERE p.journal_id = NEW.journal_id
+      AND p.account = 'liability:maker_payable' AND p.owner_id = NEW.maker_id
+  ) THEN
+    RAISE EXCEPTION 'orderless adjustment journal must include a payable posting for this maker';
+  END IF;
   RETURN NEW;
 END $$;
 

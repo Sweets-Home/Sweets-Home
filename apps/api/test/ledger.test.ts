@@ -2,7 +2,7 @@ import { Statement } from '@sah/contracts';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { withTx, type Tx } from '../src/db/pool';
-import { ACCOUNTS, accountBalance, postJournal } from '../src/modules/ledger/journals';
+import { ACCOUNTS, accountBalance, postJournal, type PostingInput } from '../src/modules/ledger/journals';
 import {
   postCaptureJournal, postProcessingFee, postRefundSettlement, postReturnableCaptureJournal,
 } from '../src/modules/ledger/postings';
@@ -16,7 +16,7 @@ const { people: P } = SANDBOX_IDS;
 const { makers: M, versions: V } = CATALOG_IDS;
 const start = new Date('2026-12-07T15:00:00.000Z');
 const pair = (amountMinor: number) => [{ account: 'test:debit', amountMinor }, { account: 'test:credit', amountMinor: -amountMinor }];
-const entry = (economicEventKey: string, postings = pair(5)) => ({
+const entry = (economicEventKey: string, postings: PostingInput[] = pair(5)) => ({
   economicEventKey, kind: 'test', sellerOrderId: null, currency: 'USD', postings, now: start,
 });
 
@@ -156,6 +156,58 @@ describe('ledger with owned PostgreSQL', () => {
       .rejects.toThrow(/order/i);
     await expect(transact((tx) => createPendingPayable(tx, { order: { ...order, makerPayableMinor: 1 }, now: start })))
       .rejects.toThrow(/order/i);
+  });
+
+  it('links orderless maker adjustments only to their own journal posting', async () => {
+    const adjustment = (tx: Tx, key: string, makerId: string, journalId: string | null, amountMinor: number, orderId: string | null = null) =>
+      tx.query(`INSERT INTO maker_adjustments (adjustment_key, maker_id, seller_order_id, currency, amount_minor, reason, journal_id, created_at)
+        VALUES ($1, $2, $3, 'USD', $4, 'fixture adjustment', $5, $6)`, [key, makerId, orderId, amountMinor, journalId, start]);
+    const statement = async (personId: string) => {
+      const res = await api(sb, personId, 'GET', '/v1/maker/statement');
+      expect(res.status).toBe(200);
+      return Statement.parse(res.body);
+    };
+
+    const { journalId } = await transact(async (tx) => {
+      const journal = await postJournal(tx, entry('orderless-maker-a', [
+        { account: ACCOUNTS.processorClearing, amountMinor: 80 },
+        { account: ACCOUNTS.makerPayable, ownerId: M.a, amountMinor: -80 },
+        { account: 'test:other-owner', ownerId: M.b, amountMinor: 1 },
+        { account: 'test:offset', amountMinor: -1 },
+      ]));
+      await adjustment(tx, 'orderless-adjustment-a', M.a, journal.journalId, 80);
+      return journal;
+    });
+    const beforeB = await statement(P.makerB);
+    expect(beforeB).toMatchObject({ adjustments: [], totals: { adjustmentsMinor: 0, ledgerOwedToMakerMinor: 0 } });
+    await expect(transact((tx) => adjustment(tx, 'wrong-maker', M.b, journalId, 80))).rejects.toThrow(/journal.*maker/i);
+    expect(await statement(P.makerB)).toEqual(beforeB);
+    expect(await statement(P.makerA)).toMatchObject({
+      adjustments: [{ sellerOrderId: null, amountMinor: 80 }],
+      totals: { adjustmentsMinor: 80, ledgerOwedToMakerMinor: 80 },
+    });
+
+    const shared = await post(entry('orderless-shared-journal', [
+      { account: ACCOUNTS.processorClearing, amountMinor: 60 },
+      { account: ACCOUNTS.makerPayable, ownerId: M.a, amountMinor: -25 },
+      { account: ACCOUNTS.makerPayable, ownerId: M.b, amountMinor: -35 },
+    ]));
+    await transact(async (tx) => {
+      await adjustment(tx, 'shared-adjustment-a', M.a, shared.journalId, 25);
+      await adjustment(tx, 'shared-adjustment-b', M.b, shared.journalId, 35);
+      const linked = await postJournal(tx, { ...entry('order-linked-adjustment', [
+        { account: ACCOUNTS.makerPayable, ownerId: M.a, amountMinor: 5 },
+        { account: ACCOUNTS.makerCostRecovery, amountMinor: -5 },
+      ]), sellerOrderId: order.id });
+      await adjustment(tx, 'order-linked-adjustment', M.a, linked.journalId, -5, order.id);
+      await adjustment(tx, 'standalone-adjustment', M.a, null, 0);
+    });
+    expect(await statement(P.makerB)).toMatchObject({
+      adjustments: [{ sellerOrderId: null, amountMinor: 35 }],
+      totals: { adjustmentsMinor: 35, ledgerOwedToMakerMinor: 35 },
+    });
+    expect((await statement(P.makerA)).totals).toMatchObject({ adjustmentsMinor: 100, ledgerOwedToMakerMinor: 100 });
+    expect(await post(entry('orderless-zero-event', pair(0)))).toMatchObject({ created: true });
   });
 
   it('earns a pending payable once, binds eligibility to the handoff, and keeps the statement private', async () => {
