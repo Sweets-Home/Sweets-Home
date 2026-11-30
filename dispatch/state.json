@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:54:24.992Z",
+  "updatedAt": "2026-11-30T11:55:44.498Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,6 +77,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
+    },
+    {
+      "id": "rami-w4-mx37ove6",
+      "ownerToken": "rami-w4-mx37ove6",
+      "ticketId": "W4",
+      "branch": "cx4/W4-web-journeys",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W4 Next.js customer and maker pages against integrated shared fixtures and consent flow",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "docs/delivery/handoffs/W4.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:55:44.498Z",
+      "evidence": "P1 customer/cook launch UI after integrated W1/W2/W3. Existing qualified Rami CX-4 scope; duplicate checkout, explicit consent, buyer isolation and durable browser recovery require xhigh inherited requested settings. Fixtures first while L3 human signoff and O4 server remain blocked. Atlas alone owns root lock/DL25. Independent QA held available; source and integrated acceptance remain distinct."
     }
   ],
   "releases": [
@@ -1181,6 +1204,14 @@
       "branch": "cl1/M1-expo-shell",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "W4": {
+      "epoch": 1,
+      "reservationId": "rami-w4-mx37ove6",
+      "ownerToken": "rami-w4-mx37ove6",
+      "branch": "cx4/W4-web-journeys",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
