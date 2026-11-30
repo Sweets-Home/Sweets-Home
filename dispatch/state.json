@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:16:39.919Z",
+  "updatedAt": "2026-11-30T10:18:54.673Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -116,6 +116,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:16:39.919Z",
       "evidence": "P1 launch gate; review caller aliasing, duplicate purchase and authenticated receipt lookup. Separate from author; original reviewer requires re-admission."
+    },
+    {
+      "id": "rami-w1-binding-mx348cuj",
+      "ownerToken": "rami-w1-binding-mx348cuj",
+      "ticketId": "W1",
+      "branch": "cx4/W1-contract",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W1 repair material identity binding and preserved registration outcomes",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:18:54.673Z",
+      "evidence": "Independent new adjacent semantic reproductions after original four repair groups: mismatched material claims, recovered same-ID different-card results, unsanitized conflict purchase and same-maker registration rejection masking actual charge. Original owner positively submitted/surrendered; bounded additional repair, then fresh independent review. Apply AGENTS two-strike per defect."
     }
   ],
   "releases": [
@@ -470,12 +494,12 @@
   ],
   "ticketOwners": {
     "W1": {
-      "epoch": 1,
-      "reservationId": "rami-w1-fix-mx33c7cu",
-      "ownerToken": "rami-w1-fix-mx33c7cu",
+      "epoch": 2,
+      "reservationId": "rami-w1-binding-mx348cuj",
+      "ownerToken": "rami-w1-binding-mx348cuj",
       "branch": "cx4/W1-contract",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "R1": {
       "epoch": 1,
