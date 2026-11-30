@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:13:37.863Z",
+  "updatedAt": "2026-11-30T16:13:44.153Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,6 +95,46 @@
         "docs/delivery/handoffs/W8-C1.md"
       ],
       "evidence": "P0 duplicate-purchase client prerequisite in existingR4-A6/W8, notnewproductscope. QualifiedcanonicalCX4Rami priorW1O3/preflight scopescleanlyclosed. CurrentintegratedCX4 CTO7section explicitly permits separatelyscoped fixture-onlyprecursors withoutcompletingW8. O1CsharedbasketContentsDigest accepted/mergedb684; currentrequiredmainchecks pass. Narrow scope here is exact separate assignment beforelaunch; no temporarycrosslane/pathownershipchange. Use additive optional canonicalbasketContentsDigest64hex inpurchaseviews and optionalexpectedlogicalmetadata computedONLYfromreviewedoffers/persistedOUTSIDEPOSTbody. Retainbodyversiondigest/identity/card/revision/legacyrecord checks. Allthree typedpurchase_in_progress409validators agree onbounded logicalmatch onlyfornonemptyvalidexpected/canonicalsamecontents+samemarket+distinctintent+materialversiondifference/termsconflict; neverfallbackonsuccess/claimedBy/generic409 orinvalid/tamperedmetadata. Keeprevisionparent/makersemantics, stale-cart/terminalreceipt/poll/namespace/consent/storeproofs; noOpscontractspeculationbeforeactualserverexamples. MandatoryCHANGELOG forschema/fixture changes, fullold140plusnewnegatives/storage/wire/body/fallback tests and meaningfulpersistentbrowserproof usingexistingincludedruntime, CI/separateQA. WholeW8/liveAPI/A-casesremainpendingafterO4. No app/API/helpers/domain/root/manifests/deps edits. Originalactuallyappliedgpt-6.2-sol/xhigh inheritedfromclosedread-onlypreflightnative nowfreshsourceadmission; runtimeunavailable. Actual existing native followup returned once under new source admission after own read-only preflight surrender; originally applied gpt-6.2-sol/xhigh inherited, runtime-confirmed values unavailable."
+    },
+    {
+      "id": "atlas-cto8-mx3gwnqh",
+      "ownerToken": "atlas-cto8-mx3gwnqh",
+      "ticketId": "CTO8",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/CTO8-checkout-delivery",
+      "employeeId": "lead",
+      "task": "Continue real checkout/client completions and reconcile accepted prerequisites with narrow fixture scope",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "AGENTS.md",
+        "docs/delivery/cto.md",
+        "docs/delivery/dispatch-admission.md",
+        "docs/delivery/merge-policy.md",
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/handoffs/CTO8.md",
+        "docs/delivery/agents/CX-1-lead-platform.md",
+        "docs/delivery/agents/CX-2-orders.md",
+        "docs/delivery/agents/CX-3-payments-finance.md",
+        "docs/delivery/agents/CX-4-web-contract.md",
+        "docs/delivery/agents/CX-5-platform-runtime.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md",
+        "docs/decision-log.md",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.base.json",
+        "apps/api/package.json",
+        ".github/workflows/ci.yml"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T16:13:44.153Z",
+      "evidence": "Same positively continuous native /root; prior completed/merged CTO7 docs scope explicitly surrendered. Fresh current mainb684d543 policies/exactadmin preflight shows zero othercoordinators, existing O4/W8-C1 source reservations and unknownlegacy held. This is one shared workflow and no executor/independentdispatcher restart. Self settings inherited/unavailable, never claimed applied. Scope records actual O1C/W1-O3 integration and separately scoped canonical CX4 fixture precursor while whole W8 remains O4-gated; no new product policy, money/grants/production or purchases. Parent closeout doesnot end child reservations; R1 preserves their originalparent/history. Lower7countedcap."
     }
   ],
   "releases": [
