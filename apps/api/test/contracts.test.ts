@@ -1,8 +1,13 @@
-import { Health, Market, Me, Personas, Session } from '@sah/contracts';
+import { randomUUID } from 'node:crypto';
+import { Discovery, Health, Market, Me, Personas, PublicListing, Session } from '@sah/contracts';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config';
+import { withTx } from '../src/db/pool';
+import { reserveStock } from '../src/modules/inventory/stock';
+import { api } from '../src/sandbox/driver';
+import { CATALOG_IDS, PRIVATE_PICKUP_MARKER, STOCK_IDS } from '../src/sandbox/seed';
 import { buildServer } from '../src/server';
-import { freshSandbox } from './helpers/sandbox';
+import { freshSandbox, freshWorld } from './helpers/sandbox';
 
 describe('API responses match the shared client contracts', () => {
   it('serves the documented health response from the real API', async () => {
@@ -64,7 +69,63 @@ describe('API responses match the shared client contracts', () => {
       await sb.app.close();
     }
   });
-  it.todo('O2/O3: parse public listing and discovery with current availability and allergens');
+
+  it('O2/O3: parses public listing and discovery with current availability and allergens', async () => {
+    const { sb, ids: { markets, people } } = await freshWorld();
+    const listingId = CATALOG_IDS.listings.brownies;
+    const listingUrl = `/v1/listings/${listingId}`;
+    const pilotUrl = `/v1/discovery?marketId=${markets.pilot}`;
+    try {
+      const initial = await sb.app.inject({ method: 'GET', url: listingUrl });
+      expect(initial.statusCode).toBe(200);
+      const published = PublicListing.parse(initial.json());
+      expect(published).toMatchObject({
+        listingId, versionId: CATALOG_IDS.versions.brownies, title: 'Brownie tray', available: 1,
+        currency: 'USD', allergensDeclared: ['wheat', 'milk', 'egg'], crossContact: ['sesame'],
+        maker: { id: CATALOG_IDS.makers.a, publicName: 'Maker A Sweets (sandbox)', locality: 'Perry Hall, MD' },
+      });
+
+      const draft = await api(sb, people.makerA, 'PUT', listingUrl, {
+        title: 'Unpublished brownie draft', allergensDeclared: ['wheat', 'milk', 'egg', 'soy'],
+      });
+      expect(draft.status).toBe(200);
+      expect(draft.body).toMatchObject({ listingId, version: 2 });
+
+      const sellerOrderId = randomUUID();
+      await withTx(sb.deps.pool, (tx) => reserveStock(tx, {
+        sellerOrderId, items: [{ stockItemId: STOCK_IDS.brownies, quantity: 1 }], now: sb.clock.now(),
+      }));
+
+      const detail = await sb.app.inject({ method: 'GET', url: listingUrl });
+      expect(detail.statusCode).toBe(200);
+      const rawDetail = detail.json();
+      const listing = PublicListing.parse(rawDetail);
+      expect(listing).toEqual({ ...published, available: 0 });
+      expect(rawDetail).toEqual(listing);
+
+      const pilot = await sb.app.inject({ method: 'GET', url: pilotUrl });
+      expect(pilot.statusCode).toBe(200);
+      const rawDiscovery = pilot.json();
+      const discovery = Discovery.parse(rawDiscovery);
+      expect(discovery.market).toMatchObject({ id: markets.pilot, currency: 'USD', checkoutEnabled: true });
+      expect(discovery.listings.find((entry) => entry.listingId === listingId)).toEqual(listing);
+      expect(discovery.listings).toContainEqual(expect.objectContaining({ listingId: CATALOG_IDS.listings.maamoul, available: 5 }));
+      expect(rawDiscovery).toEqual(discovery);
+      for (const response of [detail, pilot]) {
+        expect(response.body).not.toContain(PRIVATE_PICKUP_MARKER);
+        expect(response.body).not.toContain(sellerOrderId);
+      }
+
+      const london = await sb.app.inject({ method: 'GET', url: `/v1/discovery?marketId=${markets.london}` });
+      expect(london.statusCode).toBe(200);
+      expect(Discovery.parse(london.json())).toMatchObject({
+        market: { id: markets.london, currency: 'GBP', checkoutEnabled: false }, listings: [],
+      });
+    } finally {
+      await sb.app.close();
+    }
+  });
+
   it.todo('O4: parse payment setup, preview, processing lookup, complete and rejected responses, and recent intent history');
   it.todo('O4: recover a checkout after its reply is lost with two trays in stock, proving exactly one order and one reservation');
   it.todo('O4: use two independent previews of the same cart, proving equivalent terms replay and a different card reports intent_body_changed');
