@@ -6,6 +6,10 @@ Claude runs this lane in the Claude desktop app. It has two jobs that never revi
 
 The founder requested active workers using only the included ChatGPT allowance. Atlas assigns Lina a native Work session for Q1, limited to `docs/delivery/qa/expectations.md` and `docs/delivery/handoffs/Q1.md`, using the actual specification and binding acceptance register. This does not claim a Claude process, execute a mobile app, or pass A01-A12. Another independent reviewer accepts Lina's Q1 changes; she never accepts her own work. Existing mobile ownership and all other acceptance gates remain unchanged.
 
+## CTO5 native mobile assignment
+
+W1 gate G2 and W2 are integrated. Atlas assigns Noor the M1 Expo shell in a native Work session under the same Plan 02 Task 4 contract, exclusively `apps/mobile/` and `docs/delivery/handoffs/M1.md`. This uses the actual available included executor; it does not claim a Claude process or device test. Rami's concurrent W3 assignment owns shared contracts, so Noor only consumes their currently integrated exports and never edits that package. Root manifests/locks and `docs/decision-log.md` DL-25 remain Atlas's exclusive integration work. Request those changes in the M1 handoff. Noor declares mobile package-local dependencies, verifies a supported stable Expo SDK from current official guidance and generated package metadata, and records exact selected versions for Atlas. Independent QA remains separate. Synthetic persona access is sandbox-only; no production auth or keys are enabled. Arabic remains draft pending bilingual approval before live use. Device execution and acceptance stay pending until actually observed.
+
 ## Your paths
 
 - `apps/mobile/`
