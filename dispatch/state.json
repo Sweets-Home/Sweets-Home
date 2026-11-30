@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:20:50.522Z",
+  "updatedAt": "2026-11-30T10:21:50.568Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -80,24 +80,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T09:33:40.998Z",
       "evidence": "Independent read-only review required before integration; includes code and coordinator recovery policy. Counts toward engineering ceiling despite assurance department."
-    },
-    {
-      "id": "omar-w2-review-mx34346v",
-      "ownerToken": "omar-w2-review-mx34346v",
-      "ticketId": "Q2-W2",
-      "employeeId": "orders",
-      "task": "Independent W2 EN/AR catalog, exact formatting and bidi review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/omar_w2_review",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:15:37.917Z",
-      "evidence": "P1 shared client dependency; cross-runtime currency/date/bidi boundaries require independent high reasoning. Reviewer did not author W2."
     },
     {
       "id": "rami-w1-binding-mx348cuj",
@@ -494,6 +476,28 @@
       "releasedAt": "2026-11-30T10:20:45.346Z",
       "releaseReason": "Observed FINAL_ANSWER and explicit clean read-only surrender; changes required on PR14 head6c44a962.",
       "releaseEvidence": "Earlier repairs passed but new material identity, nested purchase and same-maker charge/revision ordering blockers; no further work on this token."
+    },
+    {
+      "id": "omar-w2-review-mx34346v",
+      "ownerToken": "omar-w2-review-mx34346v",
+      "ticketId": "Q2-W2",
+      "employeeId": "orders",
+      "task": "Independent W2 EN/AR catalog, exact formatting and bidi review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/omar_w2_review",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:15:37.917Z",
+      "evidence": "P1 shared client dependency; cross-runtime currency/date/bidi boundaries require independent high reasoning. Reviewer did not author W2.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T10:21:50.568Z",
+      "releaseReason": "Observed independent accepted verdict and explicit clean surrender from /root/omar_w2_review.",
+      "releaseEvidence": "PR16 exact7b77a1d2/base3ea85af; source, independent probes and both CI successful. No product acceptance."
     }
   ],
   "ticketOwners": {
