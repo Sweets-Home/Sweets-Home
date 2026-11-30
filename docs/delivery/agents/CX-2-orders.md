@@ -12,6 +12,10 @@ You own the business rules for money and dates, makers and listings, ready stock
 
 Edits outside your folders that the plan lists, which you make and the owner reviews: in O4, `apps/api/src/modules/payments/routes.ts` (payment-method setup; CX-3 owns this file afterwards). In the other direction, CX-3 will make small plan-listed edits to `modules/orders/` in Tasks 11, 12 and 14; review them.
 
+## Current O1 staffing delegation
+
+Atlas explicitly assigns O1 to Kareem for this wave. Kareem is the exclusive writer of `packages/domain/` and `docs/delivery/handoffs/O1.md` until O1 is integrated or the CTO records reassignment. This is a temporary CX-2 assignment with the same plan and acceptance criteria; Omar or another Orders worker must not edit those paths concurrently. No O2–O6, payment execution or permission-granting implementation is delegated. The plan's `apps/api/package.json` dependency change and root lockfile regeneration remain CX-1 integration requests in the O1 handoff. The package itself may declare its own development dependencies.
+
 ## Tickets, in order
 
 | Ticket | Plan | Start prompt |
