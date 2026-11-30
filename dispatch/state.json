@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T03:11:28.190Z",
+  "updatedAt": "2026-11-30T03:13:00.267Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -26,33 +26,6 @@
       "evidence": "https://github.com/Sweets-Home/Sweets-Home/tree/cx3/F1-provider-fake",
       "reason": "Imported nonterminal report; liveness and scope require positive reconciliation before replacement.",
       "role": "implementer"
-    },
-    {
-      "id": "cto3-policy-coordinator-mx2olnt0",
-      "ownerToken": "cto3-policy-coordinator-mx2olnt0",
-      "employeeId": "lead",
-      "task": "CTO3 founder-requested policy migration",
-      "status": "running",
-      "sessionId": "/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "AGENTS.md",
-        "docs/delivery/cto.md",
-        "docs/delivery/dispatch-admission.md",
-        "docs/delivery/README.md",
-        "docs/delivery/board.md",
-        "docs/delivery/merge-queue.md",
-        "docs/delivery/codex-walkthrough.md",
-        "docs/delivery/handoffs/CTO3.md"
-      ],
-      "legacy": false,
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T03:01:20.964Z",
-      "evidence": "Current founder-requested foreground policy session; admitted during one-time migration, not a duplicate implementation dispatch.",
-      "role": "policy_editor"
     }
   ],
   "releases": [
@@ -122,6 +95,36 @@
       "releasedAt": "2026-11-30T03:11:28.190Z",
       "releaseReason": "Observed reviewer FINAL_ANSWER: accepted PR11 and explicitly surrendered; no further reviewer work.",
       "releaseEvidence": "https://github.com/Sweets-Home/Sweets-Home/pull/11#pullrequestreview-6106456769"
+    },
+    {
+      "id": "cto3-policy-coordinator-mx2olnt0",
+      "ownerToken": "cto3-policy-coordinator-mx2olnt0",
+      "employeeId": "lead",
+      "task": "CTO3 founder-requested policy migration",
+      "status": "released",
+      "sessionId": "/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "AGENTS.md",
+        "docs/delivery/cto.md",
+        "docs/delivery/dispatch-admission.md",
+        "docs/delivery/README.md",
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/codex-walkthrough.md",
+        "docs/delivery/handoffs/CTO3.md"
+      ],
+      "legacy": false,
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T03:01:20.964Z",
+      "evidence": "Current founder-requested foreground policy session; admitted during one-time migration, not a duplicate implementation dispatch.",
+      "role": "policy_editor",
+      "releasedAt": "2026-11-30T03:13:00.267Z",
+      "releaseReason": "Clean policy-editor surrender: PR11 merged; accepted tree, office profile and saved automation verified. No further engineering work in this run after surrender.",
+      "releaseEvidence": "https://github.com/Sweets-Home/Sweets-Home/pull/11"
     }
   ]
 }
