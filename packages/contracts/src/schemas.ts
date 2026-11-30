@@ -148,12 +148,23 @@ export const PurchaseInProgress = z.object({
 
 export const IntentList = z.object({ intents: z.array(CheckoutResult), nextCursor: z.string().nullable(), serverNow: iso });
 export const RecentIntents = z.object({ matches: z.array(CheckoutResult), since: iso, serverNow: iso });
+const postedInstant = z.iso.datetime({ offset: true });
+const JournalLine = z.object({
+  journalId: z.string(), kind: z.string(), economicEventKey: z.string(),
+  providerRef: z.string().nullable(), postedAt: postedInstant,
+});
+const MakerPayable = z.object({ status: z.string(), amountMinor: minor, eligibleAt: postedInstant.nullable() });
+const MakerAdjustment = z.object({ amountMinor: minor, reason: z.string(), createdAt: postedInstant });
+
 /** A08: one order's charges, refunds, provider balance transactions, journals and reconciliation runs. */
 export const MoneyTrail = z.object({
-  orderId: z.string(), status: OrderStatus, totalMinor: minor,
+  orderId: z.string(), marketId: z.string().optional(), status: OrderStatus, totalMinor: minor,
   charges: z.array(z.object({ providerObjectId: z.string().nullable(), amountMinor: minor, status: z.string() }).passthrough()),
   refunds: z.array(z.object({ providerRefundId: z.string().nullable(), amountMinor: minor, status: z.string() }).passthrough()),
-  providerTransactions: z.array(z.object({ transactionId: z.string(), kind: z.string(), amountMinor: minor, feeMinor: minor, netMinor: minor }).passthrough()),
+  providerTransactions: z.array(z.object({ transactionId: z.string(), kind: z.string(), amountMinor: minor, feeMinor: minor, netMinor: minor, currency: z.string().optional() }).passthrough()),
+  journals: z.array(JournalLine).optional(),
+  makerPayable: MakerPayable.nullable().optional(),
+  adjustments: z.array(MakerAdjustment).optional(),
   reconciliationRuns: z.array(z.object({ runId: z.string(), localDate: z.string() }).passthrough()),
   openExceptions: z.array(z.object({ id: z.string(), kind: z.string() }).passthrough()),
 }).passthrough();
@@ -190,10 +201,10 @@ export const PaymentReview = z.object({
   reconciliationExceptions: z.array(z.object({ id: z.string(), kind: z.string() }).passthrough()),
 });
 export const ReconciliationRun = z.object({
-  runId: z.string(), marketId: z.string(), localDate: z.string(), timeZone: z.string(), rangeFrom: iso, rangeTo: iso, imported: z.boolean(), matched: z.number().int(),
+  runId: z.string(), marketId: z.string(), localDate: z.string(), timeZone: z.string(), rangeFrom: postedInstant, rangeTo: postedInstant, imported: z.boolean(), matched: z.int().nonnegative(),
   openExceptions: z.array(z.object({ id: z.string(), kind: z.string() }).passthrough()),
 }).passthrough();
-export const Timeline = z.object({ orderId: z.string(), status: OrderStatus, paymentStatus: PaymentStatus, entries: z.array(z.object({ source: z.string(), type: z.string(), at: iso }).passthrough()) });
+export const Timeline = z.object({ orderId: z.string(), marketId: z.string().optional(), status: OrderStatus, paymentStatus: PaymentStatus, entries: z.array(z.object({ source: z.string(), type: z.string(), at: iso }).passthrough()) });
 export const PaymentAction = z.object({ provider: z.enum(['fake', 'stripe']), clientSecret: z.string(), paymentMethodRef: z.string(), until: iso });
 export const Operation202 = z.object({ operationId: z.string().nullable() }).passthrough();
 

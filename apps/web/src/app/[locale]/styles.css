@@ -138,3 +138,20 @@ p { margin: .5rem 0 0; line-height: 1.55; }
   .sandbox-inner { padding: .4rem 0; flex-wrap: wrap; gap: .2rem; }
   .statement-grid { grid-template-columns: 1fr; }
 }
+
+.ops-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; align-items: start; }
+.ops-grid > section { min-width: 0; }
+.ops-lookup { grid-column: 1 / -1; }
+.ops-counts > div, .ops-run > div { padding: .45rem 0; border-block-end: 1px solid var(--line); }
+.ops-counts dd, .ops-run dd { margin-inline-start: 0; }
+.ops-counts dd { font-weight: 700; }
+.ops-run dt { font-weight: 700; }
+.ops-evidence { border-block-start: 1px solid var(--line); margin-block-start: 1rem; padding-block-start: 1.1rem; }
+.ops-trail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-block-start: 1rem; }
+.ops-trail > section { border: 1px solid var(--line); border-radius: .65rem; padding: .85rem; }
+.ops-evidence ul, .ops-evidence ol { padding-inline-start: 1.25rem; }
+.ops-evidence li { margin-block: .4rem; }
+.ops-evidence li p { margin-block-start: .15rem; }
+@media (max-width: 700px) {
+  .ops-grid, .ops-trail { grid-template-columns: 1fr; }
+}

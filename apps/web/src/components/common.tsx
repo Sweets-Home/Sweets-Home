@@ -7,6 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { ApiProvider, useApi } from '../lib/api';
 import { BasketProvider, useBasket } from '../lib/cart';
+import { canOpenOps } from '../lib/staff-access';
 import { useLocale } from '../lib/locale';
 
 export function isMaker(person: Me | null): boolean {
@@ -64,8 +65,10 @@ function Navigation() {
   const path = usePathname();
   const maker = isMaker(person);
   const quantity = cart?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
+  const staff = market && canOpenOps(person, market.id);
   const links = maker ? [['/maker', ui('makernav')], ['/maker/statement', t('statement.title')]]
     : [['', t('nav.discover')], ['/basket', t('nav.basket')], ['/orders', t('nav.orders')]];
+  if (staff) links.push(['/ops', t('nav.ops')]);
   return <>
     <a className="skip" href="#main">{ui('skip')}</a>
     <header className="site-header">

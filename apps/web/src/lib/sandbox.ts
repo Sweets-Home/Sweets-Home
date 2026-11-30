@@ -6,7 +6,8 @@ import {
   fixtureMixedPreview, type CheckoutRequest, type Market, type NextAction, type Offer, type Order,
 } from '@sah/contracts';
 import { z } from 'zod';
-import { sandboxCards, sandboxMarketId } from './sandbox-config';
+import { createSandboxOps } from './sandbox-ops';
+import { sandboxCards, sandboxMarketId, sandboxOutsideMarketId } from './sandbox-config';
 
 export { sandboxMarketId } from './sandbox-config';
 
@@ -14,13 +15,33 @@ const makers = [
   { id: 'a', publicName: 'Harbor & Hearth', locality: 'Perry Hall, MD' },
   { id: 'b', publicName: 'Little Date Kitchen', locality: 'Kingsville, MD' },
 ];
+type Person = Omit<Me, 'personId'> & { id: string; makerId: string | null };
+
+function persona(id: string, displayName: string, role: string, options: {
+  language?: Person['preferredLanguage']; makerId?: string; marketId?: string | null; expiresAt?: string;
+} = {}): Person {
+  return {
+    id, displayName, preferredLanguage: options.language ?? 'en', makerId: options.makerId ?? null,
+    grants: [{
+      role, marketId: options.marketId === undefined ? sandboxMarketId : options.marketId,
+      expiresAt: options.expiresAt ?? null,
+    }],
+  };
+}
+
 const people = [
-  { id: 'buyer-one', displayName: 'Buyer One', preferredLanguage: 'en' as const, makerId: null },
-  { id: 'buyer-two', displayName: 'Buyer Two', preferredLanguage: 'ar' as const, makerId: null },
-  { id: 'maker-a', displayName: makers[0].publicName, preferredLanguage: 'en' as const, makerId: 'a' },
-  { id: 'maker-b', displayName: makers[1].publicName, preferredLanguage: 'ar' as const, makerId: 'b' },
+  persona('buyer-one', 'Buyer One', 'customer'),
+  persona('buyer-two', 'Buyer Two', 'customer', { language: 'ar' }),
+  persona('maker-a', makers[0].publicName, 'maker', { makerId: 'a' }),
+  persona('maker-b', makers[1].publicName, 'maker', { makerId: 'b', language: 'ar' }),
+  persona('staff-ops', 'Pilot Operations', 'OPS'),
+  persona('staff-owner', 'Sandbox Founder', 'OWN', { marketId: null }),
+  persona('staff-finance', 'Platform Finance', 'FIN', { marketId: null }),
+  persona('staff-market-finance', 'Pilot Finance', 'FIN'),
+  persona('staff-support', 'Pilot Support', 'SUP'),
+  persona('staff-other-ops', 'London Operations', 'OPS', { marketId: sandboxOutsideMarketId }),
+  persona('staff-expired', 'Expired Staff Fixture', 'OPS', { expiresAt: '2020-01-01T00:00:00.000Z' }),
 ];
-type Person = typeof people[number];
 type StoredOrder = { order: Order; buyer: string; card: string; confirmations: Set<string>; returned: boolean; releasedToMaker: boolean };
 type StoredPurchase = { buyer: string; body: CheckoutRequest; view: CheckoutResult };
 const fiveMinutes = 300_000;
@@ -68,10 +89,12 @@ export function createSandboxHandler() {
   const buffered = new Map<string, number>();
   let offset = 0;
   let open = true;
+  let marketVersion = 1;
   const now = () => Date.now() + offset;
   const market = (): Market => ({
     id: sandboxMarketId, code: 'MD-SANDBOX', name: 'Maryland pilot', currency: 'USD', currencyExponent: 2,
     timezone: 'America/New_York', languages: ['en', 'ar'], checkoutEnabled: open,
+    state: open ? 'active' : 'paused', browsingEnabled: true, version: marketVersion,
   });
 
   function quote(buyer: string, makerId: string, quoted: { listingVersionId: string; quantity: number }[]): Offer | null {
@@ -357,6 +380,18 @@ export function createSandboxHandler() {
     }
   }
 
+  const staffRoute = createSandboxOps({
+    market, now,
+    setCheckoutEnabled(enabled) {
+      if (open !== enabled) { open = enabled; marketVersion++; }
+      return market();
+    },
+    order(id) {
+      const entry = orders.get(id);
+      return entry ? viewOrder(entry, false) : undefined;
+    },
+  });
+
   return async function handle(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname.replace(/^\/api\/sandbox/, '');
@@ -364,7 +399,7 @@ export function createSandboxHandler() {
     const person = sessions.get(request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '');
     const body: unknown = method === 'POST' ? await request.json().catch(() => null) : null;
     if (path === '/health' && method === 'GET') return json({ status: 'ok', build: 'fixtures', environment: 'sandbox' });
-    if (path === '/v1/dev/personas' && method === 'GET') return json({ personas: people.map(({ makerId: _maker, ...entry }) => entry) });
+    if (path === '/v1/dev/personas' && method === 'GET') return json({ personas: people.map(({ id, displayName, preferredLanguage }) => ({ id, displayName, preferredLanguage })) });
     if (path === '/v1/dev/sessions' && method === 'POST') {
       const value = z.object({ personId: z.string() }).safeParse(body);
       const account = value.success ? people.find((item) => item.id === value.data.personId) : null;
@@ -390,7 +425,7 @@ export function createSandboxHandler() {
     }
     if (path === '/v1/me' && method === 'GET') return json(Me.parse({
       personId: person.id, displayName: person.displayName, preferredLanguage: person.preferredLanguage,
-      grants: [{ role: person.makerId ? 'maker' : 'customer', marketId: sandboxMarketId, expiresAt: null }],
+      grants: person.grants.filter((grant) => grant.expiresAt === null || Date.parse(grant.expiresAt) > now()),
     }));
     if (path === '/v1/dev/clock' && method === 'GET') return json({ now: asIso(now()) });
     if (path === '/v1/dev/clock/advance' && method === 'POST' && person.makerId) {
@@ -399,9 +434,8 @@ export function createSandboxHandler() {
       offset += parsed.data.ms;
       return json({ now: asIso(now()) });
     }
-    if (path === `/v1/ops/markets/${sandboxMarketId}/pause` && method === 'POST' && person.makerId) {
-      open = false;
-      return json(market());
+    if (path.startsWith('/v1/ops/')) {
+      return staffRoute(url, path, method, body, person.grants) ?? failure('not_found', 404);
     }
     const approval = path.match(/^\/v1\/dev\/orders\/([^/]+)\/payment-action\/approve$/);
     if (approval && method === 'POST') {
@@ -418,7 +452,8 @@ export function createSandboxHandler() {
       return json({ outcome: result.data.outcome });
     }
 
-    if (path === '/v1/checkout/preview' && method === 'POST' && !person.makerId) {
+    const customer = person.grants.some(({ role }) => role === 'customer');
+    if (path === '/v1/checkout/preview' && method === 'POST' && customer) {
       if (!open) return failure('market_paused', 409);
       const value = PreviewBody.safeParse(body);
       if (!value.success) return failure('listing_unavailable');
@@ -431,7 +466,7 @@ export function createSandboxHandler() {
       }
       return json(Preview.parse({ marketId: sandboxMarketId, offers, unavailable, totals: [{ currency: 'USD', totalMinor: offers.reduce((sum, offer) => sum + offer.totalMinor, 0) }] }));
     }
-    if (path === '/v1/checkouts' && method === 'POST' && !person.makerId) return checkout(person, body);
+    if (path === '/v1/checkouts' && method === 'POST' && customer) return checkout(person, body);
 
     const history = () => [...purchases.values()].filter((record) => record.buyer === person.id).reverse().map(viewPurchase);
     if (path === '/v1/checkout-intents/recent' && method === 'GET') {

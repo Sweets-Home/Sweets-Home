@@ -179,14 +179,61 @@ describe('fixture API journeys', () => {
     expect(new Set([...first.intents, ...last.intents].map((intent) => intent.clientIntentId)).size).toBe(11);
   });
 
-  it('returns a contract-shaped paused market and blocks starting purchases', async () => {
+  it('authorizes reason-required pause and resume in the granted market only', async () => {
     const { signIn } = setup();
     const maker = await signIn('maker-a');
     const buyer = await signIn('buyer-one');
+    const staff = await signIn('staff-ops');
+    const outside = await signIn('staff-other-ops');
+    const expired = await signIn('staff-expired');
     const request = await quote(buyer);
-    await maker.ops.pause(sandboxMarketId, 'Sandbox demo');
+    for (const denied of [maker, buyer, outside, expired]) {
+      await expect(denied.ops.pause(sandboxMarketId, 'Sandbox demo')).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+    }
+    await expect(staff.ops.pause(sandboxMarketId, '  ')).rejects.toMatchObject({ status: 422 });
+    await staff.ops.pause(sandboxMarketId, 'Sandbox demo');
     expect((await buyer.discovery(sandboxMarketId)).market.checkoutEnabled).toBe(false);
     await expect(buyer.checkout(request)).rejects.toMatchObject({ code: 'market_paused' });
     expect((await buyer.intents()).intents).toEqual([]);
+    await staff.ops.resume(sandboxMarketId, 'Coverage restored');
+    expect((await buyer.discovery(sandboxMarketId)).market.checkoutEnabled).toBe(true);
+    expect((await buyer.checkout(request)).orders).toHaveLength(2);
+  });
+
+  it('enforces distinct staff permissions and order scope for timeline and financial evidence', async () => {
+    const { signIn } = setup();
+    const support = await signIn('staff-support');
+    const finance = await signIn('staff-finance');
+    const ops = await signIn('staff-ops');
+    const buyer = await signIn('buyer-one');
+    expect(await support.ops.timeline('o2')).toMatchObject({ orderId: 'o2', marketId: 'm1', status: 'canceled' });
+    await expect(support.ops.moneyTrail('o2')).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+    await expect(support.ops.paymentReview('m1')).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+    await expect(ops.ops.timeline('ops-outside-order')).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+    await expect(ops.ops.moneyTrail('ops-outside-order')).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+    await expect(buyer.ops.moneyTrail('o2')).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+    expect(await finance.ops.moneyTrail('ops-outside-order')).toMatchObject({ marketId: 'm2' });
+    const { orders } = await buyer.checkout(await quote(buyer));
+    expect(await ops.ops.moneyTrail(orders[0].sellerOrderId)).toMatchObject({ status: 'held', marketId: 'm1', totalMinor: 2120 });
+  });
+
+  it('returns the market-local fixture day interval and avoids pretending to import provider data', async () => {
+    const { signIn } = setup();
+    const ops = await signIn('staff-ops');
+    const localFinance = await signIn('staff-market-finance');
+    const globalFinance = await signIn('staff-finance');
+    await expect(ops.ops.reconcile('m1', '2026-03-08')).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+    await expect(localFinance.ops.reconcile('m2', '2026-03-08')).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+    expect(await localFinance.ops.reconcile('m1', '2026-03-08')).toMatchObject({
+      imported: false, rangeFrom: '2026-03-08T05:00:00.000Z', rangeTo: '2026-03-09T04:00:00.000Z',
+    });
+    expect(await globalFinance.ops.reconcile('m1', '2026-11-01')).toMatchObject({
+      imported: false, rangeFrom: '2026-11-01T04:00:00.000Z', rangeTo: '2026-11-02T05:00:00.000Z',
+    });
+    const financeInbox = await globalFinance.ops.paymentReview('m1');
+    const scopedInbox = await localFinance.ops.paymentReview('m1');
+    expect(financeInbox.deadJobs.length).toBeGreaterThan(scopedInbox.deadJobs.length);
+    expect(financeInbox.reconciliationExceptions.length).toBeGreaterThan(scopedInbox.reconciliationExceptions.length);
+    expect((await ops.ops.paymentReview('m1')).reconciliationExceptions).toEqual([]);
   });
 });

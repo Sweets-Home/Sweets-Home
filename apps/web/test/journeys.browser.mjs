@@ -224,6 +224,76 @@ try {
   assert.equal(await firstTab.locator('a[href^="/en/orders/"]').count(), 1);
   const after = (await (await secondContext.request.get(listingUrl)).json()).available;
   assert.equal(after, before - 1, 'the two tabs reserve only one listing portion');
+  const staffContext = await newContext({ viewport: { width: 1200, height: 900 } });
+  const staff = await openPage(staffContext);
+  await signIn(staff, /^Pilot Operations\b/, 'Operations');
+  await link(staff, 'Operations').waitFor();
+  const pause = button(staff, 'Pause new orders');
+  await pause.waitFor();
+  assert.equal(await pause.isDisabled(), true);
+  const marketWrites = [];
+  staff.on('request', (request) => {
+    if (/\/ops\/markets\/m1\/(?:pause|resume)$/.test(request.url())) marketWrites.push(request.postDataJSON());
+  });
+  await staff.getByLabel('Reason').fill('  Weather fixture  ');
+  await pause.click();
+  await text(staff, 'New orders paused').waitFor();
+  await buyer.goto(`${base}/en`);
+  await text(buyer, 'Ordering is paused in this area. You can still browse.').waitFor();
+  await buyer.locator('nav a[href="/en/basket"]').waitFor();
+  assert.equal(await link(buyer, 'Operations').count(), 0);
+  await staff.getByLabel('Reason').fill('  Coverage resumed  ');
+  await button(staff, 'Resume new orders').click();
+  await text(staff, 'Accepting new orders').waitFor();
+  await buyer.bringToFront();
+  await buyer.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await text(buyer, 'Ordering is paused in this area. You can still browse.').waitFor({ state: 'hidden' });
+  assert.deepEqual(marketWrites, [{ reason: 'Weather fixture' }, { reason: 'Coverage resumed' }]);
+
+  const inbox = staff.getByRole('region', { name: 'Payment review' });
+  await text(inbox, 'Unresolved payments').waitFor();
+  assert.equal(await inbox.getByRole('term').count(), 6);
+  await staff.getByLabel('Order ID').fill('o2');
+  await button(staff, 'Look up timeline').click();
+  await heading(staff, 'Order timeline').waitFor();
+  await text(staff, 'maker_processor_cost').waitFor();
+  await button(staff, 'Money trail').click();
+  await heading(staff, 'Journal entries').waitFor();
+  await text(staff, 'journal_fixture_charge').waitFor();
+  await heading(staff, 'Maker payable').waitFor();
+  await text(staff, 'processor_cost').waitFor();
+  await text(staff, 'txn_fixture_refund').waitFor();
+  await screenshot(staff, '06-staff-money-trail');
+
+  await signIn(staff, /^Platform Finance\b/, 'Operations');
+  assert.equal(await button(staff, 'Pause new orders').count(), 0);
+  for (const [day, from, to, hours] of [
+    ['2026-03-08', '2026-03-08T05:00:00.000Z', '2026-03-09T04:00:00.000Z', '23 hours'],
+    ['2026-11-01', '2026-11-01T04:00:00.000Z', '2026-11-02T05:00:00.000Z', '25 hours'],
+  ]) {
+    await staff.getByLabel('Business day (market time)').fill(day);
+    await button(staff, 'Run reconciliation').click();
+    await text(staff, from).waitFor();
+    await text(staff, to).waitFor();
+    await text(staff, hours).waitFor();
+    await text(staff, 'Provider import skipped').waitFor();
+  }
+  await staff.setViewportSize({ width: 390, height: 844 });
+  await link(staff, 'العربية').click();
+  await staff.locator('html[lang="ar"][dir="rtl"]').waitFor();
+  await heading(staff, 'العمليات').waitFor();
+  await staff.getByLabel('معرّف الطلب').fill('o2');
+  await button(staff, 'مسار المال').click();
+  await text(staff, 'journal_fixture_charge').waitFor();
+  assert.equal(await staff.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await screenshot(staff, '07-staff-rtl');
+
+  await signIn(staff, /^London Operations\b/, 'Desserts near you');
+  await staff.goto(`${base}/en/ops`);
+  await text(staff, 'Your role does not allow this action here.').waitFor();
+  assert.equal(await link(staff, 'Operations').count(), 0);
+  assert.equal(await button(staff, 'Money trail').count(), 0);
+  console.log('Chromium passed: scoped staff pause/resume, buyer pause banner, six inbox counts, timeline, money trail, DST day windows, Arabic RTL, and foreign grant denial.');
   assert.deepEqual(errors, []);
   console.log('Chromium passed: checkout and lost replies, maker charge/verified pickup/earnings, Arabic RTL, duplicate/outage/repeat, two tabs without Web Locks replay an exact body/key and create one purchase/order.');
 } finally {
