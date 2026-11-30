@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:43:11.280Z",
+  "updatedAt": "2026-11-30T14:43:16.410Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,7 +89,7 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "First bounded O2 repair: enforce material/readiness synchronization and real two-transaction regression",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto6-mx3ceibk",
       "exclusiveWritePaths": [
@@ -104,7 +104,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:43:11.280Z",
+      "observedAt": "2026-11-30T14:43:16.410Z",
       "evidence": "P0 stale-material/data-integrity blocker to P1O2. Separate Nabil current-head review returned one activation/publication TOCTOU category with two deterministic stubprobes, realPGCI missing thatinterleaving. First bounded repair after author+reviewer own terminal/surrender, normal samebranch epoch2; no quarantine/replacement/unknownrelease. Preserve scope/wire/privacy/append-only/test invariants, include enforced materialwriter/readiness fence and actualPG16 concurrencyregressions. Inherits actual prior gpt-6.2-sol/xhigh executor, runtimeunavailable; two-strike rule retained."
     }
   ],
