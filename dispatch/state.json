@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:36:17.259Z",
+  "updatedAt": "2026-11-30T18:37:22.382Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -144,8 +144,8 @@
       "employeeId": "web",
       "task": "First W8-C2 correction: selected-market receipt/order identity, denial barrier and ambiguous OPS timeout retry",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_o4_preflight",
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [
         "packages/contracts/src/",
@@ -162,8 +162,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:36:17.259Z",
-      "evidence": "P0 launchclientrecovery/scope/idempotency correction. ActualPR40headb4d99e8091eb4620a4d8d8b698e86033fd495a33/basecurrentmain2229e373, initialsource01c8523dand bothreviewerspositivelysurrendered. Normal samebranchcorrectioncurrentepoch2 after ownsourceclosed, unchangedexclusivepaths (noactiveoverwrite/quarantine). IndependentLina6118147321/Zain6118148093CHANGESREQUIREDdespitebothPG16CI314API+7TODO/175contracts: actualcomponentparsedvalidsyntheticprobes3fail1pass demonstrate foreignmarketmaker1975chargeviaunfilteredbuyerorders; pagination401retainsoldrecovery/charge/cursorandcanlatecompletionrestore; OPS408discardsambiguoussavedrejectkey/bodybuttransport0retains. Bindsecondaryorders toauthoritativeselectedmarketreceipt/orderassociationoromitunscopedsummarieswithlegitimatein-scopelegacy/deeppagingpreserved, noinventedmarketfield/serverfilter. Denialclearsallscopeddata/cursor/controlsandfencesolderresponses; freshtrustedreadmayrestore. Retainexactkey/trimmedbodyon408andotherambiguousoutcomes, explicitsamekeyretryonly. NewTDDnegatives+retainedall175/53/core/samelockbrowser+newfreshPGCI/separatecurrentQA required. PreserveeightrealAPIbodies/sevenfutureTODOs; noAPIimplementation/roots/deps/mobile/otherhandoff scope. Firstrepair/two-strike, originalactuallyappliedsol/xhighinherited/runtimeconfirmedunavailable; synthetic/fakeonly/noexternalprovider/key/money/grants/destruction/prod/sweep/purchases/Acase. Lower7/QAroom/legacyunknownheld. Existing deterministicbranch reconciledsamePR40headb4d99e80; no newbranch/replacement or launchretry. Isolated own clean sweets-w8-c2 continuesparent01c8523d, no otherpath/base edits; waitpositiveactualrunningbind."
+      "observedAt": "2026-11-30T18:37:22.382Z",
+      "evidence": "P0 launchclientrecovery/scope/idempotency correction. ActualPR40headb4d99e8091eb4620a4d8d8b698e86033fd495a33/basecurrentmain2229e373, initialsource01c8523dand bothreviewerspositivelysurrendered. Normal samebranchcorrectioncurrentepoch2 after ownsourceclosed, unchangedexclusivepaths (noactiveoverwrite/quarantine). IndependentLina6118147321/Zain6118148093CHANGESREQUIREDdespitebothPG16CI314API+7TODO/175contracts: actualcomponentparsedvalidsyntheticprobes3fail1pass demonstrate foreignmarketmaker1975chargeviaunfilteredbuyerorders; pagination401retainsoldrecovery/charge/cursorandcanlatecompletionrestore; OPS408discardsambiguoussavedrejectkey/bodybuttransport0retains. Bindsecondaryorders toauthoritativeselectedmarketreceipt/orderassociationoromitunscopedsummarieswithlegitimatein-scopelegacy/deeppagingpreserved, noinventedmarketfield/serverfilter. Denialclearsallscopeddata/cursor/controlsandfencesolderresponses; freshtrustedreadmayrestore. Retainexactkey/trimmedbodyon408andotherambiguousoutcomes, explicitsamekeyretryonly. NewTDDnegatives+retainedall175/53/core/samelockbrowser+newfreshPGCI/separatecurrentQA required. PreserveeightrealAPIbodies/sevenfutureTODOs; noAPIimplementation/roots/deps/mobile/otherhandoff scope. Firstrepair/two-strike, originalactuallyappliedsol/xhighinherited/runtimeconfirmedunavailable; synthetic/fakeonly/noexternalprovider/key/money/grants/destruction/prod/sweep/purchases/Acase. Lower7/QAroom/legacyunknownheld. Existing deterministicbranch reconciledsamePR40headb4d99e80; no newbranch/replacement or launchretry. Isolated own clean sweets-w8-c2 continuesparent01c8523d, no otherpath/base edits; waitpositiveactualrunningbind. Supportedfollowupinvokedonce, ownnativepositivelyacknowledgesexactepoch2launchrecord/R1andwaitsbeforeedits; actualknownnativematchesowner. Originalsettingsinherited/runtimeconfirmedunavailable, no duplicate launch."
     }
   ],
   "releases": [
