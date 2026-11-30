@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:49:01.990Z",
+  "updatedAt": "2026-11-30T18:51:21.781Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -87,16 +87,16 @@
       "employeeId": "orders",
       "task": "Independent F3 Orders confirmation/cancel/stock and approved lifecycle delta QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_o5_orders",
       "parentReservationId": "atlas-cto10-mx3m6jwv",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:49:01.990Z",
-      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPR41headbd46ce981d6ef1a2953f405c227f92ea626a63ec/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentF3epoch1 typedsubmittedb04ccf6b/source15;14ownedPG+2protocolnewcasesnotlocallyPGvalidated. Immutableoriginalattempt/provider/account/environment/object/card/amount/currency/key/retention orreconcilebeforecreate, rawbytesignature/dedupinbox/lease-fencelocalwrites/postwaitclock/fixedorder-reservation-stock/cancel-latefullrefund/onecashobligationseparaterefundattempts/capturelockfreshsum/verifiedfailureexactresend/equalrefundidentity/restorefence. Draftneeds-human-signoff andbindingR2-11c11d HUMANAbdulrahmanallocation/resendreviewbeforemerge, noagentorL3substitution; externals/providerkeys/actualmoney/grants/destruction/prod/sweepforbidden. In-processfakeonlyfactoryunchanged; currentPGCIpendingcaninspectnotaccept. Knownqualifiednativepriorownscopeclosed, originalactuallyappliedgpt6.2sol/xhighinheritedthroughonce-onlyfollowup/runtimeconfirmationunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher."
+      "observedAt": "2026-11-30T18:51:21.781Z",
+      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPR41headbd46ce981d6ef1a2953f405c227f92ea626a63ec/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentF3epoch1 typedsubmittedb04ccf6b/source15;14ownedPG+2protocolnewcasesnotlocallyPGvalidated. Immutableoriginalattempt/provider/account/environment/object/card/amount/currency/key/retention orreconcilebeforecreate, rawbytesignature/dedupinbox/lease-fencelocalwrites/postwaitclock/fixedorder-reservation-stock/cancel-latefullrefund/onecashobligationseparaterefundattempts/capturelockfreshsum/verifiedfailureexactresend/equalrefundidentity/restorefence. Draftneeds-human-signoff andbindingR2-11c11d HUMANAbdulrahmanallocation/resendreviewbeforemerge, noagentorL3substitution; externals/providerkeys/actualmoney/grants/destruction/prod/sweepforbidden. In-processfakeonlyfactoryunchanged; currentPGCIpendingcaninspectnotaccept. Knownqualifiednativepriorownscopeclosed, originalactuallyappliedgpt6.2sol/xhighinheritedthroughonce-onlyfollowup/runtimeconfirmationunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher. Actualsupportedknownnativefollowupinvokedonceoriginalsettingsinherited; currentnativeagenttreepositivelyrunning /root/omar_o5_orders. Runtimeconfirmedmodel/reasoningunavailable, no profiles-as-launch claim/duplicate."
     },
     {
       "id": "kareem-f3-qa-mx3mg9gi",
@@ -106,16 +106,16 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent F3 attempt/refund concurrency, replay and lease runtime QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/kareem_o2_catalog",
       "parentReservationId": "atlas-cto10-mx3m6jwv",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:49:01.990Z",
-      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPR41headbd46ce981d6ef1a2953f405c227f92ea626a63ec/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentF3epoch1 typedsubmittedb04ccf6b/source15;14ownedPG+2protocolnewcasesnotlocallyPGvalidated. Immutableoriginalattempt/provider/account/environment/object/card/amount/currency/key/retention orreconcilebeforecreate, rawbytesignature/dedupinbox/lease-fencelocalwrites/postwaitclock/fixedorder-reservation-stock/cancel-latefullrefund/onecashobligationseparaterefundattempts/capturelockfreshsum/verifiedfailureexactresend/equalrefundidentity/restorefence. Draftneeds-human-signoff andbindingR2-11c11d HUMANAbdulrahmanallocation/resendreviewbeforemerge, noagentorL3substitution; externals/providerkeys/actualmoney/grants/destruction/prod/sweepforbidden. In-processfakeonlyfactoryunchanged; currentPGCIpendingcaninspectnotaccept. Knownqualifiednativepriorownscopeclosed, originalactuallyappliedgpt6.2sol/xhighinheritedthroughonce-onlyfollowup/runtimeconfirmationunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher."
+      "observedAt": "2026-11-30T18:51:21.781Z",
+      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPR41headbd46ce981d6ef1a2953f405c227f92ea626a63ec/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentF3epoch1 typedsubmittedb04ccf6b/source15;14ownedPG+2protocolnewcasesnotlocallyPGvalidated. Immutableoriginalattempt/provider/account/environment/object/card/amount/currency/key/retention orreconcilebeforecreate, rawbytesignature/dedupinbox/lease-fencelocalwrites/postwaitclock/fixedorder-reservation-stock/cancel-latefullrefund/onecashobligationseparaterefundattempts/capturelockfreshsum/verifiedfailureexactresend/equalrefundidentity/restorefence. Draftneeds-human-signoff andbindingR2-11c11d HUMANAbdulrahmanallocation/resendreviewbeforemerge, noagentorL3substitution; externals/providerkeys/actualmoney/grants/destruction/prod/sweepforbidden. In-processfakeonlyfactoryunchanged; currentPGCIpendingcaninspectnotaccept. Knownqualifiednativepriorownscopeclosed, originalactuallyappliedgpt6.2sol/xhighinheritedthroughonce-onlyfollowup/runtimeconfirmationunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher. Actualsupportedknownnativefollowupinvokedonceoriginalsettingsinherited; currentnativeagenttreepositivelyrunning /root/kareem_o2_catalog. Runtimeconfirmedmodel/reasoningunavailable, no profiles-as-launch claim/duplicate."
     },
     {
       "id": "nabil-f3-qa-mx3mg9gi",
@@ -125,16 +125,16 @@
       "employeeId": "security",
       "task": "Independent F3 signature, scope, identity, replay and human-risk security QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f3_security_qa",
       "parentReservationId": "atlas-cto10-mx3m6jwv",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:49:01.990Z",
-      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPR41headbd46ce981d6ef1a2953f405c227f92ea626a63ec/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentF3epoch1 typedsubmittedb04ccf6b/source15;14ownedPG+2protocolnewcasesnotlocallyPGvalidated. Immutableoriginalattempt/provider/account/environment/object/card/amount/currency/key/retention orreconcilebeforecreate, rawbytesignature/dedupinbox/lease-fencelocalwrites/postwaitclock/fixedorder-reservation-stock/cancel-latefullrefund/onecashobligationseparaterefundattempts/capturelockfreshsum/verifiedfailureexactresend/equalrefundidentity/restorefence. Draftneeds-human-signoff andbindingR2-11c11d HUMANAbdulrahmanallocation/resendreviewbeforemerge, noagentorL3substitution; externals/providerkeys/actualmoney/grants/destruction/prod/sweepforbidden. In-processfakeonlyfactoryunchanged; currentPGCIpendingcaninspectnotaccept. Freshsupportedforknonegpt6.2sol/xhighwillbeexplicitlyapplied; priorNabildocsmediumscopeclosedandnotreusedforcriticalsecurity, runtimeconfirmedunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher."
+      "observedAt": "2026-11-30T18:51:21.781Z",
+      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPR41headbd46ce981d6ef1a2953f405c227f92ea626a63ec/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentF3epoch1 typedsubmittedb04ccf6b/source15;14ownedPG+2protocolnewcasesnotlocallyPGvalidated. Immutableoriginalattempt/provider/account/environment/object/card/amount/currency/key/retention orreconcilebeforecreate, rawbytesignature/dedupinbox/lease-fencelocalwrites/postwaitclock/fixedorder-reservation-stock/cancel-latefullrefund/onecashobligationseparaterefundattempts/capturelockfreshsum/verifiedfailureexactresend/equalrefundidentity/restorefence. Draftneeds-human-signoff andbindingR2-11c11d HUMANAbdulrahmanallocation/resendreviewbeforemerge, noagentorL3substitution; externals/providerkeys/actualmoney/grants/destruction/prod/sweepforbidden. In-processfakeonlyfactoryunchanged; currentPGCIpendingcaninspectnotaccept. Freshsupportedforknonegpt6.2sol/xhighwillbeexplicitlyapplied; priorNabildocsmediumscopeclosedandnotreusedforcriticalsecurity, runtimeconfirmedunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher. Actualsupportedfreshforknonegpt6.2sol/xhighspawnreturnedexactnative; currentnativeagenttreepositivelyrunning /root/nabil_f3_security_qa. Runtimeconfirmedmodel/reasoningunavailable, no profiles-as-launch claim/duplicate."
     },
     {
       "id": "lina-w8c2-fix-qa-mx3mg9gi",
@@ -144,16 +144,16 @@
       "employeeId": "qa",
       "task": "Independent corrected C2 scoped history and actual browser functional QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w8c1_functional_qa",
       "parentReservationId": "atlas-cto10-mx3m6jwv",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:49:01.990Z",
-      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPRundefinedheade4058815cdd7abafca886f89103ba2e260f1b7ab/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentC2epoch2 typedsubmitted86451a34/source14(6repair), allthreefirstrepairdefects from6118147321/6118148093: authoritativecurrentmarketreceipt-order-session-makerassociationpreservinglegitimatelegacy/deeppage; current401/403clearallrows/cursor/controlsandfenceoldcompletions/freshauthorizedread; OPS408/503/0exactsameactionkeybodyandnoopposingfreshaction. EightrealAPIbodies/sevenTODOunchanged;175contracts62web/newrace/browserproof, actualCIneeded. InterceptedsyntheticwireChromiumnotliveweb/backend, separateactualIndexedDB2tabWebLocksoff. NoRule6specialeffectassumed; fullW8/device/bilingual/A-casespending. Knownqualifiednativepriorownscopeclosed, originalactuallyappliedgpt6.2sol/xhighinheritedthroughonce-onlyfollowup/runtimeconfirmationunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher."
+      "observedAt": "2026-11-30T18:51:21.781Z",
+      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPRundefinedheade4058815cdd7abafca886f89103ba2e260f1b7ab/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentC2epoch2 typedsubmitted86451a34/source14(6repair), allthreefirstrepairdefects from6118147321/6118148093: authoritativecurrentmarketreceipt-order-session-makerassociationpreservinglegitimatelegacy/deeppage; current401/403clearallrows/cursor/controlsandfenceoldcompletions/freshauthorizedread; OPS408/503/0exactsameactionkeybodyandnoopposingfreshaction. EightrealAPIbodies/sevenTODOunchanged;175contracts62web/newrace/browserproof, actualCIneeded. InterceptedsyntheticwireChromiumnotliveweb/backend, separateactualIndexedDB2tabWebLocksoff. NoRule6specialeffectassumed; fullW8/device/bilingual/A-casespending. Knownqualifiednativepriorownscopeclosed, originalactuallyappliedgpt6.2sol/xhighinheritedthroughonce-onlyfollowup/runtimeconfirmationunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher. Actualsupportedknownnativefollowupinvokedonceoriginalsettingsinherited; currentnativeagenttreepositivelyrunning /root/lina_w8c1_functional_qa. Runtimeconfirmedmodel/reasoningunavailable, no profiles-as-launch claim/duplicate."
     },
     {
       "id": "zain-w8c2-fix-qa-mx3mg9gi",
@@ -163,16 +163,16 @@
       "employeeId": "platform",
       "task": "Independent corrected C2 denial barrier, retry identity and actual API runtime QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_o4_recovery_qa",
       "parentReservationId": "atlas-cto10-mx3m6jwv",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:49:01.990Z",
-      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPRundefinedheade4058815cdd7abafca886f89103ba2e260f1b7ab/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentC2epoch2 typedsubmitted86451a34/source14(6repair), allthreefirstrepairdefects from6118147321/6118148093: authoritativecurrentmarketreceipt-order-session-makerassociationpreservinglegitimatelegacy/deeppage; current401/403clearallrows/cursor/controlsandfenceoldcompletions/freshauthorizedread; OPS408/503/0exactsameactionkeybodyandnoopposingfreshaction. EightrealAPIbodies/sevenTODOunchanged;175contracts62web/newrace/browserproof, actualCIneeded. InterceptedsyntheticwireChromiumnotliveweb/backend, separateactualIndexedDB2tabWebLocksoff. NoRule6specialeffectassumed; fullW8/device/bilingual/A-casespending. Knownqualifiednativepriorownscopeclosed, originalactuallyappliedgpt6.2sol/xhighinheritedthroughonce-onlyfollowup/runtimeconfirmationunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher."
+      "observedAt": "2026-11-30T18:51:21.781Z",
+      "evidence": "P0 money/client-recovery integrity prerequisite, separatefromMayaF3/RamiC2authors. ExactactualPRundefinedheade4058815cdd7abafca886f89103ba2e260f1b7ab/currentmain15b458a5a48b52b13d2dbfe96ae797214c61b27e; actualrepo/refquarantineFIRST/currentR1/sourceblobs+modes/unrelatedbasePDF/currentlease/requiredfreshPG16.4PostGISCI/fullretainedtests andcurrentindependentverdictmandatory. CurrentC2epoch2 typedsubmitted86451a34/source14(6repair), allthreefirstrepairdefects from6118147321/6118148093: authoritativecurrentmarketreceipt-order-session-makerassociationpreservinglegitimatelegacy/deeppage; current401/403clearallrows/cursor/controlsandfenceoldcompletions/freshauthorizedread; OPS408/503/0exactsameactionkeybodyandnoopposingfreshaction. EightrealAPIbodies/sevenTODOunchanged;175contracts62web/newrace/browserproof, actualCIneeded. InterceptedsyntheticwireChromiumnotliveweb/backend, separateactualIndexedDB2tabWebLocksoff. NoRule6specialeffectassumed; fullW8/device/bilingual/A-casespending. Knownqualifiednativepriorownscopeclosed, originalactuallyappliedgpt6.2sol/xhighinheritedthroughonce-onlyfollowup/runtimeconfirmationunavailable. No source/state/remote/PR/comments/merge/nested/provider/email/purchases/A-casewrites; rootpublishesagentCOMMENTafterownverdict. Total7heldincludesAtlas+legacyunknown+fiveQA, actualruntimecap7 respected; noextraengineer/dispatcher. Actualsupportedknownnativefollowupinvokedonceoriginalsettingsinherited; currentnativeagenttreepositivelyrunning /root/zain_o4_recovery_qa. Runtimeconfirmedmodel/reasoningunavailable, no profiles-as-launch claim/duplicate."
     }
   ],
   "releases": [
