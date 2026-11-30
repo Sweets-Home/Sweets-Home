@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: sah
+      POSTGRES_PASSWORD: sah_local_only
+      POSTGRES_DB: sah_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - sah_pg:/var/lib/postgresql/data
+volumes:
+  sah_pg:
