@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:01:24.133Z",
+  "updatedAt": "2026-11-30T11:02:16.400Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -131,15 +131,15 @@
       "employeeId": "security",
       "task": "Independent F1 customer identity repair exact-head review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f1_review",
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:01:10.042Z",
+      "observedAt": "2026-11-30T11:02:16.400Z",
       "evidence": "Fresh review after first bounded setupcustomercollision repair; prior reviewer cleanly surrendered. Payments/idempotency/recovery require xhigh."
     },
     {
@@ -149,15 +149,15 @@
       "employeeId": "qa",
       "task": "Independent corrected CTO5 evidence chronology documentation review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto5_docs",
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "medium",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:01:19.852Z",
+      "observedAt": "2026-11-30T11:02:16.400Z",
       "evidence": "Fresh bounded documentation review after two source chronology/current-state clauses corrected; no newpolicy/code. Prior reviewer explicitly surrendered."
     }
   ],
