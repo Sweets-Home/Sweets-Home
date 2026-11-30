@@ -1,4 +1,7 @@
 import type { Queryable } from '../db/pool';
+import type { Tx } from '../db/pool';
+import { acknowledgeGuidance, getMakerGuidance } from '../modules/catalog/guidance';
+import { getMaker } from '../modules/catalog/makers';
 
 /** Fixed IDs so evidence, docs and the client persona picker are stable. All people are synthetic. */
 export const SANDBOX_IDS = {
@@ -57,6 +60,129 @@ export async function seedPeopleAndMarkets(db: Queryable): Promise<void> {
       `INSERT INTO role_grants (id, person_id, role, market_id, granted_at)
        VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING`,
       [id, personId, role, marketId, BOOTSTRAP_AT],
+    );
+  }
+}
+
+export const CATALOG_IDS = {
+  guides: {
+    mdCottage: '00000000-0000-4000-8000-000000000301',
+    mdComar: '00000000-0000-4000-8000-000000000302',
+    londonFsa: '00000000-0000-4000-8000-000000000311',
+  },
+  agreements: { pilot: '00000000-0000-4000-8000-000000000401', london: '00000000-0000-4000-8000-000000000402' },
+  makers: { a: '00000000-0000-4000-8000-000000000501', b: '00000000-0000-4000-8000-000000000502' },
+  listings: {
+    brownies: '00000000-0000-4000-8000-000000000601',
+    maamoul: '00000000-0000-4000-8000-000000000602',
+    ghorayeba: '00000000-0000-4000-8000-000000000603',
+  },
+  versions: {
+    brownies: '00000000-0000-4000-8000-000000000701',
+    maamoul: '00000000-0000-4000-8000-000000000702',
+    ghorayeba: '00000000-0000-4000-8000-000000000703',
+  },
+} as const;
+
+export const PRIVATE_PICKUP_MARKER = 'SANDBOX-PRIVATE-PICKUP';
+
+export async function seedGuidance(db: Queryable): Promise<void> {
+  const markets = await db.query(
+    `SELECT id FROM markets WHERE
+       (id = $1 AND code = 'US-MD-PILOT' AND name = 'Maryland pilot (sandbox)')
+       OR (id = $2 AND code = 'GB-LDN-SANDBOX' AND name = 'London (sandbox, preparing)')`,
+    [M.pilot, M.london],
+  );
+  if (markets.rowCount !== 2) throw new Error('Catalog fixtures require the synthetic sandbox markets');
+
+  const { guides, agreements } = CATALOG_IDS;
+  await db.query(
+    `INSERT INTO guide_entries (id, market_id, jurisdiction, authority, title, url, version) VALUES
+       ($1, $4, 'US-MD', 'Maryland Department of Health, Office of Food Protection', 'Cottage food businesses',
+         'https://health.maryland.gov/phpa/OEHFP/OFPCHS/Pages/CottageFoods.aspx', 'sandbox-mdh-v1'),
+       ($2, $4, 'US-MD', 'Code of Maryland Regulations', 'Cottage food reference',
+         'https://regs.maryland.gov/us/md/exec/comar/10.15.03/index.full.html', 'sandbox-comar-v1'),
+       ($3, $5, 'GB-ENG', 'Food Standards Agency', 'Register a food business',
+         'https://register.food.gov.uk/new?lang=en', 'sandbox-fsa-v1')
+     ON CONFLICT (id) DO NOTHING`,
+    [guides.mdCottage, guides.mdComar, guides.londonFsa, M.pilot, M.london],
+  );
+  await db.query(
+    `INSERT INTO agreement_versions (id, market_id, version, body, published_at) VALUES
+       ($1, $3, 'sandbox-maker-terms-v0', $5, '2026-11-18T00:00:00Z'),
+       ($2, $4, 'sandbox-maker-terms-uk-v0', $5, '2026-11-18T00:00:00Z')
+     ON CONFLICT (id) DO NOTHING`,
+    [agreements.pilot, agreements.london, M.pilot, M.london,
+      'SANDBOX ONLY. Fixture terms for demonstrating receipt of the official sources shown and the maker’s agreement to verify and follow applicable rules.'],
+  );
+}
+
+/** Explicit fixture step on an owned sandbox/test transaction after people and markets. */
+export async function seedCatalog(tx: Tx): Promise<void> {
+  const people = await tx.query(
+    `SELECT id FROM persons WHERE (id = $1 AND email = 'maker.a@example.test') OR (id = $2 AND email = 'maker.b@example.test')`,
+    [P.makerA, P.makerB],
+  );
+  if (people.rowCount !== 2) throw new Error('Catalog fixtures require the synthetic sandbox makers');
+
+  // This fixture both writes guidance and records receipts in one transaction.
+  // Match the command lock order and take the writer lock before seeding.
+  await tx.query('SELECT id FROM makers WHERE person_id = ANY($1::uuid[]) ORDER BY person_id FOR UPDATE', [[P.makerA, P.makerB]]);
+  await tx.query('SELECT id FROM markets WHERE id = $1 FOR SHARE', [M.pilot]);
+  await tx.query('LOCK TABLE guide_entries, agreement_versions IN SHARE ROW EXCLUSIVE MODE');
+  await seedGuidance(tx);
+  const { makers, listings, versions } = CATALOG_IDS;
+  const now = new Date('2026-11-19T00:00:00Z');
+  const fixtures = [
+    { id: makers.a, personId: P.makerA, name: 'Maker A Sweets (sandbox)', city: 'Perry Hall', postalCode: '21128' },
+    { id: makers.b, personId: P.makerB, name: 'Maker B Bakery (sandbox)', city: 'Nottingham', postalCode: '21236' },
+  ];
+  for (const { id, personId, name, city, postalCode } of fixtures) {
+    const maker = await tx.query(
+      `INSERT INTO makers (id, person_id, market_id, public_name, locality, kitchen_type, status, provider_status, created_at, activated_at)
+       VALUES ($1, $2, $3, $4, $5, 'home', 'active', 'enabled', $6, $6) ON CONFLICT (id) DO NOTHING`,
+      [id, personId, M.pilot, name, `${city}, MD`, now],
+    );
+    if (!maker.rowCount) continue;
+    await tx.query(
+      `INSERT INTO maker_private_details (maker_id, kitchen_address, pickup_instructions, updated_at) VALUES ($1, $2, $3, $4)`,
+      [id, JSON.stringify({ line1: '1 Synthetic Way', city, region: 'MD', postalCode }), PRIVATE_PICKUP_MARKER, now],
+    );
+    const shown = await getMakerGuidance(tx, await getMaker(tx, id));
+    await acknowledgeGuidance(tx, { personId, grants: [] }, {
+      guideEntryIds: shown.guides.map((guide) => guide.id),
+      agreementVersionId: shown.agreement.id,
+      guidanceDigest: shown.guidanceDigest,
+      now,
+    });
+  }
+
+  const products = [
+    {
+      id: listings.brownies, versionId: versions.brownies, makerId: makers.a, actorId: P.makerA, title: 'Brownie tray',
+      price: 2000, portion: '12 pieces', ingredients: ['flour', 'cocoa', 'butter', 'eggs', 'sugar'], allergens: ['wheat', 'milk', 'egg'],
+    },
+    {
+      id: listings.maamoul, versionId: versions.maamoul, makerId: makers.a, actorId: P.makerA, title: 'Date maamoul box',
+      price: 1800, portion: '10 pieces', ingredients: ['semolina', 'dates', 'butter', 'orange blossom water'], allergens: ['wheat', 'milk'],
+    },
+    {
+      id: listings.ghorayeba, versionId: versions.ghorayeba, makerId: makers.b, actorId: P.makerB, title: 'Ghorayeba box',
+      price: 1500, portion: '15 pieces', ingredients: ['flour', 'ghee', 'sugar', 'pistachio'], allergens: ['wheat', 'milk', 'tree nuts'],
+    },
+  ];
+  for (const { id, versionId, makerId, actorId, title, price, portion, ingredients, allergens } of products) {
+    const listing = await tx.query(
+      `INSERT INTO listings (id, maker_id, market_id, status, current_version, published_version, created_at)
+       VALUES ($1, $2, $3, 'active', 1, 1, $4) ON CONFLICT (id) DO NOTHING`,
+      [id, makerId, M.pilot, now],
+    );
+    if (!listing.rowCount) continue;
+    await tx.query(
+      `INSERT INTO listing_versions (id, listing_id, version, title, description, price_minor, currency, portion, ingredients,
+         allergens_declared, cross_contact, allergen_info_complete, storage, created_by, created_at)
+       VALUES ($1, $2, 1, $3, $4, $5, 'USD', $6, $7, $8, '{sesame}', true, 'Synthetic seller storage note', $9, $10)`,
+      [versionId, id, title, `${title} (synthetic sandbox listing)`, price, portion, ingredients, allergens, actorId, now],
     );
   }
 }
