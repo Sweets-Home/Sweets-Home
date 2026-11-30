@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:52:53.922Z",
+  "updatedAt": "2026-11-30T13:54:06.340Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -139,6 +139,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T13:52:53.922Z",
       "evidence": "Direct founder request in this ChatGPT turn: Abdulrahman Ibrahim identifies himself as HUMAN engineering owner and approves existing PR21 head85633ce1; refresh QA and merge only if checks pass. This distinct foreground workspace45ffcbfc5f0a claims only23 L3 paths after Zain's typed submitted closeout. No takeover/release of active Atlas or Rami, no general dispatch, root/board edits, new grant execution or paid services; inherited runtime identity unavailable. Actual distinct foreground /root in workspace45ffcbfc5f0a is observed running; this is not the coordinator /root in workspacebc43ddceb4a9. Only L3 refresh/integration, no unrelated dispatch."
+    },
+    {
+      "id": "lina-l3-refresh-45ffcb-mx3bx3dh",
+      "employeeId": "qa",
+      "task": "Independent exact-head/current-main L3 PR21 refresh acceptance after explicit founder approval",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "l3-refresh-45ffcb-mx3brpcb",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T13:54:05.525Z",
+      "ticketId": "Q2-L3",
+      "evidence": "P0 permission/integrity prerequisite to launch delivery. Independent read-only reviewer, not the L3 source author or base-refresh integrator; explicit supported gpt-6.2-sol/xhigh requested for permissions/idempotency/races. ExactPR21 head95f626ca6c043276a9f542604c2b5556f6e6f936/base d5f8e260392424c24f2ad0583a8f4d28a4b65f4c. Named human engineering owner Abdulrahman Ibrahim expressly approved unchanged23blob L3 scope in current user message. No source edits, grant executions, nested launches or paid services.",
+      "ownerToken": "lina-l3-refresh-45ffcb-mx3bx3dh"
     }
   ],
   "releases": [
