@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:36:35.083Z",
+  "updatedAt": "2026-11-30T16:37:39.109Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -135,8 +135,8 @@
     },
     {
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/maya_o4_finance_qa",
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -149,7 +149,7 @@
       "employeeId": "finance",
       "task": "Independent O4 pricing/amount evidence, fake setup and market recovery Finance QA",
       "requestedReasoning": "xhigh",
-      "evidence": "P0/P1 financial integrity/read boundaries/recovery warrants explicitly configured xhigh. QualifiedMaya new separate read-only actualsession, never olduninspectable /root/maya_f1/token or branch replacement. LegacyFinanceF1unknown remainsfullycounted/quarantined/no canonicalwrites; this unrelatedO4review countsan additional slot and proves no termination. Maya earlierF5/W5 scopes positivelyclosed; no selfapproval of her unchangedF1/F5 source. PR35head6e64c89e/baseb684d543,20typedKareemsourcef035blobs. Reviewactualrisk/succeededamount notordertotal/currency/policy/claims/customerpaymentownership/FakeOnlyguard/mixedpermakerOPS/seededvsnaturalproof/F3F7O5boundaries and actualPGCI; no actualproviderkey/call, grants/destruction/production or A-casewaiver. No newhumanapproval inferred. Freshactualspawn, runtimeunavailable."
+      "evidence": "P0/P1 financial integrity/read boundaries/recovery warrants explicitly configured xhigh. QualifiedMaya new separate read-only actualsession, never olduninspectable /root/maya_f1/token or branch replacement. LegacyFinanceF1unknown remainsfullycounted/quarantined/no canonicalwrites; this unrelatedO4review countsan additional slot and proves no termination. Maya earlierF5/W5 scopes positivelyclosed; no selfapproval of her unchangedF1/F5 source. PR35head6e64c89e/baseb684d543,20typedKareemsourcef035blobs. Reviewactualrisk/succeededamount notordertotal/currency/policy/claims/customerpaymentownership/FakeOnlyguard/mixedpermakerOPS/seededvsnaturalproof/F3F7O5boundaries and actualPGCI; no actualproviderkey/call, grants/destruction/production or A-casewaiver. No newhumanapproval inferred. Freshactualspawn, runtimeunavailable. Actual supported spawn returned /root/maya_o4_finance_qa once with explicitly applied gpt-6.2-sol/xhigh; runtime-confirmed values unavailable. Original /root/maya_f1 reservation is untouched and still counted unknown."
     }
   ],
   "releases": [
