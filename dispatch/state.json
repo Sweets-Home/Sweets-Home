@@ -82,47 +82,26 @@
       "evidence": "Independent read-only review required before integration; includes code and coordinator recovery policy. Counts toward engineering ceiling despite assurance department."
     },
     {
-      "id": "lina-w1-review-mx337ato",
-      "ownerToken": "lina-w1-review-mx337ato",
-      "ticketId": "Q2-W1",
-      "employeeId": "qa",
-      "task": "Independent W1 shared-contract and checkout-recovery review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_w1_review",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:53:53.982Z",
-      "evidence": "Critical shared checkout/purchase recovery requires independent extra-high reasoning. Lina authored only Q1, not W1."
-    },
-    {
-      "id": "rami-w1-fix-mx33c7cu",
-      "ownerToken": "rami-w1-fix-mx33c7cu",
-      "ticketId": "W1",
-      "branch": "cx4/W1-contract",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "web",
-      "task": "W1 fix malformed/wrong-purchase conflict recovery after independent rejection",
+      "id": "zain-r1-fix-mx33mzfx",
+      "ownerToken": "zain-r1-fix-mx33mzfx",
+      "ticketId": "R1",
+      "branch": "cx1/R1-dispatch-validation",
+      "employeeId": "platform",
+      "task": "R1 fix canonical same-branch historical revision compatibility",
       "role": "implementer",
-      "status": "launching",
+      "status": "reserved",
       "sessionId": null,
       "parentReservationId": "atlas-continuation-mx323jv1",
-      "resumeOf": "rami-w1-mx328ro7",
       "exclusiveWritePaths": [
-        "packages/contracts/",
-        "apps/api/test/contracts.test.ts",
-        "docs/delivery/handoffs/W1.md"
+        "tools/dispatch-checks/",
+        "docs/delivery/handoffs/R1.md"
       ],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:53:53.982Z",
-      "evidence": "Known original author completed and submitted; positively observed re-admission for concrete reviewer-reproduced defect on the same owned branch, no orphan takeover."
+      "observedAt": "2026-11-30T10:02:16.941Z",
+      "evidence": "Original author positively completed; independently reproduced actual normal fix/review lifecycle is rejected as duplicate historical branch. New current mapping resolves only one owner; unknown/quarantine protections stay strict."
     }
   ],
   "releases": [
@@ -383,7 +362,64 @@
         "sourceCommit": "2cc2ded864db1948288bfe0b3173a6cda0fca4f1",
         "observedAt": "2026-11-30T09:53:53.982Z",
         "branch": "cx1/R1-dispatch-validation"
+      },
+      "releaseEvidence": "Observed source2cc2ded864db1948288bfe0b3173a6cda0fca4f1 from /root/zain_r1 Final and clean surrender."
+    },
+    {
+      "id": "rami-w1-fix-mx33c7cu",
+      "ownerToken": "rami-w1-fix-mx33c7cu",
+      "ticketId": "W1",
+      "branch": "cx4/W1-contract",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W1 fix malformed/wrong-purchase conflict recovery after independent rejection",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_w1",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:53:53.982Z",
+      "evidence": "Known original author completed and submitted; positively observed re-admission for concrete reviewer-reproduced defect on the same owned branch, no orphan takeover. Positively resumed from submitted rami-w1-mx328ro7.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T10:02:16.941Z",
+      "releaseReason": "Observed repaired source FINAL_ANSWER and clean completed session.",
+      "releaseEvidence": "All four reviewer findings repaired at local821a993d2ab28be7735e0966c13478579721e047; independent refreshed acceptance pending.",
+      "submission": {
+        "sessionId": "/root/rami_w1",
+        "sourceCommit": "821a993d2ab28be7735e0966c13478579721e047",
+        "observedAt": "2026-11-30T10:02:16.941Z",
+        "branch": "cx4/W1-contract"
       }
+    },
+    {
+      "id": "lina-w1-review-mx337ato",
+      "ownerToken": "lina-w1-review-mx337ato",
+      "ticketId": "Q2-W1",
+      "employeeId": "qa",
+      "task": "Independent W1 shared-contract and checkout-recovery review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_w1_review",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:53:53.982Z",
+      "evidence": "Critical shared checkout/purchase recovery requires independent extra-high reasoning. Lina authored only Q1, not W1.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T10:02:16.941Z",
+      "releaseReason": "Observed FINAL_ANSWER: independent changes-required review complete; no further engineering on old token.",
+      "releaseEvidence": "PR14 head3c3fa52; malformed conflicts, body aliasing, per-maker terminal state and lookup scope proven."
     }
   ],
   "ticketOwners": {
@@ -392,6 +428,14 @@
       "reservationId": "rami-w1-fix-mx33c7cu",
       "ownerToken": "rami-w1-fix-mx33c7cu",
       "branch": "cx4/W1-contract",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released"
+    },
+    "R1": {
+      "epoch": 1,
+      "reservationId": "zain-r1-fix-mx33mzfx",
+      "ownerToken": "zain-r1-fix-mx33mzfx",
+      "branch": "cx1/R1-dispatch-validation",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
