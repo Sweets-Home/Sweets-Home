@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:22:41.470Z",
+  "updatedAt": "2026-11-30T11:24:50.832Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,24 +100,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:19:53.634Z",
       "evidence": "P0 data-integrity/replay and dependency-security prerequisites to launch: repair4concretesemanticblockers plus monotonic OPS history; evaluate migration from audited affectedZod3 to patched4.6.7 withoutlegacyalias. First bounded review-repair. PriorW3author positively submitted/surrendered; no concurrentwriter."
-    },
-    {
-      "id": "nabil-parser-mx36c7rb",
-      "ownerToken": "nabil-parser-mx36c7rb",
-      "ticketId": "Q2-S1",
-      "employeeId": "security",
-      "task": "Independent Zod constrained-collection advisory and Expo tooling risk triage",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/nabil_f1_review",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:19:53.634Z",
-      "evidence": "P0 confirmednpmhighadvisory in directcontractparser, actual shared checkout/replay validation impact; readonly primary-source/reachability/least-disruptive patchedvariant investigation. No implementationwrites or blanketmajoroverrides."
     },
     {
       "id": "lina-l3-qa-mx36hp6s",
@@ -989,6 +971,28 @@
         "observedAt": "2026-11-30T11:19:57.684Z",
         "branch": "cx1/L3-identity-markets"
       }
+    },
+    {
+      "id": "nabil-parser-mx36c7rb",
+      "ownerToken": "nabil-parser-mx36c7rb",
+      "ticketId": "Q2-S1",
+      "employeeId": "security",
+      "task": "Independent Zod constrained-collection advisory and Expo tooling risk triage",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/nabil_f1_review",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:19:53.634Z",
+      "evidence": "P0 confirmednpmhighadvisory in directcontractparser, actual shared checkout/replay validation impact; readonly primary-source/reachability/least-disruptive patchedvariant investigation. No implementationwrites or blanketmajoroverrides.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T11:24:50.832Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after primary-source/reachability/minimal-remediation S1 triage.",
+      "releaseEvidence": "DirectcontractsZod3.25.76 affected/no patched3; patched4.6.7 tested earlybounds andwirecompat read-only; Rami informed.20moderate nodes are2toolingadvisories withno appcontrolledpathestablished; no incompatiblemajoroverrides. No codeQA/acceptance claimed."
     }
   ],
   "ticketOwners": {
