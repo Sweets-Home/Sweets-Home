@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:14:50.235Z",
+  "updatedAt": "2026-11-30T10:14:53.885Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -88,7 +88,7 @@
       "employeeId": "orders",
       "task": "Independent W2 EN/AR catalog, exact formatting and bidi review",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-continuation-mx323jv1",
       "exclusiveWritePaths": [],
