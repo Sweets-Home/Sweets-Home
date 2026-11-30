@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:11:38.247Z",
+  "updatedAt": "2026-11-30T11:12:27.738Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -122,15 +122,15 @@
       "employeeId": "qa",
       "task": "Independent W3 consent, transactional storage and recovery review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w1_review",
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:11:34.054Z",
+      "observedAt": "2026-11-30T11:12:27.738Z",
       "evidence": "P1 shared checkout prerequisite; independent cross-tab/consent/idempotency/recovery QA requiresxhigh. SeparatefromRami author; reproduce real browser and source/provenance/currentCI."
     }
   ],
