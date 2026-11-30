@@ -186,3 +186,48 @@ export async function seedCatalog(tx: Tx): Promise<void> {
     );
   }
 }
+
+export const STOCK_IDS = {
+  brownies: '00000000-0000-4000-8000-000000000801',
+  maamoul: '00000000-0000-4000-8000-000000000802',
+  ghorayeba: '00000000-0000-4000-8000-000000000803',
+} as const;
+
+/** One brownie tray, five maamoul boxes and three ghorayeba boxes in the synthetic pilot. */
+export async function seedStock(db: Queryable): Promise<void> {
+  const { listings, makers } = CATALOG_IDS;
+  const fixtures = await db.query(
+    `SELECT l.id FROM listings l
+     JOIN makers m ON m.id = l.maker_id
+     JOIN persons p ON p.id = m.person_id
+     JOIN markets mk ON mk.id = l.market_id
+     WHERE mk.id = $1 AND mk.name = 'Maryland pilot (sandbox)'
+       AND ((l.id IN ($2, $3) AND m.id = $5 AND p.id = $7 AND p.email = 'maker.a@example.test')
+         OR (l.id = $4 AND m.id = $6 AND p.id = $8 AND p.email = 'maker.b@example.test'))`,
+    [M.pilot, listings.brownies, listings.maamoul, listings.ghorayeba, makers.a, makers.b, P.makerA, P.makerB],
+  );
+  if (fixtures.rowCount !== 3) throw new Error('Stock fixtures require the synthetic sandbox catalog');
+
+  const rows: [string, string, string, number][] = [
+    [STOCK_IDS.brownies, listings.brownies, makers.a, 1],
+    [STOCK_IDS.maamoul, listings.maamoul, makers.a, 5],
+    [STOCK_IDS.ghorayeba, listings.ghorayeba, makers.b, 3],
+  ];
+  for (const [stockItemId, listingId, makerId, quantity] of rows) {
+    await db.query(
+      `WITH created AS (
+         INSERT INTO stock_items (id, listing_id, maker_id, on_hand, updated_at) VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (id) DO NOTHING RETURNING id, on_hand, updated_at
+       )
+       INSERT INTO stock_movements (stock_item_id, kind, quantity, reason, at)
+       SELECT id, 'batch_add', on_hand, 'synthetic sandbox seed', updated_at FROM created`,
+      [stockItemId, listingId, makerId, quantity, '2026-11-19T00:00:00Z'],
+    );
+  }
+}
+
+export async function seedWorld(tx: Tx): Promise<void> {
+  await seedPeopleAndMarkets(tx);
+  await seedCatalog(tx);
+  await seedStock(tx);
+}
