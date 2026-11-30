@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:33:56.206Z",
+  "updatedAt": "2026-11-30T11:33:59.849Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,6 +95,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:33:52.181Z",
       "evidence": "P0 integrity/security prerequisite: five reproduced semantic findings plus direct patchedZod4.6.7 and bounded durable decoding, rootlock/DL44 integration; fresh head/base/code/browser/audit checks."
+    },
+    {
+      "id": "omar-m1-qa-mx36wqx3",
+      "ownerToken": "omar-m1-qa-mx36wqx3",
+      "ticketId": "Q2-M1",
+      "employeeId": "orders",
+      "task": "Independent M1 prepared source and integration review with device gate retained",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:33:59.849Z",
+      "evidence": "P1 cross-framework UI/providers/locale/secure bridge source review; draft22 device/startup/screenreader and parser prerequisite remain unverified. Source review does not waive merge/device gates."
     }
   ],
   "releases": [
