@@ -1,0 +1,266 @@
+'use client';
+
+import { ApiError, chargeStatus, formatRemaining, presentOrder, remainingMs, type NextAction, type Order } from '@sah/contracts';
+import { formatInstant, isolate, normalizeDigits } from '@sah/i18n';
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+import { useApi } from '../lib/api';
+import { useLocale } from '../lib/locale';
+import { useRead } from '../lib/read';
+import { sandboxCards } from '../lib/sandbox-config';
+import { Allergens, AuthGate, ErrorBanner, isMaker } from './common';
+
+const cardNames = ['checkout.pay_test_card', 'checkout.pay_test_declined', 'bank'] as const;
+
+export function TestCardPicker({ value, onChange }: { value: string; onChange: (ref: string) => void }) {
+  const { t, ui } = useLocale();
+  return <label className="field">{ui('card')}
+    <select value={value} onChange={(event) => onChange(event.target.value)}>
+      {sandboxCards.map((ref, index) => <option key={ref} value={ref}>{index === 2 ? ui('bank') : t(cardNames[index])}</option>)}
+    </select>
+  </label>;
+}
+
+export function cardLabel(ref: string | undefined, t: ReturnType<typeof useLocale>['t'], ui: ReturnType<typeof useLocale>['ui']) {
+  if (ref === 'pm_fake_visa') return ui('cardEnding');
+  if (ref === 'pm_fake_declined') return t('checkout.pay_test_declined');
+  if (ref === 'pm_fake_bank') return ui('bank');
+  return ref ? isolate(ref) : ui('unknown');
+}
+
+function Countdown({ untilIso, labelKey, serverNow, fetchedAt, zone }: {
+  untilIso: string; labelKey: string; serverNow: string; fetchedAt: number; zone: string;
+}) {
+  const { locale, t } = useLocale();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const absolute = formatInstant(locale, untilIso, zone);
+  return <div className="countdown">
+    <span>{t(labelKey)}</span>
+    <bdi role="timer" aria-live="off" className="timer">{formatRemaining(remainingMs(untilIso, serverNow, fetchedAt, now))}</bdi>
+    <time dateTime={untilIso} data-testid="countdown-absolute">{t('countdown.ends_at', { time: absolute })}</time>
+  </div>;
+}
+
+export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Date.now(), zone = 'America/New_York' }: {
+  order: Order; viewer: 'customer' | 'maker'; onAction: (action: NextAction) => void;
+  busy?: boolean; code?: string | null; fetchedAt?: number; zone?: string;
+}) {
+  const { t, ui, money } = useLocale();
+  const presented = presentOrder(order, viewer);
+  const charge = chargeStatus(order);
+  const details = t(presented.detailKey);
+  return <article className="panel order-panel">
+    <p className="eyebrow">{order.maker.publicName} · {order.maker.locality}</p>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <h1>{t(presented.titleKey)}</h1>
+      <p>{details === presented.detailKey ? t('order.cancel_reason.unknown') : details}</p>
+    </div>
+    {presented.countdown && <Countdown {...presented.countdown} serverNow={order.serverNow} fetchedAt={fetchedAt} zone={zone} />}
+    {code && <div className="notice handoff"><span>{t('handoff.code_label')}</span><strong>{isolate(code)}</strong></div>}
+    {order.pickup?.instructions && <p dir="auto">{order.pickup.instructions}</p>}
+    <div className="actions">{presented.actions.map((action) =>
+      <button key={action} className={action === 'cancel' || action === 'maker_cancel' || action === 'decline' ? 'secondary' : undefined}
+        disabled={busy} onClick={() => onAction(action)}>{t(`action.${action}`)}</button>)}</div>
+    <div className="receipt">
+      <h2>{t('receipt.title')}</h2>
+      {order.items.map((item) => <div key={item.lineId} className="line">
+        <div className="between"><strong>{item.title} × {item.quantity}</strong><span>{money(item.netMinor, order.currency)}</span></div>
+        <Allergens declared={item.allergensDeclared} crossContact={item.crossContact} />
+      </div>)}
+      <div className="between total"><span>{t('checkout.total')}</span><strong>{money(order.totals.totalMinor, order.currency)}</strong></div>
+      <p>{t(charge.key, charge.amountMinor === null ? undefined : { amount: money(charge.amountMinor, order.currency) })}</p>
+      {order.payment.refunds.length > 0 && <div><h3>{t('receipt.refunds')}</h3>{order.payment.refunds.map((item, index) =>
+        <p key={index}>{t(`refund.status.${item.status}`)} · {money(item.amountMinor, order.currency)}</p>)}</div>}
+      <p className="muted ref">{ui('order')} {isolate(order.id)}</p>
+    </div>
+  </article>;
+}
+
+export function OrderPage({ id }: { id: string }) {
+  const { person, restoring } = useApi();
+  return <AuthGate maker={!restoring && isMaker(person)}>{person && <ActiveOrder key={`${person.personId}:${id}`} id={id} maker={isMaker(person)} />}</AuthGate>;
+}
+
+function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
+  const { client, market } = useApi();
+  const { t, ui, href, money } = useLocale();
+  const load = useCallback(async () => ({ order: await client.order(id), fetchedAt: Date.now() }), [client, id]);
+  const read = useRead(load);
+  const order = read.value?.order;
+  const status = order?.status;
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
+  const [entry, setEntry] = useState('');
+  const [card, setCard] = useState<string>(sandboxCards[0]);
+  const [choice, setChoice] = useState<NextAction | null>(null);
+  const [reason, setReason] = useState('');
+  const [disposition, setDisposition] = useState<'return_to_stock' | 'waste'>('return_to_stock');
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (!status || ['completed', 'declined', 'canceled', 'expired'].includes(status)) return;
+    const timer = window.setInterval(() => { void read.reload(); }, 3500);
+    return () => window.clearInterval(timer);
+  }, [status, read.reload]);
+
+  async function execute(run: (current: Order) => Promise<void>) {
+    if (!order || busy) return;
+    const current = order;
+    setBusy(true); setError(null); setNotice('');
+    try { await run(current); }
+    catch (problem) { setError(problem); }
+    finally { await read.reload(); setBusy(false); }
+  }
+
+  function action(next: NextAction) {
+    setChoice(null);
+    setError(null);
+    if (next === 'retry_payment' || next === 'enter_handoff_code' || next === 'maker_cancel' || next === 'decline' || next === 'complete_payment_action') {
+      setEntry(''); setReason(''); setChoice(next); return;
+    }
+    void execute(async (current) => {
+      if (next === 'accept') await client.accept(id, current.version);
+      if (next === 'cancel') await client.cancel(id, current.version);
+      if (next === 'show_handoff_code') setCode((await client.handoffCode(id)).code);
+      if (next === 'confirm_handoff') {
+        const confirmation = await client.confirmHandoff(id);
+        if (confirmation.status === 'pending_other_party') setNotice(t('handoff.pending_other'));
+      }
+    });
+  }
+
+  function confirm() {
+    void execute(async (current) => {
+      if (choice === 'retry_payment') await client.retryPayment(id, card);
+      if (choice === 'enter_handoff_code') {
+        const clean = normalizeDigits(entry).trim();
+        if (!/^\d{6}$/.test(clean)) throw new ApiError(422, 'invalid_code');
+        await client.submitCode(id, clean);
+      }
+      if (choice === 'maker_cancel') await client.makerCancel(id, current.version, reason.trim(), disposition);
+      if (choice === 'decline') await client.decline(id, current.version, reason.trim());
+      setChoice(null);
+    });
+  }
+
+  function verify(outcome: 'succeeded' | 'failed') {
+    void execute(async () => {
+      const action = await client.paymentAction(id);
+      if (action.provider !== 'fake') throw new ApiError(409, 'no_payment_action');
+      await client.completePaymentAction(id);
+      await client.dev.approvePaymentAction(id, outcome);
+      setChoice(null);
+    });
+  }
+
+  return <div className="narrow">
+    <Link className="back" href={href(maker ? '/maker' : '/orders')}>{maker ? ui('makernav') : t('nav.orders')}</Link>
+    <ErrorBanner error={error ?? read.error} />
+    {notice && <p className="notice" role="status">{notice}</p>}
+    {!order && read.pending && <p role="status">{ui('loading')}</p>}
+    {order && <OrderPanel order={order} viewer={maker ? 'maker' : 'customer'} onAction={action} busy={busy}
+      code={status === 'confirmed' ? code : null} fetchedAt={read.value?.fetchedAt} zone={market?.timezone} />}
+    {choice && order?.nextActions.includes(choice) && <section className="panel form-panel" aria-label={t(`action.${choice}`)}>
+      <h2>{choice === 'maker_cancel' ? t('maker_cancel.title') : t(`action.${choice}`)}</h2>
+      {choice === 'retry_payment' && <TestCardPicker value={card} onChange={setCard} />}
+      {choice === 'enter_handoff_code' && <label className="field">{t('handoff.enter_code')}
+        <input autoComplete="one-time-code" inputMode="numeric" dir="ltr" value={entry} onChange={(event) => setEntry(event.target.value)} />
+      </label>}
+      {(choice === 'maker_cancel' || choice === 'decline') && <label className="field">{ui('reason')}
+        <input required maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} />
+      </label>}
+      {choice === 'maker_cancel' && <>
+        <p>{t('maker_cancel.explain', { amount: money(order.totals.totalMinor, order.currency) })}</p>
+        <fieldset><legend>{ui('reasonStock')}</legend>
+          <label><input type="radio" name="disposition" checked={disposition === 'return_to_stock'} onChange={() => setDisposition('return_to_stock')} /> {t('maker_cancel.return_to_stock')}</label>
+          <label><input type="radio" name="disposition" checked={disposition === 'waste'} onChange={() => setDisposition('waste')} /> {t('maker_cancel.waste')}</label>
+        </fieldset>
+      </>}
+      <div className="actions">
+        {choice === 'complete_payment_action' ? <>
+          <button disabled={busy} onClick={() => verify('succeeded')}>{t('payment.approve_test_verification')}</button>
+          <button disabled={busy} className="secondary" onClick={() => verify('failed')}>{t('payment.reject_test_verification')}</button>
+        </> : <button disabled={busy || ((choice === 'maker_cancel' || choice === 'decline') && !reason.trim())} onClick={confirm}>
+          {choice === 'maker_cancel' ? t('maker_cancel.confirm') : choice === 'decline' ? ui('declineConfirm')
+            : choice === 'enter_handoff_code' ? t('handoff.submit') : t('action.retry_payment')}</button>}
+        <button className="secondary" disabled={busy} onClick={() => setChoice(null)}>{ui('close')}</button>
+      </div>
+    </section>}
+  </div>;
+}
+
+export function MakerQueuePage() {
+  const { person } = useApi();
+  return <AuthGate maker>{person && <MakerQueue key={person.personId} />}</AuthGate>;
+}
+
+function MakerQueue() {
+  const { client } = useApi();
+  const { t, ui, href, money } = useLocale();
+  const load = useCallback(() => client.makerQueue(), [client]);
+  const read = useRead(load);
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => { void read.reload(); }, 5000);
+    return () => window.clearInterval(timer);
+  }, [read.reload]);
+  async function advance() {
+    setBusy(true); setError(null);
+    try { await client.dev.advanceClock(300_000); await read.reload(); }
+    catch (problem) { setError(problem); }
+    finally { setBusy(false); }
+  }
+  return <>
+    <div className="page-heading between"><div><p className="eyebrow">{ui('makernav')}</p><h1>{t('nav.queue')}</h1></div>
+      <Link className="button secondary" href={href('/maker/statement')}>{t('statement.title')}</Link></div>
+    <ErrorBanner error={error ?? read.error} />
+    {!read.value && read.pending && <p role="status">{ui('loading')}</p>}
+    {read.value && !read.value.orders.length && <p className="empty">{ui('queueEmpty')}</p>}
+    <div className="stack">{read.value?.orders.map((order) => <article className="panel queue-item between" key={order.id}>
+      <div><p className="eyebrow">{t(presentOrder(order, 'maker').titleKey)}</p>
+        <h2><Link href={href(`/orders/${order.id}`)}>{order.items.map((item) => item.title).join(', ')}</Link></h2>
+        <p className="muted">{isolate(order.id)}</p></div><strong>{money(order.totals.totalMinor, order.currency)}</strong>
+    </article>)}</div>
+    <details className="panel form-panel"><summary>{ui('testControls')}</summary>
+      <div className="actions"><button className="secondary" onClick={() => void advance()} disabled={busy}>{ui('forceRelease')}</button>
+        <button className="secondary" onClick={() => void read.reload()}>{ui('refresh')}</button></div>
+    </details>
+  </>;
+}
+
+export function StatementPage() {
+  const { person } = useApi();
+  return <AuthGate maker>{person && <MakerStatement key={person.personId} />}</AuthGate>;
+}
+
+function MakerStatement() {
+  const { client, market } = useApi();
+  const { t, ui, href, money, time } = useLocale();
+  const load = useCallback(() => client.statement(), [client]);
+  const read = useRead(load);
+  const statement = read.value;
+  return <>
+    <div className="page-heading"><p className="eyebrow">{ui('makernav')}</p><h1>{t('statement.title')}</h1></div>
+    <ErrorBanner error={read.error} />
+    {read.pending && <p role="status">{ui('loading')}</p>}
+    {statement && <>
+      <div className="statement-grid">
+        <div className="panel"><p>{t('statement.pending')}</p><strong>{money(statement.totals.pendingMinor, statement.currency)}</strong></div>
+        <div className="panel"><p>{t('statement.earned')}</p><strong>{money(statement.totals.earnedMinor, statement.currency)}</strong></div>
+        <div className="panel"><p>{t('statement.adjustments')}</p><strong>{money(statement.totals.adjustmentsMinor, statement.currency)}</strong></div>
+      </div>
+      <div className="stack">{statement.lines.map((line) => <article className="panel" key={line.sellerOrderId}>
+        <div className="between"><Link href={href(`/orders/${line.sellerOrderId}`)}>{ui('order')} {isolate(line.sellerOrderId)}</Link>
+          <strong>{money(line.payableMinor, statement.currency)}</strong></div>
+        <p className="muted">{t(`statement.earning_reason.${line.earningReason}`)} · {t('statement.commission')} {money(line.commissionMinor, statement.currency)}</p>
+        {line.eligibleAt && <p>{t('statement.eligible_on', { time: time(line.eligibleAt, market?.timezone) })}</p>}
+      </article>)}</div>
+    </>}
+  </>;
+}
