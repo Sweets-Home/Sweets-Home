@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:11:37.257Z",
+  "updatedAt": "2026-11-30T18:11:43.179Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -117,7 +117,7 @@
       "employeeId": "qa",
       "task": "Independent F2 corrected owner-link, contract/privacy and invariant QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
@@ -125,7 +125,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:11:37.257Z",
+      "observedAt": "2026-11-30T18:11:43.179Z",
       "evidence": "P0 ledger money-data-integrity review following first bounded correction. Exact actualPR37head79de6c5c429ee8a04e0b965ff160a97c119cf39a/currentmain08b2742f0a087182123ce60aa213d991c1b79fa8,normalepoch2typedsourceMaya d9dac73e parent6d5/sourceclosed. Qualified reviewer separatefromauthor, priorownreview surrendered, inherited originallyactuallyappliedgpt6.2sol/xhigh/runtimeconfirmationunavailable. Resolve Lina6117597475 owner-link defect, preserve plannedNULLorder/NULLjournal/zeroevent/sharedmaker and alloldledger/checkout/O5/W1checks; no inventedzerojournalrestriction frompeer. Freshactualrepo/refquarantinefirst/R1typedsource/currentepoch/nineblobs+unrelatedbase/PDFpreservation/currentpairchecks/realPG16.4PostGISnewregression and independentlyinspectSQL/technicalrisk mandatory. ActualCIpending acceptableforinspectonly, neveracceptuntilrequiredpass. No author/source/remote/state/nested/provider/key/money/grant/destruction/production/sweep/A-case claim. Reviewcountsunderlower7inclrootRamiunknown; keepremainingroom."
     },
     {
@@ -136,7 +136,7 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent F2 corrected PostgreSQL schema and journal runtime QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
@@ -144,7 +144,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:11:37.257Z",
+      "observedAt": "2026-11-30T18:11:43.179Z",
       "evidence": "P0 ledger money-data-integrity review following first bounded correction. Exact actualPR37head79de6c5c429ee8a04e0b965ff160a97c119cf39a/currentmain08b2742f0a087182123ce60aa213d991c1b79fa8,normalepoch2typedsourceMaya d9dac73e parent6d5/sourceclosed. Qualified reviewer separatefromauthor, priorownreview surrendered, inherited originallyactuallyappliedgpt6.2sol/xhigh/runtimeconfirmationunavailable. Resolve Lina6117597475 owner-link defect, preserve plannedNULLorder/NULLjournal/zeroevent/sharedmaker and alloldledger/checkout/O5/W1checks; no inventedzerojournalrestriction frompeer. Freshactualrepo/refquarantinefirst/R1typedsource/currentepoch/nineblobs+unrelatedbase/PDFpreservation/currentpairchecks/realPG16.4PostGISnewregression and independentlyinspectSQL/technicalrisk mandatory. ActualCIpending acceptableforinspectonly, neveracceptuntilrequiredpass. No author/source/remote/state/nested/provider/key/money/grant/destruction/production/sweep/A-case claim. Reviewcountsunderlower7inclrootRamiunknown; keepremainingroom."
     }
   ],
