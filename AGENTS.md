@@ -1,6 +1,6 @@
 # Rules for every agent on the Online Cook Portal
 
-Codex reads this file automatically, and Claude reads it through `CLAUDE.md`. It applies to all five agents.
+Codex reads this file automatically, and Claude reads it through `CLAUDE.md`. It applies to every worker and the integration coordinator. The core lanes are joined by CX-5 Platform Runtime; the current founder-authorized Work team has four workers, not a claim that every planned lane is running.
 
 ## Read before you start a ticket
 
@@ -13,9 +13,9 @@ The product authority is `Online-Cook-Portal-Implementation-Specification-2.pdf`
 
 ## Working rules
 
-1. **One ticket per task, branch and pull request.** Start from the latest `main`. The PR title starts with the ticket ID, for example `[O1] Money, allocation and pricing`. Codex cloud names its own branch; when you choose the branch, use `<lane>/<ticket>-<short-name>`, for example `cx2/O1-domain`. Agents never merge: a founder merges on GitHub, in the order CX-1 recommends.
+1. **One ticket per task, branch and pull request.** Start from the latest `main`. The PR title starts with the ticket ID, for example `[O1] Money, allocation and pricing`. Codex cloud names its own branch; when you choose the branch, use `<lane>/<ticket>-<short-name>`, for example `cx2/O1-domain`. The founder has delegated routine merges to the integration coordinator after independent QA accepts the exact current PR head and base. Follow `docs/delivery/merge-policy.md`: check the ticket's required validation, dependencies, reviews and current mergeability, record QA evidence, and merge with `expected_head_sha`. A new head or base invalidates the previous review. Implementers never QA-accept their own changes. Rule 6 still controls special human sign-off; never bypass GitHub protections.
 2. **Stay in your paths.** Change only the paths your lane file lists. If you need a change elsewhere, do not make it: write a request in your handoff note (rule 7) and continue with what you can do.
-3. **Shared files have one owner.** The root `package.json`, `package-lock.json`, `tsconfig.base.json`, `.github/`, `docker-compose.yml` and `scripts/` belong to CX-1. Each lane may add dependencies to its own workspace `package.json`. If `package-lock.json` conflicts, CX-1 regenerates it at merge. `apps/api/src/routes.ts`, `apps/api/src/jobs/registry.ts`, `apps/api/src/sandbox/driver.ts` and `apps/api/src/sandbox/seed.ts` are append-only: add your lines, never reorder or edit others' lines.
+3. **Shared files have one owner.** The root `package.json`, `package-lock.json`, `tsconfig.base.json`, `.github/`, `docker-compose.yml` and `scripts/` belong to CX-1, except an explicit scoped delegation recorded in a lane file. CX-5 owns the two sandbox bootstrap scripts for P0; CX-1 does not edit those files concurrently. Each lane may add dependencies to its own workspace `package.json`. If `package-lock.json` conflicts, CX-1 regenerates it at merge. `apps/api/src/routes.ts`, `apps/api/src/jobs/registry.ts`, `apps/api/src/sandbox/driver.ts` and `apps/api/src/sandbox/seed.ts` are append-only: add your lines, never reorder or edit others' lines.
 4. **The client contract has one owner.** Only CX-4 changes `packages/contracts` (schemas, client, fixtures). Server lanes publish response examples in their handoff notes; CX-4 turns them into schemas and fixtures. Mobile (CL-1) consumes the contract and never edits it.
 5. **Test first.** Follow the plan task's steps in order: write the failing test, watch it fail, implement, watch it pass. Never delete, skip or weaken a test to get green. Paste the exact commands and their output in the PR.
 6. **Money, permissions and destructive migrations need a human.** A PR that can move money, grant a permission, drop or rewrite data, or change production configuration gets the label `needs-human-signoff`. It is never merged without the named human engineering owner's approval.
