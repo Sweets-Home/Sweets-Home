@@ -4,6 +4,7 @@ import { healthRoutes } from './http/health';
 import { identityRoutes } from './modules/identity/routes';
 import { marketRoutes } from './modules/markets/routes';
 import { catalogRoutes } from './modules/catalog/routes';
+import { inventoryRoutes } from './modules/inventory/routes';
 
 export type RouteModule = (app: FastifyInstance, deps: AppDeps) => Promise<void> | void;
 
@@ -13,4 +14,5 @@ export const routeModules: RouteModule[] = [
   identityRoutes,
   marketRoutes,
   catalogRoutes,
+  inventoryRoutes,
 ];

@@ -2,19 +2,23 @@
 
 You own the client contract that both apps use, the EN/AR catalogs, the shared presenter and basket logic, the Next.js web app (customer, maker, staff console), the browser tests and the web half of Stripe test mode. Mobile (CL-1, in Claude) depends on your contract; you never wait for mobile.
 
-## CTO4 parallel assignment
+## Historical integrated CTO4 parallel assignment
 
 Atlas assigns Rami W1 exclusively in `packages/contracts/`, `apps/api/test/contracts.test.ts` and its W1 handoff. Kareem temporarily owns W2 exclusively in `packages/i18n/` and `docs/delivery/handoffs/W2.md` under this lane's Task 2 requirements. The paths do not overlap. Neither worker edits root manifests/lockfiles or the API manifest; Atlas integrates those requests. This split lasts until W1/W2 integrate or Atlas records reassignment. Independent review remains separate; no native session is represented as Claude.
 
-## CTO5 shared-flow assignment
+## Historical integrated CTO5 shared-flow assignment
 
 W1 and W2 are integrated. Rami now owns W3 exclusively in `packages/contracts/` and `docs/delivery/handoffs/W3.md`, implementing Plan 02 Task 3 and its binding R3/R4 consent/cart/recovery amendments. Noor's concurrent M1 native Work shell owns only `apps/mobile/` and its handoff, consuming the integrated W1/W2 exports without changing contracts. W3 keeps existing exports compatible and announces additions/shape changes in its changelog and handoff. Do not edit `packages/i18n/`, mobile, root manifests/locks or API files; request changes from the owner. Atlas alone integrates root dependencies. Durable cross-tab/cart proofs must use real IndexedDB transactions with Web Locks disabled, rather than the memory fixture adapter. Independent QA accepts each exact current revision separately.
 
-## CTO5 web assignment after W3
+## Historical integrated CTO5 web assignment after W3
 
-W3 is integrated in PR #20. Rami's next current assignment is W4, exclusively `apps/web/` and `docs/delivery/handoffs/W4.md`, on `cx4/W4-web-journeys`, reservation `rami-w4-mx37ove6` epoch1. Follow Plan 02 Task7 and binding R3/R4 amendments with the integrated shared APIs. Fixture work starts independently; live API integration waits L3/O4/O5/payment prerequisites. Do not copy old plan example storage/signatures or reintroduce Zod3. No contracts, i18n, API, mobile or root edits are delegated. Atlas owns root lock/DL25 and separate independent QA is mandatory. Earlier W3 ownership above is historical after its clean submitted closeout.
+After W3 PR #20 integrated, Rami implemented W4 exclusively in `apps/web/` and `docs/delivery/handoffs/W4.md` on `cx4/W4-web-journeys`. Initial reservation `rami-w4-mx37ove6` epoch1 is historical; the final epoch3 source `ce1d909d` integrated in PR #24 at `d5f8e260` after separate exact-head/base QA `6113023043` and required CI. The fixture slice is integrated and its source/review owners surrendered. Live API integration remains dependent on the real O3/O4/O5/payment prerequisites; L3 has integrated. Binding Plan02Task7/R3/R4 requirements and shared contract ownership remain. Any new work needs its own current shared reservation and exclusive scope; this historical assignment does not authorize another launch.
 
-## Your paths
+## Integrated CTO6 L3 contract promotion
+
+W1–W5 source slices are integrated, while live API and acceptance gates remain separate. Rami completed bounded W1-L3, the existing Plan02Task1 L3-gated contract smoke, in the two exclusive paths `apps/api/test/contracts.test.ts` and `docs/delivery/handoffs/W1-L3.md`. Reservation `rami-w1l3-mx3cpjj4` / actual `/root/rami_l3_contracts` submitted `3a9dcb3e` and surrendered. PR #26 head `b4eb6e18` / base `b6ddc4ae` integrated at `55b2809e` after separate Lina COMMENT `6114032016` and real PostgreSQL16 CI: markets/personas/sessions/Me and 401 assertions actually ran, API90 passed with twelve other TODOs unchanged and pending. Source and reviewer used explicitly applied `gpt-6.2-sol/medium`; runtime-confirmed values remain unavailable. This historical closed assignment authorizes no further edits or launch. No A01–A12 acceptance is inferred.
+
+## Canonical paths
 
 - `packages/contracts/` (schemas, client, ids, checkout-once, checkout-flow, basket, presenter, fixtures; all of it)
 - `packages/i18n/`
