@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:50:19.116Z",
+  "updatedAt": "2026-11-30T14:55:40.657Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -79,51 +79,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T14:08:46.363Z",
       "evidence": "Same positively observed native /root in workspacebc43ddceb4a9, old owner atlas-client-wave-mx35977p explicitly surrendered at088a892 before any further engineering. New scope/coordination branch only after preflight sees no other coordinator. No new executor or independent dispatcher; settings inherited/unavailable. M1 conflict fix0b7d73de/299tests is published and draft/device-held; current CI and separate QA pending. Current main b6ddc4ae includes outside19/23/25 and separately human-approvedL3. Reconcile real evidence, never infer A-cases or human signoff from merges; oldF1unknown held. Reserve lower7 actual capacity, includedonly, no purchases/keys/sweeping. Deterministic coordinator branch was positively created once from current main; mark launching before binding the existing native foreground. Native collaboration tree and continuous tool/store context positively prove this same /root; binds the existing admitted foreground run, not a new executor or second dispatcher."
-    },
-    {
-      "id": "kareem-o2-fix-mx3do7na",
-      "ownerToken": "kareem-o2-fix-mx3do7na",
-      "ticketId": "O2",
-      "branch": "cx2/O2-catalog",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "task": "First bounded O2 repair: enforce material/readiness synchronization and real two-transaction regression",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/kareem_o2_catalog",
-      "parentReservationId": "atlas-cto6-mx3ceibk",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/004_catalog.sql",
-        "apps/api/src/modules/catalog/",
-        "apps/api/test/catalog.test.ts",
-        "apps/api/src/routes.ts",
-        "apps/api/src/sandbox/seed.ts",
-        "docs/delivery/handoffs/O2.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:44:44.619Z",
-      "evidence": "P0 stale-material/data-integrity blocker to P1O2. Separate Nabil current-head review returned one activation/publication TOCTOU category with two deterministic stubprobes, realPGCI missing thatinterleaving. First bounded repair after author+reviewer own terminal/surrender, normal samebranch epoch2; no quarantine/replacement/unknownrelease. Preserve scope/wire/privacy/append-only/test invariants, include enforced materialwriter/readiness fence and actualPG16 concurrencyregressions. Inherits actual prior gpt-6.2-sol/xhigh executor, runtimeunavailable; two-strike rule retained. Actual existing native followup returned once, requested original gpt-6.2-sol/xhigh inherited and runtime confirmation unavailable."
-    },
-    {
-      "id": "lina-cto6-docs-mx3du31v",
-      "ownerToken": "lina-cto6-docs-mx3du31v",
-      "ticketId": "Q2-CTO6",
-      "employeeId": "qa",
-      "task": "Independent exact-current-head/main coordinator-only named-owner and delivery-evidence documentation QA",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_w1_l3_qa",
-      "parentReservationId": "atlas-cto6-mx3ceibk",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "medium",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:50:19.115Z",
-      "evidence": "P1 founder-requested accurate owner/approval/delivery records, bounded6Markdownfiles warrants medium. Sole coordinator branchscope, no implementationCLI bypass. Explicit founder handoff confirms owner/L3only approval and F5reminder dedup; no unreviewedmoney/production authority. Inherit actual just-applied gpt-6.2-sol/medium reviewer, runtimeunavailable; verify exactdocs/currentbase/CI/provenance and no falseA01/device/provider/termination claims. Actual existing native followup returned once; inherited just-applied gpt-6.2-sol/medium, runtime confirmation unavailable."
     }
   ],
   "releases": [
@@ -1841,6 +1796,65 @@
       "releasedAt": "2026-11-30T14:43:01.967Z",
       "releaseReason": "Own CHANGES REQUIRED FINAL_ANSWER and explicit clean read-only surrender.",
       "releaseEvidence": "ExactPR27bb0fa909/base55b2809e;2controlledasyncstubprobes show same-ID guide change aftercurrent-packread can stillauthorizeactivation/publication/audit/outbox. RealPG16CI catalog12/API102+12TODO green but lacks material-writer interleaving. Require shared enforced material/readiness fence+real2transactionregression; kitchenType notadditionalblocker.10sourceblobs/modes,priorlines/sourceprovenance/privacy/authchecks pass otherwise. NoA01outcome."
+    },
+    {
+      "id": "kareem-o2-fix-mx3do7na",
+      "ownerToken": "kareem-o2-fix-mx3do7na",
+      "ticketId": "O2",
+      "branch": "cx2/O2-catalog",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "First bounded O2 repair: enforce material/readiness synchronization and real two-transaction regression",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/kareem_o2_catalog",
+      "parentReservationId": "atlas-cto6-mx3ceibk",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/004_catalog.sql",
+        "apps/api/src/modules/catalog/",
+        "apps/api/test/catalog.test.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/sandbox/seed.ts",
+        "docs/delivery/handoffs/O2.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T14:44:44.619Z",
+      "evidence": "P0 stale-material/data-integrity blocker to P1O2. Separate Nabil current-head review returned one activation/publication TOCTOU category with two deterministic stubprobes, realPGCI missing thatinterleaving. First bounded repair after author+reviewer own terminal/surrender, normal samebranch epoch2; no quarantine/replacement/unknownrelease. Preserve scope/wire/privacy/append-only/test invariants, include enforced materialwriter/readiness fence and actualPG16 concurrencyregressions. Inherits actual prior gpt-6.2-sol/xhigh executor, runtimeunavailable; two-strike rule retained. Actual existing native followup returned once, requested original gpt-6.2-sol/xhigh inherited and runtime confirmation unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T14:55:40.657Z",
+      "releaseReason": "Own native FINAL_ANSWER and explicit clean engineering surrender.",
+      "releaseEvidence": "O2 first repair source7bed37a95e793496923a7f7fd51da6633db0129a, six changed files within ten-file original scope. Database market-row SHARE and material-table SHARE fence,12 deterministic real-PG two-transaction cases added. Local unit24/API typecheck pass; actual PG24catalog CI and independent refreshed QA pending. No provider/production/A01 effects.",
+      "submission": {
+        "sessionId": "/root/kareem_o2_catalog",
+        "sourceCommit": "7bed37a95e793496923a7f7fd51da6633db0129a",
+        "observedAt": "2026-11-30T14:55:40.657Z",
+        "branch": "cx2/O2-catalog"
+      }
+    },
+    {
+      "id": "lina-cto6-docs-mx3du31v",
+      "ownerToken": "lina-cto6-docs-mx3du31v",
+      "ticketId": "Q2-CTO6",
+      "employeeId": "qa",
+      "task": "Independent exact-current-head/main coordinator-only named-owner and delivery-evidence documentation QA",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_w1_l3_qa",
+      "parentReservationId": "atlas-cto6-mx3ceibk",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T14:50:19.115Z",
+      "evidence": "P1 founder-requested accurate owner/approval/delivery records, bounded6Markdownfiles warrants medium. Sole coordinator branchscope, no implementationCLI bypass. Explicit founder handoff confirms owner/L3only approval and F5reminder dedup; no unreviewedmoney/production authority. Inherit actual just-applied gpt-6.2-sol/medium reviewer, runtimeunavailable; verify exactdocs/currentbase/CI/provenance and no falseA01/device/provider/termination claims. Actual existing native followup returned once; inherited just-applied gpt-6.2-sol/medium, runtime confirmation unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T14:55:40.657Z",
+      "releaseReason": "Own native FINAL_ANSWER and explicit clean engineering surrender.",
+      "releaseEvidence": "Independent CHANGES REQUIRED PR28 exact53d2ef60/base55b2809e: stale lane statuses, historical M1/main pinning, L3 public COMMENT after merge chronology and implementation-only provenance qualification. Six blobs/remaining remote tree/modes/links/realPG CI pass. Reviewer ceased all engineering; fresh head/base review required."
     }
   ],
   "ticketOwners": {
@@ -1922,7 +1936,7 @@
       "ownerToken": "kareem-o2-fix-mx3do7na",
       "branch": "cx2/O2-catalog",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W1-L3": {
       "epoch": 1,
