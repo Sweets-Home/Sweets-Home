@@ -125,6 +125,11 @@ export async function seedCatalog(tx: Tx): Promise<void> {
   );
   if (people.rowCount !== 2) throw new Error('Catalog fixtures require the synthetic sandbox makers');
 
+  // This fixture both writes guidance and records receipts in one transaction.
+  // Match the command lock order and take the writer lock before seeding.
+  await tx.query('SELECT id FROM makers WHERE person_id = ANY($1::uuid[]) ORDER BY person_id FOR UPDATE', [[P.makerA, P.makerB]]);
+  await tx.query('SELECT id FROM markets WHERE id = $1 FOR SHARE', [M.pilot]);
+  await tx.query('LOCK TABLE guide_entries, agreement_versions IN SHARE ROW EXCLUSIVE MODE');
   await seedGuidance(tx);
   const { makers, listings, versions } = CATALOG_IDS;
   const now = new Date('2026-11-19T00:00:00Z');

@@ -3,7 +3,7 @@ import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
 import type { Actor } from '../identity/actor';
 import { getMarket } from '../markets/markets';
-import { isGuidanceCurrent } from './guidance';
+import { isGuidanceCurrent, lockGuidanceMaterial } from './guidance';
 import { getMaker, requireOwnMaker, type MakerRow } from './makers';
 
 export interface Blocker { code: string; step: 'profile' | 'guidance' | 'payments' | 'pickup_details' }
@@ -41,6 +41,7 @@ export async function getMakerReadiness(db: Queryable, makerId: string): Promise
 export async function activateMaker(tx: Tx, actor: Actor, now: Date): Promise<Readiness> {
   const maker = await requireOwnMaker(tx, actor, 'update');
   if (maker.status === 'restricted') throw err.conflict('maker_restricted');
+  await lockGuidanceMaterial(tx, maker.marketId);
   const readiness = await assessMakerReadiness(tx, maker);
   if (!readiness.ready) throw err.conflict('maker_not_ready', { blockers: readiness.blockers });
   if (maker.status === 'active') return readiness;

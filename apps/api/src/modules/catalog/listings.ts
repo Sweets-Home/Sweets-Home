@@ -4,6 +4,7 @@ import { err } from '../../platform/errors';
 import { appendOutbox } from '../../platform/outbox';
 import type { Actor } from '../identity/actor';
 import { getMarket } from '../markets/markets';
+import { lockGuidanceMaterial } from './guidance';
 import { requireOwnMaker } from './makers';
 import { assessMakerReadiness } from './readiness';
 
@@ -124,6 +125,7 @@ export async function publishListing(tx: Tx, actor: Actor, listingId: string, no
   const maker = await requireOwnMaker(tx, actor, 'share');
   const listing = await lockOwnListing(tx, maker.id, listingId);
   if (maker.status !== 'active') throw err.conflict('maker_not_active');
+  await lockGuidanceMaterial(tx, maker.marketId);
   const readiness = await assessMakerReadiness(tx, maker);
   if (!readiness.ready) throw err.conflict('maker_not_ready', { blockers: readiness.blockers });
   if (listing.status === 'paused' || listing.status === 'archived' || listing.status === 'restricted') {

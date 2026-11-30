@@ -67,6 +67,13 @@ export function guidanceReceiptDigest(maker: Pick<MakerRow, 'id' | 'personId'>, 
   return digest({ makerId: maker.id, actorId: maker.personId, ...shown });
 }
 
+/** Order catalog mutations against ordinary SQL writers before taking a fresh guidance snapshot. */
+export async function lockGuidanceMaterial(tx: Tx, marketId: string): Promise<void> {
+  await tx.query('SELECT id FROM markets WHERE id = $1 FOR SHARE', [marketId]);
+  // SHARE conflicts with DML, including a new guide or agreement that has no row to lock yet.
+  await tx.query('LOCK TABLE guide_entries, agreement_versions IN SHARE MODE');
+}
+
 async function currentGuidance(db: Queryable, maker: MakerRow): Promise<CurrentGuidance> {
   // A private address change advances the revision; the address never enters the receipt or evidence.
   const { rows } = await db.query<GuidancePack & { locationContext: LocationContext }>(
@@ -113,6 +120,7 @@ export async function acknowledgeGuidance(tx: Tx, actor: Actor, input: {
   guideEntryIds: string[]; agreementVersionId: string; guidanceDigest: string; now: Date;
 }): Promise<string> {
   const maker = await requireOwnMaker(tx, actor, 'update');
+  await lockGuidanceMaterial(tx, maker.marketId);
   const shown = await currentGuidance(tx, maker);
   const ids = shown.guides.map((guide) => guide.id).sort();
   const sentIds = [...input.guideEntryIds].sort();

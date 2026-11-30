@@ -1,8 +1,9 @@
 import Fastify from 'fastify';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { withTx } from '../src/db/pool';
-import { guidanceReceiptDigest } from '../src/modules/catalog/guidance';
-import { listingMissingFields } from '../src/modules/catalog/listings';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withTx, type Tx } from '../src/db/pool';
+import { acknowledgeGuidance, guidanceReceiptDigest } from '../src/modules/catalog/guidance';
+import { listingMissingFields, publishListing } from '../src/modules/catalog/listings';
+import { activateMaker } from '../src/modules/catalog/readiness';
 import { catalogRoutes } from '../src/modules/catalog/routes';
 import { api, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, PRIVATE_PICKUP_MARKER, SANDBOX_IDS, seedCatalog, seedGuidance } from '../src/sandbox/seed';
@@ -111,11 +112,15 @@ describe('catalog with owned PostgreSQL', () => {
     return result.body.acknowledgmentId;
   }
 
-  async function activeMaker() {
+  async function onboardMaker() {
     expect((await startDraft()).status).toBe(201);
     expect((await savePickup()).status).toBe(200);
     await acknowledgeCurrent();
     expect((await api(sb, people.makerA, 'POST', providerUrl, { status: 'enabled' })).status).toBe(200);
+  }
+
+  async function activeMaker() {
+    await onboardMaker();
     const result = await api(sb, people.makerA, 'POST', activateUrl);
     expect(result.status).toBe(200);
     expect(result.body.status).toBe('active');
@@ -349,5 +354,118 @@ describe('catalog with owned PostgreSQL', () => {
     expect(lists.body.listings.every((listing: { publishedVersion: number }) => listing.publishedVersion === 1)).toBe(true);
     const acknowledgments = await sb.deps.pool.query('SELECT id FROM guidance_acknowledgments');
     expect(acknowledgments.rows).toHaveLength(2);
+  });
+
+  describe('material changes ordered against readiness-gated writes', () => {
+    const actor = { personId: people.makerA, grants: [] };
+    const actions = { activate: 'maker.activated', publish: 'listing.published', acknowledge: 'guidance.acknowledged' };
+    const cases = [
+      { label: 'same-ID guide edit', gate: 'activate',
+        sql: "UPDATE guide_entries SET version = 'synthetic-v2' WHERE id = $1", values: [CATALOG_IDS.guides.mdCottage] },
+      { label: 'new guide', gate: 'publish',
+        sql: `INSERT INTO guide_entries (market_id, jurisdiction, authority, title, url, version)
+              VALUES ($1, 'US-MD', 'Synthetic authority', 'Synthetic guide', 'https://example.test/new-guide', 'v1')`,
+        values: [markets.pilot] },
+      { label: 'guide retirement', gate: 'activate',
+        sql: 'UPDATE guide_entries SET retired_at = now() WHERE id = $1', values: [CATALOG_IDS.guides.mdCottage] },
+      { label: 'same-ID agreement edit', gate: 'publish',
+        sql: "UPDATE agreement_versions SET body = 'Revised synthetic terms' WHERE id = $1",
+        values: [CATALOG_IDS.agreements.pilot] },
+      { label: 'new agreement', gate: 'acknowledge',
+        sql: `INSERT INTO agreement_versions (market_id, version, body, published_at)
+              VALUES ($1, 'synthetic-v2', 'Revised synthetic terms', '2026-12-01T00:00:00Z')`,
+        values: [markets.pilot] },
+      { label: 'market sales area change', gate: 'publish',
+        sql: "UPDATE markets SET postal_codes = '{21128}' WHERE id = $1", values: [markets.pilot] },
+    ] as const;
+
+    async function waitForBlocking(waitingPid: number, holderPid: number) {
+      await vi.waitFor(async () => {
+        const { rows } = await sb.deps.pool.query<{ blocking: boolean }>(
+          'SELECT $2::int = ANY(pg_blocking_pids($1)) AS blocking',
+          [waitingPid, holderPid],
+        );
+        expect(rows[0].blocking).toBe(true);
+      }, { timeout: 5000, interval: 20 });
+    }
+
+    const timingCases = cases.flatMap((scenario) => [
+      { ...scenario, materialFirst: true, initialOwner: 'material writer' },
+      { ...scenario, materialFirst: false, initialOwner: 'catalog gate' },
+    ]);
+
+    it.each(timingCases)('$label vs $gate with $initialOwner first', async ({ gate, sql, values, materialFirst }) => {
+      let listingId: string | undefined;
+      if (gate === 'publish') {
+        await activeMaker();
+        const draft = await api(sb, people.makerA, 'POST', '/v1/listings', completeListing);
+        expect(draft.status).toBe(201);
+        listingId = draft.body.listingId;
+      } else {
+        await onboardMaker();
+      }
+      const receipt = await acknowledgmentBody();
+      const now = sb.clock.now();
+      const transitions = {
+        activate: (tx: Tx) => activateMaker(tx, actor, now),
+        publish: (tx: Tx) => publishListing(tx, actor, listingId!, now),
+        acknowledge: (tx: Tx) => acknowledgeGuidance(tx, actor, { ...receipt, now }),
+      };
+      const countAudit = async () => {
+        const { rows } = await sb.deps.pool.query<{ count: number }>(
+          'SELECT count(*) FROM audit_events WHERE action = $1', [actions[gate]],
+        );
+        return rows[0].count;
+      };
+      const initialAuditCount = await countAudit();
+
+      const catalog = await sb.deps.pool.connect();
+      const material = await sb.deps.pool.connect();
+      try {
+        await catalog.query('BEGIN');
+        await material.query('BEGIN');
+        const catalogPid: number = (await catalog.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+        const materialPid: number = (await material.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+
+        if (materialFirst) {
+          await material.query(sql, [...values]);
+          const pending = transitions[gate](catalog).catch((error: unknown) => error);
+          await waitForBlocking(catalogPid, materialPid);
+          await material.query('COMMIT');
+          expect(await pending).toMatchObject({ code: gate === 'acknowledge' ? 'guidance_changed' : 'maker_not_ready' });
+          // Committing makes any unexpected partial effects visible to the assertions below.
+          await catalog.query('COMMIT');
+        } else {
+          await transitions[gate](catalog);
+          const pending = material.query(sql, [...values]).catch((error: unknown) => error);
+          await waitForBlocking(materialPid, catalogPid);
+          await catalog.query('COMMIT');
+          expect(await pending).toMatchObject({ rowCount: 1 });
+          await material.query('COMMIT');
+        }
+      } finally {
+        await Promise.all([catalog.query('ROLLBACK'), material.query('ROLLBACK')]);
+        catalog.release();
+        material.release();
+      }
+
+      const maker = await api(sb, people.makerA, 'GET', '/v1/makers/me');
+      expect(maker.status).toBe(200);
+      expect(maker.body.readiness.guidanceAcknowledged).toBe(false);
+      if (gate === 'activate') expect(maker.body.status).toBe(materialFirst ? 'draft' : 'active');
+      if (gate === 'acknowledge') {
+        const { rows } = await sb.deps.pool.query<{ count: number }>('SELECT count(*) FROM guidance_acknowledgments');
+        expect(rows[0].count).toBe(materialFirst ? 1 : 2);
+      }
+      if (listingId) {
+        const { rows } = await sb.deps.pool.query('SELECT status, published_version FROM listings WHERE id = $1', [listingId]);
+        expect(rows[0]).toEqual(materialFirst
+          ? { status: 'draft', published_version: null }
+          : { status: 'active', published_version: 1 });
+      }
+      expect(await countAudit()).toBe(initialAuditCount + (materialFirst ? 0 : 1));
+      const outbox = await sb.deps.pool.query("SELECT count(*) FROM outbox WHERE event_type = 'listing.published'");
+      expect(outbox.rows[0].count).toBe(!materialFirst && gate === 'publish' ? 1 : 0);
+    });
   });
 });
