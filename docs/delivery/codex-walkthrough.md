@@ -8,7 +8,7 @@ For the founders. Codex runs in the browser at **chatgpt.com/codex**. Button nam
 
 1. Open **chatgpt.com/codex** and sign in with the ChatGPT account that has Codex.
 2. Choose **Connect GitHub**. GitHub asks where to install the **ChatGPT Codex Connector** app.
-3. Choose the **Sweets-Home** organisation, then **Only select repositories → Sweets-Home**. Installing an app on an organisation needs an organisation owner.
+3. Choose the **Sweets-Home** organisation, then **Only select repositories → Sweets-Home**. An organisation owner can install the app; an eligible repository admin may also install it subject to GitHub's organisation policies, otherwise request owner approval.
 
 ### 2. Create the environment
 
@@ -52,10 +52,10 @@ You can edit it on GitHub directly (pencil icon → commit to `main` before prot
    - the tests it was asked to write exist and pass;
    - it added `docs/delivery/handoffs/<ticket>.md`.
 4. Press **Create pull request**. The title must start with the ticket ID, for example `[L0]`.
-5. On GitHub, open the pull request. Merge it when CI is green and the board's dependencies are met, in the order in `docs/delivery/merge-queue.md` once CX-1 maintains it. A pull request labelled `needs-human-signoff` waits for the named engineering owner.
+5. The integration coordinator may merge routine work after independent QA accepts the exact current head/base and required checks/dependencies pass. See `docs/delivery/merge-policy.md`. A pull request requiring `needs-human-signoff` waits for the named engineering owner; GitHub protections are respected.
 6. If Codex gets stuck or a fix fails twice, don't keep retrying. Read its handoff note, then ask Claude or your partner.
 
-Each lane is one Codex task at a time; a lane's next ticket starts after its previous pull request is merged. The four lanes run side by side.
+Each lane is one task at a time; its next ticket starts after required predecessors merge. CX-5 may work on its explicitly separate bootstrap paths while CX-1 builds L1. The founder currently authorizes four Work workers; planned lanes are not all running automatically.
 
 ## Part 3 · Day 1, in this order
 
@@ -68,7 +68,7 @@ Each lane is one Codex task at a time; a lane's next ticket starts after its pre
 | After L0 is merged | **CX-4 · W2** | "You are CX-4. Do ticket W2 (EN/AR catalogs, formatting, bidi isolation)." |
 
 **Day 2 and later:**
-- after L1 is merged: **CX-3 · F1**;
+- after L1 and O1 are merged: **CX-3 · F1**;
 - after O1 is merged: **CX-4 · W1** (contract and fixtures);
 - then each lane continues down its own table in `docs/delivery/agents/`.
 

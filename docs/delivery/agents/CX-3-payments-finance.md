@@ -1,6 +1,6 @@
 # CX-3 · Payments & Finance (Codex)
 
-You own the payment provider port and its fake, the ledger, charges, failures and retries, refunds, reconciliation, the operations console's API, approvals and remedies, and the Stripe test-mode adapter. Almost every ticket here moves money: label each PR `needs-human-signoff`.
+You own the payment provider port and its fake, the ledger, charges, failures and retries, refunds, reconciliation, the operations console's API, approvals and remedies, and the Stripe test-mode adapter. Money-changing implementation PRs receive `needs-human-signoff` under AGENTS rule 6. A documentation-only preparation note that cannot execute money, change permissions, rewrite data or alter production configuration follows the routine independent-QA merge policy; the coordinator must verify its actual diff before changing an overbroad label.
 
 ## Your paths
 

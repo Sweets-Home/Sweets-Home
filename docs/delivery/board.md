@@ -6,9 +6,10 @@
 | Founder decision | Value |
 |---|---|
 | Human engineering owner (signs off money, permissions, destructive migrations) | *to fill* |
-| Agent spend cap and concurrency | Spend cap: *to fill*. Current kickoff session: 3 ChatGPT Work agents authorized by the founder; the five planned lanes remain as documented below |
+| Agent spend cap and concurrency | Spend cap: *to fill*. Current authorized team: 4 ChatGPT Work workers (Zain, Maya, Lina, Kareem); the core lanes and added CX-5 remain separately scoped |
 | Stripe test-mode access: who and when | *to fill*: week 1 or 2 |
 | Repository | `Sweets-Home/Sweets-Home` (private; GitHub connector access verified for this kickoff) |
+| Routine merge delegation | Coordinator may merge after independent exact-head/base QA and required checks; see `docs/delivery/merge-policy.md`. Special human sign-off remains separate |
 
 Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-ready-pickup.md`, **P02** is `docs/superpowers/plans/2026-11-19-02-mobile-web-clients-slice.md`. "+" lists the binding R2/R3/R4 tickets inside that task.
 
@@ -16,10 +17,11 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| L0 Workspace skeleton (gate G0) | P01 T1 steps 1–2 | — | Root `package.json` with workspaces, `tsconfig.base.json`, `.env.example` merged (`.gitignore` already exists: keep its extra lines); every lane can branch | In review |
-| L1 T01 database and CI (gate G1) | P01 T1 + R4 kickoff criteria | L0 | 7 foundation tests and `test:overlap` pass on PostgreSQL 16; the six R4 race proofs pass; the automatic sweep stays off | Ready |
+| L0 Workspace skeleton (gate G0) | P01 T1 steps 1–2 | — | Root `package.json` with workspaces, `tsconfig.base.json`, `.env.example` merged (`.gitignore` already exists: keep its extra lines); every lane can branch | Integrated |
+| L1 T01 database and CI (gate G1) | P01 T1 + R4 kickoff criteria | L0 | 7 foundation tests and `test:overlap` pass on PostgreSQL 16; the six R4 race proofs pass; the automatic sweep stays off | In progress |
 | L2 Platform kernel | P01 T4 + R2-04a | L1 | Plan's kernel tests pass, including the lease-ownership test | Backlog |
 | L3 Identity, HTTP commands, market pause | P01 T5 | L2 | Plan's identity and command tests pass; CORS owned here | Backlog |
+| M0 QA merge delegation and Platform split | Founder decision | L0 | Exact-revision merge policy, fourth-worker scope and dependency corrections independently reviewed | In review |
 | L4 Integration (continuous) | — | L0 | `main` green; PRs merged in dependency order; board updated daily | Ongoing |
 | L5 Resilience | P01 T17 + R2-17a/b | O5, F4 | Restore drill through both entrypoints makes zero external calls | Backlog |
 | L6 Sandbox runtime and scenarios | P01 T18 | O6, F7 | `npm run scenarios` writes the evidence file; day-12 demo runs from the sandbox | Backlog |
@@ -39,8 +41,8 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1 | Fake-provider tests pass, fee and net coherent | Ready after L1 |
-| F2 Ledger, payables, statement | P01 T10 | L2, O1 | Ledger tests pass, journals balanced and append-only | Backlog |
+| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | Fake-provider tests pass, fee and net coherent | Ready after L1 and O1 |
+| F2 Ledger, payables, statement | P01 T10 | L2, O1, O4 | Ledger tests pass, journals balanced and append-only | Backlog |
 | F3 Payment send and verified events | P01 T11 + R2-11a–e | O5, F2 | $21.20 charged once; restart and late-event tests pass | Backlog |
 | F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3 | Retry, bank-action and deadline tests pass | Backlog |
 | F5 Stripe test proof, then adapter | P01 T16 (16a first) | F1; founders' test access | 16a: a founder runs the provided command with the test key and attaches redacted evidence (charge, refund, signed event). T16 tests pass. No agent sees a key | Backlog |
@@ -60,6 +62,12 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 | W7 Web Stripe test mode | P02 T10 (web) | W4, F5 | Web payment collection tests pass in test mode | Backlog |
 | W8 Checkout client amendments | P02 T1, T3, T5, T7 R3-A1–A5, R4-A6/A7 (shared and web parts) | W3, O4 | Every client amendment test passes; CL-1 confirms the three R3 `todo` probes in `tools/plan-checks/` now pass | Backlog |
 
+## CX-5 Platform Runtime (Codex / Work)
+
+| Ticket | Plan | Depends on | Done when | Status |
+|---|---|---|---|---|
+| P0 Root-safe sandbox bootstrap | Founder-authorized Platform split | L0 for integration; mocked shell checks are independent | Root/non-root execution, version/privilege/port checks and failure paths pass; real runtime availability reported separately | In progress |
+
 ## CL-1 Mobile & QA (Claude)
 
 | Ticket | Plan | Depends on | Done when | Status |
@@ -78,6 +86,14 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 |---|---|---|
 | CX-1 | L0, then L1 | Immediately |
 | CX-2 | O1 (domain package only) | As soon as L0 is merged |
-| CX-3 | F1 | After L1; until then, review P01 T3, T10 and T11 and list questions in a handoff note |
+| CX-3 | F1 | After L1 and O1; until then, review P01 T3, T10 and T11 and list questions in a handoff note |
 | CX-4 | W2 (catalogs), then W1 after O1 | As soon as L0 is merged |
 | CL-1 | Q1 (QA expectations), then M1 once W1's fixtures are published | Immediately |
+
+## Current coordination evidence
+
+- L0 PR #1 merged at `bdca4b86fcb8e991c08a2b1d8b783cbff8f547ee` after independent exact-head QA; G0 is open. No A01–A12 case is thereby verified.
+- Zain is implementing L1. This executor is Debian 13 without sudo or PostgreSQL; local R4/database proofs remain blocked, not passed. Required CI/service evidence must close G1.
+- Kareem's P0 bootstrap patch is in repair after independent QA reproduced two failure-path defects. Mocked checks do not provision or prove the missing real runtime.
+- F0 PR #2 records F1's O1 dependency and F2's O4 dependency, now reflected above. Money implementation still waits for its real dependencies.
+- M0 records the founder's current QA-gated merge delegation and fourth-worker authorization; it does not alter GitHub account permissions or claim server-enforced protection.

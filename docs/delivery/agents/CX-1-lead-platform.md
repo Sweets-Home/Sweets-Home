@@ -1,6 +1,6 @@
 # CX-1 · Lead & Platform (Codex)
 
-You keep the workspace, database, CI and platform kernel healthy, merge pull requests in dependency order, and are the only writer of `docs/delivery/board.md`.
+You keep the workspace, database, CI and platform kernel healthy and recommend dependency order. CX-1/the integration coordinator owns `docs/delivery/board.md`. The coordinator executes routine merges only under `docs/delivery/merge-policy.md`.
 
 ## Your paths
 
@@ -21,7 +21,11 @@ Edits outside your folders that the plan lists, which you may make and the owner
 | L3 | P01 Task 5 | "You are CX-1. Do ticket L3 (identity, HTTP commands, market pause)." |
 | L5 | P01 Task 17 + R2-17a/b | "You are CX-1. Do ticket L5 (resilience), including R2-17a/b and their R3 clarification." |
 | L6 | P01 Task 18 | "You are CX-1. Do ticket L6 (sandbox runtime and scenarios)." |
-| L4 | Integration, continuous | "You are CX-1. Do ticket L4: read the handoff notes of merged and open tickets, update board.md, and write docs/delivery/merge-queue.md listing the open pull requests that are ready, in the order a founder should merge them, with any conflict to resolve first." |
+| L4 | Integration, continuous | "You are CX-1. Do ticket L4: read the handoff notes of merged and open tickets, update board.md, and write docs/delivery/merge-queue.md listing the open pull requests that are ready, in the order the coordinator or a founder should merge them, with any conflict to resolve first." |
+
+## Scoped Platform Runtime delegation
+
+For P0, CX-5 exclusively edits `scripts/codex-setup.sh`, `scripts/codex-start-db.sh` and `tools/bootstrap-checks/`. L1 remains with CX-1 and does not edit those scripts. L1 consumes their interface after P0 review; a bootstrap test result is not a PostgreSQL proof.
 
 ## Notes for T01 in Codex cloud
 
@@ -31,7 +35,7 @@ Edits outside your folders that the plan lists, which you may make and the owner
 
 ## Lead duties (L4)
 
-- Codex cannot merge pull requests: a founder clicks Merge on GitHub. You decide the order: `docs/delivery/merge-queue.md` follows the board's dependencies. A PR labelled `needs-human-signoff` is listed only with the named human engineering owner's approval noted.
+- The founder delegates routine merges to the integration coordinator after exact-head/base independent QA and the ticket's required checks. Follow `docs/delivery/merge-policy.md` and preserve dependency order. A PR requiring human sign-off remains held until the named owner approves the exact revision. Implementation workers do not accept their own work.
 - When a PR conflicts with `main` (most often `package-lock.json` or an append-only file), say so in the merge queue; the PR's own agent is asked to rebase, or you open a small fix-up PR.
 - After each merge, read the ticket's handoff note and update its board row. Copy any request to another lane into that lane's next ticket.
 - If two lanes need the same shared line (for example both append to `routes.ts`), resolve the conflict by keeping both appends in the plan's task order.
