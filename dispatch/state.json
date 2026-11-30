@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:32:37.834Z",
+  "updatedAt": "2026-11-30T13:49:14.970Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,31 +77,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
-    },
-    {
-      "id": "rami-w5-mx3b47b4",
-      "ownerToken": "rami-w5-mx3b47b4",
-      "ticketId": "W5",
-      "branch": "cx4/W5-staff-console",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "web",
-      "task": "P02Task8 plus binding R2-14g fixture staff console, money-trail contract and EN/AR missing-grant messages",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_w1",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [
-        "apps/web/",
-        "packages/contracts/",
-        "packages/i18n/",
-        "docs/delivery/handoffs/W5.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T13:32:37.834Z",
-      "evidence": "P1 required staff launch controls; fixture client sequencing expressly precedes F6 real data. W1/W2/W3 and independently accepted W4PR24 actually integrated at d5f8e260392424c24f2ad0583a8f4d28a4b65f4c. Canonical CX4 scope, no other writer; inherited supported requested xhigh for financial display/role scopes/async integrity, runtime unavailable. Done: reason-required pause/resume, scoped payment-review/timeline, exact server UTC reconciliation window, typed journals/makerPayable/adjustments with compatible missing-data semantics and EN/AR; real tests/browser/prod404; Maya separate Finance review mandatory under R2-14g. No live API adapter, money/grants/provider/config/root edits or keys. Actual native followup returned once; inherits requested gpt-6.2-sol/xhigh, runtime exact identity unavailable."
     }
   ],
   "releases": [
@@ -1485,6 +1460,41 @@
       "releasedAt": "2026-11-30T13:30:16.710Z",
       "releaseReason": "Own native technical-acceptance FINAL_ANSWER and explicit clean read-only surrender.",
       "releaseEvidence": "ExactPR24 2e123df0/baseD7; independent real HTTP red/green prior4GET/stale processing vs current1GET/terminal own+history/cartack;10positive/negativeHTTP+10retainedprobes,41blobs,258tests/TC/Chromium/prod14sandbox404, both actualPG16CI success. Fixture-only, no liveFinance/device/A-case acceptance."
+    },
+    {
+      "id": "rami-w5-mx3b47b4",
+      "ownerToken": "rami-w5-mx3b47b4",
+      "ticketId": "W5",
+      "branch": "cx4/W5-staff-console",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "P02Task8 plus binding R2-14g fixture staff console, money-trail contract and EN/AR missing-grant messages",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_w1",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "packages/contracts/",
+        "packages/i18n/",
+        "docs/delivery/handoffs/W5.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T13:32:37.834Z",
+      "evidence": "P1 required staff launch controls; fixture client sequencing expressly precedes F6 real data. W1/W2/W3 and independently accepted W4PR24 actually integrated at d5f8e260392424c24f2ad0583a8f4d28a4b65f4c. Canonical CX4 scope, no other writer; inherited supported requested xhigh for financial display/role scopes/async integrity, runtime unavailable. Done: reason-required pause/resume, scoped payment-review/timeline, exact server UTC reconciliation window, typed journals/makerPayable/adjustments with compatible missing-data semantics and EN/AR; real tests/browser/prod404; Maya separate Finance review mandatory under R2-14g. No live API adapter, money/grants/provider/config/root edits or keys. Actual native followup returned once; inherits requested gpt-6.2-sol/xhigh, runtime exact identity unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T13:49:14.970Z",
+      "releaseReason": "Own observed source FINAL_ANSWER and explicit clean surrender of all W5 write paths.",
+      "releaseEvidence": "20 scoped files, source924556f3; author reports277tests/contracts140+i18n30+domain60+web47,TC,Chromium retained+staff/DST/Arabic/scope,Nextprod/20sandbox404 and whitespace pass. No dependencies/root changes. Fresh separate Finance/current-head QA and realPG16CI pending; liveF6/F7/W6/A01–A12 gated.",
+      "submission": {
+        "sessionId": "/root/rami_w1",
+        "sourceCommit": "924556f327fd25073324b7a2c0e4e5ca1afecc1c",
+        "observedAt": "2026-11-30T13:49:14.970Z",
+        "branch": "cx4/W5-staff-console"
+      }
     }
   ],
   "ticketOwners": {
@@ -1550,7 +1560,7 @@
       "ownerToken": "rami-w5-mx3b47b4",
       "branch": "cx4/W5-staff-console",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
