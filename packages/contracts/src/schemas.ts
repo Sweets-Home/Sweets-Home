@@ -97,7 +97,7 @@ export const CheckoutRejection = z.object({
 }).passthrough();
 
 export const CheckoutNeedsAttention = z.object({
-  makerId: z.string(),
+  makerId: z.string().trim().min(1),
   status: z.literal('needs_attention'),
   chargedMinor: z.literal(0),
 });
@@ -120,6 +120,20 @@ export const CheckoutResult = z.object({
   equivalent: z.boolean().optional(),
   revises: CheckoutRevision.optional(),
   revisedBy: z.array(CheckoutRevision).optional(),
+}).superRefine((result, context) => {
+  if (result.status !== 'needs_attention') return;
+  if (!result.needsAttention?.length) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom, path: ['needsAttention'],
+      message: 'A recovery receipt must identify at least one affected maker',
+    });
+  }
+  if (result.pendingMakers.length) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom, path: ['pendingMakers'],
+      message: 'A terminal recovery receipt cannot include pending makers',
+    });
+  }
 });
 
 export const IntentBodyChanged = z.object({

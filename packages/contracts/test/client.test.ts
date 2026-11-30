@@ -90,12 +90,46 @@ describe('createApiClient', () => {
     expect(fetchImpl.mock.calls[1][0]).toBe(fetchImpl.mock.calls[0][0]);
   });
 
-  it('refuses cross-origin processing lookups before sending a bearer token', async () => {
+  it.each([
+    '//example.test/intent',
+    '/health',
+    '/v1/checkout-intents/someone-elses-intent',
+    '/v1/checkout-intents/../health',
+  ])('refuses the unrelated receipt lookup %s before requesting a bearer token', async (lookup) => {
     const fetchImpl = vi.fn<typeof fetch>();
-    const client = createApiClient({ baseUrl: 'http://api.test', getToken: () => 'token', fetchImpl });
-    await expect(pollCheckoutReceipt(client, fixtureProcessing({ lookup: '//example.test/intent' }))).rejects.toMatchObject({
+    const getToken = vi.fn(() => 'token');
+    const client = createApiClient({ baseUrl: 'http://api.test', getToken, fetchImpl });
+    await expect(pollCheckoutReceipt(client, fixtureProcessing({ lookup }))).rejects.toMatchObject({
       code: 'invalid_checkout_lookup',
     });
+    expect(getToken).not.toHaveBeenCalled();
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('rejects a receipt ID that names the recent-intents endpoint', async () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    const getToken = vi.fn(() => 'token');
+    const client = createApiClient({ baseUrl: 'http://api.test', getToken, fetchImpl });
+    const receipt = fixtureProcessing({ clientIntentId: 'recent', lookup: '/v1/checkout-intents/recent' });
+
+    await expect(pollCheckoutReceipt(client, receipt)).rejects.toMatchObject({ code: 'invalid_checkout_lookup' });
+    expect(getToken).not.toHaveBeenCalled();
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('rejects a different intent from the expected route and can still poll the original receipt', async () => {
+    const receipt = fixtureProcessing();
+    const answer = fixtureIntent({ clientIntentId: receipt.clientIntentId });
+    const fetchImpl = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(json(200, fixtureIntent({ clientIntentId: 'other-intent' })))
+      .mockResolvedValueOnce(json(200, answer));
+    const client = createApiClient({ baseUrl: 'http://api.test', getToken: () => 'token', fetchImpl });
+
+    await expect(pollCheckoutReceipt(client, receipt)).rejects.toMatchObject({ code: 'checkout_identity_mismatch' });
+    expect(receipt.status).toBe('processing');
+    expect(await pollCheckoutReceipt(client, receipt)).toEqual(answer);
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+      `http://api.test${receipt.lookup}`, `http://api.test${receipt.lookup}`,
+    ]);
   });
 });

@@ -215,6 +215,48 @@ describe('checkout recovery', () => {
     expect(checkout).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['purchase_in_progress', () => ({ differs: 'invalid', purchase: null })],
+    ['intent_body_changed', (id: string) => ({ clientIntentId: id, differs: 'invalid' })],
+    ['intent_body_changed', () => ({ clientIntentId: 'unrelated-intent', differs: ['payment_method'] })],
+    ['purchase_in_progress', () => ({ purchase: fixtureIntent({ marketId: 'another-market' }), differs: ['price'] })],
+    ['purchase_in_progress', () => ({ purchase: fixtureIntent({ basketDigest: 'f'.repeat(64) }), differs: ['price'] })],
+  ] as const)('preserves an invalid %s response without permanently caching it (%#)', async (code, details) => {
+    const { store, input, draft, pending } = await setupCart();
+    const error = new ApiError(409, code, details(purchaseIntentId(personId, draft)));
+    const checkout = vi.fn<ApiClient['checkout']>()
+      .mockRejectedValueOnce(error)
+      .mockImplementationOnce(async (body) => answer(body));
+    const intent = vi.fn(intentNotFound);
+    const client = { checkout, intent };
+
+    await expect(submitCheckoutOnce(client, store, input)).rejects.toBe(error);
+    expect(await pending()).toBeNull();
+    expect(await purchaseState(store, personId, draft)).toBe('new');
+    expect(intent).not.toHaveBeenCalled();
+    expect(await submitCheckoutOnce(client, store, input)).toMatchObject({ disposition: 'own', alreadySent: false });
+    expect(checkout).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['purchase_in_progress', 'intent_body_changed'])('keeps an unrelated pending attempt on a malformed %s', async (code) => {
+    const { store, input, draft, pending } = await setupCart();
+    const error = new ApiError(409, code, { differs: null });
+    let newer: PendingCheckout | undefined;
+    const checkout = vi.fn(async (body: CheckoutRequest) => {
+      newer = {
+        key: 'newer-key', startedAt: '2026-12-07T15:01:00.000Z',
+        draft: { ...storedDraft(draft), version: draft.version + 1 },
+        body: { ...body, clientIntentId: 'newer-intent' },
+      };
+      await store.transaction(personId, (tx) => tx.putPending(newer!));
+      throw error;
+    });
+
+    await expect(submitCheckoutOnce({ checkout, intent: intentNotFound }, store, input)).rejects.toBe(error);
+    expect(await pending()).toEqual(newer);
+    expect(await store.transaction(personId, (tx) => tx.getResult(purchaseIntentId(personId, draft)))).toBeNull();
+  });
+
   it('surfaces a server intent_body_changed as a conflict and attaches the authoritative view', async () => {
     const { store, input, draft, pending } = await setupCart();
     const prior = fixtureIntent({ clientIntentId: purchaseIntentId(personId, draft), paymentMethodRef: 'pm_other' });
@@ -269,6 +311,61 @@ describe('checkout recovery', () => {
     const repeated = await submitCheckoutOnce(client, store, { ...input, draft: next });
     expect(repeated.result.clientIntentId).toBe(purchaseIntentId(personId, next));
     expect(checkout.mock.calls[1][0]).toMatchObject({ repeatOf: prior.clientIntentId });
+  });
+
+  it('keeps a conflicting successor linked to the same maker revision when its digest changed', async () => {
+    const { store, input } = await setupCart();
+    const parent = fixtureMixed();
+    const revises = revisionOf(parent, 'b')!;
+    const acceptedOffer = parent.rejected[0].offer!;
+    const purchase = fixtureIntent({
+      clientIntentId: 'earlier-revision',
+      revises: { ...revises, offerDigest: 'earlier-offer-digest' },
+      basketDigest: 'f'.repeat(64),
+    });
+    const error = new ApiError(409, 'purchase_in_progress', { purchase, differs: ['price'] });
+    const checkout = vi.fn(async () => { throw error; });
+    const client = { checkout, intent: vi.fn(intentNotFound) };
+    const revision = { ...input, revises, offers: [acceptedOffer] };
+
+    await expect(submitCheckoutOnce(client, store, revision)).rejects.toBe(error);
+    await expect(submitCheckoutOnce(client, store, revision)).rejects.toMatchObject({
+      code: error.code, details: error.details,
+    });
+    expect(checkout).toHaveBeenCalledTimes(1);
+  });
+
+  it('replays the exact serialized revision body and key after a caller mutates its original data', async () => {
+    const { store, input } = await setupCart();
+    const original = fixtureMixed();
+    const revises = revisionOf(original, 'b')!;
+    const acceptedOffer = original.rejected[0].offer!;
+    const expectedDigest = acceptedOffer.digest;
+    const serialized: { body: string; key?: string }[] = [];
+    const checkout = vi.fn<ApiClient['checkout']>(async (body, options) => {
+      serialized.push({ body: JSON.stringify(body), key: options?.idempotencyKey });
+      if (serialized.length === 1) throw new ApiError(0, 'network_error');
+      return answer(body);
+    });
+    const intent = vi.fn(intentNotFound);
+    const client = { checkout, intent };
+
+    await expect(submitCheckoutOnce(client, store, { ...input, revises, offers: [acceptedOffer] }, () => 'first-key'))
+      .rejects.toMatchObject({ code: 'network_error' });
+    revises.offerDigest = 'mutated-revision-digest';
+    revises.clientIntentId = 'mutated-parent';
+    acceptedOffer.digest = 'mutated-offer-digest';
+    acceptedOffer.offerId = 'mutated-offer-id';
+
+    const recovered = await resumePendingCheckout(client, store, personId);
+    expect(intent).toHaveBeenCalledWith(recovered?.result.clientIntentId);
+    expect(serialized).toHaveLength(2);
+    expect(serialized[1]).toEqual(serialized[0]);
+    expect(serialized[1].key).toBe('first-key');
+    expect(JSON.parse(serialized[1].body)).toMatchObject({
+      revises: { clientIntentId: original.clientIntentId, makerId: 'b', offerDigest: expectedDigest },
+      offers: [{ digest: expectedDigest }],
+    });
   });
 
   it('sends only the reviewed maker revision and keeps revisions separate by parent, maker and term digest', async () => {

@@ -132,12 +132,13 @@ export function fixtureMixed(): CheckoutResult {
 
 export function fixtureNeedsAttention(): CheckoutResult {
   const receipt = fixtureProcessing();
-  return fixtureIntent({
-    basketDigest: receipt.basketDigest,
+  return {
+    ...receipt,
     status: 'needs_attention',
+    pendingMakers: [],
     orders: [{ ...receipt.orders[0], currentStatus: 'confirmed', chargedMinor: 2120 }],
     needsAttention: [{ makerId: 'b', status: 'needs_attention', chargedMinor: 0 }],
-  });
+  };
 }
 
 export function fixtureRecoveredOffer(): CheckoutResult {
@@ -147,7 +148,7 @@ export function fixtureRecoveredOffer(): CheckoutResult {
     ...attention,
     status: 'complete',
     needsAttention: [],
-    rejected: [{ ...rejected, code: 'offer_expired' }],
+    rejected: [...attention.rejected, { ...rejected, code: 'offer_expired' }],
   };
 }
 

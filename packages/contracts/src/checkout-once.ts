@@ -4,7 +4,7 @@ import {
   requireCurrentCart, type CheckoutStoreTransaction, type PendingCheckout, type PendingCheckoutStore,
 } from './checkout-store';
 import { purchaseIntentId, randomId, type PurchaseDraft } from './ids';
-import { CheckoutResult, IntentBodyChanged, type CheckoutRevision, type Offer } from './schemas';
+import { CheckoutResult, IntentBodyChanged, PurchaseInProgress, type CheckoutRevision, type Offer } from './schemas';
 
 type CheckoutClient = Pick<ApiClient, 'checkout' | 'intent'>;
 type OfferTerms = Pick<Offer, 'offerId' | 'digest' | 'makerId' | 'lines'>;
@@ -57,6 +57,35 @@ async function settle(
   });
 }
 
+function matchesClaim(body: CheckoutRequest, purchase: CheckoutResult): boolean {
+  if (purchase.marketId !== body.marketId || !purchase.clientIntentId || purchase.clientIntentId === body.clientIntentId) return false;
+  if (!body.revises) return purchase.basketDigest === body.basketDigest;
+  return purchase.revises?.clientIntentId === body.revises.clientIntentId
+    && purchase.revises.makerId === body.revises.makerId;
+}
+
+async function validatedConflict(
+  client: CheckoutClient, attempt: PendingCheckout, error: ApiError,
+): Promise<{ error: ApiError; details: Record<string, unknown> } | null> {
+  if (error.code === 'purchase_in_progress') {
+    const parsed = PurchaseInProgress.safeParse(error.details);
+    if (!parsed.success || !matchesClaim(attempt.body, parsed.data.purchase)) return null;
+    return { error, details: { ...error.details, ...parsed.data } };
+  }
+  if (error.code !== 'intent_body_changed') return null;
+
+  const parsed = IntentBodyChanged.safeParse(error.details);
+  if (!parsed.success || parsed.data.clientIntentId !== attempt.body.clientIntentId) return null;
+  const { purchase: _unverifiedPurchase, ...serverDetails } = error.details;
+  const details = { ...serverDetails, ...parsed.data };
+  const purchase = await client.intent(parsed.data.clientIntentId).catch(() => undefined);
+  if (purchase?.clientIntentId !== attempt.body.clientIntentId || purchase.marketId !== attempt.body.marketId) {
+    return { error, details };
+  }
+  const enriched = { ...details, purchase };
+  return { error: new ApiError(error.status, error.code, enriched), details: enriched };
+}
+
 async function rejectCheckout(
   client: CheckoutClient, store: PendingCheckoutStore, personId: string, attempt: PendingCheckout, error: unknown,
 ): Promise<never> {
@@ -70,24 +99,15 @@ async function rejectCheckout(
     }
   }
 
-  if (error.status === 409 && (error.code === 'intent_body_changed' || error.code === 'purchase_in_progress')) {
-    let conflict = error;
-    if (error.code === 'intent_body_changed') {
-      const parsed = IntentBodyChanged.safeParse(error.details);
-      if (parsed.success && parsed.data.clientIntentId === attempt.body.clientIntentId) {
-        const purchase = await client.intent(parsed.data.clientIntentId).catch(() => undefined);
-        if (purchase?.clientIntentId === attempt.body.clientIntentId && purchase.marketId === attempt.body.marketId) {
-          conflict = new ApiError(error.status, error.code, { ...error.details, purchase });
-        }
-      }
-    }
+  const conflict = error.status === 409 ? await validatedConflict(client, attempt, error) : null;
+  if (conflict) {
     await store.transaction(personId, async (tx) => {
       if (!matchesAttempt(await tx.getPending(), attempt)) return;
-      const { status, code, details } = conflict;
-      await tx.putResult({ attempt, conflict: { status, code, details } });
+      const { status, code } = conflict.error;
+      await tx.putResult({ attempt, conflict: { status, code, details: conflict.details } });
       await tx.putPending(null);
     });
-    throw conflict;
+    throw conflict.error;
   }
 
   await store.transaction(personId, (tx) => clearAttempt(tx, attempt));
@@ -134,16 +154,25 @@ function submission(result: CheckoutResult, attempt: PendingCheckout, resumed: b
 export async function submitCheckoutOnce(
   client: CheckoutClient, store: PendingCheckoutStore, input: SubmitInput, newKey: () => string = randomId,
 ): Promise<CheckoutSubmission> {
-  const { personId, draft, revises, offers } = input;
+  const { personId, offers } = input;
+  const { cartId, marketId, version, generation } = input.draft;
+  const draft = Object.freeze({ cartId, marketId, version, generation });
+  const revises = input.revises && Object.freeze({
+    clientIntentId: input.revises.clientIntentId,
+    makerId: input.revises.makerId,
+    offerDigest: input.revises.offerDigest,
+  });
   if (revises && (offers.length !== 1 || offers[0].makerId !== revises.makerId || offers[0].digest !== revises.offerDigest)) {
     throw new ApiError(422, 'invalid_checkout_revision');
   }
+  const offerReferences = offers.map(({ offerId, digest }) => Object.freeze({ offerId, digest }));
+  Object.freeze(offerReferences);
   const body: CheckoutRequest = {
     clientIntentId: purchaseIntentId(personId, draft, revises),
     marketId: draft.marketId,
     basketDigest: basketDigest([...offers]),
     paymentMethodRef: input.paymentMethodRef,
-    offers: offers.map(({ offerId, digest }) => ({ offerId, digest })),
+    offers: offerReferences,
     ...(revises && { revises }),
   };
   const claim = await store.transaction(personId, async (tx) => {
@@ -162,11 +191,10 @@ export async function submitCheckoutOnce(
       return { kind: 'pending', attempt: pending } as const;
     }
     const cart = await requireCurrentCart(tx, draft);
-    const attempt: PendingCheckout = {
-      key: newKey(), startedAt: new Date().toISOString(),
-      draft: { cartId: draft.cartId, marketId: draft.marketId, version: draft.version, generation: draft.generation },
-      body: { ...body, ...(!revises && cart.repeatOf && { repeatOf: cart.repeatOf }) },
-    };
+    const attempt: PendingCheckout = Object.freeze({
+      key: newKey(), startedAt: new Date().toISOString(), draft,
+      body: Object.freeze({ ...body, ...(!revises && cart.repeatOf && { repeatOf: cart.repeatOf }) }),
+    });
     await tx.putPending(attempt);
     return { kind: 'new', attempt } as const;
   });
@@ -192,7 +220,7 @@ export async function pollCheckoutReceipt(
 ): Promise<CheckoutResult> {
   if (receipt.status !== 'processing') return receipt;
   if (!receipt.lookup) throw new ApiError(0, 'invalid_checkout_lookup');
-  const next = await client.checkoutReceipt(receipt.lookup);
+  const next = await client.checkoutReceipt(receipt.lookup, receipt.clientIntentId);
   if (next.clientIntentId !== receipt.clientIntentId || next.marketId !== receipt.marketId) {
     throw new ApiError(0, 'checkout_identity_mismatch');
   }

@@ -56,6 +56,36 @@ describe('published v0 fixtures', () => {
     }
   });
 
+  it.each([undefined, [], [{ makerId: '', status: 'needs_attention', chargedMinor: 0 }]])(
+    'rejects a terminal recovery receipt without an identified affected maker (%#)',
+    (needsAttention) => {
+      expect(CheckoutResult.safeParse({ ...fixtureNeedsAttention(), needsAttention }).success).toBe(false);
+    },
+  );
+
+  it('rejects a terminal recovery receipt when another maker is still pending', () => {
+    const view = { ...fixtureNeedsAttention(), pendingMakers: ['c'] };
+    expect(CheckoutResult.safeParse(view).success).toBe(false);
+  });
+
+  it('keeps the registration rejection through attention and expired-offer recovery of the same intent', () => {
+    const processing = fixtureProcessing();
+    const attention = fixtureNeedsAttention();
+    const recovered = fixtureRecoveredOffer();
+    const knownRejection = { makerId: null, code: 'unknown_offer' };
+
+    expect(processing.rejected).toContainEqual(knownRejection);
+    for (const later of [attention, recovered]) {
+      expect(later.clientIntentId).toBe(processing.clientIntentId);
+      expect(later.basketDigest).toBe(processing.basketDigest);
+      expect(later.rejected).toContainEqual(knownRejection);
+    }
+    expect(recovered.orders).toEqual(attention.orders);
+    expect(recovered.rejected).toContainEqual(expect.objectContaining({
+      makerId: 'b', code: 'offer_expired', offer: expect.objectContaining({ makerId: 'b' }),
+    }));
+  });
+
   it('preserves each maker outcome and charge when restored from intent history', () => {
     const attention = fixtureNeedsAttention();
     const parsed = IntentList.parse(fixtureIntentList([attention])).intents[0];
@@ -73,7 +103,10 @@ describe('published v0 fixtures', () => {
     expect(fixtureRecoveredOffer()).toMatchObject({
       orders: parsed.orders,
       needsAttention: [],
-      rejected: [{ makerId: 'b', code: 'offer_expired', offer: { makerId: 'b' } }],
+      rejected: [
+        { makerId: null, code: 'unknown_offer' },
+        { makerId: 'b', code: 'offer_expired', offer: { makerId: 'b' } },
+      ],
     });
   });
 });

@@ -35,6 +35,7 @@ export interface CheckoutRequest {
 }
 
 const errorEnvelope = z.object({ error: z.object({ code: z.string() }).passthrough() });
+const checkoutIntentId = z.string().uuid();
 type WriteOptions = { idempotencyKey?: string };
 
 export function createApiClient(opts: ClientOptions) {
@@ -67,6 +68,7 @@ export function createApiClient(opts: ClientOptions) {
     return schema.parse(json);
   }
   const q = encodeURIComponent;
+  const intentPath = (clientIntentId: string) => `/v1/checkout-intents/${q(clientIntentId)}`;
   return {
     health: () => request('GET', '/health', S.Health),
     personas: () => request('GET', '/v1/dev/personas', S.Personas),
@@ -80,9 +82,9 @@ export function createApiClient(opts: ClientOptions) {
     preview: (body: PreviewRequest) => request('POST', '/v1/checkout/preview', S.Preview, body),
     checkout: (body: CheckoutRequest, call: WriteOptions = {}) => request('POST', '/v1/checkouts', S.CheckoutResult, body, call),
     intents: (cursor?: string) => request('GET', `/v1/checkout-intents${cursor ? `?cursor=${q(cursor)}` : ''}`, S.IntentList),
-    intent: (clientIntentId: string) => request('GET', `/v1/checkout-intents/${q(clientIntentId)}`, S.CheckoutResult),
-    checkoutReceipt: async (lookup: string) => {
-      if (!lookup.startsWith('/') || lookup.startsWith('//') || /[\\\s#]/.test(lookup)) {
+    intent: (clientIntentId: string) => request('GET', intentPath(clientIntentId), S.CheckoutResult),
+    checkoutReceipt: async (lookup: string, clientIntentId: string) => {
+      if (!checkoutIntentId.safeParse(clientIntentId).success || lookup !== intentPath(clientIntentId)) {
         throw new ApiError(0, 'invalid_checkout_lookup');
       }
       return request('GET', lookup, S.CheckoutResult);
