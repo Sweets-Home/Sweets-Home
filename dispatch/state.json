@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:56:03.187Z",
+  "updatedAt": "2026-11-30T16:58:59.685Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,38 +78,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T16:13:44.153Z",
       "evidence": "Same positively continuous native /root; prior completed/merged CTO7 docs scope explicitly surrendered. Fresh current mainb684d543 policies/exactadmin preflight shows zero othercoordinators, existing O4/W8-C1 source reservations and unknownlegacy held. This is one shared workflow and no executor/independentdispatcher restart. Self settings inherited/unavailable, never claimed applied. Scope records actual O1C/W1-O3 integration and separately scoped canonical CX4 fixture precursor while whole W8 remains O4-gated; no new product policy, money/grants/production or purchases. Parent closeout doesnot end child reservations; R1 preserves their originalparent/history. Lower7countedcap. Deterministic coordination branch positively created once from currentmain after winning shared reservation. Continuous native tool/store evidence proves same /root, no competing coordinator or new native executor."
-    },
-    {
-      "repository": "Sweets-Home/Sweets-Home",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/kareem_o2_catalog",
-      "parentReservationId": "atlas-cto8-mx3gwnqh",
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T16:47:43.328Z",
-      "id": "kareem-o4-fix-mx3i4c6e",
-      "ownerToken": "kareem-o4-fix-mx3i4c6e",
-      "ticketId": "O4",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "branch": "cx2/O4-checkout",
-      "task": "First bounded O4 repair after independent runtime and Finance rejection",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/006_orders.sql",
-        "apps/api/src/policy.ts",
-        "apps/api/src/modules/orders/",
-        "apps/api/src/modules/payments/routes.ts",
-        "apps/api/src/modules/operations/checkout-recovery.ts",
-        "apps/api/src/modules/operations/routes.ts",
-        "apps/api/src/routes.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/src/sandbox/driver.ts",
-        "apps/api/test/checkout.test.ts",
-        "docs/delivery/handoffs/O4.md"
-      ],
-      "evidence": "P0 integrity/recovery corrections, same existing branch/scope after source and both reviewers own closeouts. Normal epoch2, not quarantine/replacement; immutable epoch1sourcef035/history retained. Mainb684 requiredchecks pass and remote6e64 observed. Correct restart-stable buyer-bound fake customer/setup identities entirely inside O4 routes/006 or request outside-scope change; real PG restart tests. Filter succeeded amounts by authoritative currency. Preserve revision parent card on omission and explicit changed-card consent. Durable final-attempt/expired-lease recovery never strands pending, bounded initial OPS wait releases four permits, settled claim cutoff and duplicate-maker one-outcome/logical material. All binding R2/R3/R4, old123cases/80realblocking runs preserved plus focused new PG regressions. First repair attempt, two-strike rule perdefect. Original applied gpt-6.2-sol/xhigh inherited via known native; runtimeconfirmed unavailable. No root/platformkernel/fakeprovider/contracts edits delegated. No realprovider/keys/money/grants/destruction/production/sweep/A-caseclaim; distinct independent fresh QA/CI/risk aftersubmission. Actual existing native followup returned once, author positively acknowledged same /root/kareem_o2_catalog before any edits; original applied sol/xhigh inherited, runtime unavailable."
     }
   ],
   "releases": [
@@ -2447,6 +2415,48 @@
       "releasedAt": "2026-11-30T16:56:03.187Z",
       "releaseReason": "Own native final verdict and explicit clean surrender.",
       "releaseEvidence": "Own native FINAL_ANSWER CHANGES REQUIRED exactPR33d46bc6e0/baseb684: firstLina3defects corrected, but liveW8C1CIpending rows mustrecordactualgreen46461657371/46461645718 and O4nextrowsmustpointtoalreadyrunningfirstrepair aftertwoQA rejections/green253+11TODO.6sourceebf89blobs/unrelated262/PDFs/R1/5held/links/diff and exactPR33CI46466650115/46466636920 passed. No implementationacceptance."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/kareem_o2_catalog",
+      "parentReservationId": "atlas-cto8-mx3gwnqh",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T16:47:43.328Z",
+      "id": "kareem-o4-fix-mx3i4c6e",
+      "ownerToken": "kareem-o4-fix-mx3i4c6e",
+      "ticketId": "O4",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "branch": "cx2/O4-checkout",
+      "task": "First bounded O4 repair after independent runtime and Finance rejection",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/006_orders.sql",
+        "apps/api/src/policy.ts",
+        "apps/api/src/modules/orders/",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/operations/checkout-recovery.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/sandbox/driver.ts",
+        "apps/api/test/checkout.test.ts",
+        "docs/delivery/handoffs/O4.md"
+      ],
+      "evidence": "P0 integrity/recovery corrections, same existing branch/scope after source and both reviewers own closeouts. Normal epoch2, not quarantine/replacement; immutable epoch1sourcef035/history retained. Mainb684 requiredchecks pass and remote6e64 observed. Correct restart-stable buyer-bound fake customer/setup identities entirely inside O4 routes/006 or request outside-scope change; real PG restart tests. Filter succeeded amounts by authoritative currency. Preserve revision parent card on omission and explicit changed-card consent. Durable final-attempt/expired-lease recovery never strands pending, bounded initial OPS wait releases four permits, settled claim cutoff and duplicate-maker one-outcome/logical material. All binding R2/R3/R4, old123cases/80realblocking runs preserved plus focused new PG regressions. First repair attempt, two-strike rule perdefect. Original applied gpt-6.2-sol/xhigh inherited via known native; runtimeconfirmed unavailable. No root/platformkernel/fakeprovider/contracts edits delegated. No realprovider/keys/money/grants/destruction/production/sweep/A-caseclaim; distinct independent fresh QA/CI/risk aftersubmission. Actual existing native followup returned once, author positively acknowledged same /root/kareem_o2_catalog before any edits; original applied sol/xhigh inherited, runtime unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T16:58:59.685Z",
+      "releaseReason": "Own native immutable source FINAL_ANSWER and explicit clean write-scope surrender.",
+      "releaseEvidence": "Repair0d35c7880b47cbc5a6d0720b75bfd7a512f9b58f,parentf035209f,8changed100644paths inside authorized20,cleanworktree. Sevenreviewgroups addressed; baseline1msvs30sredobserved. API TC/checkout3/fake27/foundation15/kernel6/diffpass; actual137PG+3unit checkout140 incl80retainedblockerexecutions pending freshPGCI (localECONNREFUSED). No kernel/fakeprovider/sharedwrites/no acceptance or A-casepass.",
+      "submission": {
+        "sessionId": "/root/kareem_o2_catalog",
+        "sourceCommit": "0d35c7880b47cbc5a6d0720b75bfd7a512f9b58f",
+        "observedAt": "2026-11-30T16:58:59.685Z",
+        "branch": "cx2/O4-checkout"
+      }
     }
   ],
   "ticketOwners": {
@@ -2568,7 +2578,7 @@
       "ownerToken": "kareem-o4-fix-mx3i4c6e",
       "branch": "cx2/O4-checkout",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W8-C1": {
       "epoch": 1,
