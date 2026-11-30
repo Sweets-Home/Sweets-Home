@@ -2,6 +2,10 @@
 
 Codex reads this file automatically, and Claude reads it through `CLAUDE.md`. It applies to every worker and the integration coordinator. The core lanes are joined by CX-5 Platform Runtime; the current founder-authorized Work team has four workers, not a claim that every planned lane is running.
 
+## CTO and task dispatch
+
+Atlas is the company CTO and the integration coordinator, as delegated by the founder. Read `docs/delivery/cto.md` for intake, dependency-aware assignments, technical acceptance and completion handling. The CTO is a coordinating AI role, not the named human engineering owner. Independent QA and rule 6 below remain binding. CX-1's board ownership is exercised through the CTO; implementation workers request board changes through handoffs.
+
 ## Read before you start a ticket
 
 1. `docs/delivery/README.md`: how the five lanes work together.
