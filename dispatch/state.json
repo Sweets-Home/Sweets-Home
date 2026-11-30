@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:28:41.594Z",
+  "updatedAt": "2026-11-30T18:33:18.425Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -153,6 +153,25 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T18:28:41.594Z",
       "evidence": "P0 clientrecovery/authority/idempotency integrity prerequisite; knownnative priorownacceptedF2/O5reviewsclosed, separatefromRami author. ActualPR40headb4d99e8091eb4620a4d8d8b698e86033fd495a33/baseactualmain2229e373471e87a2a46f6880d65d29e033315271 currentW8C2epoch1typedsubmitted01c8523d/parent6a755cb4;14scoped100644sourceblobs overnewmainF2/O5/W1PDFpreservation, actualrefquarantinefirst/R1currentowner required. NeedcompatibleoptionalcheckoutAttention/clientchild+marketbinding andOPSonlyscopedUI/ambiguoussamekeybodyretry/denialstalecompletion/scopeunmount, per-makeractualchargehistorypagination/reopen/freshrevieworiginalcard/revisionidentity/noaccidentalcartclear. Existing166contracts175new,53web/i18n30/domain85 andunchangedsevenoldrealAPIbodies/sevenfutureTODO. NewrealownedO4OPStestmustexecutePG16.4CI; localPGrefuses, syntheticChromiumwireinterceptiononlynotliveweb/backend. Separatefunctional browser and runtimeAPI/currentrole/backoffbusy/replay/freshbuyerproof, exacthead/currentmainrequiredCIbeforeACCEPT; oldCIonlysupplemental. Rule6actualrisk/human gates preserved, noneassumed; fake/test/noexternalprovider/keys/money/grants/destruction/prod/sweep/Acase. Originallyappliedgpt6.2sol/xhighinheritedthroughactualfollowup, runtimeconfirmationunavailable. Lower7inclAtlasMayaunknown/reviewroom. Actualsupportedknownnativefollowupinvokedonce and nativeagenttreepositivelyrunning; originallyappliedsettingsinherited/runtimeconfirmedunavailable. No newdispatcher/sourcewrites or guessedactivity."
+    },
+    {
+      "id": "nabil-cto9-fix-qa-mx3lw5gc",
+      "ownerToken": "nabil-cto9-fix-qa-mx3lw5gc",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "Q2-CTO9-repair",
+      "employeeId": "security",
+      "task": "Independent current-pair first CTO9 docs correction QA",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto9-mx3jiqwg",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T18:33:18.425Z",
+      "evidence": "P0/P1 prerequisite boundedMarkdown7files/currentevidenceconsistency, separatefromrootauthor. PriorNabilreviewownfinalCHANGESREQUIRED6118015345andsurrenderedclosed179a0a0d. ActualnewPR39headf4d7cab14f7f7b1e19dd82a916451959230a89da/currentmain2229e373471e87a2a46f6880d65d29e033315271, typedcoorsourceca28db8585005c2b130b83c7edba47946ce10fb3. ResolvestaleF2lane/latestcurrentnextactions/current7TODO+R2-11c/11d namedHUMANreviewbeforeF3merge, inprocessfakeallowed/externalcallsforbidden, C2submitted/review+actualF3launch5fcc0a1f. CurrentsoleAtlas9token/native/reserved7docs/branch/quarantinefirst/currentR1/noimplbypass/sourceblobs/allunrelatedPDF/modes/requirednewCIneeded. Originallyexplicitlyappliedgpt6.2sol/mediuminheritedviasupportedknownnativefollowup/runtimeconfirmedunavailable. No source/state/remote/comments/merge/provider/email/nested/money/permission/destruction/prod/sweep/Acase/purchase. Frozena82reviewstatusisdatedsnapshot; actualC2reviewhasnewfindingslater butunacceptedcomponentstatusInreviewcorrect."
     }
   ],
   "releases": [
