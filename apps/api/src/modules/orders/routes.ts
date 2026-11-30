@@ -1,18 +1,27 @@
 import { z } from 'zod';
-import { command, executeCommand, ok, query } from '../../http/command';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import { withTx } from '../../db/pool';
+import { accepted, command, executeCommand, ok, query, requirePerson, type TxContext } from '../../http/command';
 import { ORDER_POLICY } from '../../policy';
 import type { RouteModule } from '../../routes';
+import { err } from '../../platform/errors';
+import type { CommandResult } from '../../platform/idempotency';
+import { getOperationFor } from '../../platform/operations';
+import type { AppDeps } from '../../worker-deps';
+import { requireOwnMaker } from '../catalog/makers';
 import { readWithin } from './budget';
 import { admitWithin, settleAdmissions } from './checkout';
 import { getIntent, intentViewById, listIntents, recentIntents, type IntentView } from './intents';
 import { cancelByCustomer } from './lifecycle';
+import { acceptOrder, declineOrder, listMakerQueue, makerOrderView, requireMakerOrderAccess } from './maker-actions';
 import { PreviewBody, previewCheckout } from './offers';
 import { registerCheckout, SubmitBody, type RegisteredCheckout } from './registration';
-import { getOrder, resolveViewer } from './repo';
+import { getOrder, lockOrder } from './repo';
 import { hexDigest, uuid } from './validation';
 import { orderView } from './view';
 
 const versionBody = z.strictObject({ expectedVersion: z.number().int().positive() });
+const declineBody = versionBody.extend({ reason: z.string().trim().min(1).max(300) });
 const pageQuery = z.strictObject({ cursor: z.string().max(80).optional(), limit: z.coerce.number().int().min(1).max(50).optional() });
 const recentQuery = z.strictObject({ digest: hexDigest });
 
@@ -23,6 +32,26 @@ function submissionReply(view: IntentView, flags: Pick<RegisteredCheckout, 'clai
     return { status: 409, body: { error: { ...result, code: 'checkout_rejected', messageKey: 'errors.checkout_rejected' } } };
   }
   return { status: flags.equivalent || !view.orders.length ? 200 : 201, body: result };
+}
+
+function makerCommand<S extends z.ZodTypeAny>(
+  deps: AppDeps, verb: string, schema: S,
+  act: (ctx: TxContext, orderId: string, body: z.infer<S>) => Promise<CommandResult>,
+) {
+  return async (req: FastifyRequest, reply: FastifyReply) => {
+    const result = await executeCommand(deps, req, verb, schema, (ctx, { params, body }) =>
+      act(ctx, uuid.parse(params.orderId), body));
+    if (result.replayed) {
+      // The idempotent command can replay without invoking the action's authority check.
+      const orderId = uuid.parse((req.params as { orderId: string }).orderId);
+      const personId = requirePerson(req);
+      await withTx(deps.pool, async (tx) => {
+        await requireMakerOrderAccess(tx, personId, await lockOrder(tx, orderId), 'share');
+      });
+    }
+    return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed))
+      .header('cache-control', 'no-store').send(result.body);
+  };
 }
 
 export const orderRoutes: RouteModule = (app, deps) => {
@@ -62,10 +91,43 @@ export const orderRoutes: RouteModule = (app, deps) => {
   }));
   app.get('/v1/orders/:orderId', query(deps, async ({ tx, actor, now }, { params }) => {
     const order = await getOrder(tx, uuid.parse(params.orderId));
-    return orderView(tx, order, await resolveViewer(tx, order, actor), now);
+    if (order.customerId === actor.personId) return orderView(tx, order, 'customer', now);
+    await requireMakerOrderAccess(tx, actor.personId, order);
+    return makerOrderView(tx, order, now);
   }));
   app.post('/v1/orders/:orderId/cancel', command(deps, 'order.cancel', versionBody, async (ctx, { params, body }) => {
     const order = await cancelByCustomer(ctx, { orderId: uuid.parse(params.orderId), expectedVersion: body.expectedVersion });
     return ok(await orderView(ctx.tx, order, 'customer', ctx.deps.clock.now()));
+  }));
+
+  app.get('/v1/maker/orders', query(deps, async ({ tx, actor }) => {
+    const maker = await requireOwnMaker(tx, actor, 'share');
+    return { orders: await listMakerQueue(tx, maker.id, deps.clock.now()) };
+  }));
+  app.post('/v1/orders/:orderId/accept', makerCommand(deps, 'order.accept', versionBody, async (ctx, orderId, body) => {
+    const { order, operationId } = await acceptOrder(ctx, { orderId, expectedVersion: body.expectedVersion });
+    return accepted({
+      operationId, operationUrl: `/v1/operations/${operationId}`, order: await makerOrderView(ctx.tx, order, deps.clock.now()),
+    });
+  }));
+  app.post('/v1/orders/:orderId/decline', makerCommand(deps, 'order.decline', declineBody, async (ctx, orderId, body) => {
+    const order = await declineOrder(ctx, { orderId, ...body });
+    return ok(await makerOrderView(ctx.tx, order, deps.clock.now()));
+  }));
+  app.get('/v1/operations/:operationId', query(deps, async ({ tx, actor }, { params }) => {
+    const id = uuid.parse(params.operationId);
+    const operation = await getOperationFor(tx, id, actor.personId);
+    if (operation.kind === 'order.payment') {
+      const scoped = await tx.query(
+        `SELECT 1 FROM operations op
+         JOIN seller_orders o ON o.id = op.subject_id
+         JOIN makers m ON m.id = o.maker_id
+         WHERE op.id = $1 AND (o.customer_id = $2 OR
+           (m.person_id = $2 AND m.market_id = o.market_id AND o.response_deadline_at IS NOT NULL AND o.status <> 'held'))`,
+        [id, actor.personId],
+      );
+      if (!scoped.rowCount) throw err.notFound('operation_not_found');
+    }
+    return operation;
   }));
 };

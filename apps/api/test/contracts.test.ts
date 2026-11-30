@@ -1,13 +1,86 @@
 import { randomUUID } from 'node:crypto';
-import { Discovery, Health, Market, Me, Personas, PublicListing, Session } from '@sah/contracts';
+import {
+  CheckoutResult, Discovery, Health, IntentBodyChanged, IntentList, Market, Me, PaymentSetup, Personas, Preview,
+  PublicListing, PurchaseInProgress, RecentIntents, Session, createApiClient, createCheckoutFlow, getOrCreateCart,
+  memoryCheckoutStore, offersToCheckout, purchaseIntentId, replaceCartLines, resumePendingCheckout, submitCheckoutOnce,
+  type Offer, type PreviewRequest,
+} from '@sah/contracts';
+import { basketContentsDigest, basketDigest } from '@sah/domain';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config';
 import { withTx } from '../src/db/pool';
 import { reserveStock } from '../src/modules/inventory/stock';
-import { api } from '../src/sandbox/driver';
+import { settleAdmissions } from '../src/modules/orders/checkout';
+import { api, setupPayment, tokenFor, type ApiResponse, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, PRIVATE_PICKUP_MARKER, STOCK_IDS } from '../src/sandbox/seed';
 import { buildServer } from '../src/server';
 import { freshSandbox, freshWorld } from './helpers/sandbox';
+
+const brownieSeller = { makerId: CATALOG_IDS.makers.a, lines: [{ listingVersionId: CATALOG_IDS.versions.brownies, quantity: 1 }] };
+const ghorayebaSeller = { makerId: CATALOG_IDS.makers.b, lines: [{ listingVersionId: CATALOG_IDS.versions.ghorayeba, quantity: 1 }] };
+const alternateCard = 'pm_fake_other';
+
+async function quote(sb: Sandbox, buyer: string, marketId: string, sellers: PreviewRequest['sellers'] = [brownieSeller]) {
+  const response = await api<unknown>(sb, buyer, 'POST', '/v1/checkout/preview', { marketId, sellers });
+  expect(response.status).toBe(200);
+  return Preview.parse(response.body);
+}
+
+async function addBrownieTray(sb: Sandbox, maker: string) {
+  const response = await api<unknown>(sb, maker, 'POST', `/v1/listings/${CATALOG_IDS.listings.brownies}/stock`, {
+    quantity: 1, reason: 'Spare tray for checkout contract',
+  });
+  expect(response).toMatchObject({ status: 200, body: { onHand: 2, held: 0, available: 2 } });
+}
+
+async function seedAlternateCard(sb: Sandbox, buyer: string) {
+  // The fake setup route supplies one card. Add an owned synthetic reference to exercise card changes.
+  await sb.deps.pool.query('INSERT INTO payment_methods (person_id, payment_method_ref) VALUES ($1, $2)', [buyer, alternateCard]);
+}
+
+function conflictError(response: ApiResponse<unknown>, code: string) {
+  expect(response.status).toBe(409);
+  const error = (response.body as { error?: unknown } | undefined)?.error;
+  expect(error).toMatchObject({ code, messageKey: `errors.${code}` });
+  return error;
+}
+
+type Exchange = { method: string; path: string; status: number; payload: string | undefined };
+
+async function signedClient(sb: Sandbox, buyer: string, observe: (exchange: Exchange) => void) {
+  const token = await tokenFor(sb, buyer);
+  return createApiClient({
+    baseUrl: 'https://checkout.test',
+    getToken: () => token,
+    fetchImpl: async (input, init) => {
+      const request = new Request(input, init);
+      const { pathname, search } = new URL(request.url);
+      const { method } = request;
+      if (method !== 'GET' && method !== 'POST' && method !== 'PUT') throw new Error(`Unexpected method ${method}`);
+      const payload = request.body ? await request.text() : undefined;
+      const response = await sb.app.inject({
+        method, url: pathname + search, payload, headers: Object.fromEntries(request.headers),
+      });
+      observe({ method, path: pathname + search, status: response.statusCode, payload });
+      return new Response(response.body, { status: response.statusCode });
+    },
+  });
+}
+
+async function independentCart(buyer: string, marketId: string, offers: readonly Offer[]) {
+  const store = memoryCheckoutStore();
+  const empty = await getOrCreateCart(store, buyer, marketId);
+  const draft = await replaceCartLines(store, buyer, empty, offers.flatMap((offer) => offer.lines.map((line) => ({
+    listingId: line.listingId, versionId: line.listingVersionId, makerId: offer.makerId, makerName: offer.makerId,
+    title: line.title, unitPriceMinor: line.unitPriceMinor, currency: offer.currency, quantity: line.quantity,
+  }))));
+  return { store, draft };
+}
+
+function stage<Step extends { step: string }, Kind extends Step['step']>(value: Step, kind: Kind): Extract<Step, { step: Kind }> {
+  expect(value.step).toBe(kind);
+  return value as Extract<Step, { step: Kind }>;
+}
 
 describe('API responses match the shared client contracts', () => {
   it('serves the documented health response from the real API', async () => {
@@ -126,10 +199,248 @@ describe('API responses match the shared client contracts', () => {
     }
   });
 
-  it.todo('O4: parse payment setup, preview, processing lookup, complete and rejected responses, and recent intent history');
-  it.todo('O4: recover a checkout after its reply is lost with two trays in stock, proving exactly one order and one reservation');
-  it.todo('O4: use two independent previews of the same cart, proving equivalent terms replay and a different card reports intent_body_changed');
-  it.todo('O4: submit simultaneously from independent stores, proving claimedBy, purchase_in_progress and an explicit repeatOf');
+  it('O4: parse payment setup, preview, processing lookup, complete and rejected responses, and recent intent history', async () => {
+    const { sb, ids: { markets: { pilot }, people: { buyer1, buyer2 } } } = await freshWorld();
+    try {
+      const setup = await api<unknown>(sb, buyer1, 'POST', '/v1/payment-methods/setup', {});
+      expect(setup).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      const pendingSetup = PaymentSetup.parse(setup.body);
+      expect(pendingSetup.provider).toBe('fake');
+      const foreignSetup = await api<unknown>(sb, buyer2, 'POST', '/v1/payment-methods/setup', {});
+      expect(foreignSetup.status).toBe(200);
+      expect(PaymentSetup.parse(foreignSetup.body).customerRef).not.toBe(pendingSetup.customerRef);
+      expect(await api(sb, buyer2, 'POST', '/v1/payment-methods/complete', { setupId: pendingSetup.setupId })).toMatchObject({
+        status: 422, body: { error: { code: 'payment_setup_not_owned' } },
+      });
+      const completedSetup = await api<unknown>(sb, buyer1, 'POST', '/v1/payment-methods/complete', { setupId: pendingSetup.setupId });
+      expect(completedSetup).toMatchObject({
+        status: 200, headers: { 'cache-control': 'no-store' }, body: { paymentMethodRef: 'pm_fake_visa' },
+      });
+
+      const preview = await quote(sb, buyer1, pilot);
+      expect(preview).toMatchObject({
+        marketId: pilot, unavailable: [], totals: [{ currency: 'USD', totalMinor: 2120 }],
+        offers: [{ makerId: CATALOG_IDS.makers.a, lines: [{
+          listingId: CATALOG_IDS.listings.brownies, listingVersionId: CATALOG_IDS.versions.brownies,
+          allergensDeclared: ['wheat', 'milk', 'egg'], available: 1,
+        }] }],
+      });
+      const clientIntentId = randomUUID();
+      const body = offersToCheckout(preview.offers, pilot, clientIntentId, 'pm_fake_visa');
+      body.offers.push({ offerId: randomUUID(), digest: 'd'.repeat(64) });
+      const lookup = `/v1/checkout-intents/${clientIntentId}`;
+      const blocker = await sb.deps.pool.connect();
+      try {
+        await blocker.query('BEGIN');
+        const held = await blocker.query('SELECT id FROM stock_items WHERE id = $1 FOR UPDATE', [STOCK_IDS.brownies]);
+        expect(held.rowCount).toBe(1);
+        const submitted = await api<unknown>(sb, buyer1, 'POST', '/v1/checkouts', body);
+        expect(submitted).toMatchObject({ status: 202, headers: { location: lookup, 'cache-control': 'no-store' } });
+        const receipt = CheckoutResult.parse(submitted.body);
+        expect(receipt).toMatchObject({
+          clientIntentId, marketId: pilot, paymentMethodRef: 'pm_fake_visa', status: 'processing', lookup,
+          basketDigest: basketDigest(preview.offers), basketContentsDigest: basketContentsDigest(preview.offers),
+          orders: [], pendingMakers: [CATALOG_IDS.makers.a], rejected: [{ makerId: null, code: 'offer_not_found' }],
+        });
+        const { rows } = await sb.deps.pool.query<{ receipt: unknown }>(
+          'SELECT processing_receipt AS receipt FROM checkout_sessions WHERE id = $1', [receipt.sessionId],
+        );
+        expect(CheckoutResult.parse(rows[0]?.receipt)).toEqual(receipt);
+        const processing = await api<unknown>(sb, buyer1, 'GET', lookup);
+        expect(processing).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+        expect(CheckoutResult.parse(processing.body)).toEqual(receipt);
+        expect(await api(sb, buyer2, 'GET', lookup)).toMatchObject({ status: 404, body: { error: { code: 'intent_not_found' } } });
+        expect(await api(sb, null, 'GET', lookup)).toMatchObject({ status: 401, body: { error: { code: 'unauthenticated' } } });
+      } finally {
+        try { await blocker.query('ROLLBACK'); } finally { blocker.release(); }
+      }
+
+      await settleAdmissions();
+      const admitted = await api<unknown>(sb, buyer1, 'GET', lookup);
+      expect(admitted).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      const done = CheckoutResult.parse(admitted.body);
+      expect(done).toMatchObject({
+        clientIntentId, status: 'complete', pendingMakers: [], rejected: [{ makerId: null, code: 'offer_not_found' }],
+        orders: [{ makerId: CATALOG_IDS.makers.a, status: 'held', currentStatus: 'held', totalMinor: 2120, chargedMinor: 0 }],
+      });
+
+      const expiring = await quote(sb, buyer1, pilot, [ghorayebaSeller]);
+      sb.clock.advance(15 * 60_000);
+      const rejectedId = randomUUID();
+      const rejectedResponse = await api<unknown>(sb, buyer1, 'POST', '/v1/checkouts', offersToCheckout(expiring.offers, pilot, rejectedId, 'pm_fake_visa'));
+      expect(rejectedResponse.headers).toMatchObject({ location: `/v1/checkout-intents/${rejectedId}`, 'cache-control': 'no-store' });
+      const rejected = CheckoutResult.parse(conflictError(rejectedResponse, 'checkout_rejected'));
+      expect(rejected).toMatchObject({
+        clientIntentId: rejectedId, paymentMethodRef: 'pm_fake_visa', status: 'complete', orders: [], pendingMakers: [],
+        rejected: [{ makerId: CATALOG_IDS.makers.b, code: 'offer_expired', changes: [], offer: { totalMinor: 1590 } }],
+      });
+      expect(rejected.rejected[0].offer?.offerId).not.toBe(expiring.offers[0].offerId);
+
+      const history = await api<unknown>(sb, buyer1, 'GET', '/v1/checkout-intents');
+      expect(history).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      expect(IntentList.parse(history.body)).toEqual({ intents: [rejected, done], nextCursor: null, serverNow: sb.clock.now().toISOString() });
+      const recentUrl = `/v1/checkout-intents/recent?digest=${done.basketDigest}`;
+      const recent = await api<unknown>(sb, buyer1, 'GET', recentUrl);
+      expect(recent).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      expect(RecentIntents.parse(recent.body)).toEqual({
+        matches: [done], since: '2026-12-07T14:45:00.000Z', serverNow: sb.clock.now().toISOString(),
+      });
+      const foreignRecent = await api<unknown>(sb, buyer2, 'GET', recentUrl);
+      expect(foreignRecent).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      expect(RecentIntents.parse(foreignRecent.body).matches).toEqual([]);
+    } finally {
+      await sb.app.close();
+    }
+  });
+
+  it('O4: recover a checkout after its reply is lost with two trays in stock, proving exactly one order and one reservation', async () => {
+    const { sb, ids: { markets: { pilot }, people: { buyer1, makerA } } } = await freshWorld();
+    try {
+      const paymentMethodRef = await setupPayment(sb, buyer1);
+      await addBrownieTray(sb, makerA);
+      const exchanges: Exchange[] = [];
+      const client = await signedClient(sb, buyer1, (exchange) => {
+        exchanges.push(exchange);
+        if (exchange.method === 'POST' && exchange.path === '/v1/checkouts') throw new Error('Drop the reply after the real API wrote it');
+      });
+      const { offers } = await client.preview({ marketId: pilot, sellers: [brownieSeller] });
+      expect(offers[0].lines[0].available).toBe(2);
+      const { store, draft } = await independentCart(buyer1, pilot, offers);
+      const clientIntentId = purchaseIntentId(buyer1, draft);
+      await expect(submitCheckoutOnce(client, store, { personId: buyer1, draft, offers, paymentMethodRef }))
+        .rejects.toMatchObject({ status: 0, code: 'network_error' });
+
+      await settleAdmissions();
+      const recovered = await resumePendingCheckout(client, store, buyer1);
+      expect(recovered).toMatchObject({
+        resumed: true, disposition: 'own', result: { clientIntentId, status: 'complete', paymentMethodRef },
+      });
+      expect(exchanges.map(({ method, path }) => [method, path])).toEqual([
+        ['POST', '/v1/checkout/preview'], ['POST', '/v1/checkouts'], ['GET', `/v1/checkout-intents/${clientIntentId}`],
+      ]);
+      expect([201, 202]).toContain(exchanges[1].status);
+      const { rows: orders } = await sb.deps.pool.query('SELECT id, session_id FROM seller_orders');
+      expect(orders).toEqual([{ id: recovered?.result.orders[0].sellerOrderId, session_id: recovered?.result.sessionId }]);
+      const { rows: reservations } = await sb.deps.pool.query('SELECT seller_order_id, stock_item_id, quantity, status FROM reservations');
+      expect(reservations).toEqual([{ seller_order_id: orders[0].id, stock_item_id: STOCK_IDS.brownies, quantity: 1, status: 'held' }]);
+    } finally {
+      await sb.app.close();
+    }
+  });
+
+  it('O4: use two independent previews of the same cart, proving equivalent terms replay and a different card reports intent_body_changed', async () => {
+    const { sb, ids: { markets: { pilot }, people: { buyer1, makerA } } } = await freshWorld();
+    try {
+      const card = await setupPayment(sb, buyer1);
+      await seedAlternateCard(sb, buyer1);
+      await addBrownieTray(sb, makerA);
+      const [firstPreview, secondPreview] = await Promise.all([quote(sb, buyer1, pilot), quote(sb, buyer1, pilot)]);
+      expect(firstPreview.offers[0].offerId).not.toBe(secondPreview.offers[0].offerId);
+      expect(firstPreview.offers[0].digest).toBe(secondPreview.offers[0].digest);
+
+      const intentId = randomUUID();
+      const first = await api<unknown>(sb, buyer1, 'POST', '/v1/checkouts', offersToCheckout(firstPreview.offers, pilot, intentId, card));
+      expect(first.status).toBe(201);
+      const original = CheckoutResult.parse(first.body);
+      const secondBody = offersToCheckout(secondPreview.offers, pilot, intentId, card);
+      const equivalent = await api<unknown>(sb, buyer1, 'POST', '/v1/checkouts', secondBody);
+      expect(equivalent).toMatchObject({
+        status: 200, headers: { 'idempotent-replayed': 'false', location: original.lookup, 'cache-control': 'no-store' },
+      });
+      expect(CheckoutResult.parse(equivalent.body)).toEqual({ ...original, equivalent: true });
+      const changed = await api<unknown>(sb, buyer1, 'POST', '/v1/checkouts', { ...secondBody, paymentMethodRef: alternateCard });
+      expect(IntentBodyChanged.parse(conflictError(changed, 'intent_body_changed'))).toEqual({
+        clientIntentId: intentId, differs: ['payment_method'],
+      });
+      expect((await sb.deps.pool.query('SELECT id, session_id FROM seller_orders')).rows)
+        .toEqual([{ id: original.orders[0].sellerOrderId, session_id: original.sessionId }]);
+    } finally {
+      await sb.app.close();
+    }
+  });
+
+  it('O4: submit simultaneously from independent stores, proving claimedBy, purchase_in_progress and an explicit repeatOf', async () => {
+    const { sb, ids: { markets: { pilot }, people: { buyer1, makerA } } } = await freshWorld();
+    try {
+      const card = await setupPayment(sb, buyer1);
+      await seedAlternateCard(sb, buyer1);
+      const exchanges: Exchange[] = [];
+      const client = await signedClient(sb, buyer1, (exchange) => { exchanges.push(exchange); });
+      const submissions = () => exchanges.filter(({ method, path }) => method === 'POST' && path === '/v1/checkouts');
+      await addBrownieTray(sb, makerA);
+      const initial = await client.preview({ marketId: pilot, sellers: [brownieSeller] });
+      const devices = await Promise.all([independentCart(buyer1, pilot, initial.offers), independentCart(buyer1, pilot, initial.offers)]);
+      const flows = devices.map(({ store, draft }) => {
+        const flow = createCheckoutFlow(client, store, buyer1);
+        flow.setSelection(draft, card);
+        return flow;
+      });
+      const reviewed = await Promise.all(flows.map(async (flow) => stage(await flow.prepareCheckout(), 'review')));
+      expect(reviewed[0].offers[0].offerId).not.toBe(reviewed[1].offers[0].offerId);
+      const outcomes = await Promise.all(flows.map(async (flow, index) => stage(await flow.placeRequest(reviewed[index]), 'result')));
+      expect(outcomes.map(({ disposition }) => disposition).sort()).toEqual(['claimed', 'own']);
+      const own = outcomes.find(({ disposition }) => disposition === 'own')!.result;
+      const claimed = outcomes.find(({ disposition }) => disposition === 'claimed')!.result;
+      const submitted = submissions();
+      expect(submitted).toHaveLength(2);
+      expect(new Set(submitted.map(({ payload }) => JSON.parse(payload!).clientIntentId)))
+        .toEqual(new Set(devices.map(({ draft }) => purchaseIntentId(buyer1, draft))));
+      expect(purchaseIntentId(buyer1, devices[0].draft)).not.toBe(purchaseIntentId(buyer1, devices[1].draft));
+      expect(claimed).toMatchObject({ clientIntentId: own.clientIntentId, sessionId: own.sessionId, claimedBy: own.clientIntentId, lookup: own.lookup });
+      await settleAdmissions();
+      const original = await client.intent(own.clientIntentId);
+      expect(original).toMatchObject({
+        status: 'complete', orders: [{ makerId: CATALOG_IDS.makers.a, totalMinor: 2120, chargedMinor: 0 }], paymentMethodRef: card,
+      });
+
+      const listing = `/v1/listings/${CATALOG_IDS.listings.brownies}`;
+      expect((await api(sb, makerA, 'PUT', listing, { priceMinor: 2200, allergensDeclared: ['wheat', 'milk', 'egg', 'peanut'] })).status).toBe(200);
+      expect((await api(sb, makerA, 'POST', `${listing}/publish`)).status).toBe(200);
+      const updated = await client.preview({ marketId: pilot, sellers: [brownieSeller] });
+      expect(basketDigest(updated.offers)).not.toBe(original.basketDigest);
+      expect(basketContentsDigest(updated.offers)).toBe(original.basketContentsDigest);
+      const other = await independentCart(buyer1, pilot, updated.offers);
+      const flow = createCheckoutFlow(client, other.store, buyer1);
+      flow.setSelection(other.draft, alternateCard);
+      const prompt = stage(await flow.prepareCheckout(), 'review');
+      const blocked = stage(await flow.placeRequest(prompt), 'purchase_in_progress');
+      const saved = await other.store.transaction(buyer1, (tx) => tx.getResult(purchaseIntentId(buyer1, other.draft)));
+      if (!saved || !('conflict' in saved)) throw new Error('The client did not bind the typed purchase conflict');
+      expect(saved.conflict).toMatchObject({ status: 409, code: 'purchase_in_progress' });
+      const conflict = PurchaseInProgress.parse(saved.conflict.details);
+      expect(conflict.purchase).toEqual(original);
+      expect([...conflict.differs].sort()).toEqual(['allergens', 'payment_method', 'price']);
+      expect(blocked.earlier.clientIntentId).toBe(original.clientIntentId);
+      expect(await flow.placeRequest(blocked)).toBe(blocked);
+      expect(submissions()).toHaveLength(3);
+      expect((await sb.deps.pool.query('SELECT id, session_id FROM seller_orders')).rows)
+        .toEqual([{ id: original.orders[0].sellerOrderId, session_id: original.sessionId }]);
+
+      const repeat = stage(await flow.placeRequest(blocked, 'send_new_request'), 'result');
+      expect(repeat.disposition).toBe('own');
+      await settleAdmissions();
+      const newPurchase = await client.intent(repeat.result.clientIntentId);
+      expect(newPurchase).toMatchObject({
+        status: 'complete', paymentMethodRef: alternateCard, basketContentsDigest: original.basketContentsDigest,
+        orders: [{ makerId: CATALOG_IDS.makers.a, totalMinor: 2332, chargedMinor: 0 }],
+      });
+      expect(newPurchase.clientIntentId).not.toBe(original.clientIntentId);
+      expect(newPurchase.orders[0].sellerOrderId).not.toBe(original.orders[0].sellerOrderId);
+      expect(submissions()).toHaveLength(4);
+      expect(JSON.parse(submissions()[3].payload!)).toMatchObject({
+        clientIntentId: newPurchase.clientIntentId, repeatOf: original.clientIntentId, basketDigest: basketDigest(updated.offers),
+      });
+      const { rows: claims } = await sb.deps.pool.query(`SELECT c.generation, c.session_id, s.repeat_of_session_id
+        FROM purchase_claims c JOIN checkout_sessions s ON s.id = c.session_id ORDER BY c.generation`);
+      expect(claims).toEqual([
+        { generation: 1, session_id: original.sessionId, repeat_of_session_id: null },
+        { generation: 2, session_id: newPurchase.sessionId, repeat_of_session_id: original.sessionId },
+      ]);
+      expect((await sb.deps.pool.query('SELECT id FROM seller_orders')).rowCount).toBe(2);
+    } finally {
+      await sb.app.close();
+    }
+  });
   it.todo('O4/F3/F7: parse per-maker recovery and the actual successful charge, including after a fresh history lookup');
   it.todo('O5/F3: parse order details, maker queue and accept response with serverNow, then confirm the successful order');
   it.todo('O6: parse pickup handoff responses across the completed journey');
