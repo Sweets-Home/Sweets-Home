@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T12:47:58.725Z",
+  "updatedAt": "2026-11-30T12:58:37.343Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,29 +77,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
-    },
-    {
-      "id": "rami-w4-fix-mx39igdg",
-      "ownerToken": "rami-w4-fix-mx39igdg",
-      "ticketId": "W4",
-      "branch": "cx4/W4-web-journeys",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "web",
-      "task": "First bounded W4 response, session, market and receipt freshness plus fixture privacy repair",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_w1",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [
-        "apps/web/",
-        "docs/delivery/handoffs/W4.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T12:46:43.961Z",
-      "evidence": "P0 identity/data-freshness and hidden-order boundary blockers to P1 launch UI. Five independently reproduced defects returned together; normal epoch2 same-branch revision after author's submitted clean surrender, not quarantine/replacement. Requested settings inherited from actual gpt-6.2-sol/xhigh source session. No contracts/API/root/production edits. Actual native followup returned existing source handle once; requested settings inherited, runtime exact identity unavailable."
     }
   ],
   "releases": [
@@ -1373,6 +1350,39 @@
       "releasedAt": "2026-11-30T12:46:43.961Z",
       "releaseReason": "Observed independent changes-required FINAL_ANSWER and explicit clean surrender.",
       "releaseEvidence": "PR24 exact7aabbbb3/base d7c4a321: slow polling starvation, market and auth lifecycle races, receipt retry/regression and maker hidden-order visibility independently reproduced despite242tests/currentPG16+NextCI. All evidence/source scopes verified; five aggregated findings for first repair."
+    },
+    {
+      "id": "rami-w4-fix-mx39igdg",
+      "ownerToken": "rami-w4-fix-mx39igdg",
+      "ticketId": "W4",
+      "branch": "cx4/W4-web-journeys",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "First bounded W4 response, session, market and receipt freshness plus fixture privacy repair",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_w1",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "docs/delivery/handoffs/W4.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T12:46:43.961Z",
+      "evidence": "P0 identity/data-freshness and hidden-order boundary blockers to P1 launch UI. Five independently reproduced defects returned together; normal epoch2 same-branch revision after author's submitted clean surrender, not quarantine/replacement. Requested settings inherited from actual gpt-6.2-sol/xhigh source session. No contracts/API/root/production edits. Actual native followup returned existing source handle once; requested settings inherited, runtime exact identity unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T12:58:37.343Z",
+      "releaseReason": "Observed first bounded repair FINAL_ANSWER and explicit clean surrender of all source paths.",
+      "releaseEvidence": "13 scoped repair files, five defects reproduced with9red assertions then fixed.251tests(136contracts/30i18n/60domain/25web), typechecks/Chromium/Next build/prod14sandbox404 pass. Fresh exact-head/base independent QA/PG16 CI pending; O4 authoritative freshness/liveAPI/device/A01–A12 gated.",
+      "submission": {
+        "sessionId": "/root/rami_w1",
+        "sourceCommit": "dd9d4afb1573a6ab32eb0a1c3dd267cd6e78bbe5",
+        "observedAt": "2026-11-30T12:58:37.343Z",
+        "branch": "cx4/W4-web-journeys"
+      }
     }
   ],
   "ticketOwners": {
@@ -1422,7 +1432,7 @@
       "ownerToken": "rami-w4-fix-mx39igdg",
       "branch": "cx4/W4-web-journeys",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "F5": {
       "epoch": 2,
