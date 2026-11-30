@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:51:10.054Z",
+  "updatedAt": "2026-11-30T13:52:11.288Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,6 +95,50 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T13:51:10.054Z",
       "evidence": "P1 launch prerequisite inheriting W5; Finance reviewer explicitly required by R2-14g. Maya did not author W5; source924556f3 typed submitted and writer surrendered. Inherited supported requested xhigh for financial evidence/permissions/async boundaries, runtime unavailable. Read-only current remote20blobs/source proof/R1 and realPG16CI plus independent financial/scope/stale-response/browser/prod404 probes; no author self-acceptance, keys or actual provider/grant/money effects. Actual native followup returned once; requested settings inherited, runtime exact values unavailable."
+    },
+    {
+      "id": "l3-refresh-45ffcb-mx3brpcb",
+      "ownerToken": "l3-refresh-45ffcb-mx3brpcb",
+      "ticketId": "L3",
+      "branch": "cx1/L3-identity-markets",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "platform",
+      "task": "Founder-authorized PR21 L3 current-main refresh, separate QA and scoped integration; Atlas remains sole dispatcher",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/config.ts",
+        "apps/api/src/db/migrations/003_identity_markets.sql",
+        "apps/api/src/http/auth.ts",
+        "apps/api/src/http/command.ts",
+        "apps/api/src/http/errors.ts",
+        "apps/api/src/http/health.ts",
+        "apps/api/src/main-api.ts",
+        "apps/api/src/main-worker.ts",
+        "apps/api/src/modules/identity/actor.ts",
+        "apps/api/src/modules/identity/grants.ts",
+        "apps/api/src/modules/identity/routes.ts",
+        "apps/api/src/modules/markets/markets.ts",
+        "apps/api/src/modules/markets/routes.ts",
+        "apps/api/src/platform/payment-factory.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/sandbox/driver.ts",
+        "apps/api/src/sandbox/seed.ts",
+        "apps/api/src/server.ts",
+        "apps/api/src/worker-deps.ts",
+        "apps/api/test/foundation.test.ts",
+        "apps/api/test/helpers/sandbox.ts",
+        "apps/api/test/identity.test.ts",
+        "docs/delivery/handoffs/L3.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T13:52:11.287Z",
+      "evidence": "Direct founder request in this ChatGPT turn: Abdulrahman Ibrahim identifies himself as HUMAN engineering owner and approves existing PR21 head85633ce1; refresh QA and merge only if checks pass. This distinct foreground workspace45ffcbfc5f0a claims only23 L3 paths after Zain's typed submitted closeout. No takeover/release of active Atlas or Rami, no general dispatch, root/board edits, new grant execution or paid services; inherited runtime identity unavailable."
     }
   ],
   "releases": [
@@ -1579,6 +1623,14 @@
       "branch": "cx4/W5-staff-console",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "L3": {
+      "epoch": 1,
+      "reservationId": "l3-refresh-45ffcb-mx3brpcb",
+      "ownerToken": "l3-refresh-45ffcb-mx3brpcb",
+      "branch": "cx1/L3-identity-markets",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
