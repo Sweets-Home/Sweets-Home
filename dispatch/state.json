@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:49:55.446Z",
+  "updatedAt": "2026-11-30T13:50:23.824Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -85,7 +85,7 @@
       "employeeId": "finance",
       "task": "Independent exact-current-head/current-main W5 financial evidence, permissions and staff journey review under binding R2-14g",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [],
@@ -93,7 +93,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T13:49:55.446Z",
+      "observedAt": "2026-11-30T13:50:23.824Z",
       "evidence": "P1 launch prerequisite inheriting W5; Finance reviewer explicitly required by R2-14g. Maya did not author W5; source924556f3 typed submitted and writer surrendered. Inherited supported requested xhigh for financial evidence/permissions/async boundaries, runtime unavailable. Read-only current remote20blobs/source proof/R1 and realPG16CI plus independent financial/scope/stale-response/browser/prod404 probes; no author self-acceptance, keys or actual provider/grant/money effects."
     }
   ],
