@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:59:55.192Z",
+  "updatedAt": "2026-11-30T17:00:00.581Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -87,7 +87,7 @@
       "employeeId": "platform",
       "task": "Independent first O4 repair runtime/recovery and original-card QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
@@ -106,7 +106,7 @@
       "employeeId": "finance",
       "task": "Independent first O4 repair fake setup, amount projection and consent Finance QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
