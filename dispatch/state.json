@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T12:35:22.554Z",
+  "updatedAt": "2026-11-30T12:36:29.070Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -101,6 +101,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T12:34:06.967Z",
       "evidence": "P0 false-completion integrity and API contract blockers to approved P1 payment proof. Both Atlas and independent Nabil reproduced; first bounded repair after prior author's own submitted clean surrender. Normal same-branch ownership epoch2, not quarantine/recovery. Requested settings inherited from actual supported gpt-6.2-sol/xhigh F5 session. No actual provider keys/calls; draft needs-human-signoff/full-adapter/founderproof hold remains. Actual existing native followup returned once; settings inherited requested, runtime confirmed unavailable."
+    },
+    {
+      "id": "lina-w4-qa-mx3959ou",
+      "ownerToken": "lina-w4-qa-mx3959ou",
+      "ticketId": "Q2-W4",
+      "employeeId": "qa",
+      "task": "Independent W4 fixture web journeys, storage/consent/response freshness and integration review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T12:36:29.070Z",
+      "evidence": "P1 launch UI with P0 integrity/freshness checks inherited from checkout dependency. Separate Lina uses inherited requested xhigh for buyer isolation, cross-tab idempotency, consent/recovery and root build-gate integration. Source/build/fixtures do not substitute for live API/device/A01–A12 evidence."
     }
   ],
   "releases": [
