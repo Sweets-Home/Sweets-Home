@@ -15,20 +15,21 @@
 
 Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-ready-pickup.md`, **P02** is `docs/superpowers/plans/2026-11-19-02-mobile-web-clients-slice.md`. "+" lists the binding R2/R3/R4 tickets inside that task.
 
-## Current CTO4 delivery wave
+## Current CTO5 delivery wave
 
 This is a repository checkpoint, not a live-process inventory; use the shared admission record and observed native events for liveness. Atlas remains the sole coordinator. The finite plan continues while included execution and eligible safe work remain.
 
 | Employee | Assignment | Observed checkpoint |
 |---|---|---|
-| Atlas | CTO4 continuous delivery, reviewed recovery and integration | Actual foreground coordinator `/root`, owner `atlas-continuation-mx323jv1`; one shared gate for foreground and both continuation paths |
+| Atlas | Continuous delivery, integration and next client assignments | Actual foreground `/root`, current owner `atlas-client-wave-mx35977p`; old CTO4 owner explicitly surrendered before new leased admission. One current coordinator, one shared gate |
 | Omar | O1D shared basket digest | Integrated through PR #12 after independent exact-head/base QA and both CI runs; 60 domain tests |
-| Rami | W1 shared contracts/client/recovery | PR #14 remains blocked after independent material-binding and same-maker outcome findings on repaired head `6c44a962`; a new admitted repair uses epoch 2. Earlier 52 passing tests do not resolve these findings |
+| Rami | W3 shared presenter, durable cart and consent-bound checkout flow | Actual `/root/rami_w1` resumed under new W3 reservation `rami-w3-mx35ca4z`, branch `cx4/W3-shared-flow`, after W1/W2 integrated; requested `gpt-6.2-sol/xhigh`, runtime confirmation unavailable |
 | Kareem | W2 English/Arabic package under recorded CX-4 split | Integrated PR #16 at `42c26906`; independent Omar review, 30 tests and independent exact currency/date/bidi probes; Arabic remains draft |
-| Lina | Q1 expectations and separate W1 QA | Q1 integrated in PR #13 after Nabil review; W1 rejected by distinct `/root/lina_w1_review`; all A01-A12 remain Pending |
-| Nabil | Independent Q2 review | Accepted O1D, Q1 and repaired R1 exact revisions; CTO4/concrete original-F1 recovery review remains separate |
+| Lina | Independent W1 and concrete CTO4 recovery QA | Accepted exact final W1 head `7e108c1b` and independently verified original-F1 candidate/publication/launch eligibility; both review scopes cleanly surrendered. All A01-A12 remain Pending |
+| Nabil | Independent F1 QA | Actual `/root/nabil_f1_review`, reservation `nabil-f1-qa-mx35cnml`; PR #18 exact-head/current-base review. Requested `gpt-6.2-sol/xhigh`, runtime confirmation unavailable |
 | Zain | R1 dispatch-state/publication validator | Integrated PR #15 at `3ea85af7606be9e9ce2ca4530e45ef4f3f33c5aa`, 30 regressions and both real CI runs; completed repair session surrendered |
-| Maya | Original F1 provider/fake assignment | Native execution cannot be inspected; original branch remains `85295e7`. Unknown capacity remains held. Reviewed canonical ownership recovery is pending, not an asserted termination or replacement launch |
+| Maya | F1 canonical epoch-2 provider/fake submission | Actual successor `/root/maya_f1_recovery` submitted source `384ca2b6` and cleanly surrendered; PR #18 awaits independent QA/real CI. Original `/root/maya_f1` remains unknown/counting and its old branch output quarantined |
+| Noor | M1 Expo shell against integrated fixtures | Actual `/root/noor_m1`, reservation `noor-m1-mx35cgr9`, branch `cl1/M1-expo-shell`; requested `gpt-6.2-sol/high`, runtime confirmation unavailable. Native/device validation is not yet claimed |
 
 W1/W2/Q1 were independently scoped and actually launched; session completion is submitted work, not acceptance. No late result from a quarantined owner may be accepted or merged. Existing PR events remain enabled; the new hourly continuation check shares the same coordinator/capacity gate, budget and no-duplicate rule. No always-on runner or known quota balance/reset time is claimed.
 
@@ -63,7 +64,7 @@ W1/W2/Q1 were independently scoped and actually launched; session completion is 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
 | F0 Payment preparation | P01 T3, T10, T11 preflight | — | Dependency/preflight note merged in PR #2; historical independent/human approval evidence is not inferred | Integrated |
-| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | Fake-provider tests pass, fee and net coherent; blocked by original unknown owner until reviewed recovery | In progress |
+| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | PR #18 has 25 fake tests, API typecheck, 60 domain and 15 foundation units; exact independent QA/real CI required. Old unknown remains counted/quarantined | In review |
 | F2 Ledger, payables, statement | P01 T10 | L2, O1, O4 | Ledger tests pass, journals balanced and append-only | Backlog |
 | F3 Payment send and verified events | P01 T11 + R2-11a–e | O5, F2 | $21.20 charged once; restart and late-event tests pass | Backlog |
 | F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3 | Retry, bank-action and deadline tests pass | Backlog |
@@ -75,9 +76,9 @@ W1/W2/Q1 were independently scoped and actually launched; session completion is 
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| W1 Contract v0 and fixtures (gate G2) | P02 T1 (schemas, client, ids, fixtures; checkout-once per the R3/R4 amendment tables) | L0, O1, O1D | PR #14 material-binding and outcome findings must be repaired, then fresh exact-revision CI/QA before G2 opens | In progress |
+| W1 Contract v0 and fixtures (gate G2) | P02 T1 (schemas, client, ids, fixtures; checkout-once per the R3/R4 amendment tables) | L0, O1, O1D | PR #14 integrated after independent semantic recovery probes, 74 contracts and required CI; 13 future API probes and product acceptance remain pending | Integrated |
 | W2 EN/AR catalogs, formatting, bidi | P02 T2 | L0 | Integrated PR #16 after 30 tests, independent exact currency/date/bidi probes and required CI; Arabic remains draft | Integrated |
-| W3 Presenter, countdown, basket, checkout flow | P02 T3 | W1, W2 | Presenter and basket tests pass | Backlog |
+| W3 Presenter, countdown, basket, checkout flow | P02 T3 | W1, W2 | Presenter/basket/consent tests pass, durable transactional cart and honest cross-tab evidence; Rami owns shared contract paths | In progress |
 | W4 Web customer and maker pages | P02 T7 | W3 (fixtures), later L3 for the real API | Web tests pass against fixtures, then against the API | Backlog |
 | W5 Staff console | P02 T8 + R2-14g (client) | W4, F6 for the live data | Console tests pass | Backlog |
 | W6 Browser E2E, accessibility, demo runbook | P02 T9 | W4, O5, F3 | Three browser journeys pass with their own run database | Backlog |
@@ -94,7 +95,7 @@ W1/W2/Q1 were independently scoped and actually launched; session completion is 
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| M1 Expo shell: providers, persona sign-in, banners | P02 T4 | L0, W1 (fixtures) | Shell tests pass; app starts on a device against fixtures | Ready after W1 |
+| M1 Expo shell: providers, persona sign-in, banners | P02 T4 | L0, W1, W2 (fixtures) | Shell tests pass; app starts on a device against fixtures. Noor builds native Work source; actual device proof remains required | In progress |
 | M2 Mobile customer journey | P02 T5 + R3/R4 mobile parts | M1, W3 | Customer tests pass against fixtures, then against the API | Backlog |
 | M3 Mobile maker journey | P02 T6 | M1, W3 | Maker tests pass | Backlog |
 | M4 Mobile Stripe test mode | P02 T10 (mobile) | M2, F5 | Mobile payment tests pass in test mode | Backlog |
@@ -108,10 +109,10 @@ W1/W2/Q1 were independently scoped and actually launched; session completion is 
 |---|---|---|
 | CX-1 | L3 identity, commands and market pause | Waits for F1; L2/O1 are integrated. Permission-grant code retains `needs-human-signoff` and named-human-owner approval before merge |
 | CX-2 | O2 maker onboarding/listings | Waits for L3; O1 is integrated |
-| CX-3 | F1 provider port and fake | Original Maya session unknown and held; only reviewed canonical recovery may replace deliverable authority. F0 PR #2 is integrated |
-| CX-4 | W1 contract, then W3 | W1 returned for material-binding/outcome repair; W2 integrated in PR #16; W3 waits for W1 |
+| CX-3 | F1 PR #18 independent review | Current canonical epoch-2 source submitted after reviewed recovery; old Maya session remains unknown/counting/quarantined. F2 waits for O4 |
+| CX-4 | W3 shared presenter/cart/flow | W1 and W2 integrated; actual Rami W3 launch has exclusive shared paths, disjoint from Noor M1 |
 | CX-5 | Next explicitly scoped assignment | P0/O1 integrated; Kareem W2 temporary split is recorded in both CX-4/CX-5 files |
-| CL-1 | M1 after W1 | Native Work Q1 integrated under the recorded CL-1 split; M1 waits for integrated W1; no Claude process/product acceptance claimed |
+| CL-1 | M1 shell, then M2/M3 after their dependencies | Native Noor M1 actually launched after integrated W1/W2 under the recorded lane assignment; no Claude process/device acceptance claimed |
 
 L3 dependency correction: P01 Task 5 explicitly consumes the Task 4 kernel, Task 2 `StaffRole` and Task 3 `FakePaymentProvider`. Its payment factory, worker and sandbox import the Finance port/fake. Therefore the former L2-only dependency was insufficient; L3 requires L2/O1/F1. Do not invent a Finance shim to bypass it. F2 still requires L2/O1/O4.
 
@@ -137,6 +138,8 @@ Snapshot: actual `main` at `85295e7968a259d15d7b498d4e391e4a23920d5a`; [post-mer
 - Q1 [PR #13](https://github.com/Sweets-Home/Sweets-Home/pull/13) merged at `edc43028e51a8f91fb82b59ed2a99490c6a429f9`, independently reviewed as exact head `ba870fe`, review `6109918094`, CI `46393576225`/`46393568405`. It defines expectations and passes no product case.
 - R1 [PR #15](https://github.com/Sweets-Home/Sweets-Home/pull/15) merged at `3ea85af7606be9e9ce2ca4530e45ef4f3f33c5aa`, independently accepted exact head `8c53408`, review `6110329266`, CI `46398346849`/`46398338075`. Its earlier same-branch hold was resolved with 30 regressions; generic quarantine after revision histories stays unsupported/fail-closed.
 - W2 [PR #16](https://github.com/Sweets-Home/Sweets-Home/pull/16) merged at `42c26906d95b3ef63e9b7de7592ea4b78c793a0f`, independently accepted exact head `7b77a1d2` against R1 main, review `6110377015`, CI `46398807106`/`46398796421`. Omar reproduced 30 tests, 17,220 exact currency cases and 12 bilingual market-time cases across three host timezones. Arabic remains draft and no browser/device acceptance is inferred.
+- CTO4 [PR #17](https://github.com/Sweets-Home/Sweets-Home/pull/17) merged at `1d7c1436183ffaba382525c3faad2aa6d39bf052`, independent general/concrete xhigh review `6110490484`, CI `46399655658`/`46399647527`. Actual reviewed recovery/launch is recorded in [coordination evidence](https://github.com/Sweets-Home/Sweets-Home/pull/17#pullrequestreview-6110632727), not inferred from that policy merge.
+- W1 [PR #14](https://github.com/Sweets-Home/Sweets-Home/pull/14) merged at `4b97a1f91dd6ff905cd8b345de748168701e8110`, exact head `7e108c1b`, independent review `6110739800`, CI `46402503235`/`46402492059`. All earlier concrete findings passed fresh probes; 74 contracts, 30 i18n, typechecks and focused health passed. G2 is integrated; 13 future API probes, persistent device/browser storage and A01-A12 acceptance remain separate.
 - The Atlas GitHub event automation is enabled and has actually launched the bounded F1 session above. Future runs must still use available execution tools, respect existing reservations and report missing execution honestly. No always-on runner or unrestricted account authority is claimed.
 - Automatic database sweeping remains **OFF**. A01–A12 remain **unverified**. Integrated ticket status is distinct from Verified product acceptance.
 

@@ -1,16 +1,19 @@
 # Merge queue
 
-CTO4 checkpoint after main `42c26906d95b3ef63e9b7de7592ea4b78c793a0f` (W2). Use live PR heads/main, the exact shared admission record and independent QA before every action; this listing is not an acceptance verdict.
+CTO5 checkpoint after main `4b97a1f91dd6ff905cd8b345de748168701e8110` (W1/G2). Use live PR heads/main, the exact shared admission record and independent QA before every action; this listing is not an acceptance verdict.
 
 | Work | Observed state | Next action |
 |---|---|---|
 | O1D PR #12 | Integrated after independent exact-head/base review and both required CI runs | Shared digest is available to W1 |
 | Q1 PR #13 | Integrated after independent exact-head/base review and required CI; A01-A12 remain Pending | Use expectations for later integrated acceptance |
-| W1 PR #14 `cx4/W1-contract` | Repaired head `6c44a962` rejected for material identity/recovery and same-maker outcomes despite 52 tests and green CI | Rami epoch-2 bounded repair; refresh root lock/base after W2, then new independent QA/current CI; G2 remains closed |
+| W1 PR #14 `cx4/W1-contract` | Integrated `4b97a1f9` after independent exact final-head/base review, 74 tests, all semantic probes and both CI runs | G2 opens W3 and M1 source work; future API/browser/device acceptance remains pending |
 | W2 PR #16 `cx4/W2-i18n` | Integrated `42c26906` after Omar's exact-head/base independent review and both successful CI runs; Arabic draft | Available to clients; live Arabic still needs bilingual approval |
 | R1 PR #15 | Integrated `3ea85af` after 30 regressions, independent review `6110329266` and both CI runs | Apply integrated state checks; original-F1 recovery still needs separate CTO4 review and prompt refresh |
-| CTO4 continuation/recovery | Active coordinator integrating actual work and drafting reviewed recovery | Exact head/base independent review; no F1 replacement before policy and validator integrate |
-| Original F1 `cx3/F1-provider-fake` | Uninspectable native owner; original branch remains held and unchanged | Preserve unknown capacity and source, apply only independently reviewed canonical recovery on a distinct branch; no duplicate writer |
+| CTO4 PR #17 | Integrated; exact concrete candidate/state/branch/launch independently reviewed, both existing prompts verified | Old coordinator scope cleanly surrendered before sole CTO5 re-admission; no concurrent dispatcher |
+| F1 PR #18 `cx3/F1-provider-fake-recovery-v2` | Canonical epoch-2 submitted source `384ca2b6`, head `fdf29af7`, current W1 base; 25 fake tests/typecheck, independent Nabil xhigh review and real CI pending | Technical review, exact current owner/provenance validation, independent actual-head/base QA and required CI before routine fake-only integration; then L3 |
+| Original F1 `cx3/F1-provider-fake` | Uninspectable native owner remains unknown/counting; exact original branch `85295e7` output permanently quarantined | Never publish/merge old output under another title/ref claim; only its own positive terminal/surrender can close its capacity |
+| W3 `cx4/W3-shared-flow` | Rami actually implementing shared presenter, durable transactional cart and consent flow | Separate review after source submission; preserve disjoint M1 ownership |
+| M1 `cl1/M1-expo-shell` | Noor actually building native Work Expo shell against integrated fixtures | Root lock/DL-25 integration owned by Atlas; independent shell/Metro/device evidence required, no device pass yet |
 
 F0 PR #2 is actually merged at `ae96a45274ad4d49a2b4c84b4bdccd2f4596fd55`; no historical human approval is inferred from its retained label. L3 still waits for F1, O2 for L3, and O4 for all server prerequisites. Shared W3 waits for integrated W1/W2; mobile M1 may start against integrated W1 fixtures. No independent ready work waits solely for the disconnected Finance lane.
 
