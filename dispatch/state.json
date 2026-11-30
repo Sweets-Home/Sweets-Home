@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:13:49.825Z",
+  "updatedAt": "2026-11-30T16:13:54.837Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -105,8 +105,8 @@
       "employeeId": "lead",
       "task": "Continue real checkout/client completions and reconcile accepted prerequisites with narrow fixture scope",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "AGENTS.md",
@@ -134,7 +134,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T16:13:44.153Z",
-      "evidence": "Same positively continuous native /root; prior completed/merged CTO7 docs scope explicitly surrendered. Fresh current mainb684d543 policies/exactadmin preflight shows zero othercoordinators, existing O4/W8-C1 source reservations and unknownlegacy held. This is one shared workflow and no executor/independentdispatcher restart. Self settings inherited/unavailable, never claimed applied. Scope records actual O1C/W1-O3 integration and separately scoped canonical CX4 fixture precursor while whole W8 remains O4-gated; no new product policy, money/grants/production or purchases. Parent closeout doesnot end child reservations; R1 preserves their originalparent/history. Lower7countedcap. Deterministic coordination branch positively created once from currentmain after winning shared reservation."
+      "evidence": "Same positively continuous native /root; prior completed/merged CTO7 docs scope explicitly surrendered. Fresh current mainb684d543 policies/exactadmin preflight shows zero othercoordinators, existing O4/W8-C1 source reservations and unknownlegacy held. This is one shared workflow and no executor/independentdispatcher restart. Self settings inherited/unavailable, never claimed applied. Scope records actual O1C/W1-O3 integration and separately scoped canonical CX4 fixture precursor while whole W8 remains O4-gated; no new product policy, money/grants/production or purchases. Parent closeout doesnot end child reservations; R1 preserves their originalparent/history. Lower7countedcap. Deterministic coordination branch positively created once from currentmain after winning shared reservation. Continuous native tool/store evidence proves same /root, no competing coordinator or new native executor."
     }
   ],
   "releases": [
