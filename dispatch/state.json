@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T03:13:00.267Z",
+  "updatedAt": "2026-11-30T09:19:10.670Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -26,6 +26,34 @@
       "evidence": "https://github.com/Sweets-Home/Sweets-Home/tree/cx3/F1-provider-fake",
       "reason": "Imported nonterminal report; liveness and scope require positive reconciliation before replacement.",
       "role": "implementer"
+    },
+    {
+      "id": "atlas-continuation-mx323jv1",
+      "ownerToken": "atlas-continuation-mx323jv1",
+      "employeeId": "lead",
+      "task": "CTO4 resume delivery and maintain active ready engineering work",
+      "role": "coordinator",
+      "status": "running",
+      "sessionId": "/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "AGENTS.md",
+        "docs/delivery/cto.md",
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/handoffs/CTO4.md",
+        "docs/delivery/agents/CX-4-web-contract.md",
+        "docs/delivery/agents/CX-5-platform-runtime.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md",
+        "package.json",
+        "package-lock.json"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:19:10.670Z",
+      "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher."
     }
   ],
   "releases": [
