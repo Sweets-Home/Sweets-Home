@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:19:57.684Z",
+  "updatedAt": "2026-11-30T11:22:09.821Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -118,6 +118,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:19:53.634Z",
       "evidence": "P0 confirmednpmhighadvisory in directcontractparser, actual shared checkout/replay validation impact; readonly primary-source/reachability/least-disruptive patchedvariant investigation. No implementationwrites or blanketmajoroverrides."
+    },
+    {
+      "id": "lina-l3-qa-mx36hp6s",
+      "ownerToken": "lina-l3-qa-mx36hp6s",
+      "ticketId": "Q2-L3",
+      "employeeId": "qa",
+      "task": "Independent L3 sandbox identity, scoped authority and command concurrency review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:22:09.821Z",
+      "evidence": "P0 backenddependency; permission/auth/revocation/concurrency requirexhigh. Codepreparationonly; PR21needs-human-signoff, namedhumanapprovalstillrequired evenaftertechnicalQA/CI."
     }
   ],
   "releases": [
