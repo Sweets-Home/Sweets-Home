@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:05:29.651Z",
+  "updatedAt": "2026-11-30T15:05:59.799Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -87,8 +87,8 @@
       "employeeId": "qa",
       "task": "Independent first-correction coordinator docs/current-base and prepared O3 scope QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w1_l3_qa",
       "parentReservationId": "atlas-cto6-mx3ceibk",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -96,7 +96,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:05:24.688Z",
-      "evidence": "P1 founder-required accurate owner/approval/delivery records and safe next finite scope. First doc correction of own surrendered reviewer findings, recorded6114606746; PR28head13987c11/main1aca9072, six authorizedMarkdownblobs ec7bf62. Verify chronology/current-vs-historical, integratedO2 agentCOMMENT6114558431/realPG24 beforemerge and bothCX2/CX5 exclusive preparedO3; no launchclaim. Coor-onlyactualheadquarantinefirst/sole token session branch paths, noimplementationbypass. Bounded review inherits actually applied medium; runtimeunavailable. Own source independent, no author/remote action."
+      "evidence": "P1 founder-required accurate owner/approval/delivery records and safe next finite scope. First doc correction of own surrendered reviewer findings, recorded6114606746; PR28head13987c11/main1aca9072, six authorizedMarkdownblobs ec7bf62. Verify chronology/current-vs-historical, integratedO2 agentCOMMENT6114558431/realPG24 beforemerge and bothCX2/CX5 exclusive preparedO3; no launchclaim. Coor-onlyactualheadquarantinefirst/sole token session branch paths, noimplementationbypass. Bounded review inherits actually applied medium; runtimeunavailable. Own source independent, no author/remote action. Actual existing native followup returned once; requested medium inherited, runtime-confirmed values unavailable."
     }
   ],
   "releases": [
