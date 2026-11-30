@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:30:43.424Z",
+  "updatedAt": "2026-11-30T11:33:52.181Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,6 +77,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
+    },
+    {
+      "id": "lina-w3-refresh-mx36wqx3",
+      "ownerToken": "lina-w3-refresh-mx36wqx3",
+      "ticketId": "Q2-W3",
+      "employeeId": "qa",
+      "task": "Independent repaired W3 durable validation and consent exact-head review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:33:52.181Z",
+      "evidence": "P0 integrity/security prerequisite: five reproduced semantic findings plus direct patchedZod4.6.7 and bounded durable decoding, rootlock/DL44 integration; fresh head/base/code/browser/audit checks."
     }
   ],
   "releases": [
