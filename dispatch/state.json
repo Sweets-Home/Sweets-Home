@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:26:36.403Z",
+  "updatedAt": "2026-11-30T15:26:41.261Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -66,8 +66,8 @@
       "employeeId": "lead",
       "task": "Prepare reviewed R4 checkout foundations and continue accepted O3/O4/client delivery",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "AGENTS.md",
@@ -95,7 +95,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:26:30.503Z",
-      "evidence": "Same positively continuous native /root in workspacebc43ddceb4a9. Own prior CTO6 surrendered e817c8a1 after merged branchscope; fresh main240c09e2 AGENTS/CTO/admission and exactadmin show zero coordinators, two held childreview/legacyF1. No native executor restart or new independent dispatcher. Requested/confirmed self settings inherited/unavailable, never claimed applied. Scope prepares bounded R4-A6 logical basket shared digest prerequisite, explicit paired O4 OPS/attempt read/expiry ownership and clientcontractgate; unchangedfinitebusinesspolicy/timings/rule6/budget. Preserve independent Nabil O3review and originalunknown capacity; actual caplower7. Deterministic current-main coordination branch positively created once after winning shared reservation."
+      "evidence": "Same positively continuous native /root in workspacebc43ddceb4a9. Own prior CTO6 surrendered e817c8a1 after merged branchscope; fresh main240c09e2 AGENTS/CTO/admission and exactadmin show zero coordinators, two held childreview/legacyF1. No native executor restart or new independent dispatcher. Requested/confirmed self settings inherited/unavailable, never claimed applied. Scope prepares bounded R4-A6 logical basket shared digest prerequisite, explicit paired O4 OPS/attempt read/expiry ownership and clientcontractgate; unchangedfinitebusinesspolicy/timings/rule6/budget. Preserve independent Nabil O3review and originalunknown capacity; actual caplower7. Deterministic current-main coordination branch positively created once after winning shared reservation. Same actual /root across own clean surrender/preflight and continuous tool/store context; binds existing foreground only, no second coordinator or executor spawn."
     }
   ],
   "releases": [
