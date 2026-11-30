@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -226,7 +226,7 @@ describe('Stripe proof identities and recovery with an offline transport', () =>
     expect(replay.init.body).toEqual(create.init.body);
     expect(Object.fromEntries(new URLSearchParams(String(create.init.body)))).toMatchObject({
       confirm: 'true', amount: '2120', currency: 'usd', payment_method: 'pm_card_visa',
-      'payment_method_types[]': 'card', 'metadata[f5_proof_run]': runId,
+      'allowed_payment_method_types[]': 'card', 'metadata[f5_proof_run]': runId,
     });
     const [createRefund] = h.posts('/v1/refunds');
     expect(new Headers(createRefund.init.headers).get('idempotency-key')).toBe(`f5-proof:${runId}:refund`);
@@ -240,6 +240,88 @@ describe('Stripe proof identities and recovery with an offline transport', () =>
     expect(h.posts('/v1/payment_intents')).toHaveLength(2);
     expect(h.posts('/v1/refunds')).toHaveLength(1);
     expect(await h.start()).toEqual({ status: 'refused', reason: 'local_state' });
+  });
+
+  it('completes against the pinned Endive request contract which rejects the removed method field', async () => {
+    const h = await harness();
+    h.inbox.push(signed(event()));
+    h.reply('GET', '/v1/payment_intents/search', () => ({ object: 'search_result', has_more: false, data: [] }));
+    h.routes.set('POST /v1/payment_intents', (init) => {
+      const params = new URLSearchParams(String(init.body));
+      const version = new Headers(init.headers).get('stripe-version');
+      if ([...params.keys()].some((key) => key === 'payment_method_types' || key.startsWith('payment_method_types['))) {
+        return Response.json({ error: { code: 'payment_method_types_no_longer_supported' } }, { status: 400 });
+      }
+      if (version !== '2026-11-18.endive' || params.getAll('allowed_payment_method_types[]').join(',') !== 'card') {
+        return Response.json({ error: { code: 'invalid_request' } }, { status: 400 });
+      }
+      return Response.json(payment());
+    });
+    expect(await h.start()).toMatchObject({ status: 'complete', sameKeyReplay: true });
+    expect(h.posts('/v1/payment_intents')).toHaveLength(2);
+    expect(h.posts('/v1/refunds')).toHaveLength(1);
+  });
+
+  it('holds the original proof and cannot complete after an interrupted contradictory replay', async () => {
+    const h = await harness();
+    h.inbox.push(signed(event()));
+    let sends = 0;
+    h.routes.set('POST /v1/payment_intents', () => ++sends === 1
+      ? Response.json(payment())
+      : Response.json({ error: privateValues }, { status: 503 }));
+    expect(await h.start()).toMatchObject({
+      status: 'incomplete', reason: 'replay_unconfirmed', chargeId, sameKeyReplay: false,
+      refund: { status: 'succeeded', id: refundId }, signedEvent: { status: 'verified', id: eventId },
+    });
+
+    const conflict = 'ch_Conflicting';
+    h.reply('POST', '/v1/payment_intents', () => payment({ latest_charge: conflict }));
+    h.routes.set(`GET /v1/payment_intents/${paymentIntentId}`, () => Response.json({ error: privateValues }, { status: 503 }));
+    const interrupted = await h.resume();
+    const heldJournal = await readFile(h.stateFile, 'utf8');
+
+    h.routes.delete('POST /v1/payment_intents');
+    const callsBeforeLastResume = h.calls.length;
+    const last = await h.resume();
+    expect(last).toMatchObject({
+      status: 'incomplete', reason: 'replay_mismatch', chargeId, sameKeyReplay: false,
+      refund: { status: 'succeeded', id: refundId }, signedEvent: { status: 'verified', id: eventId },
+    });
+    expect(interrupted).toEqual(last);
+    expectRedacted(last);
+    expect(JSON.parse(heldJournal)).toMatchObject({
+      chargeId, replayMismatch: true, conflictingReplayChargeId: conflict,
+      refundStatus: 'succeeded', providerMatched: true,
+    });
+    expect(JSON.parse(heldJournal)).not.toHaveProperty('sameKeyReplay');
+    expect(await readFile(h.stateFile, 'utf8')).toBe(heldJournal);
+    expect(h.calls.slice(callsBeforeLastResume).map(({ url }) => url.pathname)).toEqual(['/v1/account']);
+    expect(h.posts('/v1/refunds')).toHaveLength(1);
+  });
+
+  it('refuses contradictory retained charge IDs before taking a completed-run shortcut', async () => {
+    const h = await harness();
+    h.inbox.push(signed(event()));
+    expect(await h.start()).toMatchObject({ status: 'complete' });
+    const saved = JSON.parse(await readFile(h.stateFile, 'utf8'));
+    expect(saved).toMatchObject({ chargeId, replayChargeId: chargeId, sameKeyReplay: true });
+    saved.replayChargeId = 'ch_Conflicting';
+    const contradictory = JSON.stringify(saved);
+    await writeFile(h.stateFile, contradictory, { mode: 0o600 });
+    const callsBeforeResume = h.calls.length;
+    expect(await h.resume()).toEqual({ status: 'refused', reason: 'local_state' });
+    expect(h.calls).toHaveLength(callsBeforeResume);
+    expect(await readFile(h.stateFile, 'utf8')).toBe(contradictory);
+  });
+
+  it('refuses the older request format while preserving an ambiguous run and sending no provider request', async () => {
+    const h = await harness();
+    const previous = JSON.stringify({ version: 1, runId, account, chargeSentAt: now }) + '\n';
+    await writeFile(h.stateFile, previous, { mode: 0o600 });
+    expect(await h.resume()).toEqual({ status: 'refused', reason: 'legacy_journal' });
+    expect(h.calls).toHaveLength(0);
+    expect(h.deps.listen).not.toHaveBeenCalled();
+    expect(await readFile(h.stateFile, 'utf8')).toBe(previous);
   });
 
   it('stops on a live-mode response before reconciliation, replay or refund', async () => {

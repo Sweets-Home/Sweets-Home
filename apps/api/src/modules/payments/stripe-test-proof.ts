@@ -8,6 +8,8 @@ import { z } from 'zod';
 
 const stripeOrigin = 'https://api.stripe.com';
 const stripeVersion = '2026-11-18.endive';
+// Bump the journal version whenever a persisted run's POST request or key format changes.
+const journalVersion = 2;
 const amountMinor = 2120;
 const currency = 'usd';
 const runMetadata = 'f5_proof_run';
@@ -21,6 +23,10 @@ const lookupPauseMs = 1000;
 
 function stripeId(prefix: string) {
   return z.string().regex(new RegExp(`^${prefix}_[a-zA-Z0-9]{1,128}$`));
+}
+
+function replayMatchesCapturedCharge(replayChargeId?: string, chargeId?: string) {
+  return !replayChargeId || !chargeId || replayChargeId === chargeId;
 }
 
 const runIdSchema = z.uuidv4();
@@ -39,7 +45,7 @@ const balanceSchema = z.strictObject({
 }).refine((balance) => balance.amountMinor === balance.feeMinor + balance.netMinor);
 
 const journalSchema = z.strictObject({
-  version: z.literal(1),
+  version: z.literal(journalVersion),
   runId: runIdSchema,
   account: accountIdSchema,
   chargeSentAt: z.int().positive().optional(),
@@ -49,6 +55,7 @@ const journalSchema = z.strictObject({
   replayMismatch: z.literal(true).optional(),
   sameKeyReplay: z.literal(true).optional(),
   replayChargeId: chargeIdSchema.optional(),
+  conflictingReplayChargeId: chargeIdSchema.optional(),
   balance: balanceSchema.optional(),
   refundSentAt: z.int().positive().optional(),
   refundId: refundIdSchema.optional(),
@@ -60,7 +67,9 @@ const journalSchema = z.strictObject({
   && (!journal.chargeId || !!journal.paymentIntentId)
   && (!(journal.sameKeyReplay || journal.replayMismatch) || !!journal.paymentIntentId)
   && !(journal.sameKeyReplay && journal.replayMismatch)
-  && (!journal.replayChargeId || !!journal.sameKeyReplay)
+  && (!journal.replayChargeId || (!!journal.sameKeyReplay
+    && replayMatchesCapturedCharge(journal.replayChargeId, journal.chargeId)))
+  && (!journal.conflictingReplayChargeId || !!journal.replayMismatch)
   && (!(journal.balance || journal.refundSentAt || journal.signedEventId) || !!journal.chargeId)
   && (!journal.refundId || !!journal.refundSentAt)
   && (!!journal.refundId === !!journal.refundStatus)
@@ -79,7 +88,7 @@ type Dependencies = {
 };
 type Failure =
   | 'invalid_command' | 'invalid_credentials' | 'account_mismatch' | 'stripe_redirect'
-  | 'stripe_unavailable' | 'stripe_time_unavailable' | 'local_state' | 'listener_unavailable'
+  | 'stripe_unavailable' | 'stripe_time_unavailable' | 'local_state' | 'legacy_journal' | 'listener_unavailable'
   | 'charge_unconfirmed' | 'charge_pending' | 'charge_inconsistent'
   | 'replay_unconfirmed' | 'replay_mismatch' | 'balance_unavailable' | 'refund_unconfirmed'
   | 'refund_pending' | 'refund_failed' | 'event_unavailable' | 'proof_error';
@@ -219,21 +228,28 @@ async function persistState(path: string, state: JournalState) {
   }
 }
 
-async function readJournal(path: string, mode: string, account: string, newRunId: () => string) {
+async function startJournal(path: string, account: string, newRunId: () => string) {
   try {
-    if (mode === 'start') {
-      const existing = await lstat(path).catch((error: NodeJS.ErrnoException) => {
-        if (error.code !== 'ENOENT') throw error;
-        return null;
-      });
-      if (existing) fail('local_state');
-      const started = journalSchema.parse({ version: 1, runId: newRunId(), account });
-      await persistState(path, started);
-      return started;
-    }
+    const existing = await lstat(path).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    if (existing) fail('local_state');
+    const started = journalSchema.parse({ version: journalVersion, runId: newRunId(), account });
+    await persistState(path, started);
+    return started;
+  } catch {
+    fail('local_state');
+  }
+}
+
+async function readJournal(path: string, account: string) {
+  try {
     const stat = await lstat(path);
     if (!stat.isFile() || stat.size > 8192 || (stat.mode & 0o077) !== 0) fail('local_state');
-    const saved = journalSchema.parse(JSON.parse(await readFile(path, 'utf8')));
+    const raw = object(JSON.parse(await readFile(path, 'utf8')));
+    if (raw.version === 1) fail('legacy_journal');
+    const saved = journalSchema.parse(raw);
     if (saved.account !== account) fail('account_mismatch');
     return saved;
   } catch (error) {
@@ -252,7 +268,7 @@ function inReplayWindow(sentAt: number, now: number) {
 function chargeParams(runId: string) {
   return new URLSearchParams({
     amount: String(amountMinor), currency, payment_method: 'pm_card_visa',
-    'payment_method_types[]': 'card', confirm: 'true', capture_method: 'automatic',
+    'allowed_payment_method_types[]': 'card', confirm: 'true', capture_method: 'automatic',
     [`metadata[${runMetadata}]`]: runId,
   });
 }
@@ -266,8 +282,6 @@ async function findOriginalPayment(client: StripeClient, runId: string) {
 }
 
 async function observeCharge(client: StripeClient, state: JournalState, save: Save, time: () => number, deps: Dependencies) {
-  if (state.replayMismatch) fail('replay_mismatch');
-  if (state.chargeInconsistent) fail('charge_inconsistent');
   const { runId } = state;
   const send = () => client.post('/v1/payment_intents', chargeParams(runId), `f5-proof:${runId}:charge`);
   let paymentId = state.paymentIntentId;
@@ -297,6 +311,10 @@ async function observeCharge(client: StripeClient, state: JournalState, save: Sa
         fail('replay_mismatch');
       }
       replayChargeId = replayId.data ?? undefined;
+      if (!replayMatchesCapturedCharge(replayChargeId, state.chargeId)) {
+        await save({ replayMismatch: true, conflictingReplayChargeId: replayChargeId });
+        fail('replay_mismatch');
+      }
       await save({ sameKeyReplay: true, replayChargeId });
     }
   }
@@ -305,14 +323,21 @@ async function observeCharge(client: StripeClient, state: JournalState, save: Sa
     const path = `/v1/payment_intents/${paymentId}`;
     const response = await whenStripeAvailable(() => client.read(path));
     const pi = paymentIntent(response, runId);
-    if (response && (!pi || pi.id !== paymentId)) fail('charge_inconsistent');
+    if (response && (!pi || pi.id !== paymentId)) {
+      await save({ chargeInconsistent: true });
+      fail('charge_inconsistent');
+    }
     if (pi?.status === 'succeeded') {
       const charge = chargeIdSchema.safeParse(pi.latest_charge);
       if (!charge.success || pi.amount_received !== amountMinor || (state.chargeId && state.chargeId !== charge.data)) {
+        await save({ chargeInconsistent: true });
         fail('charge_inconsistent');
       }
-      if (replayChargeId && replayChargeId !== charge.data) {
-        await save({ replayMismatch: true, sameKeyReplay: undefined, replayChargeId: undefined });
+      if (!replayMatchesCapturedCharge(replayChargeId, charge.data)) {
+        await save({
+          replayMismatch: true, conflictingReplayChargeId: replayChargeId,
+          sameKeyReplay: undefined, replayChargeId: undefined,
+        });
         fail('replay_mismatch');
       }
       await save({ chargeId: charge.data });
@@ -339,7 +364,10 @@ async function observeBalance(
   for (let attempt = 0; attempt < pollAttempts; attempt++) {
     const charge = await whenStripeAvailable(() => client.read(`/v1/charges/${ids.chargeId}`, params));
     if (charge) {
-      if (!capturedCharge(charge, ids)) fail('charge_inconsistent');
+      if (!capturedCharge(charge, ids)) {
+        await save({ chargeInconsistent: true });
+        fail('charge_inconsistent');
+      }
       amountRefunded = z.number().parse(charge.amount_refunded);
       if (state.balance) return amountRefunded;
       const bt = object(charge.balance_transaction);
@@ -451,7 +479,7 @@ async function observeEvent(
   }
 }
 
-function summarize(state: JournalState, reason?: Failure) {
+function summarize(state: JournalState, reason = unfinished(state)) {
   const refundStatus = state.refundStatus ?? (state.refundSentAt ? 'unknown' : 'not_started');
   const signedEvent = state.providerMatched
     ? { status: 'verified', id: state.signedEventId, type: eventType }
@@ -471,8 +499,12 @@ function summarize(state: JournalState, reason?: Failure) {
 }
 
 function unfinished(state: JournalState): Failure | undefined {
+  if (state.replayMismatch || !replayMatchesCapturedCharge(state.replayChargeId, state.chargeId)) return 'replay_mismatch';
+  if (state.chargeInconsistent) return 'charge_inconsistent';
+  if (!state.paymentIntentId || !state.chargeId) return 'charge_unconfirmed';
   if (state.refundStatus === 'pending') return 'refund_pending';
   if (state.refundStatus === 'failed') return 'refund_failed';
+  if (state.refundStatus !== 'succeeded') return 'refund_unconfirmed';
   if (!state.sameKeyReplay) return 'replay_unconfirmed';
   if (!state.balance) return 'balance_unavailable';
   if (!state.providerMatched) return 'event_unavailable';
@@ -494,6 +526,13 @@ export async function runStripeTestProof(args: string[], deps: Dependencies) {
   let closeListener: (() => Promise<void>) | undefined;
   try {
     const credentials = validatedCredentials(deps);
+    try {
+      await mkdir(lock, { mode: 0o700 });
+      locked = true;
+    } catch {
+      fail('local_state');
+    }
+    const resumed = mode === 'resume' ? await readJournal(path, credentials.account) : null;
     const client = createStripeClient(deps, credentials.key);
     const { body: account, date } = await client.request('/v1/account');
     const accountObservedAt = deps.now();
@@ -506,20 +545,15 @@ export async function runStripeTestProof(args: string[], deps: Dependencies) {
       return date + elapsed;
     };
 
-    try {
-      await mkdir(lock, { mode: 0o700 });
-      locked = true;
-    } catch {
-      fail('local_state');
-    }
-    state = await readJournal(path, mode, credentials.account, deps.newRunId);
+    state = resumed ?? await startJournal(path, credentials.account, deps.newRunId);
     const save: Save = async (patch) => {
       const next = { ...state!, ...patch };
       await persistState(path, next);
       state = next;
     };
 
-    if (state.providerMatched && state.sameKeyReplay && state.balance && state.refundStatus === 'succeeded') return summarize(state);
+    const gap = unfinished(state);
+    if (!gap || gap === 'replay_mismatch' || gap === 'charge_inconsistent') return summarize(state, gap);
 
     const mailbox = new Map<string, SignedEvent>();
     const runId = state.runId;
@@ -544,7 +578,7 @@ export async function runStripeTestProof(args: string[], deps: Dependencies) {
     } finally {
       await observeEvent(client, state, save, mailbox, deps, pollAttempts);
     }
-    return summarize(state, unfinished(state));
+    return summarize(state);
   } catch (error) {
     const reason = error instanceof ProofFailure ? error.reason : 'proof_error';
     return state ? summarize(state, reason) : { status: 'refused', reason };
