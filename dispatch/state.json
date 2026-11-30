@@ -88,8 +88,8 @@
       "employeeId": "orders",
       "task": "O1D shared basketDigest amendment prerequisite",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_o1d",
       "parentReservationId": "atlas-continuation-mx323jv1",
       "exclusiveWritePaths": [
         "packages/domain/src/fingerprint.ts",
@@ -101,7 +101,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:26:14.996Z",
+      "observedAt": "2026-11-30T09:29:35.570Z",
       "evidence": "P0 dependency repair for binding R3-A5; shared canonical digest blocks W1 and later checkout."
     },
     {
@@ -111,8 +111,8 @@
       "employeeId": "qa",
       "task": "Q1 executable acceptance expectations from the specification",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_q1",
       "parentReservationId": "atlas-continuation-mx323jv1",
       "exclusiveWritePaths": [
         "docs/delivery/qa/expectations.md",
@@ -122,8 +122,29 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:26:14.996Z",
+      "observedAt": "2026-11-30T09:29:35.570Z",
       "evidence": "P1 acceptance planning: prepare exact A01-A12 fixtures, steps, observed evidence requirements and blockers; no product cases passed."
+    },
+    {
+      "id": "kareem-w2-mx32gy1e",
+      "ownerToken": "kareem-w2-mx32gy1e",
+      "ticketId": "W2",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "W2 EN/AR catalogs, formatting and bidi isolation",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/i18n/",
+        "docs/delivery/handoffs/W2.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:29:35.570Z",
+      "evidence": "P1 ready work; explicit CTO4 CX-4/CX-5 split recorded in both lane files before launch, disjoint from Rami W1."
     }
   ],
   "releases": [
