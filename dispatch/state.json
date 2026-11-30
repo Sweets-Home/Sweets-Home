@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:21:45.060Z",
+  "updatedAt": "2026-11-30T14:22:26.664Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -137,16 +137,16 @@
       "employeeId": "finance",
       "task": "Independent W5 current-integrated-main Finance/technical validation after outside merge and withheld former-base acceptance",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/maya_f5_proof",
       "parentReservationId": "atlas-cto6-mx3ceibk",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:21:45.060Z",
-      "evidence": "P1 W5 launch validation prerequisite. Prior review no defects but withheld after base drift; actual PR25 externally merged atb6ddc4ae. Validate current actualmain/source924556f3+20scopedblobs+actualR1/PGCI and repeat relevant independent Finance/role/stale/browser/prod probes. Read-only; no retroactive approval of bypassed merge, ownF5 code or A01–A12 acceptance. Inherited supported requested xhigh, runtime unavailable."
+      "observedAt": "2026-11-30T14:22:26.664Z",
+      "evidence": "P1 W5 launch validation prerequisite. Prior review no defects but withheld after base drift; actual PR25 externally merged atb6ddc4ae. Validate current actualmain/source924556f3+20scopedblobs+actualR1/PGCI and repeat relevant independent Finance/role/stale/browser/prod probes. Read-only; no retroactive approval of bypassed merge, ownF5 code or A01–A12 acceptance. Inherited supported requested xhigh, runtime unavailable. Actual existing native followup returned once, requested xhigh inherited and runtime confirmation unavailable."
     }
   ],
   "releases": [
