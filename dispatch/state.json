@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T12:37:43.587Z",
+  "updatedAt": "2026-11-30T12:40:04.695Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,30 +77,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
-    },
-    {
-      "id": "maya-f5-fix-mx3928b1",
-      "ownerToken": "maya-f5-fix-mx3928b1",
-      "ticketId": "F5",
-      "branch": "cx3/F5-test-proof",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "finance",
-      "task": "First bounded F5 repair: current Endive request and durable coherent recovery proof",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f5_proof",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/stripe-test-proof.ts",
-        "apps/api/test/payments/stripe-test-proof.test.ts",
-        "docs/delivery/handoffs/F5.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T12:34:06.967Z",
-      "evidence": "P0 false-completion integrity and API contract blockers to approved P1 payment proof. Both Atlas and independent Nabil reproduced; first bounded repair after prior author's own submitted clean surrender. Normal same-branch ownership epoch2, not quarantine/recovery. Requested settings inherited from actual supported gpt-6.2-sol/xhigh F5 session. No actual provider keys/calls; draft needs-human-signoff/full-adapter/founderproof hold remains. Actual existing native followup returned once; settings inherited requested, runtime confirmed unavailable."
     },
     {
       "id": "lina-w4-qa-mx3959ou",
@@ -1314,6 +1290,40 @@
       "releasedAt": "2026-11-30T12:34:06.967Z",
       "releaseReason": "Observed independent CHANGES REQUIRED FINAL_ANSWER and explicit clean surrender.",
       "releaseEvidence": "Draft23 exactccb79635/base d7c4a321; primary Endive parameter400 and natural stale-replay false completion reproduced offline despite42green/paymentPG16CI. No actualkeys/calls. Full adapter/human/founderproof gates retained."
+    },
+    {
+      "id": "maya-f5-fix-mx3928b1",
+      "ownerToken": "maya-f5-fix-mx3928b1",
+      "ticketId": "F5",
+      "branch": "cx3/F5-test-proof",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "finance",
+      "task": "First bounded F5 repair: current Endive request and durable coherent recovery proof",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f5_proof",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/stripe-test-proof.ts",
+        "apps/api/test/payments/stripe-test-proof.test.ts",
+        "docs/delivery/handoffs/F5.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T12:34:06.967Z",
+      "evidence": "P0 false-completion integrity and API contract blockers to approved P1 payment proof. Both Atlas and independent Nabil reproduced; first bounded repair after prior author's own submitted clean surrender. Normal same-branch ownership epoch2, not quarantine/recovery. Requested settings inherited from actual supported gpt-6.2-sol/xhigh F5 session. No actual provider keys/calls; draft needs-human-signoff/full-adapter/founderproof hold remains. Actual existing native followup returned once; settings inherited requested, runtime confirmed unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T12:40:04.694Z",
+      "releaseReason": "Observed first bounded repair FINAL_ANSWER and explicit clean surrender.",
+      "releaseEvidence": "Supported Endive request/version2 journal fence and before-persist replay/object consistency. Four new red/green regressions;46payments(19proof+27fake)/foundation15/contracts136/domain60/i18n30/API typecheck/default-offline pass; author ran3 independent probes. Fresh QA/CI/human/founderproof still required, no actualkeys/calls/A01–A12.",
+      "submission": {
+        "sessionId": "/root/maya_f5_proof",
+        "sourceCommit": "5c19d43f9d006ab4a74214072753b8356db92fba",
+        "observedAt": "2026-11-30T12:40:04.694Z",
+        "branch": "cx3/F5-test-proof"
+      }
     }
   ],
   "ticketOwners": {
@@ -1371,7 +1381,7 @@
       "ownerToken": "maya-f5-fix-mx3928b1",
       "branch": "cx3/F5-test-proof",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
