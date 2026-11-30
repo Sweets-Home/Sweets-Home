@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:59:47.472Z",
+  "updatedAt": "2026-11-30T17:59:52.532Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -88,7 +88,7 @@
       "employeeId": "finance",
       "task": "First F2 correction: maker ownership of linked orderless journal adjustments",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [
