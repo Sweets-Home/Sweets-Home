@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:47:25.346Z",
+  "updatedAt": "2026-11-30T11:54:24.992Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,47 +77,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
-    },
-    {
-      "id": "noor-m1-fix-mx37afvd",
-      "ownerToken": "noor-m1-fix-mx37afvd",
-      "ticketId": "M1",
-      "branch": "cl1/M1-expo-shell",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "M1 repair local sandbox redirect enforcement and polling starvation",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor_m1_fix",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "docs/delivery/handoffs/M1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:45:17.598Z",
-      "evidence": "First bounded M1 review repair; auth token redirect boundary and asynchronous response freshness justifyxhigh. PriorNoor native sourcepositivelyFinal/surrendered; new supported executor session, not legacy takeover. Draft/device gate unchanged."
-    },
-    {
-      "id": "lina-w3-final-mx37bpin",
-      "ownerToken": "lina-w3-final-mx37bpin",
-      "ticketId": "Q2-W3",
-      "employeeId": "qa",
-      "task": "Independent final W3 saved-key repair and exact integration review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_w1_review",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:47:25.346Z",
-      "evidence": "P0 replay-integrity fix; all prior groups passed, solekey-protocol blocker addressed by bounded secondrepair. Fresh fullhead/base/136tests/browser/CI gates; if samecategory fails again stop approach perrule8."
     }
   ],
   "releases": [
@@ -1125,6 +1084,61 @@
       "releasedAt": "2026-11-30T11:44:26.406Z",
       "releaseReason": "Observed M1 source-review CHANGES REQUIRED and explicit clean surrender.",
       "releaseEvidence": "Exactdraft22 head334896e7/base6cda3c91: SDK RN-fetch mode can discard redirect policy; slower-than-interval polling starves all responses. All30blobs/17tests/CI pass otherwise, device/dependency gates remain."
+    },
+    {
+      "id": "lina-w3-final-mx37bpin",
+      "ownerToken": "lina-w3-final-mx37bpin",
+      "ticketId": "Q2-W3",
+      "employeeId": "qa",
+      "task": "Independent final W3 saved-key repair and exact integration review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_w1_review",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:47:25.346Z",
+      "evidence": "P0 replay-integrity fix; all prior groups passed, solekey-protocol blocker addressed by bounded secondrepair. Fresh fullhead/base/136tests/browser/CI gates; if samecategory fails again stop approach perrule8.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T11:54:24.992Z",
+      "releaseReason": "Observed independent accepted FINAL_ANSWER and explicit clean read-only surrender.",
+      "releaseEvidence": "PR20 exact218faaf5/base6cda3c91: 21 authorized deltas/19 typed-source blobs,136contracts, real Chromium two-tab recovery and invalid-key preservation, both PG16 CI/audits pass; agent COMMENT6111675054. No product acceptance."
+    },
+    {
+      "id": "noor-m1-fix-mx37afvd",
+      "ownerToken": "noor-m1-fix-mx37afvd",
+      "ticketId": "M1",
+      "branch": "cl1/M1-expo-shell",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "M1 repair local sandbox redirect enforcement and polling starvation",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor_m1_fix",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/M1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:45:17.598Z",
+      "evidence": "First bounded M1 review repair; auth token redirect boundary and asynchronous response freshness justifyxhigh. PriorNoor native sourcepositivelyFinal/surrendered; new supported executor session, not legacy takeover. Draft/device gate unchanged.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T11:54:24.992Z",
+      "releaseReason": "Observed repair FINAL_ANSWER and explicit clean surrender.",
+      "releaseEvidence": "First bounded source repair: direct Expo fetch redirect boundary and non-starving polling. Four red before fix;22 mobile tests/typechecks/SDK check/Android release exclusion pass; no actual device or accessibility proof. PR22 remains draft pending integration and fresh QA.",
+      "submission": {
+        "sessionId": "/root/noor_m1_fix",
+        "sourceCommit": "9536781551ec91037c8ac9c70cf3fa0d7513de47",
+        "observedAt": "2026-11-30T11:54:24.992Z",
+        "branch": "cl1/M1-expo-shell"
+      }
     }
   ],
   "ticketOwners": {
@@ -1166,7 +1180,7 @@
       "ownerToken": "noor-m1-fix-mx37afvd",
       "branch": "cl1/M1-expo-shell",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
