@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T19:21:27.299Z",
+  "updatedAt": "2026-11-30T19:21:36.967Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -88,7 +88,7 @@
       "employeeId": "web",
       "task": "Existing W4/W8 opt-in local fake/test real API, identity/card binding and backend-isolated durable state",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto10-mx3m6jwv",
       "exclusiveWritePaths": [
@@ -106,8 +106,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T19:21:27.299Z",
-      "evidence": "P1launch/P0auth-namespace-recovery prerequisite fromapprovedW4W8 afteracceptedL3/O3/O4/O5/F2/C2, actualmainfa47pushCI46490474299pass314API7TODO/contracts175/web62. CanonicalRamiownC2epoch2sourceandreviewsclosed/acceptedmergefa47, no activewriterduplicate. ObservedApiProviderfixed/api/sandbox, fixturem1/pm_fake_visa/lowercasefixturecustomer-makerroles/oneglobalIndexedDBDB areunusableasrealAPIbinding; production-disabledshellandfixtureendpointguardsmuststay. Matchingnewweb-client.test.ts boundeddelegationinCX1/CX4alreadyconcretelypublishedinPR42head571ababec46879f2fccf7729c8d6ea5399da043f/sourcec0251f12beforelaunch; no APIimplementation/helper/config/CORS/seed/migration/otherAPITest/root/deps/mobile edits, Kareemcontracts.test.ts excluded. Opt-inlocaldevelopmentonly validatedloopback/approvedlocalpath/test-sandboxhealth, no arbitraryexternalcredentialtarget/proxy orsilentfixturefallback. ConfiguredrealUUIDmarket, realpersonas/session/Me/ownedmakercapabilitywithoutinventedservergrants, actualopaqueproviderfakereturnedcard nofixturecard substitution. Backend+market isolated stable session/IndexedDB/pending/receipts/BroadcastChannel whilekeepingactualperson/R3R4consent/claim/revision/reload/denialbarriers; existingIndexedDBdatabaseNameoptionavailable, don'tnamespacebymutablebuild/token. Compatibletypedadditions+changelogonlyfromactualexistingAPIexamples, keepStatement/current175exports. NewactualownedPGHTTPwebclienttestusesexistingfreshWorldlistener+realtransport/auth/market/setup/checkout/stagedmakerbeforeF3, no dependenceonunacceptedF3/F4/O6/L6/noautomaticchargeconfirm/fakecontrols. ActualChromiumcontrollerfixturesandIndexedDBsupplementalnotlivebrowser-toPG;fullW6journeys/A-casesremainblocked. LocalPGrefusednoassertionsuntilfreshrealPG16CI/newwiretest/fullretained175contracts62web/ownedoverlap andseparateexactcurrentfunctional/securityQA. Originalactuallyappliedgpt6.2sol/xhighinherited/runtimeconfirmationunavailable, supportedonce-onlyfollowupafterreservedbranch; includedonly/lower7/reviewroom/unknownheld. No externalproviderkeys/calls/realdata-money/grants/destruction/prodchange/sweep/purchases."
+      "observedAt": "2026-11-30T19:21:36.967Z",
+      "evidence": "P1launch/P0auth-namespace-recovery prerequisite fromapprovedW4W8 afteracceptedL3/O3/O4/O5/F2/C2, actualmainfa47pushCI46490474299pass314API7TODO/contracts175/web62. CanonicalRamiownC2epoch2sourceandreviewsclosed/acceptedmergefa47, no activewriterduplicate. ObservedApiProviderfixed/api/sandbox, fixturem1/pm_fake_visa/lowercasefixturecustomer-makerroles/oneglobalIndexedDBDB areunusableasrealAPIbinding; production-disabledshellandfixtureendpointguardsmuststay. Matchingnewweb-client.test.ts boundeddelegationinCX1/CX4alreadyconcretelypublishedinPR42head571ababec46879f2fccf7729c8d6ea5399da043f/sourcec0251f12beforelaunch; no APIimplementation/helper/config/CORS/seed/migration/otherAPITest/root/deps/mobile edits, Kareemcontracts.test.ts excluded. Opt-inlocaldevelopmentonly validatedloopback/approvedlocalpath/test-sandboxhealth, no arbitraryexternalcredentialtarget/proxy orsilentfixturefallback. ConfiguredrealUUIDmarket, realpersonas/session/Me/ownedmakercapabilitywithoutinventedservergrants, actualopaqueproviderfakereturnedcard nofixturecard substitution. Backend+market isolated stable session/IndexedDB/pending/receipts/BroadcastChannel whilekeepingactualperson/R3R4consent/claim/revision/reload/denialbarriers; existingIndexedDBdatabaseNameoptionavailable, don'tnamespacebymutablebuild/token. Compatibletypedadditions+changelogonlyfromactualexistingAPIexamples, keepStatement/current175exports. NewactualownedPGHTTPwebclienttestusesexistingfreshWorldlistener+realtransport/auth/market/setup/checkout/stagedmakerbeforeF3, no dependenceonunacceptedF3/F4/O6/L6/noautomaticchargeconfirm/fakecontrols. ActualChromiumcontrollerfixturesandIndexedDBsupplementalnotlivebrowser-toPG;fullW6journeys/A-casesremainblocked. LocalPGrefusednoassertionsuntilfreshrealPG16CI/newwiretest/fullretained175contracts62web/ownedoverlap andseparateexactcurrentfunctional/securityQA. Originalactuallyappliedgpt6.2sol/xhighinherited/runtimeconfirmationunavailable, supportedonce-onlyfollowupafterreservedbranch; includedonly/lower7/reviewroom/unknownheld. No externalproviderkeys/calls/realdata-money/grants/destruction/prodchange/sweep/purchases. Deterministicbranchcreatedfromfa47afterwinningreservation; isolatedsweets-w8-c3/sourceW8C3c07fdc4d previouslyverified302currentmainblobs/modesminusunchangedplansPDF. Samelockderiveddepsownaliases/no installs/purchase. Oneactualfollowupnext; no sourceeditsuntilrunningbind."
     }
   ],
   "releases": [
