@@ -6,6 +6,8 @@ W1 integrated in [PR #14](https://github.com/Sweets-Home/Sweets-Home/pull/14) at
 
 Maya's actual epoch-2 F1 session completed source `384ca2b64f5118df5522a3a5a602e5136129f4e2` and cleanly surrendered only its own slot. [PR #18](https://github.com/Sweets-Home/Sweets-Home/pull/18) publishes those exact four files over the current W1 base. The original uninspectable `/root/maya_f1` remains unknown/counting with permanent old-ref output quarantine. Source tests do not replace independent actual-head/base QA or real required CI.
 
+Initial F1 CI `46403156081` (job `141794539135`) passed exact head `fdf29af7` / W1 base before the 10:52Z launch checkpoint below. Nabil's later independent review rejected that candidate: a generated customer reference can collide with a previously supplied customer and complete its earlier setup. The PR remains unmerged. Maya received ordinary same-branch epoch-3 admission `maya-f1-setup-mx35le8h` for one bounded ownership repair; this is not another orphan recovery, and the original hold/quarantine is unchanged. Repaired source requires fresh exact-head/current-base independent QA and CI.
+
 The previous Atlas token `atlas-continuation-mx323jv1` recorded explicit clean surrender at state `485e2e61bbf8883af63f9a0648890b316cab21be`. No engineering action followed until a new exact shared admission for coordinator `atlas-client-wave-mx35977p`, reserved at `c320a07d1724442132c05bf918fef9bc4a0e7d66`, then positively bound to the same inspected native `/root` at `5e0d73e5a63c3945af09fc783eee7b2820668d55`. The new scope explicitly includes root workspace/DL-25 integration and this checkpoint. At no point were two coordinators active. This was ownership re-admission, not a second executor or paid runner.
 
 Before client launches, the disjoint W3 and native M1 lane instructions were published durably in commit `baf81759f9c7645cbdc0749ea376228a7bbd953f`. They were not yet merged to main; workers read that trusted scope commit and current main's governing rules. Source worktrees started at local snapshot `eed4d105d68e0251f0c73c37cb165e5a6f463560`: all 158 shared regular blobs/modes/types match actual W1 main; only the unchanged compiled planning PDF is omitted. Authoritative Markdown plans and specification PDF match. Local synthetic Git ancestry is never pushed; Atlas overlays scoped results onto actual remote parents.
@@ -21,6 +23,8 @@ All three winning slots were reserved before deterministic implementation branch
 ## Tests run (commands and results)
 
 Documentation scope, relative links and `git diff --check` are checked on this candidate. No new product behavior or provider execution is introduced by this checkpoint. Existing integrated test/review evidence is linked in the board; independent review must verify this exact documentation head against current main before merge.
+
+Independent documentation review identified and corrected a stale R1 next-action clause and the initial F1 CI status. The initial CI success, later substantive QA rejection and pending repaired revision are now recorded separately.
 
 The source snapshot comparison found 158 matching shared paths, zero mismatched/extra blobs and one omitted unchanged compiled PDF. Source restoration is not a new implementation result. Any future framework versions are reported by the actual M1 generator and recorded in DL-25 by Atlas, not assumed from a search or profile.
 

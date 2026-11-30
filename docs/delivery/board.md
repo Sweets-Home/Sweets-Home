@@ -28,7 +28,7 @@ This is a repository checkpoint, not a live-process inventory; use the shared ad
 | Lina | Independent W1 and concrete CTO4 recovery QA | Accepted exact final W1 head `7e108c1b` and independently verified original-F1 candidate/publication/launch eligibility; both review scopes cleanly surrendered. All A01-A12 remain Pending |
 | Nabil | Independent F1 QA | Actual `/root/nabil_f1_review`, reservation `nabil-f1-qa-mx35cnml`; PR #18 exact-head/current-base review. Requested `gpt-6.2-sol/xhigh`, runtime confirmation unavailable |
 | Zain | R1 dispatch-state/publication validator | Integrated PR #15 at `3ea85af7606be9e9ce2ca4530e45ef4f3f33c5aa`, 30 regressions and both real CI runs; completed repair session surrendered |
-| Maya | F1 canonical epoch-2 provider/fake submission | Actual successor `/root/maya_f1_recovery` submitted source `384ca2b6` and cleanly surrendered; PR #18 awaits independent QA/real CI. Original `/root/maya_f1` remains unknown/counting and its old branch output quarantined |
+| Maya | F1 canonical provider/fake submission and bounded ownership repair | Initial source `384ca2b6` / PR #18 head `fdf29af7` passed real CI. Nabil subsequently rejected a generated-customer/setup identity collision; `/root/maya_f1_recovery` is re-admitted under epoch 3 for its first bounded repair. New exact-head QA/CI are required. Original `/root/maya_f1` remains unknown/counting/quarantined |
 | Noor | M1 Expo shell against integrated fixtures | Actual `/root/noor_m1`, reservation `noor-m1-mx35cgr9`, branch `cl1/M1-expo-shell`; requested `gpt-6.2-sol/high`, runtime confirmation unavailable. Native/device validation is not yet claimed |
 
 W1/W2/Q1 were independently scoped and actually launched; session completion is submitted work, not acceptance. No late result from a quarantined owner may be accepted or merged. Existing PR events remain enabled; the new hourly continuation check shares the same coordinator/capacity gate, budget and no-duplicate rule. No always-on runner or known quota balance/reset time is claimed.
@@ -64,7 +64,7 @@ W1/W2/Q1 were independently scoped and actually launched; session completion is 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
 | F0 Payment preparation | P01 T3, T10, T11 preflight | — | Dependency/preflight note merged in PR #2; historical independent/human approval evidence is not inferred | Integrated |
-| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | PR #18 has 25 fake tests, API typecheck, 60 domain and 15 foundation units; exact independent QA/real CI required. Old unknown remains counted/quarantined | In review |
+| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | Initial PR #18 head passed 25 fake tests, API typecheck, domain/foundation and real CI, but independent QA rejected setup/customer ID collision. Epoch-3 repair requires fresh exact-head/base QA and CI; old unknown remains held | In progress |
 | F2 Ledger, payables, statement | P01 T10 | L2, O1, O4 | Ledger tests pass, journals balanced and append-only | Backlog |
 | F3 Payment send and verified events | P01 T11 + R2-11a–e | O5, F2 | $21.20 charged once; restart and late-event tests pass | Backlog |
 | F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3 | Retry, bank-action and deadline tests pass | Backlog |
@@ -109,7 +109,7 @@ W1/W2/Q1 were independently scoped and actually launched; session completion is 
 |---|---|---|
 | CX-1 | L3 identity, commands and market pause | Waits for F1; L2/O1 are integrated. Permission-grant code retains `needs-human-signoff` and named-human-owner approval before merge |
 | CX-2 | O2 maker onboarding/listings | Waits for L3; O1 is integrated |
-| CX-3 | F1 PR #18 independent review | Current canonical epoch-2 source submitted after reviewed recovery; old Maya session remains unknown/counting/quarantined. F2 waits for O4 |
+| CX-3 | F1 PR #18 ownership repair and fresh review | Initial CI passed, independent setup-identity defect returned to Maya under ordinary epoch-3 re-admission. Old Maya remains unknown/counting/quarantined. F2 waits for O4 |
 | CX-4 | W3 shared presenter/cart/flow | W1 and W2 integrated; actual Rami W3 launch has exclusive shared paths, disjoint from Noor M1 |
 | CX-5 | Next explicitly scoped assignment | P0/O1 integrated; Kareem W2 temporary split is recorded in both CX-4/CX-5 files |
 | CL-1 | M1 shell, then M2/M3 after their dependencies | Native Noor M1 actually launched after integrated W1/W2 under the recorded lane assignment; no Claude process/device acceptance claimed |
