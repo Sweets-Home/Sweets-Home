@@ -109,6 +109,7 @@ export const CheckoutResult = z.object({
   marketId: z.string(),
   createdAt: iso,
   basketDigest,
+  basketContentsDigest: basketDigest.optional(),
   paymentMethodRef: z.string().optional(),
   status: z.enum(['processing', 'complete', 'needs_attention']),
   lookup: z.string().optional(),

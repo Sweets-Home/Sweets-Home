@@ -1,4 +1,4 @@
-import { basketDigest } from '@sah/domain';
+import { basketContentsDigest, basketDigest } from '@sah/domain';
 import type { CheckoutResult, IntentList, MoneyTrail, Offer, Preview, PurchaseInProgress, TermChange } from './schemas';
 
 const createdAt = '2026-12-07T15:00:00.000Z';
@@ -158,6 +158,28 @@ export function fixtureIntentList(intents: CheckoutResult[] = [fixtureIntent()])
 
 export function fixturePurchaseInProgress(): PurchaseInProgress {
   return { purchase: fixtureIntent(), differs: ['payment_method', 'allergens', 'pickup', 'price'] };
+}
+
+/** The same listing was published again with a new allergen after another device sent its purchase. */
+export function fixtureCrossVersionPurchaseConflict(): { preview: Preview; conflict: PurchaseInProgress } {
+  const earlier = fixtureOffer();
+  const line = earlier.lines[0];
+  const reviewed = fixtureOffer({
+    offerId: '00000000-0000-4000-8000-0000000000f8',
+    digest: 'd'.repeat(64),
+    lines: [{ ...line, listingVersionId: 'v1-2', allergensDeclared: [...line.allergensDeclared, 'peanut'] }],
+    changes: [{
+      kind: 'allergens', listingId: line.listingId, title: line.title,
+      added: ['peanut'], removed: [], crossContactAdded: [], crossContactRemoved: [],
+    }],
+  });
+  return {
+    preview: fixturePreview({ offers: [reviewed] }),
+    conflict: {
+      purchase: fixtureIntent({ basketContentsDigest: basketContentsDigest([earlier]) }),
+      differs: ['allergens'],
+    },
+  };
 }
 
 
