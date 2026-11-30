@@ -10,6 +10,10 @@ Prove root and non-root command dispatch, noninteractive privilege failure, Node
 
 Implementation and QA are separate sessions. Follow AGENTS.md and the coordinator's merge policy; do not merge or accept your own patch. Publish one PR for P0 and its required handoff. Do not represent a Work session as Claude, or infer its exact runtime model ID.
 
+## CTO4 current assignment: W2 under CX-4
+
+P0 and O1 are integrated. Atlas now assigns Kareem the bounded W2 task from Plan 02 Task 2: exclusively `packages/i18n/` and `docs/delivery/handoffs/W2.md`, following CX-4's contract for EN/AR key/placeholder parity, translation fallback, currency/time formatting, market-local dates, digit normalization and bidi isolation. Rami owns `packages/contracts/` separately. Do not edit either lane's other source, API files, root manifests/lockfiles or the board. Declare package-local dependencies and request lock integration from Atlas. Arabic remains draft until bilingual approval for live use. This is an explicit temporary cross-lane split recorded in both lane files before launch; independent QA accepts the result.
+
 ## Current next assignment: O1 domain primitives
 
 Atlas assigns Kareem O1 under CX-2 for this wave: own only `packages/domain/` and `docs/delivery/handoffs/O1.md`, following P01 Task 2 and `CX-2-orders.md`. P0 is already integrated; do not amend its bootstrap scripts during O1. Do not edit root manifests/lockfiles, API files, contracts, the board or another handoff. Request the API workspace dependency and root lockfile update from CX-1. Use synthetic money/calendar examples; do not execute payments or grant permissions. Test first, including deterministic allocation, the $20/2120/1680 pricing example and both DST day lengths. Submit one O1 PR and return to the runtime queue when the CTO releases the assignment. Independent QA is required.
