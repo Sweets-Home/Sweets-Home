@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:37:22.382Z",
+  "updatedAt": "2026-11-30T18:38:34.070Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,25 +115,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T18:25:25.794Z",
       "evidence": "P0 money-data integrity/P1launch prerequisite. Canonical Finance Maya own F2epoch2 typedsubmitted+surrendered and bothindependentreviewersclosed; acceptedF2merged2229e373 and O5merged08b, currentmainPG16.4CI46482765906/job142074210296success313API+7TODO. Existing mainCX3Task11 explicitlydelegates orders lifecycle/view reviewedbyOrders, matching scope recorded in bothAtlas-ownedCX2/CX3 via PR39 before concurrentedit (docsQAindependent). ApprovedP01Task11R2-11a-e/R3overrideexample. Consume payment_attempts/one-livealready006, neverrecreateDDL/alter006. Originalimmutableattempt/provider/account/environment/object/request/key, retrieveknownID; knownretentionoriginalreplay elsemetadatareconcilebeforecreate. Separatecashobligationreservation/providerrefundattempts, capturelockthenfreshsum, wrongorder/currency/uncapturedreject, exactfailedresendandidenticalamountrefundidentity. Freshafterlockclock/order→reservation→stock/atomicleasefencelocaleffects/idempotency/opjobledger/audit/outbox; actualfakeonlynewhandlers/paymentfactorysandboxonlyStripeunimplementedunchanged. PreserveF1portfake/F5proof/O4setup/F2ledger/alloldcheckoutmakercontracts/rootconfig/keys. Scope immutable; nooutsideedit. Plannednew008/paymentorchestration, existingpairedOrders2paths, insertiononlyregistrydriver, tests/handoff. No real provider/key/money/permissions/destruction/production/sweep/purchases. ActualdiffRule6independentrisk and namedhumanbeforeanyreal specialeffect, no L3/F5approvalinferred. Requestedoriginalactuallyappliedsol/xhighinheritedvianativefollowup/runtimeconfirmationunavailable. SeparatequalifiedOmarOrders andZain/Lina/NabilruntimeQA plus fullrealPG16.4CI/amendmentrestart/lateevent/refundconcurrency tests; allA01-A12Pending. Capacityunderlower7inclunknown/reviewroom. Deterministicbranchcreatedfromactual2229onlyafterwinningcapacity; isolated source/F3 baseline verified298actualmainblobs/modes excludingunchangedplansPDF, ownnodealiases/samelockhardlinks/noextracost. Pendingonce-onlyknownnativefollowup; noedituntilrunningbind. PR39ownedscopeQAidentifieddocstalecells, noengineeringpolicy/scopechangeorapprovalbypass; mainCX3existingTask11FinanceOrdersdelegationandapprovedplanremainauthority, currentimmutableF3scopeexplicitinsharedrecord. Supportedfollowupinvokedonce, currentnativeagenttreepositivelyrunningMaya; exactknownnativebound, originalsol/xhighinherited/runtimeconfirmationunavailable. BindingP01R2-11c/11d additionallyrequiresnamedHUMANengineeringownerreviewofrefundallocator/resend, evenfake-only; sourcepreparationauthorizedbutF3mergeHELDfornewconcreteAbdulrahmanapproval/needs-human-signoffafterQA/CI, no L3inference oragent-reviewonlybypass. Externalprovider networkforbidden, intendedin-processfakeportmethodtestsallowed."
-    },
-    {
-      "id": "nabil-cto9-fix-qa-mx3lw5gc",
-      "ownerToken": "nabil-cto9-fix-qa-mx3lw5gc",
-      "repository": "Sweets-Home/Sweets-Home",
-      "ticketId": "Q2-CTO9-repair",
-      "employeeId": "security",
-      "task": "Independent current-pair first CTO9 docs correction QA",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/nabil_cto9_docs_qa",
-      "parentReservationId": "atlas-cto9-mx3jiqwg",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "medium",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:35:08.843Z",
-      "evidence": "P0/P1 prerequisite boundedMarkdown7files/currentevidenceconsistency, separatefromrootauthor. PriorNabilreviewownfinalCHANGESREQUIRED6118015345andsurrenderedclosed179a0a0d. ActualnewPR39headf4d7cab14f7f7b1e19dd82a916451959230a89da/currentmain2229e373471e87a2a46f6880d65d29e033315271, typedcoorsourceca28db8585005c2b130b83c7edba47946ce10fb3. ResolvestaleF2lane/latestcurrentnextactions/current7TODO+R2-11c/11d namedHUMANreviewbeforeF3merge, inprocessfakeallowed/externalcallsforbidden, C2submitted/review+actualF3launch5fcc0a1f. CurrentsoleAtlas9token/native/reserved7docs/branch/quarantinefirst/currentR1/noimplbypass/sourceblobs/allunrelatedPDF/modes/requirednewCIneeded. Originallyexplicitlyappliedgpt6.2sol/mediuminheritedviasupportedknownnativefollowup/runtimeconfirmedunavailable. No source/state/remote/comments/merge/provider/email/nested/money/permission/destruction/prod/sweep/Acase/purchase. Frozena82reviewstatusisdatedsnapshot; actualC2reviewhasnewfindingslater butunacceptedcomponentstatusInreviewcorrect. Supportedknownnativefollowupinvokedexactlyonce, ownnativewaitingackpositivelymatchesreviewtoken; sameactualnativebound. Originalexplicitgpt6.2sol/mediuminherited/runtimeconfirmationunavailable."
     },
     {
       "id": "rami-w8c2-fix-mx3lzvd3",
@@ -3157,6 +3138,29 @@
       "releasedAt": "2026-11-30T18:35:08.843Z",
       "releaseReason": "Own final changes-required verdict and explicit clean read-only surrender.",
       "releaseEvidence": "Zain CHANGESREQUIRED exactPR40b4d99e80/base2229 actualReact+parsedvalidsyntheticUIprobes3fail1pass: foreignmarketmaker1975chargeunderselectedmarket; pagination401retainsoldrows/cursor; OPS408discardskey/bodywhiletransport0retained. BothrealPG16CI314API+7TODO/newOPScase/old141checkout26maker12ledger/175contracts/fullchecks passbutmissingnegativecases. CurrentR1/14sourcemodes/288unrelatedbasePDFs/sevenoldbodiesTODOexact; owncleansurrender/agentCOMMENTrecorded."
+    },
+    {
+      "id": "nabil-cto9-fix-qa-mx3lw5gc",
+      "ownerToken": "nabil-cto9-fix-qa-mx3lw5gc",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "Q2-CTO9-repair",
+      "employeeId": "security",
+      "task": "Independent current-pair first CTO9 docs correction QA",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/nabil_cto9_docs_qa",
+      "parentReservationId": "atlas-cto9-mx3jiqwg",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T18:35:08.843Z",
+      "evidence": "P0/P1 prerequisite boundedMarkdown7files/currentevidenceconsistency, separatefromrootauthor. PriorNabilreviewownfinalCHANGESREQUIRED6118015345andsurrenderedclosed179a0a0d. ActualnewPR39headf4d7cab14f7f7b1e19dd82a916451959230a89da/currentmain2229e373471e87a2a46f6880d65d29e033315271, typedcoorsourceca28db8585005c2b130b83c7edba47946ce10fb3. ResolvestaleF2lane/latestcurrentnextactions/current7TODO+R2-11c/11d namedHUMANreviewbeforeF3merge, inprocessfakeallowed/externalcallsforbidden, C2submitted/review+actualF3launch5fcc0a1f. CurrentsoleAtlas9token/native/reserved7docs/branch/quarantinefirst/currentR1/noimplbypass/sourceblobs/allunrelatedPDF/modes/requirednewCIneeded. Originallyexplicitlyappliedgpt6.2sol/mediuminheritedviasupportedknownnativefollowup/runtimeconfirmedunavailable. No source/state/remote/comments/merge/provider/email/nested/money/permission/destruction/prod/sweep/Acase/purchase. Frozena82reviewstatusisdatedsnapshot; actualC2reviewhasnewfindingslater butunacceptedcomponentstatusInreviewcorrect. Supportedknownnativefollowupinvokedexactlyonce, ownnativewaitingackpositivelymatchesreviewtoken; sameactualnativebound. Originalexplicitgpt6.2sol/mediuminherited/runtimeconfirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T18:38:34.070Z",
+      "releaseReason": "Own final exact-current accepted verdict and explicit clean read-only surrender.",
+      "releaseEvidence": "Nabil ACCEPTED PR39f4d7cab1/base2229/sourceca28db85, seven100644reserved docs/293unrelatedbasePDF/modes/links/currentR1/quarantine-firstsolecoorscope, bothnewCI46485227457/46485215244pass. Prior6118015345currentstatus/7TODO/humanR2-11c11d/fake-port/actualC2F3findingsresolved. C2laterrejection/repairnotacceptance; nohuman/Acasepass. Owncleansurrender, agentCOMMENTrecordedbeforemerge."
     }
   ],
   "ticketOwners": {
