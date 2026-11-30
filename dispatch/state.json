@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:13:15.625Z",
+  "updatedAt": "2026-11-30T13:23:58.725Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,29 +77,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
-    },
-    {
-      "id": "rami-w4-terminal-mx3af3jv",
-      "ownerToken": "rami-w4-terminal-mx3af3jv",
-      "ticketId": "W4",
-      "branch": "cx4/W4-web-journeys",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "web",
-      "task": "Second bounded W4 receipt repair: genuine tracked terminal capability settles polling and unchanged-cart acknowledgment",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_w1",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [
-        "apps/web/",
-        "docs/delivery/handoffs/W4.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T13:12:06.976Z",
-      "evidence": "P0 receipt/checkout binding integrity. First broad repair fixed5originalfindings but retained tracked-outcome terminal category; second bounded fix must unify genuine owned poll/history capability, no fabricated outcome or rewritten selection/cart. If category remains, rule8 stops approach/escalates, no blind third fix. Normal epoch3 after author's own typed submitted surrender; inherited supported requested xhigh, runtime unavailable. No shared contract/API/root edits. Actual native followup returned once; requested settings inherited, runtime exact identity unavailable."
     }
   ],
   "releases": [
@@ -1428,6 +1405,39 @@
       "releasedAt": "2026-11-30T13:12:06.976Z",
       "releaseReason": "Observed changes-required FINAL_ANSWER and explicit clean read-only surrender.",
       "releaseEvidence": "ExactPR24 head1666e579/base d7c4a321: all5 originals pass, one bound tracked terminal receipt remains processing, continuespoll and fails authorized cartack. Independent production providers/W3 repro; source40blobs/251tests/PG16+NextCI pass otherwise."
+    },
+    {
+      "id": "rami-w4-terminal-mx3af3jv",
+      "ownerToken": "rami-w4-terminal-mx3af3jv",
+      "ticketId": "W4",
+      "branch": "cx4/W4-web-journeys",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "Second bounded W4 receipt repair: genuine tracked terminal capability settles polling and unchanged-cart acknowledgment",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_w1",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "docs/delivery/handoffs/W4.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T13:12:06.976Z",
+      "evidence": "P0 receipt/checkout binding integrity. First broad repair fixed5originalfindings but retained tracked-outcome terminal category; second bounded fix must unify genuine owned poll/history capability, no fabricated outcome or rewritten selection/cart. If category remains, rule8 stops approach/escalates, no blind third fix. Normal epoch3 after author's own typed submitted surrender; inherited supported requested xhigh, runtime unavailable. No shared contract/API/root edits. Actual native followup returned once; requested settings inherited, runtime exact identity unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T13:23:58.725Z",
+      "releaseReason": "Observed own native FINAL_ANSWER and explicit clean surrender after second bounded receipt repair.",
+      "releaseEvidence": "Source ce1d909; actual canonical-HTTP first terminal reply settles genuine W3 capability; changed card/cart and invalid binding preserve lines. 258 tests/workspace typechecks/Chromium/production build and14 sandbox404 pass. Independent exact head/base QA pending; no acceptance inferred.",
+      "submission": {
+        "sessionId": "/root/rami_w1",
+        "sourceCommit": "ce1d909d4b0c7024a4a7bbe6c7dd4fdb570843f9",
+        "observedAt": "2026-11-30T13:23:58.725Z",
+        "branch": "cx4/W4-web-journeys"
+      }
     }
   ],
   "ticketOwners": {
@@ -1477,7 +1487,7 @@
       "ownerToken": "rami-w4-terminal-mx3af3jv",
       "branch": "cx4/W4-web-journeys",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "F5": {
       "epoch": 2,
