@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:57:59.659Z",
+  "updatedAt": "2026-11-30T16:04:11.892Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,6 +78,63 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:26:30.503Z",
       "evidence": "Same positively continuous native /root in workspacebc43ddceb4a9. Own prior CTO6 surrendered e817c8a1 after merged branchscope; fresh main240c09e2 AGENTS/CTO/admission and exactadmin show zero coordinators, two held childreview/legacyF1. No native executor restart or new independent dispatcher. Requested/confirmed self settings inherited/unavailable, never claimed applied. Scope prepares bounded R4-A6 logical basket shared digest prerequisite, explicit paired O4 OPS/attempt read/expiry ownership and clientcontractgate; unchangedfinitebusinesspolicy/timings/rule6/budget. Preserve independent Nabil O3review and originalunknown capacity; actual caplower7. Deterministic current-main coordination branch positively created once after winning shared reservation. Same actual /root across own clean surrender/preflight and continuous tool/store context; binds existing foreground only, no second coordinator or executor spawn."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto7-mx3f7xbr",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T16:04:11.892Z",
+      "id": "kareem-o4-mx3gke1c",
+      "ownerToken": "kareem-o4-mx3gke1c",
+      "ticketId": "O4",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "branch": "cx2/O4-checkout",
+      "task": "Approved full Task8 R2/R3/R4 durable checkout, claims and per-maker recovery",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/006_orders.sql",
+        "apps/api/src/policy.ts",
+        "apps/api/src/modules/orders/",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/operations/checkout-recovery.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/sandbox/driver.ts",
+        "apps/api/test/checkout.test.ts",
+        "docs/delivery/handoffs/O4.md"
+      ],
+      "evidence": "P1 launchcheckout; P0integritydefects first. QualifiedKareem O2/O3 done+surrendered. O3actual8bae and O1C13bdef accepted6115611982/mergedb684d543 with exactacceptedtree; currentrequiredmainchecks pass. Explicit pairedCX2/CX3/CX5 scope independently reviewed6115370286/merged7710f3c4 beforeexecution. Requested original appliedgpt-6.2-sol/xhigh inherited for money/permissions/concurrency/recovery, runtimeunavailable. Must satisfy everybinding Task8R2/R3/R4,4realblockerlocktests20each,postcommitreceipt<=2s/nofurtherconnectionunderload,4permitsbeforeadmissionconnection/headroom,authoritativeownedofferlogicalclaims+strictconsent/revision/repeat/per-makerneedsattention+actualsucceededamountread.15/30mintimingsimmutable; stagedapprovedattemptDDL006readonly/synthetic,F3writerslater; O5realexpiryproducer+handlertogether. Append-onlysharedfiles, no root/inventory/catalog/identity/domain/contracts edits. ActualPG16/fullCI/hand-off/separateNabilQA; actualmoney/grants/destruction/production stillnamedhuman/no keys/sweepOFF/A-casespending."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto7-mx3f7xbr",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T16:04:11.892Z",
+      "id": "rami-w8c1-mx3gke1c",
+      "ownerToken": "rami-w8c1-mx3gke1c",
+      "ticketId": "W8-C1",
+      "employeeId": "web",
+      "branch": "cx4/W8-C1-claim-binding",
+      "task": "Bounded fixture-only R4-A6 logical-claim client binding precursor; whole W8 stays server-gated",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "packages/contracts/CHANGELOG.md",
+        "docs/delivery/handoffs/W8-C1.md"
+      ],
+      "evidence": "P0 duplicate-purchase client prerequisite in existingR4-A6/W8, notnewproductscope. QualifiedcanonicalCX4Rami priorW1O3/preflight scopescleanlyclosed. CurrentintegratedCX4 CTO7section explicitly permits separatelyscoped fixture-onlyprecursors withoutcompletingW8. O1CsharedbasketContentsDigest accepted/mergedb684; currentrequiredmainchecks pass. Narrow scope here is exact separate assignment beforelaunch; no temporarycrosslane/pathownershipchange. Use additive optional canonicalbasketContentsDigest64hex inpurchaseviews and optionalexpectedlogicalmetadata computedONLYfromreviewedoffers/persistedOUTSIDEPOSTbody. Retainbodyversiondigest/identity/card/revision/legacyrecord checks. Allthree typedpurchase_in_progress409validators agree onbounded logicalmatch onlyfornonemptyvalidexpected/canonicalsamecontents+samemarket+distinctintent+materialversiondifference/termsconflict; neverfallbackonsuccess/claimedBy/generic409 orinvalid/tamperedmetadata. Keeprevisionparent/makersemantics, stale-cart/terminalreceipt/poll/namespace/consent/storeproofs; noOpscontractspeculationbeforeactualserverexamples. MandatoryCHANGELOG forschema/fixture changes, fullold140plusnewnegatives/storage/wire/body/fallback tests and meaningfulpersistentbrowserproof usingexistingincludedruntime, CI/separateQA. WholeW8/liveAPI/A-casesremainpendingafterO4. No app/API/helpers/domain/root/manifests/deps edits. Originalactuallyappliedgpt-6.2-sol/xhigh inheritedfromclosedread-onlypreflightnative nowfreshsourceadmission; runtimeunavailable."
     }
   ],
   "releases": [
@@ -2274,6 +2331,22 @@
       "branch": "cx4/W1-O3-discovery-contract",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "O4": {
+      "epoch": 1,
+      "reservationId": "kareem-o4-mx3gke1c",
+      "ownerToken": "kareem-o4-mx3gke1c",
+      "branch": "cx2/O4-checkout",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "W8-C1": {
+      "epoch": 1,
+      "reservationId": "rami-w8c1-mx3gke1c",
+      "ownerToken": "rami-w8c1-mx3gke1c",
+      "branch": "cx4/W8-C1-claim-binding",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
