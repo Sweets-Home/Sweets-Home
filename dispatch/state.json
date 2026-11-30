@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:12:45.399Z",
+  "updatedAt": "2026-11-30T17:13:33.867Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -106,8 +106,8 @@
       "employeeId": "platform",
       "task": "Independent second O4 correction bounded OPS wait and retained recovery QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_o4_recovery_qa",
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -115,7 +115,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:12:40.300Z",
-      "evidence": "P0/P1 critical remaining defects, qualifiedpriorreviewer ownscopeclosed, originalactuallyappliedsol/xhighinheritedthroughknownnative/runtimeunavailable. Secondsource3d2c04a6parent0d35/typedO4epoch3released. ActualPR35head3c13d3a0530d435ecdf0d39db97d90d24d2c52f4/basea6783d41c54b116437ad317804197cc17f846a93;20sourceblobs/5seconddelta/currentclientPDFpreservation/R1actualrefquarantinefirst required. Verifyfullstatement_timeout10s+55P03/57014retryable503rollback/4permits/samekeyfreshauthority, unchanged4way12.5secgate; pairedintent/detail/list/currentchargeStatus1975USDexcludesGBP333/failed/otherorder/unadmitted0.141checkout(137PG4unit)incl80retainedrealblockers/alloldfixes, bothactualnewPG16.4CI/fullretainedchecks. Ifsecondsamefixfails, reporttwostrikesandstopno3rdblindsourcechange. NoacceptfromwrittenorlocalPGECONNREFUSED. Readonly/no remote/nested/provider/money/grants/destruction/production/sweep/A-caseclaim; legacyF1unknownheld."
+      "evidence": "P0/P1 critical remaining defects, qualifiedpriorreviewer ownscopeclosed, originalactuallyappliedsol/xhighinheritedthroughknownnative/runtimeunavailable. Secondsource3d2c04a6parent0d35/typedO4epoch3released. ActualPR35head3c13d3a0530d435ecdf0d39db97d90d24d2c52f4/basea6783d41c54b116437ad317804197cc17f846a93;20sourceblobs/5seconddelta/currentclientPDFpreservation/R1actualrefquarantinefirst required. Verifyfullstatement_timeout10s+55P03/57014retryable503rollback/4permits/samekeyfreshauthority, unchanged4way12.5secgate; pairedintent/detail/list/currentchargeStatus1975USDexcludesGBP333/failed/otherorder/unadmitted0.141checkout(137PG4unit)incl80retainedrealblockers/alloldfixes, bothactualnewPG16.4CI/fullretainedchecks. Ifsecondsamefixfails, reporttwostrikesandstopno3rdblindsourcechange. NoacceptfromwrittenorlocalPGECONNREFUSED. Readonly/no remote/nested/provider/money/grants/destruction/production/sweep/A-caseclaim; legacyF1unknownheld. Actual supported existing-native followup invoked once after ownpriorcleancloseout, originalexplicitgpt-6.2-sol/xhighinherited/runtimeunavailable."
     },
     {
       "id": "maya-o4-fix2qa-mx3j0gdq",
@@ -125,8 +125,8 @@
       "employeeId": "finance",
       "task": "Independent second O4 correction paired-currency projection and fake-only Finance QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/maya_o4_finance_qa",
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -134,7 +134,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:12:40.300Z",
-      "evidence": "P0/P1 critical remaining defects, qualifiedpriorreviewer ownscopeclosed, originalactuallyappliedsol/xhighinheritedthroughknownnative/runtimeunavailable. Secondsource3d2c04a6parent0d35/typedO4epoch3released. ActualPR35head3c13d3a0530d435ecdf0d39db97d90d24d2c52f4/basea6783d41c54b116437ad317804197cc17f846a93;20sourceblobs/5seconddelta/currentclientPDFpreservation/R1actualrefquarantinefirst required. Verifyfullstatement_timeout10s+55P03/57014retryable503rollback/4permits/samekeyfreshauthority, unchanged4way12.5secgate; pairedintent/detail/list/currentchargeStatus1975USDexcludesGBP333/failed/otherorder/unadmitted0.141checkout(137PG4unit)incl80retainedrealblockers/alloldfixes, bothactualnewPG16.4CI/fullretainedchecks. Ifsecondsamefixfails, reporttwostrikesandstopno3rdblindsourcechange. NoacceptfromwrittenorlocalPGECONNREFUSED. Readonly/no remote/nested/provider/money/grants/destruction/production/sweep/A-caseclaim; legacyF1unknownheld."
+      "evidence": "P0/P1 critical remaining defects, qualifiedpriorreviewer ownscopeclosed, originalactuallyappliedsol/xhighinheritedthroughknownnative/runtimeunavailable. Secondsource3d2c04a6parent0d35/typedO4epoch3released. ActualPR35head3c13d3a0530d435ecdf0d39db97d90d24d2c52f4/basea6783d41c54b116437ad317804197cc17f846a93;20sourceblobs/5seconddelta/currentclientPDFpreservation/R1actualrefquarantinefirst required. Verifyfullstatement_timeout10s+55P03/57014retryable503rollback/4permits/samekeyfreshauthority, unchanged4way12.5secgate; pairedintent/detail/list/currentchargeStatus1975USDexcludesGBP333/failed/otherorder/unadmitted0.141checkout(137PG4unit)incl80retainedrealblockers/alloldfixes, bothactualnewPG16.4CI/fullretainedchecks. Ifsecondsamefixfails, reporttwostrikesandstopno3rdblindsourcechange. NoacceptfromwrittenorlocalPGECONNREFUSED. Readonly/no remote/nested/provider/money/grants/destruction/production/sweep/A-caseclaim; legacyF1unknownheld. Actual supported existing-native followup invoked once after ownpriorcleancloseout, originalexplicitgpt-6.2-sol/xhighinherited/runtimeunavailable."
     }
   ],
   "releases": [
