@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:44:44.619Z",
+  "updatedAt": "2026-11-30T14:47:45.109Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -106,6 +106,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T14:44:44.619Z",
       "evidence": "P0 stale-material/data-integrity blocker to P1O2. Separate Nabil current-head review returned one activation/publication TOCTOU category with two deterministic stubprobes, realPGCI missing thatinterleaving. First bounded repair after author+reviewer own terminal/surrender, normal samebranch epoch2; no quarantine/replacement/unknownrelease. Preserve scope/wire/privacy/append-only/test invariants, include enforced materialwriter/readiness fence and actualPG16 concurrencyregressions. Inherits actual prior gpt-6.2-sol/xhigh executor, runtimeunavailable; two-strike rule retained. Actual existing native followup returned once, requested original gpt-6.2-sol/xhigh inherited and runtime confirmation unavailable."
+    },
+    {
+      "id": "lina-cto6-docs-mx3du31v",
+      "ownerToken": "lina-cto6-docs-mx3du31v",
+      "ticketId": "Q2-CTO6",
+      "employeeId": "qa",
+      "task": "Independent exact-current-head/main coordinator-only named-owner and delivery-evidence documentation QA",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto6-mx3ceibk",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T14:47:45.109Z",
+      "evidence": "P1 founder-requested accurate owner/approval/delivery records, bounded6Markdownfiles warrants medium. Sole coordinator branchscope, no implementationCLI bypass. Explicit founder handoff confirms owner/L3only approval and F5reminder dedup; no unreviewedmoney/production authority. Inherit actual just-applied gpt-6.2-sol/medium reviewer, runtimeunavailable; verify exactdocs/currentbase/CI/provenance and no falseA01/device/provider/termination claims."
     }
   ],
   "releases": [
