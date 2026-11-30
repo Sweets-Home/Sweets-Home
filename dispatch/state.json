@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:27:27.597Z",
+  "updatedAt": "2026-11-30T18:27:39.652Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -124,7 +124,7 @@
       "employeeId": "qa",
       "task": "Independent W8-C2 typed inbox and web/browser recovery QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
@@ -132,7 +132,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:27:27.597Z",
+      "observedAt": "2026-11-30T18:27:39.652Z",
       "evidence": "P0 clientrecovery/authority/idempotency integrity prerequisite; knownnative priorownacceptedF2/O5reviewsclosed, separatefromRami author. ActualPR40headb4d99e8091eb4620a4d8d8b698e86033fd495a33/baseactualmain2229e373471e87a2a46f6880d65d29e033315271 currentW8C2epoch1typedsubmitted01c8523d/parent6a755cb4;14scoped100644sourceblobs overnewmainF2/O5/W1PDFpreservation, actualrefquarantinefirst/R1currentowner required. NeedcompatibleoptionalcheckoutAttention/clientchild+marketbinding andOPSonlyscopedUI/ambiguoussamekeybodyretry/denialstalecompletion/scopeunmount, per-makeractualchargehistorypagination/reopen/freshrevieworiginalcard/revisionidentity/noaccidentalcartclear. Existing166contracts175new,53web/i18n30/domain85 andunchangedsevenoldrealAPIbodies/sevenfutureTODO. NewrealownedO4OPStestmustexecutePG16.4CI; localPGrefuses, syntheticChromiumwireinterceptiononlynotliveweb/backend. Separatefunctional browser and runtimeAPI/currentrole/backoffbusy/replay/freshbuyerproof, exacthead/currentmainrequiredCIbeforeACCEPT; oldCIonlysupplemental. Rule6actualrisk/human gates preserved, noneassumed; fake/test/noexternalprovider/keys/money/grants/destruction/prod/sweep/Acase. Originallyappliedgpt6.2sol/xhighinheritedthroughactualfollowup, runtimeconfirmationunavailable. Lower7inclAtlasMayaunknown/reviewroom."
     },
     {
@@ -143,7 +143,7 @@
       "employeeId": "platform",
       "task": "Independent W8-C2 authority, idempotency and real API recovery QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
@@ -151,7 +151,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:27:27.597Z",
+      "observedAt": "2026-11-30T18:27:39.652Z",
       "evidence": "P0 clientrecovery/authority/idempotency integrity prerequisite; knownnative priorownacceptedF2/O5reviewsclosed, separatefromRami author. ActualPR40headb4d99e8091eb4620a4d8d8b698e86033fd495a33/baseactualmain2229e373471e87a2a46f6880d65d29e033315271 currentW8C2epoch1typedsubmitted01c8523d/parent6a755cb4;14scoped100644sourceblobs overnewmainF2/O5/W1PDFpreservation, actualrefquarantinefirst/R1currentowner required. NeedcompatibleoptionalcheckoutAttention/clientchild+marketbinding andOPSonlyscopedUI/ambiguoussamekeybodyretry/denialstalecompletion/scopeunmount, per-makeractualchargehistorypagination/reopen/freshrevieworiginalcard/revisionidentity/noaccidentalcartclear. Existing166contracts175new,53web/i18n30/domain85 andunchangedsevenoldrealAPIbodies/sevenfutureTODO. NewrealownedO4OPStestmustexecutePG16.4CI; localPGrefuses, syntheticChromiumwireinterceptiononlynotliveweb/backend. Separatefunctional browser and runtimeAPI/currentrole/backoffbusy/replay/freshbuyerproof, exacthead/currentmainrequiredCIbeforeACCEPT; oldCIonlysupplemental. Rule6actualrisk/human gates preserved, noneassumed; fake/test/noexternalprovider/keys/money/grants/destruction/prod/sweep/Acase. Originallyappliedgpt6.2sol/xhighinheritedthroughactualfollowup, runtimeconfirmationunavailable. Lower7inclAtlasMayaunknown/reviewroom."
     }
   ],
