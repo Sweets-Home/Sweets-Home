@@ -274,12 +274,26 @@ function ResultPage({ intent }: { intent: string }) {
   const runId = useRef(0);
   const tracked = Object.hasOwn(outcomes, intent) ? outcomes[intent] : undefined;
   const marketId = market?.id ?? sandboxMarketId;
-  const latestHistory = useRef(history);
-  latestHistory.current = history;
+  const latest = useRef({ history, outcomes });
+  latest.current = { history, outcomes };
   const load = useCallback(async (): Promise<ReceiptRead> => {
-    const from = latestHistory.current;
-    return { from, receipts: await readPurchaseHistory(client, intent, marketId, from) };
-  }, [client, intent, marketId]);
+    const { history: from, outcomes: current } = latest.current;
+    const processingOutcome = (id: string) => {
+      const outcome = Object.hasOwn(current, id) ? current[id] : undefined;
+      return outcome?.result.status === 'processing' && outcome.result.marketId === marketId ? outcome : undefined;
+    };
+    const root = processingOutcome(intent);
+    // Read the canonical receipt through the controller so completion also retires its bound outcome.
+    if (root && flow) return { from, receipts: [], outcome: await flow.pollOutcome(root) };
+    const historyClient = {
+      // A tracked revision is updated separately by its controller poll.
+      intent: async (id: string) => {
+        const revision = processingOutcome(id);
+        return flow && revision ? revision.result : client.intent(id);
+      },
+    };
+    return { from, receipts: await readPurchaseHistory(historyClient, intent, marketId, from) };
+  }, [client, flow, intent, marketId]);
   const read = useRead(load);
   const result = (Object.hasOwn(history, intent) ? history[intent] : undefined) ?? tracked?.result ?? read.value?.receipts[0];
   const presentation = presentCheckoutHistory(history, intent);
@@ -291,7 +305,7 @@ function ResultPage({ intent }: { intent: string }) {
   const inFlight = Object.values(outcomes).find((candidate) => candidate?.result.status === 'processing'
     && candidate.result.marketId === marketId && isLinkedPurchase(candidate.result, intent, history));
   const poll = useCallback(async (): Promise<ReceiptRead> => {
-    const from = latestHistory.current;
+    const from = latest.current.history;
     if (inFlight && flow) return { from, receipts: [], outcome: await flow.pollOutcome(inFlight) };
     if (!processing) return load();
     const receipt = processing.lookup === undefined ? {
@@ -351,9 +365,7 @@ function ResultPage({ intent }: { intent: string }) {
   async function finish() {
     setBusy(true);
     try {
-      if (tracked && flow && cart && tracked.disposition === 'own') {
-        flow.setSelection(cart, tracked.result.paymentMethodRef);
-        await flow.acknowledge(tracked);
+      if (tracked && flow && cart && tracked.disposition === 'own' && await flow.acknowledge(tracked)) {
         await refresh(true);
       }
       router.push(href());
