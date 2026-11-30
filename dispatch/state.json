@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T12:24:05.470Z",
+  "updatedAt": "2026-11-30T12:27:40.118Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,6 +100,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:55:44.498Z",
       "evidence": "P1 customer/cook launch UI after integrated W1/W2/W3. Existing qualified Rami CX-4 scope; duplicate checkout, explicit consent, buyer isolation and durable browser recovery require xhigh inherited requested settings. Fixtures first while L3 human signoff and O4 server remain blocked. Atlas alone owns root lock/DL25. Independent QA held available; source and integrated acceptance remain distinct. Actual followup_task returned for existing /root/rami_w1 once; inherited requested settings, runtime identity unavailable."
+    },
+    {
+      "id": "nabil-f5-review-mx38txqy",
+      "ownerToken": "nabil-f5-review-mx38txqy",
+      "ticketId": "Q2-F5",
+      "employeeId": "security",
+      "task": "Independent F5 Task16a proof API-version, recovery and redaction technical review; human hold retained",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T12:27:40.118Z",
+      "evidence": "P0 prerequisite review of primary-confirmed invalid Endive payment_method_types request and possible false recovery proof; payment/idempotency/recovery/redaction requires inherited requested xhigh. Draft23 human approval/actual founder proof remain unavailable, no credentials/provider operations. Independent readonly Nabil, not source author."
     }
   ],
   "releases": [
