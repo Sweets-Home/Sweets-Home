@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:17:49.920Z",
+  "updatedAt": "2026-11-30T11:17:53.924Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -114,6 +114,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:06:58.298Z",
       "evidence": "P0 prerequisite for serverlaunch after integratedL2/O1/F1PR18; permissions/auth/command idempotency requirexhigh. Preparecompletecode/tests/QA result, labelneeds-human-signoffandholdmergefornamedhumanownerapproval. No actualrolegrant/productionoperation authorized; synthetic owned-run tests only."
+    },
+    {
+      "id": "rami-w3-fix-mx36c7rb",
+      "ownerToken": "rami-w3-fix-mx36c7rb",
+      "ticketId": "W3",
+      "branch": "cx4/W3-shared-flow",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W3 repair durable replay and explicit checkout consent review findings",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "docs/delivery/handoffs/W3.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:17:53.924Z",
+      "evidence": "P0 data-integrity/replay and dependency-security prerequisites to launch: repair4concretesemanticblockers plus monotonic OPS history; evaluate migration from audited affectedZod3 to patched4.6.7 withoutlegacyalias. First bounded review-repair. PriorW3author positively submitted/surrendered; no concurrentwriter."
     }
   ],
   "releases": [
@@ -946,6 +969,14 @@
       "branch": "cx3/F1-provider-fake-recovery-v2",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "W3": {
+      "epoch": 1,
+      "reservationId": "rami-w3-fix-mx36c7rb",
+      "ownerToken": "rami-w3-fix-mx36c7rb",
+      "branch": "cx4/W3-shared-flow",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
