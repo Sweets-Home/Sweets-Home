@@ -9,6 +9,9 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "@noble/hashes": "1.4.0"
+  },
   "devDependencies": {
     "@types/node": "24.19.4",
     "typescript": "5.9.3",
