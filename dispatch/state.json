@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:35:57.505Z",
+  "updatedAt": "2026-11-30T15:36:36.369Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -82,8 +82,8 @@
     {
       "repository": "Sweets-Home/Sweets-Home",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_o1c_digest",
       "parentReservationId": "atlas-cto7-mx3f7xbr",
       "requestedModel": "gpt-6.2-sol",
       "confirmedModel": null,
@@ -101,7 +101,7 @@
         "docs/delivery/handoffs/O1C.md"
       ],
       "requestedReasoning": "xhigh",
-      "evidence": "P0 duplicate-purchase foundation: independently demonstrated republished version changes exact digest and can split claims. Qualified canonical Orders Omar verified actual HQ employeeorders. Scope recorded7a15b872 BEFORElaunch; no newproductpolicy, preserve all legacyhash outputs/domain60, pure browser/native stablemaker/listing/summedquantity helper only, no purchase authority or API/client/root edits. Existing O3 accepted6115013431/merged8bae9631/mainCI46450581740 passed. Required meaningful normalization/cross-version/distinction/overflow/UTF8/browser vectors, TC/CI/separateQA. Explicit supported gpt-6.2-sol/xhigh to be applied on actual new spawn, runtime values unavailable."
+      "evidence": "P0 duplicate-purchase foundation: independently demonstrated republished version changes exact digest and can split claims. Qualified canonical Orders Omar verified actual HQ employeeorders. Scope recorded7a15b872 BEFORElaunch; no newproductpolicy, preserve all legacyhash outputs/domain60, pure browser/native stablemaker/listing/summedquantity helper only, no purchase authority or API/client/root edits. Existing O3 accepted6115013431/merged8bae9631/mainCI46450581740 passed. Required meaningful normalization/cross-version/distinction/overflow/UTF8/browser vectors, TC/CI/separateQA. Explicit supported gpt-6.2-sol/xhigh to be applied on actual new spawn, runtime values unavailable. Actual supported spawn returned /root/omar_o1c_digest once with explicitly applied gpt-6.2-sol/xhigh; runtime confirmation unavailable."
     },
     {
       "repository": "Sweets-Home/Sweets-Home",
