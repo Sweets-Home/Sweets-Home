@@ -21,10 +21,10 @@ Actual main is `b684d54383738700c5adf400e06310c01410a8f7`: O1C and the existing 
 
 | Confirmed source assignment | Qualified employee / actual session | Observed work and gates |
 |---|---|---|
-| O4 checkout | Kareem, `/root/kareem_o2_catalog`, `kareem-o4-mx3gke1c` | Active under integrated CX-2/CX-3/CX-5 scope after accepted O3/O1C and green main. Test-first missing-module red and binding regressions written, including four real blocker cases20times each. Schema/handlers in progress; actual PostgreSQL CI, submission and separate QA pending |
+| O4 checkout | Kareem, `/root/kareem_o2_catalog`, `kareem-o4-mx3gke1c` | Submitted immutable `f035209f` and cleanly surrendered after its scoped implementation. API typecheck/23database-free checks passed;121owned PostgreSQL cases including80blocker executions, actual CI and independent QA remain pending |
 | W8-C1 fixture precursor | Rami, `/root/rami_o4_preflight`, `rami-w8c1-mx3gke1c` | Submitted immutable source `5c122148` and cleanly surrendered at state `2f203db1`.166contracts/workspace typechecks/production build and real Chromium two-tab conflict reload passed; actual PostgreSQL CI and independent QA pending. Full W8/live O4/OPS/device/acceptance remain pending |
 
-Both source tasks inherit originally applied gpt-6.2-sol/xhigh; runtime-confirmed settings remain unavailable. At source-submission checkpoint `2f203db1`, Atlas, the ongoing O4 source and the original unknown F1 hold count3 against the lower effective limit7; W8-C1 source closed on its own surrender. Independent reviewer reservations count separately when admitted. Read current shared state/native evidence before action; this is a bounded observation, not a permanent liveness claim. Named human ownership/L3-only approval, F5 separate human/provider-proof/full-adapter hold and reminder dedup, M1 draft/device hold, sweeping OFF and A01–A12 Pending remain.
+Both source tasks inherit originally applied gpt-6.2-sol/xhigh; runtime-confirmed settings remain unavailable. At submission checkpoint `bd7d3fff`, both source slots closed only on their own typed submissions/surrenders; Atlas and the original unknown F1 hold count2 against the lower effective limit7. Independent reviewer reservations count separately when admitted. Read current shared state/native evidence before action; this is a bounded observation, not a permanent liveness claim. Named human ownership/L3-only approval, F5 separate human/provider-proof/full-adapter hold and reminder dedup, M1 draft/device hold, sweeping OFF and A01–A12 Pending remain.
 
 ## Historical CTO7 checkout foundations
 
@@ -79,7 +79,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | O1C Stable logical basket-contents digest | Binding R4-A6 technical prerequisite | O1D; actual cross-version publication evidence | Integrated PR #31 `b684d543`, exact `fe2fac06` / `f471093f`, separate Nabil COMMENT `6115611982`, domain85/320independent vectors per mode/browser VM and both PostgreSQL CI runs. Legacy outputs preserved; helper is not purchase authority or integrated checkout evidence | Integrated |
 | O2 Maker onboarding and listings | P01 T6 | L3 | PR #27 initial source `8cf17ec6`, head `bb0fa909` / `55b2809e`, passed real catalog12/CI but separate QA `6114231702` found a material verification-to-write race. First bounded epoch2 repair `7bed37a9` passed fresh real PostgreSQL catalog24/API114+12TODO and separate QA COMMENT `6114558431`, then expected-head merged `1aca9072`; owners surrendered | Integrated |
 | O3 Stock, reservations, discovery | P01 T7 | O2 | Integrated PR #29 at `8bae9631`, exact `1ad67d27` / `240c09e2`, separate COMMENT `6115013431`, both real PostgreSQL CI runs, inventory11/discovery4/API129+12TODO and seven independent logic/HTTP probes. Source/reviewer each surrendered | Integrated |
-| O4 Checkout (gate G3) | P01 T8 + R2, R3-A1/A3/A4/A5, R4-A6/A7 | L1–L3, O1–O3, F1, O1C | Actual Kareem source running `cx2/O4-checkout`; all Task8/amendment cases and real lock tests20times each, receipt/semaphore/claim/consent/OPS/charge/privacy evidence, exact examples, required PostgreSQL CI and separate QA still required before integration | In progress |
+| O4 Checkout (gate G3) | P01 T8 + R2, R3-A1/A3/A4/A5, R4-A6/A7 | L1–L3, O1–O3, F1, O1C | Submitted Kareem source `f035209f` on `cx2/O4-checkout` and own surrender. API TC/23units passed;121owned PG cases including80blocker executions, full required CI, exact current-head independent technical/Finance QA and risk gates remain pending | In review |
 | O5 Maker queue, accept, decline, expiry | P01 T9 | O4 | Plan's queue tests pass | Backlog |
 | O6 Pickup handoff | P01 T13 | O5, F3 | Plan's handoff tests pass | Backlog |
 
@@ -135,10 +135,10 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | Lane | Next work | Dependency / ownership state |
 |---|---|---|
 | CX-1 | CTO8 real completion handling and evidence checkpoint | Same sole native Atlas, prior scope surrendered before re-admission. Named owner/L3 approval remain specific; no duplicate dispatcher |
-| CX-2 | O4 actual source running | O3/O1C prerequisites accepted/integrated and current checks passed; actual exclusive Kareem source, then required tests/independent QA |
+| CX-2 | O4 submitted, actual CI/QA pending | O3/O1C prerequisites integrated; typed sourcef035209f and own surrender recorded. No acceptance from written tests/typecheck alone |
 | CX-3 | Bounded O4 setup/recovery/read-substrate delegation; F2 after O4 | Actual provider/F5 approval/full-adapter proof still gated, reminder already sent. O4 has no charge writer or grant authority. Original F1unknown held |
 | CX-4 | W8-C1 submitted, awaiting exact-head CI/QA | W1-O3 integrated; Rami source5c122148 surrendered. No whole W8/API/OPS/device pass; canonical scope excludes speculative server contracts |
-| CX-5 | Kareem O4 running under accepted paired scope | Prerequisites integrated, independent prior sources/reviewers closed on their own evidence. API/checkout files do not overlap Rami's shared-contract scope |
+| CX-5 | Kareem O4 submitted under accepted paired scope | Sourcef035209f surrendered. Full SQL/runtime/locking/wire/risk review and actual PostgreSQL CI required; no duplicate writer |
 | CL-1 | M1 actual device proof | Conflict fix and technical source/bundle review passed on recorded revision. Device/startup/TalkBack/VoiceOver absent; M2/M3 stay blocked. Keep draft; future head/base requires fresh acceptance |
 
 L3 dependency correction: P01 Task 5 explicitly consumes the Task 4 kernel, Task 2 `StaffRole` and Task 3 `FakePaymentProvider`. Its payment factory, worker and sandbox import the Finance port/fake. Therefore the former L2-only dependency was insufficient; L3 requires L2/O1/F1. Do not invent a Finance shim to bypass it. F2 still requires L2/O1/O4.
