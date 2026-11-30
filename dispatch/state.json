@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:48:37.908Z",
+  "updatedAt": "2026-11-30T17:50:23.282Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -87,8 +87,8 @@
       "employeeId": "qa",
       "task": "Independent F2 accounting invariants, per-currency statements and privacy QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w8c1_functional_qa",
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -96,7 +96,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:48:33.301Z",
-      "evidence": "P0 integrity/prerequisite review inherits P1launchwork; xhigh justified money-data/permissions/concurrency/lease risk. Qualifiedknownnative previousownscopeclosed; originalactuallyappliedgpt-6.2-sol/xhigh inheritedthroughsupportedfollowup/runtimeunavailable. ActualPR37head9be70c9d5330f17fdd23b807522fb7dc627f193a/currentmain1c913d32f09b8a8d382c7303d724e761f9eabf7d,typedsource6d5f73abde0a4729ede4785141e03d2224d85ce5/parent91005e24,currentticketepoch1released. Separatefromauthor Maya; ownunchangedacceptedbasecodeisnotbeingreaccepted. Actualrefquarantinefirst/currentR1/sourcemodes/allunrelatedmainW1O4/PDF/requirednewPG16.4CI+fullretainedchecks+realindependentprobes andcurrentactualrisk required. F2 journalinteger/currency/owner/balance/deferredseal/exactreplay/48htransitions/makerstatement; O5 ownership/version/postwaittime/atomiclease/expiryproducer+handler/payment.startstagingnohandlerF3honest/locks/idempotence. No source/remote/nested/provider/key/moneyexecution/grants/destruction/production/sweep/A-caseclaim. LegacyF1unknowncountsuntouched; total6inclrootandunknownleaves1slotwith4actualreviewers."
+      "evidence": "P0 integrity/prerequisite review inherits P1launchwork; xhigh justified money-data/permissions/concurrency/lease risk. Qualifiedknownnative previousownscopeclosed; originalactuallyappliedgpt-6.2-sol/xhigh inheritedthroughsupportedfollowup/runtimeunavailable. ActualPR37head9be70c9d5330f17fdd23b807522fb7dc627f193a/currentmain1c913d32f09b8a8d382c7303d724e761f9eabf7d,typedsource6d5f73abde0a4729ede4785141e03d2224d85ce5/parent91005e24,currentticketepoch1released. Separatefromauthor Maya; ownunchangedacceptedbasecodeisnotbeingreaccepted. Actualrefquarantinefirst/currentR1/sourcemodes/allunrelatedmainW1O4/PDF/requirednewPG16.4CI+fullretainedchecks+realindependentprobes andcurrentactualrisk required. F2 journalinteger/currency/owner/balance/deferredseal/exactreplay/48htransitions/makerstatement; O5 ownership/version/postwaittime/atomiclease/expiryproducer+handler/payment.startstagingnohandlerF3honest/locks/idempotence. No source/remote/nested/provider/key/moneyexecution/grants/destruction/production/sweep/A-caseclaim. LegacyF1unknowncountsuntouched; total6inclrootandunknownleaves1slotwith4actualreviewers. Actual supported existing-native followup invoked once after own prior source/review closed; originally appliedgpt-6.2-sol/xhighinherited/runtime-confirmedsettingsunavailable."
     },
     {
       "id": "kareem-f2-qa-mx3kalio",
@@ -106,8 +106,8 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent F2 deferred schema, transaction replay and immutable-data QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/kareem_o2_catalog",
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -115,7 +115,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:48:33.301Z",
-      "evidence": "P0 integrity/prerequisite review inherits P1launchwork; xhigh justified money-data/permissions/concurrency/lease risk. Qualifiedknownnative previousownscopeclosed; originalactuallyappliedgpt-6.2-sol/xhigh inheritedthroughsupportedfollowup/runtimeunavailable. ActualPR37head9be70c9d5330f17fdd23b807522fb7dc627f193a/currentmain1c913d32f09b8a8d382c7303d724e761f9eabf7d,typedsource6d5f73abde0a4729ede4785141e03d2224d85ce5/parent91005e24,currentticketepoch1released. Separatefromauthor Maya; ownunchangedacceptedbasecodeisnotbeingreaccepted. Actualrefquarantinefirst/currentR1/sourcemodes/allunrelatedmainW1O4/PDF/requirednewPG16.4CI+fullretainedchecks+realindependentprobes andcurrentactualrisk required. F2 journalinteger/currency/owner/balance/deferredseal/exactreplay/48htransitions/makerstatement; O5 ownership/version/postwaittime/atomiclease/expiryproducer+handler/payment.startstagingnohandlerF3honest/locks/idempotence. No source/remote/nested/provider/key/moneyexecution/grants/destruction/production/sweep/A-caseclaim. LegacyF1unknowncountsuntouched; total6inclrootandunknownleaves1slotwith4actualreviewers."
+      "evidence": "P0 integrity/prerequisite review inherits P1launchwork; xhigh justified money-data/permissions/concurrency/lease risk. Qualifiedknownnative previousownscopeclosed; originalactuallyappliedgpt-6.2-sol/xhigh inheritedthroughsupportedfollowup/runtimeunavailable. ActualPR37head9be70c9d5330f17fdd23b807522fb7dc627f193a/currentmain1c913d32f09b8a8d382c7303d724e761f9eabf7d,typedsource6d5f73abde0a4729ede4785141e03d2224d85ce5/parent91005e24,currentticketepoch1released. Separatefromauthor Maya; ownunchangedacceptedbasecodeisnotbeingreaccepted. Actualrefquarantinefirst/currentR1/sourcemodes/allunrelatedmainW1O4/PDF/requirednewPG16.4CI+fullretainedchecks+realindependentprobes andcurrentactualrisk required. F2 journalinteger/currency/owner/balance/deferredseal/exactreplay/48htransitions/makerstatement; O5 ownership/version/postwaittime/atomiclease/expiryproducer+handler/payment.startstagingnohandlerF3honest/locks/idempotence. No source/remote/nested/provider/key/moneyexecution/grants/destruction/production/sweep/A-caseclaim. LegacyF1unknowncountsuntouched; total6inclrootandunknownleaves1slotwith4actualreviewers. Actual supported existing-native followup invoked once after own prior source/review closed; originally appliedgpt-6.2-sol/xhighinherited/runtime-confirmedsettingsunavailable."
     },
     {
       "id": "zain-o5-qa-mx3kalio",
@@ -125,8 +125,8 @@
       "employeeId": "platform",
       "task": "Independent O5 order decisions, lease fencing and response-expiry runtime QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_o4_recovery_qa",
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -134,7 +134,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:48:33.301Z",
-      "evidence": "P0 integrity/prerequisite review inherits P1launchwork; xhigh justified money-data/permissions/concurrency/lease risk. Qualifiedknownnative previousownscopeclosed; originalactuallyappliedgpt-6.2-sol/xhigh inheritedthroughsupportedfollowup/runtimeunavailable. ActualPR38head81a63e6ab831c000229048e01d5566cb05a7b9bd/currentmain1c913d32f09b8a8d382c7303d724e761f9eabf7d,typedsourcea5ed193d8550dc2736e83a795001c1c673ec6131/parent91005e24,currentticketepoch1released. Separatefromauthor Omar; ownunchangedacceptedbasecodeisnotbeingreaccepted. Actualrefquarantinefirst/currentR1/sourcemodes/allunrelatedmainW1O4/PDF/requirednewPG16.4CI+fullretainedchecks+realindependentprobes andcurrentactualrisk required. F2 journalinteger/currency/owner/balance/deferredseal/exactreplay/48htransitions/makerstatement; O5 ownership/version/postwaittime/atomiclease/expiryproducer+handler/payment.startstagingnohandlerF3honest/locks/idempotence. No source/remote/nested/provider/key/moneyexecution/grants/destruction/production/sweep/A-caseclaim. LegacyF1unknowncountsuntouched; total6inclrootandunknownleaves1slotwith4actualreviewers."
+      "evidence": "P0 integrity/prerequisite review inherits P1launchwork; xhigh justified money-data/permissions/concurrency/lease risk. Qualifiedknownnative previousownscopeclosed; originalactuallyappliedgpt-6.2-sol/xhigh inheritedthroughsupportedfollowup/runtimeunavailable. ActualPR38head81a63e6ab831c000229048e01d5566cb05a7b9bd/currentmain1c913d32f09b8a8d382c7303d724e761f9eabf7d,typedsourcea5ed193d8550dc2736e83a795001c1c673ec6131/parent91005e24,currentticketepoch1released. Separatefromauthor Omar; ownunchangedacceptedbasecodeisnotbeingreaccepted. Actualrefquarantinefirst/currentR1/sourcemodes/allunrelatedmainW1O4/PDF/requirednewPG16.4CI+fullretainedchecks+realindependentprobes andcurrentactualrisk required. F2 journalinteger/currency/owner/balance/deferredseal/exactreplay/48htransitions/makerstatement; O5 ownership/version/postwaittime/atomiclease/expiryproducer+handler/payment.startstagingnohandlerF3honest/locks/idempotence. No source/remote/nested/provider/key/moneyexecution/grants/destruction/production/sweep/A-caseclaim. LegacyF1unknowncountsuntouched; total6inclrootandunknownleaves1slotwith4actualreviewers. Actual supported existing-native followup invoked once after own prior source/review closed; originally appliedgpt-6.2-sol/xhighinherited/runtime-confirmedsettingsunavailable."
     },
     {
       "id": "maya-o5-qa-mx3kalio",
@@ -144,8 +144,8 @@
       "employeeId": "finance",
       "task": "Independent O5 payment intent boundaries, scoped authority and actual-risk QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/maya_o4_finance_qa",
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -153,7 +153,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:48:33.301Z",
-      "evidence": "P0 integrity/prerequisite review inherits P1launchwork; xhigh justified money-data/permissions/concurrency/lease risk. Qualifiedknownnative previousownscopeclosed; originalactuallyappliedgpt-6.2-sol/xhigh inheritedthroughsupportedfollowup/runtimeunavailable. ActualPR38head81a63e6ab831c000229048e01d5566cb05a7b9bd/currentmain1c913d32f09b8a8d382c7303d724e761f9eabf7d,typedsourcea5ed193d8550dc2736e83a795001c1c673ec6131/parent91005e24,currentticketepoch1released. Separatefromauthor Omar; ownunchangedacceptedbasecodeisnotbeingreaccepted. Actualrefquarantinefirst/currentR1/sourcemodes/allunrelatedmainW1O4/PDF/requirednewPG16.4CI+fullretainedchecks+realindependentprobes andcurrentactualrisk required. F2 journalinteger/currency/owner/balance/deferredseal/exactreplay/48htransitions/makerstatement; O5 ownership/version/postwaittime/atomiclease/expiryproducer+handler/payment.startstagingnohandlerF3honest/locks/idempotence. No source/remote/nested/provider/key/moneyexecution/grants/destruction/production/sweep/A-caseclaim. LegacyF1unknowncountsuntouched; total6inclrootandunknownleaves1slotwith4actualreviewers."
+      "evidence": "P0 integrity/prerequisite review inherits P1launchwork; xhigh justified money-data/permissions/concurrency/lease risk. Qualifiedknownnative previousownscopeclosed; originalactuallyappliedgpt-6.2-sol/xhigh inheritedthroughsupportedfollowup/runtimeunavailable. ActualPR38head81a63e6ab831c000229048e01d5566cb05a7b9bd/currentmain1c913d32f09b8a8d382c7303d724e761f9eabf7d,typedsourcea5ed193d8550dc2736e83a795001c1c673ec6131/parent91005e24,currentticketepoch1released. Separatefromauthor Omar; ownunchangedacceptedbasecodeisnotbeingreaccepted. Actualrefquarantinefirst/currentR1/sourcemodes/allunrelatedmainW1O4/PDF/requirednewPG16.4CI+fullretainedchecks+realindependentprobes andcurrentactualrisk required. F2 journalinteger/currency/owner/balance/deferredseal/exactreplay/48htransitions/makerstatement; O5 ownership/version/postwaittime/atomiclease/expiryproducer+handler/payment.startstagingnohandlerF3honest/locks/idempotence. No source/remote/nested/provider/key/moneyexecution/grants/destruction/production/sweep/A-caseclaim. LegacyF1unknowncountsuntouched; total6inclrootandunknownleaves1slotwith4actualreviewers. Actual supported existing-native followup invoked once after own prior source/review closed; originally appliedgpt-6.2-sol/xhighinherited/runtime-confirmedsettingsunavailable."
     }
   ],
   "releases": [
