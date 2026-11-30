@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:57:31.408Z",
+  "updatedAt": "2026-11-30T11:00:37.440Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -123,48 +123,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:52:00.461Z",
       "evidence": "P1 mobile-first client after integrated W1/W2; multi-framework shell/provider/locale integration requires high reasoning. Current native Work delegation and disjoint W3 paths persisted in CTO5 lane commit; no Claude/device execution inferred. Scope commit baf81759f9c7645cbdc0749ea376228a7bbd953f"
-    },
-    {
-      "id": "lina-cto5-docs-mx35jkgd",
-      "ownerToken": "lina-cto5-docs-mx35jkgd",
-      "ticketId": "Q2-CTO5",
-      "employeeId": "qa",
-      "task": "Independent CTO5 current evidence and disjoint assignment documentation review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto5_docs",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "medium",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:56:53.934Z",
-      "evidence": "Bounded routine documentation-only checkpoint of observed sources/assignments, not a new recovery or permission policy; medium adequate. Separate reviewer from Atlas source."
-    },
-    {
-      "id": "maya-f1-setup-mx35le8h",
-      "ownerToken": "maya-f1-setup-mx35le8h",
-      "ticketId": "F1",
-      "branch": "cx3/F1-provider-fake-recovery-v2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "finance",
-      "task": "F1 prevent generated customer-reference setup ownership collision",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f1_recovery",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/",
-        "apps/api/test/payments/",
-        "docs/delivery/handoffs/F1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:57:31.408Z",
-      "evidence": "First bounded repair after independent F0-D4 regression: suppliedcus_fake_2 then nullgeneratedcustomer aliases existingsetup. Prior epoch2 successor positivelysubmitted/surrendered. Normal same-branch revision at epoch3; original legacy quarantine/count unchanged, not neworphanrecovery."
     }
   ],
   "releases": [
@@ -783,6 +741,62 @@
       "releasedAt": "2026-11-30T10:56:57.783Z",
       "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after F1 changes-required verdict.",
       "releaseEvidence": "Exact PR18 headfdf29af7/base4b97a1f9; generated customer reference can collide with supplied existing customer and complete earlier setup;8/9independentprobes andall25authorcases/CIotherwise pass. No merge."
+    },
+    {
+      "id": "maya-f1-setup-mx35le8h",
+      "ownerToken": "maya-f1-setup-mx35le8h",
+      "ticketId": "F1",
+      "branch": "cx3/F1-provider-fake-recovery-v2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "finance",
+      "task": "F1 prevent generated customer-reference setup ownership collision",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f1_recovery",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/",
+        "apps/api/test/payments/",
+        "docs/delivery/handoffs/F1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:57:31.408Z",
+      "evidence": "First bounded repair after independent F0-D4 regression: suppliedcus_fake_2 then nullgeneratedcustomer aliases existingsetup. Prior epoch2 successor positivelysubmitted/surrendered. Normal same-branch revision at epoch3; original legacy quarantine/count unchanged, not neworphanrecovery.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T11:00:37.440Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after first bounded F1 setup/customer allocation repair;27fake,60domain,15foundationunits/typecheck pass.",
+      "releaseEvidence": "Exact3scopedrepairpaths, two independent regressions reproduced red then27green; actualremoteCI/QA still pending. Originalunknown/quarantine remains.",
+      "submission": {
+        "sessionId": "/root/maya_f1_recovery",
+        "sourceCommit": "2a55a79937496ace1a48201126f07b563263b10e",
+        "observedAt": "2026-11-30T11:00:37.440Z",
+        "branch": "cx3/F1-provider-fake-recovery-v2"
+      }
+    },
+    {
+      "id": "lina-cto5-docs-mx35jkgd",
+      "ownerToken": "lina-cto5-docs-mx35jkgd",
+      "ticketId": "Q2-CTO5",
+      "employeeId": "qa",
+      "task": "Independent CTO5 current evidence and disjoint assignment documentation review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto5_docs",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:56:53.934Z",
+      "evidence": "Bounded routine documentation-only checkpoint of observed sources/assignments, not a new recovery or permission policy; medium adequate. Separate reviewer from Atlas source.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T11:00:37.440Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after two documentation-only changes-required findings on e6099ff; corrected head26332acc awaits fresh review.",
+      "releaseEvidence": "Both stale recovery prerequisite and initialF1CI chronology identified independently; no code/acceptance verdict."
     }
   ],
   "ticketOwners": {
@@ -808,7 +822,7 @@
       "ownerToken": "maya-f1-setup-mx35le8h",
       "branch": "cx3/F1-provider-fake-recovery-v2",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
