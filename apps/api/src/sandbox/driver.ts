@@ -9,6 +9,7 @@ import { jobHandlers } from '../jobs/registry';
 import { FakePaymentProvider } from '../modules/payments/fake-provider';
 import { FakeClock } from '../platform/clock';
 import { drainJobs } from '../platform/jobs';
+import { ORDER_POLICY } from '../policy';
 import { buildServer } from '../server';
 import type { AppDeps } from '../worker-deps';
 
@@ -87,4 +88,15 @@ export function checkoutOne(sb: Sandbox, personId: string, o: { makerId: string;
 
 export function getOrderAs(sb: Sandbox, personId: string, orderId: string) {
   return api(sb, personId, 'GET', `/v1/orders/${orderId}`);
+}
+
+export async function releaseToMaker(sb: Sandbox): Promise<void> {
+  sb.clock.advance(ORDER_POLICY.bufferMs);
+  await drain(sb, { fenced: true });
+}
+
+export async function accept(sb: Sandbox, makerPersonId: string, orderId: string) {
+  const view = await getOrderAs(sb, makerPersonId, orderId);
+  if (view.status !== 200) return view;
+  return api(sb, makerPersonId, 'POST', `/v1/orders/${orderId}/accept`, { expectedVersion: view.body.version });
 }

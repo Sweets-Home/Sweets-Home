@@ -3,7 +3,7 @@ import type { TxContext } from '../../http/command';
 import { ORDER_POLICY } from '../../policy';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
-import { RetryLater, type JobHandler } from '../../platform/jobs';
+import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import { appendOutbox } from '../../platform/outbox';
 import { releaseReservations } from '../inventory/stock';
@@ -19,6 +19,10 @@ export const handleReleaseBuffer: JobHandler = async (job, deps, lease) => {
     if (isOpen(now, order.bufferEndsAt)) throw new RetryLater('buffer still open', order.bufferEndsAt.getTime() - now.getTime());
     const deadline = addMs(now, ORDER_POLICY.readyManualResponseMs);
     const updated = await updateOrder(tx, orderId, { status: 'maker_pending', response_deadline_at: deadline });
+    await enqueueJob(tx, {
+      kind: 'order.response_expiry', operationKey: `order.response_expiry:${orderId}`,
+      payload: { orderId }, dueAt: deadline, now,
+    });
     await notify(tx, { recipientId: await makerPersonId(tx, order.makerId), eventKey: `order.request_released:${orderId}`, kind: 'order.request_released', payload: { orderId, responseDeadlineAt: deadline.toISOString() }, now });
     await appendOutbox(tx, { eventType: 'order.released_to_maker', aggregateType: 'seller_order', aggregateId: orderId, aggregateVersion: updated.version, marketId: order.marketId, payload: { responseDeadlineAt: deadline.toISOString() }, occurredAt: now });
   });
