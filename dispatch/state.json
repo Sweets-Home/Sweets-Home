@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T19:18:36.524Z",
+  "updatedAt": "2026-11-30T19:21:27.299Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,6 +78,36 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T18:41:35.062Z",
       "evidence": "Same positivelycontinuousnative/root/toolsstore/nativechildren; ownCTO9normalcleansurrender2b1a5661 after PR39accepted6118198346andexpected-headmerged15b458a5/tree03c21ef1. Fresh currentmain15bAGENTS/cto/admission and exactstate2b1preflightshowZEROcoordinators; oldF1unknownandownactiveF3Maya/C2firstrepairRami counts/scopes/immutableparentsretained. No newdispatcher/executor/replacement/unknown takeover or guessedheartbeat. Newboundedcoordinatorscope records currentfiniteplan accept/reject/integration/nexteligiblework; F3bindingR2-11c/11d requiresnamedHUMANAbdulrahmanreviewallocator/resendbeforemerge afterexactpreparedQA/CI/dedupnewowneremail only; C2newheadseparateQArequiredandthreefirstrepairdefectsheld. Source/rootsettingsinheritedunavailable, notfreshconfiguration. Includedonly/lower7/QAroom/sweepOFF/synthetic/A-casePending/providerdeviceF5humanholdsanddedupremain. PriorOfficecloseouteventrejectedINVALID_EVENTRequired; authoritativeownsharedsurrenderpositivelyrecorded, correctofficehistoryonlyafterthisnewadmission. Deterministicbranchfromcurrentmainonlyafterwinningreservation. Deterministicrecordedbranchpositivelycreatedfrom15b afterwinningreservation, no nativeexecutorlaunchneeded for same continuous/root admission. Exact same continuous/root withpersistenttoolsstateandknownnativechildren retained afterownpositivecleancloseout/preflight/reservation/branch; selfsettingsunavailable/inherited. This bind resumesengineeringundernewwinningtokenonly, noindependentdispatcher/processcreated."
+    },
+    {
+      "id": "rami-w8c3-mx3nm2i0",
+      "ownerToken": "rami-w8c3-mx3nm2i0",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "W8-C3",
+      "branch": "cx4/W8-C3-real-sandbox-api",
+      "employeeId": "web",
+      "task": "Existing W4/W8 opt-in local fake/test real API, identity/card binding and backend-isolated durable state",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto10-mx3m6jwv",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "packages/contracts/CHANGELOG.md",
+        "packages/i18n/src/",
+        "packages/i18n/test/",
+        "apps/web/src/",
+        "apps/web/test/",
+        "apps/api/test/web-client.test.ts",
+        "docs/delivery/handoffs/W8-C3.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T19:21:27.299Z",
+      "evidence": "P1launch/P0auth-namespace-recovery prerequisite fromapprovedW4W8 afteracceptedL3/O3/O4/O5/F2/C2, actualmainfa47pushCI46490474299pass314API7TODO/contracts175/web62. CanonicalRamiownC2epoch2sourceandreviewsclosed/acceptedmergefa47, no activewriterduplicate. ObservedApiProviderfixed/api/sandbox, fixturem1/pm_fake_visa/lowercasefixturecustomer-makerroles/oneglobalIndexedDBDB areunusableasrealAPIbinding; production-disabledshellandfixtureendpointguardsmuststay. Matchingnewweb-client.test.ts boundeddelegationinCX1/CX4alreadyconcretelypublishedinPR42head571ababec46879f2fccf7729c8d6ea5399da043f/sourcec0251f12beforelaunch; no APIimplementation/helper/config/CORS/seed/migration/otherAPITest/root/deps/mobile edits, Kareemcontracts.test.ts excluded. Opt-inlocaldevelopmentonly validatedloopback/approvedlocalpath/test-sandboxhealth, no arbitraryexternalcredentialtarget/proxy orsilentfixturefallback. ConfiguredrealUUIDmarket, realpersonas/session/Me/ownedmakercapabilitywithoutinventedservergrants, actualopaqueproviderfakereturnedcard nofixturecard substitution. Backend+market isolated stable session/IndexedDB/pending/receipts/BroadcastChannel whilekeepingactualperson/R3R4consent/claim/revision/reload/denialbarriers; existingIndexedDBdatabaseNameoptionavailable, don'tnamespacebymutablebuild/token. Compatibletypedadditions+changelogonlyfromactualexistingAPIexamples, keepStatement/current175exports. NewactualownedPGHTTPwebclienttestusesexistingfreshWorldlistener+realtransport/auth/market/setup/checkout/stagedmakerbeforeF3, no dependenceonunacceptedF3/F4/O6/L6/noautomaticchargeconfirm/fakecontrols. ActualChromiumcontrollerfixturesandIndexedDBsupplementalnotlivebrowser-toPG;fullW6journeys/A-casesremainblocked. LocalPGrefusednoassertionsuntilfreshrealPG16CI/newwiretest/fullretained175contracts62web/ownedoverlap andseparateexactcurrentfunctional/securityQA. Originalactuallyappliedgpt6.2sol/xhighinherited/runtimeconfirmationunavailable, supportedonce-onlyfollowupafterreservedbranch; includedonly/lower7/reviewroom/unknownheld. No externalproviderkeys/calls/realdata-money/grants/destruction/prodchange/sweep/purchases."
     }
   ],
   "releases": [
@@ -3599,6 +3629,14 @@
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "cx4/W1-F2-statement-contract",
       "status": "released"
+    },
+    "W8-C3": {
+      "epoch": 1,
+      "reservationId": "rami-w8c3-mx3nm2i0",
+      "ownerToken": "rami-w8c3-mx3nm2i0",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-C3-real-sandbox-api",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
