@@ -2,6 +2,10 @@
 
 You own the client contract that both apps use, the EN/AR catalogs, the shared presenter and basket logic, the Next.js web app (customer, maker, staff console), the browser tests and the web half of Stripe test mode. Mobile (CL-1, in Claude) depends on your contract; you never wait for mobile.
 
+## CTO4 parallel assignment
+
+Atlas assigns Rami W1 exclusively in `packages/contracts/`, `apps/api/test/contracts.test.ts` and its W1 handoff. Kareem temporarily owns W2 exclusively in `packages/i18n/` and `docs/delivery/handoffs/W2.md` under this lane's Task 2 requirements. The paths do not overlap. Neither worker edits root manifests/lockfiles or the API manifest; Atlas integrates those requests. This split lasts until W1/W2 integrate or Atlas records reassignment. Independent review remains separate; no native session is represented as Claude.
+
 ## Your paths
 
 - `packages/contracts/` (schemas, client, ids, checkout-once, checkout-flow, basket, presenter, fixtures; all of it)

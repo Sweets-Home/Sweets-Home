@@ -15,17 +15,22 @@
 
 Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-ready-pickup.md`, **P02** is `docs/superpowers/plans/2026-11-19-02-mobile-web-clients-slice.md`. "+" lists the binding R2/R3/R4 tickets inside that task.
 
-## Current CTO dispatch state
+## Current CTO4 delivery wave
 
-| Employee | Assignment | Observed state |
+This is a repository checkpoint, not a live-process inventory; use the shared admission record and observed native events for liveness. Atlas remains the sole coordinator. The finite plan continues while included execution and eligible safe work remain.
+
+| Employee | Assignment | Observed checkpoint |
 |---|---|---|
-| Atlas | CTO intake, sequencing and integration; CTO2 queue checkpoint | CTO1 is integrated. The coordinator owns this checkpoint after releasing Zain's temporary documentation assignment; there is one board writer |
-| Zain | L2 platform kernel | Integrated through PR #8 after independent QA and actual PostgreSQL 16 evidence; no active implementation session claimed here |
-| Kareem | O1 domain primitives, temporary CX-2 assignment | Integrated through PR #9 after independent QA and combined CI; available for another explicitly scoped ticket |
-| Lina | Independent PR review | Accepted CTO1/L2/O1 exact revisions; CTO2 requires its own independent verdict |
-| Maya | F1 provider port and deterministic fake | Automatically assigned after O1 merged. Reserved branch `cx3/F1-provider-fake` from `85295e7968a259d15d7b498d4e391e4a23920d5a`; reported native session `/root/maya_f1`, HQ run `atlas-f1-85295e7` |
+| Atlas | CTO4 continuous delivery, reviewed recovery and integration | Actual foreground coordinator `/root`, owner `atlas-continuation-mx323jv1`; one shared gate for foreground and both continuation paths |
+| Omar | O1D shared basket digest | Integrated through PR #12 after independent exact-head/base QA and both CI runs; 60 domain tests |
+| Rami | W1 shared contracts/client/recovery | PR #14 remains blocked after independent material-binding and same-maker outcome findings on repaired head `6c44a962`; a new admitted repair uses epoch 2. Earlier 52 passing tests do not resolve these findings |
+| Kareem | W2 English/Arabic package under recorded CX-4 split | Integrated PR #16 at `42c26906`; independent Omar review, 30 tests and independent exact currency/date/bidi probes; Arabic remains draft |
+| Lina | Q1 expectations and separate W1 QA | Q1 integrated in PR #13 after Nabil review; W1 rejected by distinct `/root/lina_w1_review`; all A01-A12 remain Pending |
+| Nabil | Independent Q2 review | Accepted O1D, Q1 and repaired R1 exact revisions; CTO4/concrete original-F1 recovery review remains separate |
+| Zain | R1 dispatch-state/publication validator | Integrated PR #15 at `3ea85af7606be9e9ce2ca4530e45ef4f3f33c5aa`, 30 regressions and both real CI runs; completed repair session surrendered |
+| Maya | Original F1 provider/fake assignment | Native execution cannot be inspected; original branch remains `85295e7`. Unknown capacity remains held. Reviewed canonical ownership recovery is pending, not an asserted termination or replacement launch |
 
-The configured GitHub-event CTO workflow completed an actual bounded dispatch: it reconciled O1's merge, atomically reserved F1, launched Maya and preserved the existing queue writer. [Dispatch evidence](https://github.com/Sweets-Home/Sweets-Home/pull/9#pullrequestreview-6106345801) is coordination evidence, not QA acceptance. The founder's later policy replaces that capacity with at most eight active engineering agents including Atlas/reviewers, subject to lower runtime limits and shared atomic admission, using only included weekly allowance and available resets with no extra purchases. F1 uses a deterministic fake only; W1/W2 are ready but unassigned. Session freshness follows real reports; these assignment rows do not claim continuously resident processes. See [CTO charter](cto.md).
+W1/W2/Q1 were independently scoped and actually launched; session completion is submitted work, not acceptance. No late result from a quarantined owner may be accepted or merged. Existing PR events remain enabled; the new hourly continuation check shares the same coordinator/capacity gate, budget and no-duplicate rule. No always-on runner or known quota balance/reset time is claimed.
 
 ## CX-1 Lead & Platform (Codex)
 
@@ -36,7 +41,8 @@ The configured GitHub-event CTO workflow completed an actual bounded dispatch: i
 | L2 Platform kernel | P01 T4 + R2-04a | L1 | Plan's kernel tests pass, including the lease-ownership test | Integrated |
 | L3 Identity, HTTP commands, market pause | P01 T5 | L2, O1, F1 | Plan's identity and command tests pass; CORS owned here | Backlog |
 | M0 QA merge delegation and Platform split | Founder decision | L0 | Exact-revision merge policy, fourth-worker scope and dependency corrections independently reviewed | Integrated |
-| L4 Integration (continuous) | — | L0 | `main` green; PRs merged in dependency order; board updated daily | Ongoing |
+| L4 Integration (continuous) | — | L0 | `main` green; PRs merged in dependency order; board updated from evidence | Ongoing |
+| R1 Dispatch state and publication validator | CTO4 recovery prerequisite | O1D | Fail-closed epoch/quarantine/owner checks, 30 meaningful tests and independent exact-revision CI/QA; PR #15. Initial recovery is original single-owner F1 only | Integrated |
 | L5 Resilience | P01 T17 + R2-17a/b | O5, F4 | Restore drill through both entrypoints makes zero external calls | Backlog |
 | L6 Sandbox runtime and scenarios | P01 T18 | O6, F7 | `npm run scenarios` writes the evidence file; day-12 demo runs from the sandbox | Backlog |
 
@@ -45,6 +51,7 @@ The configured GitHub-event CTO workflow completed an actual bounded dispatch: i
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
 | O1 Money, allocation, pricing, roles, calendar | P01 T2 | L0 | Domain tests pass ($20 → $21.20 / $16.80; DST days 23 h and 25 h) | Integrated |
+| O1D Shared recent-basket digest | Binding R3-A5 prerequisite | O1 | Canonical summed tuples and 64-hex shared digest; domain60, browser vectors, locked CI and independent review; PR #12 | Integrated |
 | O2 Maker onboarding and listings | P01 T6 | L3 | Plan's onboarding and listing tests pass | Backlog |
 | O3 Stock, reservations, discovery | P01 T7 | O2 | Last-tray reservation tests pass | Backlog |
 | O4 Checkout (gate G3) | P01 T8 + R2, R3-A1/A3/A4/A5, R4-A6/A7 | L1–L3, O1–O3, F1 | All Task 8 tests and every amendment test pass on PostgreSQL 16; lock tests repeated 20 times; contract examples handed to CX-4 | Backlog |
@@ -55,8 +62,8 @@ The configured GitHub-event CTO workflow completed an actual bounded dispatch: i
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| F0 Payment preparation | P01 T3, T10, T11 preflight | — | Dependencies and provider questions recorded; independent exact-revision review and risk classification complete | In review |
-| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | Fake-provider tests pass, fee and net coherent | In progress |
+| F0 Payment preparation | P01 T3, T10, T11 preflight | — | Dependency/preflight note merged in PR #2; historical independent/human approval evidence is not inferred | Integrated |
+| F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | Fake-provider tests pass, fee and net coherent; blocked by original unknown owner until reviewed recovery | In progress |
 | F2 Ledger, payables, statement | P01 T10 | L2, O1, O4 | Ledger tests pass, journals balanced and append-only | Backlog |
 | F3 Payment send and verified events | P01 T11 + R2-11a–e | O5, F2 | $21.20 charged once; restart and late-event tests pass | Backlog |
 | F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3 | Retry, bank-action and deadline tests pass | Backlog |
@@ -68,8 +75,8 @@ The configured GitHub-event CTO workflow completed an actual bounded dispatch: i
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| W1 Contract v0 and fixtures (gate G2) | P02 T1 (schemas, client, ids, fixtures; checkout-once per the R3/R4 amendment tables) | L0, O1 | Contract tests pass; fixtures parse and pass the consistency test; published to the other lanes in the handoff note | Ready |
-| W2 EN/AR catalogs, formatting, bidi | P02 T2 | L0 | Catalog tests pass, both languages complete | Ready |
+| W1 Contract v0 and fixtures (gate G2) | P02 T1 (schemas, client, ids, fixtures; checkout-once per the R3/R4 amendment tables) | L0, O1, O1D | PR #14 material-binding and outcome findings must be repaired, then fresh exact-revision CI/QA before G2 opens | In progress |
+| W2 EN/AR catalogs, formatting, bidi | P02 T2 | L0 | Integrated PR #16 after 30 tests, independent exact currency/date/bidi probes and required CI; Arabic remains draft | Integrated |
 | W3 Presenter, countdown, basket, checkout flow | P02 T3 | W1, W2 | Presenter and basket tests pass | Backlog |
 | W4 Web customer and maker pages | P02 T7 | W3 (fixtures), later L3 for the real API | Web tests pass against fixtures, then against the API | Backlog |
 | W5 Staff console | P02 T8 + R2-14g (client) | W4, F6 for the live data | Console tests pass | Backlog |
@@ -91,7 +98,7 @@ The configured GitHub-event CTO workflow completed an actual bounded dispatch: i
 | M2 Mobile customer journey | P02 T5 + R3/R4 mobile parts | M1, W3 | Customer tests pass against fixtures, then against the API | Backlog |
 | M3 Mobile maker journey | P02 T6 | M1, W3 | Maker tests pass | Backlog |
 | M4 Mobile Stripe test mode | P02 T10 (mobile) | M2, F5 | Mobile payment tests pass in test mode | Backlog |
-| Q1 QA expectations for A01–A12 | Roadmap §6 | — | `docs/delivery/qa/expectations.md`: one executable check per case, written from the spec before the code exists | Ready |
+| Q1 QA expectations for A01–A12 | Roadmap §6 | — | Concrete expectations integrated in PR #13 after independent source review; no case marked passed | Integrated |
 | Q2 Independent review (continuous) | — | each PR | Review notes on PRs touching stock, money or concurrency; defects filed to the owning lane | Ongoing |
 | Q3 Day-12 and day-30 rehearsals; device checklist | P02 T9 | O5, M2, M3, W4 | Evidence recorded for each case in `docs/delivery/qa/` | Backlog |
 
@@ -101,14 +108,14 @@ The configured GitHub-event CTO workflow completed an actual bounded dispatch: i
 |---|---|---|
 | CX-1 | L3 identity, commands and market pause | Waits for F1; L2/O1 are integrated. Permission-grant code retains `needs-human-signoff` and named-human-owner approval before merge |
 | CX-2 | O2 maker onboarding/listings | Waits for L3; O1 is integrated |
-| CX-3 | F1 provider port and fake | Assigned to Maya by the actual event automation. Do not launch a competing writer. F0 PR #2 remains separately in review |
-| CX-4 | W1 contract and W2 catalogs | Ready after L0/O1; neither is launched in this snapshot |
-| CX-5 | Next explicitly scoped assignment | P0 and Kareem's temporary O1 assignment are integrated; new cross-lane work needs an explicit exclusive split |
-| CL-1 | Q1 expectations, then M1 after W1 | Separately managed; no Claude session or product acceptance pass is claimed |
+| CX-3 | F1 provider port and fake | Original Maya session unknown and held; only reviewed canonical recovery may replace deliverable authority. F0 PR #2 is integrated |
+| CX-4 | W1 contract, then W3 | W1 returned for material-binding/outcome repair; W2 integrated in PR #16; W3 waits for W1 |
+| CX-5 | Next explicitly scoped assignment | P0/O1 integrated; Kareem W2 temporary split is recorded in both CX-4/CX-5 files |
+| CL-1 | M1 after W1 | Native Work Q1 integrated under the recorded CL-1 split; M1 waits for integrated W1; no Claude process/product acceptance claimed |
 
 L3 dependency correction: P01 Task 5 explicitly consumes the Task 4 kernel, Task 2 `StaffRole` and Task 3 `FakePaymentProvider`. Its payment factory, worker and sandbox import the Finance port/fake. Therefore the former L2-only dependency was insufficient; L3 requires L2/O1/F1. Do not invent a Finance shim to bypass it. F2 still requires L2/O1/O4.
 
-## Current coordination evidence
+## Historical integration evidence and later checkpoints
 
 Snapshot: actual `main` at `85295e7968a259d15d7b498d4e391e4a23920d5a`; [post-merge main CI 46343194911](https://github.com/Sweets-Home/Sweets-Home/actions/runs/46343194911) completed/success. Tree `3bedc8bb4330c32d04ecfe61102773f1f81b1229` matches independently accepted O1 head `47b8ffe6fe3fe3fb8edb3bec988a65145c45e1d9`. This documentation checkpoint claims no further application change.
 
@@ -125,7 +132,11 @@ Snapshot: actual `main` at `85295e7968a259d15d7b498d4e391e4a23920d5a`; [post-mer
 - Independent L2 QA inspected both exact-head runs `46342429588` / `46342425211` and actual [job 141596934673](https://github.com/Sweets-Home/Sweets-Home/actions/runs/46342425211/job/141596934673). The three real lease cases prove stale-owner refusal, lock retention during local writes and rollback.
 - Independent O1 QA matched all 19 regular blobs and inspected both exact-head runs `46342860700` / `46342856396`, including [job 141598302309](https://github.com/Sweets-Home/Sweets-Home/actions/runs/46342856396/job/141598302309). Seventeen original plan tests are unchanged; 29 boundary cases were added. Role identifiers and pure arithmetic execute no payment and grant no permission.
 - The executor's local PostgreSQL/sudo gap remains distinct from the real CI evidence. Historical implementation handoffs describe their preparation-time limitations; the accepted remote checks and merge evidence supply the current integration outcome.
-- F0 [PR #2](https://github.com/Sweets-Home/Sweets-Home/pull/2) remains open at `cd9df3d5d8f5e140489b241048721034ae938f99`. Independent exact-revision review/risk classification remains pending, with its existing `needs-human-signoff` label and no named human approval supplied here. This hold is not waived by F1's separate dependency readiness.
+- F0 [PR #2](https://github.com/Sweets-Home/Sweets-Home/pull/2) actually merged at `ae96a45274ad4d49a2b4c84b4bdccd2f4596fd55`. Its retained label is not proof of named human approval, and this checkpoint does not invent historical review evidence. The change was the preparation note only.
+- O1D [PR #12](https://github.com/Sweets-Home/Sweets-Home/pull/12) merged at `346164c67a2a1d62ae4ab8889d475f5cd2bb8b4c` after independent review `6109805409`, domain60 and both required CI runs `46391975699`/`46391967639`. This unblocks shared-contract imports; it passes no product case.
+- Q1 [PR #13](https://github.com/Sweets-Home/Sweets-Home/pull/13) merged at `edc43028e51a8f91fb82b59ed2a99490c6a429f9`, independently reviewed as exact head `ba870fe`, review `6109918094`, CI `46393576225`/`46393568405`. It defines expectations and passes no product case.
+- R1 [PR #15](https://github.com/Sweets-Home/Sweets-Home/pull/15) merged at `3ea85af7606be9e9ce2ca4530e45ef4f3f33c5aa`, independently accepted exact head `8c53408`, review `6110329266`, CI `46398346849`/`46398338075`. Its earlier same-branch hold was resolved with 30 regressions; generic quarantine after revision histories stays unsupported/fail-closed.
+- W2 [PR #16](https://github.com/Sweets-Home/Sweets-Home/pull/16) merged at `42c26906d95b3ef63e9b7de7592ea4b78c793a0f`, independently accepted exact head `7b77a1d2` against R1 main, review `6110377015`, CI `46398807106`/`46398796421`. Omar reproduced 30 tests, 17,220 exact currency cases and 12 bilingual market-time cases across three host timezones. Arabic remains draft and no browser/device acceptance is inferred.
 - The Atlas GitHub event automation is enabled and has actually launched the bounded F1 session above. Future runs must still use available execution tools, respect existing reservations and report missing execution honestly. No always-on runner or unrestricted account authority is claimed.
 - Automatic database sweeping remains **OFF**. A01–A12 remain **unverified**. Integrated ticket status is distinct from Verified product acceptance.
 
