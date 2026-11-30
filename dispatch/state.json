@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:52:00.461Z",
+  "updatedAt": "2026-11-30T10:55:37.318Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -141,6 +141,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:52:00.461Z",
       "evidence": "P0 server dependency; independent payments/idempotency/recovery review of submitted F1PR18 on current W1 base. Reviewer did not authorF1; requested xhigh explicitly applied via fresh executor. Scope commit baf81759f9c7645cbdc0749ea376228a7bbd953f"
+    },
+    {
+      "id": "lina-cto5-docs-mx35jkgd",
+      "ownerToken": "lina-cto5-docs-mx35jkgd",
+      "ticketId": "Q2-CTO5",
+      "employeeId": "qa",
+      "task": "Independent CTO5 current evidence and disjoint assignment documentation review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:55:37.318Z",
+      "evidence": "Bounded routine documentation-only checkpoint of observed sources/assignments, not a new recovery or permission policy; medium adequate. Separate reviewer from Atlas source."
     }
   ],
   "releases": [
