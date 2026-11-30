@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:06:35.222Z",
+  "updatedAt": "2026-11-30T17:08:36.511Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -110,6 +110,25 @@
         "docs/delivery/handoffs/O4.md"
       ],
       "evidence": "P0/P1 concrete currentPGCI failure/financialdisplay integrity. Normal same-branch epoch3 after typed source and both reviewers own cleancloseout; no quarantine or unknownhold released. Currenthead490ab985/basea678; COMMENT6116752768/6116753688. First OPSfixfailed real4request>12.5s contention because lock_timeoutperacquisition; capfullinitialSQLstatement and classifycancelasretryable503 preserving rollback/permitrelease/idempotency/freshauthority. Firstcurrencyfixpartial: intent1975 butorderdetail2308labelUSDfromGBP333; filterorder.currencyinorderView and pairedrealPGintent+list/detail+currentclientchargeStatus regression. Retainall140/137PGincluding80blocker/correctedconsent/restart/claim/recoverycases, no weakenedfailuregate/nolongertimeout/skip/root/deps/kernel/fakeprovider/sharededits. Two-strikeexplicit: this issecondcorrection for these defects; if unsuccessfulstopwithrepro/attempts/cause, no thirdblindfix. Originalappliedsol/xhighinheritedthroughknownnative/runtimeunavailable. Same authorized20paths, no actualmoney/provider/grants/destruction/production/sweep/A-caseclaim. FreshPGCIandseparateexacthead/baseQA/riskrequired. TransientGitHubreadfailedbeforelaunchingtransition; exactref4ac523a9 freshlyreobservedreserved/null and no executor invocation; no ambiguouslaunch retried. Actual supported existing-native followup invoked once; same /root/kareem_o2_catalog, originalappliedgpt-6.2-sol/xhighinherited/runtimeconfirmationunavailable."
+    },
+    {
+      "id": "nabil-cto8-finalqa-mx3iv8br",
+      "ownerToken": "nabil-cto8-finalqa-mx3iv8br",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "Q2-CTO8-reconciled",
+      "employeeId": "security",
+      "task": "Independent corrected six-file delivery checkpoint QA",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto8-mx3gwnqh",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T17:08:36.511Z",
+      "evidence": "P1 documentationaccuracy/currentfiniteplan evidence. Priorownreviewclosed, ordinary6Markdown/taskmedium originallyactuallyappliedsol/medium inheritedthroughknownnative. PR33head89c6a0ef267db50cb0646c23eb1d2fbf2df8f653/basea6783d41c54b116437ad317804197cc17f846a93,source93f1eca six100644blobs preservesallcurrentclient/PDFs. VerifyCOMMENT6116624982staleCI/nextactioncorrectionsandprior3fixedissues, explicitimmutablebb69checkpoint vs currentliveness, separateboundedC1QA6116624217/technical6116645610/mergea678/greenpostmain46467958053, firstO4repairactualPGCIfailure139of140/269pass1fail11TODO/twoQA rejections/secondcorrectionadmission/twostrikes. Currentcoorbranchscope/R1/actualrefquarantinefirst/source/history/checks/links; no implementation/human/Acaseverdict. No nested/remoteedits."
     }
   ],
   "releases": [
