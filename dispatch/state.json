@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:46:54.805Z",
+  "updatedAt": "2026-11-30T15:47:55.976Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,7 +95,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:45:13.956Z",
-      "evidence": "P0 R4-A6duplicate-purchase foundation, newcanonicaldigest+legacy/fallback boundary warrants xhigh. IndependentNabil didnotauthorOmar source13bdef36. ActualPR31head20140914/base8bae9631,3typedO1Cepoch1blobs. Require old60legacybytebehavior/new25vectors/independent canonicalSHA cases/browserVM+TextEncoderfallback,actualCI/currentR1/source/modes/head/ref. Emptydigestnotpurchaseauthority; real server/clientclaim/device/A-case remainsdownstream. Originalsupportedappliedgpt-6.2-sol/xhigh inheritedthrough existingnativefollowup, runtimeunavailable. Read-only/no remoteactions. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance."
+      "evidence": "P0 R4-A6duplicate-purchase foundation, newcanonicaldigest+legacy/fallback boundary warrants xhigh. IndependentNabil didnotauthorOmar source13bdef36. ActualPR31head20140914/base8bae9631,3typedO1Cepoch1blobs. Require old60legacybytebehavior/new25vectors/independent canonicalSHA cases/browserVM+TextEncoderfallback,actualCI/currentR1/source/modes/head/ref. Emptydigestnotpurchaseauthority; real server/clientclaim/device/A-case remainsdownstream. Originalsupportedappliedgpt-6.2-sol/xhigh inheritedthrough existingnativefollowup, runtimeunavailable. Read-only/no remoteactions. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance. Actual first invocation target is PR31 headedb3da6adfb93ee672ef3d8e4a1dc1fe5d03b4f4 / currentmain7710f3c4de4ce0f722c6eb7e62226f865f1d39d3 after accepted scope-only base refresh, exact worker blobs unchanged. No actual invocation has yet occurred and no source/acceptance rerun is claimed."
     },
     {
       "id": "zain-w1o3-qa-mx3fw04j",
@@ -113,7 +113,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:45:13.956Z",
-      "evidence": "P0/P1 bounded2file real API contract prerequisite, medium adequate. QualifiedverifiedPlatformZainindependentofRami sourcec6537530. ActualPR32head5fb29988/base8bae9631,epoch1releasedtyped2blobs; realPG16assertionexecution/API130+11TODO expectedonlyafterlogs,health/L3/11TODO unchanged, published/currentavailability/allergen/private/marketassertions meaningful. No app/schema/helper changes or mockedlocalintegrationclaim/A-case. Explicitsupportedgpt-6.2-sol/medium freshspawn, runtimeunavailable. CurrentR1/actualrepo-refquarantinefirst/provenance/head/base/CI/modes required; read-only. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance."
+      "evidence": "P0/P1 bounded2file real API contract prerequisite, medium adequate. QualifiedverifiedPlatformZainindependentofRami sourcec6537530. ActualPR32head5fb29988/base8bae9631,epoch1releasedtyped2blobs; realPG16assertionexecution/API130+11TODO expectedonlyafterlogs,health/L3/11TODO unchanged, published/currentavailability/allergen/private/marketassertions meaningful. No app/schema/helper changes or mockedlocalintegrationclaim/A-case. Explicitsupportedgpt-6.2-sol/medium freshspawn, runtimeunavailable. CurrentR1/actualrepo-refquarantinefirst/provenance/head/base/CI/modes required; read-only. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance. Actual first invocation target is PR32 heada603fe5fdf3c998fd468a10e9674250c32675c1c / currentmain7710f3c4de4ce0f722c6eb7e62226f865f1d39d3 after accepted scope-only base refresh, exact worker blobs unchanged. No actual invocation has yet occurred and no source/acceptance rerun is claimed."
     }
   ],
   "releases": [
