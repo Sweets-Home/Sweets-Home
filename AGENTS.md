@@ -1,10 +1,47 @@
 # Rules for every agent on the Online Cook Portal
 
-Codex reads this file automatically, and Claude reads it through `CLAUDE.md`. It applies to every worker and the integration coordinator. The core lanes are joined by CX-5 Platform Runtime; the current founder-authorized Work team has four workers, not a claim that every planned lane is running.
+Codex reads this file automatically, and Claude reads it through `CLAUDE.md`. It applies to every worker and the integration coordinator. The founder authorizes at most **8 active engineering agents**, including Atlas and independent reviewers, using only the existing included ChatGPT allowance and available resets. This supersedes the earlier four-worker capacity; it does not claim every planned lane is running.
 
 ## CTO and task dispatch
 
 Atlas is the company CTO and the integration coordinator, as delegated by the founder. Read `docs/delivery/cto.md` for intake, dependency-aware assignments, technical acceptance and completion handling. The CTO is a coordinating AI role, not the named human engineering owner. Independent QA and rule 6 below remain binding. CX-1's board ownership is exercised through the CTO; implementation workers request board changes through handoffs.
+
+The founder explicitly authorizes Atlas to delegate work automatically, select qualified agents, and choose supported models and reasoning levels for each task without routine confirmation. Apply the settings through the actual execution tool when starting a task; an office profile or a written assignment does not configure or launch a session. Read the live board and repository evidence before dispatch. After an observed completion, review the result, obtain independent QA as required, and assign the next eligible task. Business-policy changes and existing human-signoff requirements remain with the founders.
+
+## Founder priorities
+
+The launch goal is a tested customer-to-cook ordering and fulfillment journey, with required staff exception handling and payments in test mode.
+
+| Priority | Work |
+|---|---|
+| **P0 — Blockers** | Security, money/data integrity, failing builds, and foundation work blocking delivery |
+| **P1 — Launch essentials** | Catalog, cart, inventory reservations, test-mode checkout, cook acceptance, fulfillment, cancellations, refunds, and required staff controls |
+| **P2 — Improvements** | Dashboard enhancements, usability improvements, performance improvements, and visual polish after core journeys pass |
+| **P3 — Expansion** | OCR, advanced recommendations, premium subscriptions, and additional markets |
+
+Pick the highest-priority unblocked ticket with an available qualified owner and exclusive paths. Prerequisites and required QA belong to the work they enable; a lower-priority prerequisite can be promoted explicitly. Safety, accessibility or performance defects that prevent a required launch journey are P0/P1, not optional polish. Priority does not waive dependencies, tests or acceptance criteria. `P0` in this table is a priority class; the existing ticket named P0 is the separate sandbox-bootstrap ticket.
+
+## Engineering capacity and included-only budget
+
+- **Maximum 8 active engineering agents in total**, including the CTO/coordinators, implementers, QA/security reviewers, and nested agents doing engineering work, across foreground and automation runs. Count sessions, not office characters; a different department label does not exempt engineering work. Reserve review capacity when results are waiting. Eight is a ceiling, not a utilization target.
+- The effective limit is the lower of 8 and the actual platform/runtime limit. Queue excess tasks; do not buy capacity, open alternate accounts or launch another runner to evade limits. Reconcile active reservations and stale/unknown sessions before replacement; uncertainty is not evidence of a free slot. Do not start duplicate CTOs or ticket writers on repeated events.
+- **Shared admission is mandatory before engineering work or another agent launch.** Follow `docs/delivery/dispatch-admission.md`: atomically reserve capacity and exclusive paths in the shared GitHub state ref, counting pending launches as well as running/unknown sessions. Per-ticket branch claims alone do not enforce the total cap. Foreground, event-triggered, direct and nested engineering runs use the same gate; a losing claim or unavailable shared state leaves work queued. Only the winning owner token may invoke a reserved launch once; an ambiguous launch holds its slot without a retry. Unadmitted platform wake-ups may only perform admission preflight and then exit if blocked. This is coordinator-enforced admission, not a claim that platform-created wake-ups have a provider-enforced cap.
+- Use **only the user's existing included ChatGPT weekly allowance and any normally available included resets**. No additional purchases, purchased-credit consumption, top-ups, subscription upgrades, paid API fallback, new paid compute/services or extra CI-minute purchases are authorized. Required existing CI and independent QA are not waived to save allowance.
+- When the executor reports exhausted allowance, paid continuation, or unavailable execution, save the ticket, branch/commit, completed checks, pending work and next step. Keep unfinished work queued/blocked and continue when included execution is actually available through an active run or supported trigger. Do not repeatedly retry a quota error, invent balances/reset times, or promise an unsupported quota-reset wake-up. A budget instruction is not a billing control; do not claim provider spending settings were changed.
+
+## Per-task model and reasoning selection
+
+Choose by failure impact, complexity, uncertainty and affected systems, not employee title or urgency alone. Use an available capable model within the included allowance; routine bounded work should use the economical capable option. Atlas may escalate capability for difficult cross-system work with a recorded reason.
+
+| Reasoning | Typical work |
+|---|---|
+| **Light / low** | Simple copy, styling and straightforward documentation |
+| **Medium** | Bounded routine screens, validation and implementation following an established pattern |
+| **High** | Cross-component features, multi-step debugging and architecture with several dependencies |
+| **Extra High / xhigh** | Payments, ledger rules, permissions, duplicate checkout prevention, concurrency and risky migrations |
+| **Max** | Exceptional unresolved problems or architecture decisions; record why the additional effort is warranted |
+
+Every assignment records ticket, employee, priority and rationale, exclusive paths, dependencies, done criteria, validation, reviewer, requested model/reasoning, and the real session ID once launched. Record runtime-confirmed model/effort separately; if unavailable, say unavailable. An inherited setting must not be represented as an applied override. If the selected option is unsupported, choose a supported adequate alternative within allowance and explain it, or leave the task pending; never silently downgrade critical work. Apply the two-strike rule before repeating an unsuccessful approach. Higher reasoning never replaces tests, independent QA or named human approval.
 
 ## Read before you start a ticket
 

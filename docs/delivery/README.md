@@ -1,8 +1,8 @@
 # Delivery lanes and the current Work team
 
-The delivery blueprint has five Codex lanes (CX-1 to CX-5) and the separately managed Claude mobile/acceptance lane (CL-1). The founder currently authorizes four ChatGPT Work workers: Zain (Platform), Maya (Finance), Lina (independent review), and Kareem (additional Platform Runtime). This roster is capacity, not a claim that all lanes are active. Each implementation task owns a lane: a set of plan tasks and the folders those tasks write to. Agents never edit each other's folders. They meet in three places only: `main` (through pull requests), the client contract package (owned by CX-4), and the handoff notes in `docs/delivery/handoffs/`.
+The delivery blueprint has five Codex lanes (CX-1 to CX-5) and the separately managed Claude mobile/acceptance lane (CL-1). The founder authorizes a maximum of eight active engineering agents including Atlas and independent reviewers, subject to lower runtime limits, using only the existing included ChatGPT weekly allowance and available resets. No extra purchases or paid fallback are authorized. Capacity is not a claim that every lane is active. Each implementation task owns a lane: a set of plan tasks and the folders those tasks write to. Agents never edit each other's folders. They meet in three places only: `main` (through pull requests), the client contract package (owned by CX-4), and the handoff notes in `docs/delivery/handoffs/`.
 
-Atlas is the CTO and owns intake, priorities, development sequencing and dispatch under [the CTO charter](cto.md). The four-worker roster remains Zain, Maya, Lina and Kareem. Scoped assignments may temporarily cross lanes only when the CTO records exclusive paths in both lane files; the lane's ownership contract still applies. A task being assigned, a session ending, independent QA accepting a PR and integrated product acceptance are distinct events.
+Atlas is the CTO and automatically owns intake, P0-P3 priorities, development sequencing, qualified-agent assignment and per-task model/reasoning selection under [AGENTS.md](../../AGENTS.md) and [the CTO charter](cto.md). The eight-agent ceiling replaces the earlier four-worker capacity. Scoped assignments may temporarily cross lanes only when the CTO records exclusive paths in both lane files; the lane's ownership contract still applies. A task being assigned, a session ending, independent QA accepting a PR and integrated product acceptance are distinct events.
 
 **Independence:**
 - No Codex lane waits for Claude.
@@ -32,7 +32,7 @@ QA rule: an agent never QA-signs its own work. Lina may independently accept a r
    Do not add any Stripe key to Codex.
 3. **Fill in the board header** in `board.md`:
    - the named human engineering owner;
-   - spend cap and authorized concurrency (currently four Work workers; planned lanes are not a funded concurrency promise);
+   - keep the recorded included-only budget and eight-agent engineering ceiling consistent with AGENTS.md; planned lanes are not a concurrency promise;
    - who provides Stripe test access, and when.
 4. **Protect `main`** in GitHub:
    - pull requests only;
