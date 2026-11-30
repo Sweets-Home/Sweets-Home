@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:27:05.863Z",
+  "updatedAt": "2026-11-30T17:29:46.255Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,6 +78,83 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:26:53.980Z",
       "evidence": "Same positively continuous native/root/toolstore/tree, completed CTO8docsbranchmergedd9c5+O4merge5e3489ac and ownclean surrendercd4949fd. Freshcurrentmain5e3489 AGENTS/cto/admission and exactstatepreflight show zero coordinators; only originalF1unknown fullyheld. This is one shared workflow, no new executor/independentdispatcher and no unknown takeover. Selfsettings inherited/unavailable, neverclaimed configured. Scope records actualacceptedO4/C1/Docs8 and canonicalOmarO5/MayaF2/RamiW1O4boundedfour-existinggates aftercurrentrequiredchecks, exclusivepaths/reviewroom/lower7. No newproductpolicy, moneypermissiondestructionproduction/key/provider authority or purchases/Acasepass. Branchclaimandactualbindonlyafterwinningreservation. Deterministic currentmain coordination branch positively created once after shared reservation; no native spawn or new process. Same actual/root retained across ownclean surrender/currentpreflight/reserve/branch creation with persistenttoolstore/nativeagenttree; engineering resumes only after thiswinningbind. No second coordinator/executor created."
+    },
+    {
+      "id": "omar-o5-mx3jmegb",
+      "ownerToken": "omar-o5-mx3jmegb",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "O5",
+      "branch": "cx2/O5-maker-queue",
+      "employeeId": "orders",
+      "task": "Maker queue, accept/decline and response expiry",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto9-mx3jiqwg",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/maker-actions.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/sandbox/driver.ts",
+        "apps/api/test/maker-queue.test.ts",
+        "docs/delivery/handoffs/O5.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T17:29:46.255Z",
+      "evidence": "P1 finite approved plan work. O4 actuallyaccepted runtime6117072873/Finance6117073900 on00cee7/d9c5, merged5e3489ac exactacceptedtree; currentmain pushCI46473043211success. Canonicalqualifiedemployee verifiedprivateoffice/currentlane, no cross-lane staffing or sharedownershipchange. Canonical Omar Orders, no cross-lane staffing delegation needed. Task9 plus current kernel interfaces; actual lease.withLease for expiry, fixed established-order→reservation→stock locks, one post-wait clock on accept/decline/expiry, current market/ownership checks, version/idempotent/race/mixed-maker/maker-buffer privacy. Add order.response_expiry producer in lifecycle together with realhandler; original ordered shared lines preserved. payment.start producer belongsTask9; handler belongsF3, record transitional pending effect honestly, no fake no-op handler or real calls. Actualrisk/human gates after concrete source+QA; no activation/A-casepass. Done/validation: matching approved PlanTask/retainedfullCI/realPG16/newtargetregressions/handoff; independent reviewer Zain/Lina independently; Finance actualrisk if needed. Branch/newnative after confirmed winning admission only; actualsettingsconfirmation unavailable. Omar freshsupportedsol/xhigh planned; Maya/Rami originally appliedsol/xhigh inheritedthrough known closednatives, notnewoverride. UnknownF1 held, total5 under7 leaves2QAroom. No actualsource/executorstarted by thisreservation."
+    },
+    {
+      "id": "maya-f2-mx3jmegb",
+      "ownerToken": "maya-f2-mx3jmegb",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "F2",
+      "branch": "cx3/F2-ledger",
+      "employeeId": "finance",
+      "task": "Append-only ledger, payables and maker statement",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto9-mx3jiqwg",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/007_ledger.sql",
+        "apps/api/src/modules/ledger/",
+        "apps/api/src/routes.ts",
+        "apps/api/test/ledger.test.ts",
+        "docs/delivery/handoffs/F2.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T17:29:46.255Z",
+      "evidence": "P1 finite approved plan work. O4 actuallyaccepted runtime6117072873/Finance6117073900 on00cee7/d9c5, merged5e3489ac exactacceptedtree; currentmain pushCI46473043211success. Canonicalqualifiedemployee verifiedprivateoffice/currentlane, no cross-lane staffing or sharedownershipchange. Canonical Maya Finance after own O4review closes, distinct from old unknownF1 which remainsheld. Task10 appendonlyjournals/payables/statement, amount safeinteger/zero-sum per currency and DBdeferredbalance/append-only defenses. Event-key concurrent exact replay and mismatched payload failure, ownership privacy, earned/reverse exactonce,48h eligibility, currency-specific balances no mixing USD/GBP. No payment/provider/OPS/orders writes; only additive routes.ts registration. Actualrisk/human gate after concrete source+QA, no real payouts/keys/grants/production/sweep/A-cases. Done/validation: matching approved PlanTask/retainedfullCI/realPG16/newtargetregressions/handoff; independent reviewer Independent Lina/Zain, author never accepts. Branch/newnative after confirmed winning admission only; actualsettingsconfirmation unavailable. Omar freshsupportedsol/xhigh planned; Maya/Rami originally appliedsol/xhigh inheritedthrough known closednatives, notnewoverride. UnknownF1 held, total5 under7 leaves2QAroom. No actualsource/executorstarted by thisreservation."
+    },
+    {
+      "id": "rami-w1o4-mx3jmegb",
+      "ownerToken": "rami-w1o4-mx3jmegb",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "W1-O4",
+      "branch": "cx4/W1-O4-checkout-contract",
+      "employeeId": "web",
+      "task": "Promote four existing O4 real API contract gates",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto9-mx3jiqwg",
+      "exclusiveWritePaths": [
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1-O4.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T17:29:46.255Z",
+      "evidence": "P0/P1 inherited checkout prerequisite finite approved plan work. O4 actuallyaccepted runtime6117072873/Finance6117073900 on00cee7/d9c5, merged5e3489ac exactacceptedtree; currentmain pushCI46473043211success. Canonicalqualifiedemployee verifiedprivateoffice/currentlane, no cross-lane staffing or sharedownershipchange. Canonical Rami, promote exactly four existing O4 TODOs using actual ownedPGroutes/current schemas: setup/preview/processinglookup/complete/rejected/recent; lostreply exactlyoneorder/reservation; equivalentpreview/sameintent changedcard; independentdeviceclaimedBy/materialconflict/deliberaterepeat. Preserve3existing realhealth/L3/discovery tests and7otherTODOs byte-identical. No APIimplementation/source/contracts edit under initialboundedtwo-path assignment; if schema mismatch request canonical separate W8contractfix rather than weaken parse. Priorityinherits readycheckoutcross-clientfoundation. No wholeW8/liveUI/device/A-cases inference. Done/validation: matching approved PlanTask/retainedfullCI/realPG16/newtargetregressions/handoff; independent reviewer Separate Lina/Kareem scoped test-only QA, no O4selfacceptance. Branch/newnative after confirmed winning admission only; actualsettingsconfirmation unavailable. Omar freshsupportedsol/xhigh planned; Maya/Rami originally appliedsol/xhigh inheritedthrough known closednatives, notnewoverride. UnknownF1 held, total5 under7 leaves2QAroom. No actualsource/executorstarted by thisreservation."
     }
   ],
   "releases": [
@@ -2788,6 +2865,30 @@
       "branch": "cx4/W8-C1-claim-binding",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "O5": {
+      "epoch": 1,
+      "reservationId": "omar-o5-mx3jmegb",
+      "ownerToken": "omar-o5-mx3jmegb",
+      "branch": "cx2/O5-maker-queue",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "F2": {
+      "epoch": 1,
+      "reservationId": "maya-f2-mx3jmegb",
+      "ownerToken": "maya-f2-mx3jmegb",
+      "branch": "cx3/F2-ledger",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "W1-O4": {
+      "epoch": 1,
+      "reservationId": "rami-w1o4-mx3jmegb",
+      "ownerToken": "rami-w1o4-mx3jmegb",
+      "branch": "cx4/W1-O4-checkout-contract",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
