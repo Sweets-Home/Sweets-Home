@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:38:03.232Z",
+  "updatedAt": "2026-11-30T15:40:26.698Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -102,29 +102,6 @@
       ],
       "requestedReasoning": "xhigh",
       "evidence": "P0 duplicate-purchase foundation: independently demonstrated republished version changes exact digest and can split claims. Qualified canonical Orders Omar verified actual HQ employeeorders. Scope recorded7a15b872 BEFORElaunch; no newproductpolicy, preserve all legacyhash outputs/domain60, pure browser/native stablemaker/listing/summedquantity helper only, no purchase authority or API/client/root edits. Existing O3 accepted6115013431/merged8bae9631/mainCI46450581740 passed. Required meaningful normalization/cross-version/distinction/overflow/UTF8/browser vectors, TC/CI/separateQA. Explicit supported gpt-6.2-sol/xhigh to be applied on actual new spawn, runtime values unavailable. Actual supported spawn returned /root/omar_o1c_digest once with explicitly applied gpt-6.2-sol/xhigh; runtime confirmation unavailable."
-    },
-    {
-      "repository": "Sweets-Home/Sweets-Home",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_l3_contracts",
-      "parentReservationId": "atlas-cto7-mx3f7xbr",
-      "requestedModel": "gpt-6.2-sol",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T15:35:48.856Z",
-      "id": "rami-w1o3-mx3fjvy8",
-      "ownerToken": "rami-w1o3-mx3fjvy8",
-      "ticketId": "W1-O3",
-      "employeeId": "web",
-      "branch": "cx4/W1-O3-discovery-contract",
-      "task": "Promote existing real public listing/discovery API contract gate",
-      "exclusiveWritePaths": [
-        "apps/api/test/contracts.test.ts",
-        "docs/delivery/handoffs/W1-O3.md"
-      ],
-      "requestedReasoning": "medium",
-      "evidence": "P0/P1 real client prerequisite, bounded2file promotion warrants medium. Canonical CX4Rami verified actual HQ web, earlier source/preflight scopes surrendered. Scope recorded7a15b872 beforeexecution; O3 actual8bae9631/mainCIgreen. Promote onlyexisting O2/O3TODO using ownedfreshWorld/realroutes/PublicListing+Discovery/currentavailability/allergens/private-safe flags; health/L3 and11remainingTODO byte-identical. No schema/app/helper/seed/root edits. RealPG16CI/separateQA, no A-case claim. Original actually applied gpt-6.2-sol/medium inherited through existing native followup, runtime confirmation unavailable. Actual existing native followup returned once; originally applied gpt-6.2-sol/medium inherited, runtime-confirmed values unavailable."
     },
     {
       "repository": "Sweets-Home/Sweets-Home",
@@ -2092,6 +2069,39 @@
       "releasedAt": "2026-11-30T15:27:42.258Z",
       "releaseReason": "Own native exact-head ACCEPTED FINAL_ANSWER and explicit clean surrender.",
       "releaseEvidence": "O3PR29head1ad67d27/base240c09e2,tenexactsource7b42blobs/3insertion-onlysharedfiles,7independentprobes and bothrealPG16CI inventory11/discovery4/API129+12TODO/fullretainedchecks pass. Atlas recorded separateCOMMENT before expected-head merge; no productA-case/device/providerpass. OriginalparentCTO6cleanlyclosed; currentsoleCTO7records this own childterminal only."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_l3_contracts",
+      "parentReservationId": "atlas-cto7-mx3f7xbr",
+      "requestedModel": "gpt-6.2-sol",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T15:35:48.856Z",
+      "id": "rami-w1o3-mx3fjvy8",
+      "ownerToken": "rami-w1o3-mx3fjvy8",
+      "ticketId": "W1-O3",
+      "employeeId": "web",
+      "branch": "cx4/W1-O3-discovery-contract",
+      "task": "Promote existing real public listing/discovery API contract gate",
+      "exclusiveWritePaths": [
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1-O3.md"
+      ],
+      "requestedReasoning": "medium",
+      "evidence": "P0/P1 real client prerequisite, bounded2file promotion warrants medium. Canonical CX4Rami verified actual HQ web, earlier source/preflight scopes surrendered. Scope recorded7a15b872 beforeexecution; O3 actual8bae9631/mainCIgreen. Promote onlyexisting O2/O3TODO using ownedfreshWorld/realroutes/PublicListing+Discovery/currentavailability/allergens/private-safe flags; health/L3 and11remainingTODO byte-identical. No schema/app/helper/seed/root edits. RealPG16CI/separateQA, no A-case claim. Original actually applied gpt-6.2-sol/medium inherited through existing native followup, runtime confirmation unavailable. Actual existing native followup returned once; originally applied gpt-6.2-sol/medium inherited, runtime-confirmed values unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T15:40:26.698Z",
+      "releaseReason": "Own native source FINAL_ANSWER and explicit clean engineering surrender.",
+      "releaseEvidence": "Sourcec653753031f7102dd0dfac80eed4e887debe5dd9,parent e7d63ce5,twoauthorizedfiles. Singlepubliclisting/discoveryTODO promoted, health/L3/11otherTODO byte-identical/inorder. Realroute availability1to0 afterreservation,pinned unpublishedversion/allergen/privacy/market checks. API/contractsTC/client15/kernel6/foundation15 pass. ActualownedPGsetupECONNREFUSED beforeassertions, realPGCI and separatecurrent-headQA pending. No A-caseclaim.",
+      "submission": {
+        "sessionId": "/root/rami_l3_contracts",
+        "sourceCommit": "c653753031f7102dd0dfac80eed4e887debe5dd9",
+        "observedAt": "2026-11-30T15:40:26.698Z",
+        "branch": "cx4/W1-O3-discovery-contract"
+      }
     }
   ],
   "ticketOwners": {
@@ -2205,7 +2215,7 @@
       "ownerToken": "rami-w1o3-mx3fjvy8",
       "branch": "cx4/W1-O3-discovery-contract",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
