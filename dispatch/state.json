@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:30:41.143Z",
+  "updatedAt": "2026-11-30T14:33:27.903Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -79,33 +79,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T14:08:46.363Z",
       "evidence": "Same positively observed native /root in workspacebc43ddceb4a9, old owner atlas-client-wave-mx35977p explicitly surrendered at088a892 before any further engineering. New scope/coordination branch only after preflight sees no other coordinator. No new executor or independent dispatcher; settings inherited/unavailable. M1 conflict fix0b7d73de/299tests is published and draft/device-held; current CI and separate QA pending. Current main b6ddc4ae includes outside19/23/25 and separately human-approvedL3. Reconcile real evidence, never infer A-cases or human signoff from merges; oldF1unknown held. Reserve lower7 actual capacity, includedonly, no purchases/keys/sweeping. Deterministic coordinator branch was positively created once from current main; mark launching before binding the existing native foreground. Native collaboration tree and continuous tool/store context positively prove this same /root; binds the existing admitted foreground run, not a new executor or second dispatcher."
-    },
-    {
-      "id": "kareem-o2-mx3cpjj4",
-      "ticketId": "O2",
-      "branch": "cx2/O2-catalog",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "task": "P01Task6 maker onboarding, exact guidance acknowledgment, readiness and append-only versioned listings",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/004_catalog.sql",
-        "apps/api/src/modules/catalog/",
-        "apps/api/test/catalog.test.ts",
-        "apps/api/src/routes.ts",
-        "apps/api/src/sandbox/seed.ts",
-        "docs/delivery/handoffs/O2.md"
-      ],
-      "requestedReasoning": "xhigh",
-      "evidence": "P1 customer/cook launch foundation; integratedL3 prerequisite. Qualified Kareem temporaryCX2 split recorded BEFORElaunch in bothCX2/CX5 trusted scope36375319. Currentmainb6ddc4ae/sourcebasef5d636 exact245regularblobs/modes, compiledPDFonlyomittedlocally. Authorization/privatepickup/guideversion/concurrentimmutablelisting boundaries warrant xhigh; no Max. Appendonlyroutes/seed, no otherAPI/root/contracts/payment edits. Done/validation:Task6 catalog+privacy/ownership/idempotency/concurrency tests,realPG16CI/foundation/R4/overlap,hand-off,separateNabil/Lina review; actualrisk rule6 retained. Actual supported spawn returned /root/kareem_o2_catalog once with explicitly applied gpt-6.2-sol/xhigh; runtime confirmed settings unavailable.",
-      "ownerToken": "kareem-o2-mx3cpjj4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/kareem_o2_catalog",
-      "parentReservationId": "atlas-cto6-mx3ceibk",
-      "requestedModel": "gpt-6.2-sol",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:19:00.890Z"
     }
   ],
   "releases": [
@@ -1764,6 +1737,43 @@
       "releasedAt": "2026-11-30T14:30:41.143Z",
       "releaseReason": "Own exact-head acceptance FINAL_ANSWER and clean read-only surrender.",
       "releaseEvidence": "PR26headb4eb6e18/baseb6ddc4ae,2exactsourceblobs,health+12TODO byte-identical; bothrealPG16/PostGISCI prove L3 test executed/API90pass12TODO vsbase89/13. R1/source/provenance/TC/client1/kernel6/foundation15 checks pass; no A01 outcome."
+    },
+    {
+      "id": "kareem-o2-mx3cpjj4",
+      "ticketId": "O2",
+      "branch": "cx2/O2-catalog",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "P01Task6 maker onboarding, exact guidance acknowledgment, readiness and append-only versioned listings",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/004_catalog.sql",
+        "apps/api/src/modules/catalog/",
+        "apps/api/test/catalog.test.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/sandbox/seed.ts",
+        "docs/delivery/handoffs/O2.md"
+      ],
+      "requestedReasoning": "xhigh",
+      "evidence": "P1 customer/cook launch foundation; integratedL3 prerequisite. Qualified Kareem temporaryCX2 split recorded BEFORElaunch in bothCX2/CX5 trusted scope36375319. Currentmainb6ddc4ae/sourcebasef5d636 exact245regularblobs/modes, compiledPDFonlyomittedlocally. Authorization/privatepickup/guideversion/concurrentimmutablelisting boundaries warrant xhigh; no Max. Appendonlyroutes/seed, no otherAPI/root/contracts/payment edits. Done/validation:Task6 catalog+privacy/ownership/idempotency/concurrency tests,realPG16CI/foundation/R4/overlap,hand-off,separateNabil/Lina review; actualrisk rule6 retained. Actual supported spawn returned /root/kareem_o2_catalog once with explicitly applied gpt-6.2-sol/xhigh; runtime confirmed settings unavailable.",
+      "ownerToken": "kareem-o2-mx3cpjj4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/kareem_o2_catalog",
+      "parentReservationId": "atlas-cto6-mx3ceibk",
+      "requestedModel": "gpt-6.2-sol",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T14:19:00.890Z",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T14:33:27.903Z",
+      "releaseReason": "Own immutable source FINAL_ANSWER and explicit clean surrender of O2 write paths.",
+      "releaseEvidence": "Source8cf17ec6,10authorizedpaths inclbyte-preserving append-onlyroutes/seed; resumabledrafts/privatepickup/exactownerguidance digest/readiness/immutableversions. API TC/catalogunit3/foundation15/kernel6/diff pass. LocalPG bootstrap lacks sudo andrealsetupECONNREFUSED; requiredactualPG16catalog/overlap/current-headQA pending. Digestwire change documented, no appmanifests/roots/schemas/providers/grants/production effects claimed.",
+      "submission": {
+        "sessionId": "/root/kareem_o2_catalog",
+        "sourceCommit": "8cf17ec6b90e447c177ac9536bd7c5ec1ad2c338",
+        "observedAt": "2026-11-30T14:33:27.903Z",
+        "branch": "cx2/O2-catalog"
+      }
     }
   ],
   "ticketOwners": {
@@ -1845,7 +1855,7 @@
       "ownerToken": "kareem-o2-mx3cpjj4",
       "branch": "cx2/O2-catalog",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W1-L3": {
       "epoch": 1,
