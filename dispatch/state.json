@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T09:30:51.456Z",
+  "updatedAt": "2026-11-30T09:33:40.998Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -51,13 +51,15 @@
         "docs/delivery/agents/CX-5-platform-runtime.md",
         "docs/delivery/agents/CL-1-mobile-qa.md",
         "package.json",
-        "package-lock.json"
+        "package-lock.json",
+        "docs/delivery/dispatch-admission.md",
+        "docs/delivery/merge-policy.md"
       ],
       "requestedModel": null,
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:19:10.670Z",
+      "observedAt": "2026-11-30T09:33:40.998Z",
       "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher."
     },
     {
@@ -80,29 +82,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T09:25:06.380Z",
       "evidence": "P1 launch dependency, ready after integrated L0/O1. Critical shared purchase/recovery contracts require extra-high reasoning; no live provider or permission changes."
-    },
-    {
-      "id": "o1d-mx32cn9w-orders",
-      "ownerToken": "o1d-mx32cn9w-orders",
-      "ticketId": "O1D",
-      "employeeId": "orders",
-      "task": "O1D shared basketDigest amendment prerequisite",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/omar_o1d",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [
-        "packages/domain/src/fingerprint.ts",
-        "packages/domain/test/digest.test.ts",
-        "packages/domain/package.json",
-        "docs/delivery/handoffs/O1D.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:29:35.570Z",
-      "evidence": "P0 dependency repair for binding R3-A5; shared canonical digest blocks W1 and later checkout."
     },
     {
       "id": "q1-mx32cn9w-qa",
@@ -153,15 +132,15 @@
       "employeeId": "security",
       "task": "Independent Q2 review of O1D and CTO4 recovery/continuation",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_q2",
       "parentReservationId": "atlas-continuation-mx323jv1",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:30:48.564Z",
+      "observedAt": "2026-11-30T09:33:40.998Z",
       "evidence": "Independent read-only review required before integration; includes code and coordinator recovery policy. Counts toward engineering ceiling despite assurance department."
     }
   ],
@@ -262,6 +241,32 @@
       "releasedAt": "2026-11-30T03:13:00.267Z",
       "releaseReason": "Clean policy-editor surrender: PR11 merged; accepted tree, office profile and saved automation verified. No further engineering work in this run after surrender.",
       "releaseEvidence": "https://github.com/Sweets-Home/Sweets-Home/pull/11"
+    },
+    {
+      "id": "o1d-mx32cn9w-orders",
+      "ownerToken": "o1d-mx32cn9w-orders",
+      "ticketId": "O1D",
+      "employeeId": "orders",
+      "task": "O1D shared basketDigest amendment prerequisite",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/omar_o1d",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/domain/src/fingerprint.ts",
+        "packages/domain/test/digest.test.ts",
+        "packages/domain/package.json",
+        "docs/delivery/handoffs/O1D.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:29:35.570Z",
+      "evidence": "P0 dependency repair for binding R3-A5; shared canonical digest blocks W1 and later checkout.",
+      "releasedAt": "2026-11-30T09:33:40.998Z",
+      "releaseReason": "Observed FINAL_ANSWER after local commit cd87312e42f16cac9ef733a4473f75396f59a7e6 and explicit clean surrender; source awaits independent remote QA.",
+      "releaseEvidence": "O1D local commit and handoff; no product acceptance."
     }
   ]
 }
