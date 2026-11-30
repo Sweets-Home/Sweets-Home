@@ -1,11 +1,11 @@
-import { basketDigest } from '@sah/domain';
+import { basketContentsDigest, basketDigest } from '@sah/domain';
 import { ApiError, type ApiClient, type CheckoutRequest } from './client';
-import { matchesClaim, matchesCheckoutResult, matchesResultIdentity, sameRevision } from './checkout-binding';
+import { matchesCheckoutResult, matchesResultIdentity, readBoundPurchaseConflict, sameRevision } from './checkout-binding';
 import {
   requireCurrentCart, type CheckoutStoreTransaction, type PendingCheckout, type PendingCheckoutStore,
 } from './checkout-store';
 import { purchaseIntentId, randomId, type PurchaseDraft } from './ids';
-import { CheckoutResult, IntentBodyChanged, PurchaseInProgress, type CheckoutRevision, type Offer } from './schemas';
+import { CheckoutResult, IntentBodyChanged, type CheckoutRevision, type Offer } from './schemas';
 
 type CheckoutClient = Pick<ApiClient, 'checkout' | 'intent'>;
 type OfferTerms = Pick<Offer, 'offerId' | 'digest' | 'makerId' | 'lines'>;
@@ -67,9 +67,8 @@ async function validatedConflict(
   client: CheckoutClient, attempt: PendingCheckout, error: ApiError,
 ): Promise<{ error: ApiError; details: Record<string, unknown> } | null> {
   if (error.code === 'purchase_in_progress') {
-    const parsed = PurchaseInProgress.safeParse(error.details);
-    if (!parsed.success || !matchesClaim(attempt.body, parsed.data.purchase)) return null;
-    return { error, details: { ...error.details, ...parsed.data } };
+    const conflict = readBoundPurchaseConflict(attempt, error.details);
+    return conflict && { error, details: { ...error.details, ...conflict } };
   }
   if (error.code !== 'intent_body_changed') return null;
 
@@ -189,6 +188,7 @@ export async function submitCheckoutOnce(
   }
   const offerReferences = offers.map(({ offerId, digest }) => Object.freeze({ offerId, digest }));
   Object.freeze(offerReferences);
+  const expectedBasketContentsDigest = !revises && offers.length > 0 ? basketContentsDigest(offers) : undefined;
   const body: CheckoutRequest = {
     clientIntentId: purchaseIntentId(personId, draft, revises),
     marketId: draft.marketId,
@@ -216,6 +216,7 @@ export async function submitCheckoutOnce(
     const attempt: PendingCheckout = Object.freeze({
       key: newKey(), startedAt: new Date().toISOString(), draft,
       body: Object.freeze({ ...body, ...(!revises && cart.repeatOf && { repeatOf: cart.repeatOf }) }),
+      ...(expectedBasketContentsDigest !== undefined && { expectedBasketContentsDigest }),
     });
     await tx.putPending(attempt);
     return { kind: 'new', attempt } as const;

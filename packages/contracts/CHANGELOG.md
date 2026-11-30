@@ -1,5 +1,11 @@
 # Contracts changelog
 
+## Unreleased · W8-C1 cross-version checkout claims
+
+- Purchase views can include the optional 64-character lowercase hexadecimal `basketContentsDigest`. It represents the same maker, listing and quantities across listing versions. The cross-version allergen fixture pairs an earlier purchase with the current reviewed offer.
+- The web and mobile basket flows save the expected logical digest from reviewed offers alongside the pending request. The POST body, idempotency key and version-based `basketDigest` keep their current format. Existing stored attempts without the new field keep their exact-version claim checks.
+- A typed `purchase_in_progress` conflict can show a different version of the same basket after matching the reviewed contents and validating the earlier purchase. Fresh consent still controls deliberate repeats. Successful receipts, claimed successes, revision binding and other checkout errors keep their existing identity checks.
+
 ## 0.0.0 · 2026-11-30
 
 - Published typed response schemas and the shared HTTP client for sign-in, discovery, listings, customer orders, maker queue and statements, and staff operations. Client writes include an idempotency key.

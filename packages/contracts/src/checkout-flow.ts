@@ -1,6 +1,6 @@
 import { basketDigest } from '@sah/domain';
 import { ApiError, type ApiClient } from './client';
-import { matchesClaim } from './checkout-binding';
+import { readBoundPurchaseConflict } from './checkout-binding';
 import { basketToPreview, groupByMaker, priceDifferences, type PriceDifference } from './basket';
 import {
   clearCartIfVersion, matchesDraft, startRepeatPurchase, type CheckoutCart,
@@ -10,7 +10,7 @@ import {
   checkRecentDuplicate, pollCheckoutReceipt, resumePendingCheckout, revisionOf, submitCheckoutOnce, type CheckoutSubmission,
 } from './checkout-once';
 import { purchaseIntentId, type PurchaseDraft } from './ids';
-import { CheckoutResult, PurchaseInProgress, type CheckoutDifference, type CheckoutRevision, type Offer, type Preview } from './schemas';
+import { CheckoutResult, type CheckoutDifference, type CheckoutRevision, type Offer, type Preview } from './schemas';
 
 type CheckoutClient = Pick<ApiClient, 'preview' | 'recentIntents' | 'checkout' | 'intent' | 'checkoutReceipt'>;
 type ReviewClient = Pick<CheckoutClient, 'preview' | 'recentIntents'>;
@@ -103,9 +103,9 @@ export async function prepareCheckout(
     const intentId = purchaseIntentId(input.personId, input.draft);
     const saved = await tx.getResult(intentId);
     if (!saved) return { cart };
-    if ('conflict' in saved && saved.conflict.code === 'purchase_in_progress' && saved.attempt.body.clientIntentId === intentId) {
-      const parsed = PurchaseInProgress.safeParse(saved.conflict.details);
-      if (parsed.success && matchesClaim(saved.attempt.body, parsed.data.purchase)) return { cart, claim: parsed.data };
+    if ('conflict' in saved && saved.conflict.status === 409 && saved.conflict.code === 'purchase_in_progress'
+      && saved.attempt.body.clientIntentId === intentId && readBoundPurchaseConflict(saved.attempt, saved.conflict.details)) {
+      return { cart, savedClaim: saved };
     }
     return { state: 'sent' } as const;
   });
@@ -122,9 +122,12 @@ export async function prepareCheckout(
       step: 'review',
       ...terms(input, preview.offers, priceDifferences(groupByMaker(cart.lines), preview.offers)),
     });
-    if ('claim' in entry && entry.claim) {
+    if ('savedClaim' in entry && entry.savedClaim) {
+      const { attempt, conflict } = entry.savedClaim;
+      const claim = readBoundPurchaseConflict(attempt, conflict.details, reviewed.offers);
+      if (!claim) return { step: 'recover', state: 'sent' };
       return immutableSnapshot<CheckoutPrompt>({
-        ...reviewed, step: 'purchase_in_progress', earlier: entry.claim.purchase, differs: entry.claim.differs,
+        ...reviewed, step: 'purchase_in_progress', earlier: claim.purchase, differs: claim.differs,
       });
     }
     const duplicate = await checkRecentDuplicate(client, reviewed.offers, purchaseIntentId(input.personId, input.draft), cart.marketId);
@@ -302,14 +305,14 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
       } catch (error) {
         if (error instanceof ApiError && error.code === 'cart_changed') return { step: 'stale' };
         if (request === epoch && error instanceof ApiError && error.status === 409 && error.code === 'purchase_in_progress') {
-          // W1 caches this conflict only if its claimed purchase binds to the attempted basket or revision.
           const record = await store.transaction(personId, (tx) => tx.getResult(clientIntentId));
-          if (request === epoch && record && 'conflict' in record && record.conflict.code === error.code) {
-            const conflict = PurchaseInProgress.safeParse(record.conflict.details);
-            if (conflict.success) {
+          if (request === epoch && record && 'conflict' in record && record.conflict.status === 409
+            && record.conflict.code === error.code && record.attempt.body.clientIntentId === clientIntentId) {
+            const conflict = readBoundPurchaseConflict(record.attempt, record.conflict.details, prompt.offers);
+            if (conflict) {
               return publish(immutableSnapshot<CheckoutPrompt>({
                 ...prompt, ...terms({ ...input, draft }, prompt.offers, [...prompt.differences], prompt.revises),
-                step: 'purchase_in_progress', earlier: conflict.data.purchase, differs: conflict.data.differs,
+                step: 'purchase_in_progress', earlier: conflict.purchase, differs: conflict.differs,
               }));
             }
           }
