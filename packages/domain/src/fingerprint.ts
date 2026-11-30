@@ -49,6 +49,35 @@ export function basketDigest(sellers: FingerprintSeller[]): string {
   return bytesToHex(sha256(encodeCanonicalJson(JSON.stringify(rows))));
 }
 
+export interface BasketContentsSeller {
+  readonly makerId: string;
+  readonly lines: readonly { readonly listingId: string; readonly quantity: number }[];
+}
+
+/** A digest of stable basket contents across listing versions. Checkout verifies purchase identity and consent separately. */
+export function basketContentsDigest(sellers: readonly BasketContentsSeller[]): string {
+  const linesByIdentity = new Map<string, [makerId: string, listingId: string, quantity: number]>();
+
+  for (const { makerId, lines } of sellers) {
+    if (typeof makerId !== 'string' || makerId.length === 0) throw new RangeError('makerId must be nonempty');
+    for (const { listingId, quantity } of lines) {
+      if (typeof listingId !== 'string' || listingId.length === 0) throw new RangeError('listingId must be nonempty');
+      if (!Number.isSafeInteger(quantity) || quantity < 1) {
+        throw new RangeError('quantity must be a positive safe integer');
+      }
+
+      const identity = JSON.stringify([makerId, listingId]);
+      const total = (linesByIdentity.get(identity)?.[2] ?? 0) + quantity;
+      if (!Number.isSafeInteger(total)) throw new RangeError('summed quantity must be a safe integer');
+      linesByIdentity.set(identity, [makerId, listingId, total]);
+    }
+  }
+
+  const rows = Array.from(linesByIdentity.values());
+  rows.sort((a, b) => compareIds(a[0], b[0]) || compareIds(a[1], b[1]));
+  return bytesToHex(sha256(encodeCanonicalJson(JSON.stringify(rows))));
+}
+
 function compareIds(a: string, b: string): number {
   if (a === b) return 0;
   return a < b ? -1 : 1;
