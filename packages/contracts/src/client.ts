@@ -37,6 +37,7 @@ export interface CheckoutRequest {
 const errorEnvelope = z.object({ error: z.object({ code: z.string() }).passthrough() });
 const checkoutIntentId = z.string().uuid();
 type WriteOptions = { idempotencyKey?: string };
+type CheckoutAttentionOptions = { idempotencyKey: string };
 
 export function createApiClient(opts: ClientOptions) {
   const doFetch = opts.fetchImpl ?? fetch;
@@ -69,6 +70,21 @@ export function createApiClient(opts: ClientOptions) {
   }
   const q = encodeURIComponent;
   const intentPath = (clientIntentId: string) => `/v1/checkout-intents/${q(clientIntentId)}`;
+
+  async function resolveCheckoutAttention(childId: string, action: 'admit' | 'reject',
+    body: { marketId: string; reason?: string }, call: CheckoutAttentionOptions) {
+    const key = call?.idempotencyKey;
+    if (typeof key !== 'string' || key.length < 8 || key.length > 200 || key.includes(',') || key.trim() !== key) {
+      throw new ApiError(422, 'idempotency_key_required');
+    }
+    const result = await request('POST', `/v1/ops/payment-review/checkout-children/${q(childId)}/${action}`,
+      S.CheckoutAttentionResolution, body, call);
+    if (result.childId !== childId || (action === 'reject' && result.status !== 'rejected')) {
+      throw new ApiError(0, 'checkout_attention_identity_mismatch');
+    }
+    return result;
+  }
+
   return {
     health: () => request('GET', '/health', S.Health),
     personas: () => request('GET', '/v1/dev/personas', S.Personas),
@@ -108,7 +124,20 @@ export function createApiClient(opts: ClientOptions) {
     ops: {
       pause: (marketId: string, reason: string) => request('POST', `/v1/ops/markets/${q(marketId)}/pause`, S.Market, { reason }),
       resume: (marketId: string, reason: string) => request('POST', `/v1/ops/markets/${q(marketId)}/resume`, S.Market, { reason }),
-      paymentReview: (marketId: string) => request('GET', `/v1/ops/payment-review?marketId=${q(marketId)}`, S.PaymentReview),
+      paymentReview: async (marketId: string) => {
+        const inbox = await request('GET', `/v1/ops/payment-review?marketId=${q(marketId)}`, S.PaymentReview);
+        if (inbox.checkoutAttention?.some((entry) => entry.marketId !== marketId)) {
+          throw new ApiError(0, 'checkout_attention_identity_mismatch');
+        }
+        return inbox;
+      },
+      admitCheckoutAttention: (marketId: string, childId: string, call: CheckoutAttentionOptions) =>
+        resolveCheckoutAttention(childId, 'admit', { marketId }, call),
+      rejectCheckoutAttention: async (marketId: string, childId: string, reason: string, call: CheckoutAttentionOptions) => {
+        const cleaned = reason.trim();
+        if (!cleaned || cleaned.length > 500) throw new ApiError(422, 'invalid_request');
+        return resolveCheckoutAttention(childId, 'reject', { marketId, reason: cleaned }, call);
+      },
       timeline: (orderId: string) => request('GET', `/v1/ops/orders/${q(orderId)}/timeline`, S.Timeline),
       moneyTrail: (orderId: string) => request('GET', `/v1/ops/orders/${q(orderId)}/money-trail`, S.MoneyTrail),
       /** One market-local business day; the server resolves it to UTC in the market's zone (A12). */
