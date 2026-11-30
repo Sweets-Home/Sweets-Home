@@ -23,3 +23,6 @@
 - Added checkout review and placement bound to the cart identity and version, payment method and reviewed offers. Duplicate and outage choices require their own explicit actions. Recovered and claimed purchases carry separate dispositions.
 - Added functional checkout history updates and per-maker presentation of actual charges, rejection details and recovery.
 - Added a process-serialized AsyncStorage adapter at `@sah/contracts` and a browser-only transactional IndexedDB adapter at `@sah/contracts/indexeddb`. The in-memory fixture adapter detaches reads and writes from caller-owned objects.
+
+- Send again on a fully rejected basket links the earlier purchase and asks for fresh review. A remounted view can re-open verified conflicts with current terms. The controller issues immutable per-maker outcomes and preserves completed OPS recovery in history.
+- Added fail-closed durable checkout validation before replays on web and native. Contracts now use direct Zod 4.6.7 to address [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).

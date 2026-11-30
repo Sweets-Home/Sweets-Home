@@ -162,6 +162,36 @@ describe('checkout consent', () => {
     });
   });
 
+  it('reopens a saved verified purchase conflict with a fresh prompt after remount, before any repeat write', async () => {
+    const { flow, cart, store, client } = await world();
+    const conflict = fixturePurchaseInProgress();
+    client.checkout.mockRejectedValueOnce(new ApiError(409, 'purchase_in_progress', conflict));
+    const review = promptOf(await flow.prepareCheckout(), 'review');
+    const originalPrompt = promptOf(await flow.placeRequest(review), 'purchase_in_progress');
+    const reopened = createCheckoutFlow(client, store, buyer);
+    reopened.setSelection(cart, card);
+    expect(await reopened.placeRequest(originalPrompt, 'send_new_request')).toEqual({ step: 'stale' });
+    const refreshedQuote = fixturePreview();
+    refreshedQuote.offers[0].digest = 'f'.repeat(64);
+    client.preview.mockResolvedValueOnce(refreshedQuote);
+    const restored = promptOf(await reopened.prepareCheckout(), 'purchase_in_progress');
+    expect(restored).toMatchObject({ earlier: conflict.purchase, binding: { paymentMethodRef: card, offerDigests: [refreshedQuote.offers[0].digest] } });
+    expect(client.checkout).toHaveBeenCalledTimes(1);
+    expect(await reopened.placeRequest(restored)).toBe(restored);
+    reopened.setSelection(cart, 'pm_selected_after_reopen');
+    expect(await reopened.placeRequest(restored, 'send_new_request')).toEqual({ step: 'stale' });
+    expect(client.checkout).toHaveBeenCalledTimes(1);
+    client.preview.mockResolvedValueOnce(refreshedQuote);
+    const current = promptOf(await reopened.prepareCheckout(), 'purchase_in_progress');
+    const result = await reopened.placeRequest(current, 'send_new_request');
+    expect(result).toMatchObject({ step: 'result', disposition: 'own' });
+    expect(client.checkout.mock.calls[1][0]).toMatchObject({
+      repeatOf: conflict.purchase.clientIntentId,
+      paymentMethodRef: 'pm_selected_after_reopen',
+      offers: [{ digest: refreshedQuote.offers[0].digest }],
+    });
+  });
+
   it('never offers a repeat of an unbound purchase_in_progress response', async () => {
     const { flow, client } = await world();
     const conflict = fixturePurchaseInProgress();
@@ -205,19 +235,29 @@ describe('checkout consent', () => {
     expect(review.offers[0]).toMatchObject({ digest: initialDigest, totalMinor: 2120 });
   });
 
-  it('advances an all-rejected cart only after the buyer explicitly chooses Send again', async () => {
+  it('repeats an all-rejected claim only after Send again and fresh review', async () => {
     const { cart, store, flow, client } = await world();
-    client.checkout.mockImplementationOnce(async (body) => {
-      throw new ApiError(409, 'checkout_rejected', { ...answer(body), orders: [], rejected: [{ makerId: 'a', code: 'insufficient_stock' }] });
+    const earlier = {
+      ...fixtureIntent({ clientIntentId: purchaseIntentId(buyer, cart) }), orders: [],
+      rejected: [{ makerId: 'a', code: 'insufficient_stock' }],
+    };
+    client.checkout.mockImplementation(async (body) => {
+      if (body.clientIntentId === earlier.clientIntentId || body.repeatOf !== earlier.clientIntentId) {
+        throw new ApiError(409, 'checkout_rejected', body.clientIntentId === earlier.clientIntentId
+          ? earlier : { ...earlier, claimedBy: earlier.clientIntentId });
+      }
+      return answer(body);
     });
     const review = promptOf(await flow.prepareCheckout(), 'review');
     const rejected = promptOf(await flow.placeRequest(review), 'result');
     expect((await getOrCreateCart(store, buyer, market)).generation).toBe(cart.generation);
+    // The earlier whole-basket rejection is still an active matching claim.
+    client.recentIntents.mockResolvedValueOnce({ matches: [earlier], since: '', serverNow: '' });
     const again = promptOf(await flow.sendAgain(rejected), 'review');
     expect(again.binding).toMatchObject({ cartVersion: cart.version, generation: cart.generation + 1 });
     expect(client.checkout).toHaveBeenCalledTimes(1);
-    await flow.placeRequest(again);
-    expect(client.checkout.mock.calls[1][0]).not.toHaveProperty('repeatOf');
+    expect(await flow.placeRequest(again)).toMatchObject({ step: 'result', disposition: 'own' });
+    expect(client.checkout.mock.calls[1][0].repeatOf).toBe(earlier.clientIntentId);
   });
 
   it('shows every rejected maker, keeps the cart, and retries only the selected reviewed revision', async () => {
@@ -271,6 +311,21 @@ describe('checkout consent', () => {
     expect(await getOrCreateCart(store, buyer, market)).toMatchObject({
       cartId: cart.cartId, version: cart.version + 1, lines: [],
     });
+  });
+
+  it('keeps the cart when a caller mutates or copies a processing outcome', async () => {
+    const { flow, cart, store, client } = await world();
+    client.checkout.mockImplementationOnce(async (body) => ({ ...answer(body), status: 'processing', orders: [], pendingMakers: ['a'] }));
+    const review = promptOf(await flow.prepareCheckout(), 'review');
+    const issued = promptOf(await flow.placeRequest(review), 'result');
+    expect(await flow.acknowledge(issued)).toBe(false);
+    const admitted = fixtureIntent().orders[0];
+    Reflect.set(issued, 'disposition', 'own');
+    Reflect.set(issued.result, 'status', 'complete');
+    Reflect.set(issued.result.orders, '0', admitted);
+    expect(await flow.acknowledge({ ...issued, result: { ...issued.result, status: 'complete', orders: [admitted] } })).toBe(false);
+    expect(await flow.acknowledge(issued)).toBe(false);
+    expect(await getOrCreateCart(store, buyer, market)).toEqual(cart);
   });
 
   it('polls an own processing receipt to completion before acknowledging the bound cart', async () => {
@@ -331,6 +386,15 @@ describe('checkout history', () => {
       ]),
     });
     expect(presentCheckoutResult(fixtureRecoveredOffer()).makers).toEqual(expect.arrayContaining([
+      expect.objectContaining({ makerId: 'b', kind: 'rejected', offer: expect.objectContaining({ makerId: 'b' }) }),
+    ]));
+  });
+
+  it('keeps the fresh OPS recovery offer when an older needs-attention view arrives later', () => {
+    const recovered = fixtureRecoveredOffer();
+    const history = applyCheckoutResult({}, recovered);
+    expect(applyCheckoutResult(history, fixtureNeedsAttention())).toBe(history);
+    expect(presentCheckoutHistory(history, recovered.clientIntentId)?.makers).toEqual(expect.arrayContaining([
       expect.objectContaining({ makerId: 'b', kind: 'rejected', offer: expect.objectContaining({ makerId: 'b' }) }),
     ]));
   });

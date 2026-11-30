@@ -1,6 +1,5 @@
-import type {
-  CheckoutCart, PendingCheckout, PendingCheckoutStore, StoredCheckoutResult,
-} from './checkout-store';
+import type { PendingCheckoutStore } from './checkout-store';
+import { checkedCart, checkedPending, checkedReceipt, invalidCheckoutStorage } from './checkout-storage-validation';
 
 const storageName = 'sah-checkout-v1';
 const objectStoreName = 'checkout';
@@ -54,23 +53,37 @@ export function indexedDbCheckoutStore(options: IndexedDbCheckoutOptions = {}): 
       });
       // A request error can abort before the work callback finishes unwinding.
       void completed.catch(() => undefined);
-      async function read<T>(key: string[]): Promise<T | null> {
-        return (await requestResult(store.get(key)) as T | undefined) ?? null;
+      async function getCart(marketId: string) {
+        const stored: unknown = await requestResult(store.get([personId, 'cart', marketId]));
+        return stored === undefined ? null : checkedCart(marketId, stored);
       }
 
       try {
         const value = await work({
-          getCart: (marketId) => read<CheckoutCart>([personId, 'cart', marketId]),
-          putCart: async (cart) => { await requestResult(store.put(cart, [personId, 'cart', cart.marketId])); },
-          getPending: () => read<PendingCheckout>([personId, 'pending']),
+          getCart,
+          putCart: async (cart) => { await requestResult(store.put(checkedCart(cart.marketId, cart), [personId, 'cart', cart.marketId])); },
+          getPending: async () => {
+            const stored: unknown = await requestResult(store.get([personId, 'pending']));
+            if (stored === undefined) return null;
+            const attempt = checkedPending(personId, stored);
+            if (!await getCart(attempt.draft.marketId)) invalidCheckoutStorage();
+            return attempt;
+          },
           putPending: async (attempt) => {
             const key = [personId, 'pending'];
-            if (attempt) await requestResult(store.put(attempt, key));
-            else await requestResult(store.delete(key));
+            if (attempt) {
+              const checked = checkedPending(personId, attempt);
+              if (!await getCart(checked.draft.marketId)) invalidCheckoutStorage();
+              await requestResult(store.put(checked, key));
+            } else await requestResult(store.delete(key));
           },
-          getResult: (intentId) => read<StoredCheckoutResult>([personId, 'result', intentId]),
+          getResult: async (intentId) => {
+            const stored: unknown = await requestResult(store.get([personId, 'result', intentId]));
+            return stored === undefined ? null : checkedReceipt(personId, intentId, stored);
+          },
           putResult: async (receipt) => {
-            await requestResult(store.put(receipt, [personId, 'result', receipt.attempt.body.clientIntentId]));
+            const intentId = receipt.attempt.body.clientIntentId;
+            await requestResult(store.put(checkedReceipt(personId, intentId, receipt), [personId, 'result', intentId]));
           },
         });
         await completed;

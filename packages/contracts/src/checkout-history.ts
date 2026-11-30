@@ -21,6 +21,7 @@ export interface CheckoutPresentation {
 export function applyCheckoutResult(history: CheckoutHistory, result: CheckoutResult): CheckoutHistory {
   const previous = Object.hasOwn(history, result.clientIntentId) ? history[result.clientIntentId] : undefined;
   if (previous && result.status === 'processing' && previous.status !== 'processing') return history;
+  if (previous?.status === 'complete' && result.status === 'needs_attention') return history;
   return { ...history, [result.clientIntentId]: result };
 }
 

@@ -8,6 +8,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const root = fileURLToPath(new URL('..', import.meta.url));
 const vite = await createServer({
   root, configFile: false,
+  optimizeDeps: { force: true },
   server: { host: '127.0.0.1', port: 0 },
 });
 vite.middlewares.use((request, response, next) => {
@@ -122,7 +123,53 @@ try {
     window.checkoutStore = indexedDbCheckoutStore();
   });
   assert.deepEqual(await read(first), later);
-  console.log('Chromium IndexedDB passed: two real tabs, Web Locks disabled, one cart, one checkout POST, card conflict, transaction rollback, late-clear guard and reload persistence');
+  const corruption = await first.evaluate(async (draft) => {
+    const c = window.contracts;
+    const opening = indexedDB.open('sah-checkout-v1', 1);
+    const db = await new Promise((resolve, reject) => {
+      opening.onsuccess = () => resolve(opening.result);
+      opening.onerror = () => reject(opening.error);
+    });
+    let fetches = 0;
+    const client = c.createApiClient({
+      baseUrl: location.origin, getToken: () => null,
+      fetchImpl: async () => {
+        fetches++;
+        return Response.json({ error: { code: 'intent_not_found' } }, { status: 404 });
+      },
+    });
+    const valid = {
+      key: 'prior-key', startedAt: '2026-12-07T15:00:00Z',
+      draft: { cartId: draft.cartId, marketId: draft.marketId, version: draft.version, generation: draft.generation },
+      body: c.offersToCheckout([c.fixtureOffer()], draft.marketId, c.purchaseIntentId('buyer', draft), 'pm_fake_first'),
+    };
+    const circular = { ...valid };
+    circular.invalidCycle = circular;
+    const corruptions = [
+      { ...valid, body: { ...valid.body, paymentMethodRef: 42, offers: [] } },
+      circular,
+      { ...valid, body: { ...valid.body, offers: Array(11) } },
+    ];
+    const codes = [];
+    for (const value of corruptions) {
+      const tx = db.transaction('checkout', 'readwrite');
+      tx.objectStore('checkout').put(value, ['buyer', 'pending']);
+      await new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error);
+      });
+      try {
+        await c.resumePendingCheckout(client, window.checkoutStore, 'buyer');
+        codes.push('unexpected-success');
+      } catch (error) {
+        codes.push(error.code);
+      }
+    }
+    db.close();
+    return { codes, fetches };
+  }, later);
+  assert.deepEqual(corruption, { codes: Array(3).fill('checkout_storage_invalid'), fetches: 0 });
+  console.log('Chromium IndexedDB passed: two real tabs, Web Locks disabled, one cart, one checkout POST, card conflict, transaction rollback, late-clear guard, reload persistence and corrupt-replay guard');
 } finally {
   await browser?.close();
   await vite.close();

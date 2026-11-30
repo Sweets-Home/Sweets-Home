@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   asyncStorageCheckoutStore, fixtureIntent, fixtureOffer, getOrCreateCart, memoryCheckoutStore,
-  purchaseIntentId, replaceCartLines, resumePendingCheckout, submitCheckoutOnce, ApiError,
+  purchaseIntentId, replaceCartLines, resumePendingCheckout, startNewBasket, submitCheckoutOnce, ApiError,
   type CheckoutRequest, type CartLine,
 } from '../src';
 
@@ -71,10 +71,60 @@ describe('transactional checkout storage', () => {
       personId: buyer, draft, offers: [fixtureOffer()], paymentMethodRef: 'pm_fake_visa',
     }, () => 'first-key')).rejects.toMatchObject({ code: 'network_error' });
 
+    const later = await startNewBasket(store, buyer, draft);
+    expect(later.cartId).not.toBe(draft.cartId);
     const reopened = asyncStorageCheckoutStore(makeClient());
     const result = await resumePendingCheckout({ checkout, intent }, reopened, buyer);
     expect(result?.result.clientIntentId).toBe(purchaseIntentId(buyer, draft));
     expect(posts).toEqual([posts[0], posts[0]]);
+    expect(await getOrCreateCart(reopened, buyer, market)).toEqual(later);
+  });
+
+  type CorruptibleRecord = {
+    pending: { body: Record<string, unknown> };
+    carts: [string, unknown][];
+    results: [string, unknown][];
+  };
+
+  it.each([
+    ['card', (record: CorruptibleRecord) => { record.pending.body.paymentMethodRef = 123; }],
+    ['offers', (record: CorruptibleRecord) => { record.pending.body.offers = []; }],
+    ['unrelated intent', (record: CorruptibleRecord) => { record.pending.body.clientIntentId = '00000000-0000-8000-8000-000000000011'; }],
+    ['missing cart', (record: CorruptibleRecord) => { record.carts = []; }],
+    ['indexed market', (record: CorruptibleRecord) => { record.carts[0][0] = 'another-market'; }],
+    ['invalid saved result', (record: CorruptibleRecord) => { record.results = [['broken', { result: {} }]]; }],
+  ] as const)('fails closed on a corrupt persisted %s before any lookup or replay', async (_field, corrupt) => {
+    const { makeClient, disk } = persistence();
+    const store = asyncStorageCheckoutStore(makeClient());
+    const empty = await getOrCreateCart(store, buyer, market);
+    const draft = await replaceCartLines(store, buyer, empty, [line]);
+    const checkout = async () => { throw new ApiError(0, 'network_error'); };
+    const lost = { checkout, intent: checkout };
+    await expect(submitCheckoutOnce(lost, store, { personId: buyer, draft, offers: [fixtureOffer()], paymentMethodRef: 'pm_fake_visa' }))
+      .rejects.toMatchObject({ code: 'network_error' });
+    const [[key, serialized]] = disk;
+    const record = JSON.parse(serialized);
+    corrupt(record);
+    disk.set(key, JSON.stringify(record));
+    const network = vi.fn(async () => { throw new ApiError(404, 'intent_not_found'); });
+    await expect(resumePendingCheckout({ checkout: network, intent: network }, asyncStorageCheckoutStore(makeClient()), buyer))
+      .rejects.toMatchObject({ code: 'checkout_storage_invalid' });
+    expect(network).not.toHaveBeenCalled();
+    expect(disk.get(key)).toBe(JSON.stringify(record));
+  });
+
+  it('accepts a 200-line cart and rejects oversized persisted text before decoding it', async () => {
+    const { makeClient, disk } = persistence();
+    const store = asyncStorageCheckoutStore(makeClient());
+    const first = await getOrCreateCart(store, buyer, market);
+    const lines = Array.from({ length: 200 }, (_, index) => ({
+      ...line, makerId: `maker-${Math.floor(index / 20)}`, listingId: `l-${index}`, versionId: `v-${index}`,
+    }));
+    const cart = await replaceCartLines(store, buyer, first, lines);
+    expect(await getOrCreateCart(asyncStorageCheckoutStore(makeClient()), buyer, market)).toEqual(cart);
+    const [[key, text]] = disk;
+    disk.set(key, text + ' '.repeat(2 * 1024 * 1024));
+    await expect(getOrCreateCart(store, buyer, market)).rejects.toMatchObject({ code: 'checkout_storage_invalid' });
   });
 
   it('isolates in-memory fixture carts from callers mutating input and returned objects', async () => {

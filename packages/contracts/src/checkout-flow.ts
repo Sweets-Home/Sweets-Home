@@ -1,5 +1,6 @@
 import { basketDigest } from '@sah/domain';
 import { ApiError, type ApiClient } from './client';
+import { matchesClaim } from './checkout-binding';
 import { basketToPreview, groupByMaker, priceDifferences, type PriceDifference } from './basket';
 import {
   clearCartIfVersion, matchesDraft, startRepeatPurchase, type CheckoutCart,
@@ -67,8 +68,8 @@ function freezeTree<T>(value: T): T {
   return value;
 }
 
-function detachedPrompt(prompt: CheckoutPrompt): CheckoutPrompt {
-  return freezeTree(JSON.parse(JSON.stringify(prompt)) as CheckoutPrompt);
+function immutableSnapshot<T>(value: T): T {
+  return freezeTree(JSON.parse(JSON.stringify(value)) as T);
 }
 
 function terms(input: CheckoutReviewInput, offers: readonly Offer[], differences: PriceDifference[], revises?: CheckoutRevision): ReviewedTerms {
@@ -99,8 +100,14 @@ export async function prepareCheckout(
     const cart = await tx.getCart(input.draft.marketId);
     if (!matchesDraft(cart, input.draft)) return null;
     if (await tx.getPending()) return { state: 'pending' } as const;
-    if (await tx.getResult(purchaseIntentId(input.personId, input.draft))) return { state: 'sent' } as const;
-    return { cart };
+    const intentId = purchaseIntentId(input.personId, input.draft);
+    const saved = await tx.getResult(intentId);
+    if (!saved) return { cart };
+    if ('conflict' in saved && saved.conflict.code === 'purchase_in_progress' && saved.attempt.body.clientIntentId === intentId) {
+      const parsed = PurchaseInProgress.safeParse(saved.conflict.details);
+      if (parsed.success && matchesClaim(saved.attempt.body, parsed.data.purchase)) return { cart, claim: parsed.data };
+    }
+    return { state: 'sent' } as const;
   });
   if (!entry || !isSelected()) return { step: 'stale' };
   if ('state' in entry && entry.state) return { step: 'recover', state: entry.state };
@@ -111,16 +118,22 @@ export async function prepareCheckout(
     if (!await isCurrentCart(store, input) || !isSelected()) return { step: 'stale' };
     if (preview.unavailable.length) return { step: 'unavailable', code: preview.unavailable[0].code, preview };
     if (!matchesPreview(cart, preview)) return { step: 'unavailable', code: 'checkout_preview_mismatch' };
-    const reviewed = detachedPrompt({
+    const reviewed = immutableSnapshot<CheckoutPrompt>({
       step: 'review',
       ...terms(input, preview.offers, priceDifferences(groupByMaker(cart.lines), preview.offers)),
     });
+    if ('claim' in entry && entry.claim) {
+      return immutableSnapshot<CheckoutPrompt>({
+        ...reviewed, step: 'purchase_in_progress', earlier: entry.claim.purchase, differs: entry.claim.differs,
+      });
+    }
     const duplicate = await checkRecentDuplicate(client, reviewed.offers, purchaseIntentId(input.personId, input.draft), cart.marketId);
     if (!await isCurrentCart(store, input) || !isSelected()) return { step: 'stale' };
     if (duplicate.state === 'match' && duplicate.earlier.basketDigest === basketDigest([...reviewed.offers])) {
-      return detachedPrompt({ ...reviewed, step: 'duplicate', earlier: duplicate.earlier });
+      if (cart.repeatOf === duplicate.earlier.clientIntentId) return reviewed;
+      return immutableSnapshot<CheckoutPrompt>({ ...reviewed, step: 'duplicate', earlier: duplicate.earlier });
     }
-    if (duplicate.state !== 'none') return detachedPrompt({ ...reviewed, step: 'duplicate_check_unavailable' });
+    if (duplicate.state !== 'none') return immutableSnapshot<CheckoutPrompt>({ ...reviewed, step: 'duplicate_check_unavailable' });
     return reviewed;
   } catch (error) {
     if (!isSelected() || !await isCurrentCart(store, input)) return { step: 'stale' };
@@ -185,10 +198,10 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
   function resultView(submission: CheckoutSubmission, paymentMethodRef: string | undefined, current: boolean): CheckoutOutcome {
     const own = current && selected && matchesDraft(selected.draft, submission.draft)
       && selected.paymentMethodRef === paymentMethodRef;
-    const view: CheckoutOutcome = {
+    const view = immutableSnapshot<CheckoutOutcome>({
       step: 'result', result: submission.result, draft: submission.draft, alreadySent: submission.alreadySent,
       disposition: submission.disposition === 'claimed' ? 'claimed' : own ? 'own' : 'earlier',
-    };
+    });
     outcomes.set(view, { draft: { ...submission.draft }, paymentMethodRef });
     return view;
   }
@@ -254,7 +267,7 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
       const differences = wasMinor !== offer.totalMinor || changes.length
         ? [{ makerId, wasMinor, nowMinor: offer.totalMinor, changes }]
         : [];
-      return publish(detachedPrompt({ ...terms(input, [offer], differences, revises), step: 'review' }));
+      return publish(immutableSnapshot<CheckoutPrompt>({ ...terms(input, [offer], differences, revises), step: 'review' }));
     },
 
     async placeRequest(prompt, action = 'place_request') {
@@ -294,7 +307,7 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
           if (request === epoch && record && 'conflict' in record && record.conflict.code === error.code) {
             const conflict = PurchaseInProgress.safeParse(record.conflict.details);
             if (conflict.success) {
-              return publish(detachedPrompt({
+              return publish(immutableSnapshot<CheckoutPrompt>({
                 ...prompt, ...terms({ ...input, draft }, prompt.offers, [...prompt.differences], prompt.revises),
                 step: 'purchase_in_progress', earlier: conflict.data.purchase, differs: conflict.data.differs,
               }));
@@ -330,7 +343,7 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
       if (!binding) throw new ApiError(0, 'checkout_outcome_unknown');
       const result = await pollCheckoutReceipt(client, outcome.result);
       const disposition = outcome.disposition === 'own' && !stillSelected(outcome) ? 'earlier' : outcome.disposition;
-      const updated = { ...outcome, result, disposition };
+      const updated = immutableSnapshot<CheckoutOutcome>({ ...outcome, result, disposition });
       outcomes.set(updated, binding);
       return updated;
     },
@@ -343,7 +356,7 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
       const request = ++epoch;
       active = null;
       try {
-        const next = await startRepeatPurchase(store, personId, draft);
+        const next = await startRepeatPurchase(store, personId, draft, outcome.result.clientIntentId);
         if (request !== epoch) return { step: 'stale' };
         setSelection(next, input.paymentMethodRef);
         return review();
