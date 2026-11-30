@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:41:35.062Z",
+  "updatedAt": "2026-11-30T18:47:01.384Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -38,73 +38,6 @@
         "docs/delivery/handoffs/F1.md"
       ],
       "nonQuarantinedEffects": []
-    },
-    {
-      "id": "maya-f3-mx3lj62g",
-      "ownerToken": "maya-f3-mx3lj62g",
-      "repository": "Sweets-Home/Sweets-Home",
-      "ticketId": "F3",
-      "branch": "cx3/F3-payment-confirmation",
-      "employeeId": "finance",
-      "task": "Approved Task11/R2-11a-e/R3 original-identity fake/test charge, verified events and refund allocator",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_o4_finance_qa",
-      "parentReservationId": "atlas-cto9-mx3jiqwg",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/008_payments.sql",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/modules/payments/failure.ts",
-        "apps/api/src/modules/payments/fees.ts",
-        "apps/api/src/modules/payments/refunds.ts",
-        "apps/api/src/modules/payments/events.ts",
-        "apps/api/src/modules/payments/jobs.ts",
-        "apps/api/src/modules/payments/summary.ts",
-        "apps/api/src/modules/payments/routes.ts",
-        "apps/api/src/modules/orders/lifecycle.ts",
-        "apps/api/src/modules/orders/view.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/src/sandbox/driver.ts",
-        "apps/api/test/payments-confirm.test.ts",
-        "apps/api/test/payments/",
-        "docs/delivery/handoffs/F3.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:25:25.794Z",
-      "evidence": "P0 money-data integrity/P1launch prerequisite. Canonical Finance Maya own F2epoch2 typedsubmitted+surrendered and bothindependentreviewersclosed; acceptedF2merged2229e373 and O5merged08b, currentmainPG16.4CI46482765906/job142074210296success313API+7TODO. Existing mainCX3Task11 explicitlydelegates orders lifecycle/view reviewedbyOrders, matching scope recorded in bothAtlas-ownedCX2/CX3 via PR39 before concurrentedit (docsQAindependent). ApprovedP01Task11R2-11a-e/R3overrideexample. Consume payment_attempts/one-livealready006, neverrecreateDDL/alter006. Originalimmutableattempt/provider/account/environment/object/request/key, retrieveknownID; knownretentionoriginalreplay elsemetadatareconcilebeforecreate. Separatecashobligationreservation/providerrefundattempts, capturelockthenfreshsum, wrongorder/currency/uncapturedreject, exactfailedresendandidenticalamountrefundidentity. Freshafterlockclock/order→reservation→stock/atomicleasefencelocaleffects/idempotency/opjobledger/audit/outbox; actualfakeonlynewhandlers/paymentfactorysandboxonlyStripeunimplementedunchanged. PreserveF1portfake/F5proof/O4setup/F2ledger/alloldcheckoutmakercontracts/rootconfig/keys. Scope immutable; nooutsideedit. Plannednew008/paymentorchestration, existingpairedOrders2paths, insertiononlyregistrydriver, tests/handoff. No real provider/key/money/permissions/destruction/production/sweep/purchases. ActualdiffRule6independentrisk and namedhumanbeforeanyreal specialeffect, no L3/F5approvalinferred. Requestedoriginalactuallyappliedsol/xhighinheritedvianativefollowup/runtimeconfirmationunavailable. SeparatequalifiedOmarOrders andZain/Lina/NabilruntimeQA plus fullrealPG16.4CI/amendmentrestart/lateevent/refundconcurrency tests; allA01-A12Pending. Capacityunderlower7inclunknown/reviewroom. Deterministicbranchcreatedfromactual2229onlyafterwinningcapacity; isolated source/F3 baseline verified298actualmainblobs/modes excludingunchangedplansPDF, ownnodealiases/samelockhardlinks/noextracost. Pendingonce-onlyknownnativefollowup; noedituntilrunningbind. PR39ownedscopeQAidentifieddocstalecells, noengineeringpolicy/scopechangeorapprovalbypass; mainCX3existingTask11FinanceOrdersdelegationandapprovedplanremainauthority, currentimmutableF3scopeexplicitinsharedrecord. Supportedfollowupinvokedonce, currentnativeagenttreepositivelyrunningMaya; exactknownnativebound, originalsol/xhighinherited/runtimeconfirmationunavailable. BindingP01R2-11c/11d additionallyrequiresnamedHUMANengineeringownerreviewofrefundallocator/resend, evenfake-only; sourcepreparationauthorizedbutF3mergeHELDfornewconcreteAbdulrahmanapproval/needs-human-signoffafterQA/CI, no L3inference oragent-reviewonlybypass. Externalprovider networkforbidden, intendedin-processfakeportmethodtestsallowed."
-    },
-    {
-      "id": "rami-w8c2-fix-mx3lzvd3",
-      "ownerToken": "rami-w8c2-fix-mx3lzvd3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "ticketId": "W8-C2",
-      "branch": "cx4/W8-C2-checkout-ops",
-      "employeeId": "web",
-      "task": "First W8-C2 correction: selected-market receipt/order identity, denial barrier and ambiguous OPS timeout retry",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_o4_preflight",
-      "parentReservationId": "atlas-cto9-mx3jiqwg",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/",
-        "packages/contracts/test/",
-        "packages/contracts/CHANGELOG.md",
-        "packages/i18n/src/",
-        "packages/i18n/test/",
-        "apps/web/src/",
-        "apps/web/test/",
-        "apps/api/test/contracts.test.ts",
-        "docs/delivery/handoffs/W8-C2.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:37:22.382Z",
-      "evidence": "P0 launchclientrecovery/scope/idempotency correction. ActualPR40headb4d99e8091eb4620a4d8d8b698e86033fd495a33/basecurrentmain2229e373, initialsource01c8523dand bothreviewerspositivelysurrendered. Normal samebranchcorrectioncurrentepoch2 after ownsourceclosed, unchangedexclusivepaths (noactiveoverwrite/quarantine). IndependentLina6118147321/Zain6118148093CHANGESREQUIREDdespitebothPG16CI314API+7TODO/175contracts: actualcomponentparsedvalidsyntheticprobes3fail1pass demonstrate foreignmarketmaker1975chargeviaunfilteredbuyerorders; pagination401retainsoldrecovery/charge/cursorandcanlatecompletionrestore; OPS408discardsambiguoussavedrejectkey/bodybuttransport0retains. Bindsecondaryorders toauthoritativeselectedmarketreceipt/orderassociationoromitunscopedsummarieswithlegitimatein-scopelegacy/deeppagingpreserved, noinventedmarketfield/serverfilter. Denialclearsallscopeddata/cursor/controlsandfencesolderresponses; freshtrustedreadmayrestore. Retainexactkey/trimmedbodyon408andotherambiguousoutcomes, explicitsamekeyretryonly. NewTDDnegatives+retainedall175/53/core/samelockbrowser+newfreshPGCI/separatecurrentQA required. PreserveeightrealAPIbodies/sevenfutureTODOs; noAPIimplementation/roots/deps/mobile/otherhandoff scope. Firstrepair/two-strike, originalactuallyappliedsol/xhighinherited/runtimeconfirmedunavailable; synthetic/fakeonly/noexternalprovider/key/money/grants/destruction/prod/sweep/purchases/Acase. Lower7/QAroom/legacyunknownheld. Existing deterministicbranch reconciledsamePR40headb4d99e80; no newbranch/replacement or launchretry. Isolated own clean sweets-w8-c2 continuesparent01c8523d, no otherpath/base edits; waitpositiveactualrunningbind. Supportedfollowupinvokedonce, ownnativepositivelyacknowledgesexactepoch2launchrecord/R1andwaitsbeforeedits; actualknownnativematchesowner. Originalsettingsinherited/runtimeconfirmedunavailable, no duplicate launch."
     },
     {
       "id": "atlas-cto10-mx3m6jwv",
@@ -3205,6 +3138,93 @@
       "releasedAt": "2026-11-30T18:40:24.891Z",
       "releaseReason": "Normal coordinator scope completed and own concrete checkpoint merged; cease engineering until successful shared re-admission.",
       "releaseEvidence": "Own continuousnative/root CTO9 checkpoint localca28db85/remotePR39headf4d7cab1base2229 independentlyacceptedNabil6118198346afterfirstdoccorrection, bothnewCI46485227457/46485215244pass, expected-headmerged15b458a5/tree03c21ef1 source7/293unrelatedPDFpreserved. ObservedW1O4merge1c/O5merge08b/F2firstcorrectionmerge2229 acceptedrealCI/QA. BothcurrentchildsourcesF3Maya maya-f3-mx3lj62g andC2firstrepairRami rami-w8c2-fix-mx3lzvd3 retainownactivecounts/scopes/parents; legacyF1unknownuntouched. FutureF3humanallocatorresendR2-11c11dapprovalpendingconcreteresult; C2initial314CIpassedbut3UIdefectsrejected6118147321/6118148093. No A-case/device/provider/bilingual/production/purchaseclaim; rootactionsceaseuntilreadmission."
+    },
+    {
+      "id": "maya-f3-mx3lj62g",
+      "ownerToken": "maya-f3-mx3lj62g",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "F3",
+      "branch": "cx3/F3-payment-confirmation",
+      "employeeId": "finance",
+      "task": "Approved Task11/R2-11a-e/R3 original-identity fake/test charge, verified events and refund allocator",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_o4_finance_qa",
+      "parentReservationId": "atlas-cto9-mx3jiqwg",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/008_payments.sql",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/payments/failure.ts",
+        "apps/api/src/modules/payments/fees.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/modules/payments/events.ts",
+        "apps/api/src/modules/payments/jobs.ts",
+        "apps/api/src/modules/payments/summary.ts",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/sandbox/driver.ts",
+        "apps/api/test/payments-confirm.test.ts",
+        "apps/api/test/payments/",
+        "docs/delivery/handoffs/F3.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T18:25:25.794Z",
+      "evidence": "P0 money-data integrity/P1launch prerequisite. Canonical Finance Maya own F2epoch2 typedsubmitted+surrendered and bothindependentreviewersclosed; acceptedF2merged2229e373 and O5merged08b, currentmainPG16.4CI46482765906/job142074210296success313API+7TODO. Existing mainCX3Task11 explicitlydelegates orders lifecycle/view reviewedbyOrders, matching scope recorded in bothAtlas-ownedCX2/CX3 via PR39 before concurrentedit (docsQAindependent). ApprovedP01Task11R2-11a-e/R3overrideexample. Consume payment_attempts/one-livealready006, neverrecreateDDL/alter006. Originalimmutableattempt/provider/account/environment/object/request/key, retrieveknownID; knownretentionoriginalreplay elsemetadatareconcilebeforecreate. Separatecashobligationreservation/providerrefundattempts, capturelockthenfreshsum, wrongorder/currency/uncapturedreject, exactfailedresendandidenticalamountrefundidentity. Freshafterlockclock/order→reservation→stock/atomicleasefencelocaleffects/idempotency/opjobledger/audit/outbox; actualfakeonlynewhandlers/paymentfactorysandboxonlyStripeunimplementedunchanged. PreserveF1portfake/F5proof/O4setup/F2ledger/alloldcheckoutmakercontracts/rootconfig/keys. Scope immutable; nooutsideedit. Plannednew008/paymentorchestration, existingpairedOrders2paths, insertiononlyregistrydriver, tests/handoff. No real provider/key/money/permissions/destruction/production/sweep/purchases. ActualdiffRule6independentrisk and namedhumanbeforeanyreal specialeffect, no L3/F5approvalinferred. Requestedoriginalactuallyappliedsol/xhighinheritedvianativefollowup/runtimeconfirmationunavailable. SeparatequalifiedOmarOrders andZain/Lina/NabilruntimeQA plus fullrealPG16.4CI/amendmentrestart/lateevent/refundconcurrency tests; allA01-A12Pending. Capacityunderlower7inclunknown/reviewroom. Deterministicbranchcreatedfromactual2229onlyafterwinningcapacity; isolated source/F3 baseline verified298actualmainblobs/modes excludingunchangedplansPDF, ownnodealiases/samelockhardlinks/noextracost. Pendingonce-onlyknownnativefollowup; noedituntilrunningbind. PR39ownedscopeQAidentifieddocstalecells, noengineeringpolicy/scopechangeorapprovalbypass; mainCX3existingTask11FinanceOrdersdelegationandapprovedplanremainauthority, currentimmutableF3scopeexplicitinsharedrecord. Supportedfollowupinvokedonce, currentnativeagenttreepositivelyrunningMaya; exactknownnativebound, originalsol/xhighinherited/runtimeconfirmationunavailable. BindingP01R2-11c/11d additionallyrequiresnamedHUMANengineeringownerreviewofrefundallocator/resend, evenfake-only; sourcepreparationauthorizedbutF3mergeHELDfornewconcreteAbdulrahmanapproval/needs-human-signoffafterQA/CI, no L3inference oragent-reviewonlybypass. Externalprovider networkforbidden, intendedin-processfakeportmethodtestsallowed.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T18:47:01.384Z",
+      "releaseReason": "Own native final typed source, clean worktree and explicit clean engineering surrender; no QA acceptance inferred.",
+      "releaseEvidence": "Maya ownfinal b04ccf6b/parente7562473/tree9820a326,15scoped100644blobs/cleanworktree/registrydriverinsertiononly. Neworiginalidentityfake/testcharge+signedrawinbox/lease-fencedconfirmation/refund_reservationscashobligation+refundsendattempts. LocalAPItypecheck/new2protocolunits/retained27fake/bootstrap15/foundation15/kernel6/R130pass;14ownedPGcasesnotlocallyrunECONNREFUSED/rootstartupunavailable. FreshPG16CI/separateOrders/runtime/securityQA and bindingR2-11c11d namedHUMANAbdulrahmanreviewneededbeforemerge, no externalprovider/keys/Acase. OwnexplicitcleansurrenderonlyF3.",
+      "submission": {
+        "sessionId": "/root/maya_o4_finance_qa",
+        "sourceCommit": "b04ccf6b56bd38e2a5b45d28aebc7a71839f53ab",
+        "observedAt": "2026-11-30T18:47:01.384Z",
+        "branch": "cx3/F3-payment-confirmation"
+      }
+    },
+    {
+      "id": "rami-w8c2-fix-mx3lzvd3",
+      "ownerToken": "rami-w8c2-fix-mx3lzvd3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "W8-C2",
+      "branch": "cx4/W8-C2-checkout-ops",
+      "employeeId": "web",
+      "task": "First W8-C2 correction: selected-market receipt/order identity, denial barrier and ambiguous OPS timeout retry",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_o4_preflight",
+      "parentReservationId": "atlas-cto9-mx3jiqwg",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "packages/contracts/CHANGELOG.md",
+        "packages/i18n/src/",
+        "packages/i18n/test/",
+        "apps/web/src/",
+        "apps/web/test/",
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W8-C2.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T18:37:22.382Z",
+      "evidence": "P0 launchclientrecovery/scope/idempotency correction. ActualPR40headb4d99e8091eb4620a4d8d8b698e86033fd495a33/basecurrentmain2229e373, initialsource01c8523dand bothreviewerspositivelysurrendered. Normal samebranchcorrectioncurrentepoch2 after ownsourceclosed, unchangedexclusivepaths (noactiveoverwrite/quarantine). IndependentLina6118147321/Zain6118148093CHANGESREQUIREDdespitebothPG16CI314API+7TODO/175contracts: actualcomponentparsedvalidsyntheticprobes3fail1pass demonstrate foreignmarketmaker1975chargeviaunfilteredbuyerorders; pagination401retainsoldrecovery/charge/cursorandcanlatecompletionrestore; OPS408discardsambiguoussavedrejectkey/bodybuttransport0retains. Bindsecondaryorders toauthoritativeselectedmarketreceipt/orderassociationoromitunscopedsummarieswithlegitimatein-scopelegacy/deeppagingpreserved, noinventedmarketfield/serverfilter. Denialclearsallscopeddata/cursor/controlsandfencesolderresponses; freshtrustedreadmayrestore. Retainexactkey/trimmedbodyon408andotherambiguousoutcomes, explicitsamekeyretryonly. NewTDDnegatives+retainedall175/53/core/samelockbrowser+newfreshPGCI/separatecurrentQA required. PreserveeightrealAPIbodies/sevenfutureTODOs; noAPIimplementation/roots/deps/mobile/otherhandoff scope. Firstrepair/two-strike, originalactuallyappliedsol/xhighinherited/runtimeconfirmedunavailable; synthetic/fakeonly/noexternalprovider/key/money/grants/destruction/prod/sweep/purchases/Acase. Lower7/QAroom/legacyunknownheld. Existing deterministicbranch reconciledsamePR40headb4d99e80; no newbranch/replacement or launchretry. Isolated own clean sweets-w8-c2 continuesparent01c8523d, no otherpath/base edits; waitpositiveactualrunningbind. Supportedfollowupinvokedonce, ownnativepositivelyacknowledgesexactepoch2launchrecord/R1andwaitsbeforeedits; actualknownnativematchesowner. Originalsettingsinherited/runtimeconfirmedunavailable, no duplicate launch.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T18:47:01.384Z",
+      "releaseReason": "Own native final typed source, clean worktree and explicit clean engineering surrender; no QA acceptance inferred.",
+      "releaseEvidence": "Rami ownfinal firstrepair86451a34/parent01c8523d/treeba598c41,cleanworktree/all14publication100644/sixchanged. Authoritativecurrentmarketreceipt-order-session-makerassociation, current401/403denialclearsallhistory/cursorandfencesolderresponses/freshauthorizedreadrecovers, OPS408/503/0sameexactkeybodyretry/opposingactiondisabled. Sevennewbaselinefailuresreproduced;62web/175contracts/30i18n/85domain/workspaceTC/Nextbuild/foundation15/kernel6/bootstrap15/R130pass. BothactualChromiuminterceptedwireandreal2tabIndexedDBWebLocksoffpass;notlivewebAPI. LocalPGrefused/noassertions,eightrealAPIbodies/sevenTODObyteidentical,freshPGCI/currentpairindependentQArequired. Ownexplicitcleansurrenderonlyepoch2; no A-case/providerkey/prod/sweepclaim.",
+      "submission": {
+        "sessionId": "/root/rami_o4_preflight",
+        "sourceCommit": "86451a34f49987e934684b31d15f022d1d91e01b",
+        "observedAt": "2026-11-30T18:47:01.384Z",
+        "branch": "cx4/W8-C2-checkout-ops"
+      }
     }
   ],
   "ticketOwners": {
@@ -3366,7 +3386,7 @@
       "ownerToken": "rami-w8c2-fix-mx3lzvd3",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "cx4/W8-C2-checkout-ops",
-      "status": "active"
+      "status": "released"
     },
     "F3": {
       "epoch": 1,
@@ -3374,7 +3394,7 @@
       "ownerToken": "maya-f3-mx3lj62g",
       "branch": "cx3/F3-payment-confirmation",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
