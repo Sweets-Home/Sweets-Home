@@ -12,16 +12,28 @@ import { PersonaPicker } from '../src/screens/PersonaPicker';
 import { deferred, fakeClient, MARKET, PERSONA, renderWithProviders } from './helpers';
 
 const router = jest.requireMock('expo-router').__router;
+const expoFetch = jest.requireMock<{ fetch: jest.MockedFunction<typeof fetch> }>('expo/fetch').fetch;
 const runtime = globalThis as typeof globalThis & { __DEV__: boolean };
 const originalDev = runtime.__DEV__;
+const originalGlobalFetch = globalThis.fetch;
+const originalApiUrl = process.env.EXPO_PUBLIC_API_URL;
+const originalRnFetch = process.env.EXPO_PUBLIC_USE_RN_FETCH;
 
 beforeEach(() => {
   runtime.__DEV__ = true;
+  delete process.env.EXPO_PUBLIC_API_URL;
+  delete process.env.EXPO_PUBLIC_USE_RN_FETCH;
   jest.clearAllMocks();
+  expoFetch.mockReset();
 });
 
 afterEach(() => {
   runtime.__DEV__ = originalDev;
+  globalThis.fetch = originalGlobalFetch;
+  if (originalApiUrl === undefined) delete process.env.EXPO_PUBLIC_API_URL;
+  else process.env.EXPO_PUBLIC_API_URL = originalApiUrl;
+  if (originalRnFetch === undefined) delete process.env.EXPO_PUBLIC_USE_RN_FETCH;
+  else process.env.EXPO_PUBLIC_USE_RN_FETCH = originalRnFetch;
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -146,11 +158,11 @@ test('blocks fixture routes and persona calls in production mode', async () => {
 });
 
 test('the default local client reads the latest session token without being recreated', async () => {
-  const previousUrl = process.env.EXPO_PUBLIC_API_URL;
   process.env.EXPO_PUBLIC_API_URL = 'http://localhost:3000';
-  const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => (
-    new Response(JSON.stringify({ status: 'ok', build: 'local', environment: 'test' }))
-  ));
+  const healthResponse = () => new Response(JSON.stringify({ status: 'ok', build: 'local', environment: 'test' }));
+  const globalFetch = jest.fn(async () => healthResponse());
+  globalThis.fetch = globalFetch;
+  expoFetch.mockImplementation(async () => healthResponse());
   function Probe() {
     const { client, setSession } = useApi();
     return <Pressable accessibilityRole="button" accessibilityLabel="probe" onPress={async () => {
@@ -160,17 +172,61 @@ test('the default local client reads the latest session token without being recr
       await client.health();
     }} />;
   }
+  await render(<ApiProvider initialMarket={MARKET}><Probe /></ApiProvider>);
+  await fireEvent.press(screen.getByRole('button', { name: 'probe' }));
+  await waitFor(() => expect(expoFetch).toHaveBeenCalledTimes(2));
+  expect(expoFetch).toHaveBeenNthCalledWith(1, 'http://localhost:3000/health',
+    expect.objectContaining({ headers: expect.objectContaining({ authorization: 'Bearer fixture-test-token' }) }));
+  expect(expoFetch).toHaveBeenNthCalledWith(2, 'http://localhost:3000/health',
+    expect.objectContaining({ headers: { accept: 'application/json' } }));
+  expect(globalFetch).not.toHaveBeenCalled();
+});
+
+test('the opted-in local client rejects redirects through Expo fetch with the RN global fetch enabled', async () => {
+  process.env.EXPO_PUBLIC_API_URL = 'http://localhost:3000';
+  process.env.EXPO_PUBLIC_USE_RN_FETCH = '1';
+  const globalFetch = jest.fn(async () => new Response(
+    JSON.stringify({ status: 'ok', build: 'redirected', environment: 'test' }),
+  ));
+  globalThis.fetch = globalFetch;
+  expoFetch.mockRejectedValueOnce(new TypeError('Redirect is not allowed'));
+
+  const { result } = await renderHook(useApi, {
+    wrapper: ({ children }) => <ApiProvider initialMarket={MARKET}>{children}</ApiProvider>,
+  });
+  await expect(result.current.client.health()).rejects.toMatchObject({ status: 0, code: 'network_error' });
+  expect(expoFetch).toHaveBeenCalledTimes(1);
+  expect(expoFetch).toHaveBeenCalledWith('http://localhost:3000/health', expect.objectContaining({
+    redirect: 'error',
+  }));
+  expect(globalFetch).not.toHaveBeenCalled();
+});
+
+test('keeps the paused market visible on refresh failure and announces it only once through recovery', async () => {
+  jest.useFakeTimers();
+  const initialState = AppState.currentState;
+  AppState.currentState = 'active';
   try {
-    await render(<ApiProvider initialMarket={MARKET}><Probe /></ApiProvider>);
-    await fireEvent.press(screen.getByRole('button', { name: 'probe' }));
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
-    expect(fetch).toHaveBeenNthCalledWith(1, 'http://localhost:3000/health',
-      expect.objectContaining({ headers: expect.objectContaining({ authorization: 'Bearer fixture-test-token' }) }));
-    expect(fetch).toHaveBeenNthCalledWith(2, 'http://localhost:3000/health',
-      expect.objectContaining({ headers: { accept: 'application/json' } }));
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    const paused = { ...MARKET, checkoutEnabled: false };
+    const market = jest.fn(async () => ({ ...paused }))
+      .mockResolvedValueOnce(paused)
+      .mockRejectedValueOnce(new ApiError(0, 'network_error'));
+    await renderWithProviders(<SandboxBanner />, { client: fakeClient({ market }) });
+    const status = 'Ordering is paused in this area. You can still browse.';
+    expect(screen.getByText(status)).toBeTruthy();
+
+    await act(() => jest.advanceTimersByTimeAsync(30_000));
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getByText(status)).toBeTruthy();
+
+    await act(() => jest.advanceTimersByTimeAsync(30_000));
+    expect(market).toHaveBeenCalledTimes(3);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText(status)).toBeTruthy();
+    expect(announce).toHaveBeenCalledTimes(1);
   } finally {
-    if (previousUrl === undefined) delete process.env.EXPO_PUBLIC_API_URL;
-    else process.env.EXPO_PUBLIC_API_URL = previousUrl;
+    AppState.currentState = initialState;
   }
 });
 

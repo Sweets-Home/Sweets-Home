@@ -2,19 +2,21 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { AccessibilityInfo, AppState } from 'react-native';
 
 /** Keep the subscription when the callback changes and refresh on foreground entry. */
-export function usePolling(fn: () => void, intervalMs: number | null): void {
-  const callback = useRef(fn);
-  useLayoutEffect(() => { callback.current = fn; }, [fn]);
+export function usePolling(fn: () => void, intervalMs: number | null, onForeground = fn): void {
+  const callbacks = useRef({ interval: fn, foreground: onForeground });
+  useLayoutEffect(() => {
+    callbacks.current = { interval: fn, foreground: onForeground };
+  }, [fn, onForeground]);
   useEffect(() => {
     if (intervalMs === null) return;
     let state = AppState.currentState;
     const interval = setInterval(() => {
-      if (state === 'active' || state === null) callback.current();
+      if (state === 'active' || state === null) callbacks.current.interval();
     }, intervalMs);
     const subscription = AppState.addEventListener('change', (next) => {
       const enteringForeground = next === 'active' && state !== 'active';
       state = next;
-      if (enteringForeground) callback.current();
+      if (enteringForeground) callbacks.current.foreground();
     });
     return () => {
       clearInterval(interval);
@@ -37,26 +39,29 @@ interface Resource<T> {
   error: unknown;
 }
 
-/** Latest request wins. A response for a replaced client or unmounted screen is ignored. */
+/** Skip interval ticks during a load. Foreground entry can supersede an outstanding request. */
 export function useSandboxResource<T>(
   load: () => Promise<T>, intervalMs: number | null, initial: T | null = null,
 ): Resource<T> {
   const [result, setResult] = useState<(Resource<T> & { load: typeof load }) | null>(null);
-  const request = useRef(0);
+  const pending = useRef<symbol | null>(null);
   const refresh = useCallback(async () => {
-    const current = ++request.current;
+    const request = Symbol('sandbox refresh');
+    pending.current = request;
     try {
       const data = await load();
-      if (current === request.current) setResult({ load, data, error: null });
+      if (pending.current === request) setResult({ load, data, error: null });
     } catch (error) {
-      if (current === request.current) {
+      if (pending.current === request) {
         setResult((previous) => ({ load, data: previous?.load === load ? previous.data : initial, error }));
       }
+    } finally {
+      if (pending.current === request) pending.current = null;
     }
   }, [initial, load]);
 
-  useLayoutEffect(() => () => { request.current += 1; }, [refresh]);
+  useLayoutEffect(() => () => { pending.current = null; }, [refresh]);
   useEffect(() => { if (initial === null) void refresh(); }, [initial, refresh]);
-  usePolling(refresh, intervalMs);
+  usePolling(() => { if (pending.current === null) void refresh(); }, intervalMs, refresh);
   return result?.load === load ? result : { data: initial, error: null };
 }

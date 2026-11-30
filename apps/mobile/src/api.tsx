@@ -1,4 +1,5 @@
 import { createApiClient, type ApiClient, type Market, type Session as ContractSession } from '@sah/contracts';
+import { fetch as expoFetch } from 'expo/fetch';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { API_URL, localSandboxOrigin, PILOT_MARKET_ID, SANDBOX_POLL_MS } from './config';
 import { fixtureFetch } from './fixtures';
@@ -32,7 +33,8 @@ function defaultClient(getToken: () => string | null) {
   return createApiClient({
     baseUrl: origin,
     getToken,
-    fetchImpl: (input, init) => fetch(input, { ...init, redirect: 'error' }),
+    // The React Native global fetch can ignore the redirect policy.
+    fetchImpl: (input, init) => expoFetch(input, { ...init, redirect: 'error' }),
   });
 }
 

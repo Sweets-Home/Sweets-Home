@@ -1,5 +1,6 @@
 import { basketDigest } from '@sah/domain';
 import { ApiError, type ApiClient, type CheckoutRequest } from './client';
+import { matchesClaim, matchesCheckoutResult, matchesResultIdentity, sameRevision } from './checkout-binding';
 import {
   requireCurrentCart, type CheckoutStoreTransaction, type PendingCheckout, type PendingCheckoutStore,
 } from './checkout-store';
@@ -35,29 +36,12 @@ async function clearAttempt(tx: CheckoutStoreTransaction, attempt: PendingChecko
   if (matchesAttempt(await tx.getPending(), attempt)) await tx.putPending(null);
 }
 
-function sameRevision(first: CheckoutRevision | undefined, second: CheckoutRevision | undefined): boolean {
-  if (!first) return second === undefined;
-  return second?.clientIntentId === first.clientIntentId
-    && second.makerId === first.makerId
-    && second.offerDigest === first.offerDigest;
-}
-
-function matchesResultIdentity(body: CheckoutRequest, result: CheckoutResult): boolean {
-  if (result.marketId !== body.marketId || !sameRevision(body.revises, result.revises)) return false;
-  if (result.claimedBy === undefined) return result.clientIntentId === body.clientIntentId;
-  return Boolean(result.clientIntentId)
-    && result.claimedBy === result.clientIntentId
-    && result.clientIntentId !== body.clientIntentId;
-}
-
 function cardDiffers(expected: string | undefined, actual: string | undefined): boolean {
   return expected !== undefined && actual !== undefined && expected !== actual;
 }
 
 function assertCheckoutResult(body: CheckoutRequest, result: CheckoutResult): void {
-  if (!matchesResultIdentity(body, result)
-    || result.basketDigest !== body.basketDigest
-    || (body.paymentMethodRef !== undefined && body.paymentMethodRef !== result.paymentMethodRef)) {
+  if (!matchesCheckoutResult(body, result)) {
     throw new ApiError(0, 'checkout_identity_mismatch');
   }
 }
@@ -77,13 +61,6 @@ async function settle(
     }
     return result;
   });
-}
-
-function matchesClaim(body: CheckoutRequest, purchase: CheckoutResult): boolean {
-  if (purchase.marketId !== body.marketId || !purchase.clientIntentId || purchase.clientIntentId === body.clientIntentId) return false;
-  if (!body.revises) return purchase.basketDigest === body.basketDigest;
-  return purchase.revises?.clientIntentId === body.revises.clientIntentId
-    && purchase.revises.makerId === body.revises.makerId;
 }
 
 async function validatedConflict(

@@ -7,3 +7,5 @@ jest.mock('expo-router', () => {
     __router: { replace },
   };
 });
+
+jest.mock('expo/fetch', () => ({ fetch: jest.fn() }));
