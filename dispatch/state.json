@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:00:37.440Z",
+  "updatedAt": "2026-11-30T11:01:10.042Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -123,6 +123,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:52:00.461Z",
       "evidence": "P1 mobile-first client after integrated W1/W2; multi-framework shell/provider/locale integration requires high reasoning. Current native Work delegation and disjoint W3 paths persisted in CTO5 lane commit; no Claude/device execution inferred. Scope commit baf81759f9c7645cbdc0749ea376228a7bbd953f"
+    },
+    {
+      "id": "nabil-f1-refresh-mx35qp2c",
+      "ownerToken": "nabil-f1-refresh-mx35qp2c",
+      "ticketId": "Q2-F1",
+      "employeeId": "security",
+      "task": "Independent F1 customer identity repair exact-head review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:01:10.042Z",
+      "evidence": "Fresh review after first bounded setupcustomercollision repair; prior reviewer cleanly surrendered. Payments/idempotency/recovery require xhigh."
     }
   ],
   "releases": [
