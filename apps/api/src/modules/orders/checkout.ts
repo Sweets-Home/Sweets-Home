@@ -58,13 +58,15 @@ async function moveToAttention(tx: Tx, child: Child, now: Date): Promise<void> {
 
 const deadline = (at: Date) => addMs(at, ORDER_POLICY.admitGiveUpMs);
 
-export async function setAdmissionLockTimeout(tx: Tx): Promise<void> {
+export async function setAdmissionTimeouts(tx: Tx): Promise<void> {
   await tx.query(`SET LOCAL lock_timeout = '${ORDER_POLICY.admitLockTimeoutMs}ms'`);
+  // A single statement can wait on more than one lock. Bound the entire statement as well.
+  await tx.query(`SET LOCAL statement_timeout = '${ORDER_POLICY.admitLockTimeoutMs}ms'`);
 }
 
 /** A new order takes child, offer, sorted stock, sorted listings, maker and market locks before sampling business time. */
 export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: string, manual?: ManualAdmission): Promise<void> {
-  await setAdmissionLockTimeout(tx);
+  await setAdmissionTimeouts(tx);
   const child = await lockChild(tx, childId);
   if (manual && (!child || child.marketId !== manual.marketId)) throw err.notFound('checkout_child_not_found');
   if (manual && child?.status !== 'needs_attention') throw err.conflict('checkout_attention_not_open');
@@ -170,12 +172,12 @@ async function pendingChildren(db: Queryable, sessionId: string): Promise<string
 }
 
 const retryNow = new Set(['40001', '40P01']);
-const leavePending = new Set(['55P03', ...retryNow]);
+const timeoutCodes = new Set(['55P03', '57014']);
 
 class AdmissionConnectionUnavailable extends Error {}
 
 export function isAdmissionBusy(error: unknown): boolean {
-  return error instanceof AdmissionConnectionUnavailable || (error as { code?: string } | null)?.code === '55P03';
+  return error instanceof AdmissionConnectionUnavailable || timeoutCodes.has((error as { code?: string } | null)?.code ?? '');
 }
 
 async function withAdmissionConnection<T>(deps: AdmissionDeps, use: (client: Tx) => Promise<T>): Promise<T> {
@@ -212,7 +214,7 @@ async function admitOne(deps: AdmissionDeps, childId: string): Promise<boolean> 
     } catch (error) {
       const code = (error as { code?: string }).code ?? '';
       if (retryNow.has(code) && attempt < 3) continue;
-      if (isAdmissionBusy(error) || leavePending.has(code)) return false;
+      if (isAdmissionBusy(error) || retryNow.has(code)) return false;
       throw error;
     }
   }
@@ -281,18 +283,18 @@ export const handleCheckoutAdmit: JobHandler = async (job, deps, lease) => {
           await admitChild(tx, deps, childId);
           return;
         }
-        await setAdmissionLockTimeout(tx);
+        await setAdmissionTimeouts(tx);
         const child = await lockChild(tx, childId);
         if (child?.status === 'pending') await moveToAttention(tx, child, deps.clock.now());
       }));
     } catch (error) {
       if (error instanceof LeaseLost) throw error;
-      if (!leavePending.has((error as { code?: string }).code ?? '')) throw error;
+      if (!isAdmissionBusy(error) && !retryNow.has((error as { code?: string }).code ?? '')) throw error;
     }
   }
 
   const remaining = await withAdmissionPermit(() => lease.withLease(async (tx) => {
-    await setAdmissionLockTimeout(tx);
+    await setAdmissionTimeouts(tx);
     await refreshSession(tx, sessionId);
     return (await pendingChildren(tx, sessionId)).length;
   }));

@@ -1,12 +1,12 @@
 import { basketContentsDigest, basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CheckoutResult } from '@sah/contracts';
+import { chargeStatus, CheckoutResult, Order } from '@sah/contracts';
 import { getAvailability } from '../src/modules/inventory/stock';
 import { withTx, type Pool, type Tx } from '../src/db/pool';
 import { loadActor } from '../src/modules/identity/actor';
 import { connectWithin } from '../src/modules/orders/budget';
-import { admissionRetryDelay, admitChild, registerCheckout, settleAdmissions } from '../src/modules/orders/checkout';
+import { admissionRetryDelay, admitChild, isAdmissionBusy, registerCheckout, settleAdmissions } from '../src/modules/orders/checkout';
 import type { PreviewInput } from '../src/modules/orders/offers';
 import { claimJobs } from '../src/platform/jobs';
 import { api, checkout, checkoutOne, createSandbox, drain, getOrderAs, preview, setupPayment, type Sandbox } from '../src/sandbox/driver';
@@ -796,6 +796,11 @@ describe('checkout with owned PostgreSQL', () => {
       expect(CheckoutResult.parse(found.body).orders.map((order) => order.chargedMinor)).toEqual([0]);
       const foundOther = await api(sb, P.buyer2, 'GET', `/v1/checkout-intents/${other.body.clientIntentId}`);
       expect(CheckoutResult.parse(foundOther.body).orders.map((order) => order.chargedMinor)).toEqual([900]);
+      const ownedDetail = Order.parse((await getOrderAs(sb, P.buyer1, owned.body.orders[0].sellerOrderId)).body);
+      expect(ownedDetail.payment.attempts).toEqual([]);
+      expect(chargeStatus(ownedDetail)).toEqual({ key: 'charge.not_yet', amountMinor: null });
+      const otherDetail = Order.parse((await getOrderAs(sb, P.buyer2, other.body.orders[0].sellerOrderId)).body);
+      expect(chargeStatus(otherDetail)).toEqual({ key: 'charge.charged', amountMinor: 900 });
     });
 
     it('stores known rejections in the receipt and responds without another connection when admissions cannot connect', async () => {
@@ -962,6 +967,21 @@ describe('checkout with owned PostgreSQL', () => {
         expect(CheckoutResult.parse(resumed)).toMatchObject({ status: 'needs_attention', pendingMakers: [],
           needsAttention: [{ makerId: C.makers.b, status: 'needs_attention', chargedMinor: 0 }],
           orders: [expect.objectContaining({ currentStatus: 'confirmed', totalMinor: 2120, chargedMinor: 1975 })] });
+        const detailResponse = await getOrderAs(sb, P.buyer1, order);
+        expect(detailResponse.status).toBe(200);
+        const detail = Order.parse(detailResponse.body);
+        expect(detail.currency).toBe('USD');
+        expect(detail.payment.attempts.map(({ attemptNo, status, amountMinor }) => ({ attemptNo, status, amountMinor }))).toEqual([
+          { attemptNo: 1, status: 'succeeded', amountMinor: 1000 },
+          { attemptNo: 2, status: 'succeeded', amountMinor: 975 },
+          { attemptNo: 3, status: 'definite_failure', amountMinor: 2120 },
+        ]);
+        expect(chargeStatus(detail)).toEqual({ key: 'charge.charged', amountMinor: resumed.orders[0].chargedMinor });
+        const listResponse = await api(sb, P.buyer1, 'GET', '/v1/orders');
+        expect(listResponse.status).toBe(200);
+        const listed = (listResponse.body.orders as unknown[]).map((entry) => Order.parse(entry));
+        expect(listed.map(({ id }) => id)).toEqual([order]);
+        expect(chargeStatus(listed[0])).toEqual({ key: 'charge.charged', amountMinor: 1975 });
         expect((await api(sb, P.buyer1, 'GET', '/v1/checkout-intents')).body.intents[0]).toEqual(resumed);
         expect((await api(sb, P.founderB, 'GET', ops)).body.checkoutAttention).toContainEqual(expect.objectContaining({ childId: attention }));
         expect((await api(sb, P.support, 'GET', ops)).status).toBe(403);
@@ -1179,6 +1199,12 @@ describe('checkout with owned PostgreSQL', () => {
 });
 
 describe('checkout validation', () => {
+  it('treats PostgreSQL statement cancellation and lock timeout as retryable admission pressure', () => {
+    expect(isAdmissionBusy({ code: '55P03' })).toBe(true);
+    expect(isAdmissionBusy({ code: '57014' })).toBe(true);
+    expect(isAdmissionBusy({ code: '23505' })).toBe(false);
+  });
+
   it('bounds retry backoff without extending the recovery deadline', () => {
     const now = new Date('2026-12-07T15:00:00Z');
     const giveUp = new Date('2026-12-07T15:30:00Z');

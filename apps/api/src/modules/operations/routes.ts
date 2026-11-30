@@ -5,7 +5,7 @@ import { DomainError, err } from '../../platform/errors';
 import { runIdempotent } from '../../platform/idempotency';
 import type { RouteModule } from '../../routes';
 import { loadActor, requireAnyRole } from '../identity/actor';
-import { isAdmissionBusy, setAdmissionLockTimeout, withAdmissionTransaction } from '../orders/checkout';
+import { isAdmissionBusy, setAdmissionTimeouts, withAdmissionTransaction } from '../orders/checkout';
 import { uuid } from '../orders/validation';
 import { requireCurrentCheckoutOps, resolveCheckoutAttention, reviewCheckoutAttention } from './checkout-recovery';
 
@@ -37,7 +37,7 @@ export const operationsRoutes: RouteModule = (app, deps) => {
       const { childId } = z.strictObject({ childId: uuid }).parse(req.params);
       const input = (action === 'admit' ? admit : reject).parse(req.body);
       const result = await withAdmissionTransaction(deps, async (tx) => {
-        await setAdmissionLockTimeout(tx);
+        await setAdmissionTimeouts(tx);
         const now = deps.clock.now();
         requireAnyRole(await loadActor(tx, personId, now), ['OPS'], input.marketId);
         const persisted = await runIdempotent(tx, {

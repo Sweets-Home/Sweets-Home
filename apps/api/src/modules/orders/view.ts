@@ -31,8 +31,8 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
   const attempts = (await db.query(
     `SELECT attempt_no AS "attemptNo", status, failure_code AS "failureCode",
        CASE WHEN $2 THEN provider_object_id ELSE NULL END AS "providerRef", amount_minor AS "amountMinor"
-     FROM payment_attempts WHERE seller_order_id = $1 ORDER BY attempt_no`,
-    [order.id, viewer === 'customer'],
+     FROM payment_attempts WHERE seller_order_id = $1 AND currency = $3 ORDER BY attempt_no`,
+    [order.id, viewer === 'customer', order.currency],
   )).rows;
   return {
     id: order.id,
