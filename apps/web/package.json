@@ -1,0 +1,32 @@
+{
+  "name": "@sah/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3200",
+    "build": "next build",
+    "start": "next start --port 3200",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "node test/journeys.browser.mjs"
+  },
+  "dependencies": {
+    "@sah/contracts": "*",
+    "@sah/domain": "*",
+    "@sah/i18n": "*",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.13",
+    "@types/node": "24.19.4",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "jsdom": "31.0.1",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  }
+}
