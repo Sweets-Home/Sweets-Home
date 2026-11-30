@@ -80,6 +80,50 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T09:25:06.380Z",
       "evidence": "P1 launch dependency, ready after integrated L0/O1. Critical shared purchase/recovery contracts require extra-high reasoning; no live provider or permission changes."
+    },
+    {
+      "id": "o1d-mx32cn9w-orders",
+      "ownerToken": "o1d-mx32cn9w-orders",
+      "ticketId": "O1D",
+      "employeeId": "orders",
+      "task": "O1D shared basketDigest amendment prerequisite",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/domain/src/fingerprint.ts",
+        "packages/domain/test/digest.test.ts",
+        "packages/domain/package.json",
+        "docs/delivery/handoffs/O1D.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:26:14.996Z",
+      "evidence": "P0 dependency repair for binding R3-A5; shared canonical digest blocks W1 and later checkout."
+    },
+    {
+      "id": "q1-mx32cn9w-qa",
+      "ownerToken": "q1-mx32cn9w-qa",
+      "ticketId": "Q1",
+      "employeeId": "qa",
+      "task": "Q1 executable acceptance expectations from the specification",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/expectations.md",
+        "docs/delivery/handoffs/Q1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:26:14.996Z",
+      "evidence": "P1 acceptance planning: prepare exact A01-A12 fixtures, steps, observed evidence requirements and blockers; no product cases passed."
     }
   ],
   "releases": [
