@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:11:05.297Z",
+  "updatedAt": "2026-11-30T17:12:01.772Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -96,7 +96,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:08:36.511Z",
-      "evidence": "P1 documentationaccuracy/currentfiniteplan evidence. Priorownreviewclosed, ordinary6Markdown/taskmedium originallyactuallyappliedsol/medium inheritedthroughknownnative. PR33head89c6a0ef267db50cb0646c23eb1d2fbf2df8f653/basea6783d41c54b116437ad317804197cc17f846a93,source93f1eca six100644blobs preservesallcurrentclient/PDFs. VerifyCOMMENT6116624982staleCI/nextactioncorrectionsandprior3fixedissues, explicitimmutablebb69checkpoint vs currentliveness, separateboundedC1QA6116624217/technical6116645610/mergea678/greenpostmain46467958053, firstO4repairactualPGCIfailure139of140/269pass1fail11TODO/twoQA rejections/secondcorrectionadmission/twostrikes. Currentcoorbranchscope/R1/actualrefquarantinefirst/source/history/checks/links; no implementation/human/Acaseverdict. No nested/remoteedits. Actual existing-native followup invoked once under freshreadonlyreservation; originalactuallyappliedgpt-6.2-sol/mediuminherited/runtimeconfirmationunavailable."
+      "evidence": "P1 documentationaccuracy/currentfiniteplan evidence. Priorownreviewclosed, ordinary6Markdown/taskmedium originallyactuallyappliedsol/medium inheritedthroughknownnative. PR33head89c6a0ef267db50cb0646c23eb1d2fbf2df8f653/basea6783d41c54b116437ad317804197cc17f846a93,source93f1eca six100644blobs preservesallcurrentclient/PDFs. VerifyCOMMENT6116624982staleCI/nextactioncorrectionsandprior3fixedissues, explicitimmutablebb69checkpoint vs currentliveness, separateboundedC1QA6116624217/technical6116645610/mergea678/greenpostmain46467958053, firstO4repairactualPGCIfailure139of140/269pass1fail11TODO/twoQA rejections/secondcorrectionadmission/twostrikes. Currentcoorbranchscope/R1/actualrefquarantinefirst/source/history/checks/links; no implementation/human/Acaseverdict. No nested/remoteedits. Actual existing-native followup invoked once under freshreadonlyreservation; originalactuallyappliedgpt-6.2-sol/mediuminherited/runtimeconfirmationunavailable. During ongoing bounded review before any acceptance, Nabil found sole originalbaseline sentence mismatch. Coordinator corrected one line to explicitlyhistoricalb684. Explicit newtarget PR33head700bbec07175d572516a99766238f6fc2b320ccb/basea6783d41c54b116437ad317804197cc17f846a93,sourceb1980bf2,prior89c6verdictinvalid; currenthead/base/sourcechecks andfreshCIrequired. Reviewer positively held ownslot for this exact correction; no duplicated invocation."
     }
   ],
   "releases": [
