@@ -28,3 +28,10 @@
 - Added fail-closed durable checkout validation before replays on web and native. Contracts now use direct Zod 4.6.7 to address [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).
 
 - Validate saved checkout keys against the command length and header rules before recovery. Invalid keys remain in storage and trigger no authentication request or replay.
+
+
+## Unreleased · W5 staff money trail
+
+- Typed the R2-14g `journals`, `makerPayable` and `adjustments` projections for the web operations console. Older responses can omit each field. Explicit empty arrays and a null payable retain their meaning. The console reads the amended field names.
+- Added the documented money-trail market ID and provider transaction currency as optional fields. The timeline can carry an optional market ID for identity checks when supplied. Published `fixtureMoneyTrail()` with a synthetic canceled order, charge, refund, provider transactions, journal entries, reversed payable and fee adjustment.
+- Reconciliation replies require offset-bearing ISO instants for both window boundaries and a nonnegative matched count. The console displays those exact boundaries.

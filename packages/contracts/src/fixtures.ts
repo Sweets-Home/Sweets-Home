@@ -1,5 +1,5 @@
 import { basketDigest } from '@sah/domain';
-import type { CheckoutResult, IntentList, Offer, Preview, PurchaseInProgress, TermChange } from './schemas';
+import type { CheckoutResult, IntentList, MoneyTrail, Offer, Preview, PurchaseInProgress, TermChange } from './schemas';
 
 const createdAt = '2026-12-07T15:00:00.000Z';
 const bufferEndsAt = '2026-12-07T15:05:00.000Z';
@@ -158,4 +158,27 @@ export function fixtureIntentList(intents: CheckoutResult[] = [fixtureIntent()])
 
 export function fixturePurchaseInProgress(): PurchaseInProgress {
   return { purchase: fixtureIntent(), differs: ['payment_method', 'allergens', 'pickup', 'price'] };
+}
+
+
+/** Synthetic canceled-order projection for staff display and contract tests. */
+export function fixtureMoneyTrail(): MoneyTrail {
+  return {
+    orderId: 'o2', marketId: 'm1', status: 'canceled', totalMinor: 2120,
+    charges: [{ providerObjectId: 'pi_fixture_charge', amountMinor: 2120, status: 'succeeded' }],
+    refunds: [{ providerRefundId: 're_fixture_refund', amountMinor: 2120, status: 'settled' }],
+    providerTransactions: [
+      { transactionId: 'txn_fixture_charge', kind: 'charge', amountMinor: 2120, feeMinor: 91, netMinor: 2029, currency: 'USD' },
+      { transactionId: 'txn_fixture_refund', kind: 'refund', amountMinor: -2120, feeMinor: 0, netMinor: -2120, currency: 'USD' },
+    ],
+    journals: [
+      { journalId: 'journal_fixture_charge', kind: 'charge', economicEventKey: 'charge:o2', providerRef: 'pi_fixture_charge', postedAt: '2026-12-07T15:00:00.000Z' },
+      { journalId: 'journal_fixture_refund', kind: 'refund', economicEventKey: 'refund:o2', providerRef: 're_fixture_refund', postedAt: '2026-12-07T15:02:00.000Z' },
+      { journalId: 'journal_fixture_fee', kind: 'maker_processor_cost', economicEventKey: 'maker-processor-cost:o2', providerRef: null, postedAt: '2026-12-07T15:03:00.000Z' },
+    ],
+    makerPayable: { status: 'reversed', amountMinor: 1680, eligibleAt: null },
+    adjustments: [{ amountMinor: -91, reason: 'processor_cost', createdAt: '2026-12-07T15:03:00.000Z' }],
+    reconciliationRuns: [{ runId: 'run_fixture_md', localDate: '2026-12-07' }],
+    openExceptions: [],
+  };
 }

@@ -29,6 +29,11 @@ jobs:
       - run: npm ci
       - run: node --import tsx --test apps/api/test/platform/kernel.node.ts
       - run: npm run typecheck
+      - name: Build web production bundle when present
+        if: ${{ hashFiles('apps/web/package.json') != '' }}
+        run: npm run build -w @sah/web
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
       - run: npm run test:foundation:unit -w @sah/api
       - run: npm test
       - run: npm run test:overlap -w @sah/api

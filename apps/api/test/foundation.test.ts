@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { buildServer } from '../src/server';
 import { loadConfig } from '../src/config';
 import { createPool } from '../src/db/pool';
 import { migrate } from '../src/db/migrate';
 import { resetDb, testPool } from './helpers/db';
 import { createRunDatabase, dropRunDatabase } from './helpers/run-db';
+import { freshSandbox } from './helpers/sandbox';
 
 describe('foundation', () => {
   it('reports build and environment on /health', async () => {
-    const app = await buildServer({ config: loadConfig() });
+    const { sb: { app } } = await freshSandbox();
     try {
       const res = await app.inject({ method: 'GET', url: '/health' });
       expect(res.statusCode).toBe(200);
@@ -21,6 +21,8 @@ describe('foundation', () => {
     expect(await migrate(pool)).toEqual([]);
     const { rows } = await pool.query(`SELECT extname FROM pg_extension WHERE extname = 'postgis'`);
     expect(rows).toHaveLength(1);
+    const applied = await pool.query(`SELECT id FROM schema_migrations WHERE id = '003_identity_markets.sql'`);
+    expect(applied.rows).toEqual([{ id: '003_identity_markets.sql' }]);
   });
 
   it('refuses live Stripe keys', () => {

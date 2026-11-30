@@ -1,0 +1,454 @@
+'use client';
+
+import {
+  ApiError, CheckoutResult as CheckoutResultSchema, IntentBodyChanged, chargeStatus, describeChanges, groupByMaker,
+  pollCheckoutReceipt, presentCheckoutHistory, presentCheckoutResult, presentOrder,
+  type CheckoutAction, type CheckoutHistory, type CheckoutOutcome, type CheckoutPrompt, type CheckoutResult, type CheckoutStep, type CheckoutPresentation, type Offer,
+} from '@sah/contracts';
+import { isolate } from '@sah/i18n';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useApi } from '../lib/api';
+import { useBasket } from '../lib/cart';
+import { useLocale } from '../lib/locale';
+import { isLinkedPurchase, readPurchaseHistory } from '../lib/purchase-history';
+import { useRead } from '../lib/read';
+import { sandboxCards, sandboxMakerNames, sandboxMarketId } from '../lib/sandbox-config';
+import { Allergens, AuthGate, ErrorBanner } from './common';
+import { cardLabel, TestCardPicker } from './order';
+
+const resultPath = (id: string) => `/checkout-result?intent=${encodeURIComponent(id)}`;
+
+function MakerName({ id }: { id: string | null }) {
+  const { ui } = useLocale();
+  return id ? sandboxMakerNames[id] ?? isolate(id) : ui('missingMaker');
+}
+
+function Terms({ offer, paymentMethodRef }: { offer: Offer; paymentMethodRef?: string }) {
+  const { t, ui, money } = useLocale();
+  return <article className="offer">
+    <h3><MakerName id={offer.makerId} /></h3>
+    <p><strong>{t('listing.pickup_only')}</strong> · {offer.pickup.locality}</p>
+    {offer.lines.map((line) => <div className="line" key={line.listingId}>
+      <div className="between"><strong>{line.title} × {line.quantity}</strong><span>{money(line.netMinor, offer.currency)}</span></div>
+      <Allergens declared={line.allergensDeclared} crossContact={line.crossContact} />
+    </div>)}
+    <p className="between"><span>{t('checkout.service_fee')}</span><span>{money(offer.serviceFeeMinor, offer.currency)}</span></p>
+    <p className="between total"><strong>{t('checkout.total')}</strong><strong>{money(offer.totalMinor, offer.currency)}</strong></p>
+    <p className="muted">{ui('card')}: {cardLabel(paymentMethodRef, t, ui)}</p>
+  </article>;
+}
+
+export function CheckoutReview({ prompt, onPlace, onReview, busy = false }: {
+  prompt: CheckoutPrompt; onPlace: (action: CheckoutAction) => void; onReview: () => void; busy?: boolean;
+}) {
+  const { t, ui, money, time, href } = useLocale();
+  const earlier = 'earlier' in prompt ? prompt.earlier : null;
+  return <section className="panel review-panel" aria-labelledby="review-your-request">
+    <h2 id="review-your-request">{ui('cartReview')}</h2>
+    <p>{ui('previewNote')}</p>
+    {prompt.step === 'duplicate' && <p className="notice" role="status">{t('duplicate.title', { time: time(prompt.earlier.createdAt) })}</p>}
+    {prompt.step === 'purchase_in_progress' && <div className="notice" role="status">
+      <p>{t('errors.purchase_in_progress')}</p>
+      <p>{prompt.differs.map((key) => t(`change.${key}`)).join(', ')}</p>
+      <ResultRows result={prompt.earlier} />
+    </div>}
+    {prompt.step === 'duplicate_check_unavailable' && <p className="notice" role="status">{t('duplicate.unavailable')}</p>}
+    {prompt.differences.map(({ makerId, wasMinor, nowMinor, changes }) => {
+      const currency = prompt.offers.find((offer) => offer.makerId === makerId)?.currency;
+      return <div key={makerId} className="notice changes">
+        {wasMinor !== nowMinor && <p>{t('basket.price_changed', {
+          maker: sandboxMakerNames[makerId] ?? makerId, was: money(wasMinor, currency), now: money(nowMinor, currency),
+        })}</p>}
+        {describeChanges(t, changes, (minor) => money(minor, currency)).map((sentence) => <p key={sentence}>{sentence}</p>)}
+      </div>;
+    })}
+    <div className="offer-grid">{prompt.offers.map((offer) =>
+      <Terms key={offer.offerId} offer={offer} paymentMethodRef={prompt.binding.paymentMethodRef} />)}</div>
+    <div className="actions">
+      {prompt.step === 'review' && <button disabled={busy} onClick={() => onPlace('place_request')}>{t('checkout.place_request')}</button>}
+      {earlier && <Link className="button secondary" href={href(resultPath(earlier.clientIntentId))}>{t('duplicate.view')}</Link>}
+      {earlier && !prompt.revises && <button disabled={busy} onClick={() => onPlace('send_new_request')}>{t('duplicate.send_new')}</button>}
+      {prompt.step === 'duplicate_check_unavailable' && <>
+        <button disabled={busy} className="secondary" onClick={onReview}>{t('duplicate.try_again')}</button>
+        <button disabled={busy} onClick={() => onPlace('send_anyway')}>{t('duplicate.send_anyway')}</button>
+      </>}
+    </div>
+  </section>;
+}
+
+export function ResultRows({ result, presentation = presentCheckoutResult(result), onReview }: {
+  result: CheckoutResult; presentation?: CheckoutPresentation; onReview?: (makerId: string) => void;
+}) {
+  const { t, ui, money, href } = useLocale();
+  return <div className="stack">
+    {presentation.makers.map((entry, index) => <article className="outcome" key={entry.kind === 'order' ? entry.orderId : `${entry.kind}-${entry.makerId}-${index}`}>
+      <div className="between"><h3><MakerName id={entry.makerId} /></h3>
+        <span>{entry.chargedMinor ? t('charge.charged', { amount: money(entry.chargedMinor) }) : t('charge.none')}</span>
+      </div>
+      {entry.kind === 'order' ? <>
+        <p>{t(entry.status === 'held' ? 'order.title.submitted' : entry.status === 'maker_pending' ? 'order.title.waiting_for_maker'
+          : entry.status === 'accepted' ? 'order.title.payment_processing' : `order.title.${entry.status}`)}</p>
+        <p className="between"><span>{t('checkout.total')}</span><span>{money(entry.totalMinor)}</span></p>
+        <Link href={href(`/orders/${entry.orderId}`)}>{ui('order')} {isolate(entry.orderId.slice(0, 8))}</Link>
+      </> : <>
+        <p>{t(entry.labelKey)}</p>
+        {entry.kind === 'rejected' && <>
+          <p>{t(`errors.${entry.code}`) === `errors.${entry.code}` ? t('errors.offer_changed') : t(`errors.${entry.code}`)}</p>
+          {describeChanges(t, entry.changes ?? entry.offer?.changes ?? [], (minor) => money(minor, entry.offer?.currency)).map((description) => <p key={description}>{description}</p>)}
+          {entry.offer && entry.makerId && <>
+            <p>{t('checkout.total')} {money(entry.offer.totalMinor, entry.offer.currency)}</p>
+            {onReview && <button className="secondary" onClick={() => onReview(entry.makerId!)}>{ui('reviewOffer')}</button>}
+          </>}
+        </>}
+      </>}
+    </article>)}
+    <p className="between total"><strong>{t('result.total_charged', { amount: money(presentation.totalChargedMinor) })}</strong></p>
+  </div>;
+}
+
+function ConflictNotice({ error }: { error: unknown }) {
+  const { t, href } = useLocale();
+  if (!(error instanceof ApiError) || error.code !== 'intent_body_changed') return <ErrorBanner error={error} />;
+  const details = IntentBodyChanged.safeParse(error.details);
+  const purchase = CheckoutResultSchema.safeParse(error.details.purchase);
+  return <div className="notice" role="alert">
+    <p>{t('errors.intent_body_changed')}</p>
+    {details.success && <p>{details.data.differs.map((key) => t(`change.${key}`)).join(', ')}</p>}
+    {purchase.success && <Link href={href(resultPath(purchase.data.clientIntentId))}>{t('duplicate.view')}</Link>}
+  </div>;
+}
+
+export function BasketPage() {
+  const { person } = useApi();
+  return <AuthGate>{person && <ActiveBasket key={person.personId} personId={person.personId} />}</AuthGate>;
+}
+
+function ActiveBasket({ personId }: { personId: string }) {
+  const { market, refreshMarket } = useApi();
+  const { cart, error: storageError, flow, edit, refresh, remember } = useBasket();
+  const { t, ui, href, money } = useLocale();
+  const router = useRouter();
+  const cardKey = `sah.sandbox.card:${personId}`;
+  const [card, setCard] = useState<string>(() => {
+    try { return sandboxCards.find((candidate) => candidate === sessionStorage.getItem(cardKey)) ?? sandboxCards[0]; }
+    catch { return sandboxCards[0]; }
+  });
+  const [step, setStep] = useState<CheckoutStep | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const hydrated = useRef<string | null>(null);
+  const busyRef = useRef(false);
+  const current = useRef(true);
+  const groups = cart ? groupByMaker(cart.lines) : [];
+  const screenKey = cart ? `${cart.cartId}:${cart.version}:${cart.generation}` : null;
+
+  useEffect(() => { current.current = true; return () => { current.current = false; }; }, []);
+  useEffect(() => { if (cart) flow?.setSelection(cart, card); }, [cart, card, flow]);
+
+  function showOutcome(result: CheckoutOutcome) {
+    if (!current.current) return;
+    remember(result);
+    router.push(href(resultPath(result.result.clientIntentId)));
+  }
+
+  useEffect(() => {
+    if (!screenKey || !flow || hydrated.current === screenKey || busyRef.current) return;
+    hydrated.current = screenKey;
+    busyRef.current = true;
+    setBusy(true);
+    void flow.recoverCheckout().then((result) => {
+      if (result && current.current) showOutcome(result);
+    }).catch((problem: unknown) => {
+      if (current.current && !(problem instanceof ApiError && problem.code === 'purchase_in_progress')) setError(problem);
+    }).finally(() => {
+      busyRef.current = false;
+      if (current.current) setBusy(false);
+    });
+    // The controller is scoped to this persona. Recheck only after a new durable cart/flow hydration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screenKey, flow]);
+
+  async function run(task: () => Promise<CheckoutStep | CheckoutOutcome | null>) {
+    if (busyRef.current || !flow) return;
+    busyRef.current = true;
+    setBusy(true); setError(null);
+    try {
+      const next = await task();
+      if (next?.step === 'result') showOutcome(next);
+      else if (current.current) {
+        setStep(next);
+        if (next?.step === 'unavailable' && next.code === 'market_paused') await refreshMarket().catch(() => {});
+      }
+    } catch (problem) {
+      if (current.current) {
+        setError(problem);
+        if (problem instanceof ApiError && problem.code === 'market_paused') void refreshMarket().catch(() => {});
+      }
+    } finally {
+      busyRef.current = false;
+      if (current.current) setBusy(false);
+    }
+  }
+
+  async function change(listingId: string, quantity: number) {
+    setEditing(true); setStep(null); setError(null);
+    try {
+      await edit((lines) => lines.flatMap((line) => line.listingId !== listingId ? [line]
+        : quantity > 0 ? [{ ...line, quantity: Math.min(quantity, 20) }] : []));
+    } catch (problem) { setError(problem); }
+    finally { setEditing(false); }
+  }
+
+  const prompt = step && 'binding' in step && cart && flow?.currentPrompt() === step
+    && step.binding.cartId === cart.cartId && step.binding.marketId === cart.marketId && step.binding.generation === cart.generation
+    && step.binding.cartVersion === cart.version && step.binding.paymentMethodRef === card ? step : null;
+  return <>
+    <div className="page-heading"><h1>{t('basket.title')}</h1><p>{t('basket.separate_orders')}</p></div>
+    <ConflictNotice error={error ?? storageError} />
+    {!cart && !storageError && <p role="status">{ui('loading')}</p>}
+    {cart && !cart.lines.length && <section className="empty"><p>{t('basket.empty')}</p><Link className="button" href={href()}>{ui('browse')}</Link></section>}
+    {groups.length > 0 && <div className="basket-layout"><div className="stack">
+      {groups.map((group) => <section className="panel basket-group" key={group.makerId}>
+        <h2>{group.makerName}</h2>
+        {group.lines.map((line) => <div className="line between basket-line" key={line.listingId}>
+          <div><strong>{line.title}</strong><p className="muted">{money(line.unitPriceMinor, line.currency)} {ui('each')}</p></div>
+          <div className="quantity"><button className="secondary" aria-label={ui('decrease', { item: line.title })} disabled={editing || line.quantity <= 1} onClick={() => void change(line.listingId, line.quantity - 1)}>−</button>
+            <bdi>{line.quantity}</bdi><button className="secondary" aria-label={ui('increase', { item: line.title })} disabled={editing || line.quantity >= 20} onClick={() => void change(line.listingId, line.quantity + 1)}>+</button></div>
+          <button className="text-button" disabled={editing} aria-label={ui('remove', { item: line.title })} onClick={() => void change(line.listingId, 0)}>{t('basket.remove')}</button>
+        </div>)}
+        <div className="between total"><span>{t('basket.maker_total', { maker: group.makerName })}</span><strong>{money(group.totalMinor)}</strong></div>
+      </section>)}
+    </div><aside className="panel basket-summary">
+      <h2>{ui('total')}</h2><p className="price">{money(groups.reduce((sum, group) => sum + group.totalMinor, 0))}</p>
+      <TestCardPicker value={card} onChange={(value) => {
+        if (cart) flow?.setSelection(cart, value);
+        try { sessionStorage.setItem(cardKey, value); } catch { /* The selected test card is still usable in this view. */ }
+        setCard(value); setStep(null); setError(null);
+      }} />
+      <p>{t('checkout.terms')}</p>
+      <div className="actions">
+        <button disabled={!flow || busy || editing || market?.checkoutEnabled === false} onClick={() => void run(() => flow!.prepareCheckout())}>{t('checkout.review')}</button>
+        {(error || step?.step === 'recover') && <button className="secondary" disabled={busy} onClick={() => void run(() => flow!.recoverCheckout())}>{ui('recover')}</button>}
+      </div>
+    </aside></div>}
+    {busy && <p role="status">{t('checkout.checking')}</p>}
+    {step?.step === 'stale' && <p className="notice" role="status">{ui('cartChanged')}</p>}
+    {step?.step === 'unavailable' && <div className="notice error" role="alert"><p>{ui('failedPreview')}</p>
+      {step.preview?.unavailable.map((entry) => <p key={entry.makerId}><MakerName id={entry.makerId} /> · {t(`errors.${entry.code}`)}</p>)}
+    </div>}
+    {prompt && <CheckoutReview prompt={prompt} busy={busy || editing || market?.checkoutEnabled === false}
+      onReview={() => void run(() => flow!.prepareCheckout())} onPlace={(action) => {
+        void run(async () => { const next = await flow!.placeRequest(prompt, action); await refresh(true); return next; });
+      }} />}
+  </>;
+}
+
+export function CheckoutResultPage({ intent }: { intent?: string }) {
+  const { person } = useApi();
+  const { ui, href } = useLocale();
+  return <AuthGate>{person && intent ? <ResultPage key={`${person.personId}:${intent}`} intent={intent} />
+    : <Link href={href('/basket')}>{ui('backToBasket')}</Link>}</AuthGate>;
+}
+
+type ReceiptRead = {
+  from: CheckoutHistory;
+  receipts: CheckoutResult[];
+  outcome?: CheckoutOutcome;
+};
+
+function isRetryableReceiptError(error: unknown) {
+  return error instanceof ApiError && (error.code === 'network_error' || error.status === 429 || error.status >= 500);
+}
+
+function ResultPage({ intent }: { intent: string }) {
+  const { client, market } = useApi();
+  const { flow, cart, outcomes, history, remember, rememberReceipt, refresh } = useBasket();
+  const { t, ui, href } = useLocale();
+  const router = useRouter();
+  const [error, setError] = useState<unknown>(null);
+  const [step, setStep] = useState<CheckoutStep | null>(null);
+  const [busy, setBusy] = useState(false);
+  const runId = useRef(0);
+  const tracked = Object.hasOwn(outcomes, intent) ? outcomes[intent] : undefined;
+  const marketId = market?.id ?? sandboxMarketId;
+  const latest = useRef({ history, outcomes });
+  latest.current = { history, outcomes };
+  const load = useCallback(async (): Promise<ReceiptRead> => {
+    const { history: from, outcomes: current } = latest.current;
+    const processingOutcome = (id: string) => {
+      const outcome = Object.hasOwn(current, id) ? current[id] : undefined;
+      return outcome?.result.status === 'processing' && outcome.result.marketId === marketId ? outcome : undefined;
+    };
+    const root = processingOutcome(intent);
+    // Read the canonical receipt through the controller so completion also retires its bound outcome.
+    if (root && flow) return { from, receipts: [], outcome: await flow.pollOutcome(root) };
+    const historyClient = {
+      // A tracked revision is updated separately by its controller poll.
+      intent: async (id: string) => {
+        const revision = processingOutcome(id);
+        return flow && revision ? revision.result : client.intent(id);
+      },
+    };
+    return { from, receipts: await readPurchaseHistory(historyClient, intent, marketId, from) };
+  }, [client, flow, intent, marketId]);
+  const read = useRead(load);
+  const result = (Object.hasOwn(history, intent) ? history[intent] : undefined) ?? tracked?.result ?? read.value?.receipts[0];
+  const presentation = presentCheckoutHistory(history, intent);
+  const activePrompt = step && 'binding' in step && flow?.currentPrompt() === step && cart
+    && step.binding.cartId === cart.cartId && step.binding.marketId === cart.marketId
+    && step.binding.cartVersion === cart.version && step.binding.generation === cart.generation ? step : null;
+  const processing = Object.values(history).find((receipt) => receipt.status === 'processing'
+    && receipt.marketId === marketId && isLinkedPurchase(receipt, intent, history));
+  const inFlight = Object.values(outcomes).find((candidate) => candidate?.result.status === 'processing'
+    && candidate.result.marketId === marketId && isLinkedPurchase(candidate.result, intent, history));
+  const poll = useCallback(async (): Promise<ReceiptRead> => {
+    const from = latest.current.history;
+    if (inFlight && flow) return { from, receipts: [], outcome: await flow.pollOutcome(inFlight) };
+    if (!processing) return load();
+    const receipt = processing.lookup === undefined ? {
+      ...processing, lookup: `/v1/checkout-intents/${encodeURIComponent(processing.clientIntentId)}`,
+    } : processing;
+    return { from, receipts: [await pollCheckoutReceipt(client, receipt)] };
+  }, [client, flow, inFlight, load, processing]);
+
+  useEffect(() => {
+    const completed = read.value;
+    if (!completed) return;
+    if (completed.outcome) remember(completed.outcome, completed.from);
+    for (const receipt of completed.receipts) rememberReceipt(receipt, completed.from);
+  }, [read.value, remember, rememberReceipt]);
+
+  useEffect(() => {
+    if (read.pending || (!inFlight && !processing) || (read.error && !isRetryableReceiptError(read.error))) return;
+    const timer = window.setTimeout(() => {
+      void read.reload({ background: true, task: poll });
+    }, read.error ? 3500 : 1200);
+    return () => window.clearTimeout(timer);
+  }, [inFlight, processing, poll, read.error, read.pending, read.reload, read.settled]);
+
+  function refreshResult() {
+    setError(null);
+    void read.reload({ background: true, task: inFlight || processing ? poll : load });
+  }
+
+  useEffect(() => () => { runId.current++; }, []);
+
+  async function run(task: () => Promise<CheckoutStep | CheckoutOutcome>) {
+    const id = ++runId.current;
+    setBusy(true); setError(null);
+    try {
+      const next = await task();
+      if (id !== runId.current) return;
+      if (next.step === 'result') {
+        remember(next);
+        if (!next.result.revises || next.disposition !== 'own') router.push(href(resultPath(next.result.clientIntentId)));
+        setStep(null);
+      } else setStep(next);
+    } catch (problem) { if (id === runId.current) setError(problem); }
+    finally { if (id === runId.current) setBusy(false); }
+  }
+
+  async function revise(makerId: string) {
+    if (!flow || !cart || !result) return;
+    const candidates = [result, ...Object.values(history).filter((value) => value.revises?.makerId === makerId && value.rejected.some((entry) => entry.makerId === makerId))]
+      .filter((value) => value.rejected.some((entry) => entry.makerId === makerId && entry.offer));
+    const parent = candidates.filter((value) => isLinkedPurchase(value, intent, history))
+      .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).at(-1);
+    if (!parent) return;
+    flow.setSelection(cart, parent.paymentMethodRef);
+    await run(() => flow.prepareRevision(parent, makerId));
+  }
+
+  async function finish() {
+    setBusy(true);
+    try {
+      if (tracked && flow && cart && tracked.disposition === 'own' && await flow.acknowledge(tracked)) {
+        await refresh(true);
+      }
+      router.push(href());
+    } catch (problem) { setError(problem); setBusy(false); }
+  }
+
+  return <div className="narrow">
+    <Link className="back" href={href('/orders')}>{t('nav.orders')}</Link>
+    <h1>{t('result.title')}</h1>
+    <ConflictNotice error={error ?? read.error} />
+    {!result && read.pending && <p role="status">{ui('loading')}</p>}
+    {!result && read.error ? <button onClick={refreshResult}>{ui('refresh')}</button> : null}
+    {result && <>
+      {tracked?.disposition === 'earlier' && <p className="notice" role="status">{t('result.earlier_request')}</p>}
+      {(tracked?.disposition === 'claimed' || result.claimedBy) && <p className="notice" role="status">{t('result.claimed_by_other_device')}</p>}
+      {(processing || inFlight || result.status === 'processing') && <p className="notice" role="status">{t('result.processing')}</p>}
+      <p>{ui('card')} {cardLabel(result.paymentMethodRef, t, ui)}</p>
+      <ResultRows result={result} presentation={presentation ?? undefined} onReview={(makerId) => void revise(makerId)} />
+      <div className="actions footer-actions">
+        <button onClick={() => void finish()} disabled={busy}>{ui('finish')}</button>
+        {tracked?.disposition === 'own' && result.status === 'complete' && !result.orders.length && result.rejected.length > 0
+          && <button className="secondary" disabled={busy || !flow}
+            onClick={() => void run(async () => { const next = await flow!.sendAgain(tracked); await refresh(true); return next; })}>{t('checkout.send_again')}</button>}
+        <button className="secondary" onClick={refreshResult}>{ui('refresh')}</button>
+      </div>
+    </>}
+    {step?.step === 'stale' && <p className="notice" role="status">{ui('cartChanged')}</p>}
+    {step?.step === 'unavailable' && <p className="notice" role="alert">{ui('failedPreview')}</p>}
+    {activePrompt && <CheckoutReview prompt={activePrompt} busy={busy} onReview={() => void run(() => flow!.prepareCheckout())}
+      onPlace={(action) => void run(async () => { const next = await flow!.placeRequest(activePrompt, action); await refresh(true); return next; })} />}
+  </div>;
+}
+
+export function MyOrdersPage() {
+  const { person } = useApi();
+  return <AuthGate>{person && <OrderHistory key={person.personId} />}</AuthGate>;
+}
+
+function OrderHistory() {
+  const { client, market } = useApi();
+  const { t, ui, time, money, href } = useLocale();
+  const fetchHistory = useCallback(async () => {
+    const [history, orders] = await Promise.all([client.intents(), client.orders()]);
+    return { history, orders };
+  }, [client]);
+  const read = useRead(fetchHistory);
+  const [older, setOlder] = useState<CheckoutResult[]>([]);
+  const [next, setNext] = useState<string | null | undefined>();
+  const [error, setError] = useState<unknown>(null);
+  const [paging, setPaging] = useState(false);
+  const cursor = next === undefined ? read.value?.history.nextCursor : next;
+  async function more() {
+    if (!cursor) return;
+    setPaging(true); setError(null);
+    try {
+      const page = await client.intents(cursor);
+      setOlder((current) => [...current, ...page.intents]); setNext(page.nextCursor);
+    } catch (problem) { setError(problem); }
+    finally { setPaging(false); }
+  }
+  const purchases = [...new Map([...(read.value?.history.intents ?? []), ...older].map((result) => [result.clientIntentId, result])).values()];
+  return <div className="narrow">
+    <h1>{t('nav.orders')}</h1><ErrorBanner error={error ?? read.error} />
+    {read.pending && !read.value && <p role="status">{ui('loading')}</p>}
+    {read.value && !purchases.length && !read.value.orders.orders.length && <p className="empty">{ui('noOrders')}</p>}
+    {purchases.length > 0 && <section className="stack"><h2>{t('orders.checkouts')}</h2>
+      {purchases.map((result) => <article key={result.clientIntentId} className="panel between order-list">
+        <div><h3><Link href={href(resultPath(result.clientIntentId))}>{ui('order')} {isolate(result.clientIntentId.slice(0, 8))}</Link></h3>
+          <p>{time(result.createdAt, market?.timezone)} · {result.status === 'processing' ? t('orders.checkout_processing')
+            : result.status === 'needs_attention' ? t('orders.maker_needs_attention')
+              : result.rejected.length ? t(result.orders.length ? 'orders.checkout_mixed' : 'orders.checkout_rejected') : t('orders.maker_placed')}</p></div>
+        <strong>{money(result.orders.reduce((total, order) => total + order.chargedMinor, 0))}</strong>
+      </article>)}
+      {cursor && <button className="secondary" onClick={() => void more()} disabled={paging}>{t('orders.load_more')}</button>}
+    </section>}
+    {Boolean(read.value?.orders.orders.length) && <section className="stack history-orders"><h2>{ui('order')}</h2>
+      {read.value?.orders.orders.map((order) => {
+        const charge = chargeStatus(order);
+        return <article className="panel between order-list" key={order.id}>
+          <div><h3><Link href={href(`/orders/${order.id}`)}>{order.maker.publicName}</Link></h3><p>{t(presentOrder(order, 'customer').titleKey)}</p></div>
+          <strong>{t(charge.key, charge.amountMinor == null ? undefined : { amount: money(charge.amountMinor, order.currency) })}</strong>
+        </article>;
+      })}
+    </section>}
+  </div>;
+}
