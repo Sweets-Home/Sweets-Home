@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:57:01.464Z",
+  "updatedAt": "2026-11-30T11:58:16.959Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,6 +100,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:55:44.498Z",
       "evidence": "P1 customer/cook launch UI after integrated W1/W2/W3. Existing qualified Rami CX-4 scope; duplicate checkout, explicit consent, buyer isolation and durable browser recovery require xhigh inherited requested settings. Fixtures first while L3 human signoff and O4 server remain blocked. Atlas alone owns root lock/DL25. Independent QA held available; source and integrated acceptance remain distinct. Actual followup_task returned for existing /root/rami_w1 once; inherited requested settings, runtime identity unavailable."
+    },
+    {
+      "id": "lina-l3-refresh-mx37s58k",
+      "ownerToken": "lina-l3-refresh-mx37s58k",
+      "ticketId": "Q2-L3",
+      "employeeId": "qa",
+      "task": "Independent L3 exact current head/base refresh after W3 integration; human hold retained",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:58:16.959Z",
+      "evidence": "P0 backend prerequisite with permission/auth/command concurrency impact; independent read-only Lina uses inherited requested xhigh. New head/base invalidates prior technical acceptance; required current CI, exact source provenance, all human-signoff restrictions retained."
     }
   ],
   "releases": [
