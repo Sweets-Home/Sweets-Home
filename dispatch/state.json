@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T12:07:55.680Z",
+  "updatedAt": "2026-11-30T12:10:03.871Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,6 +100,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:55:44.498Z",
       "evidence": "P1 customer/cook launch UI after integrated W1/W2/W3. Existing qualified Rami CX-4 scope; duplicate checkout, explicit consent, buyer isolation and durable browser recovery require xhigh inherited requested settings. Fixtures first while L3 human signoff and O4 server remain blocked. Atlas alone owns root lock/DL25. Independent QA held available; source and integrated acceptance remain distinct. Actual followup_task returned for existing /root/rami_w1 once; inherited requested settings, runtime identity unavailable."
+    },
+    {
+      "id": "maya-f5-proof-mx387akr",
+      "ownerToken": "maya-f5-proof-mx387akr",
+      "ticketId": "F5",
+      "branch": "cx3/F5-test-proof",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "finance",
+      "task": "F5 Task16a prepare founder-run redacted Stripe test proof and offline validations; no credentials/network execution",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/stripe-test-proof.ts",
+        "apps/api/test/payments/stripe-test-proof.test.ts",
+        "docs/delivery/handoffs/F5.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T12:10:03.871Z",
+      "evidence": "P1 approved payment-test prerequisite after integrated F1. Prepare the explicitly planned founder-run Task16a command so missing founder access/signoff can attach to a concrete reviewed result; real provider proof/full adapter remain pending. Qualified Finance role, payments/idempotency/redaction require xhigh. New distinct F5 work, not retry/replacement of unknown F1; legacy capacity/quarantine unchanged. No L3 factory, root, provider keys, actual network/provider operation or production activation; draft human-signoff hold planned."
     }
   ],
   "releases": [
@@ -1254,6 +1278,14 @@
       "reservationId": "rami-w4-mx37ove6",
       "ownerToken": "rami-w4-mx37ove6",
       "branch": "cx4/W4-web-journeys",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "F5": {
+      "epoch": 1,
+      "reservationId": "maya-f5-proof-mx387akr",
+      "ownerToken": "maya-f5-proof-mx387akr",
+      "branch": "cx3/F5-test-proof",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
