@@ -72,7 +72,13 @@ const checkoutBody = z.strictObject({
   revises: z.strictObject(CheckoutRevision.shape).optional(),
   repeatOf: z.uuid().optional(),
 });
-const pending = z.strictObject({ key: identifier, startedAt: z.iso.datetime({ offset: true }), draft: purchaseDraft, body: checkoutBody });
+// Match the command header rule and reject values that Fetch cannot send unchanged.
+const savedIdempotencyKey = z.string().min(8).max(200).refine((key) =>
+  !key.includes(',') && !/[^\t\x20-\x7e\x80-\xff]/.test(key) && !/^[ \t]|[ \t]$/.test(key),
+);
+const pending = z.strictObject({
+  key: savedIdempotencyKey, startedAt: z.iso.datetime({ offset: true }), draft: purchaseDraft, body: checkoutBody,
+});
 const receipt = z.union([
   z.strictObject({ attempt: pending, result: CheckoutResult }),
   z.strictObject({

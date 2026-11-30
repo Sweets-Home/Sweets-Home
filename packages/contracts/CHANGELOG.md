@@ -26,3 +26,5 @@
 
 - Send again on a fully rejected basket links the earlier purchase and asks for fresh review. A remounted view can re-open verified conflicts with current terms. The controller issues immutable per-maker outcomes and preserves completed OPS recovery in history.
 - Added fail-closed durable checkout validation before replays on web and native. Contracts now use direct Zod 4.6.7 to address [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).
+
+- Validate saved checkout keys against the command length and header rules before recovery. Invalid keys remain in storage and trigger no authentication request or replay.

@@ -131,11 +131,15 @@ try {
       opening.onerror = () => reject(opening.error);
     });
     let fetches = 0;
+    let tokenReads = 0;
     const client = c.createApiClient({
-      baseUrl: location.origin, getToken: () => null,
-      fetchImpl: async () => {
+      baseUrl: location.origin,
+      getToken: () => { tokenReads++; return 'synthetic-token'; },
+      fetchImpl: async (_url, init) => {
         fetches++;
-        return Response.json({ error: { code: 'intent_not_found' } }, { status: 404 });
+        return init?.method === 'GET'
+          ? Response.json({ error: { code: 'intent_not_found' } }, { status: 404 })
+          : Response.json({ error: { code: 'idempotency_key_required' } }, { status: 422 });
       },
     });
     const valid = {
@@ -149,8 +153,10 @@ try {
       { ...valid, body: { ...valid.body, paymentMethodRef: 42, offers: [] } },
       circular,
       { ...valid, body: { ...valid.body, offers: Array(11) } },
+      ...['x', 'x'.repeat(201), 'valid-size,comma', 'padded-key\t'].map((key) => ({ ...valid, key })),
     ];
     const codes = [];
+    const preserved = [];
     for (const value of corruptions) {
       const tx = db.transaction('checkout', 'readwrite');
       tx.objectStore('checkout').put(value, ['buyer', 'pending']);
@@ -164,11 +170,19 @@ try {
       } catch (error) {
         codes.push(error.code);
       }
+      const read = db.transaction('checkout').objectStore('checkout').get(['buyer', 'pending']);
+      const saved = await new Promise((resolve, reject) => {
+        read.onsuccess = () => resolve(read.result);
+        read.onerror = () => reject(read.error);
+      });
+      preserved.push(saved?.key === value.key);
     }
     db.close();
-    return { codes, fetches };
+    return { codes, fetches, tokenReads, preserved };
   }, later);
-  assert.deepEqual(corruption, { codes: Array(3).fill('checkout_storage_invalid'), fetches: 0 });
+  assert.deepEqual(corruption, {
+    codes: Array(7).fill('checkout_storage_invalid'), fetches: 0, tokenReads: 0, preserved: Array(7).fill(true),
+  });
   console.log('Chromium IndexedDB passed: two real tabs, Web Locks disabled, one cart, one checkout POST, card conflict, transaction rollback, late-clear guard, reload persistence and corrupt-replay guard');
 } finally {
   await browser?.close();
