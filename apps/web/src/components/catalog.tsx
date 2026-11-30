@@ -9,6 +9,7 @@ import { useBasket } from '../lib/cart';
 import { useLocale } from '../lib/locale';
 import { useRead } from '../lib/read';
 import { sandboxMarketId } from '../lib/sandbox-config';
+import { canOpenOps } from '../lib/staff-access';
 import { Allergens, ErrorBanner, isMaker } from './common';
 
 export function DiscoverPage() {
@@ -104,7 +105,7 @@ export function SignInPage() {
     setBusy(true); setError(null);
     try {
       const account = await signIn(id);
-      router.replace(href(isMaker(account) ? '/maker' : ''));
+      router.replace(href(canOpenOps(account, sandboxMarketId) ? '/ops' : isMaker(account) ? '/maker' : ''));
     } catch (problem) { setError(problem); }
     finally { setBusy(false); }
   }
