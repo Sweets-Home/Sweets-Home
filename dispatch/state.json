@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:40:24.891Z",
+  "updatedAt": "2026-11-30T18:41:23.709Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -105,6 +105,46 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T18:37:22.382Z",
       "evidence": "P0 launchclientrecovery/scope/idempotency correction. ActualPR40headb4d99e8091eb4620a4d8d8b698e86033fd495a33/basecurrentmain2229e373, initialsource01c8523dand bothreviewerspositivelysurrendered. Normal samebranchcorrectioncurrentepoch2 after ownsourceclosed, unchangedexclusivepaths (noactiveoverwrite/quarantine). IndependentLina6118147321/Zain6118148093CHANGESREQUIREDdespitebothPG16CI314API+7TODO/175contracts: actualcomponentparsedvalidsyntheticprobes3fail1pass demonstrate foreignmarketmaker1975chargeviaunfilteredbuyerorders; pagination401retainsoldrecovery/charge/cursorandcanlatecompletionrestore; OPS408discardsambiguoussavedrejectkey/bodybuttransport0retains. Bindsecondaryorders toauthoritativeselectedmarketreceipt/orderassociationoromitunscopedsummarieswithlegitimatein-scopelegacy/deeppagingpreserved, noinventedmarketfield/serverfilter. Denialclearsallscopeddata/cursor/controlsandfencesolderresponses; freshtrustedreadmayrestore. Retainexactkey/trimmedbodyon408andotherambiguousoutcomes, explicitsamekeyretryonly. NewTDDnegatives+retainedall175/53/core/samelockbrowser+newfreshPGCI/separatecurrentQA required. PreserveeightrealAPIbodies/sevenfutureTODOs; noAPIimplementation/roots/deps/mobile/otherhandoff scope. Firstrepair/two-strike, originalactuallyappliedsol/xhighinherited/runtimeconfirmedunavailable; synthetic/fakeonly/noexternalprovider/key/money/grants/destruction/prod/sweep/purchases/Acase. Lower7/QAroom/legacyunknownheld. Existing deterministicbranch reconciledsamePR40headb4d99e80; no newbranch/replacement or launchretry. Isolated own clean sweets-w8-c2 continuesparent01c8523d, no otherpath/base edits; waitpositiveactualrunningbind. Supportedfollowupinvokedonce, ownnativepositivelyacknowledgesexactepoch2launchrecord/R1andwaitsbeforeedits; actualknownnativematchesowner. Originalsettingsinherited/runtimeconfirmedunavailable, no duplicate launch."
+    },
+    {
+      "id": "atlas-cto10-mx3m6jwv",
+      "ownerToken": "atlas-cto10-mx3m6jwv",
+      "ticketId": "CTO10",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/CTO10-payment-client-integration",
+      "employeeId": "lead",
+      "task": "Continue accepted delivery through client correction and concrete fake/test payment human-review gates",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "AGENTS.md",
+        "docs/delivery/cto.md",
+        "docs/delivery/dispatch-admission.md",
+        "docs/delivery/merge-policy.md",
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/handoffs/CTO10.md",
+        "docs/delivery/agents/CX-1-lead-platform.md",
+        "docs/delivery/agents/CX-2-orders.md",
+        "docs/delivery/agents/CX-3-payments-finance.md",
+        "docs/delivery/agents/CX-4-web-contract.md",
+        "docs/delivery/agents/CX-5-platform-runtime.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md",
+        "docs/decision-log.md",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.base.json",
+        "apps/api/package.json",
+        ".github/workflows/ci.yml"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T18:41:23.709Z",
+      "evidence": "Same positivelycontinuousnative/root/toolsstore/nativechildren; ownCTO9normalcleansurrender2b1a5661 after PR39accepted6118198346andexpected-headmerged15b458a5/tree03c21ef1. Fresh currentmain15bAGENTS/cto/admission and exactstate2b1preflightshowZEROcoordinators; oldF1unknownandownactiveF3Maya/C2firstrepairRami counts/scopes/immutableparentsretained. No newdispatcher/executor/replacement/unknown takeover or guessedheartbeat. Newboundedcoordinatorscope records currentfiniteplan accept/reject/integration/nexteligiblework; F3bindingR2-11c/11d requiresnamedHUMANAbdulrahmanreviewallocator/resendbeforemerge afterexactpreparedQA/CI/dedupnewowneremail only; C2newheadseparateQArequiredandthreefirstrepairdefectsheld. Source/rootsettingsinheritedunavailable, notfreshconfiguration. Includedonly/lower7/QAroom/sweepOFF/synthetic/A-casePending/providerdeviceF5humanholdsanddedupremain. PriorOfficecloseouteventrejectedINVALID_EVENTRequired; authoritativeownsharedsurrenderpositivelyrecorded, correctofficehistoryonlyafterthisnewadmission. Deterministicbranchfromcurrentmainonlyafterwinningreservation."
     }
   ],
   "releases": [
