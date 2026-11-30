@@ -24,3 +24,15 @@ it('rejects a fresh-view revision with a different parent or market', async () =
     await expect(readPurchaseHistory({ intent }, original.clientIntentId, original.marketId)).rejects.toMatchObject({ code: 'checkout_identity_mismatch' });
   }
 });
+
+it('keeps an already verified card when an intent lookup omits it and rejects a different card', async () => {
+  const accepted = fixtureIntent({ paymentMethodRef: 'pm_fake_bank' });
+  const known = { [accepted.clientIntentId]: accepted };
+  const intent = vi.fn<() => Promise<CheckoutResult>>()
+    .mockResolvedValueOnce({ ...accepted, paymentMethodRef: 'pm_fake_declined' })
+    .mockResolvedValueOnce({ ...accepted, paymentMethodRef: undefined });
+  await expect(readPurchaseHistory({ intent }, accepted.clientIntentId, accepted.marketId, known)).rejects.toMatchObject({
+    code: 'checkout_identity_mismatch',
+  });
+  await expect(readPurchaseHistory({ intent }, accepted.clientIntentId, accepted.marketId, known)).resolves.toEqual([accepted]);
+});

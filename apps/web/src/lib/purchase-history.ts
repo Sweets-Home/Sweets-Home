@@ -1,9 +1,24 @@
 import { ApiError, type ApiClient, type CheckoutHistory, type CheckoutResult } from '@sah/contracts';
 
-export async function readPurchaseHistory(client: Pick<ApiClient, 'intent'>, id: string, marketId: string) {
+function bindKnownReceipt(next: CheckoutResult, known?: CheckoutHistory): CheckoutResult {
+  const id = next.clientIntentId;
+  if (!known || !Object.hasOwn(known, id)) return next;
+  const previous = known[id];
+  if (next.sessionId !== previous.sessionId || next.basketDigest !== previous.basketDigest
+    || (previous.paymentMethodRef !== undefined && next.paymentMethodRef !== undefined && next.paymentMethodRef !== previous.paymentMethodRef)
+    || next.revises?.clientIntentId !== previous.revises?.clientIntentId
+    || next.revises?.makerId !== previous.revises?.makerId
+    || next.revises?.offerDigest !== previous.revises?.offerDigest) {
+    throw new ApiError(409, 'checkout_identity_mismatch');
+  }
+  return next.paymentMethodRef === undefined && previous.paymentMethodRef !== undefined
+    ? { ...next, paymentMethodRef: previous.paymentMethodRef } : next;
+}
+
+export async function readPurchaseHistory(client: Pick<ApiClient, 'intent'>, id: string, marketId: string, known?: CheckoutHistory) {
   const root = await client.intent(id);
   if (root.clientIntentId !== id || root.marketId !== marketId) throw new ApiError(409, 'checkout_identity_mismatch');
-  const receipts = [root];
+  const receipts = [bindKnownReceipt(root, known)];
   const seen = new Set([id]);
   for (const parent of receipts) {
     for (const revision of parent.revisedBy ?? []) {
@@ -15,7 +30,7 @@ export async function readPurchaseHistory(client: Pick<ApiClient, 'intent'>, id:
         throw new ApiError(409, 'checkout_identity_mismatch');
       }
       seen.add(child.clientIntentId);
-      receipts.push(child);
+      receipts.push(bindKnownReceipt(child, known));
     }
   }
   return receipts;

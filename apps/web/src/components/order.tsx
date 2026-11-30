@@ -104,7 +104,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
 
   useEffect(() => {
     if (!status || ['completed', 'declined', 'canceled', 'expired'].includes(status)) return;
-    const timer = window.setInterval(() => { void read.reload(); }, 3500);
+    const timer = window.setInterval(() => { void read.reload({ background: true }); }, 3500);
     return () => window.clearInterval(timer);
   }, [status, read.reload]);
 
@@ -207,7 +207,7 @@ function MakerQueue() {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    const timer = window.setInterval(() => { void read.reload(); }, 5000);
+    const timer = window.setInterval(() => { void read.reload({ background: true }); }, 5000);
     return () => window.clearInterval(timer);
   }, [read.reload]);
   async function advance() {

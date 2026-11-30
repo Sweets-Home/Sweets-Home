@@ -16,8 +16,8 @@ type CartValue = {
   cart: CheckoutCart | null; error: unknown; flow: CheckoutFlow | null; outcomes: CheckoutState['outcomes']; history: CheckoutHistory;
   refresh: (notify?: boolean) => Promise<void>;
   edit: (edit: (lines: readonly BasketLine[]) => BasketLine[]) => Promise<void>;
-  remember: (outcome: CheckoutOutcome) => void;
-  rememberReceipt: (receipt: CheckoutResult) => void;
+  remember: (outcome: CheckoutOutcome, from?: CheckoutHistory) => void;
+  rememberReceipt: (receipt: CheckoutResult, from?: CheckoutHistory) => void;
 };
 const emptyHistory: CheckoutHistory = {};
 const emptyOutcomes: CheckoutState['outcomes'] = {};
@@ -79,21 +79,28 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const rememberReceipt = useCallback((receipt: CheckoutResult) => {
-    if (!personId || scopeRef.current.client !== client) return;
-    setCheckout((current) => ({
-      client, outcomes: current?.client === client ? current.outcomes : emptyOutcomes,
-      history: applyCheckoutResult(current?.client === client ? current.history : emptyHistory, receipt),
-    }));
+  const recordResult = useCallback((receipt: CheckoutResult, outcome?: CheckoutOutcome, from?: CheckoutHistory) => {
+    if (!personId || scopeRef.current.client !== client || scopeRef.current.marketId !== receipt.marketId) return;
+    setCheckout((current) => {
+      const scoped = current?.client === client ? current : null;
+      const history = scoped?.history ?? emptyHistory;
+      const id = receipt.clientIntentId;
+      // Recheck against committed state, including a newer result queued in the same render.
+      if (from && from[id] !== history[id]) return current;
+      const outcomes = scoped?.outcomes ?? emptyOutcomes;
+      const updated = applyCheckoutResult(history, receipt);
+      if (scoped && updated === history && !outcome) return current;
+      return { client, history: updated, outcomes: outcome ? { ...outcomes, [id]: outcome } : outcomes };
+    });
   }, [client, personId]);
 
-  const remember = useCallback((outcome: CheckoutOutcome) => {
-    if (!personId || scopeRef.current.client !== client) return;
-    setCheckout((current) => ({
-      client, outcomes: { ...(current?.client === client ? current.outcomes : emptyOutcomes), [outcome.result.clientIntentId]: outcome },
-      history: applyCheckoutResult(current?.client === client ? current.history : emptyHistory, outcome.result),
-    }));
-  }, [client, personId]);
+  const rememberReceipt = useCallback((receipt: CheckoutResult, from?: CheckoutHistory) => {
+    recordResult(receipt, undefined, from);
+  }, [recordResult]);
+
+  const remember = useCallback((outcome: CheckoutOutcome, from?: CheckoutHistory) => {
+    recordResult(outcome.result, outcome, from);
+  }, [recordResult]);
 
   return <Context.Provider value={{
     cart: active, error: scope?.personId === personId ? scope.error : null, flow,

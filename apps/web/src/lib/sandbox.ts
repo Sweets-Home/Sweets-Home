@@ -21,7 +21,7 @@ const people = [
   { id: 'maker-b', displayName: makers[1].publicName, preferredLanguage: 'ar' as const, makerId: 'b' },
 ];
 type Person = typeof people[number];
-type StoredOrder = { order: Order; buyer: string; card: string; confirmations: Set<string>; returned: boolean };
+type StoredOrder = { order: Order; buyer: string; card: string; confirmations: Set<string>; returned: boolean; releasedToMaker: boolean };
 type StoredPurchase = { buyer: string; body: CheckoutRequest; view: CheckoutResult };
 const fiveMinutes = 300_000;
 const halfHour = 30 * 60_000;
@@ -117,6 +117,7 @@ export function createSandboxHandler() {
     const order = entry.order;
     if (order.status === 'held' && now() >= (buffered.get(order.id) ?? Infinity)) {
       order.status = 'maker_pending';
+      entry.releasedToMaker = true;
       order.deadlines.responseDeadlineAt = asIso(Date.parse(order.deadlines.bufferEndsAt) + halfHour);
       order.version++;
     }
@@ -188,7 +189,7 @@ export function createSandboxHandler() {
       payment: { attempts: [], refunds: [] }, pickup: null,
       version: 1, createdAt: asIso(placedAt), confirmedAt: null, completedAt: null, nextActions: [], serverNow: asIso(now()),
     };
-    orders.set(id, { order, buyer, card, returned: false, confirmations: new Set() });
+    orders.set(id, { order, buyer, card, returned: false, releasedToMaker: false, confirmations: new Set() });
     return order;
   }
 
@@ -293,6 +294,7 @@ export function createSandboxHandler() {
     const order = entry.order;
     const view = () => viewOrder(entry, isMaker);
     const before = view();
+    if (isMaker && !entry.releasedToMaker) return failure('order_not_found', 404);
     if (method === 'GET') {
       if (!action) return json(before);
       if (action === 'handoff-code' && own && order.status === 'confirmed') return json({ code: '001234' });

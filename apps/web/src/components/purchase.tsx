@@ -3,7 +3,7 @@
 import {
   ApiError, CheckoutResult as CheckoutResultSchema, IntentBodyChanged, chargeStatus, describeChanges, groupByMaker,
   pollCheckoutReceipt, presentCheckoutHistory, presentCheckoutResult, presentOrder,
-  type CheckoutAction, type CheckoutOutcome, type CheckoutPrompt, type CheckoutResult, type CheckoutStep, type CheckoutPresentation, type Offer,
+  type CheckoutAction, type CheckoutHistory, type CheckoutOutcome, type CheckoutPrompt, type CheckoutResult, type CheckoutStep, type CheckoutPresentation, type Offer,
 } from '@sah/contracts';
 import { isolate } from '@sah/i18n';
 import Link from 'next/link';
@@ -253,6 +253,16 @@ export function CheckoutResultPage({ intent }: { intent?: string }) {
     : <Link href={href('/basket')}>{ui('backToBasket')}</Link>}</AuthGate>;
 }
 
+type ReceiptRead = {
+  from: CheckoutHistory;
+  receipts: CheckoutResult[];
+  outcome?: CheckoutOutcome;
+};
+
+function isRetryableReceiptError(error: unknown) {
+  return error instanceof ApiError && (error.code === 'network_error' || error.status === 429 || error.status >= 500);
+}
+
 function ResultPage({ intent }: { intent: string }) {
   const { client, market } = useApi();
   const { flow, cart, outcomes, history, remember, rememberReceipt, refresh } = useBasket();
@@ -262,37 +272,53 @@ function ResultPage({ intent }: { intent: string }) {
   const [step, setStep] = useState<CheckoutStep | null>(null);
   const [busy, setBusy] = useState(false);
   const runId = useRef(0);
-  const tracked = outcomes[intent];
+  const tracked = Object.hasOwn(outcomes, intent) ? outcomes[intent] : undefined;
   const marketId = market?.id ?? sandboxMarketId;
-  const load = useCallback(() => readPurchaseHistory(client, intent, marketId), [client, intent, marketId]);
+  const latestHistory = useRef(history);
+  latestHistory.current = history;
+  const load = useCallback(async (): Promise<ReceiptRead> => {
+    const from = latestHistory.current;
+    return { from, receipts: await readPurchaseHistory(client, intent, marketId, from) };
+  }, [client, intent, marketId]);
   const read = useRead(load);
-  const result = history[intent] ?? tracked?.result ?? read.value?.[0];
+  const result = (Object.hasOwn(history, intent) ? history[intent] : undefined) ?? tracked?.result ?? read.value?.receipts[0];
   const presentation = presentCheckoutHistory(history, intent);
   const activePrompt = step && 'binding' in step && flow?.currentPrompt() === step && cart
     && step.binding.cartId === cart.cartId && step.binding.marketId === cart.marketId
     && step.binding.cartVersion === cart.version && step.binding.generation === cart.generation ? step : null;
-  const processing = Object.values(history).find((receipt) => receipt.status === 'processing' && isLinkedPurchase(receipt, intent, history));
+  const processing = Object.values(history).find((receipt) => receipt.status === 'processing'
+    && receipt.marketId === marketId && isLinkedPurchase(receipt, intent, history));
   const inFlight = Object.values(outcomes).find((candidate) => candidate?.result.status === 'processing'
-    && isLinkedPurchase(candidate.result, intent, history));
+    && candidate.result.marketId === marketId && isLinkedPurchase(candidate.result, intent, history));
+  const poll = useCallback(async (): Promise<ReceiptRead> => {
+    const from = latestHistory.current;
+    if (inFlight && flow) return { from, receipts: [], outcome: await flow.pollOutcome(inFlight) };
+    if (!processing) return load();
+    const receipt = processing.lookup === undefined ? {
+      ...processing, lookup: `/v1/checkout-intents/${encodeURIComponent(processing.clientIntentId)}`,
+    } : processing;
+    return { from, receipts: [await pollCheckoutReceipt(client, receipt)] };
+  }, [client, flow, inFlight, load, processing]);
 
   useEffect(() => {
-    read.value?.forEach(rememberReceipt);
-  }, [read.value, rememberReceipt]);
+    const completed = read.value;
+    if (!completed) return;
+    if (completed.outcome) remember(completed.outcome, completed.from);
+    for (const receipt of completed.receipts) rememberReceipt(receipt, completed.from);
+  }, [read.value, remember, rememberReceipt]);
 
   useEffect(() => {
-    if (!inFlight && !processing) return;
-    let live = true;
+    if (read.pending || (!inFlight && !processing) || (read.error && !isRetryableReceiptError(read.error))) return;
     const timer = window.setTimeout(() => {
-      if (inFlight && flow) {
-        void flow.pollOutcome(inFlight).then((next) => { if (live) remember(next); }, (problem) => { if (live) setError(problem); });
-      } else if (processing) {
-        void pollCheckoutReceipt(client, processing.lookup === undefined ? {
-          ...processing, lookup: `/v1/checkout-intents/${encodeURIComponent(processing.clientIntentId)}`,
-        } : processing).then((next) => { if (live) rememberReceipt(next); }, (problem) => { if (live) setError(problem); });
-      }
-    }, 1200);
-    return () => { live = false; window.clearTimeout(timer); };
-  }, [client, processing, inFlight, flow, remember, rememberReceipt]);
+      void read.reload({ background: true, task: poll });
+    }, read.error ? 3500 : 1200);
+    return () => window.clearTimeout(timer);
+  }, [inFlight, processing, poll, read.error, read.pending, read.reload, read.settled]);
+
+  function refreshResult() {
+    setError(null);
+    void read.reload({ background: true, task: inFlight || processing ? poll : load });
+  }
 
   useEffect(() => () => { runId.current++; }, []);
 
@@ -339,6 +365,7 @@ function ResultPage({ intent }: { intent: string }) {
     <h1>{t('result.title')}</h1>
     <ConflictNotice error={error ?? read.error} />
     {!result && read.pending && <p role="status">{ui('loading')}</p>}
+    {!result && read.error ? <button onClick={refreshResult}>{ui('refresh')}</button> : null}
     {result && <>
       {tracked?.disposition === 'earlier' && <p className="notice" role="status">{t('result.earlier_request')}</p>}
       {(tracked?.disposition === 'claimed' || result.claimedBy) && <p className="notice" role="status">{t('result.claimed_by_other_device')}</p>}
@@ -350,7 +377,7 @@ function ResultPage({ intent }: { intent: string }) {
         {tracked?.disposition === 'own' && result.status === 'complete' && !result.orders.length && result.rejected.length > 0
           && <button className="secondary" disabled={busy || !flow}
             onClick={() => void run(async () => { const next = await flow!.sendAgain(tracked); await refresh(true); return next; })}>{t('checkout.send_again')}</button>}
-        <button className="secondary" onClick={() => { setError(null); void read.reload(); }}>{ui('refresh')}</button>
+        <button className="secondary" onClick={refreshResult}>{ui('refresh')}</button>
       </div>
     </>}
     {step?.step === 'stale' && <p className="notice" role="status">{ui('cartChanged')}</p>}

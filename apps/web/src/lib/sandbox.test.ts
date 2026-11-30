@@ -100,8 +100,13 @@ describe('fixture API journeys', () => {
     const result = await customer.checkout(await quote(customer));
     const id = result.orders[0].sellerOrderId;
     expect((await maker.makerQueue()).orders).toEqual([]);
-    await expect(maker.accept(id, 1)).rejects.toMatchObject({ status: 409 });
+    expect((await customer.order(id)).status).toBe('held');
+    await expect(maker.order(id)).rejects.toMatchObject({ status: 404 });
+    await expect(maker.accept(id, 1)).rejects.toMatchObject({ status: 404 });
     await maker.dev.advanceClock(300_000);
+    expect((await maker.order(id)).status).toBe('maker_pending');
+    const foreignMaker = await signIn('maker-b');
+    await expect(foreignMaker.order(id)).rejects.toMatchObject({ status: 404 });
     const queued = (await maker.makerQueue()).orders[0];
     expect(queued.status).toBe('maker_pending');
     await maker.accept(id, queued.version);
@@ -126,6 +131,7 @@ describe('fixture API journeys', () => {
     expect(canceled).toMatchObject({ status: 'canceled', cancelReason: 'customer_free_cancel', payment: { attempts: [], refunds: [] } });
     await maker.dev.advanceClock(300_000);
     expect((await maker.makerQueue()).orders).toEqual([]);
+    await expect(maker.order(sellerOrderId)).rejects.toMatchObject({ status: 404 });
     expect((await buyer.discovery(sandboxMarketId)).listings.find((item) => item.maker.id === 'a')?.available).toBe(4);
   });
 
