@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:45:17.598Z",
+  "updatedAt": "2026-11-30T11:45:30.022Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,6 +100,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:45:17.598Z",
       "evidence": "First bounded M1 review repair; auth token redirect boundary and asynchronous response freshness justifyxhigh. PriorNoor native sourcepositivelyFinal/surrendered; new supported executor session, not legacy takeover. Draft/device gate unchanged."
+    },
+    {
+      "id": "lina-w3-final-mx37bpin",
+      "ownerToken": "lina-w3-final-mx37bpin",
+      "ticketId": "Q2-W3",
+      "employeeId": "qa",
+      "task": "Independent final W3 saved-key repair and exact integration review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:45:30.022Z",
+      "evidence": "P0 replay-integrity fix; all prior groups passed, solekey-protocol blocker addressed by bounded secondrepair. Fresh fullhead/base/136tests/browser/CI gates; if samecategory fails again stop approach perrule8."
     }
   ],
   "releases": [
