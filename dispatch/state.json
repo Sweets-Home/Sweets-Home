@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:34:53.820Z",
+  "updatedAt": "2026-11-30T11:38:05.471Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -113,6 +113,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:34:53.820Z",
       "evidence": "P1 cross-framework UI/providers/locale/secure bridge source review; draft22 device/startup/screenreader and parser prerequisite remain unverified. Source review does not waive merge/device gates."
+    },
+    {
+      "id": "rami-w3-key-mx3726kk",
+      "ownerToken": "rami-w3-key-mx3726kk",
+      "ticketId": "W3",
+      "branch": "cx4/W3-shared-flow",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W3 validate restored idempotency key before any recovery request",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "docs/delivery/handoffs/W3.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:38:05.471Z",
+      "evidence": "P0 saved-state validation second bounded repair: otherwise valid pending record with invalid saved key reachesGET/POST then422clears evidence. Enforce actual8–200/no-comma/header requirements before network, neverrewriteidentity. Priorrepairpositivelysubmitted. If category persists after second fix stop/escalate per rule8; no blind third attempt."
     }
   ],
   "releases": [
@@ -1071,12 +1094,12 @@
       "status": "released"
     },
     "W3": {
-      "epoch": 1,
-      "reservationId": "rami-w3-fix-mx36c7rb",
-      "ownerToken": "rami-w3-fix-mx36c7rb",
+      "epoch": 2,
+      "reservationId": "rami-w3-key-mx3726kk",
+      "ownerToken": "rami-w3-key-mx3726kk",
       "branch": "cx4/W3-shared-flow",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
