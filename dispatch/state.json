@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:43:21.837Z",
+  "updatedAt": "2026-11-30T15:45:13.956Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -97,6 +97,42 @@
       "exclusiveWritePaths": [],
       "requestedReasoning": "xhigh",
       "evidence": "P0/P1 foundation prerequisite review; xhigh for cross-version purchase claims, recovery/current OPS authority and Finance read-boundary consistency despite docs-onlydiff. Qualified independent Lina actualHQqa, previoussource/review scopes closed. PR30head7a15b872/base8bae9631,7source3b61Markdownblobs, sole coordinator branchpaths/noimplementationbypass. Verify concretepreflight/R4scope/refinements notnewbusinesspolicy,15/30mintimings, exact humanrisk/provider/device/A-case holds, safe stagedDDL/jobs and current typedprovenance/admission. Required exactPG16CI/links/modes/remainingtree. Explicit supported fresh gpt-6.2-sol/xhigh spawn, runtimeunavailable. No remote engineering/review/state/email actions. Actual supported spawn returned /root/lina_cto7_scope_qa once with explicitly applied gpt-6.2-sol/xhigh; runtime confirmation unavailable."
+    },
+    {
+      "id": "nabil-o1c-qa-mx3fw04j",
+      "ownerToken": "nabil-o1c-qa-mx3fw04j",
+      "ticketId": "Q2-O1C",
+      "employeeId": "security",
+      "task": "Independent exact-head shared logical basket digest and legacy/browser compatibility QA",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto7-mx3f7xbr",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T15:45:13.956Z",
+      "evidence": "P0 R4-A6duplicate-purchase foundation, newcanonicaldigest+legacy/fallback boundary warrants xhigh. IndependentNabil didnotauthorOmar source13bdef36. ActualPR31head20140914/base8bae9631,3typedO1Cepoch1blobs. Require old60legacybytebehavior/new25vectors/independent canonicalSHA cases/browserVM+TextEncoderfallback,actualCI/currentR1/source/modes/head/ref. Emptydigestnotpurchaseauthority; real server/clientclaim/device/A-case remainsdownstream. Originalsupportedappliedgpt-6.2-sol/xhigh inheritedthrough existingnativefollowup, runtimeunavailable. Read-only/no remoteactions."
+    },
+    {
+      "id": "zain-w1o3-qa-mx3fw04j",
+      "ownerToken": "zain-w1o3-qa-mx3fw04j",
+      "ticketId": "Q2-W1-O3",
+      "employeeId": "platform",
+      "task": "Independent real public listing/discovery contract gate promotion QA",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto7-mx3f7xbr",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T15:45:13.956Z",
+      "evidence": "P0/P1 bounded2file real API contract prerequisite, medium adequate. QualifiedverifiedPlatformZainindependentofRami sourcec6537530. ActualPR32head5fb29988/base8bae9631,epoch1releasedtyped2blobs; realPG16assertionexecution/API130+11TODO expectedonlyafterlogs,health/L3/11TODO unchanged, published/currentavailability/allergen/private/marketassertions meaningful. No app/schema/helper changes or mockedlocalintegrationclaim/A-case. Explicitsupportedgpt-6.2-sol/medium freshspawn, runtimeunavailable. CurrentR1/actualrepo-refquarantinefirst/provenance/head/base/CI/modes required; read-only."
     }
   ],
   "releases": [
