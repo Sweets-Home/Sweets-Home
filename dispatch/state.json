@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T09:19:10.670Z",
+  "updatedAt": "2026-11-30T09:23:14.071Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -15,8 +15,12 @@
       "status": "unknown",
       "sessionId": "/root/maya_f1",
       "parentReservationId": null,
-      "exclusiveWritePaths": null,
-      "scopeNeedsReconciliation": true,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/",
+        "apps/api/test/payments/",
+        "docs/delivery/handoffs/F1.md"
+      ],
+      "scopeNeedsReconciliation": false,
       "legacy": true,
       "requestedModel": null,
       "requestedReasoning": null,
@@ -25,7 +29,8 @@
       "observedAt": "2026-11-30T02:50:46.561Z",
       "evidence": "https://github.com/Sweets-Home/Sweets-Home/tree/cx3/F1-provider-fake",
       "reason": "Imported nonterminal report; liveness and scope require positive reconciliation before replacement.",
-      "role": "implementer"
+      "role": "implementer",
+      "scopeEvidence": "Read CX-3 lane and actual F1 dispatch scope; this reconciles scope only. Native liveness remains unknown and capacity stays held."
     },
     {
       "id": "atlas-continuation-mx323jv1",
@@ -54,6 +59,27 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T09:19:10.670Z",
       "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher."
+    },
+    {
+      "id": "rami-w1-mx328ro7",
+      "ownerToken": "rami-w1-mx328ro7",
+      "employeeId": "web",
+      "task": "W1 shared contracts and typed API client",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:23:14.071Z",
+      "evidence": "P1 launch dependency, ready after integrated L0/O1. Critical shared purchase/recovery contracts require extra-high reasoning; no live provider or permission changes."
     }
   ],
   "releases": [
