@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:14:30.999Z",
+  "updatedAt": "2026-11-30T10:14:34.618Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -80,28 +80,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T09:33:40.998Z",
       "evidence": "Independent read-only review required before integration; includes code and coordinator recovery policy. Counts toward engineering ceiling despite assurance department."
-    },
-    {
-      "id": "zain-r1-fix-mx33mzfx",
-      "ownerToken": "zain-r1-fix-mx33mzfx",
-      "ticketId": "R1",
-      "branch": "cx1/R1-dispatch-validation",
-      "employeeId": "platform",
-      "task": "R1 fix canonical same-branch historical revision compatibility",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/zain_r1",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [
-        "tools/dispatch-checks/",
-        "docs/delivery/handoffs/R1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:14:30.999Z",
-      "evidence": "Original author positively completed; independently reproduced actual normal fix/review lifecycle is rejected as duplicate historical branch. New current mapping resolves only one owner; unknown/quarantine protections stay strict. Native follow-up and completed handle positively observed; model/reasoning runtime confirmation unavailable."
     }
   ],
   "releases": [
@@ -420,6 +398,38 @@
       "releasedAt": "2026-11-30T10:02:16.941Z",
       "releaseReason": "Observed FINAL_ANSWER: independent changes-required review complete; no further engineering on old token.",
       "releaseEvidence": "PR14 head3c3fa52; malformed conflicts, body aliasing, per-maker terminal state and lookup scope proven."
+    },
+    {
+      "id": "zain-r1-fix-mx33mzfx",
+      "ownerToken": "zain-r1-fix-mx33mzfx",
+      "ticketId": "R1",
+      "branch": "cx1/R1-dispatch-validation",
+      "employeeId": "platform",
+      "task": "R1 fix canonical same-branch historical revision compatibility",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/zain_r1",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "tools/dispatch-checks/",
+        "docs/delivery/handoffs/R1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:14:30.999Z",
+      "evidence": "Original author positively completed; independently reproduced actual normal fix/review lifecycle is rejected as duplicate historical branch. New current mapping resolves only one owner; unknown/quarantine protections stay strict. Native follow-up and completed handle positively observed; model/reasoning runtime confirmation unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T10:14:34.618Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender from /root/zain_r1; immutable local repair source a642e8b13adf9e9b99cdb35ee2d18d79b165a0c3.",
+      "releaseEvidence": "Native completed handle;30 tests, actual W1 repair and pinned administrative transition validated.",
+      "submission": {
+        "sessionId": "/root/zain_r1",
+        "sourceCommit": "a642e8b13adf9e9b99cdb35ee2d18d79b165a0c3",
+        "observedAt": "2026-11-30T10:14:34.618Z",
+        "branch": "cx1/R1-dispatch-validation"
+      }
     }
   ],
   "ticketOwners": {
@@ -437,7 +447,7 @@
       "ownerToken": "zain-r1-fix-mx33mzfx",
       "branch": "cx1/R1-dispatch-validation",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   }
 }
