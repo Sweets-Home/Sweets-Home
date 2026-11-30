@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:33:18.425Z",
+  "updatedAt": "2026-11-30T18:33:23.492Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -162,7 +162,7 @@
       "employeeId": "security",
       "task": "Independent current-pair first CTO9 docs correction QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [],
@@ -170,7 +170,7 @@
       "requestedReasoning": "medium",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:33:18.425Z",
+      "observedAt": "2026-11-30T18:33:23.492Z",
       "evidence": "P0/P1 prerequisite boundedMarkdown7files/currentevidenceconsistency, separatefromrootauthor. PriorNabilreviewownfinalCHANGESREQUIRED6118015345andsurrenderedclosed179a0a0d. ActualnewPR39headf4d7cab14f7f7b1e19dd82a916451959230a89da/currentmain2229e373471e87a2a46f6880d65d29e033315271, typedcoorsourceca28db8585005c2b130b83c7edba47946ce10fb3. ResolvestaleF2lane/latestcurrentnextactions/current7TODO+R2-11c/11d namedHUMANreviewbeforeF3merge, inprocessfakeallowed/externalcallsforbidden, C2submitted/review+actualF3launch5fcc0a1f. CurrentsoleAtlas9token/native/reserved7docs/branch/quarantinefirst/currentR1/noimplbypass/sourceblobs/allunrelatedPDF/modes/requirednewCIneeded. Originallyexplicitlyappliedgpt6.2sol/mediuminheritedviasupportedknownnativefollowup/runtimeconfirmedunavailable. No source/state/remote/comments/merge/provider/email/nested/money/permission/destruction/prod/sweep/Acase/purchase. Frozena82reviewstatusisdatedsnapshot; actualC2reviewhasnewfindingslater butunacceptedcomponentstatusInreviewcorrect."
     }
   ],
