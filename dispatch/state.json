@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:35:50.549Z",
+  "updatedAt": "2026-11-30T16:36:35.083Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -117,8 +117,8 @@
     },
     {
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_o4_recovery_qa",
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -131,7 +131,7 @@
       "employeeId": "platform",
       "task": "Independent O4 registration/admission/SQL/recovery concurrency and authority QA",
       "requestedReasoning": "xhigh",
-      "evidence": "P0/P1 highimpactmoney-data/concurrency/permissions/recovery warrants explicitly configured xhigh. QualifiedZain independentofKareem sourcef035209f. PR35head6e64c89e/baseb684d543,20typedcurrentO4epoch1releasedsourceblobs,3sharedinsertion-only. Require fullSQL/registration/admission/claims/idempotency/jobs/OPSpostwait+replay/poolbudget and123checkout cases incl121ownedPG/80actualblocker executions, all bindingR2R3R4/realCI/meaningfulindependentprobes. No sourceacceptance fromTC/writtentests or actualmoney/provider/production/human/A-casewaiver. Freshactualspawn, runtimeunavailable."
+      "evidence": "P0/P1 highimpactmoney-data/concurrency/permissions/recovery warrants explicitly configured xhigh. QualifiedZain independentofKareem sourcef035209f. PR35head6e64c89e/baseb684d543,20typedcurrentO4epoch1releasedsourceblobs,3sharedinsertion-only. Require fullSQL/registration/admission/claims/idempotency/jobs/OPSpostwait+replay/poolbudget and123checkout cases incl121ownedPG/80actualblocker executions, all bindingR2R3R4/realCI/meaningfulindependentprobes. No sourceacceptance fromTC/writtentests or actualmoney/provider/production/human/A-casewaiver. Freshactualspawn, runtimeunavailable. Actual supported spawn returned /root/zain_o4_recovery_qa once with explicitly applied gpt-6.2-sol/xhigh; runtime-confirmed values unavailable."
     },
     {
       "role": "reviewer",
