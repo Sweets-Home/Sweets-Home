@@ -15,7 +15,18 @@
 
 Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-ready-pickup.md`, **P02** is `docs/superpowers/plans/2026-11-19-02-mobile-web-clients-slice.md`. "+" lists the binding R2/R3/R4 tickets inside that task.
 
-## Current CTO7 checkout foundations
+## Current CTO8 checkout delivery checkpoint
+
+Actual main is `b684d54383738700c5adf400e06310c01410a8f7`: O1C and the existing W1-O3 live contract gate have integrated with separate exact-head/main QA, required passing checks and verified merge trees. CTO7's merged documentation scope explicitly surrendered before the same native `/root` won sole CTO8 admission `atlas-cto8-mx3gwnqh`, recorded branch `ops/CTO8-checkout-delivery`. O4 and W8-C1 retain their own unchanged reservations and original parent history; the coordinator phase change restarts no worker and releases no child capacity.
+
+| Confirmed source assignment | Qualified employee / actual session | Observed work and gates |
+|---|---|---|
+| O4 checkout | Kareem, `/root/kareem_o2_catalog`, `kareem-o4-mx3gke1c` | Active under integrated CX-2/CX-3/CX-5 scope after accepted O3/O1C and green main. Test-first missing-module red and binding regressions written, including four real blocker cases20times each. Schema/handlers in progress; actual PostgreSQL CI, submission and separate QA pending |
+| W8-C1 fixture precursor | Rami, `/root/rami_o4_preflight`, `rami-w8c1-mx3gke1c` | Submitted immutable source `5c122148` and cleanly surrendered at state `2f203db1`.166contracts/workspace typechecks/production build and real Chromium two-tab conflict reload passed; actual PostgreSQL CI and independent QA pending. Full W8/live O4/OPS/device/acceptance remain pending |
+
+Both source tasks inherit originally applied gpt-6.2-sol/xhigh; runtime-confirmed settings remain unavailable. At source-submission checkpoint `2f203db1`, Atlas, the ongoing O4 source and the original unknown F1 hold count3 against the lower effective limit7; W8-C1 source closed on its own surrender. Independent reviewer reservations count separately when admitted. Read current shared state/native evidence before action; this is a bounded observation, not a permanent liveness claim. Named human ownership/L3-only approval, F5 separate human/provider-proof/full-adapter hold and reminder dedup, M1 draft/device hold, sweeping OFF and A01–A12 Pending remain.
+
+## Historical CTO7 checkout foundations
 
 Actual main checkpoint `8bae9631f26a8fe8975eddaa270b0a529e15b82f`: O3 integrated after independent exact-head/main QA `6115013431` and both real PostgreSQL CI runs (inventory11/discovery4/API129+12TODO). CTO6's completed scope explicitly surrendered before the same native `/root` obtained sole CTO7 owner `atlas-cto7-mx3f7xbr`, recorded branch `ops/CTO7-checkout-foundations`. Child reviews close only on their own terminal evidence; original F1 remains unknown/counting/quarantined. This is one shared workflow.
 
@@ -65,10 +76,10 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 |---|---|---|---|---|
 | O1 Money, allocation, pricing, roles, calendar | P01 T2 | L0 | Domain tests pass ($20 → $21.20 / $16.80; DST days 23 h and 25 h) | Integrated |
 | O1D Shared recent-basket digest | Binding R3-A5 prerequisite | O1 | Canonical summed tuples and 64-hex shared digest; domain60, browser vectors, locked CI and independent review; PR #12 | Integrated |
-| O1C Stable logical basket-contents digest | Binding R4-A6 technical prerequisite | O1D; actual cross-version publication evidence | Omar's bounded shared primitive preserves version-based digest and every legacy output while providing canonical maker/listing/quantity identity. New meaningful tests, required CI and separate QA; prepared scope only | Ready |
+| O1C Stable logical basket-contents digest | Binding R4-A6 technical prerequisite | O1D; actual cross-version publication evidence | Integrated PR #31 `b684d543`, exact `fe2fac06` / `f471093f`, separate Nabil COMMENT `6115611982`, domain85/320independent vectors per mode/browser VM and both PostgreSQL CI runs. Legacy outputs preserved; helper is not purchase authority or integrated checkout evidence | Integrated |
 | O2 Maker onboarding and listings | P01 T6 | L3 | PR #27 initial source `8cf17ec6`, head `bb0fa909` / `55b2809e`, passed real catalog12/CI but separate QA `6114231702` found a material verification-to-write race. First bounded epoch2 repair `7bed37a9` passed fresh real PostgreSQL catalog24/API114+12TODO and separate QA COMMENT `6114558431`, then expected-head merged `1aca9072`; owners surrendered | Integrated |
 | O3 Stock, reservations, discovery | P01 T7 | O2 | Integrated PR #29 at `8bae9631`, exact `1ad67d27` / `240c09e2`, separate COMMENT `6115013431`, both real PostgreSQL CI runs, inventory11/discovery4/API129+12TODO and seven independent logic/HTTP probes. Source/reviewer each surrendered | Integrated |
-| O4 Checkout (gate G3) | P01 T8 + R2, R3-A1/A3/A4/A5, R4-A6/A7 | L1–L3, O1–O3, F1, bounded O1C prerequisite | All Task8/amendment tests pass on PostgreSQL16; four real lock cases20times each; logical cross-version family, scoped OPS recovery/real succeeded-amount projection, saturation/consent/identity/privacy proofs and exact contract examples. Prepared paired scopes; no implementation before accepted O1C | Backlog |
+| O4 Checkout (gate G3) | P01 T8 + R2, R3-A1/A3/A4/A5, R4-A6/A7 | L1–L3, O1–O3, F1, O1C | Actual Kareem source running `cx2/O4-checkout`; all Task8/amendment cases and real lock tests20times each, receipt/semaphore/claim/consent/OPS/charge/privacy evidence, exact examples, required PostgreSQL CI and separate QA still required before integration | In progress |
 | O5 Maker queue, accept, decline, expiry | P01 T9 | O4 | Plan's queue tests pass | Backlog |
 | O6 Pickup handoff | P01 T13 | O5, F3 | Plan's handoff tests pass | Backlog |
 
@@ -91,7 +102,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 |---|---|---|---|---|
 | W1 Contract v0 and fixtures (gate G2) | P02 T1 (schemas, client, ids, fixtures; checkout-once per the R3/R4 amendment tables) | L0, O1, O1D | PR #14 integrated after semantic recovery probes, 74 contracts and required CI. Its original thirteen future API gates are promoted by their actual dependencies; W1-L3 below completes one, twelve remain pending. Product acceptance remains separate | Integrated |
 | W1-L3 Existing identity contract gate | P02 T1 L3-gated smoke | L3, W1 | PR #26 integrated `55b2809e`; real PostgreSQL executes market/persona/session/Me and 401 checks after separate QA `6114032016`. Twelve other gated scenarios remain byte-identical and pending | Integrated |
-| W1-O3 Existing public discovery contract gate | P02 T1 O2/O3-gated smoke | O3, W1 | Promote only existing listing/discovery TODO with real owned PostgreSQL/routes/published schemas, current availability/allergens/private-safe market behavior; retain health/L3 and eleven other TODOs; independent QA/required CI | Ready |
+| W1-O3 Existing public discovery contract gate | P02 T1 O2/O3-gated smoke | O3, W1 | Integrated PR #32 `f471093f`, exact `a603fe5f` / `7710f3c4`, separate Zain COMMENT `6115504207` and actual PostgreSQL130APIpass/11TODO versus129/12; two exact source blobs and retained health/L3/eleven TODOs | Integrated |
 | W2 EN/AR catalogs, formatting, bidi | P02 T2 | L0 | Integrated PR #16 after 30 tests, independent exact currency/date/bidi probes and required CI; Arabic remains draft | Integrated |
 | W3 Presenter, countdown, basket, checkout flow | P02 T3 | W1, W2 | PR #20 integrated after independent exact-head/base QA, 136 contract tests, real two-tab IndexedDB recovery/consent proofs and required CI; live API/device/product acceptance pending | Integrated |
 | W4 Web customer and maker pages | P02 T7 | W3 (fixtures), later L3 for the real API | Fixture slice integrated PR #24 at `d5f8e260` after separate exact-head/base QA `6113023043`, 258 tests, 20 independent probes and both CI runs. Live server journeys and acceptance remain pending | Integrated |
@@ -99,6 +110,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | W6 Browser E2E, accessibility, demo runbook | P02 T9 | W4, O5, F3 | Three browser journeys pass with their own run database | Backlog |
 | W7 Web Stripe test mode | P02 T10 (web) | W4, F5 | Web payment collection tests pass in test mode | Backlog |
 | W8 Checkout client amendments | P02 T1, T3, T5, T7 R3-A1–A5, R4-A6/A7 (shared and web parts) | W3, O4 | Every client amendment test passes; CL-1 confirms the three R3 `todo` probes in `tools/plan-checks/` now pass | Backlog |
+| W8-C1 Compatible logical-claim fixture precursor | Existing R4-A6/W8 bounded slice | W3, accepted O1C; real integrated gate remains O4-dependent | Submitted Rami source `5c122148` on `cx4/W8-C1-claim-binding` and own surrender.166contracts/TC/build/browser proofs pass locally; exact-head PostgreSQL CI and independent QA pending. Does not complete W8 | In review |
 
 ## CX-5 Platform Runtime (Codex / Work)
 
@@ -122,11 +134,11 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 
 | Lane | Next work | Dependency / ownership state |
 |---|---|---|
-| CX-1 | CTO7 scoped prerequisites and accepted integration | Named owner and L3-specific approval recorded; sole current Atlas owns board/root work. No duplicate L3 or dispatcher |
-| CX-2 | O1C then O4; O3 integrated | Omar's bounded domain prerequisite and Kareem's conditional checkout scope are exclusive and sequential. Source/QA/check acceptance and fresh admission precede execution |
+| CX-1 | CTO8 real completion handling and evidence checkpoint | Same sole native Atlas, prior scope surrendered before re-admission. Named owner/L3 approval remain specific; no duplicate dispatcher |
+| CX-2 | O4 actual source running | O3/O1C prerequisites accepted/integrated and current checks passed; actual exclusive Kareem source, then required tests/independent QA |
 | CX-3 | Bounded O4 setup/recovery/read-substrate delegation; F2 after O4 | Actual provider/F5 approval/full-adapter proof still gated, reminder already sent. O4 has no charge writer or grant authority. Original F1unknown held |
-| CX-4 | W1-O3 real discovery contract gate; later W8 | O3 integrated; bounded two-file promotion can run independently of O1C. W8 real checkout/recovery typed-contract gate follows O4; no fixture A-case pass |
-| CX-5 | Kareem O4 after accepted O1C/O3 | O3 source/reviewer each surrendered; paired CX-2/CX-3/CX-5 scope recorded. No overlap with Omar's domain or Rami's contract test |
+| CX-4 | W8-C1 submitted, awaiting exact-head CI/QA | W1-O3 integrated; Rami source5c122148 surrendered. No whole W8/API/OPS/device pass; canonical scope excludes speculative server contracts |
+| CX-5 | Kareem O4 running under accepted paired scope | Prerequisites integrated, independent prior sources/reviewers closed on their own evidence. API/checkout files do not overlap Rami's shared-contract scope |
 | CL-1 | M1 actual device proof | Conflict fix and technical source/bundle review passed on recorded revision. Device/startup/TalkBack/VoiceOver absent; M2/M3 stay blocked. Keep draft; future head/base requires fresh acceptance |
 
 L3 dependency correction: P01 Task 5 explicitly consumes the Task 4 kernel, Task 2 `StaffRole` and Task 3 `FakePaymentProvider`. Its payment factory, worker and sandbox import the Finance port/fake. Therefore the former L2-only dependency was insufficient; L3 requires L2/O1/F1. Do not invent a Finance shim to bypass it. F2 still requires L2/O1/O4.
