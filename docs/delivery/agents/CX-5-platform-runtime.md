@@ -2,6 +2,10 @@
 
 Kareem is the additional Platform developer authorized by the founder. This lane takes explicit bounded Platform work so it can proceed alongside CX-1 without sharing mutable paths.
 
+## CTO6 current assignment: O2 under CX-2
+
+Earlier P0/O1/W2 assignments below are historical and complete. Atlas assigns Kareem the next ready O2 maker-onboarding/catalog ticket under CX-2, reservation `kareem-o2-mx3cpjj4`, branch `cx2/O2-catalog`, after actual L3 integration. This is the matching delegation recorded in `CX-2-orders.md` before execution. Own only migration `004_catalog.sql`, `apps/api/src/modules/catalog/`, `apps/api/test/catalog.test.ts`, `docs/delivery/handoffs/O2.md`, and append-only catalog registration/seed additions in `apps/api/src/routes.ts` and `apps/api/src/sandbox/seed.ts`. Do not change bootstrap scripts, root/API manifests, identity, payments, contracts, inventory/checkout or the board. P1 launch foundation; requested `gpt-6.2-sol/xhigh` for privacy/authorization and concurrent append-only records must be applied by the real executor. Runtime confirmation remains unavailable unless reported. Shared reservation, actual returned session, tests and separate review govern execution/acceptance; a profile does not start it.
+
 ## Current ticket: P0 root-safe sandbox bootstrap
 
 Own only `scripts/codex-setup.sh`, `scripts/codex-start-db.sh`, `tools/bootstrap-checks/`, and `docs/delivery/handoffs/P0.md`. This is CX-1's explicit scoped delegation. Do not edit root manifests/lockfiles, API/CI/database helpers, the board, contracts or financial code. Additional tickets require an explicit ownership split such as the O1 assignment below.

@@ -16,6 +16,12 @@ W3 is integrated in PR #20. Rami's next current assignment is W4, exclusively `a
 
 ## Your paths
 
+## CTO6 current L3 contract promotion
+
+W1–W5 source slices are integrated, while live API and acceptance gates remain separate. Atlas assigns Rami bounded ticket W1-L3, the existing Plan02 Task1 L3-gated contract smoke: replace only the L3 TODO with real owned-PostgreSQL API checks for market, persona, sandbox session and signed-in identity responses. Reservation `rami-w1l3-mx3cpjj4`, deterministic branch `cx4/W1-L3-identity-contracts`; actual execution waits for winning shared admission and native launch. Exclusive paths are `apps/api/test/contracts.test.ts` and `docs/delivery/handoffs/W1-L3.md`. Do not edit schemas, application source, identity, seed/helpers, root files or other handoffs. Keep all twelve still-gated server scenarios pending. Priority P0/P1 prerequisite to real client identity integration; requested supported `gpt-6.2-sol/medium` for this bounded test promotion, runtime-confirmed values separate/unavailable. Required real PostgreSQL16 CI and separate review; no mocked integration pass or A01–A12 acceptance.
+
+## Canonical paths
+
 - `packages/contracts/` (schemas, client, ids, checkout-once, checkout-flow, basket, presenter, fixtures; all of it)
 - `packages/i18n/`
 - `apps/web/`
