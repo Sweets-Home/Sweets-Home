@@ -1,0 +1,30 @@
+{
+  "name": "@sah/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/main-api.ts",
+    "worker": "tsx --env-file=../../.env src/main-worker.ts",
+    "migrate": "tsx --env-file=../../.env src/db/migrate-cli.ts",
+    "test": "vitest run",
+    "test:overlap": "node scripts/test-overlap.mjs",
+    "test:db:sweep": "tsx scripts/sweep-test-dbs.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:foundation:unit": "node --import tsx --test test/platform/foundation.node.ts test/platform/test-pool.node.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.0.0",
+    "fastify": "^5.0.0",
+    "jose": "^6.0.0",
+    "pg": "^8.0.0",
+    "stripe": "^20.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.0"
+  }
+}
