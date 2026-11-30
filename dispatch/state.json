@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:43:16.410Z",
+  "updatedAt": "2026-11-30T14:44:44.619Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,8 +89,8 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "First bounded O2 repair: enforce material/readiness synchronization and real two-transaction regression",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/kareem_o2_catalog",
       "parentReservationId": "atlas-cto6-mx3ceibk",
       "exclusiveWritePaths": [
         "apps/api/src/db/migrations/004_catalog.sql",
@@ -104,8 +104,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:43:16.410Z",
-      "evidence": "P0 stale-material/data-integrity blocker to P1O2. Separate Nabil current-head review returned one activation/publication TOCTOU category with two deterministic stubprobes, realPGCI missing thatinterleaving. First bounded repair after author+reviewer own terminal/surrender, normal samebranch epoch2; no quarantine/replacement/unknownrelease. Preserve scope/wire/privacy/append-only/test invariants, include enforced materialwriter/readiness fence and actualPG16 concurrencyregressions. Inherits actual prior gpt-6.2-sol/xhigh executor, runtimeunavailable; two-strike rule retained."
+      "observedAt": "2026-11-30T14:44:44.619Z",
+      "evidence": "P0 stale-material/data-integrity blocker to P1O2. Separate Nabil current-head review returned one activation/publication TOCTOU category with two deterministic stubprobes, realPGCI missing thatinterleaving. First bounded repair after author+reviewer own terminal/surrender, normal samebranch epoch2; no quarantine/replacement/unknownrelease. Preserve scope/wire/privacy/append-only/test invariants, include enforced materialwriter/readiness fence and actualPG16 concurrencyregressions. Inherits actual prior gpt-6.2-sol/xhigh executor, runtimeunavailable; two-strike rule retained. Actual existing native followup returned once, requested original gpt-6.2-sol/xhigh inherited and runtime confirmation unavailable."
     }
   ],
   "releases": [
