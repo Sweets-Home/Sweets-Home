@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:45:35.524Z",
+  "updatedAt": "2026-11-30T10:47:27.289Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -38,37 +38,6 @@
         "docs/delivery/handoffs/F1.md"
       ],
       "nonQuarantinedEffects": []
-    },
-    {
-      "id": "atlas-continuation-mx323jv1",
-      "ownerToken": "atlas-continuation-mx323jv1",
-      "employeeId": "lead",
-      "task": "CTO4 resume delivery and maintain active ready engineering work",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "AGENTS.md",
-        "docs/delivery/cto.md",
-        "docs/delivery/board.md",
-        "docs/delivery/merge-queue.md",
-        "docs/delivery/handoffs/CTO4.md",
-        "docs/delivery/agents/CX-4-web-contract.md",
-        "docs/delivery/agents/CX-5-platform-runtime.md",
-        "docs/delivery/agents/CL-1-mobile-qa.md",
-        "package.json",
-        "package-lock.json",
-        "docs/delivery/dispatch-admission.md",
-        "docs/delivery/merge-policy.md",
-        ".github/workflows/ci.yml"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:20:50.522Z",
-      "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher. Coordination-only policy source is reserved as ops/CTO4-continuation-recovery under these existing exclusive documentation paths; no worker or implementation token exception."
     }
   ],
   "releases": [
@@ -630,6 +599,41 @@
       "releasedAt": "2026-11-30T10:45:35.524Z",
       "releaseReason": "Observed independent exact-head/base accepted FINAL_ANSWER and explicit clean surrender.",
       "releaseEvidence": "PR14 exact7e108c1b, currentbase1d7c1436, all prior/new probes and both CI pass;74 contracts, no product/device acceptance."
+    },
+    {
+      "id": "atlas-continuation-mx323jv1",
+      "ownerToken": "atlas-continuation-mx323jv1",
+      "employeeId": "lead",
+      "task": "CTO4 resume delivery and maintain active ready engineering work",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "AGENTS.md",
+        "docs/delivery/cto.md",
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/handoffs/CTO4.md",
+        "docs/delivery/agents/CX-4-web-contract.md",
+        "docs/delivery/agents/CX-5-platform-runtime.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md",
+        "package.json",
+        "package-lock.json",
+        "docs/delivery/dispatch-admission.md",
+        "docs/delivery/merge-policy.md",
+        ".github/workflows/ci.yml"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:20:50.522Z",
+      "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher. Coordination-only policy source is reserved as ops/CTO4-continuation-recovery under these existing exclusive documentation paths; no worker or implementation token exception.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T10:47:27.289Z",
+      "releaseReason": "Explicit clean phase surrender after CTO4/recovery/W1 integration. No engineering actions after this closeout without a new shared admission.",
+      "releaseEvidence": "Main4b97a1f9: O1D/Q1/R1/W2/CTO4/W1 integrated with separate exact QA/CI. F1PR18 headfdf29af7 on4b97a1f9 preserves source384ca2b6;25fake/60domain/15foundation/typecheck passed; realPGCI+independentQA pending. Next: new scoped coordinator admission for client wave/shared DL25, then W3/M1 and F1QA. Only old unknown F1 remains held; all observed child submissions/reviews separately closed."
     }
   ],
   "ticketOwners": {
