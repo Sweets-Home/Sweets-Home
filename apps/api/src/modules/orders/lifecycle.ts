@@ -38,6 +38,33 @@ export async function releaseAndClose(ctx: Pick<TxContext, 'tx' | 'now'>, order:
   return updated;
 }
 
+async function closeCustomerCancellation(ctx: Pick<TxContext, 'tx' | 'now'>, order: OrderRow, actorId: string | null) {
+  const { tx, now } = ctx;
+  if (order.status === 'accepted' && order.paymentOperationId) {
+    await settleOperation(tx, { operationId: order.paymentOperationId, status: 'failed',
+      result: { orderId: order.id, status: 'canceled' }, now });
+  }
+  const updated = await releaseAndClose(ctx, order, { status: 'canceled', reason: 'customer_free_cancel', actorId });
+  if (order.status !== 'held') {
+    await notify(tx, { recipientId: await makerPersonId(tx, order.makerId), eventKey: `order.canceled_by_customer:${order.id}`,
+      kind: 'order.canceled_by_customer', payload: { orderId: order.id }, now });
+  }
+  return updated;
+}
+
+/** The caller holds the order lock. O5 can leave a cancellation request ahead of its first attempt. */
+export async function recoverUnsentCancellation(
+  tx: TxContext['tx'], order: OrderRow, clock: () => Date, actorId: string | null = null,
+): Promise<OrderRow | null> {
+  if (order.status !== 'accepted' || !order.cancelRequestedAt || order.paymentStatus !== 'processing' || !order.paymentOperationId) return null;
+  const result = await tx.query(
+    `SELECT 1 FROM operations WHERE id = $1 AND subject_id = $2 AND kind = 'order.payment' AND status = 'pending'
+       AND NOT EXISTS (SELECT 1 FROM payment_attempts WHERE seller_order_id = $2)`,
+    [order.paymentOperationId, order.id],
+  );
+  return result.rowCount ? closeCustomerCancellation({ tx, now: clock() }, order, actorId) : null;
+}
+
 /** Free until confirmation. An original attempt that may have reached the provider stays in reconciliation. */
 export async function cancelByCustomer(ctx: TxContext, input: { orderId: string; expectedVersion: number }): Promise<OrderRow> {
   const { tx, actor } = ctx;
@@ -50,13 +77,15 @@ export async function cancelByCustomer(ctx: TxContext, input: { orderId: string;
     throw err.conflict('order_closed', { status: order.status });
   }
   if (order.status === 'accepted') {
-    if (order.cancelRequestedAt) return order;
-    const { rows: [live] } = await tx.query<{ id: string; dispatchedAt: Date | null }>(
-      `SELECT id, dispatched_at AS "dispatchedAt" FROM payment_attempts
+    if (order.cancelRequestedAt) return await recoverUnsentCancellation(tx, order, () => ctx.deps.clock.now(), actor.personId) ?? order;
+    const { rows: [live] } = await tx.query<{
+      id: string; dispatchedAt: Date | null; providerObjectId: string | null; status: string;
+    }>(
+      `SELECT id, dispatched_at AS "dispatchedAt", provider_object_id AS "providerObjectId", status FROM payment_attempts
        WHERE seller_order_id = $1 AND status IN ('processing', 'unknown', 'action_required') FOR UPDATE`, [order.id],
     );
     const now = ctx.deps.clock.now();
-    if (live?.dispatchedAt) {
+    if (live && (live.dispatchedAt || live.providerObjectId || live.status !== 'processing')) {
       const pending = await updateOrder(tx, order.id, { cancel_requested_at: now });
       await queuePaymentReconciliation(tx, live.id, now, true);
       await recordAudit(tx, { actorId: actor.personId, action: 'order.cancel_requested', subjectType: 'seller_order',
@@ -66,14 +95,6 @@ export async function cancelByCustomer(ctx: TxContext, input: { orderId: string;
     if (live) await tx.query(
       "UPDATE payment_attempts SET status = 'suppressed', updated_at = $2, resolved_at = $2 WHERE id = $1", [live.id, now],
     );
-    if (order.paymentOperationId) await settleOperation(tx, { operationId: order.paymentOperationId, status: 'failed',
-      result: { orderId: order.id, status: 'canceled' }, now });
   }
-  const now = ctx.deps.clock.now();
-  const updated = await releaseAndClose({ tx, now }, order, { status: 'canceled', reason: 'customer_free_cancel', actorId: actor.personId });
-  if (order.status !== 'held') {
-    await notify(tx, { recipientId: await makerPersonId(tx, order.makerId), eventKey: `order.canceled_by_customer:${order.id}`,
-      kind: 'order.canceled_by_customer', payload: { orderId: order.id }, now });
-  }
-  return updated;
+  return closeCustomerCancellation({ tx, now: ctx.deps.clock.now() }, order, actor.personId);
 }

@@ -127,6 +127,9 @@ export async function resendRefund(tx: Tx, input: { refundId: string; now: Date 
 }
 
 function refundMismatch(r: RefundRow, capture: AttemptRow, snapshot: RefundSnapshot): string | null {
+  if (snapshot.provider !== r.provider || snapshot.account !== r.account || snapshot.environment !== r.environment) {
+    return 'refund_scope_mismatch';
+  }
   if (!snapshot.objectId || (r.providerObjectId && r.providerObjectId !== snapshot.objectId)) return 'refund_object_mismatch';
   if ((snapshot.refundAttemptId !== null && snapshot.refundAttemptId !== r.id)
     || (snapshot.operationKey !== null && snapshot.operationKey !== r.operationKey)
@@ -138,27 +141,40 @@ function refundMismatch(r: RefundRow, capture: AttemptRow, snapshot: RefundSnaps
   return null;
 }
 
+async function recordRefundMismatch(tx: Tx, snapshot: RefundSnapshot, now: Date, reason: string, sellerOrderId?: string) {
+  await recordPaymentException(tx, { ...snapshot, reason, sellerOrderId, now });
+  return 'mismatch';
+}
+
 export async function applyRefundSnapshot(tx: Tx, { snapshot, now }: { snapshot: RefundSnapshot; now: Date }): Promise<string> {
   const { rows } = await tx.query<RefundRow>(
     `${refundSelect} WHERE r.provider = $1 AND r.provider_account = $2 AND r.environment = $3
        AND (r.provider_object_id = $4 OR r.operation_key = $5 OR r.id::text = $6)`,
     [snapshot.provider, snapshot.account, snapshot.environment, snapshot.objectId, snapshot.operationKey, snapshot.refundAttemptId],
   );
-  const exception = async (reason: string, sellerOrderId?: string) => {
-    await recordPaymentException(tx, { ...snapshot, reason, sellerOrderId, now });
-    return 'mismatch';
-  };
-  if (rows.length !== 1) return exception(rows.length ? 'refund_identity_mismatch' : 'refund_unmatched');
+  if (rows.length !== 1) {
+    return recordRefundMismatch(tx, snapshot, now, rows.length ? 'refund_identity_mismatch' : 'refund_unmatched');
+  }
+  return applyRefundToAttempt(tx, rows[0], snapshot, now);
+}
+
+async function applyRefundToAttempt(
+  tx: Tx, expected: RefundRow, snapshot: RefundSnapshot, now: Date, requireExactReplyIdentity = false,
+): Promise<string> {
   // A settlement posts a journal referencing the order. Hold it before the capture to match
   // charge application and cancellation, and avoid a foreign-key lock inversion.
-  const order = await lockOrder(tx, rows[0].orderId);
-  const capture = await getAttempt(tx, rows[0].attemptId, true);
-  const refund = await refundById(tx, rows[0].id, true);
+  const order = await lockOrder(tx, expected.orderId);
+  const capture = await getAttempt(tx, expected.attemptId, true);
+  const refund = await refundById(tx, expected.id, true);
+  if (requireExactReplyIdentity && (snapshot.refundAttemptId !== refund.id || snapshot.operationKey !== refund.operationKey)) {
+    return recordRefundMismatch(tx, snapshot, now, 'refund_identity_mismatch', refund.orderId);
+  }
   const mismatch = refundMismatch(refund, capture, snapshot);
-  if (mismatch) return exception(mismatch, refund.orderId);
+  if (mismatch) return recordRefundMismatch(tx, snapshot, now, mismatch, refund.orderId);
   if (refund.status === 'settled') return 'duplicate';
   if (refund.status === 'failed' || refund.status === 'superseded') {
-    return snapshot.status === 'succeeded' ? exception('refund_success_after_failure', refund.orderId) : 'duplicate';
+    return snapshot.status === 'succeeded'
+      ? recordRefundMismatch(tx, snapshot, now, 'refund_success_after_failure', refund.orderId) : 'duplicate';
   }
 
   const status = snapshot.status === 'succeeded' ? 'settled' : snapshot.status === 'failed' ? 'failed' : 'processing';
@@ -227,7 +243,9 @@ export const handleRefundSend: JobHandler = async (job, jobDeps, lease) => {
     if (error instanceof ProviderUnavailableError) throw new RetryLater('refund outcome unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
     throw error;
   }
-  const result = await lease.withLease(tx => applyRefundSnapshot(tx, { snapshot, now: deps.clock.now() }));
+  // This reply belongs to the prepared send or retrieval. Only verified inbox events use the
+  // cross-attempt matcher, because they arrive without a job's bound refund identity.
+  const result = await lease.withLease(tx => applyRefundToAttempt(tx, refund, snapshot, deps.clock.now(), true));
   if (result === 'processing' || result === 'mismatch') {
     throw new RetryLater('refund outcome unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
   }

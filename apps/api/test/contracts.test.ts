@@ -9,9 +9,11 @@ import { basketContentsDigest, basketDigest } from '@sah/domain';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config';
 import { withTx } from '../src/db/pool';
+import { loadActor } from '../src/modules/identity/actor';
 import { reserveStock } from '../src/modules/inventory/stock';
 import { settleAdmissions } from '../src/modules/orders/checkout';
-import { api, setupPayment, tokenFor, type ApiResponse, type Sandbox } from '../src/sandbox/driver';
+import { registerCheckout } from '../src/modules/orders/registration';
+import { api, drain, setupPayment, tokenFor, type ApiResponse, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, PRIVATE_PICKUP_MARKER, STOCK_IDS } from '../src/sandbox/seed';
 import { buildServer } from '../src/server';
 import { freshSandbox, freshWorld } from './helpers/sandbox';
@@ -441,6 +443,97 @@ describe('API responses match the shared client contracts', () => {
       await sb.app.close();
     }
   });
+  it('O4: decodes the scoped checkout attention inbox, retries one staff action and returns fresh terms for buyer review', async () => {
+    const { sb, ids: { markets: { pilot, london }, people: { buyer1, founderB, support } } } = await freshWorld();
+    try {
+      const card = await setupPayment(sb, buyer1);
+      const brownie = await quote(sb, buyer1, pilot);
+      const ghorayeba = await quote(sb, buyer1, pilot, [ghorayebaSeller]);
+      const first = offersToCheckout(brownie.offers, pilot, randomUUID(), card);
+      const second = offersToCheckout(ghorayeba.offers, pilot, randomUUID(), card);
+      // Set up durable pending intents before inline admission, then run the actual leased backstop at its cutoff.
+      for (const body of [first, second]) {
+        await withTx(sb.deps.pool, async (tx) => registerCheckout({
+          tx, actor: await loadActor(tx, buyer1, sb.clock.now()), deps: sb.deps, now: sb.clock.now(),
+        }, body));
+      }
+      sb.clock.advance(30 * 60_000);
+      await drain(sb);
+
+      const staffs = await signedClient(sb, founderB, () => {});
+      const unauthorized = await signedClient(sb, support, () => {});
+      await expect(unauthorized.ops.paymentReview(pilot)).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+      await expect(staffs.ops.paymentReview(london)).rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+      const entries = (await staffs.ops.paymentReview(pilot)).checkoutAttention;
+      expect(entries).toHaveLength(2);
+      const toAdmit = entries?.find((row) => row.clientIntentId === first.clientIntentId);
+      const toReject = entries?.find((row) => row.clientIntentId === second.clientIntentId);
+      if (!toAdmit || !toReject) throw new Error('Expected one attention item per registered intent');
+      expect([toAdmit, toReject]).toEqual([
+        { childId: expect.any(String), clientIntentId: first.clientIntentId, makerId: CATALOG_IDS.makers.a,
+          marketId: pilot, status: 'needs_attention', chargedMinor: 0, since: sb.clock.now().toISOString() },
+        { childId: expect.any(String), clientIntentId: second.clientIntentId, makerId: CATALOG_IDS.makers.b,
+          marketId: pilot, status: 'needs_attention', chargedMinor: 0, since: sb.clock.now().toISOString() },
+      ]);
+      const blockedCall = { idempotencyKey: 'w8-c2-checkout-reject' };
+      const reason = 'Synthetic pickup issue';
+      await expect(unauthorized.ops.rejectCheckoutAttention(pilot, toReject.childId, reason, blockedCall))
+        .rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+      await expect(staffs.ops.rejectCheckoutAttention(london, toReject.childId, reason, blockedCall))
+        .rejects.toMatchObject({ status: 403, code: 'missing_grant' });
+      const blocker = await sb.deps.pool.connect();
+      try {
+        await blocker.query('BEGIN');
+        await blocker.query('SELECT id FROM checkout_children WHERE id = $1 FOR UPDATE', [toReject.childId]);
+        await expect(staffs.ops.rejectCheckoutAttention(pilot, toReject.childId, reason, blockedCall))
+          .rejects.toMatchObject({ status: 503, code: 'checkout_attention_busy' });
+      } finally {
+        try { await blocker.query('ROLLBACK'); } finally { blocker.release(); }
+      }
+      await expect(staffs.ops.rejectCheckoutAttention(pilot, toReject.childId, reason, blockedCall))
+        .resolves.toEqual({ childId: toReject.childId, status: 'rejected' });
+      const replay = await api<unknown>(sb, founderB, 'POST', `/v1/ops/payment-review/checkout-children/${toReject.childId}/reject`,
+        { marketId: pilot, reason }, blockedCall);
+      expect(replay).toMatchObject({ status: 200, headers: { 'idempotent-replayed': 'true', 'cache-control': 'no-store' } });
+      await expect(staffs.ops.admitCheckoutAttention(pilot, toAdmit.childId, { idempotencyKey: 'w8-c2-checkout-admit' }))
+        .resolves.toEqual({ childId: toAdmit.childId, status: 'rejected' });
+      expect((await staffs.ops.paymentReview(pilot)).checkoutAttention).toEqual([]);
+      expect((await sb.deps.pool.query(`SELECT action, reason FROM audit_events
+        WHERE action IN ('checkout.ops_admit', 'checkout.ops_reject') ORDER BY action`)).rows).toEqual([
+        { action: 'checkout.ops_admit', reason: null }, { action: 'checkout.ops_reject', reason },
+      ]);
+
+      const buyerWrites: Exchange[] = [];
+      const buyer = await signedClient(sb, buyer1, (exchange) => {
+        if (exchange.method === 'POST' && exchange.path === '/v1/checkouts') buyerWrites.push(exchange);
+      });
+      const { intents } = await buyer.intents();
+      const resolved = await buyer.intent(first.clientIntentId);
+      expect(intents).toContainEqual(resolved);
+      expect(resolved).toMatchObject({
+        status: 'complete', paymentMethodRef: card, orders: [], needsAttention: [],
+        rejected: [{ makerId: toAdmit.makerId, code: 'offer_expired', offer: { totalMinor: 2120 } }],
+      });
+      expect((await buyer.intent(second.clientIntentId)).rejected).toEqual([{ makerId: toReject.makerId, code: 'ops_rejected' }]);
+      const { store, draft } = await independentCart(buyer1, pilot, brownie.offers);
+      const flow = createCheckoutFlow(buyer, store, buyer1);
+      flow.setSelection(draft, card);
+      const prompt = stage(await flow.prepareRevision(resolved, toAdmit.makerId), 'review');
+      expect(prompt.binding.paymentMethodRef).toBe(card);
+      expect(prompt.offers).toEqual([resolved.rejected[0].offer]);
+      expect(buyerWrites).toEqual([]);
+      expect((await sb.deps.pool.query('SELECT id FROM seller_orders')).rowCount).toBe(0);
+      const outcome = stage(await flow.placeRequest(prompt), 'result');
+      expect(buyerWrites).toHaveLength(1);
+      expect(outcome.result.revises).toEqual({
+        clientIntentId: first.clientIntentId, makerId: toAdmit.makerId, offerDigest: prompt.offers[0].digest,
+      });
+      expect(outcome.result.paymentMethodRef).toBe(card);
+    } finally {
+      await sb.app.close();
+    }
+  });
+
   it.todo('O4/F3/F7: parse per-maker recovery and the actual successful charge, including after a fresh history lookup');
   it.todo('O5/F3: parse order details, maker queue and accept response with serverNow, then confirm the successful order');
   it.todo('O6: parse pickup handoff responses across the completed journey');

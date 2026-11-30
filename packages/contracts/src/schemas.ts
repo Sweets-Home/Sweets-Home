@@ -193,6 +193,14 @@ export const Health = z.object({ status: z.literal('ok'), build: z.string(), env
 export const PaymentSetup = z.object({ provider: z.enum(['fake', 'stripe']), customerRef: z.string(), setupId: z.string(), clientSecret: z.string() });
 export const HandoffCodeResult = z.object({ status: z.literal('completed'), method: z.string().nullable(), alreadyCompleted: z.boolean() });
 export const HandoffConfirmResult = z.object({ status: z.enum(['pending_other_party', 'completed']), confirmedBy: z.array(z.string()) });
+const scopeId = z.string().min(1).refine((id) => id === id.trim());
+export const CheckoutAttention = z.object({
+  childId: z.uuid(), clientIntentId: z.uuid(), makerId: scopeId, marketId: scopeId,
+  since: postedInstant, status: z.literal('needs_attention'), chargedMinor: z.literal(0),
+});
+export const CheckoutAttentionResolution = z.object({
+  childId: z.uuid(), status: z.enum(['admitted', 'rejected']),
+});
 export const PaymentReview = z.object({
   unresolvedPayments: z.array(z.object({ id: z.string(), sellerOrderId: z.string(), status: z.string(), since: iso }).passthrough()),
   refundsNeedingAttention: z.array(z.object({ id: z.string() }).passthrough()),
@@ -200,6 +208,9 @@ export const PaymentReview = z.object({
   handoffReviews: z.array(z.object({ sellerOrderId: z.string() }).passthrough()),
   pendingApprovals: z.array(z.object({ id: z.string() }).passthrough()),
   reconciliationExceptions: z.array(z.object({ id: z.string(), kind: z.string() }).passthrough()),
+  checkoutAttention: z.array(CheckoutAttention).refine(
+    (rows) => new Set(rows.map(({ childId }) => childId)).size === rows.length, 'Duplicate checkout attention child',
+  ).optional(),
 });
 export const ReconciliationRun = z.object({
   runId: z.string(), marketId: z.string(), localDate: z.string(), timeZone: z.string(), rangeFrom: postedInstant, rangeTo: postedInstant, imported: z.boolean(), matched: z.int().nonnegative(),
@@ -241,6 +252,8 @@ export type PaymentSetup = z.infer<typeof PaymentSetup>;
 export type HandoffCodeResult = z.infer<typeof HandoffCodeResult>;
 export type HandoffConfirmResult = z.infer<typeof HandoffConfirmResult>;
 export type PaymentReview = z.infer<typeof PaymentReview>;
+export type CheckoutAttention = z.infer<typeof CheckoutAttention>;
+export type CheckoutAttentionResolution = z.infer<typeof CheckoutAttentionResolution>;
 export type ReconciliationRun = z.infer<typeof ReconciliationRun>;
 export type Timeline = z.infer<typeof Timeline>;
 export type PaymentAction = z.infer<typeof PaymentAction>;

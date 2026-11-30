@@ -12,7 +12,7 @@ import type { AppDeps } from '../../worker-deps';
 import { commitReservations } from '../inventory/stock';
 import { createPendingPayable } from '../ledger/payables';
 import { postCaptureJournal, postReturnableCaptureJournal } from '../ledger/postings';
-import { releaseAndClose } from '../orders/lifecycle';
+import { recoverUnsentCancellation, releaseAndClose } from '../orders/lifecycle';
 import { getOrder, lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
 import { onActionRequired, onDefiniteFailure } from './failure';
 import { recordActualFee } from './fees';
@@ -86,7 +86,13 @@ export async function prepareAttempt(tx: Tx, input: {
     }
     return prior;
   }
-  if (order.status !== 'accepted' || order.cancelRequestedAt || order.paymentOperationId !== input.operationId) return null;
+  if (order.status !== 'accepted' || order.paymentOperationId !== input.operationId) return null;
+  if (order.cancelRequestedAt) {
+    if (input.attemptNo === 1 && input.predecessorId === null) {
+      await recoverUnsentCancellation(tx, order, () => deps.clock.now());
+    }
+    return null;
+  }
 
   const now = deps.clock.now();
   if (order.retryDeadlineAt && !isOpen(now, order.retryDeadlineAt)) return null;
@@ -142,7 +148,9 @@ async function decideDispatch(tx: Tx, attemptId: string, clock: () => Date) {
       sellerOrderId: order.id, reason: 'charge_order_mismatch', now });
     return null;
   }
-  if (attempt.dispatchedAt) return { attempt, canceled: order.cancelRequestedAt !== null, first: false };
+  if (attempt.dispatchedAt || attempt.providerObjectId || attempt.status === 'unknown' || attempt.status === 'action_required') {
+    return { attempt, canceled: order.cancelRequestedAt !== null, first: false };
+  }
   if (order.status !== 'accepted' || order.cancelRequestedAt || order.paymentOperationId !== attempt.operationId
     || (order.retryDeadlineAt && !isOpen(now, order.retryDeadlineAt))) {
     await tx.query("UPDATE payment_attempts SET status = 'suppressed', updated_at = $2, resolved_at = $2 WHERE id = $1", [attempt.id, now]);
@@ -250,7 +258,7 @@ export async function recordPaymentException(tx: Tx, input: ProviderScope & {
 function chargeMismatch(attempt: AttemptRow, snapshot: ChargeSnapshot): string | null {
   if (snapshot.account !== attempt.account || snapshot.environment !== attempt.environment) return 'charge_scope_mismatch';
   if (!snapshot.objectId || (attempt.providerObjectId && attempt.providerObjectId !== snapshot.objectId)) return 'charge_object_mismatch';
-  if ((!attempt.providerObjectId || snapshot.operationKey !== null) && snapshot.operationKey !== attempt.operationKey) return 'charge_key_mismatch';
+  if (snapshot.operationKey !== attempt.operationKey) return 'charge_key_mismatch';
   if (snapshot.currency.toUpperCase() !== attempt.currency) return 'charge_currency_mismatch';
   if (snapshot.amountMinor !== attempt.amountMinor) return 'charge_amount_mismatch';
   return null;
