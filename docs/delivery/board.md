@@ -6,9 +6,9 @@
 | Founder decision | Value |
 |---|---|
 | Human engineering owner (signs off money, permissions, destructive migrations) | *to fill* |
-| Agent spend cap and concurrency | *to fill*: 5 agents (4 Codex, 1 Claude) |
+| Agent spend cap and concurrency | Spend cap: *to fill*. Current kickoff session: 3 ChatGPT Work agents authorized by the founder; the five planned lanes remain as documented below |
 | Stripe test-mode access: who and when | *to fill*: week 1 or 2 |
-| Repository | *to fill*: private GitHub repository |
+| Repository | `Sweets-Home/Sweets-Home` (private; GitHub connector access verified for this kickoff) |
 
 Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-ready-pickup.md`, **P02** is `docs/superpowers/plans/2026-11-19-02-mobile-web-clients-slice.md`. "+" lists the binding R2/R3/R4 tickets inside that task.
 
@@ -16,7 +16,7 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| L0 Workspace skeleton (gate G0) | P01 T1 steps 1–2 | — | Root `package.json` with workspaces, `tsconfig.base.json`, `.env.example` merged (`.gitignore` already exists: keep its extra lines); every lane can branch | Ready |
+| L0 Workspace skeleton (gate G0) | P01 T1 steps 1–2 | — | Root `package.json` with workspaces, `tsconfig.base.json`, `.env.example` merged (`.gitignore` already exists: keep its extra lines); every lane can branch | In review |
 | L1 T01 database and CI (gate G1) | P01 T1 + R4 kickoff criteria | L0 | 7 foundation tests and `test:overlap` pass on PostgreSQL 16; the six R4 race proofs pass; the automatic sweep stays off | Ready |
 | L2 Platform kernel | P01 T4 + R2-04a | L1 | Plan's kernel tests pass, including the lease-ownership test | Backlog |
 | L3 Identity, HTTP commands, market pause | P01 T5 | L2 | Plan's identity and command tests pass; CORS owned here | Backlog |
