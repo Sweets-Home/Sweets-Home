@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:52:58.822Z",
+  "updatedAt": "2026-11-30T15:57:59.659Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,24 +78,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:26:30.503Z",
       "evidence": "Same positively continuous native /root in workspacebc43ddceb4a9. Own prior CTO6 surrendered e817c8a1 after merged branchscope; fresh main240c09e2 AGENTS/CTO/admission and exactadmin show zero coordinators, two held childreview/legacyF1. No native executor restart or new independent dispatcher. Requested/confirmed self settings inherited/unavailable, never claimed applied. Scope prepares bounded R4-A6 logical basket shared digest prerequisite, explicit paired O4 OPS/attempt read/expiry ownership and clientcontractgate; unchangedfinitebusinesspolicy/timings/rule6/budget. Preserve independent Nabil O3review and originalunknown capacity; actual caplower7. Deterministic current-main coordination branch positively created once after winning shared reservation. Same actual /root across own clean surrender/preflight and continuous tool/store context; binds existing foreground only, no second coordinator or executor spawn."
-    },
-    {
-      "id": "nabil-o1c-qa-mx3fw04j",
-      "ownerToken": "nabil-o1c-qa-mx3fw04j",
-      "ticketId": "Q2-O1C",
-      "employeeId": "security",
-      "task": "Independent exact-head shared logical basket digest and legacy/browser compatibility QA",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/nabil_f1_review",
-      "parentReservationId": "atlas-cto7-mx3f7xbr",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T15:45:13.956Z",
-      "evidence": "P0 R4-A6duplicate-purchase foundation, newcanonicaldigest+legacy/fallback boundary warrants xhigh. IndependentNabil didnotauthorOmar source13bdef36. ActualPR31head20140914/base8bae9631,3typedO1Cepoch1blobs. Require old60legacybytebehavior/new25vectors/independent canonicalSHA cases/browserVM+TextEncoderfallback,actualCI/currentR1/source/modes/head/ref. Emptydigestnotpurchaseauthority; real server/clientclaim/device/A-case remainsdownstream. Originalsupportedappliedgpt-6.2-sol/xhigh inheritedthrough existingnativefollowup, runtimeunavailable. Read-only/no remoteactions. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance. Actual first invocation target is PR31 headedb3da6adfb93ee672ef3d8e4a1dc1fe5d03b4f4 / currentmain7710f3c4de4ce0f722c6eb7e62226f865f1d39d3 after accepted scope-only base refresh, exact worker blobs unchanged. No actual invocation has yet occurred and no source/acceptance rerun is claimed. Actual existing native followup returned once; originally applied requested gpt-6.2-sol/xhigh inherited, runtime confirmation unavailable."
     }
   ],
   "releases": [
@@ -2156,6 +2138,28 @@
       "releasedAt": "2026-11-30T15:52:58.822Z",
       "releaseReason": "Own native ACCEPTED FINAL_ANSWER and explicit clean read-only surrender.",
       "releaseEvidence": "PR32a603fe5f/base7710f3c4 exact2sourcec653blobs/healthL3and11TODO unchanged, actualPG16API130/11TODO versus129/12 sourceproof/CI/currentR1/head-ref gate pass. AtlasCOMMENT before expectedheadmerge and exacttree verified. No localPG/device/A-case/providerpass."
+    },
+    {
+      "id": "nabil-o1c-qa-mx3fw04j",
+      "ownerToken": "nabil-o1c-qa-mx3fw04j",
+      "ticketId": "Q2-O1C",
+      "employeeId": "security",
+      "task": "Independent exact-head shared logical basket digest and legacy/browser compatibility QA",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/nabil_f1_review",
+      "parentReservationId": "atlas-cto7-mx3f7xbr",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T15:45:13.956Z",
+      "evidence": "P0 R4-A6duplicate-purchase foundation, newcanonicaldigest+legacy/fallback boundary warrants xhigh. IndependentNabil didnotauthorOmar source13bdef36. ActualPR31head20140914/base8bae9631,3typedO1Cepoch1blobs. Require old60legacybytebehavior/new25vectors/independent canonicalSHA cases/browserVM+TextEncoderfallback,actualCI/currentR1/source/modes/head/ref. Emptydigestnotpurchaseauthority; real server/clientclaim/device/A-case remainsdownstream. Originalsupportedappliedgpt-6.2-sol/xhigh inheritedthrough existingnativefollowup, runtimeunavailable. Read-only/no remoteactions. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance. Actual first invocation target is PR31 headedb3da6adfb93ee672ef3d8e4a1dc1fe5d03b4f4 / currentmain7710f3c4de4ce0f722c6eb7e62226f865f1d39d3 after accepted scope-only base refresh, exact worker blobs unchanged. No actual invocation has yet occurred and no source/acceptance rerun is claimed. Actual existing native followup returned once; originally applied requested gpt-6.2-sol/xhigh inherited, runtime confirmation unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T15:57:59.659Z",
+      "releaseReason": "Own native exact-head ACCEPTED FINAL_ANSWER and explicit clean read-only surrender.",
+      "releaseEvidence": "PR31fe2fac06/basef471093f,3exactsource13bdefblobs/264unchangedleaves;85domain/320independentcasesperTextEncodemode/browserVM/legacycompatibility and bothfreshPG16API130+11TODO/fullretainedchecks pass. ScratchENOSPCrecoveredviaowncleanup/lockmatchedlinks. AtlasCOMMENT before expected-head merge and exactacceptedtreeverified. No O4/W8/device/A-casepass."
     }
   ],
   "ticketOwners": {
