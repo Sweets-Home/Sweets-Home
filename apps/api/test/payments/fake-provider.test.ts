@@ -88,6 +88,37 @@ describe('FakePaymentProvider charges and setup', () => {
     await expect(fake.completePaymentSetup(again.setupId, original.customerRef)).resolves.toEqual({ paymentMethodRef: 'pm_fake_visa' });
   });
 
+  it('cannot complete an existing customer setup using a newly generated customer', async () => {
+    const fake = new FakePaymentProvider();
+    const original = await fake.createPaymentSetup('cus_fake_2', 'existing@example.invalid');
+    const newcomer = await fake.createPaymentSetup(null, 'new@example.invalid');
+
+    await expect(fake.completePaymentSetup(original.setupId, newcomer.customerRef)).rejects.toThrow();
+    expect(newcomer.customerRef).not.toBe(original.customerRef);
+    await expect(fake.completePaymentSetup(newcomer.setupId, original.customerRef)).rejects.toThrow();
+    await expect(fake.completePaymentSetup(original.setupId, original.customerRef)).resolves.toEqual({ paymentMethodRef: 'pm_fake_visa' });
+    await expect(fake.completePaymentSetup(newcomer.setupId, newcomer.customerRef)).resolves.toEqual({ paymentMethodRef: 'pm_fake_visa' });
+  });
+
+  it('skips multiple observed customer references and allows intentional reuse', async () => {
+    const fake = new FakePaymentProvider();
+    const existingRefs = ['cus_fake_6', 'cus_fake_4', 'cus_fake_5'];
+    for (const customerRef of existingRefs) {
+      await fake.createPaymentSetup(customerRef, 'existing@example.invalid');
+    }
+
+    const first = await fake.createPaymentSetup(null, 'first@example.invalid');
+    const second = await fake.createPaymentSetup(null, 'second@example.invalid');
+    expect(new Set([...existingRefs, first.customerRef, second.customerRef]).size).toBe(5);
+
+    const repeatExisting = await fake.createPaymentSetup(existingRefs[1], 'existing@example.invalid');
+    expect(repeatExisting.customerRef).toBe(existingRefs[1]);
+    const repeatGenerated = await fake.createPaymentSetup(first.customerRef, 'first@example.invalid');
+    expect(repeatGenerated.customerRef).toBe(first.customerRef);
+    expect(repeatGenerated.setupId).not.toBe(first.setupId);
+    await expect(fake.completePaymentSetup(repeatGenerated.setupId, first.customerRef)).resolves.toEqual({ paymentMethodRef: 'pm_fake_visa' });
+  });
+
   it('gives a client secret only while bank verification is pending, and can report fees late', async () => {
     const fake = new FakePaymentProvider({ now: () => noon });
     fake.scriptCharges('processing');

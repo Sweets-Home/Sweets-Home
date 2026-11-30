@@ -70,6 +70,7 @@ export class FakePaymentProvider implements PaymentProvider {
   deferFees = false;
 
   private seq = 0;
+  private readonly customerRefs = new Set<string>();
   private readonly setups = new Map<string, string>();
   private readonly charges = new Map<string, StoredCharge>();
   private readonly chargeDispatches = new Map<string, ChargeDispatch>();
@@ -100,7 +101,12 @@ export class FakePaymentProvider implements PaymentProvider {
   async createPaymentSetup(customerRef: string | null, _email: string): Promise<PaymentSetup> {
     const id = ++this.seq;
     const setupId = 'seti_fake_' + id;
-    const customer = customerRef ?? 'cus_fake_' + id;
+    let customer = customerRef;
+    if (customer === null) {
+      customer = 'cus_fake_' + id;
+      while (this.customerRefs.has(customer)) customer = 'cus_fake_' + ++this.seq;
+    }
+    this.customerRefs.add(customer);
     this.setups.set(setupId, customer);
     return { setupId, customerRef: customer, clientSecret: setupId + '_secret_sandbox' };
   }
