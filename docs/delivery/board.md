@@ -6,10 +6,11 @@
 | Founder decision | Value |
 |---|---|
 | Human engineering owner (signs off money, permissions, destructive migrations) | *to fill* |
-| Agent spend cap and concurrency | Spend cap: *to fill*. Current authorized team: 4 ChatGPT Work workers (Zain, Maya, Lina, Kareem); the core lanes and added CX-5 remain separately scoped |
+| Agent spend cap and concurrency | Existing included ChatGPT weekly allowance and available included resets only; no extra purchases, paid credits or paid fallback. Maximum **8 active engineering agents including Atlas and independent reviewers**, or the lower runtime limit; AGENTS.md is authoritative |
+| Launch goal and priority order | Tested customer/cook ordering and fulfillment with required staff exception handling; payments remain in test mode. **P0 blockers → P1 launch essentials → P2 improvements → P3 expansion**, with dependency-aware dispatch |
 | Stripe test-mode access: who and when | *to fill*: week 1 or 2 |
 | Repository | `Sweets-Home/Sweets-Home` (private; GitHub connector access verified for this kickoff) |
-| CTO and development dispatch | Atlas; task intake, technical sequencing and next eligible assignment under `docs/delivery/cto.md`; independent QA remains separate |
+| CTO and development dispatch | Atlas; automatic task intake, priority/dependency sequencing, qualified-agent assignment and supported per-task model/reasoning selection under `AGENTS.md` and `docs/delivery/cto.md`; independent QA remains separate |
 | Routine merge delegation | Coordinator may merge after independent exact-head/base QA and required checks; see `docs/delivery/merge-policy.md`. Special human sign-off remains separate |
 
 Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-ready-pickup.md`, **P02** is `docs/superpowers/plans/2026-11-19-02-mobile-web-clients-slice.md`. "+" lists the binding R2/R3/R4 tickets inside that task.
@@ -24,7 +25,7 @@ Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-re
 | Lina | Independent PR review | Accepted CTO1/L2/O1 exact revisions; CTO2 requires its own independent verdict |
 | Maya | F1 provider port and deterministic fake | Automatically assigned after O1 merged. Reserved branch `cx3/F1-provider-fake` from `85295e7968a259d15d7b498d4e391e4a23920d5a`; reported native session `/root/maya_f1`, HQ run `atlas-f1-85295e7` |
 
-The configured GitHub-event CTO workflow completed an actual bounded dispatch: it reconciled O1's merge, atomically reserved F1, launched Maya and preserved the existing queue writer. [Dispatch evidence](https://github.com/Sweets-Home/Sweets-Home/pull/9#pullrequestreview-6106345801) is coordination evidence, not QA acceptance. The four-worker capacity remains unchanged. F1 uses a deterministic fake only; W1/W2 are ready but unassigned. Session freshness follows real reports; these assignment rows do not claim continuously resident processes. See [CTO charter](cto.md).
+The configured GitHub-event CTO workflow completed an actual bounded dispatch: it reconciled O1's merge, atomically reserved F1, launched Maya and preserved the existing queue writer. [Dispatch evidence](https://github.com/Sweets-Home/Sweets-Home/pull/9#pullrequestreview-6106345801) is coordination evidence, not QA acceptance. The founder's later policy replaces that capacity with at most eight active engineering agents including Atlas/reviewers, subject to lower runtime limits and shared atomic admission, using only included weekly allowance and available resets with no extra purchases. F1 uses a deterministic fake only; W1/W2 are ready but unassigned. Session freshness follows real reports; these assignment rows do not claim continuously resident processes. See [CTO charter](cto.md).
 
 ## CX-1 Lead & Platform (Codex)
 

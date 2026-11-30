@@ -9,3 +9,5 @@ Snapshot: main `85295e7968a259d15d7b498d4e391e4a23920d5a`, post-merge CI `463431
 | F1, branch `cx3/F1-provider-fake` | Actual bounded Maya session assigned after O1 integration | Await its provider/fake tests, handoff and PR; then obtain independent exact-revision QA. Not merge-ready from launch evidence |
 
 The F1 branch was atomically reserved from main by the event automation; its [dispatch record](https://github.com/Sweets-Home/Sweets-Home/pull/9#pullrequestreview-6106345801) prevents duplicate writers. Zain's temporary queue task was released to Atlas before this coordinator edit; there is one board writer. L3 waits for F1 and retains the named human permission-approval gate. W1/W2 are ready but unassigned. F2 still waits for O4. No new product acceptance or automatic database sweep is authorized.
+
+Current dispatch follows AGENTS.md: automatic P0-P3 priority and per-task model/reasoning selection by Atlas, at most eight active engineering agents including coordination/review (or the lower runtime limit), shared atomic admission, and included weekly allowance/resets only. No extra purchases or paid fallback.

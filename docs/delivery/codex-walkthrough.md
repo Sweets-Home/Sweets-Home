@@ -55,7 +55,7 @@ You can edit it on GitHub directly (pencil icon → commit to `main` before prot
 5. The integration coordinator may merge routine work after independent QA accepts the exact current head/base and required checks/dependencies pass. See `docs/delivery/merge-policy.md`. A pull request requiring `needs-human-signoff` waits for the named engineering owner; GitHub protections are respected.
 6. If Codex gets stuck or a fix fails twice, don't keep retrying. Read its handoff note, then ask Claude or your partner.
 
-Each lane is one task at a time; its next ticket starts after required predecessors merge. CX-5 may work on its explicitly separate bootstrap paths while CX-1 builds L1. The founder currently authorizes four Work workers; planned lanes are not all running automatically.
+Each lane is one task at a time; its next ticket starts after required predecessors merge. CX-5 may work on explicitly separate paths without conflicting with CX-1. Atlas automatically assigns qualified agents and supported per-task model/reasoning under AGENTS.md: at most eight active engineering agents including coordination/review, subject to lower runtime limits, using only included weekly allowance and available resets. No extra purchases or paid fallback are authorized; planned lanes are not all running automatically.
 
 ## Part 3 · Day 1, in this order
 
