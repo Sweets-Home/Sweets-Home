@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:02:28.066Z",
+  "updatedAt": "2026-11-30T13:04:38.890Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -85,8 +85,8 @@
       "employeeId": "qa",
       "task": "Independent first W4 repair and retained checkout/browser/build acceptance",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w1_review",
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -94,7 +94,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T13:02:23.153Z",
-      "evidence": "P0 identity/freshness/privacy prerequisites to P1 web launch slice. First repair submitted after9red assertions and251green checks; separate Lina must rerun own five probes/current full provenance/CI/browser, inherited requested xhigh, no acceptance from author test run."
+      "evidence": "P0 identity/freshness/privacy prerequisites to P1 web launch slice. First repair submitted after9red assertions and251green checks; separate Lina must rerun own five probes/current full provenance/CI/browser, inherited requested xhigh, no acceptance from author test run. Actual existing native followup returned once and reviewer verified its own launch token; inherited requested settings, runtime exact values unavailable."
     }
   ],
   "releases": [
