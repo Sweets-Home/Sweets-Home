@@ -1,0 +1,234 @@
+import { randomUUID } from 'node:crypto';
+import { assertMinor } from '@sah/domain';
+import type { Queryable, Tx } from '../../db/pool';
+import { PAYMENT_POLICY } from '../../policy';
+import { recordAudit } from '../../platform/audit';
+import { err } from '../../platform/errors';
+import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
+import { notify } from '../../platform/notifications';
+import { appendOutbox } from '../../platform/outbox';
+import type { AppDeps } from '../../worker-deps';
+import { postRefundSettlement } from '../ledger/postings';
+import { lockOrder } from '../orders/repo';
+import { getAttempt, providerMatches, recordPaymentException, type AttemptRow } from './attempts';
+import { ProviderUnavailableError, type ProviderScope, type RefundSnapshot } from './provider';
+
+interface Reservation {
+  id: string;
+  remedyKey: string;
+  sellerOrderId: string;
+  attemptId: string;
+  amountMinor: number;
+  currency: string;
+  reason: string;
+  settledAt: Date | null;
+}
+
+interface RefundRow extends ProviderScope {
+  id: string;
+  reservationId: string;
+  orderId: string;
+  attemptId: string;
+  attemptNo: number;
+  remedyKey: string;
+  amountMinor: number;
+  currency: string;
+  operationKey: string;
+  providerObjectId: string | null;
+  status: 'due' | 'processing' | 'settled' | 'failed' | 'superseded';
+  dispatchedAt: Date | null;
+  reservationSettledAt: Date | null;
+}
+
+const reservationColumns = `id, remedy_key AS "remedyKey", seller_order_id AS "sellerOrderId",
+  payment_attempt_id AS "attemptId", amount_minor AS "amountMinor", currency, reason, settled_at AS "settledAt"`;
+const refundSelect = `SELECT r.id, r.reservation_id AS "reservationId", rr.seller_order_id AS "orderId",
+  rr.payment_attempt_id AS "attemptId", rr.remedy_key AS "remedyKey", rr.amount_minor AS "amountMinor", rr.currency,
+  r.attempt_no AS "attemptNo", r.operation_key AS "operationKey", r.provider, r.provider_account AS account,
+  r.environment, r.provider_object_id AS "providerObjectId", r.status, r.dispatched_at AS "dispatchedAt",
+  rr.settled_at AS "reservationSettledAt"
+  FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id`;
+
+async function refundById(db: Queryable, id: string, lock = false) {
+  const { rows: [refund] } = await db.query<RefundRow>(`${refundSelect} WHERE r.id = $1${lock ? ' FOR UPDATE OF r, rr' : ''}`, [id]);
+  if (!refund) throw err.notFound('refund_not_found');
+  return refund;
+}
+
+async function newRefundAttempt(tx: Tx, reservationId: string, capture: AttemptRow, attemptNo: number, retryOf: string | null, now: Date) {
+  const id = randomUUID();
+  const operationKey = `refund.send:${id}`;
+  await tx.query(
+    `INSERT INTO refunds (id, reservation_id, attempt_no, retry_of, operation_key, provider, provider_account, environment, status, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'due', $9, $9)`,
+    [id, reservationId, attemptNo, retryOf, operationKey, capture.provider, capture.account, capture.environment, now],
+  );
+  await enqueueJob(tx, { kind: 'refund.send', operationKey, payload: { refundId: id }, dueAt: now, now, maxAttempts: PAYMENT_POLICY.reconcileMaxAttempts });
+  return { refundId: id, created: true };
+}
+
+export async function requestRefund(tx: Tx, input: {
+  remedyKey: string; sellerOrderId: string; attemptId: string; amountMinor: number; currency: string; reason: string; now: Date;
+}): Promise<{ refundId: string; created: boolean }> {
+  assertMinor(input.amountMinor, 'refund amount');
+  if (input.amountMinor <= 0) throw err.invalid('refund_amount_invalid');
+
+  // Lock the captured amount before reading the separate sum. An aggregate in the lock statement
+  // would retain the pre-wait Read Committed snapshot and could allocate the same cash twice.
+  const capture = await getAttempt(tx, input.attemptId, true);
+  if (capture.sellerOrderId !== input.sellerOrderId || capture.status !== 'succeeded'
+    || capture.currency !== input.currency || !capture.providerObjectId) throw err.invalid('refund_capture_mismatch');
+  const { rows: [order] } = await tx.query<{ currency: string }>('SELECT currency FROM seller_orders WHERE id = $1', [capture.sellerOrderId]);
+  if (order?.currency !== capture.currency) throw err.invalid('refund_capture_mismatch');
+
+  async function existing() {
+    const { rows: [reservation] } = await tx.query<Reservation>(
+      `SELECT ${reservationColumns} FROM refund_reservations WHERE remedy_key = $1`, [input.remedyKey],
+    );
+    if (!reservation) return null;
+    if (reservation.sellerOrderId !== input.sellerOrderId || reservation.attemptId !== input.attemptId
+      || reservation.amountMinor !== input.amountMinor || reservation.currency !== input.currency || reservation.reason !== input.reason) {
+      throw err.conflict('refund_remedy_conflict');
+    }
+    const { rows: [prior] } = await tx.query<{ id: string }>(
+      'SELECT id FROM refunds WHERE reservation_id = $1 ORDER BY attempt_no DESC LIMIT 1', [reservation.id],
+    );
+    if (!prior) throw new Error('refund reservation is missing its attempt');
+    return { refundId: prior.id, created: false };
+  }
+
+  const prior = await existing();
+  if (prior) return prior;
+  const { rows: [balance] } = await tx.query<{ reserved: string }>(
+    'SELECT COALESCE(sum(amount_minor), 0)::text AS reserved FROM refund_reservations WHERE payment_attempt_id = $1', [capture.id],
+  );
+  if (BigInt(balance.reserved) + BigInt(input.amountMinor) > BigInt(capture.amountMinor)) throw err.conflict('refund_exceeds_capture');
+
+  const { rows: [reservation] } = await tx.query<{ id: string }>(
+    `INSERT INTO refund_reservations (remedy_key, seller_order_id, payment_attempt_id, amount_minor, currency, reason, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (remedy_key) DO NOTHING RETURNING id`,
+    [input.remedyKey, capture.sellerOrderId, capture.id, input.amountMinor, capture.currency, input.reason, input.now],
+  );
+  if (reservation) return newRefundAttempt(tx, reservation.id, capture, 1, null, input.now);
+  const concurrent = await existing();
+  if (!concurrent) throw new Error('conflicting refund reservation could not be read');
+  return concurrent;
+}
+
+export async function resendRefund(tx: Tx, input: { refundId: string; now: Date }): Promise<{ refundId: string; created: boolean }> {
+  const first = await refundById(tx, input.refundId);
+  const capture = await getAttempt(tx, first.attemptId, true);
+  const current = await refundById(tx, first.id, true);
+  const { rows: [successor] } = await tx.query<{ id: string }>('SELECT id FROM refunds WHERE retry_of = $1', [current.id]);
+  if (successor) return { refundId: successor.id, created: false };
+  if (current.status !== 'failed' || current.reservationSettledAt) throw err.conflict('refund_resend_not_available');
+  await tx.query("UPDATE refunds SET status = 'superseded', updated_at = $2 WHERE id = $1", [current.id, input.now]);
+  return newRefundAttempt(tx, current.reservationId, capture, current.attemptNo + 1, current.id, input.now);
+}
+
+function refundMismatch(r: RefundRow, capture: AttemptRow, snapshot: RefundSnapshot): string | null {
+  if (!snapshot.objectId || (r.providerObjectId && r.providerObjectId !== snapshot.objectId)) return 'refund_object_mismatch';
+  if ((snapshot.refundAttemptId !== null && snapshot.refundAttemptId !== r.id)
+    || (snapshot.operationKey !== null && snapshot.operationKey !== r.operationKey)
+    || (snapshot.remedyKey !== null && snapshot.remedyKey !== r.remedyKey)) return 'refund_identity_mismatch';
+  if (!r.dispatchedAt) return 'refund_without_dispatch';
+  if (capture.providerObjectId !== snapshot.chargeObjectId || capture.status !== 'succeeded') return 'refund_charge_mismatch';
+  if (snapshot.currency.toUpperCase() !== r.currency || capture.currency !== r.currency) return 'refund_currency_mismatch';
+  if (snapshot.amountMinor !== r.amountMinor) return 'refund_amount_mismatch';
+  return null;
+}
+
+export async function applyRefundSnapshot(tx: Tx, { snapshot, now }: { snapshot: RefundSnapshot; now: Date }): Promise<string> {
+  const { rows } = await tx.query<RefundRow>(
+    `${refundSelect} WHERE r.provider = $1 AND r.provider_account = $2 AND r.environment = $3
+       AND (r.provider_object_id = $4 OR r.operation_key = $5 OR r.id::text = $6)`,
+    [snapshot.provider, snapshot.account, snapshot.environment, snapshot.objectId, snapshot.operationKey, snapshot.refundAttemptId],
+  );
+  const exception = async (reason: string, sellerOrderId?: string) => {
+    await recordPaymentException(tx, { ...snapshot, reason, sellerOrderId, now });
+    return 'mismatch';
+  };
+  if (rows.length !== 1) return exception(rows.length ? 'refund_identity_mismatch' : 'refund_unmatched');
+  // A settlement posts a journal referencing the order. Hold it before the capture to match
+  // charge application and cancellation, and avoid a foreign-key lock inversion.
+  const order = await lockOrder(tx, rows[0].orderId);
+  const capture = await getAttempt(tx, rows[0].attemptId, true);
+  const refund = await refundById(tx, rows[0].id, true);
+  const mismatch = refundMismatch(refund, capture, snapshot);
+  if (mismatch) return exception(mismatch, refund.orderId);
+  if (refund.status === 'settled') return 'duplicate';
+  if (refund.status === 'failed' || refund.status === 'superseded') {
+    return snapshot.status === 'succeeded' ? exception('refund_success_after_failure', refund.orderId) : 'duplicate';
+  }
+
+  const status = snapshot.status === 'succeeded' ? 'settled' : snapshot.status === 'failed' ? 'failed' : 'processing';
+  await tx.query(
+    'UPDATE refunds SET provider_object_id = $2, status = $3, updated_at = $4, settled_at = $5 WHERE id = $1',
+    [refund.id, snapshot.objectId, status, now, status === 'settled' ? now : null],
+  );
+  if (status === 'processing') return status;
+  await recordAudit(tx, { actorId: null, action: `refund.${status}`, subjectType: 'refund',
+    subjectId: refund.id, marketId: order.marketId, at: now });
+  await appendOutbox(tx, { eventType: `refund.${status}`, aggregateType: 'refund', aggregateId: refund.id,
+    aggregateVersion: 1, marketId: order.marketId, payload: { orderId: order.id }, occurredAt: now });
+  if (status === 'failed') return status;
+  const settled = await tx.query('UPDATE refund_reservations SET settled_at = $2 WHERE id = $1 AND settled_at IS NULL',
+    [refund.reservationId, now]);
+  if (!settled.rowCount) throw new Error('refund reservation has already settled');
+  // The accounting identity belongs to the obligation, even when a later send is the one that settles it.
+  await postRefundSettlement(tx, { refundId: refund.reservationId, sellerOrderId: refund.orderId,
+    currency: refund.currency, amountMinor: refund.amountMinor, providerRef: snapshot.objectId, now });
+  await notify(tx, { recipientId: order.customerId, eventKey: `refund.settled:${refund.reservationId}`,
+    kind: 'refund.settled', payload: { orderId: order.id, amountMinor: refund.amountMinor }, now });
+  return status;
+}
+
+export const handleRefundSend: JobHandler = async (job, jobDeps, lease) => {
+  const deps = jobDeps as AppDeps;
+  const refundId = String(job.payload.refundId);
+  const prepared = await lease.withLease(async tx => {
+    const candidate = await refundById(tx, refundId);
+    const capture = await getAttempt(tx, candidate.attemptId, true);
+    const refund = await refundById(tx, refundId, true);
+    if (refund.status !== 'due' && refund.status !== 'processing') return null;
+    if (refund.reservationSettledAt || capture.status !== 'succeeded' || !capture.providerObjectId
+      || capture.currency !== refund.currency || capture.sellerOrderId !== refund.orderId
+      || !providerMatches(capture, deps.payments) || !providerMatches(refund, deps.payments)) {
+      throw new RetryLater('refund capture identity unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
+    }
+    const now = deps.clock.now();
+    await tx.query("UPDATE refunds SET status = 'processing', dispatched_at = COALESCE(dispatched_at, $2), updated_at = $2 WHERE id = $1",
+      [refund.id, now]);
+    return { refund, capture, chargeObjectId: capture.providerObjectId };
+  });
+  if (!prepared) return;
+
+  const { refund, capture, chargeObjectId } = prepared;
+  await lease.assertLease();
+  let snapshot: RefundSnapshot;
+  try {
+    if (refund.providerObjectId) {
+      snapshot = await deps.payments.retrieveRefund(refund.providerObjectId);
+    } else {
+      // Before sending under any key, verify that this provider object still represents the original capture.
+      const verified = await deps.payments.retrievePayment(chargeObjectId);
+      if (verified.objectId !== chargeObjectId || verified.operationKey !== capture.operationKey
+        || verified.account !== capture.account || verified.environment !== capture.environment || verified.status !== 'succeeded'
+        || verified.currency.toUpperCase() !== capture.currency || verified.amountMinor !== capture.amountMinor) {
+        await lease.withLease(tx => recordPaymentException(tx, { ...refund, objectId: chargeObjectId, sellerOrderId: refund.orderId,
+          reason: 'refund_charge_mismatch', now: deps.clock.now() }));
+        throw new RetryLater('refund capture identity unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
+      }
+      await lease.assertLease();
+      snapshot = await deps.payments.createRefund({ remedyKey: refund.remedyKey, operationKey: refund.operationKey,
+        refundAttemptId: refund.id, chargeObjectId, currency: refund.currency, amountMinor: refund.amountMinor });
+    }
+  } catch (error) {
+    if (error instanceof ProviderUnavailableError) throw new RetryLater('refund outcome unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
+    throw error;
+  }
+  const result = await lease.withLease(tx => applyRefundSnapshot(tx, { snapshot, now: deps.clock.now() }));
+  if (result === 'processing' || result === 'mismatch') {
+    throw new RetryLater('refund outcome unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
+  }
+};

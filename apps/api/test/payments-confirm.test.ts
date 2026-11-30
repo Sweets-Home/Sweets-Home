@@ -1,0 +1,319 @@
+import { randomUUID } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withTx, type Pool } from '../src/db/pool';
+import { getAvailability } from '../src/modules/inventory/stock';
+import { ACCOUNTS, accountBalance } from '../src/modules/ledger/journals';
+import { applyChargeSnapshot, chargeRecoveryMode, getAttempt, claimDispatch, prepareAttempt, chargeRequestFor } from '../src/modules/payments/attempts';
+import { applyRefundSnapshot, requestRefund, resendRefund } from '../src/modules/payments/refunds';
+import { accept, api, checkoutOne, createSandbox, deliverEvent, drain, getOrderAs, releaseToMaker, setupPayment, type Sandbox } from '../src/sandbox/driver';
+import { CATALOG_IDS, SANDBOX_IDS } from '../src/sandbox/seed';
+import { PAYMENT_POLICY } from '../src/policy';
+import { freshWorld } from './helpers/sandbox';
+
+const P = SANDBOX_IDS.people;
+const C = CATALOG_IDS;
+const brownies = { makerId: C.makers.a, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 };
+const original = new Date('2026-12-07T15:05:00.000Z');
+const day = 24 * 60 * 60_000;
+
+describe('payment recovery decision (unit)', () => {
+  it('only replays within both recorded and current retention', () => {
+    const a = { providerObjectId: null, dispatchedAt: original, replayWindowMs: day };
+    expect(chargeRecoveryMode(a, day, new Date(+original + day - 1))).toBe('replay');
+    expect(chargeRecoveryMode(a, day, new Date(+original + day))).toBe('reconcile');
+    expect(chargeRecoveryMode(a, day / 2, new Date(+original + day / 2))).toBe('reconcile');
+    expect(chargeRecoveryMode({ ...a, replayWindowMs: null }, day, original)).toBe('reconcile');
+    expect(chargeRecoveryMode(a, NaN, original)).toBe('reconcile');
+    expect(chargeRecoveryMode(a, day, new Date(+original - 1))).toBe('reconcile');
+    expect(chargeRecoveryMode({ ...a, providerObjectId: 'pi_known' }, day, new Date(+original + day + 1))).toBe('retrieve');
+  });
+
+  it('verifies exact raw bytes before persisting a normalized event and rejects event ID conflicts', async () => {
+    let event: { type: string; objectId: string } | undefined;
+    let jobs = 0;
+    const id = randomUUID();
+    const pool = { async connect() {
+      return {
+        release() {},
+        async query(sql: string, values: unknown[] = []) {
+          if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') return { rows: [], rowCount: 0 };
+          if (sql.includes('INSERT INTO provider_events')) {
+            if (event) return { rows: [], rowCount: 0 };
+            expect(values).toEqual(['fake', 'acct_fake_platform', 'test', 'evt_same', 'charge.updated', 'pi_fixture', expect.any(Date)]);
+            event = { type: String(values[4]), objectId: String(values[5]) };
+            return { rows: [{ id }], rowCount: 1 };
+          }
+          if (sql.includes('INSERT INTO jobs')) {
+            expect(values.slice(0, 3)).toEqual(['provider_event.process', 'provider_event:' + id, JSON.stringify({ providerEventId: id })]);
+            jobs++;
+            return { rows: [], rowCount: 1 };
+          }
+          if (sql.includes('FROM provider_events')) return { rows: event ? [event] : [], rowCount: event ? 1 : 0 };
+          throw new Error('unexpected fixture query');
+        },
+      };
+    } } as unknown as Pool;
+    const sb = await createSandbox({ pool, config: {
+      APP_ENV: 'test', DATABASE_URL: 'synthetic', DEV_TOKEN_SECRET: 'synthetic-test-only-token-secret',
+      HANDOFF_CODE_SECRET: 'synthetic-handoff', PAYMENT_PROVIDER: 'fake', BUILD_ID: 'payment-unit', CORS_ORIGINS: 'http://localhost:3200',
+    } });
+    try {
+      const { rawBody, headers } = sb.fake.signEvent('charge.updated', 'pi_fixture', 'evt_same');
+      const altered = await sb.app.inject({ method: 'POST', url: '/v1/provider-events/fake', headers, payload: rawBody + ' ' });
+      expect(altered.statusCode).toBe(400);
+      expect(event).toBeUndefined();
+      expect(await deliverEvent(sb, 'charge.updated', 'pi_fixture', 'evt_same')).toEqual({ status: 200, body: { received: true, duplicate: false } });
+      expect(await deliverEvent(sb, 'charge.updated', 'pi_fixture', 'evt_same')).toEqual({ status: 200, body: { received: true, duplicate: true } });
+      expect((await deliverEvent(sb, 'charge.updated', 'pi_other', 'evt_same')).status).toBe(409);
+      expect(jobs).toBe(1);
+    } finally {
+      await sb.app.close();
+    }
+  });
+});
+
+describe('payment protocol with owned PostgreSQL', () => {
+  let sb: Sandbox;
+  let orderId: string;
+  let operationId: string;
+  const rows = async (sql: string, args: unknown[] = []) => (await sb.deps.pool.query(sql, args)).rows;
+  const order = async () => (await getOrderAs(sb, P.buyer1, orderId)).body;
+  const txn = <T>(fn: Parameters<typeof withTx<T>>[1]) => withTx(sb.deps.pool, fn);
+  const prepared = () => txn(tx => prepareAttempt(tx, { orderId, operationId, attemptNo: 1, predecessorId: null, now: sb.clock.now() }, sb.deps));
+  const attempt = async () => getAttempt(sb.deps.pool, (await rows('SELECT id FROM payment_attempts WHERE seller_order_id = $1', [orderId]))[0].id);
+  const cancel = async () => api(sb, P.buyer1, 'POST', '/v1/orders/' + orderId + '/cancel', { expectedVersion: (await order()).version });
+  const refund = (attemptId: string, amountMinor: number, remedyKey = randomUUID()) =>
+    ({ remedyKey, sellerOrderId: orderId, attemptId, amountMinor, currency: 'USD', reason: 'fixture refund', now: sb.clock.now() });
+
+  beforeEach(async () => {
+    ({ sb } = await freshWorld());
+    await setupPayment(sb, P.buyer1);
+    const checkout = await checkoutOne(sb, P.buyer1, brownies);
+    expect(checkout.status).toBe(201);
+    orderId = checkout.body.orders[0].sellerOrderId;
+    await releaseToMaker(sb);
+    const accepted = await accept(sb, P.makerA, orderId);
+    expect(accepted.status).toBe(202);
+    operationId = accepted.body.operationId;
+  });
+
+  afterEach(async () => { await sb?.app.close(); });
+
+  it('posts and confirms the accepted full $21.20 order once with the original payment method', async () => {
+    await drain(sb);
+    expect(sb.fake.calls.createCharge).toMatchObject([{ amountMinor: 2120, currency: 'USD', paymentMethodRef: 'pm_fake_visa' }]);
+    expect(await order()).toMatchObject({ status: 'confirmed', paymentStatus: 'succeeded', currency: 'USD' });
+    expect(await getAvailability(sb.deps.pool, C.listings.brownies)).toMatchObject({ onHand: 0, held: 0 });
+    expect(await accountBalance(sb.deps.pool, ACCOUNTS.makerPayable, C.makers.a, 'USD')).toBe(-1680);
+    expect(await rows('SELECT amount_minor, status FROM payables')).toEqual([{ amount_minor: 1680, status: 'pending' }]);
+    expect((await api(sb, P.buyer1, 'GET', '/v1/operations/' + operationId)).body.status).toBe('succeeded');
+    await deliverEvent(sb, 'charge.updated', (await attempt()).providerObjectId!, 'repeat-capture');
+    await drain(sb);
+    expect((await rows("SELECT id FROM journals WHERE kind = 'capture'"))).toHaveLength(1);
+  });
+
+  it('suppresses a queued or prepared but unsent attempt on a free cancellation', async () => {
+    const a = await prepared();
+    expect(a?.dispatchedAt).toBeNull();
+    expect((await cancel()).body).toMatchObject({ status: 'canceled', cancellationRequested: false });
+    await drain(sb);
+    expect(sb.fake.chargeCount()).toBe(0);
+    expect((await attempt()).status).toBe('suppressed');
+    expect((await api(sb, P.buyer1, 'GET', '/v1/operations/' + operationId)).body.status).toBe('failed');
+  });
+
+  it.each([false, true])('recovers a dispatch without a second charge when the original object is known: %s', async (known) => {
+    const a = (await prepared())!;
+    expect(await txn(tx => claimDispatch(tx, a.id, sb.clock.now()))).toBe(true);
+    const payment = await sb.fake.createCharge(chargeRequestFor(a));
+    if (known) await sb.deps.pool.query('UPDATE payment_attempts SET provider_object_id = $2 WHERE id = $1', [a.id, payment.objectId]);
+    const replay = vi.spyOn(sb.fake, 'replayCreate');
+    const retrieve = vi.spyOn(sb.fake, 'retrievePayment');
+    await drain(sb);
+    expect(await order()).toMatchObject({ status: 'confirmed' });
+    expect(sb.fake.chargeCount()).toBe(1);
+    expect(replay).toHaveBeenCalledTimes(known ? 0 : 1);
+    expect(retrieve).toHaveBeenCalledTimes(known ? 1 : 0);
+  });
+
+  it('reconciles by attempt metadata at the provider retention boundary without replaying', async () => {
+    const a = (await prepared())!;
+    expect(await txn(tx => claimDispatch(tx, a.id, sb.clock.now()))).toBe(true);
+    await sb.fake.createCharge(chargeRequestFor(a));
+    sb.clock.advance(day);
+    const replay = vi.spyOn(sb.fake, 'replayCreate');
+    const reconcile = vi.spyOn(sb.fake, 'reconcilePayment');
+    await drain(sb);
+    expect(replay).not.toHaveBeenCalled();
+    expect(reconcile).toHaveBeenCalledWith({ provider: 'fake', account: sb.fake.account, environment: 'test', attemptId: a.id });
+    expect(sb.fake.chargeCount()).toBe(1);
+    expect(await order()).toMatchObject({ status: 'confirmed' });
+  });
+
+  it('replays the identical request when the provider captures but loses the actual worker reply', async () => {
+    sb.fake.scriptCharges('lost_response');
+    await drain(sb);
+    const first = await attempt();
+    expect(first).toMatchObject({ status: 'unknown', providerObjectId: null });
+    expect(await order()).toMatchObject({ status: 'accepted', paymentStatus: 'unknown' });
+    sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs);
+    await drain(sb);
+    expect(sb.fake.chargeCount()).toBe(1);
+    expect(sb.fake.calls.createCharge).toHaveLength(2);
+    expect(sb.fake.calls.createCharge[1]).toEqual(sb.fake.calls.createCharge[0]);
+    expect(await order()).toMatchObject({ status: 'confirmed' });
+  });
+
+  it('leaves an unknown dispatch unresolved when neither replay nor metadata can identify it', async () => {
+    const a = (await prepared())!;
+    expect(await txn(tx => claimDispatch(tx, a.id, sb.clock.now()))).toBe(true);
+    // No provider call happened before the initiating worker stopped.
+    await drain(sb);
+    expect((await attempt()).status).toBe('unknown');
+    sb.clock.advance(day);
+    await drain(sb);
+    expect((await attempt()).status).toBe('unknown');
+    expect(sb.fake.calls.createCharge).toEqual([]);
+  });
+
+  it('keeps cancellation requested after an uncertain provider result and refunds one verified late capture', async () => {
+    sb.fake.scriptCharges('processing');
+    await drain(sb);
+    const a = await attempt();
+    expect((await cancel()).body).toMatchObject({ status: 'accepted', cancellationRequested: true });
+    sb.fake.scriptCancellations('uncertain');
+    await drain(sb);
+    expect(await order()).toMatchObject({ status: 'accepted', cancellationRequested: true });
+    sb.fake.settleCharge(a.providerObjectId!, 'succeeded');
+    expect((await deliverEvent(sb, 'charge.updated', a.providerObjectId!, 'late-capture')).status).toBe(200);
+    expect((await deliverEvent(sb, 'charge.updated', a.providerObjectId!, 'late-capture')).body.duplicate).toBe(true);
+    await drain(sb);
+    expect(await order()).toMatchObject({ status: 'canceled', paymentStatus: 'succeeded',
+      payment: { refunds: [expect.objectContaining({ status: 'settled', amountMinor: 2120 })] } });
+    expect(sb.fake.calls.createRefund).toHaveLength(1);
+    expect(await rows("SELECT kind FROM journals WHERE kind IN ('capture', 'capture_to_return', 'refund_settled') ORDER BY kind"))
+      .toEqual([{ kind: 'capture_to_return' }, { kind: 'refund_settled' }]);
+    expect(await getAvailability(sb.deps.pool, C.listings.brownies)).toMatchObject({ onHand: 1, held: 0 });
+  });
+
+  it('allocates one 920 reservation under contention after 1200 is already owed', async () => {
+    const unsent = (await prepared())!;
+    await expect(txn(tx => requestRefund(tx, refund(unsent.id, 1)))).rejects.toThrow('refund_capture_mismatch');
+    await drain(sb);
+    const a = await attempt();
+    await txn(tx => requestRefund(tx, refund(a.id, 1200)));
+    const holder = await sb.deps.pool.connect();
+    let pending: Promise<PromiseSettledResult<Awaited<ReturnType<typeof requestRefund>>>[]> | undefined;
+    try {
+      await holder.query('BEGIN');
+      await holder.query('SELECT id FROM payment_attempts WHERE id = $1 FOR UPDATE', [a.id]);
+      const pid = (await holder.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+      pending = Promise.allSettled([
+        txn(tx => requestRefund(tx, refund(a.id, 920))), txn(tx => requestRefund(tx, refund(a.id, 920))),
+      ]);
+      await vi.waitFor(async () => {
+        const [waiting] = await rows(`SELECT count(*)::int AS n, bool_or($1 = ANY(pg_blocking_pids(pid))) AS blocked
+          FROM pg_stat_activity WHERE wait_event_type = 'Lock'
+          AND query LIKE '%FROM payment_attempts WHERE id = $1 FOR UPDATE%'`, [pid]);
+        expect(waiting).toEqual({ n: 2, blocked: true });
+      }, { timeout: 3500, interval: 25 });
+    } finally {
+      await holder.query('ROLLBACK');
+      holder.release();
+    }
+    const competing = await pending!;
+    expect(competing.map(r => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(await rows('SELECT amount_minor FROM refund_reservations ORDER BY amount_minor')).toEqual([{ amount_minor: 920 }, { amount_minor: 1200 }]);
+    for (const override of [{ currency: 'GBP' }, { sellerOrderId: randomUUID() }, { attemptId: randomUUID() }]) {
+      await expect(txn(tx => requestRefund(tx, { ...refund(a.id, 1), ...override }))).rejects.toThrow();
+    }
+  });
+
+  it('resends a verified failed refund once using its existing reservation and a fresh attempt key', async () => {
+    await drain(sb);
+    const a = await attempt();
+    sb.fake.scriptRefunds('fail');
+    const { refundId } = await txn(tx => requestRefund(tx, refund(a.id, 1200)));
+    await drain(sb);
+    const retries = await Promise.all([txn(tx => resendRefund(tx, { refundId, now: sb.clock.now() })),
+      txn(tx => resendRefund(tx, { refundId, now: sb.clock.now() }))]);
+    expect(retries[0].refundId).toBe(retries[1].refundId);
+    expect(retries.map(r => r.created).sort()).toEqual([false, true]);
+    await drain(sb);
+    expect(await rows('SELECT amount_minor FROM refund_reservations')).toEqual([{ amount_minor: 1200 }]);
+    expect((await rows('SELECT status, operation_key FROM refunds ORDER BY attempt_no')).map(r => r.status)).toEqual(['superseded','settled']);
+    expect(new Set(sb.fake.calls.createRefund.map(r => r.operationKey)).size).toBe(2);
+    expect(await rows("SELECT id FROM journals WHERE kind='refund_settled'")).toHaveLength(1);
+    await expect(txn(tx => requestRefund(tx, refund(a.id, 921)))).rejects.toThrow();
+  });
+
+  it('keeps equal refunds apart and durably rejects a wrong charge or currency for the right refund identity', async () => {
+    await drain(sb);
+    const a = await attempt();
+    sb.fake.scriptRefunds('pending', 'pending');
+    await txn(tx => requestRefund(tx, refund(a.id, 400)));
+    await txn(tx => requestRefund(tx, refund(a.id, 400)));
+    await drain(sb);
+    const [one, two] = await rows('SELECT id, provider_object_id FROM refunds ORDER BY id');
+    const snapshot = await sb.fake.retrieveRefund(two.provider_object_id);
+    await txn(tx => applyRefundSnapshot(tx, { snapshot: { ...snapshot, chargeObjectId: 'pi_wrong' }, now: sb.clock.now() }));
+    await txn(tx => applyRefundSnapshot(tx, { snapshot: { ...snapshot, currency: 'GBP' }, now: sb.clock.now() }));
+    expect(await rows("SELECT reason FROM payment_reconciliation_exceptions ORDER BY reason")).toEqual([{ reason: 'refund_charge_mismatch' }, { reason: 'refund_currency_mismatch' }]);
+    sb.fake.settleRefund(two.provider_object_id, 'succeeded');
+    await deliverEvent(sb, 'refund.updated', two.provider_object_id);
+    await drain(sb);
+    expect(await rows('SELECT id, status FROM refunds ORDER BY id')).toEqual([
+      { id: one.id, status: 'processing' }, { id: two.id, status: 'settled' },
+    ]);
+  });
+
+  it('does not acknowledge a bad signature or persist a raw event body', async () => {
+    const response = await sb.app.inject({ method: 'POST', url: '/v1/provider-events/fake',
+      headers: { 'content-type': 'application/json', 'x-fake-signature': '0'.repeat(64) }, payload: '{"id":"invalid"}' });
+    expect(response.statusCode).toBe(400);
+    expect(await rows('SELECT id FROM provider_events')).toEqual([]);
+  });
+
+  it('retries an unknown refund on the same identity after the original reply is lost', async () => {
+    await drain(sb);
+    const a = await attempt();
+    sb.fake.scriptRefunds('lost_response');
+    await txn(tx => requestRefund(tx, refund(a.id, 400)));
+    await drain(sb);
+    sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs);
+    await drain(sb);
+    expect(await rows('SELECT status FROM refunds')).toEqual([{ status: 'settled' }]);
+    expect(sb.fake.calls.createRefund).toHaveLength(2);
+    expect(sb.fake.calls.createRefund[1]).toEqual(sb.fake.calls.createRefund[0]);
+  });
+
+  it('uses the clock after the actual stock wait and returns a capture arriving at the retry cutoff', async () => {
+    const a = (await prepared())!;
+    expect(await txn(tx => claimDispatch(tx, a.id, sb.clock.now()))).toBe(true);
+    const payment = await sb.fake.createCharge(chargeRequestFor(a));
+    const cutoff = new Date(+sb.clock.now() + 1000);
+    await sb.deps.pool.query('UPDATE seller_orders SET retry_deadline_at = $2 WHERE id = $1', [orderId, cutoff]);
+    const blocker = await sb.deps.pool.connect();
+    let pending: Promise<string> | undefined;
+    try {
+      await blocker.query('BEGIN');
+      await blocker.query('SELECT id FROM stock_items WHERE listing_id = $1 FOR UPDATE', [C.listings.brownies]);
+      const pid = (await blocker.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+      pending = txn(tx => applyChargeSnapshot(tx, sb.deps, { attemptId: a.id, snapshot: payment }));
+      void pending.catch(() => undefined);
+      await vi.waitFor(async () => {
+        const found = await rows('SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))) AS blocked', [pid]);
+        expect(found[0].blocked).toBe(true);
+      }, { timeout: 3500, interval: 25 });
+      sb.clock.set(cutoff.toISOString());
+    } finally {
+      await blocker.query('ROLLBACK');
+      blocker.release();
+    }
+    expect(await pending).toBe('refund_queued');
+    await drain(sb);
+    expect(await order()).toMatchObject({ status: 'canceled', payment: { refunds: [expect.objectContaining({ status: 'settled' })] } });
+    expect(await getAvailability(sb.deps.pool, C.listings.brownies)).toMatchObject({ onHand: 1, held: 0 });
+    expect(await rows('SELECT id FROM payables')).toEqual([]);
+  });
+});

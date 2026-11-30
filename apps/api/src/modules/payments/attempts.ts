@@ -1,0 +1,353 @@
+import { addMs, isOpen } from '@sah/domain';
+import { withTx, type Queryable, type Tx } from '../../db/pool';
+import { PAYMENT_POLICY } from '../../policy';
+import { recordAudit } from '../../platform/audit';
+import { err } from '../../platform/errors';
+import { digest } from '../../platform/idempotency';
+import { enqueueJob, type JobLease } from '../../platform/jobs';
+import { notify } from '../../platform/notifications';
+import { settleOperation } from '../../platform/operations';
+import { appendOutbox } from '../../platform/outbox';
+import type { AppDeps } from '../../worker-deps';
+import { commitReservations } from '../inventory/stock';
+import { createPendingPayable } from '../ledger/payables';
+import { postCaptureJournal, postReturnableCaptureJournal } from '../ledger/postings';
+import { releaseAndClose } from '../orders/lifecycle';
+import { getOrder, lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
+import { onActionRequired, onDefiniteFailure } from './failure';
+import { recordActualFee } from './fees';
+import { ProviderUnavailableError, type ChargeRequest, type ChargeSnapshot, type PaymentProvider, type ProviderScope } from './provider';
+import { requestRefund } from './refunds';
+
+export type AttemptStatus = 'processing' | 'succeeded' | 'definite_failure' | 'unknown' | 'action_required' | 'suppressed';
+
+export interface AttemptRow {
+  id: string;
+  sellerOrderId: string;
+  attemptNo: number;
+  predecessorId: string | null;
+  operationKey: string;
+  operationId: string | null;
+  provider: ProviderScope['provider'];
+  account: string;
+  environment: ProviderScope['environment'];
+  providerObjectId: string | null;
+  customerRef: string;
+  paymentMethodRef: string;
+  amountMinor: number;
+  currency: string;
+  status: AttemptStatus;
+  failureCode: string | null;
+  feeMinor: number | null;
+  dispatchedAt: Date | null;
+  replayWindowMs: number | null;
+}
+
+const attemptColumns = `id, seller_order_id AS "sellerOrderId", attempt_no AS "attemptNo", predecessor_id AS "predecessorId",
+  operation_key AS "operationKey", operation_id AS "operationId", provider, provider_account AS account, environment,
+  provider_object_id AS "providerObjectId", customer_ref AS "customerRef", payment_method_ref AS "paymentMethodRef",
+  amount_minor AS "amountMinor", currency, status, failure_code AS "failureCode", fee_minor AS "feeMinor",
+  dispatched_at AS "dispatchedAt", replay_window_ms AS "replayWindowMs"`;
+
+export async function getAttempt(db: Queryable, id: string, lock = false): Promise<AttemptRow> {
+  const { rows: [attempt] } = await db.query<AttemptRow>(
+    `SELECT ${attemptColumns} FROM payment_attempts WHERE id = $1${lock ? ' FOR UPDATE' : ''}`, [id],
+  );
+  if (!attempt) throw err.notFound('payment_attempt_not_found');
+  return attempt;
+}
+
+export function providerMatches(scope: ProviderScope, provider: PaymentProvider): boolean {
+  return scope.provider === provider.name && scope.account === provider.account && scope.environment === provider.environment;
+}
+
+const replayWindowKnown = (ms: number | null): ms is number => typeof ms === 'number' && Number.isSafeInteger(ms) && ms > 0;
+
+export function chargeRecoveryMode(
+  attempt: Pick<AttemptRow, 'providerObjectId' | 'dispatchedAt' | 'replayWindowMs'>, providerWindowMs: number, now: Date,
+): 'retrieve' | 'replay' | 'reconcile' {
+  if (attempt.providerObjectId) return 'retrieve';
+  if (!attempt.dispatchedAt || !replayWindowKnown(attempt.replayWindowMs) || !replayWindowKnown(providerWindowMs)) return 'reconcile';
+  const age = now.getTime() - attempt.dispatchedAt.getTime();
+  return age >= 0 && age < Math.min(attempt.replayWindowMs, providerWindowMs) ? 'replay' : 'reconcile';
+}
+
+export async function prepareAttempt(tx: Tx, input: {
+  orderId: string; attemptNo: number; operationId: string; predecessorId: string | null; paymentMethodRef?: string | null; now: Date;
+}, deps: Pick<AppDeps, 'payments' | 'clock'>): Promise<AttemptRow | null> {
+  const order = await lockOrder(tx, input.orderId);
+  const { rows: [prior] } = await tx.query<AttemptRow>(
+    `SELECT ${attemptColumns} FROM payment_attempts WHERE seller_order_id = $1 AND attempt_no = $2`, [order.id, input.attemptNo],
+  );
+  if (prior) {
+    if (prior.operationId !== input.operationId || prior.predecessorId !== input.predecessorId
+      || (input.paymentMethodRef && prior.paymentMethodRef !== input.paymentMethodRef)) {
+      throw err.conflict('payment_attempt_identity_changed');
+    }
+    return prior;
+  }
+  if (order.status !== 'accepted' || order.cancelRequestedAt || order.paymentOperationId !== input.operationId) return null;
+
+  const now = deps.clock.now();
+  if (order.retryDeadlineAt && !isOpen(now, order.retryDeadlineAt)) return null;
+  if (input.attemptNo === 1) {
+    if (input.predecessorId) throw err.conflict('payment_predecessor_invalid');
+  } else {
+    if (!input.predecessorId) throw err.conflict('payment_predecessor_invalid');
+    const predecessor = await getAttempt(tx, input.predecessorId, true);
+    if (predecessor.sellerOrderId !== order.id || predecessor.attemptNo !== input.attemptNo - 1 || predecessor.status !== 'definite_failure') {
+      throw err.conflict('payment_predecessor_invalid');
+    }
+  }
+  const { rows: [method] } = await tx.query<{ customerRef: string; paymentMethodRef: string }>(
+    `SELECT p.customer_ref AS "customerRef", pm.payment_method_ref AS "paymentMethodRef"
+     FROM checkout_sessions s JOIN payment_customers p ON p.person_id = s.customer_id AND p.provider = $3
+     JOIN payment_methods pm ON pm.person_id = p.person_id
+       AND pm.payment_method_ref = COALESCE($4::text, s.payment_method_ref)
+     WHERE s.id = $1 AND s.customer_id = $2 AND s.market_id = $5`,
+    [order.sessionId, order.customerId, deps.payments.name, input.attemptNo === 1 ? null : input.paymentMethodRef ?? null, order.marketId],
+  );
+  if (!method || (input.attemptNo === 1 && input.paymentMethodRef && input.paymentMethodRef !== method.paymentMethodRef)) {
+    throw err.conflict('consented_payment_method_not_found');
+  }
+  const { rows: [prepared] } = await tx.query<AttemptRow>(
+    `INSERT INTO payment_attempts (
+      seller_order_id, attempt_no, predecessor_id, operation_key, operation_id, provider, provider_account, environment,
+      customer_ref, payment_method_ref, amount_minor, currency, status, replay_window_ms, created_at, updated_at
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'processing', $13, $14, $14)
+    RETURNING ${attemptColumns}`,
+    [order.id, input.attemptNo, input.predecessorId, `payment.start:${order.id}:${input.attemptNo}`, input.operationId,
+      deps.payments.name, deps.payments.account, deps.payments.environment, method.customerRef, method.paymentMethodRef,
+      order.totalMinor, order.currency, replayWindowKnown(deps.payments.createReplayWindowMs) ? deps.payments.createReplayWindowMs : null, now],
+  );
+  return prepared;
+}
+
+export function chargeRequestFor(attempt: AttemptRow): ChargeRequest {
+  return { operationKey: attempt.operationKey, amountMinor: attempt.amountMinor, currency: attempt.currency,
+    customerRef: attempt.customerRef, paymentMethodRef: attempt.paymentMethodRef,
+    metadata: { attempt_id: attempt.id, seller_order_id: attempt.sellerOrderId, ...(attempt.operationId ? { operation_id: attempt.operationId } : {}) } };
+}
+
+const terminalAttempt = (attempt: AttemptRow) => ['succeeded', 'definite_failure', 'suppressed'].includes(attempt.status);
+
+async function decideDispatch(tx: Tx, attemptId: string, clock: () => Date) {
+  const prior = await getAttempt(tx, attemptId);
+  const order = await lockOrder(tx, prior.sellerOrderId);
+  const attempt = await getAttempt(tx, attemptId, true);
+  const now = clock();
+  if (terminalAttempt(attempt)) return null;
+  if (attempt.amountMinor !== order.totalMinor || attempt.currency !== order.currency) {
+    await recordPaymentException(tx, { ...attempt, objectId: attempt.providerObjectId ?? attempt.id,
+      sellerOrderId: order.id, reason: 'charge_order_mismatch', now });
+    return null;
+  }
+  if (attempt.dispatchedAt) return { attempt, canceled: order.cancelRequestedAt !== null, first: false };
+  if (order.status !== 'accepted' || order.cancelRequestedAt || order.paymentOperationId !== attempt.operationId
+    || (order.retryDeadlineAt && !isOpen(now, order.retryDeadlineAt))) {
+    await tx.query("UPDATE payment_attempts SET status = 'suppressed', updated_at = $2, resolved_at = $2 WHERE id = $1", [attempt.id, now]);
+    return null;
+  }
+  if (!replayWindowKnown(attempt.replayWindowMs)) return { attempt, canceled: false, first: false };
+  await tx.query('UPDATE payment_attempts SET dispatched_at = $2, updated_at = $2 WHERE id = $1', [attempt.id, now]);
+  return { attempt: { ...attempt, dispatchedAt: now }, canceled: false, first: true };
+}
+
+export async function claimDispatch(tx: Tx, attemptId: string, now: Date): Promise<boolean> {
+  const decision = await decideDispatch(tx, attemptId, () => now);
+  return decision?.attempt.dispatchedAt != null;
+}
+
+export async function queuePaymentReconciliation(
+  tx: Tx, attemptId: string, now: Date, cancel = false,
+): Promise<void> {
+  await enqueueJob(tx, {
+    kind: 'payment.reconcile', operationKey: `payment.${cancel ? 'cancel' : 'reconcile'}:${attemptId}`, payload: { attemptId },
+    dueAt: cancel ? now : addMs(now, PAYMENT_POLICY.reconcileFirstDelayMs), now, maxAttempts: PAYMENT_POLICY.reconcileMaxAttempts,
+  });
+}
+
+export async function markAttemptUnknown(tx: Tx, input: { attemptId: string; error: string; now: Date }): Promise<void> {
+  const prior = await getAttempt(tx, input.attemptId);
+  const order = await lockOrder(tx, prior.sellerOrderId);
+  const attempt = await getAttempt(tx, input.attemptId, true);
+  if (terminalAttempt(attempt)) return;
+  await tx.query("UPDATE payment_attempts SET status = 'unknown', last_error = $2, updated_at = $3 WHERE id = $1",
+    [attempt.id, input.error, input.now]);
+  if (order.status === 'accepted' && order.paymentOperationId === attempt.operationId && order.paymentStatus !== 'unknown') {
+    await updateOrder(tx, order.id, { payment_status: 'unknown' });
+  }
+  await queuePaymentReconciliation(tx, attempt.id, input.now);
+}
+
+async function reconcile(provider: PaymentProvider, attempt: AttemptRow): Promise<ChargeSnapshot | null> {
+  const result = await provider.reconcilePayment({ provider: attempt.provider, account: attempt.account,
+    environment: attempt.environment, attemptId: attempt.id });
+  return result.status === 'found' ? result.payment : null;
+}
+
+async function recover(provider: PaymentProvider, attempt: AttemptRow, mode: ReturnType<typeof chargeRecoveryMode>): Promise<ChargeSnapshot | null> {
+  if (mode === 'reconcile') return reconcile(provider, attempt);
+  if (mode === 'retrieve') {
+    try { return await provider.retrievePayment(attempt.providerObjectId!); }
+    catch { return reconcile(provider, attempt); }
+  }
+  try { return await provider.replayCreate(chargeRequestFor(attempt), attempt.operationKey); }
+  catch (error) {
+    if (!(error instanceof ProviderUnavailableError)) throw error;
+    return reconcile(provider, attempt);
+  }
+}
+
+/** Local effects use the current lease transaction. The provider call never holds those locks. */
+export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?: JobLease): Promise<string> {
+  const local = <T>(work: (tx: Tx) => Promise<T>): Promise<T> => lease ? lease.withLease(work) : withTx(deps.pool, work);
+  const decision = await local(tx => decideDispatch(tx, prior.id, () => deps.clock.now()));
+  if (!decision) return 'suppressed';
+  const { attempt } = decision;
+  const provider = deps.payments;
+  let snapshot: ChargeSnapshot | null;
+  await lease?.assertLease();
+  try {
+    if (!providerMatches(attempt, provider)) {
+      snapshot = null;
+    } else {
+      const mode = chargeRecoveryMode(attempt, provider.createReplayWindowMs, deps.clock.now());
+      snapshot = decision.first && mode === 'replay'
+        ? await provider.createCharge(chargeRequestFor(attempt))
+        : await recover(provider, attempt, decision.canceled && mode === 'replay' ? 'reconcile' : mode);
+      if (snapshot && decision.canceled && (snapshot.status === 'processing' || snapshot.status === 'requires_action')) {
+        if (chargeMismatch(attempt, snapshot)) {
+          return local(tx => applyChargeSnapshot(tx, deps, { attemptId: attempt.id, snapshot: snapshot! }));
+        }
+        await lease?.assertLease();
+        const cancellation = await provider.cancelPayment(snapshot.objectId);
+        if (cancellation !== 'uncertain') snapshot = await provider.retrievePayment(snapshot.objectId);
+      }
+    }
+  } catch (error) {
+    if (!(error instanceof ProviderUnavailableError)) throw error;
+    snapshot = null;
+  }
+  if (!snapshot) {
+    await local(tx => markAttemptUnknown(tx, { attemptId: attempt.id, error: 'provider_outcome_unknown', now: deps.clock.now() }));
+    return 'unknown';
+  }
+  return local(tx => applyChargeSnapshot(tx, deps, { attemptId: attempt.id, snapshot }));
+}
+
+export async function recordPaymentException(tx: Tx, input: ProviderScope & {
+  objectId: string; sellerOrderId?: string; reason: string; now: Date;
+}): Promise<void> {
+  const { provider, account, environment, objectId, sellerOrderId, reason, now } = input;
+  await tx.query(
+    `INSERT INTO payment_reconciliation_exceptions (exception_key, provider, provider_account, environment, provider_object_id, seller_order_id, reason, opened_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (exception_key) DO NOTHING`,
+    [digest({ provider, account, environment, objectId, reason }), provider, account, environment, objectId, sellerOrderId ?? null, reason, now],
+  );
+}
+
+function chargeMismatch(attempt: AttemptRow, snapshot: ChargeSnapshot): string | null {
+  if (snapshot.account !== attempt.account || snapshot.environment !== attempt.environment) return 'charge_scope_mismatch';
+  if (!snapshot.objectId || (attempt.providerObjectId && attempt.providerObjectId !== snapshot.objectId)) return 'charge_object_mismatch';
+  if ((!attempt.providerObjectId || snapshot.operationKey !== null) && snapshot.operationKey !== attempt.operationKey) return 'charge_key_mismatch';
+  if (snapshot.currency.toUpperCase() !== attempt.currency) return 'charge_currency_mismatch';
+  if (snapshot.amountMinor !== attempt.amountMinor) return 'charge_amount_mismatch';
+  return null;
+}
+
+/** Match O3's order of locks before judging business time. No stock is locked until held rows are known. */
+async function lockCaptureHold(tx: Tx, orderId: string): Promise<boolean> {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`inventory:order:${orderId}`]);
+  const { rows } = await tx.query<{ stockItemId: string; status: string }>(
+    'SELECT stock_item_id AS "stockItemId", status FROM reservations WHERE seller_order_id = $1 ORDER BY stock_item_id FOR UPDATE', [orderId],
+  );
+  const held = rows.filter(row => row.status === 'held');
+  if (held.length) await tx.query('SELECT id FROM stock_items WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [held.map(row => row.stockItemId)]);
+  return rows.length > 0 && held.length === rows.length;
+}
+
+export async function applyChargeSnapshot(tx: Tx, deps: Pick<AppDeps, 'clock' | 'payments'>, input: {
+  attemptId: string; snapshot: ChargeSnapshot;
+}): Promise<string> {
+  const original = await getAttempt(tx, input.attemptId);
+  const order = await lockOrder(tx, original.sellerOrderId);
+  const attempt = await getAttempt(tx, input.attemptId, true);
+  const { snapshot } = input;
+  const wrongOrderAmount = attempt.amountMinor !== order.totalMinor || attempt.currency !== order.currency;
+  const invalid = wrongOrderAmount ? 'charge_order_mismatch'
+    : !providerMatches(attempt, deps.payments) ? 'charge_scope_mismatch' : chargeMismatch(attempt, snapshot);
+  if (invalid || !attempt.dispatchedAt) {
+    await recordPaymentException(tx, { provider: attempt.provider, account: snapshot.account, environment: snapshot.environment,
+      objectId: snapshot.objectId, sellerOrderId: order.id, reason: invalid ?? 'charge_without_dispatch', now: deps.clock.now() });
+    return 'mismatch';
+  }
+
+  const current = order.status === 'accepted' && order.paymentOperationId === attempt.operationId;
+  const writesStock = current && !terminalAttempt(attempt) &&
+    (snapshot.status === 'succeeded' || snapshot.status === 'canceled' || (snapshot.status === 'failed' && order.cancelRequestedAt !== null));
+  const held = writesStock && await lockCaptureHold(tx, order.id);
+  const now = deps.clock.now();
+  if (!attempt.providerObjectId) {
+    await tx.query('UPDATE payment_attempts SET provider_object_id = $2, updated_at = $3 WHERE id = $1', [attempt.id, snapshot.objectId, now]);
+  }
+  if (attempt.status === 'succeeded') {
+    if (snapshot.status === 'succeeded' && snapshot.feeMinor !== null && attempt.feeMinor === null) {
+      await recordActualFee(tx, { order, attemptId: attempt.id, feeMinor: snapshot.feeMinor, now });
+    }
+    return 'duplicate';
+  }
+  if (snapshot.status === 'succeeded') {
+    return onChargeSucceeded(tx, order, attempt, snapshot, now, current && held && !order.cancelRequestedAt
+      && (order.retryDeadlineAt === null || isOpen(now, order.retryDeadlineAt)));
+  }
+  if (terminalAttempt(attempt)) return 'duplicate';
+  if (snapshot.status === 'requires_action') {
+    const result = attempt.status === 'action_required' ? 'action_required' : await onActionRequired(tx, deps, order, attempt, now);
+    await queuePaymentReconciliation(tx, attempt.id, now);
+    return result;
+  }
+  if (snapshot.status === 'processing') {
+    await queuePaymentReconciliation(tx, attempt.id, now);
+    return 'pending';
+  }
+  return onDefiniteFailure(tx, deps, order, attempt, snapshot, now);
+}
+
+async function onChargeSucceeded(tx: Tx, order: OrderRow, attempt: AttemptRow, snapshot: ChargeSnapshot, now: Date, fulfill: boolean) {
+  await tx.query("UPDATE payment_attempts SET status = 'succeeded', failure_code = NULL, last_error = NULL, resolved_at = $2, updated_at = $2 WHERE id = $1",
+    [attempt.id, now]);
+  if (fulfill && await commitReservations(tx, { sellerOrderId: order.id, now }) === 'committed') {
+    const confirmed = await updateOrder(tx, order.id, { status: 'confirmed', payment_status: 'succeeded', confirmed_at: now, retry_deadline_at: null });
+    await postCaptureJournal(tx, { order: confirmed, attemptId: attempt.id, providerRef: snapshot.objectId, now });
+    await createPendingPayable(tx, { order: confirmed, now });
+    if (snapshot.feeMinor !== null) await recordActualFee(tx, { order, attemptId: attempt.id, feeMinor: snapshot.feeMinor, now });
+    if (attempt.operationId) await settleOperation(tx, { operationId: attempt.operationId, status: 'succeeded',
+      result: { orderId: order.id, status: 'confirmed' }, now });
+    await appendOutbox(tx, { eventType: 'order.confirmed', aggregateType: 'seller_order', aggregateId: order.id,
+      aggregateVersion: confirmed.version, marketId: order.marketId, payload: { orderId: order.id }, occurredAt: now });
+    await recordAudit(tx, { actorId: null, action: 'order.confirmed', subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId, at: now });
+    const recipients = new Set([order.customerId, await makerPersonId(tx, order.makerId)]);
+    for (const recipientId of recipients) await notify(tx, { recipientId, eventKey: `order.confirmed:${order.id}`,
+      kind: 'order.confirmed', payload: { orderId: order.id }, now });
+    return 'confirmed';
+  }
+
+  await postReturnableCaptureJournal(tx, { order, attemptId: attempt.id, amountMinor: attempt.amountMinor, providerRef: snapshot.objectId, now });
+  if (snapshot.feeMinor !== null) await recordActualFee(tx, { order, attemptId: attempt.id, feeMinor: snapshot.feeMinor, now });
+  if (order.status === 'accepted' && order.paymentOperationId === attempt.operationId) {
+    const paying = await updateOrder(tx, order.id, { payment_status: 'succeeded' });
+    await releaseAndClose({ tx, now }, paying, { status: 'canceled', reason: order.cancelRequestedAt ? 'customer_free_cancel' : 'payment_return_required', actorId: null });
+  }
+  await requestRefund(tx, { remedyKey: `return-capture:${attempt.id}`, sellerOrderId: order.id, attemptId: attempt.id,
+    amountMinor: attempt.amountMinor, currency: attempt.currency, reason: 'late_or_canceled_capture', now });
+  await recordAudit(tx, { actorId: null, action: 'payment.return_queued', subjectType: 'payment_attempt',
+    subjectId: attempt.id, marketId: order.marketId, at: now });
+  await appendOutbox(tx, { eventType: 'payment.return_queued', aggregateType: 'payment_attempt', aggregateId: attempt.id,
+    aggregateVersion: 1, marketId: order.marketId, payload: { orderId: order.id }, occurredAt: now });
+  if (attempt.operationId) await settleOperation(tx, { operationId: attempt.operationId, status: 'failed',
+    result: { orderId: order.id, status: 'refund_queued' }, now });
+  await notify(tx, { recipientId: order.customerId, eventKey: `payment.returning:${attempt.id}`,
+    kind: 'payment.returning', payload: { orderId: order.id, amountMinor: attempt.amountMinor }, now });
+  return 'refund_queued';
+}

@@ -5,8 +5,10 @@ import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
 import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
+import { settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
 import { releaseReservations } from '../inventory/stock';
+import { queuePaymentReconciliation } from '../payments/attempts';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
 
 /** At the end of the buffer, route the request to the maker's manual queue (p.9 step 3). */
@@ -36,27 +38,42 @@ export async function releaseAndClose(ctx: Pick<TxContext, 'tx' | 'now'>, order:
   return updated;
 }
 
-/** Free until confirmation (p.9, p.14). A cancel during an in-flight payment becomes "cancellation requested" (p.10). */
+/** Free until confirmation. An original attempt that may have reached the provider stays in reconciliation. */
 export async function cancelByCustomer(ctx: TxContext, input: { orderId: string; expectedVersion: number }): Promise<OrderRow> {
   const { tx, actor } = ctx;
   const order = await lockOrder(tx, input.orderId);
   if (order.customerId !== actor.personId) throw err.notFound('order_not_found');
-  const now = ctx.deps.clock.now();
   if (order.status === 'canceled') return order;
   if (order.version !== input.expectedVersion) throw err.conflict('stale_version', { version: order.version });
-  if (order.status === 'held' || order.status === 'maker_pending' || (order.status === 'accepted' && order.paymentStatus === 'definite_failure')) {
-    const updated = await releaseAndClose({ tx, now }, order, { status: 'canceled', reason: 'customer_free_cancel', actorId: actor.personId });
-    if (order.status !== 'held') {
-      await notify(tx, { recipientId: await makerPersonId(tx, order.makerId), eventKey: `order.canceled_by_customer:${order.id}`, kind: 'order.canceled_by_customer', payload: { orderId: order.id }, now });
-    }
-    return updated;
+  if (order.status === 'confirmed' || order.status === 'completed') throw err.conflict('post_confirmation_cancel_not_enabled');
+  if (order.status !== 'held' && order.status !== 'maker_pending' && order.status !== 'accepted') {
+    throw err.conflict('order_closed', { status: order.status });
   }
   if (order.status === 'accepted') {
     if (order.cancelRequestedAt) return order;
-    const updated = await updateOrder(tx, order.id, { cancel_requested_at: now });
-    await recordAudit(tx, { actorId: actor.personId, action: 'order.cancel_requested', subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId, at: now });
-    return updated;
+    const { rows: [live] } = await tx.query<{ id: string; dispatchedAt: Date | null }>(
+      `SELECT id, dispatched_at AS "dispatchedAt" FROM payment_attempts
+       WHERE seller_order_id = $1 AND status IN ('processing', 'unknown', 'action_required') FOR UPDATE`, [order.id],
+    );
+    const now = ctx.deps.clock.now();
+    if (live?.dispatchedAt) {
+      const pending = await updateOrder(tx, order.id, { cancel_requested_at: now });
+      await queuePaymentReconciliation(tx, live.id, now, true);
+      await recordAudit(tx, { actorId: actor.personId, action: 'order.cancel_requested', subjectType: 'seller_order',
+        subjectId: order.id, marketId: order.marketId, at: now });
+      return pending;
+    }
+    if (live) await tx.query(
+      "UPDATE payment_attempts SET status = 'suppressed', updated_at = $2, resolved_at = $2 WHERE id = $1", [live.id, now],
+    );
+    if (order.paymentOperationId) await settleOperation(tx, { operationId: order.paymentOperationId, status: 'failed',
+      result: { orderId: order.id, status: 'canceled' }, now });
   }
-  if (order.status === 'confirmed' || order.status === 'completed') throw err.conflict('post_confirmation_cancel_not_enabled'); // DL-15, Plan 03
-  throw err.conflict('order_closed', { status: order.status });
+  const now = ctx.deps.clock.now();
+  const updated = await releaseAndClose({ tx, now }, order, { status: 'canceled', reason: 'customer_free_cancel', actorId: actor.personId });
+  if (order.status !== 'held') {
+    await notify(tx, { recipientId: await makerPersonId(tx, order.makerId), eventKey: `order.canceled_by_customer:${order.id}`,
+      kind: 'order.canceled_by_customer', payload: { orderId: order.id }, now });
+  }
+  return updated;
 }
