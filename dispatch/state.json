@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:45:19.102Z",
+  "updatedAt": "2026-11-30T15:46:54.805Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -80,25 +80,6 @@
       "evidence": "Same positively continuous native /root in workspacebc43ddceb4a9. Own prior CTO6 surrendered e817c8a1 after merged branchscope; fresh main240c09e2 AGENTS/CTO/admission and exactadmin show zero coordinators, two held childreview/legacyF1. No native executor restart or new independent dispatcher. Requested/confirmed self settings inherited/unavailable, never claimed applied. Scope prepares bounded R4-A6 logical basket shared digest prerequisite, explicit paired O4 OPS/attempt read/expiry ownership and clientcontractgate; unchangedfinitebusinesspolicy/timings/rule6/budget. Preserve independent Nabil O3review and originalunknown capacity; actual caplower7. Deterministic current-main coordination branch positively created once after winning shared reservation. Same actual /root across own clean surrender/preflight and continuous tool/store context; binds existing foreground only, no second coordinator or executor spawn."
     },
     {
-      "repository": "Sweets-Home/Sweets-Home",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto7_scope_qa",
-      "parentReservationId": "atlas-cto7-mx3f7xbr",
-      "requestedModel": "gpt-6.2-sol",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T15:35:48.856Z",
-      "id": "lina-cto7-mx3fjvy8",
-      "ownerToken": "lina-cto7-mx3fjvy8",
-      "ticketId": "Q2-CTO7",
-      "employeeId": "qa",
-      "task": "Independent exact-head coordinator O1C/O4 paired scope and binding-requirement QA",
-      "exclusiveWritePaths": [],
-      "requestedReasoning": "xhigh",
-      "evidence": "P0/P1 foundation prerequisite review; xhigh for cross-version purchase claims, recovery/current OPS authority and Finance read-boundary consistency despite docs-onlydiff. Qualified independent Lina actualHQqa, previoussource/review scopes closed. PR30head7a15b872/base8bae9631,7source3b61Markdownblobs, sole coordinator branchpaths/noimplementationbypass. Verify concretepreflight/R4scope/refinements notnewbusinesspolicy,15/30mintimings, exact humanrisk/provider/device/A-case holds, safe stagedDDL/jobs and current typedprovenance/admission. Required exactPG16CI/links/modes/remainingtree. Explicit supported fresh gpt-6.2-sol/xhigh spawn, runtimeunavailable. No remote engineering/review/state/email actions. Actual supported spawn returned /root/lina_cto7_scope_qa once with explicitly applied gpt-6.2-sol/xhigh; runtime confirmation unavailable."
-    },
-    {
       "id": "nabil-o1c-qa-mx3fw04j",
       "ownerToken": "nabil-o1c-qa-mx3fw04j",
       "ticketId": "Q2-O1C",
@@ -114,7 +95,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:45:13.956Z",
-      "evidence": "P0 R4-A6duplicate-purchase foundation, newcanonicaldigest+legacy/fallback boundary warrants xhigh. IndependentNabil didnotauthorOmar source13bdef36. ActualPR31head20140914/base8bae9631,3typedO1Cepoch1blobs. Require old60legacybytebehavior/new25vectors/independent canonicalSHA cases/browserVM+TextEncoderfallback,actualCI/currentR1/source/modes/head/ref. Emptydigestnotpurchaseauthority; real server/clientclaim/device/A-case remainsdownstream. Originalsupportedappliedgpt-6.2-sol/xhigh inheritedthrough existingnativefollowup, runtimeunavailable. Read-only/no remoteactions."
+      "evidence": "P0 R4-A6duplicate-purchase foundation, newcanonicaldigest+legacy/fallback boundary warrants xhigh. IndependentNabil didnotauthorOmar source13bdef36. ActualPR31head20140914/base8bae9631,3typedO1Cepoch1blobs. Require old60legacybytebehavior/new25vectors/independent canonicalSHA cases/browserVM+TextEncoderfallback,actualCI/currentR1/source/modes/head/ref. Emptydigestnotpurchaseauthority; real server/clientclaim/device/A-case remainsdownstream. Originalsupportedappliedgpt-6.2-sol/xhigh inheritedthrough existingnativefollowup, runtimeunavailable. Read-only/no remoteactions. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance."
     },
     {
       "id": "zain-w1o3-qa-mx3fw04j",
@@ -132,7 +113,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T15:45:13.956Z",
-      "evidence": "P0/P1 bounded2file real API contract prerequisite, medium adequate. QualifiedverifiedPlatformZainindependentofRami sourcec6537530. ActualPR32head5fb29988/base8bae9631,epoch1releasedtyped2blobs; realPG16assertionexecution/API130+11TODO expectedonlyafterlogs,health/L3/11TODO unchanged, published/currentavailability/allergen/private/marketassertions meaningful. No app/schema/helper changes or mockedlocalintegrationclaim/A-case. Explicitsupportedgpt-6.2-sol/medium freshspawn, runtimeunavailable. CurrentR1/actualrepo-refquarantinefirst/provenance/head/base/CI/modes required; read-only."
+      "evidence": "P0/P1 bounded2file real API contract prerequisite, medium adequate. QualifiedverifiedPlatformZainindependentofRami sourcec6537530. ActualPR32head5fb29988/base8bae9631,epoch1releasedtyped2blobs; realPG16assertionexecution/API130+11TODO expectedonlyafterlogs,health/L3/11TODO unchanged, published/currentavailability/allergen/private/marketassertions meaningful. No app/schema/helper changes or mockedlocalintegrationclaim/A-case. Explicitsupportedgpt-6.2-sol/medium freshspawn, runtimeunavailable. CurrentR1/actualrepo-refquarantinefirst/provenance/head/base/CI/modes required; read-only. Before first actual invocation, scope PR30 independently accepted and merged; refresh remote implementation head/base without changing typed source blobs. Old listed head/base are historical initial publication, not current acceptance."
     }
   ],
   "releases": [
@@ -2148,6 +2129,29 @@
         "observedAt": "2026-11-30T15:43:21.837Z",
         "branch": "cx2/O1C-claim-contents-digest"
       }
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto7_scope_qa",
+      "parentReservationId": "atlas-cto7-mx3f7xbr",
+      "requestedModel": "gpt-6.2-sol",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T15:35:48.856Z",
+      "id": "lina-cto7-mx3fjvy8",
+      "ownerToken": "lina-cto7-mx3fjvy8",
+      "ticketId": "Q2-CTO7",
+      "employeeId": "qa",
+      "task": "Independent exact-head coordinator O1C/O4 paired scope and binding-requirement QA",
+      "exclusiveWritePaths": [],
+      "requestedReasoning": "xhigh",
+      "evidence": "P0/P1 foundation prerequisite review; xhigh for cross-version purchase claims, recovery/current OPS authority and Finance read-boundary consistency despite docs-onlydiff. Qualified independent Lina actualHQqa, previoussource/review scopes closed. PR30head7a15b872/base8bae9631,7source3b61Markdownblobs, sole coordinator branchpaths/noimplementationbypass. Verify concretepreflight/R4scope/refinements notnewbusinesspolicy,15/30mintimings, exact humanrisk/provider/device/A-case holds, safe stagedDDL/jobs and current typedprovenance/admission. Required exactPG16CI/links/modes/remainingtree. Explicit supported fresh gpt-6.2-sol/xhigh spawn, runtimeunavailable. No remote engineering/review/state/email actions. Actual supported spawn returned /root/lina_cto7_scope_qa once with explicitly applied gpt-6.2-sol/xhigh; runtime confirmation unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T15:46:54.805Z",
+      "releaseReason": "Own native exact-head ACCEPTED FINAL_ANSWER and explicit clean read-only surrender.",
+      "releaseEvidence": "PR30head7a15b872/base8bae9631,sevenexactMarkdownblobs/262otherblobs inclPDF preserved,22links/whitespace/currentR1coor gate/bothPG16CI pass. Actual cross-version probe and bounded O1C/O4/client paired scope/timing/read/expiry choices accepted only as docs, no implementation/humanrisk/A-casepass. Atlas recordsCOMMENT before expectedheadmerge; its exact tree verified. Other pending reviewer reservations remain held for their one launch."
     }
   ],
   "ticketOwners": {
