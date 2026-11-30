@@ -204,6 +204,15 @@ def check_binding(entry, row, ticket, *, branch, where):
             f"{where}: ticket, repository, reservation, token or branch does not match recorded ownership")
 
 
+def closed_branch_owner(row):
+    if row["status"] != "released" or row.get("quarantined"):
+        return False
+    kind = row.get("releaseKind")
+    # Snapshot validation already checks the typed release evidence and any submission.
+    return kind == "no-start" or (kind in {"submitted", "terminal", "surrendered"}
+                                  and nonempty(row.get("sessionId")))
+
+
 def check_snapshot(snapshot):
     check_object(snapshot, STATE_FIELDS, "state")
     require(type(snapshot.get("schemaVersion")) is int and snapshot["schemaVersion"] == 1,
@@ -222,7 +231,7 @@ def check_snapshot(snapshot):
     active, releases = snapshot["activeReservations"], snapshot["releases"]
     require(len(active) <= CAP, "engineering capacity exceeded, including pending and unknown execution")
 
-    reservations, tokens, branches = {}, set(), {}
+    reservations, tokens, branch_groups = {}, set(), {}
     scopes = []
     for field, rows in (("activeReservations", active), ("releases", releases)):
         for index, row in enumerate(rows):
@@ -234,8 +243,7 @@ def check_snapshot(snapshot):
             tokens.add(row["ownerToken"])
             branch = row.get("historicalBranch", row.get("branch"))
             if branch is not None:
-                require(branch not in branches, f"{where}: ambiguous branch is bound to multiple reservations")
-                branches[branch] = row
+                branch_groups.setdefault(branch, []).append(row)
             if field == "activeReservations" and row["exclusiveWritePaths"]:
                 scopes.append([p.removesuffix("/") for p in row["exclusiveWritePaths"]])
     require(sum(row["role"] == "coordinator" for row in active) <= 1,
@@ -290,12 +298,28 @@ def check_snapshot(snapshot):
             == quarantines.keys(), "every quarantined reservation must retain its branch evidence")
     require(len({(entry["ticketId"], entry["epoch"]) for entry in entries}) == len(entries),
             "quarantine contains conflicting records for the same ticket and epoch")
+    branches = {}
+    for branch, group in branch_groups.items():
+        if len(group) == 1:
+            branches[branch] = group[0]
+            continue
+        require(branch not in quarantines, "quarantined PR head branch cannot be reused")
+        ticket = group[0].get("ticketId")
+        owner = owners.get(ticket)
+        require(owner is not None and owner["branch"] == branch,
+                "shared branch history requires an exact canonical ticket and branch owner")
+        require(all(row["role"] == "implementer" and row.get("ticketId") == ticket for row in group),
+                "shared branch history must belong to the same implementation ticket")
+        canonical = reservations[owner["reservationId"]]
+        require(all(closed_branch_owner(row) for row in group if row is not canonical),
+                "other owners of a shared branch must have positively closed")
+        branches[branch] = canonical
     return reservations, branches, owners, quarantines
 
 
 def check_transition(current, previous):
     rows, _, owners, quarantines = current
-    old_rows, _, old_owners, old_quarantines = previous
+    old_rows, old_branches, old_owners, old_quarantines = previous
     for branch, quarantine in old_quarantines.items():
         require(quarantines.get(branch) == quarantine, "quarantine history cannot be removed or changed")
     for ticket, old in old_owners.items():
@@ -305,9 +329,9 @@ def check_transition(current, previous):
             require(all(owner[k] == old[k] for k in OWNER_FIELDS - {"status"}),
                     "owner identity is immutable at the same epoch")
         else:
-            require(all(owner[k] != old[k] for k in ("reservationId", "ownerToken", "branch"))
+            require(all(owner[k] != old[k] for k in ("reservationId", "ownerToken"))
                     and owner["reservationId"] not in old_rows,
-                    "a greater epoch requires a distinct newly reserved owner and branch")
+                    "a greater epoch requires a distinct newly reserved owner")
             prior = rows.get(old["reservationId"], {})
             require(prior.get("status") == "released" or prior.get("quarantined"),
                     "a greater epoch cannot displace an active unquarantined owner")
@@ -379,6 +403,10 @@ def check_transition(current, previous):
 
     new_rows = [row for identity, row in rows.items() if identity not in old_rows]
     require(all(row["status"] == "reserved" for row in new_rows), "new work must begin with a reserved slot")
+    for row in new_rows:
+        prior_owner = old_branches.get(row.get("branch"))
+        require(prior_owner is None or closed_branch_owner(prior_owner),
+                "same-branch admission requires a positively closed prior branch owner in the previous state")
     if any(row["exclusiveWritePaths"] for row in new_rows) or quarantines.keys() != old_quarantines.keys():
         require(not any(row["exclusiveWritePaths"] is None and row["status"] in ACTIVE for row in rows.values()),
                 "unknown active write scope blocks a new writable admission or quarantine")

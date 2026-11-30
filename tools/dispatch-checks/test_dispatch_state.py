@@ -93,6 +93,149 @@ def target(*, head_repository=REPO, head_branch=NEW, reservation_id="new",
     return locals()
 
 
+class BranchRevisionTest(unittest.TestCase):
+    branch = "cx4/W1-contract"
+
+    def assignment(self, identity, status="reserved", **fields):
+        return reservation(identity, status=status, ticketId="W1", branch=self.branch, **fields)
+
+    def claim(self, row, epoch, status):
+        return {"W1": {
+            "epoch": epoch, "reservationId": row["id"], "ownerToken": row["ownerToken"],
+            "branch": self.branch, "repository": REPO, "status": status,
+        }}
+
+    def setUp(self):
+        self.original = release(self.assignment("original", "running"), "submitted")
+        self.repair = self.assignment("repair")
+        self.before = state(releases=[self.original])
+        self.adopted = state(self.repair, releases=[self.original],
+                             ticketOwners=self.claim(self.repair, 1, "active"))
+        self.revised = release(self.assignment("repair", "running"), "submitted")
+        self.completed = state(releases=[self.original, self.revised],
+                               ticketOwners=self.claim(self.revised, 1, "released"))
+
+    def publication(self, snapshot, **overrides):
+        args = target(head_branch=self.branch, reservation_id="repair", owner_token="token-repair",
+                      ticket_id="W1", epoch=1)
+        validate_publication(snapshot, **{**args, **overrides})
+
+    def test_first_claim_preserves_submitted_original_and_reuses_ordinary_branch(self):
+        validate_state(self.adopted, self.before)
+        running = self.assignment("repair", "running")
+        validate_state(self.completed, state(running, releases=[self.original],
+                                             ticketOwners=self.claim(running, 1, "active")))
+        for history in ([self.original, self.revised], [self.revised, self.original]):
+            with self.subTest(first=history[0]["id"]):
+                self.publication({**self.completed, "releases": history})
+        with self.assertRaises(ValidationError):
+            self.publication(self.completed, reservation_id="original", owner_token="token-original", epoch=None)
+        with self.assertRaises(ValidationError):
+            self.publication(self.completed, reservation_id="original", owner_token="token-original")
+
+    def test_later_same_branch_epoch_requires_prior_closeout_and_new_owner(self):
+        later = self.assignment("later")
+        next_epoch = state(later, releases=[self.original, self.revised],
+                           ticketOwners=self.claim(later, 2, "active"))
+        validate_state(next_epoch, self.completed)
+        finished = release(self.assignment("later", "running"), "submitted")
+        after = state(releases=[self.original, self.revised, finished],
+                      ticketOwners=self.claim(finished, 2, "released"))
+        self.publication(after, reservation_id="later", owner_token="token-later", epoch=2)
+        for fields in ({}, {"reservation_id": "later", "owner_token": "token-later", "epoch": 1}):
+            with self.subTest(fields=fields), self.assertRaises(ValidationError):
+                self.publication(after, **fields)
+        previous = state(self.assignment("repair", "unknown", sessionId="/root/repair"),
+                         releases=[self.original], ticketOwners=self.claim(self.repair, 1, "active"))
+        with self.assertRaisesRegex(ValidationError, "same-branch admission requires a positively closed prior"):
+            validate_state(next_epoch, previous)
+
+    def test_group_requires_one_exact_canonical_repository_ticket_and_ref(self):
+        for fields in ({"head_repository": "Fork/Sweets-Home"}, {"head_branch": "cx4/W1-other"},
+                       {"ticket_id": "W2"}, {"owner_token": "token-original"}):
+            with self.subTest(fields=fields), self.assertRaises(ValidationError):
+                self.publication(self.completed, **fields)
+        for change in ("unmapped", "other-ticket", "other-repo", "other-ref"):
+            with self.subTest(change=change), self.assertRaises(ValidationError):
+                record = deepcopy(self.completed)
+                if change == "unmapped":
+                    record.pop("ticketOwners")
+                elif change == "other-ticket":
+                    record["releases"][0]["ticketId"] = "W2"
+                elif change == "other-repo":
+                    record["releases"][0]["repository"] = "Fork/Sweets-Home"
+                else:
+                    record["ticketOwners"]["W1"]["branch"] = "cx4/W1-other"
+                validate_state(record)
+
+    def test_untyped_closure_unknown_history_and_unexpected_metadata_rejected(self):
+        legacy = {key: value for key, value in self.original.items()
+                  if key not in {"releaseKind", "submission"}}
+        validate_state(state(releases=[legacy]))
+        with self.assertRaisesRegex(ValidationError, "positively closed"):
+            validate_state({**self.adopted, "releases": [legacy]})
+        with self.assertRaisesRegex(ValidationError, "unsupported field"):
+            validate_state({**self.adopted, "releases": [{**self.original, "resumeOf": "unsupported"}]})
+        for kind in ("terminal", "surrendered"):
+            with self.subTest(kind=kind):
+                closure = release(self.assignment("original", "running"), kind)
+                validate_state({**self.adopted, "releases": [closure]})
+                with self.assertRaisesRegex(ValidationError, "positively closed"):
+                    validate_state({**self.adopted, "releases": [{**closure, "sessionId": None}]})
+        for status in ("running", "unknown"):
+            with self.subTest(status=status), self.assertRaises(ValidationError):
+                record = state(self.repair, self.assignment("original", status),
+                               ticketOwners=self.claim(self.repair, 1, "active"))
+                validate_state(record)
+
+    def test_unknown_canonical_hold_never_grants_publication_or_reuse(self):
+        launching = state(self.assignment("repair", "launching"), releases=[self.original],
+                          ticketOwners=self.claim(self.repair, 1, "active"))
+        unknown = state(self.assignment("repair", "unknown"), releases=[self.original],
+                        ticketOwners=self.claim(self.repair, 1, "active"))
+        validate_state(unknown, launching)
+        with self.assertRaisesRegex(ValidationError, "running"):
+            self.publication(unknown)
+
+    def test_verified_no_start_stays_in_history_without_publication(self):
+        no_start = release(self.assignment("repair", "launching"), "no-start")
+        released = state(releases=[self.original, no_start],
+                         ticketOwners=self.claim(self.repair, 1, "released"))
+        launching = state(self.assignment("repair", "launching"), releases=[self.original],
+                          ticketOwners=self.claim(self.repair, 1, "active"))
+        validate_state(released, launching)
+        with self.assertRaisesRegex(ValidationError, "submitted"):
+            self.publication(released)
+        later = self.assignment("later")
+        validate_state(state(later, releases=[self.original, no_start],
+                             ticketOwners=self.claim(later, 2, "active")), released)
+        for patch in ({"sessionId": "/root/maybe"}, {"releaseEvidence": ""}, {"submission": {}}):
+            with self.subTest(patch=patch), self.assertRaises(ValidationError):
+                validate_state({**released, "releases": [self.original, {**no_start, **patch}]})
+
+    def test_repair_cannot_drop_claim_or_rewrite_original_submission(self):
+        for change in ("claim", "release", "source"):
+            with self.subTest(change=change), self.assertRaises(ValidationError):
+                edited = deepcopy(self.completed)
+                if change == "claim":
+                    edited.pop("ticketOwners")
+                elif change == "release":
+                    edited["releases"].pop(0)
+                else:
+                    edited["releases"][0]["submission"]["sourceCommit"] = "c" * 40
+                validate_state(edited, self.completed)
+
+    def test_quarantined_ref_cannot_be_reused_even_with_different_ticket(self):
+        record = fenced()
+        history = release(reservation("old-closed", status="running", ticketId="W1", branch=OLD),
+                          "submitted")
+        record["releases"].append(history)
+        record["ticketOwners"].update(self.claim(history, 1, "released"))
+        record["ticketOwners"]["W1"]["branch"] = OLD
+        with self.assertRaisesRegex(ValidationError, "quarantine"):
+            validate_publication(record, **target(head_branch=OLD, ticket_id="W1"))
+
+
 class StateTest(unittest.TestCase):
     def test_v1_legacy_holds_validate_without_granting_new_writable_work(self):
         legacy = reservation("legacy", status="unknown", legacy=True, exclusiveWritePaths=None,
