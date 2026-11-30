@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:41:06.664Z",
+  "updatedAt": "2026-11-30T11:44:26.406Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,47 +77,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
-    },
-    {
-      "id": "omar-m1-qa-mx36wqx3",
-      "ownerToken": "omar-m1-qa-mx36wqx3",
-      "ticketId": "Q2-M1",
-      "employeeId": "orders",
-      "task": "Independent M1 prepared source and integration review with device gate retained",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/omar_m1_review",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:34:53.820Z",
-      "evidence": "P1 cross-framework UI/providers/locale/secure bridge source review; draft22 device/startup/screenreader and parser prerequisite remain unverified. Source review does not waive merge/device gates."
-    },
-    {
-      "id": "rami-w3-key-mx3726kk",
-      "ownerToken": "rami-w3-key-mx3726kk",
-      "ticketId": "W3",
-      "branch": "cx4/W3-shared-flow",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "web",
-      "task": "W3 validate restored idempotency key before any recovery request",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_w1",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [
-        "packages/contracts/",
-        "docs/delivery/handoffs/W3.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:38:33.729Z",
-      "evidence": "P0 saved-state validation second bounded repair: otherwise valid pending record with invalid saved key reachesGET/POST then422clears evidence. Enforce actual8–200/no-comma/header requirements before network, neverrewriteidentity. Priorrepairpositivelysubmitted. If category persists after second fix stop/escalate per rule8; no blind third attempt."
     }
   ],
   "releases": [
@@ -1070,6 +1029,61 @@
       "releasedAt": "2026-11-30T11:41:06.664Z",
       "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after sole remaining saved-key blocker.",
       "releaseEvidence": "PR20head75683d1f/base6cda3c91: all5previousfindings and123tests/browser/audits/CIpass; malformedkey8–200/no-comma violation reachesrequests and422clears pending. Bounded secondrepair ongoing; no merge."
+    },
+    {
+      "id": "rami-w3-key-mx3726kk",
+      "ownerToken": "rami-w3-key-mx3726kk",
+      "ticketId": "W3",
+      "branch": "cx4/W3-shared-flow",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W3 validate restored idempotency key before any recovery request",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_w1",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "docs/delivery/handoffs/W3.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:38:33.729Z",
+      "evidence": "P0 saved-state validation second bounded repair: otherwise valid pending record with invalid saved key reachesGET/POST then422clears evidence. Enforce actual8–200/no-comma/header requirements before network, neverrewriteidentity. Priorrepairpositivelysubmitted. If category persists after second fix stop/escalate per rule8; no blind third attempt.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T11:44:26.406Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after second bounded persisted-state key repair.",
+      "releaseEvidence": "136contracts/typechecks/Chromium7corruptrecord zero-network/token-read evidence pass; valid8/200/internal-tab exact replay retained; freshQA/CI pending.",
+      "submission": {
+        "sessionId": "/root/rami_w1",
+        "sourceCommit": "d628838299aa7f3f8a74bba10b91d6b123ed1ada",
+        "observedAt": "2026-11-30T11:44:26.406Z",
+        "branch": "cx4/W3-shared-flow"
+      }
+    },
+    {
+      "id": "omar-m1-qa-mx36wqx3",
+      "ownerToken": "omar-m1-qa-mx36wqx3",
+      "ticketId": "Q2-M1",
+      "employeeId": "orders",
+      "task": "Independent M1 prepared source and integration review with device gate retained",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/omar_m1_review",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:34:53.820Z",
+      "evidence": "P1 cross-framework UI/providers/locale/secure bridge source review; draft22 device/startup/screenreader and parser prerequisite remain unverified. Source review does not waive merge/device gates.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T11:44:26.406Z",
+      "releaseReason": "Observed M1 source-review CHANGES REQUIRED and explicit clean surrender.",
+      "releaseEvidence": "Exactdraft22 head334896e7/base6cda3c91: SDK RN-fetch mode can discard redirect policy; slower-than-interval polling starves all responses. All30blobs/17tests/CI pass otherwise, device/dependency gates remain."
     }
   ],
   "ticketOwners": {
@@ -1103,7 +1117,7 @@
       "ownerToken": "rami-w3-key-mx3726kk",
       "branch": "cx4/W3-shared-flow",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
