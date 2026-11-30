@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:21:50.568Z",
+  "updatedAt": "2026-11-30T10:24:48.772Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -80,30 +80,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T09:33:40.998Z",
       "evidence": "Independent read-only review required before integration; includes code and coordinator recovery policy. Counts toward engineering ceiling despite assurance department."
-    },
-    {
-      "id": "rami-w1-binding-mx348cuj",
-      "ownerToken": "rami-w1-binding-mx348cuj",
-      "ticketId": "W1",
-      "branch": "cx4/W1-contract",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "web",
-      "task": "W1 repair material identity binding and preserved registration outcomes",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_w1",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [
-        "packages/contracts/",
-        "apps/api/test/contracts.test.ts",
-        "docs/delivery/handoffs/W1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:19:24.505Z",
-      "evidence": "Independent new adjacent semantic reproductions after original four repair groups: mismatched material claims, recovered same-ID different-card results, unsanitized conflict purchase and same-maker registration rejection masking actual charge. Original owner positively submitted/surrendered; bounded additional repair, then fresh independent review. Apply AGENTS two-strike per defect."
     }
   ],
   "releases": [
@@ -498,6 +474,40 @@
       "releasedAt": "2026-11-30T10:21:50.568Z",
       "releaseReason": "Observed independent accepted verdict and explicit clean surrender from /root/omar_w2_review.",
       "releaseEvidence": "PR16 exact7b77a1d2/base3ea85af; source, independent probes and both CI successful. No product acceptance."
+    },
+    {
+      "id": "rami-w1-binding-mx348cuj",
+      "ownerToken": "rami-w1-binding-mx348cuj",
+      "ticketId": "W1",
+      "branch": "cx4/W1-contract",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W1 repair material identity binding and preserved registration outcomes",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_w1",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:19:24.505Z",
+      "evidence": "Independent new adjacent semantic reproductions after original four repair groups: mismatched material claims, recovered same-ID different-card results, unsanitized conflict purchase and same-maker registration rejection masking actual charge. Original owner positively submitted/surrendered; bounded additional repair, then fresh independent review. Apply AGENTS two-strike per defect.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T10:24:48.772Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender from Rami; bounded semantic repair completed at e6dbbb412c0a2a2ef505b0bd00e14039e28aeba4.",
+      "releaseEvidence": "70 contract tests, both typechecks and health1pass/13TODO;16 new red probes reproduced before fix. No remote QA or product acceptance implied.",
+      "submission": {
+        "sessionId": "/root/rami_w1",
+        "sourceCommit": "e6dbbb412c0a2a2ef505b0bd00e14039e28aeba4",
+        "observedAt": "2026-11-30T10:24:48.772Z",
+        "branch": "cx4/W1-contract"
+      }
     }
   ],
   "ticketOwners": {
@@ -507,7 +517,7 @@
       "ownerToken": "rami-w1-binding-mx348cuj",
       "branch": "cx4/W1-contract",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "R1": {
       "epoch": 1,
