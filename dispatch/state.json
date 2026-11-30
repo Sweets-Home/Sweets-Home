@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T19:10:13.957Z",
+  "updatedAt": "2026-11-30T19:11:25.482Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -126,8 +126,8 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Promote only existing F2 maker statement real API contract TODO",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/kareem_o2_catalog",
       "parentReservationId": "atlas-cto10-mx3m6jwv",
       "exclusiveWritePaths": [
         "apps/api/test/contracts.test.ts",
@@ -137,8 +137,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T19:10:13.957Z",
-      "evidence": "P0 financialcontract/privacy/P1launchprerequisite. ExistingP02Task1 F2TODOreadyafteracceptedF2PR37andC2PR40mainfa47, actualcurrentmainPGCI46490474299success314API/7TODO. QualifiedKareempriorownF3runtimeQAfinalrejected+surrenderedclosed189fe94f, no activesource/review token. Matchingexplicittemporarytest-onlyCX4/CX5records writtenbeforeconcurrentedits; Rami remainssolecontractsruntime/webowner. OwnexactAPIcontractstest+handoff, promoteONLYF2parsemakerstatementviaactualownedPGauthenticatedroute/publishedStatement/sharedclient; nonemptysyntheticF2helperdata/snapshot/own-makerprivacy/unauth/readguard relevant, noactualprovider/payment/handoffcaseclaim. EightcurrentrealbodiesandSIXotherTODOlinesbyteidentical/inorder; O5/F3successfulconfirmationTODO isBLOCKEDnotpromoted. NoAPI/helper/schema/fixture/root/deps/mobile/otherhandoffedits; wiremismatchhandoffowner. Originalactuallyappliedgpt6.2sol/xhighinheritedthroughsupportedknownnativefollowup/runtimeconfirmationunavailable. TruthfulTDDlocalDBrefusalisblockedsetupnotfakecontractred/green; meaningfulnewactualPG16.4CI/fullretainedchecksandseparateLina/Zainexacthead/mainQArequired. Lower7inclAtlas/MayaF3/legacyunknown/reviewroom, no externalprovider/keys/realmoney/grants/destruction/prod/sweep/purchases/Acase. Actualdeterministicbranchcreatedfromfa47afterwinningreservation. Isolated sweets-w1-f2/sourceW1F2 baselinec07fdc4dcf7e357c5114c214f0b5a11578fc793eexactlymatches302mainblobs/modesexcludingunchangedplansPDF; same-lockderiveddependenciesownworkspacealiases/no purchase. Pendingoneknownnativefollowup, noedituntilrunningbind."
+      "observedAt": "2026-11-30T19:11:25.482Z",
+      "evidence": "P0 financialcontract/privacy/P1launchprerequisite. ExistingP02Task1 F2TODOreadyafteracceptedF2PR37andC2PR40mainfa47, actualcurrentmainPGCI46490474299success314API/7TODO. QualifiedKareempriorownF3runtimeQAfinalrejected+surrenderedclosed189fe94f, no activesource/review token. Matchingexplicittemporarytest-onlyCX4/CX5records writtenbeforeconcurrentedits; Rami remainssolecontractsruntime/webowner. OwnexactAPIcontractstest+handoff, promoteONLYF2parsemakerstatementviaactualownedPGauthenticatedroute/publishedStatement/sharedclient; nonemptysyntheticF2helperdata/snapshot/own-makerprivacy/unauth/readguard relevant, noactualprovider/payment/handoffcaseclaim. EightcurrentrealbodiesandSIXotherTODOlinesbyteidentical/inorder; O5/F3successfulconfirmationTODO isBLOCKEDnotpromoted. NoAPI/helper/schema/fixture/root/deps/mobile/otherhandoffedits; wiremismatchhandoffowner. Originalactuallyappliedgpt6.2sol/xhighinheritedthroughsupportedknownnativefollowup/runtimeconfirmationunavailable. TruthfulTDDlocalDBrefusalisblockedsetupnotfakecontractred/green; meaningfulnewactualPG16.4CI/fullretainedchecksandseparateLina/Zainexacthead/mainQArequired. Lower7inclAtlas/MayaF3/legacyunknown/reviewroom, no externalprovider/keys/realmoney/grants/destruction/prod/sweep/purchases/Acase. Actualdeterministicbranchcreatedfromfa47afterwinningreservation. Isolated sweets-w1-f2/sourceW1F2 baselinec07fdc4dcf7e357c5114c214f0b5a11578fc793eexactlymatches302mainblobs/modesexcludingunchangedplansPDF; same-lockderiveddependenciesownworkspacealiases/no purchase. Pendingoneknownnativefollowup, noedituntilrunningbind. Supportedknownnativefollowupinvokedonce and actualnativeagenttreepositivelyrunning /root/kareem_o2_catalog. ThisisnewtestsourceassignmentafterownF3reviewclosed, originalsettingsinherited/runtimeconfirmedunavailable; no unverifiedofficeassignment."
     }
   ],
   "releases": [
