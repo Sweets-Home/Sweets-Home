@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:18:58.571Z",
+  "updatedAt": "2026-11-30T10:19:24.505Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -126,8 +126,8 @@
       "employeeId": "web",
       "task": "W1 repair material identity binding and preserved registration outcomes",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_w1",
       "parentReservationId": "atlas-continuation-mx323jv1",
       "exclusiveWritePaths": [
         "packages/contracts/",
@@ -138,7 +138,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:18:54.673Z",
+      "observedAt": "2026-11-30T10:19:24.505Z",
       "evidence": "Independent new adjacent semantic reproductions after original four repair groups: mismatched material claims, recovered same-ID different-card results, unsanitized conflict purchase and same-maker registration rejection masking actual charge. Original owner positively submitted/surrendered; bounded additional repair, then fresh independent review. Apply AGENTS two-strike per defect."
     }
   ],
