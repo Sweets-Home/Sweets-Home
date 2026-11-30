@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:58:57.145Z",
+  "updatedAt": "2026-11-30T12:00:45.588Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -118,6 +118,24 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T11:58:16.959Z",
       "evidence": "P0 backend prerequisite with permission/auth/command concurrency impact; independent read-only Lina uses inherited requested xhigh. New head/base invalidates prior technical acceptance; required current CI, exact source provenance, all human-signoff restrictions retained. Actual followup_task invoked once and returned existing native handle; runtime settings unconfirmed."
+    },
+    {
+      "id": "nabil-m1-refresh-mx37vc26",
+      "ownerToken": "nabil-m1-refresh-mx37vc26",
+      "ticketId": "Q2-M1",
+      "employeeId": "security",
+      "task": "Independent M1 redirect and polling repair with current W3 lock/source review; device hold retained",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T12:00:45.588Z",
+      "evidence": "P0 redirect-policy integrity repair and P1 native shell prerequisite; independent Nabil uses inherited requested xhigh for authenticated transport and asynchronous freshness boundary. Source/bundle acceptance cannot waive actual device/screen-reader or draft gates. No implementation writes."
     }
   ],
   "releases": [
