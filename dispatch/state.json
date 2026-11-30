@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:41:53.121Z",
+  "updatedAt": "2026-11-30T10:44:38.400Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -69,30 +69,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:20:50.522Z",
       "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher. Coordination-only policy source is reserved as ops/CTO4-continuation-recovery under these existing exclusive documentation paths; no worker or implementation token exception."
-    },
-    {
-      "id": "maya-f1-recovery-mx34e6xt",
-      "ownerToken": "maya-f1-recovery-mx34e6xt",
-      "ticketId": "F1",
-      "branch": "cx3/F1-provider-fake-recovery-v2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "finance",
-      "task": "F1 deterministic provider port and fake under reviewed epoch-2 recovery",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f1_recovery",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/",
-        "apps/api/test/payments/",
-        "docs/delivery/handoffs/F1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:35:04.871Z",
-      "evidence": "P0 F1 blocks L3/server launch plan; CTO4 exact independent policy/concrete QA and both saved prompt gates integrated. Separate counted replacement slot; no old-branch or root/shared writes, external calls/keys, merges, production or sweeping. Independent Lina accepted exact published admission and launch eligibility. Isolated checkout matches all142 shared remote blob/mode/types; only compiled docs/Online-Cook-Portal-Implementation-Plans.pdf omitted, with authoritative Markdown plans and specification PDF exact."
     },
     {
       "id": "lina-w1-final-mx34t865",
@@ -616,6 +592,40 @@
         "observedAt": "2026-11-30T10:41:53.121Z",
         "branch": "cx4/W1-contract"
       }
+    },
+    {
+      "id": "maya-f1-recovery-mx34e6xt",
+      "ownerToken": "maya-f1-recovery-mx34e6xt",
+      "ticketId": "F1",
+      "branch": "cx3/F1-provider-fake-recovery-v2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "finance",
+      "task": "F1 deterministic provider port and fake under reviewed epoch-2 recovery",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f1_recovery",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/",
+        "apps/api/test/payments/",
+        "docs/delivery/handoffs/F1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:35:04.871Z",
+      "evidence": "P0 F1 blocks L3/server launch plan; CTO4 exact independent policy/concrete QA and both saved prompt gates integrated. Separate counted replacement slot; no old-branch or root/shared writes, external calls/keys, merges, production or sweeping. Independent Lina accepted exact published admission and launch eligibility. Isolated checkout matches all142 shared remote blob/mode/types; only compiled docs/Online-Cook-Portal-Implementation-Plans.pdf omitted, with authoritative Markdown plans and specification PDF exact.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T10:44:38.400Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after immutable F1 source384ca2b64f5118df5522a3a5a602e5136129f4e2.",
+      "releaseEvidence": "Exactly4 authorized source/test/handoff paths;25 fake,60 domain,15 foundation unit tests and APItypecheck/whitespace pass. ExactremoteCI/independentQA pending; old legacy capacity untouched.",
+      "submission": {
+        "sessionId": "/root/maya_f1_recovery",
+        "sourceCommit": "384ca2b64f5118df5522a3a5a602e5136129f4e2",
+        "observedAt": "2026-11-30T10:44:38.400Z",
+        "branch": "cx3/F1-provider-fake-recovery-v2"
+      }
     }
   ],
   "ticketOwners": {
@@ -641,7 +651,7 @@
       "ownerToken": "maya-f1-recovery-mx34e6xt",
       "branch": "cx3/F1-provider-fake-recovery-v2",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
