@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T12:36:33.479Z",
+  "updatedAt": "2026-11-30T12:37:43.587Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -109,8 +109,8 @@
       "employeeId": "qa",
       "task": "Independent W4 fixture web journeys, storage/consent/response freshness and integration review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w1_review",
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -118,7 +118,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T12:36:29.070Z",
-      "evidence": "P1 launch UI with P0 integrity/freshness checks inherited from checkout dependency. Separate Lina uses inherited requested xhigh for buyer isolation, cross-tab idempotency, consent/recovery and root build-gate integration. Source/build/fixtures do not substitute for live API/device/A01–A12 evidence."
+      "evidence": "P1 launch UI with P0 integrity/freshness checks inherited from checkout dependency. Separate Lina uses inherited requested xhigh for buyer isolation, cross-tab idempotency, consent/recovery and root build-gate integration. Source/build/fixtures do not substitute for live API/device/A01–A12 evidence. Actual native followup returned existing independent reviewer once; requested inherited settings, runtime exact identity unavailable."
     }
   ],
   "releases": [
