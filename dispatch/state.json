@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:00:00.581Z",
+  "updatedAt": "2026-11-30T17:00:52.380Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -87,8 +87,8 @@
       "employeeId": "platform",
       "task": "Independent first O4 repair runtime/recovery and original-card QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_o4_recovery_qa",
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -96,7 +96,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T16:59:55.192Z",
-      "evidence": "P0 integrity/recovery fixes inherit checkoutpriority. Qualified originalindependentreviewer priorownscope closed, originalappliedsol/xhigh inheritedthrough supportedknownnativefollowup, runtimeunavailable. CurrentPR35head490ab985aeef4593e6fcb6f0a280b94c1dce5c54/actualmaina6783d41c54b116437ad317804197cc17f846a93,typedsource0d35c788 parentf035 authorized20blobs/O4epoch2release. Verifysevenconcretefirstrepairgroups, allretained123+17newcheckout140/137PGincluding80blockerexecutions, actualnewPG16CI/source/modes/newclientpreservation/R1/realheadrepo-ref/currentepoch, roottechnicalrisk/noownsourceapproval. Read-only no nested/remote edits; fakeonly/nokey/provider/money/grants/production/sweep/Acasewaiver. OriginalunknownF1 capacityquarantine remainsheld; this distinctFinanceQA countsadditionalcapacity."
+      "evidence": "P0 integrity/recovery fixes inherit checkoutpriority. Qualified originalindependentreviewer priorownscope closed, originalappliedsol/xhigh inheritedthrough supportedknownnativefollowup, runtimeunavailable. CurrentPR35head490ab985aeef4593e6fcb6f0a280b94c1dce5c54/actualmaina6783d41c54b116437ad317804197cc17f846a93,typedsource0d35c788 parentf035 authorized20blobs/O4epoch2release. Verifysevenconcretefirstrepairgroups, allretained123+17newcheckout140/137PGincluding80blockerexecutions, actualnewPG16CI/source/modes/newclientpreservation/R1/realheadrepo-ref/currentepoch, roottechnicalrisk/noownsourceapproval. Read-only no nested/remote edits; fakeonly/nokey/provider/money/grants/production/sweep/Acasewaiver. OriginalunknownF1 capacityquarantine remainsheld; this distinctFinanceQA countsadditionalcapacity. Actual existing native followup invoked once under newreservation after own prior review surrender; originally applied gpt-6.2-sol/xhigh inherited, runtime-confirmed values unavailable."
     },
     {
       "id": "maya-o4-fixqa-mx3ik1yt",
@@ -106,8 +106,8 @@
       "employeeId": "finance",
       "task": "Independent first O4 repair fake setup, amount projection and consent Finance QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/maya_o4_finance_qa",
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -115,7 +115,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T16:59:55.192Z",
-      "evidence": "P0 integrity/recovery fixes inherit checkoutpriority. Qualified originalindependentreviewer priorownscope closed, originalappliedsol/xhigh inheritedthrough supportedknownnativefollowup, runtimeunavailable. CurrentPR35head490ab985aeef4593e6fcb6f0a280b94c1dce5c54/actualmaina6783d41c54b116437ad317804197cc17f846a93,typedsource0d35c788 parentf035 authorized20blobs/O4epoch2release. Verifysevenconcretefirstrepairgroups, allretained123+17newcheckout140/137PGincluding80blockerexecutions, actualnewPG16CI/source/modes/newclientpreservation/R1/realheadrepo-ref/currentepoch, roottechnicalrisk/noownsourceapproval. Read-only no nested/remote edits; fakeonly/nokey/provider/money/grants/production/sweep/Acasewaiver. OriginalunknownF1 capacityquarantine remainsheld; this distinctFinanceQA countsadditionalcapacity."
+      "evidence": "P0 integrity/recovery fixes inherit checkoutpriority. Qualified originalindependentreviewer priorownscope closed, originalappliedsol/xhigh inheritedthrough supportedknownnativefollowup, runtimeunavailable. CurrentPR35head490ab985aeef4593e6fcb6f0a280b94c1dce5c54/actualmaina6783d41c54b116437ad317804197cc17f846a93,typedsource0d35c788 parentf035 authorized20blobs/O4epoch2release. Verifysevenconcretefirstrepairgroups, allretained123+17newcheckout140/137PGincluding80blockerexecutions, actualnewPG16CI/source/modes/newclientpreservation/R1/realheadrepo-ref/currentepoch, roottechnicalrisk/noownsourceapproval. Read-only no nested/remote edits; fakeonly/nokey/provider/money/grants/production/sweep/Acasewaiver. OriginalunknownF1 capacityquarantine remainsheld; this distinctFinanceQA countsadditionalcapacity. Actual existing native followup invoked once under newreservation after own prior review surrender; originally applied gpt-6.2-sol/xhigh inherited, runtime-confirmed values unavailable."
     }
   ],
   "releases": [
