@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T15:26:41.261Z",
+  "updatedAt": "2026-11-30T15:27:42.258Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -38,24 +38,6 @@
         "docs/delivery/handoffs/F1.md"
       ],
       "nonQuarantinedEffects": []
-    },
-    {
-      "id": "nabil-o3-qa-mx3f1oln",
-      "ownerToken": "nabil-o3-qa-mx3f1oln",
-      "ticketId": "Q2-O3",
-      "employeeId": "security",
-      "task": "Independent current-head/main atomic stock, reservation lifecycle and public discovery QA",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/nabil_f1_review",
-      "parentReservationId": "atlas-cto6-mx3ceibk",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T15:21:39.209Z",
-      "evidence": "P1 O3 launch prerequisite with data-integrity/concurrency risk warrants xhigh. PR29 actual1ad67d27/base240c09e2, typed source7b42bba0/tokenkareem-o3-mx3ef7fr currentepoch1 releasedsubmitted.10exactscopedblobs,3sharedfiles insertion-only; no root/catalog/payment edits. Require actualPG16 9inventory+4discovery/2unit,50last-unit/realblocking/atomicrejection/idempotentresolution/disposition, independentauth/privacy/publishedversion/market and currentR1/source/realhead gates. Inherit explicitly applied original gpt-6.2-sol/xhigh, runtimeunavailable; read-only no actual money/provider/grants/destruction/production/A-case acceptance. Actual existing native followup returned once; inherited originally applied requestedxhigh, runtime-confirmed identity unavailable."
     },
     {
       "id": "atlas-cto7-mx3f7xbr",
@@ -2022,6 +2004,28 @@
       "releasedAt": "2026-11-30T15:25:53.099Z",
       "releaseReason": "Own explicit clean surrender of completed CTO6 coordination scope; no further engineering without fresh shared admission.",
       "releaseEvidence": "M1conflicts0b7d73de/technicalQA6113806635 remain draftdeviceheld. O2 accepted6114558431 and merged1aca9072, namedhumanowner/L3chronology/docs accepted6114676959 and merged240c09e2, postmainCI46446935955 passed. O3 source7b42/PR29head1ad67d27 currentmain240c09e2 bothrealPGCI129+12TODO green; separateNabil nabil-o3-qa-mx3f1oln still independently owns review and capacity, not released by this surrender. O4read-onlypreflight actualRami completed/surrendered with concrete cross-version family/OPS/attempt substrate/timing/expiry choices; next scope must record boundedR4-A6 shared digest prerequisite and O4/client scopes. Only originalF1unknown held, no extra purchases/keys/provider/A-casepass. Preserve all children/history; no duplicate dispatcher."
+    },
+    {
+      "id": "nabil-o3-qa-mx3f1oln",
+      "ownerToken": "nabil-o3-qa-mx3f1oln",
+      "ticketId": "Q2-O3",
+      "employeeId": "security",
+      "task": "Independent current-head/main atomic stock, reservation lifecycle and public discovery QA",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/nabil_f1_review",
+      "parentReservationId": "atlas-cto6-mx3ceibk",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T15:21:39.209Z",
+      "evidence": "P1 O3 launch prerequisite with data-integrity/concurrency risk warrants xhigh. PR29 actual1ad67d27/base240c09e2, typed source7b42bba0/tokenkareem-o3-mx3ef7fr currentepoch1 releasedsubmitted.10exactscopedblobs,3sharedfiles insertion-only; no root/catalog/payment edits. Require actualPG16 9inventory+4discovery/2unit,50last-unit/realblocking/atomicrejection/idempotentresolution/disposition, independentauth/privacy/publishedversion/market and currentR1/source/realhead gates. Inherit explicitly applied original gpt-6.2-sol/xhigh, runtimeunavailable; read-only no actual money/provider/grants/destruction/production/A-case acceptance. Actual existing native followup returned once; inherited originally applied requestedxhigh, runtime-confirmed identity unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T15:27:42.258Z",
+      "releaseReason": "Own native exact-head ACCEPTED FINAL_ANSWER and explicit clean surrender.",
+      "releaseEvidence": "O3PR29head1ad67d27/base240c09e2,tenexactsource7b42blobs/3insertion-onlysharedfiles,7independentprobes and bothrealPG16CI inventory11/discovery4/API129+12TODO/fullretainedchecks pass. Atlas recorded separateCOMMENT before expected-head merge; no productA-case/device/providerpass. OriginalparentCTO6cleanlyclosed; currentsoleCTO7records this own childterminal only."
     }
   ],
   "ticketOwners": {
