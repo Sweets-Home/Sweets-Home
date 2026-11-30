@@ -1,6 +1,6 @@
-# Five agents, working in parallel
+# Delivery lanes and the current Work team
 
-Four agents run in **Codex** (CX-1 to CX-4) and one in **Claude** (CL-1). Each owns a lane: a set of plan tasks and the folders those tasks write to. Agents never edit each other's folders. They meet in three places only: `main` (through pull requests), the client contract package (owned by CX-4), and the handoff notes in `docs/delivery/handoffs/`.
+The delivery blueprint has five Codex lanes (CX-1 to CX-5) and the separately managed Claude mobile/acceptance lane (CL-1). The founder currently authorizes four ChatGPT Work workers: Zain (Platform), Maya (Finance), Lina (independent review), and Kareem (additional Platform Runtime). This roster is capacity, not a claim that all lanes are active. Each implementation task owns a lane: a set of plan tasks and the folders those tasks write to. Agents never edit each other's folders. They meet in three places only: `main` (through pull requests), the client contract package (owned by CX-4), and the handoff notes in `docs/delivery/handoffs/`.
 
 **Independence:**
 - No Codex lane waits for Claude.
@@ -14,9 +14,10 @@ Four agents run in **Codex** (CX-1 to CX-4) and one in **Claude** (CL-1). Each o
 | **CX-2 Orders** | Codex | Domain rules, makers and listings, stock, checkout, maker queue, pickup handoff | Plan 01 Tasks 2, 6, 7, 8, 9, 13 |
 | **CX-3 Payments & Finance** | Codex | Payment provider and fake, ledger, payments, failures and retries, Stripe test mode, reconciliation, operations and approvals | Plan 01 Tasks 3, 10, 11, 12, 14, 15, 15b, 16 |
 | **CX-4 Web & client contract** | Codex | Shared contract, EN/AR catalogs, presenter and basket, web app, staff console, browser tests, web Stripe | Plan 02 Tasks 1, 2, 3, 7, 8, 9, 10 (web) |
+| **CX-5 Platform Runtime** | Codex / Work | Scoped sandbox setup scripts and bootstrap checks; no overlapping L1 API/CI edits | P0; later tasks assigned explicitly |
 | **CL-1 Mobile & QA** | Claude | Expo app; independent QA of the server and web lanes; A01–A12 evidence | Plan 02 Tasks 4, 5, 6, 10 (mobile); acceptance register |
 
-QA rule: an agent never QA-signs its own work. CL-1 checks the Codex lanes. CX-4 reviews CL-1's mobile pull requests, and the founders run the mobile device checklist.
+QA rule: an agent never QA-signs its own work. Lina may independently accept a routine PR for merge, with its exact head/base and evidence; that does not execute Claude or pass A01–A12. Formal integrated acceptance remains in CL-1's documented lane. CX-4 reviews CL-1's mobile pull requests, and the founders run the mobile device checklist.
 
 ## One-time setup (founders)
 
@@ -29,7 +30,7 @@ QA rule: an agent never QA-signs its own work. CL-1 checks the Codex lanes. CX-4
    Do not add any Stripe key to Codex.
 3. **Fill in the board header** in `board.md`:
    - the named human engineering owner;
-   - spend cap and concurrency (five agents);
+   - spend cap and authorized concurrency (currently four Work workers; planned lanes are not a funded concurrency promise);
    - who provides Stripe test access, and when.
 4. **Protect `main`** in GitHub:
    - pull requests only;
@@ -40,7 +41,7 @@ QA rule: an agent never QA-signs its own work. CL-1 checks the Codex lanes. CX-4
 ## How a day runs
 
 1. **Start a ticket.** For each Codex agent, open a new Codex task on the repository with the one-line prompt from its lane file, for example: *"You are CX-2. Do ticket O3 as described in AGENTS.md and docs/delivery/agents/CX-2-orders.md."* Each Codex task ends in one pull request.
-2. **Integrate.** Codex agents cannot merge. CX-1 lists the ready pull requests, in dependency order, in `docs/delivery/merge-queue.md`, and a founder clicks Merge on GitHub in that order once CI is green. Only CX-1 updates `board.md`; everyone else reports through their pull request and handoff note.
+2. **Integrate.** The integration coordinator may merge routine PRs after independent QA accepts their exact current head and base, required checks pass, and dependencies are merged. Use `docs/delivery/merge-policy.md` and a SHA-guarded merge. Human-signoff changes retain their separate approval. Only CX-1/the integration coordinator updates `board.md`; everyone else reports through their PR and handoff note.
 3. **Review.** CL-1 reviews the server and web pull requests that touch stock, money or concurrency, and records QA evidence in `docs/delivery/qa/`.
 4. **Decide.** Founders read the handoff notes (and the HQ), answer requests, and give human sign-off where required.
 
@@ -48,7 +49,7 @@ QA rule: an agent never QA-signs its own work. CL-1 checks the Codex lanes. CX-4
 
 | Gate | When | What opens |
 |---|---|---|
-| G0 | Day 1, first hours | CX-1 merges the workspace skeleton (root `package.json`, workspaces, `tsconfig.base.json`). Every lane can branch from it |
+| G0 | Day 1, first hours | The coordinator or a founder merges the independently accepted workspace skeleton (root `package.json`, workspaces, `tsconfig.base.json`). Every lane can branch from it |
 | G1 | Day 1–2 | T01 merged: API package, database helpers and CI. Server lanes start their first database tickets |
 | G2 | Day 2–3 | CX-4 publishes the contract v0 with fixtures. Mobile and web build screens against them |
 | G3 | When Plan 01 Tasks 1–7 are merged | Checkout (O4) can start, with the R3 and R4 amendments |
@@ -61,6 +62,7 @@ QA rule: an agent never QA-signs its own work. CL-1 checks the Codex lanes. CX-4
 |---|---|
 | `docs/delivery/codex-walkthrough.md` | Step by step: connecting Codex, the environment, running a ticket, day 1 |
 | `AGENTS.md` (repo root) | The rules every agent follows |
+| `docs/delivery/merge-policy.md` | Standing QA-gated merge delegation and its enforcement limits |
 | `docs/delivery/board.md` | Every ticket, its owner, dependencies and status |
 | `docs/delivery/agents/*.md` | One file per lane: owned paths, tickets in order, start prompts |
 | `docs/delivery/handoffs/` | One note per ticket, written by its agent |
