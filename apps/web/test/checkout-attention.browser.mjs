@@ -42,8 +42,9 @@ try {
   await staffContext.route(`**/api/sandbox/v1/ops/payment-review/checkout-children/${childId}/admit`, (route) => {
     const request = route.request();
     actions.push({ key: request.headers()['idempotency-key'], body: request.postDataJSON() });
-    if (actions.length === 1) return response(route, { error: { code: 'checkout_attention_busy' } }, 503);
-    assert.equal(actions.length, 2);
+    if (actions.length === 1) return response(route, { error: { code: 'request_timeout' } }, 408);
+    if (actions.length === 2) return response(route, { error: { code: 'checkout_attention_busy' } }, 503);
+    assert.equal(actions.length, 3);
     resolved = true;
     return response(route, { childId, status: 'rejected' });
   });
@@ -83,6 +84,9 @@ try {
   await buyer.getByText('Our team is checking this maker’s request.').waitFor();
 
   await queue.getByRole('button', { name: 'Admit now' }).click();
+  await queue.getByRole('button', { name: 'Try again' }).waitFor();
+  assert.equal(await queue.getByRole('button', { name: 'Reject with reason' }).count(), 0);
+  await queue.getByRole('button', { name: 'Try again' }).click();
   await queue.getByRole('alert').getByText('Checkout recovery is busy. Try the same action again.').waitFor();
   await queue.getByRole('button', { name: 'Try again' }).click();
   await queue.getByText('Checkout request rejected.').waitFor();
@@ -90,6 +94,7 @@ try {
   assert.deepEqual(actions[0].body, { marketId });
   assert.match(actions[0].key, /^[0-9a-f-]{36}$/);
   assert.deepEqual(actions[1], actions[0]);
+  assert.deepEqual(actions[2], actions[0]);
 
   await buyer.reload();
   await buyer.getByText(/Charged .*\$19\.75/).waitFor();
@@ -108,7 +113,7 @@ try {
   assert.deepEqual(buyerWrites[0].revises, { clientIntentId: parentId, makerId: replacement.makerId, offerDigest: replacement.digest });
   assert.equal(buyerWrites[0].paymentMethodRef, recovered.paymentMethodRef);
   assert.equal(Object.hasOwn(buyerWrites[0], 'repeatOf'), false);
-  console.log('Chromium passed checkout attention: same-key busy retry, mixed maker charges after reload, and one original-card revision after explicit review.');
+  console.log('Chromium passed checkout attention: identical retries after timeout and busy responses, mixed maker charges after reload, and one original-card revision after explicit review.');
 } finally {
   await browser.close();
 }

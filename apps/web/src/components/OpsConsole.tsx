@@ -208,11 +208,18 @@ function CheckoutAttentionRow({ entry, market, client, disabled, onResolved, onC
       }
       return result;
     }, onResolved, (error) => {
-      if (accessDenied(error)) onDenied(error);
-      if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 429) {
+      if (!(error instanceof ApiError)) return;
+      if (accessDenied(error)) {
         setSaved(null);
-        if (error.status === 404 || error.code === 'checkout_attention_not_open') onClosed();
+        onDenied(error);
+        return;
       }
+      const closed = (error.status === 404 && error.code === 'checkout_child_not_found')
+        || (error.status === 409 && error.code === 'checkout_attention_not_open');
+      const invalid = error.status === 422 && (error.code === 'invalid_request' || error.code === 'idempotency_key_required');
+      // An ambiguous response may follow a completed command. Keep its original key and body for retry.
+      if (closed || invalid) setSaved(null);
+      if (closed) onClosed();
     });
   }
 

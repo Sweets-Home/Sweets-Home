@@ -75,6 +75,45 @@ it('blocks duplicate admits, retries busy with the same key, and reports a rejec
   expect(within(inbox).queryByText('Little Date Kitchen')).toBeNull();
 });
 
+it.each([[408, 'request_timeout'], [0, 'network_error']] as const)(
+  'retains the exact reject command after ambiguous failure %s and blocks an opposing admit', async (status, code) => {
+    const paymentReview = vi.fn().mockResolvedValueOnce({ ...review, checkoutAttention: [attention] }).mockResolvedValue(review);
+    const rejectCheckoutAttention = vi.fn().mockRejectedValueOnce(new ApiError(status, code))
+      .mockResolvedValueOnce({ childId: attention.childId, status: 'rejected' });
+    const admitCheckoutAttention = vi.fn();
+    openAttention({ paymentReview, rejectCheckoutAttention, admitCheckoutAttention });
+    const inbox = await screen.findByRole('region', { name: 'Checkout requests needing attention' });
+    fireEvent.change(within(inbox).getByRole('textbox', { name: 'Reason' }), { target: { value: '  Original reason  ' } });
+    fireEvent.click(within(inbox).getByRole('button', { name: 'Reject with reason' }));
+    const retry = await within(inbox).findByRole('button', { name: 'Try again' });
+    expect(within(inbox).queryByRole('button', { name: 'Admit now' })).toBeNull();
+    expect(within(inbox).queryByRole('textbox', { name: 'Reason' })).toBeNull();
+    expect(admitCheckoutAttention).not.toHaveBeenCalled();
+    expect(rejectCheckoutAttention).toHaveBeenCalledExactlyOnceWith(
+      market.id, attention.childId, 'Original reason', { idempotencyKey: expect.any(String) },
+    );
+    fireEvent.click(retry);
+    expect(await within(inbox).findByText('Checkout request rejected.')).toBeTruthy();
+    expect(rejectCheckoutAttention.mock.calls[1]).toEqual(rejectCheckoutAttention.mock.calls[0]);
+  },
+);
+
+it('allows a corrected reason and a fresh key after a definitive invalid input response', async () => {
+  const rejectCheckoutAttention = vi.fn().mockRejectedValueOnce(new ApiError(422, 'invalid_request'))
+    .mockResolvedValueOnce({ childId: attention.childId, status: 'rejected' });
+  const paymentReview = vi.fn().mockResolvedValueOnce({ ...review, checkoutAttention: [attention] }).mockResolvedValue(review);
+  openAttention({ paymentReview, rejectCheckoutAttention });
+  const inbox = await screen.findByRole('region', { name: 'Checkout requests needing attention' });
+  fireEvent.change(within(inbox).getByRole('textbox', { name: 'Reason' }), { target: { value: ' First reason ' } });
+  fireEvent.click(within(inbox).getByRole('button', { name: 'Reject with reason' }));
+  await within(inbox).findByRole('alert');
+  fireEvent.change(within(inbox).getByRole('textbox', { name: 'Reason' }), { target: { value: ' Corrected reason ' } });
+  fireEvent.click(within(inbox).getByRole('button', { name: 'Reject with reason' }));
+  await within(inbox).findByText('Checkout request rejected.');
+  expect(rejectCheckoutAttention.mock.calls[1][2]).toBe('Corrected reason');
+  expect(rejectCheckoutAttention.mock.calls[1][3].idempotencyKey).not.toBe(rejectCheckoutAttention.mock.calls[0][3].idempotencyKey);
+});
+
 it('requires a reason and hides foreign entries and stale responses after changing staff scope', async () => {
   const outcome = deferred<{ childId: string; status: 'rejected' }>();
   const rejectCheckoutAttention = vi.fn(() => outcome.result);

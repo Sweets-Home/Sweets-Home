@@ -4,7 +4,7 @@ import {
   ApiError, CheckoutResult as CheckoutResultSchema, IntentBodyChanged, chargeStatus, describeChanges, groupByMaker,
   pollCheckoutReceipt, presentCheckoutHistory, presentCheckoutResult, presentOrder,
   type CheckoutAction, type CheckoutHistory, type CheckoutOutcome, type CheckoutPrompt, type CheckoutResult, type CheckoutStep,
-  type CheckoutPresentation, type Market, type Offer,
+  type CheckoutPresentation, type IntentList, type Market, type Offer, type Order,
 } from '@sah/contracts';
 import { isolate } from '@sah/i18n';
 import Link from 'next/link';
@@ -411,45 +411,76 @@ export function MyOrdersPage() {
   return <AuthGate>{person && <OrderHistory key={`${person.personId}:${market?.id ?? sandboxMarketId}`} />}</AuthGate>;
 }
 
+type OrderHistoryData = { history: IntentList; orders: Order[] };
+
+function historyDenied(error: unknown): error is ApiError {
+  return error instanceof ApiError && (error.status === 401 || error.status === 403);
+}
+
+async function historyPart<T>(load: Promise<T>): Promise<{ value: T } | { error: unknown }> {
+  try {
+    return { value: await load };
+  } catch (error) {
+    if (historyDenied(error)) throw error;
+    return { error };
+  }
+}
+
+async function readOrderHistory(load: () => Promise<OrderHistoryData>) {
+  try {
+    return { data: await load() };
+  } catch (error) {
+    if (historyDenied(error)) return { denial: error };
+    throw error;
+  }
+}
+
 function OrderHistory() {
   const { client, market } = useApi();
   const { t, ui, time, money, href } = useLocale();
-  const fetchHistory = useCallback(async () => {
-    const [history, orders] = await Promise.all([client.intents(), client.orders()]);
-    return { history, orders };
-  }, [client]);
+  const fetchHistory = useCallback(() => readOrderHistory(async () => {
+    // Either response can deny access. Let a denial take precedence over a sibling transport error.
+    const [history, orders] = await Promise.all([historyPart(client.intents()), historyPart(client.orders())]);
+    if ('error' in history) throw history.error;
+    if ('error' in orders) throw orders.error;
+    return { history: history.value, orders: orders.value.orders };
+  }), [client]);
   const read = useRead(fetchHistory);
-  const [older, setOlder] = useState<CheckoutResult[]>([]);
-  const [next, setNext] = useState<string | null | undefined>();
-  const [error, setError] = useState<unknown>(null);
-  const [paging, setPaging] = useState(false);
-  const cursor = next === undefined ? read.value?.history.nextCursor : next;
-  async function more() {
-    if (!cursor) return;
-    setPaging(true); setError(null);
-    try {
+  const data = read.value?.data;
+  const cursor = data?.history.nextCursor;
+
+  function more() {
+    if (!data || !cursor || read.pending) return;
+    void read.reload({ background: true, task: () => readOrderHistory(async () => {
       const page = await client.intents(cursor);
-      setOlder((current) => [...current, ...page.intents]); setNext(page.nextCursor);
-    } catch (problem) { setError(problem); }
-    finally { setPaging(false); }
+      return { ...data, history: { ...page, intents: [...data.history.intents, ...page.intents] } };
+    }) });
   }
+
   const marketId = market?.id ?? sandboxMarketId;
-  const purchases = [...new Map([...(read.value?.history.intents ?? []), ...older].filter((result) => result.marketId === marketId)
+  const purchases = [...new Map((data?.history.intents ?? []).filter((result) => result.marketId === marketId)
     .map((result) => [result.clientIntentId, result])).values()];
+  // The all-market order response has no market field. A selected-market receipt establishes scope.
+  const orders = (data?.orders ?? []).filter((order) => purchases.some((receipt) =>
+    receipt.sessionId === order.sessionId && receipt.orders.some((summary) =>
+      summary.sellerOrderId === order.id && summary.makerId === order.maker.id)));
   return <div className="narrow">
-    <h1>{t('nav.orders')}</h1><ErrorBanner error={error ?? read.error} />
-    {read.pending && !read.value && <p role="status">{ui('loading')}</p>}
-    {read.value && !purchases.length && !cursor && !read.value.orders.orders.length && <p className="empty">{ui('noOrders')}</p>}
+    <div className="between"><h1>{t('nav.orders')}</h1>
+      <button type="button" className="secondary" disabled={read.pending && !data} onClick={() => void read.reload()}>{ui('refresh')}</button>
+    </div>
+    <ErrorBanner error={read.value?.denial ?? read.error} />
+    {read.pending && !data && <p role="status">{ui('loading')}</p>}
+    {data && !purchases.length && !cursor && !orders.length && <p className="empty">{ui('noOrders')}</p>}
     {(purchases.length > 0 || cursor) && <section className="stack"><h2>{t('orders.checkouts')}</h2>
       {purchases.map((result) => <article key={result.clientIntentId} className="panel stack order-list">
         <div><h3><Link href={href(resultPath(result.clientIntentId))}>{ui('order')} {isolate(result.clientIntentId.slice(0, 8))}</Link></h3>
           <p>{time(result.createdAt, market?.timezone)}</p></div>
         <ResultRows result={result} market={market} />
       </article>)}
-      {cursor && <button className="secondary" onClick={() => void more()} disabled={paging}>{t('orders.load_more')}</button>}
+      {cursor && <button className="secondary" onClick={more} disabled={read.pending}>{t('orders.load_more')}</button>}
     </section>}
-    {Boolean(read.value?.orders.orders.length) && <section className="stack history-orders"><h2>{ui('order')}</h2>
-      {read.value?.orders.orders.map((order) => {
+    {orders.length > 0 && <section className="stack history-orders"><h2>{ui('order')}</h2>
+      {orders.map((order) => {
         const charge = chargeStatus(order);
         return <article className="panel between order-list" key={order.id}>
           <div><h3><Link href={href(`/orders/${order.id}`)}>{order.maker.publicName}</Link></h3><p>{t(presentOrder(order, 'customer').titleKey)}</p></div>
