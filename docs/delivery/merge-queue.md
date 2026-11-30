@@ -1,17 +1,11 @@
 # Merge queue
 
-Snapshot: default branch `main` at `a8ac8f4f5bed0071e5d4feeae135c395160a7139`. Apply [merge-policy.md](merge-policy.md) to the live head/base before any merge. This listing is not an acceptance verdict.
+Snapshot: main `85295e7968a259d15d7b498d4e391e4a23920d5a`, post-merge CI `46343194911` success. CTO1, L2 and O1 are integrated after separate exact-head/base QA and required passing checks. Follow [merge policy](merge-policy.md); inspect current state again before every merge.
 
-| Candidate | Observed head | Remaining gates |
+| Item | State | Next action |
 |---|---|---|
-| [PR #2 — F0](https://github.com/Sweets-Home/Sweets-Home/pull/2) | `cd9df3d5d8f5e140489b241048721034ae938f99` | Independent exact-revision review and actual-diff risk classification under M0. Its current `needs-human-signoff` label remains; no named human approval is supplied here |
-| L4 — this integration record | Independent QA captures the opened PR head | Exact-head/base independent review, documentation checks and required live CI; the implementer does not merge it |
+| F0 PR #2, head `cd9df3d5d8f5e140489b241048721034ae938f99` | Held for independent review/risk classification; existing human-signoff label preserved | Obtain actual diff review and current-policy classification; do not infer human approval |
+| CTO2, branch `ops/CTO2-delivery-queue` | Documentation checkpoint under coordinator ownership | Independent current-head/base review and relevant checks before routine merge |
+| F1, branch `cx3/F1-provider-fake` | Actual bounded Maya session assigned after O1 integration | Await its provider/fake tests, handoff and PR; then obtain independent exact-revision QA. Not merge-ready from launch evidence |
 
-**No pending candidate is declared merge-ready.** PR #2 reports base `cd5ee35dfd933d7a78df588879019e99864b4d1a`; reconcile its review context with live current `main`. Pure documentation preflight is routine only after its actual diff is classified under M0. A valid human-signoff requirement cannot be bypassed by relabeling.
-
-[Board integration evidence](board.md#current-coordination-evidence) records the completed order: L0 #1 → M0 #3 → P0 #4 → L1 #5. L1's accepted head `557da6a0e193af801b377ab82608dc95a56dc9ac` and merged main have identical tree `d05d3e0382903eced590d3b1cec022e80a42e4da`; both head CI runs and [post-merge main CI](https://github.com/Sweets-Home/Sweets-Home/actions/runs/46338968203) succeeded.
-
-- L2, O1 and W2 are ready; this record does not launch them.
-- F1 waits for O1. F2 waits for L2/O1/O4.
-- Authorized capacity remains Zain, Maya, Lina and Kareem; no always-on runner is established.
-- Automatic sweeping remains **OFF**. A01–A12 product acceptance remains **unverified**; integrated tickets are not marked Verified.
+The F1 branch was atomically reserved from main by the event automation; its [dispatch record](https://github.com/Sweets-Home/Sweets-Home/pull/9#pullrequestreview-6106345801) prevents duplicate writers. Zain's temporary queue task was released to Atlas before this coordinator edit; there is one board writer. L3 waits for F1 and retains the named human permission-approval gate. W1/W2 are ready but unassigned. F2 still waits for O4. No new product acceptance or automatic database sweep is authorized.
