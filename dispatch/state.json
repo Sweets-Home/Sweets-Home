@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:47:45.109Z",
+  "updatedAt": "2026-11-30T14:47:50.014Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -114,7 +114,7 @@
       "employeeId": "qa",
       "task": "Independent exact-current-head/main coordinator-only named-owner and delivery-evidence documentation QA",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto6-mx3ceibk",
       "exclusiveWritePaths": [],
@@ -122,7 +122,7 @@
       "requestedReasoning": "medium",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:47:45.109Z",
+      "observedAt": "2026-11-30T14:47:50.014Z",
       "evidence": "P1 founder-requested accurate owner/approval/delivery records, bounded6Markdownfiles warrants medium. Sole coordinator branchscope, no implementationCLI bypass. Explicit founder handoff confirms owner/L3only approval and F5reminder dedup; no unreviewedmoney/production authority. Inherit actual just-applied gpt-6.2-sol/medium reviewer, runtimeunavailable; verify exactdocs/currentbase/CI/provenance and no falseA01/device/provider/termination claims."
     }
   ],
