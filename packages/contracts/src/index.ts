@@ -8,3 +8,8 @@ export {
 } from './checkout-store';
 export * from './checkout-once';
 export * from './fixtures';
+export * from './basket';
+export * from './present';
+export * from './checkout-storage';
+export * from './checkout-flow';
+export * from './checkout-history';

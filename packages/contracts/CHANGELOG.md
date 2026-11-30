@@ -15,3 +15,11 @@
 - Keep an admitted maker's order and charge visible when a separate offer for that maker was rejected during registration. A later revision can still select a fresh offer for its own maker.
 
 - After a lost checkout reply, the basket's recovery flow can poll the original intent when the first processing lookup omits its polling path. Explicit invalid paths still fail before a request is sent.
+
+## Unreleased · W3 shared checkout flow
+
+- Added basket grouping, display estimates, preview requests and concrete offer-change descriptions for the web and mobile baskets.
+- Added a shared order presenter, absolute countdown deadlines and labels based on successful payment attempts and settled refunds.
+- Added checkout review and placement bound to the cart identity and version, payment method and reviewed offers. Duplicate and outage choices require their own explicit actions. Recovered and claimed purchases carry separate dispositions.
+- Added functional checkout history updates and per-maker presentation of actual charges, rejection details and recovery.
+- Added a process-serialized AsyncStorage adapter at `@sah/contracts` and a browser-only transactional IndexedDB adapter at `@sah/contracts/indexeddb`. The in-memory fixture adapter detaches reads and writes from caller-owned objects.

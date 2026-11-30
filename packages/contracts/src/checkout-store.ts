@@ -47,10 +47,37 @@ export interface PendingCheckoutStore {
   transaction<T>(personId: string, work: (tx: CheckoutStoreTransaction) => Promise<T>): Promise<T>;
 }
 
-interface BuyerState {
+export interface BuyerState {
   carts: Map<string, CheckoutCart>;
   pending: PendingCheckout | null;
   results: Map<string, StoredCheckoutResult>;
+}
+
+function copy<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(copy) as T;
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, copy(child)])) as T;
+  }
+  return value;
+}
+
+/** Record access for memory and AsyncStorage. Reads and writes are detached like IndexedDB. */
+export function buyerStateTransaction(prior?: BuyerState) {
+  const state: BuyerState = {
+    carts: new Map(prior?.carts),
+    pending: prior?.pending ?? null,
+    results: new Map(prior?.results),
+  };
+  let changed = false;
+  const transaction: CheckoutStoreTransaction = {
+    getCart: async (id) => copy(state.carts.get(id) ?? null),
+    putCart: async (cart) => { state.carts.set(cart.marketId, copy(cart)); changed = true; },
+    getPending: async () => copy(state.pending),
+    putPending: async (pending) => { state.pending = copy(pending); changed = true; },
+    getResult: async (id) => copy(state.results.get(id) ?? null),
+    putResult: async (receipt) => { state.results.set(receipt.attempt.body.clientIntentId, copy(receipt)); changed = true; },
+  };
+  return { state, transaction, changed: () => changed };
 }
 
 /** Transactional in-memory adapter for tests and fixtures. */
@@ -60,20 +87,8 @@ export function memoryCheckoutStore(): PendingCheckoutStore {
   return {
     transaction(personId, work) {
       const run = chain.then(async () => {
-        const prior = buyers.get(personId);
-        const state: BuyerState = {
-          carts: new Map(prior?.carts),
-          pending: prior?.pending ?? null,
-          results: new Map(prior?.results),
-        };
-        const result = await work({
-          getCart: async (id) => state.carts.get(id) ?? null,
-          putCart: async (cart) => { state.carts.set(cart.marketId, cart); },
-          getPending: async () => state.pending,
-          putPending: async (pending) => { state.pending = pending; },
-          getResult: async (id) => state.results.get(id) ?? null,
-          putResult: async (receipt) => { state.results.set(receipt.attempt.body.clientIntentId, receipt); },
-        });
+        const { transaction, state } = buyerStateTransaction(buyers.get(personId));
+        const result = await work(transaction);
         buyers.set(personId, state);
         return result;
       });
