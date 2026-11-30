@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T14:22:26.664Z",
+  "updatedAt": "2026-11-30T14:24:14.916Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -106,29 +106,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T14:19:00.890Z"
-    },
-    {
-      "id": "rami-w1l3-mx3cpjj4",
-      "ticketId": "W1-L3",
-      "branch": "cx4/W1-L3-identity-contracts",
-      "employeeId": "web",
-      "task": "Promote existing L3-gated identity/market/persona/session contract smoke to actual owned-PostgreSQL test",
-      "exclusiveWritePaths": [
-        "apps/api/test/contracts.test.ts",
-        "docs/delivery/handoffs/W1-L3.md"
-      ],
-      "requestedReasoning": "medium",
-      "evidence": "P0/P1 existing approvedW1 prerequisite inherits L3/client launch importance. Qualified canonicalCX4Rami; bounded two-file test promotion warrants medium. Scope recorded36375319 beforelaunch. IntegratedL3; leaveother12TODO pending; no schema/app/helpers/root edits. Done/validation:real route/client schemas overownedPG16,negativeauth/status shapes asbounded, CI+separateQA; localDBabsence reported, never mocked integration/A01pass. Actual supported spawn returned /root/rami_l3_contracts once with explicitly applied gpt-6.2-sol/medium; runtime confirmed settings unavailable.",
-      "ownerToken": "rami-w1l3-mx3cpjj4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_l3_contracts",
-      "parentReservationId": "atlas-cto6-mx3ceibk",
-      "requestedModel": "gpt-6.2-sol",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T14:19:56.703Z"
     },
     {
       "id": "maya-w5-integrated-mx3cwipv",
@@ -1728,6 +1705,39 @@
       "releasedAt": "2026-11-30T14:17:06.995Z",
       "releaseReason": "Own native technical-acceptance FINAL_ANSWER and explicit clean read-only surrender; device hold retained.",
       "releaseEvidence": "Exact M1PR22head0b7d73de/baseb6ddc4ae:29unchangedNoorblobs,rootlock+DL25only,oneReact;22mobile+2independentredirect/pollprobes,TC/Nextprod/dev+releaseexports,20knownmoderate/nohighcritical,exactrealPG16CI/API89+13TODO pass. Actualdevice/TalkBack/VoiceOver/A01–A12 absent; staysdraftunmerged."
+    },
+    {
+      "id": "rami-w1l3-mx3cpjj4",
+      "ticketId": "W1-L3",
+      "branch": "cx4/W1-L3-identity-contracts",
+      "employeeId": "web",
+      "task": "Promote existing L3-gated identity/market/persona/session contract smoke to actual owned-PostgreSQL test",
+      "exclusiveWritePaths": [
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1-L3.md"
+      ],
+      "requestedReasoning": "medium",
+      "evidence": "P0/P1 existing approvedW1 prerequisite inherits L3/client launch importance. Qualified canonicalCX4Rami; bounded two-file test promotion warrants medium. Scope recorded36375319 beforelaunch. IntegratedL3; leaveother12TODO pending; no schema/app/helpers/root edits. Done/validation:real route/client schemas overownedPG16,negativeauth/status shapes asbounded, CI+separateQA; localDBabsence reported, never mocked integration/A01pass. Actual supported spawn returned /root/rami_l3_contracts once with explicitly applied gpt-6.2-sol/medium; runtime confirmed settings unavailable.",
+      "ownerToken": "rami-w1l3-mx3cpjj4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_l3_contracts",
+      "parentReservationId": "atlas-cto6-mx3ceibk",
+      "requestedModel": "gpt-6.2-sol",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T14:19:56.703Z",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T14:24:14.916Z",
+      "releaseReason": "Own native FINAL_ANSWER and explicit clean surrender of bounded W1-L3 scope.",
+      "releaseEvidence": "Twofiles/source3a9dcb3e; realowned-PostgreSQL routes parse markets/personas/session/Me and401 isolation;12otherTODO/healthunchanged. API/contractsTC,targetedclient1/kernel6/foundation15 pass. ActuallocalAPI before/after stoppedDBsetupECONNREFUSED; no contractassertionranlocally. Required realPG16CI and separate current-headQA pending; no A01–A12 pass.",
+      "submission": {
+        "sessionId": "/root/rami_l3_contracts",
+        "sourceCommit": "3a9dcb3e974726ced259b14ce0b474d4997cca09",
+        "observedAt": "2026-11-30T14:24:14.916Z",
+        "branch": "cx4/W1-L3-identity-contracts"
+      }
     }
   ],
   "ticketOwners": {
@@ -1817,7 +1827,7 @@
       "ownerToken": "rami-w1l3-mx3cpjj4",
       "branch": "cx4/W1-L3-identity-contracts",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
