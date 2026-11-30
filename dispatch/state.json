@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:35:49.335Z",
+  "updatedAt": "2026-11-30T10:38:09.763Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -111,6 +111,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:35:49.335Z",
       "evidence": "P1 G2 launch prerequisite; new exacthead27d7d901/currentbase1d7c1436,70 contracttests, combined R1/W2 lock. Fresh independent checkout/concurrency/recovery QA after prior rejections; earlier tokens surrendered."
+    },
+    {
+      "id": "rami-w1-lookup-mx34x429",
+      "ownerToken": "rami-w1-lookup-mx34x429",
+      "ticketId": "W1",
+      "branch": "cx4/W1-contract",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W1 repair initial lost-reply processing receipt lookup",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "docs/delivery/handoffs/W1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:38:09.763Z",
+      "evidence": "Independent prior semantic probes now pass; NEW initial lost POST→GET processing view without lookup settles unusable cached receipt. First bounded repair for this initial recovery path; retain two-strike rule and reject explicit malformed/unrelated paths. Existing same-branch owner positively completed/surrendered."
     }
   ],
   "releases": [
@@ -587,12 +610,12 @@
   ],
   "ticketOwners": {
     "W1": {
-      "epoch": 2,
-      "reservationId": "rami-w1-binding-mx348cuj",
-      "ownerToken": "rami-w1-binding-mx348cuj",
+      "epoch": 3,
+      "reservationId": "rami-w1-lookup-mx34x429",
+      "ownerToken": "rami-w1-lookup-mx34x429",
       "branch": "cx4/W1-contract",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "R1": {
       "epoch": 1,
