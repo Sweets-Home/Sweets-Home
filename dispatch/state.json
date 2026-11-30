@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:51:31.592Z",
+  "updatedAt": "2026-11-30T16:52:05.676Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -138,8 +138,8 @@
       "employeeId": "security",
       "task": "Independent ordinary documentation accuracy and source provenance QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_cto8_docs_qa",
       "parentReservationId": "atlas-cto8-mx3gwnqh",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -147,7 +147,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T16:51:23.810Z",
-      "evidence": "P1 delivery-evidence checkpoint needed to accurately resume finiteplan, sixMarkdown only and no newpolicy; medium bounded ordinary docsreview. QualifiedNabil new distincttask after positive own earlier terminalerror, no retry of blocked clientsecurityreview. PR33d46bc6e0/baseb684,coorsourceebf89fb2 sixblobs; verify priorLina3defect corrections, exact source/reference evidence,currentsoleAtlasbranchscope/stateR1/currentCI, no implementation/Acaseacceptance. Explicit supported fresh sol/medium planned; actualnativebindingafter launch. Read-only no nested/remote writes."
+      "evidence": "P1 delivery-evidence checkpoint needed to accurately resume finiteplan, sixMarkdown only and no newpolicy; medium bounded ordinary docsreview. QualifiedNabil new distincttask after positive own earlier terminalerror, no retry of blocked clientsecurityreview. PR33d46bc6e0/baseb684,coorsourceebf89fb2 sixblobs; verify priorLina3defect corrections, exact source/reference evidence,currentsoleAtlasbranchscope/stateR1/currentCI, no implementation/Acaseacceptance. Explicit supported fresh sol/medium planned; actualnativebindingafter launch. Read-only no nested/remote writes. Actual supported spawn returned /root/nabil_cto8_docs_qa once, explicitly applied gpt-6.2-sol/medium; runtime-confirmed settings unavailable."
     }
   ],
   "releases": [
