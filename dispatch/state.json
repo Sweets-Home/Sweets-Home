@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:38:35.133Z",
+  "updatedAt": "2026-11-30T10:41:53.121Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -111,29 +111,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:35:49.335Z",
       "evidence": "P1 G2 launch prerequisite; new exacthead27d7d901/currentbase1d7c1436,70 contracttests, combined R1/W2 lock. Fresh independent checkout/concurrency/recovery QA after prior rejections; earlier tokens surrendered."
-    },
-    {
-      "id": "rami-w1-lookup-mx34x429",
-      "ownerToken": "rami-w1-lookup-mx34x429",
-      "ticketId": "W1",
-      "branch": "cx4/W1-contract",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "web",
-      "task": "W1 repair initial lost-reply processing receipt lookup",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_w1",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [
-        "packages/contracts/",
-        "docs/delivery/handoffs/W1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:38:35.133Z",
-      "evidence": "Independent prior semantic probes now pass; NEW initial lost POST→GET processing view without lookup settles unusable cached receipt. First bounded repair for this initial recovery path; retain two-strike rule and reject explicit malformed/unrelated paths. Existing same-branch owner positively completed/surrendered."
     }
   ],
   "releases": [
@@ -606,6 +583,39 @@
       "releasedAt": "2026-11-30T10:34:18.280Z",
       "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after exact policy, candidate, published state and launch eligibility verification.",
       "releaseEvidence": "PR17 exactacceptedtree; state5a8151a6/blob9095732e; distinctbranchcurrentmain;142 shared source blobs match, compiled planning PDF omitted; no actual launch/termination claimed."
+    },
+    {
+      "id": "rami-w1-lookup-mx34x429",
+      "ownerToken": "rami-w1-lookup-mx34x429",
+      "ticketId": "W1",
+      "branch": "cx4/W1-contract",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W1 repair initial lost-reply processing receipt lookup",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_w1",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "docs/delivery/handoffs/W1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:38:35.133Z",
+      "evidence": "Independent prior semantic probes now pass; NEW initial lost POST→GET processing view without lookup settles unusable cached receipt. First bounded repair for this initial recovery path; retain two-strike rule and reject explicit malformed/unrelated paths. Existing same-branch owner positively completed/surrendered.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T10:41:53.121Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after c84ee32f13e9593f84af87d3d20ab247fd2463f4.",
+      "releaseEvidence": "Initial lost POST→processing GET→terminal poll regression passed with onePOST, explicit invalid lookup guards retained;74 tests, typechecks, health1pass/13TODO.",
+      "submission": {
+        "sessionId": "/root/rami_w1",
+        "sourceCommit": "c84ee32f13e9593f84af87d3d20ab247fd2463f4",
+        "observedAt": "2026-11-30T10:41:53.121Z",
+        "branch": "cx4/W1-contract"
+      }
     }
   ],
   "ticketOwners": {
@@ -615,7 +625,7 @@
       "ownerToken": "rami-w1-lookup-mx34x429",
       "branch": "cx4/W1-contract",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "R1": {
       "epoch": 1,
