@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:25:34.491Z",
+  "updatedAt": "2026-11-30T13:30:16.710Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,24 +77,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
-    },
-    {
-      "id": "lina-w4-terminal-qa-mx3av8n5",
-      "ownerToken": "lina-w4-terminal-qa-mx3av8n5",
-      "ticketId": "Q2-W4",
-      "employeeId": "qa",
-      "task": "Separate exact-head/current-main W4 second bounded receipt repair review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_w1_review",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T13:25:34.491Z",
-      "evidence": "P0 checkout outcome/cart capability integrity; source ce1d909 submitted after second bounded receipt-category repair. Independent shared-HTTP canonical first-terminal regression plus retained freshness/auth/privacy/browser/production checks. Inherited requested supported xhigh, runtime unavailable. No source writes or nested launches; fail category stops approach under rule8. Actual native followup returned once; independent current-head review active, runtime exact settings unavailable."
     }
   ],
   "releases": [
@@ -1456,6 +1438,28 @@
         "observedAt": "2026-11-30T13:23:58.725Z",
         "branch": "cx4/W4-web-journeys"
       }
+    },
+    {
+      "id": "lina-w4-terminal-qa-mx3av8n5",
+      "ownerToken": "lina-w4-terminal-qa-mx3av8n5",
+      "ticketId": "Q2-W4",
+      "employeeId": "qa",
+      "task": "Separate exact-head/current-main W4 second bounded receipt repair review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_w1_review",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T13:25:34.491Z",
+      "evidence": "P0 checkout outcome/cart capability integrity; source ce1d909 submitted after second bounded receipt-category repair. Independent shared-HTTP canonical first-terminal regression plus retained freshness/auth/privacy/browser/production checks. Inherited requested supported xhigh, runtime unavailable. No source writes or nested launches; fail category stops approach under rule8. Actual native followup returned once; independent current-head review active, runtime exact settings unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T13:30:16.710Z",
+      "releaseReason": "Own native technical-acceptance FINAL_ANSWER and explicit clean read-only surrender.",
+      "releaseEvidence": "ExactPR24 2e123df0/baseD7; independent real HTTP red/green prior4GET/stale processing vs current1GET/terminal own+history/cartack;10positive/negativeHTTP+10retainedprobes,41blobs,258tests/TC/Chromium/prod14sandbox404, both actualPG16CI success. Fixture-only, no liveFinance/device/A-case acceptance."
     }
   ],
   "ticketOwners": {
