@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:56:57.783Z",
+  "updatedAt": "2026-11-30T10:57:02.586Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -141,6 +141,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:56:53.934Z",
       "evidence": "Bounded routine documentation-only checkpoint of observed sources/assignments, not a new recovery or permission policy; medium adequate. Separate reviewer from Atlas source."
+    },
+    {
+      "id": "maya-f1-setup-mx35le8h",
+      "ownerToken": "maya-f1-setup-mx35le8h",
+      "ticketId": "F1",
+      "branch": "cx3/F1-provider-fake-recovery-v2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "finance",
+      "task": "F1 prevent generated customer-reference setup ownership collision",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/",
+        "apps/api/test/payments/",
+        "docs/delivery/handoffs/F1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:57:02.586Z",
+      "evidence": "First bounded repair after independent F0-D4 regression: suppliedcus_fake_2 then nullgeneratedcustomer aliases existingsetup. Prior epoch2 successor positivelysubmitted/surrendered. Normal same-branch revision at epoch3; original legacy quarantine/count unchanged, not neworphanrecovery."
     }
   ],
   "releases": [
@@ -779,12 +803,12 @@
       "status": "released"
     },
     "F1": {
-      "epoch": 2,
-      "reservationId": "maya-f1-recovery-mx34e6xt",
-      "ownerToken": "maya-f1-recovery-mx34e6xt",
+      "epoch": 3,
+      "reservationId": "maya-f1-setup-mx35le8h",
+      "ownerToken": "maya-f1-setup-mx35le8h",
       "branch": "cx3/F1-provider-fake-recovery-v2",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
