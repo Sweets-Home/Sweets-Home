@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:41:29.834Z",
+  "updatedAt": "2026-11-30T18:41:35.062Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,8 +115,8 @@
       "employeeId": "lead",
       "task": "Continue accepted delivery through client correction and concrete fake/test payment human-review gates",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "AGENTS.md",
@@ -143,8 +143,8 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:41:29.834Z",
-      "evidence": "Same positivelycontinuousnative/root/toolsstore/nativechildren; ownCTO9normalcleansurrender2b1a5661 after PR39accepted6118198346andexpected-headmerged15b458a5/tree03c21ef1. Fresh currentmain15bAGENTS/cto/admission and exactstate2b1preflightshowZEROcoordinators; oldF1unknownandownactiveF3Maya/C2firstrepairRami counts/scopes/immutableparentsretained. No newdispatcher/executor/replacement/unknown takeover or guessedheartbeat. Newboundedcoordinatorscope records currentfiniteplan accept/reject/integration/nexteligiblework; F3bindingR2-11c/11d requiresnamedHUMANAbdulrahmanreviewallocator/resendbeforemerge afterexactpreparedQA/CI/dedupnewowneremail only; C2newheadseparateQArequiredandthreefirstrepairdefectsheld. Source/rootsettingsinheritedunavailable, notfreshconfiguration. Includedonly/lower7/QAroom/sweepOFF/synthetic/A-casePending/providerdeviceF5humanholdsanddedupremain. PriorOfficecloseouteventrejectedINVALID_EVENTRequired; authoritativeownsharedsurrenderpositivelyrecorded, correctofficehistoryonlyafterthisnewadmission. Deterministicbranchfromcurrentmainonlyafterwinningreservation. Deterministicrecordedbranchpositivelycreatedfrom15b afterwinningreservation, no nativeexecutorlaunchneeded for same continuous/root admission."
+      "observedAt": "2026-11-30T18:41:35.062Z",
+      "evidence": "Same positivelycontinuousnative/root/toolsstore/nativechildren; ownCTO9normalcleansurrender2b1a5661 after PR39accepted6118198346andexpected-headmerged15b458a5/tree03c21ef1. Fresh currentmain15bAGENTS/cto/admission and exactstate2b1preflightshowZEROcoordinators; oldF1unknownandownactiveF3Maya/C2firstrepairRami counts/scopes/immutableparentsretained. No newdispatcher/executor/replacement/unknown takeover or guessedheartbeat. Newboundedcoordinatorscope records currentfiniteplan accept/reject/integration/nexteligiblework; F3bindingR2-11c/11d requiresnamedHUMANAbdulrahmanreviewallocator/resendbeforemerge afterexactpreparedQA/CI/dedupnewowneremail only; C2newheadseparateQArequiredandthreefirstrepairdefectsheld. Source/rootsettingsinheritedunavailable, notfreshconfiguration. Includedonly/lower7/QAroom/sweepOFF/synthetic/A-casePending/providerdeviceF5humanholdsanddedupremain. PriorOfficecloseouteventrejectedINVALID_EVENTRequired; authoritativeownsharedsurrenderpositivelyrecorded, correctofficehistoryonlyafterthisnewadmission. Deterministicbranchfromcurrentmainonlyafterwinningreservation. Deterministicrecordedbranchpositivelycreatedfrom15b afterwinningreservation, no nativeexecutorlaunchneeded for same continuous/root admission. Exact same continuous/root withpersistenttoolsstateandknownnativechildren retained afterownpositivecleancloseout/preflight/reservation/branch; selfsettingsunavailable/inherited. This bind resumesengineeringundernewwinningtokenonly, noindependentdispatcher/processcreated."
     }
   ],
   "releases": [
