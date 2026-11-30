@@ -15,6 +15,10 @@ const Env = z.object({
 
 export type Config = z.infer<typeof Env>;
 
+export function isSandboxEnvironment(environment: unknown): environment is Config['APP_ENV'] {
+  return environment === 'sandbox' || environment === 'test';
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const cleaned = Object.fromEntries(Object.entries(env).filter(([, v]) => v !== ''));
   const config = Env.parse(cleaned);
