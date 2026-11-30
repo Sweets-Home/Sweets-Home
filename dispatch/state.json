@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:35:08.843Z",
+  "updatedAt": "2026-11-30T18:36:12.156Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -134,6 +134,36 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T18:35:08.843Z",
       "evidence": "P0/P1 prerequisite boundedMarkdown7files/currentevidenceconsistency, separatefromrootauthor. PriorNabilreviewownfinalCHANGESREQUIRED6118015345andsurrenderedclosed179a0a0d. ActualnewPR39headf4d7cab14f7f7b1e19dd82a916451959230a89da/currentmain2229e373471e87a2a46f6880d65d29e033315271, typedcoorsourceca28db8585005c2b130b83c7edba47946ce10fb3. ResolvestaleF2lane/latestcurrentnextactions/current7TODO+R2-11c/11d namedHUMANreviewbeforeF3merge, inprocessfakeallowed/externalcallsforbidden, C2submitted/review+actualF3launch5fcc0a1f. CurrentsoleAtlas9token/native/reserved7docs/branch/quarantinefirst/currentR1/noimplbypass/sourceblobs/allunrelatedPDF/modes/requirednewCIneeded. Originallyexplicitlyappliedgpt6.2sol/mediuminheritedviasupportedknownnativefollowup/runtimeconfirmedunavailable. No source/state/remote/comments/merge/provider/email/nested/money/permission/destruction/prod/sweep/Acase/purchase. Frozena82reviewstatusisdatedsnapshot; actualC2reviewhasnewfindingslater butunacceptedcomponentstatusInreviewcorrect. Supportedknownnativefollowupinvokedexactlyonce, ownnativewaitingackpositivelymatchesreviewtoken; sameactualnativebound. Originalexplicitgpt6.2sol/mediuminherited/runtimeconfirmationunavailable."
+    },
+    {
+      "id": "rami-w8c2-fix-mx3lzvd3",
+      "ownerToken": "rami-w8c2-fix-mx3lzvd3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "W8-C2",
+      "branch": "cx4/W8-C2-checkout-ops",
+      "employeeId": "web",
+      "task": "First W8-C2 correction: selected-market receipt/order identity, denial barrier and ambiguous OPS timeout retry",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto9-mx3jiqwg",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "packages/contracts/CHANGELOG.md",
+        "packages/i18n/src/",
+        "packages/i18n/test/",
+        "apps/web/src/",
+        "apps/web/test/",
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W8-C2.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T18:36:12.156Z",
+      "evidence": "P0 launchclientrecovery/scope/idempotency correction. ActualPR40headb4d99e8091eb4620a4d8d8b698e86033fd495a33/basecurrentmain2229e373, initialsource01c8523dand bothreviewerspositivelysurrendered. Normal samebranchcorrectioncurrentepoch2 after ownsourceclosed, unchangedexclusivepaths (noactiveoverwrite/quarantine). IndependentLina6118147321/Zain6118148093CHANGESREQUIREDdespitebothPG16CI314API+7TODO/175contracts: actualcomponentparsedvalidsyntheticprobes3fail1pass demonstrate foreignmarketmaker1975chargeviaunfilteredbuyerorders; pagination401retainsoldrecovery/charge/cursorandcanlatecompletionrestore; OPS408discardsambiguoussavedrejectkey/bodybuttransport0retains. Bindsecondaryorders toauthoritativeselectedmarketreceipt/orderassociationoromitunscopedsummarieswithlegitimatein-scopelegacy/deeppagingpreserved, noinventedmarketfield/serverfilter. Denialclearsallscopeddata/cursor/controlsandfencesolderresponses; freshtrustedreadmayrestore. Retainexactkey/trimmedbodyon408andotherambiguousoutcomes, explicitsamekeyretryonly. NewTDDnegatives+retainedall175/53/core/samelockbrowser+newfreshPGCI/separatecurrentQA required. PreserveeightrealAPIbodies/sevenfutureTODOs; noAPIimplementation/roots/deps/mobile/otherhandoff scope. Firstrepair/two-strike, originalactuallyappliedsol/xhighinherited/runtimeconfirmedunavailable; synthetic/fakeonly/noexternalprovider/key/money/grants/destruction/prod/sweep/purchases/Acase. Lower7/QAroom/legacyunknownheld."
     }
   ],
   "releases": [
@@ -3283,12 +3313,12 @@
       "status": "released"
     },
     "W8-C2": {
-      "epoch": 1,
-      "reservationId": "rami-w8c2-mx3kxhgq",
-      "ownerToken": "rami-w8c2-mx3kxhgq",
-      "branch": "cx4/W8-C2-checkout-ops",
+      "epoch": 2,
+      "reservationId": "rami-w8c2-fix-mx3lzvd3",
+      "ownerToken": "rami-w8c2-fix-mx3lzvd3",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "branch": "cx4/W8-C2-checkout-ops",
+      "status": "active"
     },
     "F3": {
       "epoch": 1,
