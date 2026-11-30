@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T11:22:13.478Z",
+  "updatedAt": "2026-11-30T11:22:41.470Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -126,15 +126,15 @@
       "employeeId": "qa",
       "task": "Independent L3 sandbox identity, scoped authority and command concurrency review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w1_review",
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:22:09.821Z",
+      "observedAt": "2026-11-30T11:22:41.470Z",
       "evidence": "P0 backenddependency; permission/auth/revocation/concurrency requirexhigh. Codepreparationonly; PR21needs-human-signoff, namedhumanapprovalstillrequired evenaftertechnicalQA/CI."
     }
   ],
