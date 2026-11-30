@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:12:11.693Z",
+  "updatedAt": "2026-11-30T13:13:15.625Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -87,8 +87,8 @@
       "employeeId": "web",
       "task": "Second bounded W4 receipt repair: genuine tracked terminal capability settles polling and unchanged-cart acknowledgment",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_w1",
       "parentReservationId": "atlas-client-wave-mx35977p",
       "exclusiveWritePaths": [
         "apps/web/",
@@ -99,7 +99,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T13:12:06.976Z",
-      "evidence": "P0 receipt/checkout binding integrity. First broad repair fixed5originalfindings but retained tracked-outcome terminal category; second bounded fix must unify genuine owned poll/history capability, no fabricated outcome or rewritten selection/cart. If category remains, rule8 stops approach/escalates, no blind third fix. Normal epoch3 after author's own typed submitted surrender; inherited supported requested xhigh, runtime unavailable. No shared contract/API/root edits."
+      "evidence": "P0 receipt/checkout binding integrity. First broad repair fixed5originalfindings but retained tracked-outcome terminal category; second bounded fix must unify genuine owned poll/history capability, no fabricated outcome or rewritten selection/cart. If category remains, rule8 stops approach/escalates, no blind third fix. Normal epoch3 after author's own typed submitted surrender; inherited supported requested xhigh, runtime unavailable. No shared contract/API/root edits. Actual native followup returned once; requested settings inherited, runtime exact identity unavailable."
     }
   ],
   "releases": [
