@@ -10,3 +10,6 @@
 
 - Checkout recovery validates and binds conflict details before caching them. Malformed responses preserve the original error for the caller and leave the draft retryable. Saved attempts snapshot revision terms and offer references so a resend uses the same request body and key.
 - Receipt polling checks `checkoutReceipt(lookup, clientIntentId)` against the expected intent route before fetching. Terminal recovery requires an identified maker and no pending makers. Recovery fixtures preserve the registration rejection through attention and the fresh-offer response.
+
+- Bind checkout results, rejections and follow-up receipts to the purchase and its observable material. A same-intent recovery lookup that confirms another basket or card records an `intent_body_changed` conflict for customer result screens.
+- Keep an admitted maker's order and charge visible when a separate offer for that maker was rejected during registration. A later revision can still select a fresh offer for its own maker.

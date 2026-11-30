@@ -1,13 +1,17 @@
 # Merge queue
 
-Snapshot: main `85295e7968a259d15d7b498d4e391e4a23920d5a`, post-merge CI `46343194911` success. CTO1, L2 and O1 are integrated after separate exact-head/base QA and required passing checks. Follow [merge policy](merge-policy.md); inspect current state again before every merge.
+CTO4 checkpoint after main `42c26906d95b3ef63e9b7de7592ea4b78c793a0f` (W2). Use live PR heads/main, the exact shared admission record and independent QA before every action; this listing is not an acceptance verdict.
 
-| Item | State | Next action |
+| Work | Observed state | Next action |
 |---|---|---|
-| F0 PR #2, head `cd9df3d5d8f5e140489b241048721034ae938f99` | Held for independent review/risk classification; existing human-signoff label preserved | Obtain actual diff review and current-policy classification; do not infer human approval |
-| CTO2, branch `ops/CTO2-delivery-queue` | Documentation checkpoint under coordinator ownership | Independent current-head/base review and relevant checks before routine merge |
-| F1, branch `cx3/F1-provider-fake` | Actual bounded Maya session assigned after O1 integration | Await its provider/fake tests, handoff and PR; then obtain independent exact-revision QA. Not merge-ready from launch evidence |
+| O1D PR #12 | Integrated after independent exact-head/base review and both required CI runs | Shared digest is available to W1 |
+| Q1 PR #13 | Integrated after independent exact-head/base review and required CI; A01-A12 remain Pending | Use expectations for later integrated acceptance |
+| W1 PR #14 `cx4/W1-contract` | Repaired head `6c44a962` rejected for material identity/recovery and same-maker outcomes despite 52 tests and green CI | Rami epoch-2 bounded repair; refresh root lock/base after W2, then new independent QA/current CI; G2 remains closed |
+| W2 PR #16 `cx4/W2-i18n` | Integrated `42c26906` after Omar's exact-head/base independent review and both successful CI runs; Arabic draft | Available to clients; live Arabic still needs bilingual approval |
+| R1 PR #15 | Integrated `3ea85af` after 30 regressions, independent review `6110329266` and both CI runs | Apply integrated state checks; original-F1 recovery still needs separate CTO4 review and prompt refresh |
+| CTO4 continuation/recovery | Active coordinator integrating actual work and drafting reviewed recovery | Exact head/base independent review; no F1 replacement before policy and validator integrate |
+| Original F1 `cx3/F1-provider-fake` | Uninspectable native owner; original branch remains held and unchanged | Preserve unknown capacity and source, apply only independently reviewed canonical recovery on a distinct branch; no duplicate writer |
 
-The F1 branch was atomically reserved from main by the event automation; its [dispatch record](https://github.com/Sweets-Home/Sweets-Home/pull/9#pullrequestreview-6106345801) prevents duplicate writers. Zain's temporary queue task was released to Atlas before this coordinator edit; there is one board writer. L3 waits for F1 and retains the named human permission-approval gate. W1/W2 are ready but unassigned. F2 still waits for O4. No new product acceptance or automatic database sweep is authorized.
+F0 PR #2 is actually merged at `ae96a45274ad4d49a2b4c84b4bdccd2f4596fd55`; no historical human approval is inferred from its retained label. L3 still waits for F1, O2 for L3, and O4 for all server prerequisites. Shared W3 waits for integrated W1/W2; mobile M1 may start against integrated W1 fixtures. No independent ready work waits solely for the disconnected Finance lane.
 
-Current dispatch follows AGENTS.md: automatic P0-P3 priority and per-task model/reasoning selection by Atlas, at most eight active engineering agents including coordination/review (or the lower runtime limit), shared atomic admission, and included weekly allowance/resets only. No extra purchases or paid fallback.
+Atlas uses P0-P3 priorities and per-task supported reasoning, with at most eight counted engineering sessions or the lower runtime limit. Both continuation paths share one coordinator/capacity gate. Included weekly allowance and normal resets only; no purchases or paid fallback. Unknown/quarantined sessions still consume capacity. Every recovered result requires actual repo/ref plus current recorded owner/token/epoch validation before acceptance and immediately before merge. Independent QA, required checks and named human gates remain unchanged. Automatic sweeping stays OFF and A01-A12 remain unverified.

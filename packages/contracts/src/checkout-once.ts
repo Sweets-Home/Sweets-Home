@@ -35,15 +35,37 @@ async function clearAttempt(tx: CheckoutStoreTransaction, attempt: PendingChecko
   if (matchesAttempt(await tx.getPending(), attempt)) await tx.putPending(null);
 }
 
-function matchesResult(attempt: PendingCheckout, result: CheckoutResult): boolean {
-  return result.marketId === attempt.body.marketId
-    && (result.clientIntentId === attempt.body.clientIntentId || result.claimedBy === result.clientIntentId);
+function sameRevision(first: CheckoutRevision | undefined, second: CheckoutRevision | undefined): boolean {
+  if (!first) return second === undefined;
+  return second?.clientIntentId === first.clientIntentId
+    && second.makerId === first.makerId
+    && second.offerDigest === first.offerDigest;
+}
+
+function matchesResultIdentity(body: CheckoutRequest, result: CheckoutResult): boolean {
+  if (result.marketId !== body.marketId || !sameRevision(body.revises, result.revises)) return false;
+  if (result.claimedBy === undefined) return result.clientIntentId === body.clientIntentId;
+  return Boolean(result.clientIntentId)
+    && result.claimedBy === result.clientIntentId
+    && result.clientIntentId !== body.clientIntentId;
+}
+
+function cardDiffers(expected: string | undefined, actual: string | undefined): boolean {
+  return expected !== undefined && actual !== undefined && expected !== actual;
+}
+
+function assertCheckoutResult(body: CheckoutRequest, result: CheckoutResult): void {
+  if (!matchesResultIdentity(body, result)
+    || result.basketDigest !== body.basketDigest
+    || (body.paymentMethodRef !== undefined && body.paymentMethodRef !== result.paymentMethodRef)) {
+    throw new ApiError(0, 'checkout_identity_mismatch');
+  }
 }
 
 async function settle(
   store: PendingCheckoutStore, personId: string, attempt: PendingCheckout, result: CheckoutResult,
 ): Promise<CheckoutResult> {
-  if (!matchesResult(attempt, result)) throw new ApiError(0, 'checkout_identity_mismatch');
+  assertCheckoutResult(attempt.body, result);
   return store.transaction(personId, async (tx) => {
     const saved = await tx.getResult(attempt.body.clientIntentId);
     if (matchesAttempt(await tx.getPending(), attempt)) {
@@ -79,11 +101,21 @@ async function validatedConflict(
   const { purchase: _unverifiedPurchase, ...serverDetails } = error.details;
   const details = { ...serverDetails, ...parsed.data };
   const purchase = await client.intent(parsed.data.clientIntentId).catch(() => undefined);
-  if (purchase?.clientIntentId !== attempt.body.clientIntentId || purchase.marketId !== attempt.body.marketId) {
-    return { error, details };
-  }
-  const enriched = { ...details, purchase };
+  const verified = purchase && purchase.claimedBy === undefined && matchesResultIdentity(attempt.body, purchase);
+  const enriched = verified ? { ...details, purchase } : details;
   return { error: new ApiError(error.status, error.code, enriched), details: enriched };
+}
+
+async function persistConflict(
+  store: PendingCheckoutStore, personId: string, attempt: PendingCheckout, conflict: ApiError,
+  details = conflict.details,
+): Promise<void> {
+  await store.transaction(personId, async (tx) => {
+    if (!matchesAttempt(await tx.getPending(), attempt)) return;
+    const { status, code } = conflict;
+    await tx.putResult({ attempt, conflict: { status, code, details } });
+    await tx.putPending(null);
+  });
 }
 
 async function rejectCheckout(
@@ -93,7 +125,7 @@ async function rejectCheckout(
 
   if (error.status === 409 && error.code === 'checkout_rejected') {
     const parsed = CheckoutResult.safeParse(error.details);
-    if (parsed.success && matchesResult(attempt, parsed.data)) {
+    if (parsed.success) {
       await settle(store, personId, attempt, parsed.data);
       throw error;
     }
@@ -101,12 +133,7 @@ async function rejectCheckout(
 
   const conflict = error.status === 409 ? await validatedConflict(client, attempt, error) : null;
   if (conflict) {
-    await store.transaction(personId, async (tx) => {
-      if (!matchesAttempt(await tx.getPending(), attempt)) return;
-      const { status, code } = conflict.error;
-      await tx.putResult({ attempt, conflict: { status, code, details: conflict.details } });
-      await tx.putPending(null);
-    });
+    await persistConflict(store, personId, attempt, conflict.error, conflict.details);
     throw conflict.error;
   }
 
@@ -131,6 +158,20 @@ async function finish(client: CheckoutClient, store: PendingCheckoutStore, perso
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 404 || error.code !== 'intent_not_found') throw error;
     return send(client, store, personId, attempt);
+  }
+  const { body } = attempt;
+  if (result.claimedBy !== undefined || !matchesResultIdentity(body, result)) {
+    throw new ApiError(0, 'checkout_identity_mismatch');
+  }
+  const differs: IntentBodyChanged['differs'] = [];
+  if (cardDiffers(body.paymentMethodRef, result.paymentMethodRef)) differs.push('payment_method');
+  if (body.basketDigest !== result.basketDigest) differs.push('contents');
+  if (differs.length) {
+    const conflict = new ApiError(409, 'intent_body_changed', {
+      clientIntentId: body.clientIntentId, differs, purchase: result,
+    });
+    await persistConflict(store, personId, attempt, conflict);
+    throw conflict;
   }
   return settle(store, personId, attempt, result);
 }
@@ -221,13 +262,21 @@ export async function pollCheckoutReceipt(
   if (receipt.status !== 'processing') return receipt;
   if (!receipt.lookup) throw new ApiError(0, 'invalid_checkout_lookup');
   const next = await client.checkoutReceipt(receipt.lookup, receipt.clientIntentId);
-  if (next.clientIntentId !== receipt.clientIntentId || next.marketId !== receipt.marketId) {
+  if (next.clientIntentId !== receipt.clientIntentId
+    || next.marketId !== receipt.marketId
+    || next.sessionId !== receipt.sessionId
+    || next.basketDigest !== receipt.basketDigest
+    || cardDiffers(receipt.paymentMethodRef, next.paymentMethodRef)
+    || !sameRevision(receipt.revises, next.revises)
+    || (next.claimedBy !== undefined && next.claimedBy !== receipt.claimedBy)) {
     throw new ApiError(0, 'checkout_identity_mismatch');
   }
   return {
     ...next,
     ...(next.status === 'processing' && !next.lookup && { lookup: receipt.lookup }),
     ...(receipt.claimedBy && { claimedBy: receipt.claimedBy }),
+    ...(receipt.paymentMethodRef !== undefined && next.paymentMethodRef === undefined
+      && { paymentMethodRef: receipt.paymentMethodRef }),
   };
 }
 
@@ -248,8 +297,8 @@ export async function checkRecentDuplicate(
 
 /** Gives the new offer a stable revision identity; absence of an offer means there is nothing to accept. */
 export function revisionOf(original: CheckoutResult, makerId: string): CheckoutRevision | null {
-  const offer = original.rejected.find((outcome) => outcome.makerId === makerId)?.offer;
-  if (!offer || offer.makerId !== makerId) return null;
+  const offer = original.rejected.find((outcome) => outcome.makerId === makerId && outcome.offer?.makerId === makerId)?.offer;
+  if (!offer) return null;
   return { clientIntentId: original.clientIntentId, makerId, offerDigest: offer.digest };
 }
 
@@ -259,11 +308,14 @@ type MakerOutcome =
   | { kind: 'pending'; value: string | null }
   | { kind: 'attention'; value: NonNullable<CheckoutResult['needsAttention']>[number] };
 
+const registrationRejectionCodes = new Set(['duplicate_maker', 'offer_not_found', 'offer_digest_mismatch', 'unknown_offer']);
+
 /** Projects one purchase's maker outcomes. Use each original receipt for polling. */
 export function mergeIntents(intents: CheckoutResult[]): CheckoutResult {
   const [original, ...revisions] = intents;
   if (!original) throw new RangeError('checkout_intent_required');
   const outcomes = new Map<string, MakerOutcome>();
+  const registrationRejections: CheckoutResult['rejected'] = [];
   const children = new Map<string, CheckoutResult[]>();
   const seen = new Set<string>();
   for (const revision of revisions) {
@@ -283,9 +335,14 @@ export function mergeIntents(intents: CheckoutResult[]): CheckoutResult {
     intent.orders.forEach((value) => {
       if (onlyMaker === undefined || value.makerId === onlyMaker) outcomes.set(keyFor(value.makerId, 0), { kind: 'order', value });
     });
-    intent.rejected.forEach((value, index) => {
-      if (onlyMaker === undefined || value.makerId === onlyMaker) outcomes.set(keyFor(value.makerId, index), { kind: 'rejected', value });
-    });
+    for (const value of intent.rejected) {
+      if (value.makerId !== null && onlyMaker !== undefined && value.makerId !== onlyMaker) continue;
+      if (value.makerId === null || registrationRejectionCodes.has(value.code)) {
+        registrationRejections.push(value);
+      } else {
+        outcomes.set(keyFor(value.makerId, 0), { kind: 'rejected', value });
+      }
+    }
     intent.pendingMakers.forEach((value, index) => {
       if (onlyMaker === undefined || value === onlyMaker) outcomes.set(keyFor(value, intent.rejected.length + index), { kind: 'pending', value });
     });
@@ -307,7 +364,7 @@ export function mergeIntents(intents: CheckoutResult[]): CheckoutResult {
     status: pendingMakers.length ? 'processing' : needsAttention.length ? 'needs_attention' : 'complete',
     lookup: undefined,
     orders: all.flatMap((outcome) => outcome.kind === 'order' ? [outcome.value] : []),
-    rejected: all.flatMap((outcome) => outcome.kind === 'rejected' ? [outcome.value] : []),
+    rejected: [...registrationRejections, ...all.flatMap((outcome) => outcome.kind === 'rejected' ? [outcome.value] : [])],
     pendingMakers,
     needsAttention,
   };

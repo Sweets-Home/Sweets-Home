@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, createApiClient, fixtureIntent, fixtureOffer, fixtureProcessing, pollCheckoutReceipt } from '../src';
+import { ApiError, createApiClient, fixtureIntent, fixtureNeedsAttention, fixtureOffer, fixtureProcessing, pollCheckoutReceipt } from '../src';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -64,9 +64,7 @@ describe('createApiClient', () => {
 
   it('follows the processing lookup and stops on needs_attention', async () => {
     const receipt = fixtureProcessing();
-    const terminal = fixtureIntent({
-      status: 'needs_attention', needsAttention: [{ makerId: 'b', status: 'needs_attention', chargedMinor: 0 }],
-    });
+    const terminal = fixtureNeedsAttention();
     const fetchImpl = vi.fn<typeof fetch>(async () => json(200, terminal));
     const client = createApiClient({ baseUrl: 'http://api.test', getToken: () => 'token', fetchImpl });
     const result = await pollCheckoutReceipt(client, receipt);
@@ -82,7 +80,7 @@ describe('createApiClient', () => {
     const { lookup: _lookup, ...view } = processing;
     const fetchImpl = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(json(200, view))
-      .mockResolvedValueOnce(json(200, fixtureIntent()));
+      .mockResolvedValueOnce(json(200, { ...processing, status: 'complete', pendingMakers: [] }));
     const client = createApiClient({ baseUrl: 'http://api.test', getToken: () => null, fetchImpl });
     const nextReceipt = await pollCheckoutReceipt(client, receipt);
     expect(nextReceipt).toMatchObject({ lookup: receipt.lookup, claimedBy: receipt.claimedBy });
@@ -117,9 +115,22 @@ describe('createApiClient', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { sessionId: 'another-session' },
+    { basketDigest: 'f'.repeat(64) },
+    { paymentMethodRef: 'pm_unrelated' },
+  ])('rejects a same-ID receipt whose immutable purchase values differ (%#)', async (patch) => {
+    const receipt = fixtureProcessing();
+    const fetchImpl = vi.fn<typeof fetch>(async () => json(200, { ...fixtureNeedsAttention(), ...patch }));
+    const client = createApiClient({ baseUrl: 'http://api.test', getToken: () => 'token', fetchImpl });
+
+    await expect(pollCheckoutReceipt(client, receipt)).rejects.toMatchObject({ code: 'checkout_identity_mismatch' });
+    expect(receipt.status).toBe('processing');
+  });
+
   it('rejects a different intent from the expected route and can still poll the original receipt', async () => {
     const receipt = fixtureProcessing();
-    const answer = fixtureIntent({ clientIntentId: receipt.clientIntentId });
+    const answer = fixtureNeedsAttention();
     const fetchImpl = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(json(200, fixtureIntent({ clientIntentId: 'other-intent' })))
       .mockResolvedValueOnce(json(200, answer));

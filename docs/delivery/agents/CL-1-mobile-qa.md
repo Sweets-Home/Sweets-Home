@@ -2,6 +2,10 @@
 
 Claude runs this lane in the Claude desktop app. It has two jobs that never review each other: building the Expo app, and QA of the four Codex lanes.
 
+## CTO4 native Work assignment
+
+The founder requested active workers using only the included ChatGPT allowance. Atlas assigns Lina a native Work session for Q1, limited to `docs/delivery/qa/expectations.md` and `docs/delivery/handoffs/Q1.md`, using the actual specification and binding acceptance register. This does not claim a Claude process, execute a mobile app, or pass A01-A12. Another independent reviewer accepts Lina's Q1 changes; she never accepts her own work. Existing mobile ownership and all other acceptance gates remain unchanged.
+
 ## Your paths
 
 - `apps/mobile/`

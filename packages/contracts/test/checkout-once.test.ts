@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  ApiError, checkRecentDuplicate, clearCartIfVersion, getOrCreateCart, memoryCheckoutStore, mergeIntents,
+  ApiError, checkRecentDuplicate, clearCartIfVersion, createApiClient, getOrCreateCart, memoryCheckoutStore, mergeIntents,
   purchaseIntentId, purchaseState, randomId, replaceCartLines, resumePendingCheckout, revisionOf, startRepeatPurchase,
   submitCheckoutOnce, type ApiClient, type CheckoutCart, type CheckoutRequest, type Offer, type PendingCheckout,
 } from '../src';
-import { fixtureIntent, fixtureMixed, fixtureOffer, fixtureProcessing } from '../src/fixtures';
+import { fixtureIntent, fixtureMixed, fixtureMixedPreview, fixtureOffer, fixtureProcessing } from '../src/fixtures';
 
 const personId = 'buyer-1';
 const marketId = 'm1';
@@ -20,7 +20,7 @@ const storedDraft = ({ cartId, marketId, version, generation }: CheckoutCart) =>
 const intentNotFound = async () => { throw new ApiError(404, 'intent_not_found'); };
 const answer = (body: CheckoutRequest) => fixtureIntent({
   clientIntentId: body.clientIntentId, marketId: body.marketId, basketDigest: body.basketDigest,
-  paymentMethodRef: body.paymentMethodRef, lookup: `/v1/checkout-intents/${body.clientIntentId}`,
+  paymentMethodRef: body.paymentMethodRef, revises: body.revises, lookup: `/v1/checkout-intents/${body.clientIntentId}`,
 });
 
 async function setupCart() {
@@ -100,6 +100,59 @@ describe('checkout recovery', () => {
     expect(checkout.mock.calls[0][0]).not.toHaveProperty('repeatOf');
     expect(await pending()).toBeNull();
     expect(await purchaseState(store, personId, draft)).toBe('sent');
+  });
+
+  it.each([
+    { paymentMethodRef: 'pm_prior_card' },
+    { basketDigest: 'e'.repeat(64) },
+    { paymentMethodRef: 'pm_prior_card', basketDigest: 'e'.repeat(64) },
+  ])('records a conflict when lost-reply lookup finds materially different terms for the same intent (%#)', async (change) => {
+    const { store, draft, input, pending } = await setupCart();
+    const checkout = vi.fn(async () => { throw new ApiError(0, 'network_error'); });
+    const prior = fixtureIntent({ clientIntentId: purchaseIntentId(personId, draft), ...change });
+    const intent = vi.fn(async () => prior);
+    const client = { checkout, intent };
+    const differs = [
+      ...(change.paymentMethodRef ? ['payment_method'] : []),
+      ...(change.basketDigest ? ['contents'] : []),
+    ];
+    const conflict = {
+      status: 409, code: 'intent_body_changed',
+      details: { clientIntentId: prior.clientIntentId, purchase: prior, differs },
+    };
+
+    await expect(submitCheckoutOnce(client, store, input)).rejects.toMatchObject({ code: 'network_error' });
+    await expect(resumePendingCheckout(client, store, personId)).rejects.toMatchObject(conflict);
+    expect(await pending()).toBeNull();
+    const saved = await store.transaction(personId, (tx) => tx.getResult(prior.clientIntentId));
+    expect(saved).toMatchObject({ conflict });
+    expect(saved).not.toHaveProperty('result');
+    await expect(submitCheckoutOnce(client, store, input)).rejects.toMatchObject(conflict);
+    expect(checkout).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows the server-selected default card when the attempt did not explicitly supply one', async () => {
+    const { store, draft, input } = await setupCart();
+    const checkout = vi.fn(async () => { throw new ApiError(0, 'network_error'); });
+    const prior = fixtureIntent({ clientIntentId: purchaseIntentId(personId, draft), paymentMethodRef: 'pm_server_default' });
+    const client = { checkout, intent: vi.fn(async () => prior) };
+
+    await expect(submitCheckoutOnce(client, store, { ...input, paymentMethodRef: undefined }))
+      .rejects.toMatchObject({ code: 'network_error' });
+    expect(await resumePendingCheckout(client, store, personId)).toMatchObject({ result: prior, disposition: 'own' });
+  });
+
+  it('keeps recovery pending when a lookup omits the explicitly supplied payment reference', async () => {
+    const { store, draft, input, pending } = await setupCart();
+    const checkout = vi.fn(async () => { throw new ApiError(0, 'network_error'); });
+    const prior = fixtureIntent({ clientIntentId: purchaseIntentId(personId, draft), paymentMethodRef: undefined });
+    const client = { checkout, intent: vi.fn(async () => prior) };
+
+    await expect(submitCheckoutOnce(client, store, input)).rejects.toMatchObject({ code: 'network_error' });
+    const saved = await pending();
+    await expect(resumePendingCheckout(client, store, personId)).rejects.toMatchObject({ code: 'checkout_identity_mismatch' });
+    expect(await pending()).toEqual(saved);
+    expect(await purchaseState(store, personId, draft)).toBe('pending');
   });
 
   it('resends the same body and key only when the intent lookup authoritatively reports that it never arrived', async () => {
@@ -203,15 +256,16 @@ describe('checkout recovery', () => {
     const { store, input, draft, pending } = await setupCart();
     const mixed = fixtureMixed();
     const rejected = fixtureIntent({
-      clientIntentId: purchaseIntentId(personId, draft), orders: [],
+      clientIntentId: purchaseIntentId(personId, draft), basketDigest: mixed.basketDigest, orders: [],
       rejected: [{ makerId: 'a', code: 'insufficient_stock' }, ...mixed.rejected],
     });
     const error = new ApiError(409, 'checkout_rejected', { ...rejected, code: 'checkout_rejected' });
     const checkout = vi.fn(async () => { throw error; });
     const client = { checkout, intent: intentNotFound };
-    await expect(submitCheckoutOnce(client, store, input)).rejects.toBe(error);
+    const submitted = { ...input, offers: fixtureMixedPreview().offers };
+    await expect(submitCheckoutOnce(client, store, submitted)).rejects.toBe(error);
     expect(await pending()).toBeNull();
-    expect((await submitCheckoutOnce(client, store, input)).result).toEqual(rejected);
+    expect((await submitCheckoutOnce(client, store, submitted)).result).toEqual(rejected);
     expect(checkout).toHaveBeenCalledTimes(1);
   });
 
@@ -271,11 +325,77 @@ describe('checkout recovery', () => {
     expect(await pending()).toBeNull();
   });
 
+  it('strips an unverified purchase from the first valid conflict and from its cached retry', async () => {
+    const { store, input, draft } = await setupCart();
+    const clientIntentId = purchaseIntentId(personId, draft);
+    const details = { clientIntentId, differs: ['payment_method'], messageKey: 'errors.intent_body_changed' };
+    const error = new ApiError(409, 'intent_body_changed', { ...details, purchase: fixtureIntent({ marketId: 'other' }) });
+    const checkout = vi.fn(async () => { throw error; });
+    const intent = vi.fn(async () => { throw new ApiError(503, 'unavailable'); });
+    const client = { checkout, intent };
+
+    for (const _attempt of [1, 2]) {
+      const received = await submitCheckoutOnce(client, store, input).catch((failure: unknown) => failure);
+      expect(received).toMatchObject({ status: 409, code: 'intent_body_changed', details });
+      expect((received as ApiError).details).not.toHaveProperty('purchase');
+    }
+    expect(checkout).toHaveBeenCalledTimes(1);
+    expect(intent).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [201, { basketDigest: 'f'.repeat(64) }],
+    [201, { paymentMethodRef: 'pm_unrelated' }],
+    [409, { basketDigest: 'f'.repeat(64) }],
+    [409, { paymentMethodRef: 'pm_unrelated' }],
+  ] as const)('rejects a claim with different observable material on HTTP %i (%#)', async (status, patch) => {
+    const { store, input, draft, pending } = await setupCart();
+    const clientIntentId = fixtureIntent().clientIntentId;
+    const prior = fixtureIntent({
+      claimedBy: clientIntentId, ...patch,
+      ...(status === 409 && { orders: [], rejected: [{ makerId: 'a', code: 'insufficient_stock' }] }),
+    });
+    const response = status === 409 ? { error: { code: 'checkout_rejected', ...prior } } : prior;
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response(JSON.stringify(response), { status }));
+    const client = createApiClient({ baseUrl: 'http://api.test', getToken: () => null, fetchImpl });
+
+    await expect(submitCheckoutOnce(client, store, input, () => 'held-key'))
+      .rejects.toMatchObject({ code: 'checkout_identity_mismatch' });
+    expect(await pending()).toMatchObject({ key: 'held-key' });
+    expect(await purchaseState(store, personId, draft)).toBe('pending');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['parent', 'maker', 'offer', 'valid'] as const)('binds a claimed revision to its parent, maker and accepted digest (%s)', async (field) => {
+    const { store, input, pending } = await setupCart();
+    const original = fixtureMixed();
+    const revises = revisionOf(original, 'b')!;
+    const replacement = original.rejected[0].offer!;
+    const claimedBy = fixtureIntent().clientIntentId;
+    const checkout = vi.fn(async (body: CheckoutRequest) => ({
+      ...answer(body), clientIntentId: claimedBy, claimedBy, lookup: `/v1/checkout-intents/${claimedBy}`,
+      orders: [{ ...fixtureIntent().orders[0], totalMinor: replacement.totalMinor, makerId: replacement.makerId }],
+      revises: {
+        clientIntentId: field === 'parent' ? 'another-parent' : revises.clientIntentId,
+        makerId: field === 'maker' ? 'another-maker' : revises.makerId,
+        offerDigest: field === 'offer' ? 'another-offer' : revises.offerDigest,
+      },
+    }));
+    const result = submitCheckoutOnce({ checkout, intent: intentNotFound }, store, { ...input, revises, offers: [replacement] });
+    if (field === 'valid') {
+      await expect(result).resolves.toMatchObject({ disposition: 'claimed', result: { claimedBy, revises } });
+      expect(await pending()).toBeNull();
+    } else {
+      await expect(result).rejects.toMatchObject({ code: 'checkout_identity_mismatch' });
+      expect(await pending()).not.toBeNull();
+    }
+  });
+
   it.each([201, 202, 409])('keeps a claimed checkout distinct from its local attempt for reply status %i', async (status) => {
     const { store, input, draft, pending } = await setupCart();
     const claimedBy = fixtureIntent().clientIntentId;
     const prior = status === 202
-      ? fixtureProcessing({ claimedBy })
+      ? fixtureProcessing({ claimedBy, basketDigest: fixtureIntent().basketDigest, orders: [], pendingMakers: ['a'], rejected: [] })
       : fixtureIntent({ claimedBy, ...(status === 409 && { orders: [], rejected: [{ makerId: 'a', code: 'insufficient_stock' }] }) });
     const error = new ApiError(409, 'checkout_rejected', { ...prior });
     const checkout = vi.fn(async () => { if (status === 409) throw error; return prior; });
@@ -406,6 +526,29 @@ describe('recent duplicates and revisions', () => {
     expect(recentIntents.mock.calls[1]).toEqual(recentIntents.mock.calls[0]);
     recentIntents.mockRejectedValueOnce(new ApiError(503, 'unavailable'));
     expect(await check([large])).toEqual({ state: 'unavailable' });
+  });
+
+  it('preserves a charged admitted maker and registration rejections while applying a linked maker revision', () => {
+    const mixed = fixtureMixed();
+    const duplicateA = { makerId: 'a', code: 'duplicate_maker', offerId: 'second-offer-a' };
+    const duplicateB = { makerId: 'b', code: 'duplicate_maker', offerId: 'second-offer-b' };
+    const original = fixtureIntent({
+      ...mixed,
+      orders: [{ ...mixed.orders[0], currentStatus: 'confirmed', chargedMinor: 2120 }],
+      rejected: [duplicateA, duplicateB, ...mixed.rejected],
+    });
+    const revises = {
+      clientIntentId: original.clientIntentId, makerId: 'b', offerDigest: mixed.rejected[0].offer!.digest,
+    };
+    const successor = fixtureIntent({
+      clientIntentId: 'revision-b', revises,
+      orders: [{ ...mixed.orders[0], makerId: 'b', sellerOrderId: 'order-b', totalMinor: 1590 }],
+    });
+
+    const merged = mergeIntents([original, successor]);
+    expect(merged.orders).toEqual([...original.orders, ...successor.orders]);
+    expect(merged.rejected).toEqual([duplicateA, duplicateB]);
+    expect(revisionOf(original, 'b')).toEqual(revises);
   });
 
   it('applies only linked revisions in ancestry order, keeping unrelated and claimed purchases out', () => {
