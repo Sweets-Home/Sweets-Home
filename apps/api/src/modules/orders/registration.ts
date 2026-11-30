@@ -1,0 +1,280 @@
+import { addMs, basketContentsDigest, basketDigest } from '@sah/domain';
+import { z } from 'zod';
+import type { Tx } from '../../db/pool';
+import type { TxContext } from '../../http/command';
+import { ORDER_POLICY } from '../../policy';
+import { err } from '../../platform/errors';
+import { digest } from '../../platform/idempotency';
+import { enqueueJob } from '../../platform/jobs';
+import { assertCheckoutOpen, getMarket } from '../markets/markets';
+import { findIntent, intentView, loadSession, SESSION_COLUMNS, type IntentView, type Revision, type SessionRow } from './intents';
+import { OFFER_SELECT, termChanges, type OfferRow } from './offers';
+import { hexDigest, uuid } from './validation';
+
+const revision = z.strictObject({ clientIntentId: uuid, makerId: uuid, offerDigest: hexDigest });
+export const SubmitBody = z.strictObject({
+  marketId: uuid,
+  clientIntentId: uuid,
+  paymentMethodRef: z.string().trim().min(3).max(255).optional(),
+  basketDigest: hexDigest,
+  offers: z.array(z.strictObject({ offerId: uuid, digest: hexDigest })).min(1).max(10),
+  repeatOf: uuid.optional(),
+  revises: revision.optional(),
+}).refine((input) => !input.repeatOf || !input.revises, { message: 'A request can repeat or revise one purchase' });
+export type SubmitInput = z.infer<typeof SubmitBody>;
+
+type Difference = 'payment_method' | 'contents' | 'terms' | 'allergens' | 'pickup' | 'price';
+interface Candidate {
+  chosenId: string;
+  suppliedDigest: string;
+  offer?: OfferRow;
+  rejection?: 'offer_not_found' | 'offer_digest_mismatch' | 'duplicate_maker';
+}
+export interface RegisteredCheckout {
+  receipt: IntentView;
+  childIds: string[];
+  equivalent?: true;
+  claimedBy?: string;
+}
+
+async function lockIdentity(tx: Tx, key: string) {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`checkout:${key}`]);
+}
+
+async function resolveCard(tx: Tx, customerId: string, explicit?: string): Promise<string> {
+  const { rows } = await tx.query<{ reference: string | null }>(
+    `SELECT COALESCE($2::text, default_payment_method_ref) AS reference FROM payment_customers
+     WHERE person_id = $1 AND provider = 'fake'`,
+    [customerId, explicit ?? null],
+  );
+  const reference = rows[0]?.reference;
+  if (!reference) throw err.invalid('payment_method_required');
+  const known = await tx.query('SELECT 1 FROM payment_methods WHERE person_id = $1 AND payment_method_ref = $2', [customerId, reference]);
+  if (!known.rowCount) throw err.invalid('payment_method_not_owned');
+  return reference;
+}
+
+async function ownedCandidates(tx: Tx, customerId: string, input: SubmitInput): Promise<Candidate[]> {
+  const seen = new Set<string>();
+  for (const { offerId } of input.offers) {
+    if (seen.has(offerId)) throw err.invalid('duplicate_offer', { offerId });
+    seen.add(offerId);
+  }
+  const { rows } = await tx.query<OfferRow>(
+    `${OFFER_SELECT} WHERE id = ANY($1::uuid[]) AND customer_id = $2 AND market_id = $3`,
+    [[...seen], customerId, input.marketId],
+  );
+  const offers = new Map(rows.map((row) => [row.id, row]));
+  const makerCounts = new Map<string, number>();
+  for (const row of rows) makerCounts.set(row.makerId, (makerCounts.get(row.makerId) ?? 0) + 1);
+  return input.offers.map(({ offerId, digest: suppliedDigest }) => {
+    const offer = offers.get(offerId);
+    const candidate: Candidate = { chosenId: offerId, suppliedDigest, offer };
+    if (!offer) candidate.rejection = 'offer_not_found';
+    else if (offer.digest !== suppliedDigest) candidate.rejection = 'offer_digest_mismatch';
+    else if ((makerCounts.get(offer.makerId) ?? 0) > 1) candidate.rejection = 'duplicate_maker';
+    return candidate;
+  });
+}
+
+function material(candidates: Candidate[]) {
+  // A known server offer still describes a rejected portion's cart. An unknown/foreign offer supplies no identity.
+  const offers = candidates.flatMap(({ offer }) => offer ? [offer] : []);
+  const version = basketDigest(offers.map((offer) => offer.terms));
+  const contents = basketContentsDigest(offers.map((offer) => offer.terms));
+  const terms = candidates.map((c) => c.rejection
+    ? `${c.rejection}:${c.chosenId}:${c.suppliedDigest}`
+    : c.offer!.digest).sort();
+  return { version, contents, terms, offers };
+}
+
+function compareMaterial(prior: SessionRow, current: ReturnType<typeof material>, marketId: string, paymentMethodRef: string) {
+  const differences: Difference[] = [];
+  if (prior.paymentMethodRef !== paymentMethodRef) differences.push('payment_method');
+  if (prior.marketId !== marketId || prior.basketContentsDigest !== current.contents) differences.push('contents');
+  else if (prior.basketDigest !== current.version || digest(prior.termsDigests) !== digest(current.terms)) differences.push('terms');
+  return differences;
+}
+
+async function activeFamily(tx: Tx, customerId: string, marketId: string, contents: string, generation: number, now: Date) {
+  const { rows } = await tx.query<SessionRow>(
+    `SELECT ${SESSION_COLUMNS}
+     FROM purchase_claims pc JOIN checkout_sessions s ON s.id = pc.session_id
+     WHERE pc.customer_id = $1 AND pc.market_id = $2 AND pc.basket_contents_digest = $3 AND pc.generation <= $4
+       AND (s.created_at > $5 OR EXISTS (
+         SELECT 1 FROM checkout_children c LEFT JOIN seller_orders o ON o.id = c.seller_order_id
+         WHERE c.session_id = s.id AND (c.status IN ('pending', 'needs_attention') OR o.status IN ('held', 'maker_pending', 'accepted'))
+       )) ORDER BY pc.generation DESC LIMIT 1`,
+    [customerId, marketId, contents, generation, addMs(now, -ORDER_POLICY.duplicateWindowMs)],
+  );
+  return rows[0];
+}
+
+async function detailedDifferences(tx: Tx, prior: SessionRow, differences: Difference[], current: ReturnType<typeof material>) {
+  if (!differences.includes('terms')) return differences;
+  const { rows } = await tx.query<{ terms: OfferRow['terms'] }>(
+    `SELECT o.terms FROM checkout_children c JOIN checkout_offers o ON o.id = c.offer_id WHERE c.session_id = $1`,
+    [prior.id],
+  );
+  const terms = new Map(rows.map((row) => [row.terms.makerId, row.terms]));
+  const detailed = new Set<Difference>(differences.filter((difference) => difference !== 'terms'));
+  let hasSpecificChange = false;
+  for (const offer of current.offers) {
+    const before = terms.get(offer.makerId);
+    if (!before) continue;
+    for (const change of termChanges(before, offer.terms)) {
+      hasSpecificChange = true;
+      detailed.add(change.kind === 'item_details' ? 'terms' : change.kind);
+    }
+  }
+  if (!hasSpecificChange) detailed.add('terms');
+  return [...detailed];
+}
+
+async function existingReceipt(tx: Tx, session: SessionRow, flags: Omit<RegisteredCheckout, 'receipt' | 'childIds'> = {}) {
+  const childIds = (await tx.query<{ id: string }>(
+    "SELECT id FROM checkout_children WHERE session_id = $1 AND status = 'pending' ORDER BY maker_id, id", [session.id],
+  )).rows.map((child) => child.id);
+  // The registered receipt is the durable fallback. A pre-existing settled/partially settled intent
+  // can use the authoritative view already available inside this short transaction.
+  const receipt = await intentView(tx, session);
+  return { statusCode: 202, body: { receipt, childIds, ...flags } satisfies RegisteredCheckout };
+}
+
+async function revisionParent(tx: Tx, customerId: string, input: SubmitInput, candidates: Candidate[]): Promise<SessionRow> {
+  const revision = input.revises!;
+  const parent = await findIntent(tx, customerId, revision.clientIntentId);
+  if (!parent || parent.marketId !== input.marketId) throw err.notFound('intent_not_found');
+  await lockIdentity(tx, `revision:${parent.id}:${revision.makerId}`);
+  const { rows } = await tx.query<{ offer: { offerId: string; digest: string } | null }>(
+    `SELECT outcome->'offer' AS offer FROM checkout_children WHERE session_id = $1 AND maker_id = $2 AND status = 'rejected'`,
+    [parent.id, revision.makerId],
+  );
+  if (candidates.length !== 1 || candidates[0].rejection || candidates[0].offer?.makerId !== revision.makerId
+    || !rows.some(({ offer }) => offer?.offerId === candidates[0].chosenId && offer.digest === revision.offerDigest
+      && offer.digest === candidates[0].suppliedDigest)) {
+    throw err.conflict('checkout_revision_not_available');
+  }
+  return parent;
+}
+
+async function familyGeneration(tx: Tx, customerId: string, marketId: string, contents: string): Promise<number> {
+  await tx.query(
+    `INSERT INTO purchase_claim_heads (customer_id, market_id, basket_contents_digest)
+     VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [customerId, marketId, contents],
+  );
+  const { rows } = await tx.query<{ generation: number }>(
+    `SELECT generation FROM purchase_claim_heads WHERE customer_id = $1 AND market_id = $2
+     AND basket_contents_digest = $3 FOR UPDATE`, [customerId, marketId, contents],
+  );
+  return rows[0].generation;
+}
+
+export async function registerCheckout({ tx, actor, deps }: TxContext, input: SubmitInput) {
+  const customerId = actor.personId;
+  const candidates = await ownedCandidates(tx, customerId, input);
+  const current = material(candidates);
+  if (candidates.every((candidate) => !candidate.rejection) && input.basketDigest !== current.version) {
+    throw err.invalid('basket_digest_mismatch');
+  }
+
+  await lockIdentity(tx, `intent:${customerId}:${input.clientIntentId}`);
+  const prior = await findIntent(tx, customerId, input.clientIntentId);
+  const paymentMethodRef = await resolveCard(tx, customerId, input.paymentMethodRef);
+  const requestDigest = digest({
+    marketId: input.marketId, paymentMethodRef, offers: [...input.offers].sort((a, b) => a.offerId < b.offerId ? -1 : 1),
+    repeatOf: input.repeatOf, revises: input.revises,
+  });
+  if (prior) {
+    const differences = compareMaterial(prior, current, input.marketId, paymentMethodRef);
+    const priorRevision = prior.revisesSessionId ? (await loadSession(tx, prior.revisesSessionId)).clientIntentId : undefined;
+    const priorRepeat = prior.repeatOfSessionId ? (await loadSession(tx, prior.repeatOfSessionId)).clientIntentId : undefined;
+    if (input.repeatOf !== priorRepeat || input.revises?.clientIntentId !== priorRevision
+      || (input.revises?.makerId ?? null) !== prior.revisesMakerId || (input.revises?.offerDigest ?? null) !== prior.revisesOfferDigest) {
+      if (!differences.includes('terms')) differences.push('terms');
+    }
+    if (differences.length) throw err.conflict('intent_body_changed', { clientIntentId: prior.clientIntentId, differs: differences });
+    return existingReceipt(tx, prior, requestDigest === prior.bodyDigest ? {} : { equivalent: true });
+  }
+
+  assertCheckoutOpen(await getMarket(tx, input.marketId));
+  let repeat: SessionRow | undefined;
+  if (input.repeatOf) {
+    repeat = await findIntent(tx, customerId, input.repeatOf);
+    if (!repeat || repeat.marketId !== input.marketId) throw err.notFound('intent_not_found');
+    if (repeat.basketContentsDigest !== current.contents || !current.offers.length) throw err.conflict('checkout_repeat_mismatch');
+  }
+  const parent = input.revises ? await revisionParent(tx, customerId, input, candidates) : undefined;
+  if (parent && input.revises) {
+    const { rows } = await tx.query<SessionRow>(
+      `SELECT ${SESSION_COLUMNS} FROM checkout_sessions s
+       WHERE revises_session_id = $1 AND revises_maker_id = $2`,
+      [parent.id, input.revises.makerId],
+    );
+    const successor = rows[0];
+    if (successor) {
+      const differences = compareMaterial(successor, current, input.marketId, paymentMethodRef);
+      if (differences.length) throw err.conflict('purchase_in_progress', {
+        differs: await detailedDifferences(tx, successor, differences, current), purchase: await intentView(tx, successor),
+      });
+      return existingReceipt(tx, successor, { claimedBy: successor.clientIntentId });
+    }
+  }
+
+  const generation = current.offers.length ? await familyGeneration(tx, customerId, input.marketId, current.contents) : 0;
+  const now = deps.clock.now();
+  if (generation && !repeat && !parent) {
+    const existing = await activeFamily(tx, customerId, input.marketId, current.contents, generation, now);
+    if (existing) {
+      const differences = compareMaterial(existing, current, input.marketId, paymentMethodRef);
+      if (existing.revisesSessionId && !differences.includes('terms')) differences.push('terms');
+      if (differences.length) throw err.conflict('purchase_in_progress', {
+        differs: await detailedDifferences(tx, existing, differences, current), purchase: await intentView(tx, existing),
+      });
+      return existingReceipt(tx, existing, { claimedBy: existing.clientIntentId });
+    }
+  }
+
+  const pending = candidates.some((candidate) => !candidate.rejection);
+  const { rows } = await tx.query<{ id: string }>(
+    `INSERT INTO checkout_sessions (customer_id, market_id, client_intent_id, body_digest, payment_method_ref,
+       basket_digest, basket_contents_digest, terms_digests, status, created_at, revises_session_id, revises_maker_id,
+       revises_offer_digest, repeat_of_session_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
+    [customerId, input.marketId, input.clientIntentId, requestDigest, paymentMethodRef, current.version, current.contents,
+      current.terms, pending ? 'processing' : 'complete', now, parent?.id ?? null, input.revises?.makerId ?? null,
+      input.revises?.offerDigest ?? null, repeat?.id ?? null],
+  );
+  const sessionId = rows[0].id;
+  if (current.offers.length) {
+    await tx.query(
+      `UPDATE purchase_claim_heads SET generation = $4
+       WHERE customer_id = $1 AND market_id = $2 AND basket_contents_digest = $3`,
+      [customerId, input.marketId, current.contents, generation + 1],
+    );
+    await tx.query(
+      `INSERT INTO purchase_claims (customer_id, market_id, basket_contents_digest, generation, session_id, basket_digest, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [customerId, input.marketId, current.contents, generation + 1, sessionId, current.version, now],
+    );
+  }
+
+  const childIds: string[] = [];
+  for (const candidate of candidates) {
+    const { rows: children } = await tx.query<{ id: string }>(
+      `INSERT INTO checkout_children (session_id, child_key, maker_id, offer_id, status, outcome, created_at, decided_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+      [sessionId, `${customerId}:${input.clientIntentId}:${candidate.chosenId}`, candidate.offer?.makerId ?? null, candidate.offer?.id ?? null,
+        candidate.rejection ? 'rejected' : 'pending', candidate.rejection ? JSON.stringify({ code: candidate.rejection }) : null,
+        now, candidate.rejection ? now : null],
+    );
+    if (!candidate.rejection) childIds.push(children[0].id);
+  }
+  const receipt = await intentView(tx, await loadSession(tx, sessionId));
+  await tx.query('UPDATE checkout_sessions SET processing_receipt = $2 WHERE id = $1', [sessionId, JSON.stringify(receipt)]);
+  if (pending) {
+    await enqueueJob(tx, { kind: 'checkout.admit', operationKey: `checkout.admit:${sessionId}`, payload: { sessionId },
+      dueAt: addMs(now, ORDER_POLICY.admitBackstopMs), now, maxAttempts: ORDER_POLICY.admitMaxAttempts });
+  }
+  return { statusCode: 202, body: { receipt, childIds } satisfies RegisteredCheckout };
+}

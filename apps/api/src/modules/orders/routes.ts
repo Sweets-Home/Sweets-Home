@@ -1,0 +1,71 @@
+import { z } from 'zod';
+import { command, executeCommand, ok, query } from '../../http/command';
+import { ORDER_POLICY } from '../../policy';
+import type { RouteModule } from '../../routes';
+import { readWithin } from './budget';
+import { admitWithin, settleAdmissions } from './checkout';
+import { getIntent, intentViewById, listIntents, recentIntents, type IntentView } from './intents';
+import { cancelByCustomer } from './lifecycle';
+import { PreviewBody, previewCheckout } from './offers';
+import { registerCheckout, SubmitBody, type RegisteredCheckout } from './registration';
+import { getOrder, resolveViewer } from './repo';
+import { hexDigest, uuid } from './validation';
+import { orderView } from './view';
+
+const versionBody = z.strictObject({ expectedVersion: z.number().int().positive() });
+const pageQuery = z.strictObject({ cursor: z.string().max(80).optional(), limit: z.coerce.number().int().min(1).max(50).optional() });
+const recentQuery = z.strictObject({ digest: hexDigest });
+
+function submissionReply(view: IntentView, flags: Pick<RegisteredCheckout, 'claimedBy' | 'equivalent'>) {
+  const result = { ...view, ...flags };
+  if (view.status === 'processing') return { status: 202, body: result };
+  if (view.status === 'complete' && !view.orders.length && !flags.equivalent) {
+    return { status: 409, body: { error: { ...result, code: 'checkout_rejected', messageKey: 'errors.checkout_rejected' } } };
+  }
+  return { status: flags.equivalent || !view.orders.length ? 200 : 201, body: result };
+}
+
+export const orderRoutes: RouteModule = (app, deps) => {
+  app.post('/v1/checkout/preview', command(deps, 'checkout.preview', PreviewBody,
+    async (ctx, { body }) => ok(await previewCheckout(ctx, body))));
+  app.addHook('onClose', async () => { await settleAdmissions(); });
+
+  app.post('/v1/checkouts', async (req, reply) => {
+    const registered = await executeCommand(deps, req, 'checkout.submit', SubmitBody, (ctx, { body }) => registerCheckout(ctx, body));
+    const deadline = performance.now() + ORDER_POLICY.inlineAdmissionMs;
+    const { receipt, childIds, claimedBy, equivalent } = registered.body as RegisteredCheckout;
+    let view = receipt;
+    if (receipt.status === 'processing') {
+      const finished = await admitWithin(deps, receipt.sessionId, childIds, Math.max(0, deadline - performance.now()));
+      if (finished) view = await readWithin(deps.pool, deadline, (client) => intentViewById(client, receipt.sessionId)) ?? receipt;
+    }
+    const result = submissionReply(view, { claimedBy, equivalent });
+    return reply.code(result.status).header('idempotent-replayed', String(registered.replayed))
+      .header('cache-control', 'no-store').header('location', view.lookup).send(result.body);
+  });
+
+  app.get('/v1/checkout-intents', query(deps, async ({ tx, actor, now }, input) => ({
+    ...(await listIntents(tx, actor.personId, pageQuery.parse(input.query))), serverNow: now,
+  })));
+  app.get('/v1/checkout-intents/recent', query(deps, async ({ tx, actor, now }, input) =>
+    recentIntents(tx, actor.personId, recentQuery.parse(input.query).digest, now)));
+  app.get('/v1/checkout-intents/:clientIntentId', query(deps, async ({ tx, actor }, { params }) =>
+    getIntent(tx, actor.personId, uuid.parse(params.clientIntentId))));
+
+  app.get('/v1/orders', query(deps, async ({ tx, actor, now }) => {
+    const ids = await tx.query<{ id: string }>(
+      'SELECT id FROM seller_orders WHERE customer_id = $1 ORDER BY created_at DESC, id DESC LIMIT 50', [actor.personId],
+    );
+    const orders = [];
+    for (const { id } of ids.rows) orders.push(await orderView(tx, await getOrder(tx, id), 'customer', now));
+    return { orders };
+  }));
+  app.get('/v1/orders/:orderId', query(deps, async ({ tx, actor, now }, { params }) => {
+    const order = await getOrder(tx, uuid.parse(params.orderId));
+    return orderView(tx, order, await resolveViewer(tx, order, actor), now);
+  }));
+  app.post('/v1/orders/:orderId/cancel', command(deps, 'order.cancel', versionBody, async (ctx, { params, body }) => {
+    const order = await cancelByCustomer(ctx, { orderId: uuid.parse(params.orderId), expectedVersion: body.expectedVersion });
+    return ok(await orderView(ctx.tx, order, 'customer', ctx.deps.clock.now()));
+  }));
+};

@@ -1,3 +1,5 @@
+import { basketDigest } from '@sah/domain';
+import { SANDBOX_IDS } from './seed';
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { isSandboxEnvironment, loadConfig, type Config } from '../config';
@@ -41,4 +43,48 @@ export async function api<T = any>(
 /** Run every due job until none are left at the current fake time. */
 export function drain(sb: Sandbox, opts: { fenced?: boolean } = {}): Promise<number> {
   return drainJobs(sb.deps, jobHandlers, opts);
+}
+
+export async function setupPayment(sb: Sandbox, personId: string): Promise<string> {
+  const setup = await api(sb, personId, 'POST', '/v1/payment-methods/setup');
+  const done = await api(sb, personId, 'POST', '/v1/payment-methods/complete', { setupId: setup.body.setupId });
+  return done.body.paymentMethodRef;
+}
+
+export interface SellerInput { makerId: string; expectedTotalMinor: number; lines: { listingVersionId: string; quantity: number }[] }
+
+/** Side-effect-free quote: one offer per maker (A07). */
+export function preview(sb: Sandbox, personId: string, body: { marketId?: string; sellers: { makerId: string; lines: { listingVersionId: string; quantity: number }[] }[] }) {
+  return api(sb, personId, 'POST', '/v1/checkout/preview', { marketId: body.marketId ?? SANDBOX_IDS.markets.pilot, sellers: body.sellers });
+}
+
+/**
+ * Test shortcut for the client flow: preview, check each maker's total against what the test expects, accept every offer
+ * and submit them as one intent. Returns the preview's response when the preview itself fails (for example a paused market).
+ */
+export async function checkout(sb: Sandbox, personId: string, body: { marketId?: string; paymentMethodRef?: string; clientIntentId?: string; repeatOf?: string; sellers: SellerInput[] }, opts: { idempotencyKey?: string } = {}) {
+  const marketId = body.marketId ?? SANDBOX_IDS.markets.pilot;
+  const quote = await preview(sb, personId, { marketId, sellers: body.sellers.map(({ makerId, lines }) => ({ makerId, lines })) });
+  if (quote.status !== 200) return quote;
+  if (quote.body.unavailable.length) throw new Error(`preview refused a maker: ${JSON.stringify(quote.body.unavailable)}`);
+  for (const s of body.sellers) {
+    const offer = quote.body.offers.find((o: { makerId: string }) => o.makerId === s.makerId);
+    if (offer.totalMinor !== s.expectedTotalMinor) throw new Error(`preview priced maker ${s.makerId} at ${offer.totalMinor}, the test expected ${s.expectedTotalMinor}`);
+  }
+  return api(sb, personId, 'POST', '/v1/checkouts', {
+    marketId, clientIntentId: body.clientIntentId ?? randomUUID(), paymentMethodRef: body.paymentMethodRef,
+    basketDigest: basketDigest(quote.body.offers), repeatOf: body.repeatOf,
+    offers: quote.body.offers.map((o: { offerId: string; digest: string }) => ({ offerId: o.offerId, digest: o.digest })),
+  }, opts);
+}
+
+export function checkoutOne(sb: Sandbox, personId: string, o: { makerId: string; listingVersionId: string; expectedTotalMinor: number; quantity?: number; paymentMethodRef?: string }) {
+  return checkout(sb, personId, {
+    paymentMethodRef: o.paymentMethodRef,
+    sellers: [{ makerId: o.makerId, expectedTotalMinor: o.expectedTotalMinor, lines: [{ listingVersionId: o.listingVersionId, quantity: o.quantity ?? 1 }] }],
+  });
+}
+
+export function getOrderAs(sb: Sandbox, personId: string, orderId: string) {
+  return api(sb, personId, 'GET', `/v1/orders/${orderId}`);
 }
