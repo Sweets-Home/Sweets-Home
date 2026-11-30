@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T16:19:40.676Z",
+  "updatedAt": "2026-11-30T16:29:36.785Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -38,38 +38,6 @@
         "docs/delivery/handoffs/F1.md"
       ],
       "nonQuarantinedEffects": []
-    },
-    {
-      "repository": "Sweets-Home/Sweets-Home",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/kareem_o2_catalog",
-      "parentReservationId": "atlas-cto7-mx3f7xbr",
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T16:04:11.892Z",
-      "id": "kareem-o4-mx3gke1c",
-      "ownerToken": "kareem-o4-mx3gke1c",
-      "ticketId": "O4",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "branch": "cx2/O4-checkout",
-      "task": "Approved full Task8 R2/R3/R4 durable checkout, claims and per-maker recovery",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/006_orders.sql",
-        "apps/api/src/policy.ts",
-        "apps/api/src/modules/orders/",
-        "apps/api/src/modules/payments/routes.ts",
-        "apps/api/src/modules/operations/checkout-recovery.ts",
-        "apps/api/src/modules/operations/routes.ts",
-        "apps/api/src/routes.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/src/sandbox/driver.ts",
-        "apps/api/test/checkout.test.ts",
-        "docs/delivery/handoffs/O4.md"
-      ],
-      "evidence": "P1 launchcheckout; P0integritydefects first. QualifiedKareem O2/O3 done+surrendered. O3actual8bae and O1C13bdef accepted6115611982/mergedb684d543 with exactacceptedtree; currentrequiredmainchecks pass. Explicit pairedCX2/CX3/CX5 scope independently reviewed6115370286/merged7710f3c4 beforeexecution. Requested original appliedgpt-6.2-sol/xhigh inherited for money/permissions/concurrency/recovery, runtimeunavailable. Must satisfy everybinding Task8R2/R3/R4,4realblockerlocktests20each,postcommitreceipt<=2s/nofurtherconnectionunderload,4permitsbeforeadmissionconnection/headroom,authoritativeownedofferlogicalclaims+strictconsent/revision/repeat/per-makerneedsattention+actualsucceededamountread.15/30mintimingsimmutable; stagedapprovedattemptDDL006readonly/synthetic,F3writerslater; O5realexpiryproducer+handlertogether. Append-onlysharedfiles, no root/inventory/catalog/identity/domain/contracts edits. ActualPG16/fullCI/hand-off/separateNabilQA; actualmoney/grants/destruction/production stillnamedhuman/no keys/sweepOFF/A-casespending. Actual existing native followup returned once; originally applied gpt-6.2-sol/xhigh inherited, runtime-confirmed settings unavailable."
     },
     {
       "id": "atlas-cto8-mx3gwnqh",
@@ -2271,6 +2239,48 @@
         "observedAt": "2026-11-30T16:19:40.676Z",
         "branch": "cx4/W8-C1-claim-binding"
       }
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/kareem_o2_catalog",
+      "parentReservationId": "atlas-cto7-mx3f7xbr",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T16:04:11.892Z",
+      "id": "kareem-o4-mx3gke1c",
+      "ownerToken": "kareem-o4-mx3gke1c",
+      "ticketId": "O4",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "branch": "cx2/O4-checkout",
+      "task": "Approved full Task8 R2/R3/R4 durable checkout, claims and per-maker recovery",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/006_orders.sql",
+        "apps/api/src/policy.ts",
+        "apps/api/src/modules/orders/",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/operations/checkout-recovery.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/sandbox/driver.ts",
+        "apps/api/test/checkout.test.ts",
+        "docs/delivery/handoffs/O4.md"
+      ],
+      "evidence": "P1 launchcheckout; P0integritydefects first. QualifiedKareem O2/O3 done+surrendered. O3actual8bae and O1C13bdef accepted6115611982/mergedb684d543 with exactacceptedtree; currentrequiredmainchecks pass. Explicit pairedCX2/CX3/CX5 scope independently reviewed6115370286/merged7710f3c4 beforeexecution. Requested original appliedgpt-6.2-sol/xhigh inherited for money/permissions/concurrency/recovery, runtimeunavailable. Must satisfy everybinding Task8R2/R3/R4,4realblockerlocktests20each,postcommitreceipt<=2s/nofurtherconnectionunderload,4permitsbeforeadmissionconnection/headroom,authoritativeownedofferlogicalclaims+strictconsent/revision/repeat/per-makerneedsattention+actualsucceededamountread.15/30mintimingsimmutable; stagedapprovedattemptDDL006readonly/synthetic,F3writerslater; O5realexpiryproducer+handlertogether. Append-onlysharedfiles, no root/inventory/catalog/identity/domain/contracts edits. ActualPG16/fullCI/hand-off/separateNabilQA; actualmoney/grants/destruction/production stillnamedhuman/no keys/sweepOFF/A-casespending. Actual existing native followup returned once; originally applied gpt-6.2-sol/xhigh inherited, runtime-confirmed settings unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T16:29:36.785Z",
+      "releaseReason": "Own native O4 FINAL_ANSWER and explicit clean write-scope surrender.",
+      "releaseEvidence": "Immutable sourcef035209f25e840d5508c47de93626c9ac6c5fb95 parentafc7a902,20authorizedpaths/3sharedfilesinsertion-only. Durablecheckoutreceipt/logicalclaims/marketOpsrecovery/pairedattemptreadDDL implemented; exactwireexamples andF3/F7/O5boundaries documented. API TC/2checkoutunits+15foundation+6kernel/diff pass.121ownedPGcases incl80realblockerexecutions await actualCI; localPGstartupmissingprivilege/ECONNREFUSED prevented integrationassertions. No realprovider/money/grants/production/A-casepass. Independenttechnical/FinanceQA required.",
+      "submission": {
+        "sessionId": "/root/kareem_o2_catalog",
+        "sourceCommit": "f035209f25e840d5508c47de93626c9ac6c5fb95",
+        "observedAt": "2026-11-30T16:29:36.785Z",
+        "branch": "cx2/O4-checkout"
+      }
     }
   ],
   "ticketOwners": {
@@ -2392,7 +2402,7 @@
       "ownerToken": "kareem-o4-mx3gke1c",
       "branch": "cx2/O4-checkout",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W8-C1": {
       "epoch": 1,
