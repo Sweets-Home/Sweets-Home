@@ -4,6 +4,7 @@ import type { StaffRole } from '@sah/domain';
 export const staffRoles = {
   marketControls: ['OWN', 'OPS'],
   paymentReview: ['OWN', 'FIN', 'OPS', 'LEAD'],
+  checkoutAttention: ['OPS'],
   reconciliation: ['FIN'],
   timeline: ['OWN', 'OPS', 'SUP', 'LEAD', 'FIN', 'COMP'],
   moneyTrail: ['OWN', 'FIN', 'OPS'],

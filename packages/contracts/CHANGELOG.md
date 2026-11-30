@@ -1,5 +1,10 @@
 # Contracts changelog
 
+## Unreleased · W8-C2 checkout recovery
+
+- Payment review can include the typed `checkoutAttention` section alongside the Finance sections. Each entry identifies one uncharged maker portion, with the canonical purchase, child ID, market, and time. Earlier inboxes can omit the section.
+- Added `ops.admitCheckoutAttention(marketId, childId, { idempotencyKey })` and `ops.rejectCheckoutAttention(marketId, childId, reason, { idempotencyKey })`. Responses bind to the requested child. An admit request can resolve as rejected when the original offer expired or its terms changed. The UI retains an explicit attempt's key and body for retry.
+
 ## Unreleased · W8-C1 cross-version checkout claims
 
 - Purchase views can include the optional 64-character lowercase hexadecimal `basketContentsDigest`. It represents the same maker, listing and quantities across listing versions. The cross-version allergen fixture pairs an earlier purchase with the current reviewed offer.

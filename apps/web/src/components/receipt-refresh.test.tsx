@@ -1,10 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { ApiError, fixtureNeedsAttention, fixtureProcessing, type CheckoutResult } from '@sah/contracts';
 import { useEffect } from 'react';
 import { BasketProvider, useBasket } from '../lib/cart';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../lib/locale';
-import { CheckoutResultPage } from './purchase';
+import { CheckoutResultPage, MyOrdersPage } from './purchase';
 
 const mocks = vi.hoisted(() => ({ api: {} }));
 vi.mock('../lib/api', () => ({ useApi: () => mocks.api }));
@@ -77,4 +77,44 @@ it('stops automatic polling on an identity failure and leaves a manual retry ava
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Refresh' })); });
   expect(screen.getByText('Our team is checking this maker’s request.')).toBeTruthy();
   expect(poll).toHaveBeenCalledTimes(2);
+});
+
+it('opens purchase history with the confirmed maker’s actual charge and the other maker’s recovery status', async () => {
+  const receipt = fixtureNeedsAttention();
+  receipt.orders[0] = { ...receipt.orders[0], currentStatus: 'confirmed', chargedMinor: 1975 };
+  const intents = vi.fn(async () => ({ intents: [receipt], nextCursor: null, serverNow: receipt.createdAt }));
+  Object.assign(mocks.api, {
+    person: { personId: 'fixture-buyer', grants: [{ role: 'customer' }] }, restoring: false,
+    market: { id: receipt.marketId, currency: 'USD', currencyExponent: 2 },
+    client: { intents, orders: async () => ({ orders: [] }) },
+  });
+  const page = () => <LocaleProvider locale="en"><MyOrdersPage /></LocaleProvider>;
+  const first = render(page());
+  const confirmed = (await screen.findByRole('heading', { name: 'Harbor & Hearth' })).closest('article')!;
+  expect(within(confirmed).getByText(/Charged .*\$19\.75/)).toBeTruthy();
+  const attention = screen.getByRole('heading', { name: 'Little Date Kitchen' }).closest('article')!;
+  expect(within(attention).getByText('Our team is checking this maker’s request.')).toBeTruthy();
+  expect(within(attention).getByText('Not charged')).toBeTruthy();
+  first.unmount();
+  render(page());
+  expect(await screen.findByRole('heading', { name: 'Little Date Kitchen' })).toBeTruthy();
+  expect(intents).toHaveBeenCalledTimes(2);
+});
+
+it('paginates past another market’s history without showing its maker charges', async () => {
+  const receipt = fixtureNeedsAttention();
+  const foreign = { ...receipt, marketId: 'other-market' };
+  const intents = vi.fn().mockResolvedValueOnce({ intents: [foreign], nextCursor: 'next-page', serverNow: receipt.createdAt })
+    .mockResolvedValueOnce({ intents: [receipt], nextCursor: null, serverNow: receipt.createdAt });
+  Object.assign(mocks.api, {
+    person: { personId: 'fixture-buyer', grants: [{ role: 'customer' }] }, restoring: false,
+    market: { id: receipt.marketId, currency: 'USD', currencyExponent: 2 },
+    client: { intents, orders: async () => ({ orders: [] }) },
+  });
+  render(<LocaleProvider locale="en"><MyOrdersPage /></LocaleProvider>);
+  const more = await screen.findByRole('button', { name: 'Show older checkouts' });
+  expect(screen.queryByRole('heading', { name: 'Harbor & Hearth' })).toBeNull();
+  fireEvent.click(more);
+  expect(await screen.findByRole('heading', { name: 'Harbor & Hearth' })).toBeTruthy();
+  expect(intents.mock.calls).toEqual([[], ['next-page']]);
 });

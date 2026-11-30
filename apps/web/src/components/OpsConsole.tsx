@@ -1,12 +1,16 @@
 'use client';
 
-import { ApiError, type ApiClient, type Market, type PaymentReview, type ReconciliationRun } from '@sah/contracts';
+import {
+  ApiError, newIdempotencyKey, type ApiClient, type CheckoutAttention, type CheckoutAttentionResolution,
+  type Market, type ReconciliationRun,
+} from '@sah/contracts';
 import { localDateOf } from '@sah/i18n';
 import Link from 'next/link';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApi } from '../lib/api';
 import { useLocale } from '../lib/locale';
 import { useRead } from '../lib/read';
+import { sandboxMakerNames } from '../lib/sandbox-config';
 import { hasStaffRole, staffRoles } from '../lib/staff-access';
 import { ErrorBanner } from './common';
 import { StaffMoneyTrail, StaffTimeline } from './OpsEvidence';
@@ -25,7 +29,7 @@ function useStaffCommand<T>(client: ApiClient) {
       if (busy.current === scope) busy.current = null;
     };
   }, [scope]);
-  async function execute(task: () => Promise<T>, success?: () => void | Promise<void>) {
+  async function execute(task: () => Promise<T>, success?: (value: T) => void | Promise<void>, failure?: (error: unknown) => void) {
     if (active.current !== scope || busy.current === scope) return;
     busy.current = scope;
     setState((previous) => ({
@@ -34,11 +38,14 @@ function useStaffCommand<T>(client: ApiClient) {
     try {
       const value = await task();
       if (active.current === scope) {
-        await success?.();
+        await success?.(value);
         if (active.current === scope) setState({ scope, value, error: null, pending: false });
       }
     } catch (error) {
-      if (active.current === scope) setState((previous) => ({ scope, value: previous?.scope === scope ? previous.value : null, error, pending: false }));
+      if (active.current === scope) {
+        setState((previous) => ({ scope, value: previous?.scope === scope ? previous.value : null, error, pending: false }));
+        failure?.(error);
+      }
     } finally {
       if (busy.current === scope) busy.current = null;
     }
@@ -57,6 +64,7 @@ export function OpsConsole() {
   const access = {
     marketControls: hasStaffRole(person.grants, staffRoles.marketControls, market.id),
     paymentReview: hasStaffRole(person.grants, staffRoles.paymentReview, market.id),
+    checkoutAttention: hasStaffRole(person.grants, staffRoles.checkoutAttention, market.id),
     reconciliation: hasStaffRole(person.grants, staffRoles.reconciliation, market.id),
     timeline: hasStaffRole(person.grants, staffRoles.timeline, market.id),
     moneyTrail: hasStaffRole(person.grants, staffRoles.moneyTrail, market.id),
@@ -67,7 +75,7 @@ export function OpsConsole() {
     <div className="page-heading"><h1>{t('nav.ops')}</h1><p>{market.name}</p></div>
     {access.timeline ? <div className="ops-grid" key={scope}>
       {access.marketControls && <MarketControls client={client} market={market} />}
-      {access.paymentReview && <PaymentReviewPanel client={client} marketId={market.id} />}
+      {access.paymentReview && <PaymentReviewPanel client={client} market={market} canResolveCheckout={access.checkoutAttention} />}
       {access.reconciliation && <ReconcilePanel client={client} market={market} platformFinance={access.platformFinance} />}
       <OrderLookup client={client} market={market} canViewMoney={access.moneyTrail} />
     </div> : <ErrorBanner error={new ApiError(403, 'missing_grant')} />}
@@ -107,28 +115,132 @@ function MarketControls({ client, market }: { client: ApiClient; market: Market 
   </section>;
 }
 
-const inboxCounts: [keyof PaymentReview, string][] = [
+const inboxCounts = [
   ['unresolvedPayments', 'ops.unresolved'], ['refundsNeedingAttention', 'ops.refunds_attention'],
   ['deadJobs', 'ops.dead_jobs'], ['handoffReviews', 'ops.handoff_reviews'],
   ['pendingApprovals', 'ops.pending_approvals'], ['reconciliationExceptions', 'ops.recon_exceptions'],
-];
+] as const;
 
-function PaymentReviewPanel({ client, marketId }: { client: ApiClient; marketId: string }) {
+function accessDenied(error: unknown) {
+  return error instanceof ApiError && (error.status === 401 || error.status === 403);
+}
+
+function PaymentReviewPanel({ client, market, canResolveCheckout }: { client: ApiClient; market: Market; canResolveCheckout: boolean }) {
   const { locale, t, ui } = useLocale();
-  const load = useCallback(() => client.ops.paymentReview(marketId), [client, marketId]);
+  const [resolution, setResolution] = useState<{ client: ApiClient; status: CheckoutAttentionResolution['status'] } | null>(null);
+  const [actionDenial, setActionDenial] = useState<{ client: ApiClient; error: unknown } | null>(null);
+  const load = useCallback(async () => {
+    const inbox = await client.ops.paymentReview(market.id);
+    if (inbox.checkoutAttention?.some((entry) => entry.marketId !== market.id)) {
+      throw new ApiError(0, 'checkout_attention_identity_mismatch');
+    }
+    return inbox;
+  }, [client, market.id]);
   const read = useRead(load);
-  const denied = read.error instanceof ApiError && (read.error.status === 401 || read.error.status === 403);
+  const currentDenial = actionDenial?.client === client ? actionDenial : null;
+  const denied = accessDenied(read.error) || currentDenial !== null;
+  const badScope = read.error instanceof ApiError && read.error.code === 'checkout_attention_identity_mismatch';
   const count = new Intl.NumberFormat(locale);
+  const entries = read.value?.checkoutAttention ?? [];
+  const outcome = resolution?.client === client ? resolution.status : null;
   return <section className="panel" aria-labelledby="payment-review">
     <div className="between"><h2 id="payment-review">{t('ops.review_inbox')}</h2>
-      <button className="secondary" type="button" disabled={read.pending} onClick={() => void read.reload({ background: true })}>{ui('refresh')}</button>
+      <button className="secondary" type="button" disabled={read.pending} onClick={() => void read.reload({
+        background: true,
+        task: async () => {
+          const inbox = await load();
+          if (currentDenial) setActionDenial((previous) => previous === currentDenial ? null : previous);
+          return inbox;
+        },
+      })}>{ui('refresh')}</button>
     </div>
-    <ErrorBanner error={read.error} />
+    <ErrorBanner error={read.error ?? currentDenial?.error} />
     {read.pending && !read.value && <p role="status">{ui('loading')}</p>}
     {read.value && !denied && <dl className="ops-counts">
       {inboxCounts.map(([key, label]) => <div className="between" key={key}><dt>{t(label)}</dt><dd>{count.format(read.value![key].length)}</dd></div>)}
     </dl>}
+    {read.value && canResolveCheckout && !denied && !badScope && <section className="stack" aria-labelledby="checkout-attention">
+      <h3 id="checkout-attention">{t('ops.checkout_attention')}</h3>
+      {outcome && <p role="status">{t(`ops.checkout_${outcome}`)}</p>}
+      {entries.length === 0 && <p>{t('ops.checkout_attention_empty')}</p>}
+      {entries.map((entry) => <CheckoutAttentionRow key={entry.childId} entry={entry} market={market} client={client}
+        disabled={read.pending || Boolean(read.error)}
+        onResolved={(result) => {
+          setResolution({ client, status: result.status });
+          void read.reload();
+        }}
+        onClosed={() => { void read.reload(); }}
+        onDenied={(error) => { setActionDenial({ client, error }); setResolution(null); }} />)}
+    </section>}
   </section>;
+}
+
+type AttentionAction = { action: 'admit' } | { action: 'reject'; reason: string };
+type AttentionAttempt = { client: ApiClient; choice: AttentionAction; idempotencyKey: string };
+
+function CheckoutAttentionRow({ entry, market, client, disabled, onResolved, onClosed, onDenied }: {
+  entry: CheckoutAttention; market: Market; client: ApiClient; disabled: boolean;
+  onResolved: (result: CheckoutAttentionResolution) => void; onClosed: () => void; onDenied: (error: unknown) => void;
+}) {
+  const { t, time, ui } = useLocale();
+  const [reason, setReason] = useState({ client, text: '' });
+  const [saved, setSaved] = useState<AttentionAttempt | null>(null);
+  const command = useStaffCommand<CheckoutAttentionResolution>(client);
+  const current = saved?.client === client ? saved : null;
+  const state = command.current;
+  const pending = Boolean(state?.pending);
+  const unavailable = disabled || pending || Boolean(state?.value);
+  const reasonText = reason.client === client ? reason.text : '';
+  const cleaned = reasonText.trim();
+  const valid = cleaned.length > 0 && cleaned.length <= 500;
+
+  function resolve(choice: AttentionAction) {
+    if (unavailable || entry.marketId !== market.id || (current && current.choice !== choice)) return;
+    void command.execute(async () => {
+      const attempt = current ?? { client, choice, idempotencyKey: newIdempotencyKey() };
+      setSaved(attempt);
+      const call = { idempotencyKey: attempt.idempotencyKey };
+      const result = await (choice.action === 'admit'
+        ? client.ops.admitCheckoutAttention(market.id, entry.childId, call)
+        : client.ops.rejectCheckoutAttention(market.id, entry.childId, choice.reason, call));
+      if (result.childId !== entry.childId || (choice.action === 'reject' && result.status !== 'rejected')) {
+        throw new ApiError(0, 'checkout_attention_identity_mismatch');
+      }
+      return result;
+    }, onResolved, (error) => {
+      if (accessDenied(error)) onDenied(error);
+      if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 429) {
+        setSaved(null);
+        if (error.status === 404 || error.code === 'checkout_attention_not_open') onClosed();
+      }
+    });
+  }
+
+  return <article className="outcome">
+    <div className="between">
+      <strong><bdi>{sandboxMakerNames[entry.makerId] ?? entry.makerId}</bdi></strong>
+      <span>{t('charge.none')}</span>
+    </div>
+    <p>{t('ops.checkout_purchase')} <bdi>{entry.clientIntentId}</bdi></p>
+    <p>{t('ops.checkout_since', { time: time(entry.since, market.timezone) })}</p>
+    <ErrorBanner error={state?.error} />
+    {pending && <p role="status">{t('ops.checkout_resolving')}</p>}
+    {current ? <>
+      {state?.error != null && <button type="button" className="secondary" disabled={unavailable} onClick={() => resolve(current.choice)}>{ui('retry')}</button>}
+    </> : <form onSubmit={(event) => {
+      event.preventDefault();
+      if (valid) resolve({ action: 'reject', reason: cleaned });
+    }}>
+      <label className="field">{t('ops.reason')}
+        <input required maxLength={500} disabled={unavailable} value={reasonText}
+          onChange={(event) => setReason({ client, text: event.target.value })} />
+      </label>
+      <div className="actions">
+        <button type="button" disabled={unavailable} onClick={() => resolve({ action: 'admit' })}>{t('ops.checkout_admit')}</button>
+        <button type="submit" className="secondary" disabled={unavailable || !valid}>{t('ops.checkout_reject')}</button>
+      </div>
+    </form>}
+  </article>;
 }
 
 function ReconcilePanel({ client, market, platformFinance }: { client: ApiClient; market: Market; platformFinance: boolean }) {
