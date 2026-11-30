@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { chargeStatus, formatRemaining, presentOrder, remainingMs, totalChargedMinor, type Order } from '../src';
+
+const base: Order = {
+  id: 'o1', sessionId: 's1', status: 'held', paymentStatus: 'none', cancellationRequested: false, cancelReason: null,
+  maker: { id: 'm1', publicName: 'Maker A', locality: 'Perry Hall, MD' }, method: 'pickup', currency: 'USD', items: [],
+  totals: { netProductMinor: 2000, serviceFeeMinor: 120, deliveryMinor: 0, taxMinor: 0, totalMinor: 2120 },
+  deadlines: { bufferEndsAt: '2026-12-07T15:05:00.000Z', responseDeadlineAt: null, retryDeadlineAt: null },
+  payment: { attempts: [], refunds: [] }, pickup: null, version: 1, createdAt: '2026-12-07T15:00:00.000Z', confirmedAt: null, completedAt: null,
+  nextActions: ['cancel'], serverNow: '2026-12-07T15:00:00.000Z',
+};
+
+describe('presentOrder', () => {
+  it('shows the free-cancel buffer countdown to the customer', () => {
+    expect(presentOrder(base, 'customer')).toEqual({
+      titleKey: 'order.title.submitted', detailKey: 'order.detail.free_cancel_buffer', tone: 'waiting',
+      countdown: { untilIso: '2026-12-07T15:05:00.000Z', labelKey: 'countdown.free_cancel_buffer' }, actions: ['cancel'], announceKey: 'order.title.submitted',
+    });
+  });
+
+  it('distinguishes verifying, failed-with-retry and cancellation-requested payment states', () => {
+    expect(presentOrder({ ...base, status: 'accepted', paymentStatus: 'unknown', nextActions: ['cancel'] }, 'customer').titleKey).toBe('order.title.payment_verifying');
+    const failed = presentOrder({ ...base, status: 'accepted', paymentStatus: 'definite_failure', deadlines: { ...base.deadlines, retryDeadlineAt: '2026-12-07T15:10:00.000Z' }, nextActions: ['cancel', 'retry_payment'] }, 'customer');
+    expect(failed).toMatchObject({ titleKey: 'order.title.payment_failed', tone: 'action', countdown: { labelKey: 'countdown.retry_payment', untilIso: '2026-12-07T15:10:00.000Z' } });
+    expect(presentOrder({ ...base, status: 'accepted', paymentStatus: 'processing', cancellationRequested: true, nextActions: [] }, 'customer').titleKey).toBe('order.title.cancel_requested');
+  });
+
+  it('gives the maker an action-toned request with the reply deadline', () => {
+    const p = presentOrder({ ...base, status: 'maker_pending', deadlines: { ...base.deadlines, responseDeadlineAt: '2026-12-07T15:35:00.000Z' }, nextActions: ['accept', 'decline'] }, 'maker');
+    expect(p).toMatchObject({ titleKey: 'order.title.new_request', tone: 'action', countdown: { untilIso: '2026-12-07T15:35:00.000Z' } });
+  });
+
+  it('explains a cancellation by its reason', () => {
+    expect(presentOrder({ ...base, status: 'canceled', cancelReason: 'maker_canceled', nextActions: [] }, 'customer').detailKey).toBe('order.cancel_reason.maker_canceled');
+  });
+
+  it('asks the customer to confirm with the bank, with the window countdown', () => {
+    const p = presentOrder({ ...base, status: 'accepted', paymentStatus: 'action_required', deadlines: { ...base.deadlines, retryDeadlineAt: '2026-12-07T15:10:00.000Z' }, nextActions: ['cancel', 'complete_payment_action'] }, 'customer');
+    expect(p).toMatchObject({ titleKey: 'order.title.payment_action_required', tone: 'action', countdown: { labelKey: 'countdown.payment_action' }, actions: ['cancel', 'complete_payment_action'] });
+  });
+});
+
+describe('chargeStatus', () => {
+  it('says "not charged yet" before acceptance, "charged" once paid, and "not charged" when closed unpaid', () => {
+    expect(chargeStatus(base)).toEqual({ key: 'charge.not_yet', amountMinor: null });
+    expect(chargeStatus({ ...base, status: 'confirmed', payment: { attempts: [{ attemptNo: 1, status: 'succeeded', failureCode: null, providerRef: 'pi', amountMinor: 2120 }], refunds: [] } }))
+      .toEqual({ key: 'charge.charged', amountMinor: 2120 });
+    expect(chargeStatus({ ...base, status: 'declined' })).toEqual({ key: 'charge.none', amountMinor: null });
+  });
+
+  it('uses the successful attempt and settled refund amounts, independently from the quoted order total', () => {
+    const paid: Order = {
+      ...base, status: 'confirmed', payment: {
+        attempts: [
+          { attemptNo: 1, status: 'failed', failureCode: 'declined', providerRef: 'failed', amountMinor: 2120 },
+          { attemptNo: 2, status: 'succeeded', failureCode: null, providerRef: 'paid', amountMinor: 1900 },
+        ],
+        refunds: [
+          { amountMinor: 300, status: 'settled', reason: 'adjustment', settledAt: base.createdAt },
+          { amountMinor: 100, status: 'processing', reason: 'adjustment', settledAt: null },
+        ],
+      },
+    };
+    expect(chargeStatus(paid)).toEqual({ key: 'charge.charged', amountMinor: 1600 });
+    expect(chargeStatus({ ...paid, payment: { ...paid.payment, refunds: [{ amountMinor: 1900, status: 'settled', reason: 'refund', settledAt: base.createdAt }] } }))
+      .toEqual({ key: 'charge.refunded', amountMinor: 1900 });
+  });
+
+  it('totals only what was charged when one maker accepts and the other declines', () => {
+    const paid = { ...base, status: 'confirmed' as const, payment: { attempts: [{ attemptNo: 1, status: 'succeeded', failureCode: null, providerRef: 'pi', amountMinor: 2120 }], refunds: [] } };
+    expect(totalChargedMinor([paid, { ...base, id: 'o2', status: 'declined', totals: { ...base.totals, totalMinor: 1590 } }])).toBe(2120);
+  });
+});
+
+describe('countdown math', () => {
+  it('counts from server time, not the device clock', () => {
+    // Device clock is 2 hours off; server said 15:04:00 when we fetched at device time T.
+    const fetchedAt = Date.parse('2026-12-07T17:00:00.000Z');
+    const ms = remainingMs('2026-12-07T15:05:00.000Z', '2026-12-07T15:04:00.000Z', fetchedAt, fetchedAt + 1_000);
+    expect(ms).toBe(59_000);
+    expect(formatRemaining(ms)).toBe('0:59');
+    expect(formatRemaining(-1000)).toBe('0:00');
+    expect(remainingMs('2026-12-07T15:05:00.000Z', '2026-12-07T15:04:00.000Z', fetchedAt, fetchedAt - 1000)).toBe(60_000);
+    expect(remainingMs('2026-12-07T15:05:00.000Z', '2026-12-07T15:06:00.000Z', fetchedAt, fetchedAt)).toBe(0);
+  });
+});

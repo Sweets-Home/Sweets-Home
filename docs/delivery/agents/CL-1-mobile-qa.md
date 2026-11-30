@@ -10,6 +10,10 @@ The founder requested active workers using only the included ChatGPT allowance. 
 
 W1 gate G2 and W2 are integrated. Atlas assigns Noor the M1 Expo shell in a native Work session under the same Plan 02 Task 4 contract, exclusively `apps/mobile/` and `docs/delivery/handoffs/M1.md`. This uses the actual available included executor; it does not claim a Claude process or device test. Rami's concurrent W3 assignment owns shared contracts, so Noor only consumes their currently integrated exports and never edits that package. Root manifests/locks and `docs/decision-log.md` DL-25 remain Atlas's exclusive integration work. Request those changes in the M1 handoff. Noor declares mobile package-local dependencies, verifies a supported stable Expo SDK from current official guidance and generated package metadata, and records exact selected versions for Atlas. Independent QA remains separate. Synthetic persona access is sandbox-only; no production auth or keys are enabled. Arabic remains draft pending bilingual approval before live use. Device execution and acceptance stay pending until actually observed.
 
+## CTO5 M1 review and device hold
+
+The first native M1 source and one bounded repair have been submitted and cleanly surrendered. Draft PR #22 remains M1, not a completed device gate. Noor's repair uses Expo fetch directly and non-overlapping periodic polling; a separate Nabil session checks current source, lock, bundle and CI. The earlier broad Claude lane label does not claim a Claude executor. Actual device startup and TalkBack/VoiceOver are unavailable here; M2/M3 do not start from source tests, an export or green CI alone. Atlas preserves the draft and root-lock ownership; all A01–A12 remain unverified.
+
 ## Your paths
 
 - `apps/mobile/`
