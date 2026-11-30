@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:25:25.794Z",
+  "updatedAt": "2026-11-30T18:26:28.811Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,25 +78,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T17:26:53.980Z",
       "evidence": "Same positively continuous native/root/toolstore/tree, completed CTO8docsbranchmergedd9c5+O4merge5e3489ac and ownclean surrendercd4949fd. Freshcurrentmain5e3489 AGENTS/cto/admission and exactstatepreflight show zero coordinators; only originalF1unknown fullyheld. This is one shared workflow, no new executor/independentdispatcher and no unknown takeover. Selfsettings inherited/unavailable, neverclaimed configured. Scope records actualacceptedO4/C1/Docs8 and canonicalOmarO5/MayaF2/RamiW1O4boundedfour-existinggates aftercurrentrequiredchecks, exclusivepaths/reviewroom/lower7. No newproductpolicy, moneypermissiondestructionproduction/key/provider authority or purchases/Acasepass. Branchclaimandactualbindonlyafterwinningreservation. Deterministic currentmain coordination branch positively created once after shared reservation; no native spawn or new process. Same actual/root retained across ownclean surrender/currentpreflight/reserve/branch creation with persistenttoolstore/nativeagenttree; engineering resumes only after thiswinningbind. No second coordinator/executor created."
-    },
-    {
-      "id": "nabil-cto9-docs-qa-mx3lfobk",
-      "ownerToken": "nabil-cto9-docs-qa-mx3lfobk",
-      "repository": "Sweets-Home/Sweets-Home",
-      "ticketId": "Q2-CTO9-docs",
-      "employeeId": "security",
-      "task": "Independent exact-head CTO9 delivery evidence and bounded F3/C2 scope documentation QA",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/nabil_cto9_docs_qa",
-      "parentReservationId": "atlas-cto9-mx3jiqwg",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "medium",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:21:48.140Z",
-      "evidence": "P0/P1 prerequisite review of finite evidence reconciliation and next exclusive source scope; bounded Markdownonly noappimplementation, supported economicalcapable sol/medium willbeexplicitlyappliedviafreshforknone nativeexecutor. PriorNabilownscopespositivelyclosed, noneactiveinsharedrecord/nativecurrenttree; thisisnewreviewnotreplacementunknown. ExactPR39head0a83fc8e7d7f7aa639376769ffe8fb4f4543ef09/basecurrentmain2229e373471e87a2a46f6880d65d29e033315271/source92a755297f86a3cf0d48333e8003fddaaf8e6c94, sevenAtlas-owneddocs only. ActualsoleAtlas9reservedbranch/scope/currentowner/R1/quarantinefirst required noimplbypass. IndependentlycheckactualmergedPRscomments/checks/history/source/modes/unrelatedbasePDFs/F2resolvedversushistoricalhold/statuscounts/actualnativeIDs/settings/cap7/conditionalF3notunobservedlaunch/validscopeandrealfuturegates. PreserveF5human/provider/device/dedup/L3-specificapproval/Acasepending. FreshrequiredCI/currentpairneeded; no source/state/remote/comments/merge/nested/provider/email/money/grants/destruction/production/purchases/sweep. Actual supported freshspawn returned /root/nabil_cto9_docs_qa and ownnativewaitingmessage positivelymatchesreservation; explicitlyappliedgpt6.2sol/medium, runtimeconfirmedunavailable. Oneinvocation, no duplicate."
     },
     {
       "id": "maya-f3-mx3lj62g",
@@ -3058,6 +3039,29 @@
         "observedAt": "2026-11-30T18:21:48.140Z",
         "branch": "cx4/W8-C2-checkout-ops"
       }
+    },
+    {
+      "id": "nabil-cto9-docs-qa-mx3lfobk",
+      "ownerToken": "nabil-cto9-docs-qa-mx3lfobk",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "Q2-CTO9-docs",
+      "employeeId": "security",
+      "task": "Independent exact-head CTO9 delivery evidence and bounded F3/C2 scope documentation QA",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/nabil_cto9_docs_qa",
+      "parentReservationId": "atlas-cto9-mx3jiqwg",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T18:21:48.140Z",
+      "evidence": "P0/P1 prerequisite review of finite evidence reconciliation and next exclusive source scope; bounded Markdownonly noappimplementation, supported economicalcapable sol/medium willbeexplicitlyappliedviafreshforknone nativeexecutor. PriorNabilownscopespositivelyclosed, noneactiveinsharedrecord/nativecurrenttree; thisisnewreviewnotreplacementunknown. ExactPR39head0a83fc8e7d7f7aa639376769ffe8fb4f4543ef09/basecurrentmain2229e373471e87a2a46f6880d65d29e033315271/source92a755297f86a3cf0d48333e8003fddaaf8e6c94, sevenAtlas-owneddocs only. ActualsoleAtlas9reservedbranch/scope/currentowner/R1/quarantinefirst required noimplbypass. IndependentlycheckactualmergedPRscomments/checks/history/source/modes/unrelatedbasePDFs/F2resolvedversushistoricalhold/statuscounts/actualnativeIDs/settings/cap7/conditionalF3notunobservedlaunch/validscopeandrealfuturegates. PreserveF5human/provider/device/dedup/L3-specificapproval/Acasepending. FreshrequiredCI/currentpairneeded; no source/state/remote/comments/merge/nested/provider/email/money/grants/destruction/production/purchases/sweep. Actual supported freshspawn returned /root/nabil_cto9_docs_qa and ownnativewaitingmessage positivelymatchesreservation; explicitlyappliedgpt6.2sol/medium, runtimeconfirmedunavailable. Oneinvocation, no duplicate.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T18:26:28.811Z",
+      "releaseReason": "Own final changes-required verdict and explicit clean read-only surrender.",
+      "releaseEvidence": "Nabil PR39exact0a83fc8e/base2229 CHANGESREQUIRED: staleCX3/CX5F2lateststatus,queueO2/O3/O4resolvedcorrectionnextactions/W1-L3current7TODO, F3bindingR2-11c/11d namedHUMANreview+fakeportclarification, C2submitted/F3observedlaunchreconcile. Seven100644source92a75529/293unrelatedbasePDF/modes/relative links/currentR1/PR46483151238+push46483136983pass. AgentCOMMENTrecorded; no source/remote/statewrites."
     }
   ],
   "ticketOwners": {
