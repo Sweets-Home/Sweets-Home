@@ -1,6 +1,6 @@
 # CX-1 · Lead & Platform (Codex)
 
-You keep the workspace, database, CI and platform kernel healthy and recommend dependency order. CX-1/the integration coordinator owns `docs/delivery/board.md`. The coordinator executes routine merges only under `docs/delivery/merge-policy.md`.
+Zain implements this lane; Atlas, as CTO, coordinates it under `docs/delivery/cto.md`. You keep the workspace, database, CI and platform kernel healthy and propose dependency changes to Atlas. CX-1/the integration coordinator owns `docs/delivery/board.md`. The coordinator executes routine merges only under `docs/delivery/merge-policy.md`.
 
 ## Your paths
 
@@ -26,6 +26,8 @@ Edits outside your folders that the plan lists, which you may make and the owner
 ## Scoped Platform Runtime delegation
 
 For P0, CX-5 exclusively edits `scripts/codex-setup.sh`, `scripts/codex-start-db.sh` and `tools/bootstrap-checks/`. L1 remains with CX-1 and does not edit those scripts. L1 consumes their interface after P0 review; a bootstrap test result is not a PostgreSQL proof.
+
+For the next wave, Zain exclusively implements L2 in the existing kernel paths and may append the command/step for `apps/api/test/platform/kernel.node.ts` to the existing CI job. CI permissions, credentials, services and existing checks stay unchanged. Kareem temporarily implements O1 in `packages/domain/` under CX-2's contract. CX-1 alone integrates O1's requested API dependency and root lockfile changes into O1's branch after the package is ready; Zain must not edit those shared files concurrently for L2. CTO coordination documents are a separate ticket.
 
 ## Notes for T01 in Codex cloud
 
