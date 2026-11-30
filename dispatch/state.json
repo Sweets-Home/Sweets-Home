@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T12:28:44.199Z",
+  "updatedAt": "2026-11-30T12:29:29.319Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,29 +77,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:47:42.538Z",
       "evidence": "Same positively inspected native /root resumes only after old CTO4 clean surrender and new winning shared admission. Expanded explicit coordinator shared/DL25/checkpoint paths for unlocked W3/M1; no simultaneous old coordinator or new executor/paid runner. Recorded coordination branch ops/CTO5-active-delivery. Existing native /root is this same foreground session, not another dispatcher launch; no runtime model identity inferred."
-    },
-    {
-      "id": "rami-w4-mx37ove6",
-      "ownerToken": "rami-w4-mx37ove6",
-      "ticketId": "W4",
-      "branch": "cx4/W4-web-journeys",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "web",
-      "task": "W4 Next.js customer and maker pages against integrated shared fixtures and consent flow",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_w1",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [
-        "apps/web/",
-        "docs/delivery/handoffs/W4.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T11:55:44.498Z",
-      "evidence": "P1 customer/cook launch UI after integrated W1/W2/W3. Existing qualified Rami CX-4 scope; duplicate checkout, explicit consent, buyer isolation and durable browser recovery require xhigh inherited requested settings. Fixtures first while L3 human signoff and O4 server remain blocked. Atlas alone owns root lock/DL25. Independent QA held available; source and integrated acceptance remain distinct. Actual followup_task returned for existing /root/rami_w1 once; inherited requested settings, runtime identity unavailable."
     },
     {
       "id": "nabil-f5-review-mx38txqy",
@@ -1258,6 +1235,39 @@
         "observedAt": "2026-11-30T12:24:05.470Z",
         "branch": "cx3/F5-test-proof"
       }
+    },
+    {
+      "id": "rami-w4-mx37ove6",
+      "ownerToken": "rami-w4-mx37ove6",
+      "ticketId": "W4",
+      "branch": "cx4/W4-web-journeys",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "web",
+      "task": "W4 Next.js customer and maker pages against integrated shared fixtures and consent flow",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_w1",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "docs/delivery/handoffs/W4.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T11:55:44.498Z",
+      "evidence": "P1 customer/cook launch UI after integrated W1/W2/W3. Existing qualified Rami CX-4 scope; duplicate checkout, explicit consent, buyer isolation and durable browser recovery require xhigh inherited requested settings. Fixtures first while L3 human signoff and O4 server remain blocked. Atlas alone owns root lock/DL25. Independent QA held available; source and integrated acceptance remain distinct. Actual followup_task returned for existing /root/rami_w1 once; inherited requested settings, runtime identity unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-11-30T12:29:29.319Z",
+      "releaseReason": "Observed immutable W4 source FINAL_ANSWER and explicit clean surrender of all assigned write paths.",
+      "releaseEvidence": "34 scoped files;16 web/136 contracts/60 domain/30i18n tests, workspace typechecks/Next build, actual Chromium fixture journeys/RTL/recovery/exact replay and production persona endpoint404 pass. Root lock/DL25/CI integration, separate exact-head/base QA and real CI pending; no live API or A01–A12 evidence.",
+      "submission": {
+        "sessionId": "/root/rami_w1",
+        "sourceCommit": "d3f5677aff40e5e6067e2ce0fc409512966cb405",
+        "observedAt": "2026-11-30T12:29:29.319Z",
+        "branch": "cx4/W4-web-journeys"
+      }
     }
   ],
   "ticketOwners": {
@@ -1307,7 +1317,7 @@
       "ownerToken": "rami-w4-mx37ove6",
       "branch": "cx4/W4-web-journeys",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "F5": {
       "epoch": 1,
