@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T13:52:48.108Z",
+  "updatedAt": "2026-11-30T13:52:53.922Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -105,8 +105,8 @@
       "employeeId": "platform",
       "task": "Founder-authorized PR21 L3 current-main refresh, separate QA and scoped integration; Atlas remains sole dispatcher",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/api/src/config.ts",
@@ -137,8 +137,8 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T13:52:11.287Z",
-      "evidence": "Direct founder request in this ChatGPT turn: Abdulrahman Ibrahim identifies himself as HUMAN engineering owner and approves existing PR21 head85633ce1; refresh QA and merge only if checks pass. This distinct foreground workspace45ffcbfc5f0a claims only23 L3 paths after Zain's typed submitted closeout. No takeover/release of active Atlas or Rami, no general dispatch, root/board edits, new grant execution or paid services; inherited runtime identity unavailable."
+      "observedAt": "2026-11-30T13:52:53.922Z",
+      "evidence": "Direct founder request in this ChatGPT turn: Abdulrahman Ibrahim identifies himself as HUMAN engineering owner and approves existing PR21 head85633ce1; refresh QA and merge only if checks pass. This distinct foreground workspace45ffcbfc5f0a claims only23 L3 paths after Zain's typed submitted closeout. No takeover/release of active Atlas or Rami, no general dispatch, root/board edits, new grant execution or paid services; inherited runtime identity unavailable. Actual distinct foreground /root in workspace45ffcbfc5f0a is observed running; this is not the coordinator /root in workspacebc43ddceb4a9. Only L3 refresh/integration, no unrelated dispatch."
     }
   ],
   "releases": [
