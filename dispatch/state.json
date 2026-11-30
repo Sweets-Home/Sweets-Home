@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:13:33.867Z",
+  "updatedAt": "2026-11-30T17:15:48.617Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,25 +78,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T16:13:44.153Z",
       "evidence": "Same positively continuous native /root; prior completed/merged CTO7 docs scope explicitly surrendered. Fresh current mainb684d543 policies/exactadmin preflight shows zero othercoordinators, existing O4/W8-C1 source reservations and unknownlegacy held. This is one shared workflow and no executor/independentdispatcher restart. Self settings inherited/unavailable, never claimed applied. Scope records actual O1C/W1-O3 integration and separately scoped canonical CX4 fixture precursor while whole W8 remains O4-gated; no new product policy, money/grants/production or purchases. Parent closeout doesnot end child reservations; R1 preserves their originalparent/history. Lower7countedcap. Deterministic coordination branch positively created once from currentmain after winning shared reservation. Continuous native tool/store evidence proves same /root, no competing coordinator or new native executor."
-    },
-    {
-      "id": "nabil-cto8-finalqa-mx3iv8br",
-      "ownerToken": "nabil-cto8-finalqa-mx3iv8br",
-      "repository": "Sweets-Home/Sweets-Home",
-      "ticketId": "Q2-CTO8-reconciled",
-      "employeeId": "security",
-      "task": "Independent corrected six-file delivery checkpoint QA",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/nabil_cto8_docs_qa",
-      "parentReservationId": "atlas-cto8-mx3gwnqh",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "medium",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T17:08:36.511Z",
-      "evidence": "P1 documentationaccuracy/currentfiniteplan evidence. Priorownreviewclosed, ordinary6Markdown/taskmedium originallyactuallyappliedsol/medium inheritedthroughknownnative. PR33head89c6a0ef267db50cb0646c23eb1d2fbf2df8f653/basea6783d41c54b116437ad317804197cc17f846a93,source93f1eca six100644blobs preservesallcurrentclient/PDFs. VerifyCOMMENT6116624982staleCI/nextactioncorrectionsandprior3fixedissues, explicitimmutablebb69checkpoint vs currentliveness, separateboundedC1QA6116624217/technical6116645610/mergea678/greenpostmain46467958053, firstO4repairactualPGCIfailure139of140/269pass1fail11TODO/twoQA rejections/secondcorrectionadmission/twostrikes. Currentcoorbranchscope/R1/actualrefquarantinefirst/source/history/checks/links; no implementation/human/Acaseverdict. No nested/remoteedits. Actual existing-native followup invoked once under freshreadonlyreservation; originalactuallyappliedgpt-6.2-sol/mediuminherited/runtimeconfirmationunavailable. During ongoing bounded review before any acceptance, Nabil found sole originalbaseline sentence mismatch. Coordinator corrected one line to explicitlyhistoricalb684. Explicit newtarget PR33head700bbec07175d572516a99766238f6fc2b320ccb/basea6783d41c54b116437ad317804197cc17f846a93,sourceb1980bf2,prior89c6verdictinvalid; currenthead/base/sourcechecks andfreshCIrequired. Reviewer positively held ownslot for this exact correction; no duplicated invocation."
     },
     {
       "id": "zain-o4-fix2qa-mx3j0gdq",
@@ -2602,6 +2583,29 @@
         "observedAt": "2026-11-30T17:11:05.297Z",
         "branch": "cx2/O4-checkout"
       }
+    },
+    {
+      "id": "nabil-cto8-finalqa-mx3iv8br",
+      "ownerToken": "nabil-cto8-finalqa-mx3iv8br",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ticketId": "Q2-CTO8-reconciled",
+      "employeeId": "security",
+      "task": "Independent corrected six-file delivery checkpoint QA",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/nabil_cto8_docs_qa",
+      "parentReservationId": "atlas-cto8-mx3gwnqh",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T17:08:36.511Z",
+      "evidence": "P1 documentationaccuracy/currentfiniteplan evidence. Priorownreviewclosed, ordinary6Markdown/taskmedium originallyactuallyappliedsol/medium inheritedthroughknownnative. PR33head89c6a0ef267db50cb0646c23eb1d2fbf2df8f653/basea6783d41c54b116437ad317804197cc17f846a93,source93f1eca six100644blobs preservesallcurrentclient/PDFs. VerifyCOMMENT6116624982staleCI/nextactioncorrectionsandprior3fixedissues, explicitimmutablebb69checkpoint vs currentliveness, separateboundedC1QA6116624217/technical6116645610/mergea678/greenpostmain46467958053, firstO4repairactualPGCIfailure139of140/269pass1fail11TODO/twoQA rejections/secondcorrectionadmission/twostrikes. Currentcoorbranchscope/R1/actualrefquarantinefirst/source/history/checks/links; no implementation/human/Acaseverdict. No nested/remoteedits. Actual existing-native followup invoked once under freshreadonlyreservation; originalactuallyappliedgpt-6.2-sol/mediuminherited/runtimeconfirmationunavailable. During ongoing bounded review before any acceptance, Nabil found sole originalbaseline sentence mismatch. Coordinator corrected one line to explicitlyhistoricalb684. Explicit newtarget PR33head700bbec07175d572516a99766238f6fc2b320ccb/basea6783d41c54b116437ad317804197cc17f846a93,sourceb1980bf2,prior89c6verdictinvalid; currenthead/base/sourcechecks andfreshCIrequired. Reviewer positively held ownslot for this exact correction; no duplicated invocation.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T17:15:48.617Z",
+      "releaseReason": "Own native exact-current ACCEPTED FINAL_ANSWER and explicit clean read-only surrender.",
+      "releaseEvidence": "PR33700bbec0/basea678,6exactsourceb198100644blobs/unrelated264currentbaseblobsincl11C1/PDFs/links/diff/currentR1/soleAtlas/ownrunning passed. Originalbaseline explicitlyhistoricalb684,actualC1CI/boundedacceptance/merge/broaderbrowserinconclusive andfirstO4failedrepair/secondadmissionaccurate. BothactualPG16.4/PostGISCI46470615174/job142031128843 &46470595343/job142031065133passAPI130+11TODO/contracts166/domain85/web47/i18n30/fullretainedchecks. Documentationonly,noO4/human/A-caseverdict."
     }
   ],
   "ticketOwners": {
