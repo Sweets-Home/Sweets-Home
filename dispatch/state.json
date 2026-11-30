@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:56:53.934Z",
+  "updatedAt": "2026-11-30T10:56:57.783Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -123,24 +123,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T10:52:00.461Z",
       "evidence": "P1 mobile-first client after integrated W1/W2; multi-framework shell/provider/locale integration requires high reasoning. Current native Work delegation and disjoint W3 paths persisted in CTO5 lane commit; no Claude/device execution inferred. Scope commit baf81759f9c7645cbdc0749ea376228a7bbd953f"
-    },
-    {
-      "id": "nabil-f1-qa-mx35cnml",
-      "ownerToken": "nabil-f1-qa-mx35cnml",
-      "ticketId": "Q2-F1",
-      "employeeId": "security",
-      "task": "Independent F1 payment port and deterministic fake exact-revision review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/nabil_f1_review",
-      "parentReservationId": "atlas-client-wave-mx35977p",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:52:00.461Z",
-      "evidence": "P0 server dependency; independent payments/idempotency/recovery review of submitted F1PR18 on current W1 base. Reviewer did not authorF1; requested xhigh explicitly applied via fresh executor. Scope commit baf81759f9c7645cbdc0749ea376228a7bbd953f"
     },
     {
       "id": "lina-cto5-docs-mx35jkgd",
@@ -755,6 +737,28 @@
       "releasedAt": "2026-11-30T10:47:27.289Z",
       "releaseReason": "Explicit clean phase surrender after CTO4/recovery/W1 integration. No engineering actions after this closeout without a new shared admission.",
       "releaseEvidence": "Main4b97a1f9: O1D/Q1/R1/W2/CTO4/W1 integrated with separate exact QA/CI. F1PR18 headfdf29af7 on4b97a1f9 preserves source384ca2b6;25fake/60domain/15foundation/typecheck passed; realPGCI+independentQA pending. Next: new scoped coordinator admission for client wave/shared DL25, then W3/M1 and F1QA. Only old unknown F1 remains held; all observed child submissions/reviews separately closed."
+    },
+    {
+      "id": "nabil-f1-qa-mx35cnml",
+      "ownerToken": "nabil-f1-qa-mx35cnml",
+      "ticketId": "Q2-F1",
+      "employeeId": "security",
+      "task": "Independent F1 payment port and deterministic fake exact-revision review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/nabil_f1_review",
+      "parentReservationId": "atlas-client-wave-mx35977p",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T10:52:00.461Z",
+      "evidence": "P0 server dependency; independent payments/idempotency/recovery review of submitted F1PR18 on current W1 base. Reviewer did not authorF1; requested xhigh explicitly applied via fresh executor. Scope commit baf81759f9c7645cbdc0749ea376228a7bbd953f",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-11-30T10:56:57.783Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender after F1 changes-required verdict.",
+      "releaseEvidence": "Exact PR18 headfdf29af7/base4b97a1f9; generated customer reference can collide with supplied existing customer and complete earlier setup;8/9independentprobes andall25authorcases/CIotherwise pass. No merge."
     }
   ],
   "ticketOwners": {
