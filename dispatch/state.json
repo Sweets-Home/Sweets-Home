@@ -53,77 +53,15 @@
         "package.json",
         "package-lock.json",
         "docs/delivery/dispatch-admission.md",
-        "docs/delivery/merge-policy.md"
+        "docs/delivery/merge-policy.md",
+        ".github/workflows/ci.yml"
       ],
       "requestedModel": null,
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:33:40.998Z",
+      "observedAt": "2026-11-30T09:41:16.101Z",
       "evidence": "Founder explicitly requested active workers while included allowance and unfinished plan remain. This observed foreground run is Atlas; no duplicate dispatcher."
-    },
-    {
-      "id": "rami-w1-mx328ro7",
-      "ownerToken": "rami-w1-mx328ro7",
-      "employeeId": "web",
-      "task": "W1 shared contracts and typed API client",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_w1",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [
-        "packages/contracts/",
-        "apps/api/test/contracts.test.ts",
-        "docs/delivery/handoffs/W1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:25:06.380Z",
-      "evidence": "P1 launch dependency, ready after integrated L0/O1. Critical shared purchase/recovery contracts require extra-high reasoning; no live provider or permission changes."
-    },
-    {
-      "id": "q1-mx32cn9w-qa",
-      "ownerToken": "q1-mx32cn9w-qa",
-      "ticketId": "Q1",
-      "employeeId": "qa",
-      "task": "Q1 executable acceptance expectations from the specification",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/lina_q1",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/expectations.md",
-        "docs/delivery/handoffs/Q1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:29:35.570Z",
-      "evidence": "P1 acceptance planning: prepare exact A01-A12 fixtures, steps, observed evidence requirements and blockers; no product cases passed."
-    },
-    {
-      "id": "kareem-w2-mx32gy1e",
-      "ownerToken": "kareem-w2-mx32gy1e",
-      "ticketId": "W2",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "task": "W2 EN/AR catalogs, formatting and bidi isolation",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/kareem_w2",
-      "parentReservationId": "atlas-continuation-mx323jv1",
-      "exclusiveWritePaths": [
-        "packages/i18n/",
-        "docs/delivery/handoffs/W2.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "medium",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-11-30T09:30:48.564Z",
-      "evidence": "P1 ready work; explicit CTO4 CX-4/CX-5 split recorded in both lane files before launch, disjoint from Rami W1."
     },
     {
       "id": "nabil-q2-mx32iid0",
@@ -142,6 +80,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T09:33:40.998Z",
       "evidence": "Independent read-only review required before integration; includes code and coordinator recovery policy. Counts toward engineering ceiling despite assurance department."
+    },
+    {
+      "id": "zain-r1-mx32vykl",
+      "ownerToken": "zain-r1-mx32vykl",
+      "ticketId": "R1",
+      "branch": "cx1/R1-dispatch-validation",
+      "employeeId": "platform",
+      "task": "R1 shared dispatch state and publication gate validator",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "tools/dispatch-checks/",
+        "docs/delivery/handoffs/R1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:41:16.101Z",
+      "evidence": "P0 prerequisite for reviewed F1 ownership recovery: fail-closed v1 state/epoch/quarantine validation and meaningful tests, no new service."
     }
   ],
   "releases": [
@@ -266,7 +226,84 @@
       "evidence": "P0 dependency repair for binding R3-A5; shared canonical digest blocks W1 and later checkout.",
       "releasedAt": "2026-11-30T09:33:40.998Z",
       "releaseReason": "Observed FINAL_ANSWER after local commit cd87312e42f16cac9ef733a4473f75396f59a7e6 and explicit clean surrender; source awaits independent remote QA.",
-      "releaseEvidence": "O1D local commit and handoff; no product acceptance."
+      "releaseEvidence": "O1D local commit and handoff; no product acceptance.",
+      "branch": "cx2/O1D-basket-digest"
+    },
+    {
+      "id": "rami-w1-mx328ro7",
+      "ownerToken": "rami-w1-mx328ro7",
+      "employeeId": "web",
+      "task": "W1 shared contracts and typed API client",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_w1",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:25:06.380Z",
+      "evidence": "P1 launch dependency, ready after integrated L0/O1. Critical shared purchase/recovery contracts require extra-high reasoning; no live provider or permission changes.",
+      "branch": "cx4/W1-contract",
+      "ticketId": "W1",
+      "releasedAt": "2026-11-30T09:41:16.101Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender; local commit b1c278173083c3057ff4be19989a13980150fa30",
+      "releaseEvidence": "W1 source completed and explicitly surrendered. Contracts33 plus API/contracts typechecks and real health probe passed against exact O1D overlay; no endpoint/device acceptance. Atlas owns API devDependency, lock integration and remote QA."
+    },
+    {
+      "id": "q1-mx32cn9w-qa",
+      "ownerToken": "q1-mx32cn9w-qa",
+      "ticketId": "Q1",
+      "employeeId": "qa",
+      "task": "Q1 executable acceptance expectations from the specification",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/lina_q1",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/expectations.md",
+        "docs/delivery/handoffs/Q1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:29:35.570Z",
+      "evidence": "P1 acceptance planning: prepare exact A01-A12 fixtures, steps, observed evidence requirements and blockers; no product cases passed.",
+      "branch": "cl1/Q1-acceptance-expectations",
+      "releasedAt": "2026-11-30T09:41:16.101Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender; local commit 79444c6181d904200b7aabab08acad046e540afd",
+      "releaseEvidence": "Q1 expectations completed and explicitly surrendered. All A01-A12 remain Pending; coverage, source PDF, arithmetic, thresholds, links and boundaries checked. Publication and independent review pending."
+    },
+    {
+      "id": "kareem-w2-mx32gy1e",
+      "ownerToken": "kareem-w2-mx32gy1e",
+      "ticketId": "W2",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "W2 EN/AR catalogs, formatting and bidi isolation",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/kareem_w2",
+      "parentReservationId": "atlas-continuation-mx323jv1",
+      "exclusiveWritePaths": [
+        "packages/i18n/",
+        "docs/delivery/handoffs/W2.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T09:30:48.564Z",
+      "evidence": "P1 ready work; explicit CTO4 CX-4/CX-5 split recorded in both lane files before launch, disjoint from Rami W1.",
+      "branch": "cx4/W2-i18n",
+      "releasedAt": "2026-11-30T09:41:16.101Z",
+      "releaseReason": "Observed FINAL_ANSWER and explicit clean surrender; local commit 8257eb8642205064155902c3ac57dbc471eb867b",
+      "releaseEvidence": "W2 source completed and explicitly surrendered:198 EN/AR keys,30 tests in default/Honolulu TZ, strict typecheck and whitespace passed. Arabic remains draft; locked integration and independent review pending."
     }
   ]
 }
