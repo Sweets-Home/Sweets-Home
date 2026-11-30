@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T17:05:01.456Z",
+  "updatedAt": "2026-11-30T17:05:43.527Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,6 +78,38 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T16:13:44.153Z",
       "evidence": "Same positively continuous native /root; prior completed/merged CTO7 docs scope explicitly surrendered. Fresh current mainb684d543 policies/exactadmin preflight shows zero othercoordinators, existing O4/W8-C1 source reservations and unknownlegacy held. This is one shared workflow and no executor/independentdispatcher restart. Self settings inherited/unavailable, never claimed applied. Scope records actual O1C/W1-O3 integration and separately scoped canonical CX4 fixture precursor while whole W8 remains O4-gated; no new product policy, money/grants/production or purchases. Parent closeout doesnot end child reservations; R1 preserves their originalparent/history. Lower7countedcap. Deterministic coordination branch positively created once from currentmain after winning shared reservation. Continuous native tool/store evidence proves same /root, no competing coordinator or new native executor."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto8-mx3gwnqh",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-11-30T17:05:43.527Z",
+      "id": "kareem-o4-fix2-mx3iried",
+      "ownerToken": "kareem-o4-fix2-mx3iried",
+      "ticketId": "O4",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "branch": "cx2/O4-checkout",
+      "task": "Second bounded O4 correction: end-to-end SQL wait budget and matched-currency order projection",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/006_orders.sql",
+        "apps/api/src/policy.ts",
+        "apps/api/src/modules/orders/",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/operations/checkout-recovery.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/sandbox/driver.ts",
+        "apps/api/test/checkout.test.ts",
+        "docs/delivery/handoffs/O4.md"
+      ],
+      "evidence": "P0/P1 concrete currentPGCI failure/financialdisplay integrity. Normal same-branch epoch3 after typed source and both reviewers own cleancloseout; no quarantine or unknownhold released. Currenthead490ab985/basea678; COMMENT6116752768/6116753688. First OPSfixfailed real4request>12.5s contention because lock_timeoutperacquisition; capfullinitialSQLstatement and classifycancelasretryable503 preserving rollback/permitrelease/idempotency/freshauthority. Firstcurrencyfixpartial: intent1975 butorderdetail2308labelUSDfromGBP333; filterorder.currencyinorderView and pairedrealPGintent+list/detail+currentclientchargeStatus regression. Retainall140/137PGincluding80blocker/correctedconsent/restart/claim/recoverycases, no weakenedfailuregate/nolongertimeout/skip/root/deps/kernel/fakeprovider/sharededits. Two-strikeexplicit: this issecondcorrection for these defects; if unsuccessfulstopwithrepro/attempts/cause, no thirdblindfix. Originalappliedsol/xhighinheritedthroughknownnative/runtimeunavailable. Same authorized20paths, no actualmoney/provider/grants/destruction/production/sweep/A-caseclaim. FreshPGCIandseparateexacthead/baseQA/riskrequired."
     }
   ],
   "releases": [
@@ -2619,12 +2651,12 @@
       "status": "released"
     },
     "O4": {
-      "epoch": 2,
-      "reservationId": "kareem-o4-fix-mx3i4c6e",
-      "ownerToken": "kareem-o4-fix-mx3i4c6e",
+      "epoch": 3,
+      "reservationId": "kareem-o4-fix2-mx3iried",
+      "ownerToken": "kareem-o4-fix2-mx3iried",
       "branch": "cx2/O4-checkout",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "W8-C1": {
       "epoch": 1,
