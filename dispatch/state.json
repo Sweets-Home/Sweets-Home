@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T18:06:21.127Z",
+  "updatedAt": "2026-11-30T18:07:29.528Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -114,7 +114,7 @@
       "employeeId": "web",
       "task": "Bounded W8 R4-A7: typed checkout attention inbox/actions and web per-maker recovery",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto9-mx3jiqwg",
       "exclusiveWritePaths": [
@@ -132,8 +132,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T18:06:21.127Z",
-      "evidence": "P0 launch recovery/data-integrity prerequisite within approved W8 R4-A7/P02Task1,Task7/8 and current canonical CX4 scope; Rami's own W1O4source surrendered and independentZainaccepted6117437500 before merge1c913d32. O4merged5e3489ac and O5merged08b2742f with actual currentmainPG16.4CI46479293118 success301API/7TODO. Real current PaymentReview schema strips actual O4 checkoutAttention; typed actions absent and OpsConsole only six futureFinance counts. Add compatible optional/default-empty checkoutAttention section+typedadmit/reject with stable caller-heldidempotency, meaningful realO4contract/browser proof and per-maker recovery/reopen/freshoffer review-originalcard; preserve all166existingcontracts, sevenfutureTODO and originalsevenrealcontractbodies, existingrole authority/currentperson-market clearing/R3R4claimcartbinding. ActualO4serverexamples authoritative; F7fullFinance/F3charge/actualprovider/device/A-case excluded. Schema/fixturechangelog mandatory; English+draftArabic only noapprovalclaim. Canonical Rami, no cross-lane writer; noAPIimplementation/migrations/serverhelpers/root/deps/mobile/otherhandoffs. Reviewers separate Linafunctional plus Zain/Nabil recovery/permission validation; required realPGCI/currentpairQA. Settings prior actually applied sol/xhigh inherited, runtime confirmation unavailable; includedonly/effective7 inclunknown, reviewroomkept. All-state actual repo/ref and branch checked absent before reservation."
+      "observedAt": "2026-11-30T18:07:29.528Z",
+      "evidence": "P0 launch recovery/data-integrity prerequisite within approved W8 R4-A7/P02Task1,Task7/8 and current canonical CX4 scope; Rami's own W1O4source surrendered and independentZainaccepted6117437500 before merge1c913d32. O4merged5e3489ac and O5merged08b2742f with actual currentmainPG16.4CI46479293118 success301API/7TODO. Real current PaymentReview schema strips actual O4 checkoutAttention; typed actions absent and OpsConsole only six futureFinance counts. Add compatible optional/default-empty checkoutAttention section+typedadmit/reject with stable caller-heldidempotency, meaningful realO4contract/browser proof and per-maker recovery/reopen/freshoffer review-originalcard; preserve all166existingcontracts, sevenfutureTODO and originalsevenrealcontractbodies, existingrole authority/currentperson-market clearing/R3R4claimcartbinding. ActualO4serverexamples authoritative; F7fullFinance/F3charge/actualprovider/device/A-case excluded. Schema/fixturechangelog mandatory; English+draftArabic only noapprovalclaim. Canonical Rami, no cross-lane writer; noAPIimplementation/migrations/serverhelpers/root/deps/mobile/otherhandoffs. Reviewers separate Linafunctional plus Zain/Nabil recovery/permission validation; required realPGCI/currentpairQA. Settings prior actually applied sol/xhigh inherited, runtime confirmation unavailable; includedonly/effective7 inclunknown, reviewroomkept. All-state actual repo/ref and branch checked absent before reservation. Branch positively created from08b after winning reservation. Canonical scope recorded in Atlas-owned CX4 lane. Isolated /workspace/scratch/bc43ddceb4a9/sweets-w8-c2 local provenance6a755cb46cd1c3762b7239e13d4c7d6f6f16d547 exactly matches290actualmain blobs/modes; only unchanged plansPDF omitted and publication mustpreserve remotePDF. Same-lock hardlinkdependencies/local@sahaliases, no purchases/newdependencies. Pending one followup of positively closed Rami native; do not edit until actualrunningbind."
     }
   ],
   "releases": [
