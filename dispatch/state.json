@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-11-30T10:38:14.624Z",
+  "updatedAt": "2026-11-30T10:38:35.133Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,8 +121,8 @@
       "employeeId": "web",
       "task": "W1 repair initial lost-reply processing receipt lookup",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_w1",
       "parentReservationId": "atlas-continuation-mx323jv1",
       "exclusiveWritePaths": [
         "packages/contracts/",
@@ -132,7 +132,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-11-30T10:38:09.763Z",
+      "observedAt": "2026-11-30T10:38:35.133Z",
       "evidence": "Independent prior semantic probes now pass; NEW initial lost POST→GET processing view without lookup settles unusable cached receipt. First bounded repair for this initial recovery path; retain two-strike rule and reject explicit malformed/unrelated paths. Existing same-branch owner positively completed/surrendered."
     }
   ],
