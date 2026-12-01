@@ -31,6 +31,10 @@ export function canHandoff(order: OrderRow): boolean {
   return order.status === 'confirmed' && hasPaidOrder(order);
 }
 
+export function requireDistinctCodeParties(customerId: string, makerPersonId: string): void {
+  if (customerId === makerPersonId) throw err.forbidden('handoff_requires_distinct_parties');
+}
+
 function hasPaidOrder(order: OrderRow): boolean {
   return order.paymentStatus === 'succeeded' && order.cancelRequestedAt === null;
 }
@@ -65,6 +69,8 @@ export async function authorizeHandoff(
     completedMethod = completed?.method ?? null;
   }
   if (!completedMethod && !canHandoff(order)) throw err.conflict('handoff_not_available', { status: order.status });
+  // Maker access above proves personId is the assigned maker's person, including on replays.
+  if (access === 'maker') requireDistinctCodeParties(order.customerId, personId);
   return { tx, order, personId, party, now: reviewedAt ?? deps.clock.now(), completedMethod };
 }
 

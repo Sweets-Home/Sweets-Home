@@ -1,9 +1,12 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Tx } from '../src/db/pool';
 import { codesMatch, handoffCodeFor, submissionFingerprint } from '../src/modules/handoff/code';
+import { authorizeHandoff } from '../src/modules/handoff/handoff';
 import { digest } from '../src/platform/idempotency';
 import { api, checkoutOne, getOrderAs, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../src/sandbox/seed';
+import type { AppDeps } from '../src/worker-deps';
 import { freshWorld } from './helpers/sandbox';
 
 const P = SANDBOX_IDS.people;
@@ -38,6 +41,20 @@ describe('pickup code primitives', () => {
     expect(submissionFingerprint(secret, orderB, '006544')).not.toBe(fingerprint);
     expect(submissionFingerprint(secret, orderA, '006545')).not.toBe(fingerprint);
     expect(submissionFingerprint('different-synthetic-secret', orderA, '006544')).not.toBe(fingerprint);
+  });
+
+  it('denies code authorization when the confirmed customer is the assigned maker person', async () => {
+    const now = new Date('2026-12-07T15:00:00.000Z');
+    const tx = { query: vi.fn()
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{
+        id: orderA, customerId: P.makerA, makerId: C.makers.a, marketId: M.pilot,
+        status: 'confirmed', paymentStatus: 'succeeded', cancelRequestedAt: null, responseDeadlineAt: now,
+      }] })
+      .mockResolvedValueOnce({ rows: [{ personId: P.makerA, id: C.makers.a, marketId: M.pilot }] }),
+    } as unknown as Tx;
+    const deps = { clock: { now: () => now } } as AppDeps;
+    await expect(authorizeHandoff(tx, deps, P.makerA, orderA, 'maker'))
+      .rejects.toMatchObject({ code: 'handoff_requires_distinct_parties', httpStatus: 403 });
   });
 });
 
@@ -227,6 +244,49 @@ describe('pickup handoff with PostgreSQL', () => {
     expect(await rows('SELECT actor_id, party FROM handoff_confirmations WHERE seller_order_id = $1', [id]))
       .toEqual([{ actor_id: P.makerA, party: 'customer' }]);
     expect(await rows('SELECT status FROM payables WHERE seller_order_id = $1', [id])).toEqual([{ status: 'pending' }]);
+  });
+
+  it('denies same-person code reads, submissions and replays while retaining independent Support review', async () => {
+    await setupPayment(world(), P.makerA);
+    const id = await placeConfirmedOrder(world(), P.makerA, brownies);
+    const invalidCode = '99999';
+    const replayKey = 'same-person-stored-rejection';
+    const fingerprint = submissionFingerprint(world().deps.config.HANDOFF_CODE_SECRET, id, invalidCode);
+    // Seed a harmless prior response so replay authorization can be tested without executing a proof submission.
+    await rows(`INSERT INTO commands (actor_id, verb, idempotency_key, body_digest, status_code, response, created_at)
+      VALUES ($1, 'handoff.code', $2, $3, 422, $4, $5)`, [P.makerA, replayKey, digest({ orderId: id, body: fingerprint }),
+      JSON.stringify({ error: { code: 'invalid_code', messageKey: 'errors.invalid_code', remainingAttempts: 4 } }), world().clock.now()]);
+
+    const effects = () => Promise.all([
+      rows('SELECT status, version, completed_at, terminal_at FROM seller_orders WHERE id = $1', [id]),
+      rows('SELECT * FROM payables WHERE seller_order_id = $1', [id]),
+      rows('SELECT * FROM handoff_code_attempts WHERE seller_order_id = $1', [id]),
+      rows('SELECT * FROM handoff_confirmations WHERE seller_order_id = $1 ORDER BY party', [id]),
+      rows('SELECT * FROM handoff_review_requests WHERE seller_order_id = $1', [id]),
+      rows('SELECT * FROM handoffs WHERE seller_order_id = $1', [id]),
+      rows('SELECT * FROM audit_events WHERE subject_id = $1 ORDER BY id', [id]),
+      rows('SELECT * FROM outbox WHERE aggregate_id = $1 ORDER BY id', [id]),
+      rows('SELECT * FROM notifications WHERE event_key = $1 ORDER BY recipient_id', [`order.completed:${id}`]),
+      rows(`SELECT * FROM commands WHERE actor_id = $1 AND verb = 'handoff.code' ORDER BY idempotency_key`, [P.makerA]),
+    ]);
+    const before = await effects();
+    expect(before[0]).toMatchObject([{ status: 'confirmed', completed_at: null, terminal_at: null }]);
+    expect(before[1]).toMatchObject([{ status: 'pending', earned_at: null, eligible_at: null }]);
+    const denied = { status: 403, body: { error: { code: 'handoff_requires_distinct_parties' } } };
+    expect(await getCode(id, P.makerA)).toMatchObject(denied);
+    expect(await submit(id, invalidCode, P.makerA)).toMatchObject(denied);
+    expect(await submit(id, invalidCode, P.makerA, replayKey)).toMatchObject(denied);
+    expect(await effects()).toEqual(before);
+
+    const note = 'Support reviewed independent pickup evidence';
+    expect(await requestReview(id, P.makerA)).toMatchObject({ body: { status: 'review_requested' } });
+    expect(await review(id, P.support, undefined, note)).toMatchObject({ status: 200, body: { method: 'support_review' } });
+    expect(await rows('SELECT method, actor_id, evidence_note FROM handoffs WHERE seller_order_id = $1', [id]))
+      .toEqual([{ method: 'support_review', actor_id: P.support, evidence_note: note }]);
+    const afterReview = await effects();
+    expect(afterReview[1]).toMatchObject([{ status: 'earned' }]);
+    expect(await submit(id, invalidCode, P.makerA, replayKey)).toMatchObject(denied);
+    expect(await effects()).toEqual(afterReview);
   });
 
   it('serializes a code and the final confirmation with a review pending', async () => {

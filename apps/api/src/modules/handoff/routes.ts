@@ -7,12 +7,12 @@ import { runIdempotent, type CommandResult } from '../../platform/idempotency';
 import type { RouteModule } from '../../routes';
 import type { AppDeps } from '../../worker-deps';
 import { loadActor } from '../identity/actor';
-import { getOrder } from '../orders/repo';
+import { getOrder, makerPersonId } from '../orders/repo';
 import { uuid } from '../orders/validation';
 import { handoffCodeFor, submissionFingerprint } from './code';
 import {
-  authorizeHandoff, canHandoff, completeHandoffByReview, confirmHandoff, requestHandoffReview, submitHandoffCode,
-  type AuthorizedHandoff, type HandoffAccess,
+  authorizeHandoff, canHandoff, completeHandoffByReview, confirmHandoff, requestHandoffReview, requireDistinctCodeParties,
+  submitHandoffCode, type AuthorizedHandoff, type HandoffAccess,
 } from './handoff';
 
 const orderParams = z.strictObject({ orderId: uuid });
@@ -55,6 +55,7 @@ export const handoffRoutes: RouteModule = (app, deps) => {
     const order = await getOrder(tx, uuid.parse(params.orderId));
     if (order.customerId !== actor.personId) throw err.notFound('order_not_found');
     if (!canHandoff(order)) throw err.conflict('code_not_available', { status: order.status });
+    requireDistinctCodeParties(order.customerId, await makerPersonId(tx, order.makerId));
     return { code: handoffCodeFor(secret, order.id) };
   }));
 
