@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T02:43:54.598Z",
+  "updatedAt": "2026-12-01T02:44:59.123Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -147,14 +147,14 @@
       "requestedReasoning": "xhigh",
       "repository": "Sweets-Home/Sweets-Home",
       "ownerToken": "zain-rec1-code-mx43exgi",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_rec1_code",
       "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
       "requestedModel": "gpt-6.2-sol",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T02:43:47.298Z",
-      "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension."
+      "observedAt": "2026-12-01T02:44:59.123Z",
+      "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension. Supported collaboration.spawn_agent invoked exactly once with fork none/gpt-6.2-sol/xhigh and returned /root/zain_rec1_code; real worker launch observed, exact runtime-confirmed model/effort unavailable."
     },
     {
       "id": "nabil-rec1-audit-mx43exgi",
@@ -166,14 +166,14 @@
       "requestedReasoning": "xhigh",
       "repository": "Sweets-Home/Sweets-Home",
       "ownerToken": "nabil-rec1-audit-mx43exgi",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_rec1_audit",
       "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
       "requestedModel": "gpt-6.2-sol",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T02:43:47.298Z",
-      "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension."
+      "observedAt": "2026-12-01T02:44:59.123Z",
+      "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension. Supported collaboration.spawn_agent invoked exactly once with fork none/gpt-6.2-sol/xhigh and returned /root/nabil_rec1_audit; real worker launch observed, exact runtime-confirmed model/effort unavailable."
     }
   ],
   "releases": [
