@@ -1,5 +1,9 @@
 # Merge queue
 
+## CTO12 active checkpoint
+
+F3 PR47 approved by actual named human Abdulrahman in trusted originating ChatGPT, same960ac0c6/basefbda accepted pair/CI, expected-head merged019f894b. Approvalcomment7316943333. F4/O6 source preparation is next under exclusive scopes, followed by fresh CI/independent QA and their actual Rule6 decisions. Old unknown holds remain; this section is not live session evidence. Earlier snapshots below are historical.
+
 ## CTO11 confirmed REC1 launch checkpoint (frozen at c2c9f7)
 
 At main `a4722f851634cce0dd34cb0166dee8bb27c0c575`, REC1 policy PR44 and validator PR45 are integrated after the founder explicitly approved the one-time restart. Current-base independent reviews `6124856619` / `6124894515`, 40 retained validator tests and 40 independent state/lease probes passed, along with fresh required PostgreSQL CI. Operational QA `7300342978` accepted the exact standalone fence.
