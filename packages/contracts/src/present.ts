@@ -47,8 +47,18 @@ export function presentOrder(order: Order, viewer: 'customer' | 'maker'): OrderP
         : p('order.title.confirmed_maker', 'order.detail.enter_code', 'action');
     case 'completed':
       return p('order.title.completed', 'order.detail.completed', 'success');
-    case 'canceled':
+    case 'canceled': {
+      const charge = chargeStatus(order);
+      if (charge.key === 'charge.refunded') return p('order.title.canceled', 'order.detail.cancel_refunded', 'problem');
+      if (charge.key === 'charge.charged') {
+        const hasOutstandingReturn = order.cancellationRequested || order.payment.refunds.some(({ status }) => status !== 'settled');
+        if (hasOutstandingReturn && (charge.amountMinor ?? 0) > 0) {
+          return p('order.title.cancel_requested', 'order.detail.cancel_refund_pending', 'waiting');
+        }
+        return p('order.title.canceled', 'order.detail.cancel_payment_captured', 'problem');
+      }
       return p('order.title.canceled', `order.cancel_reason.${order.cancelReason ?? 'unknown'}`, 'problem');
+    }
     case 'declined':
       return p('order.title.declined', 'order.detail.declined', 'problem');
     case 'expired':
