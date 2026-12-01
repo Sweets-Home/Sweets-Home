@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T05:06:31.009Z",
+  "updatedAt": "2026-12-01T05:15:06.002Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -183,16 +183,16 @@
       "employeeId": "orders",
       "task": "Independent exact published C3 first-correction functional acceptance: four original local UI regressions, retained consent/identity/basket/state and new owned HTTP/PostgreSQL CI; no source edits",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_c3_qa",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T05:06:25.984Z",
-      "evidence": "Current actualPR48 C3head2ebad101/basecf581df firstrepair sourcecc240ea6; PR47 F3headd3573c69/basecf581df alreadyCIpassedandscopedNabilrepairQAaccepted. Need separatefunctional/boundary and originalF3orders/refundruleacceptance before concretehumanapprovalrequest. Priorwritersandreviewerspositivelyclosed, no duplicateowner. GitHubmetadatareadsallowed, no source/state/GitHubmutation, appnetwork/provider exercises/credentials/realdata/grants/production/sweep/purchases; no arbitrarycodeexploit testing. Included-only/effective7/3oldunknownslots retained."
+      "observedAt": "2026-12-01T05:15:06.002Z",
+      "evidence": "Current actualPR48 C3head2ebad101/basecf581df firstrepair sourcecc240ea6; PR47 F3headd3573c69/basecf581df alreadyCIpassedandscopedNabilrepairQAaccepted. Need separatefunctional/boundary and originalF3orders/refundruleacceptance before concretehumanapprovalrequest. Priorwritersandreviewerspositivelyclosed, no duplicateowner. GitHubmetadatareadsallowed, no source/state/GitHubmutation, appnetwork/provider exercises/credentials/realdata/grants/production/sweep/purchases; no arbitrarycodeexploit testing. Included-only/effective7/3oldunknownslots retained. Actualnative /root/omar_c3_qa triggeredonce; requestedsol/xhigh inheritedfrompositivelyknownpriorlaunch, runtimeconfirmationunavailable."
     },
     {
       "id": "nabil-c3-boundary-mx48idds",
@@ -202,16 +202,16 @@
       "employeeId": "security",
       "task": "Independent read-only C3 static application boundary review on exact PR48: local opt-in origins, current actor/persona and private state separation, production disablement and ordinary unit evidence; no app network exercises",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f3_repair_qa",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T05:06:25.984Z",
-      "evidence": "Current actualPR48 C3head2ebad101/basecf581df firstrepair sourcecc240ea6; PR47 F3headd3573c69/basecf581df alreadyCIpassedandscopedNabilrepairQAaccepted. Need separatefunctional/boundary and originalF3orders/refundruleacceptance before concretehumanapprovalrequest. Priorwritersandreviewerspositivelyclosed, no duplicateowner. GitHubmetadatareadsallowed, no source/state/GitHubmutation, appnetwork/provider exercises/credentials/realdata/grants/production/sweep/purchases; no arbitrarycodeexploit testing. Included-only/effective7/3oldunknownslots retained."
+      "observedAt": "2026-12-01T05:15:06.002Z",
+      "evidence": "Current actualPR48 C3head2ebad101/basecf581df firstrepair sourcecc240ea6; PR47 F3headd3573c69/basecf581df alreadyCIpassedandscopedNabilrepairQAaccepted. Need separatefunctional/boundary and originalF3orders/refundruleacceptance before concretehumanapprovalrequest. Priorwritersandreviewerspositivelyclosed, no duplicateowner. GitHubmetadatareadsallowed, no source/state/GitHubmutation, appnetwork/provider exercises/credentials/realdata/grants/production/sweep/purchases; no arbitrarycodeexploit testing. Included-only/effective7/3oldunknownslots retained. Actualnative /root/nabil_f3_repair_qa triggeredonce; requestedsol/xhigh inheritedfrompositivelyknownpriorlaunch, runtimeconfirmationunavailable."
     },
     {
       "id": "kareem-f3-orders-mx48idds",
@@ -221,16 +221,16 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent current integrated F3 ordering and refund allocator/resend technical review with PR47 runtime repair: transaction ordering, same-capture currency ownership, single reservation and idempotent accounting; no provider activity",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/kareem_f3_order_review",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T05:06:25.984Z",
-      "evidence": "Current actualPR48 C3head2ebad101/basecf581df firstrepair sourcecc240ea6; PR47 F3headd3573c69/basecf581df alreadyCIpassedandscopedNabilrepairQAaccepted. Need separatefunctional/boundary and originalF3orders/refundruleacceptance before concretehumanapprovalrequest. Priorwritersandreviewerspositivelyclosed, no duplicateowner. GitHubmetadatareadsallowed, no source/state/GitHubmutation, appnetwork/provider exercises/credentials/realdata/grants/production/sweep/purchases; no arbitrarycodeexploit testing. Included-only/effective7/3oldunknownslots retained."
+      "observedAt": "2026-12-01T05:15:06.002Z",
+      "evidence": "Current actualPR48 C3head2ebad101/basecf581df firstrepair sourcecc240ea6; PR47 F3headd3573c69/basecf581df alreadyCIpassedandscopedNabilrepairQAaccepted. Need separatefunctional/boundary and originalF3orders/refundruleacceptance before concretehumanapprovalrequest. Priorwritersandreviewerspositivelyclosed, no duplicateowner. GitHubmetadatareadsallowed, no source/state/GitHubmutation, appnetwork/provider exercises/credentials/realdata/grants/production/sweep/purchases; no arbitrarycodeexploit testing. Included-only/effective7/3oldunknownslots retained. Actualnative /root/kareem_f3_order_review triggeredonce; requestedsol/xhigh explicitlyappliedviafreshspawn, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
