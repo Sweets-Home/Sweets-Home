@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T17:43:25.560Z",
+  "updatedAt": "2026-12-01T17:50:57.089Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,42 +132,6 @@
         "revokedAt": "2026-12-01T04:01:54.860Z",
         "ticketEpoch": 1
       }
-    },
-    {
-      "id": "atlas-cto12-f3-mx4vvwrn",
-      "ownerToken": "atlas-cto12-f3-mx4vvwrn",
-      "ticketId": "CTO12",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/CTO12-approved-f3-continuation",
-      "employeeId": "lead",
-      "task": "Record authenticated F3 PR47 approval, validate and integrate accepted revision, then coordinate newly eligible finite-plan tasks with independent QA within included allowance",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/board.md",
-        "docs/delivery/merge-queue.md",
-        "docs/delivery/handoffs/CTO12.md",
-        "docs/delivery/agents/CX-1-lead-platform.md",
-        "docs/delivery/agents/CX-2-orders.md",
-        "docs/delivery/agents/CX-3-payments-finance.md",
-        "docs/delivery/agents/CX-4-web-contract.md",
-        "docs/delivery/agents/CX-5-platform-runtime.md",
-        "docs/delivery/agents/CL-1-mobile-qa.md",
-        "docs/decision-log.md",
-        "package.json",
-        "package-lock.json",
-        "tsconfig.base.json",
-        "apps/api/package.json",
-        ".github/workflows/ci.yml"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:01:48.864Z",
-      "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
     }
   ],
   "releases": [
@@ -4587,6 +4551,46 @@
       "releasedAt": "2026-12-01T17:43:25.560Z",
       "releaseReason": "Observed actual Kareem FINAL_ANSWER independent exact-pair CTO12 technical ACCEPT and explicit own read-only surrender.",
       "releaseEvidence": "PR55head3e3c5037652393a3cfb0dd4fd7b309f4a0aad35f/base19a2c0b78378ee0dc3b7dfbcb5723e910e7ca612. Sevenauthorizeddocs/366otherleaves+PDF/workflow/locks/applicationpreserved; history/delegation/financialgates/currentR1 and3unknownholdschecked. BothactualPG16CI46704794157/job142847836516+46704778194/job142847774154 success399API5TODO/retaineddispatch/type/build/overlap. HumanF4/O6/F5/device/provider/A-cases remain held; no new runtime demonstrations."
+    },
+    {
+      "id": "atlas-cto12-f3-mx4vvwrn",
+      "ownerToken": "atlas-cto12-f3-mx4vvwrn",
+      "ticketId": "CTO12",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/CTO12-approved-f3-continuation",
+      "employeeId": "lead",
+      "task": "Record authenticated F3 PR47 approval, validate and integrate accepted revision, then coordinate newly eligible finite-plan tasks with independent QA within included allowance",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/handoffs/CTO12.md",
+        "docs/delivery/agents/CX-1-lead-platform.md",
+        "docs/delivery/agents/CX-2-orders.md",
+        "docs/delivery/agents/CX-3-payments-finance.md",
+        "docs/delivery/agents/CX-4-web-contract.md",
+        "docs/delivery/agents/CX-5-platform-runtime.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md",
+        "docs/decision-log.md",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.base.json",
+        "apps/api/package.json",
+        ".github/workflows/ci.yml"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:01:48.864Z",
+      "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T17:50:57.089Z",
+      "releaseReason": "Explicit clean OWN coordinator surrender after all authorized current safe work, observed independent child closeouts, current main success, persistent handoff and office/automation completion. No further engineering actions under this token.",
+      "releaseEvidence": "Currentmain0108dd9130f3218797126924a13051a63a752fac/tree936b39a5b5767c2314b46e277a0b29c069848d54 equals acceptedPR55; independentKareem6136701666 and bothPGCI46704794157/46704778194 success399API5TODO/fullgates; actualpostmerge46706564416/job142854225090 SUCCESS. F3humanapproval7316943333 correctlyintegrated47, routine49/53/54 integrated with independentQA/acceptedtrees; external50/51/52preserved and original52gapclosed54. Allchildsource/review owners individually observed/surrendered; officeowncompletionseq2confirmed. Existingevent+hourlyprompts refreshed only, subscriptionfields/schedules/enabledunchanged. DistinctF4/O6humanapprovals unverified; dedupowneremails1a23289b86ac0d8b/1a23296ce7654e70 notapproval; F5authenticfounderproof/fulladapter/device/M2M3/fullW6/A01-A12remainheld. Threeoldunknownexecutions remainfullycounted withunchangedrevocations/quarantine/history. Next actualgateresolution requiresfreshlivepreflight/newdistinctnormalcoordinator, neverreviveCTO12/oldroot identity. Includedonly/noquotaresetguess/purchases/providerkeys/prod/sweep."
     }
   ],
   "ticketOwners": {
