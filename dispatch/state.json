@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:28:45.130Z",
+  "updatedAt": "2026-12-01T16:31:28.402Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,25 +168,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
-    },
-    {
-      "id": "lina-f4p0qa-mx4wpgif",
-      "ownerToken": "lina-f4p0qa-mx4wpgif",
-      "ticketId": "Q2-F4-P0",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent exact PR49 head8c19f02f/base019f894b review of legal abandoned state, migration preservation, auth/terminal replay and required actual PGCI; no source edits",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_f4p0_qa",
-      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:24:31.888Z",
-      "evidence": "Actual Zainfinal+typedsource surrender85ce6736 frees QAroom. IndependentLina didnotauthor any4sourceblobs. PR49 actualhead8c19f02f5a203fb3a5aec57c076f20b6ac8819db/base019f894b; PGCIpending. No source/GitHub/state/office/children mutations; currentruntime7including3unknownholds/includedonly. Actual native once-only spawn returned /root/lina_f4p0_qa, sol/xhigh applied; confirmationunavailable."
     }
   ],
   "releases": [
@@ -4215,6 +4196,29 @@
         "observedAt": "2026-12-01T16:28:45.130Z",
         "branch": "cx3/F4-payment-recovery"
       }
+    },
+    {
+      "id": "lina-f4p0qa-mx4wpgif",
+      "ownerToken": "lina-f4p0qa-mx4wpgif",
+      "ticketId": "Q2-F4-P0",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent exact PR49 head8c19f02f/base019f894b review of legal abandoned state, migration preservation, auth/terminal replay and required actual PGCI; no source edits",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_f4p0_qa",
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:24:31.888Z",
+      "evidence": "Actual Zainfinal+typedsource surrender85ce6736 frees QAroom. IndependentLina didnotauthor any4sourceblobs. PR49 actualhead8c19f02f5a203fb3a5aec57c076f20b6ac8819db/base019f894b; PGCIpending. No source/GitHub/state/office/children mutations; currentruntime7including3unknownholds/includedonly. Actual native once-only spawn returned /root/lina_f4p0_qa, sol/xhigh applied; confirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T16:31:28.402Z",
+      "releaseReason": "Observed actual independent Lina FINAL_ANSWER with exact PR49 technical ACCEPT and explicit own review surrender.",
+      "releaseEvidence": "Actualhead8c19f02f5a203fb3a5aec57c076f20b6ac8819db/base019f894b;4exactblobs/allotherentries+PDFpreserved, independent3TSred/APIgreen/foundation15/kernel6/transactionmock; actualPG16CI46690458049/job142796092847+46690440126/job142796029285 success5newDB350API6TODO/full+overlap. Routinelegalstatecapability, no Rule6money/grant/destruction/prod effect. NoAcasepass."
     }
   ],
   "ticketOwners": {
