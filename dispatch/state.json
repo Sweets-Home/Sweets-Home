@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:56:46.819Z",
+  "updatedAt": "2026-12-01T04:57:58.750Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -232,16 +232,16 @@
       "employeeId": "qa",
       "task": "Independent current integrated W1-F2 maker-statement contract test acceptance: exact two-source-file PR43 and actual owned PostgreSQL CI, schema/auth/privacy scope; no implementation/source change or product acceptance",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto11_docs",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:56:41.558Z",
-      "evidence": "Existing ready unaccepted statementgate fromfinitequeue; sourceKareem completed/PR43externallymerged37d9182, separatecurrentacceptancestillmissing. PriorLinaREC1/docs scopes positivelyclosed. Reviewactualcurrentmaincf581df/retainedsourcee110f271, existingrealPGCI and scope. No state/GitHub/source/appnetwork/provider/grant/production/sweep/purchase; GitHubreadmetadataallowed. Includedonly/effective7/3oldunknownholds."
+      "observedAt": "2026-12-01T04:57:58.750Z",
+      "evidence": "Existing ready unaccepted statementgate fromfinitequeue; sourceKareem completed/PR43externallymerged37d9182, separatecurrentacceptancestillmissing. PriorLinaREC1/docs scopes positivelyclosed. Reviewactualcurrentmaincf581df/retainedsourcee110f271, existingrealPGCI and scope. No state/GitHub/source/appnetwork/provider/grant/production/sweep/purchase; GitHubreadmetadataallowed. Includedonly/effective7/3oldunknownholds. Actual followup on positivelyknown idle/root/lina_cto11_docs aftercleanpriorcloseout; requestedoriginalsol/xhigh inherited, confirmationunavailable."
     }
   ],
   "releases": [
