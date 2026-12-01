@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T02:43:15.042Z",
+  "updatedAt": "2026-12-01T02:43:47.298Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -131,6 +131,49 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T02:43:15.042Z",
       "evidence": "Direct founder request in authenticated ChatGPT: why they stopped working, make all of them work now, if u need anything from my side let me know. Existing CTO10 reservation remains held; this is a scoped recovery policy editor, not a second delivery coordinator. Exact main fa47 and state c0db preflight read; native tree contains this /root only, not proof old sessions terminated. Included-only/effective7/all holds/independent QA/special human gates retained. Proposed separate reviewed extension before any takeover. Deterministic REC1 branch created from verified current main after winning admission; bind same foreground native root once. Existing native /root observed in collaboration.list_agents; current role limited to recovery. No general coordinator authority asserted."
+    },
+    {
+      "id": "zain-rec1-code-mx43exgi",
+      "ticketId": "REC1-CODE",
+      "branch": "cx1/REC1-code-authority-recovery",
+      "employeeId": "platform",
+      "role": "implementer",
+      "task": "Implement narrowly reviewed authority-revocation validation for dispatch recovery, preserving unknown capacity/history",
+      "exclusiveWritePaths": [
+        "tools/dispatch-checks/dispatch_state.py",
+        "tools/dispatch-checks/test_dispatch_state.py",
+        "docs/delivery/handoffs/REC1-CODE.md"
+      ],
+      "requestedReasoning": "xhigh",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ownerToken": "zain-rec1-code-mx43exgi",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
+      "requestedModel": "gpt-6.2-sol",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T02:43:47.298Z",
+      "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension."
+    },
+    {
+      "id": "nabil-rec1-audit-mx43exgi",
+      "ticketId": "Q2-REC1-record",
+      "employeeId": "security",
+      "role": "reviewer",
+      "task": "Independently audit concrete CTO10/Rami recovery record, branches, scope, effects and founder authority; no source edits",
+      "exclusiveWritePaths": [],
+      "requestedReasoning": "xhigh",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ownerToken": "nabil-rec1-audit-mx43exgi",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
+      "requestedModel": "gpt-6.2-sol",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T02:43:47.298Z",
+      "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension."
     }
   ],
   "releases": [
@@ -3659,6 +3702,14 @@
       "ownerToken": "rami-w8c3-mx3nm2i0",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "cx4/W8-C3-real-sandbox-api",
+      "status": "active"
+    },
+    "REC1-CODE": {
+      "epoch": 1,
+      "reservationId": "zain-rec1-code-mx43exgi",
+      "ownerToken": "zain-rec1-code-mx43exgi",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx1/REC1-code-authority-recovery",
       "status": "active"
     }
   },
