@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:06:18.500Z",
+  "updatedAt": "2026-12-01T04:06:24.241Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -183,7 +183,7 @@
       "employeeId": "web",
       "task": "P1 real sandbox web/API binding on a distinct REC1 epoch2 branch; opt-in local fake/test API, actual market/persona/card identity, isolated durable state and meaningful real HTTP/PG wire proof; preserve current security/consent barriers",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [
@@ -213,7 +213,7 @@
       "employeeId": "platform",
       "task": "P0 independent current integrated F3 runtime/order lifecycle QA: refund allocation/replay/concurrency/original charge/refund identity, cancellation conservation and retained PostgreSQL proofs; no source mutations or financial acceptance",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
@@ -232,7 +232,7 @@
       "employeeId": "security",
       "task": "P0 independent current integrated F3 payment security QA: authentic event/original operation identity, access/scope, duplicate/replay/refund binding and safe synthetic provider boundaries; no source mutations or human approval inference",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
