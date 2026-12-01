@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T17:35:11.387Z",
+  "updatedAt": "2026-12-01T17:36:05.850Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,16 +177,16 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent exact revision CTO12 delivery-documentation and financial/admission gate review; no source writes or app-network probes",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/kareem_o6_qa",
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T17:35:11.387Z",
-      "evidence": "Kareem prior postmergeO6 review positivelysurrendered. Real sevenfile coordinationPR55 head3e3c5037652393a3cfb0dd4fd7b309f4a0aad35f/base19a2c0b78378ee0dc3b7dfbcb5723e910e7ca612. Financial approval/source-acceptance distinction, immutable unknownholds/scope evidence and no premature downstream readiness need qualified careful review; originalsol/xhigh inherited not a fresh override, confirmationunavailable. No implementation/app-network demonstration or author acceptance. One normal followup of known completed/surrendered native next; wait for running bind."
+      "observedAt": "2026-12-01T17:36:05.850Z",
+      "evidence": "Kareem prior postmergeO6 review positivelysurrendered. Real sevenfile coordinationPR55 head3e3c5037652393a3cfb0dd4fd7b309f4a0aad35f/base19a2c0b78378ee0dc3b7dfbcb5723e910e7ca612. Financial approval/source-acceptance distinction, immutable unknownholds/scope evidence and no premature downstream readiness need qualified careful review; originalsol/xhigh inherited not a fresh override, confirmationunavailable. No implementation/app-network demonstration or author acceptance. One normal followup of known completed/surrendered native next; wait for running bind. Actual once-only followup reached known Kareem native and positively confirmed waiting for this RUNNING bind. Original gpt-6.2-sol/xhigh inherited, confirmationunavailable."
     }
   ],
   "releases": [
