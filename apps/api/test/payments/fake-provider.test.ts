@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import type { Config } from '../../src/config';
 import { FakePaymentProvider } from '../../src/modules/payments/fake-provider';
 import {
   InvalidSignatureError,
@@ -8,6 +9,7 @@ import {
   type ChargeRequest,
   type PaymentProvider,
 } from '../../src/modules/payments/provider';
+import { createPaymentProvider } from '../../src/platform/payment-factory';
 
 const request = (operationKey: string, paymentMethodRef = 'pm_fake_visa'): ChargeRequest => ({
   operationKey,
@@ -25,6 +27,41 @@ const range = {
 const noon = new Date('2026-12-07T12:00:00.000Z');
 
 describe('FakePaymentProvider charges and setup', () => {
+  it('allocates distinct charge and refund object IDs in fresh runtime provider instances', async () => {
+    const config: Config = {
+      APP_ENV: 'test', DATABASE_URL: 'synthetic', DEV_TOKEN_SECRET: 'synthetic-test-only-token-secret',
+      HANDOFF_CODE_SECRET: 'synthetic-handoff', PAYMENT_PROVIDER: 'fake', BUILD_ID: 'fake-identity-unit', CORS_ORIGINS: '',
+    };
+    const clock = { now: () => noon };
+    const first = await createPaymentProvider(config, clock);
+    const firstRequest = request('pay:first:1');
+    const firstCharge = await first.createCharge(firstRequest);
+    const firstRefundRequest = { remedyKey: 'refund:first', chargeObjectId: firstCharge.objectId, amountMinor: 400 };
+    const firstRefund = await first.createRefund(firstRefundRequest);
+
+    const second = await createPaymentProvider(config, clock);
+    const secondRequest = request('pay:second:1');
+    const secondCharge = await second.createCharge(secondRequest);
+    const secondRefundRequest = { remedyKey: 'refund:second', chargeObjectId: secondCharge.objectId, amountMinor: 400 };
+    const secondRefund = await second.createRefund(secondRefundRequest);
+
+    expect(second).toMatchObject({ name: first.name, account: first.account, environment: first.environment });
+    expect.soft(secondCharge.objectId).not.toBe(firstCharge.objectId);
+    expect.soft(secondRefund.objectId).not.toBe(firstRefund.objectId);
+    await expect(second.replayCreate(secondRequest, secondRequest.operationKey)).resolves.toEqual(secondCharge);
+    await expect(second.createRefund(secondRefundRequest)).resolves.toEqual(secondRefund);
+  });
+
+  it('reproduces charge and refund object IDs when an isolated fixture names its namespace', async () => {
+    const fixture = async () => {
+      const fake = new FakePaymentProvider({ objectIdNamespace: 'repeatable', now: () => noon });
+      const charge = await fake.createCharge(request('pay:fixture:1'));
+      const refund = await fake.createRefund({ remedyKey: 'refund:fixture', chargeObjectId: charge.objectId, amountMinor: 400 });
+      return [charge.objectId, refund.objectId];
+    };
+    expect(await fixture()).toEqual(await fixture());
+  });
+
   it('returns the same charge for concurrent sends with the same operation key', async () => {
     const fake = new FakePaymentProvider();
     const req = request('pay:o1:1');
@@ -266,7 +303,8 @@ describe('refund recovery and identity', () => {
   });
 
   it('keeps two equal refunds on the same charge apart by scoped object and operation identity', async () => {
-    const fake = new FakePaymentProvider({ account: 'acct_fixture' });
+    const objectIdNamespace = 'scoped-refund-fixture';
+    const fake = new FakePaymentProvider({ account: 'acct_fixture', objectIdNamespace });
     const charge = await fake.createCharge(request('pay:o5:1'));
     const req = { chargeObjectId: charge.objectId, currency: 'USD', amountMinor: 1000 };
     const first = await fake.createRefund({ ...req, remedyKey: 'remedy-1', refundAttemptId: 'attempt-1', operationKey: 'send-1' });
@@ -277,7 +315,7 @@ describe('refund recovery and identity', () => {
       provider: 'fake', account: 'acct_fixture', environment: 'test',
     });
     expect(await fake.retrieveRefund(second.objectId)).toEqual(second);
-    const other = new FakePaymentProvider({ account: 'acct_other' });
+    const other = new FakePaymentProvider({ account: 'acct_other', objectIdNamespace });
     await expect(other.retrieveRefund(first.objectId)).rejects.toThrow(/unknown refund/);
     const otherCharge = await other.createCharge(request('pay:other:1'));
     const otherRefund = await other.createRefund({

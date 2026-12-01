@@ -9,9 +9,10 @@ import type { AttemptRow } from './attempts';
 import type { ChargeSnapshot } from './provider';
 
 export async function onDefiniteFailure(
-  tx: Tx, _deps: { clock: Clock }, order: OrderRow, attempt: AttemptRow, snapshot: ChargeSnapshot, now: Date,
+  tx: Tx, _deps: { clock: Clock }, order: OrderRow, attempt: AttemptRow,
+  failure: Pick<ChargeSnapshot, 'status' | 'failureCode'>, now: Date,
 ): Promise<string> {
-  const failureCode = snapshot.status === 'canceled' ? 'payment_canceled' : snapshot.failureCode ?? 'payment_failed';
+  const failureCode = failure.status === 'canceled' ? 'payment_canceled' : failure.failureCode ?? 'payment_failed';
   await tx.query(
     "UPDATE payment_attempts SET status = 'definite_failure', failure_code = $2, resolved_at = $3, updated_at = $3 WHERE id = $1",
     [attempt.id, failureCode, now],
@@ -19,7 +20,7 @@ export async function onDefiniteFailure(
   let status = order.status;
   if (order.status === 'accepted' && order.paymentOperationId === attempt.operationId) {
     const failed = await updateOrder(tx, order.id, { payment_status: 'definite_failure' });
-    if (order.cancelRequestedAt || snapshot.status === 'canceled') {
+    if (order.cancelRequestedAt || failure.status === 'canceled') {
       await releaseAndClose({ tx, now }, failed, {
         status: 'canceled', reason: order.cancelRequestedAt ? 'customer_free_cancel' : failureCode, actorId: null,
       });

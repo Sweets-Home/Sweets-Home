@@ -207,6 +207,16 @@ async function recover(provider: PaymentProvider, attempt: AttemptRow, mode: Ret
   }
 }
 
+async function applyNotDispatched(tx: Tx, deps: AppDeps, attempt: AttemptRow): Promise<string> {
+  const order = await lockOrder(tx, attempt.sellerOrderId);
+  const current = await getAttempt(tx, attempt.id, true);
+  if (terminalAttempt(current) || current.providerObjectId || current.status === 'action_required') return 'duplicate';
+  if (order.status === 'accepted' && order.paymentOperationId === current.operationId && order.cancelRequestedAt) {
+    await lockCaptureHold(tx, order.id);
+  }
+  return onDefiniteFailure(tx, deps, order, current, { status: 'failed', failureCode: 'payment_not_dispatched' }, deps.clock.now());
+}
+
 /** Local effects use the current lease transaction. The provider call never holds those locks. */
 export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?: JobLease): Promise<string> {
   const local = <T>(work: (tx: Tx) => Promise<T>): Promise<T> => lease ? lease.withLease(work) : withTx(deps.pool, work);
@@ -214,16 +224,16 @@ export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?:
   if (!decision) return 'suppressed';
   const { attempt } = decision;
   const provider = deps.payments;
-  let snapshot: ChargeSnapshot | null;
+  let snapshot: ChargeSnapshot | null = null;
   await lease?.assertLease();
+  const scoped = providerMatches(attempt, provider);
+  const mode = chargeRecoveryMode(attempt, provider.createReplayWindowMs, deps.clock.now());
+  const firstCreate = scoped && decision.first && mode === 'replay';
   try {
-    if (!providerMatches(attempt, provider)) {
-      snapshot = null;
-    } else {
-      const mode = chargeRecoveryMode(attempt, provider.createReplayWindowMs, deps.clock.now());
-      snapshot = decision.first && mode === 'replay'
-        ? await provider.createCharge(chargeRequestFor(attempt))
-        : await recover(provider, attempt, decision.canceled && mode === 'replay' ? 'reconcile' : mode);
+    if (firstCreate) {
+      snapshot = await provider.createCharge(chargeRequestFor(attempt));
+    } else if (scoped) {
+      snapshot = await recover(provider, attempt, decision.canceled && mode === 'replay' ? 'reconcile' : mode);
       if (snapshot && decision.canceled && (snapshot.status === 'processing' || snapshot.status === 'requires_action')) {
         if (chargeMismatch(attempt, snapshot)) {
           return local(tx => applyChargeSnapshot(tx, deps, { attemptId: attempt.id, snapshot: snapshot! }));
@@ -235,6 +245,10 @@ export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?:
     }
   } catch (error) {
     if (!(error instanceof ProviderUnavailableError)) throw error;
+    // A replay or read failing before dispatch says nothing about the original create.
+    if (firstCreate && error.dispatch === 'not_dispatched') {
+      return local(tx => applyNotDispatched(tx, deps, attempt));
+    }
     snapshot = null;
   }
   if (!snapshot) {
