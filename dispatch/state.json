@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:07:40.628Z",
+  "updatedAt": "2026-12-01T04:13:10.479Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -204,25 +204,6 @@
       "observedAt": "2026-12-01T04:07:40.628Z",
       "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable. Actual spawn_agent returned /root/rami_w8c3_rec1; launch args explicitly requested gpt-6.2-sol/xhigh, runtime-confirmed identity/effort unavailable. Bound once only.",
       "branch": "cx4/W8-C3-real-sandbox-api-rec1-v2"
-    },
-    {
-      "id": "zain-f3-refresh-mx46d1tw",
-      "ownerToken": "zain-f3-refresh-mx46d1tw",
-      "ticketId": "F3-QA-RUNTIME",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "platform",
-      "task": "P0 independent current integrated F3 runtime/order lifecycle QA: refund allocation/replay/concurrency/original charge/refund identity, cancellation conservation and retained PostgreSQL proofs; no source mutations or financial acceptance",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/zain_f3_refresh",
-      "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:07:40.628Z",
-      "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable. Actual spawn_agent returned /root/zain_f3_refresh; launch args explicitly requested gpt-6.2-sol/xhigh, runtime-confirmed identity/effort unavailable. Bound once only."
     },
     {
       "id": "nabil-f3-refresh-mx46d1tw",
@@ -3742,6 +3723,29 @@
       "releasedAt": "2026-12-01T04:05:37.595Z",
       "releaseReason": "Observed actual independent reviewer final post-fence verification and explicit clean surrender; no further actions under this reviewer token.",
       "releaseEvidence": "Actual native /root/lina_rec1_refresh FINAL and trusted post-fence message: exact d423c19/blobdeff74a6/soleparent6e329120 verified, no state Actions;40tests/40independentprobes/CI pass. Only own REC1 QA capacity released; all3originalunknownholds remain."
+    },
+    {
+      "id": "zain-f3-refresh-mx46d1tw",
+      "ownerToken": "zain-f3-refresh-mx46d1tw",
+      "ticketId": "F3-QA-RUNTIME",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "platform",
+      "task": "P0 independent current integrated F3 runtime/order lifecycle QA: refund allocation/replay/concurrency/original charge/refund identity, cancellation conservation and retained PostgreSQL proofs; no source mutations or financial acceptance",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/zain_f3_refresh",
+      "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T04:07:40.628Z",
+      "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable. Actual spawn_agent returned /root/zain_f3_refresh; launch args explicitly requested gpt-6.2-sol/xhigh, runtime-confirmed identity/effort unavailable. Bound once only.",
+      "releaseKind": "terminal",
+      "releasedAt": "2026-12-01T04:13:10.479Z",
+      "releaseReason": "Actual native agent final reported execution failed on runtime content filter before final QA verdict; no acceptance or completed independent regression is claimed.",
+      "releaseEvidence": "Observed actual /root/zain_f3_refresh FINAL: Agent errored, content flagged for possible cybersecurity risk. Preliminary normal payment error-handling finding remains hypothesis for safe bounded synthetic unit reproduction; no retry of denied task, no human/provider approval. Only this observed terminal slot released, all3oldunknownheld."
     }
   ],
   "ticketOwners": {
