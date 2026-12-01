@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:53:24.451Z",
+  "updatedAt": "2026-12-01T04:53:29.573Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -193,6 +193,36 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T04:40:34.064Z",
       "evidence": "Both sourceownerspositivelysubmittedandclosed; existing independent staff, normalnewadmission, no oldtokensreused. Review only authorized source/current exactmain and later publishedPRhead/base; completechecksrequired. No state/GitHub/source edits, provider/networktesting/realdata/grants/production/sweep/purchases. Parentdocs46finishing before exactsourcepublication; no acceptedQA inferredfromlocalunits. Actual spawn_agent returned /root/nabil_f3_repair_qa; requested modelgpt-6.2-sol/xhigh supplied, runtimeconfirmationunavailable."
+    },
+    {
+      "id": "rami-w8c3-fix-mx481qat",
+      "ownerToken": "rami-w8c3-fix-mx481qat",
+      "ticketId": "W8-C3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-C3-real-sandbox-api-rec1-v2",
+      "employeeId": "web",
+      "task": "P0 first normal C3 correction: immediate current denial-header retirement with independent post-body identity fence; scope transient listing action feedback to actor; preserve all original20scopedchanges/retainedtests",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "packages/contracts/CHANGELOG.md",
+        "packages/i18n/src/",
+        "packages/i18n/test/",
+        "apps/web/src/",
+        "apps/web/test/",
+        "apps/api/test/web-client.test.ts",
+        "docs/delivery/handoffs/W8-C3.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T04:53:29.573Z",
+      "evidence": "Omar independent source2a7497d3/4redprobes returned2concreteUIidentitydefects andcleanlyclosed. Canonicalepoch2sourcepositivelysubmitted/released; normalnewepoch3samebranch/token-distinct, immutableoldsubmission kept. Currentmaincf581df docs46 integrated; no externalprovider/runtimeconfig/root/deps/APIimplementation writes. Included-only/effective7/3oldholds, retain independentQA/human/Acasegates. Actualbranchpublicationprevioushead stilla472; parentnormalfastforwardtocurrentbasebeforelaunch."
     }
   ],
   "releases": [
@@ -4040,12 +4070,12 @@
       "status": "released"
     },
     "W8-C3": {
-      "epoch": 2,
-      "reservationId": "rami-w8c3-v2-mx46d1tw",
-      "ownerToken": "rami-w8c3-v2-mx46d1tw",
+      "epoch": 3,
+      "reservationId": "rami-w8c3-fix-mx481qat",
+      "ownerToken": "rami-w8c3-fix-mx481qat",
       "branch": "cx4/W8-C3-real-sandbox-api-rec1-v2",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "REC1-CODE": {
       "epoch": 1,
