@@ -1,7 +1,9 @@
 import type { Queryable } from '../db/pool';
 import { err } from './errors';
 
-export interface OperationView { id: string; kind: string; status: 'pending' | 'succeeded' | 'failed'; result: unknown; updatedAt: Date }
+type TerminalOperationStatus = 'succeeded' | 'failed' | 'abandoned';
+
+export interface OperationView { id: string; kind: string; status: 'pending' | TerminalOperationStatus; result: unknown; updatedAt: Date }
 
 export async function createOperation(db: Queryable, input: { kind: string; subjectId: string; visibleTo: string[]; now: Date }): Promise<string> {
   const r = await db.query<{ id: string }>(
@@ -11,7 +13,7 @@ export async function createOperation(db: Queryable, input: { kind: string; subj
   return r.rows[0].id;
 }
 
-export async function settleOperation(db: Queryable, input: { operationId: string; status: 'succeeded' | 'failed'; result: unknown; now: Date }): Promise<void> {
+export async function settleOperation(db: Queryable, input: { operationId: string; status: TerminalOperationStatus; result: unknown; now: Date }): Promise<void> {
   await db.query(`UPDATE operations SET status = $2, result = $3, updated_at = $4 WHERE id = $1 AND status = 'pending'`,
     [input.operationId, input.status, JSON.stringify(input.result), input.now]);
 }
