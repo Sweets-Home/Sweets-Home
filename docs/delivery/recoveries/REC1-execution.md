@@ -14,7 +14,7 @@ The opening pre-fence status above and immutable c0e1ee2 version are historical 
 
 ## Historical preparation observations
 
-Historical preparation snapshot at c0e1ee2: no original authority was revoked and no replacement coordinator was admitted at that observation. Later results above supersede this pending status.
+Historical preparation snapshot at c0e1ee2: no original authority was revoked and no replacement coordinator was admitted at that observation. The observed execution result supersedes this historical pending status.
 
 ## Authenticated authorization
 
