@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T05:33:37.145Z",
+  "updatedAt": "2026-12-01T05:34:26.730Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -183,16 +183,16 @@
       "employeeId": "security",
       "task": "Independent exact new-head/current-base refresh of already accepted F3 six-blob runtime repair after C3 merge; source invariance and fresh PostgreSQL full checks, no source work",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f3_repair_qa",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T05:33:32.060Z",
-      "evidence": "Old scoped reviewers positivelyaccepted/cleanlyclosed. PR48accepted+mergedfbda5a43; PR47unchangedsixsourceblobsonnewhead960ac0c65319032c662ab952c821cd7d2cbcb57c/basefbda5a43d32f82e2517105e98ca8116eada0e988. Refreshrequiredbynewbasepolicybeforeconcretehumanapprovalemail; no needrepeatbroadlocalchecks absentnewfindings. GitHubmetadataallowed;noappnetwork/provider/keys/source/state/GitHubmutations/children/prod/sweep/purchase. Includedonly/effective7/3oldholds."
+      "observedAt": "2026-12-01T05:34:26.730Z",
+      "evidence": "Old scoped reviewers positivelyaccepted/cleanlyclosed. PR48accepted+mergedfbda5a43; PR47unchangedsixsourceblobsonnewhead960ac0c65319032c662ab952c821cd7d2cbcb57c/basefbda5a43d32f82e2517105e98ca8116eada0e988. Refreshrequiredbynewbasepolicybeforeconcretehumanapprovalemail; no needrepeatbroadlocalchecks absentnewfindings. GitHubmetadataallowed;noappnetwork/provider/keys/source/state/GitHubmutations/children/prod/sweep/purchase. Includedonly/effective7/3oldholds. Actualoncefollowup/root/nabil_f3_repair_qa afterowncleanfinal; originalsol/xhigh inherited, confirmationunavailable."
     },
     {
       "id": "kareem-f3-base-refresh-mx49h82k",
@@ -202,16 +202,16 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent exact new-head/current-base refresh of F3 Orders/refund allocator/resend acceptance after C3 merge; unchanged money implementation, fresh retained PostgreSQL checks",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/kareem_f3_order_review",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T05:33:32.060Z",
-      "evidence": "Old scoped reviewers positivelyaccepted/cleanlyclosed. PR48accepted+mergedfbda5a43; PR47unchangedsixsourceblobsonnewhead960ac0c65319032c662ab952c821cd7d2cbcb57c/basefbda5a43d32f82e2517105e98ca8116eada0e988. Refreshrequiredbynewbasepolicybeforeconcretehumanapprovalemail; no needrepeatbroadlocalchecks absentnewfindings. GitHubmetadataallowed;noappnetwork/provider/keys/source/state/GitHubmutations/children/prod/sweep/purchase. Includedonly/effective7/3oldholds."
+      "observedAt": "2026-12-01T05:34:26.730Z",
+      "evidence": "Old scoped reviewers positivelyaccepted/cleanlyclosed. PR48accepted+mergedfbda5a43; PR47unchangedsixsourceblobsonnewhead960ac0c65319032c662ab952c821cd7d2cbcb57c/basefbda5a43d32f82e2517105e98ca8116eada0e988. Refreshrequiredbynewbasepolicybeforeconcretehumanapprovalemail; no needrepeatbroadlocalchecks absentnewfindings. GitHubmetadataallowed;noappnetwork/provider/keys/source/state/GitHubmutations/children/prod/sweep/purchase. Includedonly/effective7/3oldholds. Actualoncefollowup/root/kareem_f3_order_review afterowncleanfinal; originalsol/xhigh inherited, confirmationunavailable."
     }
   ],
   "releases": [
