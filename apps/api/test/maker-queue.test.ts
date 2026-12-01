@@ -382,8 +382,18 @@ describe('maker queue with owned PostgreSQL', () => {
       operations: expected.starts, jobs: expected.starts, attempts: 0,
     });
     if (expected.status === 'accepted') {
-      expect(await cancel(id, 3)).toMatchObject({ status: 200, body: { status: 'accepted', cancellationRequested: true } });
-      expect(await outcome(id)).toMatchObject({ hold: { held: 1 }, operations: 1, jobs: 1, attempts: 0 });
+      const operationId = responses.find(({ status }) => status === 202)!.body.operationId;
+      expect(await cancel(id, 3)).toMatchObject({ status: 200, body: {
+        status: 'canceled', cancellationRequested: false, cancelReason: 'customer_free_cancel',
+      } });
+      await drain(sb);
+      expect(await outcome(id)).toMatchObject({
+        current: { status: 'canceled' }, hold: { held: 0, available: 1 }, operations: 1, jobs: 1, attempts: 0,
+      });
+      expect(await api(sb, P.buyer1, 'GET', '/v1/operations/' + operationId)).toMatchObject({
+        status: 200, body: { status: 'failed', result: { orderId: id, status: 'canceled' } },
+      });
+      expect(sb.fake.calls.createCharge).toEqual([]);
     }
   });
 
