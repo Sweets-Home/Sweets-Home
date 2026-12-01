@@ -7,11 +7,12 @@ import {
 import { indexedDbCheckoutStore } from '@sah/contracts/indexeddb';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useApi } from './api';
+import { fixtureBackend, sandboxStorage } from './sandbox-backend';
 import { sandboxMarketId } from './sandbox-config';
 
-const store = indexedDbCheckoutStore();
-type Scope = { personId: string; cart: CheckoutCart | null; error: unknown };
-type CheckoutState = { client: ApiClient; outcomes: Readonly<Partial<Record<string, CheckoutOutcome>>>; history: CheckoutHistory };
+type CartIdentity = { client: ApiClient; personId: string | null; marketId: string };
+type Scope = { identity: CartIdentity; cart: CheckoutCart | null; error: unknown };
+type CheckoutState = { identity: CartIdentity; outcomes: Readonly<Partial<Record<string, CheckoutOutcome>>>; history: CheckoutHistory };
 type CartValue = {
   cart: CheckoutCart | null; error: unknown; flow: CheckoutFlow | null; outcomes: CheckoutState['outcomes']; history: CheckoutHistory;
   refresh: (notify?: boolean) => Promise<void>;
@@ -22,57 +23,62 @@ type CartValue = {
 const emptyHistory: CheckoutHistory = {};
 const emptyOutcomes: CheckoutState['outcomes'] = {};
 
-function announceCartUpdate(personId: string, marketId: string) {
+function announceCartUpdate(channelName: string, personId: string, marketId: string) {
   if (typeof BroadcastChannel !== 'function') return;
-  const channel = new BroadcastChannel('sah-sandbox-cart');
+  const channel = new BroadcastChannel(channelName);
   channel.postMessage({ personId, marketId });
   channel.close();
 }
 const Context = createContext<CartValue | null>(null);
 
 export function BasketProvider({ children }: { children: ReactNode }) {
-  const { person, client, market } = useApi();
-  const personId = person?.grants.some(({ role }) => role === 'customer') ? person.personId : null;
-  const marketId = market?.id ?? sandboxMarketId;
-  const scopeRef = useRef({ personId, marketId, client });
-  scopeRef.current = { personId, marketId, client };
+  const { person, client, market, mode, ownedMaker, marketId: configuredMarket, storage } = useApi();
+  const { databaseName, cartChannel } = storage ?? sandboxStorage(fixtureBackend);
+  const store = useMemo(() => indexedDbCheckoutStore({ databaseName }), [databaseName]);
+  const marketId = configuredMarket ?? market?.id ?? sandboxMarketId;
+  const buyer = mode === 'real' ? !!person && !ownedMaker && market?.id === marketId
+    : person?.grants.some(({ role }) => role === 'customer');
+  const personId = buyer && person ? person.personId : null;
+  const identity = useMemo(() => ({ personId, marketId, client }), [personId, marketId, client]);
+  const scopeRef = useRef(identity);
+  scopeRef.current = identity;
   const [scope, setScope] = useState<Scope | null>(null);
   const [checkout, setCheckout] = useState<CheckoutState | null>(null);
-  const active = scope?.personId === personId && scope.cart?.marketId === marketId ? scope.cart : null;
-  const flow = useMemo(() => personId ? createCheckoutFlow(client, store, personId) : null, [client, personId]);
+  const active = scope?.identity === identity ? scope.cart : null;
+  const flow = useMemo(() => personId ? createCheckoutFlow(client, store, personId) : null, [client, store, personId]);
 
   const refresh = useCallback(async (notify = false) => {
     if (!personId) return;
     try {
       const cart = await getOrCreateCart(store, personId, marketId);
-      if (scopeRef.current.personId === personId && scopeRef.current.marketId === marketId) {
-        setScope((current) => current?.personId === personId && current.cart?.cartId === cart.cartId
-          && (current.cart.version > cart.version || current.cart.generation > cart.generation) ? current : { personId, cart, error: null });
-        if (notify) announceCartUpdate(personId, marketId);
+      if (scopeRef.current === identity) {
+        setScope((current) => current?.identity === identity && current.cart?.cartId === cart.cartId
+          && (current.cart.version > cart.version || current.cart.generation > cart.generation) ? current : { identity, cart, error: null });
+        if (notify) announceCartUpdate(cartChannel, personId, marketId);
       }
     } catch (error) {
-      if (scopeRef.current.personId === personId && scopeRef.current.marketId === marketId) setScope({ personId, cart: null, error });
+      if (scopeRef.current === identity) setScope({ identity, cart: null, error });
     }
-  }, [personId, marketId]);
+  }, [personId, marketId, store, identity, cartChannel]);
 
   useEffect(() => {
     void refresh();
     if (!personId) return;
-    const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('sah-sandbox-cart') : null;
+    const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(cartChannel) : null;
     function onFocus() { void refresh(); }
     if (channel) channel.onmessage = (event) => {
       if (event.data?.personId === personId && event.data?.marketId === marketId) onFocus();
     };
     window.addEventListener('focus', onFocus);
     return () => { window.removeEventListener('focus', onFocus); channel?.close(); };
-  }, [personId, marketId, refresh]);
+  }, [personId, marketId, refresh, cartChannel]);
 
   async function edit(change: (lines: readonly BasketLine[]) => BasketLine[]) {
-    if (!personId || !active) throw new ApiError(409, 'cart_changed');
+    if (!personId || !active || scopeRef.current !== identity) throw new ApiError(409, 'cart_changed');
     try {
       const updated = await replaceCartLines(store, personId, active, change(active.lines));
-      if (scopeRef.current.personId === personId && scopeRef.current.marketId === marketId) setScope({ personId, cart: updated, error: null });
-      announceCartUpdate(personId, marketId);
+      if (scopeRef.current === identity) setScope({ identity, cart: updated, error: null });
+      announceCartUpdate(cartChannel, personId, marketId);
     } catch (error) {
       if (error instanceof ApiError && error.code === 'cart_changed') await refresh();
       throw error;
@@ -80,9 +86,9 @@ export function BasketProvider({ children }: { children: ReactNode }) {
   }
 
   const recordResult = useCallback((receipt: CheckoutResult, outcome?: CheckoutOutcome, from?: CheckoutHistory) => {
-    if (!personId || scopeRef.current.client !== client || scopeRef.current.marketId !== receipt.marketId) return;
+    if (!personId || scopeRef.current !== identity || marketId !== receipt.marketId) return;
     setCheckout((current) => {
-      const scoped = current?.client === client ? current : null;
+      const scoped = current?.identity === identity ? current : null;
       const history = scoped?.history ?? emptyHistory;
       const id = receipt.clientIntentId;
       // Recheck against committed state, including a newer result queued in the same render.
@@ -90,9 +96,9 @@ export function BasketProvider({ children }: { children: ReactNode }) {
       const outcomes = scoped?.outcomes ?? emptyOutcomes;
       const updated = applyCheckoutResult(history, receipt);
       if (scoped && updated === history && !outcome) return current;
-      return { client, history: updated, outcomes: outcome ? { ...outcomes, [id]: outcome } : outcomes };
+      return { identity, history: updated, outcomes: outcome ? { ...outcomes, [id]: outcome } : outcomes };
     });
-  }, [client, personId]);
+  }, [identity, marketId, personId]);
 
   const rememberReceipt = useCallback((receipt: CheckoutResult, from?: CheckoutHistory) => {
     recordResult(receipt, undefined, from);
@@ -103,9 +109,9 @@ export function BasketProvider({ children }: { children: ReactNode }) {
   }, [recordResult]);
 
   return <Context.Provider value={{
-    cart: active, error: scope?.personId === personId ? scope.error : null, flow,
-    outcomes: checkout?.client === client ? checkout.outcomes : emptyOutcomes,
-    history: checkout?.client === client ? checkout.history : emptyHistory,
+    cart: active, error: scope?.identity === identity ? scope.error : null, flow,
+    outcomes: checkout?.identity === identity ? checkout.outcomes : emptyOutcomes,
+    history: checkout?.identity === identity ? checkout.history : emptyHistory,
     edit, refresh, remember, rememberReceipt,
   }}>{children}</Context.Provider>;
 }

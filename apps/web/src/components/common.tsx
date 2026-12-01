@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiError, type Me } from '@sah/contracts';
+import { ApiError } from '@sah/contracts';
 import { isolate } from '@sah/i18n';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -9,9 +9,10 @@ import { ApiProvider, useApi } from '../lib/api';
 import { BasketProvider, useBasket } from '../lib/cart';
 import { canOpenOps } from '../lib/staff-access';
 import { useLocale } from '../lib/locale';
+import type { SandboxBackend } from '../lib/sandbox-backend';
 
-export function isMaker(person: Me | null): boolean {
-  return Boolean(person?.grants.some(({ role }) => role === 'maker'));
+export function isMaker({ mode, person, ownedMaker }: Pick<ReturnType<typeof useApi>, 'mode' | 'person' | 'ownedMaker'>): boolean {
+  return mode === 'real' ? Boolean(ownedMaker) : Boolean(person?.grants.some(({ role }) => role === 'maker'));
 }
 
 export function ErrorBanner({ error }: { error: unknown }) {
@@ -19,7 +20,9 @@ export function ErrorBanner({ error }: { error: unknown }) {
   if (!error) return null;
   const code = error instanceof ApiError ? error.code : 'internal_error';
   const reason = code === 'checkout_storage_invalid' || code === 'checkout_indexeddb_unavailable' ? ui('storageError')
-    : code === 'cart_changed' ? ui('cartChanged') : t(`errors.${code}`);
+    : code === 'cart_changed' ? ui('cartChanged')
+    : code === 'sandbox_backend_invalid' || code === 'sandbox_health_invalid' ? ui('backendError')
+    : code === 'sandbox_payment_unavailable' ? ui('cardSetupError') : t(`errors.${code}`);
   return <div className="notice error" role="alert">
     <span>{reason === `errors.${code}` ? t('errors.internal_error') : reason}</span>
     {error instanceof ApiError && error.status === 401 && <Link href={href('/sign-in')}>{ui('signIn')}</Link>}
@@ -27,10 +30,11 @@ export function ErrorBanner({ error }: { error: unknown }) {
 }
 
 export function AuthGate({ children, maker = false }: { children: ReactNode; maker?: boolean }) {
-  const { person, restoring } = useApi();
+  const api = useApi();
+  const { person, restoring } = api;
   const { t, ui, href } = useLocale();
   if (restoring) return <p className="notice" role="status">{ui('loading')}</p>;
-  if (!person || isMaker(person) !== maker) {
+  if (!person || isMaker(api) !== maker) {
     return <section className="empty"><h1>{maker ? ui('makernav') : ui('account')}</h1>
       <p>{t('errors.unauthenticated')}</p><Link className="button" href={href('/sign-in')}>{ui('signIn')}</Link>
     </section>;
@@ -59,13 +63,14 @@ function LanguageLink() {
 }
 
 function Navigation() {
-  const { person, signOut, build, market } = useApi();
+  const api = useApi();
+  const { person, signOut, build, market, backendError, mode } = api;
   const { cart } = useBasket();
   const { t, ui, locale, href } = useLocale();
   const path = usePathname();
-  const maker = isMaker(person);
+  const maker = isMaker(api);
   const quantity = cart?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
-  const staff = market && canOpenOps(person, market.id);
+  const staff = market && canOpenOps(person, market.id, mode === 'real');
   const links = maker ? [['/maker', ui('makernav')], ['/maker/statement', t('statement.title')]]
     : [['', t('nav.discover')], ['/basket', t('nav.basket')], ['/orders', t('nav.orders')]];
   if (staff) links.push(['/ops', t('nav.ops')]);
@@ -93,14 +98,15 @@ function Navigation() {
       {locale === 'ar' ? <span>{ui('draft')}</span>
         : build && market && <span>{t('app.build', { build: isolate(build.build), market: market.name })}</span>}
     </div></div>
+    {backendError ? <div className="wrap"><ErrorBanner error={backendError} /></div> : null}
     {market && !market.checkoutEnabled && <div className="wrap"><p className="notice" role="status">{t('discover.paused')}</p></div>}
   </>;
 }
 
-export function WebShell({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+export function WebShell({ backend, children }: { backend: SandboxBackend; children: ReactNode }) {
   const { ui } = useLocale();
-  if (!enabled) return <main className="wrap main" id="main"><h1>{ui('brand')}</h1><p>{ui('unavailable')}</p></main>;
-  return <ApiProvider><BasketProvider>
+  if (backend.kind === 'disabled') return <main className="wrap main" id="main"><h1>{ui('brand')}</h1><p>{ui('unavailable')}</p></main>;
+  return <ApiProvider backend={backend}><BasketProvider>
     <Navigation />
     <main className="wrap main" id="main" tabIndex={-1}>{children}</main>
     <footer className="site-footer"><div className="wrap">{ui('brand')} <span>·</span> {ui('demo')}</div></footer>

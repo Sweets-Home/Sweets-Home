@@ -54,6 +54,22 @@ describe('createApiClient', () => {
     await expect(client.health()).rejects.toMatchObject({ status: 0, code: 'network_error' });
   });
 
+  it('projects only the owned maker identity and preserves typed transport denials', async () => {
+    const id = '00000000-0000-4000-8000-000000000001';
+    const personId = '00000000-0000-4000-8000-000000000002';
+    const marketId = '00000000-0000-4000-8000-000000000003';
+    const denial = new ApiError(401, 'unauthenticated');
+    const fetchImpl = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(json(200, { id, personId, marketId, kitchenAddress: { line1: 'Private' } }))
+      .mockRejectedValueOnce(denial);
+    const client = createApiClient({ baseUrl: 'http://api.test', getToken: () => 'token', fetchImpl });
+    await expect(client.ownedMaker()).resolves.toEqual({ id, personId, marketId });
+    expect(fetchImpl).toHaveBeenCalledWith('http://api.test/v1/makers/me', expect.objectContaining({
+      method: 'GET', headers: expect.objectContaining({ authorization: 'Bearer token' }),
+    }));
+    await expect(client.me()).rejects.toBe(denial);
+  });
+
   it('validates successes instead of passing unchecked data to callers', async () => {
     const client = createApiClient({
       baseUrl: 'http://api.test', getToken: () => null,
