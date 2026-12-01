@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:43:18.933Z",
+  "updatedAt": "2026-12-01T16:45:00.244Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,25 +168,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
-    },
-    {
-      "id": "kareem-o6qa-mx4x49hi",
-      "ownerToken": "kareem-o6qa-mx4x49hi",
-      "ticketId": "Q2-O6-FINANCE",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "task": "Independent PR50 current O6 payable earning, exact-once completion, accounting and concurrency technical acceptance; no source changes",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/kareem_o6_qa",
-      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:37:38.923Z",
-      "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains. Actual once-only spawn returned session and Kareem confirmed waiting; requestedsol/xhigh applied, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
@@ -4304,6 +4285,29 @@
       "releasedAt": "2026-12-01T16:43:18.933Z",
       "releaseReason": "Observed actual native Lina FINAL_ANSWER: turn errored on runtime content filter before final verdict. This positively terminal review slot alone closes; no technical acceptance claimed.",
       "releaseEvidence": "Prior source/test inspection confirmed same-person proof inconsistency and exact O6pair/7blobs/CI366API6TODO; final runtime demonstration and technical verdict absent. No retry of blocked path; preserve finding as source-inspected only. All3olderunknownholds retained."
+    },
+    {
+      "id": "kareem-o6qa-mx4x49hi",
+      "ownerToken": "kareem-o6qa-mx4x49hi",
+      "ticketId": "Q2-O6-FINANCE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "Independent PR50 current O6 payable earning, exact-once completion, accounting and concurrency technical acceptance; no source changes",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/kareem_o6_qa",
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:37:38.923Z",
+      "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains. Actual once-only spawn returned session and Kareem confirmed waiting; requestedsol/xhigh applied, runtimeconfirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T16:45:00.244Z",
+      "releaseReason": "Observed actual Kareem final changes-required O6 Finance review and explicit own read-only surrender.",
+      "releaseEvidence": "Exact PR50a0c0c7d7/base5e0161dd,7sourceblobs/fullbasepreserved; bothPG16CI366API6TODO/handoff16pass. Source-inspected required participant-separation gap in already reachable same-person fixture; no blocked runtime demonstration retried. Correct code getter/submission/replay guard, preservependingpayable and independentreviewfallback. No acceptance/humanapproval."
     }
   ],
   "ticketOwners": {
