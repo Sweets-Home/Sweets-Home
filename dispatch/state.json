@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:40:34.064Z",
+  "updatedAt": "2026-12-01T04:48:40.784Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -174,25 +174,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T04:05:01.980Z",
       "evidence": "Normal distinct CTO admission after positively reread independently reviewed REC1 fence d423c19. Founder authorizes automatic finite-plan dispatch/QA-gated routine merge; all3 old unknowns remain counted and original tokens/branches denied. Same continuous foreground native root binding to NEW owner, not claim of old /root identity; scoped integrator cleanly surrenders atomically here. Known effective7 ceiling, reserve independent QA, included-only, no financial/device/provider acceptance supplied. Currentmaina4722f85; exact roles/tokens/scopes validated. Foreground model/effort inherited and runtime confirmation unavailable. Actual foreground native/root bound under newly created distinctbranch; requested settings inherited, provider-confirmed unavailable."
-    },
-    {
-      "id": "lina-cto11-docs-mx46p65t",
-      "ownerToken": "lina-cto11-docs-mx46p65t",
-      "ticketId": "CTO11-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent read-only exact-current-head/base QA of CTO11 documentation PR46: completed REC1 evidence, retained unknown capacity, actual assignment snapshots, no new permissions or timeout-recovery policy",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto11_docs",
-      "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:25:02.288Z",
-      "evidence": "Previous REC1 reviewer explicitly surrendered and completed; this is fresh separate normal scoped documentation QA, not revival of old token. Exact78b73e706f1d6a10a983897afd61e43173264be9/basea472. Policy determines authority/cap so xhigh warranted. No state/source/GitHub writes or financial approval. Actual spawn_agent /root/lina_cto11_docs; requested gpt-6.2-sol/xhigh applied in args, runtime-confirmed unavailable."
     },
     {
       "id": "nabil-f3-repair-qa-mx47jf3b",
@@ -3852,6 +3833,29 @@
         "observedAt": "2026-12-01T04:36:07.625Z",
         "branch": "cx4/W8-C3-real-sandbox-api-rec1-v2"
       }
+    },
+    {
+      "id": "lina-cto11-docs-mx46p65t",
+      "ownerToken": "lina-cto11-docs-mx46p65t",
+      "ticketId": "CTO11-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent read-only exact-current-head/base QA of CTO11 documentation PR46: completed REC1 evidence, retained unknown capacity, actual assignment snapshots, no new permissions or timeout-recovery policy",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto11_docs",
+      "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T04:25:02.288Z",
+      "evidence": "Previous REC1 reviewer explicitly surrendered and completed; this is fresh separate normal scoped documentation QA, not revival of old token. Exact78b73e706f1d6a10a983897afd61e43173264be9/basea472. Policy determines authority/cap so xhigh warranted. No state/source/GitHub writes or financial approval. Actual spawn_agent /root/lina_cto11_docs; requested gpt-6.2-sol/xhigh applied in args, runtime-confirmed unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T04:48:40.784Z",
+      "releaseReason": "Observed final independent documentation ACCEPT and explicit reviewer clean surrender; ownscope complete.",
+      "releaseEvidence": "Actual/root/lina_cto11_docs acceptedexactc1ffd3b2/basea472,7docpaths/343unrelatedleafpreserved,40tests/links/patch/exactCI46577285206/46577278077passed; expectedheadmerged46.cf581dfaa3f4d733bec98ec3d5059e28ecd74fd9"
     }
   ],
   "ticketOwners": {
