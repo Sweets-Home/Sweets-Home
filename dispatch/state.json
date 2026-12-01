@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T17:12:14.063Z",
+  "updatedAt": "2026-12-01T17:18:31.330Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,6 +168,48 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
+    },
+    {
+      "id": "zain-o5proof-mx4ynuea",
+      "ownerToken": "zain-o5proof-mx4ynuea",
+      "ticketId": "W1-O5F3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W1-O5F3-payable-proof",
+      "employeeId": "platform",
+      "task": "P1 actual pending-payable proof in existing O5/F3 contract test; preserve runtime and all unrelated test bodies",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1-O5F3.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T17:18:31.330Z",
+      "evidence": "First normal correction of Lina6136192364 missing-payable assertion after external PR52 merge. Matching exclusive two-file CX1/CX4 delegation committedfb62970545134ce2628ea39a1092fedaf1727849. PriorRami source081352a0 cleanly submitted/released; distinct branch and token at epoch2. No runtime/source/helper/schema/root edits; statement projection joins real payables, require one1680pending/null row. Existing native sol/xhigh inherited, runtimeconfirmationunavailable. Actual PGCI+independentQA required."
+    },
+    {
+      "id": "lina-c4qa-mx4ynuea",
+      "ownerToken": "lina-c4qa-mx4ynuea",
+      "ticketId": "Q2-W8-C4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "P1 independent source/UI/current-CI review of truthful cancellation presentation PR53; no source edits or app-network demonstrations",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T17:18:31.330Z",
+      "evidence": "Exact PR53head9e83018ee72786480a8ade3e5675d88ef14d5b99/base28701d696db77c5ebd7e84c415e9ffd97836497c; seven submittedRami blobs, no moneywriter changes. Reviewer previously positively surrendered; new ordinary static/React/existingCI task, no terminated O6 runtime retry. Existing sol/xhigh inherited, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
@@ -4705,12 +4747,12 @@
       "status": "released"
     },
     "W1-O5F3": {
-      "epoch": 1,
-      "reservationId": "rami-o5f3-mx4xj1lb",
-      "ownerToken": "rami-o5f3-mx4xj1lb",
-      "branch": "cx4/W1-O5F3-contract",
+      "epoch": 2,
+      "reservationId": "zain-o5proof-mx4ynuea",
+      "ownerToken": "zain-o5proof-mx4ynuea",
+      "branch": "cx4/W1-O5F3-payable-proof",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "W8-C4": {
       "epoch": 1,
