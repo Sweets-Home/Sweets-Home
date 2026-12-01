@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T02:43:47.298Z",
+  "updatedAt": "2026-12-01T02:43:54.598Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -147,7 +147,7 @@
       "requestedReasoning": "xhigh",
       "repository": "Sweets-Home/Sweets-Home",
       "ownerToken": "zain-rec1-code-mx43exgi",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
       "requestedModel": "gpt-6.2-sol",
@@ -166,7 +166,7 @@
       "requestedReasoning": "xhigh",
       "repository": "Sweets-Home/Sweets-Home",
       "ownerToken": "nabil-rec1-audit-mx43exgi",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
       "requestedModel": "gpt-6.2-sol",
