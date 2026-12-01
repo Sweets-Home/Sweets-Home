@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:35:18.150Z",
+  "updatedAt": "2026-12-01T16:35:52.057Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -178,7 +178,7 @@
       "employeeId": "finance",
       "task": "Normal F4 epoch2 completion on accepted platform base: retain exact prior implementation, narrow retained F3 provider/no-send assertion to required local expiry; no scope reinterpretation",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [
@@ -199,7 +199,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:35:18.150Z",
+      "observedAt": "2026-12-01T16:35:52.056Z",
       "evidence": "PriorF4owner positivelysubmitted7a391e8b/explicitly surrenderedf35e55a8. Fresh paired scopee7cec6f8 recorded BEFORE newadmission; same nonrevokedcanonicalbranch, greater epoch/newtoken. New actualbase5e0161dd contains independentlyacceptedF4-P0/PR49. Planned followup of positivelycompleted nativeMaya; originalsol/xhigh inherited not fresh override, confirmationunavailable. Synthetic sourceprep only, ownmoneyhumanapproval/PGCI/separateQA remain."
     },
     {
@@ -210,7 +210,7 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent PR50 current O6 payable earning, exact-once completion, accounting and concurrency technical acceptance; no source changes",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [],
@@ -218,7 +218,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:35:18.150Z",
+      "observedAt": "2026-12-01T16:35:52.057Z",
       "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains."
     },
     {
@@ -229,7 +229,7 @@
       "employeeId": "qa",
       "task": "Independent PR50 current O6 private code, lockout, market authority/replay and full real PostgreSQL acceptance; no source changes",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [],
@@ -237,7 +237,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:35:18.150Z",
+      "observedAt": "2026-12-01T16:35:52.057Z",
       "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains."
     }
   ],
