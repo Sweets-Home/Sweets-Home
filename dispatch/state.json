@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T17:03:34.740Z",
+  "updatedAt": "2026-12-01T17:04:29.518Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -178,7 +178,7 @@
       "employeeId": "web",
       "task": "P1 existing p10 client requirement: truthful pending-return and fully-refunded cancellation labels using actual F3 evidence; no server or money behavior changes",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [
@@ -195,7 +195,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T17:03:34.740Z",
+      "observedAt": "2026-12-01T17:04:29.518Z",
       "evidence": "Actual source-inspected present.ts statusaccepted-only guard and no-charge canceled detail conflict with F3captured/pendingrefund evidence. Exact8path canonicalCX4scope2ee7a791 recordedbeforelaunch. PriorRamiW1sourcepositivelysubmitted/surrenderedb29d6f39; one normal followup/newtask/newtoken, inheritedsol/xhigh. Financehumangates/F4O6externalmerge acceptance remain; no new financial activation."
     },
     {
@@ -206,7 +206,7 @@
       "employeeId": "qa",
       "task": "Independent two-file PR52 contract promotion review on current exact main; source/ordinary existing CI only, no application probing",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [],
@@ -214,7 +214,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T17:03:34.740Z",
+      "observedAt": "2026-12-01T17:04:29.518Z",
       "evidence": "New task is ordinary positive O5/F3 client/test conformity, not the terminated O6 runtime task. No appnetwork/customruntime demonstrations or source changes; full retained real PGCI required. Lina prior review positivelyterminal; originalsol/xhigh inherited."
     },
     {
@@ -225,7 +225,7 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent source/ordinary-CI postmerge O6 correction acceptance on exact main, verify defensive participant guard and retained financial conservation; no new app-network demonstrations",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [],
@@ -233,7 +233,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T17:03:34.740Z",
+      "observedAt": "2026-12-01T17:04:29.518Z",
       "evidence": "OriginalO6firstfixd7c5a9a8 exact7blobs b573+CI46696578436/46696564083 green. External merged a9 before finalQA/namedhumanapproval; preservecode but holddependent financialwork. Materiallysafer source+existingnormaldenialCI review only, no repeat of blocked old workflow. Kareem priorF4reviewpositivelysurrendered; originalsol/xhigh inherited."
     }
   ],
