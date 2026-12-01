@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:25:36.664Z",
+  "updatedAt": "2026-12-01T16:28:45.130Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,38 +168,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
-    },
-    {
-      "id": "maya-f4-mx4w7m7o",
-      "ownerToken": "maya-f4-mx4w7m7o",
-      "ticketId": "F4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/F4-payment-recovery",
-      "employeeId": "finance",
-      "task": "P1 F4 payment failures, one retry, bank-action and unknown recovery per Task12/R2-12a-c/R3; fake-only source preparation",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f4_retries",
-      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/failure.ts",
-        "apps/api/src/modules/payments/retry.ts",
-        "apps/api/src/modules/payments/routes.ts",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/modules/payments/jobs.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/src/modules/orders/lifecycle.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/test/payments-recovery.test.ts",
-        "apps/api/test/payments/retry.test.ts",
-        "docs/delivery/handoffs/F4.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:11:11.209Z",
-      "evidence": "Accepted dependency F3actualhumanapproval/PR47merge019f894b/mainCIgreen. Exclusive paired scope recorded before launch at dabbc5d45736ca37a18fe76ffab6c5137e6f9df5 in CX2/CX3; actualnativeonce-onlylaunch pending. Independent QA and meaningful PGCI/humanmoneygate remain. All3oldunknowns retained; included-only/effective7/reviewroom. Actual collaboration.spawn_agent once returned /root/maya_f4_retries with gpt-6.2-sol/xhigh applied; runtime confirmation unavailable. Read-only instruction until positive running bind."
     },
     {
       "id": "lina-f4p0qa-mx4wpgif",
@@ -4205,6 +4173,48 @@
         "observedAt": "2026-12-01T16:25:36.664Z",
         "branch": "cx2/O6-pickup-handoff"
       }
+    },
+    {
+      "id": "maya-f4-mx4w7m7o",
+      "ownerToken": "maya-f4-mx4w7m7o",
+      "ticketId": "F4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F4-payment-recovery",
+      "employeeId": "finance",
+      "task": "P1 F4 payment failures, one retry, bank-action and unknown recovery per Task12/R2-12a-c/R3; fake-only source preparation",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f4_retries",
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/failure.ts",
+        "apps/api/src/modules/payments/retry.ts",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/payments/jobs.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/payments-recovery.test.ts",
+        "apps/api/test/payments/retry.test.ts",
+        "docs/delivery/handoffs/F4.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:11:11.209Z",
+      "evidence": "Accepted dependency F3actualhumanapproval/PR47merge019f894b/mainCIgreen. Exclusive paired scope recorded before launch at dabbc5d45736ca37a18fe76ffab6c5137e6f9df5 in CX2/CX3; actualnativeonce-onlylaunch pending. Independent QA and meaningful PGCI/humanmoneygate remain. All3oldunknowns retained; included-only/effective7/reviewroom. Actual collaboration.spawn_agent once returned /root/maya_f4_retries with gpt-6.2-sol/xhigh applied; runtime confirmation unavailable. Read-only instruction until positive running bind.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-01T16:28:45.130Z",
+      "releaseReason": "Observed actual Maya FINAL_ANSWER, clean committed source and explicit own surrender; source scope ends before any extended test changes.",
+      "releaseEvidence": "Source7a391e8b778ad185bc1351372949df738b150c11/parent1d2bf71c then baseline9bf16815. APItypecheck/33newtests/foundation15/diffpass; first4routecasesredtogreen. LocalPGsetuprefusedbeforeassertions; known retainedF3assertion rejects localexpiryjob. True abandoned prerequisite and separately admitted narrowtestupdate required before publication. New F4 moneyapproval remains.",
+      "submission": {
+        "sessionId": "/root/maya_f4_retries",
+        "sourceCommit": "7a391e8b778ad185bc1351372949df738b150c11",
+        "observedAt": "2026-12-01T16:28:45.130Z",
+        "branch": "cx3/F4-payment-recovery"
+      }
     }
   ],
   "ticketOwners": {
@@ -4406,7 +4416,7 @@
       "ownerToken": "maya-f4-mx4w7m7o",
       "branch": "cx3/F4-payment-recovery",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "O6": {
       "epoch": 1,
