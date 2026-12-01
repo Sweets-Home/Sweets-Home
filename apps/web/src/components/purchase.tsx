@@ -21,15 +21,17 @@ import { cardLabel, TestCardPicker } from './order';
 
 const resultPath = (id: string) => `/checkout-result?intent=${encodeURIComponent(id)}`;
 
-function MakerName({ id }: { id: string | null }) {
+function MakerName({ id, names = sandboxMakerNames }: { id: string | null; names?: Record<string, string> }) {
   const { ui } = useLocale();
-  return id ? sandboxMakerNames[id] ?? isolate(id) : ui('missingMaker');
+  return id ? names[id] ?? isolate(id) : ui('missingMaker');
 }
 
-function Terms({ offer, paymentMethodRef }: { offer: Offer; paymentMethodRef?: string }) {
+function Terms({ offer, paymentMethodRef, makerNames, real }: {
+  offer: Offer; paymentMethodRef?: string; makerNames?: Record<string, string>; real?: boolean;
+}) {
   const { t, ui, money } = useLocale();
   return <article className="offer">
-    <h3><MakerName id={offer.makerId} /></h3>
+    <h3><MakerName id={offer.makerId} names={makerNames} /></h3>
     <p><strong>{t('listing.pickup_only')}</strong> · {offer.pickup.locality}</p>
     {offer.lines.map((line) => <div className="line" key={line.listingId}>
       <div className="between"><strong>{line.title} × {line.quantity}</strong><span>{money(line.netMinor, offer.currency)}</span></div>
@@ -37,12 +39,13 @@ function Terms({ offer, paymentMethodRef }: { offer: Offer; paymentMethodRef?: s
     </div>)}
     <p className="between"><span>{t('checkout.service_fee')}</span><span>{money(offer.serviceFeeMinor, offer.currency)}</span></p>
     <p className="between total"><strong>{t('checkout.total')}</strong><strong>{money(offer.totalMinor, offer.currency)}</strong></p>
-    <p className="muted">{ui('card')}: {cardLabel(paymentMethodRef, t, ui)}</p>
+    <p className="muted">{ui('card')}: {cardLabel(paymentMethodRef, t, ui, real)}</p>
   </article>;
 }
 
-export function CheckoutReview({ prompt, onPlace, onReview, busy = false }: {
+export function CheckoutReview({ prompt, onPlace, onReview, busy = false, makerNames = sandboxMakerNames, real, market }: {
   prompt: CheckoutPrompt; onPlace: (action: CheckoutAction) => void; onReview: () => void; busy?: boolean;
+  makerNames?: Record<string, string>; real?: boolean; market?: Market | null;
 }) {
   const { t, ui, money, time, href } = useLocale();
   const earlier = 'earlier' in prompt ? prompt.earlier : null;
@@ -53,20 +56,20 @@ export function CheckoutReview({ prompt, onPlace, onReview, busy = false }: {
     {prompt.step === 'purchase_in_progress' && <div className="notice" role="status">
       <p>{t('errors.purchase_in_progress')}</p>
       <p>{prompt.differs.map((key) => t(`change.${key}`)).join(', ')}</p>
-      <ResultRows result={prompt.earlier} />
+      <ResultRows result={prompt.earlier} market={market} makerNames={makerNames} />
     </div>}
     {prompt.step === 'duplicate_check_unavailable' && <p className="notice" role="status">{t('duplicate.unavailable')}</p>}
     {prompt.differences.map(({ makerId, wasMinor, nowMinor, changes }) => {
       const currency = prompt.offers.find((offer) => offer.makerId === makerId)?.currency;
       return <div key={makerId} className="notice changes">
         {wasMinor !== nowMinor && <p>{t('basket.price_changed', {
-          maker: sandboxMakerNames[makerId] ?? makerId, was: money(wasMinor, currency), now: money(nowMinor, currency),
+          maker: makerNames[makerId] ?? makerId, was: money(wasMinor, currency), now: money(nowMinor, currency),
         })}</p>}
         {describeChanges(t, changes, (minor) => money(minor, currency)).map((sentence) => <p key={sentence}>{sentence}</p>)}
       </div>;
     })}
     <div className="offer-grid">{prompt.offers.map((offer) =>
-      <Terms key={offer.offerId} offer={offer} paymentMethodRef={prompt.binding.paymentMethodRef} />)}</div>
+      <Terms key={offer.offerId} offer={offer} makerNames={makerNames} real={real} paymentMethodRef={prompt.binding.paymentMethodRef} />)}</div>
     <div className="actions">
       {prompt.step === 'review' && <button disabled={busy} onClick={() => onPlace('place_request')}>{t('checkout.place_request')}</button>}
       {earlier && <Link className="button secondary" href={href(resultPath(earlier.clientIntentId))}>{t('duplicate.view')}</Link>}
@@ -79,16 +82,16 @@ export function CheckoutReview({ prompt, onPlace, onReview, busy = false }: {
   </section>;
 }
 
-export function ResultRows({ result, presentation = presentCheckoutResult(result), onReview, market }: {
+export function ResultRows({ result, presentation = presentCheckoutResult(result), onReview, market, makerNames }: {
   result: CheckoutResult; presentation?: CheckoutPresentation; onReview?: (makerId: string) => void;
-  market?: Pick<Market, 'currency' | 'currencyExponent'> | null;
+  market?: Pick<Market, 'currency' | 'currencyExponent'> | null; makerNames?: Record<string, string>;
 }) {
   const { t, ui, money, href } = useLocale();
   const format = (minor: number, currency = market?.currency) =>
     money(minor, currency, currency === market?.currency ? market?.currencyExponent : undefined);
   return <div className="stack">
     {presentation.makers.map((entry, index) => <article className="outcome" key={entry.kind === 'order' ? entry.orderId : `${entry.kind}-${entry.makerId}-${index}`}>
-      <div className="between"><h3><MakerName id={entry.makerId} /></h3>
+      <div className="between"><h3><MakerName id={entry.makerId} names={makerNames} /></h3>
         <span>{entry.chargedMinor ? t('charge.charged', { amount: format(entry.chargedMinor) }) : t('charge.none')}</span>
       </div>
       {entry.kind === 'order' ? <>
@@ -130,23 +133,31 @@ export function BasketPage() {
 }
 
 function ActiveBasket({ personId }: { personId: string }) {
-  const { market, refreshMarket } = useApi();
+  const { market, refreshMarket, mode, storage, setupFakeCard } = useApi();
+  const real = mode === 'real';
+  const checkoutBlocked = real ? market?.checkoutEnabled !== true : market?.checkoutEnabled === false;
   const { cart, error: storageError, flow, edit, refresh, remember } = useBasket();
   const { t, ui, href, money } = useLocale();
   const router = useRouter();
-  const cardKey = `sah.sandbox.card:${personId}`;
-  const [card, setCard] = useState<string>(() => {
-    try { return sandboxCards.find((candidate) => candidate === sessionStorage.getItem(cardKey)) ?? sandboxCards[0]; }
-    catch { return sandboxCards[0]; }
+  const cardKey = `${storage?.cardPrefix ?? 'sah.sandbox.card:'}${personId}`;
+  const [card, setCard] = useState<string | undefined>(() => {
+    const fallback = real ? undefined : sandboxCards[0];
+    try {
+      const saved = sessionStorage.getItem(cardKey);
+      return real ? saved?.trim() ? saved : undefined : sandboxCards.find((candidate) => candidate === saved) ?? fallback;
+    } catch { return fallback; }
   });
   const [step, setStep] = useState<CheckoutStep | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [settingUp, setSettingUp] = useState(false);
   const hydrated = useRef<string | null>(null);
   const busyRef = useRef(false);
   const current = useRef(true);
   const groups = cart ? groupByMaker(cart.lines) : [];
+  const makerNames = real ? Object.fromEntries(groups.map((group) => [group.makerId, group.makerName])) : sandboxMakerNames;
+  const formatEstimate = (minor: number) => money(minor, market?.currency, market?.currencyExponent);
   const screenKey = cart ? `${cart.cartId}:${cart.version}:${cart.generation}` : null;
 
   useEffect(() => { current.current = true; return () => { current.current = false; }; }, []);
@@ -197,6 +208,25 @@ function ActiveBasket({ personId }: { personId: string }) {
     }
   }
 
+  function chooseCard(value: string) {
+    if (!current.current) return;
+    if (cart) flow?.setSelection(cart, value);
+    try { sessionStorage.setItem(cardKey, value); } catch { /* The selected card remains available in this view. */ }
+    setCard(value); setStep(null); setError(null);
+  }
+
+  async function addTestCard() {
+    if (busyRef.current || checkoutBlocked) return;
+    busyRef.current = true;
+    setSettingUp(true); setError(null);
+    try { chooseCard(await setupFakeCard()); }
+    catch (problem) { if (current.current) setError(problem); }
+    finally {
+      busyRef.current = false;
+      if (current.current) setSettingUp(false);
+    }
+  }
+
   async function change(listingId: string, quantity: number) {
     setEditing(true); setStep(null); setError(null);
     try {
@@ -223,27 +253,28 @@ function ActiveBasket({ personId }: { personId: string }) {
             <bdi>{line.quantity}</bdi><button className="secondary" aria-label={ui('increase', { item: line.title })} disabled={editing || line.quantity >= 20} onClick={() => void change(line.listingId, line.quantity + 1)}>+</button></div>
           <button className="text-button" disabled={editing} aria-label={ui('remove', { item: line.title })} onClick={() => void change(line.listingId, 0)}>{t('basket.remove')}</button>
         </div>)}
-        <div className="between total"><span>{t('basket.maker_total', { maker: group.makerName })}</span><strong>{money(group.totalMinor)}</strong></div>
+        <div className="between total"><span>{t('basket.maker_total', { maker: group.makerName })}</span><strong>{formatEstimate(group.totalMinor)}</strong></div>
       </section>)}
     </div><aside className="panel basket-summary">
-      <h2>{ui('total')}</h2><p className="price">{money(groups.reduce((sum, group) => sum + group.totalMinor, 0))}</p>
-      <TestCardPicker value={card} onChange={(value) => {
-        if (cart) flow?.setSelection(cart, value);
-        try { sessionStorage.setItem(cardKey, value); } catch { /* The selected test card is still usable in this view. */ }
-        setCard(value); setStep(null); setError(null);
-      }} />
+      <h2>{ui('total')}</h2><p className="price">{formatEstimate(groups.reduce((sum, group) => sum + group.totalMinor, 0))}</p>
+      {real ? <div className="stack">
+        {card && <p>{ui('card')}: {cardLabel(card, t, ui, true)}</p>}
+        <button type="button" className="secondary" disabled={settingUp || busy || checkoutBlocked} onClick={() => void addTestCard()}>
+          {ui(settingUp ? 'cardSettingUp' : 'cardSetup')}
+        </button>
+      </div> : <TestCardPicker value={card ?? sandboxCards[0]} onChange={chooseCard} />}
       <p>{t('checkout.terms')}</p>
       <div className="actions">
-        <button disabled={!flow || busy || editing || market?.checkoutEnabled === false} onClick={() => void run(() => flow!.prepareCheckout())}>{t('checkout.review')}</button>
+        <button disabled={!flow || !card || busy || settingUp || editing || checkoutBlocked} onClick={() => void run(() => flow!.prepareCheckout())}>{t('checkout.review')}</button>
         {(error || step?.step === 'recover') && <button className="secondary" disabled={busy} onClick={() => void run(() => flow!.recoverCheckout())}>{ui('recover')}</button>}
       </div>
     </aside></div>}
     {busy && <p role="status">{t('checkout.checking')}</p>}
     {step?.step === 'stale' && <p className="notice" role="status">{ui('cartChanged')}</p>}
     {step?.step === 'unavailable' && <div className="notice error" role="alert"><p>{ui('failedPreview')}</p>
-      {step.preview?.unavailable.map((entry) => <p key={entry.makerId}><MakerName id={entry.makerId} /> · {t(`errors.${entry.code}`)}</p>)}
+      {step.preview?.unavailable.map((entry) => <p key={entry.makerId}><MakerName id={entry.makerId} names={makerNames} /> · {t(`errors.${entry.code}`)}</p>)}
     </div>}
-    {prompt && <CheckoutReview prompt={prompt} busy={busy || editing || market?.checkoutEnabled === false}
+    {prompt && <CheckoutReview prompt={prompt} makerNames={makerNames} real={real} market={market} busy={busy || settingUp || editing || checkoutBlocked}
       onReview={() => void run(() => flow!.prepareCheckout())} onPlace={(action) => {
         void run(async () => { const next = await flow!.placeRequest(prompt, action); await refresh(true); return next; });
       }} />}
@@ -251,9 +282,9 @@ function ActiveBasket({ personId }: { personId: string }) {
 }
 
 export function CheckoutResultPage({ intent }: { intent?: string }) {
-  const { person, market } = useApi();
+  const { person, market, marketId = market?.id ?? sandboxMarketId } = useApi();
   const { ui, href } = useLocale();
-  return <AuthGate>{person && intent ? <ResultPage key={`${person.personId}:${market?.id ?? sandboxMarketId}:${intent}`} intent={intent} />
+  return <AuthGate>{person && intent ? <ResultPage key={`${person.personId}:${marketId}:${intent}`} intent={intent} />
     : <Link href={href('/basket')}>{ui('backToBasket')}</Link>}</AuthGate>;
 }
 
@@ -268,7 +299,9 @@ function isRetryableReceiptError(error: unknown) {
 }
 
 function ResultPage({ intent }: { intent: string }) {
-  const { client, market } = useApi();
+  const { client, market, marketId = market?.id ?? sandboxMarketId, mode } = useApi();
+  const real = mode === 'real';
+  const checkoutBlocked = real ? market?.checkoutEnabled !== true : market?.checkoutEnabled === false;
   const { flow, cart, outcomes, history, remember, rememberReceipt, refresh } = useBasket();
   const { t, ui, href } = useLocale();
   const router = useRouter();
@@ -276,7 +309,7 @@ function ResultPage({ intent }: { intent: string }) {
   const [step, setStep] = useState<CheckoutStep | null>(null);
   const [busy, setBusy] = useState(false);
   const runId = useRef(0);
-  const marketId = market?.id ?? sandboxMarketId;
+  const makerNames = real ? Object.fromEntries((cart?.lines ?? []).map(({ makerId, makerName }) => [makerId, makerName])) : sandboxMakerNames;
   const scopedOutcome = Object.hasOwn(outcomes, intent) ? outcomes[intent] : undefined;
   const tracked = scopedOutcome?.result.marketId === marketId ? scopedOutcome : undefined;
   const latest = useRef({ history, outcomes });
@@ -358,7 +391,7 @@ function ResultPage({ intent }: { intent: string }) {
   }
 
   async function revise(makerId: string) {
-    if (!flow || !cart || !result) return;
+    if (!flow || !cart || !result || checkoutBlocked) return;
     const candidates = [result, ...Object.values(history).filter((value) => value.revises?.makerId === makerId && value.rejected.some((entry) => entry.makerId === makerId))]
       .filter((value) => value.rejected.some((entry) => entry.makerId === makerId && entry.offer));
     const parent = candidates.filter((value) => isLinkedPurchase(value, intent, history))
@@ -388,27 +421,27 @@ function ResultPage({ intent }: { intent: string }) {
       {tracked?.disposition === 'earlier' && <p className="notice" role="status">{t('result.earlier_request')}</p>}
       {(tracked?.disposition === 'claimed' || result.claimedBy) && <p className="notice" role="status">{t('result.claimed_by_other_device')}</p>}
       {(processing || inFlight || result.status === 'processing') && <p className="notice" role="status">{t('result.processing')}</p>}
-      <p>{ui('card')} {cardLabel(result.paymentMethodRef, t, ui)}</p>
-      <ResultRows result={result} presentation={presentation ?? undefined} market={market}
-        onReview={flow && cart && result.paymentMethodRef ? (makerId) => void revise(makerId) : undefined} />
+      <p>{ui('card')} {cardLabel(result.paymentMethodRef, t, ui, real)}</p>
+      <ResultRows result={result} presentation={presentation ?? undefined} market={market} makerNames={makerNames}
+        onReview={flow && cart && result.paymentMethodRef && !checkoutBlocked ? (makerId) => void revise(makerId) : undefined} />
       <div className="actions footer-actions">
         <button onClick={() => void finish()} disabled={busy}>{ui('finish')}</button>
         {tracked?.disposition === 'own' && result.status === 'complete' && !result.orders.length && result.rejected.length > 0
-          && <button className="secondary" disabled={busy || !flow}
+          && <button className="secondary" disabled={busy || !flow || checkoutBlocked}
             onClick={() => void run(async () => { const next = await flow!.sendAgain(tracked); await refresh(true); return next; })}>{t('checkout.send_again')}</button>}
         <button className="secondary" onClick={refreshResult}>{ui('refresh')}</button>
       </div>
     </>}
     {step?.step === 'stale' && <p className="notice" role="status">{ui('cartChanged')}</p>}
     {step?.step === 'unavailable' && <p className="notice" role="alert">{ui('failedPreview')}</p>}
-    {activePrompt && <CheckoutReview prompt={activePrompt} busy={busy} onReview={() => void run(() => flow!.prepareCheckout())}
+    {activePrompt && <CheckoutReview prompt={activePrompt} busy={busy || checkoutBlocked} real={real} makerNames={makerNames} market={market} onReview={() => void run(() => flow!.prepareCheckout())}
       onPlace={(action) => void run(async () => { const next = await flow!.placeRequest(activePrompt, action); await refresh(true); return next; })} />}
   </div>;
 }
 
 export function MyOrdersPage() {
-  const { person, market } = useApi();
-  return <AuthGate>{person && <OrderHistory key={`${person.personId}:${market?.id ?? sandboxMarketId}`} />}</AuthGate>;
+  const { person, market, marketId = market?.id ?? sandboxMarketId } = useApi();
+  return <AuthGate>{person && <OrderHistory key={`${person.personId}:${marketId}`} />}</AuthGate>;
 }
 
 type OrderHistoryData = { history: IntentList; orders: Order[] };
@@ -436,7 +469,7 @@ async function readOrderHistory(load: () => Promise<OrderHistoryData>) {
 }
 
 function OrderHistory() {
-  const { client, market } = useApi();
+  const { client, market, marketId = market?.id ?? sandboxMarketId, mode } = useApi();
   const { t, ui, time, money, href } = useLocale();
   const fetchHistory = useCallback(() => readOrderHistory(async () => {
     // Either response can deny access. Let a denial take precedence over a sibling transport error.
@@ -457,7 +490,6 @@ function OrderHistory() {
     }) });
   }
 
-  const marketId = market?.id ?? sandboxMarketId;
   const purchases = [...new Map((data?.history.intents ?? []).filter((result) => result.marketId === marketId)
     .map((result) => [result.clientIntentId, result])).values()];
   // The all-market order response has no market field. A selected-market receipt establishes scope.
@@ -475,7 +507,8 @@ function OrderHistory() {
       {purchases.map((result) => <article key={result.clientIntentId} className="panel stack order-list">
         <div><h3><Link href={href(resultPath(result.clientIntentId))}>{ui('order')} {isolate(result.clientIntentId.slice(0, 8))}</Link></h3>
           <p>{time(result.createdAt, market?.timezone)}</p></div>
-        <ResultRows result={result} market={market} />
+        <ResultRows result={result} market={market} makerNames={mode === 'real'
+          ? Object.fromEntries(orders.map((order) => [order.maker.id, order.maker.publicName])) : sandboxMakerNames} />
       </article>)}
       {cursor && <button className="secondary" onClick={more} disabled={read.pending}>{t('orders.load_more')}</button>}
     </section>}

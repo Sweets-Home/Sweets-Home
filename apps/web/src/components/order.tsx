@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiError, chargeStatus, formatRemaining, presentOrder, remainingMs, type NextAction, type Order } from '@sah/contracts';
+import { ApiError, chargeStatus, formatRemaining, presentOrder, remainingMs, type ApiClient, type NextAction, type Order } from '@sah/contracts';
 import { formatInstant, isolate, normalizeDigits } from '@sah/i18n';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -21,7 +21,8 @@ export function TestCardPicker({ value, onChange }: { value: string; onChange: (
   </label>;
 }
 
-export function cardLabel(ref: string | undefined, t: ReturnType<typeof useLocale>['t'], ui: ReturnType<typeof useLocale>['ui']) {
+export function cardLabel(ref: string | undefined, t: ReturnType<typeof useLocale>['t'], ui: ReturnType<typeof useLocale>['ui'], real = false) {
+  if (real) return ref ? ui('cardReference', { reference: isolate(ref) }) : ui('unknown');
   if (ref === 'pm_fake_visa') return ui('cardEnding');
   if (ref === 'pm_fake_declined') return t('checkout.pay_test_declined');
   if (ref === 'pm_fake_bank') return ui('bank');
@@ -45,14 +46,15 @@ function Countdown({ untilIso, labelKey, serverNow, fetchedAt, zone }: {
   </div>;
 }
 
-export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Date.now(), zone = 'America/New_York' }: {
+export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Date.now(), zone = 'America/New_York', real = false }: {
   order: Order; viewer: 'customer' | 'maker'; onAction: (action: NextAction) => void;
-  busy?: boolean; code?: string | null; fetchedAt?: number; zone?: string;
+  busy?: boolean; code?: string | null; fetchedAt?: number; zone?: string; real?: boolean;
 }) {
   const { t, ui, money } = useLocale();
   const presented = presentOrder(order, viewer);
   const charge = chargeStatus(order);
   const details = t(presented.detailKey);
+  const actions = real ? presented.actions.filter((action) => realOrderActions.has(action)) : presented.actions;
   return <article className="panel order-panel">
     <p className="eyebrow">{order.maker.publicName} · {order.maker.locality}</p>
     <div role="status" aria-live="polite" aria-atomic="true">
@@ -62,7 +64,7 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
     {presented.countdown && <Countdown {...presented.countdown} serverNow={order.serverNow} fetchedAt={fetchedAt} zone={zone} />}
     {code && <div className="notice handoff"><span>{t('handoff.code_label')}</span><strong>{isolate(code)}</strong></div>}
     {order.pickup?.instructions && <p dir="auto">{order.pickup.instructions}</p>}
-    <div className="actions">{presented.actions.map((action) =>
+    <div className="actions">{actions.map((action) =>
       <button key={action} className={action === 'cancel' || action === 'maker_cancel' || action === 'decline' ? 'secondary' : undefined}
         disabled={busy} onClick={() => onAction(action)}>{t(`action.${action}`)}</button>)}</div>
     <div className="receipt">
@@ -80,15 +82,45 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
   </article>;
 }
 
+const realOrderActions = new Set<NextAction>(['cancel', 'accept', 'decline']);
+
+async function readScopedOrder(client: ApiClient, id: string, marketId: string, ownedMakerId?: string) {
+  const order = await client.order(id);
+  if (order.id !== id) throw new ApiError(404, 'order_not_found');
+  if (ownedMakerId) {
+    if (order.maker.id === ownedMakerId) return order;
+    throw new ApiError(404, 'order_not_found');
+  }
+  // The current order response omits marketId. Bind a buyer's detail to its own checkout receipt.
+  let cursor: string | undefined;
+  const cursors = new Set<string>();
+  do {
+    const page = await client.intents(cursor);
+    if (page.intents.some((receipt) => receipt.marketId === marketId && receipt.sessionId === order.sessionId
+      && receipt.orders.some((summary) => summary.sellerOrderId === id && summary.makerId === order.maker.id))) return order;
+    cursor = page.nextCursor ?? undefined;
+    if (cursor && cursors.has(cursor)) break;
+    if (cursor) cursors.add(cursor);
+  } while (cursor);
+  throw new ApiError(404, 'order_not_found');
+}
+
 export function OrderPage({ id }: { id: string }) {
-  const { person, restoring } = useApi();
-  return <AuthGate maker={!restoring && isMaker(person)}>{person && <ActiveOrder key={`${person.personId}:${id}`} id={id} maker={isMaker(person)} />}</AuthGate>;
+  const api = useApi();
+  const { person, restoring } = api;
+  const maker = isMaker(api);
+  return <AuthGate maker={!restoring && maker}>{person && <ActiveOrder key={`${person.personId}:${id}`} id={id} maker={maker} />}</AuthGate>;
 }
 
 function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
-  const { client, market } = useApi();
+  const { client, market, marketId, mode, ownedMaker } = useApi();
   const { t, ui, href, money } = useLocale();
-  const load = useCallback(async () => ({ order: await client.order(id), fetchedAt: Date.now() }), [client, id]);
+  const real = mode === 'real';
+  const ownedMakerId = ownedMaker?.id;
+  const load = useCallback(async () => ({
+    order: real ? await readScopedOrder(client, id, marketId, ownedMakerId) : await client.order(id),
+    fetchedAt: Date.now(),
+  }), [client, id, real, marketId, ownedMakerId]);
   const read = useRead(load);
   const order = read.value?.order;
   const status = order?.status;
@@ -96,7 +128,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [entry, setEntry] = useState('');
-  const [card, setCard] = useState<string>(sandboxCards[0]);
+  const [card, setCard] = useState<string | undefined>(() => real ? undefined : sandboxCards[0]);
   const [choice, setChoice] = useState<NextAction | null>(null);
   const [reason, setReason] = useState('');
   const [disposition, setDisposition] = useState<'return_to_stock' | 'waste'>('return_to_stock');
@@ -118,6 +150,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
   }
 
   function action(next: NextAction) {
+    if (real && !realOrderActions.has(next)) return;
     setChoice(null);
     setError(null);
     if (next === 'retry_payment' || next === 'enter_handoff_code' || next === 'maker_cancel' || next === 'decline' || next === 'complete_payment_action') {
@@ -136,7 +169,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
 
   function confirm() {
     void execute(async (current) => {
-      if (choice === 'retry_payment') await client.retryPayment(id, card);
+      if (choice === 'retry_payment' && !real) await client.retryPayment(id, card);
       if (choice === 'enter_handoff_code') {
         const clean = normalizeDigits(entry).trim();
         if (!/^\d{6}$/.test(clean)) throw new ApiError(422, 'invalid_code');
@@ -149,6 +182,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
   }
 
   function verify(outcome: 'succeeded' | 'failed') {
+    if (real) return;
     void execute(async () => {
       const action = await client.paymentAction(id);
       if (action.provider !== 'fake') throw new ApiError(409, 'no_payment_action');
@@ -164,10 +198,10 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
     {notice && <p className="notice" role="status">{notice}</p>}
     {!order && read.pending && <p role="status">{ui('loading')}</p>}
     {order && <OrderPanel order={order} viewer={maker ? 'maker' : 'customer'} onAction={action} busy={busy}
-      code={status === 'confirmed' ? code : null} fetchedAt={read.value?.fetchedAt} zone={market?.timezone} />}
+      real={real} code={status === 'confirmed' ? code : null} fetchedAt={read.value?.fetchedAt} zone={market?.timezone} />}
     {choice && order?.nextActions.includes(choice) && <section className="panel form-panel" aria-label={t(`action.${choice}`)}>
       <h2>{choice === 'maker_cancel' ? t('maker_cancel.title') : t(`action.${choice}`)}</h2>
-      {choice === 'retry_payment' && <TestCardPicker value={card} onChange={setCard} />}
+      {choice === 'retry_payment' && <TestCardPicker value={card ?? sandboxCards[0]} onChange={setCard} />}
       {choice === 'enter_handoff_code' && <label className="field">{t('handoff.enter_code')}
         <input autoComplete="one-time-code" inputMode="numeric" dir="ltr" value={entry} onChange={(event) => setEntry(event.target.value)} />
       </label>}
@@ -200,7 +234,7 @@ export function MakerQueuePage() {
 }
 
 function MakerQueue() {
-  const { client } = useApi();
+  const { client, mode } = useApi();
   const { t, ui, href, money } = useLocale();
   const load = useCallback(() => client.makerQueue(), [client]);
   const read = useRead(load);
@@ -211,6 +245,7 @@ function MakerQueue() {
     return () => window.clearInterval(timer);
   }, [read.reload]);
   async function advance() {
+    if (mode === 'real') return;
     setBusy(true); setError(null);
     try { await client.dev.advanceClock(300_000); await read.reload(); }
     catch (problem) { setError(problem); }
@@ -227,10 +262,11 @@ function MakerQueue() {
         <h2><Link href={href(`/orders/${order.id}`)}>{order.items.map((item) => item.title).join(', ')}</Link></h2>
         <p className="muted">{isolate(order.id)}</p></div><strong>{money(order.totals.totalMinor, order.currency)}</strong>
     </article>)}</div>
-    <details className="panel form-panel"><summary>{ui('testControls')}</summary>
-      <div className="actions"><button className="secondary" onClick={() => void advance()} disabled={busy}>{ui('forceRelease')}</button>
-        <button className="secondary" onClick={() => void read.reload()}>{ui('refresh')}</button></div>
-    </details>
+    {mode === 'real' ? <button className="secondary" onClick={() => void read.reload()}>{ui('refresh')}</button>
+      : <details className="panel form-panel"><summary>{ui('testControls')}</summary>
+        <div className="actions"><button className="secondary" onClick={() => void advance()} disabled={busy}>{ui('forceRelease')}</button>
+          <button className="secondary" onClick={() => void read.reload()}>{ui('refresh')}</button></div>
+      </details>}
   </>;
 }
 

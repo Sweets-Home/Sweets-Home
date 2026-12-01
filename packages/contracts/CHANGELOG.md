@@ -1,5 +1,10 @@
 # Contracts changelog
 
+## Unreleased · W8-C3 local sandbox web binding
+
+- Added `ownedMaker()` for the existing authenticated `GET /v1/makers/me` endpoint. The `OwnedMaker` schema publishes only the maker, person and market IDs for web capability and navigation.
+- Custom transports can pass a typed `ApiError` through the HTTP client and validate the response after its body arrives. Ordinary fetch failures still surface as `network_error`. Checkout, billing, statement and fixture wire shapes are unchanged.
+
 ## Unreleased · W8-C2 checkout recovery
 
 - Payment review can include the typed `checkoutAttention` section alongside the Finance sections. Each entry identifies one uncharged maker portion, with the canonical purchase, child ID, market, and time. Earlier inboxes can omit the section.
