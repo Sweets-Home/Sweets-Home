@@ -40,6 +40,71 @@ describe('presentOrder', () => {
   });
 });
 
+const capturedCancellation: Order = {
+  ...base, status: 'canceled', paymentStatus: 'succeeded', cancellationRequested: true, cancelReason: 'customer_free_cancel',
+  payment: { attempts: [{ attemptNo: 1, status: 'succeeded', failureCode: null, providerRef: 'pi', amountMinor: 2120 }], refunds: [] },
+  nextActions: [],
+};
+
+type Refund = Order['payment']['refunds'][number];
+const refund = (amountMinor: number, status: Refund['status']): Refund => ({
+  amountMinor, status, reason: 'canceled_during_payment', settledAt: status === 'settled' ? base.serverNow : null,
+});
+
+describe.each(['customer', 'maker'] as const)('cancellation payment presentation for the %s', (viewer) => {
+  it.each(['due', 'processing', 'failed'] as const)('keeps a captured cancellation requested while the refund is %s', (status) => {
+    const order = { ...capturedCancellation, payment: { ...capturedCancellation.payment, refunds: [refund(2120, status)] } };
+    expect(presentOrder(order, viewer)).toEqual({
+      titleKey: 'order.title.cancel_requested', detailKey: 'order.detail.cancel_refund_pending', tone: 'waiting',
+      countdown: null, actions: [], announceKey: 'order.title.cancel_requested',
+    });
+    expect(chargeStatus(order)).toEqual({ key: 'charge.charged', amountMinor: 2120 });
+  });
+
+  it('keeps a partly settled return pending even without a customer cancellation flag', () => {
+    const order = { ...capturedCancellation, cancellationRequested: false, cancelReason: 'payment_return_required',
+      payment: { ...capturedCancellation.payment, refunds: [refund(900, 'settled'), refund(1220, 'processing')] } };
+    expect(presentOrder(order, viewer)).toMatchObject({ titleKey: 'order.title.cancel_requested', detailKey: 'order.detail.cancel_refund_pending' });
+    expect(chargeStatus(order)).toEqual({ key: 'charge.charged', amountMinor: 1220 });
+  });
+
+  it('reports a full refund when settled amounts cover the actual capture', () => {
+    const order = { ...capturedCancellation, payment: {
+      attempts: [{ ...capturedCancellation.payment.attempts[0], amountMinor: 1900 }],
+      refunds: [refund(900, 'settled'), refund(1000, 'settled')],
+    } };
+    expect(presentOrder(order, viewer)).toMatchObject({ titleKey: 'order.title.canceled', detailKey: 'order.detail.cancel_refunded' });
+    expect(chargeStatus(order)).toEqual({ key: 'charge.refunded', amountMinor: 1900 });
+  });
+
+  it('retains the unpaid free-cancellation message even if a cancellation was requested', () => {
+    const order = { ...capturedCancellation, paymentStatus: 'definite_failure' as const, payment: {
+      attempts: [{ ...capturedCancellation.payment.attempts[0], status: 'definite_failure', failureCode: 'payment_not_dispatched', providerRef: null }], refunds: [],
+    } };
+    expect(presentOrder(order, viewer)).toMatchObject({ titleKey: 'order.title.canceled', detailKey: 'order.cancel_reason.customer_free_cancel' });
+    expect(chargeStatus(order)).toEqual({ key: 'charge.none', amountMinor: null });
+  });
+
+  it('acknowledges a capture when the canceled order has no pending return evidence', () => {
+    const order = { ...capturedCancellation, cancellationRequested: false };
+    expect(presentOrder(order, viewer)).toMatchObject({ titleKey: 'order.title.canceled', detailKey: 'order.detail.cancel_payment_captured' });
+    expect(chargeStatus(order)).toEqual({ key: 'charge.charged', amountMinor: 2120 });
+  });
+
+  it('keeps the in-flight cancellation message for an accepted order with an unknown payment', () => {
+    const order: Order = { ...base, status: 'accepted', paymentStatus: 'unknown', cancellationRequested: true, nextActions: [] };
+    expect(presentOrder(order, viewer)).toMatchObject({ titleKey: 'order.title.cancel_requested', detailKey: 'order.detail.cancel_requested', actions: [] });
+  });
+
+  it.each(['confirmed', 'completed'] as const)('keeps the ordinary %s heading with a partial adjustment', (status) => {
+    const order = { ...capturedCancellation, status, cancellationRequested: false, cancelReason: null,
+      payment: { ...capturedCancellation.payment, refunds: [{ ...refund(300, 'settled'), reason: 'adjustment' }] } };
+    const titleKey = status === 'completed' ? 'order.title.completed' : viewer === 'customer' ? 'order.title.confirmed' : 'order.title.confirmed_maker';
+    expect(presentOrder(order, viewer).titleKey).toBe(titleKey);
+    expect(chargeStatus(order)).toEqual({ key: 'charge.charged', amountMinor: 1820 });
+  });
+});
+
 describe('chargeStatus', () => {
   it('says "not charged yet" before acceptance, "charged" once paid, and "not charged" when closed unpaid', () => {
     expect(chargeStatus(base)).toEqual({ key: 'charge.not_yet', amountMinor: null });

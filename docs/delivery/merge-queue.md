@@ -1,8 +1,17 @@
 # Merge queue
 
-## CTO12 active checkpoint
+## CTO12 current review and approval queue
 
-F3 PR47 approved by actual named human Abdulrahman in trusted originating ChatGPT, same960ac0c6/basefbda accepted pair/CI, expected-head merged019f894b. Approvalcomment7316943333. F4/O6 source preparation is next under exclusive scopes, followed by fresh CI/independent QA and their actual Rule6 decisions. Old unknown holds remain; this section is not live session evidence. Earlier snapshots below are historical.
+| Item | Source/integration evidence | Remaining gate |
+| --- | --- | --- |
+| F3 PR47 | Genuine Abdulrahman approval7316943333, unchanged960ac0c6/basefbda, separate technical QA/realPGCI; Atlas expected-head merge019f894b, mainCI46686522232 green | Bounded implementation integrated; A-cases remain separate |
+| F4-P0 PR49 | Lina6135512568, both realPGCI350API+6TODO; Atlas expected-head merge5e0161dd/accepted tree | Routine prerequisite integrated |
+| F4 PR51 | External source merge; Kareem6135918468, PGCI46694710866/46694687331 380API+6TODO | Distinct named-human financial approval unverified; email1a23289b86ac0d8b already sent once; hold F6/L5 |
+| O6 PR50 | External corrected source mergea9; postmerge Kareem6136173766, corrected18tests/14DB and actualmainCI46697620831 398API+6TODO/fullgates | Named-human pending→earned/48h approval unverified; email1a23296ce7654e70 once; hold downstream financial continuation |
+| W1-O5F3 PR52/54 | Original external PR52 merge28701 received changes-required6136192364; first correctionee58d796/PR54head65549ba8/base db8362f7 passed separate Lina6136530078 and actualPGCI46703041358/46703024669 399API+5TODO/fullgates | Atlas expected-head merged19a2c0b7 with acceptedc3e232b9 tree; actual-payable proof gap closed; all five other TODOs pending |
+| W8-C4 PR53 | Separate Lina6136402875, both actualPGCI46700660393/46700647125 (399API+5TODO/196contracts/30i18n/102web/fullgates); Atlas expected-head mergeddb8362f7, accepted9bbfdaa6 tree verified | Presentation correction integrated; actual browser-PG/wholeW8/Arabic final copy/A-cases remain separate |
+
+No routine merge delegation waives human financial approval, current ownership, head/base checks or unresolved findings. External merges are preserved and do not manufacture these gates. FullW6 still needs F6/L6; mobile/provider/A01–A12 remain unverified. Every later admission/exit uses exact shared state, keeping all3old unknown holds. Frozen checkpoints below are historical.
 
 ## CTO11 confirmed REC1 launch checkpoint (frozen at c2c9f7)
 
