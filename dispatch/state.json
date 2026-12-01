@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:48:40.784Z",
+  "updatedAt": "2026-12-01T04:53:24.451Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -193,25 +193,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T04:40:34.064Z",
       "evidence": "Both sourceownerspositivelysubmittedandclosed; existing independent staff, normalnewadmission, no oldtokensreused. Review only authorized source/current exactmain and later publishedPRhead/base; completechecksrequired. No state/GitHub/source edits, provider/networktesting/realdata/grants/production/sweep/purchases. Parentdocs46finishing before exactsourcepublication; no acceptedQA inferredfromlocalunits. Actual spawn_agent returned /root/nabil_f3_repair_qa; requested modelgpt-6.2-sol/xhigh supplied, runtimeconfirmationunavailable."
-    },
-    {
-      "id": "omar-c3-qa-mx47jf3b",
-      "ownerToken": "omar-c3-qa-mx47jf3b",
-      "ticketId": "W8-C3-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "orders",
-      "task": "Independent functional C3 web/API review: exact source2a7497d3, scoped identity and durable checkout state, consent/recovery, ordinary local browser/unit behavior and real HTTP/PG CI; no source edits or financial approval",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/omar_c3_qa",
-      "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:40:34.064Z",
-      "evidence": "Both sourceownerspositivelysubmittedandclosed; existing independent staff, normalnewadmission, no oldtokensreused. Review only authorized source/current exactmain and later publishedPRhead/base; completechecksrequired. No state/GitHub/source edits, provider/networktesting/realdata/grants/production/sweep/purchases. Parentdocs46finishing before exactsourcepublication; no acceptedQA inferredfromlocalunits. Actual spawn_agent returned /root/omar_c3_qa; requested modelgpt-6.2-sol/xhigh supplied, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
@@ -3856,6 +3837,29 @@
       "releasedAt": "2026-12-01T04:48:40.784Z",
       "releaseReason": "Observed final independent documentation ACCEPT and explicit reviewer clean surrender; ownscope complete.",
       "releaseEvidence": "Actual/root/lina_cto11_docs acceptedexactc1ffd3b2/basea472,7docpaths/343unrelatedleafpreserved,40tests/links/patch/exactCI46577285206/46577278077passed; expectedheadmerged46.cf581dfaa3f4d733bec98ec3d5059e28ecd74fd9"
+    },
+    {
+      "id": "omar-c3-qa-mx47jf3b",
+      "ownerToken": "omar-c3-qa-mx47jf3b",
+      "ticketId": "W8-C3-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "orders",
+      "task": "Independent functional C3 web/API review: exact source2a7497d3, scoped identity and durable checkout state, consent/recovery, ordinary local browser/unit behavior and real HTTP/PG CI; no source edits or financial approval",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/omar_c3_qa",
+      "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T04:40:34.064Z",
+      "evidence": "Both sourceownerspositivelysubmittedandclosed; existing independent staff, normalnewadmission, no oldtokensreused. Review only authorized source/current exactmain and later publishedPRhead/base; completechecksrequired. No state/GitHub/source edits, provider/networktesting/realdata/grants/production/sweep/purchases. Parentdocs46finishing before exactsourcepublication; no acceptedQA inferredfromlocalunits. Actual spawn_agent returned /root/omar_c3_qa; requested modelgpt-6.2-sol/xhigh supplied, runtimeconfirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T04:53:24.451Z",
+      "releaseReason": "Observed independent functional changes-required review and explicit own clean surrender after exited tests.",
+      "releaseEvidence": "Actual/root/omar_c3_qa final:4independentredUIprobes onsource2a7497d3; currentdenialheadersmustretireactorbeforebody, staleAddfeedbackmustnotcrosspersona.89web/176contracts/5types/Chromiumstorage pass;20exactsourceblobs checked. No remoteacceptance or source/statewrites."
     }
   ],
   "ticketOwners": {
