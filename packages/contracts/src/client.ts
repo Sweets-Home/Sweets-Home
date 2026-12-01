@@ -14,6 +14,8 @@ export interface ClientOptions {
   getToken: () => string | null;
   fetchImpl?: typeof fetch;
   newKey?: () => string;
+  /** Runs after the body is read and before exposing the response to the caller. */
+  checkResponse?: (response: { status: number; authenticated: boolean }) => void;
 }
 
 export const newIdempotencyKey = randomId;
@@ -57,10 +59,12 @@ export function createApiClient(opts: ClientOptions) {
     let response: Response;
     try {
       response = await doFetch(`${baseUrl}${path}`, init);
-    } catch {
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
       throw new ApiError(0, 'network_error');
     }
     const json: unknown = await response.json().catch(() => null);
+    opts.checkResponse?.({ status: response.status, authenticated: Boolean(token) });
     if (!response.ok) {
       const parsed = errorEnvelope.safeParse(json);
       if (!parsed.success) throw new ApiError(response.status, 'internal_error');
@@ -90,6 +94,7 @@ export function createApiClient(opts: ClientOptions) {
     personas: () => request('GET', '/v1/dev/personas', S.Personas),
     signIn: (personId: string) => request('POST', '/v1/dev/sessions', S.Session, { personId }),
     me: () => request('GET', '/v1/me', S.Me),
+    ownedMaker: () => request('GET', '/v1/makers/me', S.OwnedMaker),
     market: (id: string) => request('GET', `/v1/markets/${q(id)}`, S.Market),
     discovery: (marketId: string, text?: string) => request('GET', `/v1/discovery?marketId=${q(marketId)}${text ? `&q=${q(text)}` : ''}`, S.Discovery),
     listing: (id: string) => request('GET', `/v1/listings/${q(id)}`, S.PublicListing),

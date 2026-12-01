@@ -11,7 +11,7 @@ import { useApi } from '../lib/api';
 import { useLocale } from '../lib/locale';
 import { useRead } from '../lib/read';
 import { sandboxMakerNames } from '../lib/sandbox-config';
-import { hasStaffRole, staffRoles } from '../lib/staff-access';
+import { canOpenOps, hasStaffRole, staffRoles } from '../lib/staff-access';
 import { ErrorBanner } from './common';
 import { StaffMoneyTrail, StaffTimeline } from './OpsEvidence';
 
@@ -54,30 +54,32 @@ function useStaffCommand<T>(client: ApiClient) {
 }
 
 export function OpsConsole() {
-  const { person, market, client, restoring } = useApi();
+  const { person, market, client, restoring, mode } = useApi();
+  const real = mode === 'real';
   const { t, ui, href } = useLocale();
   if (restoring) return <p role="status">{ui('loading')}</p>;
   if (!person) return <section className="empty"><h1>{t('nav.ops')}</h1>
     <p>{t('errors.unauthenticated')}</p><Link className="button" href={href('/sign-in')}>{ui('signIn')}</Link>
   </section>;
   if (!market) return <p role="status">{ui('loading')}</p>;
+  const checkoutAttention = hasStaffRole(person.grants, staffRoles.checkoutAttention, market.id);
   const access = {
     marketControls: hasStaffRole(person.grants, staffRoles.marketControls, market.id),
-    paymentReview: hasStaffRole(person.grants, staffRoles.paymentReview, market.id),
-    checkoutAttention: hasStaffRole(person.grants, staffRoles.checkoutAttention, market.id),
-    reconciliation: hasStaffRole(person.grants, staffRoles.reconciliation, market.id),
-    timeline: hasStaffRole(person.grants, staffRoles.timeline, market.id),
+    paymentReview: real ? checkoutAttention : hasStaffRole(person.grants, staffRoles.paymentReview, market.id),
+    checkoutAttention,
+    reconciliation: !real && hasStaffRole(person.grants, staffRoles.reconciliation, market.id),
+    timeline: !real && hasStaffRole(person.grants, staffRoles.timeline, market.id),
     moneyTrail: hasStaffRole(person.grants, staffRoles.moneyTrail, market.id),
     platformFinance: hasStaffRole(person.grants, ['FIN'], null),
   };
   const scope = `${person.personId}:${market.id}:${Object.values(access).map(Number).join('')}`;
   return <>
     <div className="page-heading"><h1>{t('nav.ops')}</h1><p>{market.name}</p></div>
-    {access.timeline ? <div className="ops-grid" key={scope}>
+    {canOpenOps(person, market.id, real) ? <div className="ops-grid" key={scope}>
       {access.marketControls && <MarketControls client={client} market={market} />}
-      {access.paymentReview && <PaymentReviewPanel client={client} market={market} canResolveCheckout={access.checkoutAttention} />}
+      {access.paymentReview && <PaymentReviewPanel client={client} market={market} canResolveCheckout={access.checkoutAttention} real={real} />}
       {access.reconciliation && <ReconcilePanel client={client} market={market} platformFinance={access.platformFinance} />}
-      <OrderLookup client={client} market={market} canViewMoney={access.moneyTrail} />
+      {access.timeline && <OrderLookup client={client} market={market} canViewMoney={access.moneyTrail} />}
     </div> : <ErrorBanner error={new ApiError(403, 'missing_grant')} />}
   </>;
 }
@@ -125,7 +127,7 @@ function accessDenied(error: unknown) {
   return error instanceof ApiError && (error.status === 401 || error.status === 403);
 }
 
-function PaymentReviewPanel({ client, market, canResolveCheckout }: { client: ApiClient; market: Market; canResolveCheckout: boolean }) {
+function PaymentReviewPanel({ client, market, canResolveCheckout, real }: { client: ApiClient; market: Market; canResolveCheckout: boolean; real: boolean }) {
   const { locale, t, ui } = useLocale();
   const [resolution, setResolution] = useState<{ client: ApiClient; status: CheckoutAttentionResolution['status'] } | null>(null);
   const [actionDenial, setActionDenial] = useState<{ client: ApiClient; error: unknown } | null>(null);
@@ -156,7 +158,7 @@ function PaymentReviewPanel({ client, market, canResolveCheckout }: { client: Ap
     </div>
     <ErrorBanner error={read.error ?? currentDenial?.error} />
     {read.pending && !read.value && <p role="status">{ui('loading')}</p>}
-    {read.value && !denied && <dl className="ops-counts">
+    {read.value && !denied && !real && <dl className="ops-counts">
       {inboxCounts.map(([key, label]) => <div className="between" key={key}><dt>{t(label)}</dt><dd>{count.format(read.value![key].length)}</dd></div>)}
     </dl>}
     {read.value && canResolveCheckout && !denied && !badScope && <section className="stack" aria-labelledby="checkout-attention">

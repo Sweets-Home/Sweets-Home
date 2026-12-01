@@ -187,6 +187,8 @@ export const Me = z.object({
   personId: z.string(), displayName: z.string(), preferredLanguage: z.enum(['en', 'ar']),
   grants: z.array(z.object({ role: z.string(), marketId: z.string().nullable(), expiresAt: iso.nullable() })),
 });
+/** Minimal identity and market returned by the authenticated owned-maker endpoint. */
+export const OwnedMaker = z.object({ id: z.uuid(), personId: z.uuid(), marketId: z.uuid() });
 export const Personas = z.object({ personas: z.array(z.object({ id: z.string(), displayName: z.string(), preferredLanguage: z.enum(['en', 'ar']) })) });
 export const Session = z.object({ personId: z.string(), token: z.string() });
 export const Health = z.object({ status: z.literal('ok'), build: z.string(), environment: z.string() });
@@ -245,6 +247,7 @@ export type MoneyTrail = z.infer<typeof MoneyTrail>;
 export type AcceptResult = z.infer<typeof AcceptResult>;
 export type Statement = z.infer<typeof Statement>;
 export type Me = z.infer<typeof Me>;
+export type OwnedMaker = z.infer<typeof OwnedMaker>;
 export type Personas = z.infer<typeof Personas>;
 export type Session = z.infer<typeof Session>;
 export type Health = z.infer<typeof Health>;

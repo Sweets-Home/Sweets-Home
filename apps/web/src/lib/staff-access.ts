@@ -18,6 +18,6 @@ export function hasStaffRole(
     && (grant.expiresAt === null || Date.parse(grant.expiresAt) > now));
 }
 
-export function canOpenOps(person: Me | null, marketId: string) {
-  return Boolean(person && hasStaffRole(person.grants, staffRoles.timeline, marketId));
+export function canOpenOps(person: Me | null, marketId: string, real = false) {
+  return Boolean(person && hasStaffRole(person.grants, real ? staffRoles.marketControls : staffRoles.timeline, marketId));
 }

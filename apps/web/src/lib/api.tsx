@@ -1,52 +1,101 @@
 'use client';
 
-import { ApiError, Session, createApiClient, type ApiClient, type Health, type Market, type Me } from '@sah/contracts';
+import { ApiError, Session, type ApiClient, type Health, type Market, type Me, type OwnedMaker } from '@sah/contracts';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRead } from './read';
-import { sandboxMarketId } from './sandbox-config';
+import { createSandboxTransport, fixtureBackend, sandboxStorage, type SandboxBackend } from './sandbox-backend';
 
-const sessionKey = 'sah.sandbox.session';
-type Account = { session: Session; person: Me };
+type Account = { session: Session; person: Me; ownedMaker: OwnedMaker | null };
+type SignInResult = { person: Me; maker: boolean };
 type ApiValue = {
   client: ApiClient; person: Me | null; market: Market | null; build: Health | null;
-  restoring: boolean; signIn: (id: string) => Promise<Me>; signOut: () => void; refreshMarket: () => Promise<void>;
+  backendError: unknown; mode: SandboxBackend['kind']; marketId: string; ownedMaker: OwnedMaker | null;
+  storage: ReturnType<typeof sandboxStorage>;
+  restoring: boolean; signIn: (id: string) => Promise<SignInResult>; signOut: () => void; refreshMarket: () => Promise<void>;
+  setupFakeCard: () => Promise<string>;
 };
 const Context = createContext<ApiValue | null>(null);
-const clientFor = (token: () => string | null) => createApiClient({ baseUrl: '/api/sandbox', getToken: token });
 
-const loadHealth = () => clientFor(() => null).health();
-
-async function loadMarket() {
-  const market = await clientFor(() => null).market(sandboxMarketId);
-  if (market.id !== sandboxMarketId) throw new ApiError(0, 'market_identity_mismatch');
-  return market;
-}
-
-function readSession(): Session | null {
+function readSession(key: string): Session | null {
   try {
-    const value = Session.safeParse(JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null'));
+    const value = Session.safeParse(JSON.parse(sessionStorage.getItem(key) ?? 'null'));
     return value.success ? value.data : null;
   } catch { return null; }
 }
 
-function persist(value: Session | null) {
+function persist(key: string, value: Session | null) {
   try {
-    if (value) sessionStorage.setItem(sessionKey, JSON.stringify(value));
-    else sessionStorage.removeItem(sessionKey);
+    if (value) sessionStorage.setItem(key, JSON.stringify(value));
+    else sessionStorage.removeItem(key);
   } catch { /* An active sandbox session remains usable without sessionStorage. */ }
 }
 
-export function ApiProvider({ children }: { children: ReactNode }) {
+export function ApiProvider({ children, backend = fixtureBackend }: { children: ReactNode; backend?: SandboxBackend }) {
+  const storage = sandboxStorage(backend);
+  return <ScopedApiProvider key={`${backend.kind}:${storage.scope}`} backend={backend} initialStorage={storage}>
+    {children}
+  </ScopedApiProvider>;
+}
+
+function ScopedApiProvider({ children, backend, initialStorage }: {
+  children: ReactNode; backend: SandboxBackend; initialStorage: ApiValue['storage'];
+}) {
+  const [storage] = useState(initialStorage);
+  const [transport] = useState(() => createSandboxTransport(backend));
+  const { marketId } = transport;
+  const mode = backend.kind;
   const [account, setAccount] = useState<Account | null>(null);
-  const { value: market, reload: reloadMarket } = useRead(loadMarket);
-  const { value: build } = useRead(loadHealth);
+  const active = useRef<Account | null>(null);
   const [restoring, setRestoring] = useState(true);
   const requestVersion = useRef(0);
   const mounted = useRef(false);
   const isCurrent = useCallback((version: number) => mounted.current && version === requestVersion.current, []);
-  const token = account?.session.token ?? null;
-  const client = useMemo(() => clientFor(() => token), [token]);
+  const guest = useMemo(() => transport.client(() => null), [transport]);
+  const loadMarket = useCallback(async () => {
+    const market = await guest.market(marketId);
+    if (market.id !== marketId) throw new ApiError(0, 'market_identity_mismatch');
+    return market;
+  }, [guest, marketId]);
+  const { value: market, error: marketError, reload: reloadMarket } = useRead(loadMarket);
+  const { value: build, error: healthError } = useRead(guest.health);
   const refreshMarket = useCallback(() => reloadMarket(), [reloadMarket]);
+
+  const updateAccount = useCallback((next: Account | null) => {
+    active.current = next;
+    persist(storage.sessionKey, next?.session ?? null);
+    setAccount(next);
+  }, [storage.sessionKey]);
+
+  const signOut = useCallback(() => {
+    if (!mounted.current) return;
+    requestVersion.current++;
+    updateAccount(null);
+    setRestoring(false);
+  }, [updateAccount]);
+
+  const client = useMemo(() => account ? transport.client(() => account.session.token, {
+    isCurrent: () => mounted.current && active.current === account,
+    onDenied: signOut,
+  }) : guest, [account, guest, signOut, transport]);
+
+  const bindSession = useCallback(async (session: Session, version: number): Promise<Account> => {
+    const current = () => isCurrent(version);
+    const candidate = transport.client(() => session.token, { isCurrent: current, onDenied: signOut });
+    const person = await candidate.me();
+    if (!current() || person.personId !== session.personId) throw new ApiError(401, 'unauthenticated');
+    let ownedMaker: OwnedMaker | null = null;
+    if (mode === 'real') {
+      try {
+        const owner = await candidate.ownedMaker();
+        if (owner.personId !== person.personId) throw new ApiError(401, 'unauthenticated');
+        if (owner.marketId === marketId) ownedMaker = owner;
+      } catch (error) {
+        if (!(error instanceof ApiError && error.status === 404 && error.code === 'maker_not_found')) throw error;
+      }
+    }
+    if (!current()) throw new ApiError(401, 'unauthenticated');
+    return { session, person, ownedMaker };
+  }, [isCurrent, marketId, mode, signOut, transport]);
 
   useEffect(() => {
     const revisit = () => { void reloadMarket({ background: true }); };
@@ -64,49 +113,46 @@ export function ApiProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     mounted.current = true;
     const version = ++requestVersion.current;
-    const saved = readSession();
+    const saved = mode === 'fixture' || mode === 'real' ? readSession(storage.sessionKey) : null;
     if (!saved) setRestoring(false);
     else {
-      void clientFor(() => saved.token).me().then((person) => {
-        if (!isCurrent(version)) return;
-        if (person.personId === saved.personId) setAccount({ session: saved, person });
-        else persist(null);
+      void bindSession(saved, version).then((next) => {
+        if (isCurrent(version)) updateAccount(next);
       }, () => {
-        if (isCurrent(version)) persist(null);
+        if (isCurrent(version)) updateAccount(null);
       }).finally(() => {
         if (isCurrent(version)) setRestoring(false);
       });
     }
     return () => { mounted.current = false; requestVersion.current++; };
-  }, [isCurrent]);
+  }, [bindSession, isCurrent, mode, storage.sessionKey, updateAccount]);
 
-  async function signIn(id: string) {
+  async function signIn(id: string): Promise<SignInResult> {
     if (!mounted.current) throw new ApiError(401, 'unauthenticated');
     const version = ++requestVersion.current;
+    if (mode === 'real') {
+      updateAccount(null);
+      setRestoring(true);
+    }
     try {
-      const session = await clientFor(() => null).signIn(id);
+      const session = await transport.client(() => null, { isCurrent: () => isCurrent(version) }).signIn(id);
       if (!isCurrent(version) || session.personId !== id) throw new ApiError(401, 'unauthenticated');
-      const person = await clientFor(() => session.token).me();
-      if (!isCurrent(version) || person.personId !== id) throw new ApiError(401, 'unauthenticated');
-      persist(session);
-      setAccount({ session, person });
-      return person;
+      const next = await bindSession(session, version);
+      if (!isCurrent(version)) throw new ApiError(401, 'unauthenticated');
+      updateAccount(next);
+      const maker = mode === 'real' ? next.ownedMaker !== null : next.person.grants.some(({ role }) => role === 'maker');
+      return { person: next.person, maker };
     } finally {
       if (isCurrent(version)) setRestoring(false);
     }
   }
 
-  function signOut() {
-    if (!mounted.current) return;
-    requestVersion.current++;
-    persist(null);
-    setAccount(null);
-    setRestoring(false);
-  }
-
-  return <Context.Provider value={{ client, person: account?.person ?? null, market, build, restoring, signIn, signOut, refreshMarket }}>
-    {children}
-  </Context.Provider>;
+  const setupFakeCard = useCallback(() => transport.setupFakeCard(client), [client, transport]);
+  return <Context.Provider value={{
+    client, person: account?.person ?? null, ownedMaker: account?.ownedMaker ?? null, market, build,
+    backendError: mode === 'fixture' ? null : healthError ?? (market ? null : marketError),
+    mode, marketId, storage, restoring, signIn, signOut, refreshMarket, setupFakeCard,
+  }}>{children}</Context.Provider>;
 }
 
 export function useApi() {
