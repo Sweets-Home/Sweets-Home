@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T02:54:45.012Z",
+  "updatedAt": "2026-12-01T03:00:00.012Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -131,25 +131,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T02:43:15.042Z",
       "evidence": "Direct founder request in authenticated ChatGPT: why they stopped working, make all of them work now, if u need anything from my side let me know. Existing CTO10 reservation remains held; this is a scoped recovery policy editor, not a second delivery coordinator. Exact main fa47 and state c0db preflight read; native tree contains this /root only, not proof old sessions terminated. Included-only/effective7/all holds/independent QA/special human gates retained. Proposed separate reviewed extension before any takeover. Deterministic REC1 branch created from verified current main after winning admission; bind same foreground native root once. Existing native /root observed in collaboration.list_agents; current role limited to recovery. No general coordinator authority asserted."
-    },
-    {
-      "id": "lina-rec1-qa-mx43jm67",
-      "ownerToken": "lina-rec1-qa-mx43jm67",
-      "ticketId": "Q2-REC1-code-policy",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent exact-revision recovery policy and dispatch-validator QA; no ownership reset or unrelated dispatch",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_rec1_qa",
-      "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T02:48:20.999Z",
-      "evidence": "P0 recovery integrity independent of root policy author and Zain code author. Read concrete REC1 draft and independently test final exact-head/currentmain before any accepted extension use. All3originalunknown/unreconciledholds count; 7total maximum including root+3recoveryagents, no capacity recycle/no second dispatcher/no purchases. Once-only supported collaboration.spawn_agent fork none/sol/xhigh returned actual /root/lina_rec1_qa; runtime-confirmed exact settings unavailable."
     }
   ],
   "releases": [
@@ -3550,6 +3531,29 @@
         "observedAt": "2026-12-01T02:54:45.012Z",
         "branch": "cx1/REC1-code-authority-recovery"
       }
+    },
+    {
+      "id": "lina-rec1-qa-mx43jm67",
+      "ownerToken": "lina-rec1-qa-mx43jm67",
+      "ticketId": "Q2-REC1-code-policy",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent exact-revision recovery policy and dispatch-validator QA; no ownership reset or unrelated dispatch",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_rec1_qa",
+      "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T02:48:20.999Z",
+      "evidence": "P0 recovery integrity independent of root policy author and Zain code author. Read concrete REC1 draft and independently test final exact-head/currentmain before any accepted extension use. All3originalunknown/unreconciledholds count; 7total maximum including root+3recoveryagents, no capacity recycle/no second dispatcher/no purchases. Once-only supported collaboration.spawn_agent fork none/sol/xhigh returned actual /root/lina_rec1_qa; runtime-confirmed exact settings unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T03:00:00.012Z",
+      "releaseReason": "Observed final independent exact-current code/policy ACCEPT and explicit clean reviewer surrender.",
+      "releaseEvidence": "Lina final actualnative /root/lina_rec1_qa accepted PR45 head22a049/basefa47 and PR44policyf674 consistency;40retained-expandedtests,34independentactualstateprobes, realCI+PGoverlap pass; originalunknownholds untouched, required founderbridge remains."
     }
   ],
   "ticketOwners": {
