@@ -1,5 +1,9 @@
 # Contracts changelog
 
+## Unreleased · W8-C4 cancellation status
+
+- The order presenter shows cancellation requested while a captured payment has a return outstanding. Once settled refunds cover the capture, the canceled order says the payment was refunded in full. Captured cancellations without an outstanding return indication acknowledge the charge. Unpaid cancellations keep their existing reason details.
+
 ## Unreleased · W8-C3 local sandbox web binding
 
 - Added `ownedMaker()` for the existing authenticated `GET /v1/makers/me` endpoint. The `OwnedMaker` schema publishes only the maker, person and market IDs for web capability and navigation.
