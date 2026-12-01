@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T02:42:50.511Z",
+  "updatedAt": "2026-12-01T02:43:08.700Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -118,7 +118,7 @@
       "employeeId": "lead",
       "task": "Founder-requested bounded dispatch recovery policy preparation and independent review; no unrelated dispatch until accepted recovery",
       "role": "policy_editor",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -130,7 +130,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T02:42:50.511Z",
-      "evidence": "Direct founder request in authenticated ChatGPT: why they stopped working, make all of them work now, if u need anything from my side let me know. Existing CTO10 reservation remains held; this is a scoped recovery policy editor, not a second delivery coordinator. Exact main fa47 and state c0db preflight read; native tree contains this /root only, not proof old sessions terminated. Included-only/effective7/all holds/independent QA/special human gates retained. Proposed separate reviewed extension before any takeover."
+      "evidence": "Direct founder request in authenticated ChatGPT: why they stopped working, make all of them work now, if u need anything from my side let me know. Existing CTO10 reservation remains held; this is a scoped recovery policy editor, not a second delivery coordinator. Exact main fa47 and state c0db preflight read; native tree contains this /root only, not proof old sessions terminated. Included-only/effective7/all holds/independent QA/special human gates retained. Proposed separate reviewed extension before any takeover. Deterministic REC1 branch created from verified current main after winning admission; bind same foreground native root once."
     }
   ],
   "releases": [
