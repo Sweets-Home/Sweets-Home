@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:47:23.606Z",
+  "updatedAt": "2026-12-01T16:49:01.730Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -178,8 +178,8 @@
       "employeeId": "orders",
       "task": "First bounded O6 correction: require independent pickup participants, preserve existing reviewed fallback and financial state on denied ordinary commands",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_o6_handoff",
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [
         "apps/api/src/db/migrations/009_handoff.sql",
@@ -192,8 +192,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:47:23.606Z",
-      "evidence": "PriorO6source328e55ba cleanlysubmitted/surrendered6a88cc0b; reviewerspositivelyclosed. Review6135753724 requires participantseparation from ordinarysourceinspection; no blockedruntimeprobesrepeated. Same7paths, normalgreater epoch/newtoken/nonrevokedbranch. New financialapproval/PGCI/independentQA required."
+      "observedAt": "2026-12-01T16:49:01.730Z",
+      "evidence": "PriorO6source328e55ba cleanlysubmitted/surrendered6a88cc0b; reviewerspositivelyclosed. Review6135753724 requires participantseparation from ordinarysourceinspection; no blockedruntimeprobesrepeated. Same7paths, normalgreater epoch/newtoken/nonrevokedbranch. New financialapproval/PGCI/independentQA required. Actual once-only followup of positively submitted/surrendered original author; original sol/xhigh inherited, no new override. Runtime-confirmed model/effort unavailable."
     },
     {
       "id": "rami-o5f3-mx4xj1lb",
@@ -204,8 +204,8 @@
       "employeeId": "web",
       "task": "Promote only existing real O5/F3 shared-client contract gate after accepted F3; preserve all five other blocked TODOs",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_o5f3_contract",
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [
         "apps/api/test/contracts.test.ts",
@@ -215,8 +215,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:47:23.606Z",
-      "evidence": "Exacttwo-file canonicalCX4scope d866d2ab recordedbeforelaunch, acceptedmain5e0161dd. No runtimeimplementation/schema/helper/root changes; actualPGCI and separate QA required."
+      "observedAt": "2026-12-01T16:49:01.730Z",
+      "evidence": "Exacttwo-file canonicalCX4scope d866d2ab recordedbeforelaunch, acceptedmain5e0161dd. No runtimeimplementation/schema/helper/root changes; actualPGCI and separate QA required. Actual once-only collaboration.spawn_agent returned this session with requested gpt-6.2-sol/xhigh applied. Runtime-confirmed model/effort unavailable."
     },
     {
       "id": "kareem-f4qa-mx4xj1lb",
@@ -226,16 +226,16 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent Finance source and ordinary functional CI review of exact F4 PR51 binding R2-12a-c/R3; no app-network demonstrations or source edits",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/kareem_o6_qa",
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:47:23.606Z",
-      "evidence": "Kareem positivelycompleted/surrendered unrelated O6 review. New F4paira3aab751/base5e0161dd, sourceinspection/ordinarytests/CI only; no denied O6 reproduction or sourcefix. Originalsol/xhigh inherited, confirmationunavailable. F4human/CI/QA separate."
+      "observedAt": "2026-12-01T16:49:01.730Z",
+      "evidence": "Kareem positivelycompleted/surrendered unrelated O6 review. New F4paira3aab751/base5e0161dd, sourceinspection/ordinarytests/CI only; no denied O6 reproduction or sourcefix. Originalsol/xhigh inherited, confirmationunavailable. F4human/CI/QA separate. Actual once-only followup of completed/surrendered independent reviewer, positive new-task native confirmation; originalsol/xhigh inherited. Runtime-confirmed model/effort unavailable."
     }
   ],
   "releases": [
