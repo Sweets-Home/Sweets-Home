@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T03:45:25.122Z",
+  "updatedAt": "2026-12-01T03:46:23.404Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -140,16 +140,16 @@
       "employeeId": "qa",
       "task": "Independent refresh of exact REC1 policy/code on current main, post-first-merge base, and proposed real authority fence; read-only",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_rec1_refresh",
       "parentReservationId": "rec1-apply-mx45jakv",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T03:45:19.433Z",
-      "evidence": "Founder approved exact REC1 restart; dedicated independent recovery QA needed because actual main advanced by PR43 to37d9182 and will advance by policy merge. Validate current effects and two exact owner identities; immutable unknown slots, no provider/financial approval; no dispatch/source/state writes."
+      "observedAt": "2026-12-01T03:46:23.404Z",
+      "evidence": "Founder approved exact REC1 restart; dedicated independent recovery QA needed because actual main advanced by PR43 to37d9182 and will advance by policy merge. Validate current effects and two exact owner identities; immutable unknown slots, no provider/financial approval; no dispatch/source/state writes. Actual spawn_agent returned /root/lina_rec1_refresh; requested gpt-6.2-sol/xhigh applied by launch args; provider-confirmed model/effort unavailable."
     }
   ],
   "releases": [
