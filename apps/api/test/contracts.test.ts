@@ -624,6 +624,12 @@ describe('API responses match the shared client contracts', () => {
         payment: { attempts: [{ ...capture, providerRef: null }], refunds: [] },
       });
       expect(await maker.makerQueue()).toEqual({ orders: [makerConfirmed] });
+      const { currency, lines } = await maker.statement();
+      expect(currency).toBe('USD');
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toMatchObject({
+        sellerOrderId: orderId, payableMinor: 1680, payableStatus: 'pending', eligibleAt: null,
+      });
       for (const participant of [buyer1, makerA]) {
         expect(await api(sb, participant, 'GET', operationUrl)).toMatchObject({
           status: 200, body: { id: operationId, kind: 'order.payment', status: 'succeeded',
