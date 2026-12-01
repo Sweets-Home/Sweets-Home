@@ -17,7 +17,7 @@ import { postCaptureJournal } from '../src/modules/ledger/postings';
 import { settleAdmissions } from '../src/modules/orders/checkout';
 import { registerCheckout } from '../src/modules/orders/registration';
 import { getOrder } from '../src/modules/orders/repo';
-import { api, checkoutOne, drain, setupPayment, tokenFor, type ApiResponse, type Sandbox } from '../src/sandbox/driver';
+import { api, checkoutOne, drain, releaseToMaker, setupPayment, tokenFor, type ApiResponse, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, PRIVATE_PICKUP_MARKER, STOCK_IDS } from '../src/sandbox/seed';
 import { buildServer } from '../src/server';
 import { freshSandbox, freshWorld } from './helpers/sandbox';
@@ -539,7 +539,103 @@ describe('API responses match the shared client contracts', () => {
   });
 
   it.todo('O4/F3/F7: parse per-maker recovery and the actual successful charge, including after a fresh history lookup');
-  it.todo('O5/F3: parse order details, maker queue and accept response with serverNow, then confirm the successful order');
+  it('O5/F3: parse order details, maker queue and accept response with serverNow, then confirm the successful order', async () => {
+    const { sb, ids: { markets: { pilot }, people: { buyer1, buyer2, makerA, makerB } } } = await freshWorld();
+    try {
+      const makerExchanges: Exchange[] = [];
+      const buyer = await signedClient(sb, buyer1, () => {});
+      const maker = await signedClient(sb, makerA, (exchange) => makerExchanges.push(exchange));
+      const otherMaker = await signedClient(sb, makerB, () => {});
+      const setup = await buyer.setupPayment();
+      expect(setup.provider).toBe('fake');
+      const { paymentMethodRef } = await buyer.completePayment(setup.setupId);
+      expect(paymentMethodRef).toBeTruthy();
+
+      const { offers } = await buyer.preview({ marketId: pilot, sellers: [brownieSeller] });
+      const clientIntentId = randomUUID();
+      const checkout = await buyer.checkout(offersToCheckout(offers, pilot, clientIntentId, paymentMethodRef));
+      expect(checkout).toMatchObject({
+        clientIntentId, marketId: pilot, paymentMethodRef, status: 'complete', rejected: [], pendingMakers: [],
+        orders: [{ makerId: CATALOG_IDS.makers.a, status: 'held', currentStatus: 'held', totalMinor: 2120, chargedMinor: 0 }],
+      });
+      const [{ sellerOrderId: orderId }] = checkout.orders;
+      const orderIdentity = {
+        id: orderId, sessionId: checkout.sessionId, method: 'pickup', currency: 'USD', maker: { id: CATALOG_IDS.makers.a },
+      };
+      const buyerTotals = { netProductMinor: 2000, serviceFeeMinor: 120, deliveryMinor: 0, taxMinor: 0, totalMinor: 2120 };
+      const makerTotals = { ...buyerTotals, commissionMinor: 320, makerPayableMinor: 1680 };
+      const held = await buyer.order(orderId);
+      expect(held).toMatchObject({
+        ...orderIdentity, status: 'held', paymentStatus: 'none', serverNow: sb.clock.now().toISOString(),
+        confirmedAt: null, pickup: null, totals: buyerTotals, nextActions: ['cancel'], items: [{
+          listingId: CATALOG_IDS.listings.brownies, listingVersionId: CATALOG_IDS.versions.brownies,
+          title: 'Brownie tray', quantity: 1, unitPriceMinor: 2000, netMinor: 2000, allergensDeclared: ['wheat', 'milk', 'egg'],
+        }],
+      });
+      expect(await maker.makerQueue()).toEqual({ orders: [] });
+      await expect(maker.order(orderId)).rejects.toMatchObject({ status: 404, code: 'order_not_found' });
+
+      await releaseToMaker(sb);
+      const releaseTime = sb.clock.now().toISOString();
+      const { orders } = await maker.makerQueue();
+      expect(orders).toHaveLength(1);
+      const [pending] = orders;
+      expect(pending).toMatchObject({
+        ...orderIdentity, items: held.items, status: 'maker_pending', paymentStatus: 'none', version: held.version + 1,
+        serverNow: releaseTime, deadlines: { bufferEndsAt: releaseTime, responseDeadlineAt: '2026-12-07T15:35:00.000Z' },
+        totals: makerTotals, pickup: null, nextActions: ['accept', 'decline'],
+      });
+      expect(await otherMaker.makerQueue()).toEqual({ orders: [] });
+      await expect(otherMaker.accept(orderId, pending.version)).rejects.toMatchObject({ status: 404, code: 'order_not_found' });
+
+      const { order: accepted, operationId, operationUrl } = await maker.accept(pending.id, pending.version);
+      expect(makerExchanges.at(-1)).toMatchObject({ method: 'POST', path: `/v1/orders/${orderId}/accept`, status: 202 });
+      expect(operationUrl).toBe(`/v1/operations/${operationId}`);
+      expect(accepted).toMatchObject({
+        ...orderIdentity, items: held.items, status: 'accepted', paymentStatus: 'processing', version: pending.version + 1,
+        serverNow: releaseTime, totals: makerTotals, confirmedAt: null, nextActions: [], payment: { attempts: [], refunds: [] },
+      });
+      expect(await api(sb, buyer1, 'GET', operationUrl)).toMatchObject({
+        status: 200, body: { id: operationId, kind: 'order.payment', status: 'pending', result: null, updatedAt: releaseTime },
+      });
+      expect(sb.fake.calls.createCharge).toEqual([]);
+
+      sb.clock.advance(1_000);
+      await drain(sb);
+      const confirmationTime = sb.clock.now().toISOString();
+      expect(sb.fake.calls.createCharge).toMatchObject([{
+        currency: 'USD', amountMinor: 2120, customerRef: setup.customerRef, paymentMethodRef,
+        operationKey: `payment.start:${orderId}:1`, metadata: { seller_order_id: orderId, operation_id: operationId },
+      }]);
+      const confirmed = await buyer.order(orderId);
+      expect(confirmed).toMatchObject({
+        ...orderIdentity, items: held.items, status: 'confirmed', paymentStatus: 'succeeded', version: accepted.version + 1,
+        serverNow: confirmationTime, confirmedAt: confirmationTime, pickup: { instructions: PRIVATE_PICKUP_MARKER },
+        payment: { attempts: [{ attemptNo: 1, status: 'succeeded', failureCode: null, amountMinor: 2120 }], refunds: [] },
+      });
+      expect(confirmed.totals).toEqual(buyerTotals);
+      const [capture] = confirmed.payment.attempts;
+      expect(capture.providerRef).toBeTruthy();
+
+      const makerConfirmed = await maker.order(orderId);
+      expect(makerConfirmed).toMatchObject({
+        ...orderIdentity, items: held.items, status: 'confirmed', paymentStatus: 'succeeded', version: confirmed.version,
+        serverNow: confirmationTime, confirmedAt: confirmationTime, totals: makerTotals, pickup: null,
+        payment: { attempts: [{ ...capture, providerRef: null }], refunds: [] },
+      });
+      expect(await maker.makerQueue()).toEqual({ orders: [makerConfirmed] });
+      for (const participant of [buyer1, makerA]) {
+        expect(await api(sb, participant, 'GET', operationUrl)).toMatchObject({
+          status: 200, body: { id: operationId, kind: 'order.payment', status: 'succeeded',
+            result: { orderId, status: 'confirmed' }, updatedAt: confirmationTime },
+        });
+      }
+      expect(await api(sb, buyer2, 'GET', `/v1/orders/${orderId}`)).toMatchObject({ status: 404, body: { error: { code: 'order_not_found' } } });
+      expect(await api(sb, buyer2, 'GET', operationUrl)).toMatchObject({ status: 404, body: { error: { code: 'operation_not_found' } } });
+    } finally {
+      await sb.app.close();
+    }
+  });
   it.todo('O6: parse pickup handoff responses across the completed journey');
   it('F2: parse maker statement', async () => {
     const { sb, ids: { people: { buyer1, makerA, makerB } } } = await freshWorld();
