@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:05:01.980Z",
+  "updatedAt": "2026-12-01T04:05:37.595Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,25 +132,6 @@
         "revokedAt": "2026-12-01T04:01:54.860Z",
         "ticketEpoch": 1
       }
-    },
-    {
-      "id": "lina-rec1-refresh-mx45lkga",
-      "ownerToken": "lina-rec1-refresh-mx45lkga",
-      "ticketId": "REC1-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent refresh of exact REC1 policy/code on current main, post-first-merge base, and proposed real authority fence; read-only",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_rec1_refresh",
-      "parentReservationId": "rec1-apply-mx45jakv",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T03:46:23.404Z",
-      "evidence": "Founder approved exact REC1 restart; dedicated independent recovery QA needed because actual main advanced by PR43 to37d9182 and will advance by policy merge. Validate current effects and two exact owner identities; immutable unknown slots, no provider/financial approval; no dispatch/source/state writes. Actual spawn_agent returned /root/lina_rec1_refresh; requested gpt-6.2-sol/xhigh applied by launch args; provider-confirmed model/effort unavailable."
     },
     {
       "id": "atlas-cto11-rec1-mx46b6a5",
@@ -3670,6 +3651,29 @@
       "releasedAt": "2026-12-01T04:04:50.957Z",
       "releaseReason": "Current native root explicitly ends all REC1 integrator engineering actions after approved policy/code integration and reviewed separate authority fence. Subsequent delivery requires distinct normal CTO11 admission.",
       "releaseEvidence": "PR44merge94e7299/PR45mergea4722f85, independent current reviews6124856619/6124894515 and operational QAcomment7300342978; winning fenced423c19 exactblobdeff74a6 positively reread; original3unknown capacity retained. Only this run's scoped integrator surrender, no original execution termination or financial/device approval."
+    },
+    {
+      "id": "lina-rec1-refresh-mx45lkga",
+      "ownerToken": "lina-rec1-refresh-mx45lkga",
+      "ticketId": "REC1-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent refresh of exact REC1 policy/code on current main, post-first-merge base, and proposed real authority fence; read-only",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_rec1_refresh",
+      "parentReservationId": "rec1-apply-mx45jakv",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T03:46:23.404Z",
+      "evidence": "Founder approved exact REC1 restart; dedicated independent recovery QA needed because actual main advanced by PR43 to37d9182 and will advance by policy merge. Validate current effects and two exact owner identities; immutable unknown slots, no provider/financial approval; no dispatch/source/state writes. Actual spawn_agent returned /root/lina_rec1_refresh; requested gpt-6.2-sol/xhigh applied by launch args; provider-confirmed model/effort unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T04:05:37.595Z",
+      "releaseReason": "Observed actual independent reviewer final post-fence verification and explicit clean surrender; no further actions under this reviewer token.",
+      "releaseEvidence": "Actual native /root/lina_rec1_refresh FINAL and trusted post-fence message: exact d423c19/blobdeff74a6/soleparent6e329120 verified, no state Actions;40tests/40independentprobes/CI pass. Only own REC1 QA capacity released; all3originalunknownholds remain."
     }
   ],
   "ticketOwners": {
