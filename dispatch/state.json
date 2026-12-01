@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:49:01.730Z",
+  "updatedAt": "2026-12-01T16:52:52.440Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,32 +168,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
-    },
-    {
-      "id": "omar-o6fix-mx4xj1lb",
-      "ownerToken": "omar-o6fix-mx4xj1lb",
-      "ticketId": "O6",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx2/O6-pickup-handoff",
-      "employeeId": "orders",
-      "task": "First bounded O6 correction: require independent pickup participants, preserve existing reviewed fallback and financial state on denied ordinary commands",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/omar_o6_handoff",
-      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/009_handoff.sql",
-        "apps/api/src/modules/handoff/",
-        "apps/api/src/routes.ts",
-        "apps/api/test/handoff.test.ts",
-        "docs/delivery/handoffs/O6.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:49:01.730Z",
-      "evidence": "PriorO6source328e55ba cleanlysubmitted/surrendered6a88cc0b; reviewerspositivelyclosed. Review6135753724 requires participantseparation from ordinarysourceinspection; no blockedruntimeprobesrepeated. Same7paths, normalgreater epoch/newtoken/nonrevokedbranch. New financialapproval/PGCI/independentQA required. Actual once-only followup of positively submitted/surrendered original author; original sol/xhigh inherited, no new override. Runtime-confirmed model/effort unavailable."
     },
     {
       "id": "rami-o5f3-mx4xj1lb",
@@ -4376,6 +4350,42 @@
       "releasedAt": "2026-12-01T16:45:00.244Z",
       "releaseReason": "Observed actual Kareem final changes-required O6 Finance review and explicit own read-only surrender.",
       "releaseEvidence": "Exact PR50a0c0c7d7/base5e0161dd,7sourceblobs/fullbasepreserved; bothPG16CI366API6TODO/handoff16pass. Source-inspected required participant-separation gap in already reachable same-person fixture; no blocked runtime demonstration retried. Correct code getter/submission/replay guard, preservependingpayable and independentreviewfallback. No acceptance/humanapproval."
+    },
+    {
+      "id": "omar-o6fix-mx4xj1lb",
+      "ownerToken": "omar-o6fix-mx4xj1lb",
+      "ticketId": "O6",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx2/O6-pickup-handoff",
+      "employeeId": "orders",
+      "task": "First bounded O6 correction: require independent pickup participants, preserve existing reviewed fallback and financial state on denied ordinary commands",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/omar_o6_handoff",
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/009_handoff.sql",
+        "apps/api/src/modules/handoff/",
+        "apps/api/src/routes.ts",
+        "apps/api/test/handoff.test.ts",
+        "docs/delivery/handoffs/O6.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:49:01.730Z",
+      "evidence": "PriorO6source328e55ba cleanlysubmitted/surrendered6a88cc0b; reviewerspositivelyclosed. Review6135753724 requires participantseparation from ordinarysourceinspection; no blockedruntimeprobesrepeated. Same7paths, normalgreater epoch/newtoken/nonrevokedbranch. New financialapproval/PGCI/independentQA required. Actual once-only followup of positively submitted/surrendered original author; original sol/xhigh inherited, no new override. Runtime-confirmed model/effort unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-01T16:52:52.440Z",
+      "releaseReason": "Observed actual Omar epoch2 FINAL_ANSWER, clean committed first correction and explicit own source surrender.",
+      "releaseEvidence": "Sourced7c5a9a87b28a8d1a90804af1c93fe8220386aa8/parent1d1d4aed/baseline6c3e01df->main5e0161dd. Fourcorrectionfiles/sevenO6postimages, guardunitredthengreen4/APItypecheck/foundation15/kernel6/diffpass; ordinarydenial+independentreviewcasesawaitactualPGCI. No old self-completion workflow or blockedreviewretried; new technical/humanapprovalrequired.",
+      "submission": {
+        "sessionId": "/root/omar_o6_handoff",
+        "sourceCommit": "d7c5a9a87b28a8d1a90804af1c93fe8220386aa8",
+        "observedAt": "2026-12-01T16:52:52.440Z",
+        "branch": "cx2/O6-pickup-handoff"
+      }
     }
   ],
   "ticketOwners": {
@@ -4585,7 +4595,7 @@
       "ownerToken": "omar-o6fix-mx4xj1lb",
       "branch": "cx2/O6-pickup-handoff",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "F4-P0": {
       "epoch": 1,
