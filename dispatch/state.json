@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T02:44:59.123Z",
+  "updatedAt": "2026-12-01T02:47:25.951Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -174,6 +174,25 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T02:44:59.123Z",
       "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension. Supported collaboration.spawn_agent invoked exactly once with fork none/gpt-6.2-sol/xhigh and returned /root/nabil_rec1_audit; real worker launch observed, exact runtime-confirmed model/effort unavailable."
+    },
+    {
+      "id": "lina-rec1-qa-mx43jm67",
+      "ownerToken": "lina-rec1-qa-mx43jm67",
+      "ticketId": "Q2-REC1-code-policy",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent exact-revision recovery policy and dispatch-validator QA; no ownership reset or unrelated dispatch",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T02:47:25.951Z",
+      "evidence": "P0 recovery integrity independent of root policy author and Zain code author. Read concrete REC1 draft and independently test final exact-head/currentmain before any accepted extension use. All3originalunknown/unreconciledholds count; 7total maximum including root+3recoveryagents, no capacity recycle/no second dispatcher/no purchases."
     }
   ],
   "releases": [
