@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:40:56.762Z",
+  "updatedAt": "2026-12-01T16:43:18.933Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -187,25 +187,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:37:38.923Z",
       "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains. Actual once-only spawn returned session and Kareem confirmed waiting; requestedsol/xhigh applied, runtimeconfirmationunavailable."
-    },
-    {
-      "id": "lina-o6qa-mx4x49hi",
-      "ownerToken": "lina-o6qa-mx4x49hi",
-      "ticketId": "Q2-O6-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent PR50 current O6 private code, lockout, market authority/replay and full real PostgreSQL acceptance; no source changes",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_f4p0_qa",
-      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:38:58.299Z",
-      "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains. Actual once-only followup reached same known native; Lina positively confirmed new token waiting. Originally applied sol/xhigh inherited, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
@@ -4300,6 +4281,29 @@
         "observedAt": "2026-12-01T16:40:56.762Z",
         "branch": "cx3/F4-payment-recovery"
       }
+    },
+    {
+      "id": "lina-o6qa-mx4x49hi",
+      "ownerToken": "lina-o6qa-mx4x49hi",
+      "ticketId": "Q2-O6-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent PR50 current O6 private code, lockout, market authority/replay and full real PostgreSQL acceptance; no source changes",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_f4p0_qa",
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:38:58.299Z",
+      "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains. Actual once-only followup reached same known native; Lina positively confirmed new token waiting. Originally applied sol/xhigh inherited, runtimeconfirmationunavailable.",
+      "releaseKind": "terminal",
+      "releasedAt": "2026-12-01T16:43:18.933Z",
+      "releaseReason": "Observed actual native Lina FINAL_ANSWER: turn errored on runtime content filter before final verdict. This positively terminal review slot alone closes; no technical acceptance claimed.",
+      "releaseEvidence": "Prior source/test inspection confirmed same-person proof inconsistency and exact O6pair/7blobs/CI366API6TODO; final runtime demonstration and technical verdict absent. No retry of blocked path; preserve finding as source-inspected only. All3olderunknownholds retained."
     }
   ],
   "ticketOwners": {
