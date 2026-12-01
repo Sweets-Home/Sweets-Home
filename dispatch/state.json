@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:37:38.923Z",
+  "updatedAt": "2026-12-01T16:38:58.299Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -229,16 +229,16 @@
       "employeeId": "qa",
       "task": "Independent PR50 current O6 private code, lockout, market authority/replay and full real PostgreSQL acceptance; no source changes",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_f4p0_qa",
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:35:52.057Z",
-      "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains."
+      "observedAt": "2026-12-01T16:38:58.299Z",
+      "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains. Actual once-only followup reached same known native; Lina positively confirmed new token waiting. Originally applied sol/xhigh inherited, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
