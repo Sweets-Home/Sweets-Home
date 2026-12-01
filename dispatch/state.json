@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T03:02:16.448Z",
+  "updatedAt": "2026-12-01T03:03:06.753Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -108,29 +108,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-11-30T19:21:36.967Z",
       "evidence": "P1launch/P0auth-namespace-recovery prerequisite fromapprovedW4W8 afteracceptedL3/O3/O4/O5/F2/C2, actualmainfa47pushCI46490474299pass314API7TODO/contracts175/web62. CanonicalRamiownC2epoch2sourceandreviewsclosed/acceptedmergefa47, no activewriterduplicate. ObservedApiProviderfixed/api/sandbox, fixturem1/pm_fake_visa/lowercasefixturecustomer-makerroles/oneglobalIndexedDBDB areunusableasrealAPIbinding; production-disabledshellandfixtureendpointguardsmuststay. Matchingnewweb-client.test.ts boundeddelegationinCX1/CX4alreadyconcretelypublishedinPR42head571ababec46879f2fccf7729c8d6ea5399da043f/sourcec0251f12beforelaunch; no APIimplementation/helper/config/CORS/seed/migration/otherAPITest/root/deps/mobile edits, Kareemcontracts.test.ts excluded. Opt-inlocaldevelopmentonly validatedloopback/approvedlocalpath/test-sandboxhealth, no arbitraryexternalcredentialtarget/proxy orsilentfixturefallback. ConfiguredrealUUIDmarket, realpersonas/session/Me/ownedmakercapabilitywithoutinventedservergrants, actualopaqueproviderfakereturnedcard nofixturecard substitution. Backend+market isolated stable session/IndexedDB/pending/receipts/BroadcastChannel whilekeepingactualperson/R3R4consent/claim/revision/reload/denialbarriers; existingIndexedDBdatabaseNameoptionavailable, don'tnamespacebymutablebuild/token. Compatibletypedadditions+changelogonlyfromactualexistingAPIexamples, keepStatement/current175exports. NewactualownedPGHTTPwebclienttestusesexistingfreshWorldlistener+realtransport/auth/market/setup/checkout/stagedmakerbeforeF3, no dependenceonunacceptedF3/F4/O6/L6/noautomaticchargeconfirm/fakecontrols. ActualChromiumcontrollerfixturesandIndexedDBsupplementalnotlivebrowser-toPG;fullW6journeys/A-casesremainblocked. LocalPGrefusednoassertionsuntilfreshrealPG16CI/newwiretest/fullretained175contracts62web/ownedoverlap andseparateexactcurrentfunctional/securityQA. Originalactuallyappliedgpt6.2sol/xhighinherited/runtimeconfirmationunavailable, supportedonce-onlyfollowupafterreservedbranch; includedonly/lower7/reviewroom/unknownheld. No externalproviderkeys/calls/realdata-money/grants/destruction/prodchange/sweep/purchases. Deterministicbranchcreatedfromfa47afterwinningreservation; isolatedsweets-w8-c3/sourceW8C3c07fdc4d previouslyverified302currentmainblobs/modesminusunchangedplansPDF. Samelockderiveddepsownaliases/no installs/purchase. Oneactualfollowupnext; no sourceeditsuntilrunningbind."
-    },
-    {
-      "id": "rec1-policy-45ffcb-mx43dpn3",
-      "ownerToken": "rec1-policy-45ffcb-mx43dpn3",
-      "ticketId": "REC1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/REC1-dispatch-recovery",
-      "employeeId": "lead",
-      "task": "Founder-requested bounded dispatch recovery policy preparation and independent review; no unrelated dispatch until accepted recovery",
-      "role": "policy_editor",
-      "status": "running",
-      "sessionId": "/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/recoveries/REC1.md",
-        "docs/delivery/handoffs/REC1.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T03:02:16.448Z",
-      "evidence": "Direct founder request in authenticated ChatGPT: why they stopped working, make all of them work now, if u need anything from my side let me know. Existing CTO10 reservation remains held; this is a scoped recovery policy editor, not a second delivery coordinator. Exact main fa47 and state c0db preflight read; native tree contains this /root only, not proof old sessions terminated. Included-only/effective7/all holds/independent QA/special human gates retained. Proposed separate reviewed extension before any takeover. Deterministic REC1 branch created from verified current main after winning admission; bind same foreground native root once. Existing native /root observed in collaboration.list_agents; current role limited to recovery. No general coordinator authority asserted. Prepared exact PR44 f674c287 and PR45 22a049c8; independent Nabil6124308443/Lina6124377939 accepted exact currentmainfa47 and both PR/push CI per head pass. One-time founder adoption/integration/revocation authorization requested in current trusted ChatGPT UI; no answer yet. Verified owner-only approval reminder Gmail1a22f8d1b8f15465 sent once (Sent query deduplicated); no approval inferred from sent mail. No original reservation changed; actual application work remains queued pending required bridge."
     }
   ],
   "releases": [
@@ -3554,6 +3531,33 @@
       "releasedAt": "2026-12-01T03:00:00.012Z",
       "releaseReason": "Observed final independent exact-current code/policy ACCEPT and explicit clean reviewer surrender.",
       "releaseEvidence": "Lina final actualnative /root/lina_rec1_qa accepted PR45 head22a049/basefa47 and PR44policyf674 consistency;40retained-expandedtests,34independentactualstateprobes, realCI+PGoverlap pass; originalunknownholds untouched, required founderbridge remains."
+    },
+    {
+      "id": "rec1-policy-45ffcb-mx43dpn3",
+      "ownerToken": "rec1-policy-45ffcb-mx43dpn3",
+      "ticketId": "REC1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/REC1-dispatch-recovery",
+      "employeeId": "lead",
+      "task": "Founder-requested bounded dispatch recovery policy preparation and independent review; no unrelated dispatch until accepted recovery",
+      "role": "policy_editor",
+      "status": "released",
+      "sessionId": "/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/recoveries/REC1.md",
+        "docs/delivery/handoffs/REC1.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T03:02:16.448Z",
+      "evidence": "Direct founder request in authenticated ChatGPT: why they stopped working, make all of them work now, if u need anything from my side let me know. Existing CTO10 reservation remains held; this is a scoped recovery policy editor, not a second delivery coordinator. Exact main fa47 and state c0db preflight read; native tree contains this /root only, not proof old sessions terminated. Included-only/effective7/all holds/independent QA/special human gates retained. Proposed separate reviewed extension before any takeover. Deterministic REC1 branch created from verified current main after winning admission; bind same foreground native root once. Existing native /root observed in collaboration.list_agents; current role limited to recovery. No general coordinator authority asserted. Prepared exact PR44 f674c287 and PR45 22a049c8; independent Nabil6124308443/Lina6124377939 accepted exact currentmainfa47 and both PR/push CI per head pass. One-time founder adoption/integration/revocation authorization requested in current trusted ChatGPT UI; no answer yet. Verified owner-only approval reminder Gmail1a22f8d1b8f15465 sent once (Sent query deduplicated); no approval inferred from sent mail. No original reservation changed; actual application work remains queued pending required bridge.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T03:03:06.753Z",
+      "releaseReason": "Current bounded policy editor explicitly cleanly surrenders after fully reviewable recovery preparation; waiting for the actual founder decision. No further engineering/merge/dispatch under this owner without fresh admission.",
+      "releaseEvidence": "Exact PR44f674/PR45 22a049, independent review6124308443/6124377939, all40tests/34independentprobes/bothheadPR+pushCIsuccess. Verified owner-only approval reminder1a22f8d1b8f15465 sent; required one-time founder adoption/mergebridge/2authorityrevocations pending. Nextadmitted REC1 recovery integrator must reread trusted actualdecision/currentmain/heads/state; oldAtlas+Rami+F1holds unchanged/fullycounted. No reset/launch aftersurrender."
     }
   ],
   "ticketOwners": {
