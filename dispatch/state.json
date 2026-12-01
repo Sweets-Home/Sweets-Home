@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:39:20.632Z",
+  "updatedAt": "2026-12-01T04:40:34.064Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -202,16 +202,16 @@
       "employeeId": "security",
       "task": "Independent bounded F3 ordinary runtime repair QA: scoped source4a8a10ec, fresh fake identities and verified first-send certainty, local unit regressions and required PG evidence; no network/provider activity",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f3_repair_qa",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:39:15.239Z",
-      "evidence": "Both sourceownerspositivelysubmittedandclosed; existing independent staff, normalnewadmission, no oldtokensreused. Review only authorized source/current exactmain and later publishedPRhead/base; completechecksrequired. No state/GitHub/source edits, provider/networktesting/realdata/grants/production/sweep/purchases. Parentdocs46finishing before exactsourcepublication; no acceptedQA inferredfromlocalunits."
+      "observedAt": "2026-12-01T04:40:34.064Z",
+      "evidence": "Both sourceownerspositivelysubmittedandclosed; existing independent staff, normalnewadmission, no oldtokensreused. Review only authorized source/current exactmain and later publishedPRhead/base; completechecksrequired. No state/GitHub/source edits, provider/networktesting/realdata/grants/production/sweep/purchases. Parentdocs46finishing before exactsourcepublication; no acceptedQA inferredfromlocalunits. Actual spawn_agent returned /root/nabil_f3_repair_qa; requested modelgpt-6.2-sol/xhigh supplied, runtimeconfirmationunavailable."
     },
     {
       "id": "omar-c3-qa-mx47jf3b",
@@ -221,16 +221,16 @@
       "employeeId": "orders",
       "task": "Independent functional C3 web/API review: exact source2a7497d3, scoped identity and durable checkout state, consent/recovery, ordinary local browser/unit behavior and real HTTP/PG CI; no source edits or financial approval",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_c3_qa",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:39:15.239Z",
-      "evidence": "Both sourceownerspositivelysubmittedandclosed; existing independent staff, normalnewadmission, no oldtokensreused. Review only authorized source/current exactmain and later publishedPRhead/base; completechecksrequired. No state/GitHub/source edits, provider/networktesting/realdata/grants/production/sweep/purchases. Parentdocs46finishing before exactsourcepublication; no acceptedQA inferredfromlocalunits."
+      "observedAt": "2026-12-01T04:40:34.064Z",
+      "evidence": "Both sourceownerspositivelysubmittedandclosed; existing independent staff, normalnewadmission, no oldtokensreused. Review only authorized source/current exactmain and later publishedPRhead/base; completechecksrequired. No state/GitHub/source edits, provider/networktesting/realdata/grants/production/sweep/purchases. Parentdocs46finishing before exactsourcepublication; no acceptedQA inferredfromlocalunits. Actual spawn_agent returned /root/omar_c3_qa; requested modelgpt-6.2-sol/xhigh supplied, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
