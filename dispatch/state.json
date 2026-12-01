@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:17:22.321Z",
+  "updatedAt": "2026-12-01T04:17:29.215Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -214,7 +214,7 @@
       "employeeId": "finance",
       "task": "P0 bounded F3 ordinary fake runtime repair: reproduce and fix fresh-factory provider identity collision; independently unit-check explicit not-dispatched error handling and fix only if proved; no F4 expansion or provider activity",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [
@@ -238,7 +238,7 @@
       "employeeId": "qa",
       "task": "Independent read-only exact-current-head/base QA of CTO11 documentation PR46: completed REC1 evidence, retained unknown capacity, actual assignment snapshots, no new permissions or timeout-recovery policy",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
