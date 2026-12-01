@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T17:36:05.850Z",
+  "updatedAt": "2026-12-01T17:43:25.560Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,25 +168,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
-    },
-    {
-      "id": "kareem-cto12qa-mx4z93zm",
-      "ownerToken": "kareem-cto12qa-mx4z93zm",
-      "ticketId": "Q2-CTO12-FINAL",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "task": "Independent exact revision CTO12 delivery-documentation and financial/admission gate review; no source writes or app-network probes",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/kareem_o6_qa",
-      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T17:36:05.850Z",
-      "evidence": "Kareem prior postmergeO6 review positivelysurrendered. Real sevenfile coordinationPR55 head3e3c5037652393a3cfb0dd4fd7b309f4a0aad35f/base19a2c0b78378ee0dc3b7dfbcb5723e910e7ca612. Financial approval/source-acceptance distinction, immutable unknownholds/scope evidence and no premature downstream readiness need qualified careful review; originalsol/xhigh inherited not a fresh override, confirmationunavailable. No implementation/app-network demonstration or author acceptance. One normal followup of known completed/surrendered native next; wait for running bind. Actual once-only followup reached known Kareem native and positively confirmed waiting for this RUNNING bind. Original gpt-6.2-sol/xhigh inherited, confirmationunavailable."
     }
   ],
   "releases": [
@@ -4583,6 +4564,29 @@
       "releasedAt": "2026-12-01T17:32:41.036Z",
       "releaseReason": "Observed actual Lina FINAL_ANSWER technical ACCEPT closing original payable proof gap and explicit own read-only surrender.",
       "releaseEvidence": "PR54head65549ba810763b60e57fa22b618321dd62f36fb3/base db8362f742315787b591a26ecfbd0d2c8d88bdfb; bothZainblobs/370otherleaves+PDF+C4match. Sixlineinsertion actualstatement1680pending/null exactlyone aftercapture; allpriorbodies/F2/fiveTODOidentical. ActualPG16CI46703041358/job142841532627+46703024669/job142841472377 pass399API5TODO/fullbuild/type/overlap. Independent196contracts/APItypecheck pass; nofinancial/Acase approval."
+    },
+    {
+      "id": "kareem-cto12qa-mx4z93zm",
+      "ownerToken": "kareem-cto12qa-mx4z93zm",
+      "ticketId": "Q2-CTO12-FINAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "Independent exact revision CTO12 delivery-documentation and financial/admission gate review; no source writes or app-network probes",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/kareem_o6_qa",
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T17:36:05.850Z",
+      "evidence": "Kareem prior postmergeO6 review positivelysurrendered. Real sevenfile coordinationPR55 head3e3c5037652393a3cfb0dd4fd7b309f4a0aad35f/base19a2c0b78378ee0dc3b7dfbcb5723e910e7ca612. Financial approval/source-acceptance distinction, immutable unknownholds/scope evidence and no premature downstream readiness need qualified careful review; originalsol/xhigh inherited not a fresh override, confirmationunavailable. No implementation/app-network demonstration or author acceptance. One normal followup of known completed/surrendered native next; wait for running bind. Actual once-only followup reached known Kareem native and positively confirmed waiting for this RUNNING bind. Original gpt-6.2-sol/xhigh inherited, confirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T17:43:25.560Z",
+      "releaseReason": "Observed actual Kareem FINAL_ANSWER independent exact-pair CTO12 technical ACCEPT and explicit own read-only surrender.",
+      "releaseEvidence": "PR55head3e3c5037652393a3cfb0dd4fd7b309f4a0aad35f/base19a2c0b78378ee0dc3b7dfbcb5723e910e7ca612. Sevenauthorizeddocs/366otherleaves+PDF/workflow/locks/applicationpreserved; history/delegation/financialgates/currentR1 and3unknownholdschecked. BothactualPG16CI46704794157/job142847836516+46704778194/job142847774154 success399API5TODO/retaineddispatch/type/build/overlap. HumanF4/O6/F5/device/provider/A-cases remain held; no new runtime demonstrations."
     }
   ],
   "ticketOwners": {
