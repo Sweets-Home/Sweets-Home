@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T17:27:15.170Z",
+  "updatedAt": "2026-12-01T17:32:41.036Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,25 +168,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
-    },
-    {
-      "id": "lina-payableqa-mx4yxleq",
-      "ownerToken": "lina-payableqa-mx4yxleq",
-      "ticketId": "Q2-W1-O5F3-PROOF",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent first-correction actual payable proof review PR54; preserve real prior bodies/fiveTODOs, exact submitted blobs and current PGCI",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_f4p0_qa",
-      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T17:27:15.170Z",
-      "evidence": "Lina previously identified original PR52 gap and now positivelycompleted/surrendered unrelated C4 review. New read-only ordinary test/source/CI review, no app-network or stopped O6 runtime task. Exact PR54head65549ba810763b60e57fa22b618321dd62f36fb3/base db8362f742315787b591a26ecfbd0d2c8d88bdfb, Zain epoch2ee58d796 typed submission7d425b9c. Originalsol/xhigh inherited; runtimeconfirmationunavailable; no waiver of human financial/Acase gates. One normal followup of known completed native next; no work before running bind. Actual once-only followup returned canonical Lina native and positive same-native waiting confirmation. Current exact token/session now bound; ordinary source/CI review can proceed."
     }
   ],
   "releases": [
@@ -4560,6 +4541,29 @@
       "releasedAt": "2026-12-01T17:24:04.976Z",
       "releaseReason": "Observed actual Lina FINAL_ANSWER technical ACCEPT on exact PR53/currentmain and explicit own read-only surrender.",
       "releaseEvidence": "Head9e83018e/base28701 sevenRami sourceblobs+all365otherleaves/PDFpreserved. Independently reproduced12presenter/4Reactred, final196contracts30i18n102web/3serialTC. BothactualPG16CI46700660393/job142832936964+46700647125/job142832894786 success399API5TODO/fullbuild+overlap. Presentationonly/noRule6trigger; humanF4/O6/device/browserPG/Acase gates unverified."
+    },
+    {
+      "id": "lina-payableqa-mx4yxleq",
+      "ownerToken": "lina-payableqa-mx4yxleq",
+      "ticketId": "Q2-W1-O5F3-PROOF",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent first-correction actual payable proof review PR54; preserve real prior bodies/fiveTODOs, exact submitted blobs and current PGCI",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_f4p0_qa",
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T17:27:15.170Z",
+      "evidence": "Lina previously identified original PR52 gap and now positivelycompleted/surrendered unrelated C4 review. New read-only ordinary test/source/CI review, no app-network or stopped O6 runtime task. Exact PR54head65549ba810763b60e57fa22b618321dd62f36fb3/base db8362f742315787b591a26ecfbd0d2c8d88bdfb, Zain epoch2ee58d796 typed submission7d425b9c. Originalsol/xhigh inherited; runtimeconfirmationunavailable; no waiver of human financial/Acase gates. One normal followup of known completed native next; no work before running bind. Actual once-only followup returned canonical Lina native and positive same-native waiting confirmation. Current exact token/session now bound; ordinary source/CI review can proceed.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T17:32:41.036Z",
+      "releaseReason": "Observed actual Lina FINAL_ANSWER technical ACCEPT closing original payable proof gap and explicit own read-only surrender.",
+      "releaseEvidence": "PR54head65549ba810763b60e57fa22b618321dd62f36fb3/base db8362f742315787b591a26ecfbd0d2c8d88bdfb; bothZainblobs/370otherleaves+PDF+C4match. Sixlineinsertion actualstatement1680pending/null exactlyone aftercapture; allpriorbodies/F2/fiveTODOidentical. ActualPG16CI46703041358/job142841532627+46703024669/job142841472377 pass399API5TODO/fullbuild/type/overlap. Independent196contracts/APItypecheck pass; nofinancial/Acase approval."
     }
   ],
   "ticketOwners": {
