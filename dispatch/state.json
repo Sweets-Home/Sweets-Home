@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:31:28.402Z",
+  "updatedAt": "2026-12-01T16:35:18.150Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,6 +168,77 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
+    },
+    {
+      "id": "maya-f4e2-mx4x49hi",
+      "ownerToken": "maya-f4e2-mx4x49hi",
+      "ticketId": "F4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F4-payment-recovery",
+      "employeeId": "finance",
+      "task": "Normal F4 epoch2 completion on accepted platform base: retain exact prior implementation, narrow retained F3 provider/no-send assertion to required local expiry; no scope reinterpretation",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/failure.ts",
+        "apps/api/src/modules/payments/retry.ts",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/payments/jobs.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/payments-recovery.test.ts",
+        "apps/api/test/payments/retry.test.ts",
+        "docs/delivery/handoffs/F4.md",
+        "apps/api/test/payments-confirm.test.ts"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:35:18.150Z",
+      "evidence": "PriorF4owner positivelysubmitted7a391e8b/explicitly surrenderedf35e55a8. Fresh paired scopee7cec6f8 recorded BEFORE newadmission; same nonrevokedcanonicalbranch, greater epoch/newtoken. New actualbase5e0161dd contains independentlyacceptedF4-P0/PR49. Planned followup of positivelycompleted nativeMaya; originalsol/xhigh inherited not fresh override, confirmationunavailable. Synthetic sourceprep only, ownmoneyhumanapproval/PGCI/separateQA remain."
+    },
+    {
+      "id": "kareem-o6qa-mx4x49hi",
+      "ownerToken": "kareem-o6qa-mx4x49hi",
+      "ticketId": "Q2-O6-FINANCE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "Independent PR50 current O6 payable earning, exact-once completion, accounting and concurrency technical acceptance; no source changes",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:35:18.150Z",
+      "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains."
+    },
+    {
+      "id": "lina-o6qa-mx4x49hi",
+      "ownerToken": "lina-o6qa-mx4x49hi",
+      "ticketId": "Q2-O6-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent PR50 current O6 private code, lockout, market authority/replay and full real PostgreSQL acceptance; no source changes",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:35:18.150Z",
+      "evidence": "Current PR50 heada0c0c7d721eb41b373612a424a0603564baf48f9/base5e0161dd; exact7Omarblobs unchanged/fullbasepreserved afterPR49. Separate independent Finance/QA, actualnewPGCIrequired; no source/GitHub/state/office/children changes. Linaoriginalsol/xhigh inherited on oncefollowup; Kareemfresh supportedoverride. Humanpendingearneddecision remains."
     }
   ],
   "releases": [
@@ -4415,12 +4486,12 @@
       "status": "released"
     },
     "F4": {
-      "epoch": 1,
-      "reservationId": "maya-f4-mx4w7m7o",
-      "ownerToken": "maya-f4-mx4w7m7o",
+      "epoch": 2,
+      "reservationId": "maya-f4e2-mx4x49hi",
+      "ownerToken": "maya-f4e2-mx4x49hi",
       "branch": "cx3/F4-payment-recovery",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "O6": {
       "epoch": 1,
