@@ -25,6 +25,7 @@ RESERVATION_FIELDS = {
     "observedAt", "evidence", "reason", "scopeEvidence", "releasedAt", "releaseReason",
     "releaseEvidence", "releaseKind", "submission", "quarantined", "deliverableAuthority",
     "historicalBranch", "historicalExclusiveWritePaths", "nonQuarantinedEffects",
+    "authorityRevocation",
 }
 OWNER_FIELDS = {"epoch", "reservationId", "ownerToken", "branch", "repository", "status"}
 QUARANTINE_FIELDS = {
@@ -34,6 +35,11 @@ QUARANTINE_FIELDS = {
 QUARANTINE_MARKERS = {
     "quarantined", "deliverableAuthority", "historicalBranch", "historicalExclusiveWritePaths",
 }
+REVOCATION_FIELDS = {
+    "incident", "policyCommit", "branch", "observedHead", "observedStateHead",
+    "authorizationEvidence", "reviewEvidence", "scopeEvidence", "revokedAt", "ticketEpoch",
+}
+RELEASE_FIELDS = {"releaseKind", "releaseReason", "releaseEvidence", "releasedAt", "submission"}
 LIFECYCLE = {
     "reserved": {"reserved", "launching"},
     "launching": {"launching", "running", "unknown"},
@@ -138,6 +144,41 @@ def release_check(row, where):
     require(timestamp(submission["observedAt"]), f"{where}.submission.observedAt must be a timestamp")
 
 
+def check_revocation(row, where):
+    marker = row["authorityRevocation"]
+    where = f"{where}.authorityRevocation"
+    check_object(marker, REVOCATION_FIELDS, where, exact=True)
+    require(row["status"] in {"unknown", "released"} and row["exclusiveWritePaths"]
+            and not row.keys() & QUARANTINE_MARKERS and not row.get("nonQuarantinedEffects"),
+            f"{where} requires a retained unknown execution with known scope and no unresolved effects")
+    require(branch_name(marker["branch"]) and marker["branch"] == row.get("branch"),
+            f"{where} must match the original branch")
+    require(identifier(marker["incident"]) and timestamp(marker["revokedAt"]),
+            f"{where} requires an incident and timestamp")
+    for field in ("policyCommit", "observedHead", "observedStateHead"):
+        require(exact_head(marker[field]), f"{where}.{field} must be a full lowercase SHA")
+    for field in ("authorizationEvidence", "reviewEvidence", "scopeEvidence"):
+        require(nonempty(marker[field]), f"{where}.{field} must be concrete evidence")
+    require(marker["authorizationEvidence"].casefold() != marker["reviewEvidence"].casefold(),
+            f"{where} requires separate authorization and independent review evidence")
+    if "observedAt" in row:
+        as_datetime = datetime.fromisoformat
+        require(as_datetime(marker["revokedAt"].replace("Z", "+00:00"))
+                >= as_datetime(row["observedAt"].replace("Z", "+00:00")),
+                f"{where} cannot predate the original observation")
+    if row["role"] == "coordinator":
+        require(marker["ticketEpoch"] is None and nonempty(row.get("sessionId")),
+                f"{where} requires an observed coordinator session and no ticket epoch")
+    else:
+        require(row["role"] == "implementer" and identifier(row.get("ticketId"))
+                and epoch_number(marker["ticketEpoch"])
+                and (row["status"] == "released" or row.get("sessionId") is None),
+                f"{where} requires a mapped implementation launch with unknown session and a prior epoch")
+    if row["status"] == "released":
+        require(row.get("releaseKind") in ("terminal", "surrendered") and nonempty(row.get("sessionId")),
+                f"{where} permits only a positively observed terminal or surrender release")
+
+
 def check_reservation(row, where, *, released):
     check_object(row, RESERVATION_FIELDS, where)
     for field in ("id", "ownerToken"):
@@ -186,10 +227,12 @@ def check_reservation(row, where, *, released):
                 == row["historicalBranch"], f"{where}: inconsistent historical branch")
         require(path_scope(row["historicalExclusiveWritePaths"], f"{where}.historicalExclusiveWritePaths"),
                 f"{where}: original quarantine scope must be known and nonempty")
+    if "authorityRevocation" in row:
+        check_revocation(row, where)
     if released:
         release_check(row, where)
     else:
-        require(not row.keys() & {"releaseKind", "releaseReason", "releaseEvidence", "releasedAt", "submission"},
+        require(not row.keys() & RELEASE_FIELDS,
                 f"{where}: active reservation carries release fields")
         if row["status"] in {"reserved", "launching"}:
             require(row.get("sessionId") is None, f"{where}: pending reservation carries an observed session")
@@ -205,7 +248,7 @@ def check_binding(entry, row, ticket, *, branch, where):
 
 
 def closed_branch_owner(row):
-    if row["status"] != "released" or row.get("quarantined"):
+    if row["status"] != "released" or row.get("quarantined") or "authorityRevocation" in row:
         return False
     kind = row.get("releaseKind")
     # Snapshot validation already checks the typed release evidence and any submission.
@@ -232,6 +275,7 @@ def check_snapshot(snapshot):
     require(len(active) <= CAP, "engineering capacity exceeded, including pending and unknown execution")
 
     reservations, tokens, branch_groups = {}, set(), {}
+    authoritative = []
     scopes = []
     for field, rows in (("activeReservations", active), ("releases", releases)):
         for index, row in enumerate(rows):
@@ -244,11 +288,18 @@ def check_snapshot(snapshot):
             branch = row.get("historicalBranch", row.get("branch"))
             if branch is not None:
                 branch_groups.setdefault(branch, []).append(row)
-            if field == "activeReservations" and row["exclusiveWritePaths"]:
-                scopes.append([p.removesuffix("/") for p in row["exclusiveWritePaths"]])
-    require(sum(row["role"] == "coordinator" for row in active) <= 1,
-            "more than one active dispatch coordinator")
-    writer_tickets = [row["ticketId"].casefold() for row in active
+            if field == "activeReservations" and "authorityRevocation" not in row:
+                authoritative.append(row)
+                if row["exclusiveWritePaths"]:
+                    scopes.append([p.removesuffix("/") for p in row["exclusiveWritePaths"]])
+    coordinators = [row for row in authoritative if row["role"] == "coordinator"]
+    require(len(coordinators) <= 1, "more than one active dispatch coordinator")
+    if coordinators and any(row["role"] == "coordinator" and "authorityRevocation" in row
+                            for row in reservations.values()):
+        coordinator = coordinators[0]
+        require(coordinator.get("branch") and coordinator["exclusiveWritePaths"],
+                "replacement coordinator requires an admitted branch and exclusive write scope")
+    writer_tickets = [row["ticketId"].casefold() for row in authoritative
                       if row["role"] == "implementer" and "ticketId" in row and not row.get("quarantined")]
     require(len(set(writer_tickets)) == len(writer_tickets), "ticket has multiple active implementation writers")
     for index, scope in enumerate(scopes):
@@ -273,8 +324,20 @@ def check_snapshot(snapshot):
         check_binding(owner, row, ticket, branch=row.get("branch"), where="ticketOwners")
         expected = "released" if row["status"] == "released" else "active"
         require(owner["status"] == expected, "ticketOwners.status does not match reservation lifecycle")
-        require(expected == "active" or ticket.casefold() not in writer_tickets,
+        require((expected == "active" and "authorityRevocation" not in row) or ticket.casefold() not in writer_tickets,
                 "ticketOwners has a competing active writer")
+    revoked_epochs = set()
+    for row in reservations.values():
+        if "authorityRevocation" in row and row["role"] == "implementer":
+            ticket = row["ticketId"]
+            owner = owners.get(ticket)
+            require(owner is not None, "revoked implementation must retain mapped ownership history")
+            prior_epoch = row["authorityRevocation"]["ticketEpoch"]
+            require((ticket, prior_epoch) not in revoked_epochs, "duplicate revoked implementation epoch")
+            revoked_epochs.add((ticket, prior_epoch))
+            require((owner["reservationId"] == row["id"] and owner["epoch"] == prior_epoch)
+                    or (owner["branch"] != row["branch"] and owner["epoch"] > prior_epoch),
+                    "revoked implementation requires its exact prior epoch or a greater owner on a distinct branch")
 
     entries = snapshot.get("quarantinedBranches", [])
     require(isinstance(entries, list), "state.quarantinedBranches must be an array")
@@ -304,6 +367,8 @@ def check_snapshot(snapshot):
             branches[branch] = group[0]
             continue
         require(branch not in quarantines, "quarantined PR head branch cannot be reused")
+        require(not any("authorityRevocation" in row for row in group),
+                "authority-revoked branch cannot be reused or share earlier revision history")
         ticket = group[0].get("ticketId")
         owner = owners.get(ticket)
         require(owner is not None and owner["branch"] == branch,
@@ -317,7 +382,7 @@ def check_snapshot(snapshot):
     return reservations, branches, owners, quarantines
 
 
-def check_transition(current, previous):
+def check_transition(current, previous, *, previous_head=None):
     rows, _, owners, quarantines = current
     old_rows, old_branches, old_owners, old_quarantines = previous
     for branch, quarantine in old_quarantines.items():
@@ -333,12 +398,16 @@ def check_transition(current, previous):
                     and owner["reservationId"] not in old_rows,
                     "a greater epoch requires a distinct newly reserved owner")
             prior = rows.get(old["reservationId"], {})
-            require(prior.get("status") == "released" or prior.get("quarantined"),
+            revoked = "authorityRevocation" in prior
+            require(prior.get("status") == "released" or prior.get("quarantined") or revoked,
                     "a greater epoch cannot displace an active unquarantined owner")
+            require(not revoked or owner["branch"] != old["branch"],
+                    "a revoked owner can only be displaced onto a distinct branch")
     for ticket, owner in owners.items():
         if ticket not in old_owners:
             require(owner["reservationId"] not in old_rows and owner["status"] == "active",
                     "a first ticket owner requires a new reservation")
+    newly_revoked = False
     for identity, old in old_rows.items():
         row = rows.get(identity)
         require(row is not None, "reservation capacity or release history cannot be removed")
@@ -347,6 +416,34 @@ def check_transition(current, previous):
             enriched = ("releaseKind" not in old and row.get("releaseKind") == "submitted"
                         and {k: v for k, v in row.items() if k not in {"releaseKind", "submission"}} == old)
             require(row == old or enriched, "release history is immutable")
+            continue
+        if "authorityRevocation" in old:
+            if row["status"] == "released":
+                require(row.get("authorityRevocation") == old["authorityRevocation"],
+                        "revoked reservation history is immutable")
+                retained = {k: v for k, v in row.items() if k not in RELEASE_FIELDS}
+                retained["status"] = old["status"]
+                original = old.copy()
+                if old.get("sessionId") is None:
+                    original["sessionId"] = row["sessionId"]
+                require(retained == original, "revoked reservation history is immutable")
+            else:
+                require(row == old, "revoked reservation history is immutable")
+            continue
+        if "authorityRevocation" in row:
+            newly_revoked = True
+            require(old["status"] == row["status"] == "unknown",
+                    "authority revocation requires a previously unknown execution retained as active")
+            require({k: v for k, v in row.items() if k != "authorityRevocation"} == old,
+                    "authority revocation must preserve the exact reservation history")
+            marker = row["authorityRevocation"]
+            require(exact_head(previous_head) and marker["observedStateHead"] == previous_head,
+                    "authority revocation must bind the exact previous state head")
+            if row["role"] == "implementer":
+                owner = old_owners.get(row["ticketId"])
+                require(owner is not None and owner["reservationId"] == identity
+                        and owner["epoch"] == marker["ticketEpoch"],
+                        "authority revocation must record the exact previous ticket owner and epoch")
             continue
         for field in ("ownerToken", "employeeId", "role", "task"):
             require(row[field] == old[field], "reservation identity is immutable")
@@ -403,6 +500,8 @@ def check_transition(current, previous):
 
     new_rows = [row for identity, row in rows.items() if identity not in old_rows]
     require(all(row["status"] == "reserved" for row in new_rows), "new work must begin with a reserved slot")
+    require(not newly_revoked or not new_rows,
+            "authority revocation requires a separate state transition before reservation")
     for row in new_rows:
         prior_owner = old_branches.get(row.get("branch"))
         require(prior_owner is None or closed_branch_owner(prior_owner),
@@ -415,27 +514,37 @@ def check_transition(current, previous):
                 "quarantine requires an existing original reservation")
 
 
-def validate_state(state, previous_state=None):
-    """Raise ValidationError on an invalid snapshot or transition from the previous exact head."""
-    current = check_snapshot(state)
+def check_previous(current, previous_state, previous_head):
+    require(previous_head is None or (previous_state is not None and exact_head(previous_head)),
+            "previous state head must be a full lowercase SHA supplied with its exact snapshot")
     if previous_state is not None:
-        check_transition(current, check_snapshot(previous_state))
+        check_transition(current, check_snapshot(previous_state), previous_head=previous_head)
+
+
+def validate_state(state, previous_state=None, *, previous_head=None):
+    """Raise ValidationError on an invalid snapshot or transition from the previous exact head."""
+    check_previous(check_snapshot(state), previous_state, previous_head)
+
+
+def check_target_branch(current, head_repository, head_branch):
+    _, branches, _, quarantines = current
+    same_repo = isinstance(head_repository, str) and head_repository.casefold() == REPOSITORY.casefold()
+    require(same_repo and branch_name(head_branch), "actual PR head repository or branch is invalid")
+    require(head_branch not in quarantines, "actual PR head branch is quarantined")
+    row = branches.get(head_branch)
+    require(row is None or "authorityRevocation" not in row, "actual PR head branch has revoked authority")
+    return row
 
 
 def validate_publication(state, *, head_repository, head_branch, reservation_id=None, owner_token=None,
-                         ticket_id=None, epoch=None, previous_state=None):
+                         ticket_id=None, epoch=None, previous_state=None, previous_head=None):
     """Check actual GitHub head metadata against a trusted state-backed publication identity."""
     current = check_snapshot(state)
-    reservations, branches, owners, quarantines = current
-    same_repo = isinstance(head_repository, str) and head_repository.casefold() == REPOSITORY.casefold()
-    if same_repo and isinstance(head_branch, str) and head_branch in quarantines:
-        raise ValidationError("actual PR head branch is quarantined")
-    require(same_repo and branch_name(head_branch), "actual PR head repository or branch is invalid")
-    if previous_state is not None:
-        check_transition(current, check_snapshot(previous_state))
+    reservations, _, owners, _ = current
+    row = check_target_branch(current, head_repository, head_branch)
+    check_previous(current, previous_state, previous_head)
     require(not any(r["exclusiveWritePaths"] is None and r["status"] in ACTIVE for r in reservations.values()),
             "unknown active write scope blocks publication")
-    row = branches.get(head_branch)
     require(row is not None and row["role"] == "implementer" and row["exclusiveWritePaths"],
             "actual PR head branch lacks an admitted implementation reservation")
     require((reservation_id, owner_token) == (row["id"], row["ownerToken"]),
@@ -459,6 +568,18 @@ def validate_publication(state, *, head_repository, head_branch, reservation_id=
                 "publication requires a running reservation with an observed session")
 
 
+def validate_coordinator(state, *, head_repository, head_branch, reservation_id, owner_token,
+                         session_id, previous_state=None, previous_head=None):
+    """Require an exact admitted, running coordinator identity on the actual branch."""
+    current = check_snapshot(state)
+    row = check_target_branch(current, head_repository, head_branch)
+    check_previous(current, previous_state, previous_head)
+    require(row is not None and row["role"] == "coordinator" and row["status"] == "running"
+            and row["exclusiveWritePaths"], "coordinator requires a running admitted branch and write scope")
+    require((reservation_id, owner_token, session_id) == (row["id"], row["ownerToken"], row["sessionId"]),
+            "coordinator reservation, owner token or session does not match the admitted branch")
+
+
 def reject_duplicate_keys(pairs):
     result = {}
     for key, value in pairs:
@@ -480,29 +601,39 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("state", nargs="?", default="-", help="JSON snapshot path or '-' for stdin")
     parser.add_argument("--previous", help="previous exact state snapshot path")
+    parser.add_argument("--previous-head", help="observed SHA of the previous state snapshot")
     parser.add_argument("--target-repo", help="actual PR head repository full_name")
     parser.add_argument("--target-branch", help="actual PR head ref")
     parser.add_argument("--reservation", help="trusted reservation ID")
     parser.add_argument("--owner-token", help="trusted owner token")
     parser.add_argument("--ticket", help="expected ticket from dispatch")
     parser.add_argument("--epoch", help="expected owner epoch for a mapped ticket")
+    parser.add_argument("--coordinator-session", help="check a coordinator with this observed session")
     args = parser.parse_args()
     try:
         require(args.previous != "-" or args.state != "-", "stdin can supply only one snapshot")
         previous = load_json(args.previous) if args.previous else None
         require(not args.previous or previous is not None, "previous state must be an object")
         state = load_json(args.state)
-        if any(value is not None for value in (args.target_repo, args.target_branch, args.reservation,
-                                               args.owner_token, args.ticket, args.epoch)):
+        if args.coordinator_session is not None:
+            require(args.ticket is None and args.epoch is None, "coordinator mode does not accept a ticket or epoch")
+            validate_coordinator(state, head_repository=args.target_repo, head_branch=args.target_branch,
+                                 reservation_id=args.reservation, owner_token=args.owner_token,
+                                 session_id=args.coordinator_session, previous_state=previous,
+                                 previous_head=args.previous_head)
+            print("Coordinator authority validated.")
+        elif any(value is not None for value in (args.target_repo, args.target_branch, args.reservation,
+                                                 args.owner_token, args.ticket, args.epoch)):
             epoch = args.epoch
             if epoch is not None and re.fullmatch(r"[0-9]{1,16}", epoch):
                 epoch = int(epoch)
             validate_publication(state, head_repository=args.target_repo, head_branch=args.target_branch,
                                  reservation_id=args.reservation, owner_token=args.owner_token,
-                                 ticket_id=args.ticket, epoch=epoch, previous_state=previous)
+                                 ticket_id=args.ticket, epoch=epoch, previous_state=previous,
+                                 previous_head=args.previous_head)
             print("Publication target validated.")
         else:
-            validate_state(state, previous)
+            validate_state(state, previous, previous_head=args.previous_head)
             print("Dispatch state validated.")
     except (ValueError, OSError, RecursionError) as error:
         print(f"Dispatch validation rejected: {error}", file=sys.stderr)
