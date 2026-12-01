@@ -83,7 +83,11 @@ describe('payment recovery decision (unit)', () => {
       expect(writes).toContainEqual({ sql: expect.stringContaining("SET status = 'definite_failure'"),
         values: [prior.id, 'payment_not_dispatched', original] });
       expect(writes.some(({ sql }) => sql.startsWith('UPDATE operations'))).toBe(true);
-      expect(writes.some(({ sql }) => sql.startsWith('INSERT INTO jobs'))).toBe(false);
+      const queued = writes.filter(({ sql }) => sql.startsWith('INSERT INTO jobs')).map(({ values }) => values.slice(0, 4));
+      expect(queued).toEqual([[
+        'order.retry_expiry', `order.retry_expiry:${prior.sellerOrderId}:1`, JSON.stringify({ orderId: prior.sellerOrderId }),
+        new Date(original.getTime() + PAYMENT_POLICY.retryWindowMs),
+      ]]);
     } else {
       expect(result).toBe('unknown');
       expect(writes).toContainEqual({ sql: expect.stringContaining("SET status = 'unknown'"),

@@ -1,5 +1,11 @@
 # Delivery board
 
+## Latest CTO12 code and approval checkpoint
+
+GitHub externally integrated F4 PR51 and corrected O6 PR50 at main a9dfc0f365504177ab400971287fecb810776f2a. Preserve both source integrations. The coordinator did not perform these two merges; no separate named-human F4/O6 approval is verified, and corrected O6 still needs independent postmerge review. F4's backend had technical ACCEPT6135918468 and380API CI; owner-only reminder1a23289b86ac0d8b is not approval. Do not start F4/O6-dependent financial tickets on merge status alone. Genuine direct F3 approval and coordinator merge PR47 remain valid.
+
+W1-O5F3 source is submitted and PR52 requires current-base refresh/QA. A bounded client W8-C4 correction is ready from actual F3 fields: keep pending return presentation truthful and do not claim an already captured payment was never charged. It changes no financial writer or backend state. Older checkpoint sections below retain preparation-time evidence rather than current liveness.
+
 ## CTO12 F3 approval and next delivery
 
 On1December2026, authenticated human owner Abdulrahman Ibrahim explicitly approved F3 PR47, including its R2-11c/d allocator/resend implementation. Current unchanged technical QA/CI were revalidated; PR47 merged019f894ba15317358ade678a2ebcd33151a98e48 with expected_head_sha960ac0c6. Human authorization is attested in PR47comment7316943333. Main postmerge CI is checked separately. This resolves the F3 approval hold only.
