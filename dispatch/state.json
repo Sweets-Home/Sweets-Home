@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T17:19:35.143Z",
+  "updatedAt": "2026-12-01T17:20:01.314Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -200,16 +200,16 @@
       "employeeId": "qa",
       "task": "P1 independent source/UI/current-CI review of truthful cancellation presentation PR53; no source edits or app-network demonstrations",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_f4p0_qa",
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T17:18:54.382Z",
-      "evidence": "Exact PR53head9e83018ee72786480a8ade3e5675d88ef14d5b99/base28701d696db77c5ebd7e84c415e9ffd97836497c; seven submittedRami blobs, no moneywriter changes. Reviewer previously positively surrendered; new ordinary static/React/existingCI task, no terminated O6 runtime retry. Existing sol/xhigh inherited, runtimeconfirmationunavailable. Deterministic implementation branch created from exact main28701 after winning reservation where applicable. One known-native followup next; no work before running bind."
+      "observedAt": "2026-12-01T17:20:01.314Z",
+      "evidence": "Exact PR53head9e83018ee72786480a8ade3e5675d88ef14d5b99/base28701d696db77c5ebd7e84c415e9ffd97836497c; seven submittedRami blobs, no moneywriter changes. Reviewer previously positively surrendered; new ordinary static/React/existingCI task, no terminated O6 runtime retry. Existing sol/xhigh inherited, runtimeconfirmationunavailable. Deterministic implementation branch created from exact main28701 after winning reservation where applicable. One known-native followup next; no work before running bind. Actual once-only followup_task of positively completed Lina returned this canonical native; no second executor or new override. Wait-to-bind task now authorized under this current record."
     }
   ],
   "releases": [
