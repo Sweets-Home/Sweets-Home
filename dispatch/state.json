@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:45:00.244Z",
+  "updatedAt": "2026-12-01T16:46:47.759Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,6 +168,74 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
+    },
+    {
+      "id": "omar-o6fix-mx4xj1lb",
+      "ownerToken": "omar-o6fix-mx4xj1lb",
+      "ticketId": "O6",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx2/O6-pickup-handoff",
+      "employeeId": "orders",
+      "task": "First bounded O6 correction: require independent pickup participants, preserve existing reviewed fallback and financial state on denied ordinary commands",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/009_handoff.sql",
+        "apps/api/src/modules/handoff/",
+        "apps/api/src/routes.ts",
+        "apps/api/test/handoff.test.ts",
+        "docs/delivery/handoffs/O6.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:46:47.759Z",
+      "evidence": "PriorO6source328e55ba cleanlysubmitted/surrendered6a88cc0b; reviewerspositivelyclosed. Review6135753724 requires participantseparation from ordinarysourceinspection; no blockedruntimeprobesrepeated. Same7paths, normalgreater epoch/newtoken/nonrevokedbranch. New financialapproval/PGCI/independentQA required."
+    },
+    {
+      "id": "rami-o5f3-mx4xj1lb",
+      "ownerToken": "rami-o5f3-mx4xj1lb",
+      "ticketId": "W1-O5F3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W1-O5F3-contract",
+      "employeeId": "web",
+      "task": "Promote only existing real O5/F3 shared-client contract gate after accepted F3; preserve all five other blocked TODOs",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [
+        "apps/api/test/contracts.test.ts",
+        "docs/delivery/handoffs/W1-O5F3.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:46:47.759Z",
+      "evidence": "Exacttwo-file canonicalCX4scope d866d2ab recordedbeforelaunch, acceptedmain5e0161dd. No runtimeimplementation/schema/helper/root changes; actualPGCI and separate QA required."
+    },
+    {
+      "id": "kareem-f4qa-mx4xj1lb",
+      "ownerToken": "kareem-f4qa-mx4xj1lb",
+      "ticketId": "Q2-F4-FINANCE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "Independent Finance source and ordinary functional CI review of exact F4 PR51 binding R2-12a-c/R3; no app-network demonstrations or source edits",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:46:47.759Z",
+      "evidence": "Kareem positivelycompleted/surrendered unrelated O6 review. New F4paira3aab751/base5e0161dd, sourceinspection/ordinarytests/CI only; no denied O6 reproduction or sourcefix. Originalsol/xhigh inherited, confirmationunavailable. F4human/CI/QA separate."
     }
   ],
   "releases": [
@@ -4512,12 +4580,12 @@
       "status": "released"
     },
     "O6": {
-      "epoch": 1,
-      "reservationId": "omar-o6-mx4w7m7o",
-      "ownerToken": "omar-o6-mx4w7m7o",
+      "epoch": 2,
+      "reservationId": "omar-o6fix-mx4xj1lb",
+      "ownerToken": "omar-o6fix-mx4xj1lb",
       "branch": "cx2/O6-pickup-handoff",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "F4-P0": {
       "epoch": 1,
@@ -4526,6 +4594,14 @@
       "branch": "cx1/F4-P0-operation-status",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "W1-O5F3": {
+      "epoch": 1,
+      "reservationId": "rami-o5f3-mx4xj1lb",
+      "ownerToken": "rami-o5f3-mx4xj1lb",
+      "branch": "cx4/W1-O5F3-contract",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
