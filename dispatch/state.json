@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T03:46:23.404Z",
+  "updatedAt": "2026-12-01T03:58:36.040Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -48,7 +48,7 @@
       "employeeId": "lead",
       "task": "Continue accepted delivery through client correction and concrete fake/test payment human-review gates",
       "role": "coordinator",
-      "status": "running",
+      "status": "unknown",
       "sessionId": "/root",
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -88,7 +88,7 @@
       "employeeId": "web",
       "task": "Existing W4/W8 opt-in local fake/test real API, identity/card binding and backend-isolated durable state",
       "role": "implementer",
-      "status": "launching",
+      "status": "unknown",
       "sessionId": null,
       "parentReservationId": "atlas-cto10-mx3m6jwv",
       "exclusiveWritePaths": [
