@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:12:13.785Z",
+  "updatedAt": "2026-12-01T16:15:38.085Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -226,6 +226,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:12:13.785Z",
       "evidence": "Accepted dependency F3actualhumanapproval/PR47merge019f894b/mainCIgreen. Exclusive paired scope recorded before launch at dabbc5d45736ca37a18fe76ffab6c5137e6f9df5 in CX2/CX3; actualnativeonce-onlylaunch pending. Independent QA and meaningful PGCI/humanmoneygate remain. All3oldunknowns retained; included-only/effective7/reviewroom. Actual collaboration.spawn_agent once returned /root/omar_o6_handoff with requested gpt-6.2-sol/xhigh applied; provider-confirmed settings unavailable. Read-only until this positive running bind."
+    },
+    {
+      "id": "zain-f4p0-mx4weyxx",
+      "ownerToken": "zain-f4p0-mx4weyxx",
+      "ticketId": "F4-P0",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx1/F4-P0-operation-status",
+      "employeeId": "platform",
+      "task": "P0 required F4 R2-12b platform capability: true abandoned operation terminal state without data rewrite or payment execution",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/013_operations_abandoned.sql",
+        "apps/api/src/platform/operations.ts",
+        "apps/api/test/platform/operations-abandoned.test.ts",
+        "apps/api/test/platform/operations-abandoned.node.ts",
+        "docs/delivery/handoffs/F4-P0.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:15:38.085Z",
+      "evidence": "New required prerequisite discovered in actualF4:002CHECK/type only3statuses, bindingR2-12b requires abandoned. PairedCX1/CX3scope0ccc6a7b beforelaunch; noactive scopeoverwritten. CurrentnoQAresultwaiting; smallboundedsource7thslotwhileMaya/Omarimplement. All3unknownholds+CTO+3sourcecount7/lower7; ownsourcecompletionmustfreeQAroom. No money/provider/destruction/prod/keys/sweep/purchase."
     }
   ],
   "releases": [
@@ -4348,6 +4374,14 @@
       "reservationId": "omar-o6-mx4w7m7o",
       "ownerToken": "omar-o6-mx4w7m7o",
       "branch": "cx2/O6-pickup-handoff",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "F4-P0": {
+      "epoch": 1,
+      "reservationId": "zain-f4p0-mx4weyxx",
+      "ownerToken": "zain-f4p0-mx4weyxx",
+      "branch": "cx1/F4-P0-operation-status",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
