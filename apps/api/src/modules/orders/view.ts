@@ -1,5 +1,6 @@
 import { isOpen } from '@sah/domain';
 import type { Queryable } from '../../db/pool';
+import { paymentSummary } from '../payments/summary';
 import { getOrderItems, type OrderRow } from './repo';
 
 export type Viewer = 'customer' | 'maker';
@@ -28,12 +29,6 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
   const pickup = showPickup
     ? (await db.query(`SELECT pickup_instructions AS "instructions" FROM maker_private_details WHERE maker_id = $1`, [order.makerId])).rows[0] ?? null
     : null;
-  const attempts = (await db.query(
-    `SELECT attempt_no AS "attemptNo", status, failure_code AS "failureCode",
-       CASE WHEN $2 THEN provider_object_id ELSE NULL END AS "providerRef", amount_minor AS "amountMinor"
-     FROM payment_attempts WHERE seller_order_id = $1 AND currency = $3 ORDER BY attempt_no`,
-    [order.id, viewer === 'customer', order.currency],
-  )).rows;
   return {
     id: order.id,
     sessionId: order.sessionId,
@@ -51,7 +46,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
       ...(viewer === 'maker' ? { commissionMinor: order.commissionMinor, makerPayableMinor: order.makerPayableMinor } : {}),
     },
     deadlines: { bufferEndsAt: order.bufferEndsAt, responseDeadlineAt: order.responseDeadlineAt, retryDeadlineAt: order.retryDeadlineAt },
-    payment: { attempts, refunds: [] },
+    payment: await paymentSummary(db, order.id, viewer === 'customer'),
     pickup,
     version: order.version,
     createdAt: order.createdAt,

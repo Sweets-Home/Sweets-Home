@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   CheckoutResult, Discovery, Health, IntentBodyChanged, IntentList, Market, Me, PaymentSetup, Personas, Preview,
-  PublicListing, PurchaseInProgress, RecentIntents, Session, createApiClient, createCheckoutFlow, getOrCreateCart,
+  PublicListing, PurchaseInProgress, RecentIntents, Session, Statement, createApiClient, createCheckoutFlow, getOrCreateCart,
   memoryCheckoutStore, offersToCheckout, purchaseIntentId, replaceCartLines, resumePendingCheckout, submitCheckoutOnce,
   type Offer, type PreviewRequest,
 } from '@sah/contracts';
@@ -11,9 +11,13 @@ import { loadConfig } from '../src/config';
 import { withTx } from '../src/db/pool';
 import { loadActor } from '../src/modules/identity/actor';
 import { reserveStock } from '../src/modules/inventory/stock';
+import { ACCOUNTS, postJournal } from '../src/modules/ledger/journals';
+import { createPendingPayable, markPayableEarned } from '../src/modules/ledger/payables';
+import { postCaptureJournal } from '../src/modules/ledger/postings';
 import { settleAdmissions } from '../src/modules/orders/checkout';
 import { registerCheckout } from '../src/modules/orders/registration';
-import { api, drain, setupPayment, tokenFor, type ApiResponse, type Sandbox } from '../src/sandbox/driver';
+import { getOrder } from '../src/modules/orders/repo';
+import { api, checkoutOne, drain, setupPayment, tokenFor, type ApiResponse, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, PRIVATE_PICKUP_MARKER, STOCK_IDS } from '../src/sandbox/seed';
 import { buildServer } from '../src/server';
 import { freshSandbox, freshWorld } from './helpers/sandbox';
@@ -537,7 +541,81 @@ describe('API responses match the shared client contracts', () => {
   it.todo('O4/F3/F7: parse per-maker recovery and the actual successful charge, including after a fresh history lookup');
   it.todo('O5/F3: parse order details, maker queue and accept response with serverNow, then confirm the successful order');
   it.todo('O6: parse pickup handoff responses across the completed journey');
-  it.todo('F2: parse maker statement');
+  it('F2: parse maker statement', async () => {
+    const { sb, ids: { people: { buyer1, makerA, makerB } } } = await freshWorld();
+    try {
+      const paymentMethodRef = await setupPayment(sb, buyer1);
+      const placed = await checkoutOne(sb, buyer1, {
+        makerId: CATALOG_IDS.makers.a, listingVersionId: CATALOG_IDS.versions.brownies,
+        expectedTotalMinor: 2120, paymentMethodRef,
+      });
+      expect(placed.status).toBe(201);
+      const { orders } = CheckoutResult.parse(placed.body);
+      expect(orders).toHaveLength(1);
+      const [{ sellerOrderId }] = orders;
+      const now = sb.clock.now();
+      const providerRef = 'pi_fake_w1_f2_statement';
+      const reason = 'Synthetic fixture fee correction';
+      await withTx(sb.deps.pool, async (tx) => {
+        const order = await getOrder(tx, sellerOrderId);
+        // Seed accounting only. The order stays held and the sandbox never sends a charge or runs a handoff.
+        await postCaptureJournal(tx, { order, attemptId: randomUUID(), providerRef, now });
+        await createPendingPayable(tx, { order, now });
+        const { journalId } = await postJournal(tx, {
+          economicEventKey: 'w1-f2:fixture-adjustment', kind: 'maker_adjustment', sellerOrderId: null, currency: 'USD', now,
+          postings: [
+            { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: 75 },
+            { account: ACCOUNTS.makerCostRecovery, amountMinor: -75 },
+          ],
+        });
+        await tx.query(
+          `INSERT INTO maker_adjustments (adjustment_key, maker_id, currency, amount_minor, reason, journal_id, created_at)
+           VALUES ($1, $2, 'USD', -75, $3, $4, $5)`, ['w1-f2:fixture-adjustment', order.makerId, reason, journalId, now],
+        );
+      });
+
+      const path = '/v1/maker/statement';
+      const raw = await api<unknown>(sb, makerA, 'GET', path);
+      expect(raw).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      expect(JSON.stringify(raw.body)).not.toContain(PRIVATE_PICKUP_MARKER);
+      const pending = Statement.parse(raw.body);
+      expect(pending).toEqual({
+        currency: 'USD',
+        lines: [{
+          sellerOrderId, createdAt: '2026-12-07T15:00:00.000Z', orderStatus: 'held',
+          productNetMinor: 2000, commissionMinor: 320, deliveryMinor: 0, makerPayableMinor: 1680,
+          payableStatus: 'pending', payableMinor: 1680, eligibleAt: null, providerRef, earningReason: 'awaiting_handoff',
+        }],
+        adjustments: [{ sellerOrderId: null, amountMinor: -75, reason, createdAt: now.toISOString() }],
+        totals: { pendingMinor: 1680, earnedMinor: 0, adjustmentsMinor: -75, ledgerOwedToMakerMinor: 1605 },
+      });
+
+      await withTx(sb.deps.pool, (tx) => markPayableEarned(tx, { sellerOrderId, now }));
+      const exchanges: Exchange[] = [];
+      const owner = await signedClient(sb, makerA, (exchange) => exchanges.push(exchange));
+      await expect(owner.statement()).resolves.toEqual({
+        ...pending,
+        lines: [{ ...pending.lines[0], payableStatus: 'earned', eligibleAt: '2026-12-09T15:00:00.000Z', earningReason: 'verified_handoff' }],
+        totals: { ...pending.totals, pendingMinor: 0, earnedMinor: 1680 },
+      });
+      expect(exchanges).toEqual([{ method: 'GET', path, status: 200, payload: undefined }]);
+
+      const other = await api<unknown>(sb, makerB, 'GET', path);
+      expect(other).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      expect(other.body).toEqual({
+        currency: 'USD', lines: [], adjustments: [],
+        totals: { pendingMinor: 0, earnedMinor: 0, adjustmentsMinor: 0, ledgerOwedToMakerMinor: 0 },
+      });
+      const buyer = await signedClient(sb, buyer1, () => {});
+      await expect(buyer.statement()).rejects.toMatchObject({ status: 404, code: 'maker_not_found' });
+      expect(await api<unknown>(sb, null, 'GET', path)).toMatchObject({
+        status: 401, body: { error: { code: 'unauthenticated', messageKey: 'errors.unauthenticated' } },
+      });
+      expect(sb.fake.calls).toEqual({ createCharge: [], createRefund: [] });
+    } finally {
+      await sb.app.close();
+    }
+  });
   it.todo('F4: parse payment retry and bank-action responses');
   it.todo('F6/F7: parse operations review, order timeline, money trail and reconciliation');
   it.todo('L6: parse sandbox clock and job-drain responses');
