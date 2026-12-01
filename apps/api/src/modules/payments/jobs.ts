@@ -25,6 +25,7 @@ export const handlePaymentReconcile: JobHandler = async (job, jobDeps, lease) =>
   const deps = jobDeps as AppDeps;
   const attempt = await getAttempt(deps.pool, z.uuid().parse(job.payload.attemptId));
   const result = await transmitAndApply(deps, attempt, lease);
+  if (job.operationKey === `payment.action_complete:${attempt.id}`) return; // its ordinary reconciliation job owns polling
   if (result === 'unknown' || result === 'pending' || result === 'action_required' || result === 'mismatch') {
     throw new RetryLater('original payment outcome unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
   }

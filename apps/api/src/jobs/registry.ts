@@ -5,6 +5,7 @@ import { handleResponseExpiry } from '../modules/orders/maker-actions';
 import { handleProviderEvent } from '../modules/payments/events';
 import { handlePaymentReconcile, handlePaymentStart } from '../modules/payments/jobs';
 import { handleRefundSend } from '../modules/payments/refunds';
+import { handleRetryExpiry } from '../modules/payments/retry';
 
 /** Job kind -> handler. Each module task adds its entries here. */
 export const jobHandlers: Record<string, JobHandler> = {
@@ -15,4 +16,5 @@ export const jobHandlers: Record<string, JobHandler> = {
   'payment.reconcile': handlePaymentReconcile,
   'provider_event.process': handleProviderEvent,
   'refund.send': handleRefundSend,
+  'order.retry_expiry': handleRetryExpiry,
 };
