@@ -9,6 +9,7 @@ import type { CommandResult } from '../../platform/idempotency';
 import { getOperationFor } from '../../platform/operations';
 import type { AppDeps } from '../../worker-deps';
 import { requireOwnMaker } from '../catalog/makers';
+import { retryPayment } from '../payments/retry';
 import { readWithin } from './budget';
 import { admitWithin, settleAdmissions } from './checkout';
 import { getIntent, intentViewById, listIntents, recentIntents, type IntentView } from './intents';
@@ -21,6 +22,7 @@ import { hexDigest, uuid } from './validation';
 import { orderView } from './view';
 
 const versionBody = z.strictObject({ expectedVersion: z.number().int().positive() });
+const retryBody = z.strictObject({ paymentMethodRef: z.string().trim().min(3).max(255).optional() });
 const declineBody = versionBody.extend({ reason: z.string().trim().min(1).max(300) });
 const pageQuery = z.strictObject({ cursor: z.string().max(80).optional(), limit: z.coerce.number().int().min(1).max(50).optional() });
 const recentQuery = z.strictObject({ digest: hexDigest });
@@ -98,6 +100,11 @@ export const orderRoutes: RouteModule = (app, deps) => {
   app.post('/v1/orders/:orderId/cancel', command(deps, 'order.cancel', versionBody, async (ctx, { params, body }) => {
     const order = await cancelByCustomer(ctx, { orderId: uuid.parse(params.orderId), expectedVersion: body.expectedVersion });
     return ok(await orderView(ctx.tx, order, 'customer', ctx.deps.clock.now()));
+  }));
+  app.post('/v1/orders/:orderId/payment-retry', command(deps, 'order.payment_retry', retryBody, async (ctx, { params, body }) => {
+    const { order, operationId } = await retryPayment(ctx, { orderId: uuid.parse(params.orderId), paymentMethodRef: body.paymentMethodRef });
+    return accepted({ operationId, operationUrl: `/v1/operations/${operationId}`,
+      order: await orderView(ctx.tx, order, 'customer', deps.clock.now()) });
   }));
 
   app.get('/v1/maker/orders', query(deps, async ({ tx, actor }) => {
