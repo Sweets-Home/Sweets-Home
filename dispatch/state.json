@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T17:23:31.189Z",
+  "updatedAt": "2026-12-01T17:24:04.976Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,25 +168,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
-    },
-    {
-      "id": "lina-c4qa-mx4ynuea",
-      "ownerToken": "lina-c4qa-mx4ynuea",
-      "ticketId": "Q2-W8-C4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "P1 independent source/UI/current-CI review of truthful cancellation presentation PR53; no source edits or app-network demonstrations",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_f4p0_qa",
-      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T17:20:01.314Z",
-      "evidence": "Exact PR53head9e83018ee72786480a8ade3e5675d88ef14d5b99/base28701d696db77c5ebd7e84c415e9ffd97836497c; seven submittedRami blobs, no moneywriter changes. Reviewer previously positively surrendered; new ordinary static/React/existingCI task, no terminated O6 runtime retry. Existing sol/xhigh inherited, runtimeconfirmationunavailable. Deterministic implementation branch created from exact main28701 after winning reservation where applicable. One known-native followup next; no work before running bind. Actual once-only followup_task of positively completed Lina returned this canonical native; no second executor or new override. Wait-to-bind task now authorized under this current record."
     }
   ],
   "releases": [
@@ -4537,6 +4518,29 @@
         "observedAt": "2026-12-01T17:23:31.189Z",
         "branch": "cx4/W1-O5F3-payable-proof"
       }
+    },
+    {
+      "id": "lina-c4qa-mx4ynuea",
+      "ownerToken": "lina-c4qa-mx4ynuea",
+      "ticketId": "Q2-W8-C4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "P1 independent source/UI/current-CI review of truthful cancellation presentation PR53; no source edits or app-network demonstrations",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_f4p0_qa",
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T17:20:01.314Z",
+      "evidence": "Exact PR53head9e83018ee72786480a8ade3e5675d88ef14d5b99/base28701d696db77c5ebd7e84c415e9ffd97836497c; seven submittedRami blobs, no moneywriter changes. Reviewer previously positively surrendered; new ordinary static/React/existingCI task, no terminated O6 runtime retry. Existing sol/xhigh inherited, runtimeconfirmationunavailable. Deterministic implementation branch created from exact main28701 after winning reservation where applicable. One known-native followup next; no work before running bind. Actual once-only followup_task of positively completed Lina returned this canonical native; no second executor or new override. Wait-to-bind task now authorized under this current record.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T17:24:04.976Z",
+      "releaseReason": "Observed actual Lina FINAL_ANSWER technical ACCEPT on exact PR53/currentmain and explicit own read-only surrender.",
+      "releaseEvidence": "Head9e83018e/base28701 sevenRami sourceblobs+all365otherleaves/PDFpreserved. Independently reproduced12presenter/4Reactred, final196contracts30i18n102web/3serialTC. BothactualPG16CI46700660393/job142832936964+46700647125/job142832894786 success399API5TODO/fullbuild+overlap. Presentationonly/noRule6trigger; humanF4/O6/device/browserPG/Acase gates unverified."
     }
   ],
   "ticketOwners": {
