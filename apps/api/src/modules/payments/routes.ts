@@ -5,11 +5,13 @@ import { withTx } from '../../db/pool';
 import { requirePerson } from '../../http/command';
 import { err } from '../../platform/errors';
 import type { RouteModule } from '../../routes';
+import { recordProviderEvent } from './events';
+import type { ProviderEvent } from './provider';
 
 const complete = z.strictObject({ setupId: z.string().min(3).max(200) });
 
 /** The O4 setup path uses only the in-process fake test port. */
-export const paymentRoutes: RouteModule = (app, deps) => {
+export const paymentRoutes: RouteModule = async (app, deps) => {
   if (!isSandboxEnvironment(deps.config.APP_ENV) || deps.config.PAYMENT_PROVIDER !== 'fake' || deps.payments.name !== 'fake') return;
   const providerInstanceId = randomUUID();
 
@@ -71,5 +73,25 @@ export const paymentRoutes: RouteModule = (app, deps) => {
       return method;
     });
     return reply.header('cache-control', 'no-store').send(result);
+  });
+
+  await app.register(async scoped => {
+    scoped.removeContentTypeParser('application/json');
+    scoped.addContentTypeParser('application/json', { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
+    scoped.post<{ Params: { provider: string } }>('/v1/provider-events/:provider', async (req, reply) => {
+      if (req.params.provider !== deps.payments.name) throw err.notFound('unknown_provider');
+      let event: ProviderEvent;
+      try {
+        if (!Buffer.isBuffer(req.body)) throw new Error('expected raw JSON body');
+        event = deps.payments.verifyEvent(req.body, req.headers);
+      } catch {
+        return reply.code(400).send({ error: { code: 'invalid_signature', messageKey: 'errors.invalid_signature' } });
+      }
+      if (event.account !== deps.payments.account || event.environment !== deps.payments.environment) {
+        return reply.code(400).send({ error: { code: 'unexpected_account', messageKey: 'errors.unexpected_account' } });
+      }
+      const result = await withTx(deps.pool, tx => recordProviderEvent(tx, deps.payments.name, event, deps.clock.now()));
+      return reply.header('cache-control', 'no-store').code(200).send({ received: true, ...result });
+    });
   });
 };

@@ -42,3 +42,7 @@ For the next wave, Zain exclusively implements L2 in the existing kernel paths a
 - After each merge, read the ticket's handoff note and update its board row. Copy any request to another lane into that lane's next ticket.
 - If two lanes need the same shared line (for example both append to `routes.ts`), resolve the conflict by keeping both appends in the plan's task order.
 - Escalate to the founders: a business-policy question, a two-strike defect, or a missing founder decision.
+
+## CTO10 bounded web real-API test delegation
+
+Atlas delegates only new apps/api/test/web-client.test.ts to canonical CX4 owner Rami for W8-C3 under the matching CX4 scope. This test uses existing owned freshWorld/API over a local HTTP listener with the actual shared client/backend transport and synthetic auth/market/card/checkout values. No server source, helpers, global config/CORS, seed, migration, manifest/dependency/script or another API test is delegated. Kareem separately owns contracts.test.ts for the one ready F2 gate; the files are exclusive/disjoint. Local PostgreSQL remains unavailable, so actual backend proof requires fresh existing PG16.4CI; controller/browser fixtures do not substitute for it. Full W6/provider/F3/A-case gates remain. Currentmain production-disabled web shell and fake-only payment factory are preserved, no grant or production change. Record shared capacity/path reservation and deterministic branch before one real launch, then separate exact-head/main QA/checks.

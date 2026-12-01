@@ -100,3 +100,24 @@ export async function accept(sb: Sandbox, makerPersonId: string, orderId: string
   if (view.status !== 200) return view;
   return api(sb, makerPersonId, 'POST', `/v1/orders/${orderId}/accept`, { expectedVersion: view.body.version });
 }
+
+export async function deliverEvent(sb: Sandbox, type: 'charge.updated' | 'refund.updated', objectId: string, eventId?: string) {
+  const { rawBody, headers } = sb.fake.signEvent(type, objectId, eventId);
+  const res = await sb.app.inject({ method: 'POST', url: `/v1/provider-events/${sb.fake.name}`, payload: rawBody, headers });
+  return { status: res.statusCode, body: res.json() };
+}
+
+export async function placeConfirmedOrder(sb: Sandbox, buyerId: string, item: {
+  makerId: string; makerPersonId: string; listingVersionId: string; expectedTotalMinor: number; quantity?: number;
+}): Promise<string> {
+  const checkout = await checkoutOne(sb, buyerId, item);
+  const orderId = checkout.body?.orders?.[0]?.sellerOrderId;
+  if (!orderId) throw new Error('fixture checkout did not create an order');
+  await releaseToMaker(sb);
+  const accepted = await accept(sb, item.makerPersonId, orderId);
+  if (accepted.status !== 202) throw new Error('fixture order was not accepted');
+  await drain(sb);
+  const order = await getOrderAs(sb, buyerId, orderId);
+  if (order.body?.status !== 'confirmed') throw new Error('fixture order was not confirmed');
+  return orderId as string;
+}
