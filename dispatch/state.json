@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:25:02.288Z",
+  "updatedAt": "2026-12-01T04:34:04.970Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -204,31 +204,6 @@
       "observedAt": "2026-12-01T04:07:40.628Z",
       "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable. Actual spawn_agent returned /root/rami_w8c3_rec1; launch args explicitly requested gpt-6.2-sol/xhigh, runtime-confirmed identity/effort unavailable. Bound once only.",
       "branch": "cx4/W8-C3-real-sandbox-api-rec1-v2"
-    },
-    {
-      "id": "maya-f3-rec1-mx46p65t",
-      "ownerToken": "maya-f3-rec1-mx46p65t",
-      "ticketId": "F3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/F3-payment-confirmation",
-      "employeeId": "finance",
-      "task": "P0 bounded F3 ordinary fake runtime repair: reproduce and fix fresh-factory provider identity collision; independently unit-check explicit not-dispatched error handling and fix only if proved; no F4 expansion or provider activity",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f3_runtime_repair",
-      "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/",
-        "apps/api/test/payments-confirm.test.ts",
-        "apps/api/test/payments/",
-        "docs/delivery/handoffs/F3.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:25:02.288Z",
-      "evidence": "New concrete independent Nabil F3 current-main defect and safe ordinary local unit repair under CX3 existing ownership. Original F3epoch2 owner released; new normal canonical epoch3 samebranch after all prior owners positively closed; fast-forward branch to currentmaina472 before invocation, oldfencedslots retained. Root will publish draft/needs-human-signoff after realPGCI and independent QA; trusted restart is not financialapproval. No externalproviderkeys/calls/network adversarialtests/realdata/grants/production/sweep/purchase; no orders/helper/job/config/root/contracts edits. Preserve deterministic explicittestfixtures and genuine unknownuncertainty. Actual spawn_agent /root/maya_f3_runtime_repair; requested gpt-6.2-sol/xhigh applied in args, runtime-confirmed unavailable."
     },
     {
       "id": "lina-cto11-docs-mx46p65t",
@@ -3794,6 +3769,41 @@
       "releasedAt": "2026-12-01T04:15:30.877Z",
       "releaseReason": "Observed actual Nabil final changes-required verdict and explicit clean surrender of only own independent QA.",
       "releaseEvidence": "Actualnative/root/nabil_f3_refresh reproduced fresh-factory charge/refund ID collisions with2expected-failing unit regressions;6boundaryprobes/APItypecheck passed; integrated realPGCI46572777985/46573155904 pass. LocalPGrefused; DBconsequence inspectednotlocallyexecuted. Conditional fake webhook trust concern, no exposure/arbitrarymoneyclaim; missing humanF3approval retained."
+    },
+    {
+      "id": "maya-f3-rec1-mx46p65t",
+      "ownerToken": "maya-f3-rec1-mx46p65t",
+      "ticketId": "F3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F3-payment-confirmation",
+      "employeeId": "finance",
+      "task": "P0 bounded F3 ordinary fake runtime repair: reproduce and fix fresh-factory provider identity collision; independently unit-check explicit not-dispatched error handling and fix only if proved; no F4 expansion or provider activity",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f3_runtime_repair",
+      "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/",
+        "apps/api/test/payments-confirm.test.ts",
+        "apps/api/test/payments/",
+        "docs/delivery/handoffs/F3.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T04:25:02.288Z",
+      "evidence": "New concrete independent Nabil F3 current-main defect and safe ordinary local unit repair under CX3 existing ownership. Original F3epoch2 owner released; new normal canonical epoch3 samebranch after all prior owners positively closed; fast-forward branch to currentmaina472 before invocation, oldfencedslots retained. Root will publish draft/needs-human-signoff after realPGCI and independent QA; trusted restart is not financialapproval. No externalproviderkeys/calls/network adversarialtests/realdata/grants/production/sweep/purchase; no orders/helper/job/config/root/contracts edits. Preserve deterministic explicittestfixtures and genuine unknownuncertainty. Actual spawn_agent /root/maya_f3_runtime_repair; requested gpt-6.2-sol/xhigh applied in args, runtime-confirmed unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-01T04:34:04.970Z",
+      "releaseReason": "Observed actual native final source submission and explicit own clean surrender; source preparation done, real PostgreSQL CI and independent QA/human approval still required.",
+      "releaseEvidence": "Actual /root/maya_f3_runtime_repair final4a8a10ec8baa1c0fa01b4ac2b8610645bbb3ccd8,6exactownedblobs;29fake/19proof/4protocol/15foundation/typecheck/diff pass, red collision+no-send reproduced. LocalPGrefused;23ownedDBcases/27protocol awaitCI; genuineunknown/replay retained; namedhumanF3approval missing.",
+      "submission": {
+        "sessionId": "/root/maya_f3_runtime_repair",
+        "sourceCommit": "4a8a10ec8baa1c0fa01b4ac2b8610645bbb3ccd8",
+        "observedAt": "2026-12-01T04:34:04.970Z",
+        "branch": "cx3/F3-payment-confirmation"
+      }
     }
   ],
   "ticketOwners": {
@@ -3963,7 +3973,7 @@
       "ownerToken": "maya-f3-rec1-mx46p65t",
       "branch": "cx3/F3-payment-confirmation",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W1-F2": {
       "epoch": 1,
