@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:01:54.860Z",
+  "updatedAt": "2026-12-01T04:04:50.957Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -134,29 +134,6 @@
       }
     },
     {
-      "id": "rec1-apply-mx45jakv",
-      "ownerToken": "rec1-apply-mx45jakv",
-      "ticketId": "REC1-APPLY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/REC1-approved-restart",
-      "employeeId": "lead",
-      "task": "Apply authenticated founder REC1 approval: bounded integration and exact two-owner authority recovery; no unrelated dispatch before new CTO admission",
-      "role": "policy_editor",
-      "status": "running",
-      "sessionId": "/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/recoveries/REC1-execution.md",
-        "docs/delivery/handoffs/REC1-APPLY.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T03:44:51.673Z",
-      "evidence": "Authenticated founder explicitly replied Approve REC1 restart to exact PR44 f674c287209b1239170a9a028b029ab7231451c2 and PR45 22a049c866022fca974701797f355b2ae44ab1a3 proposal. Narrow authorization overrides only REC1 no-takeover and coordinator-only merge restrictions. Old Atlas CTO10, Rami W8-C3 and F1 stay counted; fresh independent current-base QA/checks, separate fence/post-read and distinct CTO admission required. This foreground native root has prior editor positively surrendered. Main now observed at37d9182; requires fresh reviewed effect reconciliation. Included-only, lower7, financial/device gates retained. Distinct approved-restart execution-record branch to be created; single binding of already observed foreground root, no spawned coordinator."
-    },
-    {
       "id": "lina-rec1-refresh-mx45lkga",
       "ownerToken": "lina-rec1-refresh-mx45lkga",
       "ticketId": "REC1-REVIEW",
@@ -174,6 +151,48 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T03:46:23.404Z",
       "evidence": "Founder approved exact REC1 restart; dedicated independent recovery QA needed because actual main advanced by PR43 to37d9182 and will advance by policy merge. Validate current effects and two exact owner identities; immutable unknown slots, no provider/financial approval; no dispatch/source/state writes. Actual spawn_agent returned /root/lina_rec1_refresh; requested gpt-6.2-sol/xhigh applied by launch args; provider-confirmed model/effort unavailable."
+    },
+    {
+      "id": "atlas-cto11-rec1-mx46b6a5",
+      "ownerToken": "atlas-cto11-rec1-mx46b6a5",
+      "ticketId": "CTO11",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/CTO11-recovered-delivery",
+      "employeeId": "lead",
+      "task": "Sole Atlas CTO continuation after approved REC1: reconcile integrated acceptance holds, dispatch ready exclusive work, review and integrate accepted results through finite plan within included allowance",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "AGENTS.md",
+        "docs/delivery/cto.md",
+        "docs/delivery/dispatch-admission.md",
+        "docs/delivery/merge-policy.md",
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/handoffs/CTO11.md",
+        "docs/delivery/agents/CX-1-lead-platform.md",
+        "docs/delivery/agents/CX-2-orders.md",
+        "docs/delivery/agents/CX-3-payments-finance.md",
+        "docs/delivery/agents/CX-4-web-contract.md",
+        "docs/delivery/agents/CX-5-platform-runtime.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md",
+        "docs/decision-log.md",
+        "docs/delivery/recoveries/REC1-execution.md",
+        "docs/delivery/handoffs/REC1-APPLY.md",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.base.json",
+        "apps/api/package.json",
+        ".github/workflows/ci.yml"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T04:04:50.957Z",
+      "evidence": "Normal distinct CTO admission after positively reread independently reviewed REC1 fence d423c19. Founder authorizes automatic finite-plan dispatch/QA-gated routine merge; all3 old unknowns remain counted and original tokens/branches denied. Same continuous foreground native root binding to NEW owner, not claim of old /root identity; scoped integrator cleanly surrenders atomically here. Known effective7 ceiling, reserve independent QA, included-only, no financial/device/provider acceptance supplied. Currentmaina4722f85; exact roles/tokens/scopes validated. Foreground model/effort inherited and runtime confirmation unavailable."
     }
   ],
   "releases": [
@@ -3624,6 +3643,33 @@
       "releasedAt": "2026-12-01T03:03:06.753Z",
       "releaseReason": "Current bounded policy editor explicitly cleanly surrenders after fully reviewable recovery preparation; waiting for the actual founder decision. No further engineering/merge/dispatch under this owner without fresh admission.",
       "releaseEvidence": "Exact PR44f674/PR45 22a049, independent review6124308443/6124377939, all40tests/34independentprobes/bothheadPR+pushCIsuccess. Verified owner-only approval reminder1a22f8d1b8f15465 sent; required one-time founder adoption/mergebridge/2authorityrevocations pending. Nextadmitted REC1 recovery integrator must reread trusted actualdecision/currentmain/heads/state; oldAtlas+Rami+F1holds unchanged/fullycounted. No reset/launch aftersurrender."
+    },
+    {
+      "id": "rec1-apply-mx45jakv",
+      "ownerToken": "rec1-apply-mx45jakv",
+      "ticketId": "REC1-APPLY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/REC1-approved-restart",
+      "employeeId": "lead",
+      "task": "Apply authenticated founder REC1 approval: bounded integration and exact two-owner authority recovery; no unrelated dispatch before new CTO admission",
+      "role": "policy_editor",
+      "status": "released",
+      "sessionId": "/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/recoveries/REC1-execution.md",
+        "docs/delivery/handoffs/REC1-APPLY.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T03:44:51.673Z",
+      "evidence": "Authenticated founder explicitly replied Approve REC1 restart to exact PR44 f674c287209b1239170a9a028b029ab7231451c2 and PR45 22a049c866022fca974701797f355b2ae44ab1a3 proposal. Narrow authorization overrides only REC1 no-takeover and coordinator-only merge restrictions. Old Atlas CTO10, Rami W8-C3 and F1 stay counted; fresh independent current-base QA/checks, separate fence/post-read and distinct CTO admission required. This foreground native root has prior editor positively surrendered. Main now observed at37d9182; requires fresh reviewed effect reconciliation. Included-only, lower7, financial/device gates retained. Distinct approved-restart execution-record branch to be created; single binding of already observed foreground root, no spawned coordinator.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T04:04:50.957Z",
+      "releaseReason": "Current native root explicitly ends all REC1 integrator engineering actions after approved policy/code integration and reviewed separate authority fence. Subsequent delivery requires distinct normal CTO11 admission.",
+      "releaseEvidence": "PR44merge94e7299/PR45mergea4722f85, independent current reviews6124856619/6124894515 and operational QAcomment7300342978; winning fenced423c19 exactblobdeff74a6 positively reread; original3unknown capacity retained. Only this run's scoped integrator surrender, no original execution termination or financial/device approval."
     }
   ],
   "ticketOwners": {
