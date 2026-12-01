@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:38:58.299Z",
+  "updatedAt": "2026-12-01T16:40:56.762Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,39 +168,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:01:48.864Z",
       "evidence": "Authenticated founder Abdulrahman Ibrahim now explicitly says Approve F3 PR #47 in trusted originating ChatGPT, replying to exact head960ac0c6/basefbda explanation including R2-11c/d allocator/resend. Prior CTO11 positively surrendered at46341775; all3old unknown executions preserved. New distinct foreground/root admission and branch, not reuse of old/root owner. Effective cap7, current3unknown+newcoordinator=4; reserve independent QA. Included only; no new provider/production/device/sweep approvals. Foreground model/effort inherited, runtime confirmation unavailable. Actual current foreground native /root bound to fresh admitted token and distinct branch; no child executor launched for this self-binding."
-    },
-    {
-      "id": "maya-f4e2-mx4x49hi",
-      "ownerToken": "maya-f4e2-mx4x49hi",
-      "ticketId": "F4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/F4-payment-recovery",
-      "employeeId": "finance",
-      "task": "Normal F4 epoch2 completion on accepted platform base: retain exact prior implementation, narrow retained F3 provider/no-send assertion to required local expiry; no scope reinterpretation",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f4_retries",
-      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/failure.ts",
-        "apps/api/src/modules/payments/retry.ts",
-        "apps/api/src/modules/payments/routes.ts",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/modules/payments/jobs.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/src/modules/orders/lifecycle.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/test/payments-recovery.test.ts",
-        "apps/api/test/payments/retry.test.ts",
-        "docs/delivery/handoffs/F4.md",
-        "apps/api/test/payments-confirm.test.ts"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:37:38.923Z",
-      "evidence": "PriorF4owner positivelysubmitted7a391e8b/explicitly surrenderedf35e55a8. Fresh paired scopee7cec6f8 recorded BEFORE newadmission; same nonrevokedcanonicalbranch, greater epoch/newtoken. New actualbase5e0161dd contains independentlyacceptedF4-P0/PR49. Planned followup of positivelycompleted nativeMaya; originalsol/xhigh inherited not fresh override, confirmationunavailable. Synthetic sourceprep only, ownmoneyhumanapproval/PGCI/separateQA remain. Once-only actual followup of positively surrendered known native; live Maya message verified new checkout and waits for bind. Originally applied sol/xhigh inherited, not a fresh override."
     },
     {
       "id": "kareem-o6qa-mx4x49hi",
@@ -4290,6 +4257,49 @@
       "releasedAt": "2026-12-01T16:31:28.402Z",
       "releaseReason": "Observed actual independent Lina FINAL_ANSWER with exact PR49 technical ACCEPT and explicit own review surrender.",
       "releaseEvidence": "Actualhead8c19f02f5a203fb3a5aec57c076f20b6ac8819db/base019f894b;4exactblobs/allotherentries+PDFpreserved, independent3TSred/APIgreen/foundation15/kernel6/transactionmock; actualPG16CI46690458049/job142796092847+46690440126/job142796029285 success5newDB350API6TODO/full+overlap. Routinelegalstatecapability, no Rule6money/grant/destruction/prod effect. NoAcasepass."
+    },
+    {
+      "id": "maya-f4e2-mx4x49hi",
+      "ownerToken": "maya-f4e2-mx4x49hi",
+      "ticketId": "F4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F4-payment-recovery",
+      "employeeId": "finance",
+      "task": "Normal F4 epoch2 completion on accepted platform base: retain exact prior implementation, narrow retained F3 provider/no-send assertion to required local expiry; no scope reinterpretation",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f4_retries",
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/failure.ts",
+        "apps/api/src/modules/payments/retry.ts",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/payments/jobs.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/payments-recovery.test.ts",
+        "apps/api/test/payments/retry.test.ts",
+        "docs/delivery/handoffs/F4.md",
+        "apps/api/test/payments-confirm.test.ts"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:37:38.923Z",
+      "evidence": "PriorF4owner positivelysubmitted7a391e8b/explicitly surrenderedf35e55a8. Fresh paired scopee7cec6f8 recorded BEFORE newadmission; same nonrevokedcanonicalbranch, greater epoch/newtoken. New actualbase5e0161dd contains independentlyacceptedF4-P0/PR49. Planned followup of positivelycompleted nativeMaya; originalsol/xhigh inherited not fresh override, confirmationunavailable. Synthetic sourceprep only, ownmoneyhumanapproval/PGCI/separateQA remain. Once-only actual followup of positively surrendered known native; live Maya message verified new checkout and waits for bind. Originally applied sol/xhigh inherited, not a fresh override.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-01T16:40:56.762Z",
+      "releaseReason": "Actual Maya epoch2 FINAL_ANSWER, clean scoped committed source and explicit own surrender observed before publication.",
+      "releaseEvidence": "Source0f46e143944cdcd1b365bf7872a0bb1677227c98/parent75fecac4/currentbaseprovenance7b4b33a2->main5e0161dd. OnlyretainedF3unit/handoffchangedthisepoch; oldassertionred1/3pass then4retaineddecisionsgreen,33route+fake/APItypecheck/diffpass. CurrentPGCI/independentQA/newnamedhumanF4approval stillrequired; pendingrefunddisplaycaveatretained.",
+      "submission": {
+        "sessionId": "/root/maya_f4_retries",
+        "sourceCommit": "0f46e143944cdcd1b365bf7872a0bb1677227c98",
+        "observedAt": "2026-12-01T16:40:56.762Z",
+        "branch": "cx3/F4-payment-recovery"
+      }
     }
   ],
   "ticketOwners": {
@@ -4491,7 +4501,7 @@
       "ownerToken": "maya-f4e2-mx4x49hi",
       "branch": "cx3/F4-payment-recovery",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "O6": {
       "epoch": 1,
