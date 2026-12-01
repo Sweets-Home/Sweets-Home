@@ -2,11 +2,11 @@
 
 ## Done
 
-Completed the founder-approved REC1 authority repair, preserving original branches/work and all3unknown capacity holds. A distinct sole AtlasCTO11 and three real useful workers are admitted and running. Current frontier and exact evidence are recorded in board/merge queue and REC1 execution record; historical externally merged F3/M1 are not declared verified.
+Completed the founder-approved REC1 authority repair, preserving original branches/work and all3unknown capacity holds. A distinct sole AtlasCTO11 and three real useful workers were admitted/bound at launch snapshotc2c9f7. Those workers later submitted or closed; use live state for execution, not this frozen note. Current frontier and exact evidence are recorded in board/merge queue and REC1 execution record; historical externally merged F3/M1 are not declared verified.
 
 ## Tests run (commands and results)
 
-Integrated dispatch40 and independent40probes pass; current actor publication validation passes. Required actual PostgreSQL CI for both recovered PR revisions passed. Current source waves will supply their own test evidence and independent exact-head/base review before integration.
+`python -B -m unittest discover -s tools/dispatch-checks` passed40; independent REC1 review ran40 actual-state/lease probes. Exact previous-head transition validation and current coordinator actual branch/token/session checks pass. Fresh required CI46571090673/46571085839 (policy),46572236126/46572229848 (code) and postmerge46572777985 passed. Required actual PostgreSQL CI for both recovered PR revisions passed. Current source waves will supply their own test evidence and independent exact-head/base review before integration.
 
 ## Contract (endpoints, sample requests and responses, or none)
 
@@ -14,7 +14,7 @@ None; coordination records and existing scoped delegates only. C3 source and pay
 
 ## Requests to other lanes
 
-Rami: finish existing C3epoch2 scope. Zain/Nabil: independently accept or return exact current F3 runtime/security defects. Lina: next qualified independent review when a counted slot genuinely frees. Business financial approval, real provider/device proof and A01-A12 remain separate.
+Rami C3epoch2 source2a7497d3 and Maya F3epoch3 source4a8a10ec are submitted for required CI/independent QA. Nabil returned6125004308; Zain's terminated review supplied no final verdict. Lina: next qualified independent review when a counted slot genuinely frees. Business financial approval, real provider/device proof and A01-A12 remain separate.
 
 ## Known gaps
 

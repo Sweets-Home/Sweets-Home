@@ -6,7 +6,7 @@ Applied the actual authenticated founder approval of exact REC1 scope, refreshed
 
 ## Tests run (commands and results)
 
-40 validator unit tests and40 independent current-state/lease probes passed; original30 tests and meaningful red replay retained. Current exact PR44/45 required PostgreSQL/full/overlap CI passed. Every state transition passed exact previous-head validation and sole-parent/nonforce expectedSHA publication; fence blob and retained history independently verified.
+`python -B -m unittest discover -s tools/dispatch-checks` passed40 validator tests; independent reviewer ran40 current-state/lease probes; original30 tests and meaningful red replay retained. Exact PR44 CI46571090673/46571085839 and PR45 CI46572236126/46572229848 passed PostgreSQL/full/overlap steps. Every state transition passed exact previous-head validation and sole-parent/nonforce expectedSHA publication; fence blob and retained history independently verified.
 
 ## Contract (endpoints, sample requests and responses, or none)
 

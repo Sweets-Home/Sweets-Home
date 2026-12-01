@@ -1,6 +1,6 @@
 # Merge queue
 
-## CTO11 current checkpoint: approved REC1 restart
+## CTO11 confirmed REC1 launch checkpoint (frozen at c2c9f7)
 
 At main `a4722f851634cce0dd34cb0166dee8bb27c0c575`, REC1 policy PR44 and validator PR45 are integrated after the founder explicitly approved the one-time restart. Current-base independent reviews `6124856619` / `6124894515`, 40 retained validator tests and 40 independent state/lease probes passed, along with fresh required PostgreSQL CI. Operational QA `7300342978` accepted the exact standalone fence.
 
@@ -8,18 +8,28 @@ The winning shared fence `d423c19ace9eeff1f4e9f3c48840ee0d1cd2632e` retains all 
 
 GitHub also contains completed external merges #22 M1 (`f00eb578`), #41 F3 (`f338482a`), #42 CTO10 records (`952190cb`) and #43 W1-F2 (`37d9182f`). Preserve all four. The merge account does not prove the missing named-human financial approval, device/screen-reader evidence or fresh independent acceptance; those gates remain. PR42 is already integrated and must not be merged again.
 
-| Employee | Current admitted work | Evidence and limit |
+| Employee | Work admitted at c2c9f7 | Evidence and limit |
 |---|---|---|
 | Atlas | Sole CTO11 coordination, review, integration and next eligible assignments | `atlas-cto11-rec1-mx46b6a5`, `ops/CTO11-recovered-delivery`, actual `/root` |
 | Rami | W8-C3 real local sandbox web/API binding | Actual `/root/rami_w8c3_rec1`, `rami-w8c3-v2-mx46d1tw`, canonical epoch2 on distinct `cx4/W8-C3-real-sandbox-api-rec1-v2`; original ambiguous branch stays denied |
 | Zain | Independent current integrated F3 runtime/order-lifecycle QA | Actual `/root/zain_f3_refresh`, separate from Maya's source; no financial approval inferred |
 | Nabil | Independent current integrated F3 security QA | Actual `/root/nabil_f3_refresh`, separate from Maya's source; no provider/device/A-case approval |
 
-These real launches were atomically bound at state `c2c9f7b47c49d0d6ccb4148b20bfcdb79eb938ca`. Seven counted reservations comprise four fresh sessions and three uncertain legacy holds; no eighth execution is available under the current lower runtime limit. Requested developer/reviewer settings `gpt-6.2-sol/xhigh` were applied through spawn arguments; runtime-confirmed model/effort remain unavailable. Atlas's foreground settings are inherited/unavailable.
+These real launches were atomically bound at state `c2c9f7b47c49d0d6ccb4148b20bfcdb79eb938ca`. At that launch, seven counted reservations comprised four fresh sessions and three uncertain legacy holds; no eighth execution is available under the current lower runtime limit. Developer/reviewer settings were requested as `gpt-6.2-sol/xhigh`; provider-confirmed model/effort remain unavailable. Atlas's foreground settings are inherited/unavailable.
 
 The ready work is bounded C3 implementation and completing independent acceptance of already integrated F3/W1-F2. F4, O6 and F3-dependent full client gates must not proceed on source merge alone while material F3 findings or required R2-11c/11d human approval remain unresolved. M2/M3 still require actual device/screen-reader evidence. F5 external proof/full adapter and all A01-A12 remain unverified. Use only included allowance; keep sweeping off.
 
 Earlier checkpoint sections below are historical, not current liveness.
+
+## Subsequent observed handoffs (not a live inventory)
+
+After c2c9f7, Zain's review ended on a runtime content-filter error before its final verdict; no independent acceptance is claimed. Nabil completed current F3 QA with CHANGES REQUIRED (`6125004308`): ordinary fresh fake-provider instances reused charge/refund identities. His own slot closed only after an explicit final surrender. A conditional fake webhook trust concern was not established as external exposure or arbitrary payment mutation.
+
+Maya's normal F3 epoch3 repair and a new independent documentation reviewer were bound at `92a7c91a84eed3963ea7b84e47c507cc22e169cb`. All earlier F3 owners had positively closed; this normal correction reuses `cx3/F3-payment-confirmation` and preserves its immutable same-branch history. It does not reuse a revoked authority. Maya submitted local source `4a8a10ec8baa1c0fa01b4ac2b8610645bbb3ccd8` after reproducing the identity collision and first-send certainty defect, with new unit and PostgreSQL regression cases; her own typed submission is recorded at `38e57dd1`. Rami submitted local source `2a7497d327e472a7d95d6ea7f973e8271ec1f973` with 20 scoped postimages, 89 web/176 contract tests, serial build and Chromium storage-isolation evidence. Local source commits are provenance, not remote PR heads. Both need exact-source real PostgreSQL CI and independent current-head/base QA before acceptance; F3 also needs its genuine named-human financial approval.
+
+Use the exact live `ops/engineering-dispatch-state` record and observed native results for subsequent launches, submission, liveness and closeout. These frozen checkpoints do not keep completed employees running. The three original uncertain holds remain counted through every later wave.
+
+## Historical merge-queue observations
 
 CTO10 current checkpoint mainfa47ded9: C2 is accepted/integrated; initial F3 is rejected and its first correction is running. Qualified W1-F2 source is admitted; C3 web binding is prepared, not launched. Earlier CTO9 snapshots below are historical. Current exact shared state/native evidence controls activity, not office freshness.
 

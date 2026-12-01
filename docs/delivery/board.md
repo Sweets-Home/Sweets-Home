@@ -15,7 +15,7 @@
 
 Plan references: **P01** is `docs/superpowers/plans/2026-11-19-01-server-core-ready-pickup.md`, **P02** is `docs/superpowers/plans/2026-11-19-02-mobile-web-clients-slice.md`. "+" lists the binding R2/R3/R4 tickets inside that task.
 
-## CTO11 current checkpoint: approved REC1 restart
+## CTO11 confirmed REC1 launch checkpoint (frozen at c2c9f7)
 
 At main `a4722f851634cce0dd34cb0166dee8bb27c0c575`, REC1 policy PR44 and validator PR45 are integrated after the founder explicitly approved the one-time restart. Current-base independent reviews `6124856619` / `6124894515`, 40 retained validator tests and 40 independent state/lease probes passed, along with fresh required PostgreSQL CI. Operational QA `7300342978` accepted the exact standalone fence.
 
@@ -23,18 +23,26 @@ The winning shared fence `d423c19ace9eeff1f4e9f3c48840ee0d1cd2632e` retains all 
 
 GitHub also contains completed external merges #22 M1 (`f00eb578`), #41 F3 (`f338482a`), #42 CTO10 records (`952190cb`) and #43 W1-F2 (`37d9182f`). Preserve all four. The merge account does not prove the missing named-human financial approval, device/screen-reader evidence or fresh independent acceptance; those gates remain. PR42 is already integrated and must not be merged again.
 
-| Employee | Current admitted work | Evidence and limit |
+| Employee | Work admitted at c2c9f7 | Evidence and limit |
 |---|---|---|
 | Atlas | Sole CTO11 coordination, review, integration and next eligible assignments | `atlas-cto11-rec1-mx46b6a5`, `ops/CTO11-recovered-delivery`, actual `/root` |
 | Rami | W8-C3 real local sandbox web/API binding | Actual `/root/rami_w8c3_rec1`, `rami-w8c3-v2-mx46d1tw`, canonical epoch2 on distinct `cx4/W8-C3-real-sandbox-api-rec1-v2`; original ambiguous branch stays denied |
 | Zain | Independent current integrated F3 runtime/order-lifecycle QA | Actual `/root/zain_f3_refresh`, separate from Maya's source; no financial approval inferred |
 | Nabil | Independent current integrated F3 security QA | Actual `/root/nabil_f3_refresh`, separate from Maya's source; no provider/device/A-case approval |
 
-These real launches were atomically bound at state `c2c9f7b47c49d0d6ccb4148b20bfcdb79eb938ca`. Seven counted reservations comprise four fresh sessions and three uncertain legacy holds; no eighth execution is available under the current lower runtime limit. Requested developer/reviewer settings `gpt-6.2-sol/xhigh` were applied through spawn arguments; runtime-confirmed model/effort remain unavailable. Atlas's foreground settings are inherited/unavailable.
+These real launches were atomically bound at state `c2c9f7b47c49d0d6ccb4148b20bfcdb79eb938ca`. At that launch, seven counted reservations comprised four fresh sessions and three uncertain legacy holds; no eighth execution is available under the current lower runtime limit. Developer/reviewer settings were requested as `gpt-6.2-sol/xhigh`; provider-confirmed model/effort remain unavailable. Atlas's foreground settings are inherited/unavailable.
 
 The ready work is bounded C3 implementation and completing independent acceptance of already integrated F3/W1-F2. F4, O6 and F3-dependent full client gates must not proceed on source merge alone while material F3 findings or required R2-11c/11d human approval remain unresolved. M2/M3 still require actual device/screen-reader evidence. F5 external proof/full adapter and all A01-A12 remain unverified. Use only included allowance; keep sweeping off.
 
 Earlier checkpoint sections below are historical, not current liveness.
+
+## Subsequent observed handoffs (not a live inventory)
+
+After c2c9f7, Zain's review ended on a runtime content-filter error before its final verdict; no independent acceptance is claimed. Nabil completed current F3 QA with CHANGES REQUIRED (`6125004308`): ordinary fresh fake-provider instances reused charge/refund identities. His own slot closed only after an explicit final surrender. A conditional fake webhook trust concern was not established as external exposure or arbitrary payment mutation.
+
+Maya's normal F3 epoch3 repair and a new independent documentation reviewer were bound at `92a7c91a84eed3963ea7b84e47c507cc22e169cb`. All earlier F3 owners had positively closed; this normal correction reuses `cx3/F3-payment-confirmation` and preserves its immutable same-branch history. It does not reuse a revoked authority. Maya submitted local source `4a8a10ec8baa1c0fa01b4ac2b8610645bbb3ccd8` after reproducing the identity collision and first-send certainty defect, with new unit and PostgreSQL regression cases; her own typed submission is recorded at `38e57dd1`. Rami submitted local source `2a7497d327e472a7d95d6ea7f973e8271ec1f973` with 20 scoped postimages, 89 web/176 contract tests, serial build and Chromium storage-isolation evidence. Local source commits are provenance, not remote PR heads. Both need exact-source real PostgreSQL CI and independent current-head/base QA before acceptance; F3 also needs its genuine named-human financial approval.
+
+Use the exact live `ops/engineering-dispatch-state` record and observed native results for subsequent launches, submission, liveness and closeout. These frozen checkpoints do not keep completed employees running. The three original uncertain holds remain counted through every later wave.
 ## Historical CTO10 observed frontier
 
 At current main `fa47ded9ca6479978e9df30a64c7e305638f6553`, bounded C2 PR40 is integrated after separate Lina6118495443/Zain6118496413 and both fresh PGCI46488186854/46488176895. Exact e4058815/base15b/source86451a34 treecc89876c matches the expected-head merge;14source/289unrelatedbase/PDF blobs preserved. API314pass/7TODO/contracts175/web62/full retained gates and actual main push CI46490474299 passed. This is bounded client recovery; live browser-to-API/device/whole-W8/bilingual/A01–A12 acceptance remains pending.
@@ -150,7 +158,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | F0 Payment preparation | P01 T3, T10, T11 preflight | — | Dependency/preflight note merged in PR #2; historical independent/human approval evidence is not inferred | Integrated |
 | F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | PR #18 integrated after independent exact-head/base review, 27 fake tests and both required PostgreSQL CI runs; fee/net and setup ownership probes pass. Old unknown hold retained | Integrated |
 | F2 Ledger, payables, statement | P01 T10 | L2, O1, O4 | PR #37 first correction integrated2229e373 after exact79de6c5c/base08b2742f, separate Lina6117862876/Kareem6117873269 and both actual PGCI ledger12/API313+7TODO/fullchecks. Nine source blobs/290unrelated base paths/PDFs and accepted merge tree verified; own source/reviews surrendered | Integrated |
-| F3 Payment send and verified events | P01 T11 + R2-11a–e/R3 | O5, F2 | DraftPR41 initial CI326pass/3makerfail/7TODO; separate6118536227/6118537257/6118538223 returned code/identity/carry-forward defects. Maya first epoch2 correction running; new real PG/fullchecks/current independent QA and named HUMAN R2-11c/11d approval before merge | In progress |
+| F3 Payment send and verified events | P01 T11 + R2-11a–e/R3 | O5, F2 | PR41 source externally merged f338482a; fresh independent Nabil6125004308 returned runtime identity collision. Maya epoch3 repair submitted local4a8a10ec with red/green regressions. Exact-source realPG CI, current independent QA and actual Abdulrahman R2-11c/11d approval required; downstream F3-dependent acceptance remains held | In review |
 | F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3 | Retry, bank-action and deadline tests pass | Backlog |
 | F5 Stripe test proof, then adapter | P01 T16 (16a first) | F1; founders' test access | Command observed integrated in PR #23 outside this coordinator's gate. Actual founder-run charge/refund/authentic signed-event evidence, separate F5 human authorization and full adapter remain missing; source merge does not complete Task16a/T16. No agent sees a key | In progress |
 | F6 Maker-cancel refund, reconciliation | P01 T14 + R2-14a–g | F4 | Reconciliation tests pass, including 91¢ → 70¢ → 91¢ posting 21¢ once | Backlog |
@@ -164,8 +172,8 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | W1-L3 Existing identity contract gate | P02 T1 L3-gated smoke | L3, W1 | PR #26 integrated `55b2809e`; real PostgreSQL executes market/persona/session/Me and 401 checks after separate QA `6114032016`. At its integration checkpoint twelve other scenarios remained pending; W1-O3 then left eleven, and W1-O4 subsequently ran four, leaving seven current TODOs | Integrated |
 | W1-O3 Existing public discovery contract gate | P02 T1 O2/O3-gated smoke | O3, W1 | Integrated PR #32 `f471093f`, exact `a603fe5f` / `7710f3c4`, separate Zain COMMENT `6115504207` and actual PostgreSQL130APIpass/11TODO versus129/12; two exact source blobs and retained health/L3/eleven TODOs | Integrated |
 | W1-O4 Existing real checkout contract gates | P02 T1 four existing O4 TODOs | Accepted O4, W1 | PR #36 integrated `1c913d32`, exact `e4d04b2a` / `5e3489ac`, source `86205f85`, separate Zain6117437500 and both real PGCI passed275API/7TODO. Four promotions actually executed; three previous real bodies/seven future TODOs retained. No whole-W8/A-case pass | Integrated |
-| W1-F2 Existing real maker statement contract gate | P02 T1 one existing F2 TODO | Accepted F2, W1/C2 | Qualified Kareem under paired CX4/CX5 test-only scope; promote only F2 with actual owned PG route/schema/auth/privacy proof, preserve eight real bodies/six other TODOs. Fresh CI/current independent QA required | In progress |
-| W8-C3 Real sandbox API binding | Existing W4/W8 live API prerequisite | Accepted L3, O3/O4/O5/F2/C2 | Opt-in development-only real API/configured market, actual identity/card data, backend-isolated session/cart, current auth barriers and meaningful real HTTP/PG wire gate. Scope prepared, not launched; full W6/F3-dependent journeys remain gated | Ready |
+| W1-F2 Existing real maker statement contract gate | P02 T1 one existing F2 TODO | Accepted F2, W1/C2 | PR43 source externally integrated37d9182f; fresh integratedPG CI runs statement test. Separate independent acceptance remains to be reconciled; this is source integration, not product verification | Integrated |
+| W8-C3 Real sandbox API binding | Existing W4/W8 live API prerequisite | Accepted L3, O3/O4/O5/F2/C2 | REC1 epoch2 distinct branch actually bound c2c9f7; local2a7497d3 source submitted with20ownedpaths/89web/176contracts and scoped browser/build evidence. Exact-source PostgreSQL CI and independent QA pending; no fullW6/A-case acceptance | In review |
 | W2 EN/AR catalogs, formatting, bidi | P02 T2 | L0 | Integrated PR #16 after 30 tests, independent exact currency/date/bidi probes and required CI; Arabic remains draft | Integrated |
 | W3 Presenter, countdown, basket, checkout flow | P02 T3 | W1, W2 | PR #20 integrated after independent exact-head/base QA, 136 contract tests, real two-tab IndexedDB recovery/consent proofs and required CI; live API/device/product acceptance pending | Integrated |
 | W4 Web customer and maker pages | P02 T7 | W3 (fixtures), later L3 for the real API | Fixture slice integrated PR #24 at `d5f8e260` after separate exact-head/base QA `6113023043`, 258 tests, 20 independent probes and both CI runs. Live server journeys and acceptance remain pending | Integrated |
@@ -186,7 +194,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
-| M1 Expo shell: providers, persona sign-in, banners | P02 T4 | L0, W1, W2 (fixtures) | PR #22 conflicts resolved at `0b7d73de`, mergeable/draft; pinned-base technical review `6113806635`, 299 combined tests, current-at-review PostgreSQL CI and dev/release bundle checks passed. Actual device startup and TalkBack/VoiceOver evidence remain required; refresh before any future merge | In review |
+| M1 Expo shell: providers, persona sign-in, banners | P02 T4 | L0, W1, W2 (fixtures) | PR22 source externally integratedf00eb578. Actual device startup and TalkBack/VoiceOver evidence remain missing; source merge does not open M2/M3 or verify M1 | Integrated |
 | M2 Mobile customer journey | P02 T5 + R3/R4 mobile parts | M1, W3 | Customer tests pass against fixtures, then against the API | Backlog |
 | M3 Mobile maker journey | P02 T6 | M1, W3 | Maker tests pass | Backlog |
 | M4 Mobile Stripe test mode | P02 T10 (mobile) | M2, F5 | Mobile payment tests pass in test mode | Backlog |
