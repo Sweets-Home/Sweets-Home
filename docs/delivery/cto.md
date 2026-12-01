@@ -4,6 +4,10 @@
 
 On 29 November 2026 (America/New_York), the founder appointed an existing employee to act as CTO, accept tasks, control the development plan and assign the next work when a developer finishes. Atlas (`lead` in the Virtual HQ) fills that role. This is a coordinating AI role with standing routine dispatch authority, not a human sign-off identity or a new GitHub account. The founder subsequently authorized automatic task/model/reasoning selection, a maximum of **8 active engineering agents including Atlas and independent reviewers**, and **included ChatGPT weekly allowance/resets only, with no extra purchases**. This supersedes the earlier four-worker capacity. The canonical priorities, budget and reasoning table are in `AGENTS.md`.
 
+## Current authority after REC1
+
+The founder-approved, independently reviewed one-time REC1 fence retires only the two recorded old task owners while retaining their uncertain execution slots. The integrated admission validator distinguishes counted execution from current authority; read the completed REC1 section in `dispatch-admission.md` before dispatch. Every mutation, including office/automation/email actions, validates the current actor/actual branch/token/session. Every unrevoked coordinator still blocks another. This does not authorize generic timeout takeovers, unknown capacity release or missing human/device acceptance. Normal coordinator exit must checkpoint and surrender its own work so a later wake-up can admit a new sole coordinator.
+
 ## Priority, capacity and execution settings
 
 - Apply AGENTS priorities P0 blockers, P1 launch essentials, P2 improvements and P3 expansion. Choose the highest-priority unblocked task; preserve lane ownership and all binding plan amendments. Record priority and reason per assignment. A prerequisite or review can inherit the priority of the delivery it unblocks.
