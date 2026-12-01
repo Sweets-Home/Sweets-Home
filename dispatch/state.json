@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:23:47.415Z",
+  "updatedAt": "2026-12-01T16:23:55.267Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -235,7 +235,7 @@
       "employeeId": "qa",
       "task": "Independent exact PR49 head8c19f02f/base019f894b review of legal abandoned state, migration preservation, auth/terminal replay and required actual PGCI; no source edits",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
       "exclusiveWritePaths": [],
@@ -243,7 +243,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T16:23:47.415Z",
+      "observedAt": "2026-12-01T16:23:55.267Z",
       "evidence": "Actual Zainfinal+typedsource surrender85ce6736 frees QAroom. IndependentLina didnotauthor any4sourceblobs. PR49 actualhead8c19f02f5a203fb3a5aec57c076f20b6ac8819db/base019f894b; PGCIpending. No source/GitHub/state/office/children mutations; currentruntime7including3unknownholds/includedonly."
     }
   ],
