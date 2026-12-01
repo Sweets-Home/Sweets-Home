@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:06:24.241Z",
+  "updatedAt": "2026-12-01T04:07:40.628Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -183,8 +183,8 @@
       "employeeId": "web",
       "task": "P1 real sandbox web/API binding on a distinct REC1 epoch2 branch; opt-in local fake/test API, actual market/persona/card identity, isolated durable state and meaningful real HTTP/PG wire proof; preserve current security/consent barriers",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_w8c3_rec1",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [
         "packages/contracts/src/",
@@ -201,8 +201,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:06:18.500Z",
-      "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable.",
+      "observedAt": "2026-12-01T04:07:40.628Z",
+      "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable. Actual spawn_agent returned /root/rami_w8c3_rec1; launch args explicitly requested gpt-6.2-sol/xhigh, runtime-confirmed identity/effort unavailable. Bound once only.",
       "branch": "cx4/W8-C3-real-sandbox-api-rec1-v2"
     },
     {
@@ -213,16 +213,16 @@
       "employeeId": "platform",
       "task": "P0 independent current integrated F3 runtime/order lifecycle QA: refund allocation/replay/concurrency/original charge/refund identity, cancellation conservation and retained PostgreSQL proofs; no source mutations or financial acceptance",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_f3_refresh",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:06:18.500Z",
-      "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable."
+      "observedAt": "2026-12-01T04:07:40.628Z",
+      "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable. Actual spawn_agent returned /root/zain_f3_refresh; launch args explicitly requested gpt-6.2-sol/xhigh, runtime-confirmed identity/effort unavailable. Bound once only."
     },
     {
       "id": "nabil-f3-refresh-mx46d1tw",
@@ -232,16 +232,16 @@
       "employeeId": "security",
       "task": "P0 independent current integrated F3 payment security QA: authentic event/original operation identity, access/scope, duplicate/replay/refund binding and safe synthetic provider boundaries; no source mutations or human approval inference",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f3_refresh",
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-01T04:06:18.500Z",
-      "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable."
+      "observedAt": "2026-12-01T04:07:40.628Z",
+      "evidence": "Founder continuous finite-plan request and approved REC1 now integrated/fenced; parentsoleAtlasCTO11running. Currentmaina4722f85 exactacceptedPR45tree/currentCI. All3oldunknownheld,effective7 total and included-only; no grant/production/providercalls/keys/sweep/extra purchases. Reviewer independence from MayaF3 source; Rami strictly existing lane/paired web-client test scope, no APIimplementation/root/deps/mobile edits. Actual configured model/effort must be applied at spawn; confirmations unavailable. Actual spawn_agent returned /root/nabil_f3_refresh; launch args explicitly requested gpt-6.2-sol/xhigh, runtime-confirmed identity/effort unavailable. Bound once only."
     }
   ],
   "releases": [
