@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T16:21:47.133Z",
+  "updatedAt": "2026-12-01T16:23:47.415Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -226,6 +226,25 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T16:12:13.785Z",
       "evidence": "Accepted dependency F3actualhumanapproval/PR47merge019f894b/mainCIgreen. Exclusive paired scope recorded before launch at dabbc5d45736ca37a18fe76ffab6c5137e6f9df5 in CX2/CX3; actualnativeonce-onlylaunch pending. Independent QA and meaningful PGCI/humanmoneygate remain. All3oldunknowns retained; included-only/effective7/reviewroom. Actual collaboration.spawn_agent once returned /root/omar_o6_handoff with requested gpt-6.2-sol/xhigh applied; provider-confirmed settings unavailable. Read-only until this positive running bind."
+    },
+    {
+      "id": "lina-f4p0qa-mx4wpgif",
+      "ownerToken": "lina-f4p0qa-mx4wpgif",
+      "ticketId": "Q2-F4-P0",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent exact PR49 head8c19f02f/base019f894b review of legal abandoned state, migration preservation, auth/terminal replay and required actual PGCI; no source edits",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto12-f3-mx4vvwrn",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T16:23:47.415Z",
+      "evidence": "Actual Zainfinal+typedsource surrender85ce6736 frees QAroom. IndependentLina didnotauthor any4sourceblobs. PR49 actualhead8c19f02f5a203fb3a5aec57c076f20b6ac8819db/base019f894b; PGCIpending. No source/GitHub/state/office/children mutations; currentruntime7including3unknownholds/includedonly."
     }
   ],
   "releases": [
