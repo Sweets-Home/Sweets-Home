@@ -1,10 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Config } from '../src/config';
 import { withTx, type Pool } from '../src/db/pool';
+import { jobHandlers } from '../src/jobs/registry';
 import { getAvailability } from '../src/modules/inventory/stock';
 import { ACCOUNTS, accountBalance } from '../src/modules/ledger/journals';
-import { applyChargeSnapshot, chargeRecoveryMode, getAttempt, claimDispatch, prepareAttempt, chargeRequestFor } from '../src/modules/payments/attempts';
+import { applyChargeSnapshot, chargeRecoveryMode, getAttempt, claimDispatch, prepareAttempt, chargeRequestFor, transmitAndApply, type AttemptRow } from '../src/modules/payments/attempts';
+import { FakePaymentProvider } from '../src/modules/payments/fake-provider';
+import type { PaymentProvider } from '../src/modules/payments/provider';
 import { applyRefundSnapshot, requestRefund, resendRefund } from '../src/modules/payments/refunds';
+import { drainJobs } from '../src/platform/jobs';
+import { createPaymentProvider } from '../src/platform/payment-factory';
 import { accept, api, checkoutOne, createSandbox, deliverEvent, drain, getOrderAs, releaseToMaker, setupPayment, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../src/sandbox/seed';
 import { PAYMENT_POLICY } from '../src/policy';
@@ -15,6 +21,10 @@ const C = CATALOG_IDS;
 const brownies = { makerId: C.makers.a, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 };
 const original = new Date('2026-12-07T15:05:00.000Z');
 const day = 24 * 60 * 60_000;
+const unitConfig: Config = {
+  APP_ENV: 'test', DATABASE_URL: 'synthetic', DEV_TOKEN_SECRET: 'synthetic-test-only-token-secret',
+  HANDOFF_CODE_SECRET: 'synthetic-handoff', PAYMENT_PROVIDER: 'fake', BUILD_ID: 'payment-unit', CORS_ORIGINS: 'http://localhost:3200',
+};
 
 describe('payment recovery decision (unit)', () => {
   it('only replays within both recorded and current retention', () => {
@@ -26,6 +36,61 @@ describe('payment recovery decision (unit)', () => {
     expect(chargeRecoveryMode(a, NaN, original)).toBe('reconcile');
     expect(chargeRecoveryMode(a, day, new Date(+original - 1))).toBe('reconcile');
     expect(chargeRecoveryMode({ ...a, providerObjectId: 'pi_known' }, day, new Date(+original + day + 1))).toBe('retrieve');
+  });
+
+  it.each(['first create', 'replay'] as const)('interprets a verified pre-dispatch transport failure from %s', async kind => {
+    const clock = { now: () => original };
+    const payments = new FakePaymentProvider({ now: clock.now });
+    const prior: AttemptRow = {
+      id: randomUUID(), sellerOrderId: randomUUID(), attemptNo: 1, predecessorId: null,
+      operationKey: 'pay:dispatch-unit:1', operationId: randomUUID(),
+      provider: payments.name, account: payments.account, environment: payments.environment,
+      providerObjectId: null, customerRef: 'cus_fixture', paymentMethodRef: 'pm_fake_visa', amountMinor: 2120,
+      currency: 'USD', status: 'processing', failureCode: null, feeMinor: null,
+      dispatchedAt: kind === 'replay' ? original : null, replayWindowMs: day,
+    };
+    if (kind === 'replay') {
+      payments.scriptCharges('transport_error');
+      await expect(payments.createCharge(chargeRequestFor(prior))).rejects.toMatchObject({ dispatch: 'not_dispatched' });
+    }
+    payments.scriptCharges('transport_error');
+    let dispatchedAt = prior.dispatchedAt;
+    const writes: { sql: string; values: unknown[] }[] = [];
+    const pool = { async connect() {
+      return {
+        release() {},
+        async query(sql: string, values: unknown[] = []) {
+          if (['BEGIN', 'COMMIT', 'ROLLBACK'].includes(sql)) return { rows: [], rowCount: 0 };
+          if (sql.includes('FROM payment_attempts')) return { rows: [{ ...prior, dispatchedAt }], rowCount: 1 };
+          if (sql.includes('FROM seller_orders')) return { rows: [{ id: prior.sellerOrderId, marketId: SANDBOX_IDS.markets.pilot,
+            customerId: P.buyer1, status: 'accepted', paymentStatus: 'processing', cancelRequestedAt: null,
+            paymentOperationId: prior.operationId, totalMinor: prior.amountMinor, currency: prior.currency }], rowCount: 1 };
+          if (sql.startsWith('UPDATE payment_attempts SET dispatched_at')) dispatchedAt = values[1] as Date;
+          if (sql.startsWith('UPDATE ') || sql.startsWith('INSERT ')) {
+            writes.push({ sql, values });
+            return { rows: [], rowCount: 1 };
+          }
+          throw new Error('unexpected fixture query');
+        },
+      };
+    } } as unknown as Pool;
+
+    const result = await transmitAndApply({ pool, clock, config: unitConfig, payments }, prior);
+    expect(dispatchedAt).toEqual(original);
+    expect(payments.chargeCount()).toBe(0);
+    if (kind === 'first create') {
+      expect(result).toBe('failed');
+      expect(writes).toContainEqual({ sql: expect.stringContaining("SET status = 'definite_failure'"),
+        values: [prior.id, 'payment_not_dispatched', original] });
+      expect(writes.some(({ sql }) => sql.startsWith('UPDATE operations'))).toBe(true);
+      expect(writes.some(({ sql }) => sql.startsWith('INSERT INTO jobs'))).toBe(false);
+    } else {
+      expect(result).toBe('unknown');
+      expect(writes).toContainEqual({ sql: expect.stringContaining("SET status = 'unknown'"),
+        values: [prior.id, 'provider_outcome_unknown', original] });
+      expect(writes.some(({ sql }) => sql.startsWith('UPDATE operations'))).toBe(false);
+      expect(writes.some(({ sql }) => sql.startsWith('INSERT INTO jobs'))).toBe(true);
+    }
   });
 
   it('verifies exact raw bytes before persisting a normalized event and rejects event ID conflicts', async () => {
@@ -53,10 +118,7 @@ describe('payment recovery decision (unit)', () => {
         },
       };
     } } as unknown as Pool;
-    const sb = await createSandbox({ pool, config: {
-      APP_ENV: 'test', DATABASE_URL: 'synthetic', DEV_TOKEN_SECRET: 'synthetic-test-only-token-secret',
-      HANDOFF_CODE_SECRET: 'synthetic-handoff', PAYMENT_PROVIDER: 'fake', BUILD_ID: 'payment-unit', CORS_ORIGINS: 'http://localhost:3200',
-    } });
+    const sb = await createSandbox({ pool, config: unitConfig });
     try {
       const { rawBody, headers } = sb.fake.signEvent('charge.updated', 'pi_fixture', 'evt_same');
       const altered = await sb.app.inject({ method: 'POST', url: '/v1/provider-events/fake', headers, payload: rawBody + ' ' });
@@ -112,6 +174,43 @@ describe('payment protocol with owned PostgreSQL', () => {
     expect((await rows("SELECT id FROM journals WHERE kind = 'capture'"))).toHaveLength(1);
   });
 
+  it('persists distinct scoped charges and refunds after starting a fresh runtime payment provider', async () => {
+    async function settleWith(payments: PaymentProvider, currentOrderId: string) {
+      const deps = { ...sb.deps, payments };
+      await drainJobs(deps, jobHandlers);
+      const [capture] = await rows(`SELECT id, provider, provider_account, environment, provider_object_id, operation_key, status
+        FROM payment_attempts WHERE seller_order_id = $1`, [currentOrderId]);
+      expect(capture).toMatchObject({ status: 'succeeded', provider_object_id: expect.any(String) });
+      const { refundId } = await txn(tx => requestRefund(tx, { ...refund(capture.id, 400), sellerOrderId: currentOrderId }));
+      await drainJobs(deps, jobHandlers);
+      const [settled] = await rows(`SELECT id, provider, provider_account, environment, provider_object_id, operation_key, status
+        FROM refunds WHERE id = $1`, [refundId]);
+      expect(settled).toMatchObject({ status: 'settled', provider_object_id: expect.any(String) });
+      return { capture, settled };
+    }
+
+    const first = await settleWith(await createPaymentProvider(sb.deps.config, sb.clock), orderId);
+    const checkout = await checkoutOne(sb, P.buyer1, { makerId: C.makers.a, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 });
+    expect(checkout.status).toBe(201);
+    const secondOrderId = checkout.body.orders[0].sellerOrderId;
+    await releaseToMaker(sb);
+    expect((await accept(sb, P.makerA, secondOrderId)).status).toBe(202);
+    const second = await settleWith(await createPaymentProvider(sb.deps.config, sb.clock), secondOrderId);
+
+    for (const kind of ['capture', 'settled'] as const) {
+      expect(second[kind]).toMatchObject({ provider: first[kind].provider,
+        provider_account: first[kind].provider_account, environment: first[kind].environment });
+      expect(second[kind].operation_key).not.toBe(first[kind].operation_key);
+      expect(second[kind].provider_object_id).not.toBe(first[kind].provider_object_id);
+    }
+    expect(await rows(`SELECT id, provider, provider_account, environment, provider_object_id, operation_key, status
+      FROM payment_attempts WHERE id = $1`, [first.capture.id])).toEqual([first.capture]);
+    expect(await rows(`SELECT id, provider, provider_account, environment, provider_object_id, operation_key, status
+      FROM refunds WHERE id = $1`, [first.settled.id])).toEqual([first.settled]);
+    expect(await rows("SELECT kind, count(*) AS n FROM journals WHERE kind IN ('capture', 'refund_settled') GROUP BY kind ORDER BY kind"))
+      .toEqual([{ kind: 'capture', n: 2 }, { kind: 'refund_settled', n: 2 }]);
+  });
+
   it('suppresses a queued or prepared but unsent attempt on a free cancellation', async () => {
     const a = await prepared();
     expect(a?.dispatchedAt).toBeNull();
@@ -120,6 +219,36 @@ describe('payment protocol with owned PostgreSQL', () => {
     expect(sb.fake.chargeCount()).toBe(0);
     expect((await attempt()).status).toBe('suppressed');
     expect((await api(sb, P.buyer1, 'GET', '/v1/operations/' + operationId)).body.status).toBe('failed');
+  });
+
+  it.each(['during', 'after'] as const)('closes cancellation %s the first verified pre-dispatch failure without replaying', async when => {
+    sb.fake.scriptCharges('transport_error');
+    const replay = vi.spyOn(sb.fake, 'replayCreate');
+    if (when === 'during') {
+      const create = sb.fake.createCharge.bind(sb.fake);
+      vi.spyOn(sb.fake, 'createCharge').mockImplementationOnce(async request => {
+        expect((await cancel()).body).toMatchObject({ status: 'accepted', cancellationRequested: true });
+        return create(request);
+      });
+    }
+    await drain(sb);
+    expect(await attempt()).toMatchObject({ status: 'definite_failure', failureCode: 'payment_not_dispatched',
+      providerObjectId: null, dispatchedAt: expect.any(Date) });
+    if (when === 'after') {
+      expect(await getAvailability(sb.deps.pool, C.listings.brownies)).toMatchObject({ held: 1 });
+      expect((await cancel()).body).toMatchObject({ status: 'canceled' });
+    }
+    expect(await order()).toMatchObject({ status: 'canceled', cancelReason: 'customer_free_cancel' });
+    expect(await getAvailability(sb.deps.pool, C.listings.brownies)).toMatchObject({ available: 1, held: 0 });
+    expect((await api(sb, P.buyer1, 'GET', '/v1/operations/' + operationId)).body.status).toBe('failed');
+    sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs);
+    await drain(sb);
+    expect(sb.fake.calls.createCharge).toHaveLength(1);
+    expect(sb.fake.chargeCount()).toBe(0);
+    expect(replay).not.toHaveBeenCalled();
+    expect(await rows('SELECT id FROM journals')).toEqual([]);
+    expect(await rows('SELECT id FROM refunds')).toEqual([]);
+    expect(await rows("SELECT id FROM audit_events WHERE subject_id = $1 AND action = 'order.canceled'", [orderId])).toHaveLength(1);
   });
 
   it.each(['worker', 'buyer', 'race'] as const)('completes an inherited O5 cancellation before any attempt through the %s path', async (path) => {

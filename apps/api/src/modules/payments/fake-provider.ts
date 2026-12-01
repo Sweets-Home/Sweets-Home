@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { applyBps, assertMinor } from '@sah/domain';
 import {
@@ -38,6 +38,8 @@ interface Options {
   account?: string;
   webhookSecret?: string;
   now?: () => Date;
+  /** Use a fixed namespace only for an isolated fixture that needs repeatable object IDs. */
+  objectIdNamespace?: string;
 }
 
 const chargeOutcomes = {
@@ -69,6 +71,7 @@ export class FakePaymentProvider implements PaymentProvider {
   /** Hide fees in snapshots of subsequently created charges until revealFee() is called. */
   deferFees = false;
 
+  private readonly objectIdNamespace: string;
   private seq = 0;
   private readonly customerRefs = new Set<string>();
   private readonly setups = new Map<string, string>();
@@ -90,6 +93,7 @@ export class FakePaymentProvider implements PaymentProvider {
 
   constructor(private readonly opts: Options = {}) {
     this.account = opts.account ?? 'acct_fake_platform';
+    this.objectIdNamespace = opts.objectIdNamespace ?? randomUUID();
   }
 
   scriptCharges(...outcomes: ChargeScript[]): void { this.chargeScript.push(...outcomes); }
@@ -139,7 +143,7 @@ export class FakePaymentProvider implements PaymentProvider {
     if (outcome === 'transport_error') {
       throw new ProviderUnavailableError('fake: charge did not reach the provider', 'not_dispatched');
     }
-    const objectId = 'pi_fake_' + ++this.seq;
+    const objectId = `pi_fake_${this.objectIdNamespace}_${++this.seq}`;
     const status = chargeOutcomes[outcome];
     const snapshot: StoredCharge['snapshot'] = {
       objectId,
@@ -266,7 +270,7 @@ export class FakePaymentProvider implements PaymentProvider {
       throw new ProviderUnavailableError('fake: refund did not reach the provider', 'not_dispatched');
     }
 
-    const objectId = 're_fake_' + ++this.seq;
+    const objectId = `re_fake_${this.objectIdNamespace}_${++this.seq}`;
     const refund: RefundSnapshot = {
       objectId,
       status: refundOutcomes[outcome],
