@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T04:53:29.573Z",
+  "updatedAt": "2026-12-01T04:53:37.357Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -203,7 +203,7 @@
       "employeeId": "web",
       "task": "P0 first normal C3 correction: immediate current denial-header retirement with independent post-body identity fence; scope transient listing action feedback to actor; preserve all original20scopedchanges/retainedtests",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto11-rec1-mx46b6a5",
       "exclusiveWritePaths": [
