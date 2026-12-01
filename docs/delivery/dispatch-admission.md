@@ -46,3 +46,13 @@ R1's publication CLI checks implementation deliverables, not coordinator policy 
 ## Bootstrap and proof boundaries
 
 The CTO3 policy migration initializes this ref from actual nonterminal HQ reports and the observed policy coordinator/reviewer, conservatively holding disconnected/unknown legacy runs. It does not retroactively claim those older sessions used this protocol. The isolated `ops/CTO3-admission-proof` ref exercises competing sibling commits and stale leases; it is synthetic validation, never an agent assignment or an implementation branch. Neither administrative ref may be merged.
+
+## Completed one-time REC1 authority recovery
+
+The founder explicitly approved the exact reviewed REC1 restart on 30 November 2026 (America/New_York). [The concrete record](recoveries/REC1.md) and [execution evidence](recoveries/REC1-execution.md) document the bounded override to the historical no-coordinator-takeover rule, integrations and independent operational review. Winning fence `d423c19ace9eeff1f4e9f3c48840ee0d1cd2632e` revoked only `atlas-cto10-mx3m6jwv` and `rami-w8c3-mx3nm2i0` task authority, preserving both unknown execution holds plus the older F1 hold. This completed decision is not standing timeout-recovery permission.
+
+Use the integrated validator's current authority checks: a valid immutable `authorityRevocation` keeps its reservation fully counted but removes current write, dispatch and publication authority. An old revoked coordinator therefore does not block normal admission of one distinct authoritative coordinator. Every unrevoked pending/running/unknown coordinator still blocks another. Never decide this by role/status alone; unknown markers or an old validator fail closed.
+
+Before every state/source/branch/PR/office/automation/email/launch/integration mutation, re-read the exact shared state and validate the actor's token, actual branch and observed session. Reject revoked or quarantined actual refs before ticket/title classification, and run coordinator validation for the active coordinator; recheck immediately before merge. Old branches, tokens and histories stay denied after later closeout. A replacement implementer uses a distinct branch/token and greater ticket epoch; C3 now has epoch2. No unknown capacity is released by these semantics.
+
+REC1 required a separate immutable authority-only state commit, successful leased post-read and independent acceptance before new admission. Future materially different recoveries still need their own reviewed scope and any required founder decision. An unreachable execution is never reset on heartbeat age. Both existing continuation prompts apply these gates while preserving their subscriptions, schedule and included-only budget.

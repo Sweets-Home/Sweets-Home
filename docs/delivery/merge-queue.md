@@ -1,5 +1,26 @@
 # Merge queue
 
+## CTO11 current checkpoint: approved REC1 restart
+
+At main `a4722f851634cce0dd34cb0166dee8bb27c0c575`, REC1 policy PR44 and validator PR45 are integrated after the founder explicitly approved the one-time restart. Current-base independent reviews `6124856619` / `6124894515`, 40 retained validator tests and 40 independent state/lease probes passed, along with fresh required PostgreSQL CI. Operational QA `7300342978` accepted the exact standalone fence.
+
+The winning shared fence `d423c19ace9eeff1f4e9f3c48840ee0d1cd2632e` retains all three uncertain execution slots and their histories; only old Atlas CTO10 and ambiguous Rami C3 task authority is revoked. This is cooperative task fencing, not process termination, GitHub ACL isolation or capacity recycling. The scoped integrator and independent recovery reviewer each explicitly surrendered their own completed work. A distinct CTO11 token/branch then bound the actual foreground native root; a matching `/root` string alone never establishes old-session identity.
+
+GitHub also contains completed external merges #22 M1 (`f00eb578`), #41 F3 (`f338482a`), #42 CTO10 records (`952190cb`) and #43 W1-F2 (`37d9182f`). Preserve all four. The merge account does not prove the missing named-human financial approval, device/screen-reader evidence or fresh independent acceptance; those gates remain. PR42 is already integrated and must not be merged again.
+
+| Employee | Current admitted work | Evidence and limit |
+|---|---|---|
+| Atlas | Sole CTO11 coordination, review, integration and next eligible assignments | `atlas-cto11-rec1-mx46b6a5`, `ops/CTO11-recovered-delivery`, actual `/root` |
+| Rami | W8-C3 real local sandbox web/API binding | Actual `/root/rami_w8c3_rec1`, `rami-w8c3-v2-mx46d1tw`, canonical epoch2 on distinct `cx4/W8-C3-real-sandbox-api-rec1-v2`; original ambiguous branch stays denied |
+| Zain | Independent current integrated F3 runtime/order-lifecycle QA | Actual `/root/zain_f3_refresh`, separate from Maya's source; no financial approval inferred |
+| Nabil | Independent current integrated F3 security QA | Actual `/root/nabil_f3_refresh`, separate from Maya's source; no provider/device/A-case approval |
+
+These real launches were atomically bound at state `c2c9f7b47c49d0d6ccb4148b20bfcdb79eb938ca`. Seven counted reservations comprise four fresh sessions and three uncertain legacy holds; no eighth execution is available under the current lower runtime limit. Requested developer/reviewer settings `gpt-6.2-sol/xhigh` were applied through spawn arguments; runtime-confirmed model/effort remain unavailable. Atlas's foreground settings are inherited/unavailable.
+
+The ready work is bounded C3 implementation and completing independent acceptance of already integrated F3/W1-F2. F4, O6 and F3-dependent full client gates must not proceed on source merge alone while material F3 findings or required R2-11c/11d human approval remain unresolved. M2/M3 still require actual device/screen-reader evidence. F5 external proof/full adapter and all A01-A12 remain unverified. Use only included allowance; keep sweeping off.
+
+Earlier checkpoint sections below are historical, not current liveness.
+
 CTO10 current checkpoint mainfa47ded9: C2 is accepted/integrated; initial F3 is rejected and its first correction is running. Qualified W1-F2 source is admitted; C3 web binding is prepared, not launched. Earlier CTO9 snapshots below are historical. Current exact shared state/native evidence controls activity, not office freshness.
 
 CTO9 completion checkpoint at actual main `2229e373471e87a2a46f6880d65d29e033315271` after accepted F2 correction. Earlier shared `a04a1c07` observations describe W1-O4/O5 integration, the initial F2 rejection and subsequent source launches. Original source launch observations at `7ce77a87` remain historical; only each owner's own evidence closes capacity. Current source/review observations are frozen at shared `a82bdcc8`: F3 source running, C2 submitted and in separate review. Read live refs, actual head repository/ref, checks and shared admission before every action. This is an evidence checkpoint, not a live-process inventory or an acceptance verdict for later revisions.
