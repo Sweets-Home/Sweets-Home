@@ -206,12 +206,12 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 
 | Lane | Next work | Dependency / ownership state |
 |---|---|---|
-| CX-1 | CTO10 current results, corrections and eligible next assignments | Same sole continuous Atlas/root; own CTO9 closed before new admission. New bounded real-web test delegated in CX1/CX4; no second dispatcher or implementation-owner bypass |
-| CX-2 | Bounded F3 paired correction; O6 still gated | Only existing lifecycle/view plus exact maker-queue test delegated to Maya. Preserve race/DL21/dispatch boundaries; O6 requires accepted F3 and does not start early |
-| CX-3 | First F3 correction | Maya epoch2 actually running; initial independent defects recorded. Draft/human allocator-resend approval and fresh exact-head/current-main QA/CI remain. No external provider/F5 proof or L3 approval inference |
-| CX-4 | W1-F2 test gate and prepared C3 real API binding | Kareem owns exactly APIcontracts test/handoff; canonical Rami retains contracts/web implementation and prepared disjoint C3. O5/F3 combined TODO remains blocked; current seven TODOs until real F2 promotion evidence |
-| CX-5 | Qualified Kareem temporarily on W1-F2 test source | No packages/contracts writer split; explicit paired CX4/CX5 test-only scope. Full L5 needs F4 and L6 needs accepted F3, neither Ready |
-| CL-1 | M1 actual device proof | Conflict fix and technical source/bundle review passed on recorded revision. Device/startup/TalkBack/VoiceOver absent; M2/M3 stay blocked. Keep draft; future head/base requires fresh acceptance |
+| CX-1 | CTO11 reviewed recovery records and eligible next assignments | Sole distinct admitted Atlas; exact live state controls liveness. Every mutation validates current authority; no second dispatcher or implementation-owner bypass |
+| CX-2 | F3 source correction under existing paired boundaries; O6 gated | Current repair is bounded to CX3 payment paths and tests; no new Orders write delegation. O6 requires accepted F3 and genuine required human approval |
+| CX-3 | F3 canonical epoch3 source submitted | Maya local4a8a10ec repairs reproduced runtime IDs/verified first-send certainty; realPG CI, separate exact-current QA and actual named-human financial approval remain before merge. Earlier epoch2 running snapshot is historical |
+| CX-4 | C3 epoch2 source submitted; W1-F2 source integrated | Rami local2a7497d3 awaits realHTTPPG CI and independent review; W1-F2 external merge37d9182 needs separate acceptance. No live F3/O6/F4/wholeW6/A-case completion inferred |
+| CX-5 | W1-F2 source complete; later platform work dependency-gated | Kareem's statement test source is already integrated, not currently running by this record. Full L5 needs F4 and L6 needs O6/F7; await genuinely eligible work and actual admission |
+| CL-1 | M1 integrated source, actual device proof missing | External M1 source mergef00eb578 does not supply startup/TalkBack/VoiceOver evidence. M2/M3 remain blocked; no second M1 merge or fabricated device acceptance |
 
 L3 dependency correction: P01 Task 5 explicitly consumes the Task 4 kernel, Task 2 `StaffRole` and Task 3 `FakePaymentProvider`. Its payment factory, worker and sandbox import the Finance port/fake. Therefore the former L2-only dependency was insufficient; L3 requires L2/O1/F1. Do not invent a Finance shim to bypass it. F2 still requires L2/O1/O4.
 
