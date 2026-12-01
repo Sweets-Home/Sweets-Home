@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T03:43:45.204Z",
+  "updatedAt": "2026-12-01T03:44:45.121Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -118,7 +118,7 @@
       "employeeId": "lead",
       "task": "Apply authenticated founder REC1 approval: bounded integration and exact two-owner authority recovery; no unrelated dispatch before new CTO admission",
       "role": "policy_editor",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -130,7 +130,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T03:43:45.204Z",
-      "evidence": "Authenticated founder explicitly replied Approve REC1 restart to exact PR44 f674c287209b1239170a9a028b029ab7231451c2 and PR45 22a049c866022fca974701797f355b2ae44ab1a3 proposal. Narrow authorization overrides only REC1 no-takeover and coordinator-only merge restrictions. Old Atlas CTO10, Rami W8-C3 and F1 stay counted; fresh independent current-base QA/checks, separate fence/post-read and distinct CTO admission required. This foreground native root has prior editor positively surrendered. Main now observed at37d9182; requires fresh reviewed effect reconciliation. Included-only, lower7, financial/device gates retained."
+      "evidence": "Authenticated founder explicitly replied Approve REC1 restart to exact PR44 f674c287209b1239170a9a028b029ab7231451c2 and PR45 22a049c866022fca974701797f355b2ae44ab1a3 proposal. Narrow authorization overrides only REC1 no-takeover and coordinator-only merge restrictions. Old Atlas CTO10, Rami W8-C3 and F1 stay counted; fresh independent current-base QA/checks, separate fence/post-read and distinct CTO admission required. This foreground native root has prior editor positively surrendered. Main now observed at37d9182; requires fresh reviewed effect reconciliation. Included-only, lower7, financial/device gates retained. Distinct approved-restart execution-record branch to be created; single binding of already observed foreground root, no spawned coordinator."
     }
   ],
   "releases": [
