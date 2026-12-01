@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-01T02:48:20.999Z",
+  "updatedAt": "2026-12-01T02:52:12.636Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -155,25 +155,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-01T02:44:59.123Z",
       "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension. Supported collaboration.spawn_agent invoked exactly once with fork none/gpt-6.2-sol/xhigh and returned /root/zain_rec1_code; real worker launch observed, exact runtime-confirmed model/effort unavailable."
-    },
-    {
-      "id": "nabil-rec1-audit-mx43exgi",
-      "ticketId": "Q2-REC1-record",
-      "employeeId": "security",
-      "role": "reviewer",
-      "task": "Independently audit concrete CTO10/Rami recovery record, branches, scope, effects and founder authority; no source edits",
-      "exclusiveWritePaths": [],
-      "requestedReasoning": "xhigh",
-      "repository": "Sweets-Home/Sweets-Home",
-      "ownerToken": "nabil-rec1-audit-mx43exgi",
-      "status": "running",
-      "sessionId": "/root/nabil_rec1_audit",
-      "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
-      "requestedModel": "gpt-6.2-sol",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-01T02:44:59.123Z",
-      "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension. Supported collaboration.spawn_agent invoked exactly once with fork none/gpt-6.2-sol/xhigh and returned /root/nabil_rec1_audit; real worker launch observed, exact runtime-confirmed model/effort unavailable."
     },
     {
       "id": "lina-rec1-qa-mx43jm67",
@@ -3536,6 +3517,29 @@
         "observedAt": "2026-11-30T19:18:36.524Z",
         "branch": "cx4/W1-F2-statement-contract"
       }
+    },
+    {
+      "id": "nabil-rec1-audit-mx43exgi",
+      "ticketId": "Q2-REC1-record",
+      "employeeId": "security",
+      "role": "reviewer",
+      "task": "Independently audit concrete CTO10/Rami recovery record, branches, scope, effects and founder authority; no source edits",
+      "exclusiveWritePaths": [],
+      "requestedReasoning": "xhigh",
+      "repository": "Sweets-Home/Sweets-Home",
+      "ownerToken": "nabil-rec1-audit-mx43exgi",
+      "status": "released",
+      "sessionId": "/root/nabil_rec1_audit",
+      "parentReservationId": "rec1-policy-45ffcb-mx43dpn3",
+      "requestedModel": "gpt-6.2-sol",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-01T02:44:59.123Z",
+      "evidence": "Bounded REC1 recovery task only, directly necessary to founder restart request. Root is policy_editor, not competing delivery dispatcher. P0 stalled execution/control integrity. Existing CTO10/F1/W8-C3 holds remain untouched and fully counted; lower7 respected. Actual mainfa47 and admitted root1ba2322e. No unrelated application work, grants, money, production, paid services, keys, quota purchases or nested agents. Independent exact-head/base QA and concrete recovery acceptance required before using any extension. Supported collaboration.spawn_agent invoked exactly once with fork none/gpt-6.2-sol/xhigh and returned /root/nabil_rec1_audit; real worker launch observed, exact runtime-confirmed model/effort unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-01T02:52:12.636Z",
+      "releaseReason": "Observed independent FINAL_ANSWER accepts exact recovery record and explicitly cleanly surrenders this read-only review.",
+      "releaseEvidence": "PR44 exact f674c287/basefa47; independent Nabil verdict and typed native clean surrender; original two unknown holds unchanged. GitHub agent COMMENT recorded separately, not founder authority."
     }
   ],
   "ticketOwners": {
