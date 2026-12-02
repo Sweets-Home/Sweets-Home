@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T17:51:05.752Z",
+  "updatedAt": "2026-12-02T18:21:32.217Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,29 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "ahmed-m2api-mx6f91dy",
-      "ownerToken": "ahmed-m2api-mx6f91dy",
-      "ticketId": "M2-API",
-      "branch": "cl1/M2-API-real-sandbox",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "M2-API: bind the mobile app to the real local sandbox API (server-registered fake test cards, real-mode flags) and prove the M2/M3 journeys against it; CL-1 lane, contributed by Ahmed Salah",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "docs/delivery/handoffs/M2-API.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T17:51:05.752Z",
-      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to start the mobile real-API binding after M2 PR68 and M3 PR69 merged (d03bd6d). The local sandbox API now runs on PostgreSQL 16/PostGIS on the founder's PC; the real fake provider rejects unregistered payment refs (payment_method_not_owned). Scope is apps/mobile/ and the M2-API handoff only; contracts, root manifests/locks, CI, board and API code are excluded. No keys, provider calls, real payments, merges or production effects."
     }
   ],
   "releases": [
@@ -6089,6 +6066,39 @@
         "observedAt": "2026-12-02T17:07:53.198Z",
         "branch": "cl1/M3-maker-journey"
       }
+    },
+    {
+      "id": "ahmed-m2api-mx6f91dy",
+      "ownerToken": "ahmed-m2api-mx6f91dy",
+      "ticketId": "M2-API",
+      "branch": "cl1/M2-API-real-sandbox",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "M2-API: bind the mobile app to the real local sandbox API (server-registered fake test cards, real-mode flags) and prove the M2/M3 journeys against it; CL-1 lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/M2-API.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T17:51:05.752Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to start the mobile real-API binding after M2 PR68 and M3 PR69 merged (d03bd6d). The local sandbox API now runs on PostgreSQL 16/PostGIS on the founder's PC; the real fake provider rejects unregistered payment refs (payment_method_not_owned). Scope is apps/mobile/ and the M2-API handoff only; contracts, root manifests/locks, CI, board and API code are excluded. No keys, provider calls, real payments, merges or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T18:21:32.217Z",
+      "releaseReason": "CL-1 (Ahmed Salah) submitted M2-API source as PR70 and cleanly surrendered this engineering run; no further M2-API work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/70 head 1fd79f221e318d58dcf7ddd95fb5a0fd773a1c81: 11 mobile suites/67 tests and typecheck passed; live-sandbox-smoke.mts passed against the local PostgreSQL 16/PostGIS sandbox API; founder Android device run on the real API through pickup and earnings. Known gaps in docs/delivery/handoffs/M2-API.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "1fd79f221e318d58dcf7ddd95fb5a0fd773a1c81",
+        "observedAt": "2026-12-02T18:21:32.217Z",
+        "branch": "cl1/M2-API-real-sandbox"
+      }
     }
   ],
   "ticketOwners": {
@@ -6418,7 +6428,7 @@
       "ownerToken": "ahmed-m2api-mx6f91dy",
       "branch": "cl1/M2-API-real-sandbox",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
