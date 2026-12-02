@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:29:19.815Z",
+  "updatedAt": "2026-12-02T20:29:33.640Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -199,8 +199,8 @@
       "employeeId": "platform",
       "task": "Prepare a concrete founder-reviewable coordinator succession proposal without applying any recovery or modifying incumbent-owned policy",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "work-session:83dc72fb834f/root",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/runbooks/REC2-restart-proposal.md",
@@ -211,7 +211,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T20:29:01.468Z",
-      "evidence": "Direct founder asks finish available nonStripe work. Technical PR71/72/74 complete but blocked by sole unrevoked CTO14; office disconnected is not surrender. Proposal-only disjoint CX1 runbook/handoff; preserve unknown execution slot and all old refs/results, no coordinator adoption/revocation/merge/dispatch/office/email/automation/source/production authority. Prepare exact scope and independent QA before any required founder decision; existingREC1 is not blanket permission. Prior mobile source and independent reviewer positively submitted/surrendered; partnerQ3 and all4 incumbent holds unchanged. Deterministic proposal branch created from confirmed mainac3 after winning reservation; same actual foreground will bind, no subagent/coordinator launched."
+      "evidence": "Direct founder asks finish available nonStripe work. Technical PR71/72/74 complete but blocked by sole unrevoked CTO14; office disconnected is not surrender. Proposal-only disjoint CX1 runbook/handoff; preserve unknown execution slot and all old refs/results, no coordinator adoption/revocation/merge/dispatch/office/email/automation/source/production authority. Prepare exact scope and independent QA before any required founder decision; existingREC1 is not blanket permission. Prior mobile source and independent reviewer positively submitted/surrendered; partnerQ3 and all4 incumbent holds unchanged. Deterministic proposal branch created from confirmed mainac3 after winning reservation; same actual foreground will bind, no subagent/coordinator launched. Actual same positively continuous foreground bound after proper reserved/launching transitions. Proposal work only, not recovery execution."
     }
   ],
   "releases": [
