@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T06:07:52.838Z",
+  "updatedAt": "2026-12-02T06:12:06.870Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -235,26 +235,6 @@
         "docs/delivery/handoffs/W8-C5.md"
       ],
       "evidence": "IndependentnewreportKareem6145458685validatedactualmixedreceipt/canceleddispatchedprocessingunknownactionrequiredfalseNoCharge/grossvsnet/Arabicrecipientandverification/disclosurebugsagainstretainedF4snapshots. MatchingCX4preparedsource+precisetestscopecommittedbeforeadmission. No appbackend/accounting/client.ts/schemas/OPSconsole/APIcontracttests/root/mobilechanges; preserveR3R4/tabdevicebindings/draftstatus. PriorRamiW1F4O6sourcepositivelyclosed. Inheritedoriginalsol/xhigh/runtimeunavailable;actualcodeQA/CIrequired. NotnewP3orliveAcaseapproval,3unknownholds/includedonly. Implementerbranches/worktreesconfirmedfromactual5e134cab/acceptedtreebeforelaunch (reviewernowrites). Patchedread-onlydeps/localaliases. Once-onlynativefollowupnext/waitBOUND. Once-onlyactualfollowupreturnedknownnative;positivebindbeforeBOUND,originalsol/xhighinherited/runtimeunavailable."
-    },
-    {
-      "repository": "Sweets-Home/Sweets-Home",
-      "status": "running",
-      "sessionId": "/root/kareem_l5_finance_review",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T06:07:52.838Z",
-      "id": "kareem-w2arfixqa-mx5q1xe9",
-      "ownerToken": "kareem-w2arfixqa-mx5q1xe9",
-      "ticketId": "Q2-W2-AR-FIX",
-      "branch": "qa/W2-AR-factual-correction",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "role": "reviewer",
-      "task": "Independent corrected W2-AR report accuracy on current integrated F7 base",
-      "exclusiveWritePaths": [],
-      "evidence": "OwninitialreportQApositiveclosed; LinaW2ARnormalepoch2corrected4883e0a1typedsubmitted/closed. PR63new856abf96/base5e134cab exact2MDpostimages/F7&Pdfspreserved, freshCIrequired. RevieweroriginalW2catalogauthorisindependentofNEWLina report/candidatesonly, notblanketD13baselineapproval. Emptyvsabsentdisclosureandplan-sensitive2alternatives corrected, sourceunchangedARdraft. Inheritedsol/xhigh/runtimeunavailable/read-only. No source/remote/provider/policychange;3unknownholdsrootpreserved. Implementerbranches/worktreesconfirmedfromactual5e134cab/acceptedtreebeforelaunch (reviewernowrites). Patchedread-onlydeps/localaliases. Once-onlynativefollowupnext/waitBOUND. Once-onlyactualfollowupreturnedknownnative;positivebindbeforeBOUND,originalsol/xhighinherited/runtimeunavailable."
     }
   ],
   "releases": [
@@ -5839,6 +5819,30 @@
       "releasedAt": "2026-12-02T06:01:02.358Z",
       "releaseReason": "Actual final independent F7 Orders ACCEPT and positive clean surrender",
       "releaseEvidence": "OmaractualFINALACCEPT ee9c6d71/basea014ec25/source3ffe11da/20matchingblobs/PDFsretained. BothactualPGCI453API3TODO/21F7PG2units/audit/build/overlap. SameleasefinalclaimSAVEPOINTrollback+reopen+oldjobACK/owedcapacity/freshonceexecution verified;priorfindingsresolved. Ownpositivesurrender/read-only/no externalmutationorAcaseapproval."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released",
+      "sessionId": "/root/kareem_l5_finance_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T06:07:52.838Z",
+      "id": "kareem-w2arfixqa-mx5q1xe9",
+      "ownerToken": "kareem-w2arfixqa-mx5q1xe9",
+      "ticketId": "Q2-W2-AR-FIX",
+      "branch": "qa/W2-AR-factual-correction",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "role": "reviewer",
+      "task": "Independent corrected W2-AR report accuracy on current integrated F7 base",
+      "exclusiveWritePaths": [],
+      "evidence": "OwninitialreportQApositiveclosed; LinaW2ARnormalepoch2corrected4883e0a1typedsubmitted/closed. PR63new856abf96/base5e134cab exact2MDpostimages/F7&Pdfspreserved, freshCIrequired. RevieweroriginalW2catalogauthorisindependentofNEWLina report/candidatesonly, notblanketD13baselineapproval. Emptyvsabsentdisclosureandplan-sensitive2alternatives corrected, sourceunchangedARdraft. Inheritedsol/xhigh/runtimeunavailable/read-only. No source/remote/provider/policychange;3unknownholdsrootpreserved. Implementerbranches/worktreesconfirmedfromactual5e134cab/acceptedtreebeforelaunch (reviewernowrites). Patchedread-onlydeps/localaliases. Once-onlynativefollowupnext/waitBOUND. Once-onlyactualfollowupreturnedknownnative;positivebindbeforeBOUND,originalsol/xhighinherited/runtimeunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T06:12:06.870Z",
+      "releaseReason": "Independent corrected two-file W2 report accepted and reviewer positively ended engineering",
+      "releaseEvidence": "ActualKareemFINALACCEPT856abf96/base5e134cab/2canonical4883e0a1blobs,20F7/PDFs/allotherbasepreserved. Empty/missingdisclosurecorrect,2planalternativesadvisory;255/260,26/59,53quotes33candidates28hashesverified. BothPGCI46821514593/46821507595pass453API3TODO/i18n30/audit0/overlap. IndepNEwreportonly/baselineauthornotD13certifier, ARdraft/noappchange. Ownpositivesurrender."
     }
   ],
   "ticketOwners": {
