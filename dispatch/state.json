@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T06:15:12.674Z",
+  "updatedAt": "2026-12-02T06:15:58.068Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -245,8 +245,8 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "P1 real F7 Finance client binding and two existing backend contract gate promotions",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/kareem_l5_finance_review",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [
         "apps/api/test/contracts.test.ts",
@@ -264,8 +264,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T06:15:12.674Z",
-      "evidence": "F7accepted6145545775/merged5e134cab actual453API3TODO/all21F7PG2units; W2ARroutineMDPR63merged9f0ce8c5/review6145652496 sourceunchanged. BothreadyexistingF7contractTODOs/realFinanceclientstagingflagsnoweligible. MatchingCX1CX4precommittedsplit excludesRamiW8-C5files; L6sandbox/APIpackagewriterunaffected. PriorKareemreportreviewpositiveclosed. Inheritedoriginalsol/xhigh/runtimeunavailable, includedonly3unknownholds/lower7. No servermoney/roles/config/helper/root/deps/mobile, no12priorbodyorL6TODOedits. ActualPG/independentQArequired, notA-casecompletion. Deterministicremote/localw1f7branchconfirmedfromactual9f0ce8c5/ownedpatchedread-onlydepslocalaliases;once-nativefollowupnext/preflightwaitBOUND."
+      "observedAt": "2026-12-02T06:15:58.068Z",
+      "evidence": "F7accepted6145545775/merged5e134cab actual453API3TODO/all21F7PG2units; W2ARroutineMDPR63merged9f0ce8c5/review6145652496 sourceunchanged. BothreadyexistingF7contractTODOs/realFinanceclientstagingflagsnoweligible. MatchingCX1CX4precommittedsplit excludesRamiW8-C5files; L6sandbox/APIpackagewriterunaffected. PriorKareemreportreviewpositiveclosed. Inheritedoriginalsol/xhigh/runtimeunavailable, includedonly3unknownholds/lower7. No servermoney/roles/config/helper/root/deps/mobile, no12priorbodyorL6TODOedits. ActualPG/independentQArequired, notA-casecompletion. Deterministicremote/localw1f7branchconfirmedfromactual9f0ce8c5/ownedpatchedread-onlydepslocalaliases;once-nativefollowupnext/preflightwaitBOUND. Actualonce-onlyknown-nativefollowupreturned/root/kareem_l5_finance_review;sourcewriterNOTselfQA. Originalsol/xhighinherited/runtimeunavailable;positivebindingbeforeBOUND."
     }
   ],
   "releases": [
