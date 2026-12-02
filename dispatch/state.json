@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:39:18.893Z",
+  "updatedAt": "2026-12-02T03:41:35.677Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,31 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "kareem-dep1-mx5kgrju",
-      "ownerToken": "kareem-dep1-mx5kgrju",
-      "ticketId": "DEP1",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "task": "P0 resolve20transitive dependency vulnerabilities without framework downgrade, preserve SDK58/Node24, add retained audit CI gate and verify real compatibility",
-      "role": "implementer",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx1/DEP1-patched-transitive-tools",
-      "status": "running",
-      "sessionId": "/root/kareem_dep1",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [
-        "package.json",
-        "package-lock.json",
-        ".github/workflows/ci.yml",
-        "docs/delivery/handoffs/DEP1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T03:28:52.602Z",
-      "evidence": "Explicit prior CX1/CX5 matching localCTO14 delegation, docsonlycoordinator excludesallsourcepaths. Baselineaudit20moderate/main0108CIlog; pinnedSDK58 andJest30 retained. Use existingincludedexecutiononly; no paid/provider/productioneffects. Separatecurrenthead/base QA andrealPGCI mandatory. No extra workers beyond effective7 incl3unknown. Positive actual native/root/kareem_dep1 invokedonce. DEP1freshspawnsol/high applied; Linaoriginalsol/xhigh inheritedviafreshfollowup, notnewoverride. Runtimeconfirmationunavailable."
     },
     {
       "repository": "Sweets-Home/Sweets-Home",
@@ -4932,6 +4907,41 @@
       "releasedAt": "2026-12-02T03:36:49.553Z",
       "releaseReason": "Observed actual independent read-only L5 review completed with CHANGES REQUIRED and explicit own clean surrender",
       "releaseEvidence": "ExactPR57head9080c88a/base3f4f1571,14submittedblobs/367unrelatedpreserved. BothrealPG16CI46802695724/job143192871166 and46802705239/job143192902866 fail2/402pass/5TODO. SourceNode26/typecheckpass. Require capture+fee journal assertions and actualPG16restoreclient retaining genuinependingjobs and bothrealentrypoints/outboundcounter. No acceptance/merge/A11. Ownread-onlyscopeended; nochild/unknownreleased."
+    },
+    {
+      "id": "kareem-dep1-mx5kgrju",
+      "ownerToken": "kareem-dep1-mx5kgrju",
+      "ticketId": "DEP1",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "P0 resolve20transitive dependency vulnerabilities without framework downgrade, preserve SDK58/Node24, add retained audit CI gate and verify real compatibility",
+      "role": "implementer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx1/DEP1-patched-transitive-tools",
+      "status": "released",
+      "sessionId": "/root/kareem_dep1",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [
+        "package.json",
+        "package-lock.json",
+        ".github/workflows/ci.yml",
+        "docs/delivery/handoffs/DEP1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:28:52.602Z",
+      "evidence": "Explicit prior CX1/CX5 matching localCTO14 delegation, docsonlycoordinator excludesallsourcepaths. Baselineaudit20moderate/main0108CIlog; pinnedSDK58 andJest30 retained. Use existingincludedexecutiononly; no paid/provider/productioneffects. Separatecurrenthead/base QA andrealPGCI mandatory. No extra workers beyond effective7 incl3unknown. Positive actual native/root/kareem_dep1 invokedonce. DEP1freshspawnsol/high applied; Linaoriginalsol/xhigh inheritedviafreshfollowup, notnewoverride. Runtimeconfirmationunavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T03:41:35.677Z",
+      "releaseReason": "Observed exact DEP1 source commit and explicit own clean surrender",
+      "releaseEvidence": "Actual KareemFINAL source5e5a4e28f7e9d253a509ba641047d5ce9b0f506e/parentee9ee611, exactly4scopedfiles. Privatecleaninstall/audit0 vs20baseline;435workspacetests/21APIunits/serialtypes/SDKcheck/AndroidMetro/consumerprobes pass. Publishedglobembeddedmatcher residual explicitlydocumented; no audit-byte-clean claim. RequiredhostedPGCI/Nextbuild/independentsecurityQA remain.",
+      "submission": {
+        "sessionId": "/root/kareem_dep1",
+        "sourceCommit": "5e5a4e28f7e9d253a509ba641047d5ce9b0f506e",
+        "observedAt": "2026-12-02T03:40:07Z",
+        "branch": "cx1/DEP1-patched-transitive-tools"
+      }
     }
   ],
   "ticketOwners": {
@@ -5189,7 +5199,7 @@
       "ownerToken": "kareem-dep1-mx5kgrju",
       "branch": "cx1/DEP1-patched-transitive-tools",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
