@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T19:40:19.391Z",
+  "updatedAt": "2026-12-02T19:40:51.855Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -223,16 +223,16 @@
       "employeeId": "qa",
       "task": "Independent review of W6 real browser/API fulfillment, isolation, cleanup and evidence. Read-only; no acceptance of A01-A12 or financial/provider approval.",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/w6_review",
       "parentReservationId": "w6-founder-mx6igu0w",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T19:40:02.455Z",
-      "evidence": "Founder-directed W6 implementation requires separate QA under AGENTS.md. One read-only reviewer only, no second coordinator; six existing reservations preserved, effective count seven. Review exact source and base, not source-author self-acceptance."
+      "observedAt": "2026-12-02T19:40:51.855Z",
+      "evidence": "Founder-directed W6 implementation requires separate QA under AGENTS.md. One read-only reviewer only, no second coordinator; six existing reservations preserved, effective count seven. Review exact source and base, not source-author self-acceptance. Actual collaboration.spawn_agent returned /root/w6_review once. Requested model/reasoning applied as gpt-6.2-sol/xhigh; runtime-confirmed identity unavailable."
     }
   ],
   "releases": [
