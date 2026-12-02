@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T04:15:06.910Z",
+  "updatedAt": "2026-12-02T04:18:46.316Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,38 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "repository": "Sweets-Home/Sweets-Home",
-      "status": "running",
-      "sessionId": "/root/maya_f6",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T04:11:30.506Z",
-      "id": "maya-f6auth-mx5lzl8q",
-      "ownerToken": "maya-f6auth-mx5lzl8q",
-      "ticketId": "F6",
-      "employeeId": "finance",
-      "task": "F6 normal epoch3 distinct post-wait financial authority correction after first repair passed414API",
-      "role": "implementer",
-      "branch": "cx3/F6-maker-cancel-reconciliation",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/010_reconciliation.sql",
-        "apps/api/src/modules/reconciliation/",
-        "apps/api/src/modules/orders/maker-cancel.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/src/modules/payments/fees.ts",
-        "apps/api/src/modules/payments/refunds.ts",
-        "apps/api/src/modules/ledger/postings.ts",
-        "apps/api/src/routes.ts",
-        "apps/api/test/maker-cancel-recon.test.ts",
-        "apps/api/test/reconciliation.test.ts",
-        "docs/delivery/handoffs/F6.md"
-      ],
-      "evidence": "Successfulepoch2firstfix5bbb/actual414pass5TODO/OrdersACCEPT retained. IndependentPlatform6144570705 separatelyfoundGETstaleauthority, DomainErrorpostwaitpermissionerrors and finalreconciliationawaitexpiry. Priorownerandreviewerclosed. Samecanonicalbranch/exactpriorF6paths; newownedPGbarrier/revocation/expiry/rollbacktestsonly, no globals/serverhelpers/newgrants/provider/production. Freshactualcurrent-mainL5/DEP1baseCI and independentcurrentpairreview required. ActualsameMayanativefollowupinvokedonce, inheritedoriginalsol/xhigh/unavailableconfirmation. OtherRami admission remainslaunchingbutnotinvoked whileinitialcheckoutisverified."
     },
     {
       "id": "rami-w1f4o6-mx5lzl8q",
@@ -5177,6 +5145,48 @@
       "releasedAt": "2026-12-02T04:05:33.054Z",
       "releaseReason": "Observed independent Platform current-authority rejection and explicit own clean surrender",
       "releaseEvidence": "Actual ZainFINAL CHANGES REQUIRED9b94/baseab98: financialGETstalegrantdisclosure, financeCommandDomainErrorpostwaitauth, reconciliationfinalawaitexpirywindow. Priorfirstfixdefectsresolved/actual414API5TODO/fullCIpassed. OrdinaryownedPGbarrier/revocation/expiryrollbackregressionsspecified. Source14postimagesunchanged; ownreadonlyscopeended/noexecutionmutation, noacceptance."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released",
+      "sessionId": "/root/maya_f6",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T04:11:30.506Z",
+      "id": "maya-f6auth-mx5lzl8q",
+      "ownerToken": "maya-f6auth-mx5lzl8q",
+      "ticketId": "F6",
+      "employeeId": "finance",
+      "task": "F6 normal epoch3 distinct post-wait financial authority correction after first repair passed414API",
+      "role": "implementer",
+      "branch": "cx3/F6-maker-cancel-reconciliation",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/010_reconciliation.sql",
+        "apps/api/src/modules/reconciliation/",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/payments/fees.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/test/maker-cancel-recon.test.ts",
+        "apps/api/test/reconciliation.test.ts",
+        "docs/delivery/handoffs/F6.md"
+      ],
+      "evidence": "Successfulepoch2firstfix5bbb/actual414pass5TODO/OrdersACCEPT retained. IndependentPlatform6144570705 separatelyfoundGETstaleauthority, DomainErrorpostwaitpermissionerrors and finalreconciliationawaitexpiry. Priorownerandreviewerclosed. Samecanonicalbranch/exactpriorF6paths; newownedPGbarrier/revocation/expiry/rollbacktestsonly, no globals/serverhelpers/newgrants/provider/production. Freshactualcurrent-mainL5/DEP1baseCI and independentcurrentpairreview required. ActualsameMayanativefollowupinvokedonce, inheritedoriginalsol/xhigh/unavailableconfirmation. OtherRami admission remainslaunchingbutnotinvoked whileinitialcheckoutisverified.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T04:18:46.316Z",
+      "releaseReason": "Observed cohesive F6 authority correction source and explicit own clean surrender",
+      "releaseEvidence": "Actual MayaFINAL c911d2c40b0373df1420dcfcbdc78393d4ccc28d parent5bbb7268;4deltas/all14canonicalpostimages, other10equalepoch2. ProtectedGETpostreadroles+exactunattributedFIN, allDomainErrorreauthorization, finalreconciliationpostUPDATEgrantcheck. SixnewownedPGblocker/revoke/expiry/rollbackcases plusprior13PG2unitsretained. Types/diff/46offlinepass, localPGECONNREFUSEDdisclosed;19realPG/fullCI/currentQA pending. Ownscopeended/noacceptanceclaim.",
+      "submission": {
+        "sessionId": "/root/maya_f6",
+        "sourceCommit": "c911d2c40b0373df1420dcfcbdc78393d4ccc28d",
+        "observedAt": "2026-12-02T04:17:52Z",
+        "branch": "cx3/F6-maker-cancel-reconciliation"
+      }
     }
   ],
   "ticketOwners": {
@@ -5418,7 +5428,7 @@
       "ownerToken": "maya-f6auth-mx5lzl8q",
       "branch": "cx3/F6-maker-cancel-reconciliation",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "L5": {
       "epoch": 2,
