@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:53:20.650Z",
+  "updatedAt": "2026-12-02T03:58:33.172Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -207,24 +207,24 @@
       "evidence": "PriorDEP1LinaACCEPT6144441596/mergeab98 andownscopepositivelyclosed. NewexactPR57head8585cfce97f064153b117af0ce0c37d57142be1d/baseab98. Same14b3d31290sourcepostimages, no selfauthorship. Historicalcorrected696bPGCI404pass5TODO/fullrealrestorepass; currentnewrootdependencybase requires freshcurrentpairordinaryCI/QA. No source or othermutations. Actualsameknownnative/root/lina_cto13_review freshfollowupinvokedonce; originalsol/xhigh inherited/notfreshconfiguration, confirmationunavailable."
     },
     {
-      "id": "omar-f6e2qa-mx5lbbkh",
-      "ownerToken": "omar-f6e2qa-mx5lbbkh",
-      "ticketId": "Q2-F6-E2-ORDERS",
-      "employeeId": "orders",
-      "task": "Independent F6 first-correction Orders/runtime verification of own prior drain and first-import ambiguity rejection",
+      "id": "zain-f6qa-mx5liwvg",
+      "ownerToken": "zain-f6qa-mx5liwvg",
+      "ticketId": "Q2-F6-E2-PLATFORM",
+      "employeeId": "platform",
+      "task": "Independent Platform/runtime reconciliation and financial-invariant review of F6 first correction, exact current head/base and actualPGCI",
       "role": "reviewer",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/F6-first-correction-orders",
-      "status": "running",
-      "sessionId": "/root/omar_f6_review",
+      "branch": "qa/F6-first-correction-runtime",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T03:52:38.225Z",
-      "evidence": "Omarprior6144412101rejection andownscopepositivecleanclosed. ExactPR58head9b94e3ac63aeea8d924804df59f11a98d5395342/baseab98, source5bbb7268actualparent761c9a54. Firstrepair13PGscenarios/6intentionalfake-drainfix/newunlinkedcoherent70/91candidate-regression beforefee/adjustmenteffects. RequirecurrentR1/headbase/realPGCI/sourceQA, no source/provider/keys/app-network demonstration or writemutations. Actualsameknownnative/root/omar_f6_review freshfollowupinvokedonce; originalsol/xhigh inherited/notfreshconfiguration, confirmationunavailable."
+      "observedAt": "2026-12-02T03:58:32.428Z",
+      "evidence": "ZainL5repairsourceb3d31290positivelyclosed, notF6authorMaya. F6source5bbb7268/PR58head9b94e3ac/baseab98 independentlyOrdersaccepted afterbothPG16CI414API/5TODO/13F6DB2units/fullgates. VerifyR2-14Platformreview,currentF3allocator/lock/idempotency/currentobservations/candidateidentity/fees/roleprivacy; freshcurrentbaseafterothermerges required. No source/provider/app-network mutations or launchsubagents; originalsol/xhigh inherited."
     }
   ],
   "releases": [
@@ -5082,6 +5082,30 @@
         "observedAt": "2026-12-02T03:49:58Z",
         "branch": "cx3/F6-maker-cancel-reconciliation"
       }
+    },
+    {
+      "id": "omar-f6e2qa-mx5lbbkh",
+      "ownerToken": "omar-f6e2qa-mx5lbbkh",
+      "ticketId": "Q2-F6-E2-ORDERS",
+      "employeeId": "orders",
+      "task": "Independent F6 first-correction Orders/runtime verification of own prior drain and first-import ambiguity rejection",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/F6-first-correction-orders",
+      "status": "released",
+      "sessionId": "/root/omar_f6_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:52:38.225Z",
+      "evidence": "Omarprior6144412101rejection andownscopepositivecleanclosed. ExactPR58head9b94e3ac63aeea8d924804df59f11a98d5395342/baseab98, source5bbb7268actualparent761c9a54. Firstrepair13PGscenarios/6intentionalfake-drainfix/newunlinkedcoherent70/91candidate-regression beforefee/adjustmenteffects. RequirecurrentR1/headbase/realPGCI/sourceQA, no source/provider/keys/app-network demonstration or writemutations. Actualsameknownnative/root/omar_f6_review freshfollowupinvokedonce; originalsol/xhigh inherited/notfreshconfiguration, confirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T03:58:33.171Z",
+      "releaseReason": "Observed independent Orders current F6 correction acceptance and own clean surrender",
+      "releaseEvidence": "Actual OmarFINAL ACCEPT exact9b94e3ac63aeea8d924804df59f11a98d5395342/baseab98bb9e; all14sourcepostimages/otherbase/PDFs match5bbb7268. BothPG16CI46805701208/job143203053402+46805695915/job143203036720success414API5TODO/13F6PG2units/audit0/build/overlap. Fake-dispatch andfirst-linkambiguity findings closed, label/attestation7334380868 verified, no newpolicy/grants. Onlyownreadonlyscopeended; product/provider/device/A01-A12 notpassed."
     }
   ],
   "ticketOwners": {
