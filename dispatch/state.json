@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:43:37.746Z",
+  "updatedAt": "2026-12-02T05:45:52.416Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -217,8 +217,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:43:37.746Z",
-      "evidence": "KareempriorL5independentreviewpositivelyclosed, notW2translation/reportauthor. LinaW2ARtwofilesource3f5f9629typedsubmitted/surrendered; PR63exactd88759e8/basea014ec25. ReadonlycriticalArabicmoneyconsent/safetyfidelity/sourceclaims/proposedplaceholderchecks, noapp/copy/status/policychanges orhuman/devicecertification. ActualexactpairQA/CIrequired; originalsol/xhighinheritedruntimeunavailable.3unknownholdsroot/sourcekept/effectivecap7. Once-onlyexisting-nativefollowupnext, waitpositiveBOUNDbeforeengineering. Actualonce-onlyknown-nativefollowupreturnedandpositivelybound;originalsol/xhighinherited/unavailableconfirmation. WaitBOUNDendsnow."
+      "observedAt": "2026-12-02T05:45:52.416Z",
+      "evidence": "KareempriorL5independentreviewpositivelyclosed, notW2translation/reportauthor. LinaW2ARtwofilesource3f5f9629typedsubmitted/surrendered; PR63exactd88759e8/basea014ec25. ReadonlycriticalArabicmoneyconsent/safetyfidelity/sourceclaims/proposedplaceholderchecks, noapp/copy/status/policychanges orhuman/devicecertification. ActualexactpairQA/CIrequired; originalsol/xhighinheritedruntimeunavailable.3unknownholdsroot/sourcekept/effectivecap7. Once-onlyexisting-nativefollowupnext, waitpositiveBOUNDbeforeengineering. Actualonce-onlyknown-nativefollowupreturnedandpositivelybound;originalsol/xhighinherited/unavailableconfirmation. WaitBOUNDendsnow. ExplicitcorrectionfromactualKareempreflight: officeKareemownedoriginalW2catalogsource; rootearliernot-translation-authorstatementwasincorrect. CurrentreviewisindependentofLinaNEWtwo-filereportandNEWreplacementcandidatesONLY,notblanketD13approvalofbaselinecatalog. OriginalAR_REVIEW_STATUSdraftandrendered/device/bilingualapprovalgapsretained; underlyingauthorindependencenotfabricated."
     }
   ],
   "releases": [
