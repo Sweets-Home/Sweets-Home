@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:01:41.064Z",
+  "updatedAt": "2026-12-02T03:02:34.550Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -142,7 +142,7 @@
       "employeeId": "lead",
       "task": "Record trusted founder approval of prepared F4/O6/F5 and QA-gated remaining finite fake/test MVP, resume dependency-complete engineering, dependency vulnerability repair and owner-only approval emails",
       "role": "coordinator",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
