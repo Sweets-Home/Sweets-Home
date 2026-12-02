@@ -6,13 +6,13 @@
 - BasketProvider now uses the shared transactional AsyncStorage adapter by default. Independent adapter instances and app reloads read the same persisted cart, pending identity and stored result. The shared process-wide mutex is retained; no custom checkout protocol or payment retry is introduced.
 - Partitions persisted records by fixture versus normalized real backend origin; the shared store then isolates buyer and market. Changing backend identity also fences late provider updates. No bearer/session token is saved; users sign in again before account-specific recovery.
 - A pending request is committed before the network POST. Lost replies recover the original purchase by lookup through the existing controller. Storage errors and corrupted records fail closed rather than silently creating an empty replacement or a new purchase.
-- Preserves Ahmed Salah's exact stable remember/rememberReceipt callback correction from PR73 in the same basket file, because startup hydration and recovered receipts depend on stable callbacks. The seven original PR73 tests and handoff remain in their own PR; merge both contributions without dropping either. This callback postimage matches his source, not a competing reimplementation.
+- Preserves Ahmed Salah's stable remember/rememberReceipt correction and all seven R3/R4 cases, now integrated on current main ac3f46ad through PR73. The persistence source was refreshed onto that exact base; it does not replace his work or duplicate his callback change.
 
 ## Tests run (commands and results)
 
 - Test-first persistence suite failed for the missing mobile storage module before implementation. The new guarded recovered-receipt effect test then failed with3effectruns instead of1 before carrying the stable callback correction; it passes after it, without an unbounded/OOM test.
 - `npm test -w @sah/mobile -- __tests__/persistence.test.tsx`: seven pass. Checks fresh-store cart restoration; actual default BasketProvider wiring; stable hydration effects; a genuinely committed fixture-backend reply lost after POST then recovered through a new store/controller without another POST; zero sends on failed persistence; backend/buyer/market isolation; corrupted-state refusal without overwrite. Persisted records exclude the auth token.
-- `npm test -w @sah/mobile`: all74tests across12suites pass on main's67plus these7. PR73's additional7cases are separate and must be retained during integration.
+- `npm test -w @sah/mobile`: all81tests across13suites pass on current main's74plus these7, including all seven integrated PR73 cases.
 - Mobile typecheck, staged diff check and `npm audit --audit-level=moderate` pass (audit0). Independent exact-pair review and full hosted CI remain required.
 - Lock-record comparison proves only apps/mobile changed among existing records, no removals, and exactly AsyncStorage/is-plain-obj/merge-options were added.
 
@@ -22,7 +22,7 @@ No API or shared contract change. Uses existing `asyncStorageCheckoutStore`, car
 
 ## Requests to other lanes
 
-- Atlas: integrate after independent exact-head/base QA and full current CI. Preserve PR73's callback fix and all seven R3/R4 tests; a changed main requires refreshed acceptance. Root-lock integration is explicitly included in this direct founder-started task's reserved scope.
+- Atlas: integrate after independent exact-head/base QA and full current CI. The exact refreshed main ac3f46ad already includes PR73; preserve its callback fix and all seven R3/R4 tests. A later changed main requires refreshed acceptance. Root-lock integration is explicitly included in this direct founder-started task's reserved scope.
 - Founder/device QA: verify force-close/reopen while placing on the physical Android build, sign back in as the same persona and confirm the single request. Repeat with storage unavailable, TalkBack and iOS/VoiceOver as available. Unit simulation is not physical-device evidence.
 
 ## Known gaps
