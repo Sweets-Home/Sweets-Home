@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T19:54:10.951Z",
+  "updatedAt": "2026-12-02T20:00:12.682Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,29 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "ahmed-m2tests-mx6h7kno",
-      "ownerToken": "ahmed-m2tests-mx6h7kno",
-      "ticketId": "M2-TESTS",
-      "branch": "cl1/M2-TESTS-r3-r4-cases",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "M2-TESTS: add the remaining named R3/R4 mobile cases from the M2 handoff (prompt binding, late preview, card change, revision ordering, needs_attention, purchase_in_progress, claimedBy) and fix any behaviour they expose; CL-1 lane, contributed by Ahmed Salah",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "docs/delivery/handoffs/M2-TESTS.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T18:45:53.838Z",
-      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to finish M2's named R3/R4 mobile tests listed as a known gap in docs/delivery/handoffs/M2.md, after M2-API PR70 merged at 0490982. Scope is apps/mobile/ and the M2-TESTS handoff only; contracts, API, root manifests/locks, CI and board excluded. No keys, provider calls, payments, merges or production effects."
     },
     {
       "id": "w1f7-founder-mx6jn8dl",
@@ -6205,6 +6182,39 @@
         "observedAt": "2026-12-02T19:53:05.185Z",
         "branch": "cx4/W6-integrated-browser-journeys"
       }
+    },
+    {
+      "id": "ahmed-m2tests-mx6h7kno",
+      "ownerToken": "ahmed-m2tests-mx6h7kno",
+      "ticketId": "M2-TESTS",
+      "branch": "cl1/M2-TESTS-r3-r4-cases",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "M2-TESTS: add the remaining named R3/R4 mobile cases from the M2 handoff (prompt binding, late preview, card change, revision ordering, needs_attention, purchase_in_progress, claimedBy) and fix any behaviour they expose; CL-1 lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/M2-TESTS.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T18:45:53.838Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to finish M2's named R3/R4 mobile tests listed as a known gap in docs/delivery/handoffs/M2.md, after M2-API PR70 merged at 0490982. Scope is apps/mobile/ and the M2-TESTS handoff only; contracts, API, root manifests/locks, CI and board excluded. No keys, provider calls, payments, merges or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T20:00:12.682Z",
+      "releaseReason": "CL-1 (Ahmed Salah) submitted M2-TESTS source as PR73 and cleanly surrendered this engineering run; no further M2-TESTS work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/73 head 55a12d8afce3ab28557cf9c511f0c5f23459c4b4: 12 mobile suites/74 tests and typecheck passed, including the seven named R3/R4 cases; one exposed and fixed unstable receipt callbacks. Known gaps in docs/delivery/handoffs/M2-TESTS.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "55a12d8afce3ab28557cf9c511f0c5f23459c4b4",
+        "observedAt": "2026-12-02T20:00:12.682Z",
+        "branch": "cl1/M2-TESTS-r3-r4-cases"
+      }
     }
   ],
   "ticketOwners": {
@@ -6542,7 +6552,7 @@
       "ownerToken": "ahmed-m2tests-mx6h7kno",
       "branch": "cl1/M2-TESTS-r3-r4-cases",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W6": {
       "epoch": 1,
