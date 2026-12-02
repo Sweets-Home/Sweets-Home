@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:34:00.541Z",
+  "updatedAt": "2026-12-02T20:38:12.302Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -212,26 +212,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T20:29:01.468Z",
       "evidence": "Direct founder asks finish available nonStripe work. Technical PR71/72/74 complete but blocked by sole unrevoked CTO14; office disconnected is not surrender. Proposal-only disjoint CX1 runbook/handoff; preserve unknown execution slot and all old refs/results, no coordinator adoption/revocation/merge/dispatch/office/email/automation/source/production authority. Prepare exact scope and independent QA before any required founder decision; existingREC1 is not blanket permission. Prior mobile source and independent reviewer positively submitted/surrendered; partnerQ3 and all4 incumbent holds unchanged. Deterministic proposal branch created from confirmed mainac3 after winning reservation; same actual foreground will bind, no subagent/coordinator launched. Actual same positively continuous foreground bound after proper reserved/launching transitions. Proposal work only, not recovery execution."
-    },
-    {
-      "id": "qa-rec2-mx6l2b4r",
-      "ownerToken": "qa-rec2-mx6l2b4r",
-      "ticketId": "Q2-REC2-PLAN",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/REC2-proposal",
-      "employeeId": "qa",
-      "task": "Independent exact-head/base review of concrete REC2 succession proposal; no operational recovery or source changes",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/w6_review",
-      "parentReservationId": "rec2-proposal-mx6kwom4",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T20:33:24.889Z",
-      "evidence": "Prior qa-mobile actualFINAL and explicitcleansurrender positivelyrecorded. Fresh once-only followup of known independent reviewer after admission; original sol/xhigh inherited/runtimeunavailable. Read exactPR75/head/base/state/oldref/effects; 40validator and18syntheticprobes. Author isnotreviewer; no livefence/merge/dispatch/office/automation/email/device/Stripe/Acase claim. Actual known native followup invoked exactly once and returned /root/w6_review; positive bind follows. No recovery execution."
     }
   ],
   "releases": [
@@ -6374,6 +6354,30 @@
       "releaseKind": "surrendered",
       "releaseReason": "Observed independent FINAL technical acceptance with explicit clean surrender; all QA DB/command sessions stopped.",
       "releaseEvidence": "Actual separate /root/w6_review FINAL and explicit surrender; PR71/72/74 refreshed exactheads/baseac3 accepted technically, recorded6158388537/6158388914/6158389237; root-lock/coordinator/CI holds preserved, no A-case claim."
+    },
+    {
+      "id": "qa-rec2-mx6l2b4r",
+      "ownerToken": "qa-rec2-mx6l2b4r",
+      "ticketId": "Q2-REC2-PLAN",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/REC2-proposal",
+      "employeeId": "qa",
+      "task": "Independent exact-head/base review of concrete REC2 succession proposal; no operational recovery or source changes",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/w6_review",
+      "parentReservationId": "rec2-proposal-mx6kwom4",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T20:33:24.889Z",
+      "evidence": "Prior qa-mobile actualFINAL and explicitcleansurrender positivelyrecorded. Fresh once-only followup of known independent reviewer after admission; original sol/xhigh inherited/runtimeunavailable. Read exactPR75/head/base/state/oldref/effects; 40validator and18syntheticprobes. Author isnotreviewer; no livefence/merge/dispatch/office/automation/email/device/Stripe/Acase claim. Actual known native followup invoked exactly once and returned /root/w6_review; positive bind follows. No recovery execution.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T20:38:12.302Z",
+      "releaseReason": "Observed separate proposal-only FINAL acceptance with explicit clean surrender; no QA command remains running.",
+      "releaseEvidence": "Actual /root/w6_review FINAL accepts exactPR75head10f0b5b96f6fe912a9ee8f29cc91926f0e29ae72/baseac3, bothcanonicalblobs/currentstate/oldbranch/PR61/effects qualifiers verified,40validator+18syntheticprobes pass. Independentagentreview6158542122. No livefence/recovery/unknownrelease/successor/humanapproval; hostedCIstillpending."
     }
   ],
   "ticketOwners": {
