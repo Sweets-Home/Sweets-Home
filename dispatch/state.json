@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:01:17.506Z",
+  "updatedAt": "2026-12-02T20:01:50.037Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -199,16 +199,16 @@
       "employeeId": "qa",
       "task": "Independent exact-pair review of PR72 final contract gates, Finance selector and privacy; read-only",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/w6_review",
       "parentReservationId": "w1f7-founder-mx6jn8dl",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T20:01:12.570Z",
-      "evidence": "Separate QA under AGENTS; source19281a7 / PR72head487b8256/base0490982. Prior W6 reviewer positively surrendered. Fresh followup will inherit originally applied sol/xhigh; no new dispatcher. Original attempted sibling admission lost its non-force lease to actual Claude closeout; new exact state preserves that closeout and every unknown hold. No reviewer launch occurred before this winning reservation."
+      "observedAt": "2026-12-02T20:01:50.037Z",
+      "evidence": "Separate QA under AGENTS; source19281a7 / PR72head487b8256/base0490982. Prior W6 reviewer positively surrendered. Fresh followup will inherit originally applied sol/xhigh; no new dispatcher. Original attempted sibling admission lost its non-force lease to actual Claude closeout; new exact state preserves that closeout and every unknown hold. No reviewer launch occurred before this winning reservation. Actual collaboration.followup_task returned running on /root/w6_review once after its prior explicit terminal surrender. Original sol/xhigh inherited; runtime-confirmed settings unavailable."
     }
   ],
   "releases": [
