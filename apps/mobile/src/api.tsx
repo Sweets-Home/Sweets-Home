@@ -11,8 +11,17 @@ export interface Session extends ContractSession {
   displayName: string;
 }
 
+/** fixture: the in-app sandbox; real: the local sandbox API named by EXPO_PUBLIC_API_URL. */
+export type ApiMode = 'fixture' | 'real';
+
+export function defaultMode(): ApiMode {
+  const configured = process.env.EXPO_PUBLIC_API_URL;
+  return __DEV__ && configured && localSandboxOrigin(configured) ? 'real' : 'fixture';
+}
+
 interface ApiState {
   client: ApiClient;
+  mode: ApiMode;
   session: Session | null;
   setSession: (session: Session | null) => void;
   market: Market | null;
@@ -40,10 +49,11 @@ function defaultClient(getToken: () => string | null) {
 
 /** A sandbox session is held in memory for the current app run. */
 export function ApiProvider({
-  children, client: injected, initialSession = null, initialMarket = null,
+  children, client: injected, initialSession = null, initialMarket = null, mode: injectedMode,
 }: {
   children: ReactNode;
   client?: ApiClient;
+  mode?: ApiMode;
   initialSession?: Session | null;
   initialMarket?: Market | null;
 }) {
@@ -54,10 +64,11 @@ export function ApiProvider({
     updateSession(next);
   }, []);
   const client = useMemo(() => injected ?? defaultClient(() => token.current), [injected]);
+  const mode = injectedMode ?? (injected ? 'fixture' : defaultMode());
   const loadMarket = useCallback(() => client.market(PILOT_MARKET_ID), [client]);
   const { data: market, error: marketError } = useSandboxResource(loadMarket, SANDBOX_POLL_MS, initialMarket);
 
-  return <ApiContext.Provider value={{ client, session, setSession, market, marketError }}>{children}</ApiContext.Provider>;
+  return <ApiContext.Provider value={{ client, mode, session, setSession, market, marketError }}>{children}</ApiContext.Provider>;
 }
 
 export function useApi(): ApiState {

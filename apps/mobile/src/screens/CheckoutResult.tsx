@@ -26,7 +26,7 @@ function retryable(error: unknown) {
  * A changed offer for one maker can be accepted here as a revision on the original card (A07, R2).
  */
 export function CheckoutResult({ intent }: { intent: string }) {
-  const { client, market } = useApi();
+  const { client, market, mode } = useApi();
   const { flow, cart, history, outcomes, remember, rememberReceipt, refresh } = useBasket();
   const { t } = useLocale();
   const copy = useCopy();
@@ -125,7 +125,9 @@ export function CheckoutResult({ intent }: { intent: string }) {
           {tracked?.disposition === 'earlier' && <LocalizedText accessibilityRole="alert" style={styles.notice}>{t('result.earlier_request')}</LocalizedText>}
           {(tracked?.disposition === 'claimed' || result.claimedBy) && <LocalizedText accessibilityRole="alert" style={styles.notice}>{t('result.claimed_by_other_device')}</LocalizedText>}
           {result.status === 'processing' && <LocalizedText accessibilityLiveRegion="polite" style={styles.notice}>{t('result.processing')}</LocalizedText>}
-          {card && <LocalizedText style={screenStyles.body}>{copy('card')}: {copy(card.key)}</LocalizedText>}
+          {result.paymentMethodRef && (mode === 'real' || card) && (
+            <LocalizedText style={screenStyles.body}>{copy('card')}: {mode === 'real' ? copy('cardRegistered') : copy(card!.key)}</LocalizedText>
+          )}
           <ResultRows
             result={result} presentation={presentation ?? undefined} makerNames={makerNames}
             onOpenOrder={(id) => router.push(`/orders/${id}`)}

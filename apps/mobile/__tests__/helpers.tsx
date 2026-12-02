@@ -42,9 +42,10 @@ export function renderWithProviders(ui: ReactElement, opts: {
   locale?: Locale;
   session?: Session | null;
   market?: Market | null;
+  mode?: 'fixture' | 'real';
 }) {
   return render(
-    <ApiProvider client={opts.client} initialSession={opts.session} initialMarket={opts.market}>
+    <ApiProvider client={opts.client} initialSession={opts.session} initialMarket={opts.market} mode={opts.mode}>
       <LocaleProvider initial={opts.locale}>{ui}</LocaleProvider>
     </ApiProvider>,
   );
