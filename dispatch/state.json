@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:21:34.321Z",
+  "updatedAt": "2026-12-02T20:29:01.468Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -167,30 +167,6 @@
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
     },
     {
-      "id": "mobile-persist-mx6k35ij",
-      "ownerToken": "mobile-persist-mx6k35ij",
-      "ticketId": "M2-PERSIST",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/M2-persistent-checkout",
-      "employeeId": "platform",
-      "task": "Founder-directed mobile persistent basket/pending checkout using Expo-compatible AsyncStorage, restart/idempotency/isolation tests and owned lock integration",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "work-session:83dc72fb834f/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "package-lock.json",
-        "docs/delivery/handoffs/M2-PERSIST.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T20:06:31.056Z",
-      "evidence": "Trusted founder: finish all available non-Stripe tasks. Prior W1-F7 source and reviewer cleanly submitted/surrendered. Actual Claude M2-TESTS submitted/surrendered PR73head55a12d8a, so mobile paths are now free. Direct bounded Platform/mobile scope includes the mobile manifest and root lock only; no Atlas coordinator adoption, board/policy/rootmanifest/API/contracts edits. Start from actual currentmain0490982; preserve PR73 callback changes on later integration. Expo58 bundledNativeModules recommends AsyncStorage2.2.0. R3-A1/A01 pending attempts must persist before send and recover the same intent after restart; storage failure fails closed. Partition storage by backend and buyer/market, store no session tokens. Test-only synthetic data, no Stripe/production/sweep/purchases; independent exact-pair QA/CI required. Actual same foreground Work session bound after validated reserved/launching transitions; no new dispatcher or executor."
-    },
-    {
       "id": "ahmed-q3-mx6kbiph",
       "ownerToken": "ahmed-q3-mx6kbiph",
       "ticketId": "Q3",
@@ -215,24 +191,27 @@
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to start the Q3 day-12 rehearsal after M2-TESTS PR73 merged (ac3f46a). Q3 dependencies O5, M2, M3 and W4 are integrated; the local PostgreSQL 16/PostGIS sandbox API runs on the founder's PC. Scope is QA evidence documents only (docs/delivery/qa/, docs/qa/, Q3 handoff); no application, contract, API, root, CI or board changes. No keys, provider calls, real payments, merges or production effects."
     },
     {
-      "id": "qa-mobile-mx6km8s5",
-      "ownerToken": "qa-mobile-mx6km8s5",
-      "ticketId": "Q2-M2-PERSIST",
+      "id": "rec2-proposal-mx6kwom4",
+      "ownerToken": "rec2-proposal-mx6kwom4",
+      "ticketId": "REC2-PLAN",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/M2-persistence-current-base",
-      "employeeId": "qa",
-      "task": "Independent persistence review on currentmain ac3, preserve partner mobile delivery, and refresh cross-client PR71/72 acceptance after that disjoint base change",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/w6_review",
-      "parentReservationId": "mobile-persist-mx6k35ij",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
+      "branch": "cx1/REC2-restart-proposal",
+      "employeeId": "platform",
+      "task": "Prepare a concrete founder-reviewable coordinator succession proposal without applying any recovery or modifying incumbent-owned policy",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/runbooks/REC2-restart-proposal.md",
+        "docs/delivery/handoffs/REC2-PLAN.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T20:21:34.321Z",
-      "evidence": "Previous Q2-W1-F7 native explicitly surrendered and is terminal. Fresh read-only actual followup reuses known reviewer, inheriting originally applied sol/xhigh. Review PR74 finalsourcee1cf/currentmainac3 and exactremote postimages; combined scratch-only tests may project accepted PR71/72 source over the same base to assess affected integration checks. No canonical source/remote writes or new coordinator/merges; all incumbent holds retained. Formal A01/device/Stripe approval stays separate. Actual collaboration.followup_task returned /root/w6_review running once after prior explicit surrender; original sol/xhigh inherited, runtime confirmation unavailable."
+      "observedAt": "2026-12-02T20:29:01.468Z",
+      "evidence": "Direct founder asks finish available nonStripe work. Technical PR71/72/74 complete but blocked by sole unrevoked CTO14; office disconnected is not surrender. Proposal-only disjoint CX1 runbook/handoff; preserve unknown execution slot and all old refs/results, no coordinator adoption/revocation/merge/dispatch/office/email/automation/source/production authority. Prepare exact scope and independent QA before any required founder decision; existingREC1 is not blanket permission. Prior mobile source and independent reviewer positively submitted/surrendered; partnerQ3 and all4 incumbent holds unchanged."
     }
   ],
   "releases": [
@@ -6317,6 +6296,64 @@
         "observedAt": "2026-12-02T20:04:59.852Z",
         "branch": "cx4/W1-F7-complete-contract-gates"
       }
+    },
+    {
+      "id": "mobile-persist-mx6k35ij",
+      "ownerToken": "mobile-persist-mx6k35ij",
+      "ticketId": "M2-PERSIST",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/M2-persistent-checkout",
+      "employeeId": "platform",
+      "task": "Founder-directed mobile persistent basket/pending checkout using Expo-compatible AsyncStorage, restart/idempotency/isolation tests and owned lock integration",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "work-session:83dc72fb834f/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "package-lock.json",
+        "docs/delivery/handoffs/M2-PERSIST.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T20:06:31.056Z",
+      "evidence": "Trusted founder: finish all available non-Stripe tasks. Prior W1-F7 source and reviewer cleanly submitted/surrendered. Actual Claude M2-TESTS submitted/surrendered PR73head55a12d8a, so mobile paths are now free. Direct bounded Platform/mobile scope includes the mobile manifest and root lock only; no Atlas coordinator adoption, board/policy/rootmanifest/API/contracts edits. Start from actual currentmain0490982; preserve PR73 callback changes on later integration. Expo58 bundledNativeModules recommends AsyncStorage2.2.0. R3-A1/A01 pending attempts must persist before send and recover the same intent after restart; storage failure fails closed. Partition storage by backend and buyer/market, store no session tokens. Test-only synthetic data, no Stripe/production/sweep/purchases; independent exact-pair QA/CI required. Actual same foreground Work session bound after validated reserved/launching transitions; no new dispatcher or executor.",
+      "releasedAt": "2026-12-02T20:29:01.468Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Frozen M2-PERSIST source submitted for integration; no further source engineering under this token.",
+      "releaseEvidence": "Actual clean local04decfb562b59c6935f23a15c712803f706bc9b5; exact remote PR74a36ac06e075955e3dff588138459d0b80225aea5; independent QA6158389237, combined1000/realbrowser3/type/build/audit0/isolation pass. Root-lock delegation and currentCI/coordinator integration held.",
+      "submission": {
+        "sessionId": "work-session:83dc72fb834f/root",
+        "sourceCommit": "04decfb562b59c6935f23a15c712803f706bc9b5",
+        "observedAt": "2026-12-02T20:29:01.468Z",
+        "branch": "cl1/M2-persistent-checkout"
+      }
+    },
+    {
+      "id": "qa-mobile-mx6km8s5",
+      "ownerToken": "qa-mobile-mx6km8s5",
+      "ticketId": "Q2-M2-PERSIST",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/M2-persistence-current-base",
+      "employeeId": "qa",
+      "task": "Independent persistence review on currentmain ac3, preserve partner mobile delivery, and refresh cross-client PR71/72 acceptance after that disjoint base change",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/w6_review",
+      "parentReservationId": "mobile-persist-mx6k35ij",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T20:21:34.321Z",
+      "evidence": "Previous Q2-W1-F7 native explicitly surrendered and is terminal. Fresh read-only actual followup reuses known reviewer, inheriting originally applied sol/xhigh. Review PR74 finalsourcee1cf/currentmainac3 and exactremote postimages; combined scratch-only tests may project accepted PR71/72 source over the same base to assess affected integration checks. No canonical source/remote writes or new coordinator/merges; all incumbent holds retained. Formal A01/device/Stripe approval stays separate. Actual collaboration.followup_task returned /root/w6_review running once after prior explicit surrender; original sol/xhigh inherited, runtime confirmation unavailable.",
+      "releasedAt": "2026-12-02T20:29:01.468Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Observed independent FINAL technical acceptance with explicit clean surrender; all QA DB/command sessions stopped.",
+      "releaseEvidence": "Actual separate /root/w6_review FINAL and explicit surrender; PR71/72/74 refreshed exactheads/baseac3 accepted technically, recorded6158388537/6158388914/6158389237; root-lock/coordinator/CI holds preserved, no A-case claim."
     }
   ],
   "ticketOwners": {
@@ -6670,13 +6707,21 @@
       "ownerToken": "mobile-persist-mx6k35ij",
       "branch": "cl1/M2-persistent-checkout",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "Q3": {
       "epoch": 1,
       "reservationId": "ahmed-q3-mx6kbiph",
       "ownerToken": "ahmed-q3-mx6kbiph",
       "branch": "cl1/Q3-day12-rehearsal",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "REC2-PLAN": {
+      "epoch": 1,
+      "reservationId": "rec2-proposal-mx6kwom4",
+      "ownerToken": "rec2-proposal-mx6kwom4",
+      "branch": "cx1/REC2-restart-proposal",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
