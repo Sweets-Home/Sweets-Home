@@ -1,10 +1,11 @@
 jest.mock('expo-router', () => {
   const replace = jest.fn();
+  const push = jest.fn();
   return {
     Stack: () => null,
     Redirect: () => null,
-    useRouter: () => ({ replace }),
-    __router: { replace },
+    useRouter: () => ({ replace, push }),
+    __router: { replace, push },
   };
 });
 
