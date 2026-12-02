@@ -83,6 +83,10 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     });
   }, [personId, scope, marketId]);
 
+  // Stable identities, so screens can depend on them without re-running effects on every receipt.
+  const remember = useCallback((outcome: CheckoutOutcome) => record(outcome.result, outcome), [record]);
+  const rememberReceipt = useCallback((receipt: CheckoutResult) => record(receipt), [record]);
+
   const value = useMemo<BasketValue>(() => ({
     personId,
     store,
@@ -94,9 +98,9 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     add: (listing) => edit((lines) => addToBasket(lines, listing)),
     remove: (listingId) => edit((lines) => removeFromBasket(lines, listingId)),
     refresh,
-    remember: (outcome) => record(outcome.result, outcome),
-    rememberReceipt: (receipt) => record(receipt),
-  }), [personId, store, state, scope, flow, checkout, edit, refresh, record]);
+    remember,
+    rememberReceipt,
+  }), [personId, store, state, scope, flow, checkout, edit, refresh, remember, rememberReceipt]);
 
   return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>;
 }
