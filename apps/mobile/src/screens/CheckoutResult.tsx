@@ -128,6 +128,7 @@ export function CheckoutResult({ intent }: { intent: string }) {
           {card && <LocalizedText style={screenStyles.body}>{copy('card')}: {copy(card.key)}</LocalizedText>}
           <ResultRows
             result={result} presentation={presentation ?? undefined} makerNames={makerNames}
+            onOpenOrder={(id) => router.push(`/orders/${id}`)}
             onReviewOffer={flow && cart && result.paymentMethodRef && market?.checkoutEnabled !== false ? (makerId) => void revise(makerId) : undefined}
           />
           <View style={styles.actions}>

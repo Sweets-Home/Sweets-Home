@@ -12,6 +12,7 @@ const copy = {
     recover: 'Check my request', cartChanged: 'Your basket changed. Review it again.', failedPreview: 'We could not price this basket.',
     estimatedTotal: 'Estimated total', finish: 'Done', refresh: 'Refresh', order: 'Order', reviewOffer: 'Review the new offer', missingMaker: 'Unknown maker',
     loading: 'Loading', viewOrders: 'My orders',
+    retryWithCard: 'Retry payment with this card', close: 'Close', noOrders: 'You have no orders yet.', orderRef: 'Order reference',
   },
   ar: {
     card: 'البطاقة', testCardSucceeds: 'بطاقة تجريبية تنجح', testCardDeclines: 'بطاقة تجريبية تُرفض', testCardBank: 'بطاقة تجريبية تطلب تأكيد البنك',
@@ -19,6 +20,7 @@ const copy = {
     recover: 'تحقّق من طلبي', cartChanged: 'تغيّرت سلتك. راجعها مرة أخرى.', failedPreview: 'تعذّر تسعير هذه السلة.',
     estimatedTotal: 'الإجمالي التقديري', finish: 'تم', refresh: 'تحديث', order: 'الطلب', reviewOffer: 'راجع العرض الجديد', missingMaker: 'صانع غير معروف',
     loading: 'جارٍ التحميل', viewOrders: 'طلباتي',
+    retryWithCard: 'أعد محاولة الدفع بهذه البطاقة', close: 'إغلاق', noOrders: 'لا توجد لديك طلبات بعد.', orderRef: 'رقم الطلب',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

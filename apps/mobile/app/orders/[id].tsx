@@ -1,0 +1,10 @@
+import { Redirect, useLocalSearchParams } from 'expo-router';
+
+export default function OrderRoute() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  if (__DEV__ && typeof id === 'string' && id) {
+    const { OrderDetail }: typeof import('../../src/screens/OrderDetail') = require('../../src/screens/OrderDetail');
+    return <OrderDetail orderId={id} />;
+  }
+  return <Redirect href="/" />;
+}

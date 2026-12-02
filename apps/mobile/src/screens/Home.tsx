@@ -16,7 +16,7 @@ export function Home() {
   return (
     <ScrollView style={screenStyles.canvas} contentContainerStyle={screenStyles.page}>
       <LocalizedText accessibilityRole="header" style={screenStyles.heading}>{session.displayName}</LocalizedText>
-      {(['discover', 'basket'] as const).map((route) => (
+      {(['discover', 'basket', 'orders'] as const).map((route) => (
         <Pressable key={route} accessibilityRole="button" onPress={() => router.push(`/${route}`)} style={screenStyles.secondaryButton}>
           <LocalizedText style={screenStyles.secondaryLabel}>{t(`nav.${route}`)}</LocalizedText>
         </Pressable>

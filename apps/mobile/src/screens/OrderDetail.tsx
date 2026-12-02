@@ -1,0 +1,218 @@
+import { ApiError, chargeStatus, presentOrder, type NextAction, type Order } from '@sah/contracts';
+import { isolate } from '@sah/i18n';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useApi } from '../api';
+import { AllergenList } from '../components/AllergenList';
+import { CardPicker } from '../components/CardPicker';
+import { Action, useMoneyText } from '../components/CheckoutReview';
+import { Countdown } from '../components/Countdown';
+import { ErrorBanner } from '../components/ErrorBanner';
+import { useAnnounce } from '../hooks';
+import { useCopy } from '../copy';
+import { LocalizedText, useLocale } from '../locale';
+import { screenStyles } from './styles';
+
+const terminal = new Set(['completed', 'declined', 'canceled', 'expired']);
+const POLL_MS = 3500;
+/** Actions that open a step of their own before anything is sent. */
+const twoStep = new Set<NextAction>(['retry_payment', 'complete_payment_action']);
+/** Buyer actions. Maker actions are added by M3. */
+const customerActions = new Set<NextAction>(['cancel', 'retry_payment', 'complete_payment_action', 'show_handoff_code', 'confirm_handoff']);
+
+/** One order's status, countdown, receipt and the buyer actions the server currently allows. */
+export function OrderDetail({ orderId }: { orderId: string }) {
+  const { client, market } = useApi();
+  const { t } = useLocale();
+  const copy = useCopy();
+  const money = useMoneyText();
+  const [read, setRead] = useState<{ order: Order; fetchedAt: number } | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [choice, setChoice] = useState<NextAction | null>(null);
+  const [card, setCard] = useState<string | undefined>(undefined);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const order = await client.order(orderId);
+      if (!mounted.current) return;
+      if (order.id !== orderId) throw new ApiError(404, 'order_not_found');
+      setRead({ order, fetchedAt: Date.now() });
+      setLoadError(null);
+    } catch (problem) {
+      if (mounted.current) setLoadError(problem);
+    }
+  }, [client, orderId]);
+
+  useEffect(() => { void load(); }, [load]);
+  const order = read?.order;
+  const status = order?.status;
+  useEffect(() => {
+    if (!status || terminal.has(status)) return;
+    const timer = setInterval(() => { void load(); }, POLL_MS);
+    return () => clearInterval(timer);
+  }, [status, load]);
+
+  const view = order ? presentOrder(order, 'customer') : null;
+  useAnnounce(view ? t(view.titleKey) : null, view?.announceKey ?? null);
+
+  async function execute(task: (current: Order) => Promise<void>) {
+    if (!order || busy) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await task(order);
+    } catch (problem) {
+      if (mounted.current) setError(problem);
+    } finally {
+      await load(); // the server's state is always shown after an action, including after a stale-version refusal
+      if (mounted.current) setBusy(false);
+    }
+  }
+
+  function act(action: NextAction) {
+    setError(null);
+    if (twoStep.has(action)) { setChoice(action); setCard(undefined); return; }
+    setChoice(null);
+    void execute(async (current) => {
+      if (action === 'cancel') await client.cancel(orderId, current.version);
+      if (action === 'show_handoff_code') {
+        const shown = await client.handoffCode(orderId);
+        if (mounted.current) setCode(shown.code);
+      }
+      if (action === 'confirm_handoff') {
+        const confirmation = await client.confirmHandoff(orderId);
+        if (confirmation.status === 'pending_other_party' && mounted.current) setNotice(t('handoff.pending_other'));
+      }
+    });
+  }
+
+  function retry() {
+    if (!card) return;
+    void execute(async () => {
+      await client.retryPayment(orderId, card);
+      if (mounted.current) setChoice(null);
+    });
+  }
+
+  /** Sandbox only: the test bank check finishes verification on the same charge. */
+  function verify(outcome: 'succeeded' | 'failed') {
+    void execute(async () => {
+      const action = await client.paymentAction(orderId);
+      if (action.provider !== 'fake') throw new ApiError(409, 'no_payment_action');
+      await client.completePaymentAction(orderId);
+      await client.dev.approvePaymentAction(orderId, outcome);
+      if (mounted.current) setChoice(null);
+    });
+  }
+
+  const charge = order ? chargeStatus(order) : null;
+  const detail = view ? t(view.detailKey) : '';
+  const actions = view?.actions.filter((action) => customerActions.has(action)) ?? [];
+
+  return (
+    <ScrollView style={screenStyles.canvas} contentContainerStyle={screenStyles.page}>
+      <ErrorBanner error={error ?? (order ? null : loadError)} />
+      {!order && !loadError && <LocalizedText style={screenStyles.body}>{copy('loading')}</LocalizedText>}
+      {order && view && charge && (
+        <>
+          <LocalizedText style={screenStyles.body}>{order.maker.publicName} · {order.maker.locality}</LocalizedText>
+          <View accessibilityLiveRegion="polite" style={[styles.status, styles[view.tone]]}>
+            <LocalizedText accessibilityRole="header" style={screenStyles.heading}>{t(view.titleKey)}</LocalizedText>
+            <LocalizedText style={screenStyles.body}>{detail === view.detailKey ? t('order.cancel_reason.unknown') : detail}</LocalizedText>
+          </View>
+          {view.countdown && market && (
+            <Countdown untilIso={view.countdown.untilIso} labelKey={view.countdown.labelKey} serverNowIso={order.serverNow} fetchedAtMs={read!.fetchedAt} timeZone={market.timezone} />
+          )}
+          {notice && <LocalizedText accessibilityRole="alert" style={styles.notice}>{notice}</LocalizedText>}
+          {code && status === 'confirmed' && (
+            <View style={styles.code}>
+              <LocalizedText style={screenStyles.body}>{t('handoff.code_label')}</LocalizedText>
+              <LocalizedText testID="pickup-code" style={styles.codeValue}>{isolate(code)}</LocalizedText>
+            </View>
+          )}
+          {order.pickup?.instructions ? <LocalizedText style={screenStyles.body}>{order.pickup.instructions}</LocalizedText> : null}
+          <View style={styles.actions}>
+            {actions.map((action) => (
+              <Action key={action} label={t(`action.${action}`)} busy={busy} primary={action !== 'cancel'} onPress={() => act(action)} />
+            ))}
+          </View>
+          {choice && order.nextActions.includes(choice) && (
+            <View style={styles.panel}>
+              <LocalizedText accessibilityRole="header" style={styles.strong}>
+                {choice === 'retry_payment' ? t('payment.choose_card') : t(`action.${choice}`)}
+              </LocalizedText>
+              {choice === 'retry_payment' && (
+                <>
+                  <CardPicker value={card} onChange={setCard} disabled={busy} />
+                  <Action label={copy('retryWithCard')} busy={busy || !card} onPress={retry} primary />
+                </>
+              )}
+              {choice === 'complete_payment_action' && (
+                <>
+                  <Action label={t('payment.approve_test_verification')} busy={busy} onPress={() => verify('succeeded')} primary />
+                  <Action label={t('payment.reject_test_verification')} busy={busy} onPress={() => verify('failed')} />
+                </>
+              )}
+              <Action label={copy('close')} busy={busy} onPress={() => setChoice(null)} />
+            </View>
+          )}
+          <View style={styles.panel}>
+            <LocalizedText accessibilityRole="header" style={styles.strong}>{t('receipt.title')}</LocalizedText>
+            {order.items.map((item) => (
+              <View key={item.lineId}>
+                <View style={styles.row}>
+                  <LocalizedText style={styles.strong}>{item.title} × {item.quantity}</LocalizedText>
+                  <LocalizedText style={screenStyles.body}>{money(item.netMinor, order.currency)}</LocalizedText>
+                </View>
+                <AllergenList declared={item.allergensDeclared} crossContact={item.crossContact} ingredients={item.ingredients} />
+              </View>
+            ))}
+            <View style={styles.row}>
+              <LocalizedText style={screenStyles.body}>{t('checkout.service_fee')}</LocalizedText>
+              <LocalizedText style={screenStyles.body}>{money(order.totals.serviceFeeMinor, order.currency)}</LocalizedText>
+            </View>
+            <View style={styles.row}>
+              <LocalizedText style={styles.strong}>{t('checkout.total')}</LocalizedText>
+              <LocalizedText style={styles.strong}>{money(order.totals.totalMinor, order.currency)}</LocalizedText>
+            </View>
+            <LocalizedText testID="order-charge" style={styles.strong}>
+              {charge.amountMinor != null ? t(charge.key, { amount: money(charge.amountMinor, order.currency) }) : t(charge.key)}
+            </LocalizedText>
+            {order.payment.refunds.length > 0 && (
+              <>
+                <LocalizedText style={styles.strong}>{t('receipt.refunds')}</LocalizedText>
+                {order.payment.refunds.map((refund, index) => (
+                  <LocalizedText key={index} style={screenStyles.body}>{t(`refund.status.${refund.status}`)} · {money(refund.amountMinor, order.currency)}</LocalizedText>
+                ))}
+              </>
+            )}
+            <LocalizedText style={styles.muted}>{copy('orderRef')} {isolate(order.id)}</LocalizedText>
+          </View>
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  status: { borderWidth: 2, borderRadius: 10, padding: 14, gap: 4, backgroundColor: '#FFFFFF' },
+  waiting: { borderColor: '#6B7280' },
+  action: { borderColor: '#B45309' },
+  success: { borderColor: '#15803D' },
+  problem: { borderColor: '#B91C1C' },
+  notice: { color: '#542E13', backgroundColor: '#F5EAD5', padding: 12, borderRadius: 8, fontSize: 15 },
+  code: { padding: 14, borderRadius: 10, backgroundColor: '#E7F2EC', gap: 4 },
+  codeValue: { color: '#15543C', fontSize: 30, fontWeight: '700', letterSpacing: 4 },
+  actions: { gap: 10 },
+  panel: { padding: 14, borderRadius: 10, borderWidth: 1, borderColor: '#C9D3CC', backgroundColor: '#FFFFFF', gap: 8 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  strong: { color: '#19352B', fontSize: 16, fontWeight: '700' },
+  muted: { color: '#4B5D53', fontSize: 13 },
+});

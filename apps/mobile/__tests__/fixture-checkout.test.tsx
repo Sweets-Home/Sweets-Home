@@ -22,4 +22,15 @@ it('prices, places once and answers a lookup for the same request', async () => 
   expect(outcome.result.orders).toHaveLength(2);
   expect((await client.intent(outcome.result.clientIntentId)).orders).toHaveLength(2);
   expect((await client.listing(listings[0].listingId)).available).toBe(listings[0].available - 1);
+
+  // The placed order can be read and cancelled for free, which returns its stock.
+  const orderId = outcome.result.orders[0].sellerOrderId;
+  const placed = await client.order(orderId);
+  expect(placed.status).toBe('held');
+  await expect(client.cancel(orderId, placed.version + 1)).rejects.toMatchObject({ code: 'stale_version' });
+  const canceled = await client.cancel(orderId, placed.version);
+  expect(canceled).toMatchObject({ status: 'canceled', cancelReason: 'customer_free_cancel', nextActions: [] });
+  expect((await client.listing(listings[0].listingId)).available).toBe(listings[0].available);
+  expect((await client.orders()).orders).toHaveLength(2);
+  expect((await client.intent(outcome.result.clientIntentId)).orders[0].currentStatus).toBe('canceled');
 });

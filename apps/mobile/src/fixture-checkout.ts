@@ -1,4 +1,4 @@
-import type { CheckoutRequest, CheckoutResult, Offer, PreviewRequest, PublicListing } from '@sah/contracts';
+import type { CheckoutRequest, CheckoutResult, Offer, Order, PreviewRequest, PublicListing } from '@sah/contracts';
 
 /**
  * In-app sandbox stand-in for checkout pricing, placement and lookup, so the device journey works
@@ -29,7 +29,73 @@ function fail(status: number, code: string, details: object = {}): Reply {
 export function createFixtureCheckout(listings: PublicListing[], marketId: string) {
   const offers = new Map<string, Offer>();
   const intents = new Map<string, CheckoutResult>();
+  const orders = new Map<string, Order>();
   const stock = new Map(listings.map((listing) => [listing.versionId, listing.available]));
+
+  /** A held order passes to the maker when its free-cancel buffer ends; the maker side arrives with M3. */
+  function current(order: Order): Order {
+    const now = new Date();
+    let next = order;
+    if (order.status === 'held' && now.getTime() >= Date.parse(order.deadlines.bufferEndsAt)) {
+      next = {
+        ...order, status: 'maker_pending', version: order.version + 1,
+        deadlines: { ...order.deadlines, responseDeadlineAt: new Date(Date.parse(order.deadlines.bufferEndsAt) + 30 * 60_000).toISOString() },
+      };
+      orders.set(order.id, next);
+    }
+    return { ...next, serverNow: now.toISOString() };
+  }
+
+  function syncReceipt(order: Order) {
+    for (const receipt of intents.values()) {
+      const summary = receipt.orders.find((entry) => entry.sellerOrderId === order.id);
+      if (summary) summary.currentStatus = order.status;
+    }
+  }
+
+  function createOrder(offer: Offer, now: Date): Order {
+    const order: Order = {
+      id: uuid(), sessionId: SESSION_ID, status: 'held', paymentStatus: 'none', cancellationRequested: false, cancelReason: null,
+      maker: { ...listings.find((listing) => listing.maker.id === offer.makerId)!.maker }, method: 'pickup', currency: offer.currency,
+      items: offer.lines.map((line, index) => {
+        const listing = listings.find((candidate) => candidate.versionId === line.listingVersionId)!;
+        return {
+          lineId: `${index + 1}`, listingId: line.listingId, listingVersionId: line.listingVersionId, title: line.title, quantity: line.quantity,
+          unitPriceMinor: line.unitPriceMinor, netMinor: line.netMinor, ingredients: listing.ingredients,
+          allergensDeclared: line.allergensDeclared, crossContact: line.crossContact,
+        };
+      }),
+      totals: { netProductMinor: offer.netProductMinor, serviceFeeMinor: offer.serviceFeeMinor, deliveryMinor: 0, taxMinor: 0, totalMinor: offer.totalMinor },
+      deadlines: { bufferEndsAt: new Date(now.getTime() + BUFFER_MS).toISOString(), responseDeadlineAt: null, retryDeadlineAt: null },
+      payment: { attempts: [], refunds: [] }, pickup: null, version: 1, createdAt: now.toISOString(), confirmedAt: null, completedAt: null,
+      nextActions: ['cancel'], serverNow: now.toISOString(),
+    };
+    orders.set(order.id, order);
+    return order;
+  }
+
+  function order(id: string): Reply {
+    const found = orders.get(id);
+    return found ? { status: 200, body: current(found) } : fail(404, 'order_not_found');
+  }
+
+  function listOrders(): Reply {
+    return { status: 200, body: { orders: [...orders.values()].map(current).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)) } };
+  }
+
+  /** Free cancellation before the maker confirms; no money has moved, so nothing is charged or refunded. */
+  function cancel(id: string, expectedVersion: number): Reply {
+    const found = orders.get(id);
+    if (!found) return fail(404, 'order_not_found');
+    const latest = current(found);
+    if (latest.version !== expectedVersion) return fail(409, 'stale_version', { version: latest.version });
+    if (!latest.nextActions.includes('cancel') || !['held', 'maker_pending'].includes(latest.status)) return fail(409, 'invalid_transition');
+    for (const item of latest.items) stock.set(item.listingVersionId, (stock.get(item.listingVersionId) ?? 0) + item.quantity);
+    const canceled: Order = { ...latest, status: 'canceled', cancelReason: 'customer_free_cancel', nextActions: [], version: latest.version + 1 };
+    orders.set(id, canceled);
+    syncReceipt(canceled);
+    return { status: 200, body: canceled };
+  }
 
   function preview(body: PreviewRequest): Reply {
     if (body.marketId !== marketId) return fail(404, 'market_not_found');
@@ -81,9 +147,10 @@ export function createFixtureCheckout(listings: PublicListing[], marketId: strin
       }
       for (const line of offer.lines) stock.set(line.listingVersionId, (stock.get(line.listingVersionId) ?? 0) - line.quantity);
       offers.delete(reference.digest); // an accepted offer is single use
+      const placed = createOrder(offer, now);
       result.orders.push({
-        sellerOrderId: uuid(), makerId: offer.makerId, status: 'held', currentStatus: 'held', totalMinor: offer.totalMinor, chargedMinor: 0,
-        bufferEndsAt: new Date(now.getTime() + BUFFER_MS).toISOString(),
+        sellerOrderId: placed.id, makerId: offer.makerId, status: 'held', currentStatus: 'held', totalMinor: offer.totalMinor, chargedMinor: 0,
+        bufferEndsAt: placed.deadlines.bufferEndsAt,
       });
     }
     intents.set(body.clientIntentId, result);
@@ -112,5 +179,5 @@ export function createFixtureCheckout(listings: PublicListing[], marketId: strin
     return stock.get(versionId) ?? 0;
   }
 
-  return { preview, checkout, intent, recent, list, available };
+  return { preview, checkout, intent, recent, list, available, order, listOrders, cancel };
 }

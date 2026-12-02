@@ -70,6 +70,9 @@ export const fixtureFetch: typeof fetch = async (input, init) => {
     if (pathname === '/v1/checkout-intents') return reply(checkout.list());
     const intentId = /^\/v1\/checkout-intents\/([^/]+)$/.exec(pathname)?.[1];
     if (intentId) return reply(checkout.intent(decodeURIComponent(intentId)));
+    if (pathname === '/v1/orders') return reply(checkout.listOrders());
+    const orderId = /^\/v1\/orders\/([^/]+)$/.exec(pathname)?.[1];
+    if (orderId) return reply(checkout.order(decodeURIComponent(orderId)));
   }
   if (init?.method === 'POST' && typeof init.body === 'string') {
     const body = JSON.parse(init.body);
@@ -78,6 +81,8 @@ export const fixtureFetch: typeof fetch = async (input, init) => {
     }
     if (pathname === '/v1/checkout/preview') return reply(checkout.preview(body));
     if (pathname === '/v1/checkouts') return reply(checkout.checkout(body));
+    const canceling = /^\/v1\/orders\/([^/]+)\/cancel$/.exec(pathname)?.[1];
+    if (canceling) return reply(checkout.cancel(decodeURIComponent(canceling), body.expectedVersion));
   }
   return json({ error: { code: 'internal_error' } }, 404);
 };
