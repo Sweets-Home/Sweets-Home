@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T06:44:00.344Z",
+  "updatedAt": "2026-12-02T06:44:07.374Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -215,7 +215,7 @@
       "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
       "task": "Independent L6 real financial scenarios, owned evidence lifecycle and API/worker integrity review",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
@@ -223,8 +223,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T06:43:59.578Z",
-      "evidence": "KareemW1-F7epoch1partialcab7c8bpositivelysubmitted/closed/extensionqueuednotactive. IndependentfromZainL6source38b4bdaa; PR65heade7b10189/base9f0ce8c5/13paths, bothactualCIalreadygreenpendingindependentfinancialproof. Validate9checks/3x100distinctbuyerrealcapturecommit,12owed+5credit,andfeeslateevents/controltotals usingfrozenF3F4O6F7data notSQLfiction, CLIownership/evidence/retention andclaimedAstatus. Originalsol/xhighinherited/runtimeunavailable, no source/remote/keys/provider/live changes. ExistingTask18auth7337317191/labelkept,3unknownholdsroot+otherQAcounttowardlower7."
+      "observedAt": "2026-12-02T06:44:07.374Z",
+      "evidence": "KareemW1-F7epoch1partialcab7c8bpositivelysubmitted/closed/extensionqueuednotactive. IndependentfromZainL6source38b4bdaa; PR65heade7b10189/base9f0ce8c5/13paths, bothactualCIalreadygreenpendingindependentfinancialproof. Validate9checks/3x100distinctbuyerrealcapturecommit,12owed+5credit,andfeeslateevents/controltotals usingfrozenF3F4O6F7data notSQLfiction, CLIownership/evidence/retention andclaimedAstatus. Originalsol/xhighinherited/runtimeunavailable, no source/remote/keys/provider/live changes. ExistingTask18auth7337317191/labelkept,3unknownholdsroot+otherQAcounttowardlower7. Once-onlyexisting-nativefollowupnext/preflightreadonlyuntilBOUND."
     }
   ],
   "releases": [
