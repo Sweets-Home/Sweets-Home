@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:45:52.416Z",
+  "updatedAt": "2026-12-02T05:50:11.568Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,40 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "maya-f7latefix-mx5p8pzw",
-      "ownerToken": "maya-f7latefix-mx5p8pzw",
-      "ticketId": "F7",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/F7-operations-approvals-remedies",
-      "employeeId": "finance",
-      "task": "F7 normal epoch3 second bounded authority/liveness correction: same-lease final-attempt reopen",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f6",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/011_approvals.sql",
-        "apps/api/src/db/migrations/012_remedies.sql",
-        "apps/api/src/modules/operations/",
-        "packages/domain/src/authority.ts",
-        "packages/domain/src/index.ts",
-        "packages/domain/test/authority.test.ts",
-        "apps/api/test/operations.test.ts",
-        "apps/api/test/approvals.test.ts",
-        "apps/api/test/remedies.test.ts",
-        "apps/api/src/routes.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/src/sandbox/driver.ts",
-        "docs/delivery/handoffs/F7.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:43:37.746Z",
-      "evidence": "OwnMayaepoch2f72d1dd9typedsubmitted/closed; separateOmar/ZainfirstcorrectionFINALpositiveclosed. BothrealPG16CIpass452API3TODO/all20F7PG2units; sole uncoveredmaxAttemptslategrant-expiryRetryLaterstrandingrecord6145365110. Samecanonicalbranch/exactprior13scopes/newhelperwithinops, matchingCX1CX3localcommitteddelegation. Savepointprovisionaleconomics/rollback+revisionwithinvalidlease; no platform/policychange. Secondboundedauthorityfix, stopRCAifunsuccessful/noblindthird. Inheritedsol/xhigh/runtimeunavailable; existingfiniteTask15/15bauth/labelheld;3unknownholds/noexternalkeysrealmoneydataprodsweeppurchases. Once-onlyexisting-nativefollowupnext, waitpositiveBOUNDbeforeengineering. Actualonce-onlyknown-nativefollowupreturnedandpositivelybound;originalsol/xhighinherited/unavailableconfirmation. WaitBOUNDendsnow."
     },
     {
       "id": "kareem-w2arqa-mx5p8pzw",
@@ -5654,6 +5620,50 @@
       "releasedAt": "2026-12-02T05:41:19.108Z",
       "releaseReason": "Independent first F7 correction review completed with sole blocking final-attempt liveness finding and positive surrender",
       "releaseEvidence": "ActualplatformFINAL b592647c/basea014ec25/sourcef72d1dd9/20canonicalblobs, bothPGCI46817393123/46817387311pass452API3TODO/20F7PG2units/auditbuildoverlap. Allinitialfindingsresolvedexceptlast-attemptexpiryRetryLaterdeadjobstrandsapprovedpromise/owedcapacity. Exactmaxattemptsblockedwrite+savepointrepairrequired. Ownpositiveterminalcloseout/no timeout/unknownrelease."
+    },
+    {
+      "id": "maya-f7latefix-mx5p8pzw",
+      "ownerToken": "maya-f7latefix-mx5p8pzw",
+      "ticketId": "F7",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F7-operations-approvals-remedies",
+      "employeeId": "finance",
+      "task": "F7 normal epoch3 second bounded authority/liveness correction: same-lease final-attempt reopen",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f6",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/011_approvals.sql",
+        "apps/api/src/db/migrations/012_remedies.sql",
+        "apps/api/src/modules/operations/",
+        "packages/domain/src/authority.ts",
+        "packages/domain/src/index.ts",
+        "packages/domain/test/authority.test.ts",
+        "apps/api/test/operations.test.ts",
+        "apps/api/test/approvals.test.ts",
+        "apps/api/test/remedies.test.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/sandbox/driver.ts",
+        "docs/delivery/handoffs/F7.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T05:43:37.746Z",
+      "evidence": "OwnMayaepoch2f72d1dd9typedsubmitted/closed; separateOmar/ZainfirstcorrectionFINALpositiveclosed. BothrealPG16CIpass452API3TODO/all20F7PG2units; sole uncoveredmaxAttemptslategrant-expiryRetryLaterstrandingrecord6145365110. Samecanonicalbranch/exactprior13scopes/newhelperwithinops, matchingCX1CX3localcommitteddelegation. Savepointprovisionaleconomics/rollback+revisionwithinvalidlease; no platform/policychange. Secondboundedauthorityfix, stopRCAifunsuccessful/noblindthird. Inheritedsol/xhigh/runtimeunavailable; existingfiniteTask15/15bauth/labelheld;3unknownholds/noexternalkeysrealmoneydataprodsweeppurchases. Once-onlyexisting-nativefollowupnext, waitpositiveBOUNDbeforeengineering. Actualonce-onlyknown-nativefollowupreturnedandpositivelybound;originalsol/xhighinherited/unavailableconfirmation. WaitBOUNDendsnow.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T05:50:11.568Z",
+      "releaseReason": "Second bounded F7 late-expiry source committed and actual owner positively ended engineering",
+      "releaseEvidence": "ActualMayaFINAL 3ffe11dada4b16d7a820f6ba1c4db35023376c9d parentf72d1dd9/treeb762ea0e;3scopeddeltas/20canonicalvs1c930924/clean. SameleaseSAVEPOINTrollback+freshrevision/oldhistory/noeconomicwrites onmaxclaim,2realblockedPIDvariants. Local130tests/TC/diffpass;21PG+2unitsawaitfreshhostedCI. Noblindfurtherrepairifthissecondauthorityfixfails. No root/helper/remote/provider/keys/prod writes.",
+      "submission": {
+        "sessionId": "/root/maya_f6",
+        "sourceCommit": "3ffe11dada4b16d7a820f6ba1c4db35023376c9d",
+        "observedAt": "2026-12-02T05:47:38.000Z",
+        "branch": "cx3/F7-operations-approvals-remedies"
+      }
     }
   ],
   "ticketOwners": {
@@ -5927,7 +5937,7 @@
       "ownerToken": "maya-f7latefix-mx5p8pzw",
       "branch": "cx3/F7-operations-approvals-remedies",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W2-AR": {
       "epoch": 1,
