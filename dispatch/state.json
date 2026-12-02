@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T04:51:09.980Z",
+  "updatedAt": "2026-12-02T05:01:18.645Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -199,26 +199,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T04:45:44.602Z",
       "evidence": "F6PR58independentlyaccepted/expectedheadmerged1c930924;F3F4O6L5/W1twogatesintegrated. PositivepriorMayaepoch4source7157257surrender;distinctticket/token/branchfromactualmain. Currentfounderwholefiniteplanapprovalrecorded;testfakeonly/noexternalkeysproductionpaidusageorsweep. MatchingCTO14CX1CX3localcommitteddelegationexplicitapprovals.test andappend-onlysharedscope. R2-15a-e/R3 binding; freshauthorityafterallwaits/onreplay/error/commit; currentF3allocatoronly; preservecanonicalO4route/L5fence. IndependentOrders+Platform/securityQAandactualPG16CIrequired;inheritedoriginalsol/xhighruntimeconfirmationunavailable. No worker mutationuntiloncefollowupandpositiveBOUND. Deterministicremoteandlocalbranchescreatedfromactual1c930924afterwinningreservation;isolatedf7worktreewithpatchedread-onlyDEP1dependencies/localworkspacealiases. Once-onlynativefollowupnext. Actualonce-onlyfollowupreturnednative/root/maya_f6;sourcepreflightonlyuntilBOUND. Inheritedoriginalsol/xhighnotfreshlyapplied."
-    },
-    {
-      "id": "lina-cto14qa-mx5ndo8i",
-      "ownerToken": "lina-cto14qa-mx5ndo8i",
-      "ticketId": "Q2-CTO14",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/CTO14-delivery-checkpoint",
-      "employeeId": "qa",
-      "task": "Independent exact nine-file delivery checkpoint, approved-scope and source/QA/evidence boundary review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto13_review",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T04:51:09.980Z",
-      "evidence": "PreviousLinaW1F4O6ownreviewaccepted/closed. PR61 exact9674b82e/base1c930924/tree69973144, ninecoordinatorreservedMarkdownpostimages only; separatefromauthorAtlas. Board/queue/history/finiteapproval/futureF7scope needaccuracy/evidencevalidation. Originalsol/xhighinherited; runtimeunavailable. Readonlynoapp/provider/sourcewrites. Threeunknownholds/activeF7preserved. Once-onlyknown-nativefollowupnext;reviewholdsreadonlyuntilBOUND. Actualoncefollowupreturned/knownnativeLina;boundreadonlynow, no sourceactions."
     }
   ],
   "releases": [
@@ -5413,6 +5393,30 @@
       "releasedAt": "2026-12-02T04:39:42.416Z",
       "releaseReason": "Observed final exact-current-pair independent F6 ACCEPT and own clean surrender",
       "releaseEvidence": "Actual separateZain/OmarFINAL ACCEPT c370/basecdda,14canonical7157257postimages/PDFs/DEP1/L5/W1preserved. BothactualPG16CI430API3TODO/22F6PG2pure/5L5/audit0/type-build-overlapgreen. Providerread/validationalloutcomesfreshmarket/globalFINgated; priorauthority/economiccasesheld. No newbusinessgrants/liveeffects; ownreadonlyscopeended, no productAcasepass."
+    },
+    {
+      "id": "lina-cto14qa-mx5ndo8i",
+      "ownerToken": "lina-cto14qa-mx5ndo8i",
+      "ticketId": "Q2-CTO14",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO14-delivery-checkpoint",
+      "employeeId": "qa",
+      "task": "Independent exact nine-file delivery checkpoint, approved-scope and source/QA/evidence boundary review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto13_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T04:51:09.980Z",
+      "evidence": "PreviousLinaW1F4O6ownreviewaccepted/closed. PR61 exact9674b82e/base1c930924/tree69973144, ninecoordinatorreservedMarkdownpostimages only; separatefromauthorAtlas. Board/queue/history/finiteapproval/futureF7scope needaccuracy/evidencevalidation. Originalsol/xhighinherited; runtimeunavailable. Readonlynoapp/provider/sourcewrites. Threeunknownholds/activeF7preserved. Once-onlyknown-nativefollowupnext;reviewholdsreadonlyuntilBOUND. Actualoncefollowupreturned/knownnativeLina;boundreadonlynow, no sourceactions.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T05:01:18.645Z",
+      "releaseReason": "Independent final accepted documentation review completed; own positive clean surrender",
+      "releaseEvidence": "ActualLinaFINALACCEPT exactPR61a6c977975e0e05e635b547e9be76336f8cd9d774/base1c930924/tree43e13eb4;9canonicaldocpostimages/384unchangedbase+PDFs, bothcurrentPG16CI46813176664/46813171718pass430API3TODO/fullgates. Ownreviewerreservedtokenpositivelysurrendered, no liveness inferredfromtimeout. RootcontinuesF7."
     }
   ],
   "ticketOwners": {
