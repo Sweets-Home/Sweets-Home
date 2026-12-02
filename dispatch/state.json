@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T19:53:05.185Z",
+  "updatedAt": "2026-12-02T19:53:40.905Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -188,6 +188,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T18:45:53.838Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to finish M2's named R3/R4 mobile tests listed as a known gap in docs/delivery/handoffs/M2.md, after M2-API PR70 merged at 0490982. Scope is apps/mobile/ and the M2-TESTS handoff only; contracts, API, root manifests/locks, CI and board excluded. No keys, provider calls, payments, merges or production effects."
+    },
+    {
+      "id": "w1f7-founder-mx6jn8dl",
+      "ownerToken": "w1f7-founder-mx6jn8dl",
+      "ticketId": "W1-F7",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W1-F7-complete-contract-gates",
+      "employeeId": "web",
+      "task": "Founder-directed remaining three real API contract gates: F7 recovered history, F6/F7 operations/timeline/money-trail/reconciliation, L6 clock/drain; preserve all prior test bodies",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/test/contracts.test.ts",
+        "packages/contracts/",
+        "docs/delivery/handoffs/W1-F7.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T19:53:40.905Z",
+      "evidence": "Trusted originating founder request to finish all available non-Stripe work. Prior W6 source has cleanly submitted/surrendered with independent QA; no adoption of Atlas coordinator. W1-F7 previous owner positively submitted cab7c8bc and surrendered; exact source unavailable on GitHub (422), old canonical branch remains9f0ce8c5 untouched. Normal epoch2 successor on a distinct branch preserves old source claim and does not recycle unknown execution. F6/F7/L6 integrated on currentmain0490982. Own only existing three TODO promotions and narrowly compatible contract fixes required by actual wire data; no server/helpers/root/mobile/web app edits. Priority P1 shared-client correctness/privacy; root execution settings inherited/unavailable. Independent QA and real PG16 CI required; no A-case/device/Stripe/production claim."
     }
   ],
   "releases": [
@@ -6481,12 +6505,12 @@
       "status": "released"
     },
     "W1-F7": {
-      "epoch": 1,
-      "reservationId": "kareem-w1f7-mx5qe7h2",
-      "ownerToken": "kareem-w1f7-mx5qe7h2",
-      "branch": "cx4/W1-F7-finance-client-contracts",
+      "epoch": 2,
+      "reservationId": "w1f7-founder-mx6jn8dl",
+      "ownerToken": "w1f7-founder-mx6jn8dl",
+      "branch": "cx4/W1-F7-complete-contract-gates",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "M2": {
       "epoch": 1,
