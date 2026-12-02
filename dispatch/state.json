@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:51:31.696Z",
+  "updatedAt": "2026-12-02T03:52:38.991Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -185,6 +185,46 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:45:59.195Z",
       "evidence": "KareemDEP1source5e5a4e28 closed; freshindependentnative sol/xhigh requested forZainL5sourceb3d31290. ExactPR57head696b7b2f28451ee6dd761a595ab29436d88bfdf7/base3f4f1571, all14canonicalpostimages/4delta. SourceauthorZainnotreviewer. Restoreidentity/fence/credentials/service-selection/archive/providereffects/currentF3refundtotals/actualPGCIreview only; no source/key/app-networkdemonstration or othermutations. Actualonce-only/root/kareem_l5_finance_review invocationpositivelyobserved; Mayainheritedsol/xhigh, Kareemfreshsol/xhighapplied, confirmationunavailable."
+    },
+    {
+      "id": "lina-l5e2qa-mx5lbbkh",
+      "ownerToken": "lina-l5e2qa-mx5lbbkh",
+      "ticketId": "Q2-L5-E2",
+      "employeeId": "qa",
+      "task": "Independent exact-current L5 first-correction QA after DEP1 base refresh and required actual PostgreSQL restore",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/L5-first-correction-final",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:52:38.225Z",
+      "evidence": "PriorDEP1LinaACCEPT6144441596/mergeab98 andownscopepositivelyclosed. NewexactPR57head8585cfce97f064153b117af0ce0c37d57142be1d/baseab98. Same14b3d31290sourcepostimages, no selfauthorship. Historicalcorrected696bPGCI404pass5TODO/fullrealrestorepass; currentnewrootdependencybase requires freshcurrentpairordinaryCI/QA. No source or othermutations."
+    },
+    {
+      "id": "omar-f6e2qa-mx5lbbkh",
+      "ownerToken": "omar-f6e2qa-mx5lbbkh",
+      "ticketId": "Q2-F6-E2-ORDERS",
+      "employeeId": "orders",
+      "task": "Independent F6 first-correction Orders/runtime verification of own prior drain and first-import ambiguity rejection",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/F6-first-correction-orders",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:52:38.225Z",
+      "evidence": "Omarprior6144412101rejection andownscopepositivecleanclosed. ExactPR58head9b94e3ac63aeea8d924804df59f11a98d5395342/baseab98, source5bbb7268actualparent761c9a54. Firstrepair13PGscenarios/6intentionalfake-drainfix/newunlinkedcoherent70/91candidate-regression beforefee/adjustmenteffects. RequirecurrentR1/headbase/realPGCI/sourceQA, no source/provider/keys/app-network demonstration or writemutations."
     }
   ],
   "releases": [
