@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:05:16.509Z",
+  "updatedAt": "2026-12-02T05:06:22.425Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -175,16 +175,16 @@
       "ownerToken": "omar-f7qa-mx5nwkzy",
       "repository": "Sweets-Home/Sweets-Home",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_f6_review",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:05:16.509Z",
-      "evidence": "BothpriorF6finalreviewerspositivelyclosed. NewdistinctF7exactsource648ac582/19canonicalpostimages, PR62head4106aee0/basea014ec25actualmain, test-onlyfiniteTask15/15b/R2/R3 authorizationattested/needs-human-signoff. Originalsol/xhighinherited/runtimeunavailable, independentfromMayaauthor. ActualcurrentPG16CIrequired;no source/provider/remoteactions. All3unknownholdsrootretained. Once-onlyknown-nativefollowupnext;readonlywaitforBOUND."
+      "observedAt": "2026-12-02T05:06:22.425Z",
+      "evidence": "BothpriorF6finalreviewerspositivelyclosed. NewdistinctF7exactsource648ac582/19canonicalpostimages, PR62head4106aee0/basea014ec25actualmain, test-onlyfiniteTask15/15b/R2/R3 authorizationattested/needs-human-signoff. Originalsol/xhighinherited/runtimeunavailable, independentfromMayaauthor. ActualcurrentPG16CIrequired;no source/provider/remoteactions. All3unknownholdsrootretained. Once-onlyknown-nativefollowupnext;readonlywaitforBOUND. Actual once-onlynativefollowup returned knownsession;sourceauthorseparatelysubmitted/closed. Positiverunningbind, readonlyQAallowedafterBOUND."
     },
     {
       "id": "zain-f7qa-mx5nwkzy",
@@ -195,16 +195,16 @@
       "ownerToken": "zain-f7qa-mx5nwkzy",
       "repository": "Sweets-Home/Sweets-Home",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_l5",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:05:16.509Z",
-      "evidence": "BothpriorF6finalreviewerspositivelyclosed. NewdistinctF7exactsource648ac582/19canonicalpostimages, PR62head4106aee0/basea014ec25actualmain, test-onlyfiniteTask15/15b/R2/R3 authorizationattested/needs-human-signoff. Originalsol/xhighinherited/runtimeunavailable, independentfromMayaauthor. ActualcurrentPG16CIrequired;no source/provider/remoteactions. All3unknownholdsrootretained. Once-onlyknown-nativefollowupnext;readonlywaitforBOUND."
+      "observedAt": "2026-12-02T05:06:22.425Z",
+      "evidence": "BothpriorF6finalreviewerspositivelyclosed. NewdistinctF7exactsource648ac582/19canonicalpostimages, PR62head4106aee0/basea014ec25actualmain, test-onlyfiniteTask15/15b/R2/R3 authorizationattested/needs-human-signoff. Originalsol/xhighinherited/runtimeunavailable, independentfromMayaauthor. ActualcurrentPG16CIrequired;no source/provider/remoteactions. All3unknownholdsrootretained. Once-onlyknown-nativefollowupnext;readonlywaitforBOUND. Actual once-onlynativefollowup returned knownsession;sourceauthorseparatelysubmitted/closed. Positiverunningbind, readonlyQAallowedafterBOUND."
     }
   ],
   "releases": [
