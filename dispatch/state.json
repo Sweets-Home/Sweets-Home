@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:02:57.712Z",
+  "updatedAt": "2026-12-02T03:11:01.476Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -169,6 +169,94 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:01:41.064Z",
       "evidence": "Trusted originating ChatGPT founder Abdulrahman Ibrahim now says: \"I approve everything. Continue working and whenever you stuck on my approval, just mail me, okay? Go ahead and finish all the tasks that is still need to\". This responds directly to current F4/O6/F5, mobile, dependency and acceptance blockers. New unique current-native coordinator after all prior clean surrenders; never adopts old /root identities. Three original unknown holds retained and effective cap7. Existing included allowance only; synthetic fake/test scope, real payments/sweeping/production remain OFF. F4 a3aab75119aa39531f9afaeb23b10f5143ed729c and O6 b573e96c350ec6de6fcdcc85fb3de79aa21ca04c are prepared/technically accepted unchanged implementations; authentic device/provider evidence remains factual work. Current distinct native /root positively self-bound after unique reservation and deterministic branch creation; inherited execution settings unavailable, not a revived historical /root token."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto13-mx5jhsnc",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:11:00.684Z",
+      "id": "maya-f6-mx5jtsgc",
+      "ownerToken": "maya-f6-mx5jtsgc",
+      "ticketId": "F6",
+      "employeeId": "finance",
+      "task": "P0/P1 F6 maker-cancel refund and scoped current-observation reconciliation, Plan01Task14/R2-14a-g/R3; approved finite test-only plan, independent QA mandatory",
+      "role": "implementer",
+      "branch": "cx3/F6-maker-cancel-reconciliation",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/010_reconciliation.sql",
+        "apps/api/src/modules/reconciliation/",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/payments/fees.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/test/maker-cancel-recon.test.ts",
+        "apps/api/test/reconciliation.test.ts",
+        "docs/delivery/handoffs/F6.md"
+      ],
+      "evidence": "New canonical F6 owner; F4 approved unchanged by trusted originating founder chat attestation7333489102; existing separate technical accept and mainCI399pass. Local base source snapshot0108 plus coordination-only pendingPR56 documentation; remote implementation branch starts actual main0108. Included-only/synthetic/no providerkeys or calls/livepayments/sweepOFF. Read bindingTask14 amendments above obsoleteexamples; realPG16CI/independentcurrentpair review required."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto13-mx5jhsnc",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:11:00.684Z",
+      "id": "zain-l5-mx5jtsgc",
+      "ownerToken": "zain-l5-mx5jtsgc",
+      "ticketId": "L5",
+      "employeeId": "platform",
+      "task": "P0/P1 L5 restore fence and resilience, Plan01Task17/R2-17a-b/R3; authentic zero-outbound proof and queue/control totals",
+      "role": "implementer",
+      "branch": "cx1/L5-resilience-restore-fence",
+      "exclusiveWritePaths": [
+        "apps/api/src/ops/control-totals.ts",
+        "apps/api/src/ops/queue-health.ts",
+        "apps/api/src/ops/fenced-provider.ts",
+        "apps/api/src/worker-deps.ts",
+        "apps/api/src/main-api.ts",
+        "apps/api/src/main-worker.ts",
+        "apps/api/src/config.ts",
+        "apps/api/src/server.ts",
+        "apps/api/src/platform/jobs.ts",
+        "apps/api/scripts/restore-drill.ts",
+        "apps/api/package.json",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/resilience.test.ts",
+        "apps/api/test/platform/resilience.node.ts",
+        "docs/delivery/handoffs/L5.md"
+      ],
+      "evidence": "F4 separate founder approval now recorded7333489102; L5 dependenciesaccepted. Existing CX1Task17/CX3opsroute paired delegation applies; source noF6paths overlap. Both entrypoints sharedRESTORE_FENCE before factory/credentials; outbound counter outsideadapter before imports. LocalPG16absent; actual requiredPGCI cannot be replaced with mocks. Full restore drill may dependonL6seed. Includedonly/no realkeys/provider/spending/sweep."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto13-mx5jhsnc",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:11:00.684Z",
+      "id": "lina-cto13qa-mx5jtsgc",
+      "ownerToken": "lina-cto13qa-mx5jtsgc",
+      "ticketId": "Q2-CTO13",
+      "employeeId": "qa",
+      "task": "Independent exact PR56/currentmain review of trusted founder approvals and exclusive continuation assignments; assess actual scope/known gaps/unchangedholds",
+      "role": "reviewer",
+      "branch": "qa/CTO13-approval-record",
+      "exclusiveWritePaths": [],
+      "evidence": "Independent of Atlas authored5file docsPR56 headb80e227fdfd1e7ca9e4467fcd05a1aac62a9acf7/base0108dd9130f3218797126924a13051a63a752fac. Review current source ordinaryCI and full instructions; nohumanimpersonation/key/provider/device/Acaseclaims. Native readonlyreview; return exactverdict and ownclean surrender. Requestedsol/xhighappliedfreshspawn/runtimeconfirmationunavailable."
     }
   ],
   "releases": [
@@ -4888,6 +4976,22 @@
       "branch": "cx4/W8-C4-cancellation-display",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "F6": {
+      "epoch": 1,
+      "reservationId": "maya-f6-mx5jtsgc",
+      "ownerToken": "maya-f6-mx5jtsgc",
+      "branch": "cx3/F6-maker-cancel-reconciliation",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "L5": {
+      "epoch": 1,
+      "reservationId": "zain-l5-mx5jtsgc",
+      "ownerToken": "zain-l5-mx5jtsgc",
+      "branch": "cx1/L5-resilience-restore-fence",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
