@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:36:28.004Z",
+  "updatedAt": "2026-12-02T05:37:42.693Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,29 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "lina-w2ar-mx5oejqd",
-      "ownerToken": "lina-w2ar-mx5oejqd",
-      "ticketId": "W2-AR",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/W2-AR-transactional-copy-review",
-      "employeeId": "qa",
-      "task": "P1 W2/D13 exact English-Arabic financial/consent/safety copy review pack; no live approval",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/lina_cto13_review",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/arabic-copy-review.md",
-        "docs/delivery/handoffs/W2-AR.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:20:11.326Z",
-      "evidence": "ExistingW2/D13Arabicdraftstillrequiresbilingualreviewbeforeliveuse, independentofF7/M1device/F5providerhold. PriorLinaCTO14ownreviewpositiveclosed. Boundedreportonlyexistingfiniteplanproof, matchingCX4committeddelegation; no app/i18ncopy/status/policy/role/sourcechanges oragentdeviceclaim. ScopeauthorcannotQAownreport. Originalsol/xhighinherited/runtimeunavailable; synthetic/includedonly/noexternalpayments/keys/production/sweep/purchases.3unknownholds+root+F7sourcekept/reviewroomreserved. Remotedeterministicandisolatedlocalw2arbranchcreatedfromactuala014ec25afterwinningreservation. Patchedread-onlydeps/localworkspacealiases, once-nativefollowupnext/waitBOUND. Once-onlyactualknownnativefollowupreturned/root/lina_cto13_review;reportauthornotindependentacceptor, originalsettingsinherited. PositiveBOUNDfollows."
     },
     {
       "id": "omar-f7fixqa-mx5orly4",
@@ -5582,6 +5559,39 @@
         "observedAt": "2026-12-02T05:27:36.000Z",
         "branch": "cx3/F7-operations-approvals-remedies"
       }
+    },
+    {
+      "id": "lina-w2ar-mx5oejqd",
+      "ownerToken": "lina-w2ar-mx5oejqd",
+      "ticketId": "W2-AR",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/W2-AR-transactional-copy-review",
+      "employeeId": "qa",
+      "task": "P1 W2/D13 exact English-Arabic financial/consent/safety copy review pack; no live approval",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/lina_cto13_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/arabic-copy-review.md",
+        "docs/delivery/handoffs/W2-AR.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T05:20:11.326Z",
+      "evidence": "ExistingW2/D13Arabicdraftstillrequiresbilingualreviewbeforeliveuse, independentofF7/M1device/F5providerhold. PriorLinaCTO14ownreviewpositiveclosed. Boundedreportonlyexistingfiniteplanproof, matchingCX4committeddelegation; no app/i18ncopy/status/policy/role/sourcechanges oragentdeviceclaim. ScopeauthorcannotQAownreport. Originalsol/xhighinherited/runtimeunavailable; synthetic/includedonly/noexternalpayments/keys/production/sweep/purchases.3unknownholds+root+F7sourcekept/reviewroomreserved. Remotedeterministicandisolatedlocalw2arbranchcreatedfromactuala014ec25afterwinningreservation. Patchedread-onlydeps/localworkspacealiases, once-nativefollowupnext/waitBOUND. Once-onlyactualknownnativefollowupreturned/root/lina_cto13_review;reportauthornotindependentacceptor, originalsettingsinherited. PositiveBOUNDfollows.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T05:37:42.693Z",
+      "releaseReason": "Actual bounded W2 bilingual report author committed two scoped files and positively ended engineering",
+      "releaseEvidence": "LinaactualFINAL 3f5f96296313384edf3ee13c1d4cfd82ed52af40 parenta014ec25;twoownedreport/handoffonly,255catalogkeysreviewed/33proposedArabicchanges/260shared59webkeys/28blobsaudited.30i18ntests/TC/keyplaceholders/diffpassed. Sourcecopystatusunchangeddraft; independentreportQA/actualbilingualdeviceapprovalpending. No app/policy/role/source changes.",
+      "submission": {
+        "sessionId": "/root/lina_cto13_review",
+        "sourceCommit": "3f5f96296313384edf3ee13c1d4cfd82ed52af40",
+        "observedAt": "2026-12-02T05:37:42.693Z",
+        "branch": "cl1/W2-AR-transactional-copy-review"
+      }
     }
   ],
   "ticketOwners": {
@@ -5863,7 +5873,7 @@
       "ownerToken": "lina-w2ar-mx5oejqd",
       "branch": "cl1/W2-AR-transactional-copy-review",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
