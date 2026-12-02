@@ -134,6 +134,6 @@ Final observed W1-O5F3 result: normal epoch2sourceee58d796/PR54head65549ba8/base
 
 
 
-## CTO14 W1-F4O6 ready contract promotions
+## CTO14 W1-F4O6 ready contract promotions (historical assignment; closed)
 
 With unchangedF4/O6 source independentlyaccepted and namedfounderapproval7333489102/7333490860 recorded, the two existing real-API contract gates are dependency-complete. Atlas assigns canonicalRami P1 W1-F4O6 on cx4/W1-F4O6-recovery-handoff-contracts. Own apps/api/test/contracts.test.ts and docs/delivery/handoffs/W1-F4O6.md; only if actualexistingcontracts require correction, also packages/contracts/src/client.ts, schemas.ts, fixtures.ts and packages/contracts/test/. Promote ONLY the existingF4 retry/bank-action andO6 completedhandoff TODOs using actualownedPG/server/authenticatedtypedclient, retaining everypriorrealbody and otherthreeTODOs byte-for-byte/in-order. Prove retry/verification originalidentity/card/deadline/privacy and actualhandoff sixdigitcode/authorizedmaker/exactlyoneearned1680payable/48h eligibility withprivateboundaries. No fakeSQLearnedstate substitute foractualhandoff, no server/payment/handoff/helper/root/i18n/mobile/webwrites, no permissiongrant/providerkeys/calls. Test-first/API+contracts types/realPG16CI/independentexactpairQA required. Requestedsol/xhigh for financialclientandprivacy; runtimeconfirmationunavailable. This is two existinggates, not wholeW8/browser/native/A-caseacceptance.

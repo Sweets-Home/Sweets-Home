@@ -56,6 +56,6 @@ C2 source01c8523d surrendered and PR #40 is in independent Lina/Zain review at e
 
 
 
-## CTO14 DEP1 dependency remediation delegation
+## CTO14 DEP1 dependency remediation delegation (historical assignment; closed)
 
 Atlas delegates P0 DEP1 to qualified Kareem under CX1/CX5 before launch: exclusively root package.json, package-lock.json, .github/workflows/ci.yml (add a moderate-level dependency-audit gate while retaining every current check), and docs/delivery/handoffs/DEP1.md. The current CTO14 coordinator owns documentation only and does not concurrently own/write these application/config files. Preserve Expo58/React19.3/RN0.88/Jest30 direct versions and application behavior; use compatible patched transitive glob/minimatch resolution with limited documented overrides if upstream ranges require it. Preserve legacy glob7/minimatch3 users unless separately justified. No force/downgrade, audit omission, ignored severity or disabled checks. Required: current audit20moderate baseline, clean install, audit0, mobile22/SDK checks, all relevant workspace tests/type/build and actual PostgreSQLCI; independent current-head/base QA. Requested gpt-6.2-sol/high, runtime-confirmed unavailable. No paid usage, extra services, keys, payments or production changes.

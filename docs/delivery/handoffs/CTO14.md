@@ -11,7 +11,7 @@ DEP1 eliminates the20 moderate registry-audit findings with scoped patched glob/
 - DEP1 both actualPG16CI46804477452/46804468976 passed399API+5TODO/full retained gates/audit0; independent435workspace+21API Node tests, mobile22/SDK checks and Android Hermes export passed.
 - L5 both actualPG16CI46805673647/46805669751 passed404API+5TODO/fullgates; all five real restore/replay cases passed. Two failed initial checks were corrected with the independently reviewed repair; no failure is hidden.
 - W1-F4O6 both actualPG16CI46809735751/46809727957 passed406API+3TODO; ten prior real tests and three unrelated TODOs byte-preserved.
-- F6 both actualPG16CI46810689458/46810685869 passed430API+3TODO/fullgates, including22real reconciliation tests and current authority/error-barrier regressions. Independent Orders and Platform accepted finalheadc370cc94/basecdda6612 before expected-head merge1c930924.
+- F6 both actualPG16CI46810689458/46810685869 passed430API+3TODO/fullgates, including22F6PostgreSQL cases plus two observation-validation checks, with current authority/error-barrier regressions. Independent Orders and Platform accepted finalheadc370cc94/basecdda6612 before expected-head merge1c930924.
 - Actual current-mainCI46811458181 passed. Local PostgreSQL is unavailable; source-level local checks do not pretend otherwise.
 
 ## Contract
