@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T04:27:17.926Z",
+  "updatedAt": "2026-12-02T04:27:26.455Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,6 +165,58 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T04:27:25.732Z",
+      "id": "maya-f6reportauth-mx5mk2as",
+      "ownerToken": "maya-f6reportauth-mx5mk2as",
+      "ticketId": "F6",
+      "employeeId": "finance",
+      "task": "F6 normal epoch4 final bounded provider-report outcome authority correction, second attempt for authority topic",
+      "role": "implementer",
+      "branch": "cx3/F6-maker-cancel-reconciliation",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/010_reconciliation.sql",
+        "apps/api/src/modules/reconciliation/",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/payments/fees.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/test/maker-cancel-recon.test.ts",
+        "apps/api/test/reconciliation.test.ts",
+        "docs/delivery/handoffs/F6.md"
+      ],
+      "evidence": "Epoch3c911/actual425API5TODO resolvedsixbarriers but separateQAfoundreporterrorbeforefreshgrant. BothZain/Omarpositiveclosed. Samecanonicalbranch/exactpriorF6paths. Buffer providerread+validation success/error unlocked; freshmarket/globalFIN gate beforeuseorraise; addmalformed+rejectedpromiseexpired/revokedglobalFINwithscopedFINremaining, authorized422/noevidence. No thirdblindauthorityfixiftwofail; checkpointthen. No source/root/helper/permission/provideraccess expansion."
+    },
+    {
+      "id": "lina-w1f4o6qa-mx5mk2as",
+      "ownerToken": "lina-w1f4o6qa-mx5mk2as",
+      "ticketId": "Q2-W1-F4O6",
+      "employeeId": "qa",
+      "task": "Independent exact two existing retry/handoff API contract promotions, actualPG/wire/privacy/accounting proof and prior test preservation",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/W1-F4O6-contracts",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T04:27:25.732Z",
+      "evidence": "Lina priorL5QApositivelyclosed. AuthorRami sourcea14ff1795 exactactualparent376 submitted/closed. PR60headdc0c06fea38fb67d650099512b1b0d27974cca3b/base376df911/treefb50a58c equalslocalsource.2filesonly/10priorbodies+3futureTODOsbytepreserved, actualtypedclientfakeworldhappy-negativeflows. RequiredcurrentactualPGCI/independentreview, no source/provider/app-networkmutation. Originalsol/xhigh inherited."
     }
   ],
   "releases": [
@@ -5481,12 +5533,12 @@
       "status": "released"
     },
     "F6": {
-      "epoch": 3,
-      "reservationId": "maya-f6auth-mx5lzl8q",
-      "ownerToken": "maya-f6auth-mx5lzl8q",
+      "epoch": 4,
+      "reservationId": "maya-f6reportauth-mx5mk2as",
+      "ownerToken": "maya-f6reportauth-mx5mk2as",
       "branch": "cx3/F6-maker-cancel-reconciliation",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "L5": {
       "epoch": 2,
