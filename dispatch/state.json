@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:12:59.736Z",
+  "updatedAt": "2026-12-02T20:20:55.869Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -213,6 +213,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T20:12:59.736Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to start the Q3 day-12 rehearsal after M2-TESTS PR73 merged (ac3f46a). Q3 dependencies O5, M2, M3 and W4 are integrated; the local PostgreSQL 16/PostGIS sandbox API runs on the founder's PC. Scope is QA evidence documents only (docs/delivery/qa/, docs/qa/, Q3 handoff); no application, contract, API, root, CI or board changes. No keys, provider calls, real payments, merges or production effects."
+    },
+    {
+      "id": "qa-mobile-mx6km8s5",
+      "ownerToken": "qa-mobile-mx6km8s5",
+      "ticketId": "Q2-M2-PERSIST",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/M2-persistence-current-base",
+      "employeeId": "qa",
+      "task": "Independent persistence review on currentmain ac3, preserve partner mobile delivery, and refresh cross-client PR71/72 acceptance after that disjoint base change",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "mobile-persist-mx6k35ij",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T20:20:55.869Z",
+      "evidence": "Previous Q2-W1-F7 native explicitly surrendered and is terminal. Fresh read-only actual followup reuses known reviewer, inheriting originally applied sol/xhigh. Review PR74 finalsourcee1cf/currentmainac3 and exactremote postimages; combined scratch-only tests may project accepted PR71/72 source over the same base to assess affected integration checks. No canonical source/remote writes or new coordinator/merges; all incumbent holds retained. Formal A01/device/Stripe approval stays separate."
     }
   ],
   "releases": [
