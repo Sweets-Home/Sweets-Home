@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:16:02.126Z",
+  "updatedAt": "2026-12-02T05:16:42.211Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -175,7 +175,7 @@
       "employeeId": "finance",
       "task": "F7 normal epoch2 first correction: canonical OPS, signed grant validity, cash capacity and dead-job identity",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [
@@ -197,8 +197,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:16:01.356Z",
-      "evidence": "OwnF7source648ac582typedsubmitted/closed; bothindependentreviewerspositiveFINALclosed. ActualPG16failure440pass3fail3TODO/12of13F7pass. Samecanonicalbranch/prior13scopes; matchingCX1CX3explicitlocaldelegationcommittedbeforelaunch. FixfiveboundedfindingsinrecordedindependentPRreview, firstcorrectiononly/two-strike. Inheritedoriginalsol/xhigh/runtimeunavailable. CurrentfounderfiniteTask15/15bapprovalappliesunchangedrepair/no newpolicy, needs-human-signoff preserved;no externalproviderkeys/realmoneydata/production/sweep/purchases.3unknownholdsretained;no active-scopeoverwrite."
+      "observedAt": "2026-12-02T05:16:42.211Z",
+      "evidence": "OwnF7source648ac582typedsubmitted/closed; bothindependentreviewerspositiveFINALclosed. ActualPG16failure440pass3fail3TODO/12of13F7pass. Samecanonicalbranch/prior13scopes; matchingCX1CX3explicitlocaldelegationcommittedbeforelaunch. FixfiveboundedfindingsinrecordedindependentPRreview, firstcorrectiononly/two-strike. Inheritedoriginalsol/xhigh/runtimeunavailable. CurrentfounderfiniteTask15/15bapprovalappliesunchangedrepair/no newpolicy, needs-human-signoff preserved;no externalproviderkeys/realmoneydata/production/sweep/purchases.3unknownholdsretained;no active-scopeoverwrite. Reservationpostreadmismatchpositivelyreconciledatba4a090a/soleparentf79ace32: exactnewreservedrowandepoch2present,no retryorinvocationoccurred. ExistingcanonicalbranchPR62head4106retained/localsource648clean. Once-onlyactualnativefollowupnext;waitforBOUND."
     }
   ],
   "releases": [
