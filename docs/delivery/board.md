@@ -1,6 +1,22 @@
 # Delivery board
 
-## CTO14 accepted delivery checkpoint — 1 December 2026
+## CTO14 current accepted report and client source wave
+
+Actual current main is `9f0ce8c5fc22ee76d0b4f1a4c8714031476809ff` (tree84e0a77c), adding only the accepted corrected W2-AR report to F7 appcode5e134cab. Report PR63head856abf96/base5e134cab passed separate new-report QA6145652496 and bothactualPG16CI46821514593/46821507595 with453API+3TODO/i18n30/audit0/overlap. Arabic remains draft and this is not D13/live/device approval.
+
+The observed source wave is ZainL6, RamiW8-C5 and qualifiedKareemW1-F7 `kareem-w1f7-mx5qe7h2` on cx4/W1-F7-finance-client-contracts, actually bound91e1fb20 from9f0ce8c5 after report-review closeout. Kareem owns only the explicit Finance client/console/two-contract-gate split; his proposed two-file entry/test extension requires his positive checkpoint and a fresh epoch before editing. The L6 source and payment-copy paths remain exclusive. No new source result is accepted at this frozen checkpoint. Principal count25/34 Integrated; future A-cases/device/provider checks remain separate. Read exact live shared state and native results for subsequent liveness and corrections.
+
+## CTO14 previous F7 integration checkpoint (historical)
+
+Actual accepted main is `5e134cabfd2b2d5344aa14a8bd6be87148aa504f`, tree49643a79. F7 PR62 exactee9c6d71/basea014ec25 passed separate final Orders/Platform review6145545775 and both actualPG16CI46820070911/46820064572:453API+3TODO,21F7PG+2signatureunits, audit/build/types/overlap. The two bounded corrections closed cash capacity, original signing authority, default OPS/explicit Finance access, dead-job identity and final-attempt revision reopening. Named-founder finite Task15/15b authorization7335563766 and label were retained. F7 is Integrated, not a product acceptance case.
+
+The principal ticket count is25/34 Integrated; this is not effort weighting or launch readiness. The current admitted source wave has Zain L6 tokenzain-l6-mx5q1xe9 on cx1/L6-sandbox-scenarios and Rami W8-C5 tokenrami-w8c5-mx5q1xe9 on cx4/W8-C5-payment-evidence-copy, both actually bound from main5e134cab with exclusive paths and inherited originalsol/xhigh/runtime-confirmation unavailable. L6 builds owned sandbox controls/scenarios; W8-C5 fixes confirmed financial-state and literal copy defects. Neither has a submitted source PR or QA acceptance at this checkpoint.
+
+W2-AR report correction source4883e0a1 is PR63head856abf96/base5e134cab, two Markdown postimages only, awaiting fresh independent report QA/CI. Kareem's review is independent of Lina's new report/candidates; he authored the original W2 catalog, so it is not blanket D13 baseline approval. The report keeps Arabic draft and leaves live/rendered/device evidence separate. Its confirmed application defects are delegated to W8-C5; the two plan-prescribed tab/device alternatives remain advisory and unapplied.
+
+The sole Atlas CTO14 coordinator remains active. Exact shared state and positive native observations govern liveness/capacity, preserving all three unknown holds and effectivecap7. Ready future work includes the two F7 API contract promotions and explicit Finance client binding, then L6's final contract gate/full W6. No automatic fake acceptance or waived device/provider gates. Earlier sections below are frozen historical records.
+
+## CTO14 previous accepted checkpoint (historical)
 
 The founder explicitly approves the remaining finite synthetic/test-only plan and asks Atlas to continue through completion, emailing only for a new unresolved decision or manual action. Current approval attestations for F4/O6 are preserved; F6's bounded continuation authorization is recorded at [7334380868](https://github.com/Sweets-Home/Sweets-Home/pull/58#issuecomment-7334380868). This records the trusted instruction, not a claim that the founder personally inspected a future diff. Independent exact-head/current-base QA, current ownership, required CI and existing included-only budget remain mandatory.
 
@@ -176,7 +192,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | L4 Integration (continuous) | — | L0 | `main` green; PRs merged in dependency order; board updated from evidence | Ongoing |
 | R1 Dispatch state and publication validator | CTO4 recovery prerequisite | O1D | Fail-closed epoch/quarantine/owner checks, 30 meaningful tests and independent exact-revision CI/QA; PR #15. Initial recovery is original single-owner F1 only | Integrated |
 | L5 Resilience | P01 T17 + R2-17a/b | O5, F4 | PR57 integrated376df911 after separate QA and actual PG16 restore/entrypoint/replay evidence; source404API+5TODO. L6-seeded founder rehearsal and A11 formal acceptance remain separate | Integrated |
-| L6 Sandbox runtime and scenarios | P01 T18 | O6, F7 | Implement after accepted F7; npm run scenarios must write genuine integrated evidence and owned day-12 controls | Backlog |
+| L6 Sandbox runtime and scenarios | P01 T18 | O6, F7 accepted | CanonicalZain source actually bound zain-l6-mx5q1xe9 from5e134cab; owned clocks/controls/scenarios,100distinctbuyer trials and genuine evidence. Source/CI/independentQA pending | In progress |
 
 ## CX-2 Orders (Codex)
 
@@ -202,7 +218,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3; named human approval now recorded | PR51 source externally integrated; a3aab751/source0f46e143 has separate Kareem6135918468/actualPG16CI380API+6TODO/full gates. Trusted founder approval of unchanged implementation recorded7333489102 during CTO13; F6/L5 source continuation is now eligible | Integrated |
 | F5 Stripe test proof, then adapter | P01 T16 (16a first) | F1; founders' authentic test proof | PR23 wrapper source integrated historically. CTO13 founder authorizes F5 code and finite test-only plan; actual founder-run charge/refund/authentic signed-event evidence and full adapter remain incomplete. No agent handles a key; real payments stay OFF | In progress |
 | F6 Maker-cancel refund, reconciliation | P01 T14 + R2-14a-g | F4 | PR58 integrated1c930924 after independent Orders/Platform QA, finite-plan owner authorization7334380868 and bothPG16CI430API+3TODO/22F6PostgreSQL cases+2observation-validation checks; A-cases separate | Integrated |
-| F7 Operations, approvals, remedies | P01 T15, T15b + R2-15a-e/R3 | F6 accepted | Canonical Maya tokenmaya-f7-mx5n6lv1 actually bound; exclusive Task15/15b source in progress from1c930924. Distinct-person/material-revision authority, shared cash allocator, owed refunds and separate goodwill; realPGCI/independentQA required | In progress |
+| F7 Operations, approvals, remedies | P01 T15, T15b + R2-15a-e/R3 | F6 accepted | PR62 integrated5e134cab after separate Orders/Platform review6145545775, recorded finite authorization7335563766 and both realPG16CI453API+3TODO/21F7PG+2units. Final-attempt same-lease recovery and all initial blockers resolved; product acceptance separate | Integrated |
 
 ## CX-4 Web & client contract (Codex)
 

@@ -1,6 +1,18 @@
 # Merge queue
 
-## CTO14 current frontier — 1 December 2026
+## CTO14 current accepted report and client source wave
+
+W2-AR PR63 accepted/merged9f0ce8c5 after independent new-report QA6145652496 and both exactCI453API3TODO/i18n30/audit0/overlap. It changes two Markdown files only; Arabic remains draft. Actual appcode is acceptedF7/source5e134cab. Do not remerge PR62 or63.
+
+L6 Zain, W8-C5 Rami and W1-F7 qualifiedKareem are freshly admitted/bound source tasks with disjoint paths; their source/actualCI/independentQA remain unfinished. Kareem's two-file extension is prepared only until his positive checkpoint/new epoch. Current exact state/native observations, not this snapshot, govern capacity and source ownership;3unknownholds remain counted.
+
+## CTO14 previous accepted F7 frontier (historical)
+
+F7 PR62 is accepted/integrated5e134cab after separate Orders/Platform6145545775 and exactPG16CI46820070911/46820064572 pass453API+3TODO/21F7PG+2units/fullgates. All first-review and final-attempt blockers are closed; do not merge PR62 again. Its finite-plan named authorization7335563766 remains bounded to test-only behavior.
+
+Next actual source: Zain L6 and Rami W8-C5, freshly admitted/bound from5e134cab, no source result accepted yet. W2-AR PR63 corrected856abf96/base5e134cab awaits separate corrected-report acceptance/currentCI; two docs only, Arabic stays draft and reviewer baseline-author independence limits are explicit. Exact shared state governs current root/worker liveness and all3unknownholds. Later F7 Finance client/two existing contract gates and L6/W6 evidence retain their dependencies.
+
+## CTO14 previous frontier (historical)
 
 Actual main1c930924 has passing mainCI46811458181. DEP1 PR59/ab98bb9e, L5 PR57/376df911, W1-F4O6 PR60/cdda6612 and F6 PR58/1c930924 are independently accepted/integrated, with exact head/base, required actualPG16CI and accepted-tree verification. F6 final review6144853228/authorization7334380868 resolves the repair gate; no source PR above awaits another merge. See board current table and CTO14 handoff for bounded checks and upstream dependency residual.
 
