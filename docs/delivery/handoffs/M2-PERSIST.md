@@ -22,12 +22,13 @@ No API or shared contract change. Uses existing `asyncStorageCheckoutStore`, car
 
 ## Requests to other lanes
 
-- Atlas: integrate after independent exact-head/base QA and full current CI. The exact refreshed main ac3f46ad already includes PR73; preserve its callback fix and all seven R3/R4 tests. A later changed main requires refreshed acceptance. Root-lock integration is explicitly included in this direct founder-started task's reserved scope.
+- Atlas/CX-1: record the explicit scoped root-lock delegation in the affected lane files before merging, or integrate the reviewed mobile dependency as the shared-file owner. The live reservation includes the root lock, but a reservation alone does not satisfy AGENTS rule 3's lane-file condition. This is an integration hold, not a claim of completed delegation.
+- Atlas: integrate after independent exact-head/base QA and full current CI. The exact refreshed main ac3f46ad already includes PR73; preserve its callback fix and all seven R3/R4 tests. A later changed main requires refreshed acceptance.
 - Founder/device QA: verify force-close/reopen while placing on the physical Android build, sign back in as the same persona and confirm the single request. Repeat with storage unavailable, TalkBack and iOS/VoiceOver as available. Unit simulation is not physical-device evidence.
 
 ## Known gaps
 
-No native phone kill/restart, iOS/VoiceOver, new-screen TalkBack, approved Arabic, Stripe or A01–A12 acceptance is claimed. Session restoration remains intentionally in-memory; the same buyer signs in again before loading protected history. Production and real payments remain disabled.
+Shared-lock lane recording is still pending with Atlas/CX-1. No native phone kill/restart, iOS/VoiceOver, new-screen TalkBack, approved Arabic, Stripe or A01–A12 acceptance is claimed. Session restoration remains intentionally in-memory; the same buyer signs in again before loading protected history. Production and real payments remain disabled.
 
 ## Next ticket can start (yes or no, and why)
 
