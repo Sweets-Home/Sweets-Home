@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T14:56:01.017Z",
+  "updatedAt": "2026-12-02T14:56:08.644Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -175,8 +175,8 @@
       "employeeId": "mobile",
       "task": "M2 mobile customer journey (P02 Task 5 plus R3/R4 mobile parts), fixtures first, in the Claude CL-1 lane",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/mobile/",
@@ -184,9 +184,9 @@
       ],
       "requestedModel": "claude-opus-5-5",
       "requestedReasoning": null,
-      "confirmedModel": null,
+      "confirmedModel": "claude-opus-5-5",
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T14:56:01.017Z",
+      "observedAt": "2026-12-02T14:56:08.644Z",
       "evidence": "Founder explicitly instructed Claude (CL-1, Claude desktop app) on 2 December 2026 to continue the next mobile tickets and to reserve M2 through this shared record. Dependencies M1 and W3 are integrated on main ef942df; Android device evidence PR66 and RTL fix PR67 merged. iOS VoiceOver remains open and is not claimed. Scope is apps/mobile/ and the M2 handoff only; packages/contracts, root manifests/locks, CI, board and other lanes are excluded. No keys, provider calls, payments, merges or production effects."
     }
   ],
