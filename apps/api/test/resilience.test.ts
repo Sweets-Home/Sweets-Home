@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runRestoreDrill } from '../scripts/restore-drill';
 import { withTx } from '../src/db/pool';
 import { jobHandlers } from '../src/jobs/registry';
+import { ACCOUNTS } from '../src/modules/ledger/journals';
 import { requestRefund } from '../src/modules/payments/refunds';
 import { controlTotals, diffTotals } from '../src/ops/control-totals';
 import { FencedPaymentProvider } from '../src/ops/fenced-provider';
@@ -64,9 +65,13 @@ describe('resilience with owned PostgreSQL', () => {
     expect(event).toMatchObject({ outcome: 'confirmed', processed_at: expect.any(Date) });
     expect((await sandbox.deps.pool.query('SELECT status, attempts FROM jobs WHERE id = $1', [leased.id])).rows)
       .toEqual([{ status: 'done', attempts: 2 }]);
+    expect((await sandbox.deps.pool.query(`
+      SELECT kind FROM journals WHERE seller_order_id = $1 ORDER BY kind`, [orderId])).rows)
+      .toEqual([{ kind: 'capture' }, { kind: 'processing_fee' }]);
     expect(await controlTotals(sandbox.deps.pool)).toMatchObject({
       succeededCaptures: { count: 1, sumMinor: 2120 }, payablesByStatus: { pending: 1680 },
-      journalCount: 1, unprocessedProviderEvents: 0,
+      ledgerByAccount: { [ACCOUNTS.processingExpense + ':USD']: 91 },
+      journalCount: 2, unprocessedProviderEvents: 0,
     });
   });
 

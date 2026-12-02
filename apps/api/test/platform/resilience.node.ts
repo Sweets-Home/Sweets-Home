@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { selectPostgisContainer } from '../../scripts/restore-drill';
 import { loadConfig } from '../../src/config';
 import type { PaymentProvider } from '../../src/modules/payments/provider';
 import { diffTotals, type ControlTotals } from '../../src/ops/control-totals';
@@ -117,4 +118,19 @@ test('fenced dependency construction does not import the provider factory or ada
   `;
   const result = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', program], { encoding: 'utf8', timeout: 10000 });
   assert.equal(result.status, 0, result.stderr || result.error?.message);
+});
+
+test('restore fallback requires one running PostGIS 16 container mapped to the source loopback port', () => {
+  const service = { id: 'a'.repeat(64), image: 'postgis/postgis:16-3.4', running: true,
+    ports: { '5432/tcp': [{ HostIp: '0.0.0.0', HostPort: '5432' }] } };
+  const otherPort = { ...service, id: 'b'.repeat(64), ports: { '5432/tcp': [{ HostIp: '127.0.0.1', HostPort: '5433' }] } };
+  const remoteOnly = { ...service, id: 'c'.repeat(64), ports: { '5432/tcp': [{ HostIp: '192.0.2.1', HostPort: '5432' }] } };
+  const stopped = { ...service, running: false };
+  const wrongImage = { ...service, image: 'postgis/postgis:17-3.4' };
+  assert.equal(selectPostgisContainer([otherPort, remoteOnly, stopped, wrongImage, service], '5432'), service.id);
+  assert.equal(selectPostgisContainer([service, otherPort], '5433'), otherPort.id);
+  assert.throws(() => selectPostgisContainer([remoteOnly, stopped, wrongImage, { ...service, id: 'short' }], '5432'),
+    /one running PostGIS 16 service/);
+  assert.throws(() => selectPostgisContainer([service, { ...service, id: 'd'.repeat(64) }], '5432'),
+    /one running PostGIS 16 service/);
 });

@@ -1,7 +1,7 @@
-import { execFile, fork } from 'node:child_process';
+import { execFile, fork, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { subscribe } from 'node:diagnostics_channel';
-import { constants } from 'node:fs';
+import { constants, createReadStream, createWriteStream } from 'node:fs';
 import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import http2 from 'node:http2';
@@ -10,6 +10,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual, promisify } from 'node:util';
@@ -74,35 +75,96 @@ function installChildProbe() {
 const runTool = promisify(execFile);
 
 type ClientTool = 'pg_dump' | 'pg_restore';
+type ClientTools = { transport: 'host-pg16'; pg_dump: string; pg_restore: string } |
+  { transport: 'existing-postgis-pg16'; container: string };
 
-async function postgresClient(tool: ClientTool): Promise<string> {
-  const packaged = `/usr/lib/postgresql/16/bin/${tool}`;
-  const command = await access(packaged, constants.X_OK).then(() => packaged, () => tool);
-  const version = await runTool(command, ['--version'], { timeout: 5_000 }).catch(() => undefined);
-  if (!version || !/\(PostgreSQL\) 16(?:\.|\s|$)/.test(version.stdout)) {
-    throw new Error(`restore drill requires the PostgreSQL 16 ${tool} client`);
-  }
-  return command;
+const postgisImage = 'postgis/postgis:16-3.4';
+const dockerHost = ['--host=unix:///var/run/docker.sock'];
+const isFullContainerId = (id: string) => /^[a-f0-9]{64}$/.test(id);
+const isPg16 = (output: string) => /\(PostgreSQL\) 16(?:\.|\s|$)/.test(output);
+
+interface PostgisContainer {
+  id: string;
+  image: string;
+  running: boolean;
+  ports: Record<string, { HostIp: string; HostPort: string }[] | null> | null;
 }
 
-async function postgresTool(command: string, url: URL, args: string[]) {
+export function selectPostgisContainer(containers: PostgisContainer[], sourcePort: string): string {
+  const candidates = containers.filter(container => isFullContainerId(container.id) && container.running === true &&
+    container.image === postgisImage && container.ports?.['5432/tcp']?.some(
+      ({ HostIp, HostPort }) => HostPort === sourcePort && ['127.0.0.1', '0.0.0.0'].includes(HostIp),
+    ));
+  if (candidates.length !== 1) throw new Error('restore drill requires one running PostGIS 16 service mapped to the source port');
+  return candidates[0].id;
+}
+
+async function localPostgresClient(tool: ClientTool): Promise<string | undefined> {
+  const packaged = `/usr/lib/postgresql/16/bin/${tool}`;
+  const command = await access(packaged, constants.X_OK).then(() => packaged, () => tool);
+  const result = await runTool(command, ['--version'], { timeout: 5_000 }).catch(() => undefined);
+  if (result && isPg16(result.stdout)) return command;
+}
+
+async function dockerInfo(args: string[]): Promise<string> {
   try {
-    await runTool(command, ['--no-password', ...args], {
-      env: {
-        PATH: process.env.PATH,
-        PGHOST: url.hostname,
-        PGPORT: url.port || '5432',
-        PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
-        PGUSER: decodeURIComponent(url.username),
-        PGPASSWORD: decodeURIComponent(url.password),
-        PGSSLMODE: 'disable',
-        PGCONNECT_TIMEOUT: '5',
-      },
-      timeout: 30_000,
+    const { stdout } = await runTool('docker', [...dockerHost, ...args], {
+      env: { PATH: process.env.PATH }, timeout: 5_000,
     });
-  } catch (error) {
-    const reason = (error as NodeJS.ErrnoException).code;
-    throw new Error(`${command} failed (${reason ?? 'interrupted'}); restore drill requires local PostgreSQL 16 client tools`);
+    return stdout.trim();
+  } catch {
+    throw new Error('restore drill could not inspect or verify the existing local PostGIS service');
+  }
+}
+
+async function postgresClients(sourceUrl: URL, allowContainer: boolean): Promise<ClientTools> {
+  const [dump, restore] = await Promise.all([localPostgresClient('pg_dump'), localPostgresClient('pg_restore')]);
+  if (dump && restore) return { transport: 'host-pg16', pg_dump: dump, pg_restore: restore };
+  if (!allowContainer) throw new Error('restore drill requires PostgreSQL 16 pg_dump and pg_restore clients');
+
+  const running = await dockerInfo(['ps', '--filter', `ancestor=${postgisImage}`, '--no-trunc', '--format', '{{.ID}}']);
+  const ids = running ? running.split('\n') : [];
+  if (ids.length === 0 || !ids.every(isFullContainerId)) throw new Error('restore drill found no identifiable existing PostGIS 16 service');
+  const inspectFormat = '{"id":{{json .Id}},"image":{{json .Config.Image}},"running":{{json .State.Running}},"ports":{{json .NetworkSettings.Ports}}}';
+  const inspected = await dockerInfo(['inspect', '--type=container', '--format', inspectFormat, ...ids]);
+  const container = selectPostgisContainer(inspected.split('\n').map(line => JSON.parse(line) as PostgisContainer), sourceUrl.port || '5432');
+  const versions = await Promise.all(['pg_dump', 'pg_restore'].map(tool => dockerInfo(['exec', container, tool, '--version'])));
+  if (!versions.every(isPg16)) throw new Error('restore drill service requires PostgreSQL 16 pg_dump and pg_restore clients');
+  return { transport: 'existing-postgis-pg16', container };
+}
+
+async function postgresTool(clients: ClientTools, tool: ClientTool, url: URL, args: string[], archive: string) {
+  const inContainer = clients.transport === 'existing-postgis-pg16';
+  const pgEnv = {
+    PGHOST: '127.0.0.1',
+    PGPORT: inContainer ? '5432' : (url.port || '5432'),
+    PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
+    PGUSER: decodeURIComponent(url.username),
+    PGPASSWORD: decodeURIComponent(url.password),
+    PGSSLMODE: 'disable',
+    PGCONNECT_TIMEOUT: '5',
+  };
+  // docker exec forwards the values from its environment; command arguments contain only variable names.
+  const prefix = inContainer
+    ? [...dockerHost, 'exec', '-i', ...Object.keys(pgEnv).flatMap(key => ['--env', key]), clients.container, tool]
+    : [];
+  const dump = tool === 'pg_dump';
+  const child = spawn(inContainer ? 'docker' : clients[tool], [...prefix, '--no-password', ...args], {
+    env: { PATH: process.env.PATH, ...pgEnv },
+    stdio: [dump ? 'ignore' : 'pipe', dump ? 'pipe' : 'ignore', 'ignore'],
+    timeout: 30_000,
+    killSignal: 'SIGKILL',
+  });
+  const exit = new Promise<boolean>(resolveExit => {
+    child.once('error', () => resolveExit(false));
+    child.once('close', code => resolveExit(code === 0));
+  });
+  const transfer = dump
+    ? pipeline(child.stdout!, createWriteStream(archive, { flags: 'wx', mode: 0o600 }))
+    : pipeline(createReadStream(archive), child.stdin!);
+  const [exited, transferred] = await Promise.allSettled([exit, transfer]);
+  if (exited.status !== 'fulfilled' || !exited.value || transferred.status !== 'fulfilled') {
+    throw new Error(`${tool} failed during the ${clients.transport} archive transfer`);
   }
 }
 
@@ -203,6 +265,7 @@ interface RestoreEvidence {
   build: string;
   startedAt: string;
   elapsedMs: number;
+  archiveTransport: ClientTools['transport'];
   differences: string[];
   totals: ControlTotals;
   pendingProviderJobs: Partial<Record<PendingKind, number>>;
@@ -224,7 +287,12 @@ export async function runRestoreDrill(config: Config): Promise<RestoreEvidence> 
   const { createPool } = await import('../src/db/pool');
   const { controlTotals, diffTotals } = await import('../src/ops/control-totals');
   const { enqueueJob } = await import('../src/platform/jobs');
-  const [pgDump, pgRestore] = await Promise.all([postgresClient('pg_dump'), postgresClient('pg_restore')]);
+  const { assertRunIdentity, ownRun, RUN_DB_PATTERN } = await import('../src/ops/truncate');
+  const ownedTest = RUN_DB_PATTERN.test(sourceUrl.pathname.slice(1));
+  const hostedCi = config.APP_ENV === 'test' && ownedTest && process.env.GITHUB_ACTIONS === 'true'
+    && process.env.RUNNER_ENVIRONMENT === 'github-hosted' && /^[0-9]+$/.test(process.env.GITHUB_RUN_ID ?? '');
+  const allowContainer = hostedCi || process.env.RESTORE_DRILL_USE_DOCKER === '1';
+  const clients = await postgresClients(sourceUrl, allowContainer);
 
   const name = 'sah_restore_' + randomBytes(12).toString('hex');
   const owner = 'sah-restore:' + randomBytes(16).toString('hex');
@@ -250,13 +318,14 @@ export async function runRestoreDrill(config: Config): Promise<RestoreEvidence> 
       const { rows: [version] } = await sourceSession.query<{ server_version_num: string }>('SHOW server_version_num');
       if (!/^16[0-9]{4}$/.test(version.server_version_num)) throw new Error('restore drill requires PostgreSQL 16');
       await sourceSession.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      if (clients.transport === 'existing-postgis-pg16' && ownedTest) await assertRunIdentity(sourceSession, ownRun());
       const { rows: [people] } = await sourceSession.query<{ seeded: boolean; synthetic: boolean }>(`
         SELECT count(*) > 0 AS seeded, bool_and(email LIKE '%@example.test') AS synthetic FROM persons`);
       if (!people.seeded || !people.synthetic) throw new Error('restore drill requires the synthetic seed and synthetic persons');
       const { rows: [snapshot] } = await sourceSession.query<{ id: string }>('SELECT pg_export_snapshot() AS id');
       totals = await controlTotals(sourceSession);
-      await postgresTool(pgDump, sourceUrl, ['--format=custom', '--snapshot=' + snapshot.id,
-        '--exclude-table=public.test_run_identity', '--file=' + archive]);
+      await postgresTool(clients, 'pg_dump', sourceUrl, ['--format=custom', '--snapshot=' + snapshot.id,
+        '--exclude-table=public.test_run_identity'], archive);
     } finally {
       try { await sourceSession.query('ROLLBACK'); }
       finally { sourceSession.release(); }
@@ -268,12 +337,12 @@ export async function runRestoreDrill(config: Config): Promise<RestoreEvidence> 
     const created = await identity();
     if (created?.marker !== owner) throw new Error('restore database ownership proof failed');
     ownedOid = created.oid;
-    await postgresTool(pgRestore, restoredUrl, ['--dbname=' + name, '--no-owner', '--no-privileges', '--single-transaction',
-      '--exit-on-error', archive]);
+    await postgresTool(clients, 'pg_restore', restoredUrl, ['--dbname=' + name, '--no-owner', '--no-privileges', '--single-transaction',
+      '--exit-on-error'], archive);
 
     const differences = diffTotals(totals, await controlTotals(restored));
     const evidence: RestoreEvidence = { drill: 'restore', build: config.BUILD_ID, startedAt: startedAt.toISOString(),
-      elapsedMs: 0, differences, totals, pendingProviderJobs: {}, syntheticJobs: [], externalJobsChanged: false,
+      elapsedMs: 0, archiveTransport: clients.transport, differences, totals, pendingProviderJobs: {}, syntheticJobs: [], externalJobsChanged: false,
       api: null, worker: null, cleanStop: false, pass: false };
     if (differences.length === 0) {
       const now = new Date();
