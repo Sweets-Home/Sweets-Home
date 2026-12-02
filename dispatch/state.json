@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:43:41.889Z",
+  "updatedAt": "2026-12-02T03:44:57.411Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,26 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "omar-f6qa-mx5kt63l",
-      "ownerToken": "omar-f6qa-mx5kt63l",
-      "ticketId": "Q2-F6-ORDERS",
-      "employeeId": "orders",
-      "task": "Independent current F6 Orders/runtime review, actual PostgreSQL seven new-test failures and money/stock/refund/reconciliation invariants",
-      "role": "reviewer",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/F6-orders-first-source",
-      "status": "running",
-      "sessionId": "/root/omar_f6_review",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T03:38:31.329Z",
-      "evidence": "Independent Omar notF6author. ExactPR58head8a9a91b75575b23376154aaab54b5b7b107cff7f/base3f4f1571, source761c9a54/parentde2. ActualbranchCI46803016125/job143193970234 406pass/7fail/5TODO; failureclustersfenceddrains suppressduefake-refunddispatch so noactualrefund/providerbalance imported. Review source/ordinaryCI only, no source/app-network/providerkeys/mutations. Separate review and owncleansurrender required. Actual once-only native/root/omar_f6_review launch/followup positivelyobserved; Zainoriginalsol/xhigh inherited, Omarfreshsol/xhigh applied, runtimeconfirmationunavailable."
     },
     {
       "id": "lina-dep1qa-mx5kyqed",
@@ -4972,6 +4952,30 @@
         "observedAt": "2026-12-02T03:43:41.889Z",
         "branch": "cx1/L5-resilience-restore-fence"
       }
+    },
+    {
+      "id": "omar-f6qa-mx5kt63l",
+      "ownerToken": "omar-f6qa-mx5kt63l",
+      "ticketId": "Q2-F6-ORDERS",
+      "employeeId": "orders",
+      "task": "Independent current F6 Orders/runtime review, actual PostgreSQL seven new-test failures and money/stock/refund/reconciliation invariants",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/F6-orders-first-source",
+      "status": "released",
+      "sessionId": "/root/omar_f6_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:38:31.329Z",
+      "evidence": "Independent Omar notF6author. ExactPR58head8a9a91b75575b23376154aaab54b5b7b107cff7f/base3f4f1571, source761c9a54/parentde2. ActualbranchCI46803016125/job143193970234 406pass/7fail/5TODO; failureclustersfenceddrains suppressduefake-refunddispatch so noactualrefund/providerbalance imported. Review source/ordinaryCI only, no source/app-network/providerkeys/mutations. Separate review and owncleansurrender required. Actual once-only native/root/omar_f6_review launch/followup positivelyobserved; Zainoriginalsol/xhigh inherited, Omarfreshsol/xhigh applied, runtimeconfirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T03:44:57.411Z",
+      "releaseReason": "Observed independent F6 Orders/runtime CHANGES REQUIRED verdict and explicit own clean surrender",
+      "releaseEvidence": "ActualOmarFINAL exactPR58head8a9a91b7/base3f4f1571 and14postimages/PDFretentionverified. BothactualPGjobs143193970234/143194002022 fail7newcases,406pass5TODO. Sixfencedfake-drains suppressrequiredrefund/events; separatefirstimportambiguitypinsarbitrarybalanceID and canpostwrongfee beforeconflict. Requireunambiguouslink-before-feepost andregressionwithunreportedfee/twocoherentdifferentlypricedIDs; preserveknownlink. Reviewerreadonly/scopeended, noQAacceptance."
     }
   ],
   "ticketOwners": {
