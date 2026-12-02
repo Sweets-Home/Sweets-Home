@@ -1,9 +1,13 @@
 import { channel } from 'node:diagnostics_channel';
 import { loadConfig } from './config';
 import { buildServer } from './server';
+import { fakeSandboxEnabled, sandboxClock } from './sandbox/offset-clock';
 import { createWorkerDeps, runJobWorker } from './worker-deps';
 
-const deps = await createWorkerDeps(loadConfig());
+const config = loadConfig();
+const embeddedDemo = fakeSandboxEnabled(config) && process.env.RUN_WORKER_IN_PROCESS !== 'false';
+const embeddedWorker = config.RESTORE_FENCE === '1' || embeddedDemo;
+const deps = await createWorkerDeps(config, sandboxClock(config, embeddedDemo));
 const app = await buildServer(deps).catch(async (error: unknown) => {
   await deps.pool.end();
   throw error;
@@ -27,12 +31,11 @@ process.once('SIGINT', stop);
 process.once('SIGTERM', stop);
 
 try {
-  const address = await app.listen({ port: Number(process.env.PORT ?? 3000), host: process.env.HOST ?? '0.0.0.0' });
-  // Exercise the same worker path in both restored entrypoints. Normal runs retain the dedicated-worker setup.
-  if (deps.config.RESTORE_FENCE === '1') {
-    channel('sah.restore.http_listening').publish(address);
+  const address = await app.listen({ port: Number(process.env.PORT ?? 3000), host: process.env.HOST ?? (embeddedDemo ? '127.0.0.1' : '0.0.0.0') });
+  if (config.RESTORE_FENCE === '1') channel('sah.restore.http_listening').publish(address);
+  if (embeddedWorker) {
     worker = runJobWorker(deps, controller.signal).catch((error: unknown) => {
-      console.error('embedded restore worker failed', error);
+      console.error('embedded worker failed', error);
       process.exitCode = 1;
       stop();
     });
