@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:12:56.821Z",
+  "updatedAt": "2026-12-02T03:23:00.515Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,26 +237,6 @@
         "docs/delivery/handoffs/L5.md"
       ],
       "evidence": "F4 separate founder approval now recorded7333489102; L5 dependenciesaccepted. Existing CX1Task17/CX3opsroute paired delegation applies; source noF6paths overlap. Both entrypoints sharedRESTORE_FENCE before factory/credentials; outbound counter outsideadapter before imports. LocalPG16absent; actual requiredPGCI cannot be replaced with mocks. Full restore drill may dependonL6seed. Includedonly/no realkeys/provider/spending/sweep. Positive actual collaboration.spawn_agent result /root/zain_l5 observed in current foreground; requestedsol/xhigh explicitlyapplied freshspawn, runtimeconfirmationunavailable."
-    },
-    {
-      "repository": "Sweets-Home/Sweets-Home",
-      "status": "running",
-      "sessionId": "/root/lina_cto13_review",
-      "parentReservationId": "atlas-cto13-mx5jhsnc",
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T03:11:00.684Z",
-      "id": "lina-cto13qa-mx5jtsgc",
-      "ownerToken": "lina-cto13qa-mx5jtsgc",
-      "ticketId": "Q2-CTO13",
-      "employeeId": "qa",
-      "task": "Independent exact PR56/currentmain review of trusted founder approvals and exclusive continuation assignments; assess actual scope/known gaps/unchangedholds",
-      "role": "reviewer",
-      "branch": "qa/CTO13-approval-record",
-      "exclusiveWritePaths": [],
-      "evidence": "Independent of Atlas authored5file docsPR56 headb80e227fdfd1e7ca9e4467fcd05a1aac62a9acf7/base0108dd9130f3218797126924a13051a63a752fac. Review current source ordinaryCI and full instructions; nohumanimpersonation/key/provider/device/Acaseclaims. Native readonlyreview; return exactverdict and ownclean surrender. Requestedsol/xhighappliedfreshspawn/runtimeconfirmationunavailable. Positive actual collaboration.spawn_agent result /root/lina_cto13_review observed in current foreground; requestedsol/xhigh explicitlyapplied freshspawn, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
@@ -4742,6 +4722,30 @@
       "releasedAt": "2026-12-01T19:00:31.285Z",
       "releaseReason": "Explicit OWN clean surrender after verified fully blocked finite-work checkpoint and continuation pause; no further engineering authority under this token.",
       "releaseEvidence": "Exact main0108dd9130f3218797126924a13051a63a752fac retained. Fresh board/CTO12/queue/lanes, integrated validator ef3766e01a40108b9658e6b142a53ac5beab6266 and current state pass; zero open PRs. PR54 accepted/merged19a2c0b7; PR55 integrated0108 and postmain46706564416 SUCCESS as recorded. F4PR51 named-human financial approval and O6PR50 pending-earned/48h approval remain absent; existing reminders1a23289b86ac0d8b and1a23296ce7654e70 unchanged/no resend. F5 authentic founder proof/fulladapter/approval and M1 actual device/screen-reader evidence missing; F6/L5/F7/L6/fullW6/M2/M3/W7/M4/Q3 and wholeW8/A01-A12 gates remain. Three original unknown holds preserved, no takeover/capacity release/child launches/source changes/PRs/provider access/spending. Administrative workflow query total0. Fully blocked hourly continuation Automation_ed73955450888191b7590a955ce7638f disabled and positively reread; exact saved hourly schedule unchanged, event subscriptions untouched. Resume requires actual gate resolution, fresh preflight and a distinct normal coordinator."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released",
+      "sessionId": "/root/lina_cto13_review",
+      "parentReservationId": "atlas-cto13-mx5jhsnc",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:11:00.684Z",
+      "id": "lina-cto13qa-mx5jtsgc",
+      "ownerToken": "lina-cto13qa-mx5jtsgc",
+      "ticketId": "Q2-CTO13",
+      "employeeId": "qa",
+      "task": "Independent exact PR56/currentmain review of trusted founder approvals and exclusive continuation assignments; assess actual scope/known gaps/unchangedholds",
+      "role": "reviewer",
+      "branch": "qa/CTO13-approval-record",
+      "exclusiveWritePaths": [],
+      "evidence": "Independent of Atlas authored5file docsPR56 headb80e227fdfd1e7ca9e4467fcd05a1aac62a9acf7/base0108dd9130f3218797126924a13051a63a752fac. Review current source ordinaryCI and full instructions; nohumanimpersonation/key/provider/device/Acaseclaims. Native readonlyreview; return exactverdict and ownclean surrender. Requestedsol/xhighappliedfreshspawn/runtimeconfirmationunavailable. Positive actual collaboration.spawn_agent result /root/lina_cto13_review observed in current foreground; requestedsol/xhigh explicitlyapplied freshspawn, runtimeconfirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T03:23:00.515Z",
+      "releaseReason": "Observed actual independent reviewer final ACCEPT and explicit own clean surrender.",
+      "releaseEvidence": "Actual /root/lina_cto13_review FINAL: ACCEPT PR56 exactbc6a4d08590f67bdc0c901fe3581d1e04ed2b2a2/base0108dd9130f3218797126924a13051a63a752fac;7exactblobs/scopes/approvalattestations/currentstate validated. Bootstrap15/dispatch40 and actualPG16.4CI46801337565/46801332007 success399API5TODO/fullgates. Independent sourceverdict, nohuman/provider/device/Acaseclaim. Ownreadonlyscope explicitlyended; onlythisslotreleased."
     }
   ],
   "ticketOwners": {
