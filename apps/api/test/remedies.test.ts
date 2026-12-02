@@ -28,7 +28,8 @@ describe('owed and discretionary remedies', () => {
     expect((await api(sb, P.makerA, 'POST', `/v1/orders/${id}/handoffs/code`, { code })).status).toBe(200);
     const view = await getOrderAs(sb, P.buyer1, id);
     const lineId = view.body.items.find((line: { title: string }) => line.title === 'Brownie tray').lineId as string;
-    return { id, lineId };
+    const otherLineId = view.body.items.find((line: { lineId: string }) => line.lineId !== lineId).lineId as string;
+    return { id, lineId, otherLineId };
   }
 
   beforeEach(async () => {
@@ -103,6 +104,28 @@ describe('owed and discretionary remedies', () => {
       try { await rows('DROP TRIGGER IF EXISTS test_f7_hold_manual_reservation ON refund_reservations'); }
       finally { await rows('DROP FUNCTION IF EXISTS test_f7_hold_manual_reservation()'); }
     }
+  });
+
+  it('checks remaining cash again at final approval after an owed refund creates a new revision', async () => {
+    const { id, lineId, otherLineId } = await completed();
+    const proposal = await api(sb, P.founderB, 'POST', '/v1/ops/approvals/manual-refunds',
+      { orderId: id, amountMinor: 3000, reason: 'Whole order damage' });
+    expect(proposal.status).toBe(201);
+    expect((await missing(id, lineId)).status).toBe(200);
+    const decide = (termsHash: string) => api(sb, P.founderB, 'POST', `/v1/ops/approvals/${proposal.body.requestId}/decisions`,
+      { termsHash, decision: 'approve' });
+    const old = await decide(proposal.body.termsHash);
+    expect(old).toMatchObject({ status: 409, body: { error: { code: 'terms_changed', aggregateMinor: 5120 } } });
+    expect(await decide(old.body.error.termsHash)).toMatchObject({ status: 409,
+      body: { error: { code: 'exceeds_refundable', refundableMinor: 1908 } } });
+    expect(await rows('SELECT status FROM approval_requests WHERE id = $1', [proposal.body.requestId])).toEqual([{ status: 'pending' }]);
+    expect(await rows('SELECT id FROM approval_decisions')).toEqual([]);
+    expect(await rows("SELECT id FROM jobs WHERE kind = 'approval.execute'")).toEqual([]);
+    expect((await missing(id, otherLineId)).status).toBe(200);
+    await drain(sb);
+    expect(await rows('SELECT amount_minor, reason FROM refund_reservations ORDER BY amount_minor'))
+      .toEqual([{ amount_minor: 1908, reason: 'missing_item' }, { amount_minor: 2120, reason: 'missing_item' }]);
+    expect(await rows("SELECT id FROM journals WHERE kind = 'platform_funded_remedy'")).toEqual([]);
   });
 
   it('adds the owed refund to goodwill authority and books a credit without a second cash refund', async () => {

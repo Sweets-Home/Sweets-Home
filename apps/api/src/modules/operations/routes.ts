@@ -10,7 +10,7 @@ import { isAdmissionBusy, setAdmissionTimeouts, withAdmissionTransaction } from 
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { getOrder, lockOrder } from '../orders/repo';
 import { uuid } from '../orders/validation';
-import { approvalScope, decideApproval, proposalRoles, proposeApproval, requireApprovalScope, signedRole } from './approvals';
+import { approvalScope, decideApproval, proposalRoles, proposeApproval, requireApprovalScope, verifyDecisionReceipt } from './approvals';
 import { requireCurrentCheckoutOps, resolveCheckoutAttention } from './checkout-recovery';
 import { reviewPaymentOperations } from './inbox';
 import { jobAdminRoles, requeueDeadJob } from './jobs-admin';
@@ -18,7 +18,7 @@ import { confirmMissingItem } from './remedies';
 import { staffCommand } from './scoped-command';
 import { orderTimeline, timelineRoles } from './timeline';
 
-const marketQuery = z.strictObject({ marketId: uuid });
+const marketQuery = z.strictObject({ marketId: uuid, view: z.literal('finance').optional() });
 const reason = z.string().trim().min(1).max(500);
 const admit = z.strictObject({ marketId: uuid, reason: reason.optional() });
 const reject = z.strictObject({ marketId: uuid, reason });
@@ -44,10 +44,10 @@ export const operationsRoutes: RouteModule = (app, deps) => {
 
   app.get('/v1/ops/payment-review', async (req, reply) => {
     const personId = requirePerson(req);
-    const { marketId } = marketQuery.parse(req.query);
+    const { marketId, view } = marketQuery.parse(req.query);
     const body = await withTx(deps.pool, async (tx) => {
       const { actor, now } = await unlocked(tx, personId);
-      const review = await reviewPaymentOperations(tx, actor, marketId, now);
+      const review = await reviewPaymentOperations(tx, actor, marketId, now, view);
       review.authorize((await current(tx, personId)).actor);
       return review.body;
     });
@@ -108,11 +108,7 @@ export const operationsRoutes: RouteModule = (app, deps) => {
       const target = await approvalScope(tx, requestId);
       if (mode === 'receipt' && receipt?.statusCode === 200) {
         requireApprovalScope((await unlocked(tx, personId)).actor, target.marketId);
-        const role = await signedRole(tx, personId, requestId, body.termsHash);
-        const granted = await current(tx, personId);
-        requireApprovalScope(granted.actor, target.marketId);
-        if (role) requireAnyRole(granted.actor, [role], target.marketId);
-        return granted;
+        return verifyDecisionReceipt(tx, personId, target.marketId, requestId, body.termsHash, () => current(tx, personId));
       }
       const granted = await permission(tx, personId, mode === 'initial');
       requireApprovalScope(granted.actor, target.marketId);

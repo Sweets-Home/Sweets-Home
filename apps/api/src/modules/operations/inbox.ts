@@ -4,10 +4,12 @@ import { listExceptions } from '../reconciliation/reconcile';
 import { reviewCheckoutAttention } from './checkout-recovery';
 import { deadJobs, jobAdminRoles } from './jobs-admin';
 
-export const paymentReviewRoles = ['OWN', 'FIN', 'OPS', 'LEAD'] as const;
+const financeReviewRoles = ['OWN', 'FIN', 'LEAD'] as const;
+const checkoutReviewRoles = ['OPS'] as const;
 
-export async function reviewPaymentOperations(tx: Tx, actor: Actor, marketId: string, now: Date) {
-  requireAnyRole(actor, paymentReviewRoles, marketId);
+export async function reviewPaymentOperations(tx: Tx, actor: Actor, marketId: string, now: Date, view?: 'finance') {
+  const requiredRoles = view === 'finance' ? financeReviewRoles : checkoutReviewRoles;
+  requireAnyRole(actor, requiredRoles, marketId);
   const staleBefore = new Date(now.getTime() - 5 * 60_000);
   const checkoutVisible = hasRole(actor, 'OPS', marketId);
   const financeVisible = hasRole(actor, 'FIN', marketId);
@@ -45,7 +47,7 @@ export async function reviewPaymentOperations(tx: Tx, actor: Actor, marketId: st
   return {
     body,
     authorize(currentActor: Actor) {
-      requireAnyRole(currentActor, paymentReviewRoles, marketId);
+      requireAnyRole(currentActor, requiredRoles, marketId);
       if (checkoutVisible) requireAnyRole(currentActor, ['OPS'], marketId);
       if (financeVisible) requireAnyRole(currentActor, ['FIN'], marketId);
       if (jobs.some((job) => job.marketId === null)) requireAnyRole(currentActor, jobAdminRoles, null);

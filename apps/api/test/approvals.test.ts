@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { jobHandlers } from '../src/jobs/registry';
 import { handoffCodeFor } from '../src/modules/handoff/code';
+import { signaturesAreCurrent } from '../src/modules/operations/approval-signatures';
 import { runDueJobs } from '../src/platform/jobs';
 import { api, drain, placeConfirmedOrder, setupPayment, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../src/sandbox/seed';
@@ -9,6 +10,34 @@ import { freshWorld } from './helpers/sandbox';
 
 const P = SANDBOX_IDS.people;
 const M = SANDBOX_IDS.markets;
+
+describe('original signing grant validity', () => {
+  const signedAt = new Date('2026-12-07T15:00:00Z');
+  const expiry = new Date(+signedAt + 60_000);
+  const signature = {
+    personId: P.buyer2, role: 'LEAD' as const, slot: 0, decision: 'approve' as const,
+    grantId: 'original-grant', grantMarketId: M.pilot, grantExpiresAt: expiry, decidedAt: signedAt,
+  };
+  const original = {
+    id: signature.grantId, personId: P.buyer2, role: 'LEAD' as const, marketId: M.pilot,
+    grantedAt: signedAt, expiresAt: expiry, revokedAt: null,
+  };
+
+  it('uses the half-open original deadline even if the current expiry is extended', () => {
+    const unchanged = new Map([[original.id, original]]);
+    expect(signaturesAreCurrent([signature], unchanged, M.pilot, new Date(+expiry - 1))).toBe(true);
+    const extended = new Map([[original.id, { ...original, expiresAt: new Date(+expiry + 60_000) }]]);
+    expect(signaturesAreCurrent([signature], extended, M.pilot, expiry)).toBe(false);
+  });
+
+  it('rejects an original revocation, a replacement grant and an incorrect market', () => {
+    const revoked = new Map([[original.id, { ...original, revokedAt: signedAt }]]);
+    const replacement = new Map([['replacement-grant', { ...original, id: 'replacement-grant' }]]);
+    expect(signaturesAreCurrent([signature], revoked, M.pilot, signedAt)).toBe(false);
+    expect(signaturesAreCurrent([signature], replacement, M.pilot, signedAt)).toBe(false);
+    expect(signaturesAreCurrent([signature], new Map([[original.id, original]]), M.london, signedAt)).toBe(false);
+  });
+});
 
 describe('revision-scoped staff approvals', () => {
   let sb: Sandbox;
@@ -119,6 +148,133 @@ describe('revision-scoped staff approvals', () => {
     expect((await decide(P.support, first.requestId, stale.body.error.termsHash)).body.status).toBe('approved');
     await drain(sb);
     expect(await rows('SELECT customer_id, amount_minor FROM customer_credits')).toEqual([{ customer_id: P.buyer2, amount_minor: 500 }]);
+  });
+
+  async function grant(personId: string, role: 'LEAD' | 'FIN', expiresAt: Date | null = null) {
+    const [record] = await rows(`INSERT INTO role_grants (person_id, role, market_id, granted_at, expires_at)
+      VALUES ($1, $2, $3, $4, $5) RETURNING id`, [personId, role, M.pilot, sb.clock.now(), expiresAt]);
+    return record.id as string;
+  }
+
+  const revoke = (grantId: string) => rows(`UPDATE role_grants
+    SET revoked_at = $2, revoked_by = $3, revoke_reason = 'Synthetic signer revocation' WHERE id = $1`,
+  [grantId, sb.clock.now(), P.founderA]);
+
+  const noManualCash = async () => {
+    expect(await rows('SELECT id FROM refund_reservations')).toEqual([]);
+    expect(await rows("SELECT id FROM journals WHERE kind = 'platform_funded_remedy'")).toEqual([]);
+  };
+
+  it.each(['expiry', 'revocation and regrant'] as const)('invalidates a pending signature after %s and retains its original grant', async (change) => {
+    const order = await completed();
+    const proposal = (await propose(order, 7600)).body;
+    const priorGrant = await grant(P.buyer2, 'LEAD', change === 'expiry' ? new Date(+sb.clock.now() + 60_000) : null);
+    const finance = await grant(P.makerB, 'FIN');
+    expect((await decide(P.buyer2, proposal.requestId, proposal.termsHash)).body.status).toBe('pending');
+    let stale: Awaited<ReturnType<typeof decide>>;
+    let replacement: string;
+    if (change === 'expiry') {
+      const holder = await sb.deps.pool.connect();
+      let pending: ReturnType<typeof decide> | undefined;
+      try {
+        await holder.query('BEGIN');
+        await holder.query('SELECT id FROM payment_attempts WHERE seller_order_id = $1 FOR UPDATE', [order]);
+        const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() AS pid');
+        pending = decide(P.makerB, proposal.requestId, proposal.termsHash);
+        let waiting = false;
+        for (let i = 0; i < 500; i++) {
+          [{ waiting }] = await rows(`SELECT EXISTS(SELECT 1 FROM pg_stat_activity
+            WHERE $1 = ANY(pg_blocking_pids(pid)) AND query ILIKE '%FOR UPDATE OF a%') AS waiting`, [pid]);
+          if (waiting) break;
+          await sleep(10);
+        }
+        expect(waiting).toBe(true);
+        sb.clock.advance(60_000);
+        await holder.query('COMMIT');
+        stale = await pending;
+      } finally {
+        try { await holder.query('ROLLBACK'); } finally { holder.release(); }
+        await pending?.catch(() => undefined);
+      }
+      replacement = await grant(P.buyer2, 'LEAD');
+    } else {
+      await revoke(priorGrant);
+      replacement = await grant(P.buyer2, 'LEAD');
+      stale = await decide(P.makerB, proposal.requestId, proposal.termsHash);
+    }
+    expect(stale).toMatchObject({ status: 409, body: { error: { code: 'terms_changed', revision: 2 } } });
+    await drain(sb);
+    await noManualCash();
+    expect(await rows('SELECT revision, grant_id FROM approval_decisions ORDER BY revision, slot_index'))
+      .toEqual([{ revision: 1, grant_id: priorGrant }]);
+    expect(await rows('SELECT status FROM approval_requests')).toEqual([{ status: 'pending' }]);
+    const newHash = stale.body.error.termsHash;
+    expect((await decide(P.buyer2, proposal.requestId, newHash)).body.status).toBe('pending');
+    expect((await decide(P.makerB, proposal.requestId, newHash)).body.status).toBe('approved');
+    await drain(sb);
+    expect(await rows('SELECT revision, grant_id FROM approval_decisions ORDER BY revision, slot_index'))
+      .toEqual([{ revision: 1, grant_id: priorGrant }, { revision: 2, grant_id: replacement }, { revision: 2, grant_id: finance }]);
+    expect(await rows('SELECT amount_minor FROM refund_reservations')).toEqual([{ amount_minor: 7600 }]);
+  });
+
+  it.each(['expiry', 'revocation'] as const)('reopens an approved but unexecuted revision when a signing grant has %s', async (change) => {
+    const order = await completed();
+    const proposal = (await propose(order, 7600)).body;
+    const leader = await grant(P.buyer2, 'LEAD', change === 'expiry' ? new Date(+sb.clock.now() + 60_000) : null);
+    const finance = await grant(P.makerB, 'FIN');
+    expect((await decide(P.buyer2, proposal.requestId, proposal.termsHash)).body.status).toBe('pending');
+    expect((await decide(P.makerB, proposal.requestId, proposal.termsHash)).body.status).toBe('approved');
+    if (change === 'expiry') sb.clock.advance(60_000);
+    else await revoke(leader);
+    await drain(sb);
+    await noManualCash();
+    expect(await rows('SELECT status, current_revision, executed_at FROM approval_requests'))
+      .toEqual([{ status: 'pending', current_revision: 2, executed_at: null }]);
+    expect(await rows('SELECT revision, grant_id FROM approval_decisions ORDER BY slot_index'))
+      .toEqual([{ revision: 1, grant_id: leader }, { revision: 1, grant_id: finance }]);
+  });
+
+  it('rolls back worker cash and journals when an original grant expires during the reservation write', async () => {
+    const order = await completed();
+    const proposal = (await propose(order, 7600)).body;
+    const leader = await grant(P.buyer2, 'LEAD', new Date(+sb.clock.now() + 30_000));
+    const finance = await grant(P.makerB, 'FIN');
+    expect((await decide(P.buyer2, proposal.requestId, proposal.termsHash)).body.status).toBe('pending');
+    expect((await decide(P.makerB, proposal.requestId, proposal.termsHash)).body.status).toBe('approved');
+    const holder = await sb.deps.pool.connect();
+    let worker: ReturnType<typeof drain> | undefined;
+    try {
+      await rows(`CREATE FUNCTION test_f7_hold_worker_cash() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN PERFORM pg_advisory_xact_lock(431807, 55); RETURN NEW; END $$`);
+      await rows(`CREATE TRIGGER test_f7_hold_worker_cash BEFORE INSERT ON refund_reservations
+        FOR EACH ROW WHEN (NEW.reason = 'manual_refund') EXECUTE FUNCTION test_f7_hold_worker_cash()`);
+      await holder.query('BEGIN');
+      await holder.query('SELECT pg_advisory_xact_lock(431807, 55)');
+      const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() AS pid');
+      worker = drain(sb);
+      let waiting = false;
+      for (let i = 0; i < 500; i++) {
+        [{ waiting }] = await rows(`SELECT EXISTS(SELECT 1 FROM pg_stat_activity
+          WHERE $1 = ANY(pg_blocking_pids(pid)) AND query ILIKE '%INSERT INTO refund_reservations%') AS waiting`, [pid]);
+        if (waiting) break;
+        await sleep(10);
+      }
+      expect(waiting).toBe(true);
+      sb.clock.advance(30_000);
+      await holder.query('COMMIT');
+      await worker;
+      await noManualCash();
+      expect(await rows('SELECT status, current_revision, executed_at FROM approval_requests'))
+        .toEqual([{ status: 'pending', current_revision: 2, executed_at: null }]);
+      expect(await rows('SELECT revision, grant_id FROM approval_decisions ORDER BY slot_index'))
+        .toEqual([{ revision: 1, grant_id: leader }, { revision: 1, grant_id: finance }]);
+      expect(await rows("SELECT id FROM jobs WHERE kind = 'refund.send'")).toEqual([]);
+    } finally {
+      try { await holder.query('ROLLBACK'); } finally { holder.release(); }
+      await worker?.catch(() => undefined);
+      try { await rows('DROP TRIGGER IF EXISTS test_f7_hold_worker_cash ON refund_reservations'); }
+      finally { await rows('DROP FUNCTION IF EXISTS test_f7_hold_worker_cash()'); }
+    }
   });
 
   it('keeps a failed refund reserved and re-sends the same obligation through its existing Finance route', async () => {

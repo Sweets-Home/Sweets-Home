@@ -1,16 +1,17 @@
-import type { StaffRole } from '@sah/domain';
 import type { Queryable, Tx } from '../../db/pool';
 import { ok, created } from '../../http/command';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
-import { enqueueJob, type JobHandler } from '../../platform/jobs';
-import { hasRole, requireAnyRole, type Actor } from '../identity/actor';
+import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
+import { hasRole, type Actor } from '../identity/actor';
 import { ACCOUNTS, postJournal } from '../ledger/journals';
 import { lockOrder, type OrderRow } from '../orders/repo';
 import { uuid } from '../orders/validation';
 import {
-  approvalById, approvalTerms, insertTerms, refreshApprovalTerms, refreshRelatedApprovals, relatedRemediesMinor, type RemedyAction,
+  advanceApprovalRevision, approvalById, approvalTerms, insertTerms, refreshApprovalTerms, refreshRelatedApprovals,
+  relatedRemediesMinor, type ApprovalRequest, type RemedyAction,
 } from './approval-terms';
+import { lockSigningGrants, selectSigningGrant, signaturesAreCurrent, signaturesAt } from './approval-signatures';
 import { allocateRemedyCash, lockRemedyCapture, remainingCash } from './remedy-cash';
 
 export const proposalRoles = ['SUP', 'LEAD', 'OWN', 'OPS'] as const;
@@ -29,22 +30,34 @@ export function requireApprovalScope(actor: Actor, marketId: string) {
   if (!approvalRoles.some((role) => hasRole(actor, role, marketId))) throw err.notFound('approval_not_found');
 }
 
-/** A replay of a signed decision still requires its original scoped role. */
-export async function signedRole(tx: Tx, personId: string, requestId: string, termsHash: string) {
-  const { rows: [signed] } = await tx.query<{ role: StaffRole }>(
-    `SELECT d.role FROM approval_decisions d JOIN approval_terms_revisions v
-       ON v.request_id = d.request_id AND v.revision = d.revision
-     WHERE d.request_id = $1 AND d.person_id = $2 AND v.terms_hash = $3`, [requestId, personId, termsHash],
+/** Receipt validation runs after the command write. Only still-current unexecuted requests depend on all signers. */
+export async function verifyDecisionReceipt(
+  tx: Tx, personId: string, marketId: string, requestId: string, termsHash: string, authorize: AuthorizeStaff,
+) {
+  const { rows: [terms] } = await tx.query<{ revision: number; unexecuted: boolean }>(
+    `SELECT v.revision, (r.current_revision = v.revision AND r.executed_at IS NULL AND r.status IN ('pending', 'approved')) AS unexecuted
+     FROM approval_terms_revisions v JOIN approval_requests r ON r.id = v.request_id
+     WHERE r.id = $1 AND v.terms_hash = $2`, [requestId, termsHash],
   );
-  return signed?.role;
+  if (!terms) throw err.notFound('approval_not_found');
+  const signatures = await signaturesAt(tx, requestId, terms.revision);
+  const own = signatures.find(({ personId: signer }) => signer === personId);
+  if (!own) throw err.forbidden('missing_grant');
+  const grants = await lockSigningGrants(tx, terms.unexecuted ? signatures : [own]);
+  const permission = await authorize();
+  requireApprovalScope(permission.actor, marketId);
+  if (!signaturesAreCurrent([own], grants, marketId, permission.now)) throw err.forbidden('missing_grant');
+  if (terms.unexecuted && !signaturesAreCurrent(signatures, grants, marketId, permission.now)) {
+    throw err.conflict('approval_signatures_changed');
+  }
+  return permission;
 }
 
-async function signaturesAt(tx: Tx, requestId: string, revision: number) {
-  const { rows } = await tx.query<{ personId: string; slot: number; role: StaffRole; decision: 'approve' | 'reject' }>(
-    `SELECT person_id AS "personId", slot_index AS slot, role, decision
-     FROM approval_decisions WHERE request_id = $1 AND revision = $2`, [requestId, revision],
-  );
-  return rows;
+function changedTerms(request: ApprovalRequest) {
+  // A committed denial retains this exact response under the original idempotency key.
+  return { statusCode: 409, body: { error: { code: 'terms_changed', messageKey: 'errors.terms_changed',
+    revision: request.revision, termsHash: request.termsHash, aggregateMinor: request.aggregateMinor,
+    requiredSlots: request.requiredSlots, terms: request.terms } } };
 }
 
 function requireCompletedUsd(order: OrderRow, action: RemedyAction) {
@@ -96,31 +109,43 @@ export async function decideApproval(tx: Tx, authorize: AuthorizeStaff, input: {
   const aggregateMinor = await relatedRemediesMinor(tx, order.id);
   const { actor, now } = await authorize();
   const current = await refreshApprovalTerms(tx, order, request, aggregateMinor, actor.personId, now);
-  if (input.termsHash !== current.termsHash) {
-    // A committed denial retains this exact response under the original idempotency key.
-    return { statusCode: 409, body: { error: { code: 'terms_changed', messageKey: 'errors.terms_changed',
-      revision: current.revision, termsHash: current.termsHash, aggregateMinor, requiredSlots: current.requiredSlots, terms: current.terms } } };
-  }
-  if (current.status !== 'pending') throw err.conflict('approval_closed', { status: current.status });
   const signatures = await signaturesAt(tx, current.id, current.revision);
-  const permission = await authorize();
+  const originalGrants = await lockSigningGrants(tx, signatures);
+  let permission = await authorize();
+  const invalidate = async (at: Date) => changedTerms(await advanceApprovalRevision(
+    tx, order, current, aggregateMinor, actor.personId, at, 'signing_grant_invalidated',
+  ));
+  if (!signaturesAreCurrent(signatures, originalGrants, order.marketId, permission.now)) return invalidate(permission.now);
+  if (input.termsHash !== current.termsHash) return changedTerms(current);
+  if (current.status !== 'pending') throw err.conflict('approval_closed', { status: current.status });
   if (signatures.some((signature) => signature.personId === permission.actor.personId)) throw err.conflict('same_person_already_approved');
   const filled = new Set(signatures.map(({ slot }) => slot));
   const slot = current.requiredSlots.findIndex((roles, index) =>
     !filled.has(index) && roles.some((role) => hasRole(permission.actor, role, order.marketId)));
   if (slot < 0) throw err.forbidden('no_eligible_approval_slot');
-  const role = requireAnyRole(permission.actor, current.requiredSlots[slot], order.marketId);
-  await tx.query(
-    `INSERT INTO approval_decisions (request_id, revision, person_id, slot_index, role, decision, decided_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [current.id, current.revision, actor.personId, slot, role, input.decision, permission.now],
-  );
-  await recordAudit(tx, { actorId: actor.personId, action: `approval.${input.decision}`, subjectType: 'seller_order',
-    subjectId: order.id, marketId: order.marketId,
-    after: { requestId: current.id, revision: current.revision, slot, role }, at: permission.now });
 
   const filledSlots = filled.size + 1;
   const status = input.decision === 'reject' ? 'rejected' : filledSlots === current.requiredSlots.length ? 'approved' : 'pending';
+  let refundableMinor: number | null = null;
+  if (status === 'approved' && current.action === 'manual_refund') {
+    const capture = await lockRemedyCapture(tx, order);
+    refundableMinor = await remainingCash(tx, order, capture, 'approved', current.id);
+    permission = await authorize();
+    if (!signaturesAreCurrent(signatures, originalGrants, order.marketId, permission.now)) return invalidate(permission.now);
+  }
+  const grant = selectSigningGrant(permission.actor, current.requiredSlots[slot], order.marketId);
+  if (refundableMinor !== null && current.amountMinor > refundableMinor) throw err.conflict('exceeds_refundable', { refundableMinor });
+  await tx.query(
+    `INSERT INTO approval_decisions (request_id, revision, person_id, slot_index, role, decision,
+       grant_id, grant_market_id, grant_expires_at, decided_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [current.id, current.revision, actor.personId, slot, grant.role, input.decision,
+      grant.id, grant.marketId, grant.expiresAt, permission.now],
+  );
+  await recordAudit(tx, { actorId: actor.personId, action: `approval.${input.decision}`, subjectType: 'seller_order',
+    subjectId: order.id, marketId: order.marketId,
+    after: { requestId: current.id, revision: current.revision, slot, role: grant.role, grantId: grant.id }, at: permission.now });
+
   if (status !== 'pending') {
     await tx.query('UPDATE approval_requests SET status = $2, decided_at = $3 WHERE id = $1',
       [current.id, status, permission.now]);
@@ -157,10 +182,20 @@ export const handleApprovalExecution: JobHandler = async (job, deps, lease) => {
       decision !== 'approve' || !current.requiredSlots[slot]?.includes(role))) {
       throw err.conflict('approval_signatures_incomplete');
     }
+    const grants = await lockSigningGrants(tx, signatures);
+    const invalid = async (at: Date) => {
+      if (signaturesAreCurrent(signatures, grants, order.marketId, at)) return false;
+      await advanceApprovalRevision(tx, order, current, current.aggregateMinor, null, at, 'signing_grant_invalidated');
+      return true;
+    };
+    if (await invalid(deps.clock.now())) return;
 
+    const capture = current.action === 'manual_refund' ? await lockRemedyCapture(tx, order) : null;
+    const refundableMinor = capture ? await remainingCash(tx, order, capture, 'approved', current.id) : null;
     const now = deps.clock.now();
-    if (current.action === 'manual_refund') {
-      const capture = await lockRemedyCapture(tx, order);
+    if (await invalid(now)) return;
+    if (capture && refundableMinor !== null) {
+      if (current.amountMinor > refundableMinor) throw err.conflict('exceeds_refundable', { refundableMinor });
       await allocateRemedyCash(tx, order, capture, { remedyKey: `manual-refund:${current.id}`, reason: 'manual_refund',
         amountMinor: current.amountMinor, now });
       await postJournal(tx, { economicEventKey: `remedy:${current.id}`, kind: 'platform_funded_remedy',
@@ -185,5 +220,9 @@ export const handleApprovalExecution: JobHandler = async (job, deps, lease) => {
     await tx.query('UPDATE approval_requests SET executed_at = $2 WHERE id = $1', [current.id, now]);
     await recordAudit(tx, { actorId: null, action: 'approval.executed', subjectType: 'seller_order',
       subjectId: order.id, marketId: order.marketId, after: { requestId, revision, action: current.action }, at: now });
+    if (!signaturesAreCurrent(signatures, grants, order.marketId, deps.clock.now())) {
+      // Roll back the financial writes. The next lease reopens the expired revision before attempting effects.
+      throw new RetryLater('approval signing grant expired during execution', 0);
+    }
   });
 };

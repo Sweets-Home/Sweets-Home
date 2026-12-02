@@ -78,13 +78,20 @@ export async function refreshApprovalTerms(
 ): Promise<ApprovalRequest> {
   const current = approvalTerms(order, request, aggregateMinor, request.revision);
   if (request.termsHash === current.termsHash) return request;
+  return advanceApprovalRevision(tx, order, request, aggregateMinor, actorId, now, 'material_terms_changed');
+}
+
+export async function advanceApprovalRevision(
+  tx: Tx, order: OrderRow, request: ApprovalRequest, aggregateMinor: number, actorId: string | null, now: Date,
+  reason: 'material_terms_changed' | 'signing_grant_invalidated',
+): Promise<ApprovalRequest> {
   const next = approvalTerms(order, request, aggregateMinor, request.revision + 1);
   await insertTerms(tx, request.id, next, now);
   await tx.query("UPDATE approval_requests SET current_revision = $2, status = 'pending', decided_at = NULL WHERE id = $1",
     [request.id, next.revision]);
   await recordAudit(tx, {
     actorId, action: 'approval.terms_revised', subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId,
-    after: { requestId: request.id, revision: next.revision, aggregateMinor }, at: now,
+    after: { requestId: request.id, revision: next.revision, aggregateMinor }, reason, at: now,
   });
   return { ...request, revision: next.revision, termsHash: next.termsHash, aggregateMinor,
     requiredSlots: next.requiredSlots, terms: next.terms, status: 'pending' };

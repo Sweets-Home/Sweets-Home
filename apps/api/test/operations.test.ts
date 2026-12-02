@@ -11,8 +11,8 @@ const brownies = { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionI
 describe('operations staff views and dead jobs', () => {
   let sb: Sandbox;
   const rows = async (sql: string, args: unknown[] = []) => (await sb.deps.pool.query(sql, args)).rows;
-  const inbox = (actor: string, marketId: string = M.pilot) =>
-    api(sb, actor, 'GET', `/v1/ops/payment-review?marketId=${marketId}`);
+  const inbox = (actor: string, marketId: string = M.pilot, finance = false) =>
+    api(sb, actor, 'GET', `/v1/ops/payment-review?marketId=${marketId}${finance ? '&view=finance' : ''}`);
   beforeEach(async () => {
     ({ sb } = await freshWorld());
     await setupPayment(sb, P.buyer1);
@@ -60,6 +60,27 @@ describe('operations staff views and dead jobs', () => {
     }
   });
 
+  it('keeps the default inbox OPS-only and treats conflicting job identity as platform-only', async () => {
+    expect((await inbox(P.founderB, M.london)).status).toBe(403);
+    expect(await inbox(P.founderB, M.london, true)).toMatchObject({ status: 200, body: { checkoutAttention: [] } });
+    const first = (await checkoutOne(sb, P.buyer1, brownies)).body.orders[0].sellerOrderId as string;
+    const second = (await checkoutOne(sb, P.buyer1, { ...brownies, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 }))
+      .body.orders[0].sellerOrderId as string;
+    await releaseToMaker(sb);
+    expect((await accept(sb, P.makerA, first)).status).toBe(202);
+    expect((await accept(sb, P.makerA, second)).status).toBe(202);
+    await rows('UPDATE seller_orders SET market_id = $2 WHERE id = $1', [second, M.london]);
+    const [conflict] = await rows(`UPDATE jobs b SET payload = a.payload, status = 'dead' FROM jobs a
+      WHERE a.operation_key = $1 AND b.operation_key = $2 RETURNING b.id, b.operation_key`,
+    [`payment.start:${first}:1`, `payment.start:${second}:1`]);
+    await rows("INSERT INTO role_grants (person_id, role, market_id, granted_at) VALUES ($1, 'OPS', $2, $3)", [P.support, M.pilot, sb.clock.now()]);
+    const scoped = await inbox(P.support);
+    expect(scoped).toMatchObject({ status: 200, body: { deadJobs: [] } });
+    expect(JSON.stringify(scoped.body)).not.toContain(second);
+    expect((await inbox(P.founderB, M.pilot, true)).body.deadJobs)
+      .toEqual([expect.objectContaining({ id: conflict.id, operationKey: conflict.operation_key, marketId: null })]);
+  });
+
   it('scopes dead provider jobs and requeues the same operation with one audited reason', async () => {
     const checkout = await checkoutOne(sb, P.buyer1, brownies);
     const orderId = checkout.body.orders[0].sellerOrderId as string;
@@ -88,6 +109,19 @@ describe('operations staff views and dead jobs', () => {
       .toEqual([{ reason: 'Provider recovered' }]);
     await drain(sb);
     expect((await inbox(P.founderA)).body.unresolvedPayments).toEqual([]);
-    expect(sb.fake.calls.createCharge).toHaveLength(1);
+    expect(sb.fake.calls.createCharge).toHaveLength(2);
+    const [original, replay] = sb.fake.calls.createCharge;
+    expect(replay).toEqual(original);
+    expect(sb.fake.chargeCount()).toBe(1);
+    const attempts = await rows(`SELECT status, operation_key, provider_object_id FROM payment_attempts WHERE seller_order_id = $1`, [orderId]);
+    expect(attempts).toEqual([{ status: 'succeeded', operation_key: original.operationKey, provider_object_id: expect.any(String) }]);
+    const movements = await sb.fake.listTransactions({
+      from: new Date('2026-12-07T00:00:00Z'), to: new Date('2026-12-08T00:00:00Z'),
+    });
+    expect(movements).toEqual([expect.objectContaining({ kind: 'charge', objectId: attempts[0].provider_object_id, amountMinor: 2120 })]);
+    expect(await rows("SELECT provider_ref FROM journals WHERE seller_order_id = $1 AND kind = 'capture'", [orderId]))
+      .toEqual([{ provider_ref: attempts[0].provider_object_id }]);
+    expect(await rows('SELECT status, operation_key FROM jobs WHERE id = $1', [job.id]))
+      .toEqual([{ status: 'done', operation_key: job.operation_key }]);
   });
 });
