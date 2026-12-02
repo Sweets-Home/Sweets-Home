@@ -37,6 +37,25 @@ describe('catalogs', () => {
   it('marks Arabic as draft pending bilingual review', () => {
     expect(AR_REVIEW_STATUS).toBe('draft_pending_bilingual_review');
   });
+
+  it('identifies the recipient of a queued refund and the maker’s handoff action in both locales', () => {
+    expect(en['maker_cancel.confirm']).toBe('Cancel and start the customer refund');
+    expect(ar['maker_cancel.confirm']).toBe('ألغِ الطلب وابدأ ردّ المبلغ للعميل');
+    expect(en['handoff.submit']).toBe('Complete pickup');
+    expect(ar['handoff.submit']).toBe('إتمام التسليم بالرمز');
+    expect(en['ops.checkout_admitted']).toBe('The request is awaiting maker acceptance.');
+    expect(ar['ops.checkout_admitted']).toBe('الطلب الآن بانتظار قبول الصانع.');
+  });
+
+  it('describes the declaration when possible cross-contact or a listed allergen changes', () => {
+    const values = { item: 'Brownies', list: 'peanut' };
+    const enText = createTranslator('en');
+    const arText = createTranslator('ar');
+    expect(enText('change.cross_contact_added', values)).toBe('The maker’s declaration for Brownies now lists possible cross-contact with: peanut.');
+    expect(arText('change.cross_contact_added', values)).toBe('يذكر تصريح الصانع لمنتج Brownies الآن احتمال التلامس مع: peanut.');
+    expect(enText('change.allergens_removed', values)).toBe('The maker’s allergen declaration for Brownies no longer lists: peanut.');
+    expect(arText('change.allergens_removed', values)).toBe('لم يعد تصريح الصانع بمسبّبات الحساسية لمنتج Brownies يذكر: peanut.');
+  });
 });
 
 describe('translate', () => {

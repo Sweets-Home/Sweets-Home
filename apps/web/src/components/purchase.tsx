@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  ApiError, CheckoutResult as CheckoutResultSchema, IntentBodyChanged, chargeStatus, describeChanges, groupByMaker,
+  ApiError, CheckoutResult as CheckoutResultSchema, IntentBodyChanged, describeChanges, groupByMaker,
   pollCheckoutReceipt, presentCheckoutHistory, presentCheckoutResult, presentOrder,
   type CheckoutAction, type CheckoutHistory, type CheckoutOutcome, type CheckoutPrompt, type CheckoutResult, type CheckoutStep,
   type CheckoutPresentation, type IntentList, type Market, type Offer, type Order,
@@ -17,9 +17,10 @@ import { isLinkedPurchase, readPurchaseHistory } from '../lib/purchase-history';
 import { useRead } from '../lib/read';
 import { sandboxCards, sandboxMakerNames, sandboxMarketId } from '../lib/sandbox-config';
 import { Allergens, AuthGate, ErrorBanner } from './common';
-import { cardLabel, TestCardPicker } from './order';
+import { cardLabel, OrderCharge, TestCardPicker } from './order';
 
 const resultPath = (id: string) => `/checkout-result?intent=${encodeURIComponent(id)}`;
+const prePaymentStatuses = new Set(['held', 'maker_pending', 'declined', 'expired']);
 
 function MakerName({ id, names = sandboxMakerNames }: { id: string | null; names?: Record<string, string> }) {
   const { ui } = useLocale();
@@ -92,7 +93,9 @@ export function ResultRows({ result, presentation = presentCheckoutResult(result
   return <div className="stack">
     {presentation.makers.map((entry, index) => <article className="outcome" key={entry.kind === 'order' ? entry.orderId : `${entry.kind}-${entry.makerId}-${index}`}>
       <div className="between"><h3><MakerName id={entry.makerId} names={makerNames} /></h3>
-        <span>{entry.chargedMinor ? t('charge.charged', { amount: format(entry.chargedMinor) }) : t('charge.none')}</span>
+        <span>{entry.chargedMinor > 0
+          ? t('charge.charged', { amount: format(entry.chargedMinor) })
+          : t(entry.kind === 'order' && !prePaymentStatuses.has(entry.status) ? 'charge.unconfirmed' : 'charge.none')}</span>
       </div>
       {entry.kind === 'order' ? <>
         <p>{t(entry.status === 'held' ? 'order.title.submitted' : entry.status === 'maker_pending' ? 'order.title.waiting_for_maker'
@@ -470,7 +473,7 @@ async function readOrderHistory(load: () => Promise<OrderHistoryData>) {
 
 function OrderHistory() {
   const { client, market, marketId = market?.id ?? sandboxMarketId, mode } = useApi();
-  const { t, ui, time, money, href } = useLocale();
+  const { t, ui, time, href } = useLocale();
   const fetchHistory = useCallback(() => readOrderHistory(async () => {
     // Either response can deny access. Let a denial take precedence over a sibling transport error.
     const [history, orders] = await Promise.all([historyPart(client.intents()), historyPart(client.orders())]);
@@ -513,13 +516,10 @@ function OrderHistory() {
       {cursor && <button className="secondary" onClick={more} disabled={read.pending}>{t('orders.load_more')}</button>}
     </section>}
     {orders.length > 0 && <section className="stack history-orders"><h2>{ui('order')}</h2>
-      {orders.map((order) => {
-        const charge = chargeStatus(order);
-        return <article className="panel between order-list" key={order.id}>
-          <div><h3><Link href={href(`/orders/${order.id}`)}>{order.maker.publicName}</Link></h3><p>{t(presentOrder(order, 'customer').titleKey)}</p></div>
-          <strong>{t(charge.key, charge.amountMinor == null ? undefined : { amount: money(charge.amountMinor, order.currency) })}</strong>
-        </article>;
-      })}
+      {orders.map((order) => <article className="panel between order-list" key={order.id}>
+        <div><h3><Link href={href(`/orders/${order.id}`)}>{order.maker.publicName}</Link></h3><p>{t(presentOrder(order, 'customer').titleKey)}</p></div>
+        <OrderCharge order={order} />
+      </article>)}
     </section>}
   </div>;
 }

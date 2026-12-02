@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiError, chargeStatus, formatRemaining, presentOrder, remainingMs, type ApiClient, type NextAction, type Order } from '@sah/contracts';
+import { ApiError, chargeAmounts, chargeStatus, formatRemaining, presentOrder, remainingMs, type ApiClient, type NextAction, type Order } from '@sah/contracts';
 import { formatInstant, isolate, normalizeDigits } from '@sah/i18n';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -46,13 +46,24 @@ function Countdown({ untilIso, labelKey, serverNow, fetchedAt, zone }: {
   </div>;
 }
 
+export function OrderCharge({ order }: { order: Order }) {
+  const { t, money } = useLocale();
+  const charge = chargeStatus(order);
+  const { capturedMinor, settledRefundMinor } = chargeAmounts(order);
+  const showCapture = capturedMinor > 0 && settledRefundMinor > 0;
+  const label = showCapture && charge.key === 'charge.charged' ? 'charge.net' : charge.key;
+  return <div>
+    {showCapture && <p>{t('charge.captured', { amount: money(capturedMinor, order.currency) })}</p>}
+    <p>{t(label, charge.amountMinor === null ? undefined : { amount: money(charge.amountMinor, order.currency) })}</p>
+  </div>;
+}
+
 export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Date.now(), zone = 'America/New_York', real = false }: {
   order: Order; viewer: 'customer' | 'maker'; onAction: (action: NextAction) => void;
   busy?: boolean; code?: string | null; fetchedAt?: number; zone?: string; real?: boolean;
 }) {
   const { t, ui, money } = useLocale();
   const presented = presentOrder(order, viewer);
-  const charge = chargeStatus(order);
   const details = t(presented.detailKey);
   const actions = real ? presented.actions.filter((action) => realOrderActions.has(action)) : presented.actions;
   return <article className="panel order-panel">
@@ -74,7 +85,7 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
         <Allergens declared={item.allergensDeclared} crossContact={item.crossContact} />
       </div>)}
       <div className="between total"><span>{t('checkout.total')}</span><strong>{money(order.totals.totalMinor, order.currency)}</strong></div>
-      <p>{t(charge.key, charge.amountMinor === null ? undefined : { amount: money(charge.amountMinor, order.currency) })}</p>
+      <OrderCharge order={order} />
       {order.payment.refunds.length > 0 && <div><h3>{t('receipt.refunds')}</h3>{order.payment.refunds.map((item, index) =>
         <p key={index}>{t(`refund.status.${item.status}`)} · {money(item.amountMinor, order.currency)}</p>)}</div>}
       <p className="muted ref">{ui('order')} {isolate(order.id)}</p>
