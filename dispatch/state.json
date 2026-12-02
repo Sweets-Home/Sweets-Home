@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T19:20:42.752Z",
+  "updatedAt": "2026-12-02T19:21:35.347Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -198,8 +198,8 @@
       "employeeId": "web",
       "task": "Founder-directed W6 implementation: isolated real-backend browser journeys, accessibility checks and demo runbook; preserve existing Atlas coordinator and Claude mobile writer",
       "role": "implementer",
-      "status": "reserved",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "work-session:83dc72fb834f/root",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/web/",
@@ -211,8 +211,8 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T19:20:42.752Z",
-      "evidence": "Trusted originating founder Abdulrahman Ibrahim: go ahead then and finish all the tasks u can work on, and i will handle stripe. Direct founder-started implementation reservation only; not a new coordinator and no adoption of CTO14 token/session. Existing five reservations retained; apps/mobile remains exclusively Claude M2-TESTS. No dispatch, merge, policy/board/root/API edits, provider keys/calls, live money, production changes or purchases. W6 planned scope and integrated F6/F7/L6 dependencies read; independent QA required; no A-case pass inferred."
+      "observedAt": "2026-12-02T19:21:35.347Z",
+      "evidence": "Trusted originating founder Abdulrahman Ibrahim: go ahead then and finish all the tasks u can work on, and i will handle stripe. Direct founder-started implementation reservation only; not a new coordinator and no adoption of CTO14 token/session. Existing five reservations retained; apps/mobile remains exclusively Claude M2-TESTS. No dispatch, merge, policy/board/root/API edits, provider keys/calls, live money, production changes or purchases. W6 planned scope and integrated F6/F7/L6 dependencies read; independent QA required; no A-case pass inferred. Same foreground session directly bound after winning reservation and deterministic branch creation; no child executor launched."
     }
   ],
   "releases": [
