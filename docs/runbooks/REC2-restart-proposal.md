@@ -22,7 +22,7 @@ Canonical main observed: ac3f46ad69dc78caaf5b83474769e46ca282ceda. Main and ever
 | Unmerged branch carry-over | One WIP documentation commit a6839adc, eight changed Markdown files relative to its merge base; not accepted or integrated |
 | Own current proposal session | work-session:83dc72fb834f/root; a distinct bounded implementer |
 
-The WIP files are decision-log.md, the CX1/CX3/CX4/CX5 lane files, board.md, merge-queue.md and handoffs/CTO14.md, under docs/. Preserve the branch unchanged. Compare useful facts with current main and independently re-review any selected text; do not merge stale checkpoint prose wholesale.
+The WIP files are decision-log.md, the CX1/CX3/CX4/CX5 lane files, board.md, merge-queue.md and handoffs/CTO14.md, under docs/. This is the net comparison with merge base9f0ce8c5, not a claim about every parent diff of the WIP commit. Preserve the branch unchanged; never cherry-pick the whole WIP commit. Compare useful facts with current main and independently re-review any selected text; do not merge stale checkpoint prose wholesale.
 
 CTO14's recorded exclusive scope is documentation only: AGENTS.md; docs/delivery/cto.md, board.md, merge-queue.md; the six CX1–CX5/CL1 lane files; docs/delivery/handoffs/CTO14.md; docs/decision-log.md. Its previous coordinating authority also allowed PR merges, dispatch, office/automation updates and owner emails under current-state gates. No claim is made that an unreachable executor has stopped or has no pending external action.
 
@@ -44,6 +44,7 @@ This approval would authorize authority succession, not unconditional merges or 
 
 - First try positive reconciliation. If the incumbent resumes or explicitly surrenders before the fence, reconcile current observations and prefer normal closeout. Stop a conflicting recovery; never run two coordinators.
 - Re-read the original ref, every PR for it, current main, shared state and office/native evidence. Preserve all integrated work and unreviewed WIP; investigate unknown scope or conflicting pending actions. Record all observations.
+- If unknown source scope, unresolved common writable surfaces, non-quarantined external effects or conflicting pending actions cannot be positively reconciled, STOP: do not publish the fence or admit a successor. Keep the incumbent counted and authoritative. Validator acceptance, synthetic evidence strings and cooperative checks do not prove that those effects are absent.
 - Use fresh admissions for the bounded integrator and independent operational reviewer. The proposal author cannot independently accept the proposal or operational fence. No recovery executor launches from approval wording alone.
 - Immediately before each state/source/ref/PR/office/automation/email/launch/merge mutation, validate current actor/token/branch/session using the integrated validator. A revoked old token must fail. Existing cooperative checks are not GitHub ACL isolation or a process kill.
 - Independently review the exact authority-only candidate and preserved histories before publication, then the exact winning fence before replacement admission. A rejected lease requires fresh read/recomputation/re-review, never force.
