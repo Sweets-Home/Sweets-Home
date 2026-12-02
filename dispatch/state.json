@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:25:54.919Z",
+  "updatedAt": "2026-12-02T03:28:53.259Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -197,6 +197,51 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
+    },
+    {
+      "id": "kareem-dep1-mx5kgrju",
+      "ownerToken": "kareem-dep1-mx5kgrju",
+      "ticketId": "DEP1",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "P0 resolve20transitive dependency vulnerabilities without framework downgrade, preserve SDK58/Node24, add retained audit CI gate and verify real compatibility",
+      "role": "implementer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx1/DEP1-patched-transitive-tools",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [
+        "package.json",
+        "package-lock.json",
+        ".github/workflows/ci.yml",
+        "docs/delivery/handoffs/DEP1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:28:52.602Z",
+      "evidence": "Explicit prior CX1/CX5 matching localCTO14 delegation, docsonlycoordinator excludesallsourcepaths. Baselineaudit20moderate/main0108CIlog; pinnedSDK58 andJest30 retained. Use existingincludedexecutiononly; no paid/provider/productioneffects. Separatecurrenthead/base QA andrealPGCI mandatory. No extra workers beyond effective7 incl3unknown."
+    },
+    {
+      "id": "lina-l5qa-mx5kgrju",
+      "ownerToken": "lina-l5qa-mx5kgrju",
+      "ticketId": "Q2-L5",
+      "employeeId": "qa",
+      "task": "Independent exact L5 source and actual PostgreSQLCI/fence/restore review of PR57",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/L5-first-source",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:28:52.602Z",
+      "evidence": "Independent Lina after ownQ2CTO13clean surrender; sourceauthorZain submitted/closed. ExactPR57head9080c88a805d881414ccf7c78b9c7880a3a1a15c/base3f4f1571c0b0338e95e4f6584603ec01320d6627, source672ea4c4. No source/provider/keys/mutations. RequiredactualPGCI/technicalreview not invented. Runtimeconfirmationunavailable."
     }
   ],
   "releases": [
@@ -5043,6 +5088,14 @@
       "branch": "cx1/L5-resilience-restore-fence",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "DEP1": {
+      "epoch": 1,
+      "reservationId": "kareem-dep1-mx5kgrju",
+      "ownerToken": "kareem-dep1-mx5kgrju",
+      "branch": "cx1/DEP1-patched-transitive-tools",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
