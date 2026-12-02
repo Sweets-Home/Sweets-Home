@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:41:35.677Z",
+  "updatedAt": "2026-12-02T03:42:51.687Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -221,6 +221,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:38:31.329Z",
       "evidence": "Independent Omar notF6author. ExactPR58head8a9a91b75575b23376154aaab54b5b7b107cff7f/base3f4f1571, source761c9a54/parentde2. ActualbranchCI46803016125/job143193970234 406pass/7fail/5TODO; failureclustersfenceddrains suppressduefake-refunddispatch so noactualrefund/providerbalance imported. Review source/ordinaryCI only, no source/app-network/providerkeys/mutations. Separate review and owncleansurrender required. Actual once-only native/root/omar_f6_review launch/followup positivelyobserved; Zainoriginalsol/xhigh inherited, Omarfreshsol/xhigh applied, runtimeconfirmationunavailable."
+    },
+    {
+      "id": "lina-dep1qa-mx5kyqed",
+      "ownerToken": "lina-dep1qa-mx5kyqed",
+      "ticketId": "Q2-DEP1",
+      "employeeId": "qa",
+      "task": "Independent security and compatibility QA for exact DEP1 patched transitive tooling and bounded bundled residual",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/DEP1-patched-tools",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:42:50.917Z",
+      "evidence": "Lina priorL5readonlyscopepositivelyclosed after6144351845; authorKareemDEP1source5e5a4e28 submitted/surrendered. ExactPR59headc0dc7c4b3f18a7695838baec7972a734605b5973/base3f4f1571. Audit0versus20,435tests/21APIunits/serialtypes/SDKAndroidexport/consumersmokesclaimed withbundledmatcherresidualdocumented. Independentcurrentpairsource/security/actualCIreview, no source or external/provider/app-network mutations."
     }
   ],
   "releases": [
