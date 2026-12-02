@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:12:39.829Z",
+  "updatedAt": "2026-12-02T20:12:51.401Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -199,7 +199,7 @@
       "employeeId": "mobile",
       "task": "Q3: day-12 founder rehearsal (A09 two-client last tray, 4:59 cancel, 5:00 release), backend scenario evidence and the P1 device checklist; CL-1 QA lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -211,7 +211,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T20:12:39.829Z",
+      "observedAt": "2026-12-02T20:12:51.401Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to start the Q3 day-12 rehearsal after M2-TESTS PR73 merged (ac3f46a). Q3 dependencies O5, M2, M3 and W4 are integrated; the local PostgreSQL 16/PostGIS sandbox API runs on the founder's PC. Scope is QA evidence documents only (docs/delivery/qa/, docs/qa/, Q3 handoff); no application, contract, API, root, CI or board changes. No keys, provider calls, real payments, merges or production effects."
     }
   ],
