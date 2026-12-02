@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:58:40.648Z",
+  "updatedAt": "2026-12-02T06:01:02.358Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,26 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "omar-f7finalqa-mx5pkmuv",
-      "employeeId": "orders",
-      "ticketId": "Q2-F7-FINAL-ORDERS",
-      "branch": "qa/F7-final-claim-orders",
-      "task": "Independent final bounded F7 same-lease last-claim economic recovery review",
-      "ownerToken": "omar-f7finalqa-mx5pkmuv",
-      "repository": "Sweets-Home/Sweets-Home",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/omar_f6_review",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:53:11.110Z",
-      "evidence": "PriorOmarZainfirstcorrectionreviewspositiveclosed. Mayaepoch3secondboundedsource3ffe11da typedsubmitted/closed,3deltas/full20canonical. PR62currentee9c6d71/basea014ec25 exactnewPGCIrequired; final-attemptSAVEPOINTrollback/revisionunderonevalidlease claimed. No blindthirdifunsuccessful, preserveallprior5fixes/oldtests/unknownholds. Inheritedsol/xhigh/runtimeunavailable, independentfromauthor/read-only/no externalkeysprovider. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND. Actualonce-onlyknown-nativefollowupreturned; positivebindingbeforeBOUND, originalsettingsinherited/runtimeunavailable."
     }
   ],
   "releases": [
@@ -5745,6 +5725,30 @@
         "observedAt": "2026-12-02T05:58:40.648Z",
         "branch": "cl1/W2-AR-transactional-copy-review"
       }
+    },
+    {
+      "id": "omar-f7finalqa-mx5pkmuv",
+      "employeeId": "orders",
+      "ticketId": "Q2-F7-FINAL-ORDERS",
+      "branch": "qa/F7-final-claim-orders",
+      "task": "Independent final bounded F7 same-lease last-claim economic recovery review",
+      "ownerToken": "omar-f7finalqa-mx5pkmuv",
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/omar_f6_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T05:53:11.110Z",
+      "evidence": "PriorOmarZainfirstcorrectionreviewspositiveclosed. Mayaepoch3secondboundedsource3ffe11da typedsubmitted/closed,3deltas/full20canonical. PR62currentee9c6d71/basea014ec25 exactnewPGCIrequired; final-attemptSAVEPOINTrollback/revisionunderonevalidlease claimed. No blindthirdifunsuccessful, preserveallprior5fixes/oldtests/unknownholds. Inheritedsol/xhigh/runtimeunavailable, independentfromauthor/read-only/no externalkeysprovider. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND. Actualonce-onlyknown-nativefollowupreturned; positivebindingbeforeBOUND, originalsettingsinherited/runtimeunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T06:01:02.358Z",
+      "releaseReason": "Actual final independent F7 Orders ACCEPT and positive clean surrender",
+      "releaseEvidence": "OmaractualFINALACCEPT ee9c6d71/basea014ec25/source3ffe11da/20matchingblobs/PDFsretained. BothactualPGCI453API3TODO/21F7PG2units/audit/build/overlap. SameleasefinalclaimSAVEPOINTrollback+reopen+oldjobACK/owedcapacity/freshonceexecution verified;priorfindingsresolved. Ownpositivesurrender/read-only/no externalmutationorAcaseapproval."
     }
   ],
   "ticketOwners": {
