@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T04:45:44.602Z",
+  "updatedAt": "2026-12-02T04:50:28.017Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -199,6 +199,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T04:45:44.602Z",
       "evidence": "F6PR58independentlyaccepted/expectedheadmerged1c930924;F3F4O6L5/W1twogatesintegrated. PositivepriorMayaepoch4source7157257surrender;distinctticket/token/branchfromactualmain. Currentfounderwholefiniteplanapprovalrecorded;testfakeonly/noexternalkeysproductionpaidusageorsweep. MatchingCTO14CX1CX3localcommitteddelegationexplicitapprovals.test andappend-onlysharedscope. R2-15a-e/R3 binding; freshauthorityafterallwaits/onreplay/error/commit; currentF3allocatoronly; preservecanonicalO4route/L5fence. IndependentOrders+Platform/securityQAandactualPG16CIrequired;inheritedoriginalsol/xhighruntimeconfirmationunavailable. No worker mutationuntiloncefollowupandpositiveBOUND. Deterministicremoteandlocalbranchescreatedfromactual1c930924afterwinningreservation;isolatedf7worktreewithpatchedread-onlyDEP1dependencies/localworkspacealiases. Once-onlynativefollowupnext. Actualonce-onlyfollowupreturnednative/root/maya_f6;sourcepreflightonlyuntilBOUND. Inheritedoriginalsol/xhighnotfreshlyapplied."
+    },
+    {
+      "id": "lina-cto14qa-mx5ndo8i",
+      "ownerToken": "lina-cto14qa-mx5ndo8i",
+      "ticketId": "Q2-CTO14",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO14-delivery-checkpoint",
+      "employeeId": "qa",
+      "task": "Independent exact nine-file delivery checkpoint, approved-scope and source/QA/evidence boundary review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T04:50:27.186Z",
+      "evidence": "PreviousLinaW1F4O6ownreviewaccepted/closed. PR61 exact9674b82e/base1c930924/tree69973144, ninecoordinatorreservedMarkdownpostimages only; separatefromauthorAtlas. Board/queue/history/finiteapproval/futureF7scope needaccuracy/evidencevalidation. Originalsol/xhighinherited; runtimeunavailable. Readonlynoapp/provider/sourcewrites. Threeunknownholds/activeF7preserved."
     }
   ],
   "releases": [
