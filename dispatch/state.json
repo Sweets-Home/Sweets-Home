@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:44:57.411Z",
+  "updatedAt": "2026-12-02T03:45:59.958Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -185,6 +185,58 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:42:50.917Z",
       "evidence": "Lina priorL5readonlyscopepositivelyclosed after6144351845; authorKareemDEP1source5e5a4e28 submitted/surrendered. ExactPR59headc0dc7c4b3f18a7695838baec7972a734605b5973/base3f4f1571. Audit0versus20,435tests/21APIunits/serialtypes/SDKAndroidexport/consumersmokesclaimed withbundledmatcherresidualdocumented. Independentcurrentpairsource/security/actualCIreview, no source or external/provider/app-network mutations. ActualsameindependentLinanativefreshfollowupinvokedonce; inheritedoriginalsol/xhigh, runtimeconfirmationunavailable."
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:45:59.195Z",
+      "id": "maya-f6fix-mx5l2rob",
+      "ownerToken": "maya-f6fix-mx5l2rob",
+      "ticketId": "F6",
+      "employeeId": "finance",
+      "task": "F6 first normal epoch2 correction: real in-process fake dispatch tests and first-import balance identity ambiguity before monetary effects",
+      "role": "implementer",
+      "branch": "cx3/F6-maker-cancel-reconciliation",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/010_reconciliation.sql",
+        "apps/api/src/modules/reconciliation/",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/payments/fees.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/test/maker-cancel-recon.test.ts",
+        "apps/api/test/reconciliation.test.ts",
+        "docs/delivery/handoffs/F6.md"
+      ],
+      "evidence": "IndependentOmar6144412101/actualPG406pass7fail5TODO. OriginalMaya761c9a54 andreviewerpositivecleancloseouts. Samecanonicalbranch/exactoriginalF6paths; retainproductionrestorefences andallrefund/ledger/consent/stock/identityassertions. Requireunambiguousfirstlinkbeforelatefee/makeradjustment and newno-priorlink collisionregression; no arbitrarysortedfinancialidentity. Firstrepair, freshPGCI/currentpairQArequired."
+    },
+    {
+      "id": "kareem-l5qa-mx5l2rob",
+      "ownerToken": "kareem-l5qa-mx5l2rob",
+      "ticketId": "Q2-L5-E2-FIN",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "Independent qualified Finance/runtime review of first L5 correction with actual restore CI",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/L5-first-correction-finance",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:45:59.195Z",
+      "evidence": "KareemDEP1source5e5a4e28 closed; freshindependentnative sol/xhigh requested forZainL5sourceb3d31290. ExactPR57head696b7b2f28451ee6dd761a595ab29436d88bfdf7/base3f4f1571, all14canonicalpostimages/4delta. SourceauthorZainnotreviewer. Restoreidentity/fence/credentials/service-selection/archive/providereffects/currentF3refundtotals/actualPGCIreview only; no source/key/app-networkdemonstration or othermutations."
     }
   ],
   "releases": [
@@ -5212,12 +5264,12 @@
       "status": "released"
     },
     "F6": {
-      "epoch": 1,
-      "reservationId": "maya-f6-mx5jtsgc",
-      "ownerToken": "maya-f6-mx5jtsgc",
+      "epoch": 2,
+      "reservationId": "maya-f6fix-mx5l2rob",
+      "ownerToken": "maya-f6fix-mx5l2rob",
       "branch": "cx3/F6-maker-cancel-reconciliation",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "L5": {
       "epoch": 2,
