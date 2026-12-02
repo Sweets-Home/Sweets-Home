@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T06:32:40.157Z",
+  "updatedAt": "2026-12-02T06:32:46.857Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -169,7 +169,7 @@
     {
       "repository": "Sweets-Home/Sweets-Home",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
@@ -177,19 +177,19 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T06:32:39.476Z",
+      "observedAt": "2026-12-02T06:32:46.857Z",
       "id": "omar-w8c5qa-mx5r13xw",
       "ownerToken": "omar-w8c5qa-mx5r13xw",
       "ticketId": "Q2-W8-C5-FUNCTIONAL",
       "branch": "qa/W8-C5-payment-functional",
       "employeeId": "orders",
       "task": "P0 independent payment evidence/cancellation/refund display functional and compatibility review",
-      "evidence": "RamiW8C5source7db8fc77typedsubmitted/closed;PR64head1fcb978d/base9f0ce8c5/13canonicalpostimages.353localtests/TC/webpack passed, Turboexternalsymlink+missingbrowserlimitsnotmasked. CheckactualF4-compatiblepending/canceled andgross-nettruth/preservedknownnocharge/oldguards; actualnormalinstallCIrequired. Originalsol/xhighinherited/runtimeunavailable;oldOmarF7reviewpositivelyclosed."
+      "evidence": "RamiW8C5source7db8fc77typedsubmitted/closed;PR64head1fcb978d/base9f0ce8c5/13canonicalpostimages.353localtests/TC/webpack passed, Turboexternalsymlink+missingbrowserlimitsnotmasked. CheckactualF4-compatiblepending/canceled andgross-nettruth/preservedknownnocharge/oldguards; actualnormalinstallCIrequired. Originalsol/xhighinherited/runtimeunavailable;oldOmarF7reviewpositivelyclosed. Once-onlyactualnativefollowupnext;read-onlywaitBOUND.3unknownholdsrootunchanged."
     },
     {
       "repository": "Sweets-Home/Sweets-Home",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
@@ -197,19 +197,19 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T06:32:39.476Z",
+      "observedAt": "2026-12-02T06:32:46.857Z",
       "id": "maya-w8c5qa-mx5r13xw",
       "ownerToken": "maya-w8c5qa-mx5r13xw",
       "ticketId": "Q2-W8-C5-SECURITY",
       "branch": "qa/W8-C5-payment-security",
       "employeeId": "finance",
       "task": "P0 independent payment-state semantics, refund invariants, copy and current-guard security review",
-      "evidence": "IndepofRamipresentationauthor; priorMayaF7sourceclosed. PR64exact1fcb978d/base9f0ce8c5/source7db8fc77/13paths, backendF3F4F6F7/roles/client/schemasunchanged. Validateunknownvsdefinitive nocharge, gross/settled/net, callback/consent/privacyguardanddraftliteralcopy, notownF7codeQA.353tests/TC/webpacknotfullbrowser, exacthostedCIneeded;originalsol/xhighinheritedruntimeunavailable."
+      "evidence": "IndepofRamipresentationauthor; priorMayaF7sourceclosed. PR64exact1fcb978d/base9f0ce8c5/source7db8fc77/13paths, backendF3F4F6F7/roles/client/schemasunchanged. Validateunknownvsdefinitive nocharge, gross/settled/net, callback/consent/privacyguardanddraftliteralcopy, notownF7codeQA.353tests/TC/webpacknotfullbrowser, exacthostedCIneeded;originalsol/xhighinheritedruntimeunavailable. Once-onlyactualnativefollowupnext;read-onlywaitBOUND.3unknownholdsrootunchanged."
     },
     {
       "repository": "Sweets-Home/Sweets-Home",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
@@ -217,14 +217,14 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T06:32:39.476Z",
+      "observedAt": "2026-12-02T06:32:46.857Z",
       "id": "lina-l6qa-mx5r13xw",
       "ownerToken": "lina-l6qa-mx5r13xw",
       "ticketId": "Q2-L6-RUNTIME",
       "branch": "qa/L6-owned-scenarios-runtime",
       "employeeId": "qa",
       "task": "P1 independent owned sandbox controls, real scenario evidence and restore-fence integration review",
-      "evidence": "ZainL6source38b4bdaatypedsubmitted/closed;PR65heade7b10189/base9f0ce8c5/13scopedpostimages.31DBfreechecks/TCpassed,5PG+actualCLI9scenarioevidenceawaitCI. Validateownershipbeforeanymigration/reset/drop,100distinctbuyersx3realcommit,postwaitauth/idempotency/time/fakecontrols/entrypointfence/noimplicitAcaseclaims. IndepfromZain, priorLinaW2ARsourceclosed;originalsol/xhighinheritedruntimeunavailable. SeparateFinanceQAqueuedcapacity."
+      "evidence": "ZainL6source38b4bdaatypedsubmitted/closed;PR65heade7b10189/base9f0ce8c5/13scopedpostimages.31DBfreechecks/TCpassed,5PG+actualCLI9scenarioevidenceawaitCI. Validateownershipbeforeanymigration/reset/drop,100distinctbuyersx3realcommit,postwaitauth/idempotency/time/fakecontrols/entrypointfence/noimplicitAcaseclaims. IndepfromZain, priorLinaW2ARsourceclosed;originalsol/xhighinheritedruntimeunavailable. SeparateFinanceQAqueuedcapacity. Once-onlyactualnativefollowupnext;read-onlywaitBOUND.3unknownholdsrootunchanged."
     }
   ],
   "releases": [
