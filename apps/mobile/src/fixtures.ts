@@ -1,4 +1,4 @@
-import type { Health, Market, Personas } from '@sah/contracts';
+import type { Health, Market, Personas, PublicListing } from '@sah/contracts';
 import { PILOT_MARKET_ID } from './config';
 
 const health: Health = { status: 'ok', build: 'fixture', environment: 'sandbox' };
@@ -19,17 +19,48 @@ const personas: Personas = {
   ],
 };
 
+/** Synthetic sandbox listings from two makers, so a multi-maker basket can be built without a server. */
+const makerA = { id: 'sandbox-maker-a', publicName: 'Maker A Sweets (sandbox)', locality: 'Perry Hall, MD' };
+const makerB = { id: 'sandbox-maker-b', publicName: 'Maker B Bakery (sandbox)', locality: 'Kingsville, MD' };
+const listings: PublicListing[] = [
+  {
+    listingId: 'sandbox-listing-brownies', versionId: 'sandbox-version-brownies-1', title: 'Brownie tray', description: 'Twelve fudge brownies',
+    priceMinor: 2000, currency: 'USD', portion: '12 pieces', ingredients: ['flour', 'cocoa', 'butter', 'sugar', 'eggs'],
+    allergensDeclared: ['wheat', 'milk', 'egg'], crossContact: ['sesame'], storage: 'Room temperature, 3 days',
+    methods: ['pickup'], orderTypes: ['ready'], available: 3, maker: makerA,
+  },
+  {
+    listingId: 'sandbox-listing-ghorayeba', versionId: 'sandbox-version-ghorayeba-1', title: 'Ghorayeba box', description: 'Butter cookies with pistachio',
+    priceMinor: 1500, currency: 'USD', portion: '20 cookies', ingredients: ['flour', 'ghee', 'powdered sugar', 'pistachio'],
+    allergensDeclared: ['wheat', 'milk', 'tree nuts'], crossContact: [], storage: 'Airtight tin, 2 weeks',
+    methods: ['pickup'], orderTypes: ['ready'], available: 5, maker: makerB,
+  },
+  {
+    listingId: 'sandbox-listing-basbousa', versionId: 'sandbox-version-basbousa-1', title: 'Basbousa tray', description: 'Semolina cake with syrup',
+    priceMinor: 1800, currency: 'USD', portion: '16 squares', ingredients: ['semolina', 'yogurt', 'sugar', 'coconut'],
+    allergensDeclared: [], crossContact: [], storage: 'Refrigerate, 4 days',
+    methods: ['pickup'], orderTypes: ['ready'], available: 0, maker: makerB,
+  },
+];
+
 function json(body: object, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
 /** Keeps the shell on the shared response parsers without reaching any service. */
 export const fixtureFetch: typeof fetch = async (input, init) => {
-  const { pathname } = new URL(String(input));
+  const { pathname, searchParams } = new URL(String(input));
   if (init?.method === 'GET') {
     if (pathname === '/health') return json(health);
     if (pathname === `/v1/markets/${PILOT_MARKET_ID}`) return json(market);
     if (pathname === '/v1/dev/personas') return json(personas);
+    if (pathname === '/v1/discovery' && searchParams.get('marketId') === PILOT_MARKET_ID) {
+      const text = searchParams.get('q')?.trim().toLowerCase();
+      return json({ market, listings: text ? listings.filter((l) => l.title.toLowerCase().includes(text)) : listings });
+    }
+    const listingId = /^\/v1\/listings\/([^/]+)$/.exec(pathname)?.[1];
+    const listing = listings.find((l) => l.listingId === listingId);
+    if (listing) return json(listing);
   }
   if (init?.method === 'POST' && pathname === '/v1/dev/sessions' && typeof init.body === 'string') {
     const personId: unknown = JSON.parse(init.body).personId;

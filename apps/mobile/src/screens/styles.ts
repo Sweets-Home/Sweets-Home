@@ -14,4 +14,15 @@ export const screenStyles = StyleSheet.create({
     backgroundColor: '#15543C',
   },
   primaryLabel: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  secondaryButton: {
+    minHeight: 50,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#15543C',
+    backgroundColor: '#FFFFFF',
+  },
+  secondaryLabel: { color: '#15543C', fontSize: 16, fontWeight: '700' },
 });
