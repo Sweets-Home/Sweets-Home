@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T04:35:24.326Z",
+  "updatedAt": "2026-12-02T04:35:58.632Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -175,8 +175,8 @@
       "role": "reviewer",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "qa/F6-report-authority-platform",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_l5",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -184,7 +184,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T04:35:17.151Z",
-      "evidence": "PriorPlatformscope positivelyclosed after6144759639. ExactPR58headc370cc941ff9c866a5b712cee39f6a430b82ae3a/basecdda6612f272eae8311ec8d7d7b1c758efb20b95, canonicalepoch4source7157257cparentc911/14postimages3delta. Prior19PGretained+3heldprovideroutcomePG=22F6PG+2units. UserfiniteTask14QA-gatedtestauthorization/needs-humanlabelretained. Verifycaptureallprovider/validationoutcomesunlockedthenfreshrequiredgrantsbeforeuseorerror/noevidenceon403; no blindthirdauthorityfix, no source/provider/app-networkmutation."
+      "evidence": "PriorPlatformscope positivelyclosed after6144759639. ExactPR58headc370cc941ff9c866a5b712cee39f6a430b82ae3a/basecdda6612f272eae8311ec8d7d7b1c758efb20b95, canonicalepoch4source7157257cparentc911/14postimages3delta. Prior19PGretained+3heldprovideroutcomePG=22F6PG+2units. UserfiniteTask14QA-gatedtestauthorization/needs-humanlabelretained. Verifycaptureallprovider/validationoutcomesunlockedthenfreshrequiredgrantsbeforeuseorerror/noevidenceon403; no blindthirdauthorityfix, no source/provider/app-networkmutation. Actualknownnative/root/zain_l5 once-onlyfreshfollowupobserved; inheritedoriginalsol/xhigh/runtimeconfirmationunavailable."
     },
     {
       "id": "omar-f6finalqa-mx5mu61r",
@@ -195,8 +195,8 @@
       "role": "reviewer",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "qa/F6-report-authority-orders",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_f6_review",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -204,7 +204,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T04:35:17.151Z",
-      "evidence": "PriorOrdersreview6144759639/epoch3scopeclosed; nowfreshfinalheadc370/basecdda includesindependentlyacceptedW1F4O6,DEP1,L5. Source7157257c3deltas/14postimages; allprivilegedprovideroutcomesguardedwithcurrentglobalFIN, authorizedmalformed422retained.22F6PG+2units/3remainingcontractTODOs requireactualnewCI. Reviewexistingfixture/grossidentity/refundcashsafe/rolewaitrollback andallotherbase/PDFpreservation; read-only and ownclean surrender required."
+      "evidence": "PriorOrdersreview6144759639/epoch3scopeclosed; nowfreshfinalheadc370/basecdda includesindependentlyacceptedW1F4O6,DEP1,L5. Source7157257c3deltas/14postimages; allprivilegedprovideroutcomesguardedwithcurrentglobalFIN, authorizedmalformed422retained.22F6PG+2units/3remainingcontractTODOs requireactualnewCI. Reviewexistingfixture/grossidentity/refundcashsafe/rolewaitrollback andallotherbase/PDFpreservation; read-only and ownclean surrender required. Actualknownnative/root/omar_f6_review once-onlyfreshfollowupobserved; inheritedoriginalsol/xhigh/runtimeconfirmationunavailable."
     }
   ],
   "releases": [
