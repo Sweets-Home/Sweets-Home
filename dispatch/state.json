@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T04:12:46.501Z",
+  "updatedAt": "2026-12-02T04:15:06.910Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -207,8 +207,8 @@
       "role": "implementer",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "cx4/W1-F4O6-recovery-handoff-contracts",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_w1_f4o6",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [
         "apps/api/test/contracts.test.ts",
@@ -223,7 +223,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T04:11:30.506Z",
-      "evidence": "TwoexistinggatesnowreadyfromunchangedapprovedF4/O6; explicitCX4delegationbeforelaunch. Branchstartsverifiedactualmain376df911cb43fa673a523da471b4b640df19b7a9 inclL5/DEP1, exactsignedmain/tree locallyreconstructedwithonlyPDFcheckoutexclusions. No oldRamiC3revokedtoken/branchreuse; originalunknownholdkept. No server/helpers/root/sourceoverlapF6. Sourcecontractfixesonlyifactualresponseprovesneed; preserveother3TODOs/previousrealbodies. Existingincluded/testonly/realpayments-sweepOFF."
+      "evidence": "TwoexistinggatesnowreadyfromunchangedapprovedF4/O6; explicitCX4delegationbeforelaunch. Branchstartsverifiedactualmain376df911cb43fa673a523da471b4b640df19b7a9 inclL5/DEP1, exactsignedmain/tree locallyreconstructedwithonlyPDFcheckoutexclusions. No oldRamiC3revokedtoken/branchreuse; originalunknownholdkept. No server/helpers/root/sourceoverlapF6. Sourcecontractfixesonlyifactualresponseprovesneed; preserveother3TODOs/previousrealbodies. Existingincluded/testonly/realpayments-sweepOFF. ActualnewRamiW1nativefreshspawnonceobserved, sol/xhighapplied/unavailableconfirmation. Exactmain376checkoutallsource/PDFblobsverifiedandclean; patchedread-onlydepscachepluslocalworkspacepaths prepared. OldrevokedC3authoritynotused."
     }
   ],
   "releases": [
