@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T07:04:32.326Z",
+  "updatedAt": "2026-12-02T07:13:38.004Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,26 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "kareem-l6finance-mx5rfopm",
-      "ownerToken": "kareem-l6finance-mx5rfopm",
-      "ticketId": "Q2-L6-FINANCE",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/L6-scenarios-financial-integrity",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "task": "Independent L6 real financial scenarios, owned evidence lifecycle and API/worker integrity review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/kareem_l5_finance_review",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T07:04:32.326Z",
-      "evidence": "KareemW1-F7epoch1partialcab7c8bpositivelysubmitted/closed/extensionqueuednotactive. IndependentfromZainL6source38b4bdaa; PR65heade7b10189/base9f0ce8c5/13paths, bothactualCIalreadygreenpendingindependentfinancialproof. Validate9checks/3x100distinctbuyerrealcapturecommit,12owed+5credit,andfeeslateevents/controltotals usingfrozenF3F4O6F7data notSQLfiction, CLIownership/evidence/retention andclaimedAstatus. Originalsol/xhighinherited/runtimeunavailable, no source/remote/keys/provider/live changes. ExistingTask18auth7337317191/labelkept,3unknownholdsroot+otherQAcounttowardlower7. Once-onlyexisting-nativefollowupnext/preflightreadonlyuntilBOUND. Positivepostreadrecovery36a9eabfconfirmedexactlaunchingrow/noearlierinvocation; actualonefollowupnowreturnedknownnative. BoundforreadonlyFinanceQA, sourceW1extensionstillqueuednotactive."
     }
   ],
   "releases": [
@@ -5996,6 +5976,30 @@
       "releasedAt": "2026-12-02T06:58:12.311Z",
       "releaseReason": "Actual independent review returned bounded findings and positively cleanly surrendered",
       "releaseEvidence": "ActualLinaFINALCHANGESREQUIREDL6e7b10189/base9f0ce8c5/13Zain38b4blobs/409preservedbase+PDFs. All3devPOSTignorekeyviolatingroadmap72; replayadvancesclocktwice/drainresultchanges/bankreplayconflicts, grantlockendsbeforeclock/queueeffect. S3recordschargesbutmustassert0beforemakeraccept. BothPGCI46824450314/46824443000pass458API3TODO/5L6casesactual9checkJSON+5L5/audit/build/overlap;31ownNodeTCdiff,FinanceQAseparatepending. Ownpositivefinalsurrender."
+    },
+    {
+      "id": "kareem-l6finance-mx5rfopm",
+      "ownerToken": "kareem-l6finance-mx5rfopm",
+      "ticketId": "Q2-L6-FINANCE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/L6-scenarios-financial-integrity",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "Independent L6 real financial scenarios, owned evidence lifecycle and API/worker integrity review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/kareem_l5_finance_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T07:04:32.326Z",
+      "evidence": "KareemW1-F7epoch1partialcab7c8bpositivelysubmitted/closed/extensionqueuednotactive. IndependentfromZainL6source38b4bdaa; PR65heade7b10189/base9f0ce8c5/13paths, bothactualCIalreadygreenpendingindependentfinancialproof. Validate9checks/3x100distinctbuyerrealcapturecommit,12owed+5credit,andfeeslateevents/controltotals usingfrozenF3F4O6F7data notSQLfiction, CLIownership/evidence/retention andclaimedAstatus. Originalsol/xhighinherited/runtimeunavailable, no source/remote/keys/provider/live changes. ExistingTask18auth7337317191/labelkept,3unknownholdsroot+otherQAcounttowardlower7. Once-onlyexisting-nativefollowupnext/preflightreadonlyuntilBOUND. Positivepostreadrecovery36a9eabfconfirmedexactlaunchingrow/noearlierinvocation; actualonefollowupnowreturnedknownnative. BoundforreadonlyFinanceQA, sourceW1extensionstillqueuednotactive.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T07:13:38.004Z",
+      "releaseReason": "Independent L6 Finance review completed with concrete first-correction findings and positive surrender",
+      "releaseEvidence": "ActualKareemFINALCHANGESREQUIRED e7b10189/base9f0ce8c5/13Zain38b4blobs/PDFsretained; bothrealPGCI458API3TODO/5L6+5L5/9checkJSON/auditbuildoverlap,31localNodeTCdiff. Roadmapidempotency3POST/currentauthority, S2lossreceiptidentity, S3unfencedzero-beforeaccept, S4unknownretrydeny-noextraCreate, S5privateGET+denials, demoStart evidence required. Real12owed+5credit/fee/controlownershipfencecorroborated. Ownpositiveclosed/nonappmutations."
     }
   ],
   "ticketOwners": {
