@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:01:50.037Z",
+  "updatedAt": "2026-12-02T20:04:59.852Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,50 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "w1f7-founder-mx6jn8dl",
-      "ownerToken": "w1f7-founder-mx6jn8dl",
-      "ticketId": "W1-F7",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W1-F7-complete-contract-gates",
-      "employeeId": "web",
-      "task": "Founder-directed remaining three real API contract gates: F7 recovered history, F6/F7 operations/timeline/money-trail/reconciliation, L6 clock/drain; preserve all prior test bodies",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "work-session:83dc72fb834f/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/test/contracts.test.ts",
-        "packages/contracts/",
-        "docs/delivery/handoffs/W1-F7.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T19:54:10.951Z",
-      "evidence": "Trusted originating founder request to finish all available non-Stripe work. Prior W6 source has cleanly submitted/surrendered with independent QA; no adoption of Atlas coordinator. W1-F7 previous owner positively submitted cab7c8bc and surrendered; exact source unavailable on GitHub (422), old canonical branch remains9f0ce8c5 untouched. Normal epoch2 successor on a distinct branch preserves old source claim and does not recycle unknown execution. F6/F7/L6 integrated on currentmain0490982. Own only existing three TODO promotions and narrowly compatible contract fixes required by actual wire data; no server/helpers/root/mobile/web app edits. Priority P1 shared-client correctness/privacy; root execution settings inherited/unavailable. Independent QA and real PG16 CI required; no A-case/device/Stripe/production claim. Same foreground Work session bound after winning reservation, deterministic branch and separate validated launching transition; no new executor or dispatcher launched."
-    },
-    {
-      "id": "qa-w1f7-mx6jvobu",
-      "ownerToken": "qa-w1f7-mx6jvobu",
-      "ticketId": "Q2-W1-F7",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/W1-F7-final-contract-gates",
-      "employeeId": "qa",
-      "task": "Independent exact-pair review of PR72 final contract gates, Finance selector and privacy; read-only",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/w6_review",
-      "parentReservationId": "w1f7-founder-mx6jn8dl",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T20:01:50.037Z",
-      "evidence": "Separate QA under AGENTS; source19281a7 / PR72head487b8256/base0490982. Prior W6 reviewer positively surrendered. Fresh followup will inherit originally applied sol/xhigh; no new dispatcher. Original attempted sibling admission lost its non-force lease to actual Claude closeout; new exact state preserves that closeout and every unknown hold. No reviewer launch occurred before this winning reservation. Actual collaboration.followup_task returned running on /root/w6_review once after its prior explicit terminal surrender. Original sol/xhigh inherited; runtime-confirmed settings unavailable."
     }
   ],
   "releases": [
@@ -6235,6 +6191,64 @@
         "observedAt": "2026-12-02T20:00:12.682Z",
         "branch": "cl1/M2-TESTS-r3-r4-cases"
       }
+    },
+    {
+      "id": "qa-w1f7-mx6jvobu",
+      "ownerToken": "qa-w1f7-mx6jvobu",
+      "ticketId": "Q2-W1-F7",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/W1-F7-final-contract-gates",
+      "employeeId": "qa",
+      "task": "Independent exact-pair review of PR72 final contract gates, Finance selector and privacy; read-only",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/w6_review",
+      "parentReservationId": "w1f7-founder-mx6jn8dl",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T20:01:50.037Z",
+      "evidence": "Separate QA under AGENTS; source19281a7 / PR72head487b8256/base0490982. Prior W6 reviewer positively surrendered. Fresh followup will inherit originally applied sol/xhigh; no new dispatcher. Original attempted sibling admission lost its non-force lease to actual Claude closeout; new exact state preserves that closeout and every unknown hold. No reviewer launch occurred before this winning reservation. Actual collaboration.followup_task returned running on /root/w6_review once after its prior explicit terminal surrender. Original sol/xhigh inherited; runtime-confirmed settings unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T20:04:59.852Z",
+      "releaseReason": "Observed independent exact-pair ACCEPT and explicit clean surrender; command/database sessions terminal.",
+      "releaseEvidence": "Actual/root/w6_review acceptedPR72head487b8256/base0490982 after15realAPI+13adjacent+202contracts/types/diff and exactblob/retainedbody checks. No A-case/provider approval."
+    },
+    {
+      "id": "w1f7-founder-mx6jn8dl",
+      "ownerToken": "w1f7-founder-mx6jn8dl",
+      "ticketId": "W1-F7",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W1-F7-complete-contract-gates",
+      "employeeId": "web",
+      "task": "Founder-directed remaining three real API contract gates: F7 recovered history, F6/F7 operations/timeline/money-trail/reconciliation, L6 clock/drain; preserve all prior test bodies",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "work-session:83dc72fb834f/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/test/contracts.test.ts",
+        "packages/contracts/",
+        "docs/delivery/handoffs/W1-F7.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T19:54:10.951Z",
+      "evidence": "Trusted originating founder request to finish all available non-Stripe work. Prior W6 source has cleanly submitted/surrendered with independent QA; no adoption of Atlas coordinator. W1-F7 previous owner positively submitted cab7c8bc and surrendered; exact source unavailable on GitHub (422), old canonical branch remains9f0ce8c5 untouched. Normal epoch2 successor on a distinct branch preserves old source claim and does not recycle unknown execution. F6/F7/L6 integrated on currentmain0490982. Own only existing three TODO promotions and narrowly compatible contract fixes required by actual wire data; no server/helpers/root/mobile/web app edits. Priority P1 shared-client correctness/privacy; root execution settings inherited/unavailable. Independent QA and real PG16 CI required; no A-case/device/Stripe/production claim. Same foreground Work session bound after winning reservation, deterministic branch and separate validated launching transition; no new executor or dispatcher launched.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T20:04:59.852Z",
+      "releaseReason": "Final contract source submitted as review-ready PR72 with observed independent ACCEPT; no source commands or databases remain. Clean W1-F7 surrender before any new ticket.",
+      "releaseEvidence": "PR72head487b8256/base0490982, source19281a7,15realcontract/13adjacent/202shared/types/diff pass; hostedCI pending. No current coordinator takeover or merge.",
+      "submission": {
+        "sessionId": "work-session:83dc72fb834f/root",
+        "sourceCommit": "19281a728248613af65e49f922770f5e36d86318",
+        "observedAt": "2026-12-02T20:04:59.852Z",
+        "branch": "cx4/W1-F7-complete-contract-gates"
+      }
     }
   ],
   "ticketOwners": {
@@ -6540,7 +6554,7 @@
       "ownerToken": "w1f7-founder-mx6jn8dl",
       "branch": "cx4/W1-F7-complete-contract-gates",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "M2": {
       "epoch": 1,
