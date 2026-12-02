@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T16:12:23.205Z",
+  "updatedAt": "2026-12-02T16:12:32.544Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -175,8 +175,8 @@
       "employeeId": "mobile",
       "task": "M3 mobile maker journey (P02 Task 6): request queue, accept and decline, pickup code entry, statement; fixtures first, CL-1 lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/mobile/",
@@ -184,9 +184,9 @@
       ],
       "requestedModel": "claude-opus-5-5",
       "requestedReasoning": null,
-      "confirmedModel": null,
+      "confirmedModel": "claude-opus-5-5",
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T16:12:23.205Z",
+      "observedAt": "2026-12-02T16:12:32.544Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to start M3 after M2 PR68 merged at ea32ad2. Dependencies M1 and W3 are integrated. Work runs in Ahmed Salah's Claude desktop session. Scope is apps/mobile/ and the M3 handoff only; packages/contracts, root manifests/locks, CI, board and other lanes are excluded. No keys, provider calls, payments, merges or production effects."
     }
   ],
