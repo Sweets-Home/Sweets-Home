@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:33:31.211Z",
+  "updatedAt": "2026-12-02T20:34:00.541Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -222,8 +222,8 @@
       "employeeId": "qa",
       "task": "Independent exact-head/base review of concrete REC2 succession proposal; no operational recovery or source changes",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/w6_review",
       "parentReservationId": "rec2-proposal-mx6kwom4",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -231,7 +231,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T20:33:24.889Z",
-      "evidence": "Prior qa-mobile actualFINAL and explicitcleansurrender positivelyrecorded. Fresh once-only followup of known independent reviewer after admission; original sol/xhigh inherited/runtimeunavailable. Read exactPR75/head/base/state/oldref/effects; 40validator and18syntheticprobes. Author isnotreviewer; no livefence/merge/dispatch/office/automation/email/device/Stripe/Acase claim."
+      "evidence": "Prior qa-mobile actualFINAL and explicitcleansurrender positivelyrecorded. Fresh once-only followup of known independent reviewer after admission; original sol/xhigh inherited/runtimeunavailable. Read exactPR75/head/base/state/oldref/effects; 40validator and18syntheticprobes. Author isnotreviewer; no livefence/merge/dispatch/office/automation/email/device/Stripe/Acase claim. Actual known native followup invoked exactly once and returned /root/w6_review; positive bind follows. No recovery execution."
     }
   ],
   "releases": [
