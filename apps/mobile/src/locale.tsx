@@ -38,8 +38,10 @@ export function LocalizedText({ style, ...props }: TextProps) {
   />;
 }
 
+// textAlign 'left' means "start": React Native mirrors left/right inside the RTL
+// layout set above, so Arabic text aligns right. Writing 'right' would put it left.
 const styles = StyleSheet.create({
   layout: { flex: 1 },
   ltr: { writingDirection: 'ltr', textAlign: 'left' },
-  rtl: { writingDirection: 'rtl', textAlign: 'right' },
+  rtl: { writingDirection: 'rtl', textAlign: 'left' },
 });
