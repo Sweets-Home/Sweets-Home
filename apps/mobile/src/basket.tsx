@@ -1,16 +1,11 @@
 import {
-  addToBasket, applyCheckoutResult, createCheckoutFlow, getOrCreateCart, memoryCheckoutStore, removeFromBasket, replaceCartLines, ApiError,
+  addToBasket, applyCheckoutResult, createCheckoutFlow, getOrCreateCart, removeFromBasket, replaceCartLines, ApiError,
   type BasketLine, type CheckoutCart, type CheckoutFlow, type CheckoutHistory, type CheckoutOutcome, type CheckoutResult,
   type PendingCheckoutStore, type PublicListing,
 } from '@sah/contracts';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PILOT_MARKET_ID, useApi } from './api';
-
-/**
- * Until the AsyncStorage dependency is integrated (see the M2 handoff), the basket and any pending
- * checkout live for the app run. One store per app run, so they survive navigation between screens.
- */
-const appRunStore = memoryCheckoutStore();
+import { API_URL, PILOT_MARKET_ID, useApi } from './api';
+import { createMobileCheckoutStore, mobileCheckoutNamespace } from './checkout-storage';
 
 type Outcomes = Readonly<Partial<Record<string, CheckoutOutcome>>>;
 
@@ -36,11 +31,13 @@ const emptyOutcomes: Outcomes = {};
 
 /** One cart per signed-in buyer and market, held in the shared transactional checkout store. */
 export function BasketProvider({ children, store: injected }: { children: ReactNode; store?: PendingCheckoutStore }) {
-  const { client, session, market } = useApi();
-  const store = injected ?? appRunStore;
+  const { client, session, market, mode } = useApi();
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? API_URL;
+  const namespace = mobileCheckoutNamespace(mode, apiUrl);
+  const store = useMemo(() => injected ?? createMobileCheckoutStore(mode, apiUrl), [injected, mode, apiUrl]);
   const personId = session?.personId ?? null;
   const marketId = market?.id ?? PILOT_MARKET_ID;
-  const scope = `${personId}|${marketId}`;
+  const scope = `${namespace}|${personId}|${marketId}`;
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
   const [state, setState] = useState<{ scope: string; cart: CheckoutCart | null; error: unknown } | null>(null);
@@ -83,6 +80,10 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     });
   }, [personId, scope, marketId]);
 
+  // Stable identities, so screens can depend on them without re-running effects on every receipt.
+  const remember = useCallback((outcome: CheckoutOutcome) => record(outcome.result, outcome), [record]);
+  const rememberReceipt = useCallback((receipt: CheckoutResult) => record(receipt), [record]);
+
   const value = useMemo<BasketValue>(() => ({
     personId,
     store,
@@ -94,9 +95,9 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     add: (listing) => edit((lines) => addToBasket(lines, listing)),
     remove: (listingId) => edit((lines) => removeFromBasket(lines, listingId)),
     refresh,
-    remember: (outcome) => record(outcome.result, outcome),
-    rememberReceipt: (receipt) => record(receipt),
-  }), [personId, store, state, scope, flow, checkout, edit, refresh, record]);
+    remember,
+    rememberReceipt,
+  }), [personId, store, state, scope, flow, checkout, edit, refresh, remember, rememberReceipt]);
 
   return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>;
 }
