@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T14:56:08.644Z",
+  "updatedAt": "2026-12-02T16:00:26.528Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,29 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "claude-m2-mx68zg1m",
-      "ownerToken": "claude-m2-mx68zg1m",
-      "ticketId": "M2",
-      "branch": "cl1/M2-customer-journey",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "M2 mobile customer journey (P02 Task 5 plus R3/R4 mobile parts), fixtures first, in the Claude CL-1 lane",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "docs/delivery/handoffs/M2.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T14:56:08.644Z",
-      "evidence": "Founder explicitly instructed Claude (CL-1, Claude desktop app) on 2 December 2026 to continue the next mobile tickets and to reserve M2 through this shared record. Dependencies M1 and W3 are integrated on main ef942df; Android device evidence PR66 and RTL fix PR67 merged. iOS VoiceOver remains open and is not claimed. Scope is apps/mobile/ and the M2 handoff only; packages/contracts, root manifests/locks, CI, board and other lanes are excluded. No keys, provider calls, payments, merges or production effects."
     }
   ],
   "releases": [
@@ -6023,6 +6000,39 @@
       "releasedAt": "2026-12-02T07:13:38.004Z",
       "releaseReason": "Independent L6 Finance review completed with concrete first-correction findings and positive surrender",
       "releaseEvidence": "ActualKareemFINALCHANGESREQUIRED e7b10189/base9f0ce8c5/13Zain38b4blobs/PDFsretained; bothrealPGCI458API3TODO/5L6+5L5/9checkJSON/auditbuildoverlap,31localNodeTCdiff. Roadmapidempotency3POST/currentauthority, S2lossreceiptidentity, S3unfencedzero-beforeaccept, S4unknownretrydeny-noextraCreate, S5privateGET+denials, demoStart evidence required. Real12owed+5credit/fee/controlownershipfencecorroborated. Ownpositiveclosed/nonappmutations."
+    },
+    {
+      "id": "claude-m2-mx68zg1m",
+      "ownerToken": "claude-m2-mx68zg1m",
+      "ticketId": "M2",
+      "branch": "cl1/M2-customer-journey",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "M2 mobile customer journey (P02 Task 5 plus R3/R4 mobile parts), fixtures first, in the Claude CL-1 lane",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/M2.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T14:56:08.644Z",
+      "evidence": "Founder explicitly instructed Claude (CL-1, Claude desktop app) on 2 December 2026 to continue the next mobile tickets and to reserve M2 through this shared record. Dependencies M1 and W3 are integrated on main ef942df; Android device evidence PR66 and RTL fix PR67 merged. iOS VoiceOver remains open and is not claimed. Scope is apps/mobile/ and the M2 handoff only; packages/contracts, root manifests/locks, CI, board and other lanes are excluded. No keys, provider calls, payments, merges or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T16:00:26.528Z",
+      "releaseReason": "Claude CL-1 submitted M2 source as PR68 and cleanly surrendered this engineering run; no further M2 work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/68 head 064c27dd7bbfdd4391da7b782bd433807dd99b0a: 9 mobile suites/51 tests and mobile typecheck passed locally; founder Android device checks of browse, basket, checkout, result, duplicate warning, My orders and cancel. Known gaps (AsyncStorage dependency for R3-A1 persistence, real-API run, remaining named R3/R4 mobile cases, iOS) are in docs/delivery/handoffs/M2.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "064c27dd7bbfdd4391da7b782bd433807dd99b0a",
+        "observedAt": "2026-12-02T16:00:26.528Z",
+        "branch": "cl1/M2-customer-journey"
+      }
     }
   ],
   "ticketOwners": {
@@ -6336,7 +6346,7 @@
       "ownerToken": "claude-m2-mx68zg1m",
       "branch": "cl1/M2-customer-journey",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
