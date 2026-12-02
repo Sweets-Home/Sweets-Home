@@ -16,6 +16,7 @@ const copy = {
     reason: 'Reason', declineConfirm: 'Decline this request', open: 'Open', queueEmpty: 'No requests right now.',
     youReceive: 'You receive', cardFee: 'Card processing fee', total: 'Total',
     addTestCard: 'Add a sandbox test card', cardRegistered: 'Sandbox test card registered',
+    decrease: 'Decrease', increase: 'Increase',
   },
   ar: {
     card: 'البطاقة', testCardSucceeds: 'بطاقة تجريبية تنجح', testCardDeclines: 'بطاقة تجريبية تُرفض', testCardBank: 'بطاقة تجريبية تطلب تأكيد البنك',
@@ -27,6 +28,7 @@ const copy = {
     reason: 'السبب', declineConfirm: 'رفض هذا الطلب', open: 'فتح', queueEmpty: 'لا توجد طلبات الآن.',
     youReceive: 'تحصل على', cardFee: 'رسوم معالجة البطاقة', total: 'الإجمالي',
     addTestCard: 'أضف بطاقة اختبار تجريبية', cardRegistered: 'تم تسجيل بطاقة الاختبار التجريبية',
+    decrease: 'إنقاص', increase: 'زيادة',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

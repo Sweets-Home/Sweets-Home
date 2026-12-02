@@ -27,7 +27,7 @@ function retryable(error: unknown) {
  */
 export function CheckoutResult({ intent }: { intent: string }) {
   const { client, market, mode } = useApi();
-  const { flow, cart, history, outcomes, remember, rememberReceipt, refresh } = useBasket();
+  const { flow, cart, history, outcomes, remember, rememberReceipt, refresh, startNewRequest } = useBasket();
   const { t } = useLocale();
   const copy = useCopy();
   const router = useRouter();
@@ -100,6 +100,23 @@ export function CheckoutResult({ intent }: { intent: string }) {
     await run(() => flow.prepareRevision(result, makerId));
   }
 
+  /**
+   * An earlier purchase of this basket placed nothing (every maker rejected it) and this device cannot send it
+   * again itself (for example it was claimed elsewhere). The buyer may explicitly start a new request linked to
+   * it (R4-A6 repeatOf); nothing is sent until the next review is accepted.
+   */
+  async function newRequest() {
+    if (!result) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await startNewRequest(result.clientIntentId);
+      router.replace('/basket');
+    } catch (problem) {
+      if (mounted.current) { setError(problem); setBusy(false); }
+    }
+  }
+
   async function finish() {
     setBusy(true);
     try {
@@ -135,6 +152,10 @@ export function CheckoutResult({ intent }: { intent: string }) {
           />
           <View style={styles.actions}>
             <Action label={copy('finish')} busy={busy} onPress={() => void finish()} primary />
+            {tracked?.disposition !== 'own' && result.status === 'complete' && !result.orders.length && result.rejected.length > 0
+              && !result.revises && !!cart?.lines.length && (
+              <Action label={t('duplicate.send_new')} busy={busy} onPress={() => void newRequest()} />
+            )}
             {tracked?.disposition === 'own' && result.status === 'complete' && !result.orders.length && result.rejected.length > 0 && (
               <Action label={t('checkout.send_again')} busy={busy || !flow} onPress={() => void run(async () => { const next = await flow!.sendAgain(tracked); await refresh(); return next; })} />
             )}
