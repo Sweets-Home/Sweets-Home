@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:42:58.265Z",
+  "updatedAt": "2026-12-02T03:43:41.889Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -167,42 +167,6 @@
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
     },
     {
-      "repository": "Sweets-Home/Sweets-Home",
-      "status": "running",
-      "sessionId": "/root/zain_l5",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T03:38:31.329Z",
-      "id": "zain-l5fix-mx5kt63l",
-      "ownerToken": "zain-l5fix-mx5kt63l",
-      "ticketId": "L5",
-      "employeeId": "platform",
-      "task": "L5 first bounded epoch2 repair after actual PGCI402pass2fail and separate QA/Finance rejection",
-      "role": "implementer",
-      "branch": "cx1/L5-resilience-restore-fence",
-      "exclusiveWritePaths": [
-        "apps/api/src/ops/control-totals.ts",
-        "apps/api/src/ops/queue-health.ts",
-        "apps/api/src/ops/fenced-provider.ts",
-        "apps/api/src/worker-deps.ts",
-        "apps/api/src/main-api.ts",
-        "apps/api/src/main-worker.ts",
-        "apps/api/src/config.ts",
-        "apps/api/src/server.ts",
-        "apps/api/src/platform/jobs.ts",
-        "apps/api/scripts/restore-drill.ts",
-        "apps/api/package.json",
-        "apps/api/src/modules/operations/routes.ts",
-        "apps/api/test/resilience.test.ts",
-        "apps/api/test/platform/resilience.node.ts",
-        "docs/delivery/handoffs/L5.md"
-      ],
-      "evidence": "OriginalZainsource672ea4c4 submitted/surrendered; both independentreviewers positivelyclosed after6144351845/402pass2fail5TODO. Samecanonicalnonrevokedbranch and exact15paths preserved undernormal epoch2. Correctcapture+feejournalproof; preserve fullactualPG16archive andtwoinstrumentedmains with genuinependingjobs. Validatedexisting-service controlledstreaming whenhostclientmissing; no arbitrarycontainer/provider/CI/rootedits. Actual once-only native/root/zain_l5 launch/followup positivelyobserved; Zainoriginalsol/xhigh inherited, Omarfreshsol/xhigh applied, runtimeconfirmationunavailable."
-    },
-    {
       "id": "omar-f6qa-mx5kt63l",
       "ownerToken": "omar-f6qa-mx5kt63l",
       "ticketId": "Q2-F6-ORDERS",
@@ -231,8 +195,8 @@
       "role": "reviewer",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "qa/DEP1-patched-tools",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto13_review",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -240,7 +204,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:42:50.917Z",
-      "evidence": "Lina priorL5readonlyscopepositivelyclosed after6144351845; authorKareemDEP1source5e5a4e28 submitted/surrendered. ExactPR59headc0dc7c4b3f18a7695838baec7972a734605b5973/base3f4f1571. Audit0versus20,435tests/21APIunits/serialtypes/SDKAndroidexport/consumersmokesclaimed withbundledmatcherresidualdocumented. Independentcurrentpairsource/security/actualCIreview, no source or external/provider/app-network mutations."
+      "evidence": "Lina priorL5readonlyscopepositivelyclosed after6144351845; authorKareemDEP1source5e5a4e28 submitted/surrendered. ExactPR59headc0dc7c4b3f18a7695838baec7972a734605b5973/base3f4f1571. Audit0versus20,435tests/21APIunits/serialtypes/SDKAndroidexport/consumersmokesclaimed withbundledmatcherresidualdocumented. Independentcurrentpairsource/security/actualCIreview, no source or external/provider/app-network mutations. ActualsameindependentLinanativefreshfollowupinvokedonce; inheritedoriginalsol/xhigh, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
@@ -4962,6 +4926,52 @@
         "observedAt": "2026-12-02T03:40:07Z",
         "branch": "cx1/DEP1-patched-transitive-tools"
       }
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released",
+      "sessionId": "/root/zain_l5",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:38:31.329Z",
+      "id": "zain-l5fix-mx5kt63l",
+      "ownerToken": "zain-l5fix-mx5kt63l",
+      "ticketId": "L5",
+      "employeeId": "platform",
+      "task": "L5 first bounded epoch2 repair after actual PGCI402pass2fail and separate QA/Finance rejection",
+      "role": "implementer",
+      "branch": "cx1/L5-resilience-restore-fence",
+      "exclusiveWritePaths": [
+        "apps/api/src/ops/control-totals.ts",
+        "apps/api/src/ops/queue-health.ts",
+        "apps/api/src/ops/fenced-provider.ts",
+        "apps/api/src/worker-deps.ts",
+        "apps/api/src/main-api.ts",
+        "apps/api/src/main-worker.ts",
+        "apps/api/src/config.ts",
+        "apps/api/src/server.ts",
+        "apps/api/src/platform/jobs.ts",
+        "apps/api/scripts/restore-drill.ts",
+        "apps/api/package.json",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/resilience.test.ts",
+        "apps/api/test/platform/resilience.node.ts",
+        "docs/delivery/handoffs/L5.md"
+      ],
+      "evidence": "OriginalZainsource672ea4c4 submitted/surrendered; both independentreviewers positivelyclosed after6144351845/402pass2fail5TODO. Samecanonicalnonrevokedbranch and exact15paths preserved undernormal epoch2. Correctcapture+feejournalproof; preserve fullactualPG16archive andtwoinstrumentedmains with genuinependingjobs. Validatedexisting-service controlledstreaming whenhostclientmissing; no arbitrarycontainer/provider/CI/rootedits. Actual once-only native/root/zain_l5 launch/followup positivelyobserved; Zainoriginalsol/xhigh inherited, Omarfreshsol/xhigh applied, runtimeconfirmationunavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T03:43:41.889Z",
+      "releaseReason": "Actual first L5 correction source committed with explicit own clean surrender",
+      "releaseEvidence": "Observed ZainFINAL b3d312905b94947c41318b14fd6b9acae887f59e parent672ea4c4,4deltafiles/all14canonicalpostimages.27Nodepass/APItypecheck/diffcheck; actualPGCI/separateQA stillpending. No testskip, fakezero-outbound or L6/A11acceptanceclaimed.",
+      "submission": {
+        "sessionId": "/root/zain_l5",
+        "sourceCommit": "b3d312905b94947c41318b14fd6b9acae887f59e",
+        "observedAt": "2026-12-02T03:43:41.889Z",
+        "branch": "cx1/L5-resilience-restore-fence"
+      }
     }
   ],
   "ticketOwners": {
@@ -5211,7 +5221,7 @@
       "ownerToken": "zain-l5fix-mx5kt63l",
       "branch": "cx1/L5-resilience-restore-fence",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "DEP1": {
       "epoch": 1,
