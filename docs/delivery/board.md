@@ -1,6 +1,14 @@
 # Delivery board
 
-## CTO12 latest observed delivery and approval gates
+## CTO13 current approved continuation — 1 December 2026
+
+The founder's trusted originating instruction approves the prepared F4/O6 changes and continuing the remaining finite fake/test plan. Attestations [F4 7333489102](https://github.com/Sweets-Home/Sweets-Home/pull/51#issuecomment-7333489102) and [O6 7333490860](https://github.com/Sweets-Home/Sweets-Home/pull/50#issuecomment-7333490860) resolve the earlier approval holds for unchanged source; the historical external merges remain accurately recorded below. F5 implementation is authorized, while authentic founder/provider evidence and its full adapter remain incomplete. New material unresolved decisions receive a concrete owner-only email; unchanged approvals are not requested again.
+
+F6 (Maya) and L5 (Zain) now have dependency-complete source assignments after fresh reservations/branches and positive native binds. Their exclusive scopes and requested sol/xhigh are in current lane files and CTO13 handoff; independent current-head/base QA and actual PG16 CI remain required. Lina separately reviews this coordination update. Exact ops/engineering-dispatch-state, not this frozen checkpoint, determines actual liveness. All three original unknown executions stay fully counted; included-only spending, synthetic data, test-only payments, production activation OFF and automatic sweeping OFF remain. M1 actual device/screen-reader evidence, founder-run Stripe proof, whole W8 and integrated A01–A12 remain unverified.
+
+The CTO12 section below is historical; its earlier unverified-approval/held-ready statements are superseded by this checkpoint.
+
+## CTO12 previous delivery checkpoint (historical)
 
 On 1 December 2026, Atlas recorded the trusted named-human F3 approval, independently revalidated the accepted pair and expected-head merged PR47 at019f894ba15317358ade678a2ebcd33151a98e48. Approval attestation7316943333 covers that unchanged allocator/resend implementation only; it does not approve F4/O6/F5. F4-P0 PR49 was independently accepted and routinely merged5e0161dd337917ec27d0e10316c89dace0016131.
 
@@ -148,7 +156,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | M0 QA merge delegation and Platform split | Founder decision | L0 | Exact-revision merge policy, fourth-worker scope and dependency corrections independently reviewed | Integrated |
 | L4 Integration (continuous) | — | L0 | `main` green; PRs merged in dependency order; board updated from evidence | Ongoing |
 | R1 Dispatch state and publication validator | CTO4 recovery prerequisite | O1D | Fail-closed epoch/quarantine/owner checks, 30 meaningful tests and independent exact-revision CI/QA; PR #15. Initial recovery is original single-owner F1 only | Integrated |
-| L5 Resilience | P01 T17 + R2-17a/b | O5, F4 | Restore drill through both entrypoints makes zero external calls | Backlog |
+| L5 Resilience | P01 T17 + R2-17a/b | O5, F4 approved/accepted | Zain freshly admitted canonical source on cx1/L5-resilience-restore-fence; shared RESTORE_FENCE before provider credentials in both entrypoints, external outbound counter, control totals/queue health/owned restore copy. Source/PG16CI/separate QA pending | In progress |
 | L6 Sandbox runtime and scenarios | P01 T18 | O6, F7 | `npm run scenarios` writes the evidence file; day-12 demo runs from the sandbox | Backlog |
 
 ## CX-2 Orders (Codex)
@@ -162,7 +170,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | O3 Stock, reservations, discovery | P01 T7 | O2 | Integrated PR #29 at `8bae9631`, exact `1ad67d27` / `240c09e2`, separate COMMENT `6115013431`, both real PostgreSQL CI runs, inventory11/discovery4/API129+12TODO and seven independent logic/HTTP probes. Source/reviewer each surrendered | Integrated |
 | O4 Checkout (gate G3) | P01 T8 + R2, R3-A1/A3/A4/A5, R4-A6/A7 | L1–L3, O1–O3, F1, O1C | Integrated PR #35 `5e3489ac`, accepted `00cee7b5` / `d9c5a824`, source `3d2c04a6`; separate runtime6117072873/Finance6117073900, both actual PGCI checkout141/API271+11TODO/contracts166/fullchecks, postmain46473043211 and exact accepted tree verified. Sources/reviews individually surrendered; bounded server scope only | Integrated |
 | O5 Maker queue, accept, decline, expiry | P01 T9 | O4 | PR #38 integrated `08b2742f`, exact `81a63e6a` / `1c913d32`, source `a5ed193d`; separate runtime6117613160/Finance6117613906 and both PGCI passed maker26/API301+7TODO/fullchecks. Exact merge tree and postmain46479293118 verified; own source/reviews closed. Payment dispatch remains F3 | Integrated |
-| O6 Pickup handoff | P01 T13 | O5, F3; named human payable-transition approval | Source externally integrated PR50 at a9dfc0f; first participant-separation correction d7c5a9a8 exactly preserved. Separate postmerge Kareem6136173766 and actual main PG16 CI398API+6TODO/full gates accepted technical correction. Human approval for pending→earned/48h eligibility remains unverified; downstream continuation held | Integrated |
+| O6 Pickup handoff | P01 T13 | O5, F3; named human approval now recorded | Corrected PR50 source externally integrated a9dfc0f with separate technical acceptance6136173766 and actual PG16CI18handoff/14DB/full gates. Trusted founder approval of unchanged b573e96c recorded7333490860 during CTO13; no historical premerge approval claimed. Product acceptance remains separate | Integrated |
 
 ## CX-3 Payments & Finance (Codex)
 
@@ -172,9 +180,9 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | F1 Provider port and deterministic fake | P01 T3 + R2-14b | L1, O1 | PR #18 integrated after independent exact-head/base review, 27 fake tests and both required PostgreSQL CI runs; fee/net and setup ownership probes pass. Old unknown hold retained | Integrated |
 | F2 Ledger, payables, statement | P01 T10 | L2, O1, O4 | PR #37 first correction integrated2229e373 after exact79de6c5c/base08b2742f, separate Lina6117862876/Kareem6117873269 and both actual PGCI ledger12/API313+7TODO/fullchecks. Nine source blobs/290unrelated base paths/PDFs and accepted merge tree verified; own source/reviews surrendered | Integrated |
 | F3 Payment send and verified events | P01 T11 + R2-11a–e/R3 | O5, F2 | PR47 exact960ac0c6/basefbda independently accepted by Nabil/Kareem; both PGCI345API/27protocol23DB/full+overlap passed. Authenticated Abdulrahman approval recorded7316943333; expected-head merged019f894b. Product acceptance remains separate | Integrated |
-| F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3; named human financial approval | Source externally integrated PR51; exact a3aab751/source0f46e143 received separate Kareem6135918468 and PG16 CI380API+6TODO/full gates. Distinct Abdulrahman approval remains unverified; F6/L5 cannot start on source merge alone | Integrated |
-| F5 Stripe test proof, then adapter | P01 T16 (16a first) | F1; founders' test access | Command observed integrated in PR #23 outside this coordinator's gate. Actual founder-run charge/refund/authentic signed-event evidence, separate F5 human authorization and full adapter remain missing; source merge does not complete Task16a/T16. No agent sees a key | In progress |
-| F6 Maker-cancel refund, reconciliation | P01 T14 + R2-14a–g | F4 | Reconciliation tests pass, including 91¢ → 70¢ → 91¢ posting 21¢ once | Backlog |
+| F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3; named human approval now recorded | PR51 source externally integrated; a3aab751/source0f46e143 has separate Kareem6135918468/actualPG16CI380API+6TODO/full gates. Trusted founder approval of unchanged implementation recorded7333489102 during CTO13; F6/L5 source continuation is now eligible | Integrated |
+| F5 Stripe test proof, then adapter | P01 T16 (16a first) | F1; founders' authentic test proof | PR23 wrapper source integrated historically. CTO13 founder authorizes F5 code and finite test-only plan; actual founder-run charge/refund/authentic signed-event evidence and full adapter remain incomplete. No agent handles a key; real payments stay OFF | In progress |
+| F6 Maker-cancel refund, reconciliation | P01 T14 + R2-14a–g | F4 approved/accepted | Maya freshly admitted canonical source on cx3/F6-maker-cancel-reconciliation; scoped actual-schema reconciliation and 91→70→91 delayed/repeated21once coverage required. Source/PG16CI/separate QA pending | In progress |
 | F7 Operations, approvals, remedies | P01 T15, T15b + R2-15a–e | F6 | Approval and remedy tests pass; human sign-off | Backlog |
 
 ## CX-4 Web & client contract (Codex)

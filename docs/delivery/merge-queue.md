@@ -1,5 +1,9 @@
 # Merge queue
 
+## CTO13 current frontier — 1 December 2026
+
+Prepared F4/O6 approvals are now recorded in originating-chat attestations7333489102/7333490860; previous unchanged approval holds are resolved. Current coordinator PR56 records the authorization and disjoint F6/L5 source scopes and needs its own independent exact-head/base review/current CI. Canonical F6 and L5 are executing under fresh shared reservations; they have no published source PR or acceptance yet. Their future integration requires source handoff, actual PG16 CI, separate QA and exact-head merge. F5 authentic proof/mobile device/full browser/A01–A12 facts remain incomplete. Historical queue sections below do not reinstate old approval blockers or running sessions.
+
 ## CTO12 current review and approval queue
 
 | Item | Source/integration evidence | Remaining gate |
