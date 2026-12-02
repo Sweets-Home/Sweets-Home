@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:50:11.568Z",
+  "updatedAt": "2026-12-02T05:51:46.004Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,26 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "kareem-w2arqa-mx5p8pzw",
-      "ownerToken": "kareem-w2arqa-mx5p8pzw",
-      "ticketId": "Q2-W2-AR",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/W2-AR-critical-copy-report",
-      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
-      "task": "Independent W2-AR source accuracy, bilingual candidate fidelity and practical copy-fix review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/kareem_l5_finance_review",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:45:52.416Z",
-      "evidence": "KareempriorL5independentreviewpositivelyclosed, notW2translation/reportauthor. LinaW2ARtwofilesource3f5f9629typedsubmitted/surrendered; PR63exactd88759e8/basea014ec25. ReadonlycriticalArabicmoneyconsent/safetyfidelity/sourceclaims/proposedplaceholderchecks, noapp/copy/status/policychanges orhuman/devicecertification. ActualexactpairQA/CIrequired; originalsol/xhighinheritedruntimeunavailable.3unknownholdsroot/sourcekept/effectivecap7. Once-onlyexisting-nativefollowupnext, waitpositiveBOUNDbeforeengineering. Actualonce-onlyknown-nativefollowupreturnedandpositivelybound;originalsol/xhighinherited/unavailableconfirmation. WaitBOUNDendsnow. ExplicitcorrectionfromactualKareempreflight: officeKareemownedoriginalW2catalogsource; rootearliernot-translation-authorstatementwasincorrect. CurrentreviewisindependentofLinaNEWtwo-filereportandNEWreplacementcandidatesONLY,notblanketD13approvalofbaselinecatalog. OriginalAR_REVIEW_STATUSdraftandrendered/device/bilingualapprovalgapsretained; underlyingauthorindependencenotfabricated."
     }
   ],
   "releases": [
@@ -5664,6 +5644,30 @@
         "observedAt": "2026-12-02T05:47:38.000Z",
         "branch": "cx3/F7-operations-approvals-remedies"
       }
+    },
+    {
+      "id": "kareem-w2arqa-mx5p8pzw",
+      "ownerToken": "kareem-w2arqa-mx5p8pzw",
+      "ticketId": "Q2-W2-AR",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/W2-AR-critical-copy-report",
+      "employeeId": "558f31d7-389a-4d74-929a-2a40adbe4dab",
+      "task": "Independent W2-AR source accuracy, bilingual candidate fidelity and practical copy-fix review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/kareem_l5_finance_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T05:45:52.416Z",
+      "evidence": "KareempriorL5independentreviewpositivelyclosed, notW2translation/reportauthor. LinaW2ARtwofilesource3f5f9629typedsubmitted/surrendered; PR63exactd88759e8/basea014ec25. ReadonlycriticalArabicmoneyconsent/safetyfidelity/sourceclaims/proposedplaceholderchecks, noapp/copy/status/policychanges orhuman/devicecertification. ActualexactpairQA/CIrequired; originalsol/xhighinheritedruntimeunavailable.3unknownholdsroot/sourcekept/effectivecap7. Once-onlyexisting-nativefollowupnext, waitpositiveBOUNDbeforeengineering. Actualonce-onlyknown-nativefollowupreturnedandpositivelybound;originalsol/xhighinherited/unavailableconfirmation. WaitBOUNDendsnow. ExplicitcorrectionfromactualKareempreflight: officeKareemownedoriginalW2catalogsource; rootearliernot-translation-authorstatementwasincorrect. CurrentreviewisindependentofLinaNEWtwo-filereportandNEWreplacementcandidatesONLY,notblanketD13approvalofbaselinecatalog. OriginalAR_REVIEW_STATUSdraftandrendered/device/bilingualapprovalgapsretained; underlyingauthorindependencenotfabricated.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T05:51:46.003Z",
+      "releaseReason": "Independent new bilingual report review completed with one factual correction and positive clean surrender",
+      "releaseEvidence": "ActualKareemFINAL exactPR63d88759e8/basea014ec25/2source3f5f9629blobs, allotherbase/PDFspreserved. Sourcecounts255/260,26/59,53quotes,33candidates,28blobsverified;30i18n29presenter/TC andbothPGCI430API3TODOoverlapgreen. Fixmissingvsexplicitemptydeclarationsentence; plan-sensitive2alternativesadvisoryonly. ConfirmednewCX4money-state/Arabicactorbugsrecorded. RevieweroriginalW2authorisindependentofLinaNEWreportonly/notblanketD13baselineapproval. Ownpositivesurrender."
     }
   ],
   "ticketOwners": {
