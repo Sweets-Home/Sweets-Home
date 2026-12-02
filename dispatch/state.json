@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T19:53:40.905Z",
+  "updatedAt": "2026-12-02T19:54:06.280Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -198,7 +198,7 @@
       "employeeId": "web",
       "task": "Founder-directed remaining three real API contract gates: F7 recovered history, F6/F7 operations/timeline/money-trail/reconciliation, L6 clock/drain; preserve all prior test bodies",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -210,7 +210,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T19:53:40.905Z",
+      "observedAt": "2026-12-02T19:54:06.280Z",
       "evidence": "Trusted originating founder request to finish all available non-Stripe work. Prior W6 source has cleanly submitted/surrendered with independent QA; no adoption of Atlas coordinator. W1-F7 previous owner positively submitted cab7c8bc and surrendered; exact source unavailable on GitHub (422), old canonical branch remains9f0ce8c5 untouched. Normal epoch2 successor on a distinct branch preserves old source claim and does not recycle unknown execution. F6/F7/L6 integrated on currentmain0490982. Own only existing three TODO promotions and narrowly compatible contract fixes required by actual wire data; no server/helpers/root/mobile/web app edits. Priority P1 shared-client correctness/privacy; root execution settings inherited/unavailable. Independent QA and real PG16 CI required; no A-case/device/Stripe/production claim."
     }
   ],
