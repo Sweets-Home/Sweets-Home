@@ -1,10 +1,16 @@
 # Merge queue
 
-## CTO13 current frontier — 1 December 2026
+## CTO14 current frontier — 1 December 2026
+
+Actual main1c930924 has passing mainCI46811458181. DEP1 PR59/ab98bb9e, L5 PR57/376df911, W1-F4O6 PR60/cdda6612 and F6 PR58/1c930924 are independently accepted/integrated, with exact head/base, required actualPG16CI and accepted-tree verification. F6 final review6144853228/authorization7334380868 resolves the repair gate; no source PR above awaits another merge. See board current table and CTO14 handoff for bounded checks and upstream dependency residual.
+
+The sole current source is dependency-complete F7 under fresh Finance tokenmaya-f7-mx5n6lv1/epoch1 on cx3/F7-operations-approvals-remedies from actualmain1c930924. Source/realPGCI/independent Orders+Platform exact-pair QA remain; authorized test-only scope does not enable payments or substitute for provider/device/A-case evidence. L6 and the final contract/browser gates follow accepted interfaces. Atlas is still the admitted documentation-only coordinator; current shared state, not frozen queue rows, determines liveness. Three unknown holds remain counted. No unchanged approval email is repeated.
+
+## CTO13 previous frontier (historical)
 
 Prepared F4/O6 approvals are now recorded in originating-chat attestations7333489102/7333490860; previous unchanged approval holds are resolved. Current coordinator PR56 records the authorization and disjoint F6/L5 source scopes and needs its own independent exact-head/base review/current CI. Canonical F6 and L5 are executing under fresh shared reservations; they have no published source PR or acceptance yet. Their future integration requires source handoff, actual PG16 CI, separate QA and exact-head merge. F5 authentic proof/mobile device/full browser/A01–A12 facts remain incomplete. Historical queue sections below do not reinstate old approval blockers or running sessions.
 
-## CTO12 current review and approval queue
+## CTO12 previous review and approval queue (historical)
 
 | Item | Source/integration evidence | Remaining gate |
 | --- | --- | --- |
