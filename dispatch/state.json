@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T04:27:32.685Z",
+  "updatedAt": "2026-12-02T04:28:43.225Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -168,8 +168,8 @@
     },
     {
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/maya_f6",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
@@ -196,7 +196,7 @@
         "apps/api/test/reconciliation.test.ts",
         "docs/delivery/handoffs/F6.md"
       ],
-      "evidence": "Epoch3c911/actual425API5TODO resolvedsixbarriers but separateQAfoundreporterrorbeforefreshgrant. BothZain/Omarpositiveclosed. Samecanonicalbranch/exactpriorF6paths. Buffer providerread+validation success/error unlocked; freshmarket/globalFIN gate beforeuseorraise; addmalformed+rejectedpromiseexpired/revokedglobalFINwithscopedFINremaining, authorized422/noevidence. No thirdblindauthorityfixiftwofail; checkpointthen. No source/root/helper/permission/provideraccess expansion."
+      "evidence": "Epoch3c911/actual425API5TODO resolvedsixbarriers but separateQAfoundreporterrorbeforefreshgrant. BothZain/Omarpositiveclosed. Samecanonicalbranch/exactpriorF6paths. Buffer providerread+validation success/error unlocked; freshmarket/globalFIN gate beforeuseorraise; addmalformed+rejectedpromiseexpired/revokedglobalFINwithscopedFINremaining, authorized422/noevidence. No thirdblindauthorityfixiftwofail; checkpointthen. No source/root/helper/permission/provideraccess expansion. Actualsameknownnative/root/maya_f6 freshonce-onlyfollowupobserved; inheritedsol/xhigh/runtimeconfirmationunavailable."
     },
     {
       "id": "lina-w1f4o6qa-mx5mk2as",
@@ -207,8 +207,8 @@
       "role": "reviewer",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "qa/W1-F4O6-contracts",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto13_review",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -216,7 +216,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T04:27:25.732Z",
-      "evidence": "Lina priorL5QApositivelyclosed. AuthorRami sourcea14ff1795 exactactualparent376 submitted/closed. PR60headdc0c06fea38fb67d650099512b1b0d27974cca3b/base376df911/treefb50a58c equalslocalsource.2filesonly/10priorbodies+3futureTODOsbytepreserved, actualtypedclientfakeworldhappy-negativeflows. RequiredcurrentactualPGCI/independentreview, no source/provider/app-networkmutation. Originalsol/xhigh inherited."
+      "evidence": "Lina priorL5QApositivelyclosed. AuthorRami sourcea14ff1795 exactactualparent376 submitted/closed. PR60headdc0c06fea38fb67d650099512b1b0d27974cca3b/base376df911/treefb50a58c equalslocalsource.2filesonly/10priorbodies+3futureTODOsbytepreserved, actualtypedclientfakeworldhappy-negativeflows. RequiredcurrentactualPGCI/independentreview, no source/provider/app-networkmutation. Originalsol/xhigh inherited. Actualsameknownnative/root/lina_cto13_review freshonce-onlyfollowupobserved; inheritedsol/xhigh/runtimeconfirmationunavailable."
     }
   ],
   "releases": [
