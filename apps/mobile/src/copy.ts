@@ -13,6 +13,8 @@ const copy = {
     estimatedTotal: 'Estimated total', finish: 'Done', refresh: 'Refresh', order: 'Order', reviewOffer: 'Review the new offer', missingMaker: 'Unknown maker',
     loading: 'Loading', viewOrders: 'My orders',
     retryWithCard: 'Retry payment with this card', close: 'Close', noOrders: 'You have no orders yet.', orderRef: 'Order reference',
+    reason: 'Reason', declineConfirm: 'Decline this request', open: 'Open', queueEmpty: 'No requests right now.',
+    youReceive: 'You receive', cardFee: 'Card processing fee', total: 'Total',
   },
   ar: {
     card: 'البطاقة', testCardSucceeds: 'بطاقة تجريبية تنجح', testCardDeclines: 'بطاقة تجريبية تُرفض', testCardBank: 'بطاقة تجريبية تطلب تأكيد البنك',
@@ -21,6 +23,8 @@ const copy = {
     estimatedTotal: 'الإجمالي التقديري', finish: 'تم', refresh: 'تحديث', order: 'الطلب', reviewOffer: 'راجع العرض الجديد', missingMaker: 'صانع غير معروف',
     loading: 'جارٍ التحميل', viewOrders: 'طلباتي',
     retryWithCard: 'أعد محاولة الدفع بهذه البطاقة', close: 'إغلاق', noOrders: 'لا توجد لديك طلبات بعد.', orderRef: 'رقم الطلب',
+    reason: 'السبب', declineConfirm: 'رفض هذا الطلب', open: 'فتح', queueEmpty: 'لا توجد طلبات الآن.',
+    youReceive: 'تحصل على', cardFee: 'رسوم معالجة البطاقة', total: 'الإجمالي',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

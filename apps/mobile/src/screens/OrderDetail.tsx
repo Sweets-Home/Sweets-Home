@@ -1,10 +1,12 @@
 import { ApiError, chargeStatus, presentOrder, type NextAction, type Order } from '@sah/contracts';
 import { isolate } from '@sah/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useApi } from '../api';
 import { AllergenList } from '../components/AllergenList';
 import { CardPicker } from '../components/CardPicker';
+import { CodeEntry } from '../components/CodeEntry';
+import { MakerCancelConfirm } from '../components/MakerCancelConfirm';
 import { Action, useMoneyText } from '../components/CheckoutReview';
 import { Countdown } from '../components/Countdown';
 import { ErrorBanner } from '../components/ErrorBanner';
@@ -16,12 +18,15 @@ import { screenStyles } from './styles';
 const terminal = new Set(['completed', 'declined', 'canceled', 'expired']);
 const POLL_MS = 3500;
 /** Actions that open a step of their own before anything is sent. */
-const twoStep = new Set<NextAction>(['retry_payment', 'complete_payment_action']);
-/** Buyer actions. Maker actions are added by M3. */
-const customerActions = new Set<NextAction>(['cancel', 'retry_payment', 'complete_payment_action', 'show_handoff_code', 'confirm_handoff']);
+const twoStep = new Set<NextAction>(['retry_payment', 'complete_payment_action', 'decline']);
+/** Plain buttons per viewer. Code entry and maker cancel have their own components below the status. */
+const buttonActions: Record<'customer' | 'maker', Set<NextAction>> = {
+  customer: new Set(['cancel', 'retry_payment', 'complete_payment_action', 'show_handoff_code', 'confirm_handoff']),
+  maker: new Set(['accept', 'decline', 'confirm_handoff']),
+};
 
-/** One order's status, countdown, receipt and the buyer actions the server currently allows. */
-export function OrderDetail({ orderId }: { orderId: string }) {
+/** One order's status, countdown, receipt and the actions the server currently allows this viewer. */
+export function OrderDetail({ orderId, viewer = 'customer' }: { orderId: string; viewer?: 'customer' | 'maker' }) {
   const { client, market } = useApi();
   const { t } = useLocale();
   const copy = useCopy();
@@ -34,6 +39,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [choice, setChoice] = useState<NextAction | null>(null);
   const [card, setCard] = useState<string | undefined>(undefined);
+  const [reason, setReason] = useState('');
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
@@ -58,7 +64,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
     return () => clearInterval(timer);
   }, [status, load]);
 
-  const view = order ? presentOrder(order, 'customer') : null;
+  const view = order ? presentOrder(order, viewer) : null;
   useAnnounce(view ? t(view.titleKey) : null, view?.announceKey ?? null);
 
   async function execute(task: (current: Order) => Promise<void>) {
@@ -78,10 +84,11 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
   function act(action: NextAction) {
     setError(null);
-    if (twoStep.has(action)) { setChoice(action); setCard(undefined); return; }
+    if (twoStep.has(action)) { setChoice(action); setCard(undefined); setReason(''); return; }
     setChoice(null);
     void execute(async (current) => {
       if (action === 'cancel') await client.cancel(orderId, current.version);
+      if (action === 'accept') await client.accept(orderId, current.version);
       if (action === 'show_handoff_code') {
         const shown = await client.handoffCode(orderId);
         if (mounted.current) setCode(shown.code);
@@ -90,6 +97,15 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         const confirmation = await client.confirmHandoff(orderId);
         if (confirmation.status === 'pending_other_party' && mounted.current) setNotice(t('handoff.pending_other'));
       }
+    });
+  }
+
+  function decline() {
+    const text = reason.trim();
+    if (!text) return;
+    void execute(async (current) => {
+      await client.decline(orderId, current.version, text);
+      if (mounted.current) setChoice(null);
     });
   }
 
@@ -114,7 +130,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
   const charge = order ? chargeStatus(order) : null;
   const detail = view ? t(view.detailKey) : '';
-  const actions = view?.actions.filter((action) => customerActions.has(action)) ?? [];
+  const actions = view?.actions.filter((action) => buttonActions[viewer].has(action)) ?? [];
 
   return (
     <ScrollView style={screenStyles.canvas} contentContainerStyle={screenStyles.page}>
@@ -140,7 +156,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           {order.pickup?.instructions ? <LocalizedText style={screenStyles.body}>{order.pickup.instructions}</LocalizedText> : null}
           <View style={styles.actions}>
             {actions.map((action) => (
-              <Action key={action} label={t(`action.${action}`)} busy={busy} primary={action !== 'cancel'} onPress={() => act(action)} />
+              <Action key={action} label={t(`action.${action}`)} busy={busy} primary={action !== 'cancel' && action !== 'decline'} onPress={() => act(action)} />
             ))}
           </View>
           {choice && order.nextActions.includes(choice) && (
@@ -154,6 +170,12 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                   <Action label={copy('retryWithCard')} busy={busy || !card} onPress={retry} primary />
                 </>
               )}
+              {choice === 'decline' && (
+                <>
+                  <TextInput accessibilityLabel={copy('reason')} placeholder={copy('reason')} value={reason} onChangeText={setReason} maxLength={300} style={styles.input} />
+                  <Action label={copy('declineConfirm')} busy={busy || !reason.trim()} onPress={decline} primary />
+                </>
+              )}
               {choice === 'complete_payment_action' && (
                 <>
                   <Action label={t('payment.approve_test_verification')} busy={busy} onPress={() => verify('succeeded')} primary />
@@ -163,6 +185,8 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               <Action label={copy('close')} busy={busy} onPress={() => setChoice(null)} />
             </View>
           )}
+          {viewer === 'maker' && order.nextActions.includes('enter_handoff_code') && <CodeEntry orderId={order.id} onDone={() => void load()} />}
+          {viewer === 'maker' && <MakerCancelConfirm order={order} onDone={() => void load()} />}
           <View style={styles.panel}>
             <LocalizedText accessibilityRole="header" style={styles.strong}>{t('receipt.title')}</LocalizedText>
             {order.items.map((item) => (
@@ -182,6 +206,12 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               <LocalizedText style={styles.strong}>{t('checkout.total')}</LocalizedText>
               <LocalizedText style={styles.strong}>{money(order.totals.totalMinor, order.currency)}</LocalizedText>
             </View>
+            {viewer === 'maker' && order.totals.makerPayableMinor != null && (
+              <View style={styles.row}>
+                <LocalizedText style={styles.strong}>{t('statement.you_receive')}</LocalizedText>
+                <LocalizedText style={styles.strong}>{money(order.totals.makerPayableMinor, order.currency)}</LocalizedText>
+              </View>
+            )}
             <LocalizedText testID="order-charge" style={styles.strong}>
               {charge.amountMinor != null ? t(charge.key, { amount: money(charge.amountMinor, order.currency) }) : t(charge.key)}
             </LocalizedText>
@@ -215,4 +245,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   strong: { color: '#19352B', fontSize: 16, fontWeight: '700' },
   muted: { color: '#4B5D53', fontSize: 13 },
+  input: { minHeight: 48, borderWidth: 1, borderColor: '#8A9A90', borderRadius: 8, paddingHorizontal: 12, fontSize: 16, backgroundColor: '#FFFFFF' },
 });

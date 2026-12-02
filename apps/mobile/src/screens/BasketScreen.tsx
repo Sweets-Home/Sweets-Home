@@ -12,7 +12,8 @@ import { useCopy } from '../copy';
 import { LocalizedText, useLocale } from '../locale';
 import { screenStyles } from './styles';
 
-export const resultPath = (clientIntentId: string) => `/checkout-result?intent=${encodeURIComponent(clientIntentId)}`;
+export const resultPath = (clientIntentId: string): `/checkout-result?intent=${string}` =>
+  `/checkout-result?intent=${encodeURIComponent(clientIntentId)}`;
 
 /**
  * One basket, one seller order per maker. Totals here are display estimates. Review asks the server for
