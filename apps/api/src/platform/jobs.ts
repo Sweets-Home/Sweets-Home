@@ -55,6 +55,9 @@ export class RetryLater extends Error {
 /** Jobs that call providers, including webhook processing, which re-reads payment state from the provider. A fenced worker (restore drill) never claims them. */
 export const EXTERNAL_EFFECT_JOB_KINDS = ['payment.start', 'payment.reconcile', 'refund.send', 'provider_event.process'] as const;
 
+// Only audited local database jobs are eligible on a restored copy. Future job kinds are held by default.
+const RESTORE_LOCAL_JOB_KINDS = ['order.release_buffer', 'checkout.admit', 'order.response_expiry', 'order.retry_expiry'] as const;
+
 const JOB_COLUMNS = `id, kind, operation_key AS "operationKey", payload, attempts, max_attempts AS "maxAttempts", due_at AS "dueAt", lease_token AS "leaseToken"`;
 
 export async function enqueueJob(db: Queryable, input: {
@@ -68,7 +71,9 @@ export async function enqueueJob(db: Queryable, input: {
   return r.rowCount === 1;
 }
 
-export async function claimJobs(pool: Pool, input: { now: Date; limit?: number; leaseMs?: number; excludeKinds?: readonly string[] }): Promise<Job[]> {
+export async function claimJobs(pool: Pool, input: {
+  now: Date; limit?: number; leaseMs?: number; excludeKinds?: readonly string[]; includeKinds?: readonly string[];
+}): Promise<Job[]> {
   const leaseUntil = new Date(input.now.getTime() + (input.leaseMs ?? 60_000));
   const r = await pool.query<Job>(
     `UPDATE jobs SET status = 'leased', lease_expires_at = $2, lease_token = gen_random_uuid(), attempts = attempts + 1, updated_at = $1
@@ -76,11 +81,12 @@ export async function claimJobs(pool: Pool, input: { now: Date; limit?: number; 
        SELECT id FROM jobs
        WHERE ((status = 'ready' AND due_at <= $1) OR (status = 'leased' AND lease_expires_at <= $1))
          AND NOT (kind = ANY($4::text[]))
+         AND ($5::text[] IS NULL OR kind = ANY($5::text[]))
        ORDER BY due_at, id
        LIMIT $3
        FOR UPDATE SKIP LOCKED)
      RETURNING ${JOB_COLUMNS}`,
-    [input.now, leaseUntil, input.limit ?? 10, [...(input.excludeKinds ?? [])]],
+    [input.now, leaseUntil, input.limit ?? 10, input.excludeKinds ?? [], input.includeKinds ?? null],
   );
   return r.rows.sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
 }
@@ -123,6 +129,7 @@ export async function runDueJobs(deps: Deps, handlers: Record<string, JobHandler
     now: deps.clock.now(),
     limit: opts.limit ?? 20,
     excludeKinds: opts.fenced ? EXTERNAL_EFFECT_JOB_KINDS : [],
+    includeKinds: deps.config.RESTORE_FENCE === '1' ? RESTORE_LOCAL_JOB_KINDS : undefined,
   });
   for (const job of jobs) {
     // A11: a batch can outlive a lease. Confirm this worker still owns the job before doing anything with it.
