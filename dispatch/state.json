@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T19:49:00.294Z",
+  "updatedAt": "2026-12-02T19:53:05.185Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -188,31 +188,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T18:45:53.838Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to finish M2's named R3/R4 mobile tests listed as a known gap in docs/delivery/handoffs/M2.md, after M2-API PR70 merged at 0490982. Scope is apps/mobile/ and the M2-TESTS handoff only; contracts, API, root manifests/locks, CI and board excluded. No keys, provider calls, payments, merges or production effects."
-    },
-    {
-      "id": "w6-founder-mx6igu0w",
-      "ownerToken": "w6-founder-mx6igu0w",
-      "ticketId": "W6",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W6-integrated-browser-journeys",
-      "employeeId": "web",
-      "task": "Founder-directed W6 implementation: isolated real-backend browser journeys, accessibility checks and demo runbook; preserve existing Atlas coordinator and Claude mobile writer",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "work-session:83dc72fb834f/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/web/",
-        "docs/qa/p1-device-checklist.md",
-        "docs/runbooks/founder-demo.md",
-        "docs/delivery/handoffs/W6.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T19:21:35.347Z",
-      "evidence": "Trusted originating founder Abdulrahman Ibrahim: go ahead then and finish all the tasks u can work on, and i will handle stripe. Direct founder-started implementation reservation only; not a new coordinator and no adoption of CTO14 token/session. Existing five reservations retained; apps/mobile remains exclusively Claude M2-TESTS. No dispatch, merge, policy/board/root/API edits, provider keys/calls, live money, production changes or purchases. W6 planned scope and integrated F6/F7/L6 dependencies read; independent QA required; no A-case pass inferred. Same foreground session directly bound after winning reservation and deterministic branch creation; no child executor launched. Admission audit: initial reserved-to-running bind was published despite the transition validator rejecting the omitted launching state. Current snapshot has one actual bound Work implementer and no child launched at that step; no history or capacity is removed. This transition error is retained for independent review. Subsequent reservations and launches must pass transition validation before publication."
     }
   ],
   "releases": [
@@ -6171,6 +6146,41 @@
       "releaseKind": "surrendered",
       "releaseReason": "Observed independent FINAL_ANSWER accepted exact W6 head/base and explicitly surrendered; no command/database sessions remain.",
       "releaseEvidence": "Actual /root/w6_review accepted PR71 head45f4f3dd/base0490982; all eight remote postimages match tested local f34cc0e8. Independent three browser cases/123web and negative-click/invalid-browser cleanup probes pass; PG catalog unchanged. Hosted checks still pending; no Stripe/device/A-case approval."
+    },
+    {
+      "id": "w6-founder-mx6igu0w",
+      "ownerToken": "w6-founder-mx6igu0w",
+      "ticketId": "W6",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W6-integrated-browser-journeys",
+      "employeeId": "web",
+      "task": "Founder-directed W6 implementation: isolated real-backend browser journeys, accessibility checks and demo runbook; preserve existing Atlas coordinator and Claude mobile writer",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "work-session:83dc72fb834f/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "docs/qa/p1-device-checklist.md",
+        "docs/runbooks/founder-demo.md",
+        "docs/delivery/handoffs/W6.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T19:21:35.347Z",
+      "evidence": "Trusted originating founder Abdulrahman Ibrahim: go ahead then and finish all the tasks u can work on, and i will handle stripe. Direct founder-started implementation reservation only; not a new coordinator and no adoption of CTO14 token/session. Existing five reservations retained; apps/mobile remains exclusively Claude M2-TESTS. No dispatch, merge, policy/board/root/API edits, provider keys/calls, live money, production changes or purchases. W6 planned scope and integrated F6/F7/L6 dependencies read; independent QA required; no A-case pass inferred. Same foreground session directly bound after winning reservation and deterministic branch creation; no child executor launched. Admission audit: initial reserved-to-running bind was published despite the transition validator rejecting the omitted launching state. Current snapshot has one actual bound Work implementer and no child launched at that step; no history or capacity is removed. This transition error is retained for independent review. Subsequent reservations and launches must pass transition validation before publication.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T19:53:05.185Z",
+      "releaseReason": "Source and bounded final corrections submitted as review-ready PR71; independent exact-pair QA accepted and all local command/database sessions are terminal. Clean surrender of W6 source work; any continuation requires a new admitted scope.",
+      "releaseEvidence": "PR71 head45f4f3dd36aeae514106fc1bd2d424bb596e177d/base0490982; independent review6157775084. Local458API3TODO/123web/202contracts/101domain/32i18n/typechecks/productionbuild/diff pass; exact real browser3/positive+negativecleanup pass. PR hosted check green; push still pending. Active Atlas, Claude and unknown legacy holds untouched; no merge/device/Stripe/A-case approval.",
+      "submission": {
+        "sessionId": "work-session:83dc72fb834f/root",
+        "sourceCommit": "f34cc0e8108b3ff5cfc994ef64df44614de57b95",
+        "observedAt": "2026-12-02T19:53:05.185Z",
+        "branch": "cx4/W6-integrated-browser-journeys"
+      }
     }
   ],
   "ticketOwners": {
@@ -6516,7 +6526,7 @@
       "ownerToken": "w6-founder-mx6igu0w",
       "branch": "cx4/W6-integrated-browser-journeys",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
