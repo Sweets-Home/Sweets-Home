@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:52:44.878Z",
+  "updatedAt": "2026-12-02T03:53:20.650Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -195,8 +195,8 @@
       "role": "reviewer",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "qa/L5-first-correction-final",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto13_review",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -204,7 +204,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:52:38.225Z",
-      "evidence": "PriorDEP1LinaACCEPT6144441596/mergeab98 andownscopepositivelyclosed. NewexactPR57head8585cfce97f064153b117af0ce0c37d57142be1d/baseab98. Same14b3d31290sourcepostimages, no selfauthorship. Historicalcorrected696bPGCI404pass5TODO/fullrealrestorepass; currentnewrootdependencybase requires freshcurrentpairordinaryCI/QA. No source or othermutations."
+      "evidence": "PriorDEP1LinaACCEPT6144441596/mergeab98 andownscopepositivelyclosed. NewexactPR57head8585cfce97f064153b117af0ce0c37d57142be1d/baseab98. Same14b3d31290sourcepostimages, no selfauthorship. Historicalcorrected696bPGCI404pass5TODO/fullrealrestorepass; currentnewrootdependencybase requires freshcurrentpairordinaryCI/QA. No source or othermutations. Actualsameknownnative/root/lina_cto13_review freshfollowupinvokedonce; originalsol/xhigh inherited/notfreshconfiguration, confirmationunavailable."
     },
     {
       "id": "omar-f6e2qa-mx5lbbkh",
@@ -215,8 +215,8 @@
       "role": "reviewer",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "qa/F6-first-correction-orders",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_f6_review",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -224,7 +224,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:52:38.225Z",
-      "evidence": "Omarprior6144412101rejection andownscopepositivecleanclosed. ExactPR58head9b94e3ac63aeea8d924804df59f11a98d5395342/baseab98, source5bbb7268actualparent761c9a54. Firstrepair13PGscenarios/6intentionalfake-drainfix/newunlinkedcoherent70/91candidate-regression beforefee/adjustmenteffects. RequirecurrentR1/headbase/realPGCI/sourceQA, no source/provider/keys/app-network demonstration or writemutations."
+      "evidence": "Omarprior6144412101rejection andownscopepositivecleanclosed. ExactPR58head9b94e3ac63aeea8d924804df59f11a98d5395342/baseab98, source5bbb7268actualparent761c9a54. Firstrepair13PGscenarios/6intentionalfake-drainfix/newunlinkedcoherent70/91candidate-regression beforefee/adjustmenteffects. RequirecurrentR1/headbase/realPGCI/sourceQA, no source/provider/keys/app-network demonstration or writemutations. Actualsameknownnative/root/omar_f6_review freshfollowupinvokedonce; originalsol/xhigh inherited/notfreshconfiguration, confirmationunavailable."
     }
   ],
   "releases": [
