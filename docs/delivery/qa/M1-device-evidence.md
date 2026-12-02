@@ -30,9 +30,9 @@ Metro bundled `expo-router/entry.js` (1,454 modules) for Android in about 18 sec
 
 ## Findings
 
-### D-M1-01 · Arabic heading and button label are left-aligned (owner: mobile)
+### D-M1-01 · Arabic text is left-aligned (owner: mobile; fixed in M1-RTL)
 
-In Arabic, the banner and the **English** button sit on the right as expected, but the Home heading (the persona name) and the **تبديل الشخصية التجريبية** button label render left-aligned.
+In Arabic, the **English** button sits on the right as expected, but the sandbox banner text, the Home heading (the persona name) and the **تبديل الشخصية التجريبية** button label render left-aligned.
 
 Suspected cause: `LocalizedText` in `apps/mobile/src/locale.tsx` sets `textAlign: 'right'` for RTL, while `LocaleProvider` also sets the container's layout `direction: 'rtl'`. On Android, React Native swaps `left` and `right` text alignment inside an RTL layout, so `right` renders as left. The unit test only checks the container's `direction`, so it does not catch the rendered alignment. Not yet confirmed by a fix and re-run.
 
@@ -47,4 +47,8 @@ The Arabic banner shows "Maryland pilot (sandbox)" untranslated. Likely acceptab
 ## What remains for the M1 device criterion
 
 - VoiceOver on an iPhone or iOS simulator with SDK 58.
-- A fix for D-M1-01 and a re-check of Arabic alignment on Android.
+- Integration of the D-M1-01 fix (ticket M1-RTL, `docs/delivery/handoffs/M1-RTL.md`). It was rechecked on the same Android phone before commit: banner, heading and button label are right-aligned in Arabic.
+
+## Expected behaviour noted during the run
+
+Persona display names are fixture data, not translated copy. "Buyer One (sandbox)" stays in English after switching to Arabic, and the maker persona's Arabic name stays in Arabic in English, the same way a real user's name stays as entered.
