@@ -285,12 +285,13 @@ export async function runReconciliation(deps: AppDeps, personId: string, input: 
     const matched = await matchObservations(tx, context, range, stamp ? importRange.from : range.from, platformFin);
     await findMissingProvider(tx, context, range);
     const ledger = await ledgerBalances(tx, market, range);
+    const openExceptions = await listExceptions(tx, currentActor, { marketId: market.id, status: 'open', includeUnattributed: platformFin, scope });
+    await tx.query(`UPDATE reconciliation_runs SET finished_at = $2, matched_count = $3, exception_count = $4, imported_new = $5 WHERE id = $1`,
+      [id, deps.clock.now(), matched, openExceptions.length, importedNew]);
+    // Grant locks prevent revocation during the transaction. The grant can still expire during the final write.
     const { actor: finalActor } = await lockActorAuthority(tx, personId, () => deps.clock.now());
     requireAnyRole(finalActor, ['FIN'], market.id);
     if (platformFin) requireAnyRole(finalActor, ['FIN'], null);
-    const openExceptions = await listExceptions(tx, finalActor, { marketId: market.id, status: 'open', includeUnattributed: platformFin, scope });
-    await tx.query(`UPDATE reconciliation_runs SET finished_at = $2, matched_count = $3, exception_count = $4, imported_new = $5 WHERE id = $1`,
-      [id, deps.clock.now(), matched, openExceptions.length, importedNew]);
     return {
       runId: id, marketId: market.id, localDate: input.localDate, timeZone: market.timezone, rangeFrom: range.from, rangeTo: range.to,
       imported: stamp !== null, importedFrom: stamp ? importRange.from : null, importedTo: stamp ? importRange.to : null,

@@ -39,7 +39,8 @@ function financeCommand<S extends z.ZodTypeAny>(
       };
       const result = await runIdempotent(tx, { actorId: personId, verb, key, body: { id, body }, now: deps.clock.now() },
         async () => handler(await authorize(), id, body)).catch(async (error: unknown) => {
-        if (error instanceof DomainError && error.code === 'idempotency_key_reused') await authorize();
+        // A business error can expose state read after a lock wait.
+        if (error instanceof DomainError) await authorize();
         throw error;
       });
       // A replay bypasses the handler. Check authority after all waits, including locks acquired by a fresh command.
@@ -59,15 +60,26 @@ export const reconciliationRoutes: RouteModule = (app, deps) => {
   app.get('/v1/ops/reconciliation/exceptions', query(deps, async ({ tx, actor }, { query: params }) => {
     const { marketId, queue, status } = exceptionQuery.parse(params);
     const unattributedOnly = queue === 'unattributed' || !marketId;
-    return { exceptions: await listExceptions(tx, actor, {
-      marketId: unattributedOnly ? null : marketId,
+    const scopedMarketId = unattributedOnly ? null : marketId;
+    const exceptions = await listExceptions(tx, actor, {
+      marketId: scopedMarketId,
       status,
       includeUnattributed: unattributedOnly || hasRole(actor, 'FIN', null),
-    }) };
+    });
+    const { actor: currentActor } = await lockActorAuthority(tx, actor.personId, () => deps.clock.now());
+    if (scopedMarketId) requireAnyRole(currentActor, ['FIN', 'OWN'], scopedMarketId);
+    if (unattributedOnly || exceptions.some((exception) => exception.marketId === null)) {
+      requireAnyRole(currentActor, ['FIN'], null);
+    }
+    return { exceptions };
   }));
 
-  app.get('/v1/ops/orders/:orderId/money-trail', query(deps, async ({ tx, actor }, { params }) =>
-    moneyTrail(tx, actor, uuid.parse(params.orderId))));
+  app.get('/v1/ops/orders/:orderId/money-trail', query(deps, async ({ tx, actor }, { params }) => {
+    const trail = await moneyTrail(tx, actor, uuid.parse(params.orderId));
+    const { actor: currentActor } = await lockActorAuthority(tx, actor.personId, () => deps.clock.now());
+    requireAnyRole(currentActor, ['OWN', 'FIN', 'OPS'], trail.marketId);
+    return trail;
+  }));
 
   app.post('/v1/ops/reconciliation/exceptions/:exceptionId/explain', financeCommand(
     deps, 'reconciliation.explain', 'exceptionId',

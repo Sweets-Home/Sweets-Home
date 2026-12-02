@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx } from '../src/db/pool';
 import { accountBalance, ACCOUNTS } from '../src/modules/ledger/journals';
@@ -57,6 +58,56 @@ describe('reconciliation with PostgreSQL', () => {
     const balances = await world().fake.listTransactions({ from: new Date('2026-12-07T00:00:00Z'), to: new Date('2026-12-11T00:00:00Z') });
     return balances.find((balance) => balance.objectId === pi)!;
   }
+
+  async function grant(personId: string, role: 'FIN' | 'OPS', marketId: string | null, expiresAt: Date | null = null) {
+    const [record] = await rows(`INSERT INTO role_grants (person_id, role, market_id, granted_at, expires_at)
+      VALUES ($1, $2, $3, $4, $5) RETURNING id`, [personId, role, marketId, world().clock.now(), expiresAt]);
+    return record.id as string;
+  }
+
+  const revoke = (grantId: string) => withTx(world().deps.pool, async (tx) => {
+    await tx.query("SET LOCAL lock_timeout = '2s'");
+    await tx.query(`UPDATE role_grants
+      SET revoked_at = $2, revoked_by = $3, revoke_reason = 'synthetic test revocation' WHERE id = $1`,
+    [grantId, world().clock.now(), P.founderB]);
+  });
+
+  async function whileQueryWaits<T>(input: {
+    lockSql: string; lockArgs?: unknown[]; waitingQuery: string; request: () => Promise<T>; whileBlocked: () => unknown;
+  }) {
+    const holder = await world().deps.pool.connect();
+    let pending: Promise<T> | undefined;
+    try {
+      await holder.query('BEGIN');
+      await holder.query(input.lockSql, input.lockArgs);
+      const { rows: [{ pid }] } = await holder.query<{ pid: number }>('SELECT pg_backend_pid() AS pid');
+      pending = input.request();
+      void pending.catch(() => undefined);
+      const deadline = Date.now() + 5_000;
+      let blocked = false;
+      while (Date.now() < deadline) {
+        const [activity] = await rows(`SELECT EXISTS (
+          SELECT 1 FROM pg_stat_activity WHERE datname = current_database()
+            AND $1 = ANY(pg_blocking_pids(pid)) AND query ILIKE $2
+        ) AS blocked`, [pid, `%${input.waitingQuery}%`]);
+        blocked = activity.blocked;
+        if (blocked) break;
+        await delay(10);
+      }
+      if (!blocked) throw new Error(`No request was blocked by the test holder at ${input.waitingQuery}`);
+      await input.whileBlocked();
+      await holder.query('COMMIT');
+      return await pending;
+    } finally {
+      try { await holder.query('ROLLBACK'); }
+      finally { holder.release(); }
+      await pending?.catch(() => undefined);
+    }
+  }
+
+  const authorityDurationMs = 60_000;
+  const financeExpiry = () => new Date(world().clock.now().getTime() + authorityDurationMs);
+  const expireFinance = () => world().clock.advance(authorityDurationMs);
 
   beforeEach(async () => {
     ({ sb } = await freshWorld());
@@ -323,5 +374,133 @@ describe('reconciliation with PostgreSQL', () => {
     const scoped = await run(date, P.support);
     expect(scoped.body).toMatchObject({ imported: false, matched: 0 });
     expect(scoped.body.openExceptions).toEqual([expect.objectContaining({ kind: 'currency_mismatch' })]);
+  });
+  it('denies unattributed exceptions when platform Finance is revoked while the protected read is blocked', async () => {
+    await world().fake.createCharge({
+      operationKey: 'stray-revocation-test', currency: 'USD', amountMinor: 500, customerRef: 'cus_synthetic',
+      paymentMethodRef: 'pm_fake_visa', metadata: {},
+    });
+    expect((await run()).body.openExceptions).toEqual([expect.objectContaining({ kind: 'missing_internal', marketId: null })]);
+    // The founder retains platform OWN, which qualifies for the market data but never the unattributed queue.
+    const [finance] = await rows("SELECT id FROM role_grants WHERE person_id = $1 AND role = 'FIN' AND market_id IS NULL", [P.founderA]);
+    const response = await whileQueryWaits({
+      lockSql: 'LOCK TABLE reconciliation_exceptions IN ACCESS EXCLUSIVE MODE',
+      waitingQuery: 'FROM reconciliation_exceptions e LEFT JOIN',
+      request: () => api(world(), P.founderA, 'GET', `/v1/ops/reconciliation/exceptions?marketId=${M.pilot}`),
+      whileBlocked: () => revoke(finance.id),
+    });
+    expect(response).toMatchObject({ status: 403, body: { error: { code: 'missing_grant' } } });
+    expect(response.body).not.toHaveProperty('exceptions');
+  });
+
+  it('denies a money trail when market OPS is revoked while its charge read is blocked', async () => {
+    const id = await confirmed();
+    const ops = await grant(P.support, 'OPS', M.pilot);
+    const response = await whileQueryWaits({
+      lockSql: 'LOCK TABLE payment_attempts IN ACCESS EXCLUSIVE MODE',
+      waitingQuery: 'FROM payment_attempts a WHERE a.seller_order_id',
+      request: () => trail(id, P.support),
+      whileBlocked: () => revoke(ops),
+    });
+    expect(response).toMatchObject({ status: 403, body: { error: { code: 'missing_grant' } } });
+    expect(response.body).not.toHaveProperty('charges');
+    expect(response.body).not.toHaveProperty('orderId');
+  });
+
+  it('denies a blocked explanation after Finance expiry without disclosing the wrong fee delta', async () => {
+    const id = await confirmed();
+    const { transactionId } = await chargeOf(id);
+    world().fake.setFee(transactionId, 70);
+    const [difference] = (await run()).body.openExceptions;
+    expect(difference).toMatchObject({ kind: 'net_mismatch', status: 'open' });
+    await grant(P.support, 'FIN', M.pilot, financeExpiry());
+    const response = await whileQueryWaits({
+      lockSql: 'SELECT id FROM seller_orders WHERE id = $1 FOR UPDATE',
+      lockArgs: [id],
+      waitingQuery: 'FROM seller_orders WHERE id = $1 FOR UPDATE',
+      request: () => explain(difference.id, -20, P.support),
+      whileBlocked: expireFinance,
+    });
+    expect(response).toMatchObject({ status: 403, body: { error: { code: 'missing_grant' } } });
+    expect(await rows('SELECT status, correction_journal_id FROM reconciliation_exceptions WHERE id = $1', [difference.id]))
+      .toEqual([{ status: 'open', correction_journal_id: null }]);
+    expect(await rows("SELECT action FROM audit_events WHERE action = 'reconciliation.explained'")).toEqual([]);
+    expect(await feeBalance()).toBe(91);
+  });
+
+  it.each(['settled', 'failed'] as const)('denies a blocked %s refund retry after Finance expiry and preserves the obligation', async (status) => {
+    const id = await confirmed();
+    if (status === 'failed') world().fake.scriptRefunds('fail');
+    await canceled(id);
+    const refundAttempts = () => rows(`SELECT r.id, r.status, r.operation_key, r.retry_of, rr.id AS reservation_id, rr.payment_attempt_id,
+      rr.amount_minor, rr.currency, rr.settled_at FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id
+      WHERE rr.seller_order_id = $1 ORDER BY r.attempt_no`, [id]);
+    const refundJobs = () => rows("SELECT id, operation_key, status, payload FROM jobs WHERE kind = 'refund.send' ORDER BY id");
+    const before = await refundAttempts();
+    expect(before).toEqual([expect.objectContaining({ status })]);
+    const jobs = await refundJobs();
+    const providerCalls = world().fake.calls.createRefund.length;
+    const key = 'expiry-refund-retry-test';
+    await grant(P.support, 'FIN', null, financeExpiry());
+    const response = await whileQueryWaits({
+      lockSql: 'SELECT id FROM payment_attempts WHERE id = $1 FOR UPDATE',
+      lockArgs: [before[0].payment_attempt_id],
+      waitingQuery: 'FROM payment_attempts WHERE id = $1 FOR UPDATE',
+      request: () => api(world(), P.support, 'POST', `/v1/ops/refunds/${before[0].id}/retry`,
+        { reason: 'Issuer verified prior failure' }, { idempotencyKey: key }),
+      whileBlocked: expireFinance,
+    });
+    expect(response).toMatchObject({ status: 403, body: { error: { code: 'missing_grant' } } });
+    expect(response.body).not.toHaveProperty('refundId');
+    expect(await refundAttempts()).toEqual(before);
+    expect(await refundJobs()).toEqual(jobs);
+    expect(await rows("SELECT action FROM audit_events WHERE action = 'refund.retried'")).toEqual([]);
+    expect(await rows("SELECT idempotency_key FROM commands WHERE verb = 'refund.retry' AND idempotency_key = $1", [key])).toEqual([]);
+    expect(world().fake.calls.createRefund).toHaveLength(providerCalls);
+  });
+
+  it('rolls back imported evidence and late fees when platform Finance expires during the final run update', async () => {
+    world().fake.deferFees = true;
+    const id = await confirmed();
+    await canceled(id);
+    await world().fake.createCharge({
+      operationKey: 'stray-final-check-test', currency: 'USD', amountMinor: 500, customerRef: 'cus_synthetic',
+      paymentMethodRef: 'pm_fake_visa', metadata: {},
+    });
+    await grant(P.support, 'FIN', M.pilot);
+    await grant(P.support, 'FIN', null, financeExpiry());
+    try {
+      await rows(`CREATE FUNCTION test_f6_hold_reconciliation_finish() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+          PERFORM pg_advisory_xact_lock(431801, 58);
+          RETURN NEW;
+        END $$`);
+      await rows(`CREATE TRIGGER test_f6_hold_reconciliation_finish BEFORE UPDATE OF finished_at ON reconciliation_runs
+        FOR EACH ROW EXECUTE FUNCTION test_f6_hold_reconciliation_finish()`);
+      const response = await whileQueryWaits({
+        lockSql: 'SELECT pg_advisory_xact_lock(431801, 58)',
+        waitingQuery: 'UPDATE reconciliation_runs SET finished_at',
+        request: () => run(date, P.support),
+        whileBlocked: expireFinance,
+      });
+      expect(response).toMatchObject({ status: 403, body: { error: { code: 'missing_grant' } } });
+      expect(response.body).not.toHaveProperty('runId');
+      expect(response.body).not.toHaveProperty('ledger');
+      expect(await rows(`SELECT
+        (SELECT count(*) FROM reconciliation_runs) AS runs,
+        (SELECT count(*) FROM provider_balance_movements) AS movements,
+        (SELECT count(*) FROM provider_balance_observations) AS observations,
+        (SELECT count(*) FROM provider_observation_confirmations) AS confirmations,
+        (SELECT count(*) FROM reconciliation_matches) AS matches,
+        (SELECT count(*) FROM reconciliation_exceptions) AS exceptions`))
+        .toEqual([{ runs: 0, movements: 0, observations: 0, confirmations: 0, matches: 0, exceptions: 0 }]);
+      expect(await rows('SELECT fee_minor FROM payment_attempts WHERE seller_order_id = $1', [id])).toEqual([{ fee_minor: null }]);
+      expect(await rows('SELECT id FROM maker_adjustments WHERE seller_order_id = $1', [id])).toEqual([]);
+      expect(await feeBalance()).toBe(0);
+      expect(await makerBalance()).toBe(0);
+    } finally {
+      try { await rows('DROP TRIGGER IF EXISTS test_f6_hold_reconciliation_finish ON reconciliation_runs'); }
+      finally { await rows('DROP FUNCTION IF EXISTS test_f6_hold_reconciliation_finish()'); }
+    }
   });
 });
