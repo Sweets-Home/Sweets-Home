@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:51:51.929Z",
+  "updatedAt": "2026-12-02T05:51:58.397Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -175,7 +175,7 @@
       "ownerToken": "omar-f7finalqa-mx5pkmuv",
       "repository": "Sweets-Home/Sweets-Home",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
@@ -183,8 +183,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:51:51.223Z",
-      "evidence": "PriorOmarZainfirstcorrectionreviewspositiveclosed. Mayaepoch3secondboundedsource3ffe11da typedsubmitted/closed,3deltas/full20canonical. PR62currentee9c6d71/basea014ec25 exactnewPGCIrequired; final-attemptSAVEPOINTrollback/revisionunderonevalidlease claimed. No blindthirdifunsuccessful, preserveallprior5fixes/oldtests/unknownholds. Inheritedsol/xhigh/runtimeunavailable, independentfromauthor/read-only/no externalkeysprovider."
+      "observedAt": "2026-12-02T05:51:58.397Z",
+      "evidence": "PriorOmarZainfirstcorrectionreviewspositiveclosed. Mayaepoch3secondboundedsource3ffe11da typedsubmitted/closed,3deltas/full20canonical. PR62currentee9c6d71/basea014ec25 exactnewPGCIrequired; final-attemptSAVEPOINTrollback/revisionunderonevalidlease claimed. No blindthirdifunsuccessful, preserveallprior5fixes/oldtests/unknownholds. Inheritedsol/xhigh/runtimeunavailable, independentfromauthor/read-only/no externalkeysprovider. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND."
     },
     {
       "id": "zain-f7finalqa-mx5pkmuv",
@@ -195,7 +195,7 @@
       "ownerToken": "zain-f7finalqa-mx5pkmuv",
       "repository": "Sweets-Home/Sweets-Home",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
@@ -203,8 +203,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:51:51.223Z",
-      "evidence": "PriorOmarZainfirstcorrectionreviewspositiveclosed. Mayaepoch3secondboundedsource3ffe11da typedsubmitted/closed,3deltas/full20canonical. PR62currentee9c6d71/basea014ec25 exactnewPGCIrequired; final-attemptSAVEPOINTrollback/revisionunderonevalidlease claimed. No blindthirdifunsuccessful, preserveallprior5fixes/oldtests/unknownholds. Inheritedsol/xhigh/runtimeunavailable, independentfromauthor/read-only/no externalkeysprovider."
+      "observedAt": "2026-12-02T05:51:58.397Z",
+      "evidence": "PriorOmarZainfirstcorrectionreviewspositiveclosed. Mayaepoch3secondboundedsource3ffe11da typedsubmitted/closed,3deltas/full20canonical. PR62currentee9c6d71/basea014ec25 exactnewPGCIrequired; final-attemptSAVEPOINTrollback/revisionunderonevalidlease claimed. No blindthirdifunsuccessful, preserveallprior5fixes/oldtests/unknownholds. Inheritedsol/xhigh/runtimeunavailable, independentfromauthor/read-only/no externalkeysprovider. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND."
     },
     {
       "id": "lina-w2arfix-mx5pkmuv",
@@ -215,7 +215,7 @@
       "employeeId": "qa",
       "task": "W2-AR normal epoch2 first factual report correction, no source or copy changes",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [
@@ -226,8 +226,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:51:51.223Z",
-      "evidence": "OwnLinaepoch1twofile3f5f9629sourcepositiveclosed, KareemindependentreportFINALchangesrequired/positiveclosed. Samecanonicalbranch/twoownedMDpaths. Correctmissingvsexplicitemptydeclaration/sourceguidance andmark2tabdevicealternativesplan-sensitive/advisorynotapplied. Preserve33candidateplaceholders/audithashes/draftstatus/noappchanges. ExistingfiniteW2D13proof notnewpolicy/approvalflow; originalsol/xhighinheritedruntimeunavailable.3unknownholds/root/F7reviewsretained,lower7exact."
+      "observedAt": "2026-12-02T05:51:58.397Z",
+      "evidence": "OwnLinaepoch1twofile3f5f9629sourcepositiveclosed, KareemindependentreportFINALchangesrequired/positiveclosed. Samecanonicalbranch/twoownedMDpaths. Correctmissingvsexplicitemptydeclaration/sourceguidance andmark2tabdevicealternativesplan-sensitive/advisorynotapplied. Preserve33candidateplaceholders/audithashes/draftstatus/noappchanges. ExistingfiniteW2D13proof notnewpolicy/approvalflow; originalsol/xhighinheritedruntimeunavailable.3unknownholds/root/F7reviewsretained,lower7exact. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND."
     }
   ],
   "releases": [
