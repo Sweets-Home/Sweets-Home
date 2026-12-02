@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:53:11.110Z",
+  "updatedAt": "2026-12-02T05:58:40.648Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -185,49 +185,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T05:53:11.110Z",
       "evidence": "PriorOmarZainfirstcorrectionreviewspositiveclosed. Mayaepoch3secondboundedsource3ffe11da typedsubmitted/closed,3deltas/full20canonical. PR62currentee9c6d71/basea014ec25 exactnewPGCIrequired; final-attemptSAVEPOINTrollback/revisionunderonevalidlease claimed. No blindthirdifunsuccessful, preserveallprior5fixes/oldtests/unknownholds. Inheritedsol/xhigh/runtimeunavailable, independentfromauthor/read-only/no externalkeysprovider. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND. Actualonce-onlyknown-nativefollowupreturned; positivebindingbeforeBOUND, originalsettingsinherited/runtimeunavailable."
-    },
-    {
-      "id": "zain-f7finalqa-mx5pkmuv",
-      "employeeId": "platform",
-      "ticketId": "Q2-F7-FINAL-RUNTIME",
-      "branch": "qa/F7-final-claim-runtime",
-      "task": "Independent final bounded F7 savepoint/lease/expiry and full retained security acceptance",
-      "ownerToken": "zain-f7finalqa-mx5pkmuv",
-      "repository": "Sweets-Home/Sweets-Home",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/zain_l5",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:53:11.110Z",
-      "evidence": "PriorOmarZainfirstcorrectionreviewspositiveclosed. Mayaepoch3secondboundedsource3ffe11da typedsubmitted/closed,3deltas/full20canonical. PR62currentee9c6d71/basea014ec25 exactnewPGCIrequired; final-attemptSAVEPOINTrollback/revisionunderonevalidlease claimed. No blindthirdifunsuccessful, preserveallprior5fixes/oldtests/unknownholds. Inheritedsol/xhigh/runtimeunavailable, independentfromauthor/read-only/no externalkeysprovider. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND. Actualonce-onlyknown-nativefollowupreturned; positivebindingbeforeBOUND, originalsettingsinherited/runtimeunavailable."
-    },
-    {
-      "id": "lina-w2arfix-mx5pkmuv",
-      "ownerToken": "lina-w2arfix-mx5pkmuv",
-      "ticketId": "W2-AR",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/W2-AR-transactional-copy-review",
-      "employeeId": "qa",
-      "task": "W2-AR normal epoch2 first factual report correction, no source or copy changes",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/lina_cto13_review",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/arabic-copy-review.md",
-        "docs/delivery/handoffs/W2-AR.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T05:53:11.110Z",
-      "evidence": "OwnLinaepoch1twofile3f5f9629sourcepositiveclosed, KareemindependentreportFINALchangesrequired/positiveclosed. Samecanonicalbranch/twoownedMDpaths. Correctmissingvsexplicitemptydeclaration/sourceguidance andmark2tabdevicealternativesplan-sensitive/advisorynotapplied. Preserve33candidateplaceholders/audithashes/draftstatus/noappchanges. ExistingfiniteW2D13proof notnewpolicy/approvalflow; originalsol/xhighinheritedruntimeunavailable.3unknownholds/root/F7reviewsretained,lower7exact. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND. Actualonce-onlyknown-nativefollowupreturned; positivebindingbeforeBOUND, originalsettingsinherited/runtimeunavailable."
     }
   ],
   "releases": [
@@ -5731,6 +5688,63 @@
       "releasedAt": "2026-12-02T05:51:46.003Z",
       "releaseReason": "Independent new bilingual report review completed with one factual correction and positive clean surrender",
       "releaseEvidence": "ActualKareemFINAL exactPR63d88759e8/basea014ec25/2source3f5f9629blobs, allotherbase/PDFspreserved. Sourcecounts255/260,26/59,53quotes,33candidates,28blobsverified;30i18n29presenter/TC andbothPGCI430API3TODOoverlapgreen. Fixmissingvsexplicitemptydeclarationsentence; plan-sensitive2alternativesadvisoryonly. ConfirmednewCX4money-state/Arabicactorbugsrecorded. RevieweroriginalW2authorisindependentofLinaNEWreportonly/notblanketD13baselineapproval. Ownpositivesurrender."
+    },
+    {
+      "id": "zain-f7finalqa-mx5pkmuv",
+      "employeeId": "platform",
+      "ticketId": "Q2-F7-FINAL-RUNTIME",
+      "branch": "qa/F7-final-claim-runtime",
+      "task": "Independent final bounded F7 savepoint/lease/expiry and full retained security acceptance",
+      "ownerToken": "zain-f7finalqa-mx5pkmuv",
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/zain_l5",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T05:53:11.110Z",
+      "evidence": "PriorOmarZainfirstcorrectionreviewspositiveclosed. Mayaepoch3secondboundedsource3ffe11da typedsubmitted/closed,3deltas/full20canonical. PR62currentee9c6d71/basea014ec25 exactnewPGCIrequired; final-attemptSAVEPOINTrollback/revisionunderonevalidlease claimed. No blindthirdifunsuccessful, preserveallprior5fixes/oldtests/unknownholds. Inheritedsol/xhigh/runtimeunavailable, independentfromauthor/read-only/no externalkeysprovider. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND. Actualonce-onlyknown-nativefollowupreturned; positivebindingbeforeBOUND, originalsettingsinherited/runtimeunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T05:58:40.648Z",
+      "releaseReason": "Actual independent final F7 Platform/security ACCEPT and positive clean surrender",
+      "releaseEvidence": "ZainactualFINALACCEPT ee9c6d71b16b3ffa4af9f7d1f7b77666a8d859ac/basea014ec25/source3ffe11da/20canonicalblobs/PDFsunchanged. BothPGCI46820070911/46820064572pass453API3TODO/21F7PG2units/audit/build/overlap. SamevalidleaseSAVEPOINTrollback+freshpendingrev+maxclaimACK provedwith2realblockers/owedandfresh-executionvariants;priorfindingsclosed. Readonly12Nodechecks passed, noapp/source/remote/live/Acaseapproval. Ownpositivesurrender."
+    },
+    {
+      "id": "lina-w2arfix-mx5pkmuv",
+      "ownerToken": "lina-w2arfix-mx5pkmuv",
+      "ticketId": "W2-AR",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/W2-AR-transactional-copy-review",
+      "employeeId": "qa",
+      "task": "W2-AR normal epoch2 first factual report correction, no source or copy changes",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/lina_cto13_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/arabic-copy-review.md",
+        "docs/delivery/handoffs/W2-AR.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T05:53:11.110Z",
+      "evidence": "OwnLinaepoch1twofile3f5f9629sourcepositiveclosed, KareemindependentreportFINALchangesrequired/positiveclosed. Samecanonicalbranch/twoownedMDpaths. Correctmissingvsexplicitemptydeclaration/sourceguidance andmark2tabdevicealternativesplan-sensitive/advisorynotapplied. Preserve33candidateplaceholders/audithashes/draftstatus/noappchanges. ExistingfiniteW2D13proof notnewpolicy/approvalflow; originalsol/xhighinheritedruntimeunavailable.3unknownholds/root/F7reviewsretained,lower7exact. Once-onlyactualnativefollowupnext;readonlyuntilpositiveBOUND. Actualonce-onlyknown-nativefollowupreturned; positivebindingbeforeBOUND, originalsettingsinherited/runtimeunavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T05:58:40.648Z",
+      "releaseReason": "Actual W2 report first factual correction committed and author positively ended engineering",
+      "releaseEvidence": "LinaactualFINAL4883e0a12e8197569dea35ee550efe9dc6e010d3 parent3f5f9629, twoownedMDonly. Distinguishesemptydeclaredallergensfrommissing/incompleteupstreamrejection, marks2tabdevicealternativesbindingplan-sensitive/advisory, recordscanceledunresolvedmoneydisplaygap.30i18n/TC/placeholders/33candidates/28hashes/diffpassed. Noapp/catalog/status/policy change, independentfreshreportQA/CIstillrequired.",
+      "submission": {
+        "sessionId": "/root/lina_cto13_review",
+        "sourceCommit": "4883e0a12e8197569dea35ee550efe9dc6e010d3",
+        "observedAt": "2026-12-02T05:58:40.648Z",
+        "branch": "cl1/W2-AR-transactional-copy-review"
+      }
     }
   ],
   "ticketOwners": {
@@ -6012,7 +6026,7 @@
       "ownerToken": "lina-w2arfix-mx5pkmuv",
       "branch": "cl1/W2-AR-transactional-copy-review",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
