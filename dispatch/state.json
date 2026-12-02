@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:01:12.570Z",
+  "updatedAt": "2026-12-02T20:01:17.506Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -199,7 +199,7 @@
       "employeeId": "qa",
       "task": "Independent exact-pair review of PR72 final contract gates, Finance selector and privacy; read-only",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "w1f7-founder-mx6jn8dl",
       "exclusiveWritePaths": [],
