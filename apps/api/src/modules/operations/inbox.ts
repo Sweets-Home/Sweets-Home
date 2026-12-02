@@ -1,0 +1,55 @@
+import type { Tx } from '../../db/pool';
+import { hasRole, requireAnyRole, type Actor } from '../identity/actor';
+import { listExceptions } from '../reconciliation/reconcile';
+import { reviewCheckoutAttention } from './checkout-recovery';
+import { deadJobs, jobAdminRoles } from './jobs-admin';
+
+export const paymentReviewRoles = ['OWN', 'FIN', 'OPS', 'LEAD'] as const;
+
+export async function reviewPaymentOperations(tx: Tx, actor: Actor, marketId: string, now: Date) {
+  requireAnyRole(actor, paymentReviewRoles, marketId);
+  const staleBefore = new Date(now.getTime() - 5 * 60_000);
+  const checkoutVisible = hasRole(actor, 'OPS', marketId);
+  const financeVisible = hasRole(actor, 'FIN', marketId);
+  const checkoutAttention = checkoutVisible ? await reviewCheckoutAttention(tx, marketId) : [];
+  const unresolvedPayments = (await tx.query(
+    `SELECT a.id, a.seller_order_id AS "sellerOrderId", a.status, a.updated_at AS since, a.last_error AS "lastError"
+     FROM payment_attempts a JOIN seller_orders o ON o.id = a.seller_order_id
+     WHERE o.market_id = $1 AND a.status IN ('unknown', 'processing') AND a.updated_at < $2 ORDER BY a.updated_at, a.id LIMIT 100`,
+    [marketId, staleBefore],
+  )).rows;
+  const refundsNeedingAttention = (await tx.query(
+    `SELECT r.id, rr.seller_order_id AS "sellerOrderId", r.status, rr.amount_minor AS "amountMinor", r.updated_at AS since
+     FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id JOIN seller_orders o ON o.id = rr.seller_order_id
+     WHERE o.market_id = $1 AND NOT EXISTS (SELECT 1 FROM refunds next WHERE next.retry_of = r.id)
+       AND (r.status = 'failed' OR (r.status IN ('due', 'processing') AND r.updated_at < $2))
+     ORDER BY r.updated_at, r.id LIMIT 100`, [marketId, staleBefore],
+  )).rows;
+  const jobs = await deadJobs(tx, actor, marketId);
+  const handoffReviews = (await tx.query(
+    `SELECT r.seller_order_id AS "sellerOrderId", r.reason, r.requested_at AS "requestedAt"
+     FROM handoff_review_requests r JOIN seller_orders o ON o.id = r.seller_order_id
+     WHERE o.market_id = $1 AND o.status = 'confirmed' AND r.resolved_at IS NULL
+     ORDER BY r.requested_at, r.seller_order_id LIMIT 100`, [marketId],
+  )).rows;
+  const pendingApprovals = (await tx.query(
+    `SELECT r.id, r.action, r.subject_id AS "orderId", r.amount_minor AS "amountMinor", v.revision,
+       v.aggregate_minor AS "aggregateMinor", v.terms_hash AS "termsHash", v.required_slots AS "requiredSlots", v.terms,
+       r.created_at AS "createdAt"
+     FROM approval_requests r JOIN approval_terms_revisions v ON v.request_id = r.id AND v.revision = r.current_revision
+     WHERE r.market_id = $1 AND r.status = 'pending' ORDER BY r.created_at, r.id LIMIT 100`, [marketId],
+  )).rows;
+  const reconciliationExceptions = financeVisible
+    ? await listExceptions(tx, actor, { marketId, status: 'open', includeUnattributed: hasRole(actor, 'FIN', null) }) : [];
+  const body = { checkoutAttention, unresolvedPayments, refundsNeedingAttention, deadJobs: jobs, handoffReviews, pendingApprovals, reconciliationExceptions };
+  return {
+    body,
+    authorize(currentActor: Actor) {
+      requireAnyRole(currentActor, paymentReviewRoles, marketId);
+      if (checkoutVisible) requireAnyRole(currentActor, ['OPS'], marketId);
+      if (financeVisible) requireAnyRole(currentActor, ['FIN'], marketId);
+      if (jobs.some((job) => job.marketId === null)) requireAnyRole(currentActor, jobAdminRoles, null);
+      if (reconciliationExceptions.some((item) => item.marketId === null)) requireAnyRole(currentActor, ['FIN'], null);
+    },
+  };
+}
