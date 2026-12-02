@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T19:40:02.455Z",
+  "updatedAt": "2026-12-02T19:40:19.391Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -223,7 +223,7 @@
       "employeeId": "qa",
       "task": "Independent review of W6 real browser/API fulfillment, isolation, cleanup and evidence. Read-only; no acceptance of A01-A12 or financial/provider approval.",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "w6-founder-mx6igu0w",
       "exclusiveWritePaths": [],
