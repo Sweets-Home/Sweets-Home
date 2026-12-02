@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:29:01.301Z",
+  "updatedAt": "2026-12-02T03:29:55.623Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,38 +132,6 @@
         "revokedAt": "2026-12-01T04:01:54.860Z",
         "ticketEpoch": 1
       }
-    },
-    {
-      "repository": "Sweets-Home/Sweets-Home",
-      "status": "running",
-      "sessionId": "/root/maya_f6",
-      "parentReservationId": "atlas-cto13-mx5jhsnc",
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T03:11:00.684Z",
-      "id": "maya-f6-mx5jtsgc",
-      "ownerToken": "maya-f6-mx5jtsgc",
-      "ticketId": "F6",
-      "employeeId": "finance",
-      "task": "P0/P1 F6 maker-cancel refund and scoped current-observation reconciliation, Plan01Task14/R2-14a-g/R3; approved finite test-only plan, independent QA mandatory",
-      "role": "implementer",
-      "branch": "cx3/F6-maker-cancel-reconciliation",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/010_reconciliation.sql",
-        "apps/api/src/modules/reconciliation/",
-        "apps/api/src/modules/orders/maker-cancel.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/src/modules/payments/fees.ts",
-        "apps/api/src/modules/payments/refunds.ts",
-        "apps/api/src/modules/ledger/postings.ts",
-        "apps/api/src/routes.ts",
-        "apps/api/test/maker-cancel-recon.test.ts",
-        "apps/api/test/reconciliation.test.ts",
-        "docs/delivery/handoffs/F6.md"
-      ],
-      "evidence": "New canonical F6 owner; F4 approved unchanged by trusted originating founder chat attestation7333489102; existing separate technical accept and mainCI399pass. Local base source snapshot0108 plus coordination-only pendingPR56 documentation; remote implementation branch starts actual main0108. Included-only/synthetic/no providerkeys or calls/livepayments/sweepOFF. Read bindingTask14 amendments above obsoleteexamples; realPG16CI/independentcurrentpair review required. Positive actual collaboration.spawn_agent result /root/maya_f6 observed in current foreground; requestedsol/xhigh explicitlyapplied freshspawn, runtimeconfirmationunavailable."
     },
     {
       "id": "atlas-cto14-mx5kauk9",
@@ -4838,6 +4806,48 @@
         "observedAt": "2026-12-02T03:25:38.190Z",
         "branch": "cx1/L5-resilience-restore-fence"
       }
+    },
+    {
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released",
+      "sessionId": "/root/maya_f6",
+      "parentReservationId": "atlas-cto13-mx5jhsnc",
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:11:00.684Z",
+      "id": "maya-f6-mx5jtsgc",
+      "ownerToken": "maya-f6-mx5jtsgc",
+      "ticketId": "F6",
+      "employeeId": "finance",
+      "task": "P0/P1 F6 maker-cancel refund and scoped current-observation reconciliation, Plan01Task14/R2-14a-g/R3; approved finite test-only plan, independent QA mandatory",
+      "role": "implementer",
+      "branch": "cx3/F6-maker-cancel-reconciliation",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/010_reconciliation.sql",
+        "apps/api/src/modules/reconciliation/",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/payments/fees.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/test/maker-cancel-recon.test.ts",
+        "apps/api/test/reconciliation.test.ts",
+        "docs/delivery/handoffs/F6.md"
+      ],
+      "evidence": "New canonical F6 owner; F4 approved unchanged by trusted originating founder chat attestation7333489102; existing separate technical accept and mainCI399pass. Local base source snapshot0108 plus coordination-only pendingPR56 documentation; remote implementation branch starts actual main0108. Included-only/synthetic/no providerkeys or calls/livepayments/sweepOFF. Read bindingTask14 amendments above obsoleteexamples; realPG16CI/independentcurrentpair review required. Positive actual collaboration.spawn_agent result /root/maya_f6 observed in current foreground; requestedsol/xhigh explicitlyapplied freshspawn, runtimeconfirmationunavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T03:29:55.623Z",
+      "releaseReason": "Actual source commit/handoff observed and own F6 engineering explicitly cleanly surrendered",
+      "releaseEvidence": "Actual Maya nativeFINAL source761c9a5483094b89c5ea4b15d81fa768466938ae/parentde2edb20,14scopedpostimages, typecheck/diffcheck and2newunit+29fake+15foundation pass. Local ownedPG setupECONNREFUSED;12realPGscenarios pendingactualCI. No publication/QA/merge/provider/device/Acaseclaim; ownscopeended.",
+      "submission": {
+        "sessionId": "/root/maya_f6",
+        "sourceCommit": "761c9a5483094b89c5ea4b15d81fa768466938ae",
+        "observedAt": "2026-12-02T03:29:09Z",
+        "branch": "cx3/F6-maker-cancel-reconciliation"
+      }
     }
   ],
   "ticketOwners": {
@@ -5079,7 +5089,7 @@
       "ownerToken": "maya-f6-mx5jtsgc",
       "branch": "cx3/F6-maker-cancel-reconciliation",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "L5": {
       "epoch": 1,
