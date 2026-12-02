@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T21:33:45.906Z",
+  "updatedAt": "2026-12-02T22:31:16.290Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,6 +165,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
+    },
+    {
+      "id": "ahmed-q3a10-mx6p9tx4",
+      "ownerToken": "ahmed-q3a10-mx6p9tx4",
+      "ticketId": "Q3-A10",
+      "branch": "cl1/Q3-A10-pickup-handoff",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A10: collect A10 evidence (one pickup handoff, one earned payable) from the owned-PostgreSQL API tests, scenario S5 and a live mobile run on the local sandbox API in English and Arabic with TalkBack; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/",
+        "docs/qa/",
+        "docs/delivery/handoffs/Q3-A10.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T22:31:16.290Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A10 after Q3-A09 PR78 merged (dd1e492). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10 handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
   "releases": [
@@ -6851,6 +6875,14 @@
       "branch": "cl1/Q3-A09-timing-forks",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "Q3-A10": {
+      "epoch": 1,
+      "reservationId": "ahmed-q3a10-mx6p9tx4",
+      "ownerToken": "ahmed-q3a10-mx6p9tx4",
+      "branch": "cl1/Q3-A10-pickup-handoff",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
