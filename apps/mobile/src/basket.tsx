@@ -1,5 +1,5 @@
 import {
-  addToBasket, applyCheckoutResult, createCheckoutFlow, getOrCreateCart, memoryCheckoutStore, removeFromBasket, replaceCartLines, ApiError,
+  addToBasket, applyCheckoutResult, createCheckoutFlow, getOrCreateCart, memoryCheckoutStore, removeFromBasket, replaceCartLines, startRepeatPurchase, ApiError,
   type BasketLine, type CheckoutCart, type CheckoutFlow, type CheckoutHistory, type CheckoutOutcome, type CheckoutResult,
   type PendingCheckoutStore, type PublicListing,
 } from '@sah/contracts';
@@ -11,6 +11,8 @@ import { PILOT_MARKET_ID, useApi } from './api';
  * checkout live for the app run. One store per app run, so they survive navigation between screens.
  */
 const appRunStore = memoryCheckoutStore();
+/** Same ceiling as the shared basket helpers. */
+const MAX_QUANTITY = 20;
 
 type Outcomes = Readonly<Partial<Record<string, CheckoutOutcome>>>;
 
@@ -25,6 +27,10 @@ interface BasketValue {
   outcomes: Outcomes;
   add: (listing: PublicListing) => Promise<void>;
   remove: (listingId: string) => Promise<void>;
+  /** Sets one line to 1–20 units. */
+  setQuantity: (listingId: string, quantity: number) => Promise<void>;
+  /** The buyer explicitly asks for a new purchase of the same basket, linked to an earlier one (R4-A6 repeatOf). */
+  startNewRequest: (repeatOf: string) => Promise<void>;
   refresh: () => Promise<void>;
   remember: (outcome: CheckoutOutcome) => void;
   rememberReceipt: (receipt: CheckoutResult) => void;
@@ -72,6 +78,13 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     return run;
   }, [store, personId, marketId, scope]);
 
+  const startNewRequest = useCallback(async (repeatOf: string) => {
+    if (!personId) throw new ApiError(401, 'unauthenticated');
+    const cart = await getOrCreateCart(store, personId, marketId);
+    const next = await startRepeatPurchase(store, personId, cart, repeatOf);
+    if (scopeRef.current === scope) setState({ scope, cart: next, error: null });
+  }, [store, personId, marketId, scope]);
+
   const record = useCallback((receipt: CheckoutResult, outcome?: CheckoutOutcome) => {
     if (!personId || scopeRef.current !== scope || receipt.marketId !== marketId) return;
     // Functional updates, so independent receipts (for example revisions) never replace each other.
@@ -97,10 +110,13 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     outcomes: checkout?.scope === scope ? checkout.outcomes : emptyOutcomes,
     add: (listing) => edit((lines) => addToBasket(lines, listing)),
     remove: (listingId) => edit((lines) => removeFromBasket(lines, listingId)),
+    setQuantity: (listingId, quantity) => edit((lines) => lines.map((line) => (line.listingId === listingId
+      ? { ...line, quantity: Math.max(1, Math.min(MAX_QUANTITY, Math.round(quantity))) } : line))),
+    startNewRequest,
     refresh,
     remember,
     rememberReceipt,
-  }), [personId, store, state, scope, flow, checkout, edit, refresh, remember, rememberReceipt]);
+  }), [personId, store, state, scope, flow, checkout, edit, refresh, remember, rememberReceipt, startNewRequest]);
 
   return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>;
 }

@@ -21,7 +21,7 @@ export const resultPath = (clientIntentId: string): `/checkout-result?intent=${s
  * only through the shared checkout controller, so a lost reply is looked up instead of resent (A01).
  */
 export function BasketScreen() {
-  const { cart, error: storageError, remove, flow, remember, refresh } = useBasket();
+  const { cart, error: storageError, remove, setQuantity, flow, remember, refresh } = useBasket();
   const { market } = useApi();
   const { t } = useLocale();
   const copy = useCopy();
@@ -87,6 +87,12 @@ export function BasketScreen() {
     setError(null);
   }
 
+  async function onQuantity(listingId: string, quantity: number) {
+    setStep(null);
+    setError(null);
+    try { await setQuantity(listingId, quantity); } catch (failure) { setError(failure); }
+  }
+
   async function onRemove(listingId: string) {
     setStep(null);
     setError(null);
@@ -107,7 +113,23 @@ export function BasketScreen() {
           <LocalizedText accessibilityRole="header" style={styles.maker}>{group.makerName}</LocalizedText>
           {group.lines.map((line) => (
             <View key={line.listingId} style={styles.line}>
-              <LocalizedText style={screenStyles.body}>{line.quantity} × {line.title}</LocalizedText>
+              <LocalizedText style={[screenStyles.body, styles.title]}>{line.quantity} × {line.title}</LocalizedText>
+              <View style={styles.stepper}>
+                <Pressable
+                  accessibilityRole="button" accessibilityLabel={`${copy('decrease')} ${line.title}`}
+                  accessibilityState={{ disabled: busy || line.quantity <= 1 }} disabled={busy || line.quantity <= 1}
+                  onPress={() => void onQuantity(line.listingId, line.quantity - 1)} style={[styles.step, line.quantity <= 1 && styles.stepDisabled]}
+                >
+                  <LocalizedText style={styles.stepLabel}>−</LocalizedText>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button" accessibilityLabel={`${copy('increase')} ${line.title}`}
+                  accessibilityState={{ disabled: busy || line.quantity >= 20 }} disabled={busy || line.quantity >= 20}
+                  onPress={() => void onQuantity(line.listingId, line.quantity + 1)} style={[styles.step, line.quantity >= 20 && styles.stepDisabled]}
+                >
+                  <LocalizedText style={styles.stepLabel}>+</LocalizedText>
+                </Pressable>
+              </View>
               <Pressable
                 accessibilityRole="button" accessibilityLabel={`${t('basket.remove')} ${line.title}`} disabled={busy}
                 onPress={() => void onRemove(line.listingId)} style={styles.remove}
@@ -164,6 +186,11 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   total: { color: '#19352B', fontSize: 16, fontWeight: '700' },
   remove: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  title: { flexShrink: 1 },
+  stepper: { flexDirection: 'row', gap: 6 },
+  step: { width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: '#15543C', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  stepDisabled: { opacity: 0.4 },
+  stepLabel: { color: '#15543C', fontSize: 20, fontWeight: '700', textAlign: 'center' },
   removeLabel: { color: '#811F20', fontSize: 15, fontWeight: '700' },
   checkout: { gap: 10 },
   notice: { color: '#542E13', backgroundColor: '#F5EAD5', padding: 12, borderRadius: 8, fontSize: 15 },
