@@ -66,3 +66,46 @@ export async function postRefundSettlement(tx: Tx, { refundId, sellerOrderId, cu
     ],
   });
 }
+
+/** Reverse the original order split into one full refund obligation. */
+export function postMakerCancelReversal(tx: Tx, { order, now }: { order: OrderRow; now: Date }) {
+  return postJournal(tx, {
+    economicEventKey: `maker-cancel:${order.id}`, kind: 'maker_cancel_reversal',
+    sellerOrderId: order.id, currency: order.currency, now,
+    postings: [
+      { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: order.makerPayableMinor },
+      { account: ACCOUNTS.commissionRevenue, amountMinor: order.commissionMinor },
+      { account: ACCOUNTS.serviceFeeRevenue, amountMinor: order.serviceFeeMinor },
+      { account: ACCOUNTS.taxPayable, amountMinor: order.taxMinor },
+      { account: ACCOUNTS.refundObligation, amountMinor: -order.totalMinor },
+    ],
+  });
+}
+
+/** The caller holds the order lock. Bring the maker's cumulative processor cost to the verified fee. */
+export async function chargeMakerProcessorCost(tx: Tx, { order, feeMinor, now, observationKey }: {
+  order: OrderRow; feeMinor: number; now: Date; observationKey?: string;
+}) {
+  assertMinor(feeMinor, 'maker processor cost');
+  const { rows: [{ charged }] } = await tx.query<{ charged: number }>(
+    `SELECT -COALESCE(sum(amount_minor), 0) AS charged FROM maker_adjustments
+     WHERE seller_order_id = $1 AND maker_id = $2 AND currency = $3
+       AND reason IN ('unrecovered_processor_cost', 'processor_cost_correction')`, [order.id, order.makerId, order.currency],
+  );
+  const delta = feeMinor - charged;
+  if (delta === 0) return;
+  const key = observationKey ? `maker-processor-cost-correction:${observationKey}` : `maker-processor-cost:${order.id}`;
+  const reason = observationKey ? 'processor_cost_correction' : 'unrecovered_processor_cost';
+  const { journalId, created } = await postJournal(tx, {
+    economicEventKey: key, kind: 'maker_processor_cost', sellerOrderId: order.id, currency: order.currency, now,
+    postings: [
+      { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: delta },
+      { account: ACCOUNTS.makerCostRecovery, amountMinor: -delta },
+    ],
+  });
+  if (!created) throw new Error('maker processor cost journal has no corresponding adjustment');
+  await tx.query(
+    `INSERT INTO maker_adjustments (adjustment_key, maker_id, seller_order_id, currency, amount_minor, reason, journal_id, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, [key, order.makerId, order.id, order.currency, -delta, reason, journalId, now],
+  );
+}

@@ -10,6 +10,7 @@ import { paymentRoutes } from './modules/payments/routes';
 import { operationsRoutes } from './modules/operations/routes';
 import { ledgerRoutes } from './modules/ledger/routes';
 import { handoffRoutes } from './modules/handoff/routes';
+import { reconciliationRoutes } from './modules/reconciliation/routes';
 
 export type RouteModule = (app: FastifyInstance, deps: AppDeps) => Promise<void> | void;
 
@@ -25,4 +26,5 @@ export const routeModules: RouteModule[] = [
   operationsRoutes,
   ledgerRoutes,
   handoffRoutes,
+  reconciliationRoutes,
 ];
