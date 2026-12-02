@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:46:58.044Z",
+  "updatedAt": "2026-12-02T03:49:06.435Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,26 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "lina-dep1qa-mx5kyqed",
-      "ownerToken": "lina-dep1qa-mx5kyqed",
-      "ticketId": "Q2-DEP1",
-      "employeeId": "qa",
-      "task": "Independent security and compatibility QA for exact DEP1 patched transitive tooling and bounded bundled residual",
-      "role": "reviewer",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/DEP1-patched-tools",
-      "status": "running",
-      "sessionId": "/root/lina_cto13_review",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T03:42:50.917Z",
-      "evidence": "Lina priorL5readonlyscopepositivelyclosed after6144351845; authorKareemDEP1source5e5a4e28 submitted/surrendered. ExactPR59headc0dc7c4b3f18a7695838baec7972a734605b5973/base3f4f1571. Audit0versus20,435tests/21APIunits/serialtypes/SDKAndroidexport/consumersmokesclaimed withbundledmatcherresidualdocumented. Independentcurrentpairsource/security/actualCIreview, no source or external/provider/app-network mutations. ActualsameindependentLinanativefreshfollowupinvokedonce; inheritedoriginalsol/xhigh, runtimeconfirmationunavailable."
     },
     {
       "repository": "Sweets-Home/Sweets-Home",
@@ -5028,6 +5008,30 @@
       "releasedAt": "2026-12-02T03:44:57.411Z",
       "releaseReason": "Observed independent F6 Orders/runtime CHANGES REQUIRED verdict and explicit own clean surrender",
       "releaseEvidence": "ActualOmarFINAL exactPR58head8a9a91b7/base3f4f1571 and14postimages/PDFretentionverified. BothactualPGjobs143193970234/143194002022 fail7newcases,406pass5TODO. Sixfencedfake-drains suppressrequiredrefund/events; separatefirstimportambiguitypinsarbitrarybalanceID and canpostwrongfee beforeconflict. Requireunambiguouslink-before-feepost andregressionwithunreportedfee/twocoherentdifferentlypricedIDs; preserveknownlink. Reviewerreadonly/scopeended, noQAacceptance."
+    },
+    {
+      "id": "lina-dep1qa-mx5kyqed",
+      "ownerToken": "lina-dep1qa-mx5kyqed",
+      "ticketId": "Q2-DEP1",
+      "employeeId": "qa",
+      "task": "Independent security and compatibility QA for exact DEP1 patched transitive tooling and bounded bundled residual",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/DEP1-patched-tools",
+      "status": "released",
+      "sessionId": "/root/lina_cto13_review",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:42:50.917Z",
+      "evidence": "Lina priorL5readonlyscopepositivelyclosed after6144351845; authorKareemDEP1source5e5a4e28 submitted/surrendered. ExactPR59headc0dc7c4b3f18a7695838baec7972a734605b5973/base3f4f1571. Audit0versus20,435tests/21APIunits/serialtypes/SDKAndroidexport/consumersmokesclaimed withbundledmatcherresidualdocumented. Independentcurrentpairsource/security/actualCIreview, no source or external/provider/app-network mutations. ActualsameindependentLinanativefreshfollowupinvokedonce; inheritedoriginalsol/xhigh, runtimeconfirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T03:49:06.435Z",
+      "releaseReason": "Observed independent exact DEP1 acceptance and explicit own review surrender",
+      "releaseEvidence": "ActualLinaFINAL acceptsPR59c0dc7c4b/base3f4f1571,4postimages/371base/PDFs verified; bothrealPG16CI46804477452/46804468976 audit0/399API5TODO/fullgates.435independentworkspacetests/21APIchecks/consumerprobes/SDK/Hermesverified; embeddedglobmatcherresidual boundedanddocumented. Rootexpectedheadmerge andacceptedtree verifiedseparately. Onlyownreadonlyscopeended; no product/device/Acasepass."
     }
   ],
   "ticketOwners": {
