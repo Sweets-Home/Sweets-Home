@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T21:12:41.030Z",
+  "updatedAt": "2026-12-02T21:33:45.906Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,30 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "ahmed-q3a09-mx6mge62",
-      "ownerToken": "ahmed-q3a09-mx6mge62",
-      "ticketId": "Q3-A09",
-      "branch": "cl1/Q3-A09-timing-forks",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "Q3-A09: run the remaining A09 part-3 timing forks (accept at 15:34:59.999, 409 response_window_closed at 15:35 then expiry, release blocked until 15:06, cancel racing release, multi-maker lock timing) on the local sandbox API and record evidence; CL-1 QA lane, contributed by Ahmed Salah",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/",
-        "docs/qa/",
-        "docs/delivery/handoffs/Q3-A09.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T21:12:41.030Z",
-      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to finish the A09 cases left open by the Q3 day-12 rehearsal (PR76, merged). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A09 handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
   "releases": [
@@ -6455,6 +6431,40 @@
         "observedAt": "2026-12-02T21:01:35.323Z",
         "branch": "cl1/M2-FIX-basket-recovery"
       }
+    },
+    {
+      "id": "ahmed-q3a09-mx6mge62",
+      "ownerToken": "ahmed-q3a09-mx6mge62",
+      "ticketId": "Q3-A09",
+      "branch": "cl1/Q3-A09-timing-forks",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A09: run the remaining A09 part-3 timing forks (accept at 15:34:59.999, 409 response_window_closed at 15:35 then expiry, release blocked until 15:06, cancel racing release, multi-maker lock timing) on the local sandbox API and record evidence; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/",
+        "docs/qa/",
+        "docs/delivery/handoffs/Q3-A09.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T21:12:41.030Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to finish the A09 cases left open by the Q3 day-12 rehearsal (PR76, merged). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A09 handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T21:33:45.906Z",
+      "releaseReason": "CL-1 (Ahmed Salah) submitted Q3-A09 A09 timing-fork evidence as PR78 and cleanly surrendered this engineering run; no further Q3-A09 work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/78 head 90fa6331f5c57d1a37e4d1e92c6f5ce7215445ba: A09 part-3 forks (accept at the last moment, 409 response_window_closed at the deadline then expiry, release blocked until 15:06, cancel racing release, multi-maker lock timing) pass in the owned-PostgreSQL API tests (167 passed) and live on fresh sandbox databases. A09 remains not passed. Details in docs/delivery/handoffs/Q3-A09.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "90fa6331f5c57d1a37e4d1e92c6f5ce7215445ba",
+        "observedAt": "2026-12-02T21:33:45.906Z",
+        "branch": "cl1/Q3-A09-timing-forks"
+      }
     }
   ],
   "ticketOwners": {
@@ -6840,7 +6850,7 @@
       "ownerToken": "ahmed-q3a09-mx6mge62",
       "branch": "cl1/Q3-A09-timing-forks",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
