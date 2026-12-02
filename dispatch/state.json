@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:58:39.569Z",
+  "updatedAt": "2026-12-02T03:59:09.875Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -215,8 +215,8 @@
       "role": "reviewer",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "qa/F6-first-correction-runtime",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_l5",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -224,7 +224,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:58:32.428Z",
-      "evidence": "ZainL5repairsourceb3d31290positivelyclosed, notF6authorMaya. F6source5bbb7268/PR58head9b94e3ac/baseab98 independentlyOrdersaccepted afterbothPG16CI414API/5TODO/13F6DB2units/fullgates. VerifyR2-14Platformreview,currentF3allocator/lock/idempotency/currentobservations/candidateidentity/fees/roleprivacy; freshcurrentbaseafterothermerges required. No source/provider/app-network mutations or launchsubagents; originalsol/xhigh inherited."
+      "evidence": "ZainL5repairsourceb3d31290positivelyclosed, notF6authorMaya. F6source5bbb7268/PR58head9b94e3ac/baseab98 independentlyOrdersaccepted afterbothPG16CI414API/5TODO/13F6DB2units/fullgates. VerifyR2-14Platformreview,currentF3allocator/lock/idempotency/currentobservations/candidateidentity/fees/roleprivacy; freshcurrentbaseafterothermerges required. No source/provider/app-network mutations or launchsubagents; originalsol/xhigh inherited. ActualfreshknownZainnativefollowupinvokedonce forreadonlyF6; originalsol/xhigh inherited/runtimeconfirmationunavailable."
     }
   ],
   "releases": [
