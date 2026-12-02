@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T04:02:53.276Z",
+  "updatedAt": "2026-12-02T04:05:33.054Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,26 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "zain-f6qa-mx5liwvg",
-      "ownerToken": "zain-f6qa-mx5liwvg",
-      "ticketId": "Q2-F6-E2-PLATFORM",
-      "employeeId": "platform",
-      "task": "Independent Platform/runtime reconciliation and financial-invariant review of F6 first correction, exact current head/base and actualPGCI",
-      "role": "reviewer",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/F6-first-correction-runtime",
-      "status": "running",
-      "sessionId": "/root/zain_l5",
-      "parentReservationId": "atlas-cto14-mx5kauk9",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T03:58:32.428Z",
-      "evidence": "ZainL5repairsourceb3d31290positivelyclosed, notF6authorMaya. F6source5bbb7268/PR58head9b94e3ac/baseab98 independentlyOrdersaccepted afterbothPG16CI414API/5TODO/13F6DB2units/fullgates. VerifyR2-14Platformreview,currentF3allocator/lock/idempotency/currentobservations/candidateidentity/fees/roleprivacy; freshcurrentbaseafterothermerges required. No source/provider/app-network mutations or launchsubagents; originalsol/xhigh inherited. ActualfreshknownZainnativefollowupinvokedonce forreadonlyF6; originalsol/xhigh inherited/runtimeconfirmationunavailable."
     }
   ],
   "releases": [
@@ -5114,6 +5094,30 @@
       "releasedAt": "2026-12-02T04:02:53.276Z",
       "releaseReason": "Observed independent exact-current L5 correction ACCEPT and explicit own clean surrender",
       "releaseEvidence": "Actual independentFINAL accepts8585cfce/baseab98,14canonicalb3dsource/PDFs/unrelatedbasepreserved; bothrealPGCI46805673647/46805669751success404API5TODO/all5L5cases/audit0/fullgates, Node27/types/diffpass. Realpendingcharge-refund-event/actualtwoentrypointszeroadapter/outboundproofverified. Onlythisownreviewended; noL6/A11/wholeproductacceptance."
+    },
+    {
+      "id": "zain-f6qa-mx5liwvg",
+      "ownerToken": "zain-f6qa-mx5liwvg",
+      "ticketId": "Q2-F6-E2-PLATFORM",
+      "employeeId": "platform",
+      "task": "Independent Platform/runtime reconciliation and financial-invariant review of F6 first correction, exact current head/base and actualPGCI",
+      "role": "reviewer",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/F6-first-correction-runtime",
+      "status": "released",
+      "sessionId": "/root/zain_l5",
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T03:58:32.428Z",
+      "evidence": "ZainL5repairsourceb3d31290positivelyclosed, notF6authorMaya. F6source5bbb7268/PR58head9b94e3ac/baseab98 independentlyOrdersaccepted afterbothPG16CI414API/5TODO/13F6DB2units/fullgates. VerifyR2-14Platformreview,currentF3allocator/lock/idempotency/currentobservations/candidateidentity/fees/roleprivacy; freshcurrentbaseafterothermerges required. No source/provider/app-network mutations or launchsubagents; originalsol/xhigh inherited. ActualfreshknownZainnativefollowupinvokedonce forreadonlyF6; originalsol/xhigh inherited/runtimeconfirmationunavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-02T04:05:33.054Z",
+      "releaseReason": "Observed independent Platform current-authority rejection and explicit own clean surrender",
+      "releaseEvidence": "Actual ZainFINAL CHANGES REQUIRED9b94/baseab98: financialGETstalegrantdisclosure, financeCommandDomainErrorpostwaitauth, reconciliationfinalawaitexpirywindow. Priorfirstfixdefectsresolved/actual414API5TODO/fullCIpassed. OrdinaryownedPGbarrier/revocation/expiryrollbackregressionsspecified. Source14postimagesunchanged; ownreadonlyscopeended/noexecutionmutation, noacceptance."
     }
   ],
   "ticketOwners": {
