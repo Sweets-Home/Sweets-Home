@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T04:50:34.654Z",
+  "updatedAt": "2026-12-02T04:51:09.980Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -209,16 +209,16 @@
       "employeeId": "qa",
       "task": "Independent exact nine-file delivery checkpoint, approved-scope and source/QA/evidence boundary review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto13_review",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T04:50:34.654Z",
-      "evidence": "PreviousLinaW1F4O6ownreviewaccepted/closed. PR61 exact9674b82e/base1c930924/tree69973144, ninecoordinatorreservedMarkdownpostimages only; separatefromauthorAtlas. Board/queue/history/finiteapproval/futureF7scope needaccuracy/evidencevalidation. Originalsol/xhighinherited; runtimeunavailable. Readonlynoapp/provider/sourcewrites. Threeunknownholds/activeF7preserved. Once-onlyknown-nativefollowupnext;reviewholdsreadonlyuntilBOUND."
+      "observedAt": "2026-12-02T04:51:09.980Z",
+      "evidence": "PreviousLinaW1F4O6ownreviewaccepted/closed. PR61 exact9674b82e/base1c930924/tree69973144, ninecoordinatorreservedMarkdownpostimages only; separatefromauthorAtlas. Board/queue/history/finiteapproval/futureF7scope needaccuracy/evidencevalidation. Originalsol/xhighinherited; runtimeunavailable. Readonlynoapp/provider/sourcewrites. Threeunknownholds/activeF7preserved. Once-onlyknown-nativefollowupnext;reviewholdsreadonlyuntilBOUND. Actualoncefollowupreturned/knownnativeLina;boundreadonlynow, no sourceactions."
     }
   ],
   "releases": [
