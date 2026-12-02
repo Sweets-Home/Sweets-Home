@@ -8,6 +8,7 @@ import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import { appendOutbox } from '../../platform/outbox';
 import type { AppDeps } from '../../worker-deps';
+import { requireAnyRole, type Actor } from '../identity/actor';
 import { postRefundSettlement } from '../ledger/postings';
 import { lockOrder } from '../orders/repo';
 import { getAttempt, providerMatches, recordPaymentException, type AttemptRow } from './attempts';
@@ -124,6 +125,24 @@ export async function resendRefund(tx: Tx, input: { refundId: string; now: Date 
   if (current.status !== 'failed' || current.reservationSettledAt) throw err.conflict('refund_resend_not_available');
   await tx.query("UPDATE refunds SET status = 'superseded', updated_at = $2 WHERE id = $1", [current.id, input.now]);
   return newRefundAttempt(tx, current.reservationId, capture, current.attemptNo + 1, current.id, input.now);
+}
+
+
+/** Finance retries a verified failed send against the same reserved cash obligation. */
+export async function retryFailedRefund(tx: Tx, actor: Actor, input: { refundId: string; reason: string; now: Date }) {
+  requireAnyRole(actor, ['FIN'], null);
+  const existing = await refundById(tx, input.refundId);
+  const { refundId, created } = await resendRefund(tx, input);
+  if (!created) throw err.conflict('refund_already_retried');
+  const { rows: [order] } = await tx.query<{ marketId: string }>(
+    'SELECT market_id AS "marketId" FROM seller_orders WHERE id = $1', [existing.orderId],
+  );
+  await recordAudit(tx, {
+    actorId: actor.personId, action: 'refund.retried', subjectType: 'seller_order', subjectId: existing.orderId,
+    marketId: order.marketId, reason: input.reason,
+    after: { failedRefundId: existing.id, newRefundId: refundId, reservationId: existing.reservationId }, at: input.now,
+  });
+  return { refundId, status: 'due' };
 }
 
 function refundMismatch(r: RefundRow, capture: AttemptRow, snapshot: RefundSnapshot): string | null {

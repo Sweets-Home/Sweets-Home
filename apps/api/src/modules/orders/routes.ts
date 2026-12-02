@@ -15,6 +15,7 @@ import { admitWithin, settleAdmissions } from './checkout';
 import { getIntent, intentViewById, listIntents, recentIntents, type IntentView } from './intents';
 import { cancelByCustomer } from './lifecycle';
 import { acceptOrder, declineOrder, listMakerQueue, makerOrderView, requireMakerOrderAccess } from './maker-actions';
+import { cancelByMaker } from './maker-cancel';
 import { PreviewBody, previewCheckout } from './offers';
 import { registerCheckout, SubmitBody, type RegisteredCheckout } from './registration';
 import { getOrder, lockOrder } from './repo';
@@ -119,6 +120,13 @@ export const orderRoutes: RouteModule = (app, deps) => {
   }));
   app.post('/v1/orders/:orderId/decline', makerCommand(deps, 'order.decline', declineBody, async (ctx, orderId, body) => {
     const order = await declineOrder(ctx, { orderId, ...body });
+    return ok(await makerOrderView(ctx.tx, order, deps.clock.now()));
+  }));
+  app.post('/v1/orders/:orderId/maker-cancel', makerCommand(deps, 'order.maker_cancel', declineBody.extend({
+    reason: declineBody.shape.reason.refine((reason) => !reason.includes('\0')),
+    disposition: z.enum(['return_to_stock', 'waste']),
+  }), async (ctx, orderId, body) => {
+    const order = await cancelByMaker(ctx, { orderId, ...body });
     return ok(await makerOrderView(ctx.tx, order, deps.clock.now()));
   }));
   app.get('/v1/operations/:operationId', query(deps, async ({ tx, actor }, { params }) => {
