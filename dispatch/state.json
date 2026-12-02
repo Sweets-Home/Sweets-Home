@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T05:04:13.427Z",
+  "updatedAt": "2026-12-02T05:05:09.986Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,6 +165,46 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
+    },
+    {
+      "id": "omar-f7qa-mx5nwkzy",
+      "employeeId": "orders",
+      "ticketId": "Q2-F7-ORDERS",
+      "branch": "qa/F7-operations-orders",
+      "task": "Independent F7 current-source Orders/economic correctness and allocator review",
+      "ownerToken": "omar-f7qa-mx5nwkzy",
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T05:05:09.454Z",
+      "evidence": "BothpriorF6finalreviewerspositivelyclosed. NewdistinctF7exactsource648ac582/19canonicalpostimages, PR62head4106aee0/basea014ec25actualmain, test-onlyfiniteTask15/15b/R2/R3 authorizationattested/needs-human-signoff. Originalsol/xhighinherited/runtimeunavailable, independentfromMayaauthor. ActualcurrentPG16CIrequired;no source/provider/remoteactions. All3unknownholdsrootretained."
+    },
+    {
+      "id": "zain-f7qa-mx5nwkzy",
+      "employeeId": "platform",
+      "ticketId": "Q2-F7-RUNTIME",
+      "branch": "qa/F7-operations-runtime",
+      "task": "Independent F7 permissions, worker leases, migrations/replay and money-integrity review",
+      "ownerToken": "zain-f7qa-mx5nwkzy",
+      "repository": "Sweets-Home/Sweets-Home",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto14-mx5kauk9",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T05:05:09.454Z",
+      "evidence": "BothpriorF6finalreviewerspositivelyclosed. NewdistinctF7exactsource648ac582/19canonicalpostimages, PR62head4106aee0/basea014ec25actualmain, test-onlyfiniteTask15/15b/R2/R3 authorizationattested/needs-human-signoff. Originalsol/xhighinherited/runtimeunavailable, independentfromMayaauthor. ActualcurrentPG16CIrequired;no source/provider/remoteactions. All3unknownholdsrootretained."
     }
   ],
   "releases": [
