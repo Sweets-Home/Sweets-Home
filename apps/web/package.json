@@ -8,7 +8,8 @@
     "start": "next start --port 3200",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "node test/journeys.browser.mjs"
+    "test:browser": "node test/journeys.browser.mjs",
+    "e2e": "node --import tsx e2e/journeys.mts"
   },
   "dependencies": {
     "@sah/contracts": "*",
