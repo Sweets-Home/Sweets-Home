@@ -49,7 +49,7 @@ describe('reconciliation with PostgreSQL', () => {
     const receipt = await api(world(), P.makerA, 'POST', `/v1/orders/${id}/maker-cancel`,
       { expectedVersion: version, reason: 'Unable to prepare', disposition: 'waste' });
     expect(receipt.status).toBe(200);
-    await drain(world(), { fenced: true });
+    await drain(world());
   }
 
   async function chargeOf(order: string) {
@@ -204,6 +204,52 @@ describe('reconciliation with PostgreSQL', () => {
     expect(past).toEqual(Array(2).fill({ imported_from: new Date('2026-12-07T03:00:00Z'), imported_to: new Date('2026-12-08T07:00:00Z') }));
   });
 
+
+  it('keeps both first-import balance candidates unlinked and posts no fee while they disagree', async () => {
+    world().fake.deferFees = true;
+    const id = await confirmed();
+    await canceled(id);
+    const original = await chargeOf(id);
+    const rival: ProviderTransaction = {
+      ...original, transactionId: 'txn_000_ambiguous_capture',
+      feeMinor: 70, netMinor: original.amountMinor - 70,
+    };
+    expect(await rows('SELECT id FROM provider_balance_movements')).toEqual([]);
+    const report = await world().fake.listTransactions({
+      from: new Date('2026-12-07T03:00:00Z'), to: new Date('2026-12-08T07:00:00Z'),
+    });
+    const list = vi.spyOn(world().fake, 'listTransactions').mockResolvedValueOnce([rival, ...report]);
+    const ambiguous = await run();
+    expect(ambiguous.body).toMatchObject({ matched: 1, importedNew: 3 });
+    expect(ambiguous.body.openExceptions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: 'movement_identity_conflict', transactionId: original.transactionId, sellerOrderId: id }),
+      expect.objectContaining({ kind: 'movement_identity_conflict', transactionId: rival.transactionId, sellerOrderId: id }),
+    ]));
+    expect(ambiguous.body.openExceptions).toHaveLength(2);
+    expect(await rows('SELECT transaction_id FROM provider_balance_movements WHERE payment_attempt_id IS NOT NULL')).toEqual([]);
+    expect(await rows('SELECT fee_minor FROM payment_attempts WHERE seller_order_id = $1', [id])).toEqual([{ fee_minor: null }]);
+    expect(await rows('SELECT amount_minor FROM maker_adjustments WHERE seller_order_id = $1', [id])).toEqual([]);
+    expect(await feeBalance()).toBe(0);
+    expect(await makerBalance()).toBe(0);
+    const open = ambiguous.body.openExceptions[0];
+    expect((await explain(open.id, 70)).status).toBe(422);
+    // Omission in a later report is not evidence that the previously imported candidate was withdrawn.
+    expect((await run()).body).toMatchObject({ matched: 1, importedNew: 0, openExceptions: ambiguous.body.openExceptions });
+    expect(await feeBalance()).toBe(0);
+
+    // When the rival is reported with a different gross amount, only the original fits the capture.
+    list.mockResolvedValueOnce([...report, {
+      ...rival, amountMinor: rival.amountMinor - 1, netMinor: rival.netMinor - 1,
+    }]);
+    const unambiguous = await run();
+    expect(unambiguous.body).toMatchObject({ matched: 2, importedNew: 1, openExceptions: [
+      expect.objectContaining({ kind: 'amount_mismatch', transactionId: rival.transactionId, sellerOrderId: id }),
+    ] });
+    expect(await rows('SELECT transaction_id FROM provider_balance_movements WHERE payment_attempt_id IS NOT NULL'))
+      .toEqual([{ transaction_id: original.transactionId }]);
+    expect(await makerBalance()).toBe(91);
+    expect(await feeBalance()).toBe(91);
+  });
 
   it('keeps reused balance and object IDs isolated by provider, account, environment and currency', async () => {
     const id = await confirmed();

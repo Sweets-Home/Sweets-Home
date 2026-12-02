@@ -46,12 +46,12 @@ describe('confirmed maker cancellation and owed refunds', () => {
     expect(replies.slice(0, 2).map((r) => r.headers['idempotent-replayed']).sort()).toEqual(['false', 'true']);
     expect(await refundRows(id)).toEqual([expect.objectContaining({ status: 'due', amount_minor: 2120 })]);
     expect(await balance(ACCOUNTS.refundObligation)).toBe(-2120);
-    await drain(world(), { fenced: true });
+    await drain(world());
     const [refund] = await refundRows(id);
     expect(refund).toMatchObject({ status: 'settled', amount_minor: 2120 });
     const replay = await deliverEvent(world(), 'refund.updated', refund.provider_object_id);
     expect(replay.status).toBeLessThan(300);
-    await drain(world(), { fenced: true });
+    await drain(world());
     expect(world().fake.calls.createRefund).toHaveLength(1);
     expect(await rows('SELECT status FROM payables WHERE seller_order_id = $1', [id])).toEqual([{ status: 'reversed' }]);
     expect(await rows("SELECT kind FROM stock_movements WHERE seller_order_id = $1 AND kind IN ('return_to_stock','waste')", [id]))
@@ -93,7 +93,7 @@ describe('confirmed maker cancellation and owed refunds', () => {
     const id = await confirmed();
     const { body: { version } } = await getOrderAs(world(), P.makerA, id);
     expect((await cancel(id, version)).status).toBe(200);
-    await drain(world(), { fenced: true });
+    await drain(world());
     expect(await balance(ACCOUNTS.makerPayable, C.makers.a)).toBe(0);
     expect((await getAvailability(world().deps.pool, C.listings.brownies)).available).toBe(0);
     expect((await reconcile()).body).toMatchObject({ matched: 2, openExceptions: [] });
@@ -108,7 +108,7 @@ describe('confirmed maker cancellation and owed refunds', () => {
     const id = await confirmed();
     const { body: { version } } = await getOrderAs(world(), P.makerA, id);
     expect((await cancel(id, version)).status).toBe(200);
-    await drain(world(), { fenced: true });
+    await drain(world());
     const [failed] = await refundRows(id);
     expect(failed).toMatchObject({ status: 'failed', amount_minor: 2120 });
     expect(await balance(ACCOUNTS.refundObligation)).toBe(-2120);
@@ -127,7 +127,7 @@ describe('confirmed maker cancellation and owed refunds', () => {
     expect(original.status).toBe('superseded');
     expect(successor).toMatchObject({ status: 'due', obligation: original.obligation, retry_of: original.id, amount_minor: 2120 });
     expect(successor.operation_key).not.toBe(original.operation_key);
-    await drain(world(), { fenced: true });
+    await drain(world());
     expect(await balance(ACCOUNTS.refundObligation)).toBe(0);
     expect(world().fake.calls.createRefund).toHaveLength(2);
     expect(await rows("SELECT id FROM journals WHERE seller_order_id = $1 AND kind = 'refund_settled'", [id])).toHaveLength(1);

@@ -115,11 +115,20 @@ async function linkMovement(tx: Tx, observation: Observation, internal: Internal
   if (observation.paymentAttemptId || observation.refundAttemptId) {
     return observation.paymentAttemptId === internal.paymentAttemptId && observation.refundAttemptId === internal.refundAttemptId;
   }
+  // The run has imported the whole report under the reconciliation lock. Check all current
+  // observations in this scope, including reports outside the run's local-day window.
   const result = await tx.query(
     `UPDATE provider_balance_movements m SET payment_attempt_id = $2, refund_attempt_id = $3
-     WHERE m.id = $1 AND NOT EXISTS (
+     WHERE m.id = $1 AND m.payment_attempt_id IS NULL AND m.refund_attempt_id IS NULL AND NOT EXISTS (
        SELECT 1 FROM provider_balance_movements other WHERE other.payment_attempt_id = $2 OR other.refund_attempt_id = $3
-     )`, [observation.movementId, internal.paymentAttemptId, internal.refundAttemptId],
+     ) AND NOT EXISTS (
+       SELECT 1 FROM provider_balance_movements candidate
+       JOIN provider_observation_confirmations c ON c.movement_id = candidate.id AND c.import_seq = candidate.latest_import_seq
+       JOIN provider_balance_observations o ON o.movement_id = candidate.id AND o.id = c.observation_id
+       WHERE candidate.id <> m.id AND candidate.provider = m.provider AND candidate.provider_account = m.provider_account
+         AND candidate.environment = m.environment AND candidate.currency = m.currency
+         AND o.kind = $4 AND o.object_id = $5 AND o.amount_minor = $6
+     )`, [observation.movementId, internal.paymentAttemptId, internal.refundAttemptId, internal.kind, internal.objectId, internal.amountMinor],
   );
   return result.rowCount === 1;
 }
@@ -137,12 +146,15 @@ async function compareMovement(tx: Tx, run: RunContext, observation: Observation
   }
   if (internal.amountMinor !== observation.amountMinor) return mismatch('amount_mismatch', internal.amountMinor, observation.amountMinor);
   if (!await linkMovement(tx, observation, internal)) return mismatch('movement_identity_conflict', null, observation.amountMinor);
-  if (hasRole(run.actor, 'FIN', null)) {
-    await tx.query(
-      `UPDATE reconciliation_exceptions SET status = 'resolved', explanation = 'Attributed to an internal movement', resolved_at = $2
-       WHERE movement_id = $1 AND kind = 'missing_internal' AND status = 'open'`, [observation.movementId, run.now],
-    );
-  }
+  await tx.query(
+    `UPDATE reconciliation_exceptions SET status = 'resolved', resolved_at = $2,
+       explanation = CASE WHEN kind = 'missing_internal' THEN 'Attributed to an internal movement'
+         ELSE 'Identified one matching balance transaction' END
+     WHERE movement_id = $1 AND status = 'open' AND (
+       (kind = 'missing_internal' AND $3)
+       OR (kind = 'movement_identity_conflict' AND market_id = $4 AND seller_order_id = $5 AND revision_seq = $6)
+     )`, [observation.movementId, run.now, hasRole(run.actor, 'FIN', null), run.marketId, internal.orderId, observation.revisionSeq],
+  );
 
   let expectedNet = internal.amountMinor;
   if (internal.paymentAttemptId) {

@@ -27,6 +27,7 @@ jobs:
       - run: python3 tools/bootstrap-checks/test_bootstrap.py
       - run: python3 -B -m unittest discover -s tools/dispatch-checks -p 'test_*.py' -v
       - run: npm ci
+      - run: npm audit --audit-level=moderate
       - run: node --import tsx --test apps/api/test/platform/kernel.node.ts
       - run: npm run typecheck
       - name: Build web production bundle when present
