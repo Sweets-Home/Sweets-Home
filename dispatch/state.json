@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T19:40:51.855Z",
+  "updatedAt": "2026-12-02T19:49:00.294Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -213,26 +213,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T19:21:35.347Z",
       "evidence": "Trusted originating founder Abdulrahman Ibrahim: go ahead then and finish all the tasks u can work on, and i will handle stripe. Direct founder-started implementation reservation only; not a new coordinator and no adoption of CTO14 token/session. Existing five reservations retained; apps/mobile remains exclusively Claude M2-TESTS. No dispatch, merge, policy/board/root/API edits, provider keys/calls, live money, production changes or purchases. W6 planned scope and integrated F6/F7/L6 dependencies read; independent QA required; no A-case pass inferred. Same foreground session directly bound after winning reservation and deterministic branch creation; no child executor launched. Admission audit: initial reserved-to-running bind was published despite the transition validator rejecting the omitted launching state. Current snapshot has one actual bound Work implementer and no child launched at that step; no history or capacity is removed. This transition error is retained for independent review. Subsequent reservations and launches must pass transition validation before publication."
-    },
-    {
-      "id": "qa-w6-mx6j5ouv",
-      "ownerToken": "qa-w6-mx6j5ouv",
-      "ticketId": "Q2-W6",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/W6-integrated-browser-proof",
-      "employeeId": "qa",
-      "task": "Independent review of W6 real browser/API fulfillment, isolation, cleanup and evidence. Read-only; no acceptance of A01-A12 or financial/provider approval.",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/w6_review",
-      "parentReservationId": "w6-founder-mx6igu0w",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T19:40:51.855Z",
-      "evidence": "Founder-directed W6 implementation requires separate QA under AGENTS.md. One read-only reviewer only, no second coordinator; six existing reservations preserved, effective count seven. Review exact source and base, not source-author self-acceptance. Actual collaboration.spawn_agent returned /root/w6_review once. Requested model/reasoning applied as gpt-6.2-sol/xhigh; runtime-confirmed identity unavailable."
     }
   ],
   "releases": [
@@ -6167,6 +6147,30 @@
         "observedAt": "2026-12-02T18:21:32.217Z",
         "branch": "cl1/M2-API-real-sandbox"
       }
+    },
+    {
+      "id": "qa-w6-mx6j5ouv",
+      "ownerToken": "qa-w6-mx6j5ouv",
+      "ticketId": "Q2-W6",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/W6-integrated-browser-proof",
+      "employeeId": "qa",
+      "task": "Independent review of W6 real browser/API fulfillment, isolation, cleanup and evidence. Read-only; no acceptance of A01-A12 or financial/provider approval.",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/w6_review",
+      "parentReservationId": "w6-founder-mx6igu0w",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T19:40:51.855Z",
+      "evidence": "Founder-directed W6 implementation requires separate QA under AGENTS.md. One read-only reviewer only, no second coordinator; six existing reservations preserved, effective count seven. Review exact source and base, not source-author self-acceptance. Actual collaboration.spawn_agent returned /root/w6_review once. Requested model/reasoning applied as gpt-6.2-sol/xhigh; runtime-confirmed identity unavailable.",
+      "releasedAt": "2026-12-02T19:49:00.294Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Observed independent FINAL_ANSWER accepted exact W6 head/base and explicitly surrendered; no command/database sessions remain.",
+      "releaseEvidence": "Actual /root/w6_review accepted PR71 head45f4f3dd/base0490982; all eight remote postimages match tested local f34cc0e8. Independent three browser cases/123web and negative-click/invalid-browser cleanup probes pass; PG catalog unchanged. Hosted checks still pending; no Stripe/device/A-case approval."
     }
   ],
   "ticketOwners": {
