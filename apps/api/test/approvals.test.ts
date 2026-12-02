@@ -234,48 +234,97 @@ describe('revision-scoped staff approvals', () => {
       .toEqual([{ revision: 1, grant_id: leader }, { revision: 1, grant_id: finance }]);
   });
 
-  it('rolls back worker cash and journals when an original grant expires during the reservation write', async () => {
-    const order = await completed();
-    const proposal = (await propose(order, 7600)).body;
-    const leader = await grant(P.buyer2, 'LEAD', new Date(+sb.clock.now() + 30_000));
-    const finance = await grant(P.makerB, 'FIN');
-    expect((await decide(P.buyer2, proposal.requestId, proposal.termsHash)).body.status).toBe('pending');
-    expect((await decide(P.makerB, proposal.requestId, proposal.termsHash)).body.status).toBe('approved');
-    const holder = await sb.deps.pool.connect();
-    let worker: ReturnType<typeof drain> | undefined;
-    try {
-      await rows(`CREATE FUNCTION test_f7_hold_worker_cash() RETURNS trigger LANGUAGE plpgsql AS $$
-        BEGIN PERFORM pg_advisory_xact_lock(431807, 55); RETURN NEW; END $$`);
-      await rows(`CREATE TRIGGER test_f7_hold_worker_cash BEFORE INSERT ON refund_reservations
-        FOR EACH ROW WHEN (NEW.reason = 'manual_refund') EXECUTE FUNCTION test_f7_hold_worker_cash()`);
-      await holder.query('BEGIN');
-      await holder.query('SELECT pg_advisory_xact_lock(431807, 55)');
-      const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() AS pid');
-      worker = drain(sb);
-      let waiting = false;
-      for (let i = 0; i < 500; i++) {
-        [{ waiting }] = await rows(`SELECT EXISTS(SELECT 1 FROM pg_stat_activity
-          WHERE $1 = ANY(pg_blocking_pids(pid)) AND query ILIKE '%INSERT INTO refund_reservations%') AS waiting`, [pid]);
-        if (waiting) break;
-        await sleep(10);
+  it.each(['owed refund', 'fresh approval'] as const)(
+    'reopens the request on its final worker claim when a grant expires during the write, before %s',
+    async (next) => {
+      const order = await completed();
+      const proposal = (await propose(order, 7600)).body;
+      const leader = await grant(P.buyer2, 'LEAD', new Date(+sb.clock.now() + 30_000));
+      const finance = await grant(P.makerB, 'FIN');
+      expect((await decide(P.buyer2, proposal.requestId, proposal.termsHash)).body.status).toBe('pending');
+      expect((await decide(P.makerB, proposal.requestId, proposal.termsHash)).body.status).toBe('approved');
+      const [queued] = await rows(`UPDATE jobs SET attempts = max_attempts - 1
+        WHERE kind = 'approval.execute' AND payload->>'requestId' = $1
+        RETURNING id, operation_key, max_attempts`, [proposal.requestId]);
+      const [{ id: lineId }] = await rows('SELECT id FROM item_snapshots WHERE seller_order_id = $1', [order]);
+      const missing = () => api(sb, P.makerA, 'POST', `/v1/orders/${order}/missing-items`, { lineId });
+      expect(await missing()).toMatchObject({ status: 409, body: { error: { code: 'exceeds_refundable', refundableMinor: 1940 } } });
+      const journals = () => rows('SELECT id, kind FROM journals WHERE seller_order_id = $1 ORDER BY id', [order]);
+      const originalJournals = await journals();
+      const holder = await sb.deps.pool.connect();
+      let worker: ReturnType<typeof drain> | undefined;
+      try {
+        await rows(`CREATE FUNCTION test_f7_hold_worker_cash() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN PERFORM pg_advisory_xact_lock(431807, 55); RETURN NEW; END $$`);
+        await rows(`CREATE TRIGGER test_f7_hold_worker_cash BEFORE INSERT ON refund_reservations
+          FOR EACH ROW WHEN (NEW.reason = 'manual_refund') EXECUTE FUNCTION test_f7_hold_worker_cash()`);
+        await holder.query('BEGIN');
+        await holder.query('SELECT pg_advisory_xact_lock(431807, 55)');
+        const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() AS pid');
+        worker = drain(sb);
+        let waiting = false;
+        for (let i = 0; i < 500; i++) {
+          [{ waiting }] = await rows(`SELECT EXISTS(SELECT 1 FROM pg_stat_activity
+            WHERE $1 = ANY(pg_blocking_pids(pid)) AND query ILIKE '%INSERT INTO refund_reservations%') AS waiting`, [pid]);
+          if (waiting) break;
+          await sleep(10);
+        }
+        expect(waiting).toBe(true);
+        const [claimed] = await rows('SELECT status, attempts, lease_token, lease_expires_at FROM jobs WHERE id = $1', [queued.id]);
+        expect(claimed).toMatchObject({ status: 'leased', attempts: queued.max_attempts, lease_token: expect.any(String) });
+        sb.clock.advance(30_000);
+        expect(+claimed.lease_expires_at).toBeGreaterThan(+sb.clock.now());
+        await holder.query('COMMIT');
+        await worker;
+      } finally {
+        try { await holder.query('ROLLBACK'); } finally { holder.release(); }
+        await worker?.catch(() => undefined);
+        try { await rows('DROP TRIGGER IF EXISTS test_f7_hold_worker_cash ON refund_reservations'); }
+        finally { await rows('DROP FUNCTION IF EXISTS test_f7_hold_worker_cash()'); }
       }
-      expect(waiting).toBe(true);
-      sb.clock.advance(30_000);
-      await holder.query('COMMIT');
-      await worker;
-      await noManualCash();
+
+      expect(await rows('SELECT status, operation_key, attempts, last_error FROM jobs WHERE id = $1', [queued.id]))
+        .toEqual([{ status: 'done', operation_key: queued.operation_key, attempts: queued.max_attempts, last_error: null }]);
       expect(await rows('SELECT status, current_revision, executed_at FROM approval_requests'))
         .toEqual([{ status: 'pending', current_revision: 2, executed_at: null }]);
       expect(await rows('SELECT revision, grant_id FROM approval_decisions ORDER BY slot_index'))
         .toEqual([{ revision: 1, grant_id: leader }, { revision: 1, grant_id: finance }]);
+      expect(await rows("SELECT action, reason FROM audit_events WHERE subject_id = $1 AND action IN ('approval.executed', 'approval.terms_revised')", [order]))
+        .toEqual([{ action: 'approval.terms_revised', reason: 'signing_grant_invalidated' }]);
+      await noManualCash();
+      expect(await rows('SELECT id FROM refunds')).toEqual([]);
       expect(await rows("SELECT id FROM jobs WHERE kind = 'refund.send'")).toEqual([]);
-    } finally {
-      try { await holder.query('ROLLBACK'); } finally { holder.release(); }
-      await worker?.catch(() => undefined);
-      try { await rows('DROP TRIGGER IF EXISTS test_f7_hold_worker_cash ON refund_reservations'); }
-      finally { await rows('DROP FUNCTION IF EXISTS test_f7_hold_worker_cash()'); }
-    }
-  });
+      expect(await rows('SELECT id FROM customer_credits')).toEqual([]);
+      expect(await rows('SELECT id FROM maker_adjustments')).toEqual([]);
+      expect(await journals()).toEqual(originalJournals);
+      expect(sb.fake.calls.createRefund).toHaveLength(0);
+
+      if (next === 'owed refund') {
+        expect(await missing()).toMatchObject({ status: 200, body: { amountMinor: 9540 } });
+        await drain(sb);
+        expect(await rows('SELECT amount_minor, reason FROM refund_reservations')).toEqual([{ amount_minor: 9540, reason: 'missing_item' }]);
+        return;
+      }
+
+      const renewedLeader = await grant(P.buyer2, 'LEAD');
+      const revised = await decide(P.makerB, proposal.requestId, proposal.termsHash);
+      expect(revised).toMatchObject({ status: 409, body: { error: { code: 'terms_changed', revision: 2 } } });
+      const hash = revised.body.error.termsHash;
+      expect((await decide(P.buyer2, proposal.requestId, hash)).body.status).toBe('pending');
+      expect((await decide(P.makerB, proposal.requestId, hash)).body.status).toBe('approved');
+      await noManualCash();
+      await drain(sb);
+      await drain(sb);
+      expect(await rows('SELECT amount_minor, reason FROM refund_reservations')).toEqual([{ amount_minor: 7600, reason: 'manual_refund' }]);
+      expect(await rows("SELECT status FROM refunds")).toEqual([{ status: 'settled' }]);
+      expect(await rows("SELECT id FROM journals WHERE kind = 'platform_funded_remedy'")).toHaveLength(1);
+      expect(await rows("SELECT id FROM audit_events WHERE action = 'approval.executed' AND subject_id = $1", [order])).toHaveLength(1);
+      expect(await rows('SELECT revision, grant_id FROM approval_decisions ORDER BY revision, slot_index'))
+        .toEqual([{ revision: 1, grant_id: leader }, { revision: 1, grant_id: finance },
+          { revision: 2, grant_id: renewedLeader }, { revision: 2, grant_id: finance }]);
+      expect(sb.fake.calls.createRefund).toHaveLength(1);
+    },
+  );
 
   it('keeps a failed refund reserved and re-sends the same obligation through its existing Finance route', async () => {
     const order = await completed();

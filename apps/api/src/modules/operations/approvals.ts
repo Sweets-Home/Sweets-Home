@@ -2,7 +2,7 @@ import type { Queryable, Tx } from '../../db/pool';
 import { ok, created } from '../../http/command';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
-import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
+import { enqueueJob, type JobHandler } from '../../platform/jobs';
 import { hasRole, type Actor } from '../identity/actor';
 import { ACCOUNTS, postJournal } from '../ledger/journals';
 import { lockOrder, type OrderRow } from '../orders/repo';
@@ -194,8 +194,11 @@ export const handleApprovalExecution: JobHandler = async (job, deps, lease) => {
     const refundableMinor = capture ? await remainingCash(tx, order, capture, 'approved', current.id) : null;
     const now = deps.clock.now();
     if (await invalid(now)) return;
-    if (capture && refundableMinor !== null) {
-      if (current.amountMinor > refundableMinor) throw err.conflict('exceeds_refundable', { refundableMinor });
+    if (refundableMinor !== null && current.amountMinor > refundableMinor) throw err.conflict('exceeds_refundable', { refundableMinor });
+
+    // The job lease, order, capture and signing grants are already locked in this transaction.
+    await tx.query('SAVEPOINT approval_execution_effects');
+    if (capture) {
       await allocateRemedyCash(tx, order, capture, { remedyKey: `manual-refund:${current.id}`, reason: 'manual_refund',
         amountMinor: current.amountMinor, now });
       await postJournal(tx, { economicEventKey: `remedy:${current.id}`, kind: 'platform_funded_remedy',
@@ -220,9 +223,11 @@ export const handleApprovalExecution: JobHandler = async (job, deps, lease) => {
     await tx.query('UPDATE approval_requests SET executed_at = $2 WHERE id = $1', [current.id, now]);
     await recordAudit(tx, { actorId: null, action: 'approval.executed', subjectType: 'seller_order',
       subjectId: order.id, marketId: order.marketId, after: { requestId, revision, action: current.action }, at: now });
-    if (!signaturesAreCurrent(signatures, grants, order.marketId, deps.clock.now())) {
-      // Roll back the financial writes. The next lease reopens the expired revision before attempting effects.
-      throw new RetryLater('approval signing grant expired during execution', 0);
+    const checkedAt = deps.clock.now();
+    if (!signaturesAreCurrent(signatures, grants, order.marketId, checkedAt)) {
+      // Discard only the effects and reopen under the same lease, including on the final allowed claim.
+      await tx.query('ROLLBACK TO SAVEPOINT approval_execution_effects');
+      await advanceApprovalRevision(tx, order, current, current.aggregateMinor, null, checkedAt, 'signing_grant_invalidated');
     }
   });
 };
