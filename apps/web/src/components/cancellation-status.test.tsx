@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import type { Order } from '@sah/contracts';
+import { Order } from '@sah/contracts';
 import { formatMoney, isolate } from '@sah/i18n';
 import { describe, expect, it } from 'vitest';
 import { LocaleProvider } from '../lib/locale';
@@ -26,12 +26,15 @@ const messages = {
   en: {
     pendingTitle: 'Cancellation requested', pendingDetail: 'The payment was charged. The refund has not fully settled.',
     canceledTitle: 'Canceled', refundedDetail: 'The payment was refunded in full.',
-    unpaidDetail: 'You canceled. You were not charged.', charged: 'Charged', refunded: 'Refunded', queued: 'Refund queued', dir: 'ltr',
+    unpaidDetail: 'You canceled. You were not charged.', verifying: 'Payment being verified',
+    captured: 'Captured', net: 'Remaining charge after settled refunds:', refunded: 'Refunded', settled: 'Refunded', queued: 'Refund queued', dir: 'ltr',
   },
   ar: {
     pendingTitle: 'طُلب الإلغاء', pendingDetail: 'خُصم مبلغ الدفع. لم يكتمل الاسترداد بعد.',
     canceledTitle: 'أُلغي الطلب', refundedDetail: 'استُرد مبلغ الدفع بالكامل.',
-    unpaidDetail: 'ألغيت الطلب. لم يُخصم أي مبلغ.', charged: 'تم خصم', refunded: 'تم استرداد', queued: 'الاسترداد في الانتظار', dir: 'rtl',
+    unpaidDetail: 'ألغيت الطلب. لم يُخصم أي مبلغ.', verifying: 'يجري التحقّق من الدفع',
+    captured: 'تم تحصيل', net: 'صافي المبلغ المحصّل بعد الاستردادات المكتملة:', refunded: 'تم استرداد', settled: 'تم الاسترداد',
+    queued: 'الاسترداد في الانتظار', dir: 'rtl',
   },
 };
 
@@ -47,7 +50,9 @@ describe.each(['customer', 'maker'] as const)('OrderPanel cancellation for the %
     expect(within(status).getByText(copy.pendingDetail)).toBeTruthy();
     expect(status.closest('[dir]')?.getAttribute('dir')).toBe(copy.dir);
     expect(screen.queryByText(copy.unpaidDetail)).toBeNull();
-    expect(screen.getByText(`${copy.charged} ${money(1220)}`, exactText)).toBeTruthy();
+    expect(screen.getByText(`${copy.captured} ${money(2120)}`, exactText)).toBeTruthy();
+    expect(screen.getByText(`${copy.net} ${money(1220)}`, exactText)).toBeTruthy();
+    expect(screen.getByText(`${copy.settled} · ${money(900)}`, exactText)).toBeTruthy();
     expect(screen.getByText(`${copy.queued} · ${money(1220)}`, exactText)).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
 
@@ -63,5 +68,55 @@ describe.each(['customer', 'maker'] as const)('OrderPanel cancellation for the %
     const status = within(screen.getByRole('status'));
     expect(status.getByRole('heading').textContent).toBe(messages[locale].canceledTitle);
     expect(status.getByText(messages[locale].unpaidDetail)).toBeTruthy();
+  });
+
+  it.each(['en', 'ar'] as const)('subtracts a $3 settled refund but keeps a $4 queued refund separate in %s', (locale) => {
+    const order: Order = { ...paid, status: 'confirmed', cancellationRequested: false, cancelReason: null, payment: {
+      ...paid.payment, refunds: [{ ...settled, amountMinor: 300 }, { ...due, amountMinor: 400 }],
+    } };
+    render(<LocaleProvider locale={locale}><OrderPanel order={order} viewer={viewer} onAction={() => {}} /></LocaleProvider>);
+    const copy = messages[locale];
+    const money = (amount: number) => isolate(formatMoney(locale, amount, 'USD', 2));
+    const exactText = { normalizer: (text: string) => text };
+    expect(screen.getByText(`${copy.captured} ${money(2120)}`, exactText)).toBeTruthy();
+    expect(screen.getByText(`${copy.net} ${money(1820)}`, exactText)).toBeTruthy();
+    expect(screen.getByText(`${copy.settled} · ${money(300)}`, exactText)).toBeTruthy();
+    expect(screen.getByText(`${copy.queued} · ${money(400)}`, exactText)).toBeTruthy();
+  });
+
+  it.each(['en', 'ar'] as const)('shows payment verification through late capture and settled refund after expiry in %s', (locale) => {
+    const cutoff = '2026-12-07T15:10:00.000Z';
+    const retryExpired = Order.parse({ ...canceled, cancelReason: 'payment_retry_expired', paymentStatus: 'processing',
+      deadlines: { ...canceled.deadlines, retryDeadlineAt: cutoff }, serverNow: cutoff, payment: { attempts: [
+        { attemptNo: 1, status: 'definite_failure', failureCode: 'card_declined', providerRef: null, amountMinor: 2120 },
+        { attemptNo: 2, status: 'processing', failureCode: null, providerRef: viewer === 'customer' ? 'pi_retry' : null, amountMinor: 2120 },
+      ], refunds: [] },
+    });
+    const copy = messages[locale];
+    const amount = isolate(formatMoney(locale, 2120, 'USD', 2));
+    const exactText = { normalizer: (text: string) => text };
+    const panel = (order: Order) => <LocaleProvider locale={locale}><OrderPanel order={order} viewer={viewer} onAction={() => {}} /></LocaleProvider>;
+    const view = render(panel(retryExpired));
+    const status = within(screen.getByRole('status'));
+    expect(status.getByRole('heading').textContent).toBe(copy.canceledTitle);
+    expect(screen.getByText(copy.verifying)).toBeTruthy();
+    expect(screen.queryByText(locale === 'en' ? 'Not charged' : 'لم يُخصم أي مبلغ')).toBeNull();
+    expect(screen.queryByRole('timer')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+
+    const [failed, retry] = retryExpired.payment.attempts;
+    const late = { ...retryExpired, paymentStatus: 'succeeded' as const, payment: {
+      attempts: [failed, { ...retry, status: 'succeeded' }], refunds: [{ ...due, amountMinor: 2120, reason: 'retry_window_ended' }],
+    } };
+    view.rerender(panel(late));
+    expect(status.getByText(copy.pendingDetail)).toBeTruthy();
+    expect(screen.getByText(`${copy.queued} · ${amount}`, exactText)).toBeTruthy();
+    expect(screen.queryByText(`${copy.refunded} ${amount}`, exactText)).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+
+    view.rerender(panel({ ...late, payment: { ...late.payment, refunds: [{ ...settled, amountMinor: 2120, reason: 'retry_window_ended' }] } }));
+    expect(status.getByText(copy.refundedDetail)).toBeTruthy();
+    expect(screen.getByText(`${copy.refunded} ${amount}`, exactText)).toBeTruthy();
+    expect(screen.queryByText(copy.verifying)).toBeNull();
   });
 });

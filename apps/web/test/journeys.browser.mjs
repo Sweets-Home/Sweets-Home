@@ -118,6 +118,7 @@ try {
   await screenshot(maker, '04-maker-confirmed');
   await buyer.goto(resultUrl);
   await text(buyer, /Charged.*\$21\.20/).waitFor();
+  await text(buyer, /Total captured before refunds:.*\$21\.20/).waitFor();
   assert.equal(await text(buyer, 'Not charged').count(), 1);
   await buyer.locator('.outcome').filter({ has: heading(buyer, 'Harbor & Hearth') }).getByRole('link').click();
   await button(buyer, 'Show pickup code').click();

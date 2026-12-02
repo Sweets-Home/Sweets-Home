@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chargeStatus, formatRemaining, presentOrder, remainingMs, totalChargedMinor, type Order } from '../src';
+import { chargeStatus, formatRemaining, Order, presentOrder, remainingMs, totalChargedMinor } from '../src';
 
 const base: Order = {
   id: 'o1', sessionId: 's1', status: 'held', paymentStatus: 'none', cancellationRequested: false, cancelReason: null,
@@ -37,6 +37,17 @@ describe('presentOrder', () => {
   it('asks the customer to confirm with the bank, with the window countdown', () => {
     const p = presentOrder({ ...base, status: 'accepted', paymentStatus: 'action_required', deadlines: { ...base.deadlines, retryDeadlineAt: '2026-12-07T15:10:00.000Z' }, nextActions: ['cancel', 'complete_payment_action'] }, 'customer');
     expect(p).toMatchObject({ titleKey: 'order.title.payment_action_required', tone: 'action', countdown: { labelKey: 'countdown.payment_action' }, actions: ['cancel', 'complete_payment_action'] });
+  });
+
+  it('tells the maker whether the customer must retry or verify the existing payment', () => {
+    const cutoff = '2026-12-07T15:10:00.000Z';
+    const accepted = { ...base, status: 'accepted' as const, deadlines: { ...base.deadlines, retryDeadlineAt: cutoff }, nextActions: [] };
+    expect(presentOrder({ ...accepted, paymentStatus: 'definite_failure' }, 'maker')).toMatchObject({
+      detailKey: 'order.detail.waiting_customer_retry', countdown: { untilIso: cutoff, labelKey: 'countdown.retry_payment' },
+    });
+    expect(presentOrder({ ...accepted, paymentStatus: 'action_required' }, 'maker')).toMatchObject({
+      detailKey: 'order.detail.waiting_customer_bank_verification', countdown: { untilIso: cutoff, labelKey: 'countdown.payment_action' }, actions: [],
+    });
   });
 });
 
@@ -134,6 +145,44 @@ describe('chargeStatus', () => {
   it('totals only what was charged when one maker accepts and the other declines', () => {
     const paid = { ...base, status: 'confirmed' as const, payment: { attempts: [{ attemptNo: 1, status: 'succeeded', failureCode: null, providerRef: 'pi', amountMinor: 2120 }], refunds: [] } };
     expect(totalChargedMinor([paid, { ...base, id: 'o2', status: 'declined', totals: { ...base.totals, totalMinor: 1590 } }])).toBe(2120);
+  });
+
+  const retryExpired = Order.parse({ ...base, status: 'canceled', cancelReason: 'payment_retry_expired', paymentStatus: 'processing',
+    deadlines: { ...base.deadlines, retryDeadlineAt: '2026-12-07T15:10:00.000Z' },
+    serverNow: '2026-12-07T15:10:00.000Z', nextActions: [], payment: { attempts: [
+      { attemptNo: 1, status: 'definite_failure', failureCode: 'card_declined', providerRef: 'pi_first', amountMinor: 2120 },
+      { attemptNo: 2, status: 'processing', failureCode: null, providerRef: 'pi_retry', amountMinor: 2120 },
+    ], refunds: [] },
+  });
+
+  it.each([
+    ['processing', 'pi_retry', null], ['unknown', null, null], ['action_required', 'pi_retry', 'authentication_required'],
+  ] as const)('keeps an expired retry %s under verification even for a redacted provider reference', (status, providerRef, failureCode) => {
+    const [first, second] = retryExpired.payment.attempts;
+    for (const viewer of ['customer', 'maker'] as const) {
+      const order = { ...retryExpired, paymentStatus: status, payment: { attempts: [first, {
+        ...second, status, failureCode, providerRef: viewer === 'customer' ? providerRef : null,
+      }], refunds: [] } };
+      expect(chargeStatus(order)).toEqual({ key: 'charge.verifying', amountMinor: null });
+      expect(presentOrder(order, viewer)).toMatchObject({ titleKey: 'order.title.canceled',
+        detailKey: 'order.detail.closed_payment_verifying', countdown: null, actions: [],
+      });
+    }
+  });
+
+  it('reports proven unpaid outcomes after an unsent or definitively failed retry', () => {
+    const [first, second] = retryExpired.payment.attempts;
+    for (const attempts of [[first], [first, { ...second, status: 'suppressed', providerRef: null }],
+      [first, { ...second, status: 'definite_failure', failureCode: 'card_declined' }]]) {
+      expect(chargeStatus({ ...retryExpired, payment: { attempts, refunds: [] } })).toEqual({ key: 'charge.none', amountMinor: null });
+    }
+  });
+
+  it('keeps an accepted payment with no capture distinct from a held request and excludes it from net totals', () => {
+    const awaiting: Order = { ...base, status: 'accepted', paymentStatus: 'processing' };
+    const partial = { ...capturedCancellation, payment: { ...capturedCancellation.payment, refunds: [refund(300, 'settled'), refund(400, 'due')] } };
+    expect(chargeStatus(awaiting)).toEqual({ key: 'charge.verifying', amountMinor: null });
+    expect(totalChargedMinor([awaiting, retryExpired, partial])).toBe(1820);
   });
 });
 

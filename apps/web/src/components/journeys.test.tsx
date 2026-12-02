@@ -72,6 +72,6 @@ describe('W4 shared rendering', () => {
     expect(document.body.contains(screen.getByText('Our team is checking this maker’s request.'))).toBe(true);
     expect(screen.getAllByText('Not charged')).toHaveLength(2);
     view.rerender(<LocaleProvider locale="en"><ResultRows result={fixtureMixed()} onReview={() => {}} /></LocaleProvider>);
-    expect(document.body.contains(screen.getByText(/now lists: peanut/))).toBe(true);
+    expect(document.body.contains(screen.getByText(/maker.s allergen declaration for Ghorayeba box now lists: peanut/))).toBe(true);
   });
 });
