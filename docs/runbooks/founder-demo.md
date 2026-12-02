@@ -50,4 +50,3 @@ After those prerequisites, repeat one $20 phone order visible on web ($21.20 cap
 ## Outstanding sign-offs
 
 The remaining mobile persistence/restart and R3/R4 cases, full staff approvals/reconciliation UI and API contract promotions, iOS/VoiceOver and new-screen TalkBack checks, Arabic wording approval, founder Stripe proof, and independent integrated A01–A12 acceptance stay open until their own evidence is recorded.
-

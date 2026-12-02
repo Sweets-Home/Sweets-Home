@@ -51,9 +51,10 @@ try { await withBrowserSandbox(async ({ browser, apiUrl, webUrl, build }) => {
     await page.getByRole('button', { name: 'Set up a test card', exact: true }).click();
     await page.getByRole('button', { name: 'Review', exact: true }).click();
     await page.getByRole('heading', { name: 'Review your request', exact: true }).waitFor();
-    const reply = page.waitForResponse(r => r.url() === `${apiUrl}/v1/checkouts` && r.request().method() === 'POST');
-    await page.getByRole('button', { name: 'Place request', exact: true }).click();
-    const response = await reply;
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.url() === `${apiUrl}/v1/checkouts` && r.request().method() === 'POST'),
+      page.getByRole('button', { name: 'Place request', exact: true }).click(),
+    ]);
     assert.ok([200, 201, 202].includes(response.status()), `checkout returned ${response.status()}`);
     const receipt = await response.json();
     await page.getByRole('heading', { name: 'Your requests', exact: true }).waitFor();
