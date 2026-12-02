@@ -7,6 +7,8 @@
     "worker": "tsx --env-file=../../.env src/main-worker.ts",
     "migrate": "tsx --env-file=../../.env src/db/migrate-cli.ts",
     "test": "vitest run",
+    "seed": "node --env-file-if-exists=../../.env --import tsx src/sandbox/seed-cli.ts",
+    "scenarios": "node --env-file-if-exists=../../.env --import tsx scripts/scenarios.ts",
     "drill:restore": "node --env-file-if-exists=../../.env --import tsx scripts/restore-drill.ts",
     "test:overlap": "node scripts/test-overlap.mjs",
     "test:db:sweep": "tsx scripts/sweep-test-dbs.ts",
