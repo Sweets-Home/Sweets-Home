@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { withTx } from '../../db/pool';
-import { requirePerson } from '../../http/command';
+import { query, requirePerson } from '../../http/command';
+import { queueHealth } from '../../ops/queue-health';
 import { DomainError, err } from '../../platform/errors';
 import { runIdempotent } from '../../platform/idempotency';
 import type { RouteModule } from '../../routes';
@@ -15,6 +16,11 @@ const admit = z.strictObject({ marketId: uuid, reason: reason.optional() });
 const reject = z.strictObject({ marketId: uuid, reason });
 
 export const operationsRoutes: RouteModule = (app, deps) => {
+  app.get('/v1/ops/health/queues', query(deps, async ({ tx, actor, now }) => {
+    requireAnyRole(actor, ['OWN', 'FIN'], null);
+    return queueHealth(tx, now);
+  }));
+
   app.get('/v1/ops/payment-review', async (req, reply) => {
     const personId = requirePerson(req);
     const { marketId } = marketQuery.parse(req.query);
