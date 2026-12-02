@@ -1,5 +1,6 @@
 import type { Health, Market, Personas, PublicListing } from '@sah/contracts';
 import { PILOT_MARKET_ID } from './config';
+import { createFixtureCheckout } from './fixture-checkout';
 
 const health: Health = { status: 'ok', build: 'fixture', environment: 'sandbox' };
 const market: Market = {
@@ -47,6 +48,10 @@ function json(body: object, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
+const checkout = createFixtureCheckout(listings, PILOT_MARKET_ID);
+const current = (listing: PublicListing): PublicListing => ({ ...listing, available: checkout.available(listing.versionId) });
+const reply = ({ status, body }: { status: number; body: object }) => json(body, status);
+
 /** Keeps the shell on the shared response parsers without reaching any service. */
 export const fixtureFetch: typeof fetch = async (input, init) => {
   const { pathname, searchParams } = new URL(String(input));
@@ -56,17 +61,23 @@ export const fixtureFetch: typeof fetch = async (input, init) => {
     if (pathname === '/v1/dev/personas') return json(personas);
     if (pathname === '/v1/discovery' && searchParams.get('marketId') === PILOT_MARKET_ID) {
       const text = searchParams.get('q')?.trim().toLowerCase();
-      return json({ market, listings: text ? listings.filter((l) => l.title.toLowerCase().includes(text)) : listings });
+      return json({ market, listings: (text ? listings.filter((l) => l.title.toLowerCase().includes(text)) : listings).map(current) });
     }
     const listingId = /^\/v1\/listings\/([^/]+)$/.exec(pathname)?.[1];
     const listing = listings.find((l) => l.listingId === listingId);
-    if (listing) return json(listing);
+    if (listing) return json(current(listing));
+    if (pathname === '/v1/checkout-intents/recent') return reply(checkout.recent(searchParams.get('digest') ?? ''));
+    if (pathname === '/v1/checkout-intents') return reply(checkout.list());
+    const intentId = /^\/v1\/checkout-intents\/([^/]+)$/.exec(pathname)?.[1];
+    if (intentId) return reply(checkout.intent(decodeURIComponent(intentId)));
   }
-  if (init?.method === 'POST' && pathname === '/v1/dev/sessions' && typeof init.body === 'string') {
-    const personId: unknown = JSON.parse(init.body).personId;
-    if (personas.personas.some((persona) => persona.id === personId)) {
-      return json({ personId, token: `fixture-session-${personId}` }, 201);
+  if (init?.method === 'POST' && typeof init.body === 'string') {
+    const body = JSON.parse(init.body);
+    if (pathname === '/v1/dev/sessions' && personas.personas.some((persona) => persona.id === body.personId)) {
+      return json({ personId: body.personId, token: `fixture-session-${body.personId}` }, 201);
     }
+    if (pathname === '/v1/checkout/preview') return reply(checkout.preview(body));
+    if (pathname === '/v1/checkouts') return reply(checkout.checkout(body));
   }
   return json({ error: { code: 'internal_error' } }, 404);
 };

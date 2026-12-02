@@ -1,31 +1,42 @@
 import {
-  addToBasket, getOrCreateCart, memoryCheckoutStore, removeFromBasket, replaceCartLines, ApiError,
-  type BasketLine, type CheckoutCart, type PendingCheckoutStore, type PublicListing,
+  addToBasket, applyCheckoutResult, createCheckoutFlow, getOrCreateCart, memoryCheckoutStore, removeFromBasket, replaceCartLines, ApiError,
+  type BasketLine, type CheckoutCart, type CheckoutFlow, type CheckoutHistory, type CheckoutOutcome, type CheckoutResult,
+  type PendingCheckoutStore, type PublicListing,
 } from '@sah/contracts';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PILOT_MARKET_ID, useApi } from './api';
 
 /**
- * Until the AsyncStorage dependency is integrated (see the M2 handoff), the basket lives for the app run.
- * One store per app run, so the basket survives navigation between screens.
+ * Until the AsyncStorage dependency is integrated (see the M2 handoff), the basket and any pending
+ * checkout live for the app run. One store per app run, so they survive navigation between screens.
  */
 const appRunStore = memoryCheckoutStore();
+
+type Outcomes = Readonly<Partial<Record<string, CheckoutOutcome>>>;
 
 interface BasketValue {
   personId: string | null;
   store: PendingCheckoutStore;
   cart: CheckoutCart | null;
   error: unknown;
+  /** One checkout controller per buyer; it owns review, placement, recovery and polling (A01, A07). */
+  flow: CheckoutFlow | null;
+  history: CheckoutHistory;
+  outcomes: Outcomes;
   add: (listing: PublicListing) => Promise<void>;
   remove: (listingId: string) => Promise<void>;
   refresh: () => Promise<void>;
+  remember: (outcome: CheckoutOutcome) => void;
+  rememberReceipt: (receipt: CheckoutResult) => void;
 }
 
 const BasketContext = createContext<BasketValue | null>(null);
+const emptyHistory: CheckoutHistory = {};
+const emptyOutcomes: Outcomes = {};
 
 /** One cart per signed-in buyer and market, held in the shared transactional checkout store. */
 export function BasketProvider({ children, store: injected }: { children: ReactNode; store?: PendingCheckoutStore }) {
-  const { session, market } = useApi();
+  const { client, session, market } = useApi();
   const store = injected ?? appRunStore;
   const personId = session?.personId ?? null;
   const marketId = market?.id ?? PILOT_MARKET_ID;
@@ -33,8 +44,10 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
   const [state, setState] = useState<{ scope: string; cart: CheckoutCart | null; error: unknown } | null>(null);
+  const [checkout, setCheckout] = useState<{ scope: string; history: CheckoutHistory; outcomes: Outcomes } | null>(null);
   // Edits are serialized so two quick taps build on each other instead of racing on one cart version.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const flow = useMemo(() => (personId ? createCheckoutFlow(client, store, personId) : null), [client, store, personId]);
 
   const refresh = useCallback(async () => {
     if (!personId) return;
@@ -59,15 +72,31 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     return run;
   }, [store, personId, marketId, scope]);
 
+  const record = useCallback((receipt: CheckoutResult, outcome?: CheckoutOutcome) => {
+    if (!personId || scopeRef.current !== scope || receipt.marketId !== marketId) return;
+    // Functional updates, so independent receipts (for example revisions) never replace each other.
+    setCheckout((current) => {
+      const scoped = current?.scope === scope ? current : null;
+      const history = applyCheckoutResult(scoped?.history ?? emptyHistory, receipt);
+      const outcomes = outcome ? { ...(scoped?.outcomes ?? emptyOutcomes), [receipt.clientIntentId]: outcome } : scoped?.outcomes ?? emptyOutcomes;
+      return { scope, history, outcomes };
+    });
+  }, [personId, scope, marketId]);
+
   const value = useMemo<BasketValue>(() => ({
     personId,
     store,
     cart: state?.scope === scope ? state.cart : null,
     error: state?.scope === scope ? state.error : null,
+    flow,
+    history: checkout?.scope === scope ? checkout.history : emptyHistory,
+    outcomes: checkout?.scope === scope ? checkout.outcomes : emptyOutcomes,
     add: (listing) => edit((lines) => addToBasket(lines, listing)),
     remove: (listingId) => edit((lines) => removeFromBasket(lines, listingId)),
     refresh,
-  }), [personId, store, state, scope, edit, refresh]);
+    remember: (outcome) => record(outcome.result, outcome),
+    rememberReceipt: (receipt) => record(receipt),
+  }), [personId, store, state, scope, flow, checkout, edit, refresh, record]);
 
   return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>;
 }

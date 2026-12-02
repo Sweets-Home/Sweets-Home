@@ -1,0 +1,37 @@
+import type { Locale } from '@sah/i18n';
+import { useLocale } from './locale';
+
+/**
+ * Mobile-only interface copy that the shared catalog does not carry yet.
+ * Arabic is draft pending the bilingual review required before live use (README D13).
+ */
+const copy = {
+  en: {
+    card: 'Card', testCardSucceeds: 'Test card that succeeds', testCardDeclines: 'Test card that declines', testCardBank: 'Test card that asks the bank',
+    review: 'Review request', reviewTitle: 'Review your request', previewNote: 'These are the server’s prices. Nothing is sent until you choose Place request.',
+    recover: 'Check my request', cartChanged: 'Your basket changed. Review it again.', failedPreview: 'We could not price this basket.',
+    estimatedTotal: 'Estimated total', finish: 'Done', refresh: 'Refresh', order: 'Order', reviewOffer: 'Review the new offer', missingMaker: 'Unknown maker',
+    loading: 'Loading', viewOrders: 'My orders',
+  },
+  ar: {
+    card: 'البطاقة', testCardSucceeds: 'بطاقة تجريبية تنجح', testCardDeclines: 'بطاقة تجريبية تُرفض', testCardBank: 'بطاقة تجريبية تطلب تأكيد البنك',
+    review: 'مراجعة الطلب', reviewTitle: 'راجع طلبك', previewNote: 'هذه أسعار الخادم. لا يُرسل شيء حتى تختار «إرسال الطلب».',
+    recover: 'تحقّق من طلبي', cartChanged: 'تغيّرت سلتك. راجعها مرة أخرى.', failedPreview: 'تعذّر تسعير هذه السلة.',
+    estimatedTotal: 'الإجمالي التقديري', finish: 'تم', refresh: 'تحديث', order: 'الطلب', reviewOffer: 'راجع العرض الجديد', missingMaker: 'صانع غير معروف',
+    loading: 'جارٍ التحميل', viewOrders: 'طلباتي',
+  },
+} satisfies Record<Locale, Record<string, string>>;
+
+export type CopyKey = keyof typeof copy.en;
+
+export function useCopy(): (key: CopyKey) => string {
+  const { locale } = useLocale();
+  return (key) => copy[locale][key];
+}
+
+/** Sandbox fake-provider cards. Real card entry arrives with M4 (Stripe test mode). */
+export const sandboxCards = [
+  { ref: 'pm_fake_visa', key: 'testCardSucceeds' },
+  { ref: 'pm_fake_declined', key: 'testCardDeclines' },
+  { ref: 'pm_fake_bank', key: 'testCardBank' },
+] as const satisfies readonly { ref: string; key: CopyKey }[];
