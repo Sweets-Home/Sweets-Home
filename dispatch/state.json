@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T03:38:38.443Z",
+  "updatedAt": "2026-12-02T03:39:18.893Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -193,8 +193,8 @@
     },
     {
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain_l5",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
@@ -225,7 +225,7 @@
         "apps/api/test/platform/resilience.node.ts",
         "docs/delivery/handoffs/L5.md"
       ],
-      "evidence": "OriginalZainsource672ea4c4 submitted/surrendered; both independentreviewers positivelyclosed after6144351845/402pass2fail5TODO. Samecanonicalnonrevokedbranch and exact15paths preserved undernormal epoch2. Correctcapture+feejournalproof; preserve fullactualPG16archive andtwoinstrumentedmains with genuinependingjobs. Validatedexisting-service controlledstreaming whenhostclientmissing; no arbitrarycontainer/provider/CI/rootedits."
+      "evidence": "OriginalZainsource672ea4c4 submitted/surrendered; both independentreviewers positivelyclosed after6144351845/402pass2fail5TODO. Samecanonicalnonrevokedbranch and exact15paths preserved undernormal epoch2. Correctcapture+feejournalproof; preserve fullactualPG16archive andtwoinstrumentedmains with genuinependingjobs. Validatedexisting-service controlledstreaming whenhostclientmissing; no arbitrarycontainer/provider/CI/rootedits. Actual once-only native/root/zain_l5 launch/followup positivelyobserved; Zainoriginalsol/xhigh inherited, Omarfreshsol/xhigh applied, runtimeconfirmationunavailable."
     },
     {
       "id": "omar-f6qa-mx5kt63l",
@@ -236,8 +236,8 @@
       "role": "reviewer",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "qa/F6-orders-first-source",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/omar_f6_review",
       "parentReservationId": "atlas-cto14-mx5kauk9",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -245,7 +245,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:38:31.329Z",
-      "evidence": "Independent Omar notF6author. ExactPR58head8a9a91b75575b23376154aaab54b5b7b107cff7f/base3f4f1571, source761c9a54/parentde2. ActualbranchCI46803016125/job143193970234 406pass/7fail/5TODO; failureclustersfenceddrains suppressduefake-refunddispatch so noactualrefund/providerbalance imported. Review source/ordinaryCI only, no source/app-network/providerkeys/mutations. Separate review and owncleansurrender required."
+      "evidence": "Independent Omar notF6author. ExactPR58head8a9a91b75575b23376154aaab54b5b7b107cff7f/base3f4f1571, source761c9a54/parentde2. ActualbranchCI46803016125/job143193970234 406pass/7fail/5TODO; failureclustersfenceddrains suppressduefake-refunddispatch so noactualrefund/providerbalance imported. Review source/ordinaryCI only, no source/app-network/providerkeys/mutations. Separate review and owncleansurrender required. Actual once-only native/root/omar_f6_review launch/followup positivelyobserved; Zainoriginalsol/xhigh inherited, Omarfreshsol/xhigh applied, runtimeconfirmationunavailable."
     }
   ],
   "releases": [
