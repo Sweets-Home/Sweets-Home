@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:46:39.523Z",
+  "updatedAt": "2026-12-02T20:46:51.441Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -175,7 +175,7 @@
       "employeeId": "mobile",
       "task": "M2-FIX: fix Q3 rehearsal findings F-Q3-01 (mobile basket quantity controls) and F-Q3-03 (no way forward from a claimed, fully rejected result); CL-1 lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -186,7 +186,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-02T20:46:39.523Z",
+      "observedAt": "2026-12-02T20:46:51.441Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to fix the two mobile findings recorded in docs/delivery/qa/day12-rehearsal-2026-12-02.md after Q3 PR76 merged (1fa5881). Scope is apps/mobile/ and the M2-FIX handoff only; contracts, API (including F-Q3-02's server claim rule), root manifests/locks, CI and board excluded. No keys, provider calls, payments, merges or production effects."
     }
   ],
