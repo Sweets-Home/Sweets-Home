@@ -266,12 +266,21 @@ export async function runReconciliation(deps: AppDeps, personId: string, input: 
   const stamp = mayImport
     ? (await deps.pool.query<{ seq: string }>("SELECT nextval('reconciliation_import_seq')::text AS seq")).rows[0].seq : null;
   const reportedAt = deps.clock.now();
-  const report = stamp ? validatedReport(await deps.payments.listTransactions(importRange), importRange) : [];
+  let report: { observations: ReturnType<typeof validatedReport> } | { error: unknown } = { observations: [] };
+  if (stamp) {
+    try {
+      report = { observations: validatedReport(await deps.payments.listTransactions(importRange), importRange) };
+    } catch (error) {
+      report = { error };
+    }
+  }
   return withTx(deps.pool, async (tx) => {
     await lockReconciliation(tx);
     const { actor: currentActor, now } = await lockActorAuthority(tx, personId, () => deps.clock.now());
     requireAnyRole(currentActor, ['FIN'], market.id);
     if (stamp) requireAnyRole(currentActor, ['FIN'], null);
+    // An adapter failure or malformed report is also an outcome of the privileged import.
+    if ('error' in report) throw report.error;
     const platformFin = hasRole(currentActor, 'FIN', null);
     const { rows: [{ id }] } = await tx.query<{ id: string }>(
       `INSERT INTO reconciliation_runs (import_seq, provider, provider_account, environment, market_id, local_date,
@@ -281,7 +290,8 @@ export async function runReconciliation(deps: AppDeps, personId: string, input: 
         stamp ? importRange.to : null, personId, startedAt],
     );
     const context = { id, actor: currentActor, now, marketId: market.id, currency: market.currency, scope };
-    const importedNew = stamp ? await importObservations(tx, scope, { runId: id, seq: stamp, reportedAt, appliedAt: now }, report) : 0;
+    const importedNew = stamp
+      ? await importObservations(tx, scope, { runId: id, seq: stamp, reportedAt, appliedAt: now }, report.observations) : 0;
     const matched = await matchObservations(tx, context, range, stamp ? importRange.from : range.from, platformFin);
     await findMissingProvider(tx, context, range);
     const ledger = await ledgerBalances(tx, market, range);

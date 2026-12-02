@@ -642,7 +642,104 @@ describe('API responses match the shared client contracts', () => {
       await sb.app.close();
     }
   });
-  it.todo('O6: parse pickup handoff responses across the completed journey');
+  it('O6: parse pickup handoff responses across the completed journey', async () => {
+    const { sb, ids: { markets: { pilot }, people: { buyer1, buyer2, makerA, makerB } } } = await freshWorld();
+    try {
+      const buyer = await signedClient(sb, buyer1, () => {});
+      const otherBuyer = await signedClient(sb, buyer2, () => {});
+      const makerExchanges: Exchange[] = [];
+      const maker = await signedClient(sb, makerA, (exchange) => makerExchanges.push(exchange));
+      const otherMaker = await signedClient(sb, makerB, () => {});
+      const setup = await buyer.setupPayment();
+      const { paymentMethodRef } = await buyer.completePayment(setup.setupId);
+      const { offers } = await buyer.preview({ marketId: pilot, sellers: [brownieSeller] });
+      const checkout = await buyer.checkout(offersToCheckout(offers, pilot, randomUUID(), paymentMethodRef));
+      expect(checkout.orders).toHaveLength(1);
+      const [{ sellerOrderId: orderId }] = checkout.orders;
+      const orderPath = `/v1/orders/${orderId}`;
+      const codePath = `${orderPath}/handoff-code`;
+      const submitPath = `${orderPath}/handoffs/code`;
+      await expect(buyer.handoffCode(orderId)).rejects.toMatchObject({ status: 409, code: 'code_not_available' });
+
+      await releaseToMaker(sb);
+      const pending = await maker.order(orderId);
+      await maker.accept(orderId, pending.version);
+      await drain(sb);
+      const confirmed = await buyer.order(orderId);
+      expect(confirmed).toMatchObject({
+        id: orderId, status: 'confirmed', paymentStatus: 'succeeded', completedAt: null,
+        pickup: { instructions: PRIVATE_PICKUP_MARKER }, nextActions: ['show_handoff_code', 'confirm_handoff'],
+        payment: { attempts: [{ attemptNo: 1, status: 'succeeded', amountMinor: 2120 }], refunds: [] },
+      });
+      const makerConfirmed = await maker.order(orderId);
+      expect(makerConfirmed).toMatchObject({
+        id: orderId, status: 'confirmed', pickup: null, nextActions: ['enter_handoff_code', 'confirm_handoff', 'maker_cancel'],
+      });
+      await expect(maker.statement()).resolves.toMatchObject({
+        currency: 'USD', lines: [{ sellerOrderId: orderId, orderStatus: 'confirmed', payableStatus: 'pending', payableMinor: 1680, eligibleAt: null }],
+        totals: { pendingMinor: 1680, earnedMinor: 0, ledgerOwedToMakerMinor: 1680 },
+      });
+
+      const { code } = await buyer.handoffCode(orderId);
+      expect(code).toMatch(/^[0-9]{6}$/);
+      const privateCode = await api<unknown>(sb, buyer1, 'GET', codePath);
+      expect(privateCode).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      expect(privateCode.body).toEqual({ code });
+      const notFound = { status: 404, code: 'order_not_found' };
+      await expect(otherBuyer.order(orderId)).rejects.toMatchObject(notFound);
+      await expect(otherBuyer.handoffCode(orderId)).rejects.toMatchObject(notFound);
+      await expect(maker.handoffCode(orderId)).rejects.toMatchObject(notFound);
+      for (const unassigned of [buyer, otherBuyer, otherMaker]) {
+        await expect(unassigned.submitCode(orderId, code)).rejects.toMatchObject(notFound);
+      }
+      await expect(buyer.confirmHandoff(orderId)).resolves.toEqual({ status: 'pending_other_party', confirmedBy: ['customer'] });
+      await expect(buyer.order(orderId)).resolves.toEqual(confirmed);
+
+      sb.clock.advance(60_000);
+      const completedAt = sb.clock.now().toISOString();
+      const eligibleAt = new Date(sb.clock.now().getTime() + 48 * 60 * 60 * 1_000).toISOString();
+      const completed = { status: 'completed', method: 'code', alreadyCompleted: false };
+      await expect(maker.submitCode(orderId, code)).resolves.toEqual(completed);
+      expect(makerExchanges.at(-1)).toEqual({ method: 'POST', path: submitPath, status: 200, payload: JSON.stringify({ code }) });
+      const buyerCompleted = await buyer.order(orderId);
+      const makerCompleted = await maker.order(orderId);
+      const completion = { status: 'completed', completedAt, version: confirmed.version + 1, nextActions: [], serverNow: completedAt };
+      expect(buyerCompleted).toEqual({ ...confirmed, ...completion });
+      expect(makerCompleted).toEqual({ ...makerConfirmed, ...completion });
+      const earned = await maker.statement();
+      expect(earned).toMatchObject({
+        currency: 'USD', lines: [{ sellerOrderId: orderId, orderStatus: 'completed', makerPayableMinor: 1680,
+          payableMinor: 1680, payableStatus: 'earned', eligibleAt, earningReason: 'verified_handoff' }],
+        adjustments: [], totals: { pendingMinor: 0, earnedMinor: 1680, adjustmentsMinor: 0, ledgerOwedToMakerMinor: 1680 },
+      });
+
+      sb.clock.advance(60_000);
+      await expect(maker.submitCode(orderId, code)).resolves.toEqual({ ...completed, alreadyCompleted: true });
+      await expect(maker.confirmHandoff(orderId)).resolves.toEqual({ status: 'completed', confirmedBy: ['customer'] });
+      await expect(buyer.order(orderId)).resolves.toEqual({ ...buyerCompleted, serverNow: sb.clock.now().toISOString() });
+      await expect(maker.statement()).resolves.toEqual(earned);
+      expect((await otherMaker.statement()).lines).toEqual([]);
+      await expect(otherBuyer.submitCode(orderId, code)).rejects.toMatchObject(notFound);
+      await expect(buyer.handoffCode(orderId)).rejects.toMatchObject({ status: 409, code: 'code_not_available' });
+      expect(sb.fake.chargeCount()).toBe(1);
+      expect(sb.fake.calls.createRefund).toEqual([]);
+
+      const rawRepeat = await api<unknown>(sb, makerA, 'POST', submitPath, { code });
+      expect(rawRepeat).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      expect(rawRepeat.body).toEqual({ ...completed, alreadyCompleted: true });
+      const rawBuyer = await api<unknown>(sb, buyer1, 'GET', orderPath);
+      expect(rawBuyer.status).toBe(200);
+      expect(JSON.stringify(rawBuyer.body)).not.toContain(JSON.stringify(code));
+      for (const raw of [await api<unknown>(sb, makerA, 'GET', orderPath),
+        await api<unknown>(sb, makerA, 'GET', '/v1/maker/statement')]) {
+        expect(raw.status).toBe(200);
+        expect(JSON.stringify(raw.body)).not.toContain(JSON.stringify(code));
+        expect(JSON.stringify(raw.body)).not.toContain(PRIVATE_PICKUP_MARKER);
+      }
+    } finally {
+      await sb.app.close();
+    }
+  });
   it('F2: parse maker statement', async () => {
     const { sb, ids: { people: { buyer1, makerA, makerB } } } = await freshWorld();
     try {
@@ -718,7 +815,142 @@ describe('API responses match the shared client contracts', () => {
       await sb.app.close();
     }
   });
-  it.todo('F4: parse payment retry and bank-action responses');
+  it('F4: parse payment retry and bank-action responses', async () => {
+    const { sb, ids: { markets: { pilot }, people: { buyer1, buyer2, makerA } } } = await freshWorld();
+    try {
+      const buyerExchanges: Exchange[] = [];
+      const buyer = await signedClient(sb, buyer1, (exchange) => buyerExchanges.push(exchange));
+      const otherBuyer = await signedClient(sb, buyer2, () => {});
+      const maker = await signedClient(sb, makerA, () => {});
+      const setup = await buyer.setupPayment();
+      const { paymentMethodRef } = await buyer.completePayment(setup.setupId);
+      const { offers } = await buyer.preview({ marketId: pilot, sellers: [brownieSeller] });
+      const checkout = await buyer.checkout(offersToCheckout(offers, pilot, randomUUID(), paymentMethodRef));
+      expect(checkout.orders).toHaveLength(1);
+      const [{ sellerOrderId: orderId }] = checkout.orders;
+      const orderPath = `/v1/orders/${orderId}`;
+      const retryPath = `${orderPath}/payment-retry`;
+      const actionPath = `${orderPath}/payment-action`;
+
+      sb.fake.scriptCharges('fail', 'requires_action');
+      await releaseToMaker(sb);
+      const pending = await maker.order(orderId);
+      const accepted = await maker.accept(orderId, pending.version);
+      await drain(sb);
+      const cutoff = '2026-12-07T15:10:00.000Z';
+      const failed = await buyer.order(orderId);
+      expect(failed).toMatchObject({
+        id: orderId, sessionId: checkout.sessionId, status: 'accepted', paymentStatus: 'definite_failure', currency: 'USD',
+        deadlines: { retryDeadlineAt: cutoff }, serverNow: sb.clock.now().toISOString(), pickup: null,
+        totals: { totalMinor: 2120 }, nextActions: ['cancel', 'retry_payment'],
+        payment: { attempts: [{ attemptNo: 1, status: 'definite_failure', failureCode: 'card_declined', amountMinor: 2120 }], refunds: [] },
+      });
+      const [firstAttempt] = failed.payment.attempts;
+      expect(await api<unknown>(sb, buyer1, 'GET', accepted.operationUrl)).toMatchObject({
+        status: 200, body: { id: accepted.operationId, status: 'failed',
+          result: { orderId, code: 'card_declined', status: 'retry_available', retryUntil: cutoff } },
+      });
+      await expect(buyer.paymentAction(orderId)).rejects.toMatchObject({ status: 409, code: 'payment_action_unavailable' });
+      await expect(otherBuyer.retryPayment(orderId)).rejects.toMatchObject({ status: 404, code: 'order_not_found' });
+      await expect(buyer.retryPayment(orderId, 'pm_fake_unowned')).rejects.toMatchObject({ status: 422, code: 'payment_method_not_owned' });
+      await expect(buyer.order(orderId)).resolves.toEqual(failed);
+      expect(sb.fake.calls.createCharge).toHaveLength(1);
+
+      await seedAlternateCard(sb, buyer1);
+      sb.clock.advance(120_000);
+      const retry = await buyer.retryPayment(orderId, alternateCard);
+      expect(buyerExchanges.at(-1)).toEqual({ method: 'POST', path: retryPath, status: 202,
+        payload: JSON.stringify({ paymentMethodRef: alternateCard }) });
+      expect(retry.operationId).not.toBe(accepted.operationId);
+      expect(retry.operationUrl).toBe(`/v1/operations/${retry.operationId}`);
+      expect(retry.order).toEqual({ ...failed, paymentStatus: 'processing', version: failed.version + 1,
+        nextActions: ['cancel'], serverNow: sb.clock.now().toISOString() });
+      expect(await api<unknown>(sb, buyer1, 'GET', retry.operationUrl)).toMatchObject({
+        status: 200, body: { id: retry.operationId, kind: 'order.payment', status: 'pending', result: null },
+      });
+      await drain(sb);
+      const needsBank = await buyer.order(orderId);
+      expect(needsBank).toMatchObject({
+        id: orderId, sessionId: failed.sessionId, status: 'accepted', paymentStatus: 'action_required',
+        deadlines: { retryDeadlineAt: cutoff }, totals: failed.totals, items: failed.items, nextActions: ['cancel', 'complete_payment_action'],
+        payment: { attempts: [firstAttempt, { attemptNo: 2, status: 'action_required',
+          failureCode: 'authentication_required', amountMinor: 2120 }], refunds: [] },
+      });
+      const [, bankAttempt] = needsBank.payment.attempts;
+      const providerRef = bankAttempt.providerRef;
+      if (!providerRef) throw new Error('The bank action must identify its provider object');
+      expect(firstAttempt.providerRef).toBeTruthy();
+      expect(providerRef).not.toBe(firstAttempt.providerRef);
+      const { rows: attempts } = await sb.deps.pool.query<{ id: string }>(
+        `SELECT id, predecessor_id, operation_id, payment_method_ref FROM payment_attempts
+         WHERE seller_order_id = $1 ORDER BY attempt_no`, [orderId],
+      );
+      expect(attempts).toHaveLength(2);
+      expect(attempts).toMatchObject([
+        { predecessor_id: null, operation_id: accepted.operationId, payment_method_ref: paymentMethodRef },
+        { predecessor_id: attempts[0].id, operation_id: retry.operationId, payment_method_ref: alternateCard },
+      ]);
+      const chargeCalls = [
+        { operationKey: `payment.start:${orderId}:1`, paymentMethodRef,
+          metadata: { seller_order_id: orderId, operation_id: accepted.operationId } },
+        { operationKey: `payment.start:${orderId}:2`, paymentMethodRef: alternateCard,
+          metadata: { seller_order_id: orderId, operation_id: retry.operationId } },
+      ].map((call) => ({ ...call, customerRef: setup.customerRef, amountMinor: 2120, currency: 'USD' }));
+      expect(sb.fake.calls.createCharge).toMatchObject(chargeCalls);
+
+      const action = await buyer.paymentAction(orderId);
+      expect(buyerExchanges.at(-1)).toEqual({ method: 'GET', path: actionPath, status: 200, payload: undefined });
+      const providerSnapshot = await sb.fake.retrievePayment(providerRef);
+      expect(providerSnapshot).toMatchObject({ objectId: providerRef, status: 'requires_action',
+        operationKey: `payment.start:${orderId}:2`, clientSecret: expect.stringMatching(/_secret_sandbox$/) });
+      expect(action).toEqual({ provider: 'fake', clientSecret: providerSnapshot.clientSecret, paymentMethodRef: alternateCard, until: cutoff });
+      const rawAction = await api<unknown>(sb, buyer1, 'GET', actionPath);
+      expect(rawAction).toMatchObject({ status: 200, headers: { 'cache-control': 'no-store' } });
+      expect(rawAction.body).toEqual(action);
+      await expect(otherBuyer.paymentAction(orderId)).rejects.toMatchObject({ status: 404, code: 'order_not_found' });
+      await expect(otherBuyer.completePaymentAction(orderId)).rejects.toMatchObject({ status: 404, code: 'order_not_found' });
+      await expect(maker.paymentAction(orderId)).rejects.toMatchObject({ status: 404, code: 'order_not_found' });
+      await expect(buyer.retryPayment(orderId, alternateCard)).rejects.toMatchObject({ status: 409, code: 'attempt_in_progress' });
+      const makerOrder = await api<unknown>(sb, makerA, 'GET', orderPath);
+      expect(makerOrder).toMatchObject({ status: 200, body: { payment: { attempts: [
+        { attemptNo: 1, providerRef: null }, { attemptNo: 2, providerRef: null },
+      ] } } });
+      const foreignAction = await api<unknown>(sb, buyer2, 'GET', actionPath);
+      expect(foreignAction).toMatchObject({ status: 404, body: { error: { code: 'order_not_found' } } });
+      const [buyerOrder, pendingOperation] = await Promise.all([
+        api<unknown>(sb, buyer1, 'GET', orderPath), api<unknown>(sb, buyer1, 'GET', retry.operationUrl),
+      ]);
+      expect(buyerOrder).toMatchObject({ status: 200, body: { id: orderId, paymentStatus: 'action_required' } });
+      expect(pendingOperation).toMatchObject({ status: 200, body: { id: retry.operationId, status: 'pending' } });
+      for (const raw of [buyerOrder, makerOrder, pendingOperation, foreignAction]) {
+        const wire = JSON.stringify(raw.body);
+        expect(wire).not.toContain('clientSecret');
+        expect(wire).not.toContain(action.clientSecret);
+      }
+
+      // The in-process bank settles the same object. The client nudge still has to reconcile it.
+      sb.fake.settleCharge(providerRef, 'succeeded');
+      await expect(buyer.completePaymentAction(orderId)).resolves.toEqual({ operationId: retry.operationId });
+      expect(buyerExchanges.at(-1)).toEqual({ method: 'POST', path: `${actionPath}/complete`, status: 202, payload: '{}' });
+      await drain(sb);
+      await expect(buyer.order(orderId)).resolves.toMatchObject({
+        id: orderId, status: 'confirmed', paymentStatus: 'succeeded', totals: failed.totals,
+        deadlines: { retryDeadlineAt: null }, confirmedAt: sb.clock.now().toISOString(),
+        payment: { attempts: [firstAttempt, { ...bankAttempt, status: 'succeeded', failureCode: null }], refunds: [] },
+      });
+      expect(await api<unknown>(sb, buyer1, 'GET', retry.operationUrl)).toMatchObject({
+        status: 200, body: { id: retry.operationId, status: 'succeeded', result: { orderId, status: 'confirmed' } },
+      });
+      const closedAction = await api<unknown>(sb, buyer1, 'GET', actionPath);
+      expect(closedAction).toMatchObject({ status: 409, headers: { 'cache-control': 'no-store' } });
+      expect(closedAction.body).toEqual({ error: { code: 'payment_action_unavailable', messageKey: 'errors.payment_action_unavailable' } });
+      expect(sb.fake.calls.createCharge).toMatchObject(chargeCalls);
+      expect(sb.fake.chargeCount()).toBe(2);
+      expect(sb.fake.calls.createRefund).toEqual([]);
+    } finally {
+      await sb.app.close();
+    }
+  });
   it.todo('F6/F7: parse operations review, order timeline, money trail and reconciliation');
   it.todo('L6: parse sandbox clock and job-drain responses');
 });

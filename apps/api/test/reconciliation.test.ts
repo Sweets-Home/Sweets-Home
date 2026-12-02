@@ -2,7 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx } from '../src/db/pool';
 import { accountBalance, ACCOUNTS } from '../src/modules/ledger/journals';
-import type { ProviderScope, ProviderTransaction } from '../src/modules/payments/provider';
+import { ProviderUnavailableError, type ProviderScope, type ProviderTransaction } from '../src/modules/payments/provider';
 import { importObservations, validatedObservation, validatedReport } from '../src/modules/reconciliation/observations';
 import { api, drain, getOrderAs, placeConfirmedOrder, setupPayment, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../src/sandbox/seed';
@@ -108,6 +108,23 @@ describe('reconciliation with PostgreSQL', () => {
   const authorityDurationMs = 60_000;
   const financeExpiry = () => new Date(world().clock.now().getTime() + authorityDurationMs);
   const expireFinance = () => world().clock.advance(authorityDurationMs);
+
+  async function expectNoImportedFees(orderId: string) {
+    expect(await rows(`SELECT
+      (SELECT count(*) FROM reconciliation_runs) AS runs,
+      (SELECT count(*) FROM provider_balance_movements) AS movements,
+      (SELECT count(*) FROM provider_balance_observations) AS observations,
+      (SELECT count(*) FROM provider_observation_confirmations) AS confirmations,
+      (SELECT count(*) FROM reconciliation_matches) AS matches,
+      (SELECT count(*) FROM reconciliation_exceptions) AS exceptions`))
+      .toEqual([{ runs: 0, movements: 0, observations: 0, confirmations: 0, matches: 0, exceptions: 0 }]);
+    expect(await rows('SELECT fee_minor FROM payment_attempts WHERE seller_order_id = $1', [orderId])).toEqual([{ fee_minor: null }]);
+    expect(await rows('SELECT id FROM maker_adjustments WHERE seller_order_id = $1', [orderId])).toEqual([]);
+    expect(await rows(`SELECT id FROM journals WHERE seller_order_id = $1
+      AND kind IN ('processing_fee', 'maker_processor_cost', 'reconciliation_correction')`, [orderId])).toEqual([]);
+    expect(await feeBalance()).toBe(0);
+    expect(await makerBalance()).toBe(0);
+  }
 
   beforeEach(async () => {
     ({ sb } = await freshWorld());
@@ -459,6 +476,48 @@ describe('reconciliation with PostgreSQL', () => {
     expect(world().fake.calls.createRefund).toHaveLength(providerCalls);
   });
 
+  it.each([
+    { outcome: 'malformed', grantChange: 'revocation' },
+    { outcome: 'rejected', grantChange: 'expiry' },
+    { outcome: 'valid', grantChange: 'revocation' },
+  ] as const)('denies a held $outcome provider report after platform Finance $grantChange', async ({ outcome, grantChange }) => {
+    world().fake.deferFees = true;
+    const id = await confirmed();
+    await canceled(id);
+    const charge = await chargeOf(id);
+    await grant(P.support, 'FIN', M.pilot);
+    const platformGrant = await grant(P.support, 'FIN', null, grantChange === 'expiry' ? financeExpiry() : null);
+
+    let signalRead!: () => void;
+    let releaseRead!: () => void;
+    const reading = new Promise<void>((resolve) => { signalRead = resolve; });
+    const proceed = new Promise<void>((resolve) => { releaseRead = resolve; });
+    vi.spyOn(world().fake, 'listTransactions').mockImplementationOnce(async () => {
+      signalRead();
+      await proceed;
+      if (outcome === 'rejected') throw new ProviderUnavailableError('synthetic report unavailable');
+      if (outcome === 'malformed') return [{ ...charge, netMinor: charge.netMinor - 1 }];
+      return [charge];
+    });
+
+    const pending = run(date, P.support);
+    try {
+      await Promise.race([reading, pending.then((response) => {
+        throw new Error(`Reconciliation replied ${response.status} before reading the provider report`);
+      })]);
+      if (grantChange === 'revocation') await revoke(platformGrant);
+      else expireFinance();
+    } finally {
+      releaseRead();
+      await pending.catch(() => undefined);
+    }
+
+    expect(await pending).toMatchObject({ status: 403, body: { error: { code: 'missing_grant' } } });
+    await expectNoImportedFees(id);
+    expect((await api(world(), P.support, 'GET', `/v1/ops/reconciliation/exceptions?marketId=${M.pilot}`)).body)
+      .toEqual({ exceptions: [] });
+  });
+
   it('rolls back imported evidence and late fees when platform Finance expires during the final run update', async () => {
     world().fake.deferFees = true;
     const id = await confirmed();
@@ -486,18 +545,7 @@ describe('reconciliation with PostgreSQL', () => {
       expect(response).toMatchObject({ status: 403, body: { error: { code: 'missing_grant' } } });
       expect(response.body).not.toHaveProperty('runId');
       expect(response.body).not.toHaveProperty('ledger');
-      expect(await rows(`SELECT
-        (SELECT count(*) FROM reconciliation_runs) AS runs,
-        (SELECT count(*) FROM provider_balance_movements) AS movements,
-        (SELECT count(*) FROM provider_balance_observations) AS observations,
-        (SELECT count(*) FROM provider_observation_confirmations) AS confirmations,
-        (SELECT count(*) FROM reconciliation_matches) AS matches,
-        (SELECT count(*) FROM reconciliation_exceptions) AS exceptions`))
-        .toEqual([{ runs: 0, movements: 0, observations: 0, confirmations: 0, matches: 0, exceptions: 0 }]);
-      expect(await rows('SELECT fee_minor FROM payment_attempts WHERE seller_order_id = $1', [id])).toEqual([{ fee_minor: null }]);
-      expect(await rows('SELECT id FROM maker_adjustments WHERE seller_order_id = $1', [id])).toEqual([]);
-      expect(await feeBalance()).toBe(0);
-      expect(await makerBalance()).toBe(0);
+      await expectNoImportedFees(id);
     } finally {
       try { await rows('DROP TRIGGER IF EXISTS test_f6_hold_reconciliation_finish ON reconciliation_runs'); }
       finally { await rows('DROP FUNCTION IF EXISTS test_f6_hold_reconciliation_finish()'); }
