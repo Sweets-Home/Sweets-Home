@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-02T20:38:12.302Z",
+  "updatedAt": "2026-12-02T20:39:09.325Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -165,30 +165,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
       "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
-    },
-    {
-      "id": "ahmed-q3-mx6kbiph",
-      "ownerToken": "ahmed-q3-mx6kbiph",
-      "ticketId": "Q3",
-      "branch": "cl1/Q3-day12-rehearsal",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "Q3: day-12 founder rehearsal (A09 two-client last tray, 4:59 cancel, 5:00 release), backend scenario evidence and the P1 device checklist; CL-1 QA lane, contributed by Ahmed Salah",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/",
-        "docs/qa/",
-        "docs/delivery/handoffs/Q3.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-02T20:12:59.736Z",
-      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to start the Q3 day-12 rehearsal after M2-TESTS PR73 merged (ac3f46a). Q3 dependencies O5, M2, M3 and W4 are integrated; the local PostgreSQL 16/PostGIS sandbox API runs on the founder's PC. Scope is QA evidence documents only (docs/delivery/qa/, docs/qa/, Q3 handoff); no application, contract, API, root, CI or board changes. No keys, provider calls, real payments, merges or production effects."
     },
     {
       "id": "rec2-proposal-mx6kwom4",
@@ -6378,6 +6354,40 @@
       "releasedAt": "2026-12-02T20:38:12.302Z",
       "releaseReason": "Observed separate proposal-only FINAL acceptance with explicit clean surrender; no QA command remains running.",
       "releaseEvidence": "Actual /root/w6_review FINAL accepts exactPR75head10f0b5b96f6fe912a9ee8f29cc91926f0e29ae72/baseac3, bothcanonicalblobs/currentstate/oldbranch/PR61/effects qualifiers verified,40validator+18syntheticprobes pass. Independentagentreview6158542122. No livefence/recovery/unknownrelease/successor/humanapproval; hostedCIstillpending."
+    },
+    {
+      "id": "ahmed-q3-mx6kbiph",
+      "ownerToken": "ahmed-q3-mx6kbiph",
+      "ticketId": "Q3",
+      "branch": "cl1/Q3-day12-rehearsal",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3: day-12 founder rehearsal (A09 two-client last tray, 4:59 cancel, 5:00 release), backend scenario evidence and the P1 device checklist; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/",
+        "docs/qa/",
+        "docs/delivery/handoffs/Q3.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-02T20:12:59.736Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 2 December 2026 to start the Q3 day-12 rehearsal after M2-TESTS PR73 merged (ac3f46a). Q3 dependencies O5, M2, M3 and W4 are integrated; the local PostgreSQL 16/PostGIS sandbox API runs on the founder's PC. Scope is QA evidence documents only (docs/delivery/qa/, docs/qa/, Q3 handoff); no application, contract, API, root, CI or board changes. No keys, provider calls, real payments, merges or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-02T20:39:09.325Z",
+      "releaseReason": "CL-1 (Ahmed Salah) submitted Q3 day-12 rehearsal record as PR76 and cleanly surrendered this engineering run; no further Q3 work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/76 head 8b6f8504aa2036d905cef0a6b2201e89b93474bd: Backend founder scenarios 9/9 on an owned database and a live phone-versus-web day-12 rehearsal on the local sandbox API; A09 recorded as not passed with partial evidence and findings F-Q3-01..05. Details in docs/delivery/handoffs/Q3.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "8b6f8504aa2036d905cef0a6b2201e89b93474bd",
+        "observedAt": "2026-12-02T20:39:09.325Z",
+        "branch": "cl1/Q3-day12-rehearsal"
+      }
     }
   ],
   "ticketOwners": {
@@ -6739,7 +6749,7 @@
       "ownerToken": "ahmed-q3-mx6kbiph",
       "branch": "cl1/Q3-day12-rehearsal",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "REC2-PLAN": {
       "epoch": 1,
