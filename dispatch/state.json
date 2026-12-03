@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T08:18:44.181Z",
+  "updatedAt": "2026-12-03T08:18:53.554Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -211,8 +211,8 @@
       "employeeId": "mobile",
       "task": "First bounded repair of submitted PR92 helper safety, exact target decisions, retry behavior and truthful partial evidence; preserve all founder device attestations",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/noor_q3a07_repair92",
       "parentReservationId": "atlas-cto18-event92-019b97c0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/evidence/A07.md",
@@ -227,7 +227,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T08:17:11.270Z",
-      "evidence": "Original source1202c05 positively submitted/surrendered at446bed23. Independent reviewer found executable helper selects latest six rather than exact checkout and fails maker_pending retry; early stock/price/peanut/town lack actual fake dev gate. Fresh distinct canonical branch from latestmain d874; preserve original branch1202 and source history. Import only original five scoped blobs, bounded correction and meaningful helper regression test in CL1 docs/delivery/qa path. No app/contracts/root/policy/provider/device execution."
+      "evidence": "Original source1202c05 positively submitted/surrendered at446bed23. Independent reviewer found executable helper selects latest six rather than exact checkout and fails maker_pending retry; early stock/price/peanut/town lack actual fake dev gate. Fresh distinct canonical branch from latestmain d874; preserve original branch1202 and source history. Import only original five scoped blobs, bounded correction and meaningful helper regression test in CL1 docs/delivery/qa path. No app/contracts/root/policy/provider/device execution. Actual spawn returned /root/noor_q3a07_repair92; requested sol/xhigh applied, runtime confirmation unavailable. Source held edits until completed reviewer surrender restored lower7 after concurrent externalpartner admission."
     },
     {
       "id": "ahmed-m2fix2-mx7a8a2n",
