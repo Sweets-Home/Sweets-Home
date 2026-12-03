@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:41:46.709Z",
+  "updatedAt": "2026-12-03T14:42:34.964Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -210,16 +210,16 @@
       "employeeId": "qa",
       "task": "Independent exact frozen full-text customerReason contract reassessment before any further source",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto19_reason_boundary_design",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:41:46.709Z",
-      "evidence": "ALLAPI/CX4sourceandpriorreviewerspositivelyclosed; currentcount5fourunknown+parent. PR105DRAFTda054/basec825preservesHOLD6171491295+6171855915 despite2fullgreenCI; firstmalformedfixed, distinctdeclaredZodcodepoint/UTF16browser mismatch. STOP/checkpointnotblindthird. Revisedfrozenlocalcoordinator3doccommit0b3f61c1e58d7e7960e44d2f42b6e4cdf6190584 handoffsectionCustomer-messageboundaryreassessment, priorf388designHOLDactualstandaloneChromiumtruncation/LFchange retained. Newcompletefinitecontract explicittrimmedJS.length1..500+nul/loneguards/APIbeforepool/clientbeforetransport/publiccontrolledTEXTAREAwithoutnativecap/slice/replace/visibleaccessibleerror+zeroPOSTinvalid/paddedfinalsentinel+multilineexactwire/legacyprivateaudit/Bonly/Aunchanged/replayauthority. Readexactfrozenproposal/currentdeps19boundarydiagnostic andactualstandalonebrowsertexteditingonly, noprojectruntime/PG/mockacceptance/source/state/remote/merge/nested. ACCEPT/HOLD designONLYaftercurrentactor/main/refpolicies/sourceHOLDhistoriesvalidated; futureAPI3/CX4sourceadmissionblockeduntildesignaccept. SourceheadpairindependentQA/fullPG16CI/browser/devicegatesnotwaived. Returnexplicitverdict/supportedtests/limits+clean surrender, requestedfreshsol/xhighprivacyUnicode/authority, runtimeunavailable. Scratch/tmpavailable,no purchases/providers."
+      "observedAt": "2026-12-03T14:42:34.964Z",
+      "evidence": "ALLAPI/CX4sourceandpriorreviewerspositivelyclosed; currentcount5fourunknown+parent. PR105DRAFTda054/basec825preservesHOLD6171491295+6171855915 despite2fullgreenCI; firstmalformedfixed, distinctdeclaredZodcodepoint/UTF16browser mismatch. STOP/checkpointnotblindthird. Revisedfrozenlocalcoordinator3doccommit0b3f61c1e58d7e7960e44d2f42b6e4cdf6190584 handoffsectionCustomer-messageboundaryreassessment, priorf388designHOLDactualstandaloneChromiumtruncation/LFchange retained. Newcompletefinitecontract explicittrimmedJS.length1..500+nul/loneguards/APIbeforepool/clientbeforetransport/publiccontrolledTEXTAREAwithoutnativecap/slice/replace/visibleaccessibleerror+zeroPOSTinvalid/paddedfinalsentinel+multilineexactwire/legacyprivateaudit/Bonly/Aunchanged/replayauthority. Readexactfrozenproposal/currentdeps19boundarydiagnostic andactualstandalonebrowsertexteditingonly, noprojectruntime/PG/mockacceptance/source/state/remote/merge/nested. ACCEPT/HOLD designONLYaftercurrentactor/main/refpolicies/sourceHOLDhistoriesvalidated; futureAPI3/CX4sourceadmissionblockeduntildesignaccept. SourceheadpairindependentQA/fullPG16CI/browser/devicegatesnotwaived. Returnexplicitverdict/supportedtests/limits+clean surrender, requestedfreshsol/xhighprivacyUnicode/authority, runtimeunavailable. Scratch/tmpavailable,no purchases/providers. Actualonefreshinvocationreturned /root/lina_cto19_reason_boundary_design; supportedsol/xhighrequested/runtimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
