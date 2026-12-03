@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T15:21:40.679Z",
+  "updatedAt": "2026-12-03T15:21:53.181Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -220,6 +220,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T15:07:55.487Z",
       "evidence": "Currentmainc825/e811; typedreleasedCX4epoch3source9869f4579efe8f370b7a8765da316b999a3895ad parent06e7314exactcurrentmain/tree6f8f32cf7a9138f253a3594c5bc110d291f9219b15authorizedpostimages538total. Completefrozen0b3designACCEPT6172115570 after botholdAPI105HOLDs6171491295/6171855915 andsource2formcapHOLD, allhistorypreserved. Source714tests257contracts33i18n205web118mobile101domain/types/webpack18 pass, standardhostedbuild/fullPG16CI notyetnewPRavailable. Stage1independentreadonlysourcepreflightNOW noPRacceptance; Stage2actualpublishedwebhead/latestacceptedAPIbase/fullBOTHrequiredPG16CI; Stage3realownfreshPG16/Chromiumbusinessformnotice/history/retry/privacyretest exactsourceentry/endmanifest (noruntimeuntilactualpair). Publicuncappedtextarea/noslice/fullnativeedit+LF/explicitposttrimJS.length500/nul+lones/stringoptional andaccessiblelocalizedfeedback/invalidnoPOSTorkeyinclrequestSubmit; ordinarypaddedfinaltail/multilingualtext+punctuationliteralonlyB; internalnoteprivate/legacygeneric/foreign404/readnoextraPOST/A2120unchanged/frozenkeybodydroppedreply. No newfeature/approvalgrant/provider/keys/prod/realdata/purchases/sweep/nested/source/state/remotechanges. OnlyownnewDB/ports/markersKEEP1/noolddata/listeneradoption, closedharnessREADONLYrecipe/tmp/lina-cto19-customer-reason-qa.E8ID4mSq; /tmp3GBscratch existingreadonlyPG16.16binaries/ChromiumPlaywright. API3automatedsafetystoppedafterrealRED51pass3expectedlengthfail112filtered/noimplementation, partialcleanclosed d87c93b8; materiallyNARROWERAPI4 /root/maya_cto19_notice_source currentlySOURCEONLYexplicitlengthedit+existingtestimport/typecompiler/no runtime, existingfullnewGitHubCI stillmandatory. WaitAPIcorrectedacceptedmerge BEFOREwebpublication/headpair; no inventedfutureacceptanceorcasepass. Separatemobileconsumptionfollowsacceptedsharedcontract/devicegatesunchanged. Requestedsol/xhighprivacy/retry/sourceevidence runtimeunavailable; fourunknown+parent+API4+thisreview7. Returnstageverdicts/exactpairqualifiedreview/currentCI/browserlimits+clean surrender whencomplete. Actualonefreshinvocationreturned /root/lina_cto19_notice_app_review; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO."
+    },
+    {
+      "id": "maya-o4-notice-envelope-a6c7eb48",
+      "ownerToken": "maya-o4-notice-envelope-a6c7eb48",
+      "ticketId": "O4-REJECTION-REASON",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/O4-customer-rejection-reason",
+      "employeeId": "finance",
+      "task": "Source-only single public field length issue, preserving private note and retained regressions",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/checkout-recovery.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/operations.test.ts",
+        "docs/delivery/handoffs/O4-REJECTION-REASON.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T15:21:53.181Z",
+      "evidence": "Fresh5afterAPI4typedcleanclose andindependentNabilcurrentHOLD/cleanreviewclose. API4correctlyresolvesmalformed/widthcases currentrealPGproof; distinctfirstduplicate-envelopefindingAPI488pass1fail. Same4authorizedpaths/currentmainc825/canonical2eb/tree30c; preserveoldHOLDs/design6172115570/allsourcehistory. MATERIALLYsource-onlyNOlocalDB/server/network/applicationtest/newscenarioexecution afterearlierautomaticworkerblock. Dedicatedpublicstringtrimmin1 validation: oneexplicitJS.length>500 emits too_big originstring maximum500 inclusive true thenreturn; otherwiseexistingNUL/lonecustomguard; private reason schemaUNCHANGED. Exactexistingtest209b importedunchanged/allassertionsretained, no weakentest. Onlyroutevalidation+handoffchanges relativea7source; existingtypecompiler/diff only, existingfullnewhostedPG16CI+separateactualpairreviewmustsupplygreen. Priorred51pass3lengthfails documented, API4hosted488pass1dupissuefail documentednotfutureacceptance. No newroles/readscope/financialeffects/migration/prod/keys/provider/purchase/sweep/nested/pub/state changes. Freshisolated/tmpworktreefrompositivelycloseda7candidate4postimagesovermain e811, no oldtoken/worktree/runtimeadoption. Supportedsol/xhighrequested/runtimeunavailable. TypedSHA,parent,4blobsmodes,compilechecks/limits/handoffthenexplicitclean surrenderbeforepublication. Ifthisdistinctenvelopecorrectionfailsrepeatedlycheckpointreassessinsteadblindrepeat."
     }
   ],
   "releases": [
@@ -9458,12 +9483,12 @@
       "status": "released"
     },
     "O4-REJECTION-REASON": {
-      "epoch": 4,
-      "reservationId": "maya-o4-notice-source-a6c7eb48",
-      "ownerToken": "maya-o4-notice-source-a6c7eb48",
+      "epoch": 5,
+      "reservationId": "maya-o4-notice-envelope-a6c7eb48",
+      "ownerToken": "maya-o4-notice-envelope-a6c7eb48",
       "branch": "cx3/O4-customer-rejection-reason",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "W8-CUSTOMER-REASON": {
       "epoch": 3,
