@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T16:00:24Z",
+  "updatedAt": "2026-12-03T16:01:03Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -187,7 +187,7 @@
       "employeeId": "lead",
       "task": "Checkpoint verified included Actions startup blocker and pause blocked automatic continuation; no engineering dispatch or integration",
       "role": "coordinator",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -198,7 +198,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T16:00:24Z",
-      "evidence": "New distinct hourly execution after live CTO19 explicit surrendered release at 0f5859e453ad8fff6acf5ba097da951ba7aa26c9. Current source mainc825, PR105 draft41e8/current two startup failures unchanged; all children closed and four unknown holds retained. Sole bounded administrative checkpoint/pause/own surrender; no source work, CI rerun, purchases, billing change, provider/device acceptance or old token adoption. Actual execution /workspace/scratch/dab6949811d2 /root identified with this run timestamp; requested settings inherited, runtime confirmation unavailable."
+      "evidence": "New distinct hourly execution after live CTO19 explicit surrendered release at 0f5859e453ad8fff6acf5ba097da951ba7aa26c9. Current source mainc825, PR105 draft41e8/current two startup failures unchanged; all children closed and four unknown holds retained. Sole bounded administrative checkpoint/pause/own surrender; no source work, CI rerun, purchases, billing change, provider/device acceptance or old token adoption. Actual execution /workspace/scratch/dab6949811d2 /root identified with this run timestamp; requested settings inherited, runtime confirmation unavailable. Positively observed this already executing native run; no child launch invocation. Coordination branch created from exact main after reservation."
     }
   ],
   "releases": [
