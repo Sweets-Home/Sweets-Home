@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T11:42:01.115Z",
+  "updatedAt": "2026-12-03T11:43:52.240Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,25 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "kareem-cto19-owned-live-a6c7eb48",
-      "ownerToken": "kareem-cto19-owned-live-a6c7eb48",
-      "ticketId": "QA-Q3-OWNED-LIVE",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent integrated9f6 actual A01 and existing W6 plus targeted A07 web evidence on a fresh owned local PG16 cluster using existing binaries",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/kareem_cto19_owned_live",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T11:29:06.215Z",
-      "evidence": "Newpreflightfoundexisting /workspace/scratch/83dc72fb834f/pg16/usr/lib/postgresql/16/bin/postgres version16.16 worksread-only; prior PATH/standardlocationabsencewaslimitednotproofno runtime. ReusebinariesONLY, neveroldcluster/scripts/listeners. RuntimeQAownunique cluster/newport underthisworkspace/ownmarkerandnumericloopback, KEEP_TEST_DB1/no drops/sweep, cleanonlyownprocesses. ActualA01fixed3100mustpreflightfree/refuseoccupiedneveradoptkillunknown; thisQAownsits runtimeuse whileCIworkerstayssourceonly. ExistingPlaywright/axe/Chromiummaybereusedreadonlyverifiedavailable no downloads/services/purchases/providerkeys. Exactintegratedmain9f6/treebc6 childsource/codeQAaccepted101/57sourcechecks; actualAPI/DB/browserbehaviornowneedednotmocks. ExistingW6threejourneysandtargetedcurrent99pickup+97navigation realAPI onlyifsafeownedharnesssupported; no mobilephysical/provider/A-casecertificationinvented. Readonlyrepo,nested/externalwritesprohibited; scratchprobes/reportonly. Fourunknown+parent+ZainCI+thisQA7. Actualonceinvocationreturned/root/kareem_cto19_owned_live sol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO. Existingworking16.16binarypreflightisread-onlyactualcurrentevidence, no oldclusteradopted."
     }
   ],
   "releases": [
@@ -8176,6 +8157,29 @@
       "releasedAt": "2026-12-03T11:42:01.115Z",
       "releaseReason": "Independent actual PG16 existing-service CI reviewer final clean surrender",
       "releaseEvidence": "Actual/root/lina_cto19_ci102 ACCEPT102 exact135277/base9f6/tree50a842 2postimages528unaffected/PDFs; independent57/strict6types/YAMLprefix12retainedsteps/missingguard1 andKEEP1ownerfailretain. RawCI47096944175/job144220320447 +47096966261/job144220398415 exactsynthetic44f74/base-head/tree/fullPG16.4API468andretainedgates/new57skip0/strictTypes/ACTUAL14CLI checksPASS14/14. HTTP2022012/2013ms restart2orders2rows1checkout. AttributedCOMMENT6169031663 standinghuman6168925325+needslabelretained; no device/provider/casecertification. Expectedheadmerged102 44216a7f58bc8fbfe81a773ccdf01f521c2c1ee3 actualPR/main/acceptedtreeverified. Explicitreviewersurrender/no furtherengineering; no localDB/API/repoexternalwrites."
+    },
+    {
+      "id": "kareem-cto19-owned-live-a6c7eb48",
+      "ownerToken": "kareem-cto19-owned-live-a6c7eb48",
+      "ticketId": "QA-Q3-OWNED-LIVE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent integrated9f6 actual A01 and existing W6 plus targeted A07 web evidence on a fresh owned local PG16 cluster using existing binaries",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/kareem_cto19_owned_live",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T11:29:06.215Z",
+      "evidence": "Newpreflightfoundexisting /workspace/scratch/83dc72fb834f/pg16/usr/lib/postgresql/16/bin/postgres version16.16 worksread-only; prior PATH/standardlocationabsencewaslimitednotproofno runtime. ReusebinariesONLY, neveroldcluster/scripts/listeners. RuntimeQAownunique cluster/newport underthisworkspace/ownmarkerandnumericloopback, KEEP_TEST_DB1/no drops/sweep, cleanonlyownprocesses. ActualA01fixed3100mustpreflightfree/refuseoccupiedneveradoptkillunknown; thisQAownsits runtimeuse whileCIworkerstayssourceonly. ExistingPlaywright/axe/Chromiummaybereusedreadonlyverifiedavailable no downloads/services/purchases/providerkeys. Exactintegratedmain9f6/treebc6 childsource/codeQAaccepted101/57sourcechecks; actualAPI/DB/browserbehaviornowneedednotmocks. ExistingW6threejourneysandtargetedcurrent99pickup+97navigation realAPI onlyifsafeownedharnesssupported; no mobilephysical/provider/A-casecertificationinvented. Readonlyrepo,nested/externalwritesprohibited; scratchprobes/reportonly. Fourunknown+parent+ZainCI+thisQA7. Actualonceinvocationreturned/root/kareem_cto19_owned_live sol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO. Existingworking16.16binarypreflightisread-onlyactualcurrentevidence, no oldclusteradopted.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T11:43:52.240Z",
+      "releaseReason": "Independent integrated owned PostgreSQL and real browser QA final clean surrender after owned process cleanup",
+      "releaseEvidence": "Actual/root/kareem_cto19_owned_live exactintegrated9f6/treebc6,284runtimeQApolicyblobs/modesverifiedbefore/after. FreshownedPG16.16/PostGIS3.7 usingexistingreadonlybundle/newcluster/newport KEEP1; A01actual14/14exit0 DBsah_test_f06e36de8d7d/2022009ms/restartrace1checkout2orders2rows, SQL7completecheckouts11orders0paymentsopsjournals. ExistingW6realbrowser3/3exit0 DBsah_test_b6704c1743a4 Chromium158/Playwright1.62.1/axe4.14.1 ENARpickup/2120capture1680payable,1908A/B0,one1590settledrefund/journals3capture1refund1cancelreversal. TargetedrealAPIbrowserexit0 DBsah_test_951af612b082 buildw6-c209b96b-bdc0-4995-a892-e252c7f266f3: AonlyPerryHall→Nottingham/unchangedBdigests/totals2120+1590=3710/0preassentPOSTrows; true2makerrejectedHTTP4091POST0orderspaymentsjournals/BuyerTwo404; Continuebrowsingeditable/explicitrecoveroriginal/IndexedDBoriginalno pending/0extraPOST/removingAkeepsB. Scratchsetupcorrectionsnotappdefects, no sourcechanges. Allownbrowser/Next/API/postmastercleanlyclosedPIDpathmarkerverified, syntheticDBretained/no sweep/drop/unknownadoption. Evidence /workspace/scratch/878180590151/kareem-cto19-owned-live-VkOyl1YX/evidence, no provider/device/forceclose/bilingual/A-casecertification. ExplicitceasedallQA/noexternalwrites."
     }
   ],
   "ticketOwners": {
