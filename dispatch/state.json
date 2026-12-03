@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T13:09:50.829Z",
+  "updatedAt": "2026-12-03T13:10:37.298Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -220,6 +220,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T13:03:54.615Z",
       "evidence": "Concrete Ready Q1 A11 steps2/3 beyond current actual L5/resilience CI: L6 owned seed genuine pending payment.start/refund.send/provider_event.retrieve backup/control totals, isolated restore, normal main-api embedded worker and dedicated main-worker separately then together RESTORE_FENCE1/PAYMENT_PROVIDERstripe with NO provider credentials. Pre-import factory-load/construction and outbound transport instrumentation, >=2polls each/healthy API/0realfactory/0operations/outbound/providerclaims or totals changes. Only separate isolated canonical FAKE branch lifts fence, real pending2120charge/refund settleonce/stable keys/one eligible1680payable/one incrementalstockcommit/restart between event receipt/apply/replay/same buyer-maker API IDs. Fresh actual main and verified backend manifests, existing readonly PG16.16 tools confirmed, source/edit/external/nested/production/device/purchase prohibited. Own fresh cluster/newloopbackport/path/OID/marker, source and extra recovered DBs retained KEEP1/no sweep/adopt. Existing approved unchanged L5 runRestoreDrill may clean ONLY its uniquely created copy after strictOID+owner proof; this is explicit single-copy drill cleanup, not database sweeping or permission to touch other DBs. Prefer owned retained separate fake copy for recovery, no source patch. If real interface cannot meet oracle, report exact gap not fabricated acceptance/new implementation. Distinguish API instance restart from OS process/provider persistence; do not invent fake state recovery. Source/current CI existing lease proofs are support, not rerun unrelated suites. Disk~440MiB before concurrentQA build; bounded reuse readonly deps, no new service/paid storage. Fourunknown+parent+PR103independentQA+thisQA7. Actual single invocation returned /root/kareem_cto19_a11_owned; requested supported sol/xhigh, runtime confirmation unavailable; bound before GO."
+    },
+    {
+      "id": "noor-q3live-v2-record-a6c7eb48",
+      "ownerToken": "noor-q3live-v2-record-a6c7eb48",
+      "ticketId": "Q3-LIVE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-LIVE-integrated-rehearsal-evidence-v2",
+      "employeeId": "mobile-qa",
+      "task": "Current integrated Q3 A01/A07 owned evidence and actual pending-work restore evidence, preserving histories and separating source integration from case verification",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A01.md",
+        "docs/delivery/qa/evidence/A07.md",
+        "docs/delivery/qa/cto19-owned-rehearsal-2026-12-03.md",
+        "docs/delivery/handoffs/Q3-LIVE.md",
+        "docs/delivery/qa/evidence/A11.md",
+        "docs/delivery/qa/cto19-owned-restore-2026-12-03.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T13:10:37.298Z",
+      "evidence": "Fresh2 after explicit typedclosed Noor1 dbd845a96444e0b549e6fe4d3f75bd185e93fafd at40ee5909, publication withheld; preserve original branch442/artifact/history. New distinct branch from actualmain721f2d8/tree923f; CL1 lane owns docs/delivery/qa and ownhandoff, no crosslane source change. Import prior4 exact evidencepostimages then update actual independentlyaccepted PR103 head8f9/base442/merge721f2d8/tree923f reviews6170378478+supp6170431675 and CI47110412478/47110417272, actualA01allnames/recovery/privacy+genuineA07changedterms/freshLockson-off results with manifests/cleanup/limits. Additional2NEW A11 evidence/report paths explicitly reserved BEFORE launch, no active scope extension. A11 owned QA still running /root/kareem_cto19_a11_owned: only record qualified actual observations whenavailable, mark pending/unrun honestly; no invented outcome/provider/device/futureapproval/casepass. Preserve original A01/A07 bodies byte-for-byte and all prior limited failures/holds dated. Safe allowlisted logs/aggregatecounts/manifest/provenance only, never env/adminURLs/owner/bearer/signing/clientsecrets/SQLdump/keys. Six docs only, no runtime/app/helper/root/automation/email/sourcepublication/children; current source SHA,parent,scope/checks/handoff then typedsubmit+surrender, independent currentheadbaseQA/fullCI stillrequired. Fourunknown+parent+A11readonlyQA+thiswriter7; docs-only small footprint no depscopies/install/purchases."
     }
   ],
   "releases": [
@@ -8956,12 +8983,12 @@
       "status": "released"
     },
     "Q3-LIVE": {
-      "epoch": 1,
-      "reservationId": "noor-q3live-record-a6c7eb48",
-      "ownerToken": "noor-q3live-record-a6c7eb48",
-      "branch": "cl1/Q3-LIVE-owned-rehearsal-evidence",
+      "epoch": 2,
+      "reservationId": "noor-q3live-v2-record-a6c7eb48",
+      "ownerToken": "noor-q3live-v2-record-a6c7eb48",
+      "branch": "cl1/Q3-LIVE-integrated-rehearsal-evidence-v2",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "W8-A01-NAMES": {
       "epoch": 3,
