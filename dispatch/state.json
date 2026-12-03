@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T08:23:19.934Z",
+  "updatedAt": "2026-12-03T08:23:27.799Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -261,7 +261,7 @@
       "employeeId": "mobile",
       "task": "Q3-A01: collect A01 evidence (recoverable single purchase) from the owned-PostgreSQL API and client tests, a live API run of the recovery and race forks, and phone/web runs of device rows 12, 16 and 20; CL-1 QA lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -274,7 +274,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T08:23:19.934Z",
+      "observedAt": "2026-12-03T08:23:27.799Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to finish A07 and A01 before batching pushes and merges; the A07 follow-up waits on the active Q3-A07 repair, so A01 runs first. Scope is the A01 evidence, record, live driver and the Q3-A01 handoff only; application code, contracts, the device checklist (held by the Q3-A07 repair), root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
