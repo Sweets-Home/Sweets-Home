@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:09:29.617Z",
+  "updatedAt": "2026-12-03T10:13:28.638Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,26 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "lina-cto19-a01e3-a6c7eb48",
-      "ownerToken": "lina-cto19-a01e3-a6c7eb48",
-      "ticketId": "QA-Q3-A01-E3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/CTO19-A01-e3",
-      "employeeId": "qa",
-      "task": "Independent exact current PR98 second A01 driver repair, effective DB/seed ownership/IPC and mandatory assertions; no blind third fix",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto19_a01e3",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T10:05:13.173Z",
-      "evidence": "SeparatefromNoor sourcef86c512 typedsubmit/surrender epoch3. PR98 exacta622719e/base5c16db5e complete tree7eba8832 only5postimages/otherfilesPDFs preserved. Firste2withheldaftereffectivedbidentityandIPCfindings; secondboundedfixifidentitystillfailsstop/reassess. Readonlysafeunconnectedpg/mockedtransport/harmlessIPCchild only; noactualAPI/DB/provider/device/secretreads. RequiredactualPG16CI inspected, helperliveproofdistinct. Fourunknown+parent+thisreviewer6oflower7; nochildlaunches. Actualonce spawnreturned/root/lina_cto19_a01e3, supportedrequestedsol/xhighconfirmationunavailable; reviewwaitboundGO."
     },
     {
       "id": "pinch-b1-66479c66172d",
@@ -7944,6 +7924,30 @@
       "releasedAt": "2026-12-03T10:07:46.541Z",
       "releaseReason": "No actual executor invocation; own unstarted source cancelled to restore effective lower-seven limit",
       "releaseEvidence": "Parent observed active8 after ownreservation/branchcreation/launching but has NOTcalledspawn/followup for thissource and no session was returned/bound; noambiguity,no sourceedits/tests/publication. Ownlower7checkwasmissing frommutator despite integratedvalidatorfounderceiling8; correctedstrictguard beforefurtheradmission. Preservebranchcx4/W8-A07-pickup-comparison at5c16db5e, no sourceauthority fromthis no-startrelease. Allfourunknown/external/currentQA holds preserved. QueuedexactF-A07-02 contracts/publicpickupmetadata/comparison scope needsnewdistinctowner/epoch2 aftercapacity; no historicaltokenreuse."
+    },
+    {
+      "id": "lina-cto19-a01e3-a6c7eb48",
+      "ownerToken": "lina-cto19-a01e3-a6c7eb48",
+      "ticketId": "QA-Q3-A01-E3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO19-A01-e3",
+      "employeeId": "qa",
+      "task": "Independent exact current PR98 second A01 driver repair, effective DB/seed ownership/IPC and mandatory assertions; no blind third fix",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto19_a01e3",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T10:05:13.173Z",
+      "evidence": "SeparatefromNoor sourcef86c512 typedsubmit/surrender epoch3. PR98 exacta622719e/base5c16db5e complete tree7eba8832 only5postimages/otherfilesPDFs preserved. Firste2withheldaftereffectivedbidentityandIPCfindings; secondboundedfixifidentitystillfailsstop/reassess. Readonlysafeunconnectedpg/mockedtransport/harmlessIPCchild only; noactualAPI/DB/provider/device/secretreads. RequiredactualPG16CI inspected, helperliveproofdistinct. Fourunknown+parent+thisreviewer6oflower7; nochildlaunches. Actualonce spawnreturned/root/lina_cto19_a01e3, supportedrequestedsol/xhighconfirmationunavailable; reviewwaitboundGO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T10:13:28.638Z",
+      "releaseReason": "Actual independent PR98 reviewer final clean surrender after blocking second-correction checkpoint",
+      "releaseEvidence": "Actual/root/lina_cto19_a01e3 CHANGESREQUIRED6167693657 exacta622/base5c16. Independent17+5checks/202contracts/types/syntax/diff andrealPG16CI47082204848/job144168780493 +47082298513/job144169110735 fullgates pass; DBidentity/seedmarker andIPCpriorfindingsresolved. Parenttransport stillglobalfetch usesNode24envproxy: exactsafeFetch/createOwnedApi/fakeIPC+Socket.connect throwbeforesocket =>clean127.0.0.1:3100 vsNODE_USE_ENV_PROXY=1 HTTP_PROXY test192.0.2.8:3128. No networkpacket/API/DB/provider/device/secretreads. Checkpointaftersecondboundedcorrection; PR98heldunmerged, no blindthird. Repro/QArecordlina-cto19-a01e3.CncG12/loopback-dial-probe.mts,QA-checkpoint.md preserved. A01Notpassed/historical14report/Partialinflightforceclose remain. Actualreviewerexplicitlyendsengineering."
     }
   ],
   "ticketOwners": {
