@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:09:47.980Z",
+  "updatedAt": "2026-12-03T09:10:21.770Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -211,16 +211,16 @@
       "employeeId": "qa",
       "task": "Independent exact-head/current-main review of PR93 mobile estimate and PR94/95 evidence/helper safety",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto19_batch9395",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T09:09:38.389Z",
-      "evidence": "Separate from all three authors; all source owners typed submitted/surrendered. P1 money-adjacent synthetic helper and recovery/evidence review warrants xhigh. Six of lower seven slots after reservation; no source/state/GitHub writes by reviewer, provider calls/keys/device attestation prohibited."
+      "observedAt": "2026-12-03T09:10:21.770Z",
+      "evidence": "Separate from all three authors; all source owners typed submitted/surrendered. P1 money-adjacent synthetic helper and recovery/evidence review warrants xhigh. Six of lower seven slots after reservation; no source/state/GitHub writes by reviewer, provider calls/keys/device attestation prohibited. Actual spawn returned /root/lina_cto19_batch9395; supported sol/xhigh requested. Runtime confirmation unavailable. One invocation only."
     }
   ],
   "releases": [
