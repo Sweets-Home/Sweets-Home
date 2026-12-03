@@ -19,8 +19,8 @@ const pilotReview = {
   handoffReviews: [{ sellerOrderId: 'ops-handoff-review' }],
   pendingApprovals: [{ id: 'approval-md-review' }],
 };
-const marketException = { id: 'exception-md-provider', kind: 'missing_provider' };
-const unattributed = { id: 'exception-unattributed', kind: 'unmatched_provider' };
+const marketException = { id: 'exception-md-provider', kind: 'missing_provider', marketId: sandboxMarketId };
+const unattributed = { id: 'exception-unattributed', kind: 'unmatched_provider', marketId: null };
 const headers = { 'cache-control': 'no-store' };
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers });
 const fail = (code: string, status: number) => json({ error: { code } }, status);
@@ -43,7 +43,7 @@ export function createSandboxOps(options: {
   return (url: URL, path: string, method: string, body: unknown, grants: Me['grants']): Response | undefined => {
     const clock = options.now();
     const permitted = (roles: Parameters<typeof hasStaffRole>[1], marketId: string | null) => hasStaffRole(grants, roles, marketId, clock);
-    const globalFinance = permitted(['FIN'], null);
+    const globalFinance = permitted(staffRoles.reconciliation, null);
     const marketAction = path.match(/^\/v1\/ops\/markets\/([^/]+)\/(pause|resume)$/);
     if (method === 'POST' && marketAction) {
       const [, marketId, action] = marketAction;
@@ -59,11 +59,14 @@ export function createSandboxOps(options: {
 
     if (method === 'GET' && path === '/v1/ops/payment-review') {
       const marketId = url.searchParams.get('marketId');
+      const view = url.searchParams.get('view');
       if (!marketId) return fail('invalid_market', 422);
-      if (!permitted(staffRoles.paymentReview, marketId)) return fail('missing_grant', 403);
+      if (view !== null && view !== 'finance') return fail('invalid_request', 422);
+      const roles = view === 'finance' ? staffRoles.financeReview : staffRoles.checkoutAttention;
+      if (!permitted(roles, marketId)) return fail('missing_grant', 403);
       if (!marketFor(marketId)) return fail('market_not_found', 404);
       const pilot = marketId === sandboxMarketId;
-      const showGlobalJobs = permitted(['OWN', 'FIN'], null);
+      const showGlobalJobs = permitted(staffRoles.platformJobs, null);
       return json(PaymentReview.parse({
         unresolvedPayments: pilot ? pilotReview.unresolvedPayments : [],
         refundsNeedingAttention: pilot ? pilotReview.refundsNeedingAttention : [],
@@ -71,7 +74,7 @@ export function createSandboxOps(options: {
         handoffReviews: pilot ? pilotReview.handoffReviews : [],
         pendingApprovals: pilot ? pilotReview.pendingApprovals : [],
         reconciliationExceptions: [
-          ...(pilot && permitted(['FIN'], marketId) ? [marketException] : []),
+          ...(pilot && permitted(staffRoles.reconciliation, marketId) ? [marketException] : []),
           ...(globalFinance ? [unattributed] : []),
         ],
       }));
