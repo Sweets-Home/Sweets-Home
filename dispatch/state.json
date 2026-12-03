@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T11:07:32.395Z",
+  "updatedAt": "2026-12-03T11:09:51.546Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,26 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "lina-cto19-coord100-a6c7eb48",
-      "ownerToken": "lina-cto19-coord100-a6c7eb48",
-      "ticketId": "QA-CTO19-CHECKPOINT",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/CTO19-delivery-checkpoint",
-      "employeeId": "qa",
-      "task": "Independent exact current CTO19 three-Markdown delivery checkpoint and transport reassessment authority QA",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto19_checkpoint100",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T10:54:43.280Z",
-      "evidence": "SeparatefromAtlascoordauthor fe5f5e2 remote7d0b5b5524cfd52233838b264a1ae7b02fe43ac9/basefb3460a6 tree231dbbd320a1c532a591420d5a1c8f2fd0634905;3Markdown522unaffected/PDFspreserved. Reviewactualsourceintegrations96/97/99, draft98two-strike/reassesseddesignaccept2fed beforefresh4, owneremaildedup, fourunknown/6countlower7 andnocertification/paid/production/sweepclaims. Readonly/noexternalwrites/nochildren. Highappropriateboundeddocevidencereview; code/designindependentxhigh alreadyseparate. Fourunknown+parent+Noore4+thisreviewer7. Actualonespawnreturned/root/lina_cto19_checkpoint100, supportedsol/highrequestedruntimeconfirmationunavailable; boundbeforeGO."
     },
     {
       "id": "lina-cto19-a01e4-a6c7eb48",
@@ -8093,6 +8073,30 @@
         "observedAt": "2026-12-03T11:01:36.377Z",
         "branch": "cl1/Q3-A01-private-loopback-transport"
       }
+    },
+    {
+      "id": "lina-cto19-coord100-a6c7eb48",
+      "ownerToken": "lina-cto19-coord100-a6c7eb48",
+      "ticketId": "QA-CTO19-CHECKPOINT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO19-delivery-checkpoint",
+      "employeeId": "qa",
+      "task": "Independent exact current CTO19 three-Markdown delivery checkpoint and transport reassessment authority QA",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto19_checkpoint100",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T10:54:43.280Z",
+      "evidence": "SeparatefromAtlascoordauthor fe5f5e2 remote7d0b5b5524cfd52233838b264a1ae7b02fe43ac9/basefb3460a6 tree231dbbd320a1c532a591420d5a1c8f2fd0634905;3Markdown522unaffected/PDFspreserved. Reviewactualsourceintegrations96/97/99, draft98two-strike/reassesseddesignaccept2fed beforefresh4, owneremaildedup, fourunknown/6countlower7 andnocertification/paid/production/sweepclaims. Readonly/noexternalwrites/nochildren. Highappropriateboundeddocevidencereview; code/designindependentxhigh alreadyseparate. Fourunknown+parent+Noore4+thisreviewer7. Actualonespawnreturned/root/lina_cto19_checkpoint100, supportedsol/highrequestedruntimeconfirmationunavailable; boundbeforeGO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T11:09:51.546Z",
+      "releaseReason": "Independent current final CTO19 three-document review explicitly cleanly surrendered",
+      "releaseEvidence": "Actual/root/lina_cto19_checkpoint100 finalACCEPT0e4042ab/basefb3460/tree8912b231 all3postimages ea73eee8/522unaffected/PDFs/history/headings and40dispatchtests. AttributedCOMMENT6168561625; actualPG16.4CI47091702454/job144202047986 and47091710254/job144202076480 exactsyntheticf2fdd8f8/fullgatespassed. Expectedheadmerged100 e08c4beaa46c6de418b35d2a2a0a35bb8fa64dcf actualPR/main/acceptedtreeverified. Firststalephrasing/chronologyfindingsresolvedwithfreshheadsandQA; codeepoch4notacceptedbythisdocsverdict/A01A07Notpassed. Explicitreviewersurrender/no moreengineering; no externalwrites."
     }
   ],
   "ticketOwners": {
