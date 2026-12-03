@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T12:33:11.191Z",
+  "updatedAt": "2026-12-03T12:43:41.748Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -226,25 +226,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T11:46:40.061Z",
       "evidence": "RecordKareemactualindependentcurrent9f6 API14/W6realbrowser3/targeted97and99proofrawlogs, plusaccepted102PG16.4CI6169031663/47096944175/47096966261 ACTUAL14/57andfulldefaultCI expectedmerge44216a7f58bc8fbfe81a773ccdf01f521c2c1ee3/tree50a842. 4exactdocsONLY; prependdatedcurrentevidence/historycontextretainalloriginalA01/A07textbyteforbyte; newreportallowlistedobservations+manifestprovenance, no formalA01/A07Pass/device/provider/physical/bilingualclaims. DoNOTcopysecret/ownerToken/sessiontoken/pickupcodes/rawlogs wholesale. No app/root/otherQA/board paths or localruntimeactions/externalwrites/nestedagents. StandingfinitesyntheticQA scope, independentdocumentQA/actualhead/baseCIrequired. Fourunknown+coordinator+source6of7; reviewcapacityavailable. Deterministicbranchpositivelycreatedlatest44216a7f; markbeforeoneinvocation. Actualsingleinvocationreturned/root/noor_cto19_live_record supportedsol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO. RecordsKareemindependentobservationsnotselftestcertification."
-    },
-    {
-      "id": "lina-w8a01names-qa-a6c7eb48",
-      "ownerToken": "lina-w8a01names-qa-a6c7eb48",
-      "ticketId": "QA-W8-A01-NAMES",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent exact PR103 source/CI and real fresh-storage pending-maker history retest; bounded remaining A07 consent browser forks",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto19_names103",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T12:33:11.191Z",
-      "evidence": "PR103head70a5f7b68ea5f3bff6671a902c54a6e182ee233b/base442/tree71f10e8b796e7589025365a2e35b18d8f1e9e65b fromclosedtypedepoch2source5b2c38; independentoriginalactualLina P1 UUIDfinding ownsno sourcehere. Verifyactualcurrentheadbase/state/source mapping/quarantine/full4pathdiff/528unaffectedPDFs; realApiProviderguestlookupno bearer/noauthretirement, localizedunknown/private401403404/stale scopeguards, allweb193/contracts213/types/build/actualCI57+14. ActualownedPG16/Chromium freshstorage originalprocessingreceipt list+detail MUSTpendingfriendlypublicMakerB/notUUID, auxpublicfailurewhileprivatecorrect receiptsusable andnoPOST/charges; foreign404, lockrelease/drainonesettlement/owncleanupretention. SafeReadyexistingA07change-specificprompt/cardinvalidation+freshprofile2tabs present/disabledWebLocks couldrun onlyactualcanonicalAPI/interfaces and genuine delayedresponses, no fabricatedacceptance/newprodcontrols. No source/publication/state/externalwrites/nestedagents/keys/devices; scratchruntimeOWNnewcluster/newport/marker KEEP1/noDBdrop/sweep/adopt, readonlyexistingPG16binaries/deps. No source/case wholeacceptancefrommocks; reportexplicitnotrunifunsupported. Fourunknown+parent+Noor4doc+thisreview7. Disk600MiB, oldgeneratedclosed.nextremoved, alldatabases/logssource/depsretained; no purchases. Actualsingleinvocationreturned/root/lina_cto19_names103 sol/xhighrequested supportedparamsruntimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
@@ -8333,6 +8314,29 @@
         "observedAt": "2026-12-03T12:29:08Z",
         "branch": "cx4/W8-A01-pending-maker-names-v2"
       }
+    },
+    {
+      "id": "lina-w8a01names-qa-a6c7eb48",
+      "ownerToken": "lina-w8a01names-qa-a6c7eb48",
+      "ticketId": "QA-W8-A01-NAMES",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent exact PR103 source/CI and real fresh-storage pending-maker history retest; bounded remaining A07 consent browser forks",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto19_names103",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T12:33:11.191Z",
+      "evidence": "PR103head70a5f7b68ea5f3bff6671a902c54a6e182ee233b/base442/tree71f10e8b796e7589025365a2e35b18d8f1e9e65b fromclosedtypedepoch2source5b2c38; independentoriginalactualLina P1 UUIDfinding ownsno sourcehere. Verifyactualcurrentheadbase/state/source mapping/quarantine/full4pathdiff/528unaffectedPDFs; realApiProviderguestlookupno bearer/noauthretirement, localizedunknown/private401403404/stale scopeguards, allweb193/contracts213/types/build/actualCI57+14. ActualownedPG16/Chromium freshstorage originalprocessingreceipt list+detail MUSTpendingfriendlypublicMakerB/notUUID, auxpublicfailurewhileprivatecorrect receiptsusable andnoPOST/charges; foreign404, lockrelease/drainonesettlement/owncleanupretention. SafeReadyexistingA07change-specificprompt/cardinvalidation+freshprofile2tabs present/disabledWebLocks couldrun onlyactualcanonicalAPI/interfaces and genuine delayedresponses, no fabricatedacceptance/newprodcontrols. No source/publication/state/externalwrites/nestedagents/keys/devices; scratchruntimeOWNnewcluster/newport/marker KEEP1/noDBdrop/sweep/adopt, readonlyexistingPG16binaries/deps. No source/case wholeacceptancefrommocks; reportexplicitnotrunifunsupported. Fourunknown+parent+Noor4doc+thisreview7. Disk600MiB, oldgeneratedclosed.nextremoved, alldatabases/logssource/depsretained; no purchases. Actualsingleinvocationreturned/root/lina_cto19_names103 sol/xhighrequested supportedparamsruntimeconfirmationunavailable; boundbeforeGO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T12:43:41.748Z",
+      "releaseReason": "Independent PR103 reviewer explicit final clean surrender after concrete P1 hold and owned shutdown",
+      "releaseEvidence": "Actual/root/lina_cto19_names103 head70a5/base442 tree71f10 532blobs/modesverifiedbeforeafter/528unaffectedPDFs. Independent193web213contracts16plans andactualPG16.4 CI47106395721/47106419068 full57/strict6/14passes. ActualownedPG16.16Chromium2022202ms/samereceiptfreshlistdetail/Bpendingfriendly/guestnoauth401403networkfallback/private200/foreign404/1POSTclaim2heldorders0charges. P1HOLD processingdetailAUUID, after1clock30sdrainsamecompletedetailA+BUUIDs whilelistfriendly; Bfriendlyregressesoncompletion. Needallrealreceiptmakerlabels scopedguestresolver+freshcomplete/transition tests andlive retest. Harnessfirstattribution/navissuesnotappdefects. A07changesprobealreadyrunningstoppedbeforemakerupdate onmistakencartallergenfield; noverdict;2tabqueuednotrun. FourownedDBsretained, own2clustersPGstatus3/noPID/portrefused/allNextAPIchromiumclosed. No source/externalwrites/providerdevicecasepass; explicitallengineeringended."
     }
   ],
   "ticketOwners": {
