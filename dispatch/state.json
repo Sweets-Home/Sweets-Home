@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T12:13:35.776Z",
+  "updatedAt": "2026-12-03T12:13:49.621Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -236,7 +236,7 @@
       "employeeId": "web",
       "task": "P1 A01 fresh-browser processing receipt readable pending maker names using existing public data; preserve recovery/checkout authority",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [
@@ -248,7 +248,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T12:13:35.776Z",
+      "observedAt": "2026-12-03T12:13:49.621Z",
       "evidence": "FreshindependentLinaactual442ownedPG16/browserA01confirmsP1 pendingUUIDinMyorders+detail with emptycart/storage, currentpublicdiscoveryreturnsfriendlysameMakerB. ExistingCX4ownsapps/web; no crosslane delegation. ExistingQ1A01processinghistorylaunchessential; fixonlypublicnamepresentation viaexistingselectedmarketdiscovery/order/cartdata andlocalizedunknownfallback, independentauxlookupfailuresmustnotblock/revokeauthorizedreceipts orhideforeign404; no storedintent/wire/body/digest/claim/status/charge/recovery/route/schema/API/locale/root/mobile/helpers changes. Testfirstred freshreal-modeemptybasketpartial receipt list+detail/unavailablepublicname/market-accountswitch-stalereply isolation/401receiptdenial preserve, positivefallback localizednotUUID. Authornewisolatedsnapshotlatestmain442; no nested/externalwrites/runtimeDB/providerkeys/device/purchases/sweep. Independentqualifiedreview+actualfullCI+realownedbrowserretestrequired beforeP1holdclears. Fourunknown+parent+Noor4doc+source7."
     }
   ],
