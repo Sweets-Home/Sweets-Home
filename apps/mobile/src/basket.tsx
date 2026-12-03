@@ -1,16 +1,12 @@
 import {
-  addToBasket, applyCheckoutResult, createCheckoutFlow, getOrCreateCart, memoryCheckoutStore, removeFromBasket, replaceCartLines, startRepeatPurchase, ApiError,
+  addToBasket, applyCheckoutResult, createCheckoutFlow, getOrCreateCart, removeFromBasket, replaceCartLines, startRepeatPurchase, ApiError,
   type BasketLine, type CheckoutCart, type CheckoutFlow, type CheckoutHistory, type CheckoutOutcome, type CheckoutResult,
   type PendingCheckoutStore, type PublicListing,
 } from '@sah/contracts';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PILOT_MARKET_ID, useApi } from './api';
+import { API_URL, PILOT_MARKET_ID, useApi } from './api';
+import { createMobileCheckoutStore, mobileCheckoutNamespace } from './checkout-storage';
 
-/**
- * Until the AsyncStorage dependency is integrated (see the M2 handoff), the basket and any pending
- * checkout live for the app run. One store per app run, so they survive navigation between screens.
- */
-const appRunStore = memoryCheckoutStore();
 /** Same ceiling as the shared basket helpers. */
 const MAX_QUANTITY = 20;
 
@@ -40,13 +36,15 @@ const BasketContext = createContext<BasketValue | null>(null);
 const emptyHistory: CheckoutHistory = {};
 const emptyOutcomes: Outcomes = {};
 
-/** One cart per signed-in buyer and market, held in the shared transactional checkout store. */
+/** One cart per backend, signed-in buyer and market, held in the shared transactional checkout store. */
 export function BasketProvider({ children, store: injected }: { children: ReactNode; store?: PendingCheckoutStore }) {
-  const { client, session, market } = useApi();
-  const store = injected ?? appRunStore;
+  const { client, session, market, mode } = useApi();
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? API_URL;
+  const namespace = mobileCheckoutNamespace(mode, apiUrl);
+  const store = useMemo(() => injected ?? createMobileCheckoutStore(mode, apiUrl), [injected, mode, apiUrl]);
   const personId = session?.personId ?? null;
   const marketId = market?.id ?? PILOT_MARKET_ID;
-  const scope = `${personId}|${marketId}`;
+  const scope = `${namespace}|${personId}|${marketId}`;
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
   const [state, setState] = useState<{ scope: string; cart: CheckoutCart | null; error: unknown } | null>(null);
