@@ -21,8 +21,17 @@ import { orderTimeline, timelineRoles } from './timeline';
 const marketQuery = z.strictObject({ marketId: uuid, view: z.literal('finance').optional() });
 const reason = z.string().trim().min(1).max(500);
 const admit = z.strictObject({ marketId: uuid, reason: reason.optional() });
-// In Unicode mode, this range matches unpaired surrogate halves and leaves paired characters intact.
-const customerReason = reason.refine((value) => value.length <= 500 && !value.includes('\0') && !/[\uD800-\uDFFF]/u.test(value));
+const customerReason = z.string().trim().min(1).superRefine((value, context) => {
+  if (value.length > 500) {
+    context.addIssue({ code: 'too_big', origin: 'string', maximum: 500, inclusive: true });
+    return;
+  }
+
+  // In Unicode mode, this range matches unpaired surrogate halves and leaves paired characters intact.
+  if (value.includes('\0') || /[\uD800-\uDFFF]/u.test(value)) {
+    context.addIssue({ code: 'custom' });
+  }
+});
 const reject = z.strictObject({ marketId: uuid, reason, customerReason: customerReason.optional() });
 const staffReason = z.string().trim().min(3).max(500).refine((value) => !value.includes('\0'));
 const proposeBody = z.strictObject({ orderId: uuid, amountMinor: z.number().int().positive().max(2_147_483_647), reason: staffReason });
