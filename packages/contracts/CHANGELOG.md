@@ -1,5 +1,10 @@
 # Contracts changelog
 
+## Unreleased · W1-F7 real finance and sandbox gates
+
+- `ops.paymentReview(marketId, { view: 'finance' })` requests the server's explicit Finance view for authorized OWN/FIN/LEAD staff. Calls without options retain the default OPS-only route. This adds no grant or server permission and does not execute approvals or refunds.
+- The remaining real API contract gates now cover fresh account history with separate maker outcomes/capture, scoped operations/timeline/money trail and actual reconciliation after a settled refund, and operator-only clock/job controls. These checks do not mark A01–A12 accepted or supply Stripe/device evidence.
+
 ## Unreleased · W8-C4 cancellation status
 
 - The order presenter shows cancellation requested while a captured payment has a return outstanding. Once settled refunds cover the capture, the canceled order says the payment was refunded in full. Captured cancellations without an outstanding return indication acknowledge the charge. Unpaid cancellations keep their existing reason details.
