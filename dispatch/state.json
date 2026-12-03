@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T04:09:01.802Z",
+  "updatedAt": "2026-12-03T04:22:32.376Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,26 +237,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
-    },
-    {
-      "id": "maya-f1final-mx71bbxf",
-      "ownerToken": "maya-f1final-mx71bbxf",
-      "ticketId": "Q2-F1-CTO15-FINAL",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/F1-identities-CTO15-final",
-      "employeeId": "finance",
-      "task": "Independent strict identity fixture and final coordinator79 exact-head/current-base review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/staff_finance_qa",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T04:08:18.723Z",
-      "evidence": "Fresh independent Maya after positive prior surrender. Review PR88 cb6364b1bf459bc4b14393e16bd32c72a22b2829 actualmain8a5fd05b/treefb208052 full4files sourcec86a2948, default29 testbodies preserved/immutable bounded no sequence opt-in unique refs, actual36focused and strict3owned100buyer trials100rawrefs preclaims/300globallyunique/300outcomes155pressure/capture2120payable1680/no loser money/cleanup/full1088tests andCI. Independent own reproduced strict proof required; historical87 default fixture limitation remains valid, formalA09 manual case separate. Then final9filePR79 newexacthead/currentmain andCI, actualREC2history/fourholds/partner/effective7/30of34sourcevsformalproof/StripeF5W7M4 gating/officeautoreviewrejection. Read-onlysource/remotes/state, scratchtests permitted, no source/office/mail/automation/provider/production/purchases/sweep. Rootdocs andNoorsource authors separate. Includedonly/originalsolxhighinherited/runtimeunavailable. Keepadmittedthroughbothunits; explicitclean surrenderlast. Canonical QA branch positively created from currentmain; once-only known independent Maya followup next. Actual once-only followup returned known independent Maya native /root/staff_finance_qa; fresh positive running bind; prior tokens remain closed."
     }
   ],
   "releases": [
@@ -7192,6 +7172,30 @@
         "observedAt": "2026-12-03T04:03:23.861Z",
         "branch": "cx3/F1-A09-IDENTITIES"
       }
+    },
+    {
+      "id": "maya-f1final-mx71bbxf",
+      "ownerToken": "maya-f1final-mx71bbxf",
+      "ticketId": "Q2-F1-CTO15-FINAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/F1-identities-CTO15-final",
+      "employeeId": "finance",
+      "task": "Independent strict identity fixture and final coordinator79 exact-head/current-base review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/staff_finance_qa",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T04:08:18.723Z",
+      "evidence": "Fresh independent Maya after positive prior surrender. Review PR88 cb6364b1bf459bc4b14393e16bd32c72a22b2829 actualmain8a5fd05b/treefb208052 full4files sourcec86a2948, default29 testbodies preserved/immutable bounded no sequence opt-in unique refs, actual36focused and strict3owned100buyer trials100rawrefs preclaims/300globallyunique/300outcomes155pressure/capture2120payable1680/no loser money/cleanup/full1088tests andCI. Independent own reproduced strict proof required; historical87 default fixture limitation remains valid, formalA09 manual case separate. Then final9filePR79 newexacthead/currentmain andCI, actualREC2history/fourholds/partner/effective7/30of34sourcevsformalproof/StripeF5W7M4 gating/officeautoreviewrejection. Read-onlysource/remotes/state, scratchtests permitted, no source/office/mail/automation/provider/production/purchases/sweep. Rootdocs andNoorsource authors separate. Includedonly/originalsolxhighinherited/runtimeunavailable. Keepadmittedthroughbothunits; explicitclean surrenderlast. Canonical QA branch positively created from currentmain; once-only known independent Maya followup next. Actual once-only followup returned known independent Maya native /root/staff_finance_qa; fresh positive running bind; prior tokens remain closed.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T04:22:32.376Z",
+      "releaseReason": "Observed independent final reviewer explicit clean surrender after both accepted units integrated and final readback; no active DB/test/source/remote/state/office work remains.",
+      "releaseEvidence": "Actual /root/staff_finance_qa FINAL and explicit CLEANLYSURRENDER maya-f1final-mx71bbxf. PR88 review6163567772 exactcb6364b1/base8a5, two CI47032533999/47032529613 success, expectedheadmerge6aecf52e/treefb208052 verified; original300data155pressure andown3strict100APItrials/36focused/1088sourcechecks/ownedcleanup. StrictbackendPart1 criterion accepted, formalA09/device/Stripe separate. PR79 whole review6163640200 exact425a26bb/base6aec with9postimages498unrelated retained/507tree/34principal30integrated/REC2history andholds; CI47033699626/47033695239 success beforemerge548adfed679069207fd54a2a879551a179baf7c3, finalactualmain/tree d00266b2e840865ef95ca43a6b75480e2abded5d readback independently confirmed. Old14a683 unchanged,4unknown andpartner unchanged. No moreengineeringwithoutfreshadmission."
     }
   ],
   "ticketOwners": {
