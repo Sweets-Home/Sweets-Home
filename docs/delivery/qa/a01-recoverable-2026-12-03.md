@@ -40,7 +40,7 @@ The A01 API cases among the 141:
 
 ## 2. Live API run
 
-Fresh seeded database, the shared checkout code driving each "device". **11/11 checks passed.**
+Fresh seeded database, the shared checkout code driving each "device". **14/14 checks passed** (the busy-maker case was added after the first 11/11 run).
 
 | Fork | Observed |
 |---|---|
@@ -49,6 +49,7 @@ Fresh seeded database, the shared checkout code driving each "device". **11/11 c
 | Same ID, different contents (with that basket's own correct digest) | 409 `intent_body_changed`, `differs: ["contents"]`; no new checkout or orders |
 | Two devices, independent IDs and storage, the same basket with lines reversed, sent at once | One checkout and one order per maker; the other device got `claimed` with `claimedBy`. Its **Send a new request** (linking the basket with `repeatOf`, as the app does) made exactly one new purchase (one order per maker), linked by `repeatOf` |
 | Two tabs sharing storage, sent at once | One purchase ID sent, one order |
+| Busy maker: Maker B's stock row locked, two trays + one box sent | Answered `processing` in **2,034 ms** (inline budget 2 s; test threshold 2.5 s) with a lookup; another session saw `processing` with one maker pending. The API was stopped while B waited (health then down) and restarted with the sandbox clock carried over; after the lock was released, the backstop admitted B **exactly once**: 1 checkout, 1 order per maker, nothing rejected |
 
 ## 3. Device run
 
@@ -59,14 +60,15 @@ Sandbox times on 2026-12-07; each result was checked against the server's checko
 | 12 | Phone, Brownie tray: **Place request**, airplane mode on straight away, then off and Place request again | 1 checkout (19:49:21), 1 order |
 | 12 | Phone, Ghorayeba box: Place request, app force-closed straight away, reopened | 1 checkout (19:50:54), 1 order |
 | 12 | Phone, a further Date maamoul box attempt | 1 checkout (19:52:23), 1 order |
+| 22 | Web, two tabs of one Chrome profile sharing one basket, each with its own review, **Place request** fired in both within 1 ms; once with Web Locks present (Buyer Two, one Ghorayeba box) and once with `navigator.locks` removed in both tabs (two Brownie trays) | Each run: 1 checkout, 1 order; both tabs then showed the same purchase |
 | 16 | Web as Buyer One, the same one-tray basket within 30 minutes of the phone: the review warned **"You already sent this request at 2:49 PM."** with **View it** (linking to the phone's purchase `ea034ee5…`) and **Send a new request**. Nothing was sent; the basket was then cleared | No new checkout |
 
 ## Not covered
 
-- A killed API before child admission with backstop recovery, a force-close while a reply is in flight with the timing held, sign-in expiry on a device (live API fork 2 covers the 401 path), and the 2-second receipt under held admission permits (API tests only).
-- Web Locks present and disabled, a delayed acknowledgment with a basket edit, and the stale-tab view (rows 20, 22, 25; API and contract tests only).
+- Holding all four admission permits at once (API tests only); a force-close while a reply is in flight with the timing held; sign-in expiry on a device (live API fork 2 covers the 401 path).
+- A delayed acknowledgment with a basket edit, network loss plus cleared browser data then finding it on the phone (row 20), and a fresh browser profile (API and contract tests only).
 - Card, allergen, pickup or price differences against a claimed purchase on a device (API tests only).
 - B held past the 30-minute admission budget, `needs_attention`, and OPS **Admit now** / **Reject with reason** (API tests only).
 - The installed mobile build without `crypto.randomUUID` (row 23) and the lookup outage proxy (row 24).
 - Arabic on web and switching locales; iPhone.
-- Checklist rows 12 and 16 are recorded here; the checklist file itself was held by the active Q3-A07 repair.
+- Checklist rows 12, 16 and 22 are recorded in the device checklist by Q3-A07B.

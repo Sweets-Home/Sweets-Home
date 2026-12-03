@@ -9,7 +9,10 @@
  *   4. the same purchase ID with a different body is refused;
  *   5. two devices with independent IDs and storage send the same basket at once: one purchase, the other claimed,
  *      then an explicit "Send a new request" makes exactly one more;
- *   6. two tabs sharing storage send at once: one purchase.
+ *   6. two tabs sharing storage send at once: one purchase;
+ *   7. a busy maker: with Maker B's stock row locked, the request answers within the inline budget with A admitted
+ *      and B pending; another device sees it processing; the API is stopped while B waits and restarted (sandbox
+ *      clock carried over), the lock is released, and the backstop admits B exactly once.
  *
  *   node --import tsx docs/qa/a01-live-recovery.mts
  *
@@ -58,11 +61,11 @@ function seedFresh(): string {
   return name;
 }
 
-async function startApi(dbName: string): Promise<ChildProcess> {
+async function startApi(dbName: string, clockStart = START): Promise<ChildProcess> {
   const url = new URL(baseDb); url.pathname = `/${dbName}`;
   const child = spawn(process.execPath, ['--env-file=../../.env', '--import', 'tsx', 'src/main-api.ts'], {
     cwd: resolve(ROOT, 'apps/api'), stdio: ['ignore', 'ignore', 'pipe'],
-    env: { ...process.env, DATABASE_URL: url.toString(), SANDBOX_CLOCK_START: START, PORT: '3100' },
+    env: { ...process.env, DATABASE_URL: url.toString(), SANDBOX_CLOCK_START: clockStart, PORT: '3100' },
   });
   let stderr = '';
   child.stderr?.on('data', (chunk) => { stderr = (stderr + chunk).slice(-2_000); });
@@ -128,7 +131,7 @@ async function reviewAndPlace(d: Awaited<ReturnType<typeof device>>) {
 
 async function main() {
   const dbName = seedFresh();
-  const api = await startApi(dbName);
+  let api = await startApi(dbName);
   const url = new URL(baseDb); url.pathname = `/${dbName}`;
   const db = new pg.Pool({ connectionString: url.toString(), max: 3 });
   const count = async (sql: string, args: unknown[] = []) => (await db.query(sql, args)).rows[0].n as number;
@@ -249,6 +252,56 @@ async function main() {
       const ids = new Set([tab1.seen.clientIntentId, tab2.seen.clientIntentId].filter(Boolean));
       check('two tabs sharing storage make one purchase', after - before === 1 && ids.size === 1,
         `new orders ${after - before}; purchase IDs sent ${ids.size}; outcomes ${settled.map((s) => (s.status === 'fulfilled' ? (isOutcome(s.value) ? s.value.disposition : s.value.step) : (s.reason instanceof Error ? s.reason.message : String(s.reason)))).join(' / ')}`);
+    }
+
+    console.log('\n== 6. Busy maker, API stopped and restarted while it waits ==');
+    {
+      await founder.client.dev.advanceClock(31 * 60_000);
+      const topUp = await safeFetch(`${ORIGIN}/v1/listings/${L.ghorayeba}/stock`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${makerB.token}`, 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify({ quantity: 3, reason: 'A01 busy-maker case' }) });
+      console.log(`Ghorayeba stock top-up ${topUp.status}; available ${(await makerB.client.listing(L.ghorayeba)).available}`);
+      const topUpA = await safeFetch(`${ORIGIN}/v1/listings/${L.brownies}/stock`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${makerA.token}`, 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify({ quantity: 3, reason: 'A01 busy-maker case' }) });
+      console.log(`Brownie stock top-up ${topUpA.status}; available ${(await makerA.client.listing(L.brownies)).available}`);
+      const blocker = await db.connect();
+      await blocker.query('BEGIN');
+      await blocker.query('SELECT id FROM stock_items WHERE listing_id = $1 FOR UPDATE', [L.ghorayeba]);
+      let released = false;
+      const release = async () => { if (!released) { released = true; await blocker.query('ROLLBACK').catch(() => undefined); blocker.release(); } };
+      try {
+        const phone = await device(buyer1, memoryCheckoutStore());
+        await phone.select([L.brownies, L.brownies, L.ghorayeba]); // two trays + one box: not an earlier basket
+        const prompt = await phone.flow.prepareCheckout();
+        if (!('binding' in prompt)) throw new Error(`no review: ${prompt.step}`);
+        const t0 = Date.now();
+        const placed = await phone.flow.placeRequest(prompt);
+        const elapsed = Date.now() - t0;
+        const id = phone.seen.clientIntentId!;
+        const first = isOutcome(placed) ? placed.result : null;
+        check('a busy maker gets a processing answer within the inline budget',
+          !!first && elapsed <= 2_500 && first.status === 'processing' && first.pendingMakers.length >= 1,
+          `answered in ${elapsed} ms: status ${first?.status}, orders ${first?.orders.length}, pending makers ${first?.pendingMakers.length}`);
+        const other = await session('Buyer One (sandbox)');
+        const seen = await other.client.intent(id);
+        check('another device sees it processing with the pending maker', seen.status === 'processing' && seen.pendingMakers.length === 1, `status ${seen.status}, pending ${seen.pendingMakers.length}`);
+        const clockAtStop = (await founder.client.dev.clock()).now;
+        api.kill();
+        for (let i = 0; i < 40 && api.exitCode === null && api.signalCode === null; i++) await sleep(250);
+        const down = await safeFetch(`${ORIGIN}/health`).then(() => 'up', () => 'down');
+        api = await startApi(dbName, new Date(Date.parse(clockAtStop)).toISOString());
+        await release();
+        const founder2 = await session('Founder A (sandbox)');
+        let after = await other.client.intent(id);
+        for (let i = 0; i < 40 && after.pendingMakers.length; i++) {
+          if (i > 0) await founder2.client.dev.advanceClock(15_000); // small steps past the 30 s backoff, well inside the 15 min offer
+          await founder2.client.dev.drain();
+          await sleep(250);
+          after = await other.client.intent(id);
+        }
+        const orders = await ordersFor(id);
+        const perMaker = (await db.query('SELECT so.maker_id, count(*)::int AS n FROM seller_orders so JOIN checkout_sessions cs ON cs.id = so.session_id WHERE cs.client_intent_id = $1 GROUP BY so.maker_id', [id])).rows;
+        check('after the API restart and the lock release, the backstop admits the waiting maker exactly once',
+          down === 'down' && after.pendingMakers.length === 0 && orders === 2 && perMaker.every((r) => r.n === 1) && (await sessionsFor(id)) === 1,
+          `API was ${down} after stop; final status ${after.status}, pending ${after.pendingMakers.length}, orders ${orders} (${perMaker.map((r) => r.n).join('+')}), rejected ${JSON.stringify(after.rejected.map((r) => [r.makerId === '00000000-0000-4000-8000-000000000501' ? 'A' : 'B', r.code]))}, sessions ${await sessionsFor(id)}`);
+      } finally { await release(); }
     }
   } finally {
     await db.end();
