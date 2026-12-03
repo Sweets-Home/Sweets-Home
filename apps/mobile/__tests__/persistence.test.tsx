@@ -3,6 +3,7 @@ import {
   addToBasket, createApiClient, createCheckoutFlow, fixtureIntent, getOrCreateCart, replaceCartLines,
   type CheckoutRequest, type CheckoutOutcome,
 } from '@sah/contracts';
+import { basketContentsDigest, basketDigest } from '@sah/domain';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useEffect } from 'react';
 import { BasketProvider, useBasket } from '../src/basket';
@@ -48,6 +49,11 @@ it('restores an edited quantity and explicit repeat link through a fresh native 
   const api = client();
   const { listings: [listing] } = await api.discovery(PILOT_MARKET_ID);
   const earlierId = '00000000-0000-8000-8000-0000000000e9';
+  const seller = { makerId: listing.maker.id, lines: [{ listingId: listing.listingId, listingVersionId: listing.versionId, quantity: 2 }] };
+  const earlier = fixtureIntent({
+    clientIntentId: earlierId, marketId: PILOT_MARKET_ID, orders: [], rejected: [{ makerId: seller.makerId, code: 'offer_changed' }],
+    basketDigest: basketDigest([seller]), basketContentsDigest: basketContentsDigest([seller]),
+  });
 
   function EditCart() {
     const { add, cart, setQuantity, startNewRequest } = useBasket();
@@ -57,7 +63,7 @@ it('restores an edited quantity and explicit repeat link through a fresh native 
         <LocalizedText accessibilityRole="button" onPress={() => void setQuantity(listing.listingId, 2)}>
           {`Quantity ${cart?.lines[0]?.quantity ?? 0}`}
         </LocalizedText>
-        <LocalizedText accessibilityRole="button" onPress={() => void startNewRequest(earlierId)}>
+        <LocalizedText accessibilityRole="button" onPress={() => { if (cart) void startNewRequest(earlier, cart); }}>
           {cart?.repeatOf ?? 'Send a new request'}
         </LocalizedText>
       </>

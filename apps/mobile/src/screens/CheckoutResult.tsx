@@ -3,10 +3,10 @@ import {
   type CheckoutOutcome, type CheckoutResult as Receipt, type CheckoutStep,
 } from '@sah/contracts';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useApi } from '../api';
-import { useBasket } from '../basket';
+import { canRepeatReceipt, useBasket } from '../basket';
 import { Action, CheckoutReview } from '../components/CheckoutReview';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { ResultRows } from '../components/ResultRows';
@@ -26,8 +26,13 @@ function retryable(error: unknown) {
  * A changed offer for one maker can be accepted here as a revision on the original card (A07, R2).
  */
 export function CheckoutResult({ intent }: { intent: string }) {
+  const { scopeVersion } = useBasket();
+  return <CheckoutReceipt key={`${scopeVersion}:${intent}`} intent={intent} />;
+}
+
+function CheckoutReceipt({ intent }: { intent: string }) {
   const { client, market, mode } = useApi();
-  const { flow, cart, history, outcomes, remember, rememberReceipt, refresh, startNewRequest } = useBasket();
+  const { personId, marketId, flow, cart, history, outcomes, remember, rememberReceipt, refresh, startNewRequest } = useBasket();
   const { t } = useLocale();
   const copy = useCopy();
   const router = useRouter();
@@ -35,8 +40,14 @@ export function CheckoutResult({ intent }: { intent: string }) {
   const [error, setError] = useState<unknown>(null);
   const [step, setStep] = useState<CheckoutStep | null>(null);
   const [busy, setBusy] = useState(false);
-  const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const busyRef = useRef(false);
+  const mounted = useRef(false);
+  const readId = useRef(0);
+  // The keyed view is replaced when the buyer, client, market, backend or intent changes.
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; readId.current++; };
+  }, []);
 
   const tracked: CheckoutOutcome | undefined = Object.hasOwn(outcomes, intent) ? outcomes[intent] : undefined;
   const known = Object.hasOwn(history, intent) ? history[intent] : undefined;
@@ -46,16 +57,21 @@ export function CheckoutResult({ intent }: { intent: string }) {
   const makerNames = Object.fromEntries(names);
 
   const load = useCallback(async () => {
+    const id = ++readId.current;
     try {
+      if (!personId) throw new ApiError(401, 'unauthenticated');
       const receipt = await client.intent(intent);
-      if (!mounted.current) return;
+      if (!mounted.current || readId.current !== id) return;
+      if (receipt.clientIntentId !== intent || receipt.marketId !== marketId) {
+        throw new ApiError(409, 'checkout_identity_mismatch');
+      }
       setFetched(receipt);
       rememberReceipt(receipt);
       setError(null);
     } catch (problem) {
-      if (mounted.current) setError(problem);
+      if (mounted.current && readId.current === id) setError(problem);
     }
-  }, [client, intent, rememberReceipt]);
+  }, [client, intent, marketId, personId, rememberReceipt]);
 
   useEffect(() => { if (!known && !tracked) void load(); }, [known, tracked, load]);
 
@@ -65,9 +81,16 @@ export function CheckoutResult({ intent }: { intent: string }) {
     const timer = setTimeout(() => {
       void (async () => {
         try {
-          if (tracked && flow) remember(await flow.pollOutcome(tracked));
-          else rememberReceipt(await pollCheckoutReceipt(client, result));
-          if (mounted.current) setError(null);
+          if (tracked && flow) {
+            const outcome = await flow.pollOutcome(tracked);
+            if (!mounted.current) return;
+            remember(outcome);
+          } else {
+            const receipt = await pollCheckoutReceipt(client, result);
+            if (!mounted.current) return;
+            rememberReceipt(receipt);
+          }
+          setError(null);
         } catch (problem) {
           if (mounted.current) setError(problem);
         }
@@ -76,10 +99,23 @@ export function CheckoutResult({ intent }: { intent: string }) {
     return () => clearTimeout(timer);
   }, [result, tracked, flow, client, error, remember, rememberReceipt]);
 
-  async function run(task: () => Promise<CheckoutStep | CheckoutOutcome>) {
+  async function runAction(task: () => Promise<void>) {
+    if (!mounted.current || busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     try {
+      await task();
+    } catch (problem) {
+      if (mounted.current) setError(problem);
+    } finally {
+      busyRef.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  }
+
+  function run(task: () => Promise<CheckoutStep | CheckoutOutcome>) {
+    return runAction(async () => {
       const next = await task();
       if (!mounted.current) return;
       if (next.step === 'result') {
@@ -87,54 +123,55 @@ export function CheckoutResult({ intent }: { intent: string }) {
         setStep(null);
         if (!next.result.revises || next.disposition !== 'own') router.push(resultPath(next.result.clientIntentId));
       } else setStep(next);
-    } catch (problem) {
-      if (mounted.current) setError(problem);
-    } finally {
-      if (mounted.current) setBusy(false);
-    }
+    });
   }
 
   async function revise(makerId: string) {
     if (!flow || !cart || !result) return;
-    flow.setSelection(cart, result.paymentMethodRef);
-    await run(() => flow.prepareRevision(result, makerId));
+    await run(() => {
+      flow.setSelection(cart, result.paymentMethodRef);
+      return flow.prepareRevision(result, makerId);
+    });
   }
+
+  const prompt = step && 'binding' in step && flow?.currentPrompt() === step && cart
+    && step.binding.cartId === cart.cartId && step.binding.marketId === cart.marketId
+    && step.binding.cartVersion === cart.version && step.binding.generation === cart.generation ? step : null;
+  const hasKnownRevision = Object.values(history).some((receipt) => receipt.revises?.clientIntentId === intent);
+  const repeatReceipt = result && flow && market?.checkoutEnabled !== false && (!tracked || tracked.disposition === 'claimed')
+    && !hasKnownRevision && !prompt && step?.step !== 'recover' && canRepeatReceipt(cart, result) ? result : null;
+  const renderedRepeat = useRef<{ receipt: Receipt | null; cart: typeof cart }>({ receipt: null, cart: null });
+  useLayoutEffect(() => { renderedRepeat.current = { receipt: repeatReceipt, cart }; }, [repeatReceipt, cart]);
 
   /**
    * An earlier purchase of this basket placed nothing (every maker rejected it) and this device cannot send it
    * again itself (for example it was claimed elsewhere). The buyer may explicitly start a new request linked to
    * it (R4-A6 repeatOf); nothing is sent until the next review is accepted.
    */
-  async function newRequest() {
-    if (!result) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await startNewRequest(result.clientIntentId);
-      router.replace('/basket');
-    } catch (problem) {
-      if (mounted.current) { setError(problem); setBusy(false); }
-    }
+  function newRequest() {
+    if (!repeatReceipt || !cart) return;
+    return runAction(async () => {
+      await startNewRequest(repeatReceipt, cart, () => mounted.current
+        && renderedRepeat.current.receipt === repeatReceipt && renderedRepeat.current.cart === cart);
+      if (mounted.current) router.replace('/basket');
+    });
   }
 
-  async function finish() {
-    setBusy(true);
-    try {
-      if (tracked && flow && tracked.disposition === 'own' && await flow.acknowledge(tracked)) await refresh();
-      router.replace('/home');
-    } catch (problem) {
-      if (mounted.current) { setError(problem); setBusy(false); }
-    }
+  function finish() {
+    return runAction(async () => {
+      if (tracked && flow && tracked.disposition === 'own' && await flow.acknowledge(tracked) && mounted.current) await refresh();
+      if (mounted.current) router.replace('/home');
+    });
   }
 
-  const prompt = step && 'binding' in step && flow?.currentPrompt() === step && cart
-    && step.binding.cartId === cart.cartId && step.binding.cartVersion === cart.version && step.binding.generation === cart.generation ? step : null;
+  const staleCart = error instanceof ApiError && error.code === 'cart_changed';
   const card = sandboxCards.find((entry) => entry.ref === result?.paymentMethodRef);
 
   return (
     <ScrollView style={screenStyles.canvas} contentContainerStyle={screenStyles.page}>
       <LocalizedText accessibilityRole="header" style={screenStyles.heading}>{t('result.title')}</LocalizedText>
-      <ErrorBanner error={error} />
+      <ErrorBanner error={staleCart ? null : error} />
+      {staleCart && <LocalizedText accessibilityRole="alert" style={styles.notice}>{copy('cartChanged')}</LocalizedText>}
       {!result && !error && <LocalizedText style={screenStyles.body}>{copy('loading')}</LocalizedText>}
       {!result && error != null && <Action label={copy('refresh')} onPress={() => void load()} />}
       {result && (
@@ -152,8 +189,7 @@ export function CheckoutResult({ intent }: { intent: string }) {
           />
           <View style={styles.actions}>
             <Action label={copy('finish')} busy={busy} onPress={() => void finish()} primary />
-            {tracked?.disposition !== 'own' && result.status === 'complete' && !result.orders.length && result.rejected.length > 0
-              && !result.revises && !!cart?.lines.length && (
+            {repeatReceipt && (
               <Action label={t('duplicate.send_new')} busy={busy} onPress={() => void newRequest()} />
             )}
             {tracked?.disposition === 'own' && result.status === 'complete' && !result.orders.length && result.rejected.length > 0 && (
