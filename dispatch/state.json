@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T11:56:03.078Z",
+  "updatedAt": "2026-12-03T11:56:13.248Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -226,6 +226,25 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T11:46:40.061Z",
       "evidence": "RecordKareemactualindependentcurrent9f6 API14/W6realbrowser3/targeted97and99proofrawlogs, plusaccepted102PG16.4CI6169031663/47096944175/47096966261 ACTUAL14/57andfulldefaultCI expectedmerge44216a7f58bc8fbfe81a773ccdf01f521c2c1ee3/tree50a842. 4exactdocsONLY; prependdatedcurrentevidence/historycontextretainalloriginalA01/A07textbyteforbyte; newreportallowlistedobservations+manifestprovenance, no formalA01/A07Pass/device/provider/physical/bilingualclaims. DoNOTcopysecret/ownerToken/sessiontoken/pickupcodes/rawlogs wholesale. No app/root/otherQA/board paths or localruntimeactions/externalwrites/nestedagents. StandingfinitesyntheticQA scope, independentdocumentQA/actualhead/baseCIrequired. Fourunknown+coordinator+source6of7; reviewcapacityavailable. Deterministicbranchpositivelycreatedlatest44216a7f; markbeforeoneinvocation. Actualsingleinvocationreturned/root/noor_cto19_live_record supportedsol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO. RecordsKareemindependentobservationsnotselftestcertification."
+    },
+    {
+      "id": "lina-cto19-webremainder-a6c7eb48",
+      "ownerToken": "lina-cto19-webremainder-a6c7eb48",
+      "ticketId": "QA-Q3-WEB-REMAINDER",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent real sandbox web A01 processing-history and A07 stale-preview/distinct-card consent remainder evidence",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T11:56:13.248Z",
+      "evidence": "ConcreteReadyfromindependentKareemcurrent442Q1A01step1/A07step3 gapreviewafter14API/W6/97+99realbrowser proofs. ScratchruntimeONLYno repo paths/edits/externalwrites/nestedagents/keys/provider/device/production. ExistingPG16.16readonlybundle+freshuniqueownedcluster/newport KEEP1/no drop/sweep/adopt, ownprocesscleanup PID/pathmarker. ActualFastify/canonicalcreateSandbox/worker/Next/Chromium; no mockedAPIacceptance. SupportedFakePaymentProvider uniquePaymentMethodRefs:true solelyownedfakefixture fordistinctserverissuedcards; unchangedproductionfactory/interfaces. Genuinepreviewresponsepause/transportfaults allowed unchangedbody/no fabricatedpayload; ownedstockrowbarrier+pg_blocking_pids processinghistory/foreign404/0duplicatePOST, thenrelease/drain. A01/A07casepassnotimplied/headlessnotphysical. Fourunknown+parent+Noor4docevidencewriter+thisruntimeQA7."
     }
   ],
   "releases": [
