@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { ApiError, fixtureMoneyTrail, type ApiClient, type Market, type Me } from '@sah/contracts';
+import { ApiError, createApiClient, fixtureMoneyTrail, type ApiClient, type Market, type Me } from '@sah/contracts';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../lib/locale';
+import { canOpenOps } from '../lib/staff-access';
 import { OpsConsole } from './OpsConsole';
 
 const api = vi.hoisted(() => ({ value: {} }));
@@ -24,7 +25,7 @@ const review = {
 const consolePage = (locale: 'en' | 'ar' = 'en') => <LocaleProvider locale={locale}><OpsConsole /></LocaleProvider>;
 const refreshMarket = vi.fn(async () => {});
 const open = (ops: Partial<ApiClient['ops']> = {}) => {
-  Object.assign(api.value, { person, market, restoring: false, refreshMarket, client: { ops: {
+  Object.assign(api.value, { person, market, mode: 'fixture', restoring: false, refreshMarket, client: { ops: {
     paymentReview: async () => review, ...ops,
   } } });
   return render(consolePage());
@@ -46,7 +47,7 @@ const attention = {
 const scopedStaff: Me = { ...person, grants: [{ role: 'OPS', marketId: market.id, expiresAt: null }] };
 
 function openAttention(ops: Record<string, unknown>, staff: Me = scopedStaff) {
-  Object.assign(api.value, { person: staff, market, restoring: false, refreshMarket, client: { ops } });
+  Object.assign(api.value, { person: staff, market, mode: 'fixture', restoring: false, refreshMarket, client: { ops } });
   return render(consolePage());
 }
 
@@ -346,6 +347,234 @@ it('shows explicit zero amounts and leaves unknown or foreign provider currency 
   const payable = within(within(trail).getByRole('heading', { name: 'Maker payable' }).closest('section')!);
   expect(payable.getByText(/\$0\.00/)).toBeTruthy();
   expect(payable.queryByText('Data unavailable')).toBeNull();
+});
+
+const liveMarket = { ...market, id: '00000000-0000-4000-8000-000000000201' };
+const otherMarket = { ...market, id: '00000000-0000-4000-8000-000000000202' };
+const liveOrder = '00000000-0000-4000-8000-000000000203';
+const liveAttention = { ...attention, marketId: liveMarket.id };
+const emptyReview = {
+  unresolvedPayments: [], refundsNeedingAttention: [], deadJobs: [], handoffReviews: [], pendingApprovals: [],
+  reconciliationExceptions: [], checkoutAttention: [],
+};
+const liveReview = {
+  ...review,
+  deadJobs: [{ ...review.deadJobs[0], marketId: liveMarket.id }],
+  reconciliationExceptions: [{ ...review.reconciliationExceptions[0], marketId: liveMarket.id }],
+};
+const inboxPath = (marketId: string, finance: boolean) =>
+  `/v1/ops/payment-review?marketId=${marketId}${finance ? '&view=finance' : ''}`;
+const origin = 'http://127.0.0.1:4310';
+const staffIn = (...roles: string[]): Me => ({
+  ...person, grants: roles.map((role) => ({ role, marketId: liveMarket.id, expiresAt: null })),
+});
+const liveClient = (fetchImpl: typeof fetch) => createApiClient({
+  baseUrl: origin, getToken: () => 'synthetic-staff-token', fetchImpl,
+});
+function openLive(staff: Me, client: ApiClient) {
+  Object.assign(api.value, { person: staff, market: liveMarket, mode: 'real', restoring: false, refreshMarket, client });
+  return render(consolePage());
+}
+const inboxCount = (label: string) =>
+  within(screen.getByRole('region', { name: 'Payment review' })).getByText(label).nextElementSibling?.textContent;
+const reconcileRun = {
+  runId: 'live-synthetic-run', marketId: liveMarket.id, localDate: '2026-03-08', timeZone: liveMarket.timezone,
+  rangeFrom: '2026-03-08T05:00:00.000Z', rangeTo: '2026-03-09T04:00:00.000Z', imported: false, matched: 2,
+  openExceptions: [{ id: 'live-scoped-exception', kind: 'missing_provider', marketId: liveMarket.id }],
+};
+function runLiveReconciliation() {
+  fireEvent.change(screen.getByLabelText('Business day (market time)'), { target: { value: reconcileRun.localDate } });
+  fireEvent.click(screen.getByRole('button', { name: 'Run reconciliation' }));
+}
+
+it.each([
+  ['OWN', true, true, false, true], ['FIN', true, false, true, true], ['LEAD', true, false, false, false],
+  ['OPS', false, true, false, true], ['SUP', null, false, false, false], ['COMP', null, false, false, false],
+] as const)('opens only the authorized real panels for %s', async (role, finance, marketControls, reconciliation, moneyTrail) => {
+  const fetchImpl = vi.fn<typeof fetch>(async () => Response.json({
+    ...liveReview, reconciliationExceptions: role === 'FIN' ? liveReview.reconciliationExceptions : [],
+    checkoutAttention: [liveAttention],
+  }));
+  const staff = staffIn(role);
+  expect(canOpenOps(staff, liveMarket.id, true)).toBe(true);
+  openLive(staff, liveClient(fetchImpl));
+  expect(screen.getByRole('region', { name: 'Order lookup' })).toBeTruthy();
+  expect(Boolean(screen.queryByRole('button', { name: 'Money trail' }))).toBe(moneyTrail);
+  expect(Boolean(screen.queryByRole('button', { name: 'Pause new orders' }))).toBe(marketControls);
+  expect(Boolean(screen.queryByRole('button', { name: 'Run reconciliation' }))).toBe(reconciliation);
+  if (finance === null) {
+    expect(screen.queryByRole('region', { name: 'Payment review' })).toBeNull();
+    expect(fetchImpl).not.toHaveBeenCalled();
+  } else {
+    await screen.findByText('Unresolved payments');
+    expect(inboxCount('Unresolved payments')).toBe('1');
+    expect(fetchImpl).toHaveBeenCalledExactlyOnceWith(`${origin}${inboxPath(liveMarket.id, finance)}`, expect.objectContaining({ method: 'GET' }));
+  }
+  expect(Boolean(screen.queryByRole('button', { name: 'Admit now' }))).toBe(role === 'OPS');
+  expect(Boolean(screen.queryByRole('button', { name: 'Reject with reason' }))).toBe(role === 'OPS');
+});
+
+it('uses Finance view for dual-role staff and clears the checkout controls after the scoped OPS grant is removed', async () => {
+  const fetchImpl = vi.fn<typeof fetch>(async () => Response.json({ ...liveReview, checkoutAttention: [liveAttention] }));
+  const page = openLive(staffIn('FIN', 'OPS'), liveClient(fetchImpl));
+  expect(await screen.findByRole('button', { name: 'Admit now' })).toBeTruthy();
+  Object.assign(api.value, { person: staffIn('FIN') });
+  page.rerender(consolePage());
+  expect(screen.queryByRole('button', { name: 'Admit now' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Reject with reason' })).toBeNull();
+  await screen.findByText('Unresolved payments');
+  expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual(Array(2).fill(`${origin}${inboxPath(liveMarket.id, true)}`));
+});
+
+it.each([401, 403])('hides real inbox counts after a %s and makes no default or fixture fallback', async (status) => {
+  const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(liveReview))
+    .mockResolvedValueOnce(Response.json({ error: { code: status === 401 ? 'unauthenticated' : 'missing_grant' } }, { status }));
+  openLive(staffIn('FIN'), liveClient(fetchImpl));
+  await screen.findByText('Reconciliation exceptions');
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Unresolved payments')).toBeNull();
+  expect(screen.queryByText('Reconciliation exceptions')).toBeNull();
+  expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual(Array(2).fill(`${origin}${inboxPath(liveMarket.id, true)}`));
+});
+
+it.each(['role', 'person', 'market', 'grant', 'client'] as const)(
+  'fences outstanding real inbox and money evidence after the %s changes', async (change) => {
+    const oldInbox = deferred<Response>();
+    const oldTrail = deferred<Response>();
+    const globalStaff: Me = { ...staffIn('FIN'), grants: [{ role: 'FIN', marketId: null, expiresAt: null }] };
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(emptyReview))
+      .mockImplementationOnce(() => oldTrail.result).mockImplementationOnce(() => oldInbox.result)
+      .mockImplementation(async () => Response.json(emptyReview));
+    const client = liveClient(fetchImpl);
+    const page = openLive(globalStaff, client);
+    await screen.findByText('Unresolved payments');
+    order(liveOrder);
+    fireEvent.click(screen.getByRole('button', { name: 'Money trail' }));
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await act(async () => {});
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+      `${origin}${inboxPath(liveMarket.id, true)}`, `${origin}/v1/ops/orders/${liveOrder}/money-trail`,
+      `${origin}${inboxPath(liveMarket.id, true)}`,
+    ]);
+
+    const nextFetch = vi.fn<typeof fetch>(async () => Response.json(emptyReview));
+    if (change === 'role') Object.assign(api.value, { person: staffIn('OPS') });
+    if (change === 'person') Object.assign(api.value, { person: { ...globalStaff, personId: 'other-finance' } });
+    if (change === 'market') Object.assign(api.value, { market: otherMarket });
+    if (change === 'grant') Object.assign(api.value, { person: {
+      ...globalStaff, grants: [{ role: 'FIN', marketId: null, expiresAt: '2099-01-01T00:00:00.000Z' }],
+    } });
+    if (change === 'client') Object.assign(api.value, { client: liveClient(nextFetch) });
+    page.rerender(consolePage());
+    expect((screen.getByLabelText('Order ID') as HTMLInputElement).value).toBe('');
+    await screen.findByText('Unresolved payments');
+    const currentUrl = `${origin}${inboxPath(change === 'market' ? otherMarket.id : liveMarket.id, change !== 'role')}`;
+    if (change === 'client') {
+      expect(nextFetch).toHaveBeenCalledExactlyOnceWith(currentUrl, expect.objectContaining({ method: 'GET' }));
+      expect(fetchImpl).toHaveBeenCalledTimes(3);
+    } else {
+      expect(fetchImpl).toHaveBeenCalledTimes(4);
+      expect(fetchImpl.mock.calls[3][0]).toBe(currentUrl);
+    }
+    await act(async () => {
+      oldInbox.finish(Response.json(liveReview));
+      oldTrail.finish(Response.json({ ...fixtureMoneyTrail(), orderId: liveOrder, marketId: liveMarket.id }));
+    });
+    expect(inboxCount('Unresolved payments')).toBe('0');
+    expect(inboxCount('Reconciliation exceptions')).toBe('0');
+    expect(screen.queryByText('journal_fixture_charge')).toBeNull();
+  },
+);
+
+it('does not request a real inbox for any expired or out-of-market staff grants', () => {
+  const fetchImpl = vi.fn<typeof fetch>();
+  openLive({ ...person, grants: [
+    { role: 'FIN', marketId: liveMarket.id, expiresAt: '2020-01-01T00:00:00.000Z' },
+    { role: 'LEAD', marketId: otherMarket.id, expiresAt: null },
+  ] }, liveClient(fetchImpl));
+  expect(screen.getByRole('alert').textContent).toContain('Your role does not allow this action here.');
+  expect(screen.queryByRole('region', { name: 'Order lookup' })).toBeNull();
+  expect(fetchImpl).not.toHaveBeenCalled();
+});
+
+it.each([false, true])('runs real reconciliation for the selected Finance market and permits import only with a platform grant (%s)', async (platform) => {
+  const unattributed = { id: 'live-unattributed-exception', kind: 'unmatched_provider', marketId: null };
+  const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(emptyReview))
+    .mockResolvedValueOnce(Response.json(platform ? {
+      ...reconcileRun, imported: true, openExceptions: [...reconcileRun.openExceptions, unattributed],
+    } : reconcileRun))
+    .mockResolvedValueOnce(Response.json({ ...reconcileRun, runId: 'wrong-import', imported: true }))
+    .mockResolvedValueOnce(Response.json({ ...reconcileRun, runId: 'unattributed', openExceptions: [unattributed] }));
+  const staff: Me = platform ? { ...person, grants: [{ role: 'FIN', marketId: null, expiresAt: null }] } : staffIn('FIN');
+  openLive(staff, liveClient(fetchImpl));
+  await screen.findByText('Unresolved payments');
+  runLiveReconciliation();
+  expect(await screen.findByText(reconcileRun.runId)).toBeTruthy();
+  expect(screen.getByText('23 hours')).toBeTruthy();
+  expect(screen.getByText(reconcileRun.rangeFrom)).toBeTruthy();
+  expect(screen.getByText(reconcileRun.rangeTo)).toBeTruthy();
+  expect(within(screen.getByRole('region', { name: 'Reconciliation' })).getByText('Open exceptions').nextElementSibling?.textContent)
+    .toBe(platform ? '2' : '1');
+  expect(fetchImpl.mock.calls[1]).toEqual([`${origin}/v1/ops/reconciliation/runs`, expect.objectContaining({
+    method: 'POST', body: JSON.stringify({ marketId: liveMarket.id, localDate: reconcileRun.localDate }),
+  })]);
+  if (platform) return;
+  runLiveReconciliation();
+  await screen.findByRole('alert');
+  expect(screen.queryByText('wrong-import')).toBeNull();
+  expect(screen.queryByText(reconcileRun.runId)).toBeNull();
+  runLiveReconciliation();
+  await screen.findByRole('alert');
+  expect(screen.queryByText('unattributed')).toBeNull();
+});
+
+it('shows scoped real timeline and money evidence, then drops cached evidence on a fresh denial', async () => {
+  const trail = { ...fixtureMoneyTrail(), orderId: liveOrder, marketId: liveMarket.id };
+  const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(emptyReview))
+    .mockResolvedValueOnce(Response.json({ orderId: liveOrder, marketId: liveMarket.id, status: 'canceled', paymentStatus: 'succeeded',
+      entries: [{ source: 'journal', type: 'synthetic.capture', at: '2026-12-07T15:30:00.000Z' }],
+    })).mockResolvedValueOnce(Response.json(trail))
+    .mockResolvedValueOnce(Response.json({ error: { code: 'missing_grant' } }, { status: 403 }));
+  openLive(staffIn('FIN'), liveClient(fetchImpl));
+  await screen.findByText('Unresolved payments');
+  order(liveOrder);
+  fireEvent.click(screen.getByRole('button', { name: 'Look up timeline' }));
+  expect(await screen.findByText('synthetic.capture')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Money trail' }));
+  expect(await screen.findByText('journal_fixture_charge')).toBeTruthy();
+  expect(within(screen.getByRole('heading', { name: 'Charges' }).closest('section')!).getByText('pi_fixture_charge')).toBeTruthy();
+  expect(within(screen.getByRole('heading', { name: 'Refunds' }).closest('section')!).getByText('re_fixture_refund')).toBeTruthy();
+  expect(screen.getByText('txn_fixture_charge')).toBeTruthy();
+  expect(screen.getByText(/\$16\.80/)).toBeTruthy();
+  expect(screen.getByText('processor_cost')).toBeTruthy();
+  expect(screen.queryByText('synthetic.capture')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Money trail' }));
+  await within(screen.getByRole('region', { name: 'Order lookup' })).findByRole('alert');
+  expect(screen.queryByText('journal_fixture_charge')).toBeNull();
+  expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+    `${origin}${inboxPath(liveMarket.id, true)}`, `${origin}/v1/ops/orders/${liveOrder}/timeline`,
+    `${origin}/v1/ops/orders/${liveOrder}/money-trail`, `${origin}/v1/ops/orders/${liveOrder}/money-trail`,
+  ]);
+});
+
+it('rejects real Finance inbox replies with explicit cross-market or unattributed exception evidence', async () => {
+  const fetched = (marketId: string | null) => Response.json({
+    ...liveReview, reconciliationExceptions: [{ ...liveReview.reconciliationExceptions[0], marketId }],
+  });
+  const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(liveReview))
+    .mockResolvedValueOnce(fetched(otherMarket.id)).mockResolvedValueOnce(fetched(null));
+  openLive(staffIn('FIN'), liveClient(fetchImpl));
+  await screen.findByText('Reconciliation exceptions');
+  expect(inboxCount('Reconciliation exceptions')).toBe('1');
+  for (let refresh = 0; refresh < 2; refresh++) {
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await act(async () => {});
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.queryByText('Reconciliation exceptions')).toBeNull();
+  }
+  expect(fetchImpl).toHaveBeenCalledTimes(3);
 });
 
 it.each([

@@ -230,10 +230,27 @@ describe('fixture API journeys', () => {
     expect(await globalFinance.ops.reconcile('m1', '2026-11-01')).toMatchObject({
       imported: false, rangeFrom: '2026-11-01T04:00:00.000Z', rangeTo: '2026-11-02T05:00:00.000Z',
     });
-    const financeInbox = await globalFinance.ops.paymentReview('m1');
-    const scopedInbox = await localFinance.ops.paymentReview('m1');
+    const financeInbox = await globalFinance.ops.paymentReview('m1', { view: 'finance' });
+    const scopedInbox = await localFinance.ops.paymentReview('m1', { view: 'finance' });
     expect(financeInbox.deadJobs.length).toBeGreaterThan(scopedInbox.deadJobs.length);
     expect(financeInbox.reconciliationExceptions.length).toBeGreaterThan(scopedInbox.reconciliationExceptions.length);
     expect((await ops.ops.paymentReview('m1')).reconciliationExceptions).toEqual([]);
+  });
+
+  it('denies each ungranted inbox selector without returning payment or reconciliation evidence', async () => {
+    const { signIn } = setup();
+    const ops = await signIn('staff-ops');
+    const localFinance = await signIn('staff-market-finance');
+    const globalFinance = await signIn('staff-finance');
+    const owner = await signIn('staff-owner');
+    const denial = { status: 403, code: 'missing_grant', details: { code: 'missing_grant' } };
+    for (const staff of [localFinance, globalFinance, owner]) {
+      await expect(staff.ops.paymentReview('m1')).rejects.toMatchObject(denial);
+    }
+    await expect(ops.ops.paymentReview('m1', { view: 'finance' })).rejects.toMatchObject(denial);
+    await expect(localFinance.ops.paymentReview('m2', { view: 'finance' })).rejects.toMatchObject(denial);
+    expect(await owner.ops.paymentReview('m1', { view: 'finance' })).toMatchObject({
+      deadJobs: [{ id: 'job-md-review' }, { id: 'job-platform-review' }], reconciliationExceptions: [],
+    });
   });
 });

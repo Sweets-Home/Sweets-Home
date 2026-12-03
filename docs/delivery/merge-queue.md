@@ -1,17 +1,15 @@
 # Merge queue
 
-## CTO15 current queue after REC2
+## CTO15 completed source checkpoint after REC2
 
-Current main e19192dede84030cc3222011f26f96ae43f41d8d; REC2 proposal75 and accepted API contract72 are integrated. Do not re-merge them. Four uncertain executions remain counted; exact shared state is authority.
+Recorded application frontier is 6aecf52ed75ad1ca25d0454c96f4beef0a196d19, accepted treefb208052c6a75dcb2426c928f68c625290d4e5f4. REC2 proposal75, API contract72, W6 browser71, mobile persistence74, staff Finance82, corrected web recovery84, mobile repeat integrity86, production probes85, supporting A09 report87 and strict identity/evidence88 are integrated after their independent exact-pair reviews, required CI and accepted-tree verification. Do not re-merge them. Four uncertain executions remain counted; exact shared state controls liveness and exclusive paths.
 
-1. Integrate this coordinator checkpoint/delegation after separate exact-head/current-base QA and required checks.
-2. After the matching published CX1/CL1 delegation receives independent technical acceptance, admit one qualified M2-PERSIST normal epoch2 owner for PR74's bounded current-main compatibility repair. Preserve partner77 behavior; separate reviewer after source submission, then exact expected-head merge.
-3. PR71's exact e191 pair passed independent technical review6161916264, all996 workspace tests and three real browser journeys; refresh that verdict if head/base advances. Do not merge its checklist while partner Q3-A10 reserves docs/qa/. Positive owner handoff/scope reconciliation is required; remote404 is not release.
-4. Continue the approved staff-console live Finance/timeline/reconciliation interface work and web repeat fallback under existing contracts. Existing claim policy changes need their own concrete decision; no speculative server rewrite.
-5. Founder Stripe proof/full adapter and W7/M4, remaining physical accessibility/Arabic evidence and formal integrated A01–A12 remain explicit gates.
+1. Final coordinator PR79 is documentation only. Publish its frozen nine postimages over the complete current main tree, preserving every accepted source and partner file; obtain fresh independent exact-head/current-main acceptance and required hosted checks. Earlier pair-only delegation acceptance6162118068 is not whole-PR acceptance. Merge only that accepted revision with an expected head and verify its tree.
+2. On observed reviewer clean surrender, close only that reviewer. Positively surrender the sole CTO15 coordinator as the final administrative mutation before ending. Preserve all four unknown holds and the independent partner Q3-A10C reservation. Future work needs a fresh normal admission; this is not a permanently running dispatcher.
+3. Whole W8 source is accepted by both-client seven-row matrix7366360588 and review6163109385. Strict opt-in A09 Part1 fixture/evidence88 closes the raw-reference prerequisite; the historical default-mode support87 keeps its original limitation. Only QA can pass a formal A-case. Partner-held QA namespaces were untouched.
+4. Authentic founder Stripe proof precedes the full F5 adapter and W7/M4. Remaining physical accessibility, named bilingual approval and final Q3 rehearsals retain their evidence gates. No broader policy rewrite or product expansion is included.
 
-REC2 is not generic recovery permission. Unknown holds, paid fallback/keys/production/automatic sweep restrictions and all exact owner/head/base/QA/check gates remain. Historical queue entries below are frozen.
-
+The current runtime total limit is seven including every participant; shared field8 is the founder ceiling. The prior transient external eighth admission was resolved only by a positively submitted source closeout. No unknown or partner execution was reclaimed. REC2 changed task authority, not process liveness or access. Keys, live payments, production activation, automatic sweeping and purchases remain outside this scope. Historical queue entries below are frozen.
 
 ## CTO14 current frontier — 1 December 2026
 

@@ -1,24 +1,31 @@
 # Delivery board
 
-## CTO15 current checkpoint — REC2 complete
+## CTO15 current checkpoint — REC2 and W8 source complete
 
-Actual current main is e19192dede84030cc3222011f26f96ae43f41d8d. Founder-approved REC2 proposal75 integratedd272; authority-only winningfencedd07 passed separate Phase2C acceptance and operationalclosee9b32 before normal new coordinator admission. [Execution record](../runbooks/REC2-execution.md) distinguishes authority revocation from execution termination. Exact shared state determines current liveness; all four uncertain execution holds stay counted under effectivecap7. Old WIP coordination text is preserved, not automatically merged.
+Recorded implementation frontier is `6aecf52ed75ad1ca25d0454c96f4beef0a196d19`, accepted tree `fb208052c6a75dcb2426c928f68c625290d4e5f4`. The exact shared state determines current liveness; this is a frozen integration checkpoint. Founder-approved REC2 proposal75 integrated d272; winning authority fence dd07 received separate Phase2C acceptance and operational close e9b32 before a distinct normal CTO15 admission. [Execution record](../runbooks/REC2-execution.md) distinguishes authority revocation from execution termination. All four uncertain execution holds remain counted under the lower total seven. Old14's a6839adc branch and historical source are preserved.
 
-| Current work | Repository evidence | Remaining limit |
+| Delivered work | Accepted repository evidence | Practical limit |
 | --- | --- | --- |
-| F7, L6 and payment-copy source | PR62/5e134cab, PR65/412b0198, PR64/84a5975f integrated | No blanket product/provider acceptance |
-| Android shell and RTL source | PR66/2d0b3b36, PR67/ef942df6 | Reported device limits and iOS/VoiceOver remain; no fabricated re-check |
-| Mobile customer/maker/API and named tests | PR68/ea32ad24, PR69/d03bd6d6, PR70/04909827, PR73/ac3f46ad | Source integration does not replace each device/A-case gate |
-| Partner rehearsal/fixes/timing evidence | PR76/1fa58819, PR77/1099a744, PR78/dd1e4926 | Preserve quantity/repeat behavior; A09 explicitly remains not passed |
-| Remaining API contract gates | PR72/e19192de, separate QA6161851112 and actual tree7532c0fa | All15 real contract tests execute; formal A-cases separate |
-| W6 browser/checklist source | PR71head45f4f3dd, current-e191 technical ACCEPT6161916264 | docs/qa/ remains reserved by Q3-A10; requires positive handoff before merge |
-| Mobile persistence | PR74heada36ac06e, prepared source | Conflicts with partner PR77; newly admitted compatibility repair and exact QA needed |
-| Stripe | Founder handles it | F5 proof/full adapter and W7/M4 remain incomplete |
+| F7, L6 and payment-copy source | PR62/5e134cab, PR65/412b0198, PR64/84a5975f | No blanket product/provider acceptance |
+| Android shell, RTL and mobile journeys | PR66/2d0b3b36, PR67/ef942df6, PR68/ea32ad24, PR69/d03bd6d6, PR70/04909827, PR73/ac3f46ad | Preserve reported Android, iOS and screen-reader limits |
+| Partner rehearsal and repairs | PR76/1fa58819, PR77/1099a744, PR78/dd1e4926, PR80/a0d04d07, PR81/b0e8705b, PR83/0ebf4772 | Rehearsal evidence is partial; formal A09/A10 remain unpassed |
+| API contract gates | PR72/e19192de; independent6161851112; predicted tree7532c0fa verified | All15 real contract tests execute, zero TODO; formal cases separate |
+| Browser journeys and checklist | PR71/3bc69296; independent6161916264; predicted treefbbbb807 verified | Three genuine API/PostgreSQL journeys and audited accessibility screens; no physical-device acceptance |
+| Native persistence | PR74/d371abd4; independent6162163048; predicted treecfaebb026 verified | Preserves partner quantity/repeat/callbacks; actual force-close/reopen remains manual |
+| Real staff Finance console | PR82/bf8ae5bf; Finance6162578275; predicted tree93cd52ac verified | Existing named-founder Task8 scope7364787943 and risk label retained; synthetic/test only |
+| Web checkout recovery | PR84/993600c0; independent6162851295; predicted treeb644b5cb verified | Pending/current-cart/repeat write is atomic; existing server claim policy unchanged |
+| Mobile receipt integrity | PR86/b6420af2; independent6163013164; predicted treeb3fa7764 verified | Five reproduced failures fixed,116 mobile tests; already-dispatched native writes can finish for their original authorized buyer, with no stale navigation |
+| Three R3 probes and W8 source matrix | PR85/22206989; independent6163109385 and source matrix7366360588; predicted tree01d5083b verified |16 plan scenarios,13 historical bodies preserved, real two-tab/no-Web-Locks IndexedDB proof; all seven R3/R4 source rows independently accepted for both clients |
+| A09 default-fixture supplementary evidence | PR87/8a5fd05b, independent6163336343; all300 outcomes/160 pressure samples and three accounting records independently reproduced | One default raw fake-card label across100 scoped identities remains a strict fixture limit; no formal Part1/A09 pass |
+| Strict A09 setup identities | PR88/6aecf52e; independent6163567772; predicted treefb208052 verified | Genuine opt-in provider mode preserves the default fake contract. Three actual100-buyer trials assert100 raw references before claims and300 globally distinct references, one capture2120/payable1680 per trial, and zero loser money effects; this closes the automated Part1 fixture/evidence prerequisite, not formal A09 |
 
-Principal source integration is28/34 tickets counted once (82.4% by ticket count), not effort-weighted progress or launch readiness. Q3 has partial rehearsal evidence; W8 and financial/device/Arabic acceptance remain separate. Four legacy holds are not idle reusable capacity. Current coordinator is a distinct normal admitted owner; no token is adopted because a session label matches.
+Principal source integration is **30/34 (88.2% by ticket count)**, not effort-weighted progress or launch readiness. Count L0–L6 excluding continuous L4, O1–O6, F0–F7, W1–W8, M1–M4, Q1 and Q3 once; amendments and administration are not counted again. Remaining principal tasks are F5, W7, M4 and Q3. Authentic founder Stripe test proof precedes the full F5 adapter and W7/M4 clients. Q3 retains the remaining integrated evidence, physical devices/screen readers, named bilingual approval and day30 rehearsal; A01–A12 stay unverified until QA records the complete case evidence.
 
-The earlier CTO14 checkpoints below are historical. Their old source/liveness statements do not supersede current GitHub and shared admission evidence.
+All source/reviewer handoffs above closed only on observed submissions or explicit surrenders. A transient partner admission reached eight counted rows while the lower limit was seven; Atlas paused new dispatch and closed only Noor's positively submitted source, restoring seven. No unknown or partner execution was deleted. `maxActiveEngineering: 8` is the founder ceiling; the coordinator enforces the lower observed runtime limit. The matching one-task root-lock delegation is complete and grants no ongoing writer or future token reuse.
 
+Optional office synchronization was rejected by automatic approval review because it would disclose internal repository/session details to that connector; it was not retried or worked around. GitHub and the exact shared state are authoritative. This coordinator must positively surrender before ending. Real payments, production activation, automatic sweeping, keys and purchases remain off/out of scope.
+
+Earlier CTO checkpoints below are historical and do not supersede this implementation checkpoint or live shared admission.
 
 ## CTO14 accepted delivery checkpoint — 1 December 2026
 
@@ -239,10 +246,10 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | W2 EN/AR catalogs, formatting, bidi | P02 T2 | L0 | Integrated PR #16 after 30 tests, independent exact currency/date/bidi probes and required CI; Arabic remains draft | Integrated |
 | W3 Presenter, countdown, basket, checkout flow | P02 T3 | W1, W2 | PR #20 integrated after independent exact-head/base QA, 136 contract tests, real two-tab IndexedDB recovery/consent proofs and required CI; live API/device/product acceptance pending | Integrated |
 | W4 Web customer and maker pages | P02 T7 | W3 (fixtures), later L3 for the real API | Fixture slice integrated PR #24 at `d5f8e260` after separate exact-head/base QA `6113023043`, 258 tests, 20 independent probes and both CI runs. Live server journeys and acceptance remain pending | Integrated |
-| W5 Staff console | P02 T8 + R2-14g (client) | W4, F6 for the live data | Observed merge PR #25 at `b6ddc4ae`; separate current integrated fixture Finance validation passed there (277 tests/six probes/real CI/Chromium/production guards), comment `7281454703`. Historical merge was outside the pre-merge gate; F6/F7 live data and A08/A12 remain pending | Integrated |
-| W6 Browser E2E, accessibility, demo runbook | P02 T9 | W4, O5, F3, F6, L6 | PR71 prepared/technical QA refresh; Q3-A10 docs/qa namespace handoff required before integration | In review |
+| W5 Staff console | P02 T8 + R2-14g (client) | W4, F6/F7 | Historical fixture PR25 is preserved. Real Finance/reconciliation/timeline/money views integrated PR82/bf8ae5bf after qualified Finance6162578275, existing named-human scope7364787943, current CI and accepted-tree verification. A08/A12 remain formal acceptance gates | Integrated |
+| W6 Browser E2E, accessibility, demo runbook | P02 T9 | W4, O5, F3, F6, L6 | PR71 integrated3bc69296 after independent current-pair QA and positive Q3 namespace handoff; three actual API/PostgreSQL browser journeys and checklist source pass. Physical/Arabic/product acceptance remains separate | Integrated |
 | W7 Web Stripe test mode | P02 T10 (web) | W4, F5 | Web payment collection tests pass in test mode | Backlog |
-| W8 Checkout client amendments | P02 T1,T3,T5,T7 R3-A1–A5/R4-A6/A7 | W3, O4; actual integrated server interfaces | C1/C2/C3/C4 source slices integrated; C4 adds truthful cancellation-message correction. Whole amendment matrix, full browser-PG and CL1 R3 probes remain unverified | In progress |
+| W8 Checkout client amendments | P02 T1,T3,T5,T7 R3-A1–A5/R4-A6/A7 | W3, O4; actual integrated server interfaces | C1–C4 plus web84/mobile86/R3probes85 integrated. Independent both-client seven-row source acceptance7366360588 and review6163109385 apply to verified tree01d5083b; formal A-cases and physical/provider evidence remain separate | Integrated |
 | W8-C2 Typed checkout attention and web recovery | Existing W8 R4-A7/P02 T1,T7,T8 bounded slice | Accepted O4, W3–W5; W1-O4 | First correction PR40 integratedfa47ded9 after exacte4058815/base15b/source86451a34, separate Lina6118495443/Zain6118496413, both fresh PGCI314API+7TODO/175contracts/62web/fullchecks and exact treecc89876c; own source/reviews surrendered. No whole-W8/live backend/A-case pass | Integrated |
 | W8-C1 Compatible logical-claim fixture precursor | Existing R4-A6/W8 bounded slice | W3, accepted O1C; real integrated gate remains O4-dependent | Source `5c122148` surrendered; PR #34 exact `4696c80d` / `b684d543` passed both PostgreSQL CI runs,166contracts and independent dedicated browser proof. Separate Lina COMMENT6116624217 plus Atlas6116645610 preceded expected-head merge `a6783d41`; accepted tree verified. Broader browser rerun inconclusive; does not complete W8 | Integrated |
 
@@ -257,23 +264,23 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | Ticket | Plan | Depends on | Done when | Status |
 |---|---|---|---|---|
 | M1 Expo shell: providers, persona sign-in, banners | P02 T4 | W1, W2 | Source PR22 plus Android evidence66 and RTL source67 integrated; retain reported device/iOS limits | Integrated |
-| M2 Mobile customer journey | P02 T5 + R3/R4 | M1, W3 | Source PR68/70/73/77 integrated; PR74 persistence still pending and device/A-case evidence separate | Integrated |
-| M3 Mobile maker journey | P02 T6 | M1, W3 | Source PR69 integratedd03bd6d6; API/device/product evidence remains individually scoped | Integrated |
+| M2 Mobile customer journey | P02 T5 + R3/R4 | M1, W3 | PR68/70/73/77, persistence74/d371abd4 and independent receipt-integrity repair86/b6420af2 integrated.116 mobile tests retain quantity/persistence/own repeat and29 new guard checks; physical/device/formal evidence remains separate | Integrated |
+| M3 Mobile maker journey | P02 T6 | M1, W3 | PR69/d03bd6d6 and partner code-lock repair PR83/0ebf4772 integrated; recorded Android pickup evidence does not supply all device/product gates | Integrated |
 | M4 Mobile Stripe test mode | P02 T10 (mobile) | M2, F5 | Mobile payment tests pass in test mode | Backlog |
 | Q1 QA expectations for A01–A12 | Roadmap §6 | — | Concrete expectations integrated in PR #13 after independent source review; no case marked passed | Integrated |
 | Q2 Independent review (continuous) | — | each PR | Review notes on PRs touching stock, money or concurrency; defects filed to the owning lane | Ongoing |
-| Q3 Day-12 and day-30 rehearsals; device checklist | P02 T9 | O5, M2, M3, W4 | Partial PR76/78 evidence integrated; Q3-A10 still reserved, day30/remaining device/provider evidence unfinished | In progress |
+| Q3 Day-12 and day-30 rehearsals; device checklist | P02 T9 | O5, M2, M3, W4 | Partial PR76/78/80/81 evidence, historical default-fixture support87 and strict opt-in Part1 fixture/evidence88 are integrated. Partner row11/QA namespaces retain separate ownership. Day30 needs F5/W7/M4; remaining device/screen-reader/bilingual and complete case evidence are not passed | In progress |
 
 ## Dispatch readiness
 
 | Lane | Next work | Dependency / ownership state |
 |---|---|---|
-| CX-1 | CTO14 delivery coordination | Sole admitted Atlas owns documentation only; DEP1 source closed and integrated. Exact shared state/independent current-pair QA govern further work |
-| CX-2 | Independent F7 Orders QA when source is ready | O6/F3/F4/F6 are integrated; no ongoing source writer implied. Scope any new review through fresh admission |
-| CX-3 | F7 canonical source in progress | Maya actual bound distinct F7 token/branch from1c930924. Finance source is not independent acceptance; required realPGCI and separate Orders/Platform review follow |
-| CX-4 | Remaining F7/L6 contract and browser gates | W1-F4O6 is integrated after exact-pair QA; remaining3TODOs and fullW6 depend on actual F7/L6 interfaces. No mocked completion or wholeW8/A-case claim |
-| CX-5 | L6 after accepted F7 | L5 and DEP1 are integrated; no platform source is currently claimed running here. Use fresh admission for L6, preserve restore fence/owned DB rules |
-| CL-1 | M1 integrated source, actual device proof missing | External M1 source mergef00eb578 does not supply startup/TalkBack/VoiceOver evidence. M2/M3 remain blocked; no second M1 merge or fabricated device acceptance |
+| CX-1 | CTO15 finite delivery coordination | REC2 complete; documentation-only coordinator owns this checkpoint. New exact-current independent QA and CI are required before its integration |
+| CX-2 | No dependency-ready source ticket in this checkpoint | Existing Orders/F7 interfaces are integrated. Optional change to all-rejected claim policy needs a concrete owner decision; current deliberate-repeat path preserves that policy |
+| CX-3 | F5 authentic founder Stripe proof/full adapter | F7 is integrated. Do not bypass proof-first dependency, use keys, infer adapter completion or activate live payments |
+| CX-4 | W7 after founder F5 proof and accepted provider contract | All API contract, staff and W8 source interfaces are integrated; source acceptance does not activate live payments or verify product cases |
+| CX-5 | No dependency-ready source ticket in this checkpoint | L5/L6/DEP1 are integrated. Restore rehearsal and real provider/device acceptance retain their explicit prerequisites; sweep stays OFF |
+| CL-1 | Remaining Q3/M4 evidence gates | W8, default-fixture support87 and strict opt-in Part1 fixture/evidence88 are integrated. The Q3 owner may link accepted evidence; no partner QA paths were touched or formal case flags changed. M4 waits for F5; physical/bilingual checks need human evidence |
 
 L3 dependency correction: P01 Task 5 explicitly consumes the Task 4 kernel, Task 2 `StaffRole` and Task 3 `FakePaymentProvider`. Its payment factory, worker and sandbox import the Finance port/fake. Therefore the former L2-only dependency was insufficient; L3 requires L2/O1/F1. Do not invent a Finance shim to bypass it. F2 still requires L2/O1/O4.
 

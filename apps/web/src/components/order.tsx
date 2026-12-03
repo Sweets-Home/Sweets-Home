@@ -93,7 +93,10 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
   </article>;
 }
 
-const realOrderActions = new Set<NextAction>(['cancel', 'accept', 'decline']);
+// Fulfillment uses the integrated server's current nextActions; fake bank simulation remains fixture-only.
+const realOrderActions = new Set<NextAction>([
+  'cancel', 'accept', 'decline', 'show_handoff_code', 'enter_handoff_code', 'confirm_handoff', 'maker_cancel',
+]);
 
 async function readScopedOrder(client: ApiClient, id: string, marketId: string, ownedMakerId?: string) {
   const order = await client.order(id);
