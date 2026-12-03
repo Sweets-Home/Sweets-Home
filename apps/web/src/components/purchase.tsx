@@ -27,6 +27,26 @@ function MakerName({ id, names = sandboxMakerNames }: { id: string | null; names
   return id ? names[id] ?? isolate(id) : ui('missingMaker');
 }
 
+function knownMakerName(names: Record<string, string>, makerId: string) {
+  return Object.hasOwn(names, makerId) && names[makerId].trim() ? names[makerId] : undefined;
+}
+
+function useReceiptMakerLabel(makerIds: (string | null)[], names: Record<string, string>) {
+  const { client, discoverPublic, marketId, mode } = useApi();
+  const { ui } = useLocale();
+  const needsPublicNames = mode === 'real' && makerIds.some((id) => id && !knownMakerName(names, id));
+  // A new private client starts a new receipt scope, even when the guest transport is unchanged.
+  const load = useCallback(async () => {
+    const { listings } = await discoverPublic(marketId);
+    return new Map(listings.filter(({ maker }) => maker.publicName.trim())
+      .map(({ maker }) => [maker.id, maker.publicName]));
+  }, [client, discoverPublic, marketId]);
+  const { value: publicNames } = useRead(needsPublicNames ? load : null);
+  if (mode !== 'real') return undefined;
+  return (makerId: string | null) =>
+    (makerId && (knownMakerName(names, makerId) ?? publicNames?.get(makerId))) || ui('missingMaker');
+}
+
 function Terms({ offer, paymentMethodRef, makerNames, real }: {
   offer: Offer; paymentMethodRef?: string; makerNames?: Record<string, string>; real?: boolean;
 }) {
@@ -85,16 +105,18 @@ export function CheckoutReview({ prompt, onPlace, onReview, busy = false, makerN
   </section>;
 }
 
-export function ResultRows({ result, presentation = presentCheckoutResult(result), onReview, market, makerNames }: {
+export function ResultRows({ result, presentation = presentCheckoutResult(result), onReview, market, makerNames, receiptMakerLabel }: {
   result: CheckoutResult; presentation?: CheckoutPresentation; onReview?: (makerId: string) => void;
   market?: Pick<Market, 'currency' | 'currencyExponent'> | null; makerNames?: Record<string, string>;
+  receiptMakerLabel?: (makerId: string | null) => string;
 }) {
   const { t, ui, money, href } = useLocale();
   const format = (minor: number, currency = market?.currency) =>
     money(minor, currency, currency === market?.currency ? market?.currencyExponent : undefined);
   return <div className="stack">
     {presentation.makers.map((entry, index) => <article className="outcome" key={entry.kind === 'order' ? entry.orderId : `${entry.kind}-${entry.makerId}-${index}`}>
-      <div className="between"><h3><MakerName id={entry.makerId} names={makerNames} /></h3>
+      <div className="between"><h3>{receiptMakerLabel ? receiptMakerLabel(entry.makerId)
+        : <MakerName id={entry.makerId} names={makerNames} />}</h3>
         <span>{entry.chargedMinor > 0
           ? t('charge.charged', { amount: format(entry.chargedMinor) })
           : t(entry.kind === 'order' && !prePaymentStatuses.has(entry.status) ? 'charge.unconfirmed' : 'charge.none')}</span>
@@ -351,7 +373,9 @@ function ResultPage({ intent }: { intent: string }) {
   const read = useRead(load);
   const known = Object.hasOwn(history, intent) ? history[intent] : undefined;
   const result = (known?.marketId === marketId ? known : undefined) ?? tracked?.result ?? read.value?.receipts[0];
-  const presentation = known?.marketId === marketId ? presentCheckoutHistory(history, intent) : null;
+  const presentation = (known?.marketId === marketId ? presentCheckoutHistory(history, intent) : null)
+    ?? (result ? presentCheckoutResult(result) : null);
+  const receiptMakerLabel = useReceiptMakerLabel(presentation?.makers.map(({ makerId }) => makerId) ?? [], makerNames);
   const activePrompt = step && 'binding' in step && flow?.currentPrompt() === step && cart
     && step.binding.cartId === cart.cartId && step.binding.marketId === cart.marketId
     && step.binding.cartVersion === cart.version && step.binding.generation === cart.generation ? step : null;
@@ -463,7 +487,7 @@ function ResultPage({ intent }: { intent: string }) {
       {(tracked?.disposition === 'claimed' || result.claimedBy) && <p className="notice" role="status">{t('result.claimed_by_other_device')}</p>}
       {(processing || inFlight || result.status === 'processing') && <p className="notice" role="status">{t('result.processing')}</p>}
       <p>{ui('card')} {cardLabel(result.paymentMethodRef, t, ui, real)}</p>
-      <ResultRows result={result} presentation={presentation ?? undefined} market={market} makerNames={makerNames}
+      <ResultRows result={result} presentation={presentation ?? undefined} market={market} makerNames={makerNames} receiptMakerLabel={receiptMakerLabel}
         onReview={flow && cart && result.paymentMethodRef && !checkoutBlocked ? (makerId) => void revise(makerId) : undefined} />
       <div className="actions footer-actions">
         <button onClick={() => void finish()} disabled={busy}>{ui('finish')}</button>
@@ -534,11 +558,15 @@ function OrderHistory() {
   }
 
   const purchases = [...new Map((data?.history.intents ?? []).filter((result) => result.marketId === marketId)
-    .map((result) => [result.clientIntentId, result])).values()];
+    .map((result) => [result.clientIntentId, result])).values()]
+    .map((result) => ({ result, presentation: presentCheckoutResult(result) }));
   // The all-market order response has no market field. A selected-market receipt establishes scope.
-  const orders = (data?.orders ?? []).filter((order) => purchases.some((receipt) =>
-    receipt.sessionId === order.sessionId && receipt.orders.some((summary) =>
+  const orders = (data?.orders ?? []).filter((order) => purchases.some(({ result }) =>
+    result.sessionId === order.sessionId && result.orders.some((summary) =>
       summary.sellerOrderId === order.id && summary.makerId === order.maker.id)));
+  const makerNames = mode === 'real' ? Object.fromEntries(orders.map((order) => [order.maker.id, order.maker.publicName])) : sandboxMakerNames;
+  const receiptMakerLabel = useReceiptMakerLabel(
+    purchases.flatMap(({ presentation }) => presentation.makers.map(({ makerId }) => makerId)), makerNames);
   return <div className="narrow">
     <div className="between"><h1>{t('nav.orders')}</h1>
       <button type="button" className="secondary" disabled={read.pending && !data} onClick={() => void read.reload()}>{ui('refresh')}</button>
@@ -547,11 +575,10 @@ function OrderHistory() {
     {read.pending && !data && <p role="status">{ui('loading')}</p>}
     {data && !purchases.length && !cursor && !orders.length && <p className="empty">{ui('noOrders')}</p>}
     {(purchases.length > 0 || cursor) && <section className="stack"><h2>{t('orders.checkouts')}</h2>
-      {purchases.map((result) => <article key={result.clientIntentId} className="panel stack order-list">
+      {purchases.map(({ result, presentation }) => <article key={result.clientIntentId} className="panel stack order-list">
         <div><h3><Link href={href(resultPath(result.clientIntentId))}>{ui('order')} {isolate(result.clientIntentId.slice(0, 8))}</Link></h3>
           <p>{time(result.createdAt, market?.timezone)}</p></div>
-        <ResultRows result={result} market={market} makerNames={mode === 'real'
-          ? Object.fromEntries(orders.map((order) => [order.maker.id, order.maker.publicName])) : sandboxMakerNames} />
+        <ResultRows result={result} presentation={presentation} market={market} makerNames={makerNames} receiptMakerLabel={receiptMakerLabel} />
       </article>)}
       {cursor && <button className="secondary" onClick={more} disabled={read.pending}>{t('orders.load_more')}</button>}
     </section>}

@@ -9,6 +9,7 @@ type Account = { session: Session; person: Me; ownedMaker: OwnedMaker | null };
 type SignInResult = { person: Me; maker: boolean };
 type ApiValue = {
   client: ApiClient; person: Me | null; market: Market | null; build: Health | null;
+  discoverPublic: ApiClient['discovery'];
   backendError: unknown; mode: SandboxBackend['kind']; marketId: string; ownedMaker: OwnedMaker | null;
   storage: ReturnType<typeof sandboxStorage>;
   restoring: boolean; signIn: (id: string) => Promise<SignInResult>; signOut: () => void; refreshMarket: () => Promise<void>;
@@ -149,7 +150,7 @@ function ScopedApiProvider({ children, backend, initialStorage }: {
 
   const setupFakeCard = useCallback(() => transport.setupFakeCard(client), [client, transport]);
   return <Context.Provider value={{
-    client, person: account?.person ?? null, ownedMaker: account?.ownedMaker ?? null, market, build,
+    client, discoverPublic: guest.discovery, person: account?.person ?? null, ownedMaker: account?.ownedMaker ?? null, market, build,
     backendError: mode === 'fixture' ? null : healthError ?? (market ? null : marketError),
     mode, marketId, storage, restoring, signIn, signOut, refreshMarket, setupFakeCard,
   }}>{children}</Context.Provider>;
