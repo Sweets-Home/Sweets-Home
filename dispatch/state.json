@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:28:22.940Z",
+  "updatedAt": "2026-12-03T01:34:09.087Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -239,24 +239,32 @@
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to re-check A10 after Q3-A10 PR80 merged (a0d04d0) alongside W6 PR71. Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10B handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     },
     {
-      "id": "qa-m2persist-v2-mx6vkk3b",
-      "ownerToken": "qa-m2persist-v2-mx6vkk3b",
-      "ticketId": "Q2-M2-PERSIST-V2",
+      "id": "rami-w5live-mx6vt2v3",
+      "ownerToken": "rami-w5live-mx6vt2v3",
+      "ticketId": "W5-LIVE",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/M2-persist-v2-current",
-      "employeeId": "qa",
-      "task": "Independent actual repaired mobile source/current-base review, partner quantity/repeat persistence and source/lock/current CI safety",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/rec2_review",
+      "branch": "cx4/W5-LIVE-finance-console",
+      "employeeId": "web",
+      "task": "P1 finish existing Plan02Task8 real staff console against accepted F6/F7: scoped Finance inbox, reconciliation and timeline/money views with fixture parity",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [],
+      "exclusiveWritePaths": [
+        "apps/web/src/components/OpsConsole.tsx",
+        "apps/web/src/components/OpsConsole.test.tsx",
+        "apps/web/src/lib/staff-access.ts",
+        "apps/web/src/lib/staff-access.test.ts",
+        "apps/web/src/lib/sandbox-ops.ts",
+        "apps/web/src/lib/sandbox.test.ts",
+        "docs/delivery/handoffs/W5-LIVE.md"
+      ],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T01:27:31.511Z",
-      "evidence": "FreshQAafterpreviousactualFINALcleanclose; separateNoor source3d8e71d0 typedsubmitted epoch2. Reviewexact74head d14c0af3c053c221528ca96b05897f3fc85f815e/basea0d04d0712af90e78d6413342e4577ba8fd1acf0,7scopedpostimages/unchangedbase/partnernewcode+85mobile/locks/no token. PublishedmatchingCX1CL1scope pinned09ebb independentlypairaccepted;79fullcheckpointstilldraft/no borrowedwholeapproval. Currentbaseadvance80docs-onlypreserved. Originalsol/xhighinherited/runtimeunavailable fornativependingidentity/concurrency/privacy. No source/state/remote/office/email/automationwrites, no livekeys/physicalAcaseclaims. Actualonce-onlyknownnativefollowup returned/root/rec2_review running; inheritedoriginalsol/xhigh/runtimeunavailable. Positivebindfollows."
+      "observedAt": "2026-12-03T01:34:09.087Z",
+      "evidence": "Founder authorizes completing remainingfinite nonStripeplan; Task8 is existingCX4W5 scope and mainF6/F7/L6+API72 interfacesaccepted. CanonicalrealOpsConsole stillstagesreconcile/timeline behind!real andhidesFIN/LEAD/SUP/COMPnav; defaultOPS-only paymentReview nowhasexplicitFinanceoption. Currentmaind371 includesrepairedmobilepreservingallpartnercode; sourceappswebonly, no contracts/API/i18n/root/config/deps/mobile/evidenceedits. Matchactualserverroles+defaultOPS/explicitfinance, keepcheckoutresolutionOPS-only, exactglobalFIN/importlimits andno leakafter401/403/client/person/market/grant changes. Testsfirst meaningfulreal/fixture/scoped/expiry/late-response/financialread tests, fullweb/sharedtypes/build andfreshCI, separateFinance/functionalQA. Existingfinanceactionsrequireactualrisklabel andexistingfiniteTask8ownerattestationbeforemerge; no newservergrants/refundcommands/policy/production/keys/sweep/purchases. Requestedsol/xhigh forfinancialview/privacy boundaries; runtimeconfirmationunavailable. No template/UIredesign orscopeexpansion."
     }
   ],
   "releases": [
@@ -6723,6 +6731,30 @@
       "releasedAt": "2026-12-03T01:27:31.511Z",
       "releaseReason": "Observed actual final pinned delegation-pair acceptance, fullPR79draft hold, and explicit clean reviewer surrender with no pending command.",
       "releaseEvidence": "Actual/root/rec2_review FINAL accepts onlypinned79head09ebb/CX1blob2e07c845/CL1f21651fc matching boundedM2scope underrecordednotnecessarilymergedrule. Full79frontierneedsfinalupdate/review/CI, notaccepted. Nativepreviouslyinterrupted waspositivelysame-knownownercontinuedonlytocheckpointcurrenttask; no newrole/token or ambiguouslaunch. Source74notreviewedunderoldticket. OnlythisQArowclosed; Noor'sactualtypedsourcealreadyclosed, partnerA10B/fourunknownholdsretained."
+    },
+    {
+      "id": "qa-m2persist-v2-mx6vkk3b",
+      "ownerToken": "qa-m2persist-v2-mx6vkk3b",
+      "ticketId": "Q2-M2-PERSIST-V2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/M2-persist-v2-current",
+      "employeeId": "qa",
+      "task": "Independent actual repaired mobile source/current-base review, partner quantity/repeat persistence and source/lock/current CI safety",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/rec2_review",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T01:27:31.511Z",
+      "evidence": "FreshQAafterpreviousactualFINALcleanclose; separateNoor source3d8e71d0 typedsubmitted epoch2. Reviewexact74head d14c0af3c053c221528ca96b05897f3fc85f815e/basea0d04d0712af90e78d6413342e4577ba8fd1acf0,7scopedpostimages/unchangedbase/partnernewcode+85mobile/locks/no token. PublishedmatchingCX1CL1scope pinned09ebb independentlypairaccepted;79fullcheckpointstilldraft/no borrowedwholeapproval. Currentbaseadvance80docs-onlypreserved. Originalsol/xhighinherited/runtimeunavailable fornativependingidentity/concurrency/privacy. No source/state/remote/office/email/automationwrites, no livekeys/physicalAcaseclaims. Actualonce-onlyknownnativefollowup returned/root/rec2_review running; inheritedoriginalsol/xhigh/runtimeunavailable. Positivebindfollows.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T01:34:09.086Z",
+      "releaseReason": "Observed actual independent current-pair ACCEPT and explicit reviewer clean surrender; repaired source is integrated.",
+      "releaseEvidence": "Actual/root/rec2_review FINAL accepts74d14c/basea0d/currentCI47011375142+47011366708success/mobile85/contracts202/types/lock/audit0; canonicaltreecfaebb reconstructedpreservingallotherblobs. Review6162163048 and expectedheadmergedd371abd4fe9d20b0f4de7ae5d0d6a3f9286d0b95 withmatchingtree, PR/mainverified. Physical/device/Arabic/Stripe/Acasepending. Ownrevieweronlyclosed; allfourunknownholds/partnerA10Bremain."
     }
   ],
   "ticketOwners": {
@@ -7123,6 +7155,14 @@
       "reservationId": "ahmed-q3a10b-mx6v87dx",
       "ownerToken": "ahmed-q3a10b-mx6v87dx",
       "branch": "cl1/Q3-A10B-recheck",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "W5-LIVE": {
+      "epoch": 1,
+      "reservationId": "rami-w5live-mx6vt2v3",
+      "ownerToken": "rami-w5live-mx6vt2v3",
+      "branch": "cx4/W5-LIVE-finance-console",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
