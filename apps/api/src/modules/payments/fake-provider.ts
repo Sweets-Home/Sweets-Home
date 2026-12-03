@@ -1,4 +1,4 @@
-import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { applyBps, assertMinor } from '@sah/domain';
 import {
@@ -40,6 +40,8 @@ interface Options {
   now?: () => Date;
   /** Use a fixed namespace only for an isolated fixture that needs repeatable object IDs. */
   objectIdNamespace?: string;
+  /** Opt-in for fixtures that need a distinct payment method reference for each verified setup. */
+  uniquePaymentMethodRefs?: boolean;
 }
 
 const chargeOutcomes = {
@@ -72,6 +74,7 @@ export class FakePaymentProvider implements PaymentProvider {
   deferFees = false;
 
   private readonly objectIdNamespace: string;
+  private readonly uniquePaymentMethodRefs: boolean;
   private seq = 0;
   private readonly customerRefs = new Set<string>();
   private readonly setups = new Map<string, string>();
@@ -94,6 +97,7 @@ export class FakePaymentProvider implements PaymentProvider {
   constructor(private readonly opts: Options = {}) {
     this.account = opts.account ?? 'acct_fake_platform';
     this.objectIdNamespace = opts.objectIdNamespace ?? randomUUID();
+    this.uniquePaymentMethodRefs = opts.uniquePaymentMethodRefs === true;
   }
 
   scriptCharges(...outcomes: ChargeScript[]): void { this.chargeScript.push(...outcomes); }
@@ -118,7 +122,9 @@ export class FakePaymentProvider implements PaymentProvider {
   async completePaymentSetup(setupId: string, customerRef: string): Promise<{ paymentMethodRef: string }> {
     const owner = this.setups.get(setupId);
     if (owner === undefined || owner !== customerRef) throw new Error('fake: payment setup does not belong to the supplied customer');
-    return { paymentMethodRef: 'pm_fake_visa' };
+    if (!this.uniquePaymentMethodRefs) return { paymentMethodRef: 'pm_fake_visa' };
+    const ref = createHash('sha256').update(JSON.stringify([this.objectIdNamespace, setupId, owner])).digest('hex');
+    return { paymentMethodRef: `pm_fake_setup_${ref}` };
   }
 
   async createCharge(request: ChargeRequest): Promise<ChargeSnapshot> {
