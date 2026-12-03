@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T02:28:35.605Z",
+  "updatedAt": "2026-12-03T02:28:52.598Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,7 +247,7 @@
       "employeeId": "mobile",
       "task": "P1 explicit CL1 three R3 plan-probe closure against actual integrated checkout production exports, preserving historical extracted-plan cases",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [
@@ -260,7 +260,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:28:35.605Z",
-      "evidence": "ExistingCL1lanepaths andexplicitafterW8threeR3TODOclosure; promotetestprerequisiteP1 nowactualR3productioninterfacesintegrated. PriorNoornativeM2positivelyclosed. Preserve13historicalextractedplanfixtures/codechecks andassertionintent; portonly3R3casebodiestoactualcurrentcontracts/domainexports, removetodo onlyaftermeaningfulpass. FreshsimultaneouscartwithoutWebLocks/brownievscakeversionseparatepurchases/no removedmakerBfromstaleduplicate-oroutageconsentthenfreshAreview. No alteredhistoricalplanexamples/implementation/contracts/API/mobile/web/root/deps/CI/otherQAflags; existingtsxloaderrootinstallconsumereadonly. READMEaccurateactualvslegacydeps/commands/stand-ins/noprovider-PG-browserclaims. All16casesexpected13historical+3production, no skip/todo, currentsharedtests/types/diff andindependentQA/currentCI. Currentmainbf8; pending84head0cf59750 independentdisjoint, no cherry-pickunacceptedchanges. Requestedoriginalsol/xhighinherited forpurchaseidentity/consentprobes; runtimeconfirmationunavailable; includedonly/noStripekeys-production-sweep-purchases. Exactsourcecommit/prepostmanifest+cleanhandoff, no remotes/nestedagents. PartnerQA namespace remainsheld/disjoint."
+      "evidence": "ExistingCL1lanepaths andexplicitafterW8threeR3TODOclosure; promotetestprerequisiteP1 nowactualR3productioninterfacesintegrated. PriorNoornativeM2positivelyclosed. Preserve13historicalextractedplanfixtures/codechecks andassertionintent; portonly3R3casebodiestoactualcurrentcontracts/domainexports, removetodo onlyaftermeaningfulpass. FreshsimultaneouscartwithoutWebLocks/brownievscakeversionseparatepurchases/no removedmakerBfromstaleduplicate-oroutageconsentthenfreshAreview. No alteredhistoricalplanexamples/implementation/contracts/API/mobile/web/root/deps/CI/otherQAflags; existingtsxloaderrootinstallconsumereadonly. READMEaccurateactualvslegacydeps/commands/stand-ins/noprovider-PG-browserclaims. All16casesexpected13historical+3production, no skip/todo, currentsharedtests/types/diff andindependentQA/currentCI. Currentmainbf8; pending84head0cf59750 independentdisjoint, no cherry-pickunacceptedchanges. Requestedoriginalsol/xhighinherited forpurchaseidentity/consentprobes; runtimeconfirmationunavailable; includedonly/noStripekeys-production-sweep-purchases. Exactsourcecommit/prepostmanifest+cleanhandoff, no remotes/nestedagents. PartnerQA namespace remainsheld/disjoint. Deterministiccanonicalbranchpositivelycreatedfrombf8afterwinningreservation, once-onlyknownNoorfollowupnext; actualsameoriginalsol/xhighinherited/runtimeunavailable."
     }
   ],
   "releases": [
