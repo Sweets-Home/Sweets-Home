@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:06:12.865Z",
+  "updatedAt": "2026-12-03T10:06:47.540Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -243,6 +243,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T10:06:12.865Z",
       "evidence": "Direct founder request in current foreground ChatGPT conversation to create comprehensive Pinch branding; latest steering specifies English, Arabic, Spanish and French. Distinct current workspace 66479c66172d and native /root; no historical root token adopted. Five existing active reservations observed before admission; four uncertain holds retained and one existing coordinator untouched. Isolated creative review Site/source only; no existing app, API, contracts, money, permissions, production config, root manifests or delivery board writes. No paid capacity or API fallback. Optional docs/branding/pinch handoff path only in existing repository; original runtime source remains under current lane ownership. Requested settings inherited and runtime confirmation unavailable; this is an implementer, not a second dispatcher. Prior sibling615fdeff lost the non-force lease; fresh post-read showed own token absent. This candidate was recomputed on all current reservations. No branch or launch under losing candidate."
+    },
+    {
+      "id": "rami-w8a07pickup-a6c7eb48",
+      "ownerToken": "rami-w8a07pickup-a6c7eb48",
+      "ticketId": "W8-A07-PICKUP",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-A07-pickup-comparison",
+      "employeeId": "web",
+      "task": "P1 existing A07/F-A07-02 first-review pickup comparison using saved public basket terms and current server-priced offer",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "packages/contracts/CHANGELOG.md",
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/components/purchase.test.tsx",
+        "docs/delivery/handoffs/W8-A07-PICKUP.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T10:06:47.540Z",
+      "evidence": "Actual integratedA07expectationsstep2/R3A2 requires beforefirstreviewold/newpickup; PR95F-A07-02 stillopen. PublicListing.maker.locality alreadyexposespublicoldvalue; addToBasket/CartLine currentlydropit; currentOffer/TermChangepickup+sharedpromptdifferences/renderersalreadyexist. Boundedbackward-compatibleclientmetadata/comparison; noAPI/server/privateaddress/claim/digest/wirechanges. CurrentCX4canonicalpathsread/planbindingR3/R4read; sourceafterlatestaccepted97main5c16db5e. PreservePR97navigation andallpending/revision/originalcard/version/generation/claimrules; absentlegacy snapshotmustnotinventbeforevalue, malformedpresentmetadatafailclosed. Source-onlytestsdonotpassdevice/A07. 4unknown+parent+QA98+source=7; noagents/providerkeys/production/sweep/purchases."
     }
   ],
   "releases": [
@@ -8427,6 +8454,14 @@
       "branch": "cx4/W8-A07-result-navigation",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "W8-A07-PICKUP": {
+      "epoch": 1,
+      "reservationId": "rami-w8a07pickup-a6c7eb48",
+      "ownerToken": "rami-w8a07pickup-a6c7eb48",
+      "branch": "cx4/W8-A07-pickup-comparison",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
