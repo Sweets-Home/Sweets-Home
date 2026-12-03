@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:45:13.703Z",
+  "updatedAt": "2026-12-03T09:45:59.721Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -228,6 +228,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:39:06.159Z",
       "evidence": "IntegratedPR95 records F-A07-03. Current4b actualpurchase.tsx auto-recover navigation on basket hydration and continuebrowsing acknowledge onlyowncompleteorders; sharedflow ack deliberately deniesallrejected. ExistingapprovedW8/A01/A07 journey repair, notnewclaimpolicy: preserve originalpending/recovery/revision/explicitrepeat/idempotency/accounting/identityfences. Scopedwebonly testfirst reproduction, no contracts/API/root/i18n/mobile/QAcase edits. No changingallrejectedserverclaimpolicy, autoclearingambiguouspending or autosend. Fourunknown+coordinator+helperreviewer+source=7; noadditionalagent. Includedsol/xhigh for recovery/concurrency. Actualonce spawn returned /root/rami_cto19_webrecovery, supportedsol/xhigh requested/runtimeconfirmation unavailable; editswaitboundGO."
+    },
+    {
+      "id": "noor-q3a01-e3-a6c7eb48",
+      "ownerToken": "noor-q3a01-e3-a6c7eb48",
+      "ticketId": "Q3-A01",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A01-effective-db-fence",
+      "employeeId": "mobile",
+      "task": "Second bounded A01 repair after e2 unpublished QA rejection: pin effective PostgreSQL identity/seed marker and normal child IPC shutdown",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "docs/qa/a01-live-recovery.mts",
+        "docs/delivery/qa/a01-driver.test.mts",
+        "docs/delivery/qa/evidence/A01.md",
+        "docs/delivery/qa/a01-recoverable-2026-12-03.md",
+        "docs/delivery/handoffs/Q3-A01.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T09:45:59.721Z",
+      "evidence": "Original94e1 typedsubmitted/externallyintegrated; firstrepair e2 e7a38f typedsubmitted/surrendered but NOTpublished. IndependentcurrentQA identified remainingidentityfault with realunconnectedpg.Client PGPORT5433parent vschild5432 andreferencedIPCdelaysshutdown. Parentzero-socket confirmed URL?host=example.invalid override despite URL.hostname127.0.0.1 andport/userqueryoverrides. Import ONLYfivescopedpostimages e7 onto latestmain8e708e0b1fd39d7d794435308a50141810b3d55d; preserve96acceptedtree. Reassessed fullconnection identity/effectivepgdefaults andchildseedmarker testfirst, notsameURLstring-onlyfix. Secondboundedcorrection; ifsameidentityfaultstillfails stop/reassess,no blindthird. No actualDB/API/provider/device/secretreading/sourceexternalwrites. Fourunknown+coordinator+websource+thissource=lower7. Distincttoken/branch/epoch3; alloldsourcehistoryheld."
     }
   ],
   "releases": [
@@ -8293,12 +8319,12 @@
       "status": "released"
     },
     "Q3-A01": {
-      "epoch": 2,
-      "reservationId": "noor-q3a01-e2-a6c7eb48",
-      "ownerToken": "noor-q3a01-e2-a6c7eb48",
-      "branch": "cl1/Q3-A01-recovery-driver-repair",
+      "epoch": 3,
+      "reservationId": "noor-q3a01-e3-a6c7eb48",
+      "ownerToken": "noor-q3a01-e3-a6c7eb48",
+      "branch": "cl1/Q3-A01-effective-db-fence",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "Q3-A07B": {
       "epoch": 2,
