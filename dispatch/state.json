@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T03:49:29.836Z",
+  "updatedAt": "2026-12-03T04:03:23.861Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,31 +237,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
-    },
-    {
-      "id": "noor-f1a09-mx70lalw",
-      "ownerToken": "noor-f1a09-mx70lalw",
-      "ticketId": "F1-A09-IDENTITIES",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/F1-A09-IDENTITIES",
-      "employeeId": "finance",
-      "task": "P1 strict A09 fixture prerequisite: opt-in unique fake setup payment references with preserved default behavior and strict three100-buyer proof",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/mobile_persistence_v2",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/fake-provider.ts",
-        "apps/api/test/payments/fake-provider.test.ts",
-        "apps/api/test/payments/unique-setup.test.ts",
-        "docs/delivery/handoffs/F1-A09-IDENTITIES.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T03:48:03.956Z",
-      "evidence": "User approved finishing all possible finite work; independent87 strict preflight proves globalrawrefs1vs100, a real remainingA09 fixturecriterion. Maya read-only assesses bounded backward-compatibleCX3 fix: actualFakePaymentProvider opt-in stable opaque per-verified-setup refs using existing independent object namespace,3-255length/no sequenceconsumption/defaultVisa anddeclined/scripts untouched. Existing createSandbox({fake}) allows actual published opt-in mode without route/helper/config/schema/contracts/root/deps/UI edits. Normal CX3 owns bothmodule andtest/payments; universalrule7ownhandoff, no crosslaneexception. QualifiedNoor already reproducedA09 and knowsprovider/runtime; roleassignedFinance/QAengineering, oldF1quarantinedfullycountednotadopted. Addfirst-failingmeaningfulunit+ownedAPItests defaultcompatibility/100rawdistinct/stablecompletion/wrongowner-unknown-refusal/crossinstance ordinarynamespace/APIowner+providerinstance zero effects/owncheckoutcapture. Preservealloldassertions/testbodies, no testcontractweakening. Then strict3clean100buyer barrier trials using each actualopt-inreturned rawref withassert100rawunique andall300records/pressure/ledger/capture2120/payable1680/loserszero/stock/cleanup; no fabricatedreturnedvalues orreplacingimplementation. Newownhandoff retains87historicaldefaultmodeevidenceandstatesopt-inboundary; no partnerQA namespace orformalcaseflag edits. Currentmain8a5fd05b56e1e8b274d6818f545ec076f07f0288/treedce046b9271c90bc2089856eb19e91edf7cbb844. Source4paths only; syntheticfake/ownedPG/includedonly/no keys-realprovider-production-sweep-purchases/agents/remotes/state/office/mail/automation. Originalsol/xhighinherited/runtimeunavailable forfinancialidentity andconcurrency. Firstboundedfixofactualfixturegap/twostrikes; fullAPI/currentworkspace/hostedCI andseparateFinanceQA required, frozencommit/hash+cleanup+cleansurrender. Actual CX3 Your paths read at8a5fd05b: modules/payments/ and grouped apps/api/test/: payments/ establish both normal source scopes; the shorthand is not a missing delegation. Branch positively created from current main. Once-only known qualified Noor followup next, original model/effort inherited. Actual once-only qualified Noor followup returned /root/mobile_persistence_v2; positive fresh CX3 source binding, prior mobile/report tokens stay closed."
     }
   ],
   "releases": [
@@ -7162,6 +7137,41 @@
       "releasedAt": "2026-12-03T03:47:55.803Z",
       "releaseReason": "Observed supporting evidence acceptance and clean reviewer surrender; final docs remain pending a bounded unblocked strict-identity fixture prerequisite.",
       "releaseEvidence": "Actual /root/staff_finance_qa FINAL:87 supporting-only review6163336343 and CI47028712445/47028706415 success; merge8a5fd05b/treedce046b9 verified. Independent original300 outcomes160pressure rows/scripts hashes plusown3clean100APItrials/ledger/stock/marker-verified cleanup pass. Strict raw-ref preflight rerun fails1vs100; no formalPart1/A09pass orcriterionwaiver. Read-only scope assessment approves bounded normalCX3 optional unique completed-setup refs preserving defaultVisa/declined/scripts/ownership/replay, existing sandbox fake injection,3-255bound/no sequence consumption, no routes/contracts/helper/rootchanges. New source can close literal fixture gate; actual source preparation not performed by reviewer. Final79 remains PENDING futureexacthead/base review; reviewer positivelysurrenders/no activeDB/tests orsource/remote/statewrites. No moreengineeringwithoutfreshadmission."
+    },
+    {
+      "id": "noor-f1a09-mx70lalw",
+      "ownerToken": "noor-f1a09-mx70lalw",
+      "ticketId": "F1-A09-IDENTITIES",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F1-A09-IDENTITIES",
+      "employeeId": "finance",
+      "task": "P1 strict A09 fixture prerequisite: opt-in unique fake setup payment references with preserved default behavior and strict three100-buyer proof",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/mobile_persistence_v2",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/fake-provider.ts",
+        "apps/api/test/payments/fake-provider.test.ts",
+        "apps/api/test/payments/unique-setup.test.ts",
+        "docs/delivery/handoffs/F1-A09-IDENTITIES.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T03:48:03.956Z",
+      "evidence": "User approved finishing all possible finite work; independent87 strict preflight proves globalrawrefs1vs100, a real remainingA09 fixturecriterion. Maya read-only assesses bounded backward-compatibleCX3 fix: actualFakePaymentProvider opt-in stable opaque per-verified-setup refs using existing independent object namespace,3-255length/no sequenceconsumption/defaultVisa anddeclined/scripts untouched. Existing createSandbox({fake}) allows actual published opt-in mode without route/helper/config/schema/contracts/root/deps/UI edits. Normal CX3 owns bothmodule andtest/payments; universalrule7ownhandoff, no crosslaneexception. QualifiedNoor already reproducedA09 and knowsprovider/runtime; roleassignedFinance/QAengineering, oldF1quarantinedfullycountednotadopted. Addfirst-failingmeaningfulunit+ownedAPItests defaultcompatibility/100rawdistinct/stablecompletion/wrongowner-unknown-refusal/crossinstance ordinarynamespace/APIowner+providerinstance zero effects/owncheckoutcapture. Preservealloldassertions/testbodies, no testcontractweakening. Then strict3clean100buyer barrier trials using each actualopt-inreturned rawref withassert100rawunique andall300records/pressure/ledger/capture2120/payable1680/loserszero/stock/cleanup; no fabricatedreturnedvalues orreplacingimplementation. Newownhandoff retains87historicaldefaultmodeevidenceandstatesopt-inboundary; no partnerQA namespace orformalcaseflag edits. Currentmain8a5fd05b56e1e8b274d6818f545ec076f07f0288/treedce046b9271c90bc2089856eb19e91edf7cbb844. Source4paths only; syntheticfake/ownedPG/includedonly/no keys-realprovider-production-sweep-purchases/agents/remotes/state/office/mail/automation. Originalsol/xhighinherited/runtimeunavailable forfinancialidentity andconcurrency. Firstboundedfixofactualfixturegap/twostrikes; fullAPI/currentworkspace/hostedCI andseparateFinanceQA required, frozencommit/hash+cleanup+cleansurrender. Actual CX3 Your paths read at8a5fd05b: modules/payments/ and grouped apps/api/test/: payments/ establish both normal source scopes; the shorthand is not a missing delegation. Branch positively created from current main. Once-only known qualified Noor followup next, original model/effort inherited. Actual once-only qualified Noor followup returned /root/mobile_persistence_v2; positive fresh CX3 source binding, prior mobile/report tokens stay closed.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T04:03:23.861Z",
+      "releaseReason": "Observed clean four-file opt-in identity source and strict evidence submission with explicit engineering surrender.",
+      "releaseEvidence": "Actual /root/mobile_persistence_v2 FINAL sourcec86a2948fd1c67e65bbf1961e7a8705e04b4d4d9 parent94a7edb actualmain8a5fd05b runtime,389present/503canonical preimages matched andtreedce046b9 reconstructed retaining114 nonruntime. Four scoped postimages only,29 legacyprovider testbytes intact. RED29pass7newfail; GREEN36focused. Immutable opt-in unique completed-setup references stable/bounded/no sequenceconsumption/defaultVisa/scripts unchanged. Actual ownedAPI tests cover replay/foreign buyer/provider instance/method denial and ownerverifiedcapture. Three strict actualPG16.16/PostGIS runs106606c47477/929a7cfe6731/f69016dcd1bd assert100rawrefs before claims,300distinct acrosstrials; eachonehold+99zero-money stockrejections/capture2120/payable1680/onesale/final0/0/0/realqueues/owned drops/PGstop. New103674byte handoff embeds full211127byte XZ/base64 evidence sha256f8f26be232098a1c1f50ebfced328e5fa68dbbdfd932110a151c4d8a5229b238,300outcomes155samples/fullrunner. Full authenticatedSCRAM PG rerun468API116mobile169web202contracts101domain32i18n=1088 plusfoundation15/kernel6/overlap2/types/build/audit0/diff pass; firstpasswordlessrestoreprecondition failure documented,no source/config workaround. No route/helper/schema/root/legacy-evidence changes or externalwrites; formalA09/physical/provider proof separate. FreshFinanceQA/CIpending; no moreengineeringwithoutnewadmission.",
+      "submission": {
+        "sessionId": "/root/mobile_persistence_v2",
+        "sourceCommit": "c86a2948fd1c67e65bbf1961e7a8705e04b4d4d9",
+        "observedAt": "2026-12-03T04:03:23.861Z",
+        "branch": "cx3/F1-A09-IDENTITIES"
+      }
     }
   ],
   "ticketOwners": {
@@ -7627,7 +7637,7 @@
       "ownerToken": "noor-f1a09-mx70lalw",
       "branch": "cx3/F1-A09-IDENTITIES",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
