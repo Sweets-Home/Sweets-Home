@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T07:45:46.110Z",
+  "updatedAt": "2026-12-03T07:49:18.159Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,30 +177,6 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "atlas-cto17-event89-84babde6",
-      "ownerToken": "atlas-cto17-event89-84babde6",
-      "ticketId": "CTO17",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/CTO17-q3a10c-review",
-      "employeeId": "lead",
-      "task": "Evaluate partner Q3-A10C PR89 current ownership, evidence and independent-QA eligibility after positive CTO16 surrender",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "automation-event:84babde6-eee9-11f1-978d-7b12277aad37/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/board.md",
-        "docs/delivery/merge-queue.md",
-        "docs/delivery/handoffs/CTO17.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T07:18:36.593Z",
-      "evidence": "Fresh event coordinator, distinct identity after exact CTO16 clean surrender de3e238f09db61837c8866c230f5e3b27ad1bbab; no historical/root token adoption. Four preserved unknown execution holds plus own admission equals five under runtime seven. Current policy and integrated validator loaded from main548adfed. Partner source positively closed in current state; no QA-path edits delegated. Existing included allowance only; inherited settings confirmation unavailable; no provider/keys/production/sweep/spend authority."
     },
     {
       "id": "ahmed-q3a07-mx78f6m7",
@@ -7426,6 +7402,34 @@
       "releasedAt": "2026-12-03T07:45:46.110Z",
       "releaseReason": "Observed independent reviewer explicit clean surrender",
       "releaseEvidence": "Independent /root/lina_q3a10c_89 FINAL ACCEPT PR91 docs exactf076da49e70a225aa31b489bc1746a32c5c9eb84/basebcf0ad2fcfb253274030c205faf1608ae6e1500c, prospective merge preserves bothinterveningA10updates. Exact87/88blobs/default2CSVhashes/strictJSONLhash/300outcomes155pressure independentlyverified, winnercapture2120/pendingpayable1680/zerolosermoney/stock0/0/0each. 40validatortests/patch-whitespace/exactpostimages/10links+2reviewpermalinks pass. A09Notpassed/timingrows/manualbilingualreaderArabicday12/policygaps preserved; no newPG/device/provider trial. RequiredCI47059894218/47059713224 pending. Explicit clean surrender, no remote/state mutations."
+    },
+    {
+      "id": "atlas-cto17-event89-84babde6",
+      "ownerToken": "atlas-cto17-event89-84babde6",
+      "ticketId": "CTO17",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/CTO17-q3a10c-review",
+      "employeeId": "lead",
+      "task": "Evaluate partner Q3-A10C PR89 current ownership, evidence and independent-QA eligibility after positive CTO16 surrender",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "automation-event:84babde6-eee9-11f1-978d-7b12277aad37/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/handoffs/CTO17.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T07:18:36.593Z",
+      "evidence": "Fresh event coordinator, distinct identity after exact CTO16 clean surrender de3e238f09db61837c8866c230f5e3b27ad1bbab; no historical/root token adoption. Four preserved unknown execution holds plus own admission equals five under runtime seven. Current policy and integrated validator loaded from main548adfed. Partner source positively closed in current state; no QA-path edits delegated. Existing included allowance only; inherited settings confirmation unavailable; no provider/keys/production/sweep/spend authority.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T07:49:18.159Z",
+      "releaseReason": "Explicit clean surrender after bounded PR89 assessment and recorded next gate; no owned worker or pending mutation.",
+      "releaseEvidence": "Continuous actual event89 CTO17 freshly admitted after own priorCTO16 clean surrenderde3e, nothistoricaltokenadoption; later selfPR90/91events were additive wakeups during this uninterrupted task. PR89original2bdb externallymerged07ef8e41 before independentQA6165335211changesneeded; preservedsource. FreshNoor Q3-A10Cepoch2 source54faabbd(parentb780,based07ef) repaired exactly2Markdown claims; independentLina6165465141 exact54fa/base07ef; actualPG16CI47058797876/47058634638success before expectedheadPR90mergebcf0ad2fcfb253274030c205faf1608ae6e1500c; PR/main/acceptedsource-treezeroextraDiffverified. FreshQ3-A09-RECORDepoch1 sourcef076da49(parent63e904,based07ef),2Markdown partialcaseupdate; independentLina6165563060 exactf076/currentbasebcf, strictJSONLhash/300outcomes155pressure/pertrialcapture2120pendingpayable1680/zerolosermoney/stock0 independentlyverified;40validator/links/patch/postimagechecks. CI47059894218/47059713224success before expectedheadPR91merged87490b22f350071b17d7eab47ffd678a1603add. ActualPR/mainverified, prospective1685b3ee versusactual commonbasebcf eachonlysame2paths/identicalA09+A10postimages; preservesallunrelatedfiles/PDFs andPR90. Githubcomparethree-dotdivergence initiallymisread asdirecttreediff; resolvedwithsamebasechangedpaths+exactblobs, no sourcefixneeded. A09/A10remainNotpassed; no newphone/PG/providerexecution claimed by docs authors/reviewers. PrincipalMVPsource30/34unchanged; F5proof/fulladapter/W7/M4 +manualbilingualreader/Arabicday12/claimpolicy gates persist. NoopenPRsatfinalsearch; partnerahmed-q3a07-mx78f6m7 remainsrunning/exclusive, inaccessibleexternalcompletionnotinvented. Allsource/reviewerspositivelysubmitted/surrenderedandclosedindependently. Temporary8rows occurred when partnerA07 included; ownadmission missedlower7. A09authorheldedits, closingONLYexplicitcompletedPR90reviewer75839dc0 restored7; currentwriterlower7guardadded, allfourunknown/partner preserved. Latestmain d87490b22f350071b17d7eab47ffd678a1603add postmergeCI [{\"id\":47060858344,\"status\":\"in_progress\",\"conclusion\":null}]. Existingowner manualinstructionsunchanged, noduplicateemail. Prioroptionalofficeautomaticreviewrejectionnotretried. Noprompt/automationmutation; persistentwebhooksremainneededforpartner/evidence; noalwaysonguarantee. Noadditionalunowneddependency-readyfinitesource identified; nextfreshadmissionchecksnewpartnerPR/currentCI/providerdeviceevidence. No keys/provider/livepayments/production/sweep/purchases. Ownengineeringexplicitlyendswiththispositivecleansurrender; nofurtherengineeringwithoutfreshadmission."
     }
   ],
   "ticketOwners": {
