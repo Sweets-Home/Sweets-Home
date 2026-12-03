@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T03:32:23.745Z",
+  "updatedAt": "2026-12-03T03:33:23.494Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,28 +237,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
-    },
-    {
-      "id": "noor-a09units-mx700fiy",
-      "ownerToken": "noor-a09units-mx700fiy",
-      "ticketId": "Q3-A09-PART1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/Q3-A09-PART1-evidence",
-      "employeeId": "mobile",
-      "task": "Q3-A09-PART1 normal epoch2 documentation-only money-unit correction before independent review",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/mobile_persistence_v2",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [
-        "docs/delivery/handoffs/Q3-A09-PART1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T03:31:50.554Z",
-      "evidence": "Prior frozen report0b1c5d26 positively submitted and cleanly surrendered. Coordinator prepublication read found first paragraph labels raw2120/1680 as USD dollars, while actual recorded values are USD minorunits. Correct ONLY that sentence to USD21.20capture andUSD16.80payable (2120/1680minorunits). All300 outcomes/160pressure rows/driver/hashes/results/limitations remain byte-identical; no new runtime or tests needed for this reversible text correction. One same handoff path, same nonrevoked canonical branch, new token/epoch2 and explicit binding before edit; original author closed, no token reuse. Requested original sol/xhigh inherited/runtimeunavailable, financial-evidence wording context, includedonly/lower7/fourunknownandpartnerheld. Freeze new commit/blob and clean surrender; independent evidence QA still required. No remotes/state/office/email/automation/extra agents/production/provider/sweep/purchases. Once-only known original author followup next; this is a text-only correction, not a repeated stress run. Actual once-only original author followup returned /root/mobile_persistence_v2; fresh epoch2 running bind, old source token remains closed."
     }
   ],
   "releases": [
@@ -7103,6 +7081,38 @@
         "observedAt": "2026-12-03T03:30:37.306Z",
         "branch": "cl1/Q3-A09-PART1-evidence"
       }
+    },
+    {
+      "id": "noor-a09units-mx700fiy",
+      "ownerToken": "noor-a09units-mx700fiy",
+      "ticketId": "Q3-A09-PART1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A09-PART1-evidence",
+      "employeeId": "mobile",
+      "task": "Q3-A09-PART1 normal epoch2 documentation-only money-unit correction before independent review",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/mobile_persistence_v2",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/Q3-A09-PART1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T03:31:50.554Z",
+      "evidence": "Prior frozen report0b1c5d26 positively submitted and cleanly surrendered. Coordinator prepublication read found first paragraph labels raw2120/1680 as USD dollars, while actual recorded values are USD minorunits. Correct ONLY that sentence to USD21.20capture andUSD16.80payable (2120/1680minorunits). All300 outcomes/160pressure rows/driver/hashes/results/limitations remain byte-identical; no new runtime or tests needed for this reversible text correction. One same handoff path, same nonrevoked canonical branch, new token/epoch2 and explicit binding before edit; original author closed, no token reuse. Requested original sol/xhigh inherited/runtimeunavailable, financial-evidence wording context, includedonly/lower7/fourunknownandpartnerheld. Freeze new commit/blob and clean surrender; independent evidence QA still required. No remotes/state/office/email/automation/extra agents/production/provider/sweep/purchases. Once-only known original author followup next; this is a text-only correction, not a repeated stress run. Actual once-only original author followup returned /root/mobile_persistence_v2; fresh epoch2 running bind, old source token remains closed.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T03:33:23.494Z",
+      "releaseReason": "Observed clean one-line unit correction and explicit surrender; measured evidence unchanged.",
+      "releaseEvidence": "Actual /root/mobile_persistence_v2 FINAL source94a7edb80a1ae23c2fddc4deda897764a62655c2 parent0b1c5d26, sole report blob8d54d264c2a8f5003bdc46186c4699e4a9835fc0. Exactly one occurrence/one line replaces ambiguous USD2120/1680 with USD21.20/16.80 and explicit2120/1680minor units. All other bytes, all300 outcomes/160pressure samples/driver/hashes/raw-label limitation remain unchanged; gitdiffcheck clean/worktree frozen. No runtime rerun needed for reversible text correction, no outside/source/remote/state edits. Independent evidence review and hosted CI remain pending; no further engineering without fresh admission.",
+      "submission": {
+        "sessionId": "/root/mobile_persistence_v2",
+        "sourceCommit": "94a7edb80a1ae23c2fddc4deda897764a62655c2",
+        "observedAt": "2026-12-03T03:33:23.494Z",
+        "branch": "cl1/Q3-A09-PART1-evidence"
+      }
     }
   ],
   "ticketOwners": {
@@ -7560,7 +7570,7 @@
       "ownerToken": "noor-a09units-mx700fiy",
       "branch": "cl1/Q3-A09-PART1-evidence",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
