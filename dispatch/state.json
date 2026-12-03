@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T16:02:23Z",
+  "updatedAt": "2026-12-03T18:20:35.682Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,6 +177,30 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
+    },
+    {
+      "id": "ahmed-q3a11-mx7vr8lx",
+      "ownerToken": "ahmed-q3a11-mx7vr8lx",
+      "ticketId": "Q3-A11",
+      "branch": "cl1/Q3-A11-leases-restore",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A11: collect A11 evidence (stale leases and fenced restore) from the owned-PostgreSQL jobs and resilience tests and the restore drill; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A11.md",
+        "docs/delivery/qa/a11-leases-restore-2026-12-03.md",
+        "docs/delivery/handoffs/Q3-A11.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T18:20:35.682Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A11 after Q3-A07B, Q3-A01 and M2-FIX2 merged (4b62795). Scope is the A11 evidence, record and the Q3-A11 handoff only; application code, contracts, root manifests/locks, CI and board excluded. Local PostgreSQL sandbox and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
   "releases": [
@@ -9564,6 +9588,14 @@
       "branch": "cx4/W8-customer-rejection-reason",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "Q3-A11": {
+      "epoch": 1,
+      "reservationId": "ahmed-q3a11-mx7vr8lx",
+      "ownerToken": "ahmed-q3a11-mx7vr8lx",
+      "branch": "cl1/Q3-A11-leases-restore",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
