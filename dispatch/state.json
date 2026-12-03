@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T00:40:49.073Z",
+  "updatedAt": "2026-12-03T00:41:18.752Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -211,6 +211,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T00:40:32.569Z",
       "evidence": "Trusted founder Abdulrahman Ibrahim explicitly says Approve REC2 restart in originating ChatGPT, approving exact PR75head10f0b5b9 proposal. Fresh prior holds/CTO14ref a683/PR61 and partnerdd1/Q3-A10 preserved. This newly reserved distinct bounded integrator is not a coordinator; only proposal75 bootstrap merge after refreshed current-base QA, unknown/fence state operations and evidence. Operational independent review and winning post-read acceptance precede successor admission; all4 uncertain holds stay counted. No livekeys/payments/production/sweep/purchases or unrelated dispatch/merges/office/email/automation. Proper launching bind of the same observed foreground; no new dispatcher or token adoption. Proper running bind of the same observed foreground; no new dispatcher or token adoption."
+    },
+    {
+      "id": "qa-rec2-ops-mx6tx3yt",
+      "ownerToken": "qa-rec2-ops-mx6tx3yt",
+      "ticketId": "Q2-REC2-EXEC",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/REC2-operational-current",
+      "employeeId": "qa",
+      "task": "Independent REC2 current-base proposal and operational unknown/fence/winning post-read QA; no implementation or live effects",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "rec2-integrator-mx6tw4zd",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T00:41:18.752Z",
+      "evidence": "New independent reviewer, author cannot selfaccept. Founder explicitly approves exactREC2proposal10f0b5b9; currentmain dd1 adds partner mobile/rehearsal changes. Review proposalcurrentbase then actualcandidate andwinningfence only; preserve old14count/ref/history/knownexternal surfaces,3olderholds/partnerQ3-A10. ExtraHigh for authority transfer and conservativecapacity. No livefence writes/source/merges/newdispatch/office/email/automation/Stripe/device/A-case grants."
     }
   ],
   "releases": [
