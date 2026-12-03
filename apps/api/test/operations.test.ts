@@ -1,6 +1,15 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { basketDigest } from '@sah/domain';
+import { randomUUID } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withTx } from '../src/db/pool';
 import { handoffCodeFor } from '../src/modules/handoff/code';
-import { accept, api, checkoutOne, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../src/sandbox/driver';
+import { loadActor } from '../src/modules/identity/actor';
+import { getAvailability } from '../src/modules/inventory/stock';
+import { admitChild } from '../src/modules/orders/checkout';
+import type { PreviewInput } from '../src/modules/orders/offers';
+import { registerCheckout, type RegisteredCheckout } from '../src/modules/orders/registration';
+import { ORDER_POLICY } from '../src/policy';
+import { accept, api, checkoutOne, drain, placeConfirmedOrder, preview, releaseToMaker, setupPayment, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS as C, PRIVATE_PICKUP_MARKER, SANDBOX_IDS } from '../src/sandbox/seed';
 import { freshWorld } from './helpers/sandbox';
 
@@ -18,6 +27,131 @@ describe('operations staff views and dead jobs', () => {
     await setupPayment(sb, P.buyer1);
   });
   afterEach(async () => { await sb?.app.close(); });
+
+  const trayA = { makerId: C.makers.a, lines: [{ listingVersionId: C.versions.brownies, quantity: 1 }] };
+  const boxB = { makerId: C.makers.b, lines: [{ listingVersionId: C.versions.ghorayeba, quantity: 1 }] };
+  const detail = (personId: string, intentId: string) => api(sb, personId, 'GET', `/v1/checkout-intents/${intentId}`);
+  const history = (personId: string) => api(sb, personId, 'GET', '/v1/checkout-intents');
+  const rejectChild = (personId: string, childId: string, body: unknown, idempotencyKey: string) =>
+    api(sb, personId, 'POST', `/v1/ops/payment-review/checkout-children/${childId}/reject`, body, { idempotencyKey });
+
+  async function registerForOpsReview(sellers: PreviewInput['sellers']) {
+    const quote = await preview(sb, P.buyer1, { sellers });
+    expect(quote.status).toBe(200);
+    const offers = quote.body.offers as (PreviewInput['sellers'][number] & { offerId: string; digest: string })[];
+    const now = sb.clock.now();
+    const registered = await withTx(sb.deps.pool, async (tx) =>
+      registerCheckout({ tx, actor: await loadActor(tx, P.buyer1, now), deps: sb.deps, now }, {
+        marketId: M.pilot, clientIntentId: randomUUID(), basketDigest: basketDigest(offers),
+        offers: offers.map(({ offerId, digest }) => ({ offerId, digest })),
+      }));
+    expect(registered.statusCode).toBe(202);
+    return (registered.body as RegisteredCheckout).receipt;
+  }
+
+  async function openOpsAttention(sessionId: string) {
+    sb.clock.advance(ORDER_POLICY.admitGiveUpMs);
+    await drain(sb);
+    const children = await rows(
+      'SELECT id, status FROM checkout_children WHERE session_id = $1 AND maker_id = $2', [sessionId, C.makers.b],
+    );
+    expect(children).toEqual([{ id: expect.any(String), status: 'needs_attention' }]);
+    return children[0].id as string;
+  }
+
+  it('projects only the explicit customer rejection reason for the owner and the affected maker', async () => {
+    const { clientIntentId, sessionId } = await registerForOpsReview([trayA, boxB]);
+    const [childA] = await rows('SELECT id FROM checkout_children WHERE session_id = $1 AND maker_id = $2', [sessionId, C.makers.a]);
+    await withTx(sb.deps.pool, (tx) => admitChild(tx, sb.deps, childA.id));
+    const childB = await openOpsAttention(sessionId);
+    const [orderA] = await rows('SELECT id FROM seller_orders WHERE session_id = $1', [sessionId]);
+    expect((await accept(sb, P.makerA, orderA.id)).status).toBe(202);
+    await drain(sb);
+    const before = await detail(P.buyer1, clientIntentId);
+    expect(before).toMatchObject({ status: 200, body: {
+      orders: [expect.objectContaining({ makerId: C.makers.a, sellerOrderId: orderA.id, currentStatus: 'confirmed', chargedMinor: 2120 })],
+      needsAttention: [{ makerId: C.makers.b, status: 'needs_attention', chargedMinor: 0 }],
+      rejected: [],
+    } });
+    const stockBefore = await getAvailability(sb.deps.pool, C.listings.ghorayeba);
+    const key = 'ops-customer-reason';
+    const reason = 'Synthetic internal staffing note';
+    const customerReason = 'We could not place this maker’s request.';
+    const payload = { marketId: M.pilot, reason, customerReason: `  ${customerReason}  ` };
+    for (const invalid of ['', '   ', 'a\0b', 'a'.repeat(501), null]) {
+      expect((await rejectChild(P.founderB, childB, { ...payload, customerReason: invalid }, key)).status).toBe(422);
+    }
+    expect((await rejectChild(P.support, childB, payload, key)).status).toBe(403);
+    expect((await rejectChild(P.founderB, childB, { ...payload, marketId: M.london }, key)).status).toBe(403);
+    const decision = { childId: childB, status: 'rejected' };
+    const accepted = await rejectChild(P.founderB, childB, payload, key);
+    expect(accepted).toMatchObject({ status: 200, body: decision, headers: { 'idempotent-replayed': 'false' } });
+    expect(accepted.body).toEqual(decision);
+    expect(await rejectChild(P.founderB, childB, payload, key))
+      .toMatchObject({ status: 200, body: decision, headers: { 'idempotent-replayed': 'true' } });
+    expect(await rejectChild(P.founderB, childB, { ...payload, customerReason: 'Changed explanation' }, key))
+      .toMatchObject({ status: 409, body: { error: { code: 'idempotency_key_reused' } } });
+    expect(await rejectChild(P.founderB, childB, { marketId: M.pilot, reason }, key))
+      .toMatchObject({ status: 409, body: { error: { code: 'idempotency_key_reused' } } });
+
+    const sealed = { code: 'ops_rejected', customerReason };
+    const owner = await detail(P.buyer1, clientIntentId);
+    expect(owner).toMatchObject({ status: 200, body: { status: 'complete', needsAttention: [] } });
+    expect(owner.body.rejected).toEqual([{ makerId: C.makers.b, ...sealed }]);
+    expect(owner.body.orders).toEqual(before.body.orders);
+    const listed = await history(P.buyer1);
+    expect(listed.status).toBe(200);
+    expect(listed.body.intents).toEqual([owner.body]);
+    expect(JSON.stringify(owner.body)).not.toContain(reason);
+    expect(await detail(P.buyer2, clientIntentId)).toMatchObject({ status: 404, body: { error: { code: 'intent_not_found' } } });
+    expect(await history(P.buyer2)).toMatchObject({ status: 200, body: { intents: [] } });
+    expect(await rows('SELECT outcome, seller_order_id FROM checkout_children WHERE id = $1', [childB]))
+      .toEqual([{ outcome: sealed, seller_order_id: null }]);
+    expect(await rows("SELECT actor_id, reason, after FROM audit_events WHERE action = 'checkout.ops_reject' AND subject_id = $1", [childB]))
+      .toEqual([{ actor_id: P.founderB, reason, after: { status: 'rejected' } }]);
+    expect(await getAvailability(sb.deps.pool, C.listings.ghorayeba)).toEqual(stockBefore);
+    expect(sb.fake.chargeCount()).toBe(1);
+
+    const blocker = await sb.deps.pool.connect();
+    let waitingReplay: ReturnType<typeof rejectChild> | undefined;
+    try {
+      await blocker.query('BEGIN');
+      const [{ pid }] = (await blocker.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows;
+      await blocker.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`${P.founderB}:checkout.ops_reject:${key}`]);
+      waitingReplay = rejectChild(P.founderB, childB, payload, key);
+      await vi.waitFor(async () => {
+        const [activity] = await rows(`SELECT EXISTS (SELECT 1 FROM pg_stat_activity
+          WHERE query ILIKE '%pg_advisory_xact_lock%' AND $1 = ANY(pg_blocking_pids(pid))) AS waiting`, [pid]);
+        expect(activity.waiting).toBe(true);
+      }, { timeout: 5000, interval: 20 });
+      await rows(`UPDATE role_grants SET revoked_at = $3, revoked_by = $2, revoke_reason = 'Synthetic revocation'
+        WHERE person_id = $1 AND role = 'OPS' AND market_id = $4`, [P.founderB, P.founderA, sb.clock.now(), M.pilot]);
+    } finally {
+      try { await blocker.query('ROLLBACK'); } finally { blocker.release(); }
+      await Promise.allSettled([waitingReplay]);
+    }
+    expect((await waitingReplay)?.status).toBe(403);
+    expect((await rejectChild(P.founderB, childB, payload, 'ops-customer-reason-new')).status).toBe(403);
+    expect((await detail(P.buyer1, clientIntentId)).body).toEqual(owner.body);
+  });
+
+  it('keeps a rejection from a legacy audit-only body generic and replays it exactly', async () => {
+    const { clientIntentId, sessionId } = await registerForOpsReview([boxB]);
+    const childB = await openOpsAttention(sessionId);
+    const key = 'ops-legacy-reason';
+    const payload = { marketId: M.pilot, reason: 'Legacy synthetic internal reason' };
+    expect(await rejectChild(P.founderB, childB, payload, key))
+      .toMatchObject({ status: 200, body: { childId: childB, status: 'rejected' }, headers: { 'idempotent-replayed': 'false' } });
+    expect(await rejectChild(P.founderB, childB, payload, key)).toMatchObject({ status: 200, headers: { 'idempotent-replayed': 'true' } });
+    expect(await rejectChild(P.founderB, childB, { ...payload, customerReason: 'Added late' }, key))
+      .toMatchObject({ status: 409, body: { error: { code: 'idempotency_key_reused' } } });
+    const owner = await detail(P.buyer1, clientIntentId);
+    expect(owner.status).toBe(200);
+    expect(owner.body.rejected).toEqual([{ makerId: C.makers.b, code: 'ops_rejected' }]);
+    expect((await history(P.buyer1)).body.intents).toEqual([owner.body]);
+    expect(await rows("SELECT reason FROM audit_events WHERE action = 'checkout.ops_reject' AND subject_id = $1", [childB]))
+      .toEqual([{ reason: payload.reason }]);
+  });
 
   it('shows the scoped order timeline and keeps pickup details private', async () => {
     const id = await placeConfirmedOrder(sb, P.buyer1, brownies);

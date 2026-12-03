@@ -21,7 +21,8 @@ import { orderTimeline, timelineRoles } from './timeline';
 const marketQuery = z.strictObject({ marketId: uuid, view: z.literal('finance').optional() });
 const reason = z.string().trim().min(1).max(500);
 const admit = z.strictObject({ marketId: uuid, reason: reason.optional() });
-const reject = z.strictObject({ marketId: uuid, reason });
+const customerReason = reason.refine((value) => !value.includes('\0'));
+const reject = z.strictObject({ marketId: uuid, reason, customerReason: customerReason.optional() });
 const staffReason = z.string().trim().min(3).max(500).refine((value) => !value.includes('\0'));
 const proposeBody = z.strictObject({ orderId: uuid, amountMinor: z.number().int().positive().max(2_147_483_647), reason: staffReason });
 const decisions = z.strictObject({

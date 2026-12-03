@@ -23,7 +23,7 @@ export async function reviewCheckoutAttention(tx: Tx, marketId: string) {
 }
 
 export async function resolveCheckoutAttention(tx: Tx, deps: AppDeps, personId: string, input: {
-  childId: string; marketId: string; action: 'admit' | 'reject'; reason?: string;
+  childId: string; marketId: string; action: 'admit' | 'reject'; reason?: string; customerReason?: string;
 }) {
   const child = await lockChild(tx, input.childId);
   const authorize = () => requireCurrentCheckoutOps(tx, deps, personId, input.marketId);
@@ -35,7 +35,9 @@ export async function resolveCheckoutAttention(tx: Tx, deps: AppDeps, personId: 
   if (input.action === 'admit') {
     await admitChild(tx, deps, child.id, { marketId: input.marketId, authorize });
   } else {
-    await rejectChild(tx, child.id, { code: 'ops_rejected' }, await authorize());
+    // The child outcome is buyer-visible. The internal reason goes only to audit.
+    const outcome = { code: 'ops_rejected', customerReason: input.customerReason };
+    await rejectChild(tx, child.id, outcome, await authorize());
   }
   const after = await lockChild(tx, child.id);
   const now = await authorize();
