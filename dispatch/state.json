@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T03:16:54.680Z",
+  "updatedAt": "2026-12-03T03:17:03.244Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,7 +247,7 @@
       "employeeId": "mobile",
       "task": "P1 existing A09 Part1 supplemental API acceptance evidence: three clean authenticated 100-buyer barrier trials with complete outcomes, verified capture/payable and pressure traces",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [
@@ -258,7 +258,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T03:16:54.680Z",
-      "evidence": "User authorizes finish all possible finite tasks; actual A09 expectations Part1 explicitly missing capture/payable/barrier traces in current evidence. Existing L6 lastTray already performs100 distinct buyers/one hold/verifiedcapture; supplement actual execution evidence, not product expansion. Source only unique rule7 handoff file, leaving partner A10C docs/delivery/qa and docs/qa namespaces untouched; open PRs/state checked for duplicate. Scratch driver imports actual current API/sandbox/ownedDB helpers, no app/test-helper/package/CI/plan or other document edits. Three clean owned fixtures,100 authenticated synthetic buyers/paymentrefs/own offers released at one real barrier per run, legal configured pool limits, record actual overlap/queue/lock pressure without invented100DBconnections. All100 outcomes perrun, oneheld1/1/0 thenoneverifiedcapture2120/stockcommit1/final0/0/0/payable1680winneronly/loserszero; hold/release/response/capture timestamps, stock audit/nonnegative records/constraints. Embed reproducible driver/commands and all300 outcome evidence in ownhandoff with accurate boundaries, no raw tokens/keys or fake pass. LocalPG16/PostGIS synthetic fake provider only; assertownedrunmarker before reset, cleanup only own DBs/no sweep. Currentmain222069895423872487d4d4575545b2490a95be85/tree01d5083b includesacceptedW8. Full Q3/A09 remainsunverified/manualdevicebilingual/policygates; no acceptanceflag edit. Existing originalsol/xhigh inherited/runtimeconfirmationunavailable due concurrency and financial proof; includedonly/lower7fourunknown+partnerheld. No remotes/state/office/email/automation/agents/realkeys-provider-production-purchases. Positive frozenhandoffsource+commandsresults/cleanup+cleansurrender; separate independent QA reruns evidence and CI before integration."
+      "evidence": "User authorizes finish all possible finite tasks; actual A09 expectations Part1 explicitly missing capture/payable/barrier traces in current evidence. Existing L6 lastTray already performs100 distinct buyers/one hold/verifiedcapture; supplement actual execution evidence, not product expansion. Source only unique rule7 handoff file, leaving partner A10C docs/delivery/qa and docs/qa namespaces untouched; open PRs/state checked for duplicate. Scratch driver imports actual current API/sandbox/ownedDB helpers, no app/test-helper/package/CI/plan or other document edits. Three clean owned fixtures,100 authenticated synthetic buyers/paymentrefs/own offers released at one real barrier per run, legal configured pool limits, record actual overlap/queue/lock pressure without invented100DBconnections. All100 outcomes perrun, oneheld1/1/0 thenoneverifiedcapture2120/stockcommit1/final0/0/0/payable1680winneronly/loserszero; hold/release/response/capture timestamps, stock audit/nonnegative records/constraints. Embed reproducible driver/commands and all300 outcome evidence in ownhandoff with accurate boundaries, no raw tokens/keys or fake pass. LocalPG16/PostGIS synthetic fake provider only; assertownedrunmarker before reset, cleanup only own DBs/no sweep. Currentmain222069895423872487d4d4575545b2490a95be85/tree01d5083b includesacceptedW8. Full Q3/A09 remainsunverified/manualdevicebilingual/policygates; no acceptanceflag edit. Existing originalsol/xhigh inherited/runtimeconfirmationunavailable due concurrency and financial proof; includedonly/lower7fourunknown+partnerheld. No remotes/state/office/email/automation/agents/realkeys-provider-production-purchases. Positive frozenhandoffsource+commandsresults/cleanup+cleansurrender; separate independent QA reruns evidence and CI before integration. Canonical branch positively created from actual2220698 after winning reservation; once-only known Noor followup next, original settings inherited."
     }
   ],
   "releases": [
