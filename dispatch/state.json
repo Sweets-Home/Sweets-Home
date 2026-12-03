@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T03:31:58.191Z",
+  "updatedAt": "2026-12-03T03:32:23.745Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,8 +247,8 @@
       "employeeId": "mobile",
       "task": "Q3-A09-PART1 normal epoch2 documentation-only money-unit correction before independent review",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/mobile_persistence_v2",
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [
         "docs/delivery/handoffs/Q3-A09-PART1.md"
@@ -258,7 +258,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T03:31:50.554Z",
-      "evidence": "Prior frozen report0b1c5d26 positively submitted and cleanly surrendered. Coordinator prepublication read found first paragraph labels raw2120/1680 as USD dollars, while actual recorded values are USD minorunits. Correct ONLY that sentence to USD21.20capture andUSD16.80payable (2120/1680minorunits). All300 outcomes/160pressure rows/driver/hashes/results/limitations remain byte-identical; no new runtime or tests needed for this reversible text correction. One same handoff path, same nonrevoked canonical branch, new token/epoch2 and explicit binding before edit; original author closed, no token reuse. Requested original sol/xhigh inherited/runtimeunavailable, financial-evidence wording context, includedonly/lower7/fourunknownandpartnerheld. Freeze new commit/blob and clean surrender; independent evidence QA still required. No remotes/state/office/email/automation/extra agents/production/provider/sweep/purchases. Once-only known original author followup next; this is a text-only correction, not a repeated stress run."
+      "evidence": "Prior frozen report0b1c5d26 positively submitted and cleanly surrendered. Coordinator prepublication read found first paragraph labels raw2120/1680 as USD dollars, while actual recorded values are USD minorunits. Correct ONLY that sentence to USD21.20capture andUSD16.80payable (2120/1680minorunits). All300 outcomes/160pressure rows/driver/hashes/results/limitations remain byte-identical; no new runtime or tests needed for this reversible text correction. One same handoff path, same nonrevoked canonical branch, new token/epoch2 and explicit binding before edit; original author closed, no token reuse. Requested original sol/xhigh inherited/runtimeunavailable, financial-evidence wording context, includedonly/lower7/fourunknownandpartnerheld. Freeze new commit/blob and clean surrender; independent evidence QA still required. No remotes/state/office/email/automation/extra agents/production/provider/sweep/purchases. Once-only known original author followup next; this is a text-only correction, not a repeated stress run. Actual once-only original author followup returned /root/mobile_persistence_v2; fresh epoch2 running bind, old source token remains closed."
     }
   ],
   "releases": [
