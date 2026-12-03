@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T18:20:35.682Z",
+  "updatedAt": "2026-12-03T18:20:45.506Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -187,7 +187,7 @@
       "employeeId": "mobile",
       "task": "Q3-A11: collect A11 evidence (stale leases and fenced restore) from the owned-PostgreSQL jobs and resilience tests and the restore drill; CL-1 QA lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -199,7 +199,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T18:20:35.682Z",
+      "observedAt": "2026-12-03T18:20:45.506Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A11 after Q3-A07B, Q3-A01 and M2-FIX2 merged (4b62795). Scope is the A11 evidence, record and the Q3-A11 handoff only; application code, contracts, root manifests/locks, CI and board excluded. Local PostgreSQL sandbox and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
