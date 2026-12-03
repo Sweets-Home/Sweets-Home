@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:44:12.579Z",
+  "updatedAt": "2026-12-03T01:44:20.621Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -251,7 +251,7 @@
       "employeeId": "mobile",
       "task": "M3-FIX: fix A10 finding F-A10-02 (maker pickup-code screen shows the lock message and disables Submit once attempts reach 0); CL-1 lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -262,7 +262,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T01:44:12.579Z",
+      "observedAt": "2026-12-03T01:44:20.621Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to fix F-A10-02 recorded in docs/delivery/qa/a10-recheck-2026-12-03.md after Q3-A10B PR81 merged (b0e8705). Scope is apps/mobile/ and the M3-FIX handoff only; contracts, API, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
     }
   ],
