@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T07:19:08.567Z",
+  "updatedAt": "2026-12-03T07:19:17.712Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -187,8 +187,8 @@
       "employeeId": "lead",
       "task": "Evaluate partner Q3-A10C PR89 current ownership, evidence and independent-QA eligibility after positive CTO16 surrender",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "automation-event:84babde6-eee9-11f1-978d-7b12277aad37/root",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/board.md",
