@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T13:18:13.835Z",
+  "updatedAt": "2026-12-03T13:23:27.514Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,33 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "noor-q3live-v2-record-a6c7eb48",
-      "ownerToken": "noor-q3live-v2-record-a6c7eb48",
-      "ticketId": "Q3-LIVE",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/Q3-LIVE-integrated-rehearsal-evidence-v2",
-      "employeeId": "mobile-qa",
-      "task": "Current integrated Q3 A01/A07 owned evidence and actual pending-work restore evidence, preserving histories and separating source integration from case verification",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor_cto19_live_record_v2",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/evidence/A01.md",
-        "docs/delivery/qa/evidence/A07.md",
-        "docs/delivery/qa/cto19-owned-rehearsal-2026-12-03.md",
-        "docs/delivery/handoffs/Q3-LIVE.md",
-        "docs/delivery/qa/evidence/A11.md",
-        "docs/delivery/qa/cto19-owned-restore-2026-12-03.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T13:12:29.460Z",
-      "evidence": "Fresh2 after explicit typedclosed Noor1 dbd845a96444e0b549e6fe4d3f75bd185e93fafd at40ee5909, publication withheld; preserve original branch442/artifact/history. New distinct branch from actualmain721f2d8/tree923f; CL1 lane owns docs/delivery/qa and ownhandoff, no crosslane source change. Import prior4 exact evidencepostimages then update actual independentlyaccepted PR103 head8f9/base442/merge721f2d8/tree923f reviews6170378478+supp6170431675 and CI47110412478/47110417272, actualA01allnames/recovery/privacy+genuineA07changedterms/freshLockson-off results with manifests/cleanup/limits. Additional2NEW A11 evidence/report paths explicitly reserved BEFORE launch, no active scope extension. A11 owned QA still running /root/kareem_cto19_a11_owned: only record qualified actual observations whenavailable, mark pending/unrun honestly; no invented outcome/provider/device/futureapproval/casepass. Preserve original A01/A07 bodies byte-for-byte and all prior limited failures/holds dated. Safe allowlisted logs/aggregatecounts/manifest/provenance only, never env/adminURLs/owner/bearer/signing/clientsecrets/SQLdump/keys. Six docs only, no runtime/app/helper/root/automation/email/sourcepublication/children; current source SHA,parent,scope/checks/handoff then typedsubmit+surrender, independent currentheadbaseQA/fullCI stillrequired. Fourunknown+parent+A11readonlyQA+thiswriter7; docs-only small footprint no depscopies/install/purchases. Actual single invocation returned /root/noor_cto19_live_record_v2; requested supported sol/xhigh, runtime confirmation unavailable. Bound before GO."
     }
   ],
   "releases": [
@@ -8455,6 +8428,43 @@
       "releasedAt": "2026-12-03T13:18:13.835Z",
       "releaseReason": "Independent A11 scoped machine rehearsal final qualified report and explicit clean surrender",
       "releaseEvidence": "Actual /root/kareem_cto19_a11_owned step2/3 machinePASS on owned freshPG16.16/PostGIS3.7 using L6 seven synthetic personas/genuine pending2120 charge/refund/retrieve-event. Standard L5 exportedsnapshot/archive/restore pass no syntheticjobsubstitution; own retained fencedcopy actualAPIalone/workeralone/together each2zero-processedpolls/healthyAPI/0providerfactoryload/adapter/outbound/claims-or-totals/clientreadchanges. Separate own fake restore real FastifyAPIinstanceclose/recreate samecanonicalFakePaymentProviderexternaltoinstances, eventlease60s attempt2retrieveapplyonce/stalefinishfailrenewfalse/exacteventreplayingressinert; exactlyoneincremental2120charge andrefund/oneincrementalstockcommit/oneeligible1680pendingpayable, oldcanceled1680staysreversed. NoOSprocessfakepersistenceclaim. Step1 directnamed currentmain721 PG16.4 CI47112299746/job144273944996 kernel11/resilience5/jobs3 and sourceclauses60s/61s transactionproof, notfreshlocalcompleteleasecaserun.233selectedruntimeblobs/modesmatchedlive721/tree923. FounderdrillUNOBSERVED/fullA11UNVERIFIED. Redacted report50e906dcdd8d6bade88866829d473bfde34430ba321c9af8e3f5939369386c3f, evidence397b8ab47b85255516cff5f979c8bdaf556e2102082961e4cba9d044fb25d480 at kareem-cto19-q3a11-owned.8I4198Vx. Source+2restoredDBretained; ONLYunchangedapprovedL5strictOIDownedtransientcopycleaned, no sweep/otherDBdrop. Allownchildrenexited0/PGstatus3/noPID/portrefused, explicitengineeringended, no source/external/provider/devicewrites."
+    },
+    {
+      "id": "noor-q3live-v2-record-a6c7eb48",
+      "ownerToken": "noor-q3live-v2-record-a6c7eb48",
+      "ticketId": "Q3-LIVE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-LIVE-integrated-rehearsal-evidence-v2",
+      "employeeId": "mobile-qa",
+      "task": "Current integrated Q3 A01/A07 owned evidence and actual pending-work restore evidence, preserving histories and separating source integration from case verification",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor_cto19_live_record_v2",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A01.md",
+        "docs/delivery/qa/evidence/A07.md",
+        "docs/delivery/qa/cto19-owned-rehearsal-2026-12-03.md",
+        "docs/delivery/handoffs/Q3-LIVE.md",
+        "docs/delivery/qa/evidence/A11.md",
+        "docs/delivery/qa/cto19-owned-restore-2026-12-03.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T13:12:29.460Z",
+      "evidence": "Fresh2 after explicit typedclosed Noor1 dbd845a96444e0b549e6fe4d3f75bd185e93fafd at40ee5909, publication withheld; preserve original branch442/artifact/history. New distinct branch from actualmain721f2d8/tree923f; CL1 lane owns docs/delivery/qa and ownhandoff, no crosslane source change. Import prior4 exact evidencepostimages then update actual independentlyaccepted PR103 head8f9/base442/merge721f2d8/tree923f reviews6170378478+supp6170431675 and CI47110412478/47110417272, actualA01allnames/recovery/privacy+genuineA07changedterms/freshLockson-off results with manifests/cleanup/limits. Additional2NEW A11 evidence/report paths explicitly reserved BEFORE launch, no active scope extension. A11 owned QA still running /root/kareem_cto19_a11_owned: only record qualified actual observations whenavailable, mark pending/unrun honestly; no invented outcome/provider/device/futureapproval/casepass. Preserve original A01/A07 bodies byte-for-byte and all prior limited failures/holds dated. Safe allowlisted logs/aggregatecounts/manifest/provenance only, never env/adminURLs/owner/bearer/signing/clientsecrets/SQLdump/keys. Six docs only, no runtime/app/helper/root/automation/email/sourcepublication/children; current source SHA,parent,scope/checks/handoff then typedsubmit+surrender, independent currentheadbaseQA/fullCI stillrequired. Fourunknown+parent+A11readonlyQA+thiswriter7; docs-only small footprint no depscopies/install/purchases. Actual single invocation returned /root/noor_cto19_live_record_v2; requested supported sol/xhigh, runtime confirmation unavailable. Bound before GO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T13:23:27.514Z",
+      "releaseReason": "Fresh Q3-LIVE six-document evidence source explicitly submitted and cleanly surrendered",
+      "releaseEvidence": "Actual /root/noor_cto19_live_record_v2 froze7f3e38a38a9093a2e9fc4af35c4680c7ccc436ad, selected-doc parent550bbfc49f6dfcbf51667ffb8f41944479f69ee7/treee2ec4e8301f6bcadc8b416cd0f539a7f067a0d28, resulting PARTIALtreeeb325c9d6df94c3ea076dd4e7a7198a10c54193a; upstreammain721/tree923f. PublishONLYsix100644postimages overfullmaintree: handoffa2252f5/checkoutreport101ed9e/restorereport2610c84/A01e7b5a5a/A078eb737e/A11d5c88d1. Importedall4oldsource1dbd845blobs first; original fullA01A07 bodies+prior datedevidencebytes preserved.53relative links24anchors42GitHubURLshapes/6handoffheadings/pathmode/redaction/diffwhitespace/cleanstate pass. Records actual1036170378478/6170431675 andexactCI plusownedreceiptconsenttabproof; onlywebP1closed, wholeA01A07unpassed. A11actualstep2/3machinePASS/directnamedmainCIstep1support/APIinstancevsOSprocess limit/founderdrillandwholecasepending; exactredactedreporthashes and resourcecleanup verified. No runtime/sourcepublication/externaleffects, independentactualPRheadbaseQA/currentCIstillpending, explicitallengineeringended.",
+      "submission": {
+        "sessionId": "/root/noor_cto19_live_record_v2",
+        "sourceCommit": "7f3e38a38a9093a2e9fc4af35c4680c7ccc436ad",
+        "observedAt": "2026-12-03T13:22:18Z",
+        "branch": "cl1/Q3-LIVE-integrated-rehearsal-evidence-v2"
+      }
     }
   ],
   "ticketOwners": {
@@ -8992,7 +9002,7 @@
       "ownerToken": "noor-q3live-v2-record-a6c7eb48",
       "branch": "cl1/Q3-LIVE-integrated-rehearsal-evidence-v2",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W8-A01-NAMES": {
       "epoch": 3,
