@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T15:09:56.343Z",
+  "updatedAt": "2026-12-03T15:12:02.506Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -220,6 +220,25 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T15:07:55.487Z",
       "evidence": "Currentmainc825/e811; typedreleasedCX4epoch3source9869f4579efe8f370b7a8765da316b999a3895ad parent06e7314exactcurrentmain/tree6f8f32cf7a9138f253a3594c5bc110d291f9219b15authorizedpostimages538total. Completefrozen0b3designACCEPT6172115570 after botholdAPI105HOLDs6171491295/6171855915 andsource2formcapHOLD, allhistorypreserved. Source714tests257contracts33i18n205web118mobile101domain/types/webpack18 pass, standardhostedbuild/fullPG16CI notyetnewPRavailable. Stage1independentreadonlysourcepreflightNOW noPRacceptance; Stage2actualpublishedwebhead/latestacceptedAPIbase/fullBOTHrequiredPG16CI; Stage3realownfreshPG16/Chromiumbusinessformnotice/history/retry/privacyretest exactsourceentry/endmanifest (noruntimeuntilactualpair). Publicuncappedtextarea/noslice/fullnativeedit+LF/explicitposttrimJS.length500/nul+lones/stringoptional andaccessiblelocalizedfeedback/invalidnoPOSTorkeyinclrequestSubmit; ordinarypaddedfinaltail/multilingualtext+punctuationliteralonlyB; internalnoteprivate/legacygeneric/foreign404/readnoextraPOST/A2120unchanged/frozenkeybodydroppedreply. No newfeature/approvalgrant/provider/keys/prod/realdata/purchases/sweep/nested/source/state/remotechanges. OnlyownnewDB/ports/markersKEEP1/noolddata/listeneradoption, closedharnessREADONLYrecipe/tmp/lina-cto19-customer-reason-qa.E8ID4mSq; /tmp3GBscratch existingreadonlyPG16.16binaries/ChromiumPlaywright. API3automatedsafetystoppedafterrealRED51pass3expectedlengthfail112filtered/noimplementation, partialcleanclosed d87c93b8; materiallyNARROWERAPI4 /root/maya_cto19_notice_source currentlySOURCEONLYexplicitlengthedit+existingtestimport/typecompiler/no runtime, existingfullnewGitHubCI stillmandatory. WaitAPIcorrectedacceptedmerge BEFOREwebpublication/headpair; no inventedfutureacceptanceorcasepass. Separatemobileconsumptionfollowsacceptedsharedcontract/devicegatesunchanged. Requestedsol/xhighprivacy/retry/sourceevidence runtimeunavailable; fourunknown+parent+API4+thisreview7. Returnstageverdicts/exactpairqualifiedreview/currentCI/browserlimits+clean surrender whencomplete. Actualonefreshinvocationreturned /root/lina_cto19_notice_app_review; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO."
+    },
+    {
+      "id": "nabil-o4notice105-qa-a6c7eb48",
+      "ownerToken": "nabil-o4notice105-qa-a6c7eb48",
+      "ticketId": "QA-O4-NOTICE-105",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent exact source-only notice limit PR105 review and actual current full PostgreSQL CI",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T15:12:02.506Z",
+      "evidence": "ActualPR105head2eb7a9da3da15a253711b3883ccbbb36d3863f1c/currentbasec825/tree30c36499c31ff5e83c2a9280d80c3564799cd585; typedclosedAPIepoch4a7b55fc6sourceparent6ab/4authorizedpostimages533unchanged537result/PDFs. Prior2HOLDs6171491295+6171855915 preserved; completeboundarydesignACCEPT6172115570 beforefreshsource. Source3safetystoppedaftergenuinePGRED51pass3expectedlengthfail112filtered/noimplementation/partial209btest, positivecleanup d87c93b8; materiallynarrowerAPI4SOURCEONLYexplicitlengthline+verbatim209btestimport+handoff/typecompilerpass(no localruntime/network/testscenarios). VerifybothfindingsresolvedbyactualnewCI, existingprivateaudit/optionalpublic/Bowneronly/legacygeneric/replayauthority/A2120unchanged andnoRule6newgrantmoneydestructionprod. RequiredBOTHnewheadactualPG16.4fullCI+standardbuild/allretainedtests57helperszero skips/strict6/actual14; earlierda054greenNOTnewheadacceptance. No newlocalPG/server/network/applicationtests orscenarioexecution; readonlysource/hash/CI evidence only. Actualcurrentmappedepoch4released/unquarantinedref/main/head/base checks beforeclassificationandverdict; newhead/baseinvalidates. ParentCOMMENTsameconnectedaccountnothumanapproval. Browserform/nativecase stillseparate; APIacceptancedoesnotclearA01HOLD. ReturnqualifiedexactpairACCEPT/HOLD/fullrawCIcounts/risk/limits+explicitclean surrender. Fourunknown+parent+Linawebsource/currentpair/browserQA+thisreview7; supportedsol/xhighrequested/runtimeunavailable. No source/state/PRwrites/merge/nested/providers/spend."
     }
   ],
   "releases": [
