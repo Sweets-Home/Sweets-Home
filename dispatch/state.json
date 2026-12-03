@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T07:24:54.262Z",
+  "updatedAt": "2026-12-03T07:25:54.188Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,6 +201,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T07:18:36.593Z",
       "evidence": "Fresh event coordinator, distinct identity after exact CTO16 clean surrender de3e238f09db61837c8866c230f5e3b27ad1bbab; no historical/root token adoption. Four preserved unknown execution holds plus own admission equals five under runtime seven. Current policy and integrated validator loaded from main548adfed. Partner source positively closed in current state; no QA-path edits delegated. Existing included allowance only; inherited settings confirmation unavailable; no provider/keys/production/sweep/spend authority."
+    },
+    {
+      "id": "noor-q3a10c-repair89-84babde6",
+      "ownerToken": "noor-q3a10c-repair89-84babde6",
+      "ticketId": "Q3-A10C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A10C-row11",
+      "employeeId": "mobile",
+      "task": "First bounded documentation repair of PR89 independent QA6165335211; precise retest provenance and remaining support evidence",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto17-event89-84babde6",
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/Q3-A10C.md",
+        "docs/delivery/qa/evidence/A10.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T07:25:53.452Z",
+      "evidence": "Normal epoch2 same unrevoked canonical branch after Ahmed epoch1 positively submitted/surrendered. Current source2bdb413e/main548adfed and QA6165335211; exactly two Markdown files. Retain original physical attestation without claiming new execution; label premerge3cc3f1e unchanged integration0ebf477 and link M3-FIX; preserve A10 Not passed, device/reader/secondtester/API-onlysupport limits. No checklist/source/root/provider changes, only included allowance. New actual invocation bound before edits. Independent fresh-head/current-base QA and hosted CI required."
     }
   ],
   "releases": [
@@ -7714,12 +7737,12 @@
       "status": "released"
     },
     "Q3-A10C": {
-      "epoch": 1,
-      "reservationId": "ahmed-q3a10c-mx6wt2o8",
-      "ownerToken": "ahmed-q3a10c-mx6wt2o8",
+      "epoch": 2,
+      "reservationId": "noor-q3a10c-repair89-84babde6",
+      "ownerToken": "noor-q3a10c-repair89-84babde6",
       "branch": "cl1/Q3-A10C-row11",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "W8-R3-PROBES": {
       "epoch": 1,
