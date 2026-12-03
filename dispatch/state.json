@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T12:57:05.326Z",
+  "updatedAt": "2026-12-03T12:57:15.682Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -235,7 +235,7 @@
       "employeeId": "qa",
       "task": "Independent current PR103 all-receipt-name correction, actual CI and owned processing/completion browser retest; remaining bounded A07 consent checks",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
@@ -243,7 +243,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T12:57:05.326Z",
+      "observedAt": "2026-12-03T12:57:15.682Z",
       "evidence": "Exact PR103 head8f9b167c44ef097d5102f98cd3d89d386eea8dda/base442/tree923f78da51e1a8770f3c50ce329998d5cf1a2357, second bounded codefix from typedclosed epoch3 source644a2e5; parent70a5 and independent HOLD6170038338 preserved. Five new regressions failed oldcandidate, old20 passed, final25focused/198web/213contracts/16plans/types/webpack18 source checks; real old UI found both detail UUIDs after completion. Fresh independent reviewer must verify all4postimages/532blobs/528unaffectedPDFs/currentepoch3 mappings/quarantine and new exact hosted PG16 full57/strict6/14 gates plus actual freshstorage processing→complete and freshcomplete bothviews allmakerfriendly/notUUID/auxpublicfailure scopedunknown/privateauthority/foreign404/onePOSTclaim2holds0money. Runtime-only scratch own freshcluster/newport/marker KEEP1/no DBdrop/sweep/adopt, existing readonly dependencies/binaries; no source/external/state/remote/nested/provider/device claims. Bounded remaining actual A07 changes prompt and fresh two-tab WebLocks on/off may use accepted fake-only A07 peanut CLI/currentoffer data; never assume allergens stored oncart, no fake replies. Prior harness failures/retainedDBs preserved, do not treat them as sourcebugs. If same receipt defect fails secondcodefix, checkpoint/reassess no blindthird. Fourunknown+parent+Noor4docs+thisQA7; disk~350MiB, no depscopies/purchases, cleanup onlyownprocesses."
     }
   ],
