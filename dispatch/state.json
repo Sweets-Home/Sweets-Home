@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T11:34:19.067Z",
+  "updatedAt": "2026-12-03T11:35:23.136Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -229,16 +229,16 @@
       "employeeId": "qa",
       "task": "Independent exact PR102 existing-service CI source and actual PG16 helper rehearsal gate review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto19_ci102",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T11:34:19.067Z",
-      "evidence": "IndependentfromZainc772typedsubmittedclosed66c606; PR102135277/base9f6/tree50a842 exact2postimages528unaffected/PDFs. ExistingPG16service/fakeonlyliteralconfig/KEEP_TEST_DB1/failclosedmissinginputs/timebounds/no drop/sweep/retainedCI needcode+ACTUAL14checkterminalCIproof. SeparateKareemlocalnewclusterQA owns3100; thisreviewerNOlocalDB/livehelper/API3100/nochildren/source/externalwrites, onlyharmlessregressionfixtures/scopedstrictTS/readhostedlogs. Needs-human-signoff/standingnamedfounderscopedauthpreservednotfutureinspection. Fourunknown+parent+Kareem+thisreviewer7; no remotereviewbranchCI."
+      "observedAt": "2026-12-03T11:35:23.136Z",
+      "evidence": "IndependentfromZainc772typedsubmittedclosed66c606; PR102135277/base9f6/tree50a842 exact2postimages528unaffected/PDFs. ExistingPG16service/fakeonlyliteralconfig/KEEP_TEST_DB1/failclosedmissinginputs/timebounds/no drop/sweep/retainedCI needcode+ACTUAL14checkterminalCIproof. SeparateKareemlocalnewclusterQA owns3100; thisreviewerNOlocalDB/livehelper/API3100/nochildren/source/externalwrites, onlyharmlessregressionfixtures/scopedstrictTS/readhostedlogs. Needs-human-signoff/standingnamedfounderscopedauthpreservednotfutureinspection. Fourunknown+parent+Kareem+thisreviewer7; no remotereviewbranchCI. Actualonespawnreturned/root/lina_cto19_ci102 supportedsol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO. KareemownsownedlocalDB/3100, thisreviewerhostedCIonlyplusnonDBregressions."
     }
   ],
   "releases": [
