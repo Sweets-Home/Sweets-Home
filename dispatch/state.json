@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T00:44:01.922Z",
+  "updatedAt": "2026-12-03T00:46:06.784Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -164,7 +164,19 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T03:25:38.190Z",
-      "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption."
+      "evidence": "Distinct current-native coordinator after ownpositiveCTO13surrender with NEW token/branch and documentation-only exclusive scope. F4/O6 financial approvals7333489102/7333490860 retained. Threeunknownholds/F6childuntouched; L5 separatelyobservedsubmitted. Rootmanifest/lock/CI notreservedsoDEP1canownexclusively. Included-only/nochargeskeys/provider/production/sweepOFF. This is normaladmission, not recovery or capacityrecycling; no historical/rootmatching identity inferred. Actual samecontinuousforegroundnativepositivelyself-bound after uniquewinningreservation/branch; no tokenadoption.",
+      "authorityRevocation": {
+        "incident": "REC2",
+        "policyCommit": "d272d01e43ed55ab6f1940d84e5f96b763e9e7e5",
+        "branch": "ops/CTO14-finite-plan-delivery",
+        "observedHead": "a6839adc3f66018d23aa4bd8940bde896032b45c",
+        "observedStateHead": "5af6618bb10cda601bae67aabeec284fcbead008",
+        "authorizationEvidence": "Authenticated founder Abdulrahman Ibrahim explicitly approved exact PR75head10f0b5b96f6fe912a9ee8f29cc91926f0e29ae72 in originating ChatGPT: Approve REC2 restart. Attestation7363496859; one-timeproposal integrated d272d01e43ed55ab6f1940d84e5f96b763e9e7e5. No unknown execution release, blanket merge or provider/device approval.",
+        "reviewEvidence": "Independent actual native /root/rec2_review qa-rec2-ops-mx6tx3yt Phase2B exact authority-only candidate ACCEPT recorded in PR75 Conversation before application, with exact observed predecessor and preserved seven slots/history/other owners. Separate winning post-read acceptance still required before successor admission.",
+        "scopeEvidence": "Original branch a6839adc and onlymerged PR61a014 preserved. Documentation-only reserved scope and eight Markdown netdiff atmergebase9f0 reconciled; do notcherrypickwholeWIP. OfficeCTO14disconnected seq2/nofinishedAt, nativeoldexecution unavailable. Both savedautomation latest matching terminalruns reported preflightonly/noexternalmutations; targeted ownSent/draft search found onlyolderSent/no matchingdraft. Every savedprompt revalidatesactualactor before state/source/PR/merge/office/automation/email. Visible shared surfaces positively reconciled; no unresolved known nonquarantined effect identified within scope. Doesnotclaim processstop/absence ofunobservablework/ACLisolation. PartnerQ3-A10 and all3olderholds unchanged.",
+        "revokedAt": "2026-12-03T00:46:06.784Z",
+        "ticketEpoch": null
+      }
     },
     {
       "id": "ahmed-q3a10-mx6p9tx4",
