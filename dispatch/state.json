@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:27:38.840Z",
+  "updatedAt": "2026-12-03T01:28:22.940Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,8 +247,8 @@
       "employeeId": "qa",
       "task": "Independent actual repaired mobile source/current-base review, partner quantity/repeat persistence and source/lock/current CI safety",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rec2_review",
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -256,7 +256,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T01:27:31.511Z",
-      "evidence": "FreshQAafterpreviousactualFINALcleanclose; separateNoor source3d8e71d0 typedsubmitted epoch2. Reviewexact74head d14c0af3c053c221528ca96b05897f3fc85f815e/basea0d04d0712af90e78d6413342e4577ba8fd1acf0,7scopedpostimages/unchangedbase/partnernewcode+85mobile/locks/no token. PublishedmatchingCX1CL1scope pinned09ebb independentlypairaccepted;79fullcheckpointstilldraft/no borrowedwholeapproval. Currentbaseadvance80docs-onlypreserved. Originalsol/xhighinherited/runtimeunavailable fornativependingidentity/concurrency/privacy. No source/state/remote/office/email/automationwrites, no livekeys/physicalAcaseclaims."
+      "evidence": "FreshQAafterpreviousactualFINALcleanclose; separateNoor source3d8e71d0 typedsubmitted epoch2. Reviewexact74head d14c0af3c053c221528ca96b05897f3fc85f815e/basea0d04d0712af90e78d6413342e4577ba8fd1acf0,7scopedpostimages/unchangedbase/partnernewcode+85mobile/locks/no token. PublishedmatchingCX1CL1scope pinned09ebb independentlypairaccepted;79fullcheckpointstilldraft/no borrowedwholeapproval. Currentbaseadvance80docs-onlypreserved. Originalsol/xhighinherited/runtimeunavailable fornativependingidentity/concurrency/privacy. No source/state/remote/office/email/automationwrites, no livekeys/physicalAcaseclaims. Actualonce-onlyknownnativefollowup returned/root/rec2_review running; inheritedoriginalsol/xhigh/runtimeunavailable. Positivebindfollows."
     }
   ],
   "releases": [
