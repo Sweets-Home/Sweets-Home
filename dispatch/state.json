@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T00:52:58.650Z",
+  "updatedAt": "2026-12-03T00:53:07.212Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,6 +201,42 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-02T22:31:32.306Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A10 after Q3-A09 PR78 merged (dd1e492). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10 handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
+    },
+    {
+      "id": "atlas-cto15-rec2-mx6ucb9o",
+      "ownerToken": "atlas-cto15-rec2-mx6ucb9o",
+      "ticketId": "CTO15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/CTO15-rec2-delivery",
+      "employeeId": "lead",
+      "task": "Resume approved finite nonStripe delivery after independent REC2 operational acceptance; QA-gated integration, precise lane ownership, board/evidence and next safe tasks",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "AGENTS.md",
+        "docs/delivery/cto.md",
+        "docs/delivery/dispatch-admission.md",
+        "docs/delivery/merge-policy.md",
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/agents/CX-1-lead-platform.md",
+        "docs/delivery/agents/CX-2-orders.md",
+        "docs/delivery/agents/CX-3-payments-finance.md",
+        "docs/delivery/agents/CX-4-web-contract.md",
+        "docs/delivery/agents/CX-5-platform-runtime.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md",
+        "docs/runbooks/REC2-execution.md",
+        "docs/delivery/handoffs/CTO15.md",
+        "docs/decision-log.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T00:53:07.212Z",
+      "evidence": "Trustedfounder explicitly approvesREC2; policy75merged272, winningfencedd07 independentlyPhase2Caccepted and both operationalroles positivelysurrendered beforethisnormaladmission. Distincttoken/branch/currentactualWorksession; neveradoptold/root label. All4unknownexecutionholds retained andpartnerQ3-A10unchanged; caplower7/includedonly. Currentbased272d01e43ed55ab6f1940d84e5f96b763e9e7e5. Scope documentation/coordinatoronly, notrootlock/applicationwriter; source74needsfreshownerandrecordeddelegation. Routine merges afterexacthead/currentmainQA/checks/ownership, humanfinite-scoperecordspreserved; no liveStripe/keys/production/sweep/purchases. Sameforeground modelsettingsinherited/runtimeunavailable."
     }
   ],
   "releases": [
