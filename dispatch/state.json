@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T07:32:27.629Z",
+  "updatedAt": "2026-12-03T07:32:57.315Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -227,6 +227,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T07:28:11.303Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A07 after Q3-A10C PR89 merged (07ef8e4). Scope is the A07 evidence, record, live driver, the device checklist and the Q3-A07 handoff only (narrowed to avoid the active Q3-A10C repair paths); application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
+    },
+    {
+      "id": "lina-q3a10c-90-84babde6",
+      "ownerToken": "lina-q3a10c-90-84babde6",
+      "ticketId": "Q2-Q3-A10C-90",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/Q3-A10C-PR90",
+      "employeeId": "qa",
+      "task": "Fresh independent PR90 two-file first repair review resolving QA6165335211, actual head54faabbd/current main07ef8e41; no new physical acceptance",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto17-event89-84babde6",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T07:32:55.598Z",
+      "evidence": "Prior independent PR89 review cleanly surrendered and recorded73fe0fe; fresh distinct token/branch. Source Noor epoch2 submitted and surrendered exact54faabbd, 2Markdown paths. Validate head/base/ownership, new repair direct links and historical3cc/0ebf provenance, keep support/manual/A10Notpassed. Read-onlyrepo/state/scratchchecks, no phone/provider/keys/production/purchases. Fourunknown+coordinator+reviewer total6 under7; requested originalsolhigh inherited on known followup, runtimeconfirmation unavailable."
     }
   ],
   "releases": [
