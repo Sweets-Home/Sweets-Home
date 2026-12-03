@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T07:49:18.159Z",
+  "updatedAt": "2026-12-03T08:10:51.741Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,32 +177,6 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "ahmed-q3a07-mx78f6m7",
-      "ownerToken": "ahmed-q3a07-mx78f6m7",
-      "ticketId": "Q3-A07",
-      "branch": "cl1/Q3-A07-two-maker",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "Q3-A07: collect A07 evidence (two-maker checkout and fresh consent) from the owned-PostgreSQL API tests and a phone run of device checklist rows 5, 18, 21 and 26 on the local sandbox API; CL-1 QA lane, contributed by Ahmed Salah",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/evidence/A07.md",
-        "docs/delivery/qa/a07-two-maker-2026-12-03.md",
-        "docs/qa/a07-live-checkout.mts",
-        "docs/qa/p1-device-checklist.md",
-        "docs/delivery/handoffs/Q3-A07.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T07:28:11.303Z",
-      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A07 after Q3-A10C PR89 merged (07ef8e4). Scope is the A07 evidence, record, live driver, the device checklist and the Q3-A07 handoff only (narrowed to avoid the active Q3-A10C repair paths); application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
   "releases": [
@@ -7430,6 +7404,42 @@
       "releasedAt": "2026-12-03T07:49:18.159Z",
       "releaseReason": "Explicit clean surrender after bounded PR89 assessment and recorded next gate; no owned worker or pending mutation.",
       "releaseEvidence": "Continuous actual event89 CTO17 freshly admitted after own priorCTO16 clean surrenderde3e, nothistoricaltokenadoption; later selfPR90/91events were additive wakeups during this uninterrupted task. PR89original2bdb externallymerged07ef8e41 before independentQA6165335211changesneeded; preservedsource. FreshNoor Q3-A10Cepoch2 source54faabbd(parentb780,based07ef) repaired exactly2Markdown claims; independentLina6165465141 exact54fa/base07ef; actualPG16CI47058797876/47058634638success before expectedheadPR90mergebcf0ad2fcfb253274030c205faf1608ae6e1500c; PR/main/acceptedsource-treezeroextraDiffverified. FreshQ3-A09-RECORDepoch1 sourcef076da49(parent63e904,based07ef),2Markdown partialcaseupdate; independentLina6165563060 exactf076/currentbasebcf, strictJSONLhash/300outcomes155pressure/pertrialcapture2120pendingpayable1680/zerolosermoney/stock0 independentlyverified;40validator/links/patch/postimagechecks. CI47059894218/47059713224success before expectedheadPR91merged87490b22f350071b17d7eab47ffd678a1603add. ActualPR/mainverified, prospective1685b3ee versusactual commonbasebcf eachonlysame2paths/identicalA09+A10postimages; preservesallunrelatedfiles/PDFs andPR90. Githubcomparethree-dotdivergence initiallymisread asdirecttreediff; resolvedwithsamebasechangedpaths+exactblobs, no sourcefixneeded. A09/A10remainNotpassed; no newphone/PG/providerexecution claimed by docs authors/reviewers. PrincipalMVPsource30/34unchanged; F5proof/fulladapter/W7/M4 +manualbilingualreader/Arabicday12/claimpolicy gates persist. NoopenPRsatfinalsearch; partnerahmed-q3a07-mx78f6m7 remainsrunning/exclusive, inaccessibleexternalcompletionnotinvented. Allsource/reviewerspositivelysubmitted/surrenderedandclosedindependently. Temporary8rows occurred when partnerA07 included; ownadmission missedlower7. A09authorheldedits, closingONLYexplicitcompletedPR90reviewer75839dc0 restored7; currentwriterlower7guardadded, allfourunknown/partner preserved. Latestmain d87490b22f350071b17d7eab47ffd678a1603add postmergeCI [{\"id\":47060858344,\"status\":\"in_progress\",\"conclusion\":null}]. Existingowner manualinstructionsunchanged, noduplicateemail. Prioroptionalofficeautomaticreviewrejectionnotretried. Noprompt/automationmutation; persistentwebhooksremainneededforpartner/evidence; noalwaysonguarantee. Noadditionalunowneddependency-readyfinitesource identified; nextfreshadmissionchecksnewpartnerPR/currentCI/providerdeviceevidence. No keys/provider/livepayments/production/sweep/purchases. Ownengineeringexplicitlyendswiththispositivecleansurrender; nofurtherengineeringwithoutfreshadmission."
+    },
+    {
+      "id": "ahmed-q3a07-mx78f6m7",
+      "ownerToken": "ahmed-q3a07-mx78f6m7",
+      "ticketId": "Q3-A07",
+      "branch": "cl1/Q3-A07-two-maker",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A07: collect A07 evidence (two-maker checkout and fresh consent) from the owned-PostgreSQL API tests and a phone run of device checklist rows 5, 18, 21 and 26 on the local sandbox API; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A07.md",
+        "docs/delivery/qa/a07-two-maker-2026-12-03.md",
+        "docs/qa/a07-live-checkout.mts",
+        "docs/qa/p1-device-checklist.md",
+        "docs/delivery/handoffs/Q3-A07.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T07:28:11.303Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A07 after Q3-A10C PR89 merged (07ef8e4). Scope is the A07 evidence, record, live driver, the device checklist and the Q3-A07 handoff only (narrowed to avoid the active Q3-A10C repair paths); application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T08:10:51.741Z",
+      "releaseReason": "CL-1 (Ahmed Salah) submitted Q3-A07 A07 two-maker checkout evidence as PR92 and cleanly surrendered this engineering run; no further Q3-A07 work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/92 head 1202c05faac6e5da104b2b5d86b72fa68662ffda: A07 checkout API tests 141 passed; Android device rows 5, 18 and 21 pass and row 26 passes with a gap; findings F-A07-01 (no combined estimate) and F-A07-02 (no old/new pickup before first review). A07 remains not passed. Details in docs/delivery/handoffs/Q3-A07.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "1202c05faac6e5da104b2b5d86b72fa68662ffda",
+        "observedAt": "2026-12-03T08:10:51.741Z",
+        "branch": "cl1/Q3-A07-two-maker"
+      }
     }
   ],
   "ticketOwners": {
@@ -7903,7 +7913,7 @@
       "ownerToken": "ahmed-q3a07-mx78f6m7",
       "branch": "cl1/Q3-A07-two-maker",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "Q3-A09-RECORD": {
       "epoch": 1,
