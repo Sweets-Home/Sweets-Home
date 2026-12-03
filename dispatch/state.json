@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T00:41:55.719Z",
+  "updatedAt": "2026-12-03T00:44:01.922Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -142,7 +142,7 @@
       "employeeId": "lead",
       "task": "Continue approved finite delivery through actual F6/L5 review/integration and successors; delegate exclusive root dependency repair",
       "role": "coordinator",
-      "status": "running",
+      "status": "unknown",
       "sessionId": "/root",
       "parentReservationId": null,
       "exclusiveWritePaths": [
