@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:06:27.172Z",
+  "updatedAt": "2026-12-03T01:06:34.072Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,7 +247,7 @@
       "employeeId": "qa",
       "task": "Independent exact-head/current-base review of completed REC2 record and matching bounded persistence/root-lock lane delegation",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [],
