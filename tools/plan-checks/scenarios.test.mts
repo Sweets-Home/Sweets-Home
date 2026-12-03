@@ -1,6 +1,14 @@
-// Runs Codex's R2 client and change-detection scenarios against the code extracted from the plans.
+// Runs historical scenarios against extracted plan code and R3 regressions against current checkout code.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import {
+  ApiError as RuntimeApiError, asyncStorageCheckoutStore, createCheckoutFlow,
+  fixtureIntent as runtimeIntent, fixtureMixed as runtimeMixed, fixtureMixedPreview as runtimeMixedPreview,
+  fixtureOffer as runtimeOffer, fixturePreview as runtimePreview, getOrCreateCart,
+  purchaseIntentId as runtimeIntentId, replaceCartLines,
+  type ApiClient, type CartLine, type CheckoutRequest, type CheckoutResult, type Preview, type PreviewRequest,
+} from '../../packages/contracts/src/index.ts';
+import { basketDigest as runtimeBasketDigest } from '../../packages/domain/src/index.ts';
 import { ApiError } from './work/run/shim-client.mts';
 import { purchaseIntentId, randomId } from './work/run/ids.mts';
 import {
@@ -161,32 +169,190 @@ test('a draft is created once and only an explicit repeat moves to the next gene
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// R3 (Codex, 29 November 2026): three behaviours of the R2 client code that the checkout amendments R3-A1 and R3-A2
-// replace. They are expected to reproduce until those amendments are built, so they are tracked as `todo`: node reports
-// each one's outcome without failing the run. When an amendment lands, remove its `todo` and the test must pass.
+// R3-A1 and R3-A2 now run against the current transactional store and checkout controller.
 import { fixtureMixed } from './work/run/fixtures.mts';
 
-test('R3-A1: two fresh tabs opening at the same moment get one draft (no Web Locks)', { todo: 'closed by R3-A1 (transactional cart store)' }, async () => {
-  const shared = memoryCheckoutStore({ locks: false });
-  const [a, b] = await Promise.all([currentDraft(shared), currentDraft(shared)]);
+const runtimeBuyer = 'buyer-r3';
+const runtimeMarket = 'm1';
+const runtimeCard = 'pm_fake_visa';
+
+function runtimeStores(namespace: string) {
+  const records = new Map<string, string>();
+  const writes: string[] = [];
+  const storage = {
+    async getItem(key: string) { return records.get(key) ?? null; },
+    async setItem(key: string, value: string) { writes.push(key); records.set(key, value); },
+  };
+  return { open: () => asyncStorageCheckoutStore(storage, namespace), writes };
+}
+
+function cartLines(quote: Preview): CartLine[] {
+  return quote.offers.flatMap((offer) => offer.lines.map((line) => ({
+    listingId: line.listingId, versionId: line.listingVersionId, title: line.title,
+    makerId: offer.makerId, makerName: `Maker ${offer.makerId.toUpperCase()}`, currency: offer.currency,
+    quantity: line.quantity, unitPriceMinor: line.unitPriceMinor,
+  })));
+}
+
+const offerReferences = (quote: Preview) => quote.offers.map(({ offerId, digest }) => ({ offerId, digest }));
+const recentResults = (matches: CheckoutResult[]) => ({ matches, since: '2026-12-07T14:30:00Z', serverNow: '2026-12-07T15:00:00Z' });
+
+function runtimeServer(quotes: readonly Preview[], recentLookup?: ApiClient['recentIntents']) {
+  const previewCalls: PreviewRequest[] = [];
+  const posts: CheckoutRequest[] = [];
+  const commits = new Map<string, { body: CheckoutRequest; result: CheckoutResult }>();
+  const intent = async (id: string) => {
+    const stored = commits.get(id);
+    if (!stored) throw new RuntimeApiError(404, 'intent_not_found');
+    return stored.result;
+  };
+  const client: Pick<ApiClient, 'preview' | 'recentIntents' | 'checkout' | 'intent' | 'checkoutReceipt'> = {
+    async preview(request) {
+      const quote = quotes[previewCalls.length];
+      assert.ok(quote, 'unexpected preview');
+      previewCalls.push(request);
+      return quote;
+    },
+    recentIntents: recentLookup ?? (async (digest) => recentResults(
+      [...commits.values()].map(({ result }) => result).filter((result) => result.basketDigest === digest),
+    )),
+    async checkout(body) {
+      posts.push(body);
+      const stored = commits.get(body.clientIntentId);
+      if (stored) {
+        if (JSON.stringify(stored.body) !== JSON.stringify(body)) throw new RuntimeApiError(409, 'intent_body_changed');
+        return stored.result;
+      }
+      const quote = quotes[previewCalls.length - 1];
+      assert.ok(quote, 'checkout must follow preview');
+      assert.equal(body.marketId, quote.marketId);
+      assert.equal(body.basketDigest, runtimeBasketDigest(quote.offers));
+      assert.deepEqual(body.offers, offerReferences(quote));
+      const template = runtimeIntent();
+      const result = runtimeIntent({
+        clientIntentId: body.clientIntentId, marketId: body.marketId,
+        basketDigest: body.basketDigest, paymentMethodRef: body.paymentMethodRef,
+        orders: quote.offers.map((offer) => ({
+          ...template.orders[0], sellerOrderId: `${body.clientIntentId}-${offer.makerId}`,
+          makerId: offer.makerId, totalMinor: offer.totalMinor,
+        })),
+      });
+      commits.set(body.clientIntentId, { body, result });
+      return result;
+    },
+    intent,
+    checkoutReceipt: (_lookup, id) => intent(id),
+  };
+  return { client, previewCalls, posts, commits };
+}
+
+test('R3-A1: simultaneous fresh checkout stores create one cart without Web Locks', async (t) => {
+  t.mock.getter(Object.getPrototypeOf(navigator), 'locks', () => undefined);
+  assert.equal(navigator.locks, undefined);
+  const { open, writes } = runtimeStores('r3-fresh');
+  const [a, b] = await Promise.all([
+    getOrCreateCart(open(), runtimeBuyer, runtimeMarket),
+    getOrCreateCart(open(), runtimeBuyer, runtimeMarket),
+  ]);
+  assert.match(a.cartId, UUID);
   assert.deepEqual(a, b);
+  assert.equal(writes.length, 1);
+  assert.deepEqual(await getOrCreateCart(open(), runtimeBuyer, runtimeMarket), a);
+  assert.equal(writes.length, 1);
 });
 
-test('R3-A1: a cake basket in another tab is its own purchase, not the brownie result', { todo: 'closed by R3-A1 (purchase bound to cart version)' }, async () => {
-  const shared = memoryCheckoutStore();
-  const { client, commits } = server();
-  await submitCheckoutOnce(client, shared, { ...input, offers: [{ offerId: 'brownies', digest: 'd' }] }, () => 'k-a');
-  const cake = await submitCheckoutOnce(client, shared, { ...input, offers: [{ offerId: 'cake', digest: 'd' }] }, () => 'k-b');
+test('R3-A1: a cake basket in another view is its own purchase, with its own result', async () => {
+  const brownieQuote = runtimePreview();
+  const cakeOffer = runtimeOffer({
+    offerId: '00000000-0000-4000-8000-0000000000f9', digest: 'f'.repeat(64),
+    lines: [{
+      ...brownieQuote.offers[0].lines[0], listingId: 'cake', listingVersionId: 'cake-v1', title: 'Cake',
+      unitPriceMinor: 2500, netMinor: 2500, serviceFeeMinor: 150,
+    }],
+    netProductMinor: 2500, serviceFeeMinor: 150, totalMinor: 2650,
+  });
+  const cakeQuote = runtimePreview({ offers: [cakeOffer], totals: [{ currency: 'USD', totalMinor: 2650 }] });
+  const { client, previewCalls, posts, commits } = runtimeServer([brownieQuote, cakeQuote]);
+  const { open } = runtimeStores('r3-different-basket');
+  const first = open();
+  const second = open();
+  const empty = await getOrCreateCart(first, runtimeBuyer, runtimeMarket);
+  const brownieCart = await replaceCartLines(first, runtimeBuyer, empty, cartLines(brownieQuote));
+  const brownieFlow = createCheckoutFlow(client, first, runtimeBuyer);
+  brownieFlow.setSelection(brownieCart, runtimeCard);
+  const brownieReview = await brownieFlow.prepareCheckout();
+  assert.ok(brownieReview.step === 'review');
+  const brownie = await brownieFlow.placeRequest(brownieReview);
+  assert.ok(brownie.step === 'result');
+  assert.equal(brownie.disposition, 'own');
+
+  const shared = await getOrCreateCart(second, runtimeBuyer, runtimeMarket);
+  assert.deepEqual(shared, brownieCart);
+  const cakeCart = await replaceCartLines(second, runtimeBuyer, shared, cartLines(cakeQuote));
+  assert.equal(cakeCart.cartId, brownieCart.cartId);
+  assert.equal(cakeCart.version, brownieCart.version + 1);
+  assert.equal(cakeCart.generation, brownieCart.generation);
+  const cakeFlow = createCheckoutFlow(client, second, runtimeBuyer);
+  cakeFlow.setSelection(cakeCart, runtimeCard);
+  const cakeReview = await cakeFlow.prepareCheckout();
+  assert.ok(cakeReview.step === 'review');
+  const cake = await cakeFlow.placeRequest(cakeReview);
+  assert.ok(cake.step === 'result');
+  assert.equal(cake.disposition, 'own');
   assert.equal(cake.alreadySent, false);
-  assert.equal(commits(), 2);
+
+  const brownieId = runtimeIntentId(runtimeBuyer, brownieCart);
+  const cakeId = runtimeIntentId(runtimeBuyer, cakeCart);
+  assert.notEqual(brownieId, cakeId);
+  assert.deepEqual([brownie.result.clientIntentId, cake.result.clientIntentId], [brownieId, cakeId]);
+  assert.deepEqual([brownie.result.orders[0].totalMinor, cake.result.orders[0].totalMinor], [2120, 2650]);
+  assert.deepEqual(previewCalls.map(({ sellers }) => sellers[0].lines[0].listingVersionId), ['v1', 'cake-v1']);
+  assert.deepEqual(posts.map(({ clientIntentId, offers }) => ({ clientIntentId, offers })), [
+    { clientIntentId: brownieId, offers: offerReferences(brownieQuote) },
+    { clientIntentId: cakeId, offers: offerReferences(cakeQuote) },
+  ]);
+  assert.equal(commits.size, 2);
 });
 
-test('R3-A2: removing maker B after a prompt never sends B with the old offers', { todo: 'closed by R3-A2 (consent bound to cart version)' }, async () => {
-  const groupsAOnly = [{ makerId: 'a', makerName: 'A', lines: [], netProductMinor: 2000, serviceFeeMinor: 120, totalMinor: 2120 }];
-  const accepted = [fixtureOffer({ makerId: 'a' }), fixtureOffer({ offerId: '00000000-0000-4000-8000-0000000000f9', makerId: 'b' })];
-  const step = await prepareCheckout({ preview: async () => fixturePreview(), recentIntents: async () => ({ matches: [] }) } as any, memoryCheckoutStore(),
-    { personId: person, draft, groups: groupsAOnly, previewRequest: { marketId: 'm1', sellers: [] }, accepted, skipDuplicateCheck: true });
-  assert.ok(step.step !== 'send' || step.offers.every((o: any) => o.makerId === 'a'));
+test('R3-A2: removing maker B invalidates both prompts and requires fresh maker A consent', async () => {
+  const mixed = runtimeMixedPreview();
+  const single = runtimePreview();
+  const earlier = runtimeMixed();
+  const cases = [['duplicate', 'send_new_request'], ['duplicate_check_unavailable', 'send_anyway']] as const;
+  for (const [step, action] of cases) {
+    const store = runtimeStores(`r3-consent-${step}`).open();
+    const { client, previewCalls, posts, commits } = runtimeServer([mixed, single], async (digest) => {
+      if (digest !== earlier.basketDigest) return recentResults([]);
+      if (step === 'duplicate_check_unavailable') throw new RuntimeApiError(503, 'unavailable');
+      return recentResults([earlier]);
+    });
+    const empty = await getOrCreateCart(store, runtimeBuyer, runtimeMarket);
+    const fullCart = await replaceCartLines(store, runtimeBuyer, empty, cartLines(mixed));
+    const flow = createCheckoutFlow(client, store, runtimeBuyer);
+    flow.setSelection(fullCart, runtimeCard);
+    const stale = await flow.prepareCheckout();
+    assert.ok(stale.step === step, `expected ${step}`);
+    assert.deepEqual(stale.offers.map(({ makerId }) => makerId), ['a', 'b']);
+
+    const edited = await replaceCartLines(store, runtimeBuyer, fullCart, fullCart.lines.filter(({ makerId }) => makerId !== 'b'));
+    flow.setSelection(edited, runtimeCard);
+    assert.equal(flow.currentPrompt(), null);
+    assert.deepEqual(await flow.placeRequest(stale, action), { step: 'stale' });
+    assert.equal(posts.length, 0);
+
+    const review = await flow.prepareCheckout();
+    assert.ok(review.step === 'review');
+    assert.equal(review.binding.cartVersion, edited.version);
+    assert.deepEqual(review.offers.map(({ makerId }) => makerId), ['a']);
+    assert.deepEqual(previewCalls.map(({ sellers }) => sellers.map(({ makerId }) => makerId)), [['a', 'b'], ['a']]);
+    assert.equal(posts.length, 0);
+    const outcome = await flow.placeRequest(review);
+    assert.ok(outcome.step === 'result');
+    assert.equal(outcome.disposition, 'own');
+    assert.deepEqual(outcome.result.orders.map(({ makerId }) => makerId), ['a']);
+    assert.deepEqual(posts.map(({ offers }) => offers), [offerReferences(single)]);
+    assert.equal(commits.size, 1);
+  }
 });
 
 test('the corrected mixed fixture is consistent: seller, listing, changed value and sums agree (R3)', () => {
