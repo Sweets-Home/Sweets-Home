@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T00:41:25.830Z",
+  "updatedAt": "2026-12-03T00:41:55.719Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -221,8 +221,8 @@
       "employeeId": "qa",
       "task": "Independent REC2 current-base proposal and operational unknown/fence/winning post-read QA; no implementation or live effects",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rec2_review",
       "parentReservationId": "rec2-integrator-mx6tw4zd",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -230,7 +230,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T00:41:18.752Z",
-      "evidence": "New independent reviewer, author cannot selfaccept. Founder explicitly approves exactREC2proposal10f0b5b9; currentmain dd1 adds partner mobile/rehearsal changes. Review proposalcurrentbase then actualcandidate andwinningfence only; preserve old14count/ref/history/knownexternal surfaces,3olderholds/partnerQ3-A10. ExtraHigh for authority transfer and conservativecapacity. No livefence writes/source/merges/newdispatch/office/email/automation/Stripe/device/A-case grants."
+      "evidence": "New independent reviewer, author cannot selfaccept. Founder explicitly approves exactREC2proposal10f0b5b9; currentmain dd1 adds partner mobile/rehearsal changes. Review proposalcurrentbase then actualcandidate andwinningfence only; preserve old14count/ref/history/knownexternal surfaces,3olderholds/partnerQ3-A10. ExtraHigh for authority transfer and conservativecapacity. No livefence writes/source/merges/newdispatch/office/email/automation/Stripe/device/A-case grants. Actual once-only collaboration.spawn_agent returned /root/rec2_review, explicitly requested sol/xhigh; runtime-confirmed unavailable. Positive bind follows."
     }
   ],
   "releases": [
