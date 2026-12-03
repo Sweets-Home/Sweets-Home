@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T02:29:34.790Z",
+  "updatedAt": "2026-12-03T02:36:07.563Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,30 +237,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
-    },
-    {
-      "id": "noor-r3probes-mx6xr3bp",
-      "ownerToken": "noor-r3probes-mx6xr3bp",
-      "ticketId": "W8-R3-PROBES",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/W8-R3-production-probes",
-      "employeeId": "mobile",
-      "task": "P1 explicit CL1 three R3 plan-probe closure against actual integrated checkout production exports, preserving historical extracted-plan cases",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/mobile_persistence_v2",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [
-        "tools/plan-checks/scenarios.test.mts",
-        "tools/plan-checks/README.md",
-        "docs/delivery/handoffs/W8-R3-PROBES.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T02:28:35.605Z",
-      "evidence": "ExistingCL1lanepaths andexplicitafterW8threeR3TODOclosure; promotetestprerequisiteP1 nowactualR3productioninterfacesintegrated. PriorNoornativeM2positivelyclosed. Preserve13historicalextractedplanfixtures/codechecks andassertionintent; portonly3R3casebodiestoactualcurrentcontracts/domainexports, removetodo onlyaftermeaningfulpass. FreshsimultaneouscartwithoutWebLocks/brownievscakeversionseparatepurchases/no removedmakerBfromstaleduplicate-oroutageconsentthenfreshAreview. No alteredhistoricalplanexamples/implementation/contracts/API/mobile/web/root/deps/CI/otherQAflags; existingtsxloaderrootinstallconsumereadonly. READMEaccurateactualvslegacydeps/commands/stand-ins/noprovider-PG-browserclaims. All16casesexpected13historical+3production, no skip/todo, currentsharedtests/types/diff andindependentQA/currentCI. Currentmainbf8; pending84head0cf59750 independentdisjoint, no cherry-pickunacceptedchanges. Requestedoriginalsol/xhighinherited forpurchaseidentity/consentprobes; runtimeconfirmationunavailable; includedonly/noStripekeys-production-sweep-purchases. Exactsourcecommit/prepostmanifest+cleanhandoff, no remotes/nestedagents. PartnerQA namespace remainsheld/disjoint. Deterministiccanonicalbranchpositivelycreatedfrombf8afterwinningreservation, once-onlyknownNoorfollowupnext; actualsameoriginalsol/xhighinherited/runtimeunavailable. Actualonce-onlyknownnativefollowupreturned/root/mobile_persistence_v2 underfreshnewticket, positiveboundrunning; no oldtokenrevival."
     }
   ],
   "releases": [
@@ -6954,6 +6930,40 @@
         "observedAt": "2026-12-03T02:26:44.538Z",
         "branch": "cx4/W8-WEB-RECOVERY"
       }
+    },
+    {
+      "id": "noor-r3probes-mx6xr3bp",
+      "ownerToken": "noor-r3probes-mx6xr3bp",
+      "ticketId": "W8-R3-PROBES",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/W8-R3-production-probes",
+      "employeeId": "mobile",
+      "task": "P1 explicit CL1 three R3 plan-probe closure against actual integrated checkout production exports, preserving historical extracted-plan cases",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/mobile_persistence_v2",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "tools/plan-checks/scenarios.test.mts",
+        "tools/plan-checks/README.md",
+        "docs/delivery/handoffs/W8-R3-PROBES.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T02:28:35.605Z",
+      "evidence": "ExistingCL1lanepaths andexplicitafterW8threeR3TODOclosure; promotetestprerequisiteP1 nowactualR3productioninterfacesintegrated. PriorNoornativeM2positivelyclosed. Preserve13historicalextractedplanfixtures/codechecks andassertionintent; portonly3R3casebodiestoactualcurrentcontracts/domainexports, removetodo onlyaftermeaningfulpass. FreshsimultaneouscartwithoutWebLocks/brownievscakeversionseparatepurchases/no removedmakerBfromstaleduplicate-oroutageconsentthenfreshAreview. No alteredhistoricalplanexamples/implementation/contracts/API/mobile/web/root/deps/CI/otherQAflags; existingtsxloaderrootinstallconsumereadonly. READMEaccurateactualvslegacydeps/commands/stand-ins/noprovider-PG-browserclaims. All16casesexpected13historical+3production, no skip/todo, currentsharedtests/types/diff andindependentQA/currentCI. Currentmainbf8; pending84head0cf59750 independentdisjoint, no cherry-pickunacceptedchanges. Requestedoriginalsol/xhighinherited forpurchaseidentity/consentprobes; runtimeconfirmationunavailable; includedonly/noStripekeys-production-sweep-purchases. Exactsourcecommit/prepostmanifest+cleanhandoff, no remotes/nestedagents. PartnerQA namespace remainsheld/disjoint. Deterministiccanonicalbranchpositivelycreatedfrombf8afterwinningreservation, once-onlyknownNoorfollowupnext; actualsameoriginalsol/xhighinherited/runtimeunavailable. Actualonce-onlyknownnativefollowupreturned/root/mobile_persistence_v2 underfreshnewticket, positiveboundrunning; no oldtokenrevival.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T02:36:07.563Z",
+      "releaseReason": "Observed frozen clean bounded R3 probe source and explicit engineering surrender.",
+      "releaseEvidence": "Actual/root/mobile_persistence_v2 FINAL sourcea03e39d0e01d525270a73ecb67a428bb810d9726/parenta433b902 actualmainbf8runtime; exactly3postimages, 23base/runtimehashverified andunaccepted84excluded. Historical13pass+3expectedTODOassertionfailbaseline, final16pass/zeroTODOskip with13historicalcasesbyteidentical. Actualcurrentstore/controllerfixtureprobesnoWebLocks/samecart, separatebrownie-cakeversions, staleBconsentduplicate+outagethenfreshAreview. Contracts202/domain101+both typespass; supportedlegacyclient11/server4 zero/SANITY1 oneplantederror each. SeparateunchangedactualChromiumIndexedDBtwo-tab/noWebLockstestPASS(onecart/POST/cardconflict/rollback/reload/corrupt/lateclear/crossversion). Adhocrawtsccompletehistoricalextractshaspreexistingdiagnostics, noneinnewcode; supportedcheckspass. No PG/device/Stripe/formalAcaseclaim, no remotes/otherpathwrites, no furtherengineeringwithoutnewadmission.",
+      "submission": {
+        "sessionId": "/root/mobile_persistence_v2",
+        "sourceCommit": "a03e39d0e01d525270a73ecb67a428bb810d9726",
+        "observedAt": "2026-12-03T02:36:07.563Z",
+        "branch": "cl1/W8-R3-production-probes"
+      }
     }
   ],
   "ticketOwners": {
@@ -7395,7 +7405,7 @@
       "ownerToken": "noor-r3probes-mx6xr3bp",
       "branch": "cl1/W8-R3-production-probes",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
