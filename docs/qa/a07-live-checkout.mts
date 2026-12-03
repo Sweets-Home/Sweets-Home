@@ -15,11 +15,13 @@
  *   show                    Buyer One's newest purchases with each order's status, charge and payment attempts
  *
  * Safety:
- *   - the origin must be exactly http://127.0.0.1:<port> or http://localhost:<port>, with no path, query or fragment;
+ *   - the origin must be exactly http://127.0.0.1:<port> or http://localhost:<port>, without a trailing slash;
  *   - every request refuses redirects and any other origin;
  *   - before every command, the API must report a sandbox and Founder A must read the fake-provider dev clock;
  *   - `decide` acts only on the named purchase's own seller orders, only for the two seeded makers, and only after
- *     checking each maker owns that order and it is waiting for them.
+ *     checking each maker owns that order and it is waiting for them;
+ *   - when all receipt orders are terminal, `decide` reports their statuses without running decisions or jobs;
+ *   - advancing the clock for a held order and draining jobs for active orders affect the whole sandbox.
  * Synthetic personas and the fake payment provider only; tokens are never printed.
  */
 import { ApiError, createApiClient, type Order } from '@sah/contracts';
@@ -33,16 +35,16 @@ const originArg = originAt >= 0 ? argv.splice(originAt, 2)[1] : 'http://127.0.0.
 const [command, arg] = argv;
 
 function canonicalLoopback(raw: string): string {
-  const u = new URL(raw);
-  if (u.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(u.hostname) || !u.port
-    || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash || u.username || u.password) {
+  // Match the entire raw argument before URL can normalize an alias, path or delimiter.
+  const match = /^http:\/\/(?:127\.0\.0\.1|localhost):([1-9][0-9]{0,4})$/.exec(raw);
+  if (!match || match[0] !== raw || Number(match[1]) > 65_535) {
     throw new Error('origin must be a bare http loopback origin such as http://127.0.0.1:3000');
   }
-  return u.origin;
+  return new URL(raw).origin;
 }
 const origin = canonicalLoopback(originArg);
 
-const safeFetch: typeof fetch = async (input, init) => {
+export const safeFetch: typeof fetch = async (input, init) => {
   const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
   if (url.origin !== origin) throw new Error(`refusing a request to ${url.origin}`);
   return fetch(input, { ...init, redirect: 'error' });
@@ -119,7 +121,7 @@ if (command === 'stock') {
   if (receipt.status !== 'complete') throw new Error(`purchase is ${receipt.status}, not complete`);
   const targets = receipt.orders.map((o) => ({ id: o.sellerOrderId, makerId: o.makerId }));
   if (!targets.length || targets.some((t) => t.makerId !== MAKERS.a && t.makerId !== MAKERS.b)) throw new Error('purchase has orders outside the two seeded makers');
-  // Release: advance past the latest buffer end of these orders only, then let jobs run.
+  // Use only this receipt's held orders to set the target time. The sandbox clock is global.
   const views = await Promise.all(targets.map((t) => buyer.client.order(t.id)));
   const held = views.filter((v) => v.status === 'held');
   if (held.length) {
@@ -127,7 +129,8 @@ if (command === 'stock') {
     const now = Date.parse((await founder.client.dev.clock()).now);
     if (latestEnd + 1_000 > now) await founder.client.dev.advanceClock(latestEnd + 1_000 - now);
   }
-  for (const t of targets) {
+  const undecided = targets.filter((_, i) => views[i].status === 'held' || views[i].status === 'maker_pending');
+  for (const t of undecided) {
     const maker = t.makerId === MAKERS.a ? makerA : makerB;
     let view: Order | null = null;
     for (let i = 0; i < 20; i++) {
@@ -145,8 +148,13 @@ if (command === 'stock') {
     else await maker.client.decline(t.id, view.version, 'A07 device run: out of ingredients');
     console.log(`${view.maker.publicName}: ${t.makerId === MAKERS.a ? 'accepted' : 'declined'}`);
   }
-  for (let i = 0; i < 20; i++) { await founder.client.dev.drain(); await sleep(250); }
-  for (const t of targets) console.log(describe(await buyer.client.order(t.id)));
+  // Drain global jobs only for a receipt with active maker work or an acceptance still settling.
+  if (undecided.length || views.some((view) => view.status === 'accepted')) {
+    for (let i = 0; i < 20; i++) { await founder.client.dev.drain(); await sleep(250); }
+    for (const t of targets) console.log(describe(await buyer.client.order(t.id)));
+  } else {
+    for (const view of views) console.log(describe(view));
+  }
 } else if (command === 'show') {
   const buyer = await as('Buyer One (sandbox)');
   const { intents } = await buyer.client.intents();
