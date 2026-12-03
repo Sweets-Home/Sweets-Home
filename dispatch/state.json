@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T15:31:16.400Z",
+  "updatedAt": "2026-12-03T15:38:49.715Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -229,8 +229,8 @@
       "employeeId": "qa",
       "task": "Independent exact API notice single-issue schema and mandatory current PostgreSQL CI review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_cto19_notice105_v5_review",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -238,7 +238,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T15:31:16.400Z",
-      "evidence": "CurrentPR10541e8b3ad3b25319799a5c25c338453262be32084/basec825/tree0989123d533b9f18692525d95af3a638d8c66a0e; typedcleanreleasedAPIepoch5source03670e31/parenta7/4authorizedpostimages537blobs533unchangedPDFs. PriorHOLD6171491295+6171855915/designACCEPT6172115570/epoch4duplicateissueHOLD6172749446 allpreserved. Newdedicatedpublicstringtrimmin1 oneexplicitJSunitlength>500 too_big(originstring,max500,inclusivetrue)return; existingUnicodecustomonlyotherwise/private reasonschem unchanged/test209bVERBATIM. Source-onlytypecompiler/diffpass/no localruntime ornewscenarios. Oldactualepoch4PG16.4CI47135369404/job144355892006+47135387511/job144355950416 API488pass1fail501ASCIItwoissues; alloldsubstantivecasespass/latergates skipped. RequireBOTHNEWheadcurrentPG16fullCI+normalbuild/489APInotguesscount+mobilewebcontractdomaini18nbootstrapdispatchkernelfoundation/overlap/helpers57zeroskip/strict6/actual14. Verifyeachof3priorfindingsresolved/sourcefaithful/unit+surrogate/oneissue/legacyownerB/auditprivate/currentauthorityafterwait/replay/A2120/allretainedtests/noRule6effect. No newlocalDB/server/networkapplicationtest/scenarioexecution, readonlysource/logs/hash/rawcurrentCIonly. Actualmappedepoch5releasedrefunquarantined/currentheadbase beforeclassifyandverdict, changesinvalidate. No source/state/remotePRpub/merge/nested/provider/keys/spend/prod/sweep. ParentCOMMENTsameGitHubaccountnothumanapproval. ReturnexactpairACCEPT/HOLD/currentCIrawcounts/risk/limits+clean surrender. Fourunknown+parent+Linaappreview+thisQA7; supportedsol/xhighrequested/runtimeunavailable. No sourceAPI4safety-task retry; materiallysafercompileonlysource pathalreadycompleted andcurrentnormalCIunwaived."
+      "evidence": "CurrentPR10541e8b3ad3b25319799a5c25c338453262be32084/basec825/tree0989123d533b9f18692525d95af3a638d8c66a0e; typedcleanreleasedAPIepoch5source03670e31/parenta7/4authorizedpostimages537blobs533unchangedPDFs. PriorHOLD6171491295+6171855915/designACCEPT6172115570/epoch4duplicateissueHOLD6172749446 allpreserved. Newdedicatedpublicstringtrimmin1 oneexplicitJSunitlength>500 too_big(originstring,max500,inclusivetrue)return; existingUnicodecustomonlyotherwise/private reasonschem unchanged/test209bVERBATIM. Source-onlytypecompiler/diffpass/no localruntime ornewscenarios. Oldactualepoch4PG16.4CI47135369404/job144355892006+47135387511/job144355950416 API488pass1fail501ASCIItwoissues; alloldsubstantivecasespass/latergates skipped. RequireBOTHNEWheadcurrentPG16fullCI+normalbuild/489APInotguesscount+mobilewebcontractdomaini18nbootstrapdispatchkernelfoundation/overlap/helpers57zeroskip/strict6/actual14. Verifyeachof3priorfindingsresolved/sourcefaithful/unit+surrogate/oneissue/legacyownerB/auditprivate/currentauthorityafterwait/replay/A2120/allretainedtests/noRule6effect. No newlocalDB/server/networkapplicationtest/scenarioexecution, readonlysource/logs/hash/rawcurrentCIonly. Actualmappedepoch5releasedrefunquarantined/currentheadbase beforeclassifyandverdict, changesinvalidate. No source/state/remotePRpub/merge/nested/provider/keys/spend/prod/sweep. ParentCOMMENTsameGitHubaccountnothumanapproval. ReturnexactpairACCEPT/HOLD/currentCIrawcounts/risk/limits+clean surrender. Fourunknown+parent+Linaappreview+thisQA7; supportedsol/xhighrequested/runtimeunavailable. No sourceAPI4safety-task retry; materiallysafercompileonlysource pathalreadycompleted andcurrentnormalCIunwaived. Actual fresh once-only invocation returned /root/nabil_cto19_notice105_v5_review; requested supported sol/xhigh, runtime confirmation unavailable. Bound before GO; current startup-only CI failure remains unresolved, no rerun or acceptance."
     }
   ],
   "releases": [
