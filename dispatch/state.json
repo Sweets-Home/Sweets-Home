@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:01:44.177Z",
+  "updatedAt": "2026-12-03T10:04:24.223Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,6 +201,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
+    },
+    {
+      "id": "lina-cto19-a01e3-a6c7eb48",
+      "ownerToken": "lina-cto19-a01e3-a6c7eb48",
+      "ticketId": "QA-Q3-A01-E3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO19-A01-e3",
+      "employeeId": "qa",
+      "task": "Independent exact current PR98 second A01 driver repair, effective DB/seed ownership/IPC and mandatory assertions; no blind third fix",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T10:04:24.222Z",
+      "evidence": "SeparatefromNoor sourcef86c512 typedsubmit/surrender epoch3. PR98 exacta622719e/base5c16db5e complete tree7eba8832 only5postimages/otherfilesPDFs preserved. Firste2withheldaftereffectivedbidentityandIPCfindings; secondboundedfixifidentitystillfailsstop/reassess. Readonlysafeunconnectedpg/mockedtransport/harmlessIPCchild only; noactualAPI/DB/provider/device/secretreads. RequiredactualPG16CI inspected, helperliveproofdistinct. Fourunknown+parent+thisreviewer6oflower7; nochildlaunches."
     }
   ],
   "releases": [
