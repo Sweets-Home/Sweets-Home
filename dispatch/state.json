@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:06:34.072Z",
+  "updatedAt": "2026-12-03T01:07:01.983Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,8 +247,8 @@
       "employeeId": "qa",
       "task": "Independent exact-head/current-base review of completed REC2 record and matching bounded persistence/root-lock lane delegation",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rec2_review",
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -256,7 +256,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T01:06:27.172Z",
-      "evidence": "PriorQ2INT15 actualFINALcleansurrenderobserved. SeparatecurrentPR79head a7263d96/basee191,8Markdownpaths/source55a2d96. Authorityhistory/capcount/scopedsharedfiledelegation critical policy merits inheritedoriginalsol/xhigh; no programcode/payment/permissionchange. Verifyfullpreimages/postimages/unchangedPDFs; actualREC2 and28of34 integration countlimits; nofuturegenericrecovery/unknownrelease; preservepartnerQ3namespace. FreshCIand40validator/docsrelevantchecks. No source/remote/state/office/email/automationwrites; officeautosyncrejectionnotretried."
+      "evidence": "PriorQ2INT15 actualFINALcleansurrenderobserved. SeparatecurrentPR79head a7263d96/basee191,8Markdownpaths/source55a2d96. Authorityhistory/capcount/scopedsharedfiledelegation critical policy merits inheritedoriginalsol/xhigh; no programcode/payment/permissionchange. Verifyfullpreimages/postimages/unchangedPDFs; actualREC2 and28of34 integration countlimits; nofuturegenericrecovery/unknownrelease; preservepartnerQ3namespace. FreshCIand40validator/docsrelevantchecks. No source/remote/state/office/email/automationwrites; officeautosyncrejectionnotretried. Actual knownnativefollowupreturned /root/rec2_review onceafterpriorpositiveclose; originalsol/xhighinherited/runtimeunavailable. Positiveboundfollows."
     }
   ],
   "releases": [
