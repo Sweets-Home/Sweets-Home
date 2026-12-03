@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T13:12:29.460Z",
+  "updatedAt": "2026-12-03T13:18:13.835Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,25 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "kareem-q3a11-owned-a6c7eb48",
-      "ownerToken": "kareem-q3a11-owned-a6c7eb48",
-      "ticketId": "QA-Q3-A11-OWNED",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent current integrated L6-seeded real pending-work restore fence and isolated canonical fake recovery rehearsal for Q1 A11",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/kareem_cto19_a11_owned",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T13:03:54.615Z",
-      "evidence": "Concrete Ready Q1 A11 steps2/3 beyond current actual L5/resilience CI: L6 owned seed genuine pending payment.start/refund.send/provider_event.retrieve backup/control totals, isolated restore, normal main-api embedded worker and dedicated main-worker separately then together RESTORE_FENCE1/PAYMENT_PROVIDERstripe with NO provider credentials. Pre-import factory-load/construction and outbound transport instrumentation, >=2polls each/healthy API/0realfactory/0operations/outbound/providerclaims or totals changes. Only separate isolated canonical FAKE branch lifts fence, real pending2120charge/refund settleonce/stable keys/one eligible1680payable/one incrementalstockcommit/restart between event receipt/apply/replay/same buyer-maker API IDs. Fresh actual main and verified backend manifests, existing readonly PG16.16 tools confirmed, source/edit/external/nested/production/device/purchase prohibited. Own fresh cluster/newloopbackport/path/OID/marker, source and extra recovered DBs retained KEEP1/no sweep/adopt. Existing approved unchanged L5 runRestoreDrill may clean ONLY its uniquely created copy after strictOID+owner proof; this is explicit single-copy drill cleanup, not database sweeping or permission to touch other DBs. Prefer owned retained separate fake copy for recovery, no source patch. If real interface cannot meet oracle, report exact gap not fabricated acceptance/new implementation. Distinguish API instance restart from OS process/provider persistence; do not invent fake state recovery. Source/current CI existing lease proofs are support, not rerun unrelated suites. Disk~440MiB before concurrentQA build; bounded reuse readonly deps, no new service/paid storage. Fourunknown+parent+PR103independentQA+thisQA7. Actual single invocation returned /root/kareem_cto19_a11_owned; requested supported sol/xhigh, runtime confirmation unavailable; bound before GO."
     },
     {
       "id": "noor-q3live-v2-record-a6c7eb48",
@@ -8451,6 +8432,29 @@
       "releasedAt": "2026-12-03T13:09:50.829Z",
       "releaseReason": "Independent corrected PR103 source and bounded A07 machine QA explicit clean surrender after all owned process cleanup",
       "releaseEvidence": "Actual /root/lina_cto19_names103_v3 ACCEPT8f9/base442/tree923f review6170378478 then expected-head merge721f2d8 verified. Current raw PG16.4 CI47110412478/job144267376798 +47110417272/job144267391995 synthetic4e77 ordered442/8f9 same923f all198web213contracts468API57helpersstrict6actual14/fullgates. Independent5redold/20retained, corrected25focused/full198/213/16/types. Actual ownedPG16.16/Chromium2022076ms with Bblocker, emptyprofiles bothfriendly names processing→complete/freshcomplete/list/detail, guest401403Arabicabort private200/session/fallback/zeroresend, foreign404/noenrich, 1POSTclaimcheckout2heldorders0money. A07 realpeanutrepublish2120 changedreview/newcard/removeB invalidation/no effects beforefreshA-only201 exactwire; two fresh pre-cart tab runs Locks on/off each2sameintentresponses1checkoutclaimorderhold0money/oldertabreceipt200noPOST. 532manifestc8a124e47f90fa1cd65377f35d762ffab5d2dd38650ef259af8212b4f3fb0028/reportf6599e2429a862946b99f573e2831aa83a5aba220ad93eb883933433b6a08608. SixDBretained, own browserAPINextPGclosed status3/noPID/refusedport, onlyowngeneratedcachecleared. Historicalselectorharnessfailures retained/notappdefects. Explicitendedallengineering; no source/externalwrites/deviceprovider/fullcasepass."
+    },
+    {
+      "id": "kareem-q3a11-owned-a6c7eb48",
+      "ownerToken": "kareem-q3a11-owned-a6c7eb48",
+      "ticketId": "QA-Q3-A11-OWNED",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent current integrated L6-seeded real pending-work restore fence and isolated canonical fake recovery rehearsal for Q1 A11",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/kareem_cto19_a11_owned",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T13:03:54.615Z",
+      "evidence": "Concrete Ready Q1 A11 steps2/3 beyond current actual L5/resilience CI: L6 owned seed genuine pending payment.start/refund.send/provider_event.retrieve backup/control totals, isolated restore, normal main-api embedded worker and dedicated main-worker separately then together RESTORE_FENCE1/PAYMENT_PROVIDERstripe with NO provider credentials. Pre-import factory-load/construction and outbound transport instrumentation, >=2polls each/healthy API/0realfactory/0operations/outbound/providerclaims or totals changes. Only separate isolated canonical FAKE branch lifts fence, real pending2120charge/refund settleonce/stable keys/one eligible1680payable/one incrementalstockcommit/restart between event receipt/apply/replay/same buyer-maker API IDs. Fresh actual main and verified backend manifests, existing readonly PG16.16 tools confirmed, source/edit/external/nested/production/device/purchase prohibited. Own fresh cluster/newloopbackport/path/OID/marker, source and extra recovered DBs retained KEEP1/no sweep/adopt. Existing approved unchanged L5 runRestoreDrill may clean ONLY its uniquely created copy after strictOID+owner proof; this is explicit single-copy drill cleanup, not database sweeping or permission to touch other DBs. Prefer owned retained separate fake copy for recovery, no source patch. If real interface cannot meet oracle, report exact gap not fabricated acceptance/new implementation. Distinguish API instance restart from OS process/provider persistence; do not invent fake state recovery. Source/current CI existing lease proofs are support, not rerun unrelated suites. Disk~440MiB before concurrentQA build; bounded reuse readonly deps, no new service/paid storage. Fourunknown+parent+PR103independentQA+thisQA7. Actual single invocation returned /root/kareem_cto19_a11_owned; requested supported sol/xhigh, runtime confirmation unavailable; bound before GO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T13:18:13.835Z",
+      "releaseReason": "Independent A11 scoped machine rehearsal final qualified report and explicit clean surrender",
+      "releaseEvidence": "Actual /root/kareem_cto19_a11_owned step2/3 machinePASS on owned freshPG16.16/PostGIS3.7 using L6 seven synthetic personas/genuine pending2120 charge/refund/retrieve-event. Standard L5 exportedsnapshot/archive/restore pass no syntheticjobsubstitution; own retained fencedcopy actualAPIalone/workeralone/together each2zero-processedpolls/healthyAPI/0providerfactoryload/adapter/outbound/claims-or-totals/clientreadchanges. Separate own fake restore real FastifyAPIinstanceclose/recreate samecanonicalFakePaymentProviderexternaltoinstances, eventlease60s attempt2retrieveapplyonce/stalefinishfailrenewfalse/exacteventreplayingressinert; exactlyoneincremental2120charge andrefund/oneincrementalstockcommit/oneeligible1680pendingpayable, oldcanceled1680staysreversed. NoOSprocessfakepersistenceclaim. Step1 directnamed currentmain721 PG16.4 CI47112299746/job144273944996 kernel11/resilience5/jobs3 and sourceclauses60s/61s transactionproof, notfreshlocalcompleteleasecaserun.233selectedruntimeblobs/modesmatchedlive721/tree923. FounderdrillUNOBSERVED/fullA11UNVERIFIED. Redacted report50e906dcdd8d6bade88866829d473bfde34430ba321c9af8e3f5939369386c3f, evidence397b8ab47b85255516cff5f979c8bdaf556e2102082961e4cba9d044fb25d480 at kareem-cto19-q3a11-owned.8I4198Vx. Source+2restoredDBretained; ONLYunchangedapprovedL5strictOIDownedtransientcopycleaned, no sweep/otherDBdrop. Allownchildrenexited0/PGstatus3/noPID/portrefused, explicitengineeringended, no source/external/provider/devicewrites."
     }
   ],
   "ticketOwners": {
