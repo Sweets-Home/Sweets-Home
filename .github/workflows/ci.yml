@@ -38,3 +38,41 @@ jobs:
       - run: npm run test:foundation:unit -w @sah/api
       - run: npm test
       - run: npm run test:overlap -w @sah/api
+      - name: QA helper regressions
+        timeout-minutes: 5
+        run: |
+          set -- \
+            docs/delivery/qa/a01-driver.test.mts \
+            docs/delivery/qa/a07-helper.test.mts \
+            docs/delivery/qa/loopback-http.test.mts
+          # Node can ignore a missing test path when another declared file exists.
+          for file in "$@"; do
+            if [ ! -s "$file" ]; then
+              printf 'Missing or empty QA helper test: %s\n' "$file" >&2
+              exit 1
+            fi
+          done
+          node --import tsx --test "$@"
+      - name: Strict typecheck for QA helpers
+        timeout-minutes: 5
+        run: >-
+          node node_modules/typescript/bin/tsc --noEmit --module ESNext --moduleResolution bundler
+          --target ES2023 --strict --esModuleInterop --skipLibCheck --allowImportingTsExtensions
+          docs/qa/a01-live-recovery.mts docs/qa/a07-live-checkout.mts docs/qa/loopback-http.mts
+          docs/delivery/qa/a01-driver.test.mts docs/delivery/qa/a07-helper.test.mts docs/delivery/qa/loopback-http.test.mts
+      - name: A01 owned fake recovery rehearsal (PostgreSQL 16)
+        timeout-minutes: 5
+        run: node --import tsx docs/qa/a01-live-recovery.mts
+        env:
+          APP_ENV: test
+          DATABASE_URL_TEST_ADMIN: postgres://sah:sah_local_only@127.0.0.1:5432/postgres
+          DATABASE_URL: postgres://sah:sah_local_only@127.0.0.1:5432/postgres
+          DEV_TOKEN_SECRET: synthetic-ci-only-dev-token-secret
+          HANDOFF_CODE_SECRET: synthetic-ci-only-handoff-secret
+          PAYMENT_PROVIDER: fake
+          RESTORE_FENCE: '0'
+          WORKER_FENCED: 'false'
+          STRIPE_SECRET_KEY: ''
+          STRIPE_WEBHOOK_SECRET: ''
+          # Keep the owned run for disposable service teardown, including after seed errors.
+          KEEP_TEST_DB: '1'
