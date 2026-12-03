@@ -105,6 +105,25 @@ describe('checkout', () => {
     expect(call.idempotencyKey).toEqual(expect.any(String));
   });
 
+  // F-A07-01 (docs/delivery/qa/a07-two-maker-2026-12-03.md): A07 expects the displayed combined estimate (2,120 + 1,590 = 3,710).
+  it('shows the combined estimate for a two-maker review, and none for a single maker (A07)', async () => {
+    const api = checkoutClient();
+    await renderBasket(api.client, [brownies, cookies]);
+    await review();
+    expect(await screen.findByText('Review your request')).toBeTruthy();
+    expect(screen.getByText('Estimated total')).toBeTruthy();
+    expect(screen.getByText('⁨$37.10⁩')).toBeTruthy();
+    expect(api.checkout).not.toHaveBeenCalled();
+  });
+
+  it('does not repeat the total as an estimate when only one maker is in the review', async () => {
+    const api = checkoutClient();
+    await renderBasket(api.client, [brownies]);
+    await review();
+    expect(await screen.findByText('Review your request')).toBeTruthy();
+    expect(screen.queryByText('Estimated total')).toBeNull();
+  });
+
   it('shows a changed server price before anything is sent (A07)', async () => {
     let quoted: Offer[] = [];
     const api = checkoutClient({ preview: jest.fn(async (body: PreviewRequest) => { const q = previewFor(body, { lA: 2200 }); quoted = q.offers; return q; }) });
