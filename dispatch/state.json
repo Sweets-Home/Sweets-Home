@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T12:18:32.692Z",
+  "updatedAt": "2026-12-03T12:19:21.701Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -236,8 +236,8 @@
       "employeeId": "web",
       "task": "P1 fresh-browser processing receipt readable maker names via existing guest discovery, keeping optional public lookup separate from private receipt authority",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_cto19_pending_names_v2",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [
         "apps/web/src/lib/api.tsx",
@@ -249,8 +249,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T12:18:32.692Z",
-      "evidence": "Freshgreater2afterepoch1actualexplicitnoedits/nosubmissionclean surrender, originalbranch442preserved; activeexclusivescopenotmutatedinplace. ExistingCX4apps/webowner, no crosslane files. IndependentLinaactual442ownedPG16/browserA01P1 UUIDinemptycartstorageMyorders/detail; publicdiscoveryhasfriendlyMakerB. Addonly narrow discoverPublic existingguest.discovery exposure inApiProvider, no bearer/secret/newprivateaccess/newtransport/schema/API/backendfromopaquestorage. Public lookupfail401403/unavailablemustnotrevokeauthorizedreceipts; real private receipt401403404/authguardsunchanged. Names selectedmarket/client/accountscoped staleupdatesguard, existinglocalizedunknownnotUUID. Preservecart/recovery/claim/digests/wires/status/charge/revision/version/cardrules/97/99. Testfirst freshreal-mode list+detail/guestnoauthorization+aux401403receiptvisible/privateauthfailpreserved/stalemarketaccountclient/noPOST; fullweb/types/build+independentactualreview/PG16CI+ownedbrowserretest. Noothersource/root/contracts/mobile/localetransports/helpers/providerkeys/runtimeDBs/production/sweep/purchases/nestedagents/externalwrites. Fourunknown+parent+Noor4docs+thissource7."
+      "observedAt": "2026-12-03T12:19:21.701Z",
+      "evidence": "Freshgreater2afterepoch1actualexplicitnoedits/nosubmissionclean surrender, originalbranch442preserved; activeexclusivescopenotmutatedinplace. ExistingCX4apps/webowner, no crosslane files. IndependentLinaactual442ownedPG16/browserA01P1 UUIDinemptycartstorageMyorders/detail; publicdiscoveryhasfriendlyMakerB. Addonly narrow discoverPublic existingguest.discovery exposure inApiProvider, no bearer/secret/newprivateaccess/newtransport/schema/API/backendfromopaquestorage. Public lookupfail401403/unavailablemustnotrevokeauthorizedreceipts; real private receipt401403404/authguardsunchanged. Names selectedmarket/client/accountscoped staleupdatesguard, existinglocalizedunknownnotUUID. Preservecart/recovery/claim/digests/wires/status/charge/revision/version/cardrules/97/99. Testfirst freshreal-mode list+detail/guestnoauthorization+aux401403receiptvisible/privateauthfailpreserved/stalemarketaccountclient/noPOST; fullweb/types/build+independentactualreview/PG16CI+ownedbrowserretest. Noothersource/root/contracts/mobile/localetransports/helpers/providerkeys/runtimeDBs/production/sweep/purchases/nestedagents/externalwrites. Fourunknown+parent+Noor4docs+thissource7. Actualsingleinvocationreturned/root/rami_cto19_pending_names_v2, sol/xhighrequestedexplicitlyruntimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
