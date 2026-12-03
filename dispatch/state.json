@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T13:10:37.298Z",
+  "updatedAt": "2026-12-03T13:10:52.267Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -230,7 +230,7 @@
       "employeeId": "mobile-qa",
       "task": "Current integrated Q3 A01/A07 owned evidence and actual pending-work restore evidence, preserving histories and separating source integration from case verification",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [
@@ -245,7 +245,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T13:10:37.298Z",
+      "observedAt": "2026-12-03T13:10:52.267Z",
       "evidence": "Fresh2 after explicit typedclosed Noor1 dbd845a96444e0b549e6fe4d3f75bd185e93fafd at40ee5909, publication withheld; preserve original branch442/artifact/history. New distinct branch from actualmain721f2d8/tree923f; CL1 lane owns docs/delivery/qa and ownhandoff, no crosslane source change. Import prior4 exact evidencepostimages then update actual independentlyaccepted PR103 head8f9/base442/merge721f2d8/tree923f reviews6170378478+supp6170431675 and CI47110412478/47110417272, actualA01allnames/recovery/privacy+genuineA07changedterms/freshLockson-off results with manifests/cleanup/limits. Additional2NEW A11 evidence/report paths explicitly reserved BEFORE launch, no active scope extension. A11 owned QA still running /root/kareem_cto19_a11_owned: only record qualified actual observations whenavailable, mark pending/unrun honestly; no invented outcome/provider/device/futureapproval/casepass. Preserve original A01/A07 bodies byte-for-byte and all prior limited failures/holds dated. Safe allowlisted logs/aggregatecounts/manifest/provenance only, never env/adminURLs/owner/bearer/signing/clientsecrets/SQLdump/keys. Six docs only, no runtime/app/helper/root/automation/email/sourcepublication/children; current source SHA,parent,scope/checks/handoff then typedsubmit+surrender, independent currentheadbaseQA/fullCI stillrequired. Fourunknown+parent+A11readonlyQA+thiswriter7; docs-only small footprint no depscopies/install/purchases."
     }
   ],
