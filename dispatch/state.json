@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:54:43.341Z",
+  "updatedAt": "2026-12-03T02:02:11.943Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T01:52:24.790Z",
       "evidence": "ExistingfiniteTask7/R4A6, partnerF-Q3-03webparalleltoacceptedmobile77; W5authorpositivelysubmittedclosed, currentnextsourceindependentpaths/no currentwebwriter. RevokedlegacyW8C3 remainsfullycounted buthasno currenttaskauthority; neveradoptoldtoken. Realweb allrejectedclaimed/untrackedresult lacks explicitnewrequest despiteexisting startRepeatPurchase; preservebackendclaimpolicy andrequirefreshreview/Place,noautomaticPOST. Guardcurrentmatchingbasket/person/market/backend/receiptstatus/revision; durablegeneration/repeatOf,doubleclick/late-scope fences. ExistingonPlace awaitsrefreshbeforedisplaydespitecontrollerdurableresult; prove/removeonlyunneededpost-resultwaitwithoutbypassingpersistence/consent/errorguards. Legacybrowser225duplicateDOMhrefassertionisnotduplicatepurchase; retain2samekeybodyPOST201/200+oneactualorder/stock-1 anduniquecurrentorderhrefsemantic. No server/contracts/domain/i18n/deps/mobile/policyrewrite; exactwebfiles+handoffonly. Meaningfultest-first/allretainedweb/shared/types/build/browser/currentCI+separatequalifiedFinanceQA. Requestedsol/xhighinherited forpurchaseidentity/privacy/concurrency/runtimeunavailable; includedonly/noStripekeys-production-sweep-purchases. Actualonce-onlyknownnativefollowup returned/root/web_staff_live forNEWticketafterpreviouspositiveclose, originalsol/xhighinherited/runtimeunavailable. Positiveboundfollows."
+    },
+    {
+      "id": "ahmed-q3a10c-mx6wt2o8",
+      "ownerToken": "ahmed-q3a10c-mx6wt2o8",
+      "ticketId": "Q3-A10C",
+      "branch": "cl1/Q3-A10C-row11",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A10C: record device checklist row 11 retest as passing after M3-FIX PR83 (0ebf477), and update A10 evidence; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/",
+        "docs/qa/",
+        "docs/delivery/handoffs/Q3-A10C.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T02:02:11.943Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
     }
   ],
   "releases": [
@@ -7259,6 +7283,14 @@
       "reservationId": "rami-webrecover-mx6wgkba",
       "ownerToken": "rami-webrecover-mx6wgkba",
       "branch": "cx4/W8-WEB-RECOVERY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "Q3-A10C": {
+      "epoch": 1,
+      "reservationId": "ahmed-q3a10c-mx6wt2o8",
+      "ownerToken": "ahmed-q3a10c-mx6wt2o8",
+      "branch": "cl1/Q3-A10C-row11",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
