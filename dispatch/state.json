@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T12:45:16.483Z",
+  "updatedAt": "2026-12-03T12:46:13.202Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -236,8 +236,8 @@
       "employeeId": "web",
       "task": "P1 actual fresh receipt detail maker names across pending, admitted, rejected and completion states; second bounded implementation after independent real-browser hold",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_cto19_receipt_names_v3",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [
         "apps/web/src/lib/api.tsx",
@@ -249,8 +249,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T12:45:16.483Z",
-      "evidence": "IndependentPR103head70a5/base442 COMMENT6170038338 realPG16browser confirmsBpendingfriendlybutprocessingdetailAUUID; samecompletedetailbothUUIDs whilelistfriendly. Actualguest401403networkprivate200/1POSTclaim2holds0charges allpassed andbothPG16.4CIgreen, notacceptance. Prior2typedsource5b2c38closed0c556/QAexplicitclosed d8f168, preserveallhistory/draftPR. Fresh3distincttoken SAMEunrevokedcanonicalbranch undernormalpostclosecorrectionprotocol; existingrefpositivelyreconciled70a5 notrecreated/force. Startisolatedlatestactualmain442, explicitlyimportcurrent4candidatepostimages70a5/frozen5b2c38thenfixallrealhistory/detailmakerrows missingknownnameswithsameguestscopedresolver+localizedfallback. Nootherscope/API/claims/wires/digest/cart/charge/role/helper/mobile/rootchange. Newtestfirst freshcomplete/allrowkinds/processingtocomplete named→named/rejected fallback/auxauthfailure andscopeguards, old20testsretained/fullwebcontractsplans/typesbuild; exactCI+freshindependentactualbrowserbeforemerge. Secondboundedcodefix(firstepoch1noeditswasascopecheckpoint), ifsame-defectreturnagaincheckpoint/reassessnotblindthird. Source-onlynodb/providerkeys/purchases/sweep/nested/externalwrites;solxhighruntimeunavailable. Fourunknown+parent+Noor4docs+thissource7."
+      "observedAt": "2026-12-03T12:46:13.202Z",
+      "evidence": "IndependentPR103head70a5/base442 COMMENT6170038338 realPG16browser confirmsBpendingfriendlybutprocessingdetailAUUID; samecompletedetailbothUUIDs whilelistfriendly. Actualguest401403networkprivate200/1POSTclaim2holds0charges allpassed andbothPG16.4CIgreen, notacceptance. Prior2typedsource5b2c38closed0c556/QAexplicitclosed d8f168, preserveallhistory/draftPR. Fresh3distincttoken SAMEunrevokedcanonicalbranch undernormalpostclosecorrectionprotocol; existingrefpositivelyreconciled70a5 notrecreated/force. Startisolatedlatestactualmain442, explicitlyimportcurrent4candidatepostimages70a5/frozen5b2c38thenfixallrealhistory/detailmakerrows missingknownnameswithsameguestscopedresolver+localizedfallback. Nootherscope/API/claims/wires/digest/cart/charge/role/helper/mobile/rootchange. Newtestfirst freshcomplete/allrowkinds/processingtocomplete named→named/rejected fallback/auxauthfailure andscopeguards, old20testsretained/fullwebcontractsplans/typesbuild; exactCI+freshindependentactualbrowserbeforemerge. Secondboundedcodefix(firstepoch1noeditswasascopecheckpoint), ifsame-defectreturnagaincheckpoint/reassessnotblindthird. Source-onlynodb/providerkeys/purchases/sweep/nested/externalwrites;solxhighruntimeunavailable. Fourunknown+parent+Noor4docs+thissource7. Actualsingleinvocationreturned/root/rami_cto19_receipt_names_v3 supportedsol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
