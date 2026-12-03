@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:35:08.814Z",
+  "updatedAt": "2026-12-03T01:36:58.865Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -213,30 +213,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T00:53:07.212Z",
       "evidence": "Trustedfounder explicitly approvesREC2; policy75merged272, winningfencedd07 independentlyPhase2Caccepted and both operationalroles positivelysurrendered beforethisnormaladmission. Distincttoken/branch/currentactualWorksession; neveradoptold/root label. All4unknownexecutionholds retained andpartnerQ3-A10unchanged; caplower7/includedonly. Currentbased272d01e43ed55ab6f1940d84e5f96b763e9e7e5. Scope documentation/coordinatoronly, notrootlock/applicationwriter; source74needsfreshownerandrecordeddelegation. Routine merges afterexacthead/currentmainQA/checks/ownership, humanfinite-scoperecordspreserved; no liveStripe/keys/production/sweep/purchases. Sameforeground modelsettingsinherited/runtimeunavailable. Normalobserved sameforeground launching bind with freshidentity; notan oldcoordinator continuation. Normalobserved sameforeground running bind with freshidentity; notan oldcoordinator continuation."
-    },
-    {
-      "id": "ahmed-q3a10b-mx6v87dx",
-      "ownerToken": "ahmed-q3a10b-mx6v87dx",
-      "ticketId": "Q3-A10B",
-      "branch": "cl1/Q3-A10B-recheck",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "Q3-A10B: re-check A10 on main a0d04d0 after W6 enabled web buyer pickup actions (F-A10-01), and run device checklist rows 11 and 19 on Salah's phone; CL-1 QA lane, contributed by Ahmed Salah",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/",
-        "docs/qa/",
-        "docs/delivery/handoffs/Q3-A10B.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T01:18:15.973Z",
-      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to re-check A10 after Q3-A10 PR80 merged (a0d04d0) alongside W6 PR71. Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10B handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     },
     {
       "id": "rami-w5live-mx6vt2v3",
@@ -6755,6 +6731,40 @@
       "releasedAt": "2026-12-03T01:34:09.086Z",
       "releaseReason": "Observed actual independent current-pair ACCEPT and explicit reviewer clean surrender; repaired source is integrated.",
       "releaseEvidence": "Actual/root/rec2_review FINAL accepts74d14c/basea0d/currentCI47011375142+47011366708success/mobile85/contracts202/types/lock/audit0; canonicaltreecfaebb reconstructedpreservingallotherblobs. Review6162163048 and expectedheadmergedd371abd4fe9d20b0f4de7ae5d0d6a3f9286d0b95 withmatchingtree, PR/mainverified. Physical/device/Arabic/Stripe/Acasepending. Ownrevieweronlyclosed; allfourunknownholds/partnerA10Bremain."
+    },
+    {
+      "id": "ahmed-q3a10b-mx6v87dx",
+      "ownerToken": "ahmed-q3a10b-mx6v87dx",
+      "ticketId": "Q3-A10B",
+      "branch": "cl1/Q3-A10B-recheck",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A10B: re-check A10 on main a0d04d0 after W6 enabled web buyer pickup actions (F-A10-01), and run device checklist rows 11 and 19 on Salah's phone; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/",
+        "docs/qa/",
+        "docs/delivery/handoffs/Q3-A10B.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T01:18:15.973Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to re-check A10 after Q3-A10 PR80 merged (a0d04d0) alongside W6 PR71. Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10B handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T01:36:58.865Z",
+      "releaseReason": "CL-1 (Ahmed Salah) submitted Q3-A10B A10 re-check evidence as PR81 and cleanly surrendered this engineering run; no further Q3-A10B work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/81 head e760debb5c16d7292ee2388f007164684ddf8738: A10 re-check on main a0d04d0 with web Buyer Two and phone Maker A: web pickup actions work (F-A10-01 fixed), checklist row 19 passes, row 11 fails on mobile (F-A10-02). A10 remains not passed. Details in docs/delivery/handoffs/Q3-A10B.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "e760debb5c16d7292ee2388f007164684ddf8738",
+        "observedAt": "2026-12-03T01:36:58.865Z",
+        "branch": "cl1/Q3-A10B-recheck"
+      }
     }
   ],
   "ticketOwners": {
@@ -7156,7 +7166,7 @@
       "ownerToken": "ahmed-q3a10b-mx6v87dx",
       "branch": "cl1/Q3-A10B-recheck",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W5-LIVE": {
       "epoch": 1,
