@@ -142,7 +142,7 @@ function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefO
   const { market, refreshMarket, mode, storage, setupFakeCard } = useApi();
   const real = mode === 'real';
   const checkoutBlocked = real ? market?.checkoutEnabled !== true : market?.checkoutEnabled === false;
-  const { cart, error: storageError, flow, edit, refresh, remember } = useBasket();
+  const { cart, error: storageError, flow, edit, refresh, remember, hasLeftCheckoutResult } = useBasket();
   const { t, ui, href, money } = useLocale();
   const router = useRouter();
   const cardKey = `${storage?.cardPrefix ?? 'sah.sandbox.card:'}${personId}`;
@@ -154,6 +154,7 @@ function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefO
     } catch { return fallback; }
   });
   const [step, setStep] = useState<CheckoutStep | null>(null);
+  const [recoveryScreen, setRecoveryScreen] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -180,7 +181,11 @@ function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefO
     busyRef.current = true;
     setBusy(true);
     void flow.recoverCheckout().then((result) => {
-      if (result && current.current) showOutcome(result);
+      if (!result || !current.current) return;
+      if (hasLeftCheckoutResult(result)) {
+        remember(result);
+        setRecoveryScreen(screenKey);
+      } else showOutcome(result);
     }).catch((problem: unknown) => {
       if (current.current && !(problem instanceof ApiError && problem.code === 'purchase_in_progress')) setError(problem);
     }).finally(() => {
@@ -273,7 +278,8 @@ function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefO
       <p>{t('checkout.terms')}</p>
       <div className="actions">
         <button disabled={!flow || !card || busy || settingUp || editing || checkoutBlocked} onClick={() => void run(() => flow!.prepareCheckout())}>{t('checkout.review')}</button>
-        {(error || step?.step === 'recover') && <button className="secondary" disabled={busy} onClick={() => void run(() => flow!.recoverCheckout())}>{ui('recover')}</button>}
+        {(error || step?.step === 'recover' || (screenKey && recoveryScreen === screenKey))
+          && <button className="secondary" disabled={busy} onClick={() => void run(() => flow!.recoverCheckout())}>{ui('recover')}</button>}
       </div>
     </aside></div>}
     {busy && <p role="status">{t('checkout.checking')}</p>}
@@ -309,7 +315,7 @@ function ResultPage({ intent }: { intent: string }) {
   const { client, market, marketId = market?.id ?? sandboxMarketId, mode } = useApi();
   const real = mode === 'real';
   const checkoutBlocked = real ? market?.checkoutEnabled !== true : market?.checkoutEnabled === false;
-  const { flow, cart, outcomes, history, remember, rememberReceipt, refresh, startNewRequest } = useBasket();
+  const { flow, cart, outcomes, history, remember, rememberReceipt, refresh, startNewRequest, leaveCheckoutResult } = useBasket();
   const { t, ui, href } = useLocale();
   const router = useRouter();
   const [error, setError] = useState<unknown>(null);
@@ -421,7 +427,10 @@ function ResultPage({ intent }: { intent: string }) {
       if (tracked && flow && cart && tracked.disposition === 'own' && await flow.acknowledge(tracked)) {
         await refresh(true);
       }
-      if (id === runId.current) router.push(href());
+      if (id === runId.current) {
+        if (tracked) leaveCheckoutResult(tracked);
+        router.push(href());
+      }
     } catch (problem) { if (id === runId.current) { setError(problem); setBusy(false); } }
   }
 
