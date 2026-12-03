@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:39:39.293Z",
+  "updatedAt": "2026-12-03T10:40:06.072Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -211,7 +211,7 @@
       "employeeId": "qa",
       "task": "Independent current PR99 pickup integration QA and read-only joint A01/A07 transport architecture reassessment",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
@@ -219,8 +219,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T10:39:23.624Z",
-      "evidence": "Distinct independent review of submitted Rami9ca/PR99head9bea base5c16; sharedconsent/persistence/concurrency requires sol/xhigh. Also concrete QA-only transport design frozen parentcoord2fed4c2 after PR98 second bounded correction and PR96 inheritedproxyfollowup; read-only architecture acceptance before any fresh implementation. Four unknown plus continuous CTO19 plus external Pinch implementer preserved; this seventh reviewer fits runtime7. Readonly/no source/externalwrites/no children/provider/device/keys/liveAPI/DB. Actualcurrent CI47087065118/47087126994 available for inspection; no A-case acceptance from fixtures."
+      "observedAt": "2026-12-03T10:40:06.072Z",
+      "evidence": "Distinct independent review of submitted Rami9ca/PR99head9bea base5c16; sharedconsent/persistence/concurrency requires sol/xhigh. Also concrete QA-only transport design frozen parentcoord2fed4c2 after PR98 second bounded correction and PR96 inheritedproxyfollowup; read-only architecture acceptance before any fresh implementation. Four unknown plus continuous CTO19 plus external Pinch implementer preserved; this seventh reviewer fits runtime7. Readonly/no source/externalwrites/no children/provider/device/keys/liveAPI/DB. Actualcurrent CI47087065118/47087126994 available for inspection; no A-case acceptance from fixtures. External Pinch owner independently closed while first launching candidate lost lease; fresh state recomputed, no reviewer invocation occurred under losing candidate."
     }
   ],
   "releases": [
