@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:20:07.133Z",
+  "updatedAt": "2026-12-03T14:25:43.436Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,31 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "maya-o4-reason-v2-a6c7eb48",
-      "ownerToken": "maya-o4-reason-v2-a6c7eb48",
-      "ticketId": "O4-REJECTION-REASON",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/O4-customer-rejection-reason",
-      "employeeId": "finance",
-      "task": "First narrow API customerReason validation correction after independent HOLD: reject malformed UTF16 before JSONB",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_cto19_reason_api_v2",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/operations/checkout-recovery.ts",
-        "apps/api/src/modules/operations/routes.ts",
-        "apps/api/test/operations.test.ts",
-        "docs/delivery/handoffs/O4-REJECTION-REASON.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:17:02.615Z",
-      "evidence": "Fresh2ONLYaftertypedclosedMaya8244andindependentNabilHOLD6171491295/explicitcleanclose7928db10. Currentmainc825/treee811; canonicalnonrevokedbranchheadac07/treeb6af preservesprevious4candidatepostimages. Newdistincttoken/epoch2/sameunrevokedbranchnormalcorrection,noactive scopechange/oldtokenreuse. Importexact4releasedsource8244postimages intoFRESHisolatedsourcefromlatestmain thenfirstnarrowcorrectioncustomerReasonwellformedUTF16/lonehighlowrejected422beforetransaction; validpairedemoji+Arabicexactpreserved. PortableUnicodeu surrogate-rangeregexpossiblewithES2023libs/noString.isWellFormedconfigchange. TestFIRSTrealownedNEWPG16/newportmarkerKEEP1 nooldDB/listeneradoption,no sweep, proveoldcandidate500vs422/highlow/nochildoutcome/idempotency/auditchange thenvalidpair/publicBonly/internalprivate/A2120/replay/currentwaitauthority/legacyregressions allretained. No otherAPI fields/policy/grants/economic/root/contract/mobile/web/helper/migrations/production/providerchanges. ExistingAPIwirepropertyunchanged; CX4alreadyaligningUnicodevalidation underitsownactivepaths. PriorcurrentCIheadac07cannotapprovefuturehead; fullnewheadPG16CI+independentexactpairQA beforeintegration. Firstvalidationholdnot twofailedsame-defectfixes; iftwo unsuccessful fixescheckpoint/reassess no blindthird. Fourunknown+parent+CX4+thissource7; supportedsol/xhighprivacyidempotencyrequested/runtimeconfirmationunavailable. Usetmpfssource/testcluster available4.2GB, preserveallpriorworkspacelogs/DBs/unknowns; no extra purchases/depscopy/install. SourceSHA,parent,modes/tests/handoffthen typedsubmit+surrender beforepublication, no externalwrites/nested. Canonicalbranchactualheadac07positivelyreread/currentmainc825; marklaunchingbeforeonefreshinvocation. Actualonefreshinvocationreturned /root/maya_cto19_reason_api_v2, supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO."
     },
     {
       "id": "lina-w8reason-qa-a6c7eb48",
@@ -8698,6 +8673,41 @@
         "observedAt": "2026-12-03T14:16:20Z",
         "branch": "cx4/W8-customer-rejection-reason"
       }
+    },
+    {
+      "id": "maya-o4-reason-v2-a6c7eb48",
+      "ownerToken": "maya-o4-reason-v2-a6c7eb48",
+      "ticketId": "O4-REJECTION-REASON",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/O4-customer-rejection-reason",
+      "employeeId": "finance",
+      "task": "First narrow API customerReason validation correction after independent HOLD: reject malformed UTF16 before JSONB",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_cto19_reason_api_v2",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/checkout-recovery.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/operations.test.ts",
+        "docs/delivery/handoffs/O4-REJECTION-REASON.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T14:17:02.615Z",
+      "evidence": "Fresh2ONLYaftertypedclosedMaya8244andindependentNabilHOLD6171491295/explicitcleanclose7928db10. Currentmainc825/treee811; canonicalnonrevokedbranchheadac07/treeb6af preservesprevious4candidatepostimages. Newdistincttoken/epoch2/sameunrevokedbranchnormalcorrection,noactive scopechange/oldtokenreuse. Importexact4releasedsource8244postimages intoFRESHisolatedsourcefromlatestmain thenfirstnarrowcorrectioncustomerReasonwellformedUTF16/lonehighlowrejected422beforetransaction; validpairedemoji+Arabicexactpreserved. PortableUnicodeu surrogate-rangeregexpossiblewithES2023libs/noString.isWellFormedconfigchange. TestFIRSTrealownedNEWPG16/newportmarkerKEEP1 nooldDB/listeneradoption,no sweep, proveoldcandidate500vs422/highlow/nochildoutcome/idempotency/auditchange thenvalidpair/publicBonly/internalprivate/A2120/replay/currentwaitauthority/legacyregressions allretained. No otherAPI fields/policy/grants/economic/root/contract/mobile/web/helper/migrations/production/providerchanges. ExistingAPIwirepropertyunchanged; CX4alreadyaligningUnicodevalidation underitsownactivepaths. PriorcurrentCIheadac07cannotapprovefuturehead; fullnewheadPG16CI+independentexactpairQA beforeintegration. Firstvalidationholdnot twofailedsame-defectfixes; iftwo unsuccessful fixescheckpoint/reassess no blindthird. Fourunknown+parent+CX4+thissource7; supportedsol/xhighprivacyidempotencyrequested/runtimeconfirmationunavailable. Usetmpfssource/testcluster available4.2GB, preserveallpriorworkspacelogs/DBs/unknowns; no extra purchases/depscopy/install. SourceSHA,parent,modes/tests/handoffthen typedsubmit+surrender beforepublication, no externalwrites/nested. Canonicalbranchactualheadac07positivelyreread/currentmainc825; marklaunchingbeforeonefreshinvocation. Actualonefreshinvocationreturned /root/maya_cto19_reason_api_v2, supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T14:25:43.436Z",
+      "releaseReason": "First API customerReason Unicode correction typed submitted and cleanly surrendered before publication",
+      "releaseEvidence": "Actual /root/maya_cto19_reason_api_v2 engineeringended source6ab0fc80eeeebd3739603e51a3b7d05b7f7aed3b parent8244ccceb6afa6c4e54dfd17c51361b6b0cfbe03/source3aa46fa26874e2ca6e49a2ca2c3a17f743a8342b; same4authorized100644postimages checkoutrecovery1ac57f/routesd9beb24/operationstest6747d4b/handoff4ed0a11, 533unaffected/PDFs matchmainc825. ActualFRESHownedPG16.16 REDoriginalcandidatebothloneUTF16halves500internal_error/livepool+invalidJSONoutcomeUPDATElogs, sixprioroperationspass. NarrowcustomerReasonUnicodeu predicatefix thenGREEN37 includingbothnew+35priorselected/112filtered/APItype/diffpass; pairedemojiArabicexacttrimstorage/detail/history, invalid422beforeacquire/nochildcommandauditwrites. BothmarkerownedDBs retained/ownclusterpositivelystopped,noadoption/sweep. Clean source /tmp/maya-cto19-o4-reason-v2.BIk4r8zZ/source. NewexactPRheadbaseindependentQA+BOTHcurrentPG16fullCI stillrequired; earlierheadac07greenCI notnewheadacceptance. Nootherfields/permissions/money/prod/providers/remoteeffects. ParentnotedCX4epoch2submissiontime14:16:20wasestimated; verifiedcommit14:16:13 andsubmission/surrenderreceivedbypositive14:17:25close, noauthorityfromestimatedclock; immutableoriginalreleasepreserved withthisclarification.",
+      "submission": {
+        "sessionId": "/root/maya_cto19_reason_api_v2",
+        "sourceCommit": "6ab0fc80eeeebd3739603e51a3b7d05b7f7aed3b",
+        "observedAt": "2026-12-03T14:25:42Z",
+        "branch": "cx3/O4-customer-rejection-reason"
+      }
     }
   ],
   "ticketOwners": {
@@ -9251,7 +9261,7 @@
       "ownerToken": "maya-o4-reason-v2-a6c7eb48",
       "branch": "cx3/O4-customer-rejection-reason",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W8-CUSTOMER-REASON": {
       "epoch": 2,
