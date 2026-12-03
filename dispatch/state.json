@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:18:15.973Z",
+  "updatedAt": "2026-12-03T01:22:22.141Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -233,30 +233,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T01:06:27.172Z",
       "evidence": "PriorQ2INT15 actualFINALcleansurrenderobserved. SeparatecurrentPR79head a7263d96/basee191,8Markdownpaths/source55a2d96. Authorityhistory/capcount/scopedsharedfiledelegation critical policy merits inheritedoriginalsol/xhigh; no programcode/payment/permissionchange. Verifyfullpreimages/postimages/unchangedPDFs; actualREC2 and28of34 integration countlimits; nofuturegenericrecovery/unknownrelease; preservepartnerQ3namespace. FreshCIand40validator/docsrelevantchecks. No source/remote/state/office/email/automationwrites; officeautosyncrejectionnotretried. Actual knownnativefollowupreturned /root/rec2_review onceafterpriorpositiveclose; originalsol/xhighinherited/runtimeunavailable. Positiveboundfollows."
-    },
-    {
-      "id": "noor-m2persist-v2-mx6v51oi",
-      "ownerToken": "noor-m2persist-v2-mx6v51oi",
-      "ticketId": "M2-PERSIST",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/M2-persistent-checkout",
-      "employeeId": "mobile",
-      "task": "P1 normal epoch2 mobile persistence compatibility repair: retain partner quantity/repeat behavior and approved native storage, narrowly delegated lock",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/mobile_persistence_v2",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "package-lock.json",
-        "docs/delivery/handoffs/M2-PERSIST.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T01:15:27.810Z",
-      "evidence": "FreshqualifiedNoor afteroldsource04decfb positivelysubmittedclosed; normalepoch2samecanonicalnonrevokedbranchPR74, notoldtokenrevival. Actualmain3bc includespartner73/77+acceptedW6/72. ExplicitmatchingCX1CL1 delegation pinnedpublishedPR79head09ebb76f4d32d62db3c8156bf5b29a21aa288012; separateindependentreview verifiedpair/scope/AGENTSrecordednotnecessarilymerged interpretation. Rootlockexception2.2.0AsyncStorageonly/no rootmanifestCIAPIcontracts. Preservecallbacks,setQuantity,startNewRequest/repeatOf +alltests; portpersistentstore/namespacefencing, nooldbasketoverlay. Fullmobile/types/lockdiff/audit/currentCI+independentnewpairQA; physicalrestart/accessibility/Acase/Stripe notwaived. Q3realtypedclosefreesone slot; all4unknownholds andsourceQA79retained,cap7. Requestedsol/xhigh forlostresponse/persistence/concurrency; actualruntimeunavailable. Actualonce-onlyspawn returned/root/mobile_persistence_v2 with explicitlyrequestedsol/xhigh; runtimeconfirmed unavailable. Positiveboundfollows."
     },
     {
       "id": "ahmed-q3a10b-mx6v87dx",
@@ -6689,6 +6665,40 @@
         "observedAt": "2026-12-03T01:10:13.481Z",
         "branch": "cl1/Q3-A10-pickup-handoff"
       }
+    },
+    {
+      "id": "noor-m2persist-v2-mx6v51oi",
+      "ownerToken": "noor-m2persist-v2-mx6v51oi",
+      "ticketId": "M2-PERSIST",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/M2-persistent-checkout",
+      "employeeId": "mobile",
+      "task": "P1 normal epoch2 mobile persistence compatibility repair: retain partner quantity/repeat behavior and approved native storage, narrowly delegated lock",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/mobile_persistence_v2",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "package-lock.json",
+        "docs/delivery/handoffs/M2-PERSIST.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T01:15:27.810Z",
+      "evidence": "FreshqualifiedNoor afteroldsource04decfb positivelysubmittedclosed; normalepoch2samecanonicalnonrevokedbranchPR74, notoldtokenrevival. Actualmain3bc includespartner73/77+acceptedW6/72. ExplicitmatchingCX1CL1 delegation pinnedpublishedPR79head09ebb76f4d32d62db3c8156bf5b29a21aa288012; separateindependentreview verifiedpair/scope/AGENTSrecordednotnecessarilymerged interpretation. Rootlockexception2.2.0AsyncStorageonly/no rootmanifestCIAPIcontracts. Preservecallbacks,setQuantity,startNewRequest/repeatOf +alltests; portpersistentstore/namespacefencing, nooldbasketoverlay. Fullmobile/types/lockdiff/audit/currentCI+independentnewpairQA; physicalrestart/accessibility/Acase/Stripe notwaived. Q3realtypedclosefreesone slot; all4unknownholds andsourceQA79retained,cap7. Requestedsol/xhigh forlostresponse/persistence/concurrency; actualruntimeunavailable. Actualonce-onlyspawn returned/root/mobile_persistence_v2 with explicitlyrequestedsol/xhigh; runtimeconfirmed unavailable. Positiveboundfollows.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T01:22:22.141Z",
+      "releaseReason": "Observed actual frozen source submission and explicit clean native surrender; only Noor's finished engineering slot closes.",
+      "releaseEvidence": "Actual/root/mobile_persistence_v2 FINAL source3d8e71d082ca04643ae8fa1d1cf47815da8a434f parent65e335207e74634cea633f541c01cae414a4d213 representingactual3bcruntime;7scopedpostimages frozen/clean. Red6pass2fail; focused8/full85mobile/14suites/types/diff/audit0 pass;lockonlymobileworkspace+3requiredrecords/no removals. IndependentpublishedpairQA/CI/physicalevidencepending. Concurrent externalpartnerQ3-A10B admission raisedsharedcountto8 at7313663 aboveourlower7; no newrootdispatch occurred, allunknownholds preserved. This positivelyobservedfinishedsourceclose restorescount7 withoutfakingtermination/releasingoutsideowners; breachhistoryretained.",
+      "submission": {
+        "sessionId": "/root/mobile_persistence_v2",
+        "sourceCommit": "3d8e71d082ca04643ae8fa1d1cf47815da8a434f",
+        "observedAt": "2026-12-03T01:22:22.141Z",
+        "branch": "cl1/M2-persistent-checkout"
+      }
     }
   ],
   "ticketOwners": {
@@ -7042,7 +7052,7 @@
       "ownerToken": "noor-m2persist-v2-mx6v51oi",
       "branch": "cl1/M2-persistent-checkout",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "Q3": {
       "epoch": 1,
