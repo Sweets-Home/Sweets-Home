@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:27:49.920Z",
+  "updatedAt": "2026-12-03T14:28:33.015Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -229,16 +229,16 @@
       "employeeId": "qa",
       "task": "Independent exact PR105 Unicode correction/current PG16 CI acceptance after preserved first HOLD",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_cto19_reason105_v2",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:27:49.920Z",
-      "evidence": "CurrentPR105da054392216c541a881b3549fe5d825dc29b064b/basec825/tree3aa46fa26874e2ca6e49a2ca2c3a17f743a8342b; typedcleanclosedAPIepoch2source6ab0fc80/parent8244/f952beda. PriorindependentNabilHOLD6171491295 preserved, mustverifyactualnewfieldmalformedUTF16realPGredboth500vsnew422beforepool/nochildcommand/auditeffects; pairedemojiArabicexact andretained35+new2=37selected/112filtered/types pass. Fourexactauthorizedpostimages/537total/533baseunchangedPDFs; no money/grant/destructive/prod/otherinputfieldchanges. SeparatefreshreviewNOToldtokenreuse. Verifycurrentmappedepoch2unquarantinedactualref/source beforeclassification+verdict; newhead/base invalidates. RequireBOTHnewactualPG16fullCI+normalbuild/allretainedtests+57helpers/strict6/actual14; earlierac07CIgreen notnewheadacceptance. OwneronlyBpublic/customerReasoninternalrequiredauditprivate/legacygeneric/replaybodykey/currentauthorityafterwait/foreign404/A2120unchanged allreview. No source/runtimeDB/state/remotePRpub/merge/children edits, scratchreadonly/tmpchecks+rawCI. ParentpostsCOMMENTsameconnectedGitHubaccount, nothumanapproval. ReturnqualifiedACCEPT/HOLD exactpair/risk/alltestcounts/limits andexplicitclean surrender. Fourunknown+parent+LinawebsourcefuturepairbrowserQA+thisreview7; requestedsol/xhighruntimeunavailable. RealUIretest/mobile/fullA01remainseparate."
+      "observedAt": "2026-12-03T14:28:33.015Z",
+      "evidence": "CurrentPR105da054392216c541a881b3549fe5d825dc29b064b/basec825/tree3aa46fa26874e2ca6e49a2ca2c3a17f743a8342b; typedcleanclosedAPIepoch2source6ab0fc80/parent8244/f952beda. PriorindependentNabilHOLD6171491295 preserved, mustverifyactualnewfieldmalformedUTF16realPGredboth500vsnew422beforepool/nochildcommand/auditeffects; pairedemojiArabicexact andretained35+new2=37selected/112filtered/types pass. Fourexactauthorizedpostimages/537total/533baseunchangedPDFs; no money/grant/destructive/prod/otherinputfieldchanges. SeparatefreshreviewNOToldtokenreuse. Verifycurrentmappedepoch2unquarantinedactualref/source beforeclassification+verdict; newhead/base invalidates. RequireBOTHnewactualPG16fullCI+normalbuild/allretainedtests+57helpers/strict6/actual14; earlierac07CIgreen notnewheadacceptance. OwneronlyBpublic/customerReasoninternalrequiredauditprivate/legacygeneric/replaybodykey/currentauthorityafterwait/foreign404/A2120unchanged allreview. No source/runtimeDB/state/remotePRpub/merge/children edits, scratchreadonly/tmpchecks+rawCI. ParentpostsCOMMENTsameconnectedGitHubaccount, nothumanapproval. ReturnqualifiedACCEPT/HOLD exactpair/risk/alltestcounts/limits andexplicitclean surrender. Fourunknown+parent+LinawebsourcefuturepairbrowserQA+thisreview7; requestedsol/xhighruntimeunavailable. RealUIretest/mobile/fullA01remainseparate. Actualonefreshinvocationreturned /root/nabil_cto19_reason105_v2; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO."
     }
   ],
   "releases": [
