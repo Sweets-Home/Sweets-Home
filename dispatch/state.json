@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T07:41:30.966Z",
+  "updatedAt": "2026-12-03T07:45:46.110Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -227,26 +227,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T07:28:11.303Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A07 after Q3-A10C PR89 merged (07ef8e4). Scope is the A07 evidence, record, live driver, the device checklist and the Q3-A07 handoff only (narrowed to avoid the active Q3-A10C repair paths); application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
-    },
-    {
-      "id": "lina-q3a09-91-84babde6",
-      "ownerToken": "lina-q3a09-91-84babde6",
-      "ticketId": "Q2-Q3-A09-91",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/Q3-A09-PR91",
-      "employeeId": "qa",
-      "task": "Independent PR91 exact-head/current-main partial A09 evidence review; accepted strict report hashes and all formal gaps preserved",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_q3a10c_89",
-      "parentReservationId": "atlas-cto17-event89-84babde6",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T07:40:53.628Z",
-      "evidence": "Fresh independent reviewer after own PR90 explicit surrender75839dc0. PR91 sourceNoor epoch1 submitted/surrendered5e4a8b3, headf076da49/basebcf0ad2 current. Exactly2Markdown, source report87/88 previously independentlyaccepted; no new phone/PG/provider acceptance implied. Check strict300refs/300outcomes/155pressure and amounts pending1680/capture2120, olddefaultlimit preserved, original timing/manual/bilingual/policygaps/A09Notpassed. Read-only repo/state; scratchchecks. Existing6+reviewer=7 lowercap; no nestedlaunch or purchases, actualknownfollowupsolhigh inherited/runtimeconfirmation unavailable."
     }
   ],
   "releases": [
@@ -7422,6 +7402,30 @@
         "observedAt": "2026-12-03T07:40:23.166Z",
         "branch": "cl1/Q3-A09-record-strict-evidence"
       }
+    },
+    {
+      "id": "lina-q3a09-91-84babde6",
+      "ownerToken": "lina-q3a09-91-84babde6",
+      "ticketId": "Q2-Q3-A09-91",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/Q3-A09-PR91",
+      "employeeId": "qa",
+      "task": "Independent PR91 exact-head/current-main partial A09 evidence review; accepted strict report hashes and all formal gaps preserved",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_q3a10c_89",
+      "parentReservationId": "atlas-cto17-event89-84babde6",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T07:40:53.628Z",
+      "evidence": "Fresh independent reviewer after own PR90 explicit surrender75839dc0. PR91 sourceNoor epoch1 submitted/surrendered5e4a8b3, headf076da49/basebcf0ad2 current. Exactly2Markdown, source report87/88 previously independentlyaccepted; no new phone/PG/provider acceptance implied. Check strict300refs/300outcomes/155pressure and amounts pending1680/capture2120, olddefaultlimit preserved, original timing/manual/bilingual/policygaps/A09Notpassed. Read-only repo/state; scratchchecks. Existing6+reviewer=7 lowercap; no nestedlaunch or purchases, actualknownfollowupsolhigh inherited/runtimeconfirmation unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T07:45:46.110Z",
+      "releaseReason": "Observed independent reviewer explicit clean surrender",
+      "releaseEvidence": "Independent /root/lina_q3a10c_89 FINAL ACCEPT PR91 docs exactf076da49e70a225aa31b489bc1746a32c5c9eb84/basebcf0ad2fcfb253274030c205faf1608ae6e1500c, prospective merge preserves bothinterveningA10updates. Exact87/88blobs/default2CSVhashes/strictJSONLhash/300outcomes155pressure independentlyverified, winnercapture2120/pendingpayable1680/zerolosermoney/stock0/0/0each. 40validatortests/patch-whitespace/exactpostimages/10links+2reviewpermalinks pass. A09Notpassed/timingrows/manualbilingualreaderArabicday12/policygaps preserved; no newPG/device/provider trial. RequiredCI47059894218/47059713224 pending. Explicit clean surrender, no remote/state mutations."
     }
   ],
   "ticketOwners": {
