@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:04:33.657Z",
+  "updatedAt": "2026-12-03T10:05:13.173Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -211,16 +211,16 @@
       "employeeId": "qa",
       "task": "Independent exact current PR98 second A01 driver repair, effective DB/seed ownership/IPC and mandatory assertions; no blind third fix",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto19_a01e3",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T10:04:24.222Z",
-      "evidence": "SeparatefromNoor sourcef86c512 typedsubmit/surrender epoch3. PR98 exacta622719e/base5c16db5e complete tree7eba8832 only5postimages/otherfilesPDFs preserved. Firste2withheldaftereffectivedbidentityandIPCfindings; secondboundedfixifidentitystillfailsstop/reassess. Readonlysafeunconnectedpg/mockedtransport/harmlessIPCchild only; noactualAPI/DB/provider/device/secretreads. RequiredactualPG16CI inspected, helperliveproofdistinct. Fourunknown+parent+thisreviewer6oflower7; nochildlaunches."
+      "observedAt": "2026-12-03T10:05:13.173Z",
+      "evidence": "SeparatefromNoor sourcef86c512 typedsubmit/surrender epoch3. PR98 exacta622719e/base5c16db5e complete tree7eba8832 only5postimages/otherfilesPDFs preserved. Firste2withheldaftereffectivedbidentityandIPCfindings; secondboundedfixifidentitystillfailsstop/reassess. Readonlysafeunconnectedpg/mockedtransport/harmlessIPCchild only; noactualAPI/DB/provider/device/secretreads. RequiredactualPG16CI inspected, helperliveproofdistinct. Fourunknown+parent+thisreviewer6oflower7; nochildlaunches. Actualonce spawnreturned/root/lina_cto19_a01e3, supportedrequestedsol/xhighconfirmationunavailable; reviewwaitboundGO."
     }
   ],
   "releases": [
