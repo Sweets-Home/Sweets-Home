@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T11:29:06.215Z",
+  "updatedAt": "2026-12-03T11:31:16.209Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,29 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "zain-q3a01-ci-a6c7eb48",
-      "ownerToken": "zain-q3a01-ci-a6c7eb48",
-      "ticketId": "Q3-A01-CI",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx1/Q3-A01-CI-owned-proof",
-      "employeeId": "platform",
-      "task": "P1 existing CI executes accepted QA helper regressions and isolated owned fake A01 PostgreSQL16 rehearsal",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/zain_cto19_owned_ci",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        ".github/workflows/ci.yml",
-        "docs/delivery/handoffs/Q3-A01-CI.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T11:23:05.674Z",
-      "evidence": "CX1rootworkflowownerZain; explicit2pathsourceafter101independentlyaccepted6168702685+PG16CI47093446180/47093621830 expectedheadmerged9f6c5e5b9dd4a6880b9024d30660224a549ebde8 treebc6d45. Standingfounderfinitefake-onlyscope preservedneeds-human-signoff/nofutureinspectionclaim. Append57helperchecks+strictTSandactualA01driveronlyexistingdisposablePG16service; explicitlocal5432/postgres config/syntheticAPP_ENVtestPAYMENT_PROVIDERfake/secretsliteraltestnotprovider/KEEP_TEST_DB1 preventsownedseedfaildrop. No newservice/dependency/action/purchase/schedule/sweep/drop/production/key/provider/device effects; boundedsteps/nonzero failures/allretainedCIunchanged. Actualhelper14checks requiredobservedbeforeevidenceclaim; no mock/device/A01casepass. No helper/API/contracts edits authorized; failurebeyondscopecheckpointreturntoowner. Fourunknown+parent+source6of7 reservesreviewcapacity. Deterministicsourcebranchpositivelycreatedfromlatest9f6c5e5b; markbeforeoneinvocation. Actualonceinvocationreturned/root/zain_cto19_owned_ci, supportedsol/xhighrequestedconfirmationunavailable; boundbeforeGO."
     },
     {
       "id": "kareem-cto19-owned-live-a6c7eb48",
@@ -8143,6 +8120,39 @@
       "releasedAt": "2026-12-03T11:19:35.770Z",
       "releaseReason": "Independent actual PR101 private transport code reviewer final explicit clean surrender",
       "releaseEvidence": "Actual/root/lina_cto19_a01e4 ACCEPT5207072/basee08/treebc6d45 exact10b477postimages/519unaffected/PDFs/99and100preserved. IndependentRED8proxycases→57green/213contracts/6syntaxstricttypes plusprivatebothboots/childlossunfinishedsocket/no globalfetch-agent/no betweenboots requestprobe. ActualPG16CI47093446180/job144208091437 +47093621830/job144208705694 fullgatespassed. AttributedCOMMENT6168702685; needs-human-signoff andnamedfoundersynthetic-scope6168627244preserved, noinspectionfuturecodeclaim. Expectedheadmerged101 9f6c5e5b9dd4a6880b9024d30660224a549ebde8 actualPR/main/acceptedtreeverified. RegularCI notlivehelperproof; separateexplicitCX1CI-ownedfakePG16stepstillneededKEEP_TEST_DB1/no drop/sweep. A01/A07Notpassed/providerdevicephysicalremain. Reviewerexplicitceasedengineering/noexternalwrites."
+    },
+    {
+      "id": "zain-q3a01-ci-a6c7eb48",
+      "ownerToken": "zain-q3a01-ci-a6c7eb48",
+      "ticketId": "Q3-A01-CI",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx1/Q3-A01-CI-owned-proof",
+      "employeeId": "platform",
+      "task": "P1 existing CI executes accepted QA helper regressions and isolated owned fake A01 PostgreSQL16 rehearsal",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/zain_cto19_owned_ci",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        ".github/workflows/ci.yml",
+        "docs/delivery/handoffs/Q3-A01-CI.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T11:23:05.674Z",
+      "evidence": "CX1rootworkflowownerZain; explicit2pathsourceafter101independentlyaccepted6168702685+PG16CI47093446180/47093621830 expectedheadmerged9f6c5e5b9dd4a6880b9024d30660224a549ebde8 treebc6d45. Standingfounderfinitefake-onlyscope preservedneeds-human-signoff/nofutureinspectionclaim. Append57helperchecks+strictTSandactualA01driveronlyexistingdisposablePG16service; explicitlocal5432/postgres config/syntheticAPP_ENVtestPAYMENT_PROVIDERfake/secretsliteraltestnotprovider/KEEP_TEST_DB1 preventsownedseedfaildrop. No newservice/dependency/action/purchase/schedule/sweep/drop/production/key/provider/device effects; boundedsteps/nonzero failures/allretainedCIunchanged. Actualhelper14checks requiredobservedbeforeevidenceclaim; no mock/device/A01casepass. No helper/API/contracts edits authorized; failurebeyondscopecheckpointreturntoowner. Fourunknown+parent+source6of7 reservesreviewcapacity. Deterministicsourcebranchpositivelycreatedfromlatest9f6c5e5b; markbeforeoneinvocation. Actualonceinvocationreturned/root/zain_cto19_owned_ci, supportedsol/xhighrequestedconfirmationunavailable; boundbeforeGO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T11:31:16.209Z",
+      "releaseReason": "CX1 scoped CI source typed submission and explicit clean surrender",
+      "releaseEvidence": "Actual/root/zain_cto19_owned_ci finalc772e4200247f551c437feec42b7df0b98c72deb partialparentdf932dd69acb6b760888b3260778d0eff98f354d upstream9f6c5e5b/treebc6d45; EXACTworkflowb979a6618a7ab53943e10d05bd0661eb3c4dc793 +handoffcac82b8fc3eb5f8fec43f19f44c8912637baf35d, trackedclean. 57helpers/6filesstrictTS/YAMLoriginalbyteprefix12steps/diff andmissingtestguard/nonzerotsc+CLI probespass. ExistingdisposablePGserviceonly,threeboundednewsteps/no newservice/dependency/actions/permissions/CIchecksremoved. KEEP_TEST_DB1/fakeexplicitlocalconfig/no drop/sweep/provider; actual14driverCIpending, no localDB/3100usebyZain. Independentactualhead/baseQA/hostedPG16 required, A01A07Notpassed. Explicitownerceasedallengineering/externalwrites.",
+      "submission": {
+        "sessionId": "/root/zain_cto19_owned_ci",
+        "sourceCommit": "c772e4200247f551c437feec42b7df0b98c72deb",
+        "observedAt": "2026-12-03T11:30:21Z",
+        "branch": "cx1/Q3-A01-CI-owned-proof"
+      }
     }
   ],
   "ticketOwners": {
@@ -8672,7 +8682,7 @@
       "ownerToken": "zain-q3a01-ci-a6c7eb48",
       "branch": "cx1/Q3-A01-CI-owned-proof",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
