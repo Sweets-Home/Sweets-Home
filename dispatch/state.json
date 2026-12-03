@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:46:52.513Z",
+  "updatedAt": "2026-12-03T09:51:27.433Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,33 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "rami-w8a07recovery-a6c7eb48",
-      "ownerToken": "rami-w8a07recovery-a6c7eb48",
-      "ticketId": "W8-A07-RECOVERY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W8-A07-result-navigation",
-      "employeeId": "web",
-      "task": "P1 repair F-A07-03: web basket reopens prior/rejected checkout result instead of permitting safe basket recovery and explicit deliberate repeat",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_cto19_webrecovery",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/purchase.tsx",
-        "apps/web/src/lib/cart.tsx",
-        "apps/web/src/components/checkout-navigation.test.tsx",
-        "apps/web/src/components/purchase.test.tsx",
-        "apps/web/src/components/result.test.tsx",
-        "docs/delivery/handoffs/W8-A07-RECOVERY.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T09:39:06.159Z",
-      "evidence": "IntegratedPR95 records F-A07-03. Current4b actualpurchase.tsx auto-recover navigation on basket hydration and continuebrowsing acknowledge onlyowncompleteorders; sharedflow ack deliberately deniesallrejected. ExistingapprovedW8/A01/A07 journey repair, notnewclaimpolicy: preserve originalpending/recovery/revision/explicitrepeat/idempotency/accounting/identityfences. Scopedwebonly testfirst reproduction, no contracts/API/root/i18n/mobile/QAcase edits. No changingallrejectedserverclaimpolicy, autoclearingambiguouspending or autosend. Fourunknown+coordinator+helperreviewer+source=7; noadditionalagent. Includedsol/xhigh for recovery/concurrency. Actualonce spawn returned /root/rami_cto19_webrecovery, supportedsol/xhigh requested/runtimeconfirmation unavailable; editswaitboundGO."
     },
     {
       "id": "noor-q3a01-e3-a6c7eb48",
@@ -7827,6 +7800,43 @@
       "releasedAt": "2026-12-03T09:45:13.703Z",
       "releaseReason": "Actual fresh reviewer final explicitly surrendered both assigned reviews",
       "releaseEvidence": "Actual /root/lina_cto19_helperrepairs explicitfinalsurrender. PR96exacte501/base4b ACCEPT6167208802 afterindependent baseline21/2→23/23,syntax/strictTS/actualPG16fullCI47077631156/job144152903490 andpush47077579248green. Parentexpectedheadmerged8e708e0b,PR/main/accepted0b5af84e treeverified. A07Notpassed. LocalQ3-A01e2 e7a38fc CHANGESREQUIREDbeforepublication: actualpg8.23.1unconnectedclient proved URLwithoutport parentPGPORT5433→childdefault5432 despite identicalstring; childneedsfullypinnedendpoint/credentials andpositiveownerseedmarker. IPCdisconnectlistenerrefs child so normalAPIresourceclosehangsuntil8sSIGKILL; disposableIPCchildreproducedcleanexitonlyafterdisconnect. All9committedtests/types/syntaxpass butdon'tcovertheseissues. No liveAPI/DB/provider/device or externalwrites. A01Notpassed; currente2sourcewithheld, secondboundedfreshrepairneeded thenno blindthird ifsameidentitydefectpersists."
+    },
+    {
+      "id": "rami-w8a07recovery-a6c7eb48",
+      "ownerToken": "rami-w8a07recovery-a6c7eb48",
+      "ticketId": "W8-A07-RECOVERY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-A07-result-navigation",
+      "employeeId": "web",
+      "task": "P1 repair F-A07-03: web basket reopens prior/rejected checkout result instead of permitting safe basket recovery and explicit deliberate repeat",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_cto19_webrecovery",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/lib/cart.tsx",
+        "apps/web/src/components/checkout-navigation.test.tsx",
+        "apps/web/src/components/purchase.test.tsx",
+        "apps/web/src/components/result.test.tsx",
+        "docs/delivery/handoffs/W8-A07-RECOVERY.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T09:39:06.159Z",
+      "evidence": "IntegratedPR95 records F-A07-03. Current4b actualpurchase.tsx auto-recover navigation on basket hydration and continuebrowsing acknowledge onlyowncompleteorders; sharedflow ack deliberately deniesallrejected. ExistingapprovedW8/A01/A07 journey repair, notnewclaimpolicy: preserve originalpending/recovery/revision/explicitrepeat/idempotency/accounting/identityfences. Scopedwebonly testfirst reproduction, no contracts/API/root/i18n/mobile/QAcase edits. No changingallrejectedserverclaimpolicy, autoclearingambiguouspending or autosend. Fourunknown+coordinator+helperreviewer+source=7; noadditionalagent. Includedsol/xhigh for recovery/concurrency. Actualonce spawn returned /root/rami_cto19_webrecovery, supportedsol/xhigh requested/runtimeconfirmation unavailable; editswaitboundGO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T09:51:27.433Z",
+      "releaseReason": "Actual Rami source typed submission and explicit clean surrender",
+      "releaseEvidence": "Actual /root/rami_cto19_webrecovery source5cb8831ba1d7b04a5b03727ec17be9559c278618 snapshotparentca29a7e6f22f69a6a9c12237e3a61defab6de408 tree85fd1bee28caaf0fa9bf61a9ecacbf57d212d979/frozenmain4b, current8e onlydisjoint96pathsverified. Fourauthorizedpostimages (purchase.tsx/cart.tsx/purchase.test.tsx/ownhandoff), cleantrackedsource. Red2navigation/remountreproductions then172web(169retained),202contracts/16planscenarios/types/build/targetedNextChromiumfixtureandtwo-tabIndexedDBWebLocksdisabledpass. Continuebrowsingchoice scopedcurrentlayout+identity+receipt/draft, explicitRecoverstillcontrollerreadsnewpending; noautoRepeat/POST/claimpolicychange. Fullreloadcanresurfacedurableresultonce; no realA07/backend/deviceacceptance. No externalwrites, parentpublishesexactblobsafterfreshgate/QA/CI.",
+      "submission": {
+        "sessionId": "/root/rami_cto19_webrecovery",
+        "sourceCommit": "5cb8831ba1d7b04a5b03727ec17be9559c278618",
+        "observedAt": "2026-12-03T09:50:42Z",
+        "branch": "cx4/W8-A07-result-navigation"
+      }
     }
   ],
   "ticketOwners": {
@@ -8340,7 +8350,7 @@
       "ownerToken": "rami-w8a07recovery-a6c7eb48",
       "branch": "cx4/W8-A07-result-navigation",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
