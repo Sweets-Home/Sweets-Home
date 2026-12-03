@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T08:18:12.249Z",
+  "updatedAt": "2026-12-03T08:18:44.181Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,26 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T08:12:07.892Z",
       "evidence": "Fresh distinct coordinator after positively recorded CTO17 clean surrender. Four unknown holds preserved; source A07 submitted and surrendered. Current main policies and integrated validator read; lower runtime seven enforced. Settings inherited, confirmation unavailable. Synthetic/test only included allowance."
-    },
-    {
-      "id": "lina-q3a07-92-019b97c0",
-      "ownerToken": "lina-q3a07-92-019b97c0",
-      "ticketId": "QA-Q3-A07-92",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/Q3-A07-PR92",
-      "employeeId": "qa",
-      "task": "Independent review PR92 actual1202c05 currentmain d87490 including evidence provenance and local synthetic helper",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_q3a07_92",
-      "parentReservationId": "atlas-cto18-event92-019b97c0",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T08:13:01.685Z",
-      "evidence": "Read-only independent QA; lower seven leaves one spare. No new provider/device attestation; inspect actual source and CI. No source/state/external writes. Actual spawn returned /root/lina_q3a07_92; requested model/effort applied by supported tool, runtime confirmation unavailable."
     },
     {
       "id": "noor-q3a07-repair92-019b97c0",
@@ -7534,6 +7514,30 @@
         "observedAt": "2026-12-03T08:10:51.741Z",
         "branch": "cl1/Q3-A07-two-maker"
       }
+    },
+    {
+      "id": "lina-q3a07-92-019b97c0",
+      "ownerToken": "lina-q3a07-92-019b97c0",
+      "ticketId": "QA-Q3-A07-92",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/Q3-A07-PR92",
+      "employeeId": "qa",
+      "task": "Independent review PR92 actual1202c05 currentmain d87490 including evidence provenance and local synthetic helper",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_q3a07_92",
+      "parentReservationId": "atlas-cto18-event92-019b97c0",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T08:13:01.685Z",
+      "evidence": "Read-only independent QA; lower seven leaves one spare. No new provider/device attestation; inspect actual source and CI. No source/state/external writes. Actual spawn returned /root/lina_q3a07_92; requested model/effort applied by supported tool, runtime confirmation unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T08:18:44.181Z",
+      "releaseReason": "Observed independent reviewer explicit clean surrender",
+      "releaseEvidence": "Independent actual /root/lina_q3a07_92 CHANGES REQUIRED exact1202c05/main d874: latest-six cross-intent and maker_pending retryP1, uniform actualfakeprobe/redirect fenceP1, row26partialP2. PG16CI47064106760/47064179970success checkout141/API468; syntax/link/sourceparitychecks pass. Originaldecide devclock already fake-gates acceptance; no directStripeacceptance claim. Explicit surrender. Concurrent external ahmed-m2fix2 admission made8; own repair invocation awaitsbindGO, no edits; close ONLY this positively completed reviewer restores7. Allfourunknown/externalpartnerheld."
     }
   ],
   "ticketOwners": {
