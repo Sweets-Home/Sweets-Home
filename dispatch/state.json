@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:53:04.173Z",
+  "updatedAt": "2026-12-03T09:53:40.578Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,16 +237,16 @@
       "employeeId": "qa",
       "task": "Independent exact current PR97 recovery navigation, identity/claim/once-only safety and actual hosted PG16/fullCI review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto19_web97",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T09:52:55.723Z",
-      "evidence": "SeparatefromRami author5cb8831 typedsubmitted/surrendered. CurrentPR97head1ee46c1/base8e fourpostimagescompletefulltree2b1fefad sourcehashesmatch. Recovery/identity/concurrencywarrantsxhigh;4unknown+coordinator+A01e3source+reviewer=7. Readonly/noexternalwrites/sourceedits/nestedlaunches/providerdeviceclaims; safeunit/fixturebrowseronly."
+      "observedAt": "2026-12-03T09:53:40.578Z",
+      "evidence": "SeparatefromRami author5cb8831 typedsubmitted/surrendered. CurrentPR97head1ee46c1/base8e fourpostimagescompletefulltree2b1fefad sourcehashesmatch. Recovery/identity/concurrencywarrantsxhigh;4unknown+coordinator+A01e3source+reviewer=7. Readonly/noexternalwrites/sourceedits/nestedlaunches/providerdeviceclaims; safeunit/fixturebrowseronly. Actualonce spawn returned /root/lina_cto19_web97, supportedsol/xhighrequestedconfirmationunavailable, edit/reviewwaitboundGO."
     }
   ],
   "releases": [
