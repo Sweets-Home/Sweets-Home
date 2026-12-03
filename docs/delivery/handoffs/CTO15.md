@@ -10,7 +10,7 @@ Independently accepted PR72 is merged e19192de with the exact predicted tree. Al
 
 Independent REC2 review:40 existing dispatch tests and18 synthetic structural/negative probes pass; actual winning JSON/parent/tree/lease/post-read and authority/history/hold refusal checks pass. Proposal exact-head CI and current-main CI passed before its bootstrap merge.
 
-PR72 current-pair independent review:15 real PostgreSQL contract tests,202 shared-contract tests and3 retained partner mobile quantity/repeat tests pass. Exact head CI46958319526/46958309963 and base47005691214 pass full install/audit/types/build/PG/isolation. Local installed dependencies were reused after an offline TypeScript cache miss; required hosted clean install passed. No source/CI test was weakened. Documentation-only changes require independent exact-head/current-base review and their hosted checks before integration.
+PR72 current-pair independent review:15 real PostgreSQL contract tests,202 shared-contract tests and3 retained partner mobile quantity/repeat tests pass. Exact head CI46958319526/46958309963 and base47005691214 pass full install/audit/types/build/PG/isolation. Local installed dependencies were reused after an offline TypeScript cache miss; required hosted clean install passed. No source/CI test was weakened. PR71head45f/basee191 separately passed technical QA6161916264 with996 distinct workspace tests, all types/build/isolation and three real browser journeys. Its namespace hold is preserved; changed head/base requires refreshed acceptance. Documentation-only changes require independent exact-head/current-base review and their hosted checks before integration.
 
 ## Contract
 
@@ -28,4 +28,4 @@ PR71 is not integrated while the Q3 namespace remains reserved. PR74 is not inte
 
 ## Next ticket can start (yes or no, and why)
 
-Yes: the bounded PR74 compatibility repair may start only after this matching delegation is integrated and fresh exclusive admission wins. PR71 can integrate only after current QA and the positive namespace handoff. Continue safe unrelated finite work; keep all four uncertain holds counted and cleanly surrender this coordinator before ending.
+Yes: the bounded PR74 compatibility repair may start after the matching published CX1/CL1 lane delegation receives independent technical acceptance and fresh exclusive admission wins. The source owner pins that approved scope while starting from actual latest main. AGENTS requires recorded scoped delegation; pending documentation integration alone does not create a new prohibition on authorized, disjoint source preparation. All integration QA/CI requirements remain. PR71 can integrate only after current QA and the positive namespace handoff. Continue safe unrelated finite work; keep all four uncertain holds counted and cleanly surrender this coordinator before ending.

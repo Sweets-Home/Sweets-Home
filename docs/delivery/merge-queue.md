@@ -5,8 +5,8 @@
 Current main e19192dede84030cc3222011f26f96ae43f41d8d; REC2 proposal75 and accepted API contract72 are integrated. Do not re-merge them. Four uncertain executions remain counted; exact shared state is authority.
 
 1. Integrate this coordinator checkpoint/delegation after separate exact-head/current-base QA and required checks.
-2. Admit one qualified M2-PERSIST normal epoch2 owner for PR74's bounded current-main compatibility repair. Preserve partner77 behavior; separate reviewer after source submission, then exact expected-head merge.
-3. PR71's browser source may proceed through technical review, but do not merge its checklist while partner Q3-A10 reserves docs/qa/. Positive owner handoff/scope reconciliation is required; remote404 is not release.
+2. After the matching published CX1/CL1 delegation receives independent technical acceptance, admit one qualified M2-PERSIST normal epoch2 owner for PR74's bounded current-main compatibility repair. Preserve partner77 behavior; separate reviewer after source submission, then exact expected-head merge.
+3. PR71's exact e191 pair passed independent technical review6161916264, all996 workspace tests and three real browser journeys; refresh that verdict if head/base advances. Do not merge its checklist while partner Q3-A10 reserves docs/qa/. Positive owner handoff/scope reconciliation is required; remote404 is not release.
 4. Continue the approved staff-console live Finance/timeline/reconciliation interface work and web repeat fallback under existing contracts. Existing claim policy changes need their own concrete decision; no speculative server rewrite.
 5. Founder Stripe proof/full adapter and W7/M4, remaining physical accessibility/Arabic evidence and formal integrated A01–A12 remain explicit gates.
 

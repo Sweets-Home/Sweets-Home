@@ -11,7 +11,7 @@ Actual current main is e19192dede84030cc3222011f26f96ae43f41d8d. Founder-approve
 | Mobile customer/maker/API and named tests | PR68/ea32ad24, PR69/d03bd6d6, PR70/04909827, PR73/ac3f46ad | Source integration does not replace each device/A-case gate |
 | Partner rehearsal/fixes/timing evidence | PR76/1fa58819, PR77/1099a744, PR78/dd1e4926 | Preserve quantity/repeat behavior; A09 explicitly remains not passed |
 | Remaining API contract gates | PR72/e19192de, separate QA6161851112 and actual tree7532c0fa | All15 real contract tests execute; formal A-cases separate |
-| W6 browser/checklist source | PR71head45f4f3dd, pending fresh review | docs/qa/ remains reserved by Q3-A10; requires positive handoff before merge |
+| W6 browser/checklist source | PR71head45f4f3dd, current-e191 technical ACCEPT6161916264 | docs/qa/ remains reserved by Q3-A10; requires positive handoff before merge |
 | Mobile persistence | PR74heada36ac06e, prepared source | Conflicts with partner PR77; newly admitted compatibility repair and exact QA needed |
 | Stripe | Founder handles it | F5 proof/full adapter and W7/M4 remain incomplete |
 
