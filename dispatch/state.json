@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T11:06:26.456Z",
+  "updatedAt": "2026-12-03T11:06:36.726Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -230,7 +230,7 @@
       "employeeId": "qa",
       "task": "Independent submitted Q3-A01 epoch4 private HTTP code review, then exact actual PR head/base/CI acceptance",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
@@ -238,7 +238,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T11:06:26.456Z",
+      "observedAt": "2026-12-03T11:06:36.726Z",
       "evidence": "Read-only source reviewer has no publication/sourcebranch and no remote branch creation. Actual targetcl1/Q3-A01-private-loopback-transport canonicalepoch4noor-q3a01-e4 typedsubmittedb477/surrenderedaac101. Preliminaryfrozencode QA mayproceedwhile100docsCI; integrationacceptonlyafterparentpublishesexactpostimagesagainstthenlatestmainandreviewerrefreshesactualPRhead/base/fulltree/requiredPG16CI. SeparatefromNoorauthorandAtlaspublisher; privateHTTPproxy/abort/childownership warrantsxhigh. Fourunknown+parent+100docreviewer+thisreviewer7, noimplementerrunning; no liveAPI/DB/provider/device/keys/source/externalwrites or nestedlaunches. 57reportedchecksnotindependentaccept."
     }
   ],
