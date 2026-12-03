@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T04:29:11.399Z",
+  "updatedAt": "2026-12-03T07:17:21.924Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,30 +177,6 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "ahmed-q3a10c-mx6wt2o8",
-      "ownerToken": "ahmed-q3a10c-mx6wt2o8",
-      "ticketId": "Q3-A10C",
-      "branch": "cl1/Q3-A10C-row11",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "Q3-A10C: record device checklist row 11 retest as passing after M3-FIX PR83 (0ebf477), and update A10 evidence; CL-1 QA lane, contributed by Ahmed Salah",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/",
-        "docs/qa/",
-        "docs/delivery/handoffs/Q3-A10C.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T02:02:28.408Z",
-      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
     }
   ],
   "releases": [
@@ -7228,6 +7204,40 @@
       "releasedAt": "2026-12-03T04:29:11.399Z",
       "releaseReason": "Clean surrender after remaining-work assessment; no owned workers, tests, servers or pending mutations.",
       "releaseEvidence": "Current main548adfed679069207fd54a2a879551a179baf7c3 and closed/merged PR79head425a26bbaef03381415b7cb0c9aa9f0168681652/base6aecf52e positively fetched. Prior independent6163640200 and required PR47033699626/push47033695239 remain recorded; postmerge push CI observed [{\"id\":47035117197,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47034685130,\"status\":\"completed\",\"conclusion\":\"success\"}]. Live open PR search empty. Current board/handoff and binding roadmap read:30/34 principal source integrated, not formal A-case acceptance; F5 authentic founder proof precedes full adapter/W7/M4, Q3 manual physical/screen-reader/bilingual/day30 gates and partner-owned Q3-A10C remain. No dependency-ready unowned source work identified. Existing owner instructions unchanged; no duplicate email/source-app notification. Optional office sync previously automatic-review-rejected; not retried. No automation or application changes; monitoring stays enabled while partner work/evidence remain. Four unknown execution holds and partner reservation preserved unchanged. New own event session freshly admitted/bound, no old token adoption; only administrative state/empty coordination branch created. No paid compute/keys/provider/livepayments/production/sweep. Next run revalidates live state and newly submitted partner/evidence/current CI before fresh admission."
+    },
+    {
+      "id": "ahmed-q3a10c-mx6wt2o8",
+      "ownerToken": "ahmed-q3a10c-mx6wt2o8",
+      "ticketId": "Q3-A10C",
+      "branch": "cl1/Q3-A10C-row11",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A10C: record device checklist row 11 retest as passing after M3-FIX PR83 (0ebf477), and update A10 evidence; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/",
+        "docs/qa/",
+        "docs/delivery/handoffs/Q3-A10C.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T02:02:28.408Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T07:17:21.924Z",
+      "releaseReason": "CL-1 (Ahmed Salah) submitted Q3-A10C the checklist row 11 retest record as PR89 and cleanly surrendered this engineering run; no further Q3-A10C work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/89 head 2bdb413ec934bf97c3db74205a4f8e8ab8789275: Device checklist row 11 retest recorded as passing on Android with the M3-FIX build (0ebf477); A10 evidence updated, A10 remains not passed. Details in docs/delivery/handoffs/Q3-A10C.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "2bdb413ec934bf97c3db74205a4f8e8ab8789275",
+        "observedAt": "2026-12-03T07:17:21.924Z",
+        "branch": "cl1/Q3-A10C-row11"
+      }
     }
   ],
   "ticketOwners": {
@@ -7661,7 +7671,7 @@
       "ownerToken": "ahmed-q3a10c-mx6wt2o8",
       "branch": "cl1/Q3-A10C-row11",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W8-R3-PROBES": {
       "epoch": 1,
