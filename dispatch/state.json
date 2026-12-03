@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:50:09.202Z",
+  "updatedAt": "2026-12-03T14:50:22.406Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -211,7 +211,7 @@
       "employeeId": "finance",
       "task": "Reassessed API public-message exact UTF16 boundary after accepted complete design",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [
@@ -224,8 +224,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:49:56.012Z",
-      "evidence": "Fresh3afterallpriorauthors/reviewersclosed/STOPcheckpoint+independentLinaDESIGNACCEPT0b3f61c1(proposal6171956079/currentacceptedreviewrecorded). Same4paths ONLY. Currentmainc825/treee811; priorreleased6ab/tree3aa/currentcanonicalda054 preserve4postimages/2HOLDs6171491295+6171855915/bothgreenCI history. Newapproach implementsCOMPLETEexplicitposttrimJS.length1..500/noNUL/lones guards, noZodcodepoint-only assumption. TestFIRSTrealNEWownedPG16(newportmarkerKEEP1)250pairs500valid/251502invalid/250pairs+ASCII501invalid/249pairs+2ASCII500valid/500pairs1000invalid/ascii500/501/trim500tail/Arabicpairs/directinteriorCRLF/lones/null; invalid422BEFOREpool/childidempotencyauditstockjobs/moneyunchanged, exactvalidwirestorage/detail/history. Retainall37selected+API472retainedactualcheckout141 andreplay/currentgrant/Bonly/privateaudit/legacy/A2120. DoNOTtouchinternalreason/otherinputs/root/helper/contracts/web/mobile/migrations/grants/economic/prod. Freshisolated/tmpworktreefrompositivelyclosed6ab imported4postimages overactualcurrentmain c825; nooldDB/listeneradoption/depscopy/purchase/sweep. TypedsourceSHA,parent,4hashes/tests/handoff+cleansurrenderbeforepub. FreshnewheadindependentQA+BOTHactualfullPG16CI required; nofutureacceptance."
+      "observedAt": "2026-12-03T14:50:22.406Z",
+      "evidence": "Fresh3afterallpriorauthors/reviewersclosed/STOPcheckpoint+independentLinaDESIGNACCEPT0b3f61c1(proposal6171956079/currentacceptedreviewrecorded). Same4paths ONLY. Currentmainc825/treee811; priorreleased6ab/tree3aa/currentcanonicalda054 preserve4postimages/2HOLDs6171491295+6171855915/bothgreenCI history. Newapproach implementsCOMPLETEexplicitposttrimJS.length1..500/noNUL/lones guards, noZodcodepoint-only assumption. TestFIRSTrealNEWownedPG16(newportmarkerKEEP1)250pairs500valid/251502invalid/250pairs+ASCII501invalid/249pairs+2ASCII500valid/500pairs1000invalid/ascii500/501/trim500tail/Arabicpairs/directinteriorCRLF/lones/null; invalid422BEFOREpool/childidempotencyauditstockjobs/moneyunchanged, exactvalidwirestorage/detail/history. Retainall37selected+API472retainedactualcheckout141 andreplay/currentgrant/Bonly/privateaudit/legacy/A2120. DoNOTtouchinternalreason/otherinputs/root/helper/contracts/web/mobile/migrations/grants/economic/prod. Freshisolated/tmpworktreefrompositivelyclosed6ab imported4postimages overactualcurrentmain c825; nooldDB/listeneradoption/depscopy/purchase/sweep. TypedsourceSHA,parent,4hashes/tests/handoff+cleansurrenderbeforepub. FreshnewheadindependentQA+BOTHactualfullPG16CI required; nofutureacceptance. Actualunrevokedcanonicalrefpositivelyrechecked(mainc825/API105da054), marklaunchingbeforeonefreshinvocation; lower7fourunknown+parent+twofreshsources."
     },
     {
       "id": "rami-w8-reason-v3-a6c7eb48",
