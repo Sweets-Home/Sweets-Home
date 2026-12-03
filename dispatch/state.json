@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:49:02.261Z",
+  "updatedAt": "2026-12-03T10:53:25.492Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -232,6 +232,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T10:49:02.261Z",
       "evidence": "Fresh greater epoch4 after typedsubmitted/surrendered3 and independent two-strike checkpoint/reassessment. Lina/root/lina_cto19_pickupdesign ACCEPTarchitecture frozen2fed4c2, bindingnumericIPv4/noDNS/proxyfallback/privateagent/boundedwholebody/abort/cleanup/status/header/JSON/noRedirect/noRetry/actualentrysocketproof/17+23retained tests. Exact new joint QA-only scope explicitly granted, no active scope rewrite; priorPR98and96historypreserved. Start latest actualmain5c16; port exacte3 priorpostimages only, source99disjointpendingreview. Cross-helpertestonly noAPI/contract/rootCI/manifest/provider/device/sweep/keys. Fourunknown+CTO19+Lina+source=7; includedsol/xhigh. Newcodegetsindependentcurrenthead/baseQA/requiredCI; designacceptnotfuturecodeapproval. Before source branch creation PR99 independently accepted6168248051 and expectedheadmergedfb3460a6b085c60ac83f2092d80fdbc24fe3502a tree d1cf; deterministicnewsourcebranchpositivelycreatedfromthatlatestmain, preserving allpickupwork. One actualinvocationmaynowoccur. Actualoneinvocationreturned/root/noor_cto19_private_http supportedsol/xhighrequested runtimeconfirmationunavailable; boundbeforeGO."
+    },
+    {
+      "id": "lina-cto19-coord100-a6c7eb48",
+      "ownerToken": "lina-cto19-coord100-a6c7eb48",
+      "ticketId": "QA-CTO19-CHECKPOINT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO19-delivery-checkpoint",
+      "employeeId": "qa",
+      "task": "Independent exact current CTO19 three-Markdown delivery checkpoint and transport reassessment authority QA",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T10:53:25.492Z",
+      "evidence": "SeparatefromAtlascoordauthor fe5f5e2 remote7d0b5b5524cfd52233838b264a1ae7b02fe43ac9/basefb3460a6 tree231dbbd320a1c532a591420d5a1c8f2fd0634905;3Markdown522unaffected/PDFspreserved. Reviewactualsourceintegrations96/97/99, draft98two-strike/reassesseddesignaccept2fed beforefresh4, owneremaildedup, fourunknown/6countlower7 andnocertification/paid/production/sweepclaims. Readonly/noexternalwrites/nochildren. Highappropriateboundeddocevidencereview; code/designindependentxhigh alreadyseparate. Fourunknown+parent+Noore4+thisreviewer7."
     }
   ],
   "releases": [
