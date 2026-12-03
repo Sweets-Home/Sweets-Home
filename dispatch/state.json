@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:59:22.158Z",
+  "updatedAt": "2026-12-03T10:01:44.177Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,26 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "lina-cto19-web97-a6c7eb48",
-      "ownerToken": "lina-cto19-web97-a6c7eb48",
-      "ticketId": "QA-W8-A07-RECOVERY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/CTO19-web97",
-      "employeeId": "qa",
-      "task": "Independent exact current PR97 recovery navigation, identity/claim/once-only safety and actual hosted PG16/fullCI review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto19_web97",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T09:53:40.578Z",
-      "evidence": "SeparatefromRami author5cb8831 typedsubmitted/surrendered. CurrentPR97head1ee46c1/base8e fourpostimagescompletefulltree2b1fefad sourcehashesmatch. Recovery/identity/concurrencywarrantsxhigh;4unknown+coordinator+A01e3source+reviewer=7. Readonly/noexternalwrites/sourceedits/nestedlaunches/providerdeviceclaims; safeunit/fixturebrowseronly. Actualonce spawn returned /root/lina_cto19_web97, supportedsol/xhighrequestedconfirmationunavailable, edit/reviewwaitboundGO."
     }
   ],
   "releases": [
@@ -7867,6 +7847,30 @@
         "observedAt": "2026-12-03T09:58:36Z",
         "branch": "cl1/Q3-A01-effective-db-fence"
       }
+    },
+    {
+      "id": "lina-cto19-web97-a6c7eb48",
+      "ownerToken": "lina-cto19-web97-a6c7eb48",
+      "ticketId": "QA-W8-A07-RECOVERY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO19-web97",
+      "employeeId": "qa",
+      "task": "Independent exact current PR97 recovery navigation, identity/claim/once-only safety and actual hosted PG16/fullCI review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto19_web97",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T09:53:40.578Z",
+      "evidence": "SeparatefromRami author5cb8831 typedsubmitted/surrendered. CurrentPR97head1ee46c1/base8e fourpostimagescompletefulltree2b1fefad sourcehashesmatch. Recovery/identity/concurrencywarrantsxhigh;4unknown+coordinator+A01e3source+reviewer=7. Readonly/noexternalwrites/sourceedits/nestedlaunches/providerdeviceclaims; safeunit/fixturebrowseronly. Actualonce spawn returned /root/lina_cto19_web97, supportedsol/xhighrequestedconfirmationunavailable, edit/reviewwaitboundGO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T10:01:44.177Z",
+      "releaseReason": "Independent PR97 reviewer explicitly cleanly surrendered after completed acceptance",
+      "releaseEvidence": "Actual/root/lina_cto19_web97 ACCEPT6167511158 exact1ee46c1/base8e. Independent2baselinefail→172web/202contracts/16plans/types/build/fixtureChromiumnavigation+reload+explicitnewpendingprobe/2tabWebLocksoffIndexedDB pass. PG16.4CI47080346202/job144162334534 and47080408239/job144162548305 fullgatespass. Parentexpectedheadmerged97 5c16db5e47137e0544f29ef017d65626e2fb6f93; actualPR/main/acceptedtree2b1fefadverified. Fourpostimagesmatchsource5cb8831/PDFspreserved. A01/A07Notpassed,fullreloadcanresurfaceresultonce; no realAPI/deviceproof. Reviewerexplicitlyendedengineering; noexternalwrites."
     }
   ],
   "ticketOwners": {
