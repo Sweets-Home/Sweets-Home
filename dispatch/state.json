@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:17:02.615Z",
+  "updatedAt": "2026-12-03T14:17:13.937Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,42 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "rami-w8-reason-v2-a6c7eb48",
-      "ownerToken": "rami-w8-reason-v2-a6c7eb48",
-      "ticketId": "W8-CUSTOMER-REASON",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W8-customer-rejection-reason",
-      "employeeId": "web",
-      "task": "P1 existing A01 customer-message contract/web repair with retained OPS regressions; fresh no-edit scope correction",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_cto19_reason_web_v2",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/schemas.ts",
-        "packages/contracts/src/client.ts",
-        "packages/contracts/src/present.ts",
-        "packages/contracts/test/client.test.ts",
-        "packages/contracts/test/present.test.ts",
-        "packages/contracts/test/ops-money-trail.test.ts",
-        "packages/contracts/CHANGELOG.md",
-        "packages/i18n/src/en.ts",
-        "packages/i18n/src/ar.ts",
-        "packages/i18n/test/",
-        "apps/web/src/components/OpsConsole.tsx",
-        "apps/web/src/components/purchase.tsx",
-        "apps/web/src/components/customer-rejection-reason.test.tsx",
-        "docs/delivery/handoffs/W8-CUSTOMER-REASON.md",
-        "apps/web/src/components/OpsConsole.test.tsx"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:04:57.804Z",
-      "evidence": "Fresh2ONLYafterpositiveepoch1noedits/testexecution/submissioncleanclose. Nonrevokedcanonicalbranchcx4/W8-customer-rejection-reasonstillmainc825 verifiedbeforelaunch; nooldtokenreuse/activescopechange. AddexactOpsConsole.test.tsxtoexistingexactcontractschema/client/presenttests/changelog/ENAR/i18ntests/OpsConsole/purchase/newcustomer-rejection-reason.test/handoffpaths; preserveextendfourpriorretry422stalerolecases. APIparallelMayaagreednewoptionalcustomerReasontrim1..500noNUL, existingreasonrequiredauditprivate/neverfallback/historicalexposure/POSTsuccessunchanged; onlyownerBrow explicitnewtextplaintextescaped/bidisafe. Requiredwebpublicfielddistinctlabelandvisibilitycopy/internalreasonunchangedotherforms. Backwardscompatibleclient/frozenidempotentpublicpayload/currentauthorityafterwait/actorrolemarket/privateaccess/claim/card/chargetotalsunchanged. Newpropertyflowsviaexistingcheckout-historyspread,nooutsidehelperedit. Testfirstunit/schema/contract/form/retry/privateaudit/legacy/ENAR/bodyvalidation; independentactualheadbaseQA/fullPG16CI+actualownedbrowserretestbeforeHOLDclear. CL1mobileconsumptionseparatefreshscopeifneeded. Isolatednewworktreefromverifiedcleanepoch1baselinetoavoidduplicate21MB; nooldruntimeDB/listeneradopt/depscopy/install/purchases/sweep/provider/keys/realdata-money/prod. Currentfree66MBlocalNextbuilddeferredactualhostedCIhonestly. Typedsubmit+surrenderbeforepublication; sourcepostimagesoverlaylatestmainafterAPIacceptedmerge. Lower7fourunknown+parent+API+thissource, supportedsol/xhighrequested/runtimeconfirmationunavailable. Actualcanonicalbranchpositivelyrereadc825; sameunrevokedbranchnormalpostclosecorrection, marklaunchingbeforeonefreshinvocation. Actualonefreshinvocationreturned /root/rami_cto19_reason_web_v2; supportedsol/xhighrequested/runtimeunavailable, positivelyboundbeforeGO."
     },
     {
       "id": "maya-o4-reason-v2-a6c7eb48",
@@ -8669,6 +8633,52 @@
       "releasedAt": "2026-12-03T14:15:06.152Z",
       "releaseReason": "Independent exact API reason candidate HOLD and explicit clean surrender",
       "releaseEvidence": "Actual /root/nabil_cto19_reason105 HOLD105headac07ef3ffe54171d797f20dac8f08942b565696b/basec825/treeb6af verifiedcurrentstate/sourceepoch/ref. InmemoryFastifyparser/exactZod/outcomeserializeracceptlonehigh/lowUTF16; PGjsonb+generic500 trace source/documentationinference, NOactualPGrequestorclusterstarted/adopted. NeedfreshnarrowwellformednewcustomerReason+realPG422noeffects/validpairArabic regression. Fourpostimages537blobs533unaffectedPDFs/source8244typedmatch/risknoRule6grantmoneydestructionprod. ExistingownerBonly/auditprivate/legacygeneric/replay+waitcurrentauth/A2120 reviewed. Authorred2retained4/green35selected112filtered/typepass. CurrentCI47123169492/47123200246 at14:13:20passedpresteps in npmtest/laterpending/rawlogs404; nofuturecountsclaimed. No source/state/externalwrites; engineeringended."
+    },
+    {
+      "id": "rami-w8-reason-v2-a6c7eb48",
+      "ownerToken": "rami-w8-reason-v2-a6c7eb48",
+      "ticketId": "W8-CUSTOMER-REASON",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-customer-rejection-reason",
+      "employeeId": "web",
+      "task": "P1 existing A01 customer-message contract/web repair with retained OPS regressions; fresh no-edit scope correction",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_cto19_reason_web_v2",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/schemas.ts",
+        "packages/contracts/src/client.ts",
+        "packages/contracts/src/present.ts",
+        "packages/contracts/test/client.test.ts",
+        "packages/contracts/test/present.test.ts",
+        "packages/contracts/test/ops-money-trail.test.ts",
+        "packages/contracts/CHANGELOG.md",
+        "packages/i18n/src/en.ts",
+        "packages/i18n/src/ar.ts",
+        "packages/i18n/test/",
+        "apps/web/src/components/OpsConsole.tsx",
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/components/customer-rejection-reason.test.tsx",
+        "docs/delivery/handoffs/W8-CUSTOMER-REASON.md",
+        "apps/web/src/components/OpsConsole.test.tsx"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T14:04:57.804Z",
+      "evidence": "Fresh2ONLYafterpositiveepoch1noedits/testexecution/submissioncleanclose. Nonrevokedcanonicalbranchcx4/W8-customer-rejection-reasonstillmainc825 verifiedbeforelaunch; nooldtokenreuse/activescopechange. AddexactOpsConsole.test.tsxtoexistingexactcontractschema/client/presenttests/changelog/ENAR/i18ntests/OpsConsole/purchase/newcustomer-rejection-reason.test/handoffpaths; preserveextendfourpriorretry422stalerolecases. APIparallelMayaagreednewoptionalcustomerReasontrim1..500noNUL, existingreasonrequiredauditprivate/neverfallback/historicalexposure/POSTsuccessunchanged; onlyownerBrow explicitnewtextplaintextescaped/bidisafe. Requiredwebpublicfielddistinctlabelandvisibilitycopy/internalreasonunchangedotherforms. Backwardscompatibleclient/frozenidempotentpublicpayload/currentauthorityafterwait/actorrolemarket/privateaccess/claim/card/chargetotalsunchanged. Newpropertyflowsviaexistingcheckout-historyspread,nooutsidehelperedit. Testfirstunit/schema/contract/form/retry/privateaudit/legacy/ENAR/bodyvalidation; independentactualheadbaseQA/fullPG16CI+actualownedbrowserretestbeforeHOLDclear. CL1mobileconsumptionseparatefreshscopeifneeded. Isolatednewworktreefromverifiedcleanepoch1baselinetoavoidduplicate21MB; nooldruntimeDB/listeneradopt/depscopy/install/purchases/sweep/provider/keys/realdata-money/prod. Currentfree66MBlocalNextbuilddeferredactualhostedCIhonestly. Typedsubmit+surrenderbeforepublication; sourcepostimagesoverlaylatestmainafterAPIacceptedmerge. Lower7fourunknown+parent+API+thissource, supportedsol/xhighrequested/runtimeconfirmationunavailable. Actualcanonicalbranchpositivelyrereadc825; sameunrevokedbranchnormalpostclosecorrection, marklaunchingbeforeonefreshinvocation. Actualonefreshinvocationreturned /root/rami_cto19_reason_web_v2; supportedsol/xhighrequested/runtimeunavailable, positivelyboundbeforeGO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T14:17:13.937Z",
+      "releaseReason": "Fresh CX4 public-message source typed submitted and cleanly surrendered before publication",
+      "releaseEvidence": "Actual /root/rami_cto19_reason_web_v2 explicitly endedengineering. Sourceac35dcdb83dc7ffe6aa3d8acaa8883a30a9b970b parent06e73147704cc45d9365a91cd1bcf7e3b1d56c8d exactc825treee811/source7d0385c6dbbcba686ec6b64447882df341702cc3; exactly15authorized100644postimages in/tmp/rami-cto19-customer-reason-v2. Explicitrequiredwebbuyerfield+internalfield/compatibletypedoptionalcustomerReason/frozenretrypayload/escapedBonly/legacygeneric/ENAR/newUnicodewellformedvalidation. Initialtestfirst11contract+1i18n+6webred; Unicode4contract+1formred. Final230contracts33i18n201web118mobile101domain/alltypes/webpackproduction18pages/whitespace/scopepass. LocaldefaultTurbopackoutside-rootreadonlydependencylinklimitation retained, actualstandardhostedbuild+PG16fullCI/independentcurrentpairQA+actualownedbrowserretestrequired. No runtimeDB/provider/remote/sourcepub/nested/outsideedits, APIdependencyfirstrepairnotaccepted/integratedyet, nofutureclaim. Priornoeditsepoch1scopecheckpointpreserved; noactiveextension.",
+      "submission": {
+        "sessionId": "/root/rami_cto19_reason_web_v2",
+        "sourceCommit": "ac35dcdb83dc7ffe6aa3d8acaa8883a30a9b970b",
+        "observedAt": "2026-12-03T14:16:20Z",
+        "branch": "cx4/W8-customer-rejection-reason"
+      }
     }
   ],
   "ticketOwners": {
@@ -9230,7 +9240,7 @@
       "ownerToken": "rami-w8-reason-v2-a6c7eb48",
       "branch": "cx4/W8-customer-rejection-reason",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
