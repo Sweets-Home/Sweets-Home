@@ -40,14 +40,16 @@ try {
   const [firstCart, secondCart] = await Promise.all([read(first), read(second)]);
   assert.deepEqual(firstCart, secondCart);
   const edited = await first.evaluate(async (draft) => {
-    const { replaceCartLines, fixtureOffer } = window.contracts;
+    const { addToBasket, replaceCartLines, fixtureOffer } = window.contracts;
     const offer = fixtureOffer();
     const line = offer.lines[0];
-    return replaceCartLines(window.checkoutStore, 'buyer', draft, [{
-      listingId: line.listingId, versionId: line.listingVersionId, makerId: offer.makerId,
-      makerName: 'Maker A', title: line.title, unitPriceMinor: line.unitPriceMinor,
-      currency: offer.currency, quantity: line.quantity,
-    }]);
+    const basket = addToBasket(draft.lines, {
+      listingId: line.listingId, versionId: line.listingVersionId, title: line.title, priceMinor: line.unitPriceMinor,
+      currency: offer.currency, description: '', portion: '', ingredients: [], allergensDeclared: line.allergensDeclared,
+      crossContact: line.crossContact, storage: '', methods: ['pickup'], orderTypes: ['ready'], available: line.available,
+      maker: { id: offer.makerId, publicName: 'Maker A', locality: offer.pickup.locality },
+    }, line.quantity);
+    return replaceCartLines(window.checkoutStore, 'buyer', draft, basket);
   }, firstCart);
   assert.deepEqual(await read(second), edited);
   const aborted = await first.evaluate(async (draft) => {
@@ -122,6 +124,54 @@ try {
     const { indexedDbCheckoutStore } = await import('/src/checkout-indexeddb.ts');
     window.checkoutStore = indexedDbCheckoutStore();
   });
+  assert.deepEqual(await read(first), later);
+  assert.equal(later.lines[0].pickupLocality, 'Perry Hall, MD');
+  const pickupReviews = await Promise.all([first, second].map((page) => page.evaluate(async () => {
+    if (navigator.locks !== undefined) throw new Error('Web Locks must be disabled after reload');
+    const c = window.contracts;
+    const buyer = 'buyer';
+    const store = window.checkoutStore;
+    const cart = await c.getOrCreateCart(store, buyer, 'm1');
+    const [line] = c.fixtureOffer().lines;
+    const offer = c.fixtureOffer({
+      pickup: { method: 'pickup', locality: 'Nottingham, MD' },
+      lines: [{ ...line, quantity: 2, netMinor: 4000, serviceFeeMinor: 240 }],
+      netProductMinor: 4000, serviceFeeMinor: 240, totalMinor: 4240,
+    });
+    const quote = c.fixturePreview({ offers: [offer], totals: [{ currency: 'USD', totalMinor: 4240 }] });
+    const unexpected = () => { throw new Error('Review must not send a checkout or look up an attempt'); };
+    const flow = c.createCheckoutFlow({
+      preview: async () => quote,
+      recentIntents: async () => ({ matches: [], since: '', serverNow: '' }),
+      checkout: unexpected, intent: unexpected, checkoutReceipt: unexpected,
+    }, store, buyer);
+    flow.setSelection(cart, 'pm_fake_first');
+    const review = await flow.prepareCheckout();
+    const pending = await store.transaction(buyer, (tx) => tx.getPending());
+    return { cart, review, pending };
+  })));
+  assert.deepEqual(pickupReviews[0], pickupReviews[1]);
+  assert.deepEqual(pickupReviews[0].cart, later);
+  assert.equal(pickupReviews[0].pending, null);
+  assert.deepEqual(pickupReviews[0].review.differences, [{
+    makerId: 'a', wasMinor: 4240, nowMinor: 4240,
+    changes: [{
+      kind: 'pickup',
+      before: { method: 'pickup', locality: 'Perry Hall, MD' },
+      after: { method: 'pickup', locality: 'Nottingham, MD' },
+    }],
+  }]);
+  const badPickupWrite = await second.evaluate(async (cart) => {
+    try {
+      await window.contracts.replaceCartLines(window.checkoutStore, 'buyer', cart, [
+        { ...cart.lines[0], pickupLocality: undefined },
+      ]);
+      return 'unexpected-write';
+    } catch (error) {
+      return error.code;
+    }
+  }, later);
+  assert.equal(badPickupWrite, 'checkout_storage_invalid');
   assert.deepEqual(await read(first), later);
   const corruption = await first.evaluate(async (draft) => {
     const c = window.contracts;
@@ -238,7 +288,7 @@ try {
   assert.deepEqual(afterReload.blocked, submitConflict.blocked);
   assert.deepEqual(afterReload.unchanged, submitConflict.blocked);
   assert.equal(crossVersionPosts.length, 1);
-  console.log('Chromium IndexedDB passed: two real tabs, Web Locks disabled, one cart, one checkout POST, card conflict, transaction rollback, late-clear guard, reload persistence, corrupt-replay guard and cross-version conflict restoration without a second POST');
+  console.log('Chromium IndexedDB passed: two real tabs, Web Locks disabled, one cart, one checkout POST, card conflict, transaction rollback, late-clear guard, pickup comparison after reload, malformed pickup write guard, corrupt-replay guard and cross-version conflict restoration without a second POST');
 } finally {
   await browser?.close();
   await vite.close();

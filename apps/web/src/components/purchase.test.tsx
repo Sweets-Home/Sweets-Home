@@ -1,12 +1,13 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
-  ApiError, createApiClient, fixtureIntent, fixtureMixedPreview, getOrCreateCart, memoryCheckoutStore, replaceCartLines, revisionOf,
+  addToBasket, ApiError, createApiClient, Discovery, fixtureIntent, fixtureMixedPreview, getOrCreateCart, memoryCheckoutStore, replaceCartLines, revisionOf,
   submitCheckoutOnce, type CheckoutRequest, type CheckoutResult, type PendingCheckoutStore,
 } from '@sah/contracts';
 import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BasketProvider } from '../lib/cart';
 import { LocaleProvider } from '../lib/locale';
+import { createSandboxHandler } from '../lib/sandbox';
 import { BasketPage, CheckoutResultPage } from './purchase';
 
 const mocks = vi.hoisted(() => ({
@@ -31,6 +32,54 @@ const review = { name: 'Review' };
 const recover = { name: 'Recover earlier request' };
 
 afterEach(() => { mocks.push.mockReset(); sessionStorage.removeItem(cardKey); });
+
+it('shows the old and new public pickup locality beside the server-priced review before Place request', async () => {
+  const store = memoryCheckoutStore();
+  mocks.store = store;
+  const sandbox = createSandboxHandler();
+  const discovered = await sandbox(new Request('https://fixture.invalid/v1/discovery'));
+  const { listings } = Discovery.parse(await discovered.json());
+  const initial = await getOrCreateCart(store, buyer.personId, market.id);
+  await replaceCartLines(store, buyer.personId, initial, listings.reduce<ReturnType<typeof addToBasket>>(
+    (basket, listing) => addToBasket(basket, listing), [],
+  ));
+  const quote = fixtureMixedPreview();
+  const [makerA] = quote.offers;
+  makerA.pickup.locality = 'Nottingham, MD';
+  makerA.serviceFeeMinor = makerA.lines[0].serviceFeeMinor = 140;
+  makerA.totalMinor = 2140;
+  quote.totals[0].totalMinor = 3730;
+  const checkout = vi.fn();
+  const client = createApiClient({
+    baseUrl: 'https://fixture.invalid', getToken: () => 'synthetic',
+    fetchImpl: async (input, init) => {
+      const { pathname } = new URL(String(input));
+      if (pathname === '/v1/checkout/preview') return Response.json(quote);
+      if (pathname === '/v1/checkout-intents/recent') {
+        return Response.json({ matches: [], since: fixtureIntent().createdAt, serverNow: fixtureIntent().createdAt });
+      }
+      if (pathname === '/v1/checkouts' && init?.method === 'POST') checkout();
+      throw new Error('Unexpected path ' + pathname);
+    },
+  });
+  Object.assign(mocks.api, { person: buyer, restoring: false, market, marketId: market.id, mode: 'fixture', client });
+  render(<LocaleProvider locale="en"><BasketProvider><BasketPage /></BasketProvider></LocaleProvider>);
+
+  const button = await screen.findByRole('button', review);
+  await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+  expect(screen.queryByRole('button', { name: 'Place request' })).toBeNull();
+  fireEvent.click(button);
+  const terms = within(await screen.findByRole('region', { name: 'Review your request' }));
+  const comparison = terms.getByText('Pickup moved from Perry Hall, MD to Nottingham, MD.');
+  expect(comparison.parentElement?.textContent).toContain('Review what changed for Harbor & Hearth before you accept:');
+  expect(comparison.parentElement?.textContent).not.toContain('Little Date Kitchen');
+  expect(terms.getByText(/Kingsville, MD/)).toBeTruthy();
+  expect(terms.getAllByText(/\$21\.40/)).toHaveLength(2);
+  expect(terms.getByText(/\$15\.90/)).toBeTruthy();
+  expect(terms.getByRole('button', { name: 'Place request' })).toBeTruthy();
+  expect(checkout).not.toHaveBeenCalled();
+  expect(await store.transaction(buyer.personId, (tx) => tx.getPending())).toBeNull();
+});
 
 async function openJourney(kind: 'own' | 'earlier') {
   const store = memoryCheckoutStore();

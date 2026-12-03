@@ -11,6 +11,8 @@ export interface CartLine {
   unitPriceMinor: number;
   currency: string;
   quantity: number;
+  /** Public pickup locality shown when this listing was first added. Absent on older carts. */
+  pickupLocality?: string;
 }
 
 export interface CheckoutCart extends PurchaseDraft {

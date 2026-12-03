@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  asyncStorageCheckoutStore, createApiClient, fixtureIntent, fixtureOffer, getOrCreateCart, memoryCheckoutStore,
+  asyncStorageCheckoutStore, createApiClient, createCheckoutFlow, fixtureIntent, fixtureOffer, fixturePreview, getOrCreateCart, memoryCheckoutStore,
   offersToCheckout, purchaseIntentId, replaceCartLines, resumePendingCheckout, startNewBasket, submitCheckoutOnce, ApiError,
   type CheckoutRequest, type CartLine,
 } from '../src';
@@ -24,6 +24,66 @@ function persistence() {
 }
 
 describe('transactional checkout storage', () => {
+  it('persists the pickup locality in the existing AsyncStorage record and uses it after reload', async () => {
+    const { disk, makeClient } = persistence();
+    const store = asyncStorageCheckoutStore(makeClient());
+    const empty = await getOrCreateCart(store, buyer, market);
+    const saved = await replaceCartLines(store, buyer, empty, [{ ...line, pickupLocality: 'Perry Hall, MD' }]);
+    const [[, text]] = disk;
+    expect(JSON.parse(text)).toMatchObject({ version: 1, carts: [[market, saved]] });
+
+    const reopened = asyncStorageCheckoutStore(makeClient());
+    expect(await getOrCreateCart(reopened, buyer, market)).toEqual(saved);
+    const quote = fixturePreview();
+    quote.offers[0].pickup.locality = 'Nottingham, MD';
+    const checkout = vi.fn();
+    const flow = createCheckoutFlow({
+      preview: async () => quote,
+      recentIntents: async () => ({ matches: [], since: '', serverNow: '' }),
+      checkout, intent: checkout, checkoutReceipt: checkout,
+    }, reopened, buyer);
+    flow.setSelection(saved, 'pm_fake_visa');
+    expect(await flow.prepareCheckout()).toMatchObject({
+      step: 'review', differences: [{ makerId: 'a', changes: [{
+        kind: 'pickup', before: { locality: 'Perry Hall, MD' }, after: { locality: 'Nottingham, MD' },
+      }] }],
+    });
+    expect(checkout).not.toHaveBeenCalled();
+  });
+
+  it.each([null, false, '', ' \n ', { locality: 'Perry Hall, MD' }])(
+    'fails closed and preserves the record on malformed stored pickup locality %j',
+    async (pickupLocality) => {
+      const { disk, makeClient } = persistence();
+      const storage = makeClient();
+      const store = asyncStorageCheckoutStore(storage);
+      const empty = await getOrCreateCart(store, buyer, market);
+      const legacy = await replaceCartLines(store, buyer, empty, [line]);
+      const [[key, serialized]] = disk;
+      const stored = JSON.parse(serialized);
+      stored.carts[0][1].lines[0].pickupLocality = pickupLocality;
+      const invalid = JSON.stringify(stored);
+      disk.set(key, invalid);
+      const network = vi.fn();
+      const flow = createCheckoutFlow({
+        preview: network, recentIntents: network, checkout: network, intent: network, checkoutReceipt: network,
+      }, store, buyer);
+      flow.setSelection(legacy, 'pm_fake_visa');
+      await expect(flow.prepareCheckout()).rejects.toMatchObject({ code: 'checkout_storage_invalid' });
+      expect(network).not.toHaveBeenCalled();
+      expect(disk.get(key)).toBe(invalid);
+    },
+  );
+
+  it('rejects a new cart write with an explicitly undefined pickup locality', async () => {
+    const { makeClient } = persistence();
+    const store = asyncStorageCheckoutStore(makeClient());
+    const cart = await getOrCreateCart(store, buyer, market);
+    await expect(replaceCartLines(store, buyer, cart, [{ ...line, pickupLocality: undefined }]))
+      .rejects.toMatchObject({ code: 'checkout_storage_invalid' });
+    expect(await getOrCreateCart(store, buyer, market)).toEqual(cart);
+  });
+
   it('serializes distinct AsyncStorage adapter instances and reopens the same buyer and market cart', async () => {
     const { makeClient } = persistence();
     const one = asyncStorageCheckoutStore(makeClient());

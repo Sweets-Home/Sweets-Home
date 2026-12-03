@@ -62,10 +62,12 @@ export function CheckoutReview({ prompt, onPlace, onReview, busy = false, makerN
     {prompt.step === 'duplicate_check_unavailable' && <p className="notice" role="status">{t('duplicate.unavailable')}</p>}
     {prompt.differences.map(({ makerId, wasMinor, nowMinor, changes }) => {
       const currency = prompt.offers.find((offer) => offer.makerId === makerId)?.currency;
+      const maker = makerNames[makerId] ?? makerId;
       return <div key={makerId} className="notice changes">
         {wasMinor !== nowMinor && <p>{t('basket.price_changed', {
-          maker: makerNames[makerId] ?? makerId, was: money(wasMinor, currency), now: money(nowMinor, currency),
+          maker, was: money(wasMinor, currency), now: money(nowMinor, currency),
         })}</p>}
+        {changes.length > 0 && <p>{t('basket.review_changes', { maker })}</p>}
         {describeChanges(t, changes, (minor) => money(minor, currency)).map((sentence) => <p key={sentence}>{sentence}</p>)}
       </div>;
     })}

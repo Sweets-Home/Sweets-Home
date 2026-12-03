@@ -1,5 +1,10 @@
 # Contracts changelog
 
+## Unreleased · W8-A07-PICKUP first-review pickup comparison
+
+- New pickup basket lines save the listing's public pickup locality as optional `CartLine.pickupLocality`. Both client stores preserve it through edits and reload. An older line without a snapshot still shows the current server pickup place.
+- Web and mobile checkout reviews compare known basket localities with the current server offer before assent, even when listing versions and prices match. Each distinct previous locality is shown once per maker when it differs. Revisions use the changes from the original receipt and its card.
+
 ## Unreleased · W1-F7 real finance and sandbox gates
 
 - `ops.paymentReview(marketId, { view: 'finance' })` requests the server's explicit Finance view for authorized OWN/FIN/LEAD staff. Calls without options retain the default OPS-only route. This adds no grant or server permission and does not execute approvals or refunds.
