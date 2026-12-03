@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T00:54:40.583Z",
+  "updatedAt": "2026-12-03T00:54:47.865Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,7 +247,7 @@
       "employeeId": "qa",
       "task": "Independent current-base PR71/72 integration review and affected real-API/browser tests; preserve partner mobile/evidence and activeQ3 scope",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [],
