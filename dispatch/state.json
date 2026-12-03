@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:53:54.753Z",
+  "updatedAt": "2026-12-03T10:54:43.280Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -242,16 +242,16 @@
       "employeeId": "qa",
       "task": "Independent exact current CTO19 three-Markdown delivery checkpoint and transport reassessment authority QA",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto19_checkpoint100",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T10:53:54.753Z",
-      "evidence": "SeparatefromAtlascoordauthor fe5f5e2 remote7d0b5b5524cfd52233838b264a1ae7b02fe43ac9/basefb3460a6 tree231dbbd320a1c532a591420d5a1c8f2fd0634905;3Markdown522unaffected/PDFspreserved. Reviewactualsourceintegrations96/97/99, draft98two-strike/reassesseddesignaccept2fed beforefresh4, owneremaildedup, fourunknown/6countlower7 andnocertification/paid/production/sweepclaims. Readonly/noexternalwrites/nochildren. Highappropriateboundeddocevidencereview; code/designindependentxhigh alreadyseparate. Fourunknown+parent+Noore4+thisreviewer7."
+      "observedAt": "2026-12-03T10:54:43.280Z",
+      "evidence": "SeparatefromAtlascoordauthor fe5f5e2 remote7d0b5b5524cfd52233838b264a1ae7b02fe43ac9/basefb3460a6 tree231dbbd320a1c532a591420d5a1c8f2fd0634905;3Markdown522unaffected/PDFspreserved. Reviewactualsourceintegrations96/97/99, draft98two-strike/reassesseddesignaccept2fed beforefresh4, owneremaildedup, fourunknown/6countlower7 andnocertification/paid/production/sweepclaims. Readonly/noexternalwrites/nochildren. Highappropriateboundeddocevidencereview; code/designindependentxhigh alreadyseparate. Fourunknown+parent+Noore4+thisreviewer7. Actualonespawnreturned/root/lina_cto19_checkpoint100, supportedsol/highrequestedruntimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
