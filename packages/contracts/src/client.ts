@@ -129,8 +129,9 @@ export function createApiClient(opts: ClientOptions) {
     ops: {
       pause: (marketId: string, reason: string) => request('POST', `/v1/ops/markets/${q(marketId)}/pause`, S.Market, { reason }),
       resume: (marketId: string, reason: string) => request('POST', `/v1/ops/markets/${q(marketId)}/resume`, S.Market, { reason }),
-      paymentReview: async (marketId: string) => {
-        const inbox = await request('GET', `/v1/ops/payment-review?marketId=${q(marketId)}`, S.PaymentReview);
+      paymentReview: async (marketId: string, options?: { view: 'finance' }) => {
+        const suffix = options?.view === 'finance' ? '&view=finance' : '';
+        const inbox = await request('GET', `/v1/ops/payment-review?marketId=${q(marketId)}${suffix}`, S.PaymentReview);
         if (inbox.checkoutAttention?.some((entry) => entry.marketId !== marketId)) {
           throw new ApiError(0, 'checkout_attention_identity_mismatch');
         }

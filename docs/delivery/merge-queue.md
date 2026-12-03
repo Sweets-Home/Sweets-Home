@@ -1,5 +1,18 @@
 # Merge queue
 
+## CTO15 current queue after REC2
+
+Current main e19192dede84030cc3222011f26f96ae43f41d8d; REC2 proposal75 and accepted API contract72 are integrated. Do not re-merge them. Four uncertain executions remain counted; exact shared state is authority.
+
+1. Integrate this coordinator checkpoint/delegation after separate exact-head/current-base QA and required checks.
+2. Admit one qualified M2-PERSIST normal epoch2 owner for PR74's bounded current-main compatibility repair. Preserve partner77 behavior; separate reviewer after source submission, then exact expected-head merge.
+3. PR71's browser source may proceed through technical review, but do not merge its checklist while partner Q3-A10 reserves docs/qa/. Positive owner handoff/scope reconciliation is required; remote404 is not release.
+4. Continue the approved staff-console live Finance/timeline/reconciliation interface work and web repeat fallback under existing contracts. Existing claim policy changes need their own concrete decision; no speculative server rewrite.
+5. Founder Stripe proof/full adapter and W7/M4, remaining physical accessibility/Arabic evidence and formal integrated A01–A12 remain explicit gates.
+
+REC2 is not generic recovery permission. Unknown holds, paid fallback/keys/production/automatic sweep restrictions and all exact owner/head/base/QA/check gates remain. Historical queue entries below are frozen.
+
+
 ## CTO14 current frontier — 1 December 2026
 
 Actual main1c930924 has passing mainCI46811458181. DEP1 PR59/ab98bb9e, L5 PR57/376df911, W1-F4O6 PR60/cdda6612 and F6 PR58/1c930924 are independently accepted/integrated, with exact head/base, required actualPG16CI and accepted-tree verification. F6 final review6144853228/authorization7334380868 resolves the repair gate; no source PR above awaits another merge. See board current table and CTO14 handoff for bounded checks and upstream dependency residual.

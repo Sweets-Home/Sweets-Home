@@ -41,3 +41,13 @@ You read `packages/contracts` and never edit it. A contract change you need goes
 | Q3 | On the integrated build: run the plan's tests on PostgreSQL 16, the day-12 and day-30 rehearsals and the device checklist (founders run the device rows). Record build, environment, commands and observed results per case | `docs/delivery/qa/evidence/<case>.md` |
 
 A case is marked passed only in `docs/delivery/qa/evidence/`, and only with integrated-build evidence.
+
+## CTO15 M2-PERSIST compatibility repair and shared-lock integration
+
+After completed REC2 operational acceptance, Atlas assigns a future fresh qualified Mobile/Platform owner the normal M2-PERSIST epoch2 compatibility repair on canonical cl1/M2-persistent-checkout. Prior epoch1 source04decfb/PR74heada36ac06e is positively submitted and closed; it grants no new write authority. The fresh owner must be admitted and bound before editing.
+
+Explicit shared-file delegation, matching CX1 and CL1: apps/mobile/; package-lock.json for the existing Expo58-compatible AsyncStorage2.2.0 dependency and its strictly required lock records only; docs/delivery/handoffs/M2-PERSIST.md. CX1 grants this bounded root-lock exception under AGENTS rule3 and does not write the lock concurrently. No root package.json, overrides, CI, API, contracts, other delivery/QA documents, policy or provider changes.
+
+Refresh against latest main and preserve all partner PR73/77 code and tests: stable remember callbacks, quantity controls, setQuantity, startNewRequest/repeatOf and guarded result recovery. Combine native persistent storage and backend namespace fencing with those methods; never overlay the old basket.tsx wholesale. Preserve pending-before-send, one original request, fail-closed persistence/corrupt records, no bearer-token persistence and buyer/market/backend isolation. No force-push: publish a non-force descendant with current main preserved. Keep all previous tests and add only meaningful integration coverage for partner behavior through persistence if needed.
+
+Require the full current mobile suite, types, lock-record diff and audit, actual current CI, plus a separate exact-head/current-main reviewer. Physical force-close/reopen, new-control TalkBack, iOS/VoiceOver and formal A-cases need actual evidence; source tests do not waive them. Q3-A10's active docs/delivery/qa/ and docs/qa/ ownership is untouched. This delegates only the approved finite persistence repair and shared-lock integration, not live Stripe or new business policy.
