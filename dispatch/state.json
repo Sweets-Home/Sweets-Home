@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T03:18:09.206Z",
+  "updatedAt": "2026-12-03T03:30:37.306Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,28 +237,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
-    },
-    {
-      "id": "noor-a09part1-mx6zh89k",
-      "ownerToken": "noor-a09part1-mx6zh89k",
-      "ticketId": "Q3-A09-PART1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/Q3-A09-PART1-evidence",
-      "employeeId": "mobile",
-      "task": "P1 existing A09 Part1 supplemental API acceptance evidence: three clean authenticated 100-buyer barrier trials with complete outcomes, verified capture/payable and pressure traces",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/mobile_persistence_v2",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [
-        "docs/delivery/handoffs/Q3-A09-PART1.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T03:16:54.680Z",
-      "evidence": "User authorizes finish all possible finite tasks; actual A09 expectations Part1 explicitly missing capture/payable/barrier traces in current evidence. Existing L6 lastTray already performs100 distinct buyers/one hold/verifiedcapture; supplement actual execution evidence, not product expansion. Source only unique rule7 handoff file, leaving partner A10C docs/delivery/qa and docs/qa namespaces untouched; open PRs/state checked for duplicate. Scratch driver imports actual current API/sandbox/ownedDB helpers, no app/test-helper/package/CI/plan or other document edits. Three clean owned fixtures,100 authenticated synthetic buyers/paymentrefs/own offers released at one real barrier per run, legal configured pool limits, record actual overlap/queue/lock pressure without invented100DBconnections. All100 outcomes perrun, oneheld1/1/0 thenoneverifiedcapture2120/stockcommit1/final0/0/0/payable1680winneronly/loserszero; hold/release/response/capture timestamps, stock audit/nonnegative records/constraints. Embed reproducible driver/commands and all300 outcome evidence in ownhandoff with accurate boundaries, no raw tokens/keys or fake pass. LocalPG16/PostGIS synthetic fake provider only; assertownedrunmarker before reset, cleanup only own DBs/no sweep. Currentmain222069895423872487d4d4575545b2490a95be85/tree01d5083b includesacceptedW8. Full Q3/A09 remainsunverified/manualdevicebilingual/policygates; no acceptanceflag edit. Existing originalsol/xhigh inherited/runtimeconfirmationunavailable due concurrency and financial proof; includedonly/lower7fourunknown+partnerheld. No remotes/state/office/email/automation/agents/realkeys-provider-production-purchases. Positive frozenhandoffsource+commandsresults/cleanup+cleansurrender; separate independent QA reruns evidence and CI before integration. Canonical branch positively created from actual2220698 after winning reservation; once-only known Noor followup next, original settings inherited. Actual once-only known Noor followup returned /root/mobile_persistence_v2; fresh evidence-only ticket positively bound, all earlier source tokens stay closed."
     }
   ],
   "releases": [
@@ -7071,6 +7049,38 @@
       "releasedAt": "2026-12-03T03:14:15.866Z",
       "releaseReason": "Observed explicit clean reviewer surrender after accepted mobile/probe units; final coordinator review remains queued while ready A09 support evidence needs capacity.",
       "releaseEvidence": "Actual /root/staff_finance_qa FINAL:86 exacta2bf/base9936 accepted6163013164, both CI47024173457/47024166376 green and merge b6420af/treeb3fa verified. Refreshed85 exact15ae4645/baseb6420af/tree01d5083b accepted with both raw CI47025157495/47025152816 success, source13historical+3current16pass/current types/static/SANITY/realIndexedDB proof. Explicit both-client W8 R3A1-A5/R4A6-A7 SOURCE acceptance saved cto15-closeout-qa/w8-source-acceptance.md, effective only after matching85 merge. Mobile116 and independent six defect/control checks pass, default-client masked/late replies, native before/after-dispatch boundary accurately retained. Final79 whole-PR exact future head/base QA is PENDING, old pair-only scope acceptance not reused. Reviewer ran no new A09 workload; no active tests/servers or source/state/remotes. Explicit surrender frees slot for distinct existing A09 Part1 evidence subtask; no more engineering without new admission."
+    },
+    {
+      "id": "noor-a09part1-mx6zh89k",
+      "ownerToken": "noor-a09part1-mx6zh89k",
+      "ticketId": "Q3-A09-PART1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A09-PART1-evidence",
+      "employeeId": "mobile",
+      "task": "P1 existing A09 Part1 supplemental API acceptance evidence: three clean authenticated 100-buyer barrier trials with complete outcomes, verified capture/payable and pressure traces",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/mobile_persistence_v2",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/Q3-A09-PART1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T03:16:54.680Z",
+      "evidence": "User authorizes finish all possible finite tasks; actual A09 expectations Part1 explicitly missing capture/payable/barrier traces in current evidence. Existing L6 lastTray already performs100 distinct buyers/one hold/verifiedcapture; supplement actual execution evidence, not product expansion. Source only unique rule7 handoff file, leaving partner A10C docs/delivery/qa and docs/qa namespaces untouched; open PRs/state checked for duplicate. Scratch driver imports actual current API/sandbox/ownedDB helpers, no app/test-helper/package/CI/plan or other document edits. Three clean owned fixtures,100 authenticated synthetic buyers/paymentrefs/own offers released at one real barrier per run, legal configured pool limits, record actual overlap/queue/lock pressure without invented100DBconnections. All100 outcomes perrun, oneheld1/1/0 thenoneverifiedcapture2120/stockcommit1/final0/0/0/payable1680winneronly/loserszero; hold/release/response/capture timestamps, stock audit/nonnegative records/constraints. Embed reproducible driver/commands and all300 outcome evidence in ownhandoff with accurate boundaries, no raw tokens/keys or fake pass. LocalPG16/PostGIS synthetic fake provider only; assertownedrunmarker before reset, cleanup only own DBs/no sweep. Currentmain222069895423872487d4d4575545b2490a95be85/tree01d5083b includesacceptedW8. Full Q3/A09 remainsunverified/manualdevicebilingual/policygates; no acceptanceflag edit. Existing originalsol/xhigh inherited/runtimeconfirmationunavailable due concurrency and financial proof; includedonly/lower7fourunknown+partnerheld. No remotes/state/office/email/automation/agents/realkeys-provider-production-purchases. Positive frozenhandoffsource+commandsresults/cleanup+cleansurrender; separate independent QA reruns evidence and CI before integration. Canonical branch positively created from actual2220698 after winning reservation; once-only known Noor followup next, original settings inherited. Actual once-only known Noor followup returned /root/mobile_persistence_v2; fresh evidence-only ticket positively bound, all earlier source tokens stay closed.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T03:30:37.306Z",
+      "releaseReason": "Observed one-file frozen supplemental A09 evidence report, actual measured runs/owned cleanup and explicit source surrender.",
+      "releaseEvidence": "Actual /root/mobile_persistence_v2 FINAL source0b1c5d26dc850ce8c0749e180cc45d4b943323be parent84db1ab actualmain2220698 runtime; one new handoff blob7cbb320d65284a4f09575a9f76e7f27555cbd691/93400bytes, clean.388 present blobs matched502-blob canonical manifest and exact main tree01d5083b reconstructed retaining114 nonruntime records. Three fresh owner-marked PG16.16/PostGIS3.7 runs b160c21c843a/b854063d6ade/959e6dfca096 at15:00Maryland: each100 actual unique authenticated buyer/token/intent/offer/scoped instrument/setup/customer identities, one held and99 insufficient_stock, one sale/capture2120/pending payable1680, no losing money, final0/0/0. Peak100 injected API requests, queue90 and actual lock pressure; all300 outcomes/160 pressure samples/SQLaudit/timestamps/full hashed runner/driver retained. Strict raw-label preflight stopped atone deliberate sharedfake label; limitation preserved, no overrides or inventedrefs. Supplemental scoped-identity trials, not formalA09pass or globalraw-label uniqueness. Measured command0; three marker-verified drops, no trial DBs, PG positively stopped. Partner QA namespaces/sourceuntouched/noexternalwrites. Separate independent rerun/currentCIpending; no furtherengineeringwithoutfreshadmission.",
+      "submission": {
+        "sessionId": "/root/mobile_persistence_v2",
+        "sourceCommit": "0b1c5d26dc850ce8c0749e180cc45d4b943323be",
+        "observedAt": "2026-12-03T03:30:37.306Z",
+        "branch": "cl1/Q3-A09-PART1-evidence"
+      }
     }
   ],
   "ticketOwners": {
@@ -7528,7 +7538,7 @@
       "ownerToken": "noor-a09part1-mx6zh89k",
       "branch": "cl1/Q3-A09-PART1-evidence",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
