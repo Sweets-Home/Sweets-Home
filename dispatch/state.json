@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T15:43:52.342Z",
+  "updatedAt": "2026-12-03T15:54:18.514Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,30 +177,6 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "atlas-cto19-batch94-95-a6c7eb48",
-      "ownerToken": "atlas-cto19-batch94-95-a6c7eb48",
-      "ticketId": "CTO19",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/CTO19-submitted-client-qa",
-      "employeeId": "lead",
-      "task": "Independently review submitted PR93 mobile estimate, PR94 A01 and PR95 A07 followup; integrate only accepted current revisions and CI",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "automation-event:a6c7eb48-eef8-11f1-9c57-e36866ad9c8d/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/board.md",
-        "docs/delivery/merge-queue.md",
-        "docs/delivery/handoffs/CTO19.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T09:09:03.533Z",
-      "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
     }
   ],
   "releases": [
@@ -8972,6 +8948,34 @@
       "releasedAt": "2026-12-03T15:43:52.342Z",
       "releaseReason": "Independent source review complete, mandatory hosted runner startup billing HOLD; explicit clean surrender",
       "releaseEvidence": "Actual /root/nabil_cto19_notice105_v5_review clean final surrender. ExactPR10541e8/basec825/tree0989/epoch5/source03670/4postimages/533unchangedPDFs verified; no blocking SOURCEfinding and all3oldfindings addressed in source, test209bVERBATIM/diffclean/noRule6effect. Currentpush47139211425+PR47139226271 job144369764327+144369814933 runner0/steps[]/3sec failures/log404; actualUIpaymentsORspendinglimit startupannotation, specificalternativeunverified. No overallacceptance/newtestorappclaim; source-onlyreadreview/no localruntime/newscenarios/remotechange. BothnewfullPG16CI+currentpairreassessment remainmandatory afterincludedActionseligibility. ParentCOMMENT records exactverdict; draftheld/no merge/spend/rerun. Fourunknownpreserved."
+    },
+    {
+      "id": "atlas-cto19-batch94-95-a6c7eb48",
+      "ownerToken": "atlas-cto19-batch94-95-a6c7eb48",
+      "ticketId": "CTO19",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/CTO19-submitted-client-qa",
+      "employeeId": "lead",
+      "task": "Independently review submitted PR93 mobile estimate, PR94 A01 and PR95 A07 followup; integrate only accepted current revisions and CI",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "automation-event:a6c7eb48-eef8-11f1-9c57-e36866ad9c8d/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/handoffs/CTO19.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T09:09:03.533Z",
+      "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T15:54:18.513Z",
+      "releaseReason": "Explicit clean coordinator surrender after all useful current source reviews ended and mandatory hosted CI startup billing/manual blocker checkpointed",
+      "releaseEvidence": "I, continuous CTO19 actual automation-event:a6c7eb48-eef8-11f1-9c57-e36866ad9c8d/root, explicitly end ALL engineering/review/merge/dispatch/office/automation/email actions under atlas-cto19-batch94-95-a6c7eb48 now; no further such action without NEW normal admission. This is clean surrender, not timeout/takeover/execution-limit guess or finite-plancompletion. All children independentlyclosed including latestLina90a55c03/Nabilb5520f1d, allsourceauthorsclosed. FourunknownholdsFULLYcounted unchanged histories/REC1REC2 markers/quarantines. Actualmainc8258d71d7285f82236ae4a75ca9ff11019b711d/treee811555ecfc76874535408ecb1f5c90a12eb842c/536/PDFs/30of34source. API105DRAFThead41e8b3ad3b25319799a5c25c338453262be32084/basec825/tree0989123d533b9f18692525d95af3a638d8c66a0e: independentCOMMENT6173133975 noSOURCEblocker/3oldfindingsaddressed but mandatoryCIHOLD currentpush47139211425+PR47139226271 runner0/steps[]/3sec/noexecution/log404, actualsigned-inGitHubannotation accountpaymentsFAILED OR spendinglimitneedsincrease (alternativeunverified). NO rerun/billingchange/purchase/paidfallback/resetbalanceclaim. OwneronlySent1a23c98373ab8c4f dedup/verified exacthead/checks/manualexistingincludedActionseligibilitysteps, no keys/noemailapproval. DurablePR105COMMENT7383776475 links immutableunpublished3doccheckpointfd558037c6cb530f05d892c7c93ac5cde689e61a soleparentc825/tree95877223851d95b3961bb2fbafc1597533f1f2ef/ONLYboard8c94f69ba6e37a7a5d151e8a769291cbc1eb7489,mergequeue2ea2f3f10a9d135a2c8bf133cda8e521f0e808c1,handoffd8e08fe16914e8b7f7737edca67644186e60f157/533unaffected/PDFs positive. Localcleanbbf6818d65afd3ecdd6b396758d44f505a5f97fe parent0b3/tree db166a0f2331de9512a2427940d0b03d9163d460 pathcto19-coordination/source. NO ownbranchadvance/PR/CI/acceptance forcheckpoint; freshfutureauthority may retrieveONLY3postimages/reconcilemain/separateQA+requiredCI, neveroldtokenpub. CurrentCX4releasedsource9869f4579efe8f370b7a8765da316b999a3895ad/15postimages/714authorpasses/types/webpack+independentStage1 preserved; webbranchc825/noPR/runtime pendingAPIacceptedmerge→publishedactualclientpair/fullCI/ownedPGChromiumretake. NativeM3threepaths/qualifiedOPS4doc/finalCTO3doc queued afterdependencies. CurrentAPIepoch5source03670e31/typeonly/oldregression209b unchanged and allholds/history/safetystop+narrowersourcealternativepreserved. Existingmanualprovider/device/bilingual/founder/day30/fullA01A07A11 gates unchanged; realpayments/prod/automatic sweep/spendOFF. Savedpromptspositivelyupdatedonlyprompt/schedule+envpreserved; actualcurrentPR-event taskpaused atfullyblockedCIstartup, existinghourlybackupenabled opportunitynotguarantee. Office sameimmutableidentity completedacceptedseq4 at2026-12-03T15:53:22.105Z describes runcloseoutnotprojectcompletion/sharedrelease. This state mutation is LAST action; successor must read actualpositiveownrelease, currentmain/policies and all4unknownholds then normalnewdistinctsolecoordinatorreservation only wheneligibleincludedwork."
     }
   ],
   "ticketOwners": {
