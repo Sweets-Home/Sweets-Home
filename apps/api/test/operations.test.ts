@@ -59,14 +59,12 @@ describe('operations staff views and dead jobs', () => {
     return children[0].id as string;
   }
 
-  it.each([
-    ['high', '\uD800'],
-    ['low', '\uDC00'],
-  ])('rejects a lone %s surrogate before opening the OPS transaction', async (_kind, surrogate) => {
+  async function expectInvalidCustomerReason(customerReason: unknown) {
     const { sessionId } = await registerForOpsReview([boxB]);
     const childB = await openOpsAttention(sessionId);
     const snapshot = () => Promise.all([
-      'checkout_sessions', 'checkout_children', 'commands', 'operations', 'audit_events', 'jobs', 'outbox',
+      'checkout_sessions', 'checkout_children', 'checkout_offers', 'purchase_claim_heads', 'purchase_claims',
+      'commands', 'operations', 'audit_events', 'jobs', 'outbox',
       'seller_orders', 'stock_items', 'stock_movements', 'reservations',
       'payment_attempts', 'refunds', 'refund_reservations', 'journals', 'postings', 'payables',
     ].map((table) => rows(`SELECT to_jsonb(t) FROM ${table} t ORDER BY 1`)));
@@ -74,7 +72,7 @@ describe('operations staff views and dead jobs', () => {
     const connect = vi.spyOn(sb.deps.pool, 'connect');
     try {
       const response = await rejectChild(P.founderB, childB, {
-        marketId: M.pilot, reason: 'Synthetic internal staffing note', customerReason: `We could not confirm ${surrogate} availability.`,
+        marketId: M.pilot, reason: 'Synthetic internal staffing note', customerReason,
       }, 'ops-invalid-customer-reason');
       expect.soft(response).toMatchObject({ status: 422, body: { error: {
         code: 'invalid_request', issues: [expect.objectContaining({ path: 'customerReason' })],
@@ -85,6 +83,59 @@ describe('operations staff views and dead jobs', () => {
     }
     expect(await snapshot()).toEqual(before);
     expect(sb.fake.chargeCount()).toBe(0);
+  }
+
+  it.each([
+    ['high', '\uD800'],
+    ['low', '\uDC00'],
+  ])('rejects a lone %s surrogate before opening the OPS transaction', async (_kind, surrogate) => {
+    await expectInvalidCustomerReason(`We could not confirm ${surrogate} availability.`);
+  });
+
+  const emoji = '🍪';
+  const atAsciiLimit = `${'a'.repeat(499)}!`;
+
+  it.each([
+    ['501 ASCII units', 'a'.repeat(501)],
+    ['251 paired emoji (502 units)', emoji.repeat(251)],
+    ['250 paired emoji plus ASCII (501 units)', emoji.repeat(250) + 'a'],
+    ['500 paired emoji (1,000 units)', emoji.repeat(500)],
+    ['an isolated high surrogate', '\uD800'],
+    ['an isolated low surrogate', '\uDC00'],
+    ['reversed surrogate halves', '\uDC00\uD800'],
+    ['an interior NUL', 'before\0after'],
+    ['an empty string', ''],
+    ['Unicode whitespace only', ' \t\r\n\u00A0\uFEFF'],
+    ['null', null],
+    ['a number', 42],
+    ['an object', { message: 'Synthetic note' }],
+  ])('rejects a customer reason with %s before any checkout effect', async (_case, customerReason) => {
+    await expectInvalidCustomerReason(customerReason);
+  });
+
+  it.each([
+    { label: '500 ASCII units', provided: atAsciiLimit, stored: atAsciiLimit },
+    { label: '250 paired emoji', provided: emoji.repeat(250), stored: emoji.repeat(250) },
+    { label: '249 paired emoji plus two ASCII units', provided: emoji.repeat(249) + 'a!', stored: emoji.repeat(249) + 'a!' },
+    { label: 'whitespace-padded 500 units with a final sentinel', provided: `\u00A0\t${atAsciiLimit}\r\n\uFEFF`, stored: atAsciiLimit },
+  ])('round-trips a customer reason with $label through JSONB and both owner views', async ({ provided, stored }) => {
+    expect(stored).toHaveLength(500);
+    const { clientIntentId, sessionId } = await registerForOpsReview([boxB]);
+    const childB = await openOpsAttention(sessionId);
+    const payload = { marketId: M.pilot, reason: 'Synthetic internal staffing note', customerReason: provided };
+    const key = 'ops-boundary-customer-reason';
+    const decision = { childId: childB, status: 'rejected' };
+    expect(await rejectChild(P.founderB, childB, payload, key))
+      .toMatchObject({ status: 200, body: decision, headers: { 'idempotent-replayed': 'false' } });
+    expect(await rejectChild(P.founderB, childB, { ...payload, customerReason: stored }, key))
+      .toMatchObject({ status: 200, body: decision, headers: { 'idempotent-replayed': 'true' } });
+
+    const outcome = { code: 'ops_rejected', customerReason: stored };
+    expect(await rows('SELECT outcome FROM checkout_children WHERE id = $1', [childB])).toEqual([{ outcome }]);
+    const owner = await detail(P.buyer1, clientIntentId);
+    expect(owner.status).toBe(200);
+    expect(owner.body.rejected).toEqual([{ makerId: C.makers.b, ...outcome }]);
+    expect(await history(P.buyer1)).toMatchObject({ status: 200, body: { intents: [owner.body] } });
   });
 
   it('projects only the explicit customer rejection reason for the owner and the affected maker', async () => {
@@ -104,7 +155,7 @@ describe('operations staff views and dead jobs', () => {
     const stockBefore = await getAvailability(sb.deps.pool, C.listings.ghorayeba);
     const key = 'ops-customer-reason';
     const reason = 'Synthetic internal staffing note';
-    const customerReason = 'تعذّر تأكيد توافر طلبك 🍪';
+    const customerReason = 'تعذّر تأكيد توافر طلبك 🍪\r\nجرّب غدًا\rشكرًا\nإلى اللقاء';
     const payload = { marketId: M.pilot, reason, customerReason: `  ${customerReason}  ` };
     for (const invalid of ['', '   ', 'a\0b', 'a'.repeat(501), null]) {
       expect((await rejectChild(P.founderB, childB, { ...payload, customerReason: invalid }, key)).status).toBe(422);
@@ -138,6 +189,8 @@ describe('operations staff views and dead jobs', () => {
     expect(await rows("SELECT actor_id, reason, after FROM audit_events WHERE action = 'checkout.ops_reject' AND subject_id = $1", [childB]))
       .toEqual([{ actor_id: P.founderB, reason, after: { status: 'rejected' } }]);
     expect(await getAvailability(sb.deps.pool, C.listings.ghorayeba)).toEqual(stockBefore);
+    expect(await rows('SELECT seller_order_id, amount_minor, status FROM payables'))
+      .toEqual([{ seller_order_id: orderA.id, amount_minor: 1680, status: 'pending' }]);
     expect(sb.fake.chargeCount()).toBe(1);
 
     const blocker = await sb.deps.pool.connect();

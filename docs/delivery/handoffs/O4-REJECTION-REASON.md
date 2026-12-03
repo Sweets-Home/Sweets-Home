@@ -6,6 +6,12 @@ For Q1 A01.5, the market-scoped Reject command accepts a separate optional `cust
 
 Independent review [6171491295](https://github.com/Sweets-Home/Sweets-Home/pull/105#pullrequestreview-6171491295) held the initial draft at `ac07ef3ffe54171d797f20dac8f08942b565696b` because the route accepted lone UTF-16 surrogates. The correction validates `customerReason` before opening the OPS transaction. Both lone surrogate halves return 422. Valid paired emoji and Arabic survive storage, detail and history exactly after the existing trim.
 
+Independent review [6171855915](https://github.com/Sweets-Home/Sweets-Home/pull/105#pullrequestreview-6171855915) then held draft head `da054392216c541a881b3549fe5d825dc29b064b` for the remaining length mismatch. Zod's string maximum counts code points, while the declared public-message limit counts JavaScript UTF-16 code units. The complete public-message design was reassessed in proposal `6171956079` and independently accepted in review `6172115570` at frozen commit `0b3f61c1e58d7e7960e44d2f42b6e4cdf6190584`. Both earlier source review holds remain in the PR history.
+
+Epoch 4 adds `value.length <= 500` to the existing `customerReason` predicate after trimming. The same predicate retains the NUL and unpaired-surrogate checks, and the existing nonempty validation still applies. The route parses before it acquires a transaction. The required staff reason stays in the audit event, and omitting the public reason yields the generic buyer result.
+
+The source-only epoch 4 worktree starts from closed local source `6ab0fc80eeeebd3739603e51a3b7d05b7f7aed3b`, whose parent is `8244ccceb6afa6c4e54dfd17c51361b6b0cfbe03`. Its tree `3aa46fa26874e2ca6e49a2ca2c3a17f743a8342b` matches the held draft and contains the four established candidate postimages over the current main tree. The preceding epoch 3 stopped before implementing the length check. Its owner shut down the owned runtime, retained the test database, and surrendered with a partial checkpoint. The fresh owner imported the exact test file from that checkpoint. Its Git blob is `209b97716595f76415f377333aa0c2506971d1b3` and its SHA-256 is `75d17cb788e476dcdf3f3ff818cbe685adf09ad8595f80e371666a8051a1ae84`.
+
 The initial source started from verified main `c8258d71d7285f82236ae4a75ca9ff11019b711d` and used local baseline `8e87a823fc6e95f31b176e08efe2d9e1e83a5224` with the identical tree `e811555ecfc76874535408ecb1f5c90a12eb842c`. The correction uses the closed initial source `8244ccceb6afa6c4e54dfd17c51361b6b0cfbe03` as its local parent. Its full tree `b6af67841c796ae3d6f9781bc3a9fcc0ca0ac61d` matches the reviewed draft.
 
 ## Tests run (commands and results)
@@ -16,7 +22,9 @@ The initial source started from verified main `c8258d71d7285f82236ae4a75ca9ff110
 | `KEEP_TEST_DB=1 npm run test -w @sah/api -- test/operations.test.ts test/checkout.test.ts -t 'operations staff views and dead jobs\|binding checkout cases'` after implementation | 35 passed, including all six operations tests and 29 retained binding checkout tests. The local name filter excluded 112 checkout tests. |
 | `KEEP_TEST_DB=1 npm run test -w @sah/api -- test/operations.test.ts` with the new regression and the original draft route | Six retained tests passed. Both new cases reached the live database and returned 500 `internal_error`. PostgreSQL 16.16 logged invalid JSON while updating `checkout_children.outcome` for each lone half. |
 | `KEEP_TEST_DB=1 npm run test -w @sah/api -- test/operations.test.ts test/checkout.test.ts -t 'operations staff views and dead jobs\|binding checkout cases'` after surrogate validation | 37 passed, including both new regressions and all 35 previously selected tests. The name filter excluded 112 checkout tests. |
-| `npm run typecheck -w @sah/api` and `git diff --check` | Both passed. |
+| `npm run typecheck -w @sah/api` and `git diff --check` on the surrogate correction | Both passed. |
+| Retained epoch 3 run of `KEEP_TEST_DB=1 npm run test -w @sah/api -- test/operations.test.ts test/checkout.test.ts -t 'operations staff views and dead jobs\|binding checkout cases'` against the unchanged `6ab0fc80` route | PostgreSQL 16.16 RED. 51 passed, three expected length cases failed, and the name filter excluded 112 cases. The 501-, 502-, and 1,000-code-unit messages reached the command and returned 200 instead of 422. Retained log SHA-256 `d6d702e911d8710295ca636fd70bc3f37d6c5719418acd23577c012d493c47cc`. |
+| `npm run typecheck -w @sah/api` and `git diff --check` on the epoch 4 source | Both passed. Epoch 4 used the retained RED evidence and ran only the type compiler and source diff checks. |
 
 The mixed checkout fixture runs canonical admission, worker, acceptance and fake capture code. It verifies A's confirmed 2,120-minor-unit charge is unchanged, B has no order or stock movement, only B carries the trimmed message, the internal reason stays out of the owner response, and a foreign buyer receives 404 with empty history. Coverage includes invalid customer messages, legacy audit-only bodies, exact replay, changed replay bodies and revocation while a replay waits on a PostgreSQL advisory lock.
 
@@ -64,7 +72,7 @@ Legacy and audit-only rejection entries omit `customerReason`.
 
 ## Known gaps
 
-Browser presentation, mobile parity and integrated A01.5 acceptance require their separate client and QA evidence. The corrected draft requires both full hosted PostgreSQL 16 CI runs and independent QA on its exact published head and current main.
+Browser presentation, mobile parity and integrated A01.5 acceptance require their separate client and QA evidence. Both full hosted PostgreSQL 16 CI runs and independent QA on the exact published epoch 4 head and current main remain pending. The retained RED run predates the length check, and the epoch 4 typecheck verifies compilation only.
 
 ## Next ticket can start (yes or no, and why)
 
