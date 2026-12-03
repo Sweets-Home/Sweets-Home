@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T13:26:48.979Z",
+  "updatedAt": "2026-12-03T13:28:12.168Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -210,16 +210,16 @@
       "employeeId": "qa",
       "task": "Independent exact PR104 evidence-document review, required CI and bounded final finite-plan Ready-versus-manual reconciliation",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_cto19_evidence104",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T13:26:48.979Z",
-      "evidence": "PR104 head3a02fb57821e86bad322cad5bd34acda1775ceb6/base721f2d8/treee811555ecfc76874535408ecb1f5c90a12eb842c from Q3LIVEepoch2typedclosed7f3e38a. Only6Markdownpostimages overfullmain,536blobs/530unchangedPDFs preserved. Review originalA01A07+prior evidence bytes/current actual103retakeA07tabs/14API3W6 distinctfixtures/A11genuinependingfencefakeaccounting/instancevsprocess/strictsinglecopycleanup/source233manifest/currentCIstep1/founderandphysicalproviderlimits. Verifyallowlisted primary reports/hashes and current PR/headbase/state/epoch/quarantine beforeclassification, allrequiredactualPG16CI full57/strict6/14, no fakehumanAPPROVE. No casepass/fromdispatch/futurecodeinspection, no Rule6effectinactualdocs-onlydiff. Bounded final readiness contentcheck: current board/lanes/Q1/bindingplans/handoffs/actualevidence determine concrete remaining safeReady machine work versus authentic provider/device/founder/bilingual gates; do not inventbusywork/newscope or assume allhuman ifactualuncoveredReady fork exists. No source/runtime/external/state/publication/nestedagents/keys/provider/deviceeffects, scratchdocvalidationonly. Fourunknown+parent+thisreviewer6; xhighforfinancial/evidence/concurrency interpretation, runtimeconfirmationunavailable."
+      "observedAt": "2026-12-03T13:28:12.168Z",
+      "evidence": "PR104 head3a02fb57821e86bad322cad5bd34acda1775ceb6/base721f2d8/treee811555ecfc76874535408ecb1f5c90a12eb842c from Q3LIVEepoch2typedclosed7f3e38a. Only6Markdownpostimages overfullmain,536blobs/530unchangedPDFs preserved. Review originalA01A07+prior evidence bytes/current actual103retakeA07tabs/14API3W6 distinctfixtures/A11genuinependingfencefakeaccounting/instancevsprocess/strictsinglecopycleanup/source233manifest/currentCIstep1/founderandphysicalproviderlimits. Verifyallowlisted primary reports/hashes and current PR/headbase/state/epoch/quarantine beforeclassification, allrequiredactualPG16CI full57/strict6/14, no fakehumanAPPROVE. No casepass/fromdispatch/futurecodeinspection, no Rule6effectinactualdocs-onlydiff. Bounded final readiness contentcheck: current board/lanes/Q1/bindingplans/handoffs/actualevidence determine concrete remaining safeReady machine work versus authentic provider/device/founder/bilingual gates; do not inventbusywork/newscope or assume allhuman ifactualuncoveredReady fork exists. No source/runtime/external/state/publication/nestedagents/keys/provider/deviceeffects, scratchdocvalidationonly. Fourunknown+parent+thisreviewer6; xhighforfinancial/evidence/concurrency interpretation, runtimeconfirmationunavailable. Actual single invocation returned /root/nabil_cto19_evidence104; requested supported sol/xhigh, runtime confirmation unavailable, bound before GO."
     }
   ],
   "releases": [
