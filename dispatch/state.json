@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:52:34.131Z",
+  "updatedAt": "2026-12-03T01:53:20.911Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -246,8 +246,8 @@
       "employeeId": "web",
       "task": "P1 existing Task7/R4 web rejected-claim escape and prompt-safe checkout navigation; retain one logical purchase in fixture browser proof",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/web_staff_live",
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [
         "apps/web/src/components/purchase.tsx",
@@ -262,7 +262,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T01:52:24.790Z",
-      "evidence": "ExistingfiniteTask7/R4A6, partnerF-Q3-03webparalleltoacceptedmobile77; W5authorpositivelysubmittedclosed, currentnextsourceindependentpaths/no currentwebwriter. RevokedlegacyW8C3 remainsfullycounted buthasno currenttaskauthority; neveradoptoldtoken. Realweb allrejectedclaimed/untrackedresult lacks explicitnewrequest despiteexisting startRepeatPurchase; preservebackendclaimpolicy andrequirefreshreview/Place,noautomaticPOST. Guardcurrentmatchingbasket/person/market/backend/receiptstatus/revision; durablegeneration/repeatOf,doubleclick/late-scope fences. ExistingonPlace awaitsrefreshbeforedisplaydespitecontrollerdurableresult; prove/removeonlyunneededpost-resultwaitwithoutbypassingpersistence/consent/errorguards. Legacybrowser225duplicateDOMhrefassertionisnotduplicatepurchase; retain2samekeybodyPOST201/200+oneactualorder/stock-1 anduniquecurrentorderhrefsemantic. No server/contracts/domain/i18n/deps/mobile/policyrewrite; exactwebfiles+handoffonly. Meaningfultest-first/allretainedweb/shared/types/build/browser/currentCI+separatequalifiedFinanceQA. Requestedsol/xhighinherited forpurchaseidentity/privacy/concurrency/runtimeunavailable; includedonly/noStripekeys-production-sweep-purchases."
+      "evidence": "ExistingfiniteTask7/R4A6, partnerF-Q3-03webparalleltoacceptedmobile77; W5authorpositivelysubmittedclosed, currentnextsourceindependentpaths/no currentwebwriter. RevokedlegacyW8C3 remainsfullycounted buthasno currenttaskauthority; neveradoptoldtoken. Realweb allrejectedclaimed/untrackedresult lacks explicitnewrequest despiteexisting startRepeatPurchase; preservebackendclaimpolicy andrequirefreshreview/Place,noautomaticPOST. Guardcurrentmatchingbasket/person/market/backend/receiptstatus/revision; durablegeneration/repeatOf,doubleclick/late-scope fences. ExistingonPlace awaitsrefreshbeforedisplaydespitecontrollerdurableresult; prove/removeonlyunneededpost-resultwaitwithoutbypassingpersistence/consent/errorguards. Legacybrowser225duplicateDOMhrefassertionisnotduplicatepurchase; retain2samekeybodyPOST201/200+oneactualorder/stock-1 anduniquecurrentorderhrefsemantic. No server/contracts/domain/i18n/deps/mobile/policyrewrite; exactwebfiles+handoffonly. Meaningfultest-first/allretainedweb/shared/types/build/browser/currentCI+separatequalifiedFinanceQA. Requestedsol/xhighinherited forpurchaseidentity/privacy/concurrency/runtimeunavailable; includedonly/noStripekeys-production-sweep-purchases. Actualonce-onlyknownnativefollowup returned/root/web_staff_live forNEWticketafterpreviouspositiveclose, originalsol/xhighinherited/runtimeunavailable. Positiveboundfollows."
     }
   ],
   "releases": [
