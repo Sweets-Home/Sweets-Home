@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:35:48.469Z",
+  "updatedAt": "2026-12-03T14:40:25.379Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,25 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "lina-w8reason-qa-a6c7eb48",
-      "ownerToken": "lina-w8reason-qa-a6c7eb48",
-      "ticketId": "QA-W8-CUSTOMER-REASON",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent source preflight then exact current PR/CI and actual owned browser public-reason/privacy retest",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto19_reason_webqa",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:20:07.133Z",
-      "evidence": "TypedclosedCX4epoch2sourceac35dcdb83dc7ffe6aa3d8acaa8883a30a9b970b/parent06e7314 exactc825treee811/source7d0385c6. Stage1readonlysourcepreflight15exactauthorizedpostimages now, NOactualPRacceptancebeforepublication+currentbasepair. API105ac07DRAFHOLD6171491295malformedUTF16500; freshAPIepoch2runningnarrowwellformedvalidation, mustaccepted/integratedbeforeCX4publication. Stage2freshactualpublishedhead/currentmain APIintegratedpair, fullhostedPG16retainedCI/standardbuild+230contracts33i18n201web118mobile101domain/types tests andall57strict6actual14. Stage3actualownedfreshPG16/ChromiumcanonicalL6seed/clock/worker/form/publicmessagevsdistinctinternalaudit/Bonlyownerhistorydetail/foreign404/readnoPOST/A2120unchanged/legacygeneric/ENARliteralescapedtext/noHTML; freshmarkernewportKEEP1/nooldDBorlisteneradoption. Exactfullsourceentrymanifest/headbaseandendmanifest, actualbrowsercurrentcandidate/evidenceintegratedequivalence aftermerge separately. ExistingfullOPSbackoff/race/revisionsalreadypassedoncurrentc825; don'trepeatunrelatedninewaitforks. MayreuseclosedOPSscratchharnessasREADONLYrecipebutexecuteonlyfreshownsource/runtime/newcluster. Allscratchin/tmpavailable4GB notfullworkspace; noapi/app/source/state/remote/merge/children/grants/provider/keys/realdata-money/prod/sweep/purchasechanges. Authoractualred11contracts1i18n6web+Unicode4contract1form thengreen230/33/201/118/101/alltypes/webpack18; Turbopackreadonlydependencyoutside-rootlocalharnesslimitation notproductionpass, currenthostednormalbuildrequired. Actual-diffRule6assessment ofcontract/publicmessage existingrequirement notnewdataaccess, keepauditsprivate/historicalgeneric. Reportstagehandoffs/limits/qualifiedACCEPT/HOLD/fullcasephysicalnotpassed thenexplicitclean surrender. Fourunknown+parent+API2+thisreview7; reviewcannoteditmobile—CL1sourcefollowsacceptedcontract. No activescopeextension; allthree reviewstagesexplicitlyreservedbeforelaunch. Actualonefreshinvocationreturned /root/lina_cto19_reason_webqa; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO."
     }
   ],
   "releases": [
@@ -8731,6 +8712,29 @@
       "releasedAt": "2026-12-03T14:35:48.469Z",
       "releaseReason": "Independent second API candidate HOLD for distinct declared character-count boundary; explicit clean surrender",
       "releaseEvidence": "Actual /root/nabil_cto19_reason105_v2 exactda054/basec825/tree3aa HOLD, malformedlonesnowfixed/realauthorPGred500then422green37selected112filtered/typepass verified. Distinctdeclared500UTF16unitlimitmismatch actualFastify+lockedZod4.6.7readonlysentinelpool accepts251emoji502units/500emoji1000; JSstringmaxlengthform500units/docswirepromise differ. NotactualPGattemptforlengthedge; no runtimeDBstarted/adopted. Both fullrealPG16.4CI47126667387/job144324838826 and47126681763/job144324894125 checkoutda054/c18311ordered[c825,da054] same3aatree PASS API472checkout141ops8/mobile118/web198/contracts213/domain101/i18n32/bootstrap15/dispatch40/kernel6/foundation15/types/build/audit/overlap1+1/helpers57zero skip/strict6/actualA0114. Fourauthorizedblobs537result/533unchangedPDFs/currentepoch2confirmed,noRule6newgrantmoneydestructionprod. Requestcompleteboundedsharedfieldcontractreassessment beforeanyfurthercorrection; no source/remote/statewrites/nested, engineeringended."
+    },
+    {
+      "id": "lina-w8reason-qa-a6c7eb48",
+      "ownerToken": "lina-w8reason-qa-a6c7eb48",
+      "ticketId": "QA-W8-CUSTOMER-REASON",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent source preflight then exact current PR/CI and actual owned browser public-reason/privacy retest",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto19_reason_webqa",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T14:20:07.133Z",
+      "evidence": "TypedclosedCX4epoch2sourceac35dcdb83dc7ffe6aa3d8acaa8883a30a9b970b/parent06e7314 exactc825treee811/source7d0385c6. Stage1readonlysourcepreflight15exactauthorizedpostimages now, NOactualPRacceptancebeforepublication+currentbasepair. API105ac07DRAFHOLD6171491295malformedUTF16500; freshAPIepoch2runningnarrowwellformedvalidation, mustaccepted/integratedbeforeCX4publication. Stage2freshactualpublishedhead/currentmain APIintegratedpair, fullhostedPG16retainedCI/standardbuild+230contracts33i18n201web118mobile101domain/types tests andall57strict6actual14. Stage3actualownedfreshPG16/ChromiumcanonicalL6seed/clock/worker/form/publicmessagevsdistinctinternalaudit/Bonlyownerhistorydetail/foreign404/readnoPOST/A2120unchanged/legacygeneric/ENARliteralescapedtext/noHTML; freshmarkernewportKEEP1/nooldDBorlisteneradoption. Exactfullsourceentrymanifest/headbaseandendmanifest, actualbrowsercurrentcandidate/evidenceintegratedequivalence aftermerge separately. ExistingfullOPSbackoff/race/revisionsalreadypassedoncurrentc825; don'trepeatunrelatedninewaitforks. MayreuseclosedOPSscratchharnessasREADONLYrecipebutexecuteonlyfreshownsource/runtime/newcluster. Allscratchin/tmpavailable4GB notfullworkspace; noapi/app/source/state/remote/merge/children/grants/provider/keys/realdata-money/prod/sweep/purchasechanges. Authoractualred11contracts1i18n6web+Unicode4contract1form thengreen230/33/201/118/101/alltypes/webpack18; Turbopackreadonlydependencyoutside-rootlocalharnesslimitation notproductionpass, currenthostednormalbuildrequired. Actual-diffRule6assessment ofcontract/publicmessage existingrequirement notnewdataaccess, keepauditsprivate/historicalgeneric. Reportstagehandoffs/limits/qualifiedACCEPT/HOLD/fullcasephysicalnotpassed thenexplicitclean surrender. Fourunknown+parent+API2+thisreview7; reviewcannoteditmobile—CL1sourcefollowsacceptedcontract. No activescopeextension; allthree reviewstagesexplicitlyreservedbeforelaunch. Actualonefreshinvocationreturned /root/lina_cto19_reason_webqa; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T14:40:25.379Z",
+      "releaseReason": "Source preflight and complete field-contract reassessment HOLD; explicit clean surrender before fresh source approach",
+      "releaseEvidence": "Actual /root/lina_cto19_reason_webqa revalidatedfc8ab2fe at6. Typedsourceac35epoch2/15authorizedblobs538result/all536base/modes verified. No actualwebPRpublished/pairavailable/applicationPG/runtime/acceptance. Frozenparentdesignf3885f3fe4ef028e21be02914db8e3b748185e8e HOLD fornativeinputmaxLength500 silentlytruncating501ASCII/251emojito500 andraw502/trim500dropsmeaningfulZ->499, evenuncappedinputchangesinteriorLFtospace. ActualstandaloneChromium158probe/noDB/network/sourcechanges; browserclosed. Acceptsremainingfinitecontractboundaries; recommendscontrolledtextareaWITHOUTnativecap+explicittrimmedJS.length500/noNUL/lonesvalidation/accessiblyvisibleerror+noPOSTinvalid, paddedfulltails/multilinewireproof. API105HOLD6171855915 currentda054CIgreen butdeclaredunitmismatch, no dependencyintegration. Scratchharnessstaged/tmp/lina-cto19-customer-reason-qa.E8ID4mSq retained; allengineeringended/no actionsunderoldtoken. Futureactualpair/browserQAneedsfreshadmission."
     }
   ],
   "ticketOwners": {
