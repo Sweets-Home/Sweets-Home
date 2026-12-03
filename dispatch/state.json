@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T15:02:51.754Z",
+  "updatedAt": "2026-12-03T15:03:04.189Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,42 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "rami-w8-reason-v3-a6c7eb48",
-      "ownerToken": "rami-w8-reason-v3-a6c7eb48",
-      "ticketId": "W8-CUSTOMER-REASON",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W8-customer-rejection-reason",
-      "employeeId": "web",
-      "task": "Reassessed public textarea and explicit UTF16 schema/form boundary after independent design acceptance",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_cto19_reason_web_v3",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/schemas.ts",
-        "packages/contracts/src/client.ts",
-        "packages/contracts/src/present.ts",
-        "packages/contracts/test/client.test.ts",
-        "packages/contracts/test/present.test.ts",
-        "packages/contracts/test/ops-money-trail.test.ts",
-        "packages/contracts/CHANGELOG.md",
-        "packages/i18n/src/en.ts",
-        "packages/i18n/src/ar.ts",
-        "packages/i18n/test/",
-        "apps/web/src/components/OpsConsole.tsx",
-        "apps/web/src/components/purchase.tsx",
-        "apps/web/src/components/customer-rejection-reason.test.tsx",
-        "docs/delivery/handoffs/W8-CUSTOMER-REASON.md",
-        "apps/web/src/components/OpsConsole.test.tsx"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:52:16.916Z",
-      "evidence": "Fresh3ONLYaftertypedclosedac35epoch2/noeditsepoch1allhistoriespreserved andSTOP/checkpoint+independentLinaDESIGNACCEPT0b3f61c1/proposal6171956079. Sameexact15allowedpostimagepaths (and originalreservedi18ntestsdir) only. Importreleased15fromac35/tree7d038 intoFRESH/tmpworktree/mainc825e811; canonicalbranchstillc825 unrevoked. CompletepublicboundaryexplicittrimthenJS.length1..500+NUL/lones insharedschema/client; API3sameagreedwire. PUBLICcontrolledTEXTAREA no nativehardmaxLength/slicing/replacement, entireedit+LFpreserved/accessiblylocalizedvisibleinvalidfeedback/disableReject/noidempotencykeynetworkinvalid. Internalreasonfieldunchanged/privateaudit; no historicalfallback/legacygeneric/Bonlyescapedbdi/makeridentification; bothvalidatedstrings+keyfrozenunknownretry/currentactorrolemarketbarriers. TestFIRST500ASCII/501/250pairs500/251pairs502/250pairs+ASCII501/249pairs+2ASCII500/500pairs1000/trim500meaningfultail/Arabicmultiline/nativeLF+directclientCRLF exact/invalidlonesNULnonstrings, formfullvalueerror+norequest/key includingrequestSubmit. Keepall683priorunit/domain/native pass andprivacy/replay/422/stalerole/ENdraftAR tests; standardhostedbuild/fullnewPG16CI+freshindependentactualPRpair+ownedapplicationChromium mandatory. PublicationAFTERAPI3acceptedmergeoverlatestmain; no synthetic designprobe misclaimedappacceptance. NoAPI/mobile/root/helper/otherfiles/fixtures/deps/config/grants/claim/card/economic/provider/prod/sweep/purchases/nested/remote sourcepub. TypedsourceSHA,parent,modes15postimages/tests/handoff+cleansurrenderbeforepub. Actualunrevokedcanonicalrefpositivelyrechecked(mainc825/API105da054), marklaunchingbeforeonefreshinvocation; lower7fourunknown+parent+twofreshsources. Actualonefreshinvocationreturned /root/rami_cto19_reason_web_v3; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGOafterdesign6172115570."
     }
   ],
   "releases": [
@@ -8823,6 +8787,52 @@
       "releasedAt": "2026-12-03T15:02:51.754Z",
       "releaseReason": "Automated safety-stopped API task positively checkpointed and cleanly surrendered; no submission/publication authority",
       "releaseEvidence": "Actual /root/maya_cto19_reason_api_v3 status/cleanupONLYfollowupafterautomatedpossible-cybersecurity-riskblock, NOflaggedengineeringretry. Explicitclean surrenderpartialNOTsubmission. HEAD6ab0fc80parent8244/tree3aaunchanged; onlydirtyoperations.test.ts partialblob209b97716595f76415f377333aa0c2506971d1b3/SHA75d17cb788e476dcdf3f3ff818cbe685adf09ad8595f80e371666a8051a1ae84, node_modulesexistingreadonlysymlink. ExactonepriornewownedPG16.16testfirstREDoldroute:51pass/112filtered/3expectedHTTP200vs422at502/501/1000units withsyntheticcheckout/idempotency/auditeffects; redlogd6d702e911d8710295ca636fd70bc3f37d6c5719418acd23577c012d493c47cc. DBsah_test_72bfb52d3172markertrue retained/owncluster/tmp/maya-cto19-o4-reason-v3.anD9qbOD/pg16/data/system7715091787144544292 shutdown/pgctlno server/pidfileabsent/port44907nolisteners/testsessionexited. Parentreadonlygit/hash/log/statusreread confirms. Noimplementation/green/type/hosted/handoff/newcommit/remote/statechange afterblock. DoNOTpublishpartialunderclosedtoken, preserveexacttestforreviewedexplicitimportunderfreshmateriallyNARROWERsource-onlyscope withNOlocalruntime/DB/network/scenario-generation; finalexistingPG16CI+independentreview stillrequired. Fouroriginalunknownholdsuntouched; blockedtasknotquotaornewspendapproval."
+    },
+    {
+      "id": "rami-w8-reason-v3-a6c7eb48",
+      "ownerToken": "rami-w8-reason-v3-a6c7eb48",
+      "ticketId": "W8-CUSTOMER-REASON",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-customer-rejection-reason",
+      "employeeId": "web",
+      "task": "Reassessed public textarea and explicit UTF16 schema/form boundary after independent design acceptance",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_cto19_reason_web_v3",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/schemas.ts",
+        "packages/contracts/src/client.ts",
+        "packages/contracts/src/present.ts",
+        "packages/contracts/test/client.test.ts",
+        "packages/contracts/test/present.test.ts",
+        "packages/contracts/test/ops-money-trail.test.ts",
+        "packages/contracts/CHANGELOG.md",
+        "packages/i18n/src/en.ts",
+        "packages/i18n/src/ar.ts",
+        "packages/i18n/test/",
+        "apps/web/src/components/OpsConsole.tsx",
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/components/customer-rejection-reason.test.tsx",
+        "docs/delivery/handoffs/W8-CUSTOMER-REASON.md",
+        "apps/web/src/components/OpsConsole.test.tsx"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T14:52:16.916Z",
+      "evidence": "Fresh3ONLYaftertypedclosedac35epoch2/noeditsepoch1allhistoriespreserved andSTOP/checkpoint+independentLinaDESIGNACCEPT0b3f61c1/proposal6171956079. Sameexact15allowedpostimagepaths (and originalreservedi18ntestsdir) only. Importreleased15fromac35/tree7d038 intoFRESH/tmpworktree/mainc825e811; canonicalbranchstillc825 unrevoked. CompletepublicboundaryexplicittrimthenJS.length1..500+NUL/lones insharedschema/client; API3sameagreedwire. PUBLICcontrolledTEXTAREA no nativehardmaxLength/slicing/replacement, entireedit+LFpreserved/accessiblylocalizedvisibleinvalidfeedback/disableReject/noidempotencykeynetworkinvalid. Internalreasonfieldunchanged/privateaudit; no historicalfallback/legacygeneric/Bonlyescapedbdi/makeridentification; bothvalidatedstrings+keyfrozenunknownretry/currentactorrolemarketbarriers. TestFIRST500ASCII/501/250pairs500/251pairs502/250pairs+ASCII501/249pairs+2ASCII500/500pairs1000/trim500meaningfultail/Arabicmultiline/nativeLF+directclientCRLF exact/invalidlonesNULnonstrings, formfullvalueerror+norequest/key includingrequestSubmit. Keepall683priorunit/domain/native pass andprivacy/replay/422/stalerole/ENdraftAR tests; standardhostedbuild/fullnewPG16CI+freshindependentactualPRpair+ownedapplicationChromium mandatory. PublicationAFTERAPI3acceptedmergeoverlatestmain; no synthetic designprobe misclaimedappacceptance. NoAPI/mobile/root/helper/otherfiles/fixtures/deps/config/grants/claim/card/economic/provider/prod/sweep/purchases/nested/remote sourcepub. TypedsourceSHA,parent,modes15postimages/tests/handoff+cleansurrenderbeforepub. Actualunrevokedcanonicalrefpositivelyrechecked(mainc825/API105da054), marklaunchingbeforeonefreshinvocation; lower7fourunknown+parent+twofreshsources. Actualonefreshinvocationreturned /root/rami_cto19_reason_web_v3; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGOafterdesign6172115570.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T15:03:04.189Z",
+      "releaseReason": "Reassessed CX4 textarea/public boundary source typed submitted and cleanly surrendered before publication",
+      "releaseEvidence": "Actual /root/rami_cto19_reason_web_v3 source9869f4579efe8f370b7a8765da316b999a3895ad(parent06e73147704cc45d9365a91cd1bcf7e3b1d56c8d exactc825treee811)/tree6f8f32cf7a9138f253a3594c5bc110d291f9219b; exactly15authorized100644postimages, priorac35fifteenimportedfirst. Correctchangelog16b27aa8c8c87d11c97732305b6ffa51ba3bf190 perondiskmanifest (authortranscriptioncorrected). ActualtestfirstRED6contracts93pass/4web42pass/1i18n32pass; final714tests257contracts33i18n205web118mobile101domain/alltypes/finalwebpack18pages/cleanmodepathdiffchecks. Publicuncappedtextarea wholeedit+LF/accessiblelocalizederror/nokeyorcallinvalidinclrequestSubmit; explicittrimmedJSunits/loneNUL guard/directclientCRLFexact/validpairedArabic/bothstringkeyretry/rolemarket/privacyBonly/legacychargesconsentunchanged. Local/tmp/rami-cto19-customer-reason-v3; logsmanifest/tmp/rami-cto19-reason-v3-evidence.eXj5rp retained. NoAPI/DB/provider/remote/nested/outsideedits. API3wasautomatedsafetystoppedafterRED/noimplementation; acceptedcompanionAPIcorrectionstilldependencybeforepublication, literalepochnumberinhandoffhistoricalnotfutureacceptance. Standardhostedbuild/fullnewPG16CI/independentactualpair+ownedappbrowser remain; no fullA01/device/bilingualpass. Explicitengineeringended.",
+      "submission": {
+        "sessionId": "/root/rami_cto19_reason_web_v3",
+        "sourceCommit": "9869f4579efe8f370b7a8765da316b999a3895ad",
+        "observedAt": "2026-12-03T15:00:59Z",
+        "branch": "cx4/W8-customer-rejection-reason"
+      }
     }
   ],
   "ticketOwners": {
@@ -9384,7 +9394,7 @@
       "ownerToken": "rami-w8-reason-v3-a6c7eb48",
       "branch": "cx4/W8-customer-rejection-reason",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
