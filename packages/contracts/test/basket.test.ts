@@ -36,6 +36,44 @@ describe('basket', () => {
       .toMatchObject({ listingId: 'brownies', versionId: 'new', unitPriceMinor: 2500, title: 'New tray', quantity: 2 });
   });
 
+  it('keeps the pickup locality first seen for a line when more units are added', () => {
+    const first = listing('brownies', 'A', 2000);
+    first.maker.locality = 'Perry Hall, MD';
+    const moved = { ...first, versionId: 'v2', priceMinor: 2200, maker: { ...first.maker, locality: 'Nottingham, MD' } };
+    const basket = addToBasket([], first);
+    expect(addToBasket(basket, moved)).toEqual([{
+      ...basket[0], pickupLocality: 'Perry Hall, MD', versionId: 'v2', unitPriceMinor: 2200, quantity: 2,
+    }]);
+    expect(addToBasket(removeFromBasket(basket, first.listingId), moved)[0].pickupLocality).toBe('Nottingham, MD');
+    const { pickupLocality, ...legacyLine } = basket[0];
+    expect(pickupLocality).toBe('Perry Hall, MD');
+    expect(addToBasket([legacyLine], moved)[0]).not.toHaveProperty('pickupLocality');
+  });
+
+  it('deduplicates matching server pickup comparisons and shows each other known locality once per maker', () => {
+    const places = ['Perry Hall, MD', 'Essex, MD', 'Perry Hall, MD', 'Nottingham, MD', '', 'Baltimore, MD'];
+    const basket = places.reduce<ReturnType<typeof addToBasket>>((basket, place, index) => {
+      const item = listing(`tray-${index}`, 'A', 2000);
+      item.maker.locality = place;
+      return addToBasket(basket, item);
+    }, []);
+    const pickup = { method: 'pickup', locality: 'Nottingham, MD' };
+    const changedFrom = (locality: string) => ({
+      kind: 'pickup' as const, before: { method: 'pickup', locality }, after: pickup,
+    });
+    const otherChange = { kind: 'price' as const, listingId: 'tray-3', title: 'Tray', beforeMinor: 2000, afterMinor: 2100 };
+    const serverChanges = [changedFrom('Perry Hall, MD'), otherChange];
+    const quote = { makerId: 'A', pickup, totalMinor: 12720, changes: serverChanges };
+    const serverQuote = structuredClone(quote);
+    const expected = [{
+      makerId: 'A', wasMinor: 12720, nowMinor: 12720,
+      changes: [...serverChanges, changedFrom('Baltimore, MD'), changedFrom('Essex, MD')],
+    }];
+    expect(priceDifferences(groupByMaker(basket), [quote])).toEqual(expected);
+    expect(priceDifferences(groupByMaker([...basket].reverse()), [quote])).toEqual(expected);
+    expect(quote).toEqual(serverQuote);
+  });
+
   it('says each change with its values (R2)', () => {
     const t = (key: string, v: Record<string, string | number> = {}) => `${key} ${Object.entries(v).map(([k, x]) => `${k}=${x}`).join(' ')}`.trim();
     const money = (m: number) => `$${(m / 100).toFixed(2)}`;

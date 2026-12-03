@@ -22,6 +22,9 @@ export interface MakerGroup {
 export function addToBasket(basket: readonly BasketLine[], listing: PublicListing, quantity = 1): Basket {
   if (!Number.isSafeInteger(quantity) || quantity < 1) throw new RangeError('basket_quantity_invalid');
   const existing = basket.find((line) => line.listingId === listing.listingId);
+  const listedPickup = listing.methods.includes('pickup') ? listing.maker.locality : undefined;
+  // Increasing a quantity carries forward the existing line's pickup expectation, including a missing legacy value.
+  const pickupLocality = existing?.makerId === listing.maker.id ? existing.pickupLocality : listedPickup;
   const updated: BasketLine = {
     listingId: listing.listingId,
     versionId: listing.versionId,
@@ -31,6 +34,7 @@ export function addToBasket(basket: readonly BasketLine[], listing: PublicListin
     unitPriceMinor: listing.priceMinor,
     currency: listing.currency,
     quantity: Math.min(MAX_QUANTITY, quantity + (existing?.quantity ?? 0)),
+    ...(pickupLocality?.trim() ? { pickupLocality } : {}),
   };
   return existing ? basket.map((line) => line === existing ? updated : line) : [...basket, updated];
 }
@@ -89,16 +93,38 @@ export function offersToCheckout(
 
 export interface PriceDifference { makerId: string; wasMinor: number; nowMinor: number; changes: TermChange[] }
 
+function pickupDifferences(
+  lines: readonly BasketLine[], pickup: Offer['pickup'], serverChanges: readonly TermChange[],
+): TermChange[] {
+  if (pickup.method !== 'pickup') return [];
+  const previous = new Set<string>();
+  for (const { pickupLocality } of lines) {
+    if (pickupLocality && pickupLocality !== pickup.locality) previous.add(pickupLocality);
+  }
+  for (const change of serverChanges) {
+    if (change.kind === 'pickup' && change.before.method === pickup.method
+      && change.after.method === pickup.method && change.after.locality === pickup.locality) {
+      previous.delete(change.before.locality);
+    }
+  }
+  return [...previous].sort().map((locality) => ({
+    kind: 'pickup', before: { method: pickup.method, locality }, after: pickup,
+  }));
+}
+
 /**
- * Makers whose server terms differ from what the basket showed: a different total, or changes the server reports with
- * their values (price, allergens, pickup, item details), even at the same total. The buyer accepts those before
- * anything is sent (A07, R2).
+ * Makers whose server terms differ from the basket: a different total, server-reported changes, or a different
+ * pickup locality from the public listing the buyer added. The buyer reviews those values even at the same total.
  */
-export function priceDifferences(groups: readonly MakerGroup[], offers: readonly (Pick<Offer, 'makerId' | 'totalMinor'> & { changes?: TermChange[] })[]): PriceDifference[] {
+export function priceDifferences(
+  groups: readonly MakerGroup[],
+  offers: readonly (Pick<Offer, 'makerId' | 'totalMinor'> & Partial<Pick<Offer, 'changes' | 'pickup'>>)[],
+): PriceDifference[] {
   return offers.flatMap((o) => {
     const g = groups.find((x) => x.makerId === o.makerId);
     if (!g) return [];
-    const changes = o.changes ?? [];
+    const serverChanges = o.changes ?? [];
+    const changes = o.pickup ? [...serverChanges, ...pickupDifferences(g.lines, o.pickup, serverChanges)] : serverChanges;
     return g.totalMinor !== o.totalMinor || changes.length ? [{ makerId: o.makerId, wasMinor: g.totalMinor, nowMinor: o.totalMinor, changes }] : [];
   });
 }

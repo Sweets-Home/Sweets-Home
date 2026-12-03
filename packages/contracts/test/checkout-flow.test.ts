@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  ApiError, applyCheckoutResult, createCheckoutFlow, fixtureIntent, fixtureMixed, fixtureMixedPreview, fixtureNeedsAttention,
+  addToBasket, ApiError, applyCheckoutResult, createCheckoutFlow, fixtureIntent, fixtureMixed, fixtureMixedPreview, fixtureNeedsAttention,
   fixturePreview, fixturePurchaseInProgress, fixtureRecoveredOffer, getOrCreateCart, memoryCheckoutStore, presentCheckoutHistory,
-  presentCheckoutResult, purchaseIntentId, replaceCartLines, submitCheckoutOnce,
-  type ApiClient, type CheckoutRequest, type CheckoutResult, type Preview,
+  offersToCheckout, presentCheckoutResult, purchaseIntentId, replaceCartLines, submitCheckoutOnce,
+  type ApiClient, type CheckoutRequest, type CheckoutResult, type Preview, type PublicListing,
 } from '../src';
 
 const buyer = 'buyer-w3';
@@ -41,6 +41,59 @@ function promptOf<T extends { step: string }, Step extends T['step']>(value: T, 
 }
 
 describe('checkout consent', () => {
+  it('compares the saved pickup locality on the first review before requesting either maker', async () => {
+    const { cart, store, flow, client } = await world(true);
+    const original = fixtureMixedPreview();
+    const basket = original.offers.reduce<ReturnType<typeof addToBasket>>((basket, offer) => {
+      const [item] = offer.lines;
+      const listing: PublicListing = {
+        listingId: item.listingId, versionId: item.listingVersionId, title: item.title,
+        priceMinor: item.unitPriceMinor, currency: offer.currency, description: '', portion: '', ingredients: [],
+        allergensDeclared: item.allergensDeclared, crossContact: item.crossContact, storage: '',
+        methods: ['pickup'], orderTypes: ['ready'], available: item.available,
+        maker: { id: offer.makerId, publicName: offer.makerId, locality: offer.pickup.locality },
+      };
+      return addToBasket(basket, listing);
+    }, []);
+    const saved = await replaceCartLines(store, buyer, cart, basket);
+    const [makerA, makerB] = original.offers;
+    const moved = { ...makerA, digest: 'c'.repeat(64), pickup: { method: 'pickup', locality: 'Nottingham, MD' } };
+    const quote = { ...original, offers: [moved, makerB] };
+    client.preview.mockResolvedValue(quote);
+    const cartAfterMove = await getOrCreateCart(store, buyer, market);
+    flow.setSelection(cartAfterMove, card);
+
+    expect(flow.currentPrompt()).toBeNull();
+    const firstReview = promptOf(await flow.prepareCheckout(), 'review');
+    const differences = [{
+      makerId: 'a', wasMinor: 2120, nowMinor: 2120,
+      changes: [{ kind: 'pickup', before: makerA.pickup, after: moved.pickup }],
+    }];
+    expect(firstReview.differences).toEqual(differences);
+    expect(firstReview.offers).toEqual([moved, makerB]);
+    expect(firstReview.binding).toMatchObject({ cartVersion: saved.version, paymentMethodRef: card, offerDigests: [moved.digest, makerB.digest] });
+    expect(client.preview).toHaveBeenCalledExactlyOnceWith({
+      marketId: market,
+      sellers: original.offers.map((offer) => ({
+        makerId: offer.makerId, lines: offer.lines.map(({ listingVersionId, quantity }) => ({ listingVersionId, quantity })),
+      })),
+    });
+
+    const newCard = 'pm_different';
+    flow.setSelection(cartAfterMove, newCard);
+    expect(await flow.placeRequest(firstReview)).toEqual({ step: 'stale' });
+    const fresh = promptOf(await flow.prepareCheckout(), 'review');
+    expect(fresh.differences).toEqual(differences);
+    expect(await getOrCreateCart(store, buyer, market)).toEqual(saved);
+    expect(await store.transaction(buyer, (tx) => tx.getPending())).toBeNull();
+    expect(client.checkout).not.toHaveBeenCalled();
+    expect(await flow.placeRequest(fresh)).toMatchObject({ step: 'result' });
+    const id = purchaseIntentId(buyer, saved);
+    const wire = offersToCheckout(quote.offers, market, id, newCard);
+    expect(wire.basketDigest).toBe(offersToCheckout(original.offers, market, id, newCard).basketDigest);
+    expect(client.checkout.mock.calls.map(([body]) => body)).toEqual([wire]);
+  });
+
   it('requires review even without a price difference and shows the current pickup/card before allowing the exact offers', async () => {
     const { cart, flow, client } = await world();
     const quote = fixturePreview();
@@ -51,6 +104,7 @@ describe('checkout consent', () => {
       binding: { cartVersion: cart.version, paymentMethodRef: card, offerDigests: [quote.offers[0].digest] },
       offers: [{ pickup: { locality: 'Nottingham, MD' }, lines: [{ allergensDeclared: ['wheat', 'milk', 'egg'], crossContact: ['sesame'] }] }],
     });
+    expect(review.differences).toEqual([]);
     expect(client.checkout).not.toHaveBeenCalled();
     quote.offers[0].digest = 'later-mutation';
     expect(await flow.placeRequest(review)).toMatchObject({ step: 'result', disposition: 'own' });
@@ -301,6 +355,35 @@ describe('checkout consent', () => {
     expect(updated.binding.offerDigests).toEqual([fresh.digest]);
     expect(updated.revises).toMatchObject({ clientIntentId: rejected.result.clientIntentId, makerId: 'b' });
     expect(client.checkout).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the original receipt’s pickup difference and card when reviewing a revision', async () => {
+    const { cart, store, flow, client } = await world(true);
+    const edited = await replaceCartLines(store, buyer, cart, [
+      { ...lines[0], pickupLocality: 'Perry Hall, MD' }, lines[1],
+    ]);
+    const offer = fixturePreview().offers[0];
+    offer.pickup.locality = 'Nottingham, MD';
+    const changes = [{
+      kind: 'pickup' as const, before: { method: 'pickup', locality: 'Essex, MD' }, after: offer.pickup,
+    }];
+    const parent = fixtureIntent({
+      orders: [], rejected: [{ makerId: 'a', code: 'offer_changed', offer, changes }], paymentMethodRef: card,
+    });
+
+    flow.setSelection(edited, 'pm_different');
+    expect(await flow.prepareRevision(parent, 'a')).toEqual({ step: 'unavailable', code: 'checkout_revision_card_changed' });
+    flow.setSelection(edited, card);
+    const revision = promptOf(await flow.prepareRevision(parent, 'a'), 'review');
+    expect(revision.differences).toEqual([{ makerId: 'a', wasMinor: 2120, nowMinor: 2120, changes }]);
+    expect(revision.offers).toEqual([offer]);
+    expect(client.preview).not.toHaveBeenCalled();
+    expect(client.checkout).not.toHaveBeenCalled();
+    await flow.placeRequest(revision);
+    expect(client.checkout.mock.calls[0][0]).toMatchObject({
+      paymentMethodRef: card, offers: [{ offerId: offer.offerId, digest: offer.digest }],
+      revises: { clientIntentId: parent.clientIntentId, makerId: 'a', offerDigest: offer.digest },
+    });
   });
 
   it('recognizes and clears the current acknowledged checkout version', async () => {

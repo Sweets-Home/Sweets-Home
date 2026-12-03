@@ -59,7 +59,8 @@ const purchaseDraft = z.strictObject({
 const cartLine = z.strictObject({
   listingId: identifier, versionId: identifier, makerId: identifier, makerName: z.string(),
   title: z.string(), unitPriceMinor: z.number().int().nonnegative(), currency: identifier, quantity: counter,
-});
+  pickupLocality: z.string().refine((locality) => locality.trim().length > 0).optional(),
+}).refine((line) => !Object.hasOwn(line, 'pickupLocality') || line.pickupLocality !== undefined);
 const cartSchema = purchaseDraft.extend({
   lines: z.array(cartLine),
   repeatOf: z.uuid().optional(),
