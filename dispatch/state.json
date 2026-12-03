@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T16:01:40Z",
+  "updatedAt": "2026-12-03T16:02:23Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,28 +177,6 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "atlas-ci-gate-20261203-dab6949811d2",
-      "ownerToken": "atlas-ci-gate-20261203-dab6949811d2",
-      "ticketId": "CTO-CI-GATE",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/atlas-ci-gate-20261203-dab6949811d2",
-      "employeeId": "lead",
-      "task": "Checkpoint verified included Actions startup blocker and pause blocked automatic continuation; no engineering dispatch or integration",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "automation-hourly:2026-12-03T10:59:04-05:00:/workspace/scratch/dab6949811d2:/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/handoffs/CTO-CI-GATE-20261203.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T16:00:24Z",
-      "evidence": "New distinct hourly execution after live CTO19 explicit surrendered release at 0f5859e453ad8fff6acf5ba097da951ba7aa26c9. Current source mainc825, PR105 draft41e8/current two startup failures unchanged; all children closed and four unknown holds retained. Sole bounded administrative checkpoint/pause/own surrender; no source work, CI rerun, purchases, billing change, provider/device acceptance or old token adoption. Actual execution /workspace/scratch/dab6949811d2 /root identified with this run timestamp; requested settings inherited, runtime confirmation unavailable. Positively observed this already executing native run; no child launch invocation. Coordination branch created from exact main after reservation."
     }
   ],
   "releases": [
@@ -8998,6 +8976,32 @@
       "releasedAt": "2026-12-03T15:54:18.513Z",
       "releaseReason": "Explicit clean coordinator surrender after all useful current source reviews ended and mandatory hosted CI startup billing/manual blocker checkpointed",
       "releaseEvidence": "I, continuous CTO19 actual automation-event:a6c7eb48-eef8-11f1-9c57-e36866ad9c8d/root, explicitly end ALL engineering/review/merge/dispatch/office/automation/email actions under atlas-cto19-batch94-95-a6c7eb48 now; no further such action without NEW normal admission. This is clean surrender, not timeout/takeover/execution-limit guess or finite-plancompletion. All children independentlyclosed including latestLina90a55c03/Nabilb5520f1d, allsourceauthorsclosed. FourunknownholdsFULLYcounted unchanged histories/REC1REC2 markers/quarantines. Actualmainc8258d71d7285f82236ae4a75ca9ff11019b711d/treee811555ecfc76874535408ecb1f5c90a12eb842c/536/PDFs/30of34source. API105DRAFThead41e8b3ad3b25319799a5c25c338453262be32084/basec825/tree0989123d533b9f18692525d95af3a638d8c66a0e: independentCOMMENT6173133975 noSOURCEblocker/3oldfindingsaddressed but mandatoryCIHOLD currentpush47139211425+PR47139226271 runner0/steps[]/3sec/noexecution/log404, actualsigned-inGitHubannotation accountpaymentsFAILED OR spendinglimitneedsincrease (alternativeunverified). NO rerun/billingchange/purchase/paidfallback/resetbalanceclaim. OwneronlySent1a23c98373ab8c4f dedup/verified exacthead/checks/manualexistingincludedActionseligibilitysteps, no keys/noemailapproval. DurablePR105COMMENT7383776475 links immutableunpublished3doccheckpointfd558037c6cb530f05d892c7c93ac5cde689e61a soleparentc825/tree95877223851d95b3961bb2fbafc1597533f1f2ef/ONLYboard8c94f69ba6e37a7a5d151e8a769291cbc1eb7489,mergequeue2ea2f3f10a9d135a2c8bf133cda8e521f0e808c1,handoffd8e08fe16914e8b7f7737edca67644186e60f157/533unaffected/PDFs positive. Localcleanbbf6818d65afd3ecdd6b396758d44f505a5f97fe parent0b3/tree db166a0f2331de9512a2427940d0b03d9163d460 pathcto19-coordination/source. NO ownbranchadvance/PR/CI/acceptance forcheckpoint; freshfutureauthority may retrieveONLY3postimages/reconcilemain/separateQA+requiredCI, neveroldtokenpub. CurrentCX4releasedsource9869f4579efe8f370b7a8765da316b999a3895ad/15postimages/714authorpasses/types/webpack+independentStage1 preserved; webbranchc825/noPR/runtime pendingAPIacceptedmerge→publishedactualclientpair/fullCI/ownedPGChromiumretake. NativeM3threepaths/qualifiedOPS4doc/finalCTO3doc queued afterdependencies. CurrentAPIepoch5source03670e31/typeonly/oldregression209b unchanged and allholds/history/safetystop+narrowersourcealternativepreserved. Existingmanualprovider/device/bilingual/founder/day30/fullA01A07A11 gates unchanged; realpayments/prod/automatic sweep/spendOFF. Savedpromptspositivelyupdatedonlyprompt/schedule+envpreserved; actualcurrentPR-event taskpaused atfullyblockedCIstartup, existinghourlybackupenabled opportunitynotguarantee. Office sameimmutableidentity completedacceptedseq4 at2026-12-03T15:53:22.105Z describes runcloseoutnotprojectcompletion/sharedrelease. This state mutation is LAST action; successor must read actualpositiveownrelease, currentmain/policies and all4unknownholds then normalnewdistinctsolecoordinatorreservation only wheneligibleincludedwork."
+    },
+    {
+      "id": "atlas-ci-gate-20261203-dab6949811d2",
+      "ownerToken": "atlas-ci-gate-20261203-dab6949811d2",
+      "ticketId": "CTO-CI-GATE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/atlas-ci-gate-20261203-dab6949811d2",
+      "employeeId": "lead",
+      "task": "Checkpoint verified included Actions startup blocker and pause blocked automatic continuation; no engineering dispatch or integration",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "automation-hourly:2026-12-03T10:59:04-05:00:/workspace/scratch/dab6949811d2:/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/CTO-CI-GATE-20261203.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T16:00:24Z",
+      "evidence": "New distinct hourly execution after live CTO19 explicit surrendered release at 0f5859e453ad8fff6acf5ba097da951ba7aa26c9. Current source mainc825, PR105 draft41e8/current two startup failures unchanged; all children closed and four unknown holds retained. Sole bounded administrative checkpoint/pause/own surrender; no source work, CI rerun, purchases, billing change, provider/device acceptance or old token adoption. Actual execution /workspace/scratch/dab6949811d2 /root identified with this run timestamp; requested settings inherited, runtime confirmation unavailable. Positively observed this already executing native run; no child launch invocation. Coordination branch created from exact main after reservation.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T16:02:23Z",
+      "releaseReason": "Clean own surrender after verified fully blocked included Actions gate; current automatic continuation paused without changing cadence",
+      "releaseEvidence": "I, new distinct automation-hourly execution 2026-12-03T10:59:04-05:00 at /workspace/scratch/dab6949811d2 /root, end my bounded coordinator actions now. CTO19 previous clean release positively observed in exact0f5859e453ad8fff6acf5ba097da951ba7aa26c9; no old token adoption. Mainc8258d71d7285f82236ae4a75ca9ff11019b711d remains unchanged. Live PR105 draft/open exact41e8b3ad3b25319799a5c25c338453262be32084/basec825, both current47139226271/47139211425 failed attempt1; no new successful execution, no rerun attempted. Prior qualified source-only COMMENT6173133975 is not overall acceptance; startup account payment OR spending eligibility UI gate is unresolved, no claim of which alternative. Existing owner Sent1a23c98373ab8c4f already requests manual included Actions eligibility inspection; no duplicate email/billing change/purchase/paid fallback. Durable previous queue COMMENT7383776475 and exact immutable3doc objectfd558037c6cb530f05d892c7c93ac5cde689e61a retained; API currentepoch5 source03670e31 and client3source9869f457 remain queued for fresh exact-pair QA/full requiredCI before merge; nativeM3/evidence/checkpoint follow dependencies. Current hourly Automation_ed73955450888191b7590a955ce7638f paused success and positive peek; existing DTSTART20261130T092847Z RRULE:FREQ=HOURLY preserved without prompt/schedule/environment edits. Event task already paused by CTO19, not changed. Full project unfinished30/34source and all manual provider/device/bilingual/founder gates retained; restore existing continuation after positive included CI eligibility and fresh admission, never guess quota reset or spend. Four unknown execution holds/history/REC1REC2 markers exactly preserved. No child launches/application changes/PR/CI/source publication/real data/money/provider/production/sweep. No further engineering after this own surrender without new normal admission."
     }
   ],
   "ticketOwners": {
