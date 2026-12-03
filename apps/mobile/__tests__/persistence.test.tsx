@@ -3,7 +3,7 @@ import {
   addToBasket, createApiClient, createCheckoutFlow, fixtureIntent, getOrCreateCart, replaceCartLines,
   type CheckoutRequest, type CheckoutOutcome,
 } from '@sah/contracts';
-import { screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useEffect } from 'react';
 import { BasketProvider, useBasket } from '../src/basket';
 import { createMobileCheckoutStore } from '../src/checkout-storage';
@@ -44,6 +44,43 @@ it('uses the native persisted store in the actual BasketProvider when no test st
   expect(await screen.findByText(cart.cartId)).toBeTruthy();
 });
 
+it('restores an edited quantity and explicit repeat link through a fresh native store', async () => {
+  const api = client();
+  const { listings: [listing] } = await api.discovery(PILOT_MARKET_ID);
+  const earlierId = '00000000-0000-8000-8000-0000000000e9';
+
+  function EditCart() {
+    const { add, cart, setQuantity, startNewRequest } = useBasket();
+    return (
+      <>
+        {cart && <LocalizedText accessibilityRole="button" onPress={() => void add(listing)}>Add item</LocalizedText>}
+        <LocalizedText accessibilityRole="button" onPress={() => void setQuantity(listing.listingId, 2)}>
+          {`Quantity ${cart?.lines[0]?.quantity ?? 0}`}
+        </LocalizedText>
+        <LocalizedText accessibilityRole="button" onPress={() => void startNewRequest(earlierId)}>
+          {cart?.repeatOf ?? 'Send a new request'}
+        </LocalizedText>
+      </>
+    );
+  }
+
+  const first = await renderWithProviders(<BasketProvider><EditCart /></BasketProvider>, {
+    client: api, session: { personId: buyer, token, displayName: 'Synthetic buyer' }, market: MARKET,
+  });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Add item' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Quantity 1' }));
+  await screen.findByRole('button', { name: 'Quantity 2' });
+  await fireEvent.press(screen.getByRole('button', { name: 'Send a new request' }));
+  await screen.findByRole('button', { name: earlierId });
+  await first.unmount();
+
+  const restored = await getOrCreateCart(createMobileCheckoutStore('fixture'), buyer, PILOT_MARKET_ID);
+  expect(restored).toMatchObject({
+    lines: [{ listingId: listing.listingId, quantity: 2 }],
+    repeatOf: earlierId,
+  });
+});
+
 it('keeps recovered-receipt effects stable while native cart hydration updates the provider', async () => {
   let effects = 0;
   const receipt = fixtureIntent({ marketId: PILOT_MARKET_ID });
@@ -65,12 +102,17 @@ it('keeps recovered-receipt effects stable while native cart hydration updates t
 it('recovers a committed lost reply after restart using the original intent, without a second checkout POST', async () => {
   let post: { body: CheckoutRequest; key: string } | undefined;
   let checkoutPosts = 0;
+  const checkoutLookups: string[] = [];
   const lostReply: typeof fetch = async (input, init) => {
+    const path = new URL(String(input)).pathname;
     const response = await fixtureFetch(input, init);
-    if (new URL(String(input)).pathname === '/v1/checkouts' && init?.method === 'POST') {
+    if (path === '/v1/checkouts' && init?.method === 'POST') {
       checkoutPosts++;
       post = { body: JSON.parse(String(init.body)), key: new Headers(init.headers).get('idempotency-key')! };
       throw new TypeError('Synthetic lost checkout reply');
+    }
+    if (post && path === `/v1/checkout-intents/${post.body.clientIntentId}` && init?.method === 'GET') {
+      checkoutLookups.push(path);
     }
     return response;
   };
@@ -82,6 +124,7 @@ it('recovers a committed lost reply after restart using the original intent, wit
   if (review.step !== 'review') throw new Error(`Expected review, received ${review.step}`);
   await expect(firstFlow.placeRequest(review)).rejects.toMatchObject({ code: 'network_error' });
   expect(checkoutPosts).toBe(1);
+  expect(checkoutLookups).toEqual([]);
 
   // New store and controller have none of the original in-memory checkout state.
   const restarted = createMobileCheckoutStore('fixture');
@@ -97,6 +140,7 @@ it('recovers a committed lost reply after restart using the original intent, wit
   expect(outcome.result.orders).toHaveLength(1);
   expect(outcome.result.paymentMethodRef).toBe('pm_fake_visa');
   expect(checkoutPosts).toBe(1);
+  expect(checkoutLookups).toEqual([`/v1/checkout-intents/${post!.body.clientIntentId}`]);
   expect((await client().listing(listing.listingId)).available).toBe(listing.available - 1);
   expect(await restarted.transaction(buyer, tx => tx.getPending())).toBeNull();
   const stored = await Promise.all((await AsyncStorage.getAllKeys()).map(key => AsyncStorage.getItem(key)));
