@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T02:02:28.408Z",
+  "updatedAt": "2026-12-03T02:06:05.852Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -213,33 +213,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T00:53:07.212Z",
       "evidence": "Trustedfounder explicitly approvesREC2; policy75merged272, winningfencedd07 independentlyPhase2Caccepted and both operationalroles positivelysurrendered beforethisnormaladmission. Distincttoken/branch/currentactualWorksession; neveradoptold/root label. All4unknownexecutionholds retained andpartnerQ3-A10unchanged; caplower7/includedonly. Currentbased272d01e43ed55ab6f1940d84e5f96b763e9e7e5. Scope documentation/coordinatoronly, notrootlock/applicationwriter; source74needsfreshownerandrecordeddelegation. Routine merges afterexacthead/currentmainQA/checks/ownership, humanfinite-scoperecordspreserved; no liveStripe/keys/production/sweep/purchases. Sameforeground modelsettingsinherited/runtimeunavailable. Normalobserved sameforeground launching bind with freshidentity; notan oldcoordinator continuation. Normalobserved sameforeground running bind with freshidentity; notan oldcoordinator continuation."
-    },
-    {
-      "id": "rami-webrecover-mx6wgkba",
-      "ownerToken": "rami-webrecover-mx6wgkba",
-      "ticketId": "W8-WEB-RECOVERY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W8-WEB-RECOVERY",
-      "employeeId": "web",
-      "task": "P1 existing Task7/R4 web rejected-claim escape and prompt-safe checkout navigation; retain one logical purchase in fixture browser proof",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/web_staff_live",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/purchase.tsx",
-        "apps/web/src/lib/cart.tsx",
-        "apps/web/src/components/claimed-repeat.test.tsx",
-        "apps/web/src/components/checkout-navigation.test.tsx",
-        "apps/web/test/journeys.browser.mjs",
-        "docs/delivery/handoffs/W8-WEB-RECOVERY.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T01:52:24.790Z",
-      "evidence": "ExistingfiniteTask7/R4A6, partnerF-Q3-03webparalleltoacceptedmobile77; W5authorpositivelysubmittedclosed, currentnextsourceindependentpaths/no currentwebwriter. RevokedlegacyW8C3 remainsfullycounted buthasno currenttaskauthority; neveradoptoldtoken. Realweb allrejectedclaimed/untrackedresult lacks explicitnewrequest despiteexisting startRepeatPurchase; preservebackendclaimpolicy andrequirefreshreview/Place,noautomaticPOST. Guardcurrentmatchingbasket/person/market/backend/receiptstatus/revision; durablegeneration/repeatOf,doubleclick/late-scope fences. ExistingonPlace awaitsrefreshbeforedisplaydespitecontrollerdurableresult; prove/removeonlyunneededpost-resultwaitwithoutbypassingpersistence/consent/errorguards. Legacybrowser225duplicateDOMhrefassertionisnotduplicatepurchase; retain2samekeybodyPOST201/200+oneactualorder/stock-1 anduniquecurrentorderhrefsemantic. No server/contracts/domain/i18n/deps/mobile/policyrewrite; exactwebfiles+handoffonly. Meaningfultest-first/allretainedweb/shared/types/build/browser/currentCI+separatequalifiedFinanceQA. Requestedsol/xhighinherited forpurchaseidentity/privacy/concurrency/runtimeunavailable; includedonly/noStripekeys-production-sweep-purchases. Actualonce-onlyknownnativefollowup returned/root/web_staff_live forNEWticketafterpreviouspositiveclose, originalsol/xhighinherited/runtimeunavailable. Positiveboundfollows."
     },
     {
       "id": "ahmed-q3a10c-mx6wt2o8",
@@ -6859,6 +6832,43 @@
         "observedAt": "2026-12-03T01:54:43.341Z",
         "branch": "cl1/M3-FIX-code-lock"
       }
+    },
+    {
+      "id": "rami-webrecover-mx6wgkba",
+      "ownerToken": "rami-webrecover-mx6wgkba",
+      "ticketId": "W8-WEB-RECOVERY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-WEB-RECOVERY",
+      "employeeId": "web",
+      "task": "P1 existing Task7/R4 web rejected-claim escape and prompt-safe checkout navigation; retain one logical purchase in fixture browser proof",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/web_staff_live",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/lib/cart.tsx",
+        "apps/web/src/components/claimed-repeat.test.tsx",
+        "apps/web/src/components/checkout-navigation.test.tsx",
+        "apps/web/test/journeys.browser.mjs",
+        "docs/delivery/handoffs/W8-WEB-RECOVERY.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T01:52:24.790Z",
+      "evidence": "ExistingfiniteTask7/R4A6, partnerF-Q3-03webparalleltoacceptedmobile77; W5authorpositivelysubmittedclosed, currentnextsourceindependentpaths/no currentwebwriter. RevokedlegacyW8C3 remainsfullycounted buthasno currenttaskauthority; neveradoptoldtoken. Realweb allrejectedclaimed/untrackedresult lacks explicitnewrequest despiteexisting startRepeatPurchase; preservebackendclaimpolicy andrequirefreshreview/Place,noautomaticPOST. Guardcurrentmatchingbasket/person/market/backend/receiptstatus/revision; durablegeneration/repeatOf,doubleclick/late-scope fences. ExistingonPlace awaitsrefreshbeforedisplaydespitecontrollerdurableresult; prove/removeonlyunneededpost-resultwaitwithoutbypassingpersistence/consent/errorguards. Legacybrowser225duplicateDOMhrefassertionisnotduplicatepurchase; retain2samekeybodyPOST201/200+oneactualorder/stock-1 anduniquecurrentorderhrefsemantic. No server/contracts/domain/i18n/deps/mobile/policyrewrite; exactwebfiles+handoffonly. Meaningfultest-first/allretainedweb/shared/types/build/browser/currentCI+separatequalifiedFinanceQA. Requestedsol/xhighinherited forpurchaseidentity/privacy/concurrency/runtimeunavailable; includedonly/noStripekeys-production-sweep-purchases. Actualonce-onlyknownnativefollowup returned/root/web_staff_live forNEWticketafterpreviouspositiveclose, originalsol/xhighinherited/runtimeunavailable. Positiveboundfollows.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T02:06:05.852Z",
+      "releaseReason": "Observed actual clean frozen web recovery source submission and explicit own engineering surrender.",
+      "releaseEvidence": "Actual/root/web_staff_live FINAL source72c6ac23dae5b36683bc5022c0b13d6239af1f89/parent3d8e71d0,6scopedpostimages/3preimages3absent matchb0 andnewmain0ebf477. Red14fail11pass→focused25/full148web+202contracts32i18n101domain/types/build; fullfixtureChromiumthroughstaff passesretainedsamekeybody201/200/oneAPIorder/stock-1/uniquereceipthref. ActualownedPG16.16/PostGIS W6browser3passes/cleanupverified. LocalcandidateexcludespendingW5sourceandlaterM3fix, actualcurrentpairQA/CIpending. No outside/remote mutations, no formalAcase/physical/Stripeclaim, no moreengineeringwithoutfreshadmission.",
+      "submission": {
+        "sessionId": "/root/web_staff_live",
+        "sourceCommit": "72c6ac23dae5b36683bc5022c0b13d6239af1f89",
+        "observedAt": "2026-12-03T02:06:05.852Z",
+        "branch": "cx4/W8-WEB-RECOVERY"
+      }
     }
   ],
   "ticketOwners": {
@@ -7284,7 +7294,7 @@
       "ownerToken": "rami-webrecover-mx6wgkba",
       "branch": "cx4/W8-WEB-RECOVERY",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "Q3-A10C": {
       "epoch": 1,
