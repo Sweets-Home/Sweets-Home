@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:40:45.482Z",
+  "updatedAt": "2026-12-03T10:46:35.311Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -221,6 +221,37 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T10:40:45.482Z",
       "evidence": "Distinct independent review of submitted Rami9ca/PR99head9bea base5c16; sharedconsent/persistence/concurrency requires sol/xhigh. Also concrete QA-only transport design frozen parentcoord2fed4c2 after PR98 second bounded correction and PR96 inheritedproxyfollowup; read-only architecture acceptance before any fresh implementation. Four unknown plus continuous CTO19 plus external Pinch implementer preserved; this seventh reviewer fits runtime7. Readonly/no source/externalwrites/no children/provider/device/keys/liveAPI/DB. Actualcurrent CI47087065118/47087126994 available for inspection; no A-case acceptance from fixtures. External Pinch owner independently closed while first launching candidate lost lease; fresh state recomputed, no reviewer invocation occurred under losing candidate. Actual single spawn returned /root/lina_cto19_pickupdesign with supported sol/xhigh requested; runtime confirmation unavailable. Bound before GO."
+    },
+    {
+      "id": "noor-q3a01-e4-a6c7eb48",
+      "ownerToken": "noor-q3a01-e4-a6c7eb48",
+      "ticketId": "Q3-A01",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A01-private-loopback-transport",
+      "employeeId": "qa",
+      "task": "P0 independently accepted reassessed private loopback transport for A01/A07 QA helpers only",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "docs/qa/a01-live-recovery.mts",
+        "docs/qa/a07-live-checkout.mts",
+        "docs/qa/loopback-http.mts",
+        "docs/delivery/qa/a01-driver.test.mts",
+        "docs/delivery/qa/a07-helper.test.mts",
+        "docs/delivery/qa/loopback-http.test.mts",
+        "docs/delivery/qa/evidence/A01.md",
+        "docs/delivery/qa/a01-recoverable-2026-12-03.md",
+        "docs/delivery/handoffs/Q3-A01.md",
+        "docs/delivery/handoffs/Q3-A01-TRANSPORT.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T10:46:35.311Z",
+      "evidence": "Fresh greater epoch4 after typedsubmitted/surrendered3 and independent two-strike checkpoint/reassessment. Lina/root/lina_cto19_pickupdesign ACCEPTarchitecture frozen2fed4c2, bindingnumericIPv4/noDNS/proxyfallback/privateagent/boundedwholebody/abort/cleanup/status/header/JSON/noRedirect/noRetry/actualentrysocketproof/17+23retained tests. Exact new joint QA-only scope explicitly granted, no active scope rewrite; priorPR98and96historypreserved. Start latest actualmain5c16; port exacte3 priorpostimages only, source99disjointpendingreview. Cross-helpertestonly noAPI/contract/rootCI/manifest/provider/device/sweep/keys. Fourunknown+CTO19+Lina+source=7; includedsol/xhigh. Newcodegetsindependentcurrenthead/baseQA/requiredCI; designacceptnotfuturecodeapproval."
     }
   ],
   "releases": [
@@ -8501,12 +8532,12 @@
       "status": "released"
     },
     "Q3-A01": {
-      "epoch": 3,
-      "reservationId": "noor-q3a01-e3-a6c7eb48",
-      "ownerToken": "noor-q3a01-e3-a6c7eb48",
-      "branch": "cl1/Q3-A01-effective-db-fence",
+      "epoch": 4,
+      "reservationId": "noor-q3a01-e4-a6c7eb48",
+      "ownerToken": "noor-q3a01-e4-a6c7eb48",
+      "branch": "cl1/Q3-A01-private-loopback-transport",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "Q3-A07B": {
       "epoch": 2,
