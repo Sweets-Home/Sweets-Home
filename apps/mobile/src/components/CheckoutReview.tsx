@@ -43,6 +43,26 @@ function Terms({ offer, makerName }: { offer: Offer; makerName: string }) {
 }
 
 /**
+ * The sum of the server-priced maker totals, per currency (A07: "displayed combined estimate"). Each maker
+ * still accepts and charges on its own, so this is an estimate, never a single combined charge.
+ */
+function CombinedEstimate({ offers }: { offers: readonly Offer[] }) {
+  const copy = useCopy();
+  const sums = new Map<string, number>();
+  for (const offer of offers) sums.set(offer.currency, (sums.get(offer.currency) ?? 0) + offer.totalMinor);
+  return (
+    <View style={styles.estimate}>
+      {[...sums].map(([currency, minor]) => (
+        <View key={currency} style={styles.row}>
+          <LocalizedText style={styles.strong}>{copy('estimatedTotal')}</LocalizedText>
+          <Money minor={minor} currency={currency} style={styles.strong} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/**
  * The server's terms for each maker, every price or allergen change in plain words, and only the
  * action that this prompt allows. Nothing is sent until the buyer chooses it (A07, DL-31).
  */
@@ -91,6 +111,7 @@ export function CheckoutReview({ prompt, makerNames, busy, onPlace, onReview, on
         );
       })}
       {prompt.offers.map((offer) => <Terms key={offer.offerId} offer={offer} makerName={name(offer.makerId)} />)}
+      {prompt.offers.length > 1 && <CombinedEstimate offers={prompt.offers} />}
       <LocalizedText style={screenStyles.body}>{t('checkout.terms')}</LocalizedText>
       <View style={styles.actions}>
         {prompt.step === 'review' && <Action label={t('checkout.place_request')} busy={busy} onPress={() => onPlace('place_request')} primary />}
@@ -121,6 +142,7 @@ export function Action({ label, onPress, busy = false, primary = false }: { labe
 const styles = StyleSheet.create({
   panel: { gap: 10, paddingTop: 8 },
   offer: { padding: 14, borderRadius: 10, borderWidth: 1, borderColor: '#C9D3CC', backgroundColor: '#FFFFFF', gap: 6 },
+  estimate: { paddingHorizontal: 14, paddingVertical: 4, gap: 4 },
   maker: { color: '#19352B', fontSize: 18, fontWeight: '700' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   strong: { color: '#19352B', fontSize: 16, fontWeight: '700' },
