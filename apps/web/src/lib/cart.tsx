@@ -1,11 +1,12 @@
 'use client';
 
 import {
-  ApiError, applyCheckoutResult, createCheckoutFlow, getOrCreateCart, replaceCartLines, type BasketLine,
+  ApiError, applyCheckoutResult, basketToPreview, createCheckoutFlow, getOrCreateCart, purchaseState, replaceCartLines, startRepeatPurchase, type BasketLine,
   type ApiClient, type CheckoutCart, type CheckoutFlow, type CheckoutHistory, type CheckoutOutcome, type CheckoutResult,
 } from '@sah/contracts';
 import { indexedDbCheckoutStore } from '@sah/contracts/indexeddb';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { basketContentsDigest, basketDigest } from '@sah/domain';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useApi } from './api';
 import { fixtureBackend, sandboxStorage } from './sandbox-backend';
 import { sandboxMarketId } from './sandbox-config';
@@ -15,13 +16,25 @@ type Scope = { identity: CartIdentity; cart: CheckoutCart | null; error: unknown
 type CheckoutState = { identity: CartIdentity; outcomes: Readonly<Partial<Record<string, CheckoutOutcome>>>; history: CheckoutHistory };
 type CartValue = {
   cart: CheckoutCart | null; error: unknown; flow: CheckoutFlow | null; outcomes: CheckoutState['outcomes']; history: CheckoutHistory;
+  scopeVersion: number;
   refresh: (notify?: boolean) => Promise<void>;
   edit: (edit: (lines: readonly BasketLine[]) => BasketLine[]) => Promise<void>;
+  startNewRequest: (receipt: CheckoutResult) => Promise<void>;
   remember: (outcome: CheckoutOutcome, from?: CheckoutHistory) => void;
   rememberReceipt: (receipt: CheckoutResult, from?: CheckoutHistory) => void;
 };
 const emptyHistory: CheckoutHistory = {};
 const emptyOutcomes: CheckoutState['outcomes'] = {};
+
+export function canRepeatReceipt(cart: CheckoutCart | null, receipt: CheckoutResult) {
+  if (!cart?.lines.length || cart.marketId !== receipt.marketId || cart.repeatOf === receipt.clientIntentId
+    || receipt.status !== 'complete' || !receipt.rejected.length || receipt.orders.length
+    || receipt.pendingMakers.length || receipt.needsAttention?.length || receipt.revises || receipt.revisedBy?.length) return false;
+  if (receipt.basketContentsDigest !== undefined) {
+    return receipt.basketContentsDigest === basketContentsDigest(cart.lines.map((line) => ({ makerId: line.makerId, lines: [line] })));
+  }
+  return receipt.basketDigest === basketDigest(basketToPreview(cart.lines, cart.marketId).sellers);
+}
 
 function announceCartUpdate(channelName: string, personId: string, marketId: string) {
   if (typeof BroadcastChannel !== 'function') return;
@@ -39,13 +52,22 @@ export function BasketProvider({ children }: { children: ReactNode }) {
   const buyer = mode === 'real' ? !!person && !ownedMaker && market?.id === marketId
     : person?.grants.some(({ role }) => role === 'customer');
   const personId = buyer && person ? person.personId : null;
-  const identity = useMemo(() => ({ personId, marketId, client }), [personId, marketId, client]);
-  const scopeRef = useRef(identity);
+  const backendScope = storage?.scope;
+  const identity = useMemo(() => ({ personId, marketId, client, store, mode, backendScope }),
+    [personId, marketId, client, store, mode, backendScope]);
+  const scopeRef = useRef<CartIdentity | null>(identity);
   scopeRef.current = identity;
+  useLayoutEffect(() => {
+    scopeRef.current = identity;
+    return () => { if (scopeRef.current === identity) scopeRef.current = null; };
+  }, [identity]);
+  const [renderScope, setRenderScope] = useState({ identity, version: 0 });
+  const scopeVersion = renderScope.version + Number(renderScope.identity !== identity);
+  if (renderScope.identity !== identity) setRenderScope({ identity, version: scopeVersion });
   const [scope, setScope] = useState<Scope | null>(null);
   const [checkout, setCheckout] = useState<CheckoutState | null>(null);
   const active = scope?.identity === identity ? scope.cart : null;
-  const flow = useMemo(() => personId ? createCheckoutFlow(client, store, personId) : null, [client, store, personId]);
+  const flow = useMemo(() => identity.personId ? createCheckoutFlow(identity.client, identity.store, identity.personId) : null, [identity]);
 
   const refresh = useCallback(async (notify = false) => {
     if (!personId) return;
@@ -85,6 +107,22 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function startNewRequest(receipt: CheckoutResult) {
+    if (!personId || !active || scopeRef.current !== identity || !canRepeatReceipt(active, receipt)) {
+      throw new ApiError(409, 'cart_changed');
+    }
+    const state = await purchaseState(store, personId, active);
+    if (scopeRef.current !== identity) return;
+    if (state === 'pending') throw new ApiError(409, 'purchase_in_progress');
+    const updated = await startRepeatPurchase(store, personId, active, receipt.clientIntentId);
+    if (scopeRef.current === identity) {
+      setScope((current) => current?.identity === identity && current.cart?.cartId === updated.cartId
+        && (current.cart.version > updated.version || current.cart.generation > updated.generation)
+        ? current : { identity, cart: updated, error: null });
+      announceCartUpdate(cartChannel, personId, marketId);
+    }
+  }
+
   const recordResult = useCallback((receipt: CheckoutResult, outcome?: CheckoutOutcome, from?: CheckoutHistory) => {
     if (!personId || scopeRef.current !== identity || marketId !== receipt.marketId) return;
     setCheckout((current) => {
@@ -110,9 +148,10 @@ export function BasketProvider({ children }: { children: ReactNode }) {
 
   return <Context.Provider value={{
     cart: active, error: scope?.identity === identity ? scope.error : null, flow,
+    scopeVersion,
     outcomes: checkout?.identity === identity ? checkout.outcomes : emptyOutcomes,
     history: checkout?.identity === identity ? checkout.history : emptyHistory,
-    edit, refresh, remember, rememberReceipt,
+    edit, refresh, startNewRequest, remember, rememberReceipt,
   }}>{children}</Context.Provider>;
 }
 

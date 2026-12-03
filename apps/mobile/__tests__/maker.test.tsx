@@ -64,6 +64,30 @@ describe('pickup code', () => {
     expect(screen.getByText('4 attempts left')).toBeTruthy();
   });
 
+  // F-A10-02 (docs/delivery/qa/a10-recheck-2026-12-03.md): checklist row 11 expects the lock message after five wrong codes.
+  it('shows the lock message and disables Complete pickup when no attempts are left', async () => {
+    const submitCode = jest.fn(async () => { throw new ApiError(422, 'invalid_code', { remainingAttempts: 0 }); });
+    await render(<CodeEntry orderId="o1" onDone={jest.fn()} />, fakeClient({ submitCode }));
+    await fireEvent.changeText(screen.getByLabelText('Customer code'), '000000');
+    await fireEvent.press(screen.getByRole('button', { name: 'Complete pickup' }));
+    expect(await screen.findByText('Too many attempts. Try again later.')).toBeTruthy();
+    expect(screen.queryByText('0 attempts left')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Complete pickup' }).props.accessibilityState.disabled).toBe(true);
+  });
+
+  it('disables Complete pickup while locked and allows a new code to be tried', async () => {
+    const submitCode = jest.fn(async () => { throw new ApiError(429, 'code_locked', { retryAt: '2026-12-07T15:20:00.000Z' }); });
+    await render(<CodeEntry orderId="o1" onDone={jest.fn()} />, fakeClient({ submitCode }));
+    await fireEvent.changeText(screen.getByLabelText('Customer code'), '482913');
+    await fireEvent.press(screen.getByRole('button', { name: 'Complete pickup' }));
+    expect(await screen.findByText('Too many attempts. Try again later.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Complete pickup' }).props.accessibilityState.disabled).toBe(true);
+    await fireEvent.changeText(screen.getByLabelText('Customer code'), '48291');
+    await fireEvent.changeText(screen.getByLabelText('Customer code'), '482913');
+    expect(screen.getByRole('button', { name: 'Complete pickup' }).props.accessibilityState.disabled).toBe(false);
+    expect(screen.queryByText('Too many attempts. Try again later.')).toBeNull();
+  });
+
   it('accepts Arabic-Indic digits as the same code', async () => {
     const submitCode = jest.fn(async () => ({ status: 'completed' as const, method: 'code', alreadyCompleted: false }));
     const onDone = jest.fn();
