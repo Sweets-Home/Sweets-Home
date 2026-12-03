@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import net from 'node:net';
 import { test, type TestContext } from 'node:test';
 import { fixtureIntent, type Order } from '@sah/contracts';
+import { runA07 } from '../../qa/a07-live-checkout.mts';
+import { createLoopbackTransport } from '../../qa/loopback-http.mts';
 
 const loopback = 'http://127.0.0.1:3000';
 const buyer = 'Buyer One (sandbox)';
@@ -44,7 +47,6 @@ type SandboxOptions = {
   wrongOrderMaker?: boolean;
 };
 
-let invocation = 0;
 function sandbox(t: TestContext, options: SandboxOptions = {}) {
   const origin = options.origin ?? loopback;
   const statuses = options.statuses ?? ['maker_pending', 'maker_pending'];
@@ -60,7 +62,7 @@ function sandbox(t: TestContext, options: SandboxOptions = {}) {
 
   t.mock.method(console, 'log', () => {});
   t.mock.method(globalThis, 'setTimeout', (callback: () => void) => setImmediate(callback));
-  t.mock.method(globalThis, 'fetch', async (input: string | URL | Request, init?: RequestInit) => {
+  const fetch: typeof globalThis.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input);
     const path = url.pathname;
     const method = init?.method ?? 'GET';
@@ -120,20 +122,15 @@ function sandbox(t: TestContext, options: SandboxOptions = {}) {
     assert.equal(path, `/v1/orders/${o.id}/${decision}`);
     o.status = decision === 'accept' ? 'accepted' : 'declined';
     return Response.json(decision === 'accept' ? { operationId: 'test-operation', operationUrl: '/test-operation', order: o } : o);
-  });
+  };
 
   return {
     calls,
     businessWrites: () => calls.filter((call) => call.method !== 'GET' && call.path !== '/v1/dev/sessions'),
     async run(args: string[]) {
-      // Import the actual CLI with a fresh module instance for each invocation.
-      const helper = new URL(`../../qa/a07-live-checkout.mts?mock=${++invocation}`, import.meta.url);
-      const previousArgv = process.argv;
-      process.argv = [process.execPath, helper.pathname, ...args];
       try {
-        return (await import(helper.href)) as { safeFetch: typeof fetch };
+        await runA07(args, { fetch });
       } finally {
-        process.argv = previousArgv;
         for (const call of calls) {
           assert.equal(call.origin, origin);
           assert.equal(call.redirect, 'error', `${call.method} ${call.path}`);
@@ -168,14 +165,18 @@ test('localhost with an explicit port is accepted', async (t) => {
 });
 
 test('the shared transport refuses off-origin requests before forwarding credentials', async (t) => {
-  const run = sandbox(t);
-  const { safeFetch } = await run.run(['show']);
-  const callCount = run.calls.length;
-  const offOrigin = new Request('http://offhost.invalid:3000/v1/dev/sessions', {
-    method: 'POST', headers: { authorization: 'Bearer synthetic-test' },
+  const transport = createLoopbackTransport(loopback);
+  t.after(() => transport.close());
+  const destination = 'http://192.0.2.8:3000/v1/dev/sessions';
+  const options = { method: 'POST', headers: { authorization: 'Bearer synthetic-test' } };
+  // The actual adapter must reject locally, even if a future failure would
+  // otherwise attempt the recorder's synthetic off-origin address.
+  const connect = t.mock.method(net.Socket.prototype, 'connect', () => {
+    throw new Error('unexpected socket attempt');
   });
-  await assert.rejects(safeFetch(offOrigin), /refusing a request to http:\/\/offhost\.invalid:3000/);
-  assert.equal(run.calls.length, callCount);
+  await assert.rejects(transport.fetch(destination, options), /refusing a request to http:\/\/192\.0\.2\.8:3000/);
+  await assert.rejects(transport.fetch(new Request(destination, options)), /not a Request/);
+  assert.equal(connect.mock.callCount(), 0);
 });
 
 test('a live-mode health response stops before developer sign-in or commands', async (t) => {

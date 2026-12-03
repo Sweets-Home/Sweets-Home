@@ -9,7 +9,7 @@ Q3-A01 run by CL-1 with founder Ahmed Salah on the founder's PC and Salah's phon
 | Source | `main` at `4ac30b2`. Application code is identical to `07ef8e4`, where the checkout API tests ran |
 | Database | Local PostgreSQL 16.16 with PostGIS 3.4.2 |
 | Tests | Checkout API tests on an owned run database; contracts, mobile and web suites |
-| Live driver | [`docs/qa/a01-live-recovery.mts`](../../qa/a01-live-recovery.mts): fresh seeded database, API on `127.0.0.1:3100`, the shared client checkout code from `@sah/contracts`. Refuses redirects and any non-loopback request, and checks the fake-provider sandbox before writing |
+| Live driver | The original [A01 recovery driver](../../qa/a01-live-recovery.mts) targeted a seeded database and an API on `127.0.0.1:3100` with the shared checkout client from `@sah/contracts`. It rejected redirects and non-loopback requests. Independent review later found gaps in proving the child and seed owned those endpoints. |
 | Device run | Mobile app (Expo Go 58.0.5) on Salah's phone, Android 17, as Buyer One; web (`SAH_WEB_BACKEND=real`) in Chrome as Buyer One; local sandbox API on `127.0.0.1:3000` |
 
 The local API restarted once earlier in the day (during a dependency install), which reset its sandbox clock to 18:00. Some earlier rehearsal rows are therefore stamped later than the clock used here. This doesn't affect the checks below.
@@ -38,14 +38,14 @@ The A01 API cases among the 141:
 - attention continuations and OPS admission survive lock waits and revoked authority;
 - a mixed charged and unadmitted result after a timeout is exposed and kept across reads, and an expired recovery requires fresh consent.
 
-## 2. Live API run
+## 2. Contributor-reported live API run
 
-Fresh seeded database, the shared checkout code driving each "device". **14/14 checks passed** (the busy-maker case was added after the first 11/11 run).
+The contributor reported **14/14 checks** with a fresh seed and the shared checkout client driving each simulated device. The busy-maker case was added after the first reported 11/11 run. These are observations from the original helper. Later corrections have regression coverage for effective PostgreSQL settings, the owned database proof, IPC shutdown and the private parent HTTP transport. An independently observed run of the repaired helper against the live synthetic sandbox is pending. [Correction and test record](../handoffs/Q3-A01.md).
 
 | Fork | Observed |
 |---|---|
 | Reply lost after the server registered the purchase | The phone got a network error and no result. The server had 1 checkout and 1 order. Another session of the same buyer with empty storage found it in history (`complete`) and by ID before any resend. The phone recovered the same ID (`alreadySent: true`); still 1 checkout, 1 order. Buyer Two reading that ID: 404 |
-| 401 before the server registered it | Nothing stored and lookup 404. After signing in again, the same ID was sent once: 1 checkout, 1 order |
+| 401 before the server registered it | The contributor observed no stored checkout, lookup 404, then 1 checkout and 1 order under the original ID. The original helper reused the existing token and did not count forwarded checkout POSTs. |
 | Same ID, different contents (with that basket's own correct digest) | 409 `intent_body_changed`, `differs: ["contents"]`; no new checkout or orders |
 | Two devices, independent IDs and storage, the same basket with lines reversed, sent at once | One checkout and one order per maker; the other device got `claimed` with `claimedBy`. Its **Send a new request** (linking the basket with `repeatOf`, as the app does) made exactly one new purchase (one order per maker), linked by `repeatOf` |
 | Two tabs sharing storage, sent at once | One purchase ID sent, one order |
@@ -65,7 +65,7 @@ Sandbox times on 2026-12-07; each result was checked against the server's checko
 
 ## Not covered
 
-- Holding all four admission permits at once (API tests only); a force-close while a reply is in flight with the timing held; sign-in expiry on a device (live API fork 2 covers the 401 path).
+- Holding all four admission permits at once (API tests only), a force-close with controlled in-flight reply timing, and sign-in expiry on a device. The original API run injected a 401 before the checkout request reached the API.
 - A delayed acknowledgment with a basket edit, network loss plus cleared browser data then finding it on the phone (row 20), and a fresh browser profile (API and contract tests only).
 - Card, allergen, pickup or price differences against a claimed purchase on a device (API tests only).
 - B held past the 30-minute admission budget, `needs_attention`, and OPS **Admit now** / **Reject with reason** (API tests only).
