@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T08:13:41.015Z",
+  "updatedAt": "2026-12-03T08:17:11.270Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -221,6 +221,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T08:13:01.685Z",
       "evidence": "Read-only independent QA; lower seven leaves one spare. No new provider/device attestation; inspect actual source and CI. No source/state/external writes. Actual spawn returned /root/lina_q3a07_92; requested model/effort applied by supported tool, runtime confirmation unavailable."
+    },
+    {
+      "id": "noor-q3a07-repair92-019b97c0",
+      "ownerToken": "noor-q3a07-repair92-019b97c0",
+      "ticketId": "Q3-A07",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A07-helper-repair",
+      "employeeId": "mobile",
+      "task": "First bounded repair of submitted PR92 helper safety, exact target decisions, retry behavior and truthful partial evidence; preserve all founder device attestations",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto18-event92-019b97c0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A07.md",
+        "docs/delivery/qa/a07-two-maker-2026-12-03.md",
+        "docs/qa/a07-live-checkout.mts",
+        "docs/qa/p1-device-checklist.md",
+        "docs/delivery/handoffs/Q3-A07.md",
+        "docs/delivery/qa/a07-helper.test.mts"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T08:17:11.270Z",
+      "evidence": "Original source1202c05 positively submitted/surrendered at446bed23. Independent reviewer found executable helper selects latest six rather than exact checkout and fails maker_pending retry; early stock/price/peanut/town lack actual fake dev gate. Fresh distinct canonical branch from latestmain d874; preserve original branch1202 and source history. Import only original five scoped blobs, bounded correction and meaningful helper regression test in CL1 docs/delivery/qa path. No app/contracts/root/policy/provider/device execution."
     }
   ],
   "releases": [
@@ -7952,12 +7979,12 @@
       "status": "released"
     },
     "Q3-A07": {
-      "epoch": 1,
-      "reservationId": "ahmed-q3a07-mx78f6m7",
-      "ownerToken": "ahmed-q3a07-mx78f6m7",
-      "branch": "cl1/Q3-A07-two-maker",
+      "epoch": 2,
+      "reservationId": "noor-q3a07-repair92-019b97c0",
+      "ownerToken": "noor-q3a07-repair92-019b97c0",
+      "branch": "cl1/Q3-A07-helper-repair",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "Q3-A09-RECORD": {
       "epoch": 1,
