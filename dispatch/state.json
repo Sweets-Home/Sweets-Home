@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:19:08.971Z",
+  "updatedAt": "2026-12-03T14:20:07.133Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -235,16 +235,16 @@
       "employeeId": "qa",
       "task": "Independent source preflight then exact current PR/CI and actual owned browser public-reason/privacy retest",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto19_reason_webqa",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:19:08.971Z",
-      "evidence": "TypedclosedCX4epoch2sourceac35dcdb83dc7ffe6aa3d8acaa8883a30a9b970b/parent06e7314 exactc825treee811/source7d0385c6. Stage1readonlysourcepreflight15exactauthorizedpostimages now, NOactualPRacceptancebeforepublication+currentbasepair. API105ac07DRAFHOLD6171491295malformedUTF16500; freshAPIepoch2runningnarrowwellformedvalidation, mustaccepted/integratedbeforeCX4publication. Stage2freshactualpublishedhead/currentmain APIintegratedpair, fullhostedPG16retainedCI/standardbuild+230contracts33i18n201web118mobile101domain/types tests andall57strict6actual14. Stage3actualownedfreshPG16/ChromiumcanonicalL6seed/clock/worker/form/publicmessagevsdistinctinternalaudit/Bonlyownerhistorydetail/foreign404/readnoPOST/A2120unchanged/legacygeneric/ENARliteralescapedtext/noHTML; freshmarkernewportKEEP1/nooldDBorlisteneradoption. Exactfullsourceentrymanifest/headbaseandendmanifest, actualbrowsercurrentcandidate/evidenceintegratedequivalence aftermerge separately. ExistingfullOPSbackoff/race/revisionsalreadypassedoncurrentc825; don'trepeatunrelatedninewaitforks. MayreuseclosedOPSscratchharnessasREADONLYrecipebutexecuteonlyfreshownsource/runtime/newcluster. Allscratchin/tmpavailable4GB notfullworkspace; noapi/app/source/state/remote/merge/children/grants/provider/keys/realdata-money/prod/sweep/purchasechanges. Authoractualred11contracts1i18n6web+Unicode4contract1form thengreen230/33/201/118/101/alltypes/webpack18; Turbopackreadonlydependencyoutside-rootlocalharnesslimitation notproductionpass, currenthostednormalbuildrequired. Actual-diffRule6assessment ofcontract/publicmessage existingrequirement notnewdataaccess, keepauditsprivate/historicalgeneric. Reportstagehandoffs/limits/qualifiedACCEPT/HOLD/fullcasephysicalnotpassed thenexplicitclean surrender. Fourunknown+parent+API2+thisreview7; reviewcannoteditmobile—CL1sourcefollowsacceptedcontract. No activescopeextension; allthree reviewstagesexplicitlyreservedbeforelaunch."
+      "observedAt": "2026-12-03T14:20:07.133Z",
+      "evidence": "TypedclosedCX4epoch2sourceac35dcdb83dc7ffe6aa3d8acaa8883a30a9b970b/parent06e7314 exactc825treee811/source7d0385c6. Stage1readonlysourcepreflight15exactauthorizedpostimages now, NOactualPRacceptancebeforepublication+currentbasepair. API105ac07DRAFHOLD6171491295malformedUTF16500; freshAPIepoch2runningnarrowwellformedvalidation, mustaccepted/integratedbeforeCX4publication. Stage2freshactualpublishedhead/currentmain APIintegratedpair, fullhostedPG16retainedCI/standardbuild+230contracts33i18n201web118mobile101domain/types tests andall57strict6actual14. Stage3actualownedfreshPG16/ChromiumcanonicalL6seed/clock/worker/form/publicmessagevsdistinctinternalaudit/Bonlyownerhistorydetail/foreign404/readnoPOST/A2120unchanged/legacygeneric/ENARliteralescapedtext/noHTML; freshmarkernewportKEEP1/nooldDBorlisteneradoption. Exactfullsourceentrymanifest/headbaseandendmanifest, actualbrowsercurrentcandidate/evidenceintegratedequivalence aftermerge separately. ExistingfullOPSbackoff/race/revisionsalreadypassedoncurrentc825; don'trepeatunrelatedninewaitforks. MayreuseclosedOPSscratchharnessasREADONLYrecipebutexecuteonlyfreshownsource/runtime/newcluster. Allscratchin/tmpavailable4GB notfullworkspace; noapi/app/source/state/remote/merge/children/grants/provider/keys/realdata-money/prod/sweep/purchasechanges. Authoractualred11contracts1i18n6web+Unicode4contract1form thengreen230/33/201/118/101/alltypes/webpack18; Turbopackreadonlydependencyoutside-rootlocalharnesslimitation notproductionpass, currenthostednormalbuildrequired. Actual-diffRule6assessment ofcontract/publicmessage existingrequirement notnewdataaccess, keepauditsprivate/historicalgeneric. Reportstagehandoffs/limits/qualifiedACCEPT/HOLD/fullcasephysicalnotpassed thenexplicitclean surrender. Fourunknown+parent+API2+thisreview7; reviewcannoteditmobile—CL1sourcefollowsacceptedcontract. No activescopeextension; allthree reviewstagesexplicitlyreservedbeforelaunch. Actualonefreshinvocationreturned /root/lina_cto19_reason_webqa; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO."
     }
   ],
   "releases": [
