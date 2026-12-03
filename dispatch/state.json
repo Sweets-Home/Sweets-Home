@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T02:08:00.380Z",
+  "updatedAt": "2026-12-03T02:17:43.257Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,26 +237,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
-    },
-    {
-      "id": "maya-webqa-mx6wz4xn",
-      "ownerToken": "maya-webqa-mx6wz4xn",
-      "ticketId": "Q2-WEB-FINANCE-RECOVERY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/W5-W8-finance-current",
-      "employeeId": "finance",
-      "task": "Independent qualified Finance/current-base review of ready real staff console and frozen R4 web recovery, including combined integration and final pair refreshes",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/staff_finance_qa",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T02:06:51.323Z",
-      "evidence": "P02Task8 requiresFinanceindependentreview; freshMaya nativeindependentRami82/84authors. LegacyF1financeholdquarantinedfullycounted/notadopted. Ready82head34649e1c214788dba9bf97fb3dc1d8c867d8351c +84head0671b37ec496088fffc5fc29d7a37ee1f09e43ab, currentactualmain0ebf477 includespartnerM3fix. Reviewexactpostimages/base/preimages+combination, defaultOPS/explicitFinance/fullroleandglobalFINmatrix/denial+lateidentity, existingreconcilefinancialrules, R4claimed-repeatzeroPOST/freshconsent/persistence/slowrefresh/singlelogicalorderbrowser. Allactualretainednode/PG/browser/currentCI, authorneverownQA. Sol/xhighfinancialprivacy/purchaseidentityrisk. No source/remote/state/office/email/automationwrites/agents/livekeys/production/sweep/purchases/Acaseclaims. Actualonce-onlyfreshspawnreturned/root/staff_finance_qa requestedsol/xhigh/runtimeconfirmationunavailable. Positiveboundfollows."
     }
   ],
   "releases": [
@@ -6889,6 +6869,30 @@
         "observedAt": "2026-12-03T02:06:05.852Z",
         "branch": "cx4/W8-WEB-RECOVERY"
       }
+    },
+    {
+      "id": "maya-webqa-mx6wz4xn",
+      "ownerToken": "maya-webqa-mx6wz4xn",
+      "ticketId": "Q2-WEB-FINANCE-RECOVERY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/W5-W8-finance-current",
+      "employeeId": "finance",
+      "task": "Independent qualified Finance/current-base review of ready real staff console and frozen R4 web recovery, including combined integration and final pair refreshes",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/staff_finance_qa",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T02:06:51.323Z",
+      "evidence": "P02Task8 requiresFinanceindependentreview; freshMaya nativeindependentRami82/84authors. LegacyF1financeholdquarantinedfullycounted/notadopted. Ready82head34649e1c214788dba9bf97fb3dc1d8c867d8351c +84head0671b37ec496088fffc5fc29d7a37ee1f09e43ab, currentactualmain0ebf477 includespartnerM3fix. Reviewexactpostimages/base/preimages+combination, defaultOPS/explicitFinance/fullroleandglobalFINmatrix/denial+lateidentity, existingreconcilefinancialrules, R4claimed-repeatzeroPOST/freshconsent/persistence/slowrefresh/singlelogicalorderbrowser. Allactualretainednode/PG/browser/currentCI, authorneverownQA. Sol/xhighfinancialprivacy/purchaseidentityrisk. No source/remote/state/office/email/automationwrites/agents/livekeys/production/sweep/purchases/Acaseclaims. Actualonce-onlyfreshspawnreturned/root/staff_finance_qa requestedsol/xhigh/runtimeconfirmationunavailable. Positiveboundfollows.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T02:17:43.257Z",
+      "releaseReason": "Observed independent reviewer final exact-pair verdicts and explicit clean engineering surrender.",
+      "releaseEvidence": "Actual/root/staff_finance_qa FINAL:82head34649e1c/main0ebf477 technicalACCEPT, currentmerge93cd52ac, standaloneweb143+realPGChromiumstaff/FINOPS/SUP403/journalpayable/DST/ENARaxe. Union168web87mobile202contracts32i18n101domain/types/build/API461+overlap/W6three/fullfixturepass. 84head0671b37e exact deterministic pending-between-transactions race CHANGESreview6162561927; no duplicateorderclaim. Bothcurrentheads/main unchanged; allownedDB/PG/Nextstopped. Sourceauthorseparate; noliveStripe/Acase/humanapprovalclaimed. No moreengineeringwithoutfreshadmission."
     }
   ],
   "ticketOwners": {
