@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:53:20.911Z",
+  "updatedAt": "2026-12-03T01:54:43.341Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -213,29 +213,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T00:53:07.212Z",
       "evidence": "Trustedfounder explicitly approvesREC2; policy75merged272, winningfencedd07 independentlyPhase2Caccepted and both operationalroles positivelysurrendered beforethisnormaladmission. Distincttoken/branch/currentactualWorksession; neveradoptold/root label. All4unknownexecutionholds retained andpartnerQ3-A10unchanged; caplower7/includedonly. Currentbased272d01e43ed55ab6f1940d84e5f96b763e9e7e5. Scope documentation/coordinatoronly, notrootlock/applicationwriter; source74needsfreshownerandrecordeddelegation. Routine merges afterexacthead/currentmainQA/checks/ownership, humanfinite-scoperecordspreserved; no liveStripe/keys/production/sweep/purchases. Sameforeground modelsettingsinherited/runtimeunavailable. Normalobserved sameforeground launching bind with freshidentity; notan oldcoordinator continuation. Normalobserved sameforeground running bind with freshidentity; notan oldcoordinator continuation."
-    },
-    {
-      "id": "ahmed-m3fix-mx6w5xtq",
-      "ownerToken": "ahmed-m3fix-mx6w5xtq",
-      "ticketId": "M3-FIX",
-      "branch": "cl1/M3-FIX-code-lock",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "M3-FIX: fix A10 finding F-A10-02 (maker pickup-code screen shows the lock message and disables Submit once attempts reach 0); CL-1 lane, contributed by Ahmed Salah",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "docs/delivery/handoffs/M3-FIX.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T01:44:29.350Z",
-      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to fix F-A10-02 recorded in docs/delivery/qa/a10-recheck-2026-12-03.md after Q3-A10B PR81 merged (b0e8705). Scope is apps/mobile/ and the M3-FIX handoff only; contracts, API, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
     },
     {
       "id": "rami-webrecover-mx6wgkba",
@@ -6825,6 +6802,39 @@
         "observedAt": "2026-12-03T01:47:01.224Z",
         "branch": "cx4/W5-LIVE-finance-console"
       }
+    },
+    {
+      "id": "ahmed-m3fix-mx6w5xtq",
+      "ownerToken": "ahmed-m3fix-mx6w5xtq",
+      "ticketId": "M3-FIX",
+      "branch": "cl1/M3-FIX-code-lock",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "M3-FIX: fix A10 finding F-A10-02 (maker pickup-code screen shows the lock message and disables Submit once attempts reach 0); CL-1 lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/M3-FIX.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T01:44:29.350Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to fix F-A10-02 recorded in docs/delivery/qa/a10-recheck-2026-12-03.md after Q3-A10B PR81 merged (b0e8705). Scope is apps/mobile/ and the M3-FIX handoff only; contracts, API, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T01:54:43.341Z",
+      "releaseReason": "CL-1 (Ahmed Salah) submitted M3-FIX the mobile pickup-code lock fix as PR83 and cleanly surrendered this engineering run; no further M3-FIX work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/83 head 3cc3f1ec2a5c767aa3058882bc559b664ad3d435: Fixes F-A10-02 (checklist row 11): the maker code screen shows the lock message and disables Complete pickup when no attempts are left. Mobile jest 14 suites/87 tests and tsc pass; checked twice on an Android phone against the local sandbox API. Details in docs/delivery/handoffs/M3-FIX.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "3cc3f1ec2a5c767aa3058882bc559b664ad3d435",
+        "observedAt": "2026-12-03T01:54:43.341Z",
+        "branch": "cl1/M3-FIX-code-lock"
+      }
     }
   ],
   "ticketOwners": {
@@ -7242,7 +7252,7 @@
       "ownerToken": "ahmed-m3fix-mx6w5xtq",
       "branch": "cl1/M3-FIX-code-lock",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W8-WEB-RECOVERY": {
       "epoch": 1,
