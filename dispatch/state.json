@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T00:55:27.803Z",
+  "updatedAt": "2026-12-03T01:06:27.172Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -239,24 +239,24 @@
       "evidence": "Trustedfounder explicitly approvesREC2; policy75merged272, winningfencedd07 independentlyPhase2Caccepted and both operationalroles positivelysurrendered beforethisnormaladmission. Distincttoken/branch/currentactualWorksession; neveradoptold/root label. All4unknownexecutionholds retained andpartnerQ3-A10unchanged; caplower7/includedonly. Currentbased272d01e43ed55ab6f1940d84e5f96b763e9e7e5. Scope documentation/coordinatoronly, notrootlock/applicationwriter; source74needsfreshownerandrecordeddelegation. Routine merges afterexacthead/currentmainQA/checks/ownership, humanfinite-scoperecordspreserved; no liveStripe/keys/production/sweep/purchases. Sameforeground modelsettingsinherited/runtimeunavailable. Normalobserved sameforeground launching bind with freshidentity; notan oldcoordinator continuation. Normalobserved sameforeground running bind with freshidentity; notan oldcoordinator continuation."
     },
     {
-      "id": "qa-int15-mx6ueaoq",
-      "ownerToken": "qa-int15-mx6ueaoq",
-      "ticketId": "Q2-CTO15-INTEGRATION",
+      "id": "qa-cto15-docs-mx6utgis",
+      "ownerToken": "qa-cto15-docs-mx6utgis",
+      "ticketId": "Q2-CTO15-RECORD",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/CTO15-browser-contract-current",
+      "branch": "qa/CTO15-recovery-record",
       "employeeId": "qa",
-      "task": "Independent current-base PR71/72 integration review and affected real-API/browser tests; preserve partner mobile/evidence and activeQ3 scope",
+      "task": "Independent exact-head/current-base review of completed REC2 record and matching bounded persistence/root-lock lane delegation",
       "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/rec2_review",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T00:54:40.583Z",
-      "evidence": "PriorREC2reviewer positiveFINALsurrendered; normalfreshQAadmission. Currentmaind272 addsapprovedproposal pluspartnermobile77/rehearsal76/78; exactPR71head45f and72head487 unchanged. Independent authorseparate; currentpairedQArequired. ActualPG16/browser3/meaningfultypes/mobile/web/contracts checks; no74postimageoverlaythatdropsnewmobilefixes. Reviewerdoesnotmutatecanonical/remote/source oracceptowncode; A-case/device/Stripe remainseparate. Inheritprior appliedsol/xhigh/runtimeunavailable. Actualknownnativefollowupinvokedonceandreturned /root/rec2_review; originalsol/xhigh inherited/runtimeunavailable. Positiveboundfollows."
+      "observedAt": "2026-12-03T01:06:27.172Z",
+      "evidence": "PriorQ2INT15 actualFINALcleansurrenderobserved. SeparatecurrentPR79head a7263d96/basee191,8Markdownpaths/source55a2d96. Authorityhistory/capcount/scopedsharedfiledelegation critical policy merits inheritedoriginalsol/xhigh; no programcode/payment/permissionchange. Verifyfullpreimages/postimages/unchangedPDFs; actualREC2 and28of34 integration countlimits; nofuturegenericrecovery/unknownrelease; preservepartnerQ3namespace. FreshCIand40validator/docsrelevantchecks. No source/remote/state/office/email/automationwrites; officeautosyncrejectionnotretried."
     }
   ],
   "releases": [
@@ -6607,6 +6607,30 @@
       "releasedAt": "2026-12-03T00:52:58.650Z",
       "releaseReason": "Observed separate Phase2C OPERATIONAL ACCEPT with explicit native clean surrender; no QA actions remain.",
       "releaseEvidence": "Actual independent /root/rec2_review Phase2C FINAL ACCEPT exactwinningdd07c22d6aab6ccb97f13b07fc3fd02e4802672a/soleparent5af6618/tree00388e87/blob683ff288 equals reviewedcandidate, nonforcelease/postread verified. Oldtoken/branchdenied; all7slots/216releases/49owners/quarantine retained. Founderapproval7363496859/proposalmerged272/Phase1review6161696170/Phase2A6161715337/Phase2B6161729861. Wakeup709814 matchingterminal confirmsnomutations;45102positiveterminal00:50:43.800Z, resultunavailable/no inventedcontents; fresh state/main/oldref/PRs/office/native/targetedownmail/hourly show no conflicting visibleeffect or newadmission. Boundedobservations only, notoldprocessshutdown/ACLisolation. Fouruncertainholds remaincounted; partnerQ3-A10 unchanged. Independent actual FINAL explicitly surrendered qa-rec2-ops-mx6tx3yt, root explicitly surrenders REC2integrator; no successoradmitted beforethiscloseout."
+    },
+    {
+      "id": "qa-int15-mx6ueaoq",
+      "ownerToken": "qa-int15-mx6ueaoq",
+      "ticketId": "Q2-CTO15-INTEGRATION",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO15-browser-contract-current",
+      "employeeId": "qa",
+      "task": "Independent current-base PR71/72 integration review and affected real-API/browser tests; preserve partner mobile/evidence and activeQ3 scope",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/rec2_review",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T00:54:40.583Z",
+      "evidence": "PriorREC2reviewer positiveFINALsurrendered; normalfreshQAadmission. Currentmaind272 addsapprovedproposal pluspartnermobile77/rehearsal76/78; exactPR71head45f and72head487 unchanged. Independent authorseparate; currentpairedQArequired. ActualPG16/browser3/meaningfultypes/mobile/web/contracts checks; no74postimageoverlaythatdropsnewmobilefixes. Reviewerdoesnotmutatecanonical/remote/source oracceptowncode; A-case/device/Stripe remainseparate. Inheritprior appliedsol/xhigh/runtimeunavailable. Actualknownnativefollowupinvokedonceandreturned /root/rec2_review; originalsol/xhigh inherited/runtimeunavailable. Positiveboundfollows.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T01:06:27.172Z",
+      "releaseReason": "Observed separate FINAL on current PR72 integration and W6 technical proof/namespace hold with explicit clean surrender.",
+      "releaseEvidence": "Actual/root/rec2_review FINAL: PR72accepted/merged e191tree7532 expected; W6head45f/basee191996tests+PGChromium3/type/build/audit/isolationpass; heldQ3docsqa namespace unchanged. No ongoingQAcommands/servers. Evidence/qa-cto15-browser-evidence/9f70ba61-d1a3-4761-ab24-635e44063c42/results.json; /qa-cto15-current syntheticbase9aecad6ff6132384487678f6bbfefc6d5a743ffb. Ownrevieweronlyclosed; incumbentholds/partner/CTOremain."
     }
   ],
   "ticketOwners": {
