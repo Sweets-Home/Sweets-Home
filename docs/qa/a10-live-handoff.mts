@@ -245,11 +245,12 @@ if (process.argv[2] === '--prep-leading-zero') {
 } else if (process.argv[2] === '--prep-phone') {
   const w = await world(process.argv[3] ?? 'http://127.0.0.1:3000');
   await w.addStock(L.brownies, 1);
-  await w.addStock(L.maamoul, 1);
+  await w.addStock(L.maamoul, 2);
   const a = await w.confirmedOrder(w.buyer2, [L.brownies]);
   const b = await w.confirmedOrder(w.buyer2, [L.maamoul]);
-  await w.releaseAndAccept([a, b]);
-  console.log(JSON.stringify({ arabicDigitsOrder: a, westernDigitsOrder: b }));
+  const c = await w.confirmedOrder(w.buyer2, [L.brownies, L.maamoul]);
+  await w.releaseAndAccept([a, b, c]);
+  console.log(JSON.stringify({ trayOrder: a, maamoulOrder: b, bothOrder: c }));
 } else {
   const dbName = seedFresh();
   const api = await startApi(dbName, 3100);
