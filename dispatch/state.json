@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T13:03:54.615Z",
+  "updatedAt": "2026-12-03T13:09:50.829Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,25 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "lina-w8a01names-v3qa-a6c7eb48",
-      "ownerToken": "lina-w8a01names-v3qa-a6c7eb48",
-      "ticketId": "QA-W8-A01-NAMES-V3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent current PR103 all-receipt-name correction, actual CI and owned processing/completion browser retest; remaining bounded A07 consent checks",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto19_names103_v3",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T12:58:36.083Z",
-      "evidence": "Exact PR103 head8f9b167c44ef097d5102f98cd3d89d386eea8dda/base442/tree923f78da51e1a8770f3c50ce329998d5cf1a2357, second bounded codefix from typedclosed epoch3 source644a2e5; parent70a5 and independent HOLD6170038338 preserved. Five new regressions failed oldcandidate, old20 passed, final25focused/198web/213contracts/16plans/types/webpack18 source checks; real old UI found both detail UUIDs after completion. Fresh independent reviewer must verify all4postimages/532blobs/528unaffectedPDFs/currentepoch3 mappings/quarantine and new exact hosted PG16 full57/strict6/14 gates plus actual freshstorage processing→complete and freshcomplete bothviews allmakerfriendly/notUUID/auxpublicfailure scopedunknown/privateauthority/foreign404/onePOSTclaim2holds0money. Runtime-only scratch own freshcluster/newport/marker KEEP1/no DBdrop/sweep/adopt, existing readonly dependencies/binaries; no source/external/state/remote/nested/provider/device claims. Bounded remaining actual A07 changes prompt and fresh two-tab WebLocks on/off may use accepted fake-only A07 peanut CLI/currentoffer data; never assume allergens stored oncart, no fake replies. Prior harness failures/retainedDBs preserved, do not treat them as sourcebugs. If same receipt defect fails secondcodefix, checkpoint/reassess no blindthird. Fourunknown+parent+Noor4docs+thisQA7; disk~350MiB, no depscopies/purchases, cleanup onlyownprocesses. Actual single invocation returned /root/lina_cto19_names103_v3; requested sol/xhigh via supported parameters, runtime confirmation unavailable. Bound before GO."
     },
     {
       "id": "kareem-q3a11-owned-a6c7eb48",
@@ -8420,6 +8401,29 @@
         "observedAt": "2026-12-03T13:00:42Z",
         "branch": "cl1/Q3-LIVE-owned-rehearsal-evidence"
       }
+    },
+    {
+      "id": "lina-w8a01names-v3qa-a6c7eb48",
+      "ownerToken": "lina-w8a01names-v3qa-a6c7eb48",
+      "ticketId": "QA-W8-A01-NAMES-V3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent current PR103 all-receipt-name correction, actual CI and owned processing/completion browser retest; remaining bounded A07 consent checks",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto19_names103_v3",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T12:58:36.083Z",
+      "evidence": "Exact PR103 head8f9b167c44ef097d5102f98cd3d89d386eea8dda/base442/tree923f78da51e1a8770f3c50ce329998d5cf1a2357, second bounded codefix from typedclosed epoch3 source644a2e5; parent70a5 and independent HOLD6170038338 preserved. Five new regressions failed oldcandidate, old20 passed, final25focused/198web/213contracts/16plans/types/webpack18 source checks; real old UI found both detail UUIDs after completion. Fresh independent reviewer must verify all4postimages/532blobs/528unaffectedPDFs/currentepoch3 mappings/quarantine and new exact hosted PG16 full57/strict6/14 gates plus actual freshstorage processing→complete and freshcomplete bothviews allmakerfriendly/notUUID/auxpublicfailure scopedunknown/privateauthority/foreign404/onePOSTclaim2holds0money. Runtime-only scratch own freshcluster/newport/marker KEEP1/no DBdrop/sweep/adopt, existing readonly dependencies/binaries; no source/external/state/remote/nested/provider/device claims. Bounded remaining actual A07 changes prompt and fresh two-tab WebLocks on/off may use accepted fake-only A07 peanut CLI/currentoffer data; never assume allergens stored oncart, no fake replies. Prior harness failures/retainedDBs preserved, do not treat them as sourcebugs. If same receipt defect fails secondcodefix, checkpoint/reassess no blindthird. Fourunknown+parent+Noor4docs+thisQA7; disk~350MiB, no depscopies/purchases, cleanup onlyownprocesses. Actual single invocation returned /root/lina_cto19_names103_v3; requested sol/xhigh via supported parameters, runtime confirmation unavailable. Bound before GO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T13:09:50.829Z",
+      "releaseReason": "Independent corrected PR103 source and bounded A07 machine QA explicit clean surrender after all owned process cleanup",
+      "releaseEvidence": "Actual /root/lina_cto19_names103_v3 ACCEPT8f9/base442/tree923f review6170378478 then expected-head merge721f2d8 verified. Current raw PG16.4 CI47110412478/job144267376798 +47110417272/job144267391995 synthetic4e77 ordered442/8f9 same923f all198web213contracts468API57helpersstrict6actual14/fullgates. Independent5redold/20retained, corrected25focused/full198/213/16/types. Actual ownedPG16.16/Chromium2022076ms with Bblocker, emptyprofiles bothfriendly names processing→complete/freshcomplete/list/detail, guest401403Arabicabort private200/session/fallback/zeroresend, foreign404/noenrich, 1POSTclaimcheckout2heldorders0money. A07 realpeanutrepublish2120 changedreview/newcard/removeB invalidation/no effects beforefreshA-only201 exactwire; two fresh pre-cart tab runs Locks on/off each2sameintentresponses1checkoutclaimorderhold0money/oldertabreceipt200noPOST. 532manifestc8a124e47f90fa1cd65377f35d762ffab5d2dd38650ef259af8212b4f3fb0028/reportf6599e2429a862946b99f573e2831aa83a5aba220ad93eb883933433b6a08608. SixDBretained, own browserAPINextPGclosed status3/noPID/refusedport, onlyowngeneratedcachecleared. Historicalselectorharnessfailures retained/notappdefects. Explicitendedallengineering; no source/externalwrites/deviceprovider/fullcasepass."
     }
   ],
   "ticketOwners": {
