@@ -1,0 +1,72 @@
+# A01 recoverable, single purchase · 3 December 2026
+
+Q3-A01 run by CL-1 with founder Ahmed Salah on the founder's PC and Salah's phone. Synthetic personas and the fake payment provider only; no keys, provider calls or real payments.
+
+## Build and environment
+
+| Item | Value |
+|---|---|
+| Source | `main` at `4ac30b2`. Application code is identical to `07ef8e4`, where the checkout API tests ran |
+| Database | Local PostgreSQL 16.16 with PostGIS 3.4.2 |
+| Tests | Checkout API tests on an owned run database; contracts, mobile and web suites |
+| Live driver | [`docs/qa/a01-live-recovery.mts`](../../qa/a01-live-recovery.mts): fresh seeded database, API on `127.0.0.1:3100`, the shared client checkout code from `@sah/contracts`. Refuses redirects and any non-loopback request, and checks the fake-provider sandbox before writing |
+| Device run | Mobile app (Expo Go 58.0.5) on Salah's phone, Android 17, as Buyer One; web (`SAH_WEB_BACKEND=real`) in Chrome as Buyer One; local sandbox API on `127.0.0.1:3000` |
+
+The local API restarted once earlier in the day (during a dependency install), which reset its sandbox clock to 18:00. Some earlier rehearsal rows are therefore stamped later than the clock used here. This doesn't affect the checks below.
+
+## 1. Tests
+
+| Suite | Result |
+|---|---|
+| `apps/api` `test/checkout.test.ts` (owned PostgreSQL) | **141 passed** |
+| `packages/contracts` | **202 passed** (11 files, including checkout-once, claim binding, storage and the flow) |
+| `apps/mobile` | **116 passed** |
+| `apps/web` | **169 passed** |
+
+The A01 API cases among the 141:
+- the same intent sent again (even under a new key and with spare stock) returns the original;
+- a different basket under the same intent, or a different body under the same key, is refused;
+- the signed-in buyer finds every checkout from any device, and nobody else can;
+- a half-admitted checkout shows as processing on another device and finishes once;
+- a busy maker gets a bounded 202 and a lookup, then each maker finishes once;
+- two tabs sending the same purchase with their own previews make one checkout;
+- a recent identical basket is found in one server lookup, even behind more than five pages, and a 200-line purchase by its 64-hex digest;
+- one purchase is claimed across separate client IDs, `repeatOf` is limited to the owner, market and family, and one deliberate repeat is allowed;
+- settled claims expire at 30 minutes in each final status, while a maker-pending purchase stays claimed past the window;
+- a repeated offer ID is refused before anything is stored;
+- known rejections are stored in the receipt, and the response needs no extra connection when admissions can't connect;
+- attention continuations and OPS admission survive lock waits and revoked authority;
+- a mixed charged and unadmitted result after a timeout is exposed and kept across reads, and an expired recovery requires fresh consent.
+
+## 2. Live API run
+
+Fresh seeded database, the shared checkout code driving each "device". **11/11 checks passed.**
+
+| Fork | Observed |
+|---|---|
+| Reply lost after the server registered the purchase | The phone got a network error and no result. The server had 1 checkout and 1 order. Another session of the same buyer with empty storage found it in history (`complete`) and by ID before any resend. The phone recovered the same ID (`alreadySent: true`); still 1 checkout, 1 order. Buyer Two reading that ID: 404 |
+| 401 before the server registered it | Nothing stored and lookup 404. After signing in again, the same ID was sent once: 1 checkout, 1 order |
+| Same ID, different contents (with that basket's own correct digest) | 409 `intent_body_changed`, `differs: ["contents"]`; no new checkout or orders |
+| Two devices, independent IDs and storage, the same basket with lines reversed, sent at once | One checkout and one order per maker; the other device got `claimed` with `claimedBy`. Its **Send a new request** (linking the basket with `repeatOf`, as the app does) made exactly one new purchase (one order per maker), linked by `repeatOf` |
+| Two tabs sharing storage, sent at once | One purchase ID sent, one order |
+
+## 3. Device run
+
+Sandbox times on 2026-12-07; each result was checked against the server's checkouts and orders.
+
+| Row | What happened | Server record |
+|---|---|---|
+| 12 | Phone, Brownie tray: **Place request**, airplane mode on straight away, then off and Place request again | 1 checkout (19:49:21), 1 order |
+| 12 | Phone, Ghorayeba box: Place request, app force-closed straight away, reopened | 1 checkout (19:50:54), 1 order |
+| 12 | Phone, a further Date maamoul box attempt | 1 checkout (19:52:23), 1 order |
+| 16 | Web as Buyer One, the same one-tray basket within 30 minutes of the phone: the review warned **"You already sent this request at 2:49 PM."** with **View it** (linking to the phone's purchase `ea034ee5…`) and **Send a new request**. Nothing was sent; the basket was then cleared | No new checkout |
+
+## Not covered
+
+- A killed API before child admission with backstop recovery, a force-close while a reply is in flight with the timing held, sign-in expiry on a device (live API fork 2 covers the 401 path), and the 2-second receipt under held admission permits (API tests only).
+- Web Locks present and disabled, a delayed acknowledgment with a basket edit, and the stale-tab view (rows 20, 22, 25; API and contract tests only).
+- Card, allergen, pickup or price differences against a claimed purchase on a device (API tests only).
+- B held past the 30-minute admission budget, `needs_attention`, and OPS **Admit now** / **Reject with reason** (API tests only).
+- The installed mobile build without `crypto.randomUUID` (row 23) and the lookup outage proxy (row 24).
+- Arabic on web and switching locales; iPhone.
+- Checklist rows 12 and 16 are recorded here; the checklist file itself was held by the active Q3-A07 repair.
