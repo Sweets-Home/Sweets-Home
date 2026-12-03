@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T13:02:14.127Z",
+  "updatedAt": "2026-12-03T13:02:24.538Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -229,7 +229,7 @@
       "employeeId": "qa",
       "task": "Independent current integrated L6-seeded real pending-work restore fence and isolated canonical fake recovery rehearsal for Q1 A11",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
@@ -237,7 +237,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T13:02:14.127Z",
+      "observedAt": "2026-12-03T13:02:24.538Z",
       "evidence": "Concrete Ready Q1 A11 steps2/3 beyond current actual L5/resilience CI: L6 owned seed genuine pending payment.start/refund.send/provider_event.retrieve backup/control totals, isolated restore, normal main-api embedded worker and dedicated main-worker separately then together RESTORE_FENCE1/PAYMENT_PROVIDERstripe with NO provider credentials. Pre-import factory-load/construction and outbound transport instrumentation, >=2polls each/healthy API/0realfactory/0operations/outbound/providerclaims or totals changes. Only separate isolated canonical FAKE branch lifts fence, real pending2120charge/refund settleonce/stable keys/one eligible1680payable/one incrementalstockcommit/restart between event receipt/apply/replay/same buyer-maker API IDs. Fresh actual main and verified backend manifests, existing readonly PG16.16 tools confirmed, source/edit/external/nested/production/device/purchase prohibited. Own fresh cluster/newloopbackport/path/OID/marker, source and extra recovered DBs retained KEEP1/no sweep/adopt. Existing approved unchanged L5 runRestoreDrill may clean ONLY its uniquely created copy after strictOID+owner proof; this is explicit single-copy drill cleanup, not database sweeping or permission to touch other DBs. Prefer owned retained separate fake copy for recovery, no source patch. If real interface cannot meet oracle, report exact gap not fabricated acceptance/new implementation. Distinguish API instance restart from OS process/provider persistence; do not invent fake state recovery. Source/current CI existing lease proofs are support, not rerun unrelated suites. Disk~440MiB before concurrentQA build; bounded reuse readonly deps, no new service/paid storage. Fourunknown+parent+PR103independentQA+thisQA7."
     }
   ],
