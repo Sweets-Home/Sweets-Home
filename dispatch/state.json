@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:52:02.135Z",
+  "updatedAt": "2026-12-03T14:52:16.916Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -236,8 +236,8 @@
       "employeeId": "web",
       "task": "Reassessed public textarea and explicit UTF16 schema/form boundary after independent design acceptance",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami_cto19_reason_web_v3",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [
         "packages/contracts/src/schemas.ts",
@@ -260,8 +260,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:50:33.809Z",
-      "evidence": "Fresh3ONLYaftertypedclosedac35epoch2/noeditsepoch1allhistoriespreserved andSTOP/checkpoint+independentLinaDESIGNACCEPT0b3f61c1/proposal6171956079. Sameexact15allowedpostimagepaths (and originalreservedi18ntestsdir) only. Importreleased15fromac35/tree7d038 intoFRESH/tmpworktree/mainc825e811; canonicalbranchstillc825 unrevoked. CompletepublicboundaryexplicittrimthenJS.length1..500+NUL/lones insharedschema/client; API3sameagreedwire. PUBLICcontrolledTEXTAREA no nativehardmaxLength/slicing/replacement, entireedit+LFpreserved/accessiblylocalizedvisibleinvalidfeedback/disableReject/noidempotencykeynetworkinvalid. Internalreasonfieldunchanged/privateaudit; no historicalfallback/legacygeneric/Bonlyescapedbdi/makeridentification; bothvalidatedstrings+keyfrozenunknownretry/currentactorrolemarketbarriers. TestFIRST500ASCII/501/250pairs500/251pairs502/250pairs+ASCII501/249pairs+2ASCII500/500pairs1000/trim500meaningfultail/Arabicmultiline/nativeLF+directclientCRLF exact/invalidlonesNULnonstrings, formfullvalueerror+norequest/key includingrequestSubmit. Keepall683priorunit/domain/native pass andprivacy/replay/422/stalerole/ENdraftAR tests; standardhostedbuild/fullnewPG16CI+freshindependentactualPRpair+ownedapplicationChromium mandatory. PublicationAFTERAPI3acceptedmergeoverlatestmain; no synthetic designprobe misclaimedappacceptance. NoAPI/mobile/root/helper/otherfiles/fixtures/deps/config/grants/claim/card/economic/provider/prod/sweep/purchases/nested/remote sourcepub. TypedsourceSHA,parent,modes15postimages/tests/handoff+cleansurrenderbeforepub. Actualunrevokedcanonicalrefpositivelyrechecked(mainc825/API105da054), marklaunchingbeforeonefreshinvocation; lower7fourunknown+parent+twofreshsources."
+      "observedAt": "2026-12-03T14:52:16.916Z",
+      "evidence": "Fresh3ONLYaftertypedclosedac35epoch2/noeditsepoch1allhistoriespreserved andSTOP/checkpoint+independentLinaDESIGNACCEPT0b3f61c1/proposal6171956079. Sameexact15allowedpostimagepaths (and originalreservedi18ntestsdir) only. Importreleased15fromac35/tree7d038 intoFRESH/tmpworktree/mainc825e811; canonicalbranchstillc825 unrevoked. CompletepublicboundaryexplicittrimthenJS.length1..500+NUL/lones insharedschema/client; API3sameagreedwire. PUBLICcontrolledTEXTAREA no nativehardmaxLength/slicing/replacement, entireedit+LFpreserved/accessiblylocalizedvisibleinvalidfeedback/disableReject/noidempotencykeynetworkinvalid. Internalreasonfieldunchanged/privateaudit; no historicalfallback/legacygeneric/Bonlyescapedbdi/makeridentification; bothvalidatedstrings+keyfrozenunknownretry/currentactorrolemarketbarriers. TestFIRST500ASCII/501/250pairs500/251pairs502/250pairs+ASCII501/249pairs+2ASCII500/500pairs1000/trim500meaningfultail/Arabicmultiline/nativeLF+directclientCRLF exact/invalidlonesNULnonstrings, formfullvalueerror+norequest/key includingrequestSubmit. Keepall683priorunit/domain/native pass andprivacy/replay/422/stalerole/ENdraftAR tests; standardhostedbuild/fullnewPG16CI+freshindependentactualPRpair+ownedapplicationChromium mandatory. PublicationAFTERAPI3acceptedmergeoverlatestmain; no synthetic designprobe misclaimedappacceptance. NoAPI/mobile/root/helper/otherfiles/fixtures/deps/config/grants/claim/card/economic/provider/prod/sweep/purchases/nested/remote sourcepub. TypedsourceSHA,parent,modes15postimages/tests/handoff+cleansurrenderbeforepub. Actualunrevokedcanonicalrefpositivelyrechecked(mainc825/API105da054), marklaunchingbeforeonefreshinvocation; lower7fourunknown+parent+twofreshsources. Actualonefreshinvocationreturned /root/rami_cto19_reason_web_v3; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGOafterdesign6172115570."
     }
   ],
   "releases": [
