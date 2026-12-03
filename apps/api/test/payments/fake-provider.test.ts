@@ -20,6 +20,72 @@ const request = (operationKey: string, paymentMethodRef = 'pm_fake_visa'): Charg
   metadata: { attempt_id: operationKey },
 });
 
+describe('FakePaymentProvider unique setup references', () => {
+  it('returns 100 distinct opaque references for 100 verified customer setups', async () => {
+    const fake = new FakePaymentProvider({ uniquePaymentMethodRefs: true });
+    const setups = await Promise.all(Array.from({ length: 100 }, (_, i) =>
+      fake.createPaymentSetup(null, `buyer-${i}@example.test`)));
+    const methods = await Promise.all(setups.map(({ setupId, customerRef }) => fake.completePaymentSetup(setupId, customerRef)));
+    expect(new Set(setups.map(({ customerRef }) => customerRef)).size).toBe(100);
+    expect(new Set(methods.map(({ paymentMethodRef }) => paymentMethodRef)).size).toBe(100);
+    for (const [i, { paymentMethodRef }] of methods.entries()) {
+      expect(paymentMethodRef.length).toBeGreaterThanOrEqual(3);
+      expect(paymentMethodRef.length).toBeLessThanOrEqual(255);
+      expect(paymentMethodRef).not.toContain(setups[i].setupId);
+      expect(paymentMethodRef).not.toContain(setups[i].customerRef);
+      await expect(fake.completePaymentSetup(setups[i].setupId, setups[i].customerRef)).resolves.toEqual(methods[i]);
+    }
+  });
+
+  it('binds separate setups for one customer and preserves setup and charge sequencing', async () => {
+    const fake = new FakePaymentProvider({ uniquePaymentMethodRefs: true, objectIdNamespace: 'setup-sequence' });
+    const first = await fake.createPaymentSetup(null, 'buyer@example.test');
+    const second = await fake.createPaymentSetup(first.customerRef, 'buyer@example.test');
+    await expect(fake.completePaymentSetup(first.setupId, 'cus_wrong')).rejects.toThrow(/does not belong/);
+    await expect(fake.completePaymentSetup('seti_fake_unknown', first.customerRef)).rejects.toThrow(/does not belong/);
+    await expect(Reflect.apply(fake.completePaymentSetup, fake, [first.setupId, undefined])).rejects.toThrow(/does not belong/);
+    await expect(Reflect.apply(fake.completePaymentSetup, fake, ['seti_fake_unknown', undefined])).rejects.toThrow(/does not belong/);
+    const earlier = await fake.completePaymentSetup(first.setupId, first.customerRef);
+    const newer = await fake.completePaymentSetup(second.setupId, second.customerRef);
+    expect(earlier.paymentMethodRef).not.toBe(newer.paymentMethodRef);
+    await expect(fake.completePaymentSetup(first.setupId, first.customerRef)).resolves.toEqual(earlier);
+    expect(fake.calls).toEqual({ createCharge: [], createRefund: [] });
+    expect((await fake.createPaymentSetup(null, 'other@example.test')).setupId).toBe('seti_fake_3');
+
+    const declined = await fake.createCharge(request('pay:setup:declined', 'pm_fake_declined'));
+    expect(declined).toMatchObject({ objectId: 'pi_fake_setup-sequence_4', status: 'failed', failureCode: 'card_declined' });
+    fake.scriptCharges('processing');
+    const scripted = await fake.createCharge(request('pay:setup:scripted', earlier.paymentMethodRef));
+    expect(scripted).toMatchObject({ objectId: 'pi_fake_setup-sequence_5', status: 'processing' });
+    await expect(fake.createCharge(request('pay:setup:success', newer.paymentMethodRef))).resolves.toMatchObject({
+      objectId: 'pi_fake_setup-sequence_6', status: 'succeeded',
+    });
+  });
+
+  it('isolates ordinary instances and repeats identities only in a fixed fixture namespace', async () => {
+    async function complete(objectIdNamespace?: string) {
+      const fake = new FakePaymentProvider({ uniquePaymentMethodRefs: true, objectIdNamespace });
+      const setup = await fake.createPaymentSetup('same_synthetic_customer', 'buyer@example.test');
+      return fake.completePaymentSetup(setup.setupId, setup.customerRef);
+    }
+    expect(await complete()).not.toEqual(await complete());
+    expect(await complete('isolated-repeatable')).toEqual(await complete('isolated-repeatable'));
+    expect(await complete('isolated-repeatable')).not.toEqual(await complete('isolated-other'));
+  });
+
+  it('keeps bounded references stable after the original fixture options change', async () => {
+    const options = { uniquePaymentMethodRefs: true, objectIdNamespace: 'long fixture namespace '.repeat(40) };
+    const fake = new FakePaymentProvider(options);
+    const setup = await fake.createPaymentSetup(null, 'buyer@example.test');
+    const saved = await fake.completePaymentSetup(setup.setupId, setup.customerRef);
+    expect(saved.paymentMethodRef).not.toBe('pm_fake_visa');
+    expect(saved.paymentMethodRef.length).toBeLessThanOrEqual(255);
+    options.uniquePaymentMethodRefs = false;
+    options.objectIdNamespace = 'replacement';
+    await expect(fake.completePaymentSetup(setup.setupId, setup.customerRef)).resolves.toEqual(saved);
+  });
+});
+
 const range = {
   from: new Date('2026-12-07T00:00:00.000Z'),
   to: new Date('2026-12-08T00:00:00.000Z'),
