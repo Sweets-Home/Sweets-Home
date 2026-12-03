@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:17:58.977Z",
+  "updatedAt": "2026-12-03T01:18:07.773Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -267,7 +267,7 @@
       "employeeId": "mobile",
       "task": "Q3-A10B: re-check A10 on main a0d04d0 after W6 enabled web buyer pickup actions (F-A10-01), and run device checklist rows 11 and 19 on Salah's phone; CL-1 QA lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -279,7 +279,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T01:17:58.977Z",
+      "observedAt": "2026-12-03T01:18:07.773Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to re-check A10 after Q3-A10 PR80 merged (a0d04d0) alongside W6 PR71. Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10B handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
