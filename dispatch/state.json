@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T15:07:55.487Z",
+  "updatedAt": "2026-12-03T15:09:56.343Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,31 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "maya-o4-notice-source-a6c7eb48",
-      "ownerToken": "maya-o4-notice-source-a6c7eb48",
-      "ticketId": "O4-REJECTION-REASON",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/O4-customer-rejection-reason",
-      "employeeId": "finance",
-      "task": "Materially narrower source-only 500-unit customer notice consistency change; no local runtime or new scenario execution",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_cto19_notice_source",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/operations/checkout-recovery.ts",
-        "apps/api/src/modules/operations/routes.ts",
-        "apps/api/test/operations.test.ts",
-        "docs/delivery/handoffs/O4-REJECTION-REASON.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T15:05:16.568Z",
-      "evidence": "Fresh4afterMaya3automatedpossible-cybersecurity-riskblockandpositivepartialcleanup/surrenderd87c93b8; blockedrequestNOTretried. MATERIALreduction: ONLYsourceeditexplicitnewcustomerReasonJS.length<=500consistentwithaccepteddesign6172115570, importalreadyexistingverifiedpartialtest209b97716595f76415f377333aa0c2506971d1b3/redlogd6d702e911d8710295ca636fd70bc3f37d6c5719418acd23577c012d493c47cc, updatehandoff/runtypecompiler. NOlocalDB/network/server/scenarioexecution ornewtestpayloadgeneration. Existingrealtestfirstalready51pass/3expectedlengthfail/112filtered; requirednormalincludedGitHubPG16fullCI will supplynewheadgreenlater, not waived orfabricated. Independentactualcurrentpairreview mandatory. Currentmainc825/treee811 canonicalda054/tree3aa. Same4previouslyreservedpaths only; prior6ab4candidatepostimages+partialtestexplicitimportintoFRESHisolated/tmpworktree (parent6ab/source3aa baseline); no oldtoken/worktreeedit/dataadoption/nested/publication. Newactualepoch4token/sameunrevokedcanonicalbranch normalpostclose, preserve2HOLDs/sourcehistory/designcheckpointandprovider/device/off-budgetcontrols. Requiredinternalreasonprivate/optionalpublic/legacygeneric/currentauthority/economic behaviorunchanged. Compileonlyusingexistingreadonlydeps/no newpurchases/services/config. Requestedfreshsol/xhighforprivacy+sourceconsistency/runtimeconfirmationunavailable. TypedsourceSHA,parent/4postimages/accurateexistingRED+localtypeonly/newCIpending/handoff+CLEANsurrenderbeforepublication. This narrowerrouteisconcretealternative, notobfuscationorapprovalbypass; ifblockedagaincheckpointratherthanretry. Actualcanonicalrefpositivelyrereadda054, marklaunchingbeforeonefreshsource-onlyinvocation. Actualonefreshinvocationreturned /root/maya_cto19_notice_source; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGOforSOURCEONLYtask."
     },
     {
       "id": "lina-w8reason-v3-qa-a6c7eb48",
@@ -8877,6 +8852,41 @@
         "observedAt": "2026-12-03T15:00:59Z",
         "branch": "cx4/W8-customer-rejection-reason"
       }
+    },
+    {
+      "id": "maya-o4-notice-source-a6c7eb48",
+      "ownerToken": "maya-o4-notice-source-a6c7eb48",
+      "ticketId": "O4-REJECTION-REASON",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/O4-customer-rejection-reason",
+      "employeeId": "finance",
+      "task": "Materially narrower source-only 500-unit customer notice consistency change; no local runtime or new scenario execution",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_cto19_notice_source",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/checkout-recovery.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/operations.test.ts",
+        "docs/delivery/handoffs/O4-REJECTION-REASON.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T15:05:16.568Z",
+      "evidence": "Fresh4afterMaya3automatedpossible-cybersecurity-riskblockandpositivepartialcleanup/surrenderd87c93b8; blockedrequestNOTretried. MATERIALreduction: ONLYsourceeditexplicitnewcustomerReasonJS.length<=500consistentwithaccepteddesign6172115570, importalreadyexistingverifiedpartialtest209b97716595f76415f377333aa0c2506971d1b3/redlogd6d702e911d8710295ca636fd70bc3f37d6c5719418acd23577c012d493c47cc, updatehandoff/runtypecompiler. NOlocalDB/network/server/scenarioexecution ornewtestpayloadgeneration. Existingrealtestfirstalready51pass/3expectedlengthfail/112filtered; requirednormalincludedGitHubPG16fullCI will supplynewheadgreenlater, not waived orfabricated. Independentactualcurrentpairreview mandatory. Currentmainc825/treee811 canonicalda054/tree3aa. Same4previouslyreservedpaths only; prior6ab4candidatepostimages+partialtestexplicitimportintoFRESHisolated/tmpworktree (parent6ab/source3aa baseline); no oldtoken/worktreeedit/dataadoption/nested/publication. Newactualepoch4token/sameunrevokedcanonicalbranch normalpostclose, preserve2HOLDs/sourcehistory/designcheckpointandprovider/device/off-budgetcontrols. Requiredinternalreasonprivate/optionalpublic/legacygeneric/currentauthority/economic behaviorunchanged. Compileonlyusingexistingreadonlydeps/no newpurchases/services/config. Requestedfreshsol/xhighforprivacy+sourceconsistency/runtimeconfirmationunavailable. TypedsourceSHA,parent/4postimages/accurateexistingRED+localtypeonly/newCIpending/handoff+CLEANsurrenderbeforepublication. This narrowerrouteisconcretealternative, notobfuscationorapprovalbypass; ifblockedagaincheckpointratherthanretry. Actualcanonicalrefpositivelyrereadda054, marklaunchingbeforeonefreshsource-onlyinvocation. Actualonefreshinvocationreturned /root/maya_cto19_notice_source; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGOforSOURCEONLYtask.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T15:09:56.343Z",
+      "releaseReason": "Materially narrower source-only notice limit change typed submitted and cleanly surrendered",
+      "releaseEvidence": "Actual /root/maya_cto19_notice_source sourcea7b55fc6f64dcb1224260462a3f7e7f8d78e545a parent6ab0fc80eeeebd3739603e51a3b7d05b7f7aed3b/tree30c36499c31ff5e83c2a9280d80c3564799cd585; exact4authorized100644postimages checkoutrecovery1ac57f/routes5a7d4b8/operationstest209b977/handoffb7b4bc3. ONLYimplementationedit explicitvalue.length<=500onexistingtrimmedcustomerReason, retainnul/lone/nonemptyguard; verifiedpartialtest209b importedVERBATIM(SHA75d17cb788e476dcdf3f3ff818cbe685adf09ad8595f80e371666a8051a1ae84). Source-onlyMATERIALreductionafterautomatedblock: NOlocalDB/server/network/applicationtest/scenarioexecution/newinputs; compileonlyAPItypesexit0/logd806eea2d5ec6b15b2bc6e3576eff76cb05ff3e73739f7daad4fc7d9e45186e8/gitdiffclean/statusclean. PriorrealPGREDd6d702e911d8710295ca636fd70bc3f37d6c5719418acd23577c012d493c47cc verified51pass3expectedlengthfail112filtered, predatesedit/notgreen. Handoffpreserves2HOLDs6171491295/6171855915/designACCEPT6172115570/source3partialcleanclose/safetyblockandnewnormalfullPG16CI+exactpairreviewpending. ExistingPGCIrequirednotwaived/falsepass/providerdevicefullA01notclaimed. Local/tmp/maya-cto19-o4-notice-source.Nyg92azA/source. Authorvalidatedcoordinator'sboundb217state snapshots; currentparentfreshremote62f3mapsameexactepoch4/scope/currentmainc825/refda054 checkedforpublication. Explicitcleansurrender/no lingeringownruntime/noexternalpublication/state/nested edits.",
+      "submission": {
+        "sessionId": "/root/maya_cto19_notice_source",
+        "sourceCommit": "a7b55fc6f64dcb1224260462a3f7e7f8d78e545a",
+        "observedAt": "2026-12-03T15:09:55Z",
+        "branch": "cx3/O4-customer-rejection-reason"
+      }
     }
   ],
   "ticketOwners": {
@@ -9430,7 +9440,7 @@
       "ownerToken": "maya-o4-notice-source-a6c7eb48",
       "branch": "cx3/O4-customer-rejection-reason",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W8-CUSTOMER-REASON": {
       "epoch": 3,
