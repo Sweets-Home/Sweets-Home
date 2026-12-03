@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T08:23:35.588Z",
+  "updatedAt": "2026-12-03T08:25:25.471Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,33 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T08:12:07.892Z",
       "evidence": "Fresh distinct coordinator after positively recorded CTO17 clean surrender. Four unknown holds preserved; source A07 submitted and surrendered. Current main policies and integrated validator read; lower runtime seven enforced. Settings inherited, confirmation unavailable. Synthetic/test only included allowance."
-    },
-    {
-      "id": "noor-q3a07-repair92-019b97c0",
-      "ownerToken": "noor-q3a07-repair92-019b97c0",
-      "ticketId": "Q3-A07",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/Q3-A07-helper-repair",
-      "employeeId": "mobile",
-      "task": "First bounded repair of submitted PR92 helper safety, exact target decisions, retry behavior and truthful partial evidence; preserve all founder device attestations",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor_q3a07_repair92",
-      "parentReservationId": "atlas-cto18-event92-019b97c0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/evidence/A07.md",
-        "docs/delivery/qa/a07-two-maker-2026-12-03.md",
-        "docs/qa/a07-live-checkout.mts",
-        "docs/qa/p1-device-checklist.md",
-        "docs/delivery/handoffs/Q3-A07.md",
-        "docs/delivery/qa/a07-helper.test.mts"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T08:17:11.270Z",
-      "evidence": "Original source1202c05 positively submitted/surrendered at446bed23. Independent reviewer found executable helper selects latest six rather than exact checkout and fails maker_pending retry; early stock/price/peanut/town lack actual fake dev gate. Fresh distinct canonical branch from latestmain d874; preserve original branch1202 and source history. Import only original five scoped blobs, bounded correction and meaningful helper regression test in CL1 docs/delivery/qa path. No app/contracts/root/policy/provider/device execution. Actual spawn returned /root/noor_q3a07_repair92; requested sol/xhigh applied, runtime confirmation unavailable. Source held edits until completed reviewer surrender restored lower7 after concurrent externalpartner admission."
     },
     {
       "id": "ahmed-m2fix2-mx7a8a2n",
@@ -7563,6 +7536,37 @@
       "releasedAt": "2026-12-03T08:18:44.181Z",
       "releaseReason": "Observed independent reviewer explicit clean surrender",
       "releaseEvidence": "Independent actual /root/lina_q3a07_92 CHANGES REQUIRED exact1202c05/main d874: latest-six cross-intent and maker_pending retryP1, uniform actualfakeprobe/redirect fenceP1, row26partialP2. PG16CI47064106760/47064179970success checkout141/API468; syntax/link/sourceparitychecks pass. Originaldecide devclock already fake-gates acceptance; no directStripeacceptance claim. Explicit surrender. Concurrent external ahmed-m2fix2 admission made8; own repair invocation awaitsbindGO, no edits; close ONLY this positively completed reviewer restores7. Allfourunknown/externalpartnerheld."
+    },
+    {
+      "id": "noor-q3a07-repair92-019b97c0",
+      "ownerToken": "noor-q3a07-repair92-019b97c0",
+      "ticketId": "Q3-A07",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A07-helper-repair",
+      "employeeId": "mobile",
+      "task": "First bounded repair of submitted PR92 helper safety, exact target decisions, retry behavior and truthful partial evidence; preserve all founder device attestations",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor_q3a07_repair92",
+      "parentReservationId": "atlas-cto18-event92-019b97c0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A07.md",
+        "docs/delivery/qa/a07-two-maker-2026-12-03.md",
+        "docs/qa/a07-live-checkout.mts",
+        "docs/qa/p1-device-checklist.md",
+        "docs/delivery/handoffs/Q3-A07.md",
+        "docs/delivery/qa/a07-helper.test.mts"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T08:17:11.270Z",
+      "evidence": "Original source1202c05 positively submitted/surrendered at446bed23. Independent reviewer found executable helper selects latest six rather than exact checkout and fails maker_pending retry; early stock/price/peanut/town lack actual fake dev gate. Fresh distinct canonical branch from latestmain d874; preserve original branch1202 and source history. Import only original five scoped blobs, bounded correction and meaningful helper regression test in CL1 docs/delivery/qa path. No app/contracts/root/policy/provider/device execution. Actual spawn returned /root/noor_q3a07_repair92; requested sol/xhigh applied, runtime confirmation unavailable. Source held edits until completed reviewer surrender restored lower7 after concurrent externalpartner admission.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T08:25:25.471Z",
+      "releaseReason": "Actual source worker explicit clean surrender before edits on external capacity overage",
+      "releaseEvidence": "Actual /root/noor_q3a07_repair92 explicitly ended engineering. New canonicalbranchcl1/Q3-A07-helper-repair remains4ac30b297a59abc09162843c680bafd79b9cdce0 after nonforce leasefastforwardd874; fiveoriginal1202blobs verified identical. No sourceedits/tests/API/DB/provider/device/PR run. Exactstate8ba0ed06f431adbb9f0ca5ca59a19754fafad6ca addedexternalahmed-q3a01 and made8; stoppedbeforeedit. Onlyownpositivelysurrenderedworkerclosed restores7; fourunknown/externalpartners preserved. No submittedresult authority for epoch2. Nextnormalfreshgreaterowner only whenlower7 permits, currentmain and mappedbranch freshlychecked; regression-first helperintent/fakeprobe/redirect/row26correction then independentexactheadbaseQA/CI. OriginalPR92 externallymerged4ac despite reviewerchangesrequired6165981137. A07Notpassed."
     }
   ],
   "ticketOwners": {
@@ -8036,7 +8040,7 @@
       "ownerToken": "noor-q3a07-repair92-019b97c0",
       "branch": "cl1/Q3-A07-helper-repair",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "Q3-A09-RECORD": {
       "epoch": 1,
