@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:47:45.254Z",
+  "updatedAt": "2026-12-03T10:48:06.913Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -211,7 +211,7 @@
       "employeeId": "qa",
       "task": "P0 independently accepted reassessed private loopback transport for A01/A07 QA helpers only",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [
@@ -230,8 +230,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T10:46:35.311Z",
-      "evidence": "Fresh greater epoch4 after typedsubmitted/surrendered3 and independent two-strike checkpoint/reassessment. Lina/root/lina_cto19_pickupdesign ACCEPTarchitecture frozen2fed4c2, bindingnumericIPv4/noDNS/proxyfallback/privateagent/boundedwholebody/abort/cleanup/status/header/JSON/noRedirect/noRetry/actualentrysocketproof/17+23retained tests. Exact new joint QA-only scope explicitly granted, no active scope rewrite; priorPR98and96historypreserved. Start latest actualmain5c16; port exacte3 priorpostimages only, source99disjointpendingreview. Cross-helpertestonly noAPI/contract/rootCI/manifest/provider/device/sweep/keys. Fourunknown+CTO19+Lina+source=7; includedsol/xhigh. Newcodegetsindependentcurrenthead/baseQA/requiredCI; designacceptnotfuturecodeapproval."
+      "observedAt": "2026-12-03T10:48:06.913Z",
+      "evidence": "Fresh greater epoch4 after typedsubmitted/surrendered3 and independent two-strike checkpoint/reassessment. Lina/root/lina_cto19_pickupdesign ACCEPTarchitecture frozen2fed4c2, bindingnumericIPv4/noDNS/proxyfallback/privateagent/boundedwholebody/abort/cleanup/status/header/JSON/noRedirect/noRetry/actualentrysocketproof/17+23retained tests. Exact new joint QA-only scope explicitly granted, no active scope rewrite; priorPR98and96historypreserved. Start latest actualmain5c16; port exacte3 priorpostimages only, source99disjointpendingreview. Cross-helpertestonly noAPI/contract/rootCI/manifest/provider/device/sweep/keys. Fourunknown+CTO19+Lina+source=7; includedsol/xhigh. Newcodegetsindependentcurrenthead/baseQA/requiredCI; designacceptnotfuturecodeapproval. Before source branch creation PR99 independently accepted6168248051 and expectedheadmergedfb3460a6b085c60ac83f2092d80fdbc24fe3502a tree d1cf; deterministicnewsourcebranchpositivelycreatedfromthatlatestmain, preserving allpickupwork. One actualinvocationmaynowoccur."
     }
   ],
   "releases": [
