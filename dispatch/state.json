@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T13:59:45.310Z",
+  "updatedAt": "2026-12-03T14:03:42.437Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -226,41 +226,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T13:57:02.150Z",
       "evidence": "Currentmainc825/treee811, qualifiedindependent /root/lina_cto19_ops_revision reporte e6c7d2b0b4df5704657dda15153a03a6532320d40de847fd2d17c4066ac02c5: actualstaffReasonstoredinaudit butbuyerlistdetailonlyops_rejected generic; Q1A01.5/Plan02R3-A3 requireB-onlyreason. Existingapprovedfiniteimplementation: explicitNEW optional customerReason string (trim1..500/noNUL) on existingRejectbody; keepexistingreason internal audit-only and unchanged, never retroactivelycopy/exposeaudit. NewdecisionsmaysealonlyexplicitcustomerReason alongsideops_rejected; owner-onlycurrentviewprojectionalreadyexists, no widerreads/newroles/policy. OpsmoduleownedCX3+operations.test.ts, noorders/schema/mobile/web/helper/root/migrations/grants/economictransitionchanges. RealtestfirstPG regressions explicitpublicvsprivate audit, ownerlistdetailBonly/Aunchanged/foreign404,legacygeneric,replayexactboundbody,unauthorizeddenial includingcurrentauthorityretained. Requestedsol/xhigh forprivacy+idempotentOPSoperation. Syntheticcanonicalfake/newownedPGclusternewportmarkerKEEP1/retain,no sweep/adopt/keys/provider/realdata-money/purchases/prod. Independentactualhead/currentbaseQA+fullPG16CI beforemerge; user broad synthetic scope persists/actualdiffRule6assessment. Sourcehashparenttests/handoff then typedsubmit+surrender beforepublication. Reservebeforebranchcreation/once-onlyinvocation; noeditsuntilactualsessionbound. Deterministicbranchpositivelycreatedfromc825 afterwinningreservation; marklaunchingbeforeoneactualfreshinvocation. Actualsinglefreshinvocationreturned /root/maya_cto19_reason_api; supportedsol/xhighrequested/runtimeconfirmationunavailable, boundbeforeGO."
-    },
-    {
-      "id": "rami-w8-reason-a6c7eb48",
-      "ownerToken": "rami-w8-reason-a6c7eb48",
-      "ticketId": "W8-CUSTOMER-REASON",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W8-customer-rejection-reason",
-      "employeeId": "web",
-      "task": "P1 existing A01 buyer-only explicit rejection message contract and web OPS/result rendering; internal audit stays private",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_cto19_reason_web",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/schemas.ts",
-        "packages/contracts/src/client.ts",
-        "packages/contracts/src/present.ts",
-        "packages/contracts/test/client.test.ts",
-        "packages/contracts/test/present.test.ts",
-        "packages/contracts/test/ops-money-trail.test.ts",
-        "packages/contracts/CHANGELOG.md",
-        "packages/i18n/src/en.ts",
-        "packages/i18n/src/ar.ts",
-        "packages/i18n/test/",
-        "apps/web/src/components/OpsConsole.tsx",
-        "apps/web/src/components/purchase.tsx",
-        "apps/web/src/components/customer-rejection-reason.test.tsx",
-        "docs/delivery/handoffs/W8-CUSTOMER-REASON.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T13:59:45.310Z",
-      "evidence": "Qualifiedactualc825PG16/ChromiumOPSreportee6c7d2b A01.5customerexplanationHOLD. APIcurrentexclusiveMaya agreed additive {marketId,reason,customerReason?}; reasonstillrequiredauditprivate, onlyexplicitoptionalcustomerReasontrim1..500noNUL sealsops_rejected outcome; ownerlistdetail fieldcustomerReason optional; legacygeneric unchanged/POSTsuccessunchanged. ExistingCX4ownedcontract/i18n/webpaths only, noactivecrosslanedelegationneeded/noAPI/mobile/helper/root/manifest/deps/fixtures outside scope. Schema/presenter typedoptional public field withnoprivateauditfallback; clientbackwardscompatible optionalargument/options explicit validation/requestfrozen on retry; webOPSlabels requiredMessageShownToBuyer separateInternalAuditReason withvisibilitycopy EN/draftAR; existingidempotency/currentauthority/actor/frozenattempt fences, distinctcustomerReason bound exactbody. BuyeronlyaffectedB rowplaintext escaped withbidisafety/noHTML/URLs/auto links; nointernalreasonreads/rendering andnocharge/state/claim/card/consent/role changes. Testfirstclientwire/replaypayloadvalidation/sharedpresenter/schema/publicvsprivate/legacyandwebrealform+escapedENARonlyB scope, nointentPOSTfromread. Prioractualrace/accounting retained; independentexactcurrentheadbaseQA+actualPG16fullCI+realownedbrowserreason retest beforeclearHOLD. ParallelAPIhandoff agreed but no claim availableuntilaccepted/integrated; publishpostimagesoverlatestmainafterAPIintegration. Typedsubmit+surrender beforepublication. Includedonly/lower7 withfourunknown+parent+API+thissource, requestedsol/xhighprivacyidempotencyscope/runtimeconfirmationunavailable; no provider/keys/money/prod/sweep/purchases/newscope. Deterministicbranchfromc825positivelycreatedafterreservation; marklaunchingbeforeonefreshinvocation. Actualonefreshinvocationreturned /root/rami_cto19_reason_web; supportedsol/xhighrequested/runtimeconfirmationunavailable, boundbeforeGO."
     }
   ],
   "releases": [
@@ -8571,6 +8536,45 @@
       "releasedAt": "2026-12-03T13:54:54.780Z",
       "releaseReason": "Independent actual desktop OPS/revision runtime completed and positively cleanly surrendered",
       "releaseEvidence": "Actual /root/lina_cto19_ops_revision explicitly ended engineering. Currentmainc825/treee811 exact536 reconstructed; all532 priorruntimeblobsmodes identical. GenuinePG16.16/ChromiumstaffReject auditsB reason but buyeronlyops_rejected generic: Q1A01.5P1HOLD, no rawstaffdisclosure recommendation. Actual30minninebackoff retries/OPSbrowserAdmitvsleasedbackstop realPGblocking proof yieldsoneexpiredBfreshoffer0holdcharge/A2120unchanged. Twoactualdesktopprofiles originalcardlinkedrevision onesuccessor, realpeanutchange409 ownterms thenfreshassent201beforeoldreply, makerBcapture1590/payable1260once/A2120payable1680unchanged; foreign404/admittedA409. Settledcoldhistoryseparatechargedrows/noextraPOST businessrowsunchanged. Reportee6c7d2b0b4df5704657dda15153a03a6532320d40de847fd2d17c4066ac02c5; manifest6eae9e9f5328bbeb24fb9a5063e933d771eae18496aa97e7deefa101b377eff0. AllownedbrowserNextAPIworkerclosed/bothPGpidfilesabsent/status3/portsrefused/fourDBsretained. Bseed3vsQ1example2 andcrossprofilereversedeliverynotsamepage disclosed. No wholeA01A07/physical/provideracceptance."
+    },
+    {
+      "id": "rami-w8-reason-a6c7eb48",
+      "ownerToken": "rami-w8-reason-a6c7eb48",
+      "ticketId": "W8-CUSTOMER-REASON",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-customer-rejection-reason",
+      "employeeId": "web",
+      "task": "P1 existing A01 buyer-only explicit rejection message contract and web OPS/result rendering; internal audit stays private",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_cto19_reason_web",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/schemas.ts",
+        "packages/contracts/src/client.ts",
+        "packages/contracts/src/present.ts",
+        "packages/contracts/test/client.test.ts",
+        "packages/contracts/test/present.test.ts",
+        "packages/contracts/test/ops-money-trail.test.ts",
+        "packages/contracts/CHANGELOG.md",
+        "packages/i18n/src/en.ts",
+        "packages/i18n/src/ar.ts",
+        "packages/i18n/test/",
+        "apps/web/src/components/OpsConsole.tsx",
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/components/customer-rejection-reason.test.tsx",
+        "docs/delivery/handoffs/W8-CUSTOMER-REASON.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T13:59:45.310Z",
+      "evidence": "Qualifiedactualc825PG16/ChromiumOPSreportee6c7d2b A01.5customerexplanationHOLD. APIcurrentexclusiveMaya agreed additive {marketId,reason,customerReason?}; reasonstillrequiredauditprivate, onlyexplicitoptionalcustomerReasontrim1..500noNUL sealsops_rejected outcome; ownerlistdetail fieldcustomerReason optional; legacygeneric unchanged/POSTsuccessunchanged. ExistingCX4ownedcontract/i18n/webpaths only, noactivecrosslanedelegationneeded/noAPI/mobile/helper/root/manifest/deps/fixtures outside scope. Schema/presenter typedoptional public field withnoprivateauditfallback; clientbackwardscompatible optionalargument/options explicit validation/requestfrozen on retry; webOPSlabels requiredMessageShownToBuyer separateInternalAuditReason withvisibilitycopy EN/draftAR; existingidempotency/currentauthority/actor/frozenattempt fences, distinctcustomerReason bound exactbody. BuyeronlyaffectedB rowplaintext escaped withbidisafety/noHTML/URLs/auto links; nointernalreasonreads/rendering andnocharge/state/claim/card/consent/role changes. Testfirstclientwire/replaypayloadvalidation/sharedpresenter/schema/publicvsprivate/legacyandwebrealform+escapedENARonlyB scope, nointentPOSTfromread. Prioractualrace/accounting retained; independentexactcurrentheadbaseQA+actualPG16fullCI+realownedbrowserreason retest beforeclearHOLD. ParallelAPIhandoff agreed but no claim availableuntilaccepted/integrated; publishpostimagesoverlatestmainafterAPIintegration. Typedsubmit+surrender beforepublication. Includedonly/lower7 withfourunknown+parent+API+thissource, requestedsol/xhighprivacyidempotencyscope/runtimeconfirmationunavailable; no provider/keys/money/prod/sweep/purchases/newscope. Deterministicbranchfromc825positivelycreatedafterreservation; marklaunchingbeforeonefreshinvocation. Actualonefreshinvocationreturned /root/rami_cto19_reason_web; supportedsol/xhighrequested/runtimeconfirmationunavailable, boundbeforeGO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T14:03:42.437Z",
+      "releaseReason": "Preimplementation no-edit scope checkpoint cleanly surrendered; required retained OPS test path must be reserved before source work",
+      "releaseEvidence": "Actual /root/rami_cto19_reason_web explicitly noimplementation/testedits/testexecution/submission/remotewrites/publication. Localbaseline06e73147704cc45d9365a91cd1bcf7e3b1d56c8d exact536treee811555ecfc76874535408ecb1f5c90a12eb842c/mainc825 clean/diffcheck. Existing OpsConsole.test.tsx containsfourretainedreject/retry/422/stalerolecases needingbothnewrequiredfields, pathnotreserved; nooutsideedits. AddexacttestinFRESHepoch2 only, oldepochnotpublicationauthority. Reuseverifiedcleansourceviafreshisolatedworktreepossibleforstorage,nooldDB/listener/tokentakeover. No failedfixstrike."
     }
   ],
   "ticketOwners": {
@@ -9132,7 +9136,7 @@
       "ownerToken": "rami-w8-reason-a6c7eb48",
       "branch": "cx4/W8-customer-rejection-reason",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
