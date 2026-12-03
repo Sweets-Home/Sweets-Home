@@ -1,5 +1,16 @@
 # Merge queue
 
+## CTO15 completed source checkpoint after REC2
+
+Recorded application frontier is 6aecf52ed75ad1ca25d0454c96f4beef0a196d19, accepted treefb208052c6a75dcb2426c928f68c625290d4e5f4. REC2 proposal75, API contract72, W6 browser71, mobile persistence74, staff Finance82, corrected web recovery84, mobile repeat integrity86, production probes85, supporting A09 report87 and strict identity/evidence88 are integrated after their independent exact-pair reviews, required CI and accepted-tree verification. Do not re-merge them. Four uncertain executions remain counted; exact shared state controls liveness and exclusive paths.
+
+1. Final coordinator PR79 is documentation only. Publish its frozen nine postimages over the complete current main tree, preserving every accepted source and partner file; obtain fresh independent exact-head/current-main acceptance and required hosted checks. Earlier pair-only delegation acceptance6162118068 is not whole-PR acceptance. Merge only that accepted revision with an expected head and verify its tree.
+2. On observed reviewer clean surrender, close only that reviewer. Positively surrender the sole CTO15 coordinator as the final administrative mutation before ending. Preserve all four unknown holds and the independent partner Q3-A10C reservation. Future work needs a fresh normal admission; this is not a permanently running dispatcher.
+3. Whole W8 source is accepted by both-client seven-row matrix7366360588 and review6163109385. Strict opt-in A09 Part1 fixture/evidence88 closes the raw-reference prerequisite; the historical default-mode support87 keeps its original limitation. Only QA can pass a formal A-case. Partner-held QA namespaces were untouched.
+4. Authentic founder Stripe proof precedes the full F5 adapter and W7/M4. Remaining physical accessibility, named bilingual approval and final Q3 rehearsals retain their evidence gates. No broader policy rewrite or product expansion is included.
+
+The current runtime total limit is seven including every participant; shared field8 is the founder ceiling. The prior transient external eighth admission was resolved only by a positively submitted source closeout. No unknown or partner execution was reclaimed. REC2 changed task authority, not process liveness or access. Keys, live payments, production activation, automatic sweeping and purchases remain outside this scope. Historical queue entries below are frozen.
+
 ## CTO14 current frontier — 1 December 2026
 
 Actual main1c930924 has passing mainCI46811458181. DEP1 PR59/ab98bb9e, L5 PR57/376df911, W1-F4O6 PR60/cdda6612 and F6 PR58/1c930924 are independently accepted/integrated, with exact head/base, required actualPG16CI and accepted-tree verification. F6 final review6144853228/authorization7334380868 resolves the repair gate; no source PR above awaits another merge. See board current table and CTO14 handoff for bounded checks and upstream dependency residual.

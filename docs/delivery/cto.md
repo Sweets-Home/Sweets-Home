@@ -4,7 +4,11 @@
 
 On 29 November 2026 (America/New_York), the founder appointed an existing employee to act as CTO, accept tasks, control the development plan and assign the next work when a developer finishes. Atlas (`lead` in the Virtual HQ) fills that role. This is a coordinating AI role with standing routine dispatch authority, not a human sign-off identity or a new GitHub account. The founder subsequently authorized automatic task/model/reasoning selection, a maximum of **8 active engineering agents including Atlas and independent reviewers**, and **included ChatGPT weekly allowance/resets only, with no extra purchases**. This supersedes the earlier four-worker capacity. The canonical priorities, budget and reasoning table are in `AGENTS.md`.
 
-## Current authority after REC1
+## Current authority after REC2
+
+The exact founder-approved REC2 succession is complete: proposal75merged272, separately reviewed unknown5af/fencedd07, independent winning Phase2C and clean operationalclosee9b32 preceded normal CTO15 admission. See ../runbooks/REC2-execution.md and dispatch-admission.md. Four uncertain executions remain counted; old14 is revoked, not terminated. Every current actor still validates exact live branch/token/session before mutations. No future takeover, provider/device evidence or unknown-capacity release is supplied by REC2. End each coordinator run with its own clean surrender; never adopt a historical /root token.
+
+## Historical authority after REC1
 
 The founder-approved, independently reviewed one-time REC1 fence retires only the two recorded old task owners while retaining their uncertain execution slots. The integrated admission validator distinguishes counted execution from current authority; read the completed REC1 section in `dispatch-admission.md` before dispatch. Every mutation, including office/automation/email actions, validates the current actor/actual branch/token/session. Every unrevoked coordinator still blocks another. This does not authorize generic timeout takeovers, unknown capacity release or missing human/device acceptance. Normal coordinator exit must checkpoint and surrender its own work so a later wake-up can admit a new sole coordinator.
 
