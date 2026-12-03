@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:06:07.399Z",
+  "updatedAt": "2026-12-03T09:06:16.216Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,31 +177,6 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "ahmed-q3a01-mx7af7w7",
-      "ownerToken": "ahmed-q3a01-mx7af7w7",
-      "ticketId": "Q3-A01",
-      "branch": "cl1/Q3-A01-recoverable",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "Q3-A01: collect A01 evidence (recoverable single purchase) from the owned-PostgreSQL API and client tests, a live API run of the recovery and race forks, and phone/web runs of device rows 12, 16 and 20; CL-1 QA lane, contributed by Ahmed Salah",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/evidence/A01.md",
-        "docs/delivery/qa/a01-recoverable-2026-12-03.md",
-        "docs/qa/a01-live-recovery.mts",
-        "docs/delivery/handoffs/Q3-A01.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T08:23:35.588Z",
-      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to finish A07 and A01 before batching pushes and merges; the A07 follow-up waits on the active Q3-A07 repair, so A01 runs first. Scope is the A01 evidence, record, live driver and the Q3-A01 handoff only; application code, contracts, the device checklist (held by the Q3-A07 repair), root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     },
     {
       "id": "ahmed-q3a07b-mx7avms5",
@@ -7608,6 +7583,41 @@
         "observedAt": "2026-12-03T09:06:07.399Z",
         "branch": "cl1/M2-FIX2-combined-total"
       }
+    },
+    {
+      "id": "ahmed-q3a01-mx7af7w7",
+      "ownerToken": "ahmed-q3a01-mx7af7w7",
+      "ticketId": "Q3-A01",
+      "branch": "cl1/Q3-A01-recoverable",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A01: collect A01 evidence (recoverable single purchase) from the owned-PostgreSQL API and client tests, a live API run of the recovery and race forks, and phone/web runs of device rows 12, 16 and 20; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A01.md",
+        "docs/delivery/qa/a01-recoverable-2026-12-03.md",
+        "docs/qa/a01-live-recovery.mts",
+        "docs/delivery/handoffs/Q3-A01.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T08:23:35.588Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to finish A07 and A01 before batching pushes and merges; the A07 follow-up waits on the active Q3-A07 repair, so A01 runs first. Scope is the A01 evidence, record, live driver and the Q3-A01 handoff only; application code, contracts, the device checklist (held by the Q3-A07 repair), root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T09:06:16.216Z",
+      "releaseReason": "CL-1 (Ahmed Salah) submitted Q3-A01 as PR94 and cleanly surrendered this engineering run; no further Q3-A01 work without a new admission.",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/94 head 31dcaf372fb31ee1422cc9b70a0ccc2925b0c562: A01 tests (API 141, contracts 202, mobile 116, web 169), live recovery driver 14/14 including a busy maker across an API restart, device rows 12, 16 and 22; A01 remains not passed. Details in docs/delivery/handoffs/Q3-A01.md. Independent QA and CI pending; no A01-A12 case passed.",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "31dcaf372fb31ee1422cc9b70a0ccc2925b0c562",
+        "observedAt": "2026-12-03T09:06:16.216Z",
+        "branch": "cl1/Q3-A01-recoverable"
+      }
     }
   ],
   "ticketOwners": {
@@ -8105,7 +8115,7 @@
       "ownerToken": "ahmed-q3a01-mx7af7w7",
       "branch": "cl1/Q3-A01-recoverable",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "Q3-A07B": {
       "epoch": 1,
