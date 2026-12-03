@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T02:37:28.920Z",
+  "updatedAt": "2026-12-03T02:38:10.672Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,8 +247,8 @@
       "employeeId": "finance",
       "task": "Independent final Finance/current-base review of revised web recovery, production R3 probes and integrated W8 mobile/web source coverage",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/staff_finance_qa",
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -256,7 +256,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:37:21.027Z",
-      "evidence": "PriorindependentMayaFinanceverdict82accepted/84changesrequiredandpositivecleansurrender retained. Freshrevision840cf59750/basebf8 andprobe85e64b33bdbd949eba43d89820eda1b51b14cdfe81/basebf8 ready; authorRami/Noorseparate. Verifybothcanonicalpostimages/currentpreimages/union/probes13historicalbyteidentical+3actualruntime noTODOskip. Exact84bothCI143958532571/143958504276success;85currentCIrequired. Independentlyrerunatomicpendingracebothorderings/fixture+realPGW6/currentgates. ReviewremainingW8R3A1-5/R4A6-7bothclientswithoutformalAcaseclaim. Rootreadfoundpossibleintegratedmobileparityconcern(startNewRequestnountxpendingguard/viewmatching/lateidentity); notestablishedfindinguntilindependentrepro, reportconcretepassed/failedresultbeforeclosingwholeW8. Readonlysource/remotes/state; scratchreproallowed; no authorfix/newagents/office/email/automation/keys-provider-production-sweep-purchases. Originalsol/xhighinherited/runtimesettingsunavailable; includedonly/lower7fourunknownholds+partnerpreserved. Cleanreviewerhandoffneededforsourcecorrectioniffound. Actualonce-onlyknownnativefollowupnext, inheritanceoriginalgpt6.2sol/xhighnotnewsettingoverride."
+      "evidence": "PriorindependentMayaFinanceverdict82accepted/84changesrequiredandpositivecleansurrender retained. Freshrevision840cf59750/basebf8 andprobe85e64b33bdbd949eba43d89820eda1b51b14cdfe81/basebf8 ready; authorRami/Noorseparate. Verifybothcanonicalpostimages/currentpreimages/union/probes13historicalbyteidentical+3actualruntime noTODOskip. Exact84bothCI143958532571/143958504276success;85currentCIrequired. Independentlyrerunatomicpendingracebothorderings/fixture+realPGW6/currentgates. ReviewremainingW8R3A1-5/R4A6-7bothclientswithoutformalAcaseclaim. Rootreadfoundpossibleintegratedmobileparityconcern(startNewRequestnountxpendingguard/viewmatching/lateidentity); notestablishedfindinguntilindependentrepro, reportconcretepassed/failedresultbeforeclosingwholeW8. Readonlysource/remotes/state; scratchreproallowed; no authorfix/newagents/office/email/automation/keys-provider-production-sweep-purchases. Originalsol/xhighinherited/runtimesettingsunavailable; includedonly/lower7fourunknownholds+partnerpreserved. Cleanreviewerhandoffneededforsourcecorrectioniffound. Actualonce-onlyknownnativefollowupnext, inheritanceoriginalgpt6.2sol/xhighnotnewsettingoverride. Actualonce-onlyknownnativefollowupreturned/root/staff_finance_qa, positivebindingfreshQ2ticket; previousreviewtokenstaysclosed."
     }
   ],
   "releases": [
