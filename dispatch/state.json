@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T08:17:11.270Z",
+  "updatedAt": "2026-12-03T08:17:25.949Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -231,7 +231,7 @@
       "employeeId": "mobile",
       "task": "First bounded repair of submitted PR92 helper safety, exact target decisions, retry behavior and truthful partial evidence; preserve all founder device attestations",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto18-event92-019b97c0",
       "exclusiveWritePaths": [
