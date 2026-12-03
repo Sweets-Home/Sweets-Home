@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:16:16.651Z",
+  "updatedAt": "2026-12-03T01:17:58.977Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -257,6 +257,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T01:15:27.810Z",
       "evidence": "FreshqualifiedNoor afteroldsource04decfb positivelysubmittedclosed; normalepoch2samecanonicalnonrevokedbranchPR74, notoldtokenrevival. Actualmain3bc includespartner73/77+acceptedW6/72. ExplicitmatchingCX1CL1 delegation pinnedpublishedPR79head09ebb76f4d32d62db3c8156bf5b29a21aa288012; separateindependentreview verifiedpair/scope/AGENTSrecordednotnecessarilymerged interpretation. Rootlockexception2.2.0AsyncStorageonly/no rootmanifestCIAPIcontracts. Preservecallbacks,setQuantity,startNewRequest/repeatOf +alltests; portpersistentstore/namespacefencing, nooldbasketoverlay. Fullmobile/types/lockdiff/audit/currentCI+independentnewpairQA; physicalrestart/accessibility/Acase/Stripe notwaived. Q3realtypedclosefreesone slot; all4unknownholds andsourceQA79retained,cap7. Requestedsol/xhigh forlostresponse/persistence/concurrency; actualruntimeunavailable. Actualonce-onlyspawn returned/root/mobile_persistence_v2 with explicitlyrequestedsol/xhigh; runtimeconfirmed unavailable. Positiveboundfollows."
+    },
+    {
+      "id": "ahmed-q3a10b-mx6v87dx",
+      "ownerToken": "ahmed-q3a10b-mx6v87dx",
+      "ticketId": "Q3-A10B",
+      "branch": "cl1/Q3-A10B-recheck",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A10B: re-check A10 on main a0d04d0 after W6 enabled web buyer pickup actions (F-A10-01), and run device checklist rows 11 and 19 on Salah's phone; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/",
+        "docs/qa/",
+        "docs/delivery/handoffs/Q3-A10B.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T01:17:58.977Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to re-check A10 after Q3-A10 PR80 merged (a0d04d0) alongside W6 PR71. Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10B handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
   "releases": [
@@ -7059,6 +7083,14 @@
       "branch": "cl1/Q3-A10-pickup-handoff",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "Q3-A10B": {
+      "epoch": 1,
+      "reservationId": "ahmed-q3a10b-mx6v87dx",
+      "ownerToken": "ahmed-q3a10b-mx6v87dx",
+      "branch": "cl1/Q3-A10B-recheck",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
