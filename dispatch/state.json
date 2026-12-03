@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T03:33:23.494Z",
+  "updatedAt": "2026-12-03T03:35:14.114Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,6 +237,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
+    },
+    {
+      "id": "maya-a09final-mx704sle",
+      "ownerToken": "maya-a09final-mx704sle",
+      "ticketId": "Q2-A09-CTO15-FINAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/A09-support-CTO15-final",
+      "employeeId": "finance",
+      "task": "Independent supplemental A09 evidence reproduction and final coordinator79 exact-head/current-base review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T03:35:14.114Z",
+      "evidence": "Prior reviewer/source scopes positively surrendered. Fresh independent Maya reviews one-file87 head80f90dc5b75e7c247d4f2654cdce47cae1077dce overactualmain2220698; source94a7edb oneunit-corrected report, actualfull300outcomes160pressure samples/hash/complete runner/driver. Read-only source/remotes/state; scratch reproduction permitted. Independently audit/rerun currentcode in marker-ownedPG16/PostGIS with actualAPI/auth/fakeprovider,3clean100buyertrials, realbarrierlegal4admissions/10pool pressure, hold/commit/capture2120/payable1680winner/no losers/nonnegative/cleanup. Strictgloballydistinctrawfakereturnpreflight failedone;100persistedscopedidentities distinct. Do notwaivepreconditionorformalA09; acceptsupportingfactswithboundariesonly. No actualsource namespacechanges/otherQAflag writes. VerifynewhostedCI; remainadmittedthrough87merge thenfinalrefreshed9-file79 newhead/currentmain/docsCI acceptance. Finaldocs auditactualREC2history/old14unchanged/fourholds/lowertotal7/state8ceiling/no oldtokenreuse/closeddelegation/source30of34vsformalmanualStripeF5W7M4/Q3/fixturelimitation/officeautoreviewrejectionno retry. Rootdocs authorandNoorevidence author separate from reviewer. Originalsol/xhighinherited/runtimeunavailable/includedonly. No source/remote/state/office/mail/automation/agents/keys-realprovider-production-sweep-purchases. Final review scope includes bothunits/base refreshes fromstart; explicit clean surrender aftercompleteorblockingfixneeds capacity."
     }
   ],
   "releases": [
