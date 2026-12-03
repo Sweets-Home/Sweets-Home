@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:47:01.224Z",
+  "updatedAt": "2026-12-03T01:52:24.790Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -236,6 +236,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T01:44:29.350Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to fix F-A10-02 recorded in docs/delivery/qa/a10-recheck-2026-12-03.md after Q3-A10B PR81 merged (b0e8705). Scope is apps/mobile/ and the M3-FIX handoff only; contracts, API, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
+    },
+    {
+      "id": "rami-webrecover-mx6wgkba",
+      "ownerToken": "rami-webrecover-mx6wgkba",
+      "ticketId": "W8-WEB-RECOVERY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-WEB-RECOVERY",
+      "employeeId": "web",
+      "task": "P1 existing Task7/R4 web rejected-claim escape and prompt-safe checkout navigation; retain one logical purchase in fixture browser proof",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/lib/cart.tsx",
+        "apps/web/src/components/claimed-repeat.test.tsx",
+        "apps/web/src/components/checkout-navigation.test.tsx",
+        "apps/web/test/journeys.browser.mjs",
+        "docs/delivery/handoffs/W8-WEB-RECOVERY.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T01:52:24.790Z",
+      "evidence": "ExistingfiniteTask7/R4A6, partnerF-Q3-03webparalleltoacceptedmobile77; W5authorpositivelysubmittedclosed, currentnextsourceindependentpaths/no currentwebwriter. RevokedlegacyW8C3 remainsfullycounted buthasno currenttaskauthority; neveradoptoldtoken. Realweb allrejectedclaimed/untrackedresult lacks explicitnewrequest despiteexisting startRepeatPurchase; preservebackendclaimpolicy andrequirefreshreview/Place,noautomaticPOST. Guardcurrentmatchingbasket/person/market/backend/receiptstatus/revision; durablegeneration/repeatOf,doubleclick/late-scope fences. ExistingonPlace awaitsrefreshbeforedisplaydespitecontrollerdurableresult; prove/removeonlyunneededpost-resultwaitwithoutbypassingpersistence/consent/errorguards. Legacybrowser225duplicateDOMhrefassertionisnotduplicatepurchase; retain2samekeybodyPOST201/200+oneactualorder/stock-1 anduniquecurrentorderhrefsemantic. No server/contracts/domain/i18n/deps/mobile/policyrewrite; exactwebfiles+handoffonly. Meaningfultest-first/allretainedweb/shared/types/build/browser/currentCI+separatequalifiedFinanceQA. Requestedsol/xhighinherited forpurchaseidentity/privacy/concurrency/runtimeunavailable; includedonly/noStripekeys-production-sweep-purchases."
     }
   ],
   "releases": [
@@ -7214,6 +7241,14 @@
       "reservationId": "ahmed-m3fix-mx6w5xtq",
       "ownerToken": "ahmed-m3fix-mx6w5xtq",
       "branch": "cl1/M3-FIX-code-lock",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "W8-WEB-RECOVERY": {
+      "epoch": 1,
+      "reservationId": "rami-webrecover-mx6wgkba",
+      "ownerToken": "rami-webrecover-mx6wgkba",
+      "branch": "cx4/W8-WEB-RECOVERY",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
