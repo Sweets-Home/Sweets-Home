@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:20:28.559Z",
+  "updatedAt": "2026-12-03T09:33:45.595Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -227,34 +227,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:17:15.054Z",
       "evidence": "Original epoch1 source31dcaf37 typed submitted/surrendered, externally integrated maina564 then93 main4b627951. Independent Lina observed occupiedport readiness can bind unowned fake sandbox, inheritedHOST and adminDB identity mismatch, fail exit0 and conditionalmissingassertions/401 token wording. First corrective source from latestmain; exact bounded helper/evidence/handoff and mocked regression test only. Preserve contributor device facts and all unrelated PDFs/apps; no real server/provider/device execution, keys or automatic sweeping. Lower7 with fourunknown+coordinator+reviewer+source; no additional launches. Actual one spawn returned /root/noor_cto19_a01repair; supported sol/xhigh requested, confirmation unavailable. Pending bound GO; no edits before bind."
-    },
-    {
-      "id": "noor-q3a07b-e2-a6c7eb48",
-      "ownerToken": "noor-q3a07b-e2-a6c7eb48",
-      "ticketId": "Q3-A07B",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/Q3-A07B-helper-safety-repair",
-      "employeeId": "mobile",
-      "task": "First bounded Q3-A07B correction after independent95 review: strict raw origin, terminal no-op, committed helper regressions and truthful partial evidence",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor_cto19_a07brepair",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "docs/delivery/handoffs/Q3-A07B.md",
-        "docs/delivery/qa/a07-followup-2026-12-03.md",
-        "docs/delivery/qa/a07-two-maker-2026-12-03.md",
-        "docs/delivery/qa/evidence/A07.md",
-        "docs/qa/a07-live-checkout.mts",
-        "docs/qa/p1-device-checklist.md",
-        "docs/delivery/qa/a07-helper.test.mts"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T09:20:28.559Z",
-      "evidence": "Original epoch1 source79bcd57 typedsubmitted/surrendered externallyintegratedc41; main4b includes93/94. IndependentLina95 changesrequired6166806876 exactsafe mockedsource. Correct existingQA helper/claims only, no new server/device/provider evidence. Distinctbranch fromlatestmain, originalrefs/histories preserved. Fourunknown+coordinator+two disjointrepair sources=lower7. Requestedincludedsol/xhigh for decisionhelper security/concurrency; no keys/realdata-money/prod/sweep/purchases. Actual one spawn returned /root/noor_cto19_a07brepair; requested sol/xhigh applied, runtimeconfirmation unavailable; source waitsboundGO."
     }
   ],
   "releases": [
@@ -7730,6 +7702,44 @@
       "releasedAt": "2026-12-03T09:19:34.837Z",
       "releaseReason": "Actual independent reviewer explicitly cleanly surrendered after original batch current source review",
       "releaseEvidence": "Actual /root/lina_cto19_batch9395 explicit surrender. PR93 b920 exact integrated4b627951 source ACCEPT: actual3paths/postimageblobmatches, priorpairPG16CI47072481397/47072398006 green; combined4bCI pending. PR94 externally integrateda564 CHANGESREQUIRED: exact-source no-networkmock reproduced unownedport acceptance/inheritedHOST, SQL/seedDB identity mismatch, conditionalassertion/PASS13of13/FAILexit0, 401sameToken/noPOSTaccounting/looselycountedbusy/repeat; controlledinflight forceclose claim unsupported by contributorrecord. PR95 externally integratedc41 CHANGESREQUIRED6166806876: normalization permits shorthand/path/emptyseparators/whitespace versusstrictbareorigin contract, terminalretry22globaldrains, missingcommittedregression, row26Partial andlanguagePartial required/currentmobilefixnote stale. Mock95 passed commandfakegates/no redirects/exactreceipt/seededmaker/maker_pendingretry/heldbuffer. No live server/driver/device/provider operations. Source93percurrency estimate accepted; allA-cases stayNotpassed; historical device/Arabic reports attributed. Source repair94epoch2 separately active; no old94reviewpublished after mapadvance. Full final review in session; local mock94.mjs/mock95.mjs preserved for authorized repairs."
+    },
+    {
+      "id": "noor-q3a07b-e2-a6c7eb48",
+      "ownerToken": "noor-q3a07b-e2-a6c7eb48",
+      "ticketId": "Q3-A07B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A07B-helper-safety-repair",
+      "employeeId": "mobile",
+      "task": "First bounded Q3-A07B correction after independent95 review: strict raw origin, terminal no-op, committed helper regressions and truthful partial evidence",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor_cto19_a07brepair",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/Q3-A07B.md",
+        "docs/delivery/qa/a07-followup-2026-12-03.md",
+        "docs/delivery/qa/a07-two-maker-2026-12-03.md",
+        "docs/delivery/qa/evidence/A07.md",
+        "docs/qa/a07-live-checkout.mts",
+        "docs/qa/p1-device-checklist.md",
+        "docs/delivery/qa/a07-helper.test.mts"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T09:20:28.559Z",
+      "evidence": "Original epoch1 source79bcd57 typedsubmitted/surrendered externallyintegratedc41; main4b includes93/94. IndependentLina95 changesrequired6166806876 exactsafe mockedsource. Correct existingQA helper/claims only, no new server/device/provider evidence. Distinctbranch fromlatestmain, originalrefs/histories preserved. Fourunknown+coordinator+two disjointrepair sources=lower7. Requestedincludedsol/xhigh for decisionhelper security/concurrency; no keys/realdata-money/prod/sweep/purchases. Actual one spawn returned /root/noor_cto19_a07brepair; requested sol/xhigh applied, runtimeconfirmation unavailable; source waitsboundGO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T09:33:45.595Z",
+      "releaseReason": "Observed actual source explicit submission and clean surrender",
+      "releaseEvidence": "Actual /root/noor_cto19_a07brepair explicitly endedengineering. Local77b8792f42286a4c3ebf83b1226816d8c7f83b68 parentdf99801ada4d3da96d7e69ba280fec3b37b03758 tree846b05111cf780f06615bf6742f2b0467e46964d scoped7postimages; upstream4b627951 separatelyverified. Exactmaincontracts+mockHTTP red21pass2fail;green23of23/nodechecks/strictTS5.9.3/diffcheck. Strictliteralorigin andterminalnodrain corrected; documentsPartial row26/language/currentPR93integration withoutnewdevicepass; A07Notpassed/F-A07-02/03pending. No sourceexternalwrites/liveprovider/server/device/keys. Parentpublication andfreshindependentQA/requiredCI pending.",
+      "submission": {
+        "sessionId": "/root/noor_cto19_a07brepair",
+        "sourceCommit": "77b8792f42286a4c3ebf83b1226816d8c7f83b68",
+        "observedAt": "2026-12-03T09:33:45.595Z",
+        "branch": "cl1/Q3-A07B-helper-safety-repair"
+      }
     }
   ],
   "ticketOwners": {
@@ -8235,7 +8245,7 @@
       "ownerToken": "noor-q3a07b-e2-a6c7eb48",
       "branch": "cl1/Q3-A07B-helper-safety-repair",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
