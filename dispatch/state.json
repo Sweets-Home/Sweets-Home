@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T03:30:37.306Z",
+  "updatedAt": "2026-12-03T03:31:50.554Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,6 +237,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
+    },
+    {
+      "id": "noor-a09units-mx700fiy",
+      "ownerToken": "noor-a09units-mx700fiy",
+      "ticketId": "Q3-A09-PART1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A09-PART1-evidence",
+      "employeeId": "mobile",
+      "task": "Q3-A09-PART1 normal epoch2 documentation-only money-unit correction before independent review",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/Q3-A09-PART1.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T03:31:50.554Z",
+      "evidence": "Prior frozen report0b1c5d26 positively submitted and cleanly surrendered. Coordinator prepublication read found first paragraph labels raw2120/1680 as USD dollars, while actual recorded values are USD minorunits. Correct ONLY that sentence to USD21.20capture andUSD16.80payable (2120/1680minorunits). All300 outcomes/160pressure rows/driver/hashes/results/limitations remain byte-identical; no new runtime or tests needed for this reversible text correction. One same handoff path, same nonrevoked canonical branch, new token/epoch2 and explicit binding before edit; original author closed, no token reuse. Requested original sol/xhigh inherited/runtimeunavailable, financial-evidence wording context, includedonly/lower7/fourunknownandpartnerheld. Freeze new commit/blob and clean surrender; independent evidence QA still required. No remotes/state/office/email/automation/extra agents/production/provider/sweep/purchases."
     }
   ],
   "releases": [
@@ -7533,12 +7555,12 @@
       "status": "released"
     },
     "Q3-A09-PART1": {
-      "epoch": 1,
-      "reservationId": "noor-a09part1-mx6zh89k",
-      "ownerToken": "noor-a09part1-mx6zh89k",
+      "epoch": 2,
+      "reservationId": "noor-a09units-mx700fiy",
+      "ownerToken": "noor-a09units-mx700fiy",
       "branch": "cl1/Q3-A09-PART1-evidence",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
