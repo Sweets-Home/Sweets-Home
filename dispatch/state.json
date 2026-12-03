@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T02:46:12.484Z",
+  "updatedAt": "2026-12-03T02:46:22.498Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,7 +247,7 @@
       "employeeId": "mobile",
       "task": "P0/P1 existing mobile R3/R4 repeat integrity correction for independently reproduced pending/stale/foreign/late identity defects",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
       "exclusiveWritePaths": [
@@ -263,7 +263,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:46:12.484Z",
-      "evidence": "PriorNoorR3sourceandMayaQ2reviewpositivelyclosed. Independentmobileverdict7365823042 actualbf8 (mobileunchangednow84merge993600c0): fiveactualmountednative-storecorrectnessfailures/onevalidcontrol. ExistingCL1appsMobileownership, notpartnerM2FIXtokenadoption; freshnewticketbranch. Guardfullyrejectedcompletebase/selectedmarket/currentcanonicalcontents-orlegacyexactbinding/no orderspendingrevisionattention; expectedrenderedcartNOTlatestreadswap. Samebuyertransactionpending+expectedcurrentcart+scope/identity+generation-repeatOfwrite, no pendingclear/autoPOST/newcontroller. Guarddoubletap/latepersonclientbackendmarket/unmount, routeonlycurrentidentity. ScopeCheckoutResultread/cachebyperson-client-market-backend; protected-clientregressionmustdistinguishactualprivacyfromauthorizingallfake, realnativestackvisibilityunverified. KeepownsendAgain/sharedcontroller/idempotency/history/revision/nativepersistence/quantity/M3lockbehavior. Preserveall87tests; existingpersistence/rehearsalfixturearrangementsmaygainfaithfulcanonicalmetadata/newmethodparams butneverweaken/removeassertions. Newmountedcases5red+valid+pendinginsidecriticalsection/paidprocessingrevisionattention/identity/rendered-cache+normalfreshreview. Sourceonly6paths,nocontractAPIrootdepsi18nmobileother/QAflagspolicyproductionStripekeys/sweep/purchases. Currentmain993600c0dd42ea60d87bb30183298fb842b1154f/treeb644b5cbd322c656bc75db0a70f4aab8688ca361, accepted84;85probespendingdisjointnotcherrypick. Fullmobile/web/shared/types/build/currenthostedCI+freshqualifiedFinanceQA required. ExistingunchangedfiniteTask5/R3/R4founderauthorizationapplies,no newbusinessrule. Requestedoriginalsol/xhighinherited/runtimeconfirmationunavailable; includedonly/lower7/fourunknown+partnerholds. Firstboundedrepairforthesenewintegrityfindings/twostrikesapplies. No remotes/state/office/email/automation/nestedagents. Frozencommit/manifest/commands/knownlimits+explicitcleansurrender."
+      "evidence": "PriorNoorR3sourceandMayaQ2reviewpositivelyclosed. Independentmobileverdict7365823042 actualbf8 (mobileunchangednow84merge993600c0): fiveactualmountednative-storecorrectnessfailures/onevalidcontrol. ExistingCL1appsMobileownership, notpartnerM2FIXtokenadoption; freshnewticketbranch. Guardfullyrejectedcompletebase/selectedmarket/currentcanonicalcontents-orlegacyexactbinding/no orderspendingrevisionattention; expectedrenderedcartNOTlatestreadswap. Samebuyertransactionpending+expectedcurrentcart+scope/identity+generation-repeatOfwrite, no pendingclear/autoPOST/newcontroller. Guarddoubletap/latepersonclientbackendmarket/unmount, routeonlycurrentidentity. ScopeCheckoutResultread/cachebyperson-client-market-backend; protected-clientregressionmustdistinguishactualprivacyfromauthorizingallfake, realnativestackvisibilityunverified. KeepownsendAgain/sharedcontroller/idempotency/history/revision/nativepersistence/quantity/M3lockbehavior. Preserveall87tests; existingpersistence/rehearsalfixturearrangementsmaygainfaithfulcanonicalmetadata/newmethodparams butneverweaken/removeassertions. Newmountedcases5red+valid+pendinginsidecriticalsection/paidprocessingrevisionattention/identity/rendered-cache+normalfreshreview. Sourceonly6paths,nocontractAPIrootdepsi18nmobileother/QAflagspolicyproductionStripekeys/sweep/purchases. Currentmain993600c0dd42ea60d87bb30183298fb842b1154f/treeb644b5cbd322c656bc75db0a70f4aab8688ca361, accepted84;85probespendingdisjointnotcherrypick. Fullmobile/web/shared/types/build/currenthostedCI+freshqualifiedFinanceQA required. ExistingunchangedfiniteTask5/R3/R4founderauthorizationapplies,no newbusinessrule. Requestedoriginalsol/xhighinherited/runtimeconfirmationunavailable; includedonly/lower7/fourunknown+partnerholds. Firstboundedrepairforthesenewintegrityfindings/twostrikesapplies. No remotes/state/office/email/automation/nestedagents. Frozencommit/manifest/commands/knownlimits+explicitcleansurrender. Canonicaldistinctbranchpositivelycreatedfromcurrent9936afterwinningreservation, once-onlyknownNoorfollowupnext; inheritedoriginalsol/xhighnotnewlyappliedsettings."
     }
   ],
   "releases": [
