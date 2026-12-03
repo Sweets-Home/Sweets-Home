@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T01:22:22.141Z",
+  "updatedAt": "2026-12-03T01:27:31.511Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -215,26 +215,6 @@
       "evidence": "Trustedfounder explicitly approvesREC2; policy75merged272, winningfencedd07 independentlyPhase2Caccepted and both operationalroles positivelysurrendered beforethisnormaladmission. Distincttoken/branch/currentactualWorksession; neveradoptold/root label. All4unknownexecutionholds retained andpartnerQ3-A10unchanged; caplower7/includedonly. Currentbased272d01e43ed55ab6f1940d84e5f96b763e9e7e5. Scope documentation/coordinatoronly, notrootlock/applicationwriter; source74needsfreshownerandrecordeddelegation. Routine merges afterexacthead/currentmainQA/checks/ownership, humanfinite-scoperecordspreserved; no liveStripe/keys/production/sweep/purchases. Sameforeground modelsettingsinherited/runtimeunavailable. Normalobserved sameforeground launching bind with freshidentity; notan oldcoordinator continuation. Normalobserved sameforeground running bind with freshidentity; notan oldcoordinator continuation."
     },
     {
-      "id": "qa-cto15-docs-mx6utgis",
-      "ownerToken": "qa-cto15-docs-mx6utgis",
-      "ticketId": "Q2-CTO15-RECORD",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/CTO15-recovery-record",
-      "employeeId": "qa",
-      "task": "Independent exact-head/current-base review of completed REC2 record and matching bounded persistence/root-lock lane delegation",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/rec2_review",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T01:06:27.172Z",
-      "evidence": "PriorQ2INT15 actualFINALcleansurrenderobserved. SeparatecurrentPR79head a7263d96/basee191,8Markdownpaths/source55a2d96. Authorityhistory/capcount/scopedsharedfiledelegation critical policy merits inheritedoriginalsol/xhigh; no programcode/payment/permissionchange. Verifyfullpreimages/postimages/unchangedPDFs; actualREC2 and28of34 integration countlimits; nofuturegenericrecovery/unknownrelease; preservepartnerQ3namespace. FreshCIand40validator/docsrelevantchecks. No source/remote/state/office/email/automationwrites; officeautosyncrejectionnotretried. Actual knownnativefollowupreturned /root/rec2_review onceafterpriorpositiveclose; originalsol/xhighinherited/runtimeunavailable. Positiveboundfollows."
-    },
-    {
       "id": "ahmed-q3a10b-mx6v87dx",
       "ownerToken": "ahmed-q3a10b-mx6v87dx",
       "ticketId": "Q3-A10B",
@@ -257,6 +237,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T01:18:15.973Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to re-check A10 after Q3-A10 PR80 merged (a0d04d0) alongside W6 PR71. Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10B handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
+    },
+    {
+      "id": "qa-m2persist-v2-mx6vkk3b",
+      "ownerToken": "qa-m2persist-v2-mx6vkk3b",
+      "ticketId": "Q2-M2-PERSIST-V2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/M2-persist-v2-current",
+      "employeeId": "qa",
+      "task": "Independent actual repaired mobile source/current-base review, partner quantity/repeat persistence and source/lock/current CI safety",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T01:27:31.511Z",
+      "evidence": "FreshQAafterpreviousactualFINALcleanclose; separateNoor source3d8e71d0 typedsubmitted epoch2. Reviewexact74head d14c0af3c053c221528ca96b05897f3fc85f815e/basea0d04d0712af90e78d6413342e4577ba8fd1acf0,7scopedpostimages/unchangedbase/partnernewcode+85mobile/locks/no token. PublishedmatchingCX1CL1scope pinned09ebb independentlypairaccepted;79fullcheckpointstilldraft/no borrowedwholeapproval. Currentbaseadvance80docs-onlypreserved. Originalsol/xhighinherited/runtimeunavailable fornativependingidentity/concurrency/privacy. No source/state/remote/office/email/automationwrites, no livekeys/physicalAcaseclaims."
     }
   ],
   "releases": [
@@ -6699,6 +6699,30 @@
         "observedAt": "2026-12-03T01:22:22.141Z",
         "branch": "cl1/M2-persistent-checkout"
       }
+    },
+    {
+      "id": "qa-cto15-docs-mx6utgis",
+      "ownerToken": "qa-cto15-docs-mx6utgis",
+      "ticketId": "Q2-CTO15-RECORD",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO15-recovery-record",
+      "employeeId": "qa",
+      "task": "Independent exact-head/current-base review of completed REC2 record and matching bounded persistence/root-lock lane delegation",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/rec2_review",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T01:06:27.172Z",
+      "evidence": "PriorQ2INT15 actualFINALcleansurrenderobserved. SeparatecurrentPR79head a7263d96/basee191,8Markdownpaths/source55a2d96. Authorityhistory/capcount/scopedsharedfiledelegation critical policy merits inheritedoriginalsol/xhigh; no programcode/payment/permissionchange. Verifyfullpreimages/postimages/unchangedPDFs; actualREC2 and28of34 integration countlimits; nofuturegenericrecovery/unknownrelease; preservepartnerQ3namespace. FreshCIand40validator/docsrelevantchecks. No source/remote/state/office/email/automationwrites; officeautosyncrejectionnotretried. Actual knownnativefollowupreturned /root/rec2_review onceafterpriorpositiveclose; originalsol/xhighinherited/runtimeunavailable. Positiveboundfollows.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T01:27:31.511Z",
+      "releaseReason": "Observed actual final pinned delegation-pair acceptance, fullPR79draft hold, and explicit clean reviewer surrender with no pending command.",
+      "releaseEvidence": "Actual/root/rec2_review FINAL accepts onlypinned79head09ebb/CX1blob2e07c845/CL1f21651fc matching boundedM2scope underrecordednotnecessarilymergedrule. Full79frontierneedsfinalupdate/review/CI, notaccepted. Nativepreviouslyinterrupted waspositivelysame-knownownercontinuedonlytocheckpointcurrenttask; no newrole/token or ambiguouslaunch. Source74notreviewedunderoldticket. OnlythisQArowclosed; Noor'sactualtypedsourcealreadyclosed, partnerA10B/fourunknownholdsretained."
     }
   ],
   "ticketOwners": {
