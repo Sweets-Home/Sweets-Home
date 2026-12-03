@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:04:57.804Z",
+  "updatedAt": "2026-12-03T14:06:47.860Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,31 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "maya-o4-reason-a6c7eb48",
-      "ownerToken": "maya-o4-reason-a6c7eb48",
-      "ticketId": "O4-REJECTION-REASON",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/O4-customer-rejection-reason",
-      "employeeId": "finance",
-      "task": "P1 existing Q1 A01.5 explicit customer-safe OPS rejection explanation without exposing internal audit",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_cto19_reason_api",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/operations/checkout-recovery.ts",
-        "apps/api/src/modules/operations/routes.ts",
-        "apps/api/test/operations.test.ts",
-        "docs/delivery/handoffs/O4-REJECTION-REASON.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T13:57:02.150Z",
-      "evidence": "Currentmainc825/treee811, qualifiedindependent /root/lina_cto19_ops_revision reporte e6c7d2b0b4df5704657dda15153a03a6532320d40de847fd2d17c4066ac02c5: actualstaffReasonstoredinaudit butbuyerlistdetailonlyops_rejected generic; Q1A01.5/Plan02R3-A3 requireB-onlyreason. Existingapprovedfiniteimplementation: explicitNEW optional customerReason string (trim1..500/noNUL) on existingRejectbody; keepexistingreason internal audit-only and unchanged, never retroactivelycopy/exposeaudit. NewdecisionsmaysealonlyexplicitcustomerReason alongsideops_rejected; owner-onlycurrentviewprojectionalreadyexists, no widerreads/newroles/policy. OpsmoduleownedCX3+operations.test.ts, noorders/schema/mobile/web/helper/root/migrations/grants/economictransitionchanges. RealtestfirstPG regressions explicitpublicvsprivate audit, ownerlistdetailBonly/Aunchanged/foreign404,legacygeneric,replayexactboundbody,unauthorizeddenial includingcurrentauthorityretained. Requestedsol/xhigh forprivacy+idempotentOPSoperation. Syntheticcanonicalfake/newownedPGclusternewportmarkerKEEP1/retain,no sweep/adopt/keys/provider/realdata-money/purchases/prod. Independentactualhead/currentbaseQA+fullPG16CI beforemerge; user broad synthetic scope persists/actualdiffRule6assessment. Sourcehashparenttests/handoff then typedsubmit+surrender beforepublication. Reservebeforebranchcreation/once-onlyinvocation; noeditsuntilactualsessionbound. Deterministicbranchpositivelycreatedfromc825 afterwinningreservation; marklaunchingbeforeoneactualfreshinvocation. Actualsinglefreshinvocationreturned /root/maya_cto19_reason_api; supportedsol/xhighrequested/runtimeconfirmationunavailable, boundbeforeGO."
     },
     {
       "id": "rami-w8-reason-v2-a6c7eb48",
@@ -8611,6 +8586,41 @@
       "releasedAt": "2026-12-03T14:03:42.437Z",
       "releaseReason": "Preimplementation no-edit scope checkpoint cleanly surrendered; required retained OPS test path must be reserved before source work",
       "releaseEvidence": "Actual /root/rami_cto19_reason_web explicitly noimplementation/testedits/testexecution/submission/remotewrites/publication. Localbaseline06e73147704cc45d9365a91cd1bcf7e3b1d56c8d exact536treee811555ecfc76874535408ecb1f5c90a12eb842c/mainc825 clean/diffcheck. Existing OpsConsole.test.tsx containsfourretainedreject/retry/422/stalerolecases needingbothnewrequiredfields, pathnotreserved; nooutsideedits. AddexacttestinFRESHepoch2 only, oldepochnotpublicationauthority. Reuseverifiedcleansourceviafreshisolatedworktreepossibleforstorage,nooldDB/listener/tokentakeover. No failedfixstrike."
+    },
+    {
+      "id": "maya-o4-reason-a6c7eb48",
+      "ownerToken": "maya-o4-reason-a6c7eb48",
+      "ticketId": "O4-REJECTION-REASON",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/O4-customer-rejection-reason",
+      "employeeId": "finance",
+      "task": "P1 existing Q1 A01.5 explicit customer-safe OPS rejection explanation without exposing internal audit",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_cto19_reason_api",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/checkout-recovery.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/operations.test.ts",
+        "docs/delivery/handoffs/O4-REJECTION-REASON.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T13:57:02.150Z",
+      "evidence": "Currentmainc825/treee811, qualifiedindependent /root/lina_cto19_ops_revision reporte e6c7d2b0b4df5704657dda15153a03a6532320d40de847fd2d17c4066ac02c5: actualstaffReasonstoredinaudit butbuyerlistdetailonlyops_rejected generic; Q1A01.5/Plan02R3-A3 requireB-onlyreason. Existingapprovedfiniteimplementation: explicitNEW optional customerReason string (trim1..500/noNUL) on existingRejectbody; keepexistingreason internal audit-only and unchanged, never retroactivelycopy/exposeaudit. NewdecisionsmaysealonlyexplicitcustomerReason alongsideops_rejected; owner-onlycurrentviewprojectionalreadyexists, no widerreads/newroles/policy. OpsmoduleownedCX3+operations.test.ts, noorders/schema/mobile/web/helper/root/migrations/grants/economictransitionchanges. RealtestfirstPG regressions explicitpublicvsprivate audit, ownerlistdetailBonly/Aunchanged/foreign404,legacygeneric,replayexactboundbody,unauthorizeddenial includingcurrentauthorityretained. Requestedsol/xhigh forprivacy+idempotentOPSoperation. Syntheticcanonicalfake/newownedPGclusternewportmarkerKEEP1/retain,no sweep/adopt/keys/provider/realdata-money/purchases/prod. Independentactualhead/currentbaseQA+fullPG16CI beforemerge; user broad synthetic scope persists/actualdiffRule6assessment. Sourcehashparenttests/handoff then typedsubmit+surrender beforepublication. Reservebeforebranchcreation/once-onlyinvocation; noeditsuntilactualsessionbound. Deterministicbranchpositivelycreatedfromc825 afterwinningreservation; marklaunchingbeforeoneactualfreshinvocation. Actualsinglefreshinvocationreturned /root/maya_cto19_reason_api; supportedsol/xhighrequested/runtimeconfirmationunavailable, boundbeforeGO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T14:06:47.860Z",
+      "releaseReason": "API explicit customer reason source typed submitted and cleanly surrendered before publication",
+      "releaseEvidence": "Actual /root/maya_cto19_reason_api explicitlyendedallengineering; source8244ccceb6afa6c4e54dfd17c51361b6b0cfbe03 parent8e87a823fc6e95f31b176e08efe2d9e1e83a5224 exactc825treee811 baseline/sourceb6af67841c796ae3d6f9781bc3a9fcc0ca0ac61d; exactly4authorized100644postimages checkout-recovery1ac57f/routesf4018ad/operations.test081049d/handoff03e2169. TestfirstactualPG16.16 red2intendednewcases+retained4pass; green35selectedoperations+bindingcheckout/112filtered/APItypepass. PublicexplicitcustomerReasonBonlyownerlistdetail/privateauditdistinct/legacygeneric/foreign404/exactreplay+changedbody409/currentgrantafterwaitdenial/Aconfirmed2120unchanged. Initialownedlistenerdyingaftershortshellrestartedonlysamepositivelyownedmarker/systemidclusteronfreshport; finalstoppositive,bothDBsretained/nosweep. Redlog1d280f4680410e431798384890ec7848803a6537891ae6b9c4730dfd57be13c2; green3125d0a6cfb0d5e98e7a4dcd33e1209374d3b126a7cde9c9465969a1a42d4355; stop23a234900ace2795324503326aee0c3e6bdcfbaf05e48d76c7aa5b34c885b925. Nooutsideedits/remote/sourcepublication; independentexactPRheadbaseQA/fullPG16CIstillpending.",
+      "submission": {
+        "sessionId": "/root/maya_cto19_reason_api",
+        "sourceCommit": "8244ccceb6afa6c4e54dfd17c51361b6b0cfbe03",
+        "observedAt": "2026-12-03T14:05:22Z",
+        "branch": "cx3/O4-customer-rejection-reason"
+      }
     }
   ],
   "ticketOwners": {
@@ -9164,7 +9174,7 @@
       "ownerToken": "maya-o4-reason-a6c7eb48",
       "branch": "cx3/O4-customer-rejection-reason",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W8-CUSTOMER-REASON": {
       "epoch": 2,
