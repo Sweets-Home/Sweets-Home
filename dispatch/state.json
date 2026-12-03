@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T07:26:31.370Z",
+  "updatedAt": "2026-12-03T07:27:54.438Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -224,6 +224,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T07:25:53.452Z",
       "evidence": "Normal epoch2 same unrevoked canonical branch after Ahmed epoch1 positively submitted/surrendered. Current source2bdb413e/main548adfed and QA6165335211; exactly two Markdown files. Retain original physical attestation without claiming new execution; label premerge3cc3f1e unchanged integration0ebf477 and link M3-FIX; preserve A10 Not passed, device/reader/secondtester/API-onlysupport limits. No checklist/source/root/provider changes, only included allowance. New actual invocation bound before edits. Independent fresh-head/current-base QA and hosted CI required."
+    },
+    {
+      "id": "ahmed-q3a07-mx78f6m7",
+      "ownerToken": "ahmed-q3a07-mx78f6m7",
+      "ticketId": "Q3-A07",
+      "branch": "cl1/Q3-A07-two-maker",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A07: collect A07 evidence (two-maker checkout and fresh consent) from the owned-PostgreSQL API tests and a phone run of device checklist rows 5, 18, 21 and 26 on the local sandbox API; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A07.md",
+        "docs/delivery/qa/a07-two-maker-2026-12-03.md",
+        "docs/qa/a07-live-checkout.mts",
+        "docs/qa/p1-device-checklist.md",
+        "docs/delivery/handoffs/Q3-A07.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T07:27:54.438Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A07 after Q3-A10C PR89 merged (07ef8e4). Scope is the A07 evidence, record, live driver, the device checklist and the Q3-A07 handoff only (narrowed to avoid the active Q3-A10C repair paths); application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
   "releases": [
@@ -7775,6 +7801,14 @@
       "branch": "cx3/F1-A09-IDENTITIES",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "Q3-A07": {
+      "epoch": 1,
+      "reservationId": "ahmed-q3a07-mx78f6m7",
+      "ownerToken": "ahmed-q3a07-mx78f6m7",
+      "branch": "cl1/Q3-A07-two-maker",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
