@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:10:21.770Z",
+  "updatedAt": "2026-12-03T09:16:19.842Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -221,6 +221,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:10:21.770Z",
       "evidence": "Separate from all three authors; all source owners typed submitted/surrendered. P1 money-adjacent synthetic helper and recovery/evidence review warrants xhigh. Six of lower seven slots after reservation; no source/state/GitHub writes by reviewer, provider calls/keys/device attestation prohibited. Actual spawn returned /root/lina_cto19_batch9395; supported sol/xhigh requested. Runtime confirmation unavailable. One invocation only."
+    },
+    {
+      "id": "noor-q3a01-e2-a6c7eb48",
+      "ownerToken": "noor-q3a01-e2-a6c7eb48",
+      "ticketId": "Q3-A01",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A01-recovery-driver-repair",
+      "employeeId": "mobile",
+      "task": "First bounded repair of Q3-A01 live recovery driver ownership and truthful executable assertions after PR94 independent findings",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "docs/qa/a01-live-recovery.mts",
+        "docs/delivery/qa/a01-driver.test.mts",
+        "docs/delivery/qa/evidence/A01.md",
+        "docs/delivery/qa/a01-recoverable-2026-12-03.md",
+        "docs/delivery/handoffs/Q3-A01.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T09:16:19.841Z",
+      "evidence": "Original epoch1 source31dcaf37 typed submitted/surrendered, externally integrated maina564 then93 main4b627951. Independent Lina observed occupiedport readiness can bind unowned fake sandbox, inheritedHOST and adminDB identity mismatch, fail exit0 and conditionalmissingassertions/401 token wording. First corrective source from latestmain; exact bounded helper/evidence/handoff and mocked regression test only. Preserve contributor device facts and all unrelated PDFs/apps; no real server/provider/device execution, keys or automatic sweeping. Lower7 with fourunknown+coordinator+reviewer+source; no additional launches."
     }
   ],
   "releases": [
@@ -8164,12 +8190,12 @@
       "status": "released"
     },
     "Q3-A01": {
-      "epoch": 1,
-      "reservationId": "ahmed-q3a01-mx7af7w7",
-      "ownerToken": "ahmed-q3a01-mx7af7w7",
-      "branch": "cl1/Q3-A01-recoverable",
+      "epoch": 2,
+      "reservationId": "noor-q3a01-e2-a6c7eb48",
+      "ownerToken": "noor-q3a01-e2-a6c7eb48",
+      "branch": "cl1/Q3-A01-recovery-driver-repair",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "Q3-A07B": {
       "epoch": 1,
