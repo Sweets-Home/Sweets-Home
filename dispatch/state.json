@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:09:39.445Z",
+  "updatedAt": "2026-12-03T09:09:47.980Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -211,7 +211,7 @@
       "employeeId": "qa",
       "task": "Independent exact-head/current-main review of PR93 mobile estimate and PR94/95 evidence/helper safety",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
