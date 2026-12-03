@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T08:18:53.554Z",
+  "updatedAt": "2026-12-03T08:23:19.934Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -251,6 +251,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T08:18:12.249Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to fix F-A07-01 recorded in docs/delivery/qa/a07-two-maker-2026-12-03.md after Q3-A07 PR92 merged (4ac30b2). Scope is apps/mobile/ and the M2-FIX2 handoff only; contracts, API, web, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
+    },
+    {
+      "id": "ahmed-q3a01-mx7af7w7",
+      "ownerToken": "ahmed-q3a01-mx7af7w7",
+      "ticketId": "Q3-A01",
+      "branch": "cl1/Q3-A01-recoverable",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Q3-A01: collect A01 evidence (recoverable single purchase) from the owned-PostgreSQL API and client tests, a live API run of the recovery and race forks, and phone/web runs of device rows 12, 16 and 20; CL-1 QA lane, contributed by Ahmed Salah",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A01.md",
+        "docs/delivery/qa/a01-recoverable-2026-12-03.md",
+        "docs/qa/a01-live-recovery.mts",
+        "docs/delivery/handoffs/Q3-A01.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T08:23:19.934Z",
+      "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to finish A07 and A01 before batching pushes and merges; the A07 follow-up waits on the active Q3-A07 repair, so A01 runs first. Scope is the A01 evidence, record, live driver and the Q3-A01 handoff only; application code, contracts, the device checklist (held by the Q3-A07 repair), root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
   "releases": [
@@ -8026,6 +8051,14 @@
       "reservationId": "ahmed-m2fix2-mx7a8a2n",
       "ownerToken": "ahmed-m2fix2-mx7a8a2n",
       "branch": "cl1/M2-FIX2-combined-total",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "Q3-A01": {
+      "epoch": 1,
+      "reservationId": "ahmed-q3a01-mx7af7w7",
+      "ownerToken": "ahmed-q3a01-mx7af7w7",
+      "branch": "cl1/Q3-A01-recoverable",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
