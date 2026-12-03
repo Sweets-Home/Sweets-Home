@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T11:43:52.240Z",
+  "updatedAt": "2026-12-03T11:44:01.784Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,6 +201,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
+    },
+    {
+      "id": "noor-q3live-record-a6c7eb48",
+      "ownerToken": "noor-q3live-record-a6c7eb48",
+      "ticketId": "Q3-LIVE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-LIVE-owned-rehearsal-evidence",
+      "employeeId": "qa",
+      "task": "P1 record independently observed integrated owned API/browser Q3 evidence, preserving historical/manual acceptance boundaries",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/evidence/A01.md",
+        "docs/delivery/qa/evidence/A07.md",
+        "docs/delivery/qa/cto19-owned-rehearsal-2026-12-03.md",
+        "docs/delivery/handoffs/Q3-LIVE.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T11:44:01.784Z",
+      "evidence": "RecordKareemactualindependentcurrent9f6 API14/W6realbrowser3/targeted97and99proofrawlogs, plusaccepted102PG16.4CI6169031663/47096944175/47096966261 ACTUAL14/57andfulldefaultCI expectedmerge44216a7f58bc8fbfe81a773ccdf01f521c2c1ee3/tree50a842. 4exactdocsONLY; prependdatedcurrentevidence/historycontextretainalloriginalA01/A07textbyteforbyte; newreportallowlistedobservations+manifestprovenance, no formalA01/A07Pass/device/provider/physical/bilingualclaims. DoNOTcopysecret/ownerToken/sessiontoken/pickupcodes/rawlogs wholesale. No app/root/otherQA/board paths or localruntimeactions/externalwrites/nestedagents. StandingfinitesyntheticQA scope, independentdocumentQA/actualhead/baseCIrequired. Fourunknown+coordinator+source6of7; reviewcapacityavailable."
     }
   ],
   "releases": [
@@ -8710,6 +8735,14 @@
       "branch": "cx1/Q3-A01-CI-owned-proof",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "Q3-LIVE": {
+      "epoch": 1,
+      "reservationId": "noor-q3live-record-a6c7eb48",
+      "ownerToken": "noor-q3live-record-a6c7eb48",
+      "branch": "cl1/Q3-LIVE-owned-rehearsal-evidence",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
