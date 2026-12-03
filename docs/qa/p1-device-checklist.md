@@ -10,7 +10,9 @@ Record each execution in this table:
 
 | Device / OS | App or browser | Source/build | Tester/date | Checklist row | Result | Defect/retest evidence |
 |---|---|---|---|---|---|---|
-| Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| Salah's phone, Android 17 | Mobile app in Expo Go 58.0.5, local sandbox API | `main` `dd1e492` (mobile code unchanged at `a0d04d0`) | Ahmed Salah, 2026-12-03 | 19 (first half) | **Pass**: in Arabic with TalkBack on, Maker A typed ٠٠٠٢٦٩ (code 000269) and it was accepted first try | [A10 record](../delivery/qa/a10-pickup-handoff-2026-12-03.md) §4 |
+| Salah's phone, Android 17 | Mobile app in Expo Go 58.0.5, local sandbox API | `main` `a0d04d0` | Ahmed Salah, 2026-12-03 | 19 (second half) | **Pass**: Expo Go storage cleared (in place of a reinstall), project reopened, signed in as Buyer Two; My orders listed the earlier checkouts | [A10 re-check](../delivery/qa/a10-recheck-2026-12-03.md) |
+| Salah's phone, Android 17 | Mobile app in Expo Go 58.0.5, local sandbox API | `main` `a0d04d0` | Ahmed Salah, 2026-12-03 | 11 | **Fail**: wrong codes show attempts left, down to 0 after the fifth, but the lock message ("too many attempts. try again later") appears only on a further Submit, with no unlock time, and Submit stays enabled | F-A10-02, owner CL-1; retest after the mobile fix. [A10 re-check](../delivery/qa/a10-recheck-2026-12-03.md) |
 
 
 Run on: one small iPhone (SE size), one recent iPhone, one small Android, one recent Android, desktop Chrome, desktop Safari or Firefox. Record device, OS, app build (from the sandbox banner), tester, date and pass/fail for each row. A failure needs an owner and a retest date.
