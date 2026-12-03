@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:42:34.964Z",
+  "updatedAt": "2026-12-03T14:49:43.770Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,25 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "lina-reason-contract-design-a6c7eb48",
-      "ownerToken": "lina-reason-contract-design-a6c7eb48",
-      "ticketId": "QA-REASON-CONTRACT-DESIGN",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent exact frozen full-text customerReason contract reassessment before any further source",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto19_reason_boundary_design",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:42:34.964Z",
-      "evidence": "ALLAPI/CX4sourceandpriorreviewerspositivelyclosed; currentcount5fourunknown+parent. PR105DRAFTda054/basec825preservesHOLD6171491295+6171855915 despite2fullgreenCI; firstmalformedfixed, distinctdeclaredZodcodepoint/UTF16browser mismatch. STOP/checkpointnotblindthird. Revisedfrozenlocalcoordinator3doccommit0b3f61c1e58d7e7960e44d2f42b6e4cdf6190584 handoffsectionCustomer-messageboundaryreassessment, priorf388designHOLDactualstandaloneChromiumtruncation/LFchange retained. Newcompletefinitecontract explicittrimmedJS.length1..500+nul/loneguards/APIbeforepool/clientbeforetransport/publiccontrolledTEXTAREAwithoutnativecap/slice/replace/visibleaccessibleerror+zeroPOSTinvalid/paddedfinalsentinel+multilineexactwire/legacyprivateaudit/Bonly/Aunchanged/replayauthority. Readexactfrozenproposal/currentdeps19boundarydiagnostic andactualstandalonebrowsertexteditingonly, noprojectruntime/PG/mockacceptance/source/state/remote/merge/nested. ACCEPT/HOLD designONLYaftercurrentactor/main/refpolicies/sourceHOLDhistoriesvalidated; futureAPI3/CX4sourceadmissionblockeduntildesignaccept. SourceheadpairindependentQA/fullPG16CI/browser/devicegatesnotwaived. Returnexplicitverdict/supportedtests/limits+clean surrender, requestedfreshsol/xhighprivacyUnicode/authority, runtimeunavailable. Scratch/tmpavailable,no purchases/providers. Actualonefreshinvocationreturned /root/lina_cto19_reason_boundary_design; supportedsol/xhighrequested/runtimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
@@ -8754,6 +8735,29 @@
       "releasedAt": "2026-12-03T14:40:25.379Z",
       "releaseReason": "Source preflight and complete field-contract reassessment HOLD; explicit clean surrender before fresh source approach",
       "releaseEvidence": "Actual /root/lina_cto19_reason_webqa revalidatedfc8ab2fe at6. Typedsourceac35epoch2/15authorizedblobs538result/all536base/modes verified. No actualwebPRpublished/pairavailable/applicationPG/runtime/acceptance. Frozenparentdesignf3885f3fe4ef028e21be02914db8e3b748185e8e HOLD fornativeinputmaxLength500 silentlytruncating501ASCII/251emojito500 andraw502/trim500dropsmeaningfulZ->499, evenuncappedinputchangesinteriorLFtospace. ActualstandaloneChromium158probe/noDB/network/sourcechanges; browserclosed. Acceptsremainingfinitecontractboundaries; recommendscontrolledtextareaWITHOUTnativecap+explicittrimmedJS.length500/noNUL/lonesvalidation/accessiblyvisibleerror+noPOSTinvalid, paddedfulltails/multilinewireproof. API105HOLD6171855915 currentda054CIgreen butdeclaredunitmismatch, no dependencyintegration. Scratchharnessstaged/tmp/lina-cto19-customer-reason-qa.E8ID4mSq retained; allengineeringended/no actionsunderoldtoken. Futureactualpair/browserQAneedsfreshadmission."
+    },
+    {
+      "id": "lina-reason-contract-design-a6c7eb48",
+      "ownerToken": "lina-reason-contract-design-a6c7eb48",
+      "ticketId": "QA-REASON-CONTRACT-DESIGN",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent exact frozen full-text customerReason contract reassessment before any further source",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto19_reason_boundary_design",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T14:42:34.964Z",
+      "evidence": "ALLAPI/CX4sourceandpriorreviewerspositivelyclosed; currentcount5fourunknown+parent. PR105DRAFTda054/basec825preservesHOLD6171491295+6171855915 despite2fullgreenCI; firstmalformedfixed, distinctdeclaredZodcodepoint/UTF16browser mismatch. STOP/checkpointnotblindthird. Revisedfrozenlocalcoordinator3doccommit0b3f61c1e58d7e7960e44d2f42b6e4cdf6190584 handoffsectionCustomer-messageboundaryreassessment, priorf388designHOLDactualstandaloneChromiumtruncation/LFchange retained. Newcompletefinitecontract explicittrimmedJS.length1..500+nul/loneguards/APIbeforepool/clientbeforetransport/publiccontrolledTEXTAREAwithoutnativecap/slice/replace/visibleaccessibleerror+zeroPOSTinvalid/paddedfinalsentinel+multilineexactwire/legacyprivateaudit/Bonly/Aunchanged/replayauthority. Readexactfrozenproposal/currentdeps19boundarydiagnostic andactualstandalonebrowsertexteditingonly, noprojectruntime/PG/mockacceptance/source/state/remote/merge/nested. ACCEPT/HOLD designONLYaftercurrentactor/main/refpolicies/sourceHOLDhistoriesvalidated; futureAPI3/CX4sourceadmissionblockeduntildesignaccept. SourceheadpairindependentQA/fullPG16CI/browser/devicegatesnotwaived. Returnexplicitverdict/supportedtests/limits+clean surrender, requestedfreshsol/xhighprivacyUnicode/authority, runtimeunavailable. Scratch/tmpavailable,no purchases/providers. Actualonefreshinvocationreturned /root/lina_cto19_reason_boundary_design; supportedsol/xhighrequested/runtimeconfirmationunavailable; boundbeforeGO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T14:49:43.770Z",
+      "releaseReason": "Independent exact revised shared-field DESIGN ACCEPT and explicit clean surrender",
+      "releaseEvidence": "Actual /root/lina_cto19_reason_boundary_design ACCEPTfrozen0b3f61c1e58d7e7960e44d2f42b6e4cdf6190584/tree70f7d48cf44ab06341c66ce7dbf2c9cf16dfa052/CTO19blob2470dd61dedd5eb94a22ea8b11803cc680a21f92/proposal6171956079, mainc825/draft105da054/basec825/bothHOLDs/livefff1c0746count rechecked. LockedZod4.6.7 29vectors+omission/internalrequirement+old/new251/500pairs; Unicodeu guard matchesisWellFormed4,196,352surrogatecombinations. ActualstandaloneChromium158clipboardControlV+typingpreserve501ASCII/251pairswhole/visibleaccessibleerror/disabledReject/noSYNTHETICkeyPOSTevenrequestSubmit; paddedraw502trim500tailZexact/multilineArabicemoji nativeLF/directwireCRLFexact. Browsernormalizesinvalidclipboardhalvesbeforepaste, noclaimsourcebytepreservation. ExplicitJS.trimlength1..500/nul+lones/no normalize; publiccontrolledtextareaNOcap/slice/accessiblyerror/noPOSTinvalid; privacyauditlegacy/replayauthoritymoneyretainedobligations. DESIGNONLYnoappPG/device/bilingual/runtimeacceptance/futurecodeinspection. Allownedstandalonebrowserprocessesclosed/temp probe removed/no projectsourceDB/remote/state/nested effects; engineeringended. Newsource3requiresfreshadmission/actualheadbaseQA/newfullCI/browser."
     }
   ],
   "ticketOwners": {
