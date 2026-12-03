@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T08:36:13.659Z",
+  "updatedAt": "2026-12-03T08:36:21.782Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -235,8 +235,8 @@
       "employeeId": "mobile",
       "task": "Q3-A07B: address independent QA on PR92 (A07 helper targeting and sandbox guards, row 26 wording, partial evidence) and add A07 follow-up evidence (web side of rows 18 and 21, row 25, Arabic review) plus checklist rows 12 and 16 from Q3-A01; CL-1 QA lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/evidence/A07.md",
@@ -248,9 +248,9 @@
       ],
       "requestedModel": "claude-opus-5-5",
       "requestedReasoning": null,
-      "confirmedModel": null,
+      "confirmedModel": "claude-opus-5-5",
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T08:36:13.659Z",
+      "observedAt": "2026-12-03T08:36:21.782Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to finish the remaining A07 work and A01 before batching pushes and merges. Independent QA (Lina) requested changes on PR92 and the dispatched repair (noor-q3a07-repair92) surrendered before edits, releasing these paths. Scope is the A07 helper, A07 evidence/records, the device checklist and the Q3-A07B handoff only; application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
