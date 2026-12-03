@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T11:09:51.546Z",
+  "updatedAt": "2026-12-03T11:19:35.770Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,25 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "lina-cto19-a01e4-a6c7eb48",
-      "ownerToken": "lina-cto19-a01e4-a6c7eb48",
-      "ticketId": "QA-Q3-A01-E4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent submitted Q3-A01 epoch4 private HTTP code review, then exact actual PR head/base/CI acceptance",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_cto19_a01e4",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T11:07:32.395Z",
-      "evidence": "Read-only source reviewer has no publication/sourcebranch and no remote branch creation. Actual targetcl1/Q3-A01-private-loopback-transport canonicalepoch4noor-q3a01-e4 typedsubmittedb477/surrenderedaac101. Preliminaryfrozencode QA mayproceedwhile100docsCI; integrationacceptonlyafterparentpublishesexactpostimagesagainstthenlatestmainandreviewerrefreshesactualPRhead/base/fulltree/requiredPG16CI. SeparatefromNoorauthorandAtlaspublisher; privateHTTPproxy/abort/childownership warrantsxhigh. Fourunknown+parent+100docreviewer+thisreviewer7, noimplementerrunning; no liveAPI/DB/provider/device/keys/source/externalwrites or nestedlaunches. 57reportedchecksnotindependentaccept. Actualonceinvocationreturned/root/lina_cto19_a01e4 sol/xhighsupportedrequested runtimeconfirmationunavailable; boundbeforeGO. No remote reviewbranchorunnecessaryCIcreated."
     }
   ],
   "releases": [
@@ -8097,6 +8078,29 @@
       "releasedAt": "2026-12-03T11:09:51.546Z",
       "releaseReason": "Independent current final CTO19 three-document review explicitly cleanly surrendered",
       "releaseEvidence": "Actual/root/lina_cto19_checkpoint100 finalACCEPT0e4042ab/basefb3460/tree8912b231 all3postimages ea73eee8/522unaffected/PDFs/history/headings and40dispatchtests. AttributedCOMMENT6168561625; actualPG16.4CI47091702454/job144202047986 and47091710254/job144202076480 exactsyntheticf2fdd8f8/fullgatespassed. Expectedheadmerged100 e08c4beaa46c6de418b35d2a2a0a35bb8fa64dcf actualPR/main/acceptedtreeverified. Firststalephrasing/chronologyfindingsresolvedwithfreshheadsandQA; codeepoch4notacceptedbythisdocsverdict/A01A07Notpassed. Explicitreviewersurrender/no moreengineering; no externalwrites."
+    },
+    {
+      "id": "lina-cto19-a01e4-a6c7eb48",
+      "ownerToken": "lina-cto19-a01e4-a6c7eb48",
+      "ticketId": "QA-Q3-A01-E4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent submitted Q3-A01 epoch4 private HTTP code review, then exact actual PR head/base/CI acceptance",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_cto19_a01e4",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T11:07:32.395Z",
+      "evidence": "Read-only source reviewer has no publication/sourcebranch and no remote branch creation. Actual targetcl1/Q3-A01-private-loopback-transport canonicalepoch4noor-q3a01-e4 typedsubmittedb477/surrenderedaac101. Preliminaryfrozencode QA mayproceedwhile100docsCI; integrationacceptonlyafterparentpublishesexactpostimagesagainstthenlatestmainandreviewerrefreshesactualPRhead/base/fulltree/requiredPG16CI. SeparatefromNoorauthorandAtlaspublisher; privateHTTPproxy/abort/childownership warrantsxhigh. Fourunknown+parent+100docreviewer+thisreviewer7, noimplementerrunning; no liveAPI/DB/provider/device/keys/source/externalwrites or nestedlaunches. 57reportedchecksnotindependentaccept. Actualonceinvocationreturned/root/lina_cto19_a01e4 sol/xhighsupportedrequested runtimeconfirmationunavailable; boundbeforeGO. No remote reviewbranchorunnecessaryCIcreated.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T11:19:35.770Z",
+      "releaseReason": "Independent actual PR101 private transport code reviewer final explicit clean surrender",
+      "releaseEvidence": "Actual/root/lina_cto19_a01e4 ACCEPT5207072/basee08/treebc6d45 exact10b477postimages/519unaffected/PDFs/99and100preserved. IndependentRED8proxycases→57green/213contracts/6syntaxstricttypes plusprivatebothboots/childlossunfinishedsocket/no globalfetch-agent/no betweenboots requestprobe. ActualPG16CI47093446180/job144208091437 +47093621830/job144208705694 fullgatespassed. AttributedCOMMENT6168702685; needs-human-signoff andnamedfoundersynthetic-scope6168627244preserved, noinspectionfuturecodeclaim. Expectedheadmerged101 9f6c5e5b9dd4a6880b9024d30660224a549ebde8 actualPR/main/acceptedtreeverified. RegularCI notlivehelperproof; separateexplicitCX1CI-ownedfakePG16stepstillneededKEEP_TEST_DB1/no drop/sweep. A01/A07Notpassed/providerdevicephysicalremain. Reviewerexplicitceasedengineering/noexternalwrites."
     }
   ],
   "ticketOwners": {
