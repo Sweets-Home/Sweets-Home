@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T12:46:13.202Z",
+  "updatedAt": "2026-12-03T12:54:30.168Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -226,31 +226,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T11:46:40.061Z",
       "evidence": "RecordKareemactualindependentcurrent9f6 API14/W6realbrowser3/targeted97and99proofrawlogs, plusaccepted102PG16.4CI6169031663/47096944175/47096966261 ACTUAL14/57andfulldefaultCI expectedmerge44216a7f58bc8fbfe81a773ccdf01f521c2c1ee3/tree50a842. 4exactdocsONLY; prependdatedcurrentevidence/historycontextretainalloriginalA01/A07textbyteforbyte; newreportallowlistedobservations+manifestprovenance, no formalA01/A07Pass/device/provider/physical/bilingualclaims. DoNOTcopysecret/ownerToken/sessiontoken/pickupcodes/rawlogs wholesale. No app/root/otherQA/board paths or localruntimeactions/externalwrites/nestedagents. StandingfinitesyntheticQA scope, independentdocumentQA/actualhead/baseCIrequired. Fourunknown+coordinator+source6of7; reviewcapacityavailable. Deterministicbranchpositivelycreatedlatest44216a7f; markbeforeoneinvocation. Actualsingleinvocationreturned/root/noor_cto19_live_record supportedsol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO. RecordsKareemindependentobservationsnotselftestcertification."
-    },
-    {
-      "id": "rami-w8a01names-v3-a6c7eb48",
-      "ownerToken": "rami-w8a01names-v3-a6c7eb48",
-      "ticketId": "W8-A01-NAMES",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W8-A01-pending-maker-names-v2",
-      "employeeId": "web",
-      "task": "P1 actual fresh receipt detail maker names across pending, admitted, rejected and completion states; second bounded implementation after independent real-browser hold",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_cto19_receipt_names_v3",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "apps/web/src/lib/api.tsx",
-        "apps/web/src/components/purchase.tsx",
-        "apps/web/src/components/pending-maker-names.test.tsx",
-        "docs/delivery/handoffs/W8-A01-NAMES.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T12:46:13.202Z",
-      "evidence": "IndependentPR103head70a5/base442 COMMENT6170038338 realPG16browser confirmsBpendingfriendlybutprocessingdetailAUUID; samecompletedetailbothUUIDs whilelistfriendly. Actualguest401403networkprivate200/1POSTclaim2holds0charges allpassed andbothPG16.4CIgreen, notacceptance. Prior2typedsource5b2c38closed0c556/QAexplicitclosed d8f168, preserveallhistory/draftPR. Fresh3distincttoken SAMEunrevokedcanonicalbranch undernormalpostclosecorrectionprotocol; existingrefpositivelyreconciled70a5 notrecreated/force. Startisolatedlatestactualmain442, explicitlyimportcurrent4candidatepostimages70a5/frozen5b2c38thenfixallrealhistory/detailmakerrows missingknownnameswithsameguestscopedresolver+localizedfallback. Nootherscope/API/claims/wires/digest/cart/charge/role/helper/mobile/rootchange. Newtestfirst freshcomplete/allrowkinds/processingtocomplete named→named/rejected fallback/auxauthfailure andscopeguards, old20testsretained/fullwebcontractsplans/typesbuild; exactCI+freshindependentactualbrowserbeforemerge. Secondboundedcodefix(firstepoch1noeditswasascopecheckpoint), ifsame-defectreturnagaincheckpoint/reassessnotblindthird. Source-onlynodb/providerkeys/purchases/sweep/nested/externalwrites;solxhighruntimeunavailable. Fourunknown+parent+Noor4docs+thissource7. Actualsingleinvocationreturned/root/rami_cto19_receipt_names_v3 supportedsol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
@@ -8362,6 +8337,41 @@
       "releasedAt": "2026-12-03T12:43:41.748Z",
       "releaseReason": "Independent PR103 reviewer explicit final clean surrender after concrete P1 hold and owned shutdown",
       "releaseEvidence": "Actual/root/lina_cto19_names103 head70a5/base442 tree71f10 532blobs/modesverifiedbeforeafter/528unaffectedPDFs. Independent193web213contracts16plans andactualPG16.4 CI47106395721/47106419068 full57/strict6/14passes. ActualownedPG16.16Chromium2022202ms/samereceiptfreshlistdetail/Bpendingfriendly/guestnoauth401403networkfallback/private200/foreign404/1POSTclaim2heldorders0charges. P1HOLD processingdetailAUUID, after1clock30sdrainsamecompletedetailA+BUUIDs whilelistfriendly; Bfriendlyregressesoncompletion. Needallrealreceiptmakerlabels scopedguestresolver+freshcomplete/transition tests andlive retest. Harnessfirstattribution/navissuesnotappdefects. A07changesprobealreadyrunningstoppedbeforemakerupdate onmistakencartallergenfield; noverdict;2tabqueuednotrun. FourownedDBsretained, own2clustersPGstatus3/noPID/portrefused/allNextAPIchromiumclosed. No source/externalwrites/providerdevicecasepass; explicitallengineeringended."
+    },
+    {
+      "id": "rami-w8a01names-v3-a6c7eb48",
+      "ownerToken": "rami-w8a01names-v3-a6c7eb48",
+      "ticketId": "W8-A01-NAMES",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-A01-pending-maker-names-v2",
+      "employeeId": "web",
+      "task": "P1 actual fresh receipt detail maker names across pending, admitted, rejected and completion states; second bounded implementation after independent real-browser hold",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_cto19_receipt_names_v3",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "apps/web/src/lib/api.tsx",
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/components/pending-maker-names.test.tsx",
+        "docs/delivery/handoffs/W8-A01-NAMES.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T12:46:13.202Z",
+      "evidence": "IndependentPR103head70a5/base442 COMMENT6170038338 realPG16browser confirmsBpendingfriendlybutprocessingdetailAUUID; samecompletedetailbothUUIDs whilelistfriendly. Actualguest401403networkprivate200/1POSTclaim2holds0charges allpassed andbothPG16.4CIgreen, notacceptance. Prior2typedsource5b2c38closed0c556/QAexplicitclosed d8f168, preserveallhistory/draftPR. Fresh3distincttoken SAMEunrevokedcanonicalbranch undernormalpostclosecorrectionprotocol; existingrefpositivelyreconciled70a5 notrecreated/force. Startisolatedlatestactualmain442, explicitlyimportcurrent4candidatepostimages70a5/frozen5b2c38thenfixallrealhistory/detailmakerrows missingknownnameswithsameguestscopedresolver+localizedfallback. Nootherscope/API/claims/wires/digest/cart/charge/role/helper/mobile/rootchange. Newtestfirst freshcomplete/allrowkinds/processingtocomplete named→named/rejected fallback/auxauthfailure andscopeguards, old20testsretained/fullwebcontractsplans/typesbuild; exactCI+freshindependentactualbrowserbeforemerge. Secondboundedcodefix(firstepoch1noeditswasascopecheckpoint), ifsame-defectreturnagaincheckpoint/reassessnotblindthird. Source-onlynodb/providerkeys/purchases/sweep/nested/externalwrites;solxhighruntimeunavailable. Fourunknown+parent+Noor4docs+thissource7. Actualsingleinvocationreturned/root/rami_cto19_receipt_names_v3 supportedsol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T12:54:30.167Z",
+      "releaseReason": "Second bounded receipt-name implementation explicitly submitted and source owner cleanly surrendered",
+      "releaseEvidence": "Actual /root/rami_cto19_receipt_names_v3 froze644a2e5dc005a92662cdcf37eae19d115aab5c4c, parent/latest main44216a7f58bc8fbfe81a773ccdf01f521c2c1ee3 plus explicit4postimage import from closed5b2c38/currentremote70a5/tree71f10. Final tree923f78da51e1a8770f3c50ce329998d5cf1a2357,532blobs,528unrelated modes/PDFs preserved,clean. Exact4 postimages test49895eb/purchase90e50a4/api69edb35 unchanged fromcandidate/handoffcc307bf. Five new meaningful regressions failed on oldcandidate while all prior20 passed. Final25focused/198web/213contracts/16plans/types/webpack18 pass; localnormalTurbopack externaldepssymlink limitation, hostedcurrenthead stillrequired. Production React ApiProvider + receipt polling over interceptedHTTP, not actualDBbrowseracceptance. Same safe guest resolver now applies rendered orders/rejections/pending/needsattention labels and completion transition. Private denials/fallback/scoping, all claims/wires/status/charge/recovery unchanged. Second bounded codefix after independent P1HOLD6170038338; no blindthird ifsame defectfails. No remote/state/runtimeDB/provider/external writes, explicitallengineeringended.",
+      "submission": {
+        "sessionId": "/root/rami_cto19_receipt_names_v3",
+        "sourceCommit": "644a2e5dc005a92662cdcf37eae19d115aab5c4c",
+        "observedAt": "2026-12-03T12:53:19Z",
+        "branch": "cx4/W8-A01-pending-maker-names-v2"
+      }
     }
   ],
   "ticketOwners": {
@@ -8907,7 +8917,7 @@
       "ownerToken": "rami-w8a01names-v3-a6c7eb48",
       "branch": "cx4/W8-A01-pending-maker-names-v2",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
