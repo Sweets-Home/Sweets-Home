@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T00:41:18.752Z",
+  "updatedAt": "2026-12-03T00:41:25.830Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -221,7 +221,7 @@
       "employeeId": "qa",
       "task": "Independent REC2 current-base proposal and operational unknown/fence/winning post-read QA; no implementation or live effects",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "rec2-integrator-mx6tw4zd",
       "exclusiveWritePaths": [],
