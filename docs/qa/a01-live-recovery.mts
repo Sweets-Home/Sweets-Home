@@ -1,314 +1,825 @@
 /**
- * A01 recovery and race forks against a running sandbox API (Q3-A01).
+ * A01 recovery and race forks with the shared checkout client and a fresh synthetic sandbox.
  *
- * Seeds a fresh synthetic run database, starts the API on http://127.0.0.1:3100 with the sandbox clock, and
- * drives the shared client checkout code (`@sah/contracts`, the same code the mobile and web apps use):
- *   1. reply lost after the server registered the purchase, then lookup from another device and recovery;
- *   2. 401 before the server registered it, then lookup (nothing yet) and a resend under the same ID;
- *   3. another buyer cannot read the purchase;
- *   4. the same purchase ID with a different body is refused;
- *   5. two devices with independent IDs and storage send the same basket at once: one purchase, the other claimed,
- *      then an explicit "Send a new request" makes exactly one more;
- *   6. two tabs sharing storage send at once: one purchase;
- *   7. a busy maker: with Maker B's stock row locked, the request answers within the inline budget with A admitted
- *      and B pending; another device sees it processing; the API is stopped while B waits and restarted (sandbox
- *      clock carried over), the lock is released, and the backstop admits B exactly once.
+ * From the repository root with the local sandbox configuration:
+ * node --env-file-if-exists=.env --import tsx docs/qa/a01-live-recovery.mts
  *
- *   node --import tsx docs/qa/a01-live-recovery.mts
- *
- * Safety: only http://127.0.0.1:3100 with no path, redirects refused on every request, the API must report a
- * sandbox and answer the fake-provider dev clock (Founder A) before anything is written. Synthetic personas and the
- * fake payment provider only; tokens are never printed.
+ * The seed, API and SQL all use one explicit PostgreSQL endpoint with no ambient PG defaults.
+ * Before every boot, the child proves the current database and the seed's ownership marker.
+ * The API binds only to 127.0.0.1:3100, and the parent verifies the listener, build and fake clock.
+ * Only the isolated PostgreSQL endpoint is allowed out of the child. The seeded run is retained.
  */
-import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { fork } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { tracingChannel } from 'node:diagnostics_channel';
+import type { EventEmitter } from 'node:events';
+import { createServer, type Server } from 'node:net';
 import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import pg from 'pg';
 import {
   addToBasket, ApiError, createApiClient, createCheckoutFlow, getOrCreateCart, memoryCheckoutStore, replaceCartLines,
   startRepeatPurchase, type CheckoutOutcome, type CheckoutStep, type Offer, type PendingCheckoutStore,
 } from '@sah/contracts';
 import { basketDigest } from '@sah/domain';
+import type { Queryable } from '../../apps/api/src/db/pool';
+import { assertRunIdentity, RUN_DB_PATTERN, type RunOwner } from '../../apps/api/src/ops/truncate';
+import { CATALOG_IDS, SANDBOX_IDS, seedWorld } from '../../apps/api/src/sandbox/seed';
+import type { RunDatabase } from '../../apps/api/test/helpers/run-db';
 
 const ROOT = resolve(import.meta.dirname, '../..');
-const ORIGIN = 'http://127.0.0.1:3100';
+const HOST = '127.0.0.1';
+const PORT = 3100;
+const ORIGIN = `http://${HOST}:${PORT}`;
 const START = '2026-12-07T15:00:00.000Z';
-const MARKET = '00000000-0000-4000-8000-000000000101';
-const L = { brownies: '00000000-0000-4000-8000-000000000601', ghorayeba: '00000000-0000-4000-8000-000000000603' };
+const MARKET = SANDBOX_IDS.markets.pilot;
+const LISTINGS = CATALOG_IDS.listings;
+export const MAKERS = CATALOG_IDS.makers;
 
-const env = Object.fromEntries(readFileSync(resolve(ROOT, '.env'), 'utf8').split(/\r?\n/)
-  .filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
-const baseDb = new URL(env.DATABASE_URL);
-if (!['localhost', '127.0.0.1'].includes(baseDb.hostname)) throw new Error('DATABASE_URL must be local');
-if (env.PAYMENT_PROVIDER !== 'fake') throw new Error('PAYMENT_PROVIDER must be fake');
-{ const u = new URL(ORIGIN); if (u.origin !== ORIGIN || u.protocol !== 'http:' || u.hostname !== '127.0.0.1') throw new Error('loopback origin only'); }
+export const A01_CHECKS = {
+  lostReply: 'reply lost: the phone sees no result yet',
+  lostRegistration: 'reply lost: the server registered it once',
+  crossDeviceLookup: 'another device finds it in history and by ID before any resend',
+  lostRecovery: 'the phone recovers the same purchase without another POST',
+  buyerIsolation: 'another buyer cannot read it',
+  unauthorized: 'the injected 401 leaves nothing registered and lookup returns 404',
+  reauthenticatedResend: 'a new session resends the original request in exactly one wire POST',
+  changedBody: 'same ID with different contents is refused with no write',
+  deviceRace: 'one device wins and the other is answered with the winning intent',
+  explicitRepeat: 'an explicit new request makes one more purchase linked to the winner',
+  sharedTabs: 'two tabs sharing storage produce one checkout and one order',
+  busyInline: 'the busy maker gets a processing response within the inline budget',
+  busyLookup: 'another device sees Maker A admitted and Maker B pending',
+  busyRestart: 'after restart the backstop admits Maker B exactly once',
+} as const;
+type Check = keyof typeof A01_CHECKS;
 
-const sleep = (t: number) => new Promise((r) => setTimeout(r, t));
-const results: { check: string; pass: boolean; observed: string }[] = [];
-const check = (name: string, pass: boolean, observed: string) => { results.push({ check: name, pass, observed }); console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${observed}`); };
+export function summarizeChecks(results: ReadonlyMap<string, boolean>) {
+  const names = Object.keys(A01_CHECKS);
+  const missing = names.filter(name => !results.has(name));
+  const passed = names.filter(name => results.get(name) === true).length;
+  return { passed, total: names.length, exitCode: passed === names.length ? 0 : 1, missing };
+}
 
-/** fetch that never follows a redirect and only talks to ORIGIN. */
-const safeFetch: typeof fetch = async (input, init) => {
-  const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
-  if (url.origin !== ORIGIN) throw new Error(`refusing non-loopback request to ${url.origin}`);
-  return fetch(input, { ...init, redirect: 'error' });
+function localDatabase(value: string | undefined): URL {
+  const invalid = () => new Error('A01 requires an explicit local PostgreSQL host, port, user and password without URL options');
+  let url: URL;
+  let credentials: string[];
+  try {
+    url = new URL(value ?? '');
+    credentials = [decodeURIComponent(url.username), decodeURIComponent(url.password)];
+  } catch { throw invalid(); }
+  if (!['postgres:', 'postgresql:'].includes(url.protocol) || ![HOST, 'localhost'].includes(url.hostname)
+    || Number(url.port) < 1 || url.href.includes('?') || url.href.includes('#')
+    || credentials.some(value => !value || /[\u0000-\u001f\u007f]/.test(value))) {
+    throw invalid();
+  }
+  url.hostname = HOST;
+  return url;
+}
+
+function stripPostgresDefaults(env: NodeJS.ProcessEnv) {
+  if (env.NODE_PG_FORCE_NATIVE) throw new Error('A01 requires the JavaScript PostgreSQL driver');
+  // pg reads these when creating a connection, including PGOPTIONS and PGSSLMODE.
+  for (const key of Object.keys(env)) {
+    if (key.startsWith('PG')) delete env[key];
+  }
+}
+
+export function prepareAdminConnection(value: string | undefined, env: NodeJS.ProcessEnv): string {
+  const admin = localDatabase(value);
+  if (admin.pathname !== '/postgres' || env.RUN_DB_PAUSE_AFTER_CREATE) {
+    throw new Error('A01 requires the explicit local /postgres seed configuration with no database pause hook');
+  }
+  stripPostgresDefaults(env);
+  return admin.href;
+}
+
+function assertOwnedRun(run: RunOwner, dbName: string) {
+  if (!RUN_DB_PATTERN.test(dbName) || dbName !== `sah_test_${run.runId}` || !run.ownerToken) {
+    throw new Error('A01 seed-owned database identity is invalid');
+  }
+}
+
+export function runConnection(admin: string | undefined, run: RunDatabase): string {
+  const expected = localDatabase(admin);
+  if (expected.pathname !== '/postgres') throw new Error('A01 requires a local /postgres admin URL');
+  assertOwnedRun(run, run.dbName);
+  expected.pathname = `/${run.dbName}`;
+  if (run.url !== expected.href) throw new Error('A01 seed-owned database differs from the explicit admin connection');
+  return run.url;
+}
+
+async function preflightLoopbackPort() {
+  const server = createServer();
+  await new Promise<void>((ready, reject) => {
+    server.once('error', () => reject(new Error('A01 loopback port 3100 is occupied or unavailable')));
+    server.listen({ host: HOST, port: PORT, exclusive: true }, () => {
+      server.close(error => error ? reject(new Error('A01 could not release its port preflight')) : ready());
+    });
+  });
+}
+
+type ApiChild = Pick<EventEmitter, 'on' | 'off'> & {
+  connected: boolean;
+  exitCode: number | null;
+  signalCode: NodeJS.Signals | null;
+  kill: (signal?: NodeJS.Signals) => boolean;
+};
+type ApiRuntime = {
+  preflight: () => Promise<void>;
+  spawn: (env: NodeJS.ProcessEnv) => ApiChild;
+  fetch: typeof fetch;
+  startupTimeoutMs: number;
 };
 
-function seedFresh(): string {
-  const out = spawnSync('npm', ['run', 'seed', '-w', '@sah/api'], { cwd: ROOT, encoding: 'utf8', shell: true });
-  const name = /sandbox (sah_test_[a-z0-9_]+)/.exec(out.stdout)?.[1];
-  if (!name) throw new Error(`seed failed: ${out.stderr.slice(-400)}`);
-  return name;
+const liveRuntime: ApiRuntime = {
+  preflight: preflightLoopbackPort,
+  spawn: env => fork(fileURLToPath(import.meta.url), ['--api-child'], {
+    cwd: ROOT, env, execArgv: ['--import', 'tsx'], stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+  }),
+  fetch: (...args) => fetch(...args),
+  startupTimeoutMs: 60_000,
+};
+
+function alive(child: ApiChild) {
+  return child.connected && child.exitCode === null && child.signalCode === null;
 }
 
-async function startApi(dbName: string, clockStart = START): Promise<ChildProcess> {
-  const url = new URL(baseDb); url.pathname = `/${dbName}`;
-  const child = spawn(process.execPath, ['--env-file=../../.env', '--import', 'tsx', 'src/main-api.ts'], {
-    cwd: resolve(ROOT, 'apps/api'), stdio: ['ignore', 'ignore', 'pipe'],
-    env: { ...process.env, DATABASE_URL: url.toString(), SANDBOX_CLOCK_START: clockStart, PORT: '3100' },
+function waitForListener(child: ApiChild, build: string, database: string, timeout: number) {
+  return new Promise<void>((ready, reject) => {
+    const clean = () => {
+      clearTimeout(timer);
+      child.off('message', onMessage);
+      child.off('exit', onExit);
+      child.off('error', onExit);
+      child.off('disconnect', onExit);
+    };
+    const onExit = () => {
+      clean();
+      reject(new Error('A01 API child stopped before proving its listener'));
+    };
+    const onMessage = (message: unknown) => {
+      if (!message || typeof message !== 'object' || !('kind' in message) || message.kind !== 'listen') return;
+      clean();
+      if (!alive(child) || !('address' in message) || message.address !== HOST || !('port' in message) || message.port !== PORT
+        || !('build' in message) || message.build !== build) {
+        reject(new Error('A01 API child listener identity did not match'));
+      } else if (!('database' in message) || message.database !== database) {
+        reject(new Error('A01 API child seed database identity did not match'));
+      } else {
+        ready();
+      }
+    };
+    const timer = setTimeout(() => {
+      clean();
+      reject(new Error('A01 timed out waiting for the API child listener'));
+    }, timeout);
+    child.on('message', onMessage);
+    child.on('exit', onExit);
+    child.on('error', onExit);
+    child.on('disconnect', onExit);
+    if (!alive(child)) onExit();
   });
-  let stderr = '';
-  child.stderr?.on('data', (chunk) => { stderr = (stderr + chunk).slice(-2_000); });
-  for (let i = 0; i < 120 && child.exitCode === null; i++) {
-    try { if ((await safeFetch(`${ORIGIN}/health`)).ok) return child; } catch { /* starting */ }
-    await sleep(500);
-  }
-  child.kill();
-  throw new Error(`API did not start: ${stderr}`);
 }
 
-const anon = createApiClient({ baseUrl: ORIGIN, getToken: () => null, fetchImpl: safeFetch });
-async function session(name: string) {
-  const { personas } = await anon.personas();
-  const p = personas.find((x) => x.displayName === name); if (!p) throw new Error(`no persona ${name}`);
-  const s = await anon.signIn(p.id);
-  return { token: s.token, personId: s.personId, client: createApiClient({ baseUrl: ORIGIN, getToken: () => s.token, fetchImpl: safeFetch }) };
+async function stopChild(child: ApiChild) {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  await new Promise<void>((stopped, reject) => {
+    const force = setTimeout(() => child.kill('SIGKILL'), 8_000);
+    const timeout = setTimeout(() => {
+      child.off('exit', onExit);
+      reject(new Error('A01 API child exit was not observed'));
+    }, 10_000);
+    const onExit = () => {
+      clearTimeout(force);
+      clearTimeout(timeout);
+      child.off('exit', onExit);
+      stopped();
+    };
+    child.on('exit', onExit);
+    child.kill();
+  });
 }
 
-/** Confirms this is the fake-provider sandbox before any write: health says sandbox and Founder A can read the dev clock. */
-async function sandboxProbe() {
-  if ((await anon.health()).environment !== 'sandbox') throw new Error('not a sandbox API');
-  const founder = await session('Founder A (sandbox)');
-  await founder.client.dev.clock();
-  return founder;
+function inputUrl(input: Parameters<typeof fetch>[0]) {
+  return new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
 }
 
-/** A buyer "device": its own client (with an optional fault on POST /v1/checkouts), storage and flow. */
-async function device(buyer: { personId: string; token: string }, store: PendingCheckoutStore, fault?: 'drop_reply' | 'unauthorized_before') {
-  let armed = fault;
-  const seen: { clientIntentId?: string; body?: Record<string, unknown> } = {};
-  const faultyFetch: typeof fetch = async (input, init) => {
-    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
-    if (url.pathname === '/v1/checkouts' && init?.method === 'POST') {
-      seen.body = JSON.parse(String(init.body)); seen.clientIntentId = seen.body?.clientIntentId as string;
-      if (armed === 'unauthorized_before') { armed = undefined; return new Response(JSON.stringify({ error: { code: 'unauthorized', messageKey: 'errors.unauthorized' } }), { status: 401, headers: { 'content-type': 'application/json' } }); }
-      if (armed === 'drop_reply') { armed = undefined; await safeFetch(input, init); throw new TypeError('network connection lost (reply dropped)'); }
-    }
-    return safeFetch(input, init);
+export function createOwnedApi(run: RunDatabase, runtime = liveRuntime) {
+  const database = localDatabase(run.url);
+  assertOwnedRun(run, run.dbName);
+  if (database.pathname !== `/${run.dbName}`) throw new Error('A01 requires the seed-owned run database');
+  const devTokenSecret = randomUUID();
+  const handoffSecret = randomUUID();
+  let child: ApiChild | undefined;
+  let ready = false;
+  let blocked = false;
+  let childFailed = false;
+
+  const safeFetch: typeof fetch = (input, init) => {
+    const url = inputUrl(input);
+    if (url.origin !== ORIGIN || url.username || url.password) throw new Error('A01 refused a request outside its loopback origin');
+    return runtime.fetch(input, { ...init, redirect: 'error' });
   };
-  const client = createApiClient({ baseUrl: ORIGIN, getToken: () => buyer.token, fetchImpl: faultyFetch });
+  const assertChild = () => {
+    if (!child || !alive(child) || blocked || childFailed) throw new Error('A01 lost the owned API child or its transport fence');
+  };
+  const ownedFetch: typeof fetch = async (input, init) => {
+    if (!ready) throw new Error('A01 has no ready owned API');
+    assertChild();
+    const response = await safeFetch(input, init);
+    assertChild();
+    return response;
+  };
+  async function stop() {
+    ready = false;
+    if (!child) return;
+    await stopChild(child);
+    child = undefined;
+    if (blocked) throw new Error('A01 API child attempted a network operation outside its database');
+  }
+
+  return {
+    fetch: ownedFetch,
+    stop,
+    async start<T>(clockStart: string, probe: () => Promise<T>): Promise<T> {
+      if (child) throw new Error('A01 API child must be stopped before restarting');
+      await runtime.preflight();
+      const build = `a01-${randomUUID()}`;
+      blocked = false;
+      childFailed = false;
+      const launched = runtime.spawn({
+        // Do not inherit a host, provider, loader, proxy, worker fence or other ambient configuration.
+        APP_ENV: 'sandbox',
+        PAYMENT_PROVIDER: 'fake',
+        RUN_WORKER_IN_PROCESS: 'true',
+        DATABASE_URL: database.href,
+        A01_RUN_ID: run.runId,
+        A01_RUN_OWNER_TOKEN: run.ownerToken,
+        BUILD_ID: build,
+        HOST,
+        PORT: String(PORT),
+        SANDBOX_CLOCK_START: clockStart,
+        DEV_TOKEN_SECRET: devTokenSecret,
+        HANDOFF_CODE_SECRET: handoffSecret,
+      });
+      child = launched;
+      launched.on('message', (message: unknown) => {
+        if (child === launched && message && typeof message === 'object' && 'kind' in message && message.kind === 'outbound') {
+          blocked = true;
+        }
+      });
+      launched.on('error', () => { if (child === launched) childFailed = true; });
+      try {
+        await waitForListener(launched, build, run.dbName, runtime.startupTimeoutMs);
+        assertChild();
+        const response = await safeFetch(`${ORIGIN}/health`, { signal: AbortSignal.timeout(5_000) });
+        const health = await response.json();
+        assertChild();
+        if (!response.ok || health?.status !== 'ok' || health.environment !== 'sandbox' || health.build !== build) {
+          throw new Error('A01 API health identity did not match the owned sandbox child');
+        }
+        ready = true;
+        const proof = await probe();
+        assertChild();
+        return proof;
+      } catch (error) {
+        await stop();
+        throw error;
+      }
+    },
+  };
+}
+
+async function runApiChild() {
+  const env = process.env;
+  if (!process.send || !process.connected || env.APP_ENV !== 'sandbox' || env.PAYMENT_PROVIDER !== 'fake' || env.RESTORE_FENCE
+    || env.WORKER_FENCED || env.STRIPE_SECRET_KEY || env.STRIPE_WEBHOOK_SECRET || env.HOST !== HOST
+    || env.PORT !== String(PORT) || !/^a01-[0-9a-f-]{36}$/.test(env.BUILD_ID ?? '')
+    || env.RUN_WORKER_IN_PROCESS !== 'true') {
+    throw new Error('A01 child requires its isolated fake sandbox configuration');
+  }
+  const db = localDatabase(env.DATABASE_URL);
+  const database = db.pathname.slice(1);
+  const owner = { runId: env.A01_RUN_ID ?? '', ownerToken: env.A01_RUN_OWNER_TOKEN ?? '' };
+  assertOwnedRun(owner, database);
+  stripPostgresDefaults(env);
+  env.DATABASE_URL = db.href;
+  watchApiParent();
+  const { installOutboundProbe } = await import('../../apps/api/scripts/restore-drill');
+  installOutboundProbe({ host: db.hostname, port: Number(db.port) }, () => {
+    if (process.connected) process.send?.({ kind: 'outbound' });
+  });
+
+  // The normal API entrypoint will construct its pool from this same pinned URL.
+  const identity = new pg.Client({ connectionString: db.href, connectionTimeoutMillis: 5_000, query_timeout: 5_000 });
+  await startVerifiedApi(identity, owner, async () => {
+    // L5's application-level listen channel is restore-only. Node's net channel also works in fake mode.
+    const unobserve = observeApiListener(env.BUILD_ID!, database, message => {
+      if (process.connected) process.send?.(message);
+    });
+    try { await import('../../apps/api/src/main-api'); }
+    finally { unobserve(); }
+  });
+}
+
+export async function startVerifiedApi(
+  database: Queryable & { connect: () => Promise<unknown>; end: () => Promise<void> },
+  owner: RunOwner,
+  start: () => Promise<void>,
+) {
+  try {
+    await database.connect();
+    await assertRunIdentity(database, owner);
+  } finally {
+    await database.end();
+  }
+  await start();
+}
+
+export function watchApiParent() {
+  process.once('disconnect', () => process.kill(process.pid, 'SIGTERM'));
+  // Keep the crash signal handler without keeping the child alive after the API shuts down.
+  process.channel?.unref();
+}
+
+export function observeApiListener(
+  build: string, database: string,
+  send: (message: { kind: 'listen'; address: string; port: number; build: string; database: string }) => void,
+) {
+  const listening = tracingChannel('net.server.listen').asyncEnd;
+  const ready = (event: unknown) => {
+    const address = (event as { server: Server }).server.address();
+    if (address && typeof address !== 'string' && address.address === HOST && address.port === PORT) {
+      send({ kind: 'listen', address: address.address, port: address.port, build, database });
+    }
+  };
+  listening.subscribe(ready);
+  return () => listening.unsubscribe(ready);
+}
+
+type Buyer = { personId: string; token: string };
+type Fault = 'drop_reply' | 'unauthorized_before';
+type CheckoutPost = {
+  body: { clientIntentId: string; offers: unknown[]; repeatOf?: string };
+  key: string | null;
+  authorization: string | null;
+  forwarded: boolean;
+  responseStatus?: number;
+};
+
+export function createCheckoutTransport(safeFetch: typeof fetch, buyer: Buyer, fault?: Fault) {
+  let current = buyer;
+  let armed = fault;
+  const attempts: CheckoutPost[] = [];
+  const checkoutFetch: typeof fetch = async (input, init) => {
+    if (inputUrl(input).pathname !== '/v1/checkouts' || init?.method !== 'POST') return safeFetch(input, init);
+    const headers = new Headers(init.headers);
+    const post: CheckoutPost = {
+      body: JSON.parse(String(init.body)),
+      key: headers.get('idempotency-key'),
+      authorization: headers.get('authorization'),
+      forwarded: false,
+    };
+    attempts.push(post);
+    const inject = armed;
+    armed = undefined;
+    if (inject === 'unauthorized_before') {
+      post.responseStatus = 401;
+      return Response.json({ error: { code: 'unauthorized', messageKey: 'errors.unauthorized' } }, { status: 401 });
+    }
+    post.forwarded = true;
+    const response = await safeFetch(input, init);
+    post.responseStatus = response.status;
+    if (inject === 'drop_reply') throw new TypeError('network connection lost (reply dropped)');
+    return response;
+  };
+  return {
+    attempts,
+    fetch: checkoutFetch,
+    getToken: () => current.token,
+    reauthenticate(next: Buyer) {
+      if (next.personId !== current.personId || !next.token || next.token === current.token) {
+        throw new Error('A01 401 recovery requires a fresh session for the same buyer');
+      }
+      current = next;
+    },
+  };
+}
+
+type CheckoutTransport = ReturnType<typeof createCheckoutTransport>;
+
+function injected401(attempts: readonly CheckoutPost[], error: unknown) {
+  return error instanceof ApiError && error.status === 401 && error.code === 'unauthorized'
+    && attempts.length === 1 && !attempts[0].forwarded && attempts[0].responseStatus === 401;
+}
+
+export async function resumeAfter401<T>(
+  transport: CheckoutTransport, error: unknown, signIn: () => Promise<Buyer>, recover: () => Promise<T>,
+) {
+  if (!injected401(transport.attempts, error)) throw new Error('A01 recovery requires the injected 401 before a wire POST');
+  transport.reauthenticate(await signIn());
+  return recover();
+}
+
+export function isReauthenticatedResend(attempts: readonly CheckoutPost[]) {
+  if (attempts.length !== 2) return false;
+  const [original, retry] = attempts;
+  return !original.forwarded && original.responseStatus === 401 && retry.forwarded && retry.responseStatus !== undefined
+    && retry.responseStatus >= 200 && retry.responseStatus < 300
+    && !!original.key && original.key === retry.key && isDeepStrictEqual(original.body, retry.body)
+    && !!original.authorization && !!retry.authorization && original.authorization !== retry.authorization;
+}
+
+type MakerReceipt = {
+  status: string;
+  orders: readonly { makerId: string | null }[];
+  pendingMakers: readonly (string | null)[];
+  rejected: readonly unknown[];
+};
+
+const bothMakers = [MAKERS.a, MAKERS.b];
+function hasExactMakers(actual: readonly (string | null)[], expected: readonly string[]) {
+  return isDeepStrictEqual([...actual].sort(), [...expected].sort());
+}
+
+export function busyReceiptMatches(receipt: MakerReceipt, phase: 'registration' | 'processing' | 'complete') {
+  const orders = receipt.orders.map(order => order.makerId);
+  if (receipt.rejected.length) return false;
+  switch (phase) {
+    case 'registration': // The bounded POST can return the durable registration receipt.
+      return receipt.status === 'processing' && orders.length === 0 && hasExactMakers(receipt.pendingMakers, bothMakers);
+    case 'processing':
+      return receipt.status === 'processing' && hasExactMakers(orders, [MAKERS.a])
+        && hasExactMakers(receipt.pendingMakers, [MAKERS.b]);
+    case 'complete':
+      return receipt.status === 'complete' && hasExactMakers(orders, bothMakers) && receipt.pendingMakers.length === 0;
+  }
+}
+
+async function device(safeFetch: typeof fetch, buyer: Buyer, store: PendingCheckoutStore, fault?: Fault) {
+  const transport = createCheckoutTransport(safeFetch, buyer, fault);
+  const client = createApiClient({ baseUrl: ORIGIN, getToken: transport.getToken, fetchImpl: transport.fetch });
   const setup = await client.setupPayment();
-  if (setup.provider !== 'fake') throw new Error('provider is not fake');
+  if (setup.provider !== 'fake') throw new Error('A01 requires the fake payment provider');
   const ref = (await client.completePayment(setup.setupId)).paymentMethodRef;
   const flow = createCheckoutFlow(client, store, buyer.personId);
-  const select = async (ids: string[]) => {
+  const select = async (ids: readonly string[]) => {
     let cart = await getOrCreateCart(store, buyer.personId, MARKET);
     let lines = cart.lines;
     for (const id of ids) lines = addToBasket(lines, await client.listing(id));
     cart = await replaceCartLines(store, buyer.personId, cart, lines);
     flow.setSelection(cart, ref);
   };
-  return { client, flow, select, seen, store, ref };
+  return { client, flow, select, store, ref, transport, attempts: transport.attempts };
 }
 
-const isOutcome = (x: CheckoutStep | CheckoutOutcome): x is CheckoutOutcome => x.step === 'result';
-async function reviewAndPlace(d: Awaited<ReturnType<typeof device>>) {
+const isOutcome = (x: CheckoutStep | CheckoutOutcome | null): x is CheckoutOutcome => x?.step === 'result';
+type Device = Awaited<ReturnType<typeof device>>;
+async function reviewAndPlace(d: Device) {
   const prompt = await d.flow.prepareCheckout();
-  if (!('binding' in prompt)) return { prompt, placed: null as CheckoutStep | CheckoutOutcome | null, error: null as unknown };
+  if (!('binding' in prompt)) throw new Error(`A01 expected review, got ${prompt.step}`);
   try { return { prompt, placed: await d.flow.placeRequest(prompt), error: null }; }
   catch (error) { return { prompt, placed: null, error }; }
 }
 
-async function main() {
-  const dbName = seedFresh();
-  let api = await startApi(dbName);
-  const url = new URL(baseDb); url.pathname = `/${dbName}`;
-  const db = new pg.Pool({ connectionString: url.toString(), max: 3 });
-  const count = async (sql: string, args: unknown[] = []) => (await db.query(sql, args)).rows[0].n as number;
-  const sessionsFor = (intent: string) => count('SELECT count(*)::int AS n FROM checkout_sessions WHERE client_intent_id = $1', [intent]);
-  const ordersFor = (intent: string) => count('SELECT count(*)::int AS n FROM seller_orders so JOIN checkout_sessions cs ON cs.id = so.session_id WHERE cs.client_intent_id = $1', [intent]);
-  try {
-    const founder = await sandboxProbe();
-    const makerA = await session('Maker A (sandbox)');
-    const makerB = await session('Maker B (sandbox)');
-    for (const [who, id] of [[makerA, L.brownies], [makerB, L.ghorayeba]] as const) {
-      await safeFetch(`${ORIGIN}/v1/listings/${id}/stock`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${who.token}`, 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify({ quantity: 5, reason: 'A01 run' }) });
-    }
-    const buyer1 = await session('Buyer One (sandbox)');
-    const buyer2 = await session('Buyer Two (sandbox)');
-
-    console.log('\n== 1. Reply lost after registration ==');
-    {
-      const phone = await device(buyer1, memoryCheckoutStore(), 'drop_reply');
-      await phone.select([L.brownies]);
-      const r = await reviewAndPlace(phone);
-      const id = phone.seen.clientIntentId!;
-      const afterLoss = { sessions: await sessionsFor(id), orders: await ordersFor(id) };
-      // Another device of the same buyer, with empty storage, signed in separately.
-      const web = await session('Buyer One (sandbox)');
-      const list = await web.client.intents();
-      const listed = list.intents.find((x) => x.clientIntentId === id);
-      const detail = await web.client.intent(id);
-      const recovered = await phone.flow.recoverCheckout();
-      const after = { sessions: await sessionsFor(id), orders: await ordersFor(id) };
-      check('reply lost: the phone sees no result yet', !r.placed || !isOutcome(r.placed), `placeRequest → ${r.error ? (r.error instanceof Error ? r.error.message : String(r.error)) : r.placed?.step}`);
-      check('reply lost: the server registered it once', afterLoss.sessions === 1 && afterLoss.orders === 1, `sessions ${afterLoss.sessions}, orders ${afterLoss.orders}`);
-      check('another device finds it in history and by ID before any resend', !!listed && detail.clientIntentId === id && detail.orders.length === 1, `history ${listed ? listed.status : 'missing'}, detail ${detail.status} with ${detail.orders.length} order(s)`);
-      check('the phone recovers the same purchase without a second one', !!recovered && recovered.result.clientIntentId === id && after.sessions === 1 && after.orders === 1,
-        `recovered ${recovered ? `${recovered.result.clientIntentId === id ? 'same ID' : 'DIFFERENT ID'}, alreadySent ${recovered.alreadySent}` : 'nothing'}; sessions ${after.sessions}, orders ${after.orders}`);
-      const other = await buyer2.client.intent(id).then(() => 200, (e) => (e instanceof ApiError ? e.status : 0));
-      check('another buyer cannot read it', other === 404, `Buyer Two → ${other}`);
-    }
-
-    console.log('\n== 2. 401 before registration ==');
-    {
-      const phone = await device(buyer1, memoryCheckoutStore(), 'unauthorized_before');
-      await phone.select([L.ghorayeba]);
-      const r = await reviewAndPlace(phone);
-      const id = phone.seen.clientIntentId!;
-      const lookup = await buyer1.client.intent(id).then(() => 200, (e) => (e instanceof ApiError ? e.status : 0));
-      const before = await sessionsFor(id);
-      const recovered = await phone.flow.recoverCheckout();
-      const after = { sessions: await sessionsFor(id), orders: await ordersFor(id) };
-      check('401 before commit: nothing registered and lookup finds nothing', before === 0 && lookup === 404, `placeRequest → ${r.error instanceof ApiError ? `${r.error.status} ${r.error.code}` : r.placed?.step}; lookup ${lookup}; sessions ${before}`);
-      check('after signing in again the same ID is sent once', !!recovered && recovered.result.clientIntentId === id && after.sessions === 1 && after.orders === 1,
-        `recovered ${recovered ? (recovered.result.clientIntentId === id ? 'same ID' : 'DIFFERENT ID') : 'nothing'}; sessions ${after.sessions}, orders ${after.orders}`);
-    }
-
-    console.log('\n== 3. Same ID, different body ==');
-    {
-      const phone = await device(buyer2, memoryCheckoutStore());
-      await phone.select([L.brownies, L.ghorayeba]);
-      const r = await reviewAndPlace(phone);
-      const body = phone.seen.body!;
-      // Same purchase ID, only the first maker's offer, with that smaller basket's own correct digest.
-      const firstOffer = ('binding' in r.prompt ? r.prompt.offers : []).slice(0, 1) as Offer[];
-      const changed = { ...body, offers: (body.offers as unknown[]).slice(0, 1), basketDigest: basketDigest(firstOffer) };
-      const res = await safeFetch(`${ORIGIN}/v1/checkouts`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${buyer2.token}`, 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify(changed) });
-      const err = (await res.json()).error ?? {};
-      const id = body.clientIntentId as string;
-      check('same ID with different contents is refused with no write', res.status === 409 && err.code === 'intent_body_changed' && (await sessionsFor(id)) === 1 && (await ordersFor(id)) === 2,
-        `first ${r.placed && isOutcome(r.placed) ? `${r.placed.result.orders.length} orders` : 'no result'}; changed body → ${res.status} ${err.code} differs ${JSON.stringify(err.differs)}`);
-    }
-
-    console.log('\n== 4. Two devices, independent IDs, same basket at once ==');
-    {
-      await founder.client.dev.advanceClock(31 * 60_000); // past earlier claims of these buyers
-      const phone = await device(buyer1, memoryCheckoutStore());
-      const web = await device(buyer1, memoryCheckoutStore());
-      await phone.select([L.brownies, L.ghorayeba]);
-      await web.select([L.ghorayeba, L.brownies]); // lines reversed
-      const [p1, p2] = await Promise.all([phone.flow.prepareCheckout(), web.flow.prepareCheckout()]);
-      if (!('binding' in p1) || !('binding' in p2)) throw new Error(`no review: ${p1.step}/${p2.step}`);
-      const [a, b] = await Promise.all([phone.flow.placeRequest(p1), web.flow.placeRequest(p2)]);
-      const ids = [phone.seen.clientIntentId!, web.seen.clientIntentId!];
-      const sessions = (await sessionsFor(ids[0])) + (await sessionsFor(ids[1]));
-      const orders = (await ordersFor(ids[0])) + (await ordersFor(ids[1]));
-      const dispositions = [a, b].map((x) => (isOutcome(x) ? `${x.disposition}${x.result.claimedBy ? ' (claimedBy)' : ''}` : x.step));
-      check('one purchase wins; the other is answered with it', ids[0] !== ids[1] && orders === 2 && dispositions.filter((d) => d.startsWith('claimed')).length === 1,
-        `IDs distinct ${ids[0] !== ids[1]}; sessions ${sessions}, orders ${orders}; outcomes ${dispositions.join(' / ')}`);
-      const loser = [a, b].find((x) => isOutcome(x) && x.disposition === 'claimed') as CheckoutOutcome | undefined;
-      const loserDevice = loser === a ? phone : web;
-      if (loser) {
-        // What the app's "Send a new request" does (M2-FIX): link the saved basket to the earlier purchase, then review again.
-        const cart = await getOrCreateCart(loserDevice.store, buyer1.personId, MARKET);
-        const next = await startRepeatPurchase(loserDevice.store, buyer1.personId, cart, loser.result.clientIntentId);
-        loserDevice.flow.setSelection(next, loserDevice.ref);
-        const prompt = await loserDevice.flow.prepareCheckout();
-        const before = await count('SELECT count(*)::int AS n FROM seller_orders');
-        const repeat = 'binding' in prompt ? await loserDevice.flow.placeRequest(prompt, prompt.step === 'review' ? 'place_request' : 'send_new_request') : prompt;
-        const afterOrders = await count('SELECT count(*)::int AS n FROM seller_orders');
-        const repeatOf = (await db.query('SELECT count(*)::int AS n FROM checkout_sessions WHERE repeat_of_session_id IS NOT NULL')).rows[0].n;
-        check('an explicit "Send a new request" makes exactly one more purchase, linked with repeatOf', isOutcome(repeat) && afterOrders - before === 2 && repeatOf === 1,
-          `prompt ${prompt.step}; result ${isOutcome(repeat) ? repeat.disposition : repeat.step}; new orders ${afterOrders - before}; repeatOf links ${repeatOf}`);
-      }
-    }
-
-    console.log('\n== 5. Two tabs sharing storage, same basket at once ==');
-    {
-      await founder.client.dev.advanceClock(31 * 60_000);
-      const shared = memoryCheckoutStore();
-      const tab1 = await device(buyer2, shared);
-      const tab2 = await device(buyer2, shared);
-      await tab1.select([L.brownies]);
-      tab2.flow.setSelection(await getOrCreateCart(shared, buyer2.personId, MARKET), (await tab2.client.completePayment((await tab2.client.setupPayment()).setupId)).paymentMethodRef);
-      const [p1, p2] = await Promise.all([tab1.flow.prepareCheckout(), tab2.flow.prepareCheckout()]);
-      const before = await count('SELECT count(*)::int AS n FROM seller_orders');
-      const settled = await Promise.allSettled([
-        'binding' in p1 ? tab1.flow.placeRequest(p1) : Promise.resolve(p1),
-        'binding' in p2 ? tab2.flow.placeRequest(p2) : Promise.resolve(p2),
-      ]);
-      const after = await count('SELECT count(*)::int AS n FROM seller_orders');
-      const ids = new Set([tab1.seen.clientIntentId, tab2.seen.clientIntentId].filter(Boolean));
-      check('two tabs sharing storage make one purchase', after - before === 1 && ids.size === 1,
-        `new orders ${after - before}; purchase IDs sent ${ids.size}; outcomes ${settled.map((s) => (s.status === 'fulfilled' ? (isOutcome(s.value) ? s.value.disposition : s.value.step) : (s.reason instanceof Error ? s.reason.message : String(s.reason)))).join(' / ')}`);
-    }
-
-    console.log('\n== 6. Busy maker, API stopped and restarted while it waits ==');
-    {
-      await founder.client.dev.advanceClock(31 * 60_000);
-      const topUp = await safeFetch(`${ORIGIN}/v1/listings/${L.ghorayeba}/stock`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${makerB.token}`, 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify({ quantity: 3, reason: 'A01 busy-maker case' }) });
-      console.log(`Ghorayeba stock top-up ${topUp.status}; available ${(await makerB.client.listing(L.ghorayeba)).available}`);
-      const topUpA = await safeFetch(`${ORIGIN}/v1/listings/${L.brownies}/stock`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${makerA.token}`, 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify({ quantity: 3, reason: 'A01 busy-maker case' }) });
-      console.log(`Brownie stock top-up ${topUpA.status}; available ${(await makerA.client.listing(L.brownies)).available}`);
-      const blocker = await db.connect();
-      await blocker.query('BEGIN');
-      await blocker.query('SELECT id FROM stock_items WHERE listing_id = $1 FOR UPDATE', [L.ghorayeba]);
-      let released = false;
-      const release = async () => { if (!released) { released = true; await blocker.query('ROLLBACK').catch(() => undefined); blocker.release(); } };
-      try {
-        const phone = await device(buyer1, memoryCheckoutStore());
-        await phone.select([L.brownies, L.brownies, L.ghorayeba]); // two trays + one box: not an earlier basket
-        const prompt = await phone.flow.prepareCheckout();
-        if (!('binding' in prompt)) throw new Error(`no review: ${prompt.step}`);
-        const t0 = Date.now();
-        const placed = await phone.flow.placeRequest(prompt);
-        const elapsed = Date.now() - t0;
-        const id = phone.seen.clientIntentId!;
-        const first = isOutcome(placed) ? placed.result : null;
-        check('a busy maker gets a processing answer within the inline budget',
-          !!first && elapsed <= 2_500 && first.status === 'processing' && first.pendingMakers.length >= 1,
-          `answered in ${elapsed} ms: status ${first?.status}, orders ${first?.orders.length}, pending makers ${first?.pendingMakers.length}`);
-        const other = await session('Buyer One (sandbox)');
-        const seen = await other.client.intent(id);
-        check('another device sees it processing with the pending maker', seen.status === 'processing' && seen.pendingMakers.length === 1, `status ${seen.status}, pending ${seen.pendingMakers.length}`);
-        const clockAtStop = (await founder.client.dev.clock()).now;
-        api.kill();
-        for (let i = 0; i < 40 && api.exitCode === null && api.signalCode === null; i++) await sleep(250);
-        const down = await safeFetch(`${ORIGIN}/health`).then(() => 'up', () => 'down');
-        api = await startApi(dbName, new Date(Date.parse(clockAtStop)).toISOString());
-        await release();
-        const founder2 = await session('Founder A (sandbox)');
-        let after = await other.client.intent(id);
-        for (let i = 0; i < 40 && after.pendingMakers.length; i++) {
-          if (i > 0) await founder2.client.dev.advanceClock(15_000); // small steps past the 30 s backoff, well inside the 15 min offer
-          await founder2.client.dev.drain();
-          await sleep(250);
-          after = await other.client.intent(id);
-        }
-        const orders = await ordersFor(id);
-        const perMaker = (await db.query('SELECT so.maker_id, count(*)::int AS n FROM seller_orders so JOIN checkout_sessions cs ON cs.id = so.session_id WHERE cs.client_intent_id = $1 GROUP BY so.maker_id', [id])).rows;
-        check('after the API restart and the lock release, the backstop admits the waiting maker exactly once',
-          down === 'down' && after.pendingMakers.length === 0 && orders === 2 && perMaker.every((r) => r.n === 1) && (await sessionsFor(id)) === 1,
-          `API was ${down} after stop; final status ${after.status}, pending ${after.pendingMakers.length}, orders ${orders} (${perMaker.map((r) => r.n).join('+')}), rejected ${JSON.stringify(after.rejected.map((r) => [r.makerId === '00000000-0000-4000-8000-000000000501' ? 'A' : 'B', r.code]))}, sessions ${await sessionsFor(id)}`);
-      } finally { await release(); }
-    }
-  } finally {
-    await db.end();
-    api.kill();
-  }
-  const failed = results.filter((r) => !r.pass).length;
-  console.log(`\n${failed ? 'FAIL' : 'PASS'}: ${results.length - failed}/${results.length} checks (run database ${dbName})`);
+function originalPost(device: Device) {
+  const post = device.attempts[0];
+  if (!post?.body.clientIntentId) throw new Error('A01 expected a recorded checkout POST');
+  return post;
 }
 
-await main();
+type Purchase = { sessionId: string; status: string; repeatOf: string | null; makerIds: string[] };
+type Admission = { makerId: string; status: string; orderId: string | null };
+type Receipt = Awaited<ReturnType<ReturnType<typeof createApiClient>['intent']>>;
+
+export function busyCompletionMatches(
+  final: Pick<Receipt, 'status' | 'orders' | 'pendingMakers' | 'rejected' | 'clientIntentId' | 'sessionId'>,
+  prior: Pick<Receipt, 'clientIntentId' | 'sessionId'>,
+  purchases: Purchase[],
+  admissions: Admission[],
+) {
+  return final.clientIntentId === prior.clientIntentId && final.sessionId === prior.sessionId
+    && busyReceiptMatches(final, 'complete') && onePurchase(purchases, bothMakers) && purchases[0].sessionId === prior.sessionId
+    && hasExactMakers(admissions.map(child => child.makerId), bothMakers)
+    && admissions.every(child => child.status === 'admitted'
+      && final.orders.some(order => order.makerId === child.makerId && order.sellerOrderId === child.orderId));
+}
+
+function onePurchase(rows: Purchase[], makers: string[], status = 'complete') {
+  return rows.length === 1 && rows[0].status === status && hasExactMakers(rows[0].makerIds, makers);
+}
+
+async function scenarios(
+  db: pg.Pool,
+  api: ReturnType<typeof createOwnedApi>,
+  check: (name: Check, pass: boolean, observed: string) => void,
+) {
+  const safeFetch = api.fetch;
+  const anon = createApiClient({ baseUrl: ORIGIN, getToken: () => null, fetchImpl: safeFetch });
+  async function session(name: string) {
+    const { personas } = await anon.personas();
+    const persona = personas.find(p => p.displayName === name);
+    if (!persona) throw new Error(`A01 could not resolve synthetic persona ${name}`);
+    const signed = await anon.signIn(persona.id);
+    if (signed.personId !== persona.id) throw new Error('A01 sandbox session person did not match');
+    return { ...signed, client: createApiClient({ baseUrl: ORIGIN, getToken: () => signed.token, fetchImpl: safeFetch }) };
+  }
+  function startAt(clockStart: string) {
+    return api.start(clockStart, async () => {
+      const founder = await session('Founder A (sandbox)');
+      const { now } = await founder.client.dev.clock();
+      const offset = Date.parse(now) - Date.parse(clockStart);
+      if (founder.personId !== SANDBOX_IDS.people.founderA || !Number.isFinite(offset) || offset < 0 || offset > 65_000) {
+        throw new Error('A01 fake sandbox clock did not match the owned API boot');
+      }
+      return founder;
+    });
+  }
+  async function stock(who: Buyer, listingId: string, quantity: number) {
+    const response = await safeFetch(`${ORIGIN}/v1/listings/${listingId}/stock`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${who.token}`, 'idempotency-key': randomUUID() },
+      body: JSON.stringify({ quantity, reason: 'A01 run' }),
+    });
+    if (!response.ok) throw new Error(`A01 stock adjustment failed with HTTP ${response.status}`);
+  }
+  async function purchases(intent: string, buyer: Buyer) {
+    return (await db.query<Purchase>(`
+      SELECT cs.id AS "sessionId", cs.status, prior.client_intent_id AS "repeatOf",
+        COALESCE(array_agg(so.maker_id) FILTER (WHERE so.id IS NOT NULL), '{}') AS "makerIds"
+      FROM checkout_sessions cs
+      LEFT JOIN checkout_sessions prior ON prior.id = cs.repeat_of_session_id
+      LEFT JOIN seller_orders so ON so.session_id = cs.id
+      WHERE cs.client_intent_id = $1 AND cs.customer_id = $2 AND cs.market_id = $3
+      GROUP BY cs.id, prior.id
+    `, [intent, buyer.personId, MARKET])).rows;
+  }
+  async function buyerPurchaseCount(buyer: Buyer) {
+    const { rows } = await db.query<{ n: number }>(`
+      SELECT count(*)::int AS n FROM checkout_sessions WHERE customer_id = $1 AND market_id = $2
+    `, [buyer.personId, MARKET]);
+    return rows[0].n;
+  }
+  const lookupStatus = (request: Promise<unknown>) => request.then(() => 200, error => error instanceof ApiError ? error.status : 0);
+
+  const founder = await startAt(START);
+  const makerA = await session('Maker A (sandbox)');
+  const makerB = await session('Maker B (sandbox)');
+  await stock(makerA, LISTINGS.brownies, 5);
+  await stock(makerB, LISTINGS.ghorayeba, 5);
+  const buyer1 = await session('Buyer One (sandbox)');
+  const buyer2 = await session('Buyer Two (sandbox)');
+
+  {
+    const phone = await device(safeFetch, buyer1, memoryCheckoutStore(), 'drop_reply');
+    await phone.select([LISTINGS.brownies]);
+    const placed = await reviewAndPlace(phone);
+    const post = originalPost(phone);
+    const id = post.body.clientIntentId;
+    const afterLoss = await purchases(id, buyer1);
+    const web = await session('Buyer One (sandbox)');
+    const { intents } = await web.client.intents();
+    const detail = await web.client.intent(id);
+    const recovered = await phone.flow.recoverCheckout();
+    const after = await purchases(id, buyer1);
+    check('lostReply', placed.error instanceof ApiError && placed.error.code === 'network_error'
+      && post.forwarded && post.responseStatus === 201, `wire HTTP ${post.responseStatus}, phone ${placed.error instanceof ApiError ? placed.error.code : 'no error'}`);
+    check('lostRegistration', onePurchase(afterLoss, [MAKERS.a]), `matching checkouts ${afterLoss.length}`);
+    check('crossDeviceLookup', intents.some(intent => intent.clientIntentId === id && intent.sessionId === detail.sessionId)
+      && detail.clientIntentId === id && detail.sessionId === afterLoss[0]?.sessionId && detail.status === 'complete'
+      && hasExactMakers(detail.orders.map(order => order.makerId), [MAKERS.a]), `detail ${detail.status}, orders ${detail.orders.length}`);
+    check('lostRecovery', recovered?.result.clientIntentId === id && recovered.result.sessionId === detail.sessionId
+      && recovered.alreadySent && phone.attempts.length === 1 && isDeepStrictEqual(after, afterLoss),
+      `checkout POST attempts ${phone.attempts.length}, matching checkouts ${after.length}`);
+    const other = await lookupStatus(buyer2.client.intent(id));
+    check('buyerIsolation', other === 404, `Buyer Two lookup HTTP ${other}`);
+  }
+
+  {
+    const phone = await device(safeFetch, buyer1, memoryCheckoutStore(), 'unauthorized_before');
+    await phone.select([LISTINGS.ghorayeba]);
+    const placed = await reviewAndPlace(phone);
+    const id = originalPost(phone).body.clientIntentId;
+    const lookup = await lookupStatus(buyer1.client.intent(id));
+    const before = await purchases(id, buyer1);
+    const faultObserved = injected401(phone.attempts, placed.error);
+    check('unauthorized', faultObserved && before.length === 0 && lookup === 404,
+      `injected 401 observed ${faultObserved}, lookup HTTP ${lookup}, matching checkouts ${before.length}`);
+    // Sandbox JWTs use whole-second timestamps. Move the fake clock before signing in again.
+    const recovered = await resumeAfter401(phone.transport, placed.error, async () => {
+      await founder.client.dev.advanceClock(2_000);
+      return session('Buyer One (sandbox)');
+    }, () => phone.flow.recoverCheckout());
+    const after = await purchases(id, buyer1);
+    check('reauthenticatedResend', isReauthenticatedResend(phone.attempts) && recovered?.result.clientIntentId === id
+      && recovered.result.sessionId === after[0]?.sessionId && onePurchase(after, [MAKERS.b]),
+      `checkout POST attempts ${phone.attempts.length}, wire POSTs ${phone.attempts.filter(post => post.forwarded).length}, matching checkouts ${after.length}`);
+  }
+
+  {
+    const phone = await device(safeFetch, buyer2, memoryCheckoutStore());
+    await phone.select([LISTINGS.brownies, LISTINGS.ghorayeba]);
+    const placed = await reviewAndPlace(phone);
+    const { body } = originalPost(phone);
+    const firstOffer = placed.prompt.offers.slice(0, 1) as Offer[];
+    const changed = { ...body, offers: body.offers.slice(0, 1), basketDigest: basketDigest(firstOffer) };
+    const response = await safeFetch(`${ORIGIN}/v1/checkouts`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${buyer2.token}`, 'idempotency-key': randomUUID() },
+      body: JSON.stringify(changed),
+    });
+    const error = (await response.json()).error;
+    const rows = await purchases(body.clientIntentId, buyer2);
+    check('changedBody', isOutcome(placed.placed) && response.status === 409 && error?.code === 'intent_body_changed'
+      && error.differs?.includes('contents') && onePurchase(rows, bothMakers)
+      && rows[0].sessionId === placed.placed.result.sessionId,
+      `changed checkout HTTP ${response.status}, matching checkouts ${rows.length}`);
+  }
+
+  {
+    await founder.client.dev.advanceClock(31 * 60_000);
+    const phone = await device(safeFetch, buyer1, memoryCheckoutStore());
+    const web = await device(safeFetch, buyer1, memoryCheckoutStore());
+    await phone.select([LISTINGS.brownies, LISTINGS.ghorayeba]);
+    await web.select([LISTINGS.ghorayeba, LISTINGS.brownies]);
+    const [p1, p2] = await Promise.all([phone.flow.prepareCheckout(), web.flow.prepareCheckout()]);
+    if (!('binding' in p1) || !('binding' in p2)) throw new Error('A01 expected two independently prepared checkouts');
+    const before = await buyerPurchaseCount(buyer1);
+    const [phoneResult, webResult] = await Promise.all([phone.flow.placeRequest(p1), web.flow.placeRequest(p2)]);
+    const entries = [{ device: phone, result: phoneResult }, { device: web, result: webResult }];
+    const winner = entries.find(entry => isOutcome(entry.result) && entry.result.disposition === 'own');
+    const loser = entries.find(entry => isOutcome(entry.result) && entry.result.disposition === 'claimed');
+    const ids = entries.map(entry => originalPost(entry.device).body.clientIntentId);
+    const after = await buyerPurchaseCount(buyer1);
+    let racePassed = false;
+    if (winner && loser && isOutcome(winner.result) && isOutcome(loser.result)) {
+      const winId = originalPost(winner.device).body.clientIntentId;
+      const loseId = originalPost(loser.device).body.clientIntentId;
+      const won = await purchases(winId, buyer1);
+      const lost = await purchases(loseId, buyer1);
+      racePassed = winId !== loseId && after - before === 1 && onePurchase(won, bothMakers) && lost.length === 0
+        && winner.result.result.clientIntentId === winId && winner.result.result.sessionId === won[0].sessionId
+        && loser.result.result.clientIntentId === winId && loser.result.result.sessionId === won[0].sessionId
+        && loser.result.result.claimedBy === winId
+        && entries.every(entry => entry.device.attempts.length === 1 && entry.device.attempts[0].forwarded);
+    }
+    check('deviceRace', racePassed, `distinct posted IDs ${new Set(ids).size}, new checkouts ${after - before}, claimed outcome ${!!loser}`);
+    if (!racePassed || !winner || !loser || !isOutcome(winner.result)) {
+      check('explicitRepeat', false, 'no verified winner and claimed device to repeat from');
+    } else {
+      const winId = winner.result.result.clientIntentId;
+      const d = loser.device;
+      const cart = await getOrCreateCart(d.store, buyer1.personId, MARKET);
+      d.flow.setSelection(await startRepeatPurchase(d.store, buyer1.personId, cart, winId), d.ref);
+      const prompt = await d.flow.prepareCheckout();
+      const attemptCount = d.attempts.length;
+      const repeated = 'binding' in prompt
+        ? await d.flow.placeRequest(prompt, prompt.step === 'review' ? 'place_request' : 'send_new_request')
+        : prompt;
+      const post = d.attempts[attemptCount];
+      const id = post?.body.clientIntentId;
+      const rows = id ? await purchases(id, buyer1) : [];
+      const newPurchases = (await buyerPurchaseCount(buyer1)) - after;
+      check('explicitRepeat', !!id && isOutcome(repeated) && repeated.disposition === 'own' && repeated.result.clientIntentId === id
+        && post.forwarded && d.attempts.length === attemptCount + 1 && !ids.includes(id)
+        && post.body.repeatOf === winId && newPurchases === 1 && onePurchase(rows, bothMakers)
+        && rows[0].repeatOf === winId && rows[0].sessionId === repeated.result.sessionId,
+        `new checkouts ${newPurchases}, linked to the winner ${rows[0]?.repeatOf === winId}`);
+    }
+  }
+
+  {
+    await founder.client.dev.advanceClock(31 * 60_000);
+    const shared = memoryCheckoutStore();
+    const tab1 = await device(safeFetch, buyer2, shared);
+    const tab2 = await device(safeFetch, buyer2, shared);
+    await tab1.select([LISTINGS.brownies]);
+    tab2.flow.setSelection(await getOrCreateCart(shared, buyer2.personId, MARKET), tab1.ref);
+    const [p1, p2] = await Promise.all([tab1.flow.prepareCheckout(), tab2.flow.prepareCheckout()]);
+    if (!('binding' in p1) || !('binding' in p2)) throw new Error('A01 expected two tabs ready for review');
+    const before = await buyerPurchaseCount(buyer2);
+    const results = await Promise.all([tab1.flow.placeRequest(p1), tab2.flow.placeRequest(p2)]);
+    const posts = [...tab1.attempts, ...tab2.attempts];
+    const id = posts[0]?.body.clientIntentId;
+    const rows = id ? await purchases(id, buyer2) : [];
+    const detail = id ? await tab2.client.intent(id) : null;
+    const newPurchases = (await buyerPurchaseCount(buyer2)) - before;
+    check('sharedTabs', tab1.attempts.length <= 1 && tab2.attempts.length <= 1
+      && posts.length > 0 && posts.every(post => post.forwarded && post.body.clientIntentId === id && post.key === posts[0].key)
+      && newPurchases === 1 && onePurchase(rows, [MAKERS.a]) && detail?.sessionId === rows[0].sessionId
+      && results.some(isOutcome) && results.every(outcome => isOutcome(outcome)
+        ? outcome.result.clientIntentId === id && outcome.result.sessionId === detail?.sessionId
+        : outcome.step === 'stale'),
+      `new checkouts ${newPurchases}, checkout POST attempts ${posts.length}, distinct posted IDs ${new Set(posts.map(post => post.body.clientIntentId)).size}`);
+  }
+
+  {
+    await founder.client.dev.advanceClock(31 * 60_000);
+    await stock(makerA, LISTINGS.brownies, 3);
+    await stock(makerB, LISTINGS.ghorayeba, 3);
+    const blocker = await db.connect();
+    let released = false;
+    async function release() {
+      if (released) return;
+      released = true;
+      try { await blocker.query('ROLLBACK'); } finally { blocker.release(); }
+    }
+    try {
+      await blocker.query('BEGIN');
+      const locked = await blocker.query('SELECT id FROM stock_items WHERE listing_id = $1 FOR UPDATE', [LISTINGS.ghorayeba]);
+      if (locked.rowCount !== 1) throw new Error('A01 expected to lock exactly one Maker B stock row');
+      const phone = await device(safeFetch, buyer1, memoryCheckoutStore());
+      await phone.select([LISTINGS.brownies, LISTINGS.brownies, LISTINGS.ghorayeba]);
+      const prompt = await phone.flow.prepareCheckout();
+      if (!('binding' in prompt)) throw new Error('A01 expected a prepared busy-maker checkout');
+      const start = performance.now();
+      const placed = await phone.flow.placeRequest(prompt);
+      const elapsed = Math.round(performance.now() - start);
+      const post = originalPost(phone);
+      const id = post.body.clientIntentId;
+      const first = isOutcome(placed) ? placed.result : null;
+      check('busyInline', !!first && first.clientIntentId === id && first.lookup === `/v1/checkout-intents/${id}`
+        && phone.attempts.length === 1 && post.forwarded && post.responseStatus === 202 && elapsed <= 2_500
+        && busyReceiptMatches(first, 'registration'), `HTTP ${post.responseStatus}, status ${first?.status}, ${elapsed} ms`);
+      const other = await session('Buyer One (sandbox)');
+      let seen = await other.client.intent(id);
+      for (let probe = 0; probe < 20 && busyReceiptMatches(seen, 'registration'); probe++) {
+        await delay(100);
+        seen = await other.client.intent(id);
+      }
+      const before = await purchases(id, buyer1);
+      check('busyLookup', !!first && seen.clientIntentId === id && seen.sessionId === first.sessionId
+        && busyReceiptMatches(seen, 'processing') && onePurchase(before, [MAKERS.a], 'processing')
+        && before[0].sessionId === seen.sessionId, `status ${seen.status}, pending ${seen.pendingMakers.join(', ')}`);
+
+      const clockAtStop = (await founder.client.dev.clock()).now;
+      await api.stop();
+      const founder2 = await startAt(new Date(clockAtStop).toISOString());
+      await release();
+      let after = await other.client.intent(id);
+      for (let i = 0; i < 40 && after.status === 'processing'; i++) {
+        if (i > 0) await founder2.client.dev.advanceClock(15_000);
+        await founder2.client.dev.drain();
+        await delay(250);
+        after = await other.client.intent(id);
+      }
+      const rows = await purchases(id, buyer1);
+      const children = (await db.query<Admission>(`
+        SELECT maker_id AS "makerId", status, seller_order_id AS "orderId" FROM checkout_children WHERE session_id = $1
+      `, [seen.sessionId])).rows;
+      check('busyRestart', seen.clientIntentId === id && busyCompletionMatches(after, seen, rows, children) && phone.attempts.length === 1,
+        `status ${after.status}, orders ${after.orders.length}, admission rows ${children.length}, matching checkouts ${rows.length}`);
+    } finally {
+      await release();
+    }
+  }
+}
+
+async function main() {
+  const configuredAdmin = process.env.DATABASE_URL_TEST_ADMIN;
+  const admin = prepareAdminConnection(configuredAdmin, process.env);
+  await preflightLoopbackPort();
+  const { withOwnedSandboxDatabase } = await import('../../apps/api/src/sandbox/seed-cli');
+  const { withTx } = await import('../../apps/api/src/db/pool');
+  // The existing seed lifecycle reads the explicit admin URL from the environment.
+  // Pin its localhost alias to the same numeric loopback used by the child transport fence.
+  process.env.DATABASE_URL_TEST_ADMIN = admin;
+  const { value: run } = await withOwnedSandboxDatabase(async (seedPool, _config, run) => {
+    await withTx(seedPool, seedWorld);
+    return run;
+  }, true).finally(() => {
+    if (configuredAdmin === undefined) delete process.env.DATABASE_URL_TEST_ADMIN;
+    else process.env.DATABASE_URL_TEST_ADMIN = configuredAdmin;
+  });
+  const url = runConnection(admin, run);
+  const db = new pg.Pool({ connectionString: url, max: 3, connectionTimeoutMillis: 5_000 });
+  const api = createOwnedApi(run);
+  const results = new Map<Check, boolean>();
+  try {
+    await assertRunIdentity(db, run);
+    await scenarios(db, api, (name, pass, observed) => {
+      if (results.has(name)) throw new Error(`A01 repeated check ${name}`);
+      results.set(name, pass);
+      console.log(`${pass ? 'ok  ' : 'FAIL'} ${A01_CHECKS[name]}: ${observed}`);
+    });
+  } finally {
+    try { await api.stop(); } finally { await db.end(); }
+    const summary = summarizeChecks(results);
+    for (const name of summary.missing) console.log(`FAIL missing check: ${A01_CHECKS[name as Check]}`);
+    console.log(`${summary.exitCode ? 'FAIL' : 'PASS'}: ${summary.passed}/${summary.total} checks (run database ${run.dbName})`);
+    process.exitCode = summary.exitCode;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const childMode = process.argv[2] === '--api-child';
+  await (childMode ? runApiChild() : main()).catch(() => {
+    // Startup and scenario exceptions can contain connection and authentication material.
+    if (!childMode) console.error('A01 failed before completing the verified sandbox checks; see the named check output.');
+    process.exitCode = 1;
+  });
+}
