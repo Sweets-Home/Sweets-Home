@@ -1,5 +1,6 @@
 /** Fixes for the Q3 day-12 rehearsal findings F-Q3-01 and F-Q3-03 (docs/delivery/qa/day12-rehearsal-2026-12-02.md). */
 import { fixtureIntent, memoryCheckoutStore, type CheckoutResult, type PublicListing } from '@sah/contracts';
+import { basketContentsDigest, basketDigest } from '@sah/domain';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { BasketProvider, useBasket } from '../src/basket';
 import { LocalizedText } from '../src/locale';
@@ -48,8 +49,10 @@ describe('F-Q3-01: basket quantity', () => {
 
 describe('F-Q3-03: a way forward from a claimed, fully rejected result', () => {
   const earlierId = '00000000-0000-8000-8000-0000000000e9';
+  const seller = { makerId: brownies.maker.id, lines: [{ listingId: brownies.listingId, listingVersionId: brownies.versionId, quantity: 1 }] };
   const claimedRejection: CheckoutResult = fixtureIntent({
     marketId: MARKET.id, clientIntentId: earlierId, claimedBy: earlierId, orders: [],
+    basketDigest: basketDigest([seller]), basketContentsDigest: basketContentsDigest([seller]),
     rejected: [{ makerId: 'mA', code: 'insufficient_stock' }],
   });
 
