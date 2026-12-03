@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:54:43.280Z",
+  "updatedAt": "2026-12-03T11:02:34.030Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,37 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T09:09:03.533Z",
       "evidence": "Fresh event coordinator after positively recorded CTO18 surrender. Exact live2809 state validates; three external owners positively submitted and surrendered, four unknown holds preserved. Main4ac current policies unchanged/read; lower seven permits coordinator and independent reviewer. Included allowance only, synthetic/test scope, no provider/device proof inferred. Current execution settings inherited; unavailable runtime confirmation. Current foreground execution bound after winning reservation and branch; no executor invocation or old token reuse."
-    },
-    {
-      "id": "noor-q3a01-e4-a6c7eb48",
-      "ownerToken": "noor-q3a01-e4-a6c7eb48",
-      "ticketId": "Q3-A01",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/Q3-A01-private-loopback-transport",
-      "employeeId": "qa",
-      "task": "P0 independently accepted reassessed private loopback transport for A01/A07 QA helpers only",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor_cto19_private_http",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "docs/qa/a01-live-recovery.mts",
-        "docs/qa/a07-live-checkout.mts",
-        "docs/qa/loopback-http.mts",
-        "docs/delivery/qa/a01-driver.test.mts",
-        "docs/delivery/qa/a07-helper.test.mts",
-        "docs/delivery/qa/loopback-http.test.mts",
-        "docs/delivery/qa/evidence/A01.md",
-        "docs/delivery/qa/a01-recoverable-2026-12-03.md",
-        "docs/delivery/handoffs/Q3-A01.md",
-        "docs/delivery/handoffs/Q3-A01-TRANSPORT.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T10:49:02.261Z",
-      "evidence": "Fresh greater epoch4 after typedsubmitted/surrendered3 and independent two-strike checkpoint/reassessment. Lina/root/lina_cto19_pickupdesign ACCEPTarchitecture frozen2fed4c2, bindingnumericIPv4/noDNS/proxyfallback/privateagent/boundedwholebody/abort/cleanup/status/header/JSON/noRedirect/noRetry/actualentrysocketproof/17+23retained tests. Exact new joint QA-only scope explicitly granted, no active scope rewrite; priorPR98and96historypreserved. Start latest actualmain5c16; port exacte3 priorpostimages only, source99disjointpendingreview. Cross-helpertestonly noAPI/contract/rootCI/manifest/provider/device/sweep/keys. Fourunknown+CTO19+Lina+source=7; includedsol/xhigh. Newcodegetsindependentcurrenthead/baseQA/requiredCI; designacceptnotfuturecodeapproval. Before source branch creation PR99 independently accepted6168248051 and expectedheadmergedfb3460a6b085c60ac83f2092d80fdbc24fe3502a tree d1cf; deterministicnewsourcebranchpositivelycreatedfromthatlatestmain, preserving allpickupwork. One actualinvocationmaynowoccur. Actualoneinvocationreturned/root/noor_cto19_private_http supportedsol/xhighrequested runtimeconfirmationunavailable; boundbeforeGO."
     },
     {
       "id": "lina-cto19-coord100-a6c7eb48",
@@ -8064,6 +8033,47 @@
       "releasedAt": "2026-12-03T10:47:45.254Z",
       "releaseReason": "Independent pickup source and transport design reviewer final explicit clean surrender",
       "releaseEvidence": "Actual/root/lina_cto19_pickupdesign ACCEPT99 exact9bea/base5c16/tree d1cf, independent213contracts173web16plans/types/build/realChromiumlocalfixture+2tabsWebLocksoff;actualPG16CI47087065118/job144185865994 and47087126994/job144186085374 fullgates. AttributedCOMMENT6168248051; expectedheadmergefb3460a6b085c60ac83f2092d80fdbc24fe3502a actualPR/main/acceptedtreeverified. ArchitectureACCEPTfrozen2fed nofuturecodeapproval, numericIPv4/privateagent/noDNS/proxyfallback/boundedallbody/abortcleanup/noRedirect/noRetry/17+23retained/actualbothhelperentrysocketproof. ExistingCIonlylaterexplicitCX1scopeKEEP_TEST_DB1/no sweep/drop. A01/A07Notpassed/providerdevicegatesseparate. Reviewerexplicitlysurrenderedno furtherengineering."
+    },
+    {
+      "id": "noor-q3a01-e4-a6c7eb48",
+      "ownerToken": "noor-q3a01-e4-a6c7eb48",
+      "ticketId": "Q3-A01",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A01-private-loopback-transport",
+      "employeeId": "qa",
+      "task": "P0 independently accepted reassessed private loopback transport for A01/A07 QA helpers only",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor_cto19_private_http",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "docs/qa/a01-live-recovery.mts",
+        "docs/qa/a07-live-checkout.mts",
+        "docs/qa/loopback-http.mts",
+        "docs/delivery/qa/a01-driver.test.mts",
+        "docs/delivery/qa/a07-helper.test.mts",
+        "docs/delivery/qa/loopback-http.test.mts",
+        "docs/delivery/qa/evidence/A01.md",
+        "docs/delivery/qa/a01-recoverable-2026-12-03.md",
+        "docs/delivery/handoffs/Q3-A01.md",
+        "docs/delivery/handoffs/Q3-A01-TRANSPORT.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T10:49:02.261Z",
+      "evidence": "Fresh greater epoch4 after typedsubmitted/surrendered3 and independent two-strike checkpoint/reassessment. Lina/root/lina_cto19_pickupdesign ACCEPTarchitecture frozen2fed4c2, bindingnumericIPv4/noDNS/proxyfallback/privateagent/boundedwholebody/abort/cleanup/status/header/JSON/noRedirect/noRetry/actualentrysocketproof/17+23retained tests. Exact new joint QA-only scope explicitly granted, no active scope rewrite; priorPR98and96historypreserved. Start latest actualmain5c16; port exacte3 priorpostimages only, source99disjointpendingreview. Cross-helpertestonly noAPI/contract/rootCI/manifest/provider/device/sweep/keys. Fourunknown+CTO19+Lina+source=7; includedsol/xhigh. Newcodegetsindependentcurrenthead/baseQA/requiredCI; designacceptnotfuturecodeapproval. Before source branch creation PR99 independently accepted6168248051 and expectedheadmergedfb3460a6b085c60ac83f2092d80fdbc24fe3502a tree d1cf; deterministicnewsourcebranchpositivelycreatedfromthatlatestmain, preserving allpickupwork. One actualinvocationmaynowoccur. Actualoneinvocationreturned/root/noor_cto19_private_http supportedsol/xhighrequested runtimeconfirmationunavailable; boundbeforeGO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T11:02:34.030Z",
+      "releaseReason": "Fresh reassessed Q3-A01 epoch4 source typed submission and explicit clean surrender",
+      "releaseEvidence": "Actual/root/noor_cto19_private_http finalb4777118edfc74c0edeb506a95622091e1712e88 code5c7e96725bc3989132ee1e8bef68c4afb6bba9cd verifiedsyntheticparentbdf075644b08341826c911402b555b6f9fdde1a3 actualupstreamfb3460a6b085c60ac83f2092d80fdbc24fe3502a/tree d1cf. Exactly10authorizedpostimages;309baseblobsverified/all11PR99preserved/trackedclean. Prior40tests plus8socketentryprobes/8ownedHTTPfixtures/1stalechild57pass,213contracts,6scriptssyntaxstricttypes. BothQAhelpersprivateIPv4agent/no globalfetch/proxyfallback, noAPI/DB/device/sourceCIeffectsclaimed. IndependentactualPRhead/basecodeQA/requiredCI/isolatedliveproofpending; A01/A07Notpassed/historical14/Partial. Explicitsourceownerceasedengineering; noexternalwrites.",
+      "submission": {
+        "sessionId": "/root/noor_cto19_private_http",
+        "sourceCommit": "b4777118edfc74c0edeb506a95622091e1712e88",
+        "observedAt": "2026-12-03T11:01:36.377Z",
+        "branch": "cl1/Q3-A01-private-loopback-transport"
+      }
     }
   ],
   "ticketOwners": {
@@ -8561,7 +8571,7 @@
       "ownerToken": "noor-q3a01-e4-a6c7eb48",
       "branch": "cl1/Q3-A01-private-loopback-transport",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "Q3-A07B": {
       "epoch": 2,
