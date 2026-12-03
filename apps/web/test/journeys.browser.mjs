@@ -208,6 +208,9 @@ try {
     else releaseFirst();
     const response = await route.fetch();
     captured.status = response.status();
+    const receipt = await response.json();
+    captured.intentId = receipt.clientIntentId;
+    captured.orderIds = receipt.orders.map((order) => order.sellerOrderId);
     await route.fulfill({ response });
   });
   await Promise.all([button(firstTab, 'Review').click(), button(secondTab, 'Review').click()]);
@@ -217,12 +220,26 @@ try {
   assert.deepEqual(posts.map(({ status }) => status).sort(), [200, 201]);
   assert.equal(posts[1].key, posts[0].key);
   assert.equal(posts[1].body, posts[0].body, 'replay sends the original serialized request');
-  assert.equal(JSON.parse(posts[0].body).offers.length, 1);
+  const replayed = JSON.parse(posts[0].body);
+  assert.equal(replayed.offers.length, 1);
+  assert.deepEqual(posts.map(({ intentId }) => intentId), [replayed.clientIntentId, replayed.clientIntentId]);
+  assert.equal(posts[0].orderIds.length, 1);
+  assert.deepEqual(posts[1].orderIds, posts[0].orderIds);
   assert.equal(firstTab.url(), secondTab.url());
+  assert.equal(new URL(firstTab.url()).searchParams.get('intent'), replayed.clientIntentId);
+  const ordersReply = firstTab.waitForResponse((response) => new URL(response.url()).pathname === '/api/sandbox/v1/orders'
+    && response.request().method() === 'GET');
   await firstTab.locator('nav a[href="/en/orders"]').click();
   await heading(firstTab, 'Recent checkouts').waitFor();
   assert.equal(await firstTab.locator('a[href*="checkout-result?intent="]').count(), 1);
-  assert.equal(await firstTab.locator('a[href^="/en/orders/"]').count(), 1);
+  const response = await ordersReply;
+  assert.equal(response.status(), 200);
+  const { orders } = await response.json();
+  assert.deepEqual(orders.map(({ id }) => id), posts[0].orderIds, 'the order API lists one resulting seller order');
+  const orderLinks = firstTab.locator('a[href^="/en/orders/"]');
+  await orderLinks.first().waitFor();
+  const orderHrefs = await orderLinks.evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute('href')))]);
+  assert.deepEqual(orderHrefs, posts[0].orderIds.map((id) => `/en/orders/${id}`));
   const after = (await (await secondContext.request.get(listingUrl)).json()).available;
   assert.equal(after, before - 1, 'the two tabs reserve only one listing portion');
   const staffContext = await newContext({ viewport: { width: 1200, height: 900 } });

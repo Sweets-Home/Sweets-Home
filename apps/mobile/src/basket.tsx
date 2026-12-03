@@ -1,9 +1,10 @@
 import {
-  addToBasket, applyCheckoutResult, createCheckoutFlow, getOrCreateCart, removeFromBasket, replaceCartLines, startRepeatPurchase, ApiError,
+  addToBasket, applyCheckoutResult, basketToPreview, createCheckoutFlow, getOrCreateCart, removeFromBasket, replaceCartLines, startRepeatPurchase, ApiError,
   type BasketLine, type CheckoutCart, type CheckoutFlow, type CheckoutHistory, type CheckoutOutcome, type CheckoutResult,
   type PendingCheckoutStore, type PublicListing,
 } from '@sah/contracts';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { basketContentsDigest, basketDigest } from '@sah/domain';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { API_URL, PILOT_MARKET_ID, useApi } from './api';
 import { createMobileCheckoutStore, mobileCheckoutNamespace } from './checkout-storage';
 
@@ -14,6 +15,8 @@ type Outcomes = Readonly<Partial<Record<string, CheckoutOutcome>>>;
 
 interface BasketValue {
   personId: string | null;
+  marketId: string;
+  scopeVersion: number;
   store: PendingCheckoutStore;
   cart: CheckoutCart | null;
   error: unknown;
@@ -26,7 +29,7 @@ interface BasketValue {
   /** Sets one line to 1–20 units. */
   setQuantity: (listingId: string, quantity: number) => Promise<void>;
   /** The buyer explicitly asks for a new purchase of the same basket, linked to an earlier one (R4-A6 repeatOf). */
-  startNewRequest: (repeatOf: string) => Promise<void>;
+  startNewRequest: (receipt: CheckoutResult, expected: CheckoutCart, isViewCurrent?: () => boolean) => Promise<void>;
   refresh: () => Promise<void>;
   remember: (outcome: CheckoutOutcome) => void;
   rememberReceipt: (receipt: CheckoutResult) => void;
@@ -36,6 +39,16 @@ const BasketContext = createContext<BasketValue | null>(null);
 const emptyHistory: CheckoutHistory = {};
 const emptyOutcomes: Outcomes = {};
 
+export function canRepeatReceipt(cart: CheckoutCart | null, receipt: CheckoutResult) {
+  if (!cart?.lines.length || cart.marketId !== receipt.marketId || cart.repeatOf === receipt.clientIntentId
+    || receipt.status !== 'complete' || !receipt.rejected.length || receipt.orders.length
+    || receipt.pendingMakers.length || receipt.needsAttention?.length || receipt.revises || receipt.revisedBy?.length) return false;
+  if (receipt.basketContentsDigest !== undefined) {
+    return receipt.basketContentsDigest === basketContentsDigest(cart.lines.map((line) => ({ makerId: line.makerId, lines: [line] })));
+  }
+  return receipt.basketDigest === basketDigest(basketToPreview(cart.lines, cart.marketId).sellers);
+}
+
 /** One cart per backend, signed-in buyer and market, held in the shared transactional checkout store. */
 export function BasketProvider({ children, store: injected }: { children: ReactNode; store?: PendingCheckoutStore }) {
   const { client, session, market, mode } = useApi();
@@ -44,14 +57,20 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
   const store = useMemo(() => injected ?? createMobileCheckoutStore(mode, apiUrl), [injected, mode, apiUrl]);
   const personId = session?.personId ?? null;
   const marketId = market?.id ?? PILOT_MARKET_ID;
-  const scope = `${namespace}|${personId}|${marketId}`;
-  const scopeRef = useRef(scope);
-  scopeRef.current = scope;
-  const [state, setState] = useState<{ scope: string; cart: CheckoutCart | null; error: unknown } | null>(null);
-  const [checkout, setCheckout] = useState<{ scope: string; history: CheckoutHistory; outcomes: Outcomes } | null>(null);
+  const scope = useMemo(() => ({ namespace, session, marketId, client, store }), [namespace, session, marketId, client, store]);
+  const scopeRef = useRef<typeof scope | null>(null);
+  useLayoutEffect(() => {
+    scopeRef.current = scope;
+    return () => { scopeRef.current = null; };
+  }, [scope]);
+  const [renderScope, setRenderScope] = useState({ scope, version: 0 });
+  const scopeVersion = renderScope.version + Number(renderScope.scope !== scope);
+  if (renderScope.scope !== scope) setRenderScope({ scope, version: scopeVersion });
+  const [state, setState] = useState<{ scope: typeof scope; cart: CheckoutCart | null; error: unknown } | null>(null);
+  const [checkout, setCheckout] = useState<{ scope: typeof scope; history: CheckoutHistory; outcomes: Outcomes } | null>(null);
   // Edits are serialized so two quick taps build on each other instead of racing on one cart version.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const flow = useMemo(() => (personId ? createCheckoutFlow(client, store, personId) : null), [client, store, personId]);
+  const flow = useMemo(() => scope.session && createCheckoutFlow(scope.client, scope.store, scope.session.personId), [scope]);
 
   const refresh = useCallback(async () => {
     if (!personId) return;
@@ -76,12 +95,43 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     return run;
   }, [store, personId, marketId, scope]);
 
-  const startNewRequest = useCallback(async (repeatOf: string) => {
+  const startNewRequest = useCallback(async (receipt: CheckoutResult, expected: CheckoutCart, isViewCurrent: () => boolean = () => true) => {
     if (!personId) throw new ApiError(401, 'unauthenticated');
-    const cart = await getOrCreateCart(store, personId, marketId);
-    const next = await startRepeatPurchase(store, personId, cart, repeatOf);
-    if (scopeRef.current === scope) setState({ scope, cart: next, error: null });
-  }, [store, personId, marketId, scope]);
+    const isCurrent = () => scopeRef.current === scope && isViewCurrent();
+    const requireCurrent = () => { if (!isCurrent()) throw new ApiError(409, 'cart_changed'); };
+    requireCurrent();
+    if (expected.marketId !== marketId || !canRepeatReceipt(expected, receipt)) throw new ApiError(409, 'cart_changed');
+
+    // Keep the pending check and the shared draft/version check in the same buyer transaction as the write.
+    const repeatStore: PendingCheckoutStore = {
+      transaction: (buyerId, write) => store.transaction(buyerId, async (tx) => {
+        requireCurrent();
+        if (await tx.getPending()) throw new ApiError(409, 'purchase_in_progress');
+        requireCurrent();
+        const updated = await write({
+          ...tx,
+          async getCart(id) {
+            const current = await tx.getCart(id);
+            if (!canRepeatReceipt(current, receipt)) throw new ApiError(409, 'cart_changed');
+            return current;
+          },
+          async putCart(cart) {
+            requireCurrent();
+            await tx.putCart(cart);
+          },
+        });
+        requireCurrent();
+        return updated;
+      }),
+    };
+    try {
+      const next = await startRepeatPurchase(repeatStore, personId, expected, receipt.clientIntentId);
+      if (scopeRef.current === scope) setState({ scope, cart: next, error: null });
+    } catch (error) {
+      if (isCurrent() && error instanceof ApiError && error.code === 'cart_changed') await refresh();
+      throw error;
+    }
+  }, [store, personId, marketId, scope, refresh]);
 
   const record = useCallback((receipt: CheckoutResult, outcome?: CheckoutOutcome) => {
     if (!personId || scopeRef.current !== scope || receipt.marketId !== marketId) return;
@@ -100,6 +150,8 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
 
   const value = useMemo<BasketValue>(() => ({
     personId,
+    marketId,
+    scopeVersion,
     store,
     cart: state?.scope === scope ? state.cart : null,
     error: state?.scope === scope ? state.error : null,
@@ -114,7 +166,7 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     refresh,
     remember,
     rememberReceipt,
-  }), [personId, store, state, scope, flow, checkout, edit, refresh, remember, rememberReceipt, startNewRequest]);
+  }), [personId, marketId, scopeVersion, store, state, scope, flow, checkout, edit, refresh, remember, rememberReceipt, startNewRequest]);
 
   return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>;
 }
