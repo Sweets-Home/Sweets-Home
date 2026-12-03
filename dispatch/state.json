@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T07:27:54.438Z",
+  "updatedAt": "2026-12-03T07:28:02.964Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -234,7 +234,7 @@
       "employeeId": "mobile",
       "task": "Q3-A07: collect A07 evidence (two-maker checkout and fresh consent) from the owned-PostgreSQL API tests and a phone run of device checklist rows 5, 18, 21 and 26 on the local sandbox API; CL-1 QA lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -248,7 +248,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T07:27:54.438Z",
+      "observedAt": "2026-12-03T07:28:02.964Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to start A07 after Q3-A10C PR89 merged (07ef8e4). Scope is the A07 evidence, record, live driver, the device checklist and the Q3-A07 handoff only (narrowed to avoid the active Q3-A10C repair paths); application code, contracts, root manifests/locks, CI and board excluded. Synthetic sandbox personas and the fake payment provider only; no keys, provider calls, payments or production effects."
     }
   ],
