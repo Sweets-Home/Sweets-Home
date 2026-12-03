@@ -1,4 +1,4 @@
-import { fixtureProcessing } from '@sah/contracts';
+import { fixtureIntent, fixtureProcessing, type CheckoutResult, type Order } from '@sah/contracts';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ApiProvider, useApi } from '../lib/api';
@@ -13,9 +13,16 @@ const marketA = '00000000-0000-4000-8000-000000000101';
 const marketB = '00000000-0000-4000-8000-000000000102';
 const buyer = '00000000-0000-4000-8000-000000000021';
 const otherBuyer = '00000000-0000-4000-8000-000000000022';
+const admittedMaker = '00000000-0000-4000-8000-000000000501';
 const pendingMaker = '00000000-0000-4000-8000-000000000502';
+const unlistedMaker = '00000000-0000-4000-8000-000000000503';
 const backend = { kind: 'real', origin: 'http://127.0.0.1:3100', marketId: marketA } as const;
 const receipt = fixtureProcessing({ marketId: marketA, orders: [], rejected: [], pendingMakers: [pendingMaker] });
+const admittedOrder = { ...fixtureIntent().orders[0], sellerOrderId: 'maker-a-order', makerId: admittedMaker };
+const processing = { ...receipt, orders: [admittedOrder] };
+const complete: CheckoutResult = { ...processing, status: 'complete', pendingMakers: [], orders: [admittedOrder, {
+  ...admittedOrder, sellerOrderId: 'maker-b-order', makerId: pendingMaker, totalMinor: 1590,
+}] };
 const detailPath = '/v1/checkout-intents/' + receipt.clientIntentId;
 const pages = ['history', 'detail'] as const;
 type Page = (typeof pages)[number];
@@ -25,14 +32,15 @@ function market(id: string) {
     timezone: 'UTC', languages: ['en', 'ar'], checkoutEnabled: true };
 }
 
-function catalog(marketId: string, publicName?: string) {
-  const listings = publicName === undefined ? [] : [{
-    listingId: 'public-listing', versionId: 'public-version', title: 'Ghorayeba box',
+function catalog(marketId: string, publicName?: string, otherMakers: [id: string, name: string][] = []) {
+  const names: [string, string][] = publicName === undefined ? otherMakers : [[pendingMaker, publicName], ...otherMakers];
+  const listings = names.map(([id, name]) => ({
+    listingId: `listing-${id}`, versionId: `version-${id}`, title: 'Ghorayeba box',
     description: 'Synthetic listing', priceMinor: 1500, currency: 'USD', portion: '1 box',
     ingredients: [], allergensDeclared: [], crossContact: [], storage: 'Cool',
     methods: ['pickup'], orderTypes: ['ready'], available: 1,
-    maker: { id: pendingMaker, publicName, locality: 'Test town' },
-  }];
+    maker: { id, publicName: name, locality: 'Test town' },
+  }));
   return Response.json({ market: market(marketId), listings });
 }
 
@@ -41,13 +49,15 @@ const denial = (status: number, code: string) => Response.json({ error: { code }
 type TransportOptions = {
   discover?: (marketId: string) => Response | Promise<Response>;
   receiptMarket?: () => string;
+  readReceipt?: () => CheckoutResult;
+  orders?: Order[];
   privateStatus?: 401 | 403 | 404;
 };
 
 let transport: ReturnType<typeof mockTransport> | undefined;
 
 function mockTransport({ discover = (id) => catalog(id, 'Maker B Bakery'), receiptMarket = () => marketA,
-  privateStatus }: TransportOptions = {}) {
+  readReceipt = () => receipt, orders = [], privateStatus }: TransportOptions = {}) {
   const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
     const { pathname, searchParams } = new URL(String(input));
     const personId = new Headers(init?.headers).get('authorization')?.replace('Bearer test-', '');
@@ -63,13 +73,13 @@ function mockTransport({ discover = (id) => catalog(id, 'Maker B Bakery'), recei
     if (pathname === '/v1/makers/me') return denial(404, 'maker_not_found');
     if (pathname === '/v1/discovery') return discover(searchParams.get('marketId')!);
     if (!personId) return denial(401, 'unauthenticated');
-    if (pathname === '/v1/orders') return Response.json({ orders: [] });
+    if (pathname === '/v1/orders') return Response.json({ orders });
     if (pathname === '/v1/checkout-intents' || pathname === detailPath) {
       if (privateStatus) {
         const codes = { 401: 'unauthenticated', 403: 'missing_grant', 404: 'intent_not_found' };
         return denial(privateStatus, codes[privateStatus]);
       }
-      const result = { ...receipt, marketId: receiptMarket() };
+      const result = { ...readReceipt(), marketId: receiptMarket() };
       return Response.json(pathname === detailPath ? result
         : { intents: [result], nextCursor: null, serverNow: result.createdAt });
     }
@@ -115,9 +125,77 @@ afterEach(() => {
   const writes = transport?.mock.calls.filter(([, init]) => init?.method === 'POST')
     .map(([input]) => new URL(String(input)).pathname) ?? [];
   transport = undefined;
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   sessionStorage.clear();
   expect(writes.every((path) => path === '/v1/dev/sessions')).toBe(true);
+});
+
+it.each(pages)('shows friendly names when a completed real-mode receipt first opens in %s', async (page) => {
+  const order: Order = {
+    id: admittedOrder.sellerOrderId, sessionId: complete.sessionId,
+    maker: { id: admittedMaker, publicName: 'Maker A from the order', locality: 'Test town' },
+    status: 'held', paymentStatus: 'none', cancellationRequested: false, cancelReason: null,
+    method: 'pickup', currency: 'USD', items: [],
+    totals: { netProductMinor: 2000, serviceFeeMinor: 120, deliveryMinor: 0, taxMinor: 0, totalMinor: 2120 },
+    deadlines: { bufferEndsAt: admittedOrder.bufferEndsAt, responseDeadlineAt: null, retryDeadlineAt: null },
+    payment: { attempts: [], refunds: [] }, pickup: null, version: 1,
+    createdAt: complete.createdAt, confirmedAt: null, completedAt: null, nextActions: [], serverNow: complete.createdAt,
+  };
+  mockTransport({ readReceipt: () => complete, orders: [order],
+    discover: (id) => catalog(id, 'Maker B Bakery', [[admittedMaker, 'Maker A from discovery']]) });
+  const view = renderReceipt(page);
+  await view.signIn();
+  const orderRows = (await screen.findAllByText('Request submitted')).map((status) => within(status.closest('article')!));
+  const expectedA = page === 'history' ? 'Maker A from the order' : 'Maker A from discovery';
+  expect(await orderRows[0].findByRole('heading', { name: expectedA })).toBeTruthy();
+  expect(orderRows[1].getByRole('heading', { name: 'Maker B Bakery' })).toBeTruthy();
+  expect(orderRows[0].getByText('Not charged')).toBeTruthy();
+  expect(orderRows[1].getByText('Not charged')).toBeTruthy();
+  expect(screen.queryByText(new RegExp(`${admittedMaker}|${pendingMaker}`))).toBeNull();
+});
+
+it('keeps the maker label when the same detail page polls from processing to complete', async () => {
+  vi.useFakeTimers();
+  let current = processing;
+  const fetchMock = mockTransport({ readReceipt: () => current,
+    discover: (id) => catalog(id, 'Maker B Bakery', [[admittedMaker, 'Maker A Bakery']]) });
+  const view = renderReceipt('detail');
+  await view.signIn();
+  const aWhileProcessing = screen.queryByRole('heading', { name: 'Maker A Bakery' });
+  expect(pendingRow().getByRole('heading', { name: 'Maker B Bakery' })).toBeTruthy();
+  current = complete;
+  await act(async () => { await vi.advanceTimersByTimeAsync(1200); });
+
+  expect(screen.queryByText('Still being placed')).toBeNull();
+  expect(screen.getAllByText('Request submitted')).toHaveLength(2);
+  expect(screen.getByRole('heading', { name: 'Maker B Bakery' })).toBeTruthy();
+  expect(aWhileProcessing).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Maker A Bakery' })).toBeTruthy();
+  expect(screen.queryByText(new RegExp(`${admittedMaker}|${pendingMaker}`))).toBeNull();
+  expect(discoveryCalls(fetchMock)).toHaveLength(1);
+  expect(fetchMock.mock.calls.filter(([input]) => new URL(String(input)).pathname === detailPath)).toHaveLength(2);
+});
+
+it.each(pages)('labels rejected and needs-attention rows in %s with names or a localized fallback', async (page) => {
+  const attention: CheckoutResult = { ...receipt, status: 'needs_attention', pendingMakers: [],
+    needsAttention: [{ makerId: pendingMaker, status: 'needs_attention', chargedMinor: 0 }],
+    rejected: [{ makerId: admittedMaker, code: 'offer_changed' }, { makerId: unlistedMaker, code: 'offer_expired' },
+      { makerId: null, code: 'unknown_offer' }],
+  };
+  mockTransport({ readReceipt: () => attention,
+    discover: (id) => catalog(id, 'Maker B Bakery', [[admittedMaker, 'Maker A Bakery'], [unlistedMaker, '  ']]) });
+  const view = renderReceipt(page);
+  await view.signIn();
+  const rejectedRows = (await screen.findAllByText('Not submitted')).map((status) => within(status.closest('article')!));
+  expect(await rejectedRows[0].findByRole('heading', { name: 'Maker A Bakery' })).toBeTruthy();
+  for (const row of rejectedRows.slice(1)) {
+    expect(row.getByRole('heading', { name: 'Unidentified maker' })).toBeTruthy();
+    expect(row.getByText('Not charged')).toBeTruthy();
+  }
+  const attentionRow = within(screen.getByText('Our team is checking this maker’s request.').closest('article')!);
+  expect(attentionRow.getByRole('heading', { name: 'Maker B Bakery' })).toBeTruthy();
+  expect(screen.queryByText(new RegExp(`${admittedMaker}|${pendingMaker}|${unlistedMaker}`))).toBeNull();
 });
 
 it.each(pages)('labels a fresh real-mode %s receipt with the selected market’s public maker name', async (page) => {
