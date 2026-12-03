@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T09:36:21.811Z",
+  "updatedAt": "2026-12-03T09:37:02.402Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -211,16 +211,16 @@
       "employeeId": "qa",
       "task": "Independent current-revision QA of Q3-A07B epoch2 PR96 and Q3-A01 epoch2 submitted helper repairs; exact remote pair refresh after each publication/merge",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_cto19_helperrepairs",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T09:36:13.548Z",
-      "evidence": "Separate from bothNoor authors, after observedtypedsubmissions/cleansurrenders. P1 helperownership/recovery/concurrency tests needxhigh. Fourunknown+coordinator+reviewer6oflower7; no source/state/externalwrites or childlaunches. PR96 exacte501/base4b, source94local e7a38f pendingremote publication. No liveAPI/provider/device operations; actualPG16 CI inspected independently."
+      "observedAt": "2026-12-03T09:37:02.402Z",
+      "evidence": "Separate from bothNoor authors, after observedtypedsubmissions/cleansurrenders. P1 helperownership/recovery/concurrency tests needxhigh. Fourunknown+coordinator+reviewer6oflower7; no source/state/externalwrites or childlaunches. PR96 exacte501/base4b, source94local e7a38f pendingremote publication. No liveAPI/provider/device operations; actualPG16 CI inspected independently. Actualonce spawn returned /root/lina_cto19_helperrepairs, supportedrequestedsol/xhigh runtimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
