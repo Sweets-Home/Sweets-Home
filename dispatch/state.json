@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T02:47:13.781Z",
+  "updatedAt": "2026-12-03T02:58:56.002Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,33 +237,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
-    },
-    {
-      "id": "noor-m2repeat-mx6ydqtg",
-      "ownerToken": "noor-m2repeat-mx6ydqtg",
-      "ticketId": "M2-REPEAT-GUARD",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/M2-REPEAT-GUARD",
-      "employeeId": "mobile",
-      "task": "P0/P1 existing mobile R3/R4 repeat integrity correction for independently reproduced pending/stale/foreign/late identity defects",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/mobile_persistence_v2",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [
-        "apps/mobile/src/basket.tsx",
-        "apps/mobile/src/screens/CheckoutResult.tsx",
-        "apps/mobile/__tests__/repeat-guard.test.tsx",
-        "apps/mobile/__tests__/persistence.test.tsx",
-        "apps/mobile/__tests__/rehearsal-fixes.test.tsx",
-        "docs/delivery/handoffs/M2-REPEAT-GUARD.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T02:46:12.484Z",
-      "evidence": "PriorNoorR3sourceandMayaQ2reviewpositivelyclosed. Independentmobileverdict7365823042 actualbf8 (mobileunchangednow84merge993600c0): fiveactualmountednative-storecorrectnessfailures/onevalidcontrol. ExistingCL1appsMobileownership, notpartnerM2FIXtokenadoption; freshnewticketbranch. Guardfullyrejectedcompletebase/selectedmarket/currentcanonicalcontents-orlegacyexactbinding/no orderspendingrevisionattention; expectedrenderedcartNOTlatestreadswap. Samebuyertransactionpending+expectedcurrentcart+scope/identity+generation-repeatOfwrite, no pendingclear/autoPOST/newcontroller. Guarddoubletap/latepersonclientbackendmarket/unmount, routeonlycurrentidentity. ScopeCheckoutResultread/cachebyperson-client-market-backend; protected-clientregressionmustdistinguishactualprivacyfromauthorizingallfake, realnativestackvisibilityunverified. KeepownsendAgain/sharedcontroller/idempotency/history/revision/nativepersistence/quantity/M3lockbehavior. Preserveall87tests; existingpersistence/rehearsalfixturearrangementsmaygainfaithfulcanonicalmetadata/newmethodparams butneverweaken/removeassertions. Newmountedcases5red+valid+pendinginsidecriticalsection/paidprocessingrevisionattention/identity/rendered-cache+normalfreshreview. Sourceonly6paths,nocontractAPIrootdepsi18nmobileother/QAflagspolicyproductionStripekeys/sweep/purchases. Currentmain993600c0dd42ea60d87bb30183298fb842b1154f/treeb644b5cbd322c656bc75db0a70f4aab8688ca361, accepted84;85probespendingdisjointnotcherrypick. Fullmobile/web/shared/types/build/currenthostedCI+freshqualifiedFinanceQA required. ExistingunchangedfiniteTask5/R3/R4founderauthorizationapplies,no newbusinessrule. Requestedoriginalsol/xhighinherited/runtimeconfirmationunavailable; includedonly/lower7/fourunknown+partnerholds. Firstboundedrepairforthesenewintegrityfindings/twostrikesapplies. No remotes/state/office/email/automation/nestedagents. Frozencommit/manifest/commands/knownlimits+explicitcleansurrender. Canonicaldistinctbranchpositivelycreatedfromcurrent9936afterwinningreservation, once-onlyknownNoorfollowupnext; inheritedoriginalsol/xhighnotnewlyappliedsettings. Actualonce-onlyknownnativefollowupreturned/root/mobile_persistence_v2, positiverunningbindfreshM2-REPEAT-GUARDticket; no oldNoororpartnertokenadopted."
     }
   ],
   "releases": [
@@ -7015,6 +6988,43 @@
       "releasedAt": "2026-12-03T02:44:30.079Z",
       "releaseReason": "Observed final independent exact-pair acceptance and mobile integrity HOLD with explicit clean reviewer surrender.",
       "releaseEvidence": "Actual/root/staff_finance_qa FINAL accepts84head0cf59750/treeb644 and85heade64b33bd/treedb0dbd5b againstactualmainbf8, independentlycombinedcanonicalunioncc102984c8d3a3456eac53a463bd44cfa3f1d04e. 84CI47019857313/47019848988 and85CI47021136057/47021130357bothsuccess. Independentpending-first/repeat-first2pass;169web87mobile202contracts32i18n101domain/types/build/fullfixtureChromium/ownedPG16PostGISW6three+cleanup pass;16planprobes13historicalunchanged+realIndexedDBbrowser+supportedlegacychecker/SANITYpass. WholeW8HOLD: integratedmobile5safe-invariantfailures/1validrepeatcontrol(pending/stalecart/foreignmarket/differentcontents/latebuyer), exactmountedstore/controllerrepro andmobile-verdict.md saved. No duplicateorderclaim, noformalAcase/Stripe/device/humanapprovalsupplied. No activeDB/Next/source work; no moreengineeringwithoutnewadmission."
+    },
+    {
+      "id": "noor-m2repeat-mx6ydqtg",
+      "ownerToken": "noor-m2repeat-mx6ydqtg",
+      "ticketId": "M2-REPEAT-GUARD",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/M2-REPEAT-GUARD",
+      "employeeId": "mobile",
+      "task": "P0/P1 existing mobile R3/R4 repeat integrity correction for independently reproduced pending/stale/foreign/late identity defects",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/mobile_persistence_v2",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/basket.tsx",
+        "apps/mobile/src/screens/CheckoutResult.tsx",
+        "apps/mobile/__tests__/repeat-guard.test.tsx",
+        "apps/mobile/__tests__/persistence.test.tsx",
+        "apps/mobile/__tests__/rehearsal-fixes.test.tsx",
+        "docs/delivery/handoffs/M2-REPEAT-GUARD.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T02:46:12.484Z",
+      "evidence": "PriorNoorR3sourceandMayaQ2reviewpositivelyclosed. Independentmobileverdict7365823042 actualbf8 (mobileunchangednow84merge993600c0): fiveactualmountednative-storecorrectnessfailures/onevalidcontrol. ExistingCL1appsMobileownership, notpartnerM2FIXtokenadoption; freshnewticketbranch. Guardfullyrejectedcompletebase/selectedmarket/currentcanonicalcontents-orlegacyexactbinding/no orderspendingrevisionattention; expectedrenderedcartNOTlatestreadswap. Samebuyertransactionpending+expectedcurrentcart+scope/identity+generation-repeatOfwrite, no pendingclear/autoPOST/newcontroller. Guarddoubletap/latepersonclientbackendmarket/unmount, routeonlycurrentidentity. ScopeCheckoutResultread/cachebyperson-client-market-backend; protected-clientregressionmustdistinguishactualprivacyfromauthorizingallfake, realnativestackvisibilityunverified. KeepownsendAgain/sharedcontroller/idempotency/history/revision/nativepersistence/quantity/M3lockbehavior. Preserveall87tests; existingpersistence/rehearsalfixturearrangementsmaygainfaithfulcanonicalmetadata/newmethodparams butneverweaken/removeassertions. Newmountedcases5red+valid+pendinginsidecriticalsection/paidprocessingrevisionattention/identity/rendered-cache+normalfreshreview. Sourceonly6paths,nocontractAPIrootdepsi18nmobileother/QAflagspolicyproductionStripekeys/sweep/purchases. Currentmain993600c0dd42ea60d87bb30183298fb842b1154f/treeb644b5cbd322c656bc75db0a70f4aab8688ca361, accepted84;85probespendingdisjointnotcherrypick. Fullmobile/web/shared/types/build/currenthostedCI+freshqualifiedFinanceQA required. ExistingunchangedfiniteTask5/R3/R4founderauthorizationapplies,no newbusinessrule. Requestedoriginalsol/xhighinherited/runtimeconfirmationunavailable; includedonly/lower7/fourunknown+partnerholds. Firstboundedrepairforthesenewintegrityfindings/twostrikesapplies. No remotes/state/office/email/automation/nestedagents. Frozencommit/manifest/commands/knownlimits+explicitcleansurrender. Canonicaldistinctbranchpositivelycreatedfromcurrent9936afterwinningreservation, once-onlyknownNoorfollowupnext; inheritedoriginalsol/xhighnotnewlyappliedsettings. Actualonce-onlyknownnativefollowupreturned/root/mobile_persistence_v2, positiverunningbindfreshM2-REPEAT-GUARDticket; no oldNoororpartnertokenadopted.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T02:58:56.002Z",
+      "releaseReason": "Observed frozen six-file mobile integrity submission and explicit clean engineering surrender.",
+      "releaseEvidence": "Actual /root/mobile_persistence_v2 FINAL source 8507755287ba044ccafa4d852424188f0b111b77 parent efab7079 represents actual main993600c0 runtime. Four scoped preimages and six integrated84 postimages hash-matched actual main; only six authorized postimages, clean. RED five independent defects failed with valid repeat control and87 prior tests passing; final mobile116/15suites (87+29), web169/contracts202/i18n32/domain101, workspace/mobile types, production build/diff pass. Pending+expected rendered/persisted cart and active scope fenced inside same buyer transaction using actual shared helper. Receipt eligibility canonical/legacy binding, refusal matrix, both interleavings, fresh store review/explicit Place, own Send again, protected default-client old-authorized/new-denied and delayed replies covered. Already-dispatched native write may finish for original authorized buyer; stale navigation denied. No physical-device/Stripe/formal A-case claim, no external/outside-scope writes. Fresh independent Finance exact-pair QA and hosted CI pending; no further engineering without new admission.",
+      "submission": {
+        "sessionId": "/root/mobile_persistence_v2",
+        "sourceCommit": "8507755287ba044ccafa4d852424188f0b111b77",
+        "observedAt": "2026-12-03T02:58:56.002Z",
+        "branch": "cl1/M2-REPEAT-GUARD"
+      }
     }
   ],
   "ticketOwners": {
@@ -7464,7 +7474,7 @@
       "ownerToken": "noor-m2repeat-mx6ydqtg",
       "branch": "cl1/M2-REPEAT-GUARD",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
