@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T10:14:36.990Z",
+  "updatedAt": "2026-12-03T10:29:14.298Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -223,33 +223,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T10:09:29.617Z",
       "evidence": "Direct founder request in current foreground ChatGPT conversation to create comprehensive Pinch branding; latest steering specifies English, Arabic, Spanish and French. Distinct current workspace 66479c66172d and native /root; no historical root token adopted. Five existing active reservations observed before admission; four uncertain holds retained and one existing coordinator untouched. Isolated creative review Site/source only; no existing app, API, contracts, money, permissions, production config, root manifests or delivery board writes. No paid capacity or API fallback. Optional docs/branding/pinch handoff path only in existing repository; original runtime source remains under current lane ownership. Requested settings inherited and runtime confirmation unavailable; this is an implementer, not a second dispatcher. Prior sibling615fdeff lost the non-force lease; fresh post-read showed own token absent. This candidate was recomputed on all current reservations. No branch or launch under losing candidate. Current exact branch/token verified; same continuous native /root self-bind in workspace66479c66172d, no additional executor invoked. Current exact branch/token verified; same continuous native /root self-bind in workspace66479c66172d, no additional executor invoked."
-    },
-    {
-      "id": "rami-w8a07pickup-v2-a6c7eb48",
-      "ownerToken": "rami-w8a07pickup-v2-a6c7eb48",
-      "ticketId": "W8-A07-PICKUP",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W8-A07-pickup-comparison-v2",
-      "employeeId": "web",
-      "task": "P1 existing A07/F-A07-02 first-review public pickup comparison with compatible stored basket metadata",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami_cto19_pickupcomparison",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/",
-        "packages/contracts/test/",
-        "packages/contracts/CHANGELOG.md",
-        "apps/web/src/components/purchase.tsx",
-        "apps/web/src/components/purchase.test.tsx",
-        "docs/delivery/handoffs/W8-A07-PICKUP.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T10:14:36.990Z",
-      "evidence": "Prior epoch1 reservation explicitlyno-startclosed827ab2 beforeanyinvocation/edits/publication; branch5c16preserved. Freshdistincttoken/branch epoch2 nowfitsstrictlower7; externalbrandinghold/fourunknown preserved. ExistingA07expectationsstep2/R3A2 andcurrentPublicListing.maker.locality source evidence; addToBasket/CartLine dropspublicsnapshot, currentTermChangepickup/renderersready. Backwardcompatoptionalbasketmetadata/comparison only, noAPI/privateaddress/serverclaim/digest/wire/mobile/root changes; malformedpresentfailclosed/legacyabsentnoinventedbefore. Preserveaccepted97navigation, consent/version/generation/originalcard/revision/claim/pending invariants. SourceQA+actualCI required, noA07/devicepass fromfixture. Sourcecurrentmain5c16; parentA01blocked98twostrikereassessment unrelated, continuethissafeReadywork. Includedonlysol/xhigh/no providerkeys/production/sweep/purchases. Actualonce spawn returned/root/rami_cto19_pickupcomparison, supportedsol/xhighrequested runtimeconfirmationunavailable; sourcewaitboundGO."
     }
   ],
   "releases": [
@@ -7975,6 +7948,43 @@
       "releasedAt": "2026-12-03T10:13:28.638Z",
       "releaseReason": "Actual independent PR98 reviewer final clean surrender after blocking second-correction checkpoint",
       "releaseEvidence": "Actual/root/lina_cto19_a01e3 CHANGESREQUIRED6167693657 exacta622/base5c16. Independent17+5checks/202contracts/types/syntax/diff andrealPG16CI47082204848/job144168780493 +47082298513/job144169110735 fullgates pass; DBidentity/seedmarker andIPCpriorfindingsresolved. Parenttransport stillglobalfetch usesNode24envproxy: exactsafeFetch/createOwnedApi/fakeIPC+Socket.connect throwbeforesocket =>clean127.0.0.1:3100 vsNODE_USE_ENV_PROXY=1 HTTP_PROXY test192.0.2.8:3128. No networkpacket/API/DB/provider/device/secretreads. Checkpointaftersecondboundedcorrection; PR98heldunmerged, no blindthird. Repro/QArecordlina-cto19-a01e3.CncG12/loopback-dial-probe.mts,QA-checkpoint.md preserved. A01Notpassed/historical14report/Partialinflightforceclose remain. Actualreviewerexplicitlyendsengineering."
+    },
+    {
+      "id": "rami-w8a07pickup-v2-a6c7eb48",
+      "ownerToken": "rami-w8a07pickup-v2-a6c7eb48",
+      "ticketId": "W8-A07-PICKUP",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-A07-pickup-comparison-v2",
+      "employeeId": "web",
+      "task": "P1 existing A07/F-A07-02 first-review public pickup comparison with compatible stored basket metadata",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami_cto19_pickupcomparison",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "packages/contracts/CHANGELOG.md",
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/components/purchase.test.tsx",
+        "docs/delivery/handoffs/W8-A07-PICKUP.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T10:14:36.990Z",
+      "evidence": "Prior epoch1 reservation explicitlyno-startclosed827ab2 beforeanyinvocation/edits/publication; branch5c16preserved. Freshdistincttoken/branch epoch2 nowfitsstrictlower7; externalbrandinghold/fourunknown preserved. ExistingA07expectationsstep2/R3A2 andcurrentPublicListing.maker.locality source evidence; addToBasket/CartLine dropspublicsnapshot, currentTermChangepickup/renderersready. Backwardcompatoptionalbasketmetadata/comparison only, noAPI/privateaddress/serverclaim/digest/wire/mobile/root changes; malformedpresentfailclosed/legacyabsentnoinventedbefore. Preserveaccepted97navigation, consent/version/generation/originalcard/revision/claim/pending invariants. SourceQA+actualCI required, noA07/devicepass fromfixture. Sourcecurrentmain5c16; parentA01blocked98twostrikereassessment unrelated, continuethissafeReadywork. Includedonlysol/xhigh/no providerkeys/production/sweep/purchases. Actualonce spawn returned/root/rami_cto19_pickupcomparison, supportedsol/xhighrequested runtimeconfirmationunavailable; sourcewaitboundGO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T10:29:14.298Z",
+      "releaseReason": "Actual pickup source typed submission and explicit clean surrender",
+      "releaseEvidence": "Actual/root/rami_cto19_pickupcomparison source9ca2496d90807c88ceeba47d79acb75fe668009f snapshotparentb8357693a1cca391233e209d3ac35a3433912d42/upstream5c16. Exact11authorizedpostimages10modified1handoff, cleantrackedstate. Redcontracts+webbeforeimplementation then213contracts/173web/typechecks/build/16plans/actual2-tabWebLocksdisabledIndexedDBreload/malformedwriterollback/ChromiumfirstreviewPerryHall→Nottingham Aonly/sameservertotals/zeroPOST/errors pass. Optionalpublicpickupmetadata persists, legacyabsentunknownnoinventedbefore. PR97pendingrevisiontestpreservedexactpreimage. No API/mobile/root/privateaddress/claim/digestwirechanges; nativeconsumessharedpathssourceonly. ActualPGCI/independentcurrentQA/integratednative/device/A07proofpending. Sourceownerexplicitlyendedengineering; no externalwrites.",
+      "submission": {
+        "sessionId": "/root/rami_cto19_pickupcomparison",
+        "sourceCommit": "9ca2496d90807c88ceeba47d79acb75fe668009f",
+        "observedAt": "2026-12-03T10:27:43Z",
+        "branch": "cx4/W8-A07-pickup-comparison-v2"
+      }
     }
   ],
   "ticketOwners": {
@@ -8496,7 +8506,7 @@
       "ownerToken": "rami-w8a07pickup-v2-a6c7eb48",
       "branch": "cx4/W8-A07-pickup-comparison-v2",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
