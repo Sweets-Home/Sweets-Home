@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T03:01:19.382Z",
+  "updatedAt": "2026-12-03T03:14:15.866Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,26 +237,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
-    },
-    {
-      "id": "maya-closeout-mx6yvwkv",
-      "ownerToken": "maya-closeout-mx6yvwkv",
-      "ticketId": "Q2-CTO15-CLOSEOUT",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/CTO15-finite-closeout",
-      "employeeId": "finance",
-      "task": "Independent Finance and final coordination review of mobile repeat guard86, current-base probe85, and refreshed coordinator79 with sequential base-only refreshes",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/staff_finance_qa",
-      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T03:00:19.759Z",
-      "evidence": "Fresh review after both prior source/reviewer positive surrenders. Actual root/source authors separate from Maya; original sol/xhigh inherited, runtime confirmation unavailable. Ready86 head a2bfec3db10c05cf75fa8285bc68f985c092641b source8507755, actualmain993600c0. Verify six postimages, no assertions weakened, five independent mobile failures plus valid control, 29 added cases, critical-section pending/current rendered cart/scope and default-client protected cache/reply fences. Already-dispatched native writes may complete only for original authorized buyer; actual physical native visibility remains unverified. Current CI and full retained gates mandatory. Keep reviewer admitted for Mobile86 merge then base-only frozen-source refresh85/newhead/currentmain and its CI/16 probes; source unchanged does not waive new pair acceptance. Finally review refreshed nine-file coordinator79 separately at actual new head/currentmain, including honest source count/gates/REC2 exact evidence/lower7 cap/completed delegation and no unknown-hold release. Initial assignment includes all three bounded review units and their base refreshes, no scope widening by implementer. Reviewer read-only GitHub/source/state; scratch probes allowed, no remote/source/office/email/automation/newagent writes or keys/provider/production/sweep/purchases. WholeW8 source completion needs explicit binding R3/R4 matrix acceptance; no A-case/device/Stripe approval. Remain available through sequential review/merge gates; explicit clean surrender only after final requested unit or a blocking correction needs capacity. Once-only followup to known independent native Maya next; settings inherited rather than newly applied. Actual once-only known native followup returned /root/staff_finance_qa; fresh closeout review running. Previous reviewer tokens remain closed."
     }
   ],
   "releases": [
@@ -7045,6 +7025,30 @@
         "observedAt": "2026-12-03T02:58:56.002Z",
         "branch": "cl1/M2-REPEAT-GUARD"
       }
+    },
+    {
+      "id": "maya-closeout-mx6yvwkv",
+      "ownerToken": "maya-closeout-mx6yvwkv",
+      "ticketId": "Q2-CTO15-CLOSEOUT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO15-finite-closeout",
+      "employeeId": "finance",
+      "task": "Independent Finance and final coordination review of mobile repeat guard86, current-base probe85, and refreshed coordinator79 with sequential base-only refreshes",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/staff_finance_qa",
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T03:00:19.759Z",
+      "evidence": "Fresh review after both prior source/reviewer positive surrenders. Actual root/source authors separate from Maya; original sol/xhigh inherited, runtime confirmation unavailable. Ready86 head a2bfec3db10c05cf75fa8285bc68f985c092641b source8507755, actualmain993600c0. Verify six postimages, no assertions weakened, five independent mobile failures plus valid control, 29 added cases, critical-section pending/current rendered cart/scope and default-client protected cache/reply fences. Already-dispatched native writes may complete only for original authorized buyer; actual physical native visibility remains unverified. Current CI and full retained gates mandatory. Keep reviewer admitted for Mobile86 merge then base-only frozen-source refresh85/newhead/currentmain and its CI/16 probes; source unchanged does not waive new pair acceptance. Finally review refreshed nine-file coordinator79 separately at actual new head/currentmain, including honest source count/gates/REC2 exact evidence/lower7 cap/completed delegation and no unknown-hold release. Initial assignment includes all three bounded review units and their base refreshes, no scope widening by implementer. Reviewer read-only GitHub/source/state; scratch probes allowed, no remote/source/office/email/automation/newagent writes or keys/provider/production/sweep/purchases. WholeW8 source completion needs explicit binding R3/R4 matrix acceptance; no A-case/device/Stripe approval. Remain available through sequential review/merge gates; explicit clean surrender only after final requested unit or a blocking correction needs capacity. Once-only followup to known independent native Maya next; settings inherited rather than newly applied. Actual once-only known native followup returned /root/staff_finance_qa; fresh closeout review running. Previous reviewer tokens remain closed.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T03:14:15.866Z",
+      "releaseReason": "Observed explicit clean reviewer surrender after accepted mobile/probe units; final coordinator review remains queued while ready A09 support evidence needs capacity.",
+      "releaseEvidence": "Actual /root/staff_finance_qa FINAL:86 exacta2bf/base9936 accepted6163013164, both CI47024173457/47024166376 green and merge b6420af/treeb3fa verified. Refreshed85 exact15ae4645/baseb6420af/tree01d5083b accepted with both raw CI47025157495/47025152816 success, source13historical+3current16pass/current types/static/SANITY/realIndexedDB proof. Explicit both-client W8 R3A1-A5/R4A6-A7 SOURCE acceptance saved cto15-closeout-qa/w8-source-acceptance.md, effective only after matching85 merge. Mobile116 and independent six defect/control checks pass, default-client masked/late replies, native before/after-dispatch boundary accurately retained. Final79 whole-PR exact future head/base QA is PENDING, old pair-only scope acceptance not reused. Reviewer ran no new A09 workload; no active tests/servers or source/state/remotes. Explicit surrender frees slot for distinct existing A09 Part1 evidence subtask; no more engineering without new admission."
     }
   ],
   "ticketOwners": {
