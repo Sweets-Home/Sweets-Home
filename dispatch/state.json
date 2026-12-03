@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:15:53.474Z",
+  "updatedAt": "2026-12-03T14:16:05.350Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -247,7 +247,7 @@
       "employeeId": "finance",
       "task": "First narrow API customerReason validation correction after independent HOLD: reject malformed UTF16 before JSONB",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [
@@ -260,8 +260,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:15:53.474Z",
-      "evidence": "Fresh2ONLYaftertypedclosedMaya8244andindependentNabilHOLD6171491295/explicitcleanclose7928db10. Currentmainc825/treee811; canonicalnonrevokedbranchheadac07/treeb6af preservesprevious4candidatepostimages. Newdistincttoken/epoch2/sameunrevokedbranchnormalcorrection,noactive scopechange/oldtokenreuse. Importexact4releasedsource8244postimages intoFRESHisolatedsourcefromlatestmain thenfirstnarrowcorrectioncustomerReasonwellformedUTF16/lonehighlowrejected422beforetransaction; validpairedemoji+Arabicexactpreserved. PortableUnicodeu surrogate-rangeregexpossiblewithES2023libs/noString.isWellFormedconfigchange. TestFIRSTrealownedNEWPG16/newportmarkerKEEP1 nooldDB/listeneradoption,no sweep, proveoldcandidate500vs422/highlow/nochildoutcome/idempotency/auditchange thenvalidpair/publicBonly/internalprivate/A2120/replay/currentwaitauthority/legacyregressions allretained. No otherAPI fields/policy/grants/economic/root/contract/mobile/web/helper/migrations/production/providerchanges. ExistingAPIwirepropertyunchanged; CX4alreadyaligningUnicodevalidation underitsownactivepaths. PriorcurrentCIheadac07cannotapprovefuturehead; fullnewheadPG16CI+independentexactpairQA beforeintegration. Firstvalidationholdnot twofailedsame-defectfixes; iftwo unsuccessful fixescheckpoint/reassess no blindthird. Fourunknown+parent+CX4+thissource7; supportedsol/xhighprivacyidempotencyrequested/runtimeconfirmationunavailable. Usetmpfssource/testcluster available4.2GB, preserveallpriorworkspacelogs/DBs/unknowns; no extra purchases/depscopy/install. SourceSHA,parent,modes/tests/handoffthen typedsubmit+surrender beforepublication, no externalwrites/nested."
+      "observedAt": "2026-12-03T14:16:05.350Z",
+      "evidence": "Fresh2ONLYaftertypedclosedMaya8244andindependentNabilHOLD6171491295/explicitcleanclose7928db10. Currentmainc825/treee811; canonicalnonrevokedbranchheadac07/treeb6af preservesprevious4candidatepostimages. Newdistincttoken/epoch2/sameunrevokedbranchnormalcorrection,noactive scopechange/oldtokenreuse. Importexact4releasedsource8244postimages intoFRESHisolatedsourcefromlatestmain thenfirstnarrowcorrectioncustomerReasonwellformedUTF16/lonehighlowrejected422beforetransaction; validpairedemoji+Arabicexactpreserved. PortableUnicodeu surrogate-rangeregexpossiblewithES2023libs/noString.isWellFormedconfigchange. TestFIRSTrealownedNEWPG16/newportmarkerKEEP1 nooldDB/listeneradoption,no sweep, proveoldcandidate500vs422/highlow/nochildoutcome/idempotency/auditchange thenvalidpair/publicBonly/internalprivate/A2120/replay/currentwaitauthority/legacyregressions allretained. No otherAPI fields/policy/grants/economic/root/contract/mobile/web/helper/migrations/production/providerchanges. ExistingAPIwirepropertyunchanged; CX4alreadyaligningUnicodevalidation underitsownactivepaths. PriorcurrentCIheadac07cannotapprovefuturehead; fullnewheadPG16CI+independentexactpairQA beforeintegration. Firstvalidationholdnot twofailedsame-defectfixes; iftwo unsuccessful fixescheckpoint/reassess no blindthird. Fourunknown+parent+CX4+thissource7; supportedsol/xhighprivacyidempotencyrequested/runtimeconfirmationunavailable. Usetmpfssource/testcluster available4.2GB, preserveallpriorworkspacelogs/DBs/unknowns; no extra purchases/depscopy/install. SourceSHA,parent,modes/tests/handoffthen typedsubmit+surrender beforepublication, no externalwrites/nested. Canonicalbranchactualheadac07positivelyreread/currentmainc825; marklaunchingbeforeonefreshinvocation."
     }
   ],
   "releases": [
