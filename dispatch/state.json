@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T14:28:33.015Z",
+  "updatedAt": "2026-12-03T14:35:48.469Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -220,25 +220,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T14:20:07.133Z",
       "evidence": "TypedclosedCX4epoch2sourceac35dcdb83dc7ffe6aa3d8acaa8883a30a9b970b/parent06e7314 exactc825treee811/source7d0385c6. Stage1readonlysourcepreflight15exactauthorizedpostimages now, NOactualPRacceptancebeforepublication+currentbasepair. API105ac07DRAFHOLD6171491295malformedUTF16500; freshAPIepoch2runningnarrowwellformedvalidation, mustaccepted/integratedbeforeCX4publication. Stage2freshactualpublishedhead/currentmain APIintegratedpair, fullhostedPG16retainedCI/standardbuild+230contracts33i18n201web118mobile101domain/types tests andall57strict6actual14. Stage3actualownedfreshPG16/ChromiumcanonicalL6seed/clock/worker/form/publicmessagevsdistinctinternalaudit/Bonlyownerhistorydetail/foreign404/readnoPOST/A2120unchanged/legacygeneric/ENARliteralescapedtext/noHTML; freshmarkernewportKEEP1/nooldDBorlisteneradoption. Exactfullsourceentrymanifest/headbaseandendmanifest, actualbrowsercurrentcandidate/evidenceintegratedequivalence aftermerge separately. ExistingfullOPSbackoff/race/revisionsalreadypassedoncurrentc825; don'trepeatunrelatedninewaitforks. MayreuseclosedOPSscratchharnessasREADONLYrecipebutexecuteonlyfreshownsource/runtime/newcluster. Allscratchin/tmpavailable4GB notfullworkspace; noapi/app/source/state/remote/merge/children/grants/provider/keys/realdata-money/prod/sweep/purchasechanges. Authoractualred11contracts1i18n6web+Unicode4contract1form thengreen230/33/201/118/101/alltypes/webpack18; Turbopackreadonlydependencyoutside-rootlocalharnesslimitation notproductionpass, currenthostednormalbuildrequired. Actual-diffRule6assessment ofcontract/publicmessage existingrequirement notnewdataaccess, keepauditsprivate/historicalgeneric. Reportstagehandoffs/limits/qualifiedACCEPT/HOLD/fullcasephysicalnotpassed thenexplicitclean surrender. Fourunknown+parent+API2+thisreview7; reviewcannoteditmobile—CL1sourcefollowsacceptedcontract. No activescopeextension; allthree reviewstagesexplicitlyreservedbeforelaunch. Actualonefreshinvocationreturned /root/lina_cto19_reason_webqa; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO."
-    },
-    {
-      "id": "nabil-o4reason105-v2-qa-a6c7eb48",
-      "ownerToken": "nabil-o4reason105-v2-qa-a6c7eb48",
-      "ticketId": "QA-O4-REJECTION-105-V2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent exact PR105 Unicode correction/current PG16 CI acceptance after preserved first HOLD",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/nabil_cto19_reason105_v2",
-      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T14:28:33.015Z",
-      "evidence": "CurrentPR105da054392216c541a881b3549fe5d825dc29b064b/basec825/tree3aa46fa26874e2ca6e49a2ca2c3a17f743a8342b; typedcleanclosedAPIepoch2source6ab0fc80/parent8244/f952beda. PriorindependentNabilHOLD6171491295 preserved, mustverifyactualnewfieldmalformedUTF16realPGredboth500vsnew422beforepool/nochildcommand/auditeffects; pairedemojiArabicexact andretained35+new2=37selected/112filtered/types pass. Fourexactauthorizedpostimages/537total/533baseunchangedPDFs; no money/grant/destructive/prod/otherinputfieldchanges. SeparatefreshreviewNOToldtokenreuse. Verifycurrentmappedepoch2unquarantinedactualref/source beforeclassification+verdict; newhead/base invalidates. RequireBOTHnewactualPG16fullCI+normalbuild/allretainedtests+57helpers/strict6/actual14; earlierac07CIgreen notnewheadacceptance. OwneronlyBpublic/customerReasoninternalrequiredauditprivate/legacygeneric/replaybodykey/currentauthorityafterwait/foreign404/A2120unchanged allreview. No source/runtimeDB/state/remotePRpub/merge/children edits, scratchreadonly/tmpchecks+rawCI. ParentpostsCOMMENTsameconnectedGitHubaccount, nothumanapproval. ReturnqualifiedACCEPT/HOLD exactpair/risk/alltestcounts/limits andexplicitclean surrender. Fourunknown+parent+LinawebsourcefuturepairbrowserQA+thisreview7; requestedsol/xhighruntimeunavailable. RealUIretest/mobile/fullA01remainseparate. Actualonefreshinvocationreturned /root/nabil_cto19_reason105_v2; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO."
     }
   ],
   "releases": [
@@ -8727,6 +8708,29 @@
         "observedAt": "2026-12-03T14:25:42Z",
         "branch": "cx3/O4-customer-rejection-reason"
       }
+    },
+    {
+      "id": "nabil-o4reason105-v2-qa-a6c7eb48",
+      "ownerToken": "nabil-o4reason105-v2-qa-a6c7eb48",
+      "ticketId": "QA-O4-REJECTION-105-V2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent exact PR105 Unicode correction/current PG16 CI acceptance after preserved first HOLD",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/nabil_cto19_reason105_v2",
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T14:28:33.015Z",
+      "evidence": "CurrentPR105da054392216c541a881b3549fe5d825dc29b064b/basec825/tree3aa46fa26874e2ca6e49a2ca2c3a17f743a8342b; typedcleanclosedAPIepoch2source6ab0fc80/parent8244/f952beda. PriorindependentNabilHOLD6171491295 preserved, mustverifyactualnewfieldmalformedUTF16realPGredboth500vsnew422beforepool/nochildcommand/auditeffects; pairedemojiArabicexact andretained35+new2=37selected/112filtered/types pass. Fourexactauthorizedpostimages/537total/533baseunchangedPDFs; no money/grant/destructive/prod/otherinputfieldchanges. SeparatefreshreviewNOToldtokenreuse. Verifycurrentmappedepoch2unquarantinedactualref/source beforeclassification+verdict; newhead/base invalidates. RequireBOTHnewactualPG16fullCI+normalbuild/allretainedtests+57helpers/strict6/actual14; earlierac07CIgreen notnewheadacceptance. OwneronlyBpublic/customerReasoninternalrequiredauditprivate/legacygeneric/replaybodykey/currentauthorityafterwait/foreign404/A2120unchanged allreview. No source/runtimeDB/state/remotePRpub/merge/children edits, scratchreadonly/tmpchecks+rawCI. ParentpostsCOMMENTsameconnectedGitHubaccount, nothumanapproval. ReturnqualifiedACCEPT/HOLD exactpair/risk/alltestcounts/limits andexplicitclean surrender. Fourunknown+parent+LinawebsourcefuturepairbrowserQA+thisreview7; requestedsol/xhighruntimeunavailable. RealUIretest/mobile/fullA01remainseparate. Actualonefreshinvocationreturned /root/nabil_cto19_reason105_v2; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGO.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-03T14:35:48.469Z",
+      "releaseReason": "Independent second API candidate HOLD for distinct declared character-count boundary; explicit clean surrender",
+      "releaseEvidence": "Actual /root/nabil_cto19_reason105_v2 exactda054/basec825/tree3aa HOLD, malformedlonesnowfixed/realauthorPGred500then422green37selected112filtered/typepass verified. Distinctdeclared500UTF16unitlimitmismatch actualFastify+lockedZod4.6.7readonlysentinelpool accepts251emoji502units/500emoji1000; JSstringmaxlengthform500units/docswirepromise differ. NotactualPGattemptforlengthedge; no runtimeDBstarted/adopted. Both fullrealPG16.4CI47126667387/job144324838826 and47126681763/job144324894125 checkoutda054/c18311ordered[c825,da054] same3aatree PASS API472checkout141ops8/mobile118/web198/contracts213/domain101/i18n32/bootstrap15/dispatch40/kernel6/foundation15/types/build/audit/overlap1+1/helpers57zero skip/strict6/actualA0114. Fourauthorizedblobs537result/533unchangedPDFs/currentepoch2confirmed,noRule6newgrantmoneydestructionprod. Requestcompleteboundedsharedfieldcontractreassessment beforeanyfurthercorrection; no source/remote/statewrites/nested, engineeringended."
     }
   ],
   "ticketOwners": {
