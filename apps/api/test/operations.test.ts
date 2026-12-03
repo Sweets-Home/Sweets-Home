@@ -59,6 +59,34 @@ describe('operations staff views and dead jobs', () => {
     return children[0].id as string;
   }
 
+  it.each([
+    ['high', '\uD800'],
+    ['low', '\uDC00'],
+  ])('rejects a lone %s surrogate before opening the OPS transaction', async (_kind, surrogate) => {
+    const { sessionId } = await registerForOpsReview([boxB]);
+    const childB = await openOpsAttention(sessionId);
+    const snapshot = () => Promise.all([
+      'checkout_sessions', 'checkout_children', 'commands', 'operations', 'audit_events', 'jobs', 'outbox',
+      'seller_orders', 'stock_items', 'stock_movements', 'reservations',
+      'payment_attempts', 'refunds', 'refund_reservations', 'journals', 'postings', 'payables',
+    ].map((table) => rows(`SELECT to_jsonb(t) FROM ${table} t ORDER BY 1`)));
+    const before = await snapshot();
+    const connect = vi.spyOn(sb.deps.pool, 'connect');
+    try {
+      const response = await rejectChild(P.founderB, childB, {
+        marketId: M.pilot, reason: 'Synthetic internal staffing note', customerReason: `We could not confirm ${surrogate} availability.`,
+      }, 'ops-invalid-customer-reason');
+      expect.soft(response).toMatchObject({ status: 422, body: { error: {
+        code: 'invalid_request', issues: [expect.objectContaining({ path: 'customerReason' })],
+      } } });
+      expect.soft(connect).not.toHaveBeenCalled();
+    } finally {
+      connect.mockRestore();
+    }
+    expect(await snapshot()).toEqual(before);
+    expect(sb.fake.chargeCount()).toBe(0);
+  });
+
   it('projects only the explicit customer rejection reason for the owner and the affected maker', async () => {
     const { clientIntentId, sessionId } = await registerForOpsReview([trayA, boxB]);
     const [childA] = await rows('SELECT id FROM checkout_children WHERE session_id = $1 AND maker_id = $2', [sessionId, C.makers.a]);
@@ -76,7 +104,7 @@ describe('operations staff views and dead jobs', () => {
     const stockBefore = await getAvailability(sb.deps.pool, C.listings.ghorayeba);
     const key = 'ops-customer-reason';
     const reason = 'Synthetic internal staffing note';
-    const customerReason = 'We could not place this maker’s request.';
+    const customerReason = 'تعذّر تأكيد توافر طلبك 🍪';
     const payload = { marketId: M.pilot, reason, customerReason: `  ${customerReason}  ` };
     for (const invalid of ['', '   ', 'a\0b', 'a'.repeat(501), null]) {
       expect((await rejectChild(P.founderB, childB, { ...payload, customerReason: invalid }, key)).status).toBe(422);
