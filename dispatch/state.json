@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T15:22:06.492Z",
+  "updatedAt": "2026-12-03T15:22:52.975Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -230,8 +230,8 @@
       "employeeId": "finance",
       "task": "Source-only single public field length issue, preserving private note and retained regressions",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/maya_cto19_notice_envelope",
       "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
       "exclusiveWritePaths": [
         "apps/api/src/modules/operations/checkout-recovery.ts",
@@ -243,8 +243,8 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T15:22:06.492Z",
-      "evidence": "Fresh5afterAPI4typedcleanclose andindependentNabilcurrentHOLD/cleanreviewclose. API4correctlyresolvesmalformed/widthcases currentrealPGproof; distinctfirstduplicate-envelopefindingAPI488pass1fail. Same4authorizedpaths/currentmainc825/canonical2eb/tree30c; preserveoldHOLDs/design6172115570/allsourcehistory. MATERIALLYsource-onlyNOlocalDB/server/network/applicationtest/newscenarioexecution afterearlierautomaticworkerblock. Dedicatedpublicstringtrimmin1 validation: oneexplicitJS.length>500 emits too_big originstring maximum500 inclusive true thenreturn; otherwiseexistingNUL/lonecustomguard; private reason schemaUNCHANGED. Exactexistingtest209b importedunchanged/allassertionsretained, no weakentest. Onlyroutevalidation+handoffchanges relativea7source; existingtypecompiler/diff only, existingfullnewhostedPG16CI+separateactualpairreviewmustsupplygreen. Priorred51pass3lengthfails documented, API4hosted488pass1dupissuefail documentednotfutureacceptance. No newroles/readscope/financialeffects/migration/prod/keys/provider/purchase/sweep/nested/pub/state changes. Freshisolated/tmpworktreefrompositivelycloseda7candidate4postimagesovermain e811, no oldtoken/worktree/runtimeadoption. Supportedsol/xhighrequested/runtimeunavailable. TypedSHA,parent,4blobsmodes,compilechecks/limits/handoffthenexplicitclean surrenderbeforepublication. Ifthisdistinctenvelopecorrectionfailsrepeatedlycheckpointreassessinsteadblindrepeat. Actualcanonicalrefpositivelyreread2eb; marklaunchingbeforeonefreshsource-onlyinvocation."
+      "observedAt": "2026-12-03T15:22:52.975Z",
+      "evidence": "Fresh5afterAPI4typedcleanclose andindependentNabilcurrentHOLD/cleanreviewclose. API4correctlyresolvesmalformed/widthcases currentrealPGproof; distinctfirstduplicate-envelopefindingAPI488pass1fail. Same4authorizedpaths/currentmainc825/canonical2eb/tree30c; preserveoldHOLDs/design6172115570/allsourcehistory. MATERIALLYsource-onlyNOlocalDB/server/network/applicationtest/newscenarioexecution afterearlierautomaticworkerblock. Dedicatedpublicstringtrimmin1 validation: oneexplicitJS.length>500 emits too_big originstring maximum500 inclusive true thenreturn; otherwiseexistingNUL/lonecustomguard; private reason schemaUNCHANGED. Exactexistingtest209b importedunchanged/allassertionsretained, no weakentest. Onlyroutevalidation+handoffchanges relativea7source; existingtypecompiler/diff only, existingfullnewhostedPG16CI+separateactualpairreviewmustsupplygreen. Priorred51pass3lengthfails documented, API4hosted488pass1dupissuefail documentednotfutureacceptance. No newroles/readscope/financialeffects/migration/prod/keys/provider/purchase/sweep/nested/pub/state changes. Freshisolated/tmpworktreefrompositivelycloseda7candidate4postimagesovermain e811, no oldtoken/worktree/runtimeadoption. Supportedsol/xhighrequested/runtimeunavailable. TypedSHA,parent,4blobsmodes,compilechecks/limits/handoffthenexplicitclean surrenderbeforepublication. Ifthisdistinctenvelopecorrectionfailsrepeatedlycheckpointreassessinsteadblindrepeat. Actualcanonicalrefpositivelyreread2eb; marklaunchingbeforeonefreshsource-onlyinvocation. Actualonefreshinvocationreturned /root/maya_cto19_notice_envelope; supportedsol/xhighrequested/runtimeconfirmationunavailable; positivelyboundbeforeGOsourceonly."
     }
   ],
   "releases": [
