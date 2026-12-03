@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T02:02:11.943Z",
+  "updatedAt": "2026-12-03T02:02:20.345Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -250,7 +250,7 @@
       "employeeId": "mobile",
       "task": "Q3-A10C: record device checklist row 11 retest as passing after M3-FIX PR83 (0ebf477), and update A10 evidence; CL-1 QA lane, contributed by Ahmed Salah",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -262,7 +262,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-03T02:02:11.943Z",
+      "observedAt": "2026-12-03T02:02:20.345Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
     }
   ],
