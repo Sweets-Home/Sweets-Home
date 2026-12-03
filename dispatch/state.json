@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T00:53:22.123Z",
+  "updatedAt": "2026-12-03T00:54:40.583Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,6 +237,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T00:53:07.212Z",
       "evidence": "Trustedfounder explicitly approvesREC2; policy75merged272, winningfencedd07 independentlyPhase2Caccepted and both operationalroles positivelysurrendered beforethisnormaladmission. Distincttoken/branch/currentactualWorksession; neveradoptold/root label. All4unknownexecutionholds retained andpartnerQ3-A10unchanged; caplower7/includedonly. Currentbased272d01e43ed55ab6f1940d84e5f96b763e9e7e5. Scope documentation/coordinatoronly, notrootlock/applicationwriter; source74needsfreshownerandrecordeddelegation. Routine merges afterexacthead/currentmainQA/checks/ownership, humanfinite-scoperecordspreserved; no liveStripe/keys/production/sweep/purchases. Sameforeground modelsettingsinherited/runtimeunavailable. Normalobserved sameforeground launching bind with freshidentity; notan oldcoordinator continuation. Normalobserved sameforeground running bind with freshidentity; notan oldcoordinator continuation."
+    },
+    {
+      "id": "qa-int15-mx6ueaoq",
+      "ownerToken": "qa-int15-mx6ueaoq",
+      "ticketId": "Q2-CTO15-INTEGRATION",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/CTO15-browser-contract-current",
+      "employeeId": "qa",
+      "task": "Independent current-base PR71/72 integration review and affected real-API/browser tests; preserve partner mobile/evidence and activeQ3 scope",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T00:54:40.583Z",
+      "evidence": "PriorREC2reviewer positiveFINALsurrendered; normalfreshQAadmission. Currentmaind272 addsapprovedproposal pluspartnermobile77/rehearsal76/78; exactPR71head45f and72head487 unchanged. Independent authorseparate; currentpairedQArequired. ActualPG16/browser3/meaningfultypes/mobile/web/contracts checks; no74postimageoverlaythatdropsnewmobilefixes. Reviewerdoesnotmutatecanonical/remote/source oracceptowncode; A-case/device/Stripe remainseparate. Inheritprior appliedsol/xhigh/runtimeunavailable."
     }
   ],
   "releases": [
