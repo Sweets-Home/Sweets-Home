@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T03:47:55.803Z",
+  "updatedAt": "2026-12-03T03:48:03.956Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,6 +237,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T02:02:28.408Z",
       "evidence": "Founder Ahmed Salah explicitly instructed CL-1 on 3 December 2026 to record the row 11 retest after M3-FIX PR83 merged (0ebf477). Scope is docs/delivery/qa/, docs/qa/ and the Q3-A10C handoff only; application code, contracts, root manifests/locks, CI and board excluded. No keys, provider calls, payments or production effects."
+    },
+    {
+      "id": "noor-f1a09-mx70lalw",
+      "ownerToken": "noor-f1a09-mx70lalw",
+      "ticketId": "F1-A09-IDENTITIES",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F1-A09-IDENTITIES",
+      "employeeId": "finance",
+      "task": "P1 strict A09 fixture prerequisite: opt-in unique fake setup payment references with preserved default behavior and strict three100-buyer proof",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto15-rec2-mx6ucb9o",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/fake-provider.ts",
+        "apps/api/test/payments/fake-provider.test.ts",
+        "apps/api/test/payments/unique-setup.test.ts",
+        "docs/delivery/handoffs/F1-A09-IDENTITIES.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T03:48:03.956Z",
+      "evidence": "User approved finishing all possible finite work; independent87 strict preflight proves globalrawrefs1vs100, a real remainingA09 fixturecriterion. Maya read-only assesses bounded backward-compatibleCX3 fix: actualFakePaymentProvider opt-in stable opaque per-verified-setup refs using existing independent object namespace,3-255length/no sequenceconsumption/defaultVisa anddeclined/scripts untouched. Existing createSandbox({fake}) allows actual published opt-in mode without route/helper/config/schema/contracts/root/deps/UI edits. Normal CX3 owns bothmodule andtest/payments; universalrule7ownhandoff, no crosslaneexception. QualifiedNoor already reproducedA09 and knowsprovider/runtime; roleassignedFinance/QAengineering, oldF1quarantinedfullycountednotadopted. Addfirst-failingmeaningfulunit+ownedAPItests defaultcompatibility/100rawdistinct/stablecompletion/wrongowner-unknown-refusal/crossinstance ordinarynamespace/APIowner+providerinstance zero effects/owncheckoutcapture. Preservealloldassertions/testbodies, no testcontractweakening. Then strict3clean100buyer barrier trials using each actualopt-inreturned rawref withassert100rawunique andall300records/pressure/ledger/capture2120/payable1680/loserszero/stock/cleanup; no fabricatedreturnedvalues orreplacingimplementation. Newownhandoff retains87historicaldefaultmodeevidenceandstatesopt-inboundary; no partnerQA namespace orformalcaseflag edits. Currentmain8a5fd05b56e1e8b274d6818f545ec076f07f0288/treedce046b9271c90bc2089856eb19e91edf7cbb844. Source4paths only; syntheticfake/ownedPG/includedonly/no keys-realprovider-production-sweep-purchases/agents/remotes/state/office/mail/automation. Originalsol/xhighinherited/runtimeunavailable forfinancialidentity andconcurrency. Firstboundedfixofactualfixturegap/twostrikes; fullAPI/currentworkspace/hostedCI andseparateFinanceQA required, frozencommit/hash+cleanup+cleansurrender."
     }
   ],
   "releases": [
@@ -7595,6 +7620,14 @@
       "branch": "cl1/Q3-A09-PART1-evidence",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "F1-A09-IDENTITIES": {
+      "epoch": 1,
+      "reservationId": "noor-f1a09-mx70lalw",
+      "ownerToken": "noor-f1a09-mx70lalw",
+      "branch": "cx3/F1-A09-IDENTITIES",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
