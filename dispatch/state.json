@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T07:28:11.303Z",
+  "updatedAt": "2026-12-03T07:32:27.629Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -201,29 +201,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T07:18:36.593Z",
       "evidence": "Fresh event coordinator, distinct identity after exact CTO16 clean surrender de3e238f09db61837c8866c230f5e3b27ad1bbab; no historical/root token adoption. Four preserved unknown execution holds plus own admission equals five under runtime seven. Current policy and integrated validator loaded from main548adfed. Partner source positively closed in current state; no QA-path edits delegated. Existing included allowance only; inherited settings confirmation unavailable; no provider/keys/production/sweep/spend authority."
-    },
-    {
-      "id": "noor-q3a10c-repair89-84babde6",
-      "ownerToken": "noor-q3a10c-repair89-84babde6",
-      "ticketId": "Q3-A10C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/Q3-A10C-row11",
-      "employeeId": "mobile",
-      "task": "First bounded documentation repair of PR89 independent QA6165335211; precise retest provenance and remaining support evidence",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor_q3a10c_repair89",
-      "parentReservationId": "atlas-cto17-event89-84babde6",
-      "exclusiveWritePaths": [
-        "docs/delivery/handoffs/Q3-A10C.md",
-        "docs/delivery/qa/evidence/A10.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-03T07:25:53.452Z",
-      "evidence": "Normal epoch2 same unrevoked canonical branch after Ahmed epoch1 positively submitted/surrendered. Current source2bdb413e/main548adfed and QA6165335211; exactly two Markdown files. Retain original physical attestation without claiming new execution; label premerge3cc3f1e unchanged integration0ebf477 and link M3-FIX; preserve A10 Not passed, device/reader/secondtester/API-onlysupport limits. No checklist/source/root/provider changes, only included allowance. New actual invocation bound before edits. Independent fresh-head/current-base QA and hosted CI required."
     },
     {
       "id": "ahmed-q3a07-mx78f6m7",
@@ -7335,6 +7312,39 @@
       "releasedAt": "2026-12-03T07:24:54.262Z",
       "releaseReason": "Observed independent reviewer explicit clean surrender",
       "releaseEvidence": "Independent /root/lina_q3a10c_89 FINAL CHANGES NEEDED exact PR89head2bdb413ec934bf97c3db74205a4f8e8ab8789275/base548adfed679069207fd54a2a879551a179baf7c3. Historical Android attestation supported; handoff incorrectly says only remaining device gaps while support review is API-only; case needs direct premerge3cc3f1e retest link integrated0ebf477. 40 validator tests, patch/whitespace/threepostimages parity passed, exactCI47056656986/47016579508 success. No phone executed. Explicit clean surrender; no repository/PR/state mutation by reviewer."
+    },
+    {
+      "id": "noor-q3a10c-repair89-84babde6",
+      "ownerToken": "noor-q3a10c-repair89-84babde6",
+      "ticketId": "Q3-A10C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/Q3-A10C-row11",
+      "employeeId": "mobile",
+      "task": "First bounded documentation repair of PR89 independent QA6165335211; precise retest provenance and remaining support evidence",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor_q3a10c_repair89",
+      "parentReservationId": "atlas-cto17-event89-84babde6",
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/Q3-A10C.md",
+        "docs/delivery/qa/evidence/A10.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T07:25:53.452Z",
+      "evidence": "Normal epoch2 same unrevoked canonical branch after Ahmed epoch1 positively submitted/surrendered. Current source2bdb413e/main548adfed and QA6165335211; exactly two Markdown files. Retain original physical attestation without claiming new execution; label premerge3cc3f1e unchanged integration0ebf477 and link M3-FIX; preserve A10 Not passed, device/reader/secondtester/API-onlysupport limits. No checklist/source/root/provider changes, only included allowance. New actual invocation bound before edits. Independent fresh-head/current-base QA and hosted CI required.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-03T07:32:27.629Z",
+      "releaseReason": "Observed author submission and explicit clean surrender of bounded repair",
+      "releaseEvidence": "Noor actual /root/noor_q3a10c_repair89 FINAL explicitly cleanly surrendered normal Q3-A10C epoch2. Source54faabbd9f35eb61682dd33efa9f102e1222eac5 parentb7808e0d19255696fb4153b51fbeb05233c954a9 based currentmain07ef8e41c130165150a00d8cc13edf40bd9869cb. Exactly A10 evidence/Q3-A10C handoff, eight relative links/patch/whitespace/exactpostimages/checklist preserved/M3-FIXmobile parity checked. No phone or application test newly executed. PR89 externally merged originalhead beforeQA; followup source corrects6165335211; fresh independentQA/CI pending.",
+      "submission": {
+        "sessionId": "/root/noor_q3a10c_repair89",
+        "sourceCommit": "54faabbd9f35eb61682dd33efa9f102e1222eac5",
+        "observedAt": "2026-12-03T07:32:27.629Z",
+        "branch": "cl1/Q3-A10C-row11"
+      }
     }
   ],
   "ticketOwners": {
@@ -7768,7 +7778,7 @@
       "ownerToken": "noor-q3a10c-repair89-84babde6",
       "branch": "cl1/Q3-A10C-row11",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "W8-R3-PROBES": {
       "epoch": 1,
