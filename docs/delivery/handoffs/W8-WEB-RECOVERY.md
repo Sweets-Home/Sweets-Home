@@ -6,15 +6,18 @@
 - The new action uses the existing transactional repeat operation with the canonical earlier intent. It advances one durable cart generation, publishes the cart update and takes the buyer back to the basket for a fresh review and deliberate placement. The action itself issues no preview or checkout POST. The existing tracked “Send again” action still uses the checkout controller.
 - The basket shows and navigates to a received checkout outcome when the controller finishes persisting it. The follow-up basket refresh runs in the background. Pending attempts and ambiguous failures remain recoverable. Changing the buyer, API client, backend or market prevents the old page from navigating or displaying a late outcome.
 - Updated the retained two-tab fixture browser assertion to check receipt and order identity across both history sections. It retains the byte-identical POST body and key, 201/200 statuses, one API order and one reserved portion.
+- The receipt repeat checks for pending consent in the same buyer-store transaction as the shared exact-draft check and generation write. If another tab saved an attempt first, the receipt stays open and the cart and pending attempt are untouched. If the repeat wins, the other tab's old draft cannot submit.
 
 ## Tests run
 
-Local source base was the detached runtime snapshot `3d8e71d082ca04643ae8fa1d1cf47815da8a434f`. The scoped preimages and new-path absence matched canonical base `b0e8705b00b925c0d43640aad1f93cce7f9724f6` and observed main `0ebf4772f3fb89c4726930e924d5935c23362f77`. The candidate and its local runtime checks exclude the concurrent W5-LIVE source and the later mobile integration.
+The initial source used runtime snapshot `3d8e71d082ca04643ae8fa1d1cf47815da8a434f`. The correction used local parent `68f4f89b2168a4c3a8014d4113291cb0996cf953` with runtime blobs from the published PR head `0671b37ec496088fffc5fc29d7a37ee1f09e43ab` over main `bf8ae5bf53fe69d661586fd5130a22917cc30b8f`. Complete manifests verified main tree `93cd52ac1472ae001aabbb32a65f1cb2fb4add6d` and the pre-correction union tree `ae70c69eb07e6678ee36782e9a68e55ee83d57fd`. Local execution included integrated W5-LIVE and M3-FIX. Publish the three corrected blobs over the canonical tree to preserve the non-runtime files omitted from the local checkout.
+
+Independent Finance review reproduced a gap between the initial pending-state read and the repeat write. The test uses the real shared checkout controller and transactional test store. A second tab persists its attempt after the first transaction, and basket hydration replays it when the intent lookup returns 404. Before the correction the cart advanced from generation 1 to 2, navigated to the basket and posted the other tab's request. The corrected test verifies both transaction orderings, including unchanged pending body and key, unchanged cart, no route change and zero POSTs when the competing attempt commits first.
 
 | Command | Observed result |
 | --- | --- |
-| `npm test -w @sah/web -- src/components/claimed-repeat.test.tsx src/components/checkout-navigation.test.tsx` | Test-first run had 14 failures and 11 passes. It reproduced the absent repeat action and the delayed navigation after a durable result. Final run passed all 25. |
-| `npm test -w @sah/web -w @sah/contracts -w @sah/i18n -w @sah/domain` | Web 148/148 with 123 retained cases, contracts 202/202, i18n 32/32 and domain 101/101. |
+| `npm test -w @sah/web -- src/components/claimed-repeat.test.tsx src/components/checkout-navigation.test.tsx` | Initial implementation went from 14 failures and 11 passes to 25 passes. The correction reproduced one failing concurrency case with 25 passes, then passed all 26. |
+| `npm test -w @sah/web -w @sah/mobile -w @sah/contracts -w @sah/i18n -w @sah/domain` | Correction passed web 169/169, mobile 87/87, contracts 202/202, i18n 32/32 and domain 101/101. |
 | `NEXT_TELEMETRY_DISABLED=1 npm run typecheck` | All workspace typechecks passed. |
 | `NEXT_TELEMETRY_DISABLED=1 npm run build -w @sah/web` | Production build passed. |
 | `npm run test:browser -w @sah/web` with Chromium and local fixture `next dev` | Passed the full retained journey through staff. The two tabs replayed the same request for one order and one stock decrement, with each history link targeting that order. |

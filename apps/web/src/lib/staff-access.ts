@@ -3,8 +3,9 @@ import type { StaffRole } from '@sah/domain';
 
 export const staffRoles = {
   marketControls: ['OWN', 'OPS'],
-  paymentReview: ['OWN', 'FIN', 'OPS', 'LEAD'],
+  financeReview: ['OWN', 'FIN', 'LEAD'],
   checkoutAttention: ['OPS'],
+  platformJobs: ['OWN', 'FIN'],
   reconciliation: ['FIN'],
   timeline: ['OWN', 'OPS', 'SUP', 'LEAD', 'FIN', 'COMP'],
   moneyTrail: ['OWN', 'FIN', 'OPS'],
@@ -18,6 +19,6 @@ export function hasStaffRole(
     && (grant.expiresAt === null || Date.parse(grant.expiresAt) > now));
 }
 
-export function canOpenOps(person: Me | null, marketId: string, real = false) {
-  return Boolean(person && hasStaffRole(person.grants, real ? staffRoles.marketControls : staffRoles.timeline, marketId));
+export function canOpenOps(person: Me | null, marketId: string, _real?: boolean) {
+  return Boolean(person && hasStaffRole(person.grants, staffRoles.timeline, marketId));
 }

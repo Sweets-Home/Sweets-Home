@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
-  createApiClient, fixtureIntent, fixturePreview, getOrCreateCart, memoryCheckoutStore, replaceCartLines,
-  type BasketLine, type CheckoutRequest, type CheckoutResult, type CheckoutStoreTransaction, type PendingCheckoutStore,
+  ApiError, createApiClient, fixtureIntent, fixturePreview, getOrCreateCart, memoryCheckoutStore, replaceCartLines, submitCheckoutOnce,
+  type BasketLine, type CheckoutRequest, type CheckoutResult, type CheckoutStoreTransaction, type PendingCheckout, type PendingCheckoutStore,
 } from '@sah/contracts';
 import { basketContentsDigest } from '@sah/domain';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -31,13 +31,18 @@ const newRequest = { name: 'Send a new request' };
 
 async function openReceipt(receipt: CheckoutResult = canonical, cartLines = lines, child?: CheckoutResult) {
   const underlying = memoryCheckoutStore();
+  let afterTransaction: (() => Promise<void>) | undefined;
   let beforeTransaction: (() => Promise<void>) | undefined;
   const store: PendingCheckoutStore = {
     async transaction<T>(personId: string, run: (tx: CheckoutStoreTransaction) => Promise<T>) {
       const before = beforeTransaction;
       beforeTransaction = undefined;
       if (before) await before();
-      return underlying.transaction(personId, run);
+      const after = afterTransaction;
+      afterTransaction = undefined;
+      const value = await underlying.transaction(personId, run);
+      if (after) await after();
+      return value;
     },
   };
   mocks.store = store;
@@ -62,6 +67,9 @@ async function openReceipt(receipt: CheckoutResult = canonical, cartLines = line
       }
       if (path === '/v1/checkout-intents/' + receipt.clientIntentId) return Response.json(receipt);
       if (child && path === '/v1/checkout-intents/' + child.clientIntentId) return Response.json(child);
+      if (path.startsWith('/v1/checkout-intents/')) {
+        return Response.json({ error: { code: 'intent_not_found' } }, { status: 404 });
+      }
       throw new Error('Unexpected route ' + path);
     },
   });
@@ -71,9 +79,34 @@ async function openReceipt(receipt: CheckoutResult = canonical, cartLines = line
   </BasketProvider></LocaleProvider>;
   const page = render(tree());
   await screen.findByRole('button', { name: 'Continue browsing' });
+  const pending = () => underlying.transaction(buyer.personId, (tx) => tx.getPending());
   return {
     client, original, page, tree, posts, previewCalls,
+    pending,
     saved: () => getOrCreateCart(underlying, buyer.personId, market.id),
+    async leavePendingFromOtherTab() {
+      const checkout = vi.fn(async () => { throw new ApiError(503, 'temporarily_unavailable'); });
+      try {
+        await submitCheckoutOnce({ checkout, intent: client.intent }, underlying, {
+          personId: buyer.personId, draft: original, paymentMethodRef: 'pm_fake_visa', offers: preview.offers,
+        }, () => 'second-tab-key');
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'cart_changed') {
+          // The earlier repeat can win the transaction, invalidating the competing tab's draft.
+          expect(checkout).not.toHaveBeenCalled();
+          return null;
+        }
+        expect(error).toMatchObject({ status: 503, code: 'temporarily_unavailable' });
+        expect(checkout).toHaveBeenCalledExactlyOnceWith(expect.any(Object), { idempotencyKey: 'second-tab-key' });
+        const attempt = await pending();
+        expect(attempt).toMatchObject({ key: 'second-tab-key', draft: {
+          cartId: original.cartId, generation: original.generation, version: original.version,
+        } });
+        return attempt;
+      }
+      throw new Error('Expected the second tab to leave a pending attempt or encounter a stale draft');
+    },
+    afterNextTransaction: (task: () => Promise<void>) => { afterTransaction = task; },
     beforeNextTransaction: (task: () => Promise<void>) => { beforeTransaction = task; },
     editStoredCart: (next: BasketLine[]) => replaceCartLines(underlying, buyer.personId, original, next),
   };
@@ -181,4 +214,44 @@ it.each(['person', 'client', 'market', 'backend'] as const)('ignores late repeat
   await act(async () => { release(); });
   expect(mocks.push).not.toHaveBeenCalled();
   expect(setup.posts).toEqual([]);
+});
+
+it('serializes a rejected-receipt repeat against another tab committing pending consent', async () => {
+  const interleaved = await openReceipt();
+  let concurrentAttempt: PendingCheckout | null = null;
+  interleaved.afterNextTransaction(async () => {
+    concurrentAttempt = await interleaved.leavePendingFromOtherTab();
+  });
+  fireEvent.click(screen.getByRole('button', newRequest));
+  await act(async () => {});
+  const cart = await interleaved.saved();
+  const routes = mocks.push.mock.calls.map(([url]) => url);
+  if (routes.includes('/en/basket')) {
+    interleaved.page.rerender(interleaved.tree(true));
+    await act(async () => {});
+  }
+  expect({
+    generation: cart.generation, repeatOf: cart.repeatOf, routes,
+    pending: await interleaved.pending(), browserPosts: interleaved.posts,
+  }).toEqual(concurrentAttempt ? {
+    generation: interleaved.original.generation, repeatOf: undefined, routes: [], pending: concurrentAttempt, browserPosts: [],
+  } : {
+    generation: interleaved.original.generation + 1, repeatOf: canonical.clientIntentId, routes: ['/en/basket'],
+    pending: null, browserPosts: [],
+  });
+  interleaved.page.unmount();
+  mocks.push.mockClear();
+
+  const pendingFirst = await openReceipt();
+  let originalAttempt: PendingCheckout | null = null;
+  pendingFirst.beforeNextTransaction(async () => {
+    originalAttempt = await pendingFirst.leavePendingFromOtherTab();
+  });
+  fireEvent.click(screen.getByRole('button', newRequest));
+  expect((await screen.findByRole('alert')).textContent).toContain('An earlier request for this basket is still on record.');
+  expect(originalAttempt).not.toBeNull();
+  expect(await pendingFirst.saved()).toEqual(pendingFirst.original);
+  expect(await pendingFirst.pending()).toEqual(originalAttempt);
+  expect(mocks.push).not.toHaveBeenCalled();
+  expect(pendingFirst.posts).toEqual([]);
 });

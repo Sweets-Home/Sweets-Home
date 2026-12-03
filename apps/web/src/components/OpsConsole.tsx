@@ -11,7 +11,7 @@ import { useApi } from '../lib/api';
 import { useLocale } from '../lib/locale';
 import { useRead } from '../lib/read';
 import { sandboxMakerNames } from '../lib/sandbox-config';
-import { canOpenOps, hasStaffRole, staffRoles } from '../lib/staff-access';
+import { hasStaffRole, staffRoles } from '../lib/staff-access';
 import { ErrorBanner } from './common';
 import { StaffMoneyTrail, StaffTimeline } from './OpsEvidence';
 
@@ -55,31 +55,40 @@ function useStaffCommand<T>(client: ApiClient) {
 
 export function OpsConsole() {
   const { person, market, client, restoring, mode } = useApi();
-  const real = mode === 'real';
   const { t, ui, href } = useLocale();
+  const [clientScope, setClientScope] = useState({ client, revision: 0 });
+  const clientChanged = client !== clientScope.client;
+  const clientRevision = clientScope.revision + Number(clientChanged);
+  if (clientChanged) setClientScope({ client, revision: clientRevision });
   if (restoring) return <p role="status">{ui('loading')}</p>;
   if (!person) return <section className="empty"><h1>{t('nav.ops')}</h1>
     <p>{t('errors.unauthenticated')}</p><Link className="button" href={href('/sign-in')}>{ui('signIn')}</Link>
   </section>;
   if (!market) return <p role="status">{ui('loading')}</p>;
-  const checkoutAttention = hasStaffRole(person.grants, staffRoles.checkoutAttention, market.id);
+  const now = Date.now();
+  const permits = (roles: Parameters<typeof hasStaffRole>[1], marketId: string | null = market.id) =>
+    hasStaffRole(person.grants, roles, marketId, now);
   const access = {
-    marketControls: hasStaffRole(person.grants, staffRoles.marketControls, market.id),
-    paymentReview: real ? checkoutAttention : hasStaffRole(person.grants, staffRoles.paymentReview, market.id),
-    checkoutAttention,
-    reconciliation: !real && hasStaffRole(person.grants, staffRoles.reconciliation, market.id),
-    timeline: !real && hasStaffRole(person.grants, staffRoles.timeline, market.id),
-    moneyTrail: hasStaffRole(person.grants, staffRoles.moneyTrail, market.id),
-    platformFinance: hasStaffRole(person.grants, ['FIN'], null),
+    marketControls: permits(staffRoles.marketControls),
+    checkoutAttention: permits(staffRoles.checkoutAttention),
+    reconciliation: permits(staffRoles.reconciliation),
+    timeline: permits(staffRoles.timeline),
+    moneyTrail: permits(staffRoles.moneyTrail),
+    platformFinance: permits(staffRoles.reconciliation, null),
+    platformJobs: permits(staffRoles.platformJobs, null),
   };
-  const scope = `${person.personId}:${market.id}:${Object.values(access).map(Number).join('')}`;
+  const paymentView = permits(staffRoles.financeReview) ? 'finance' : access.checkoutAttention ? 'checkout' : null;
+  const grants = person.grants.map(({ role, marketId, expiresAt }) => JSON.stringify([role, marketId, expiresAt])).sort();
+  const scope = JSON.stringify([mode, person.personId, market.id, clientRevision, paymentView, access, grants]);
   return <>
     <div className="page-heading"><h1>{t('nav.ops')}</h1><p>{market.name}</p></div>
-    {canOpenOps(person, market.id, real) ? <div className="ops-grid" key={scope}>
+    {access.timeline ? <div className="ops-grid" key={scope}>
       {access.marketControls && <MarketControls client={client} market={market} />}
-      {access.paymentReview && <PaymentReviewPanel client={client} market={market} canResolveCheckout={access.checkoutAttention} real={real} />}
+      {paymentView && <PaymentReviewPanel client={client} market={market} view={paymentView}
+        canResolveCheckout={access.checkoutAttention} canReviewReconciliation={access.reconciliation}
+        platformFinance={access.platformFinance} platformJobs={access.platformJobs} />}
       {access.reconciliation && <ReconcilePanel client={client} market={market} platformFinance={access.platformFinance} />}
-      {access.timeline && <OrderLookup client={client} market={market} canViewMoney={access.moneyTrail} />}
+      <OrderLookup client={client} market={market} canViewMoney={access.moneyTrail} />
     </div> : <ErrorBanner error={new ApiError(403, 'missing_grant')} />}
   </>;
 }
@@ -127,21 +136,35 @@ function accessDenied(error: unknown) {
   return error instanceof ApiError && (error.status === 401 || error.status === 403);
 }
 
-function PaymentReviewPanel({ client, market, canResolveCheckout, real }: { client: ApiClient; market: Market; canResolveCheckout: boolean; real: boolean }) {
+function matchesMarket(rowMarketId: unknown, marketId: string, allowUnattributed: boolean) {
+  // Older projections can omit this field. Validate the scope when the response includes it.
+  return rowMarketId === undefined || rowMarketId === marketId || (rowMarketId === null && allowUnattributed);
+}
+
+function PaymentReviewPanel({ client, market, view, canResolveCheckout, canReviewReconciliation, platformFinance, platformJobs }: {
+  client: ApiClient; market: Market; view: 'finance' | 'checkout'; canResolveCheckout: boolean;
+  canReviewReconciliation: boolean; platformFinance: boolean; platformJobs: boolean;
+}) {
   const { locale, t, ui } = useLocale();
   const [resolution, setResolution] = useState<{ client: ApiClient; status: CheckoutAttentionResolution['status'] } | null>(null);
   const [actionDenial, setActionDenial] = useState<{ client: ApiClient; error: unknown } | null>(null);
   const load = useCallback(async () => {
-    const inbox = await client.ops.paymentReview(market.id);
+    const inbox = await (view === 'finance' ? client.ops.paymentReview(market.id, { view: 'finance' }) : client.ops.paymentReview(market.id));
     if (inbox.checkoutAttention?.some((entry) => entry.marketId !== market.id)) {
       throw new ApiError(0, 'checkout_attention_identity_mismatch');
     }
+    if (inbox.deadJobs.some(({ marketId }) => !matchesMarket(marketId, market.id, platformJobs))
+      || inbox.reconciliationExceptions.some(({ marketId }) => marketId !== undefined
+        && (!canReviewReconciliation || !matchesMarket(marketId, market.id, platformFinance)))) {
+      throw new ApiError(0, 'payment_review_identity_mismatch');
+    }
     return inbox;
-  }, [client, market.id]);
+  }, [client, market.id, view, canReviewReconciliation, platformFinance, platformJobs]);
   const read = useRead(load);
   const currentDenial = actionDenial?.client === client ? actionDenial : null;
   const denied = accessDenied(read.error) || currentDenial !== null;
-  const badScope = read.error instanceof ApiError && read.error.code === 'checkout_attention_identity_mismatch';
+  const badScope = read.error instanceof ApiError && (read.error.code === 'checkout_attention_identity_mismatch'
+    || read.error.code === 'payment_review_identity_mismatch');
   const count = new Intl.NumberFormat(locale);
   const entries = read.value?.checkoutAttention ?? [];
   const outcome = resolution?.client === client ? resolution.status : null;
@@ -158,7 +181,7 @@ function PaymentReviewPanel({ client, market, canResolveCheckout, real }: { clie
     </div>
     <ErrorBanner error={read.error ?? currentDenial?.error} />
     {read.pending && !read.value && <p role="status">{ui('loading')}</p>}
-    {read.value && !denied && !real && <dl className="ops-counts">
+    {read.value && !denied && !badScope && <dl className="ops-counts">
       {inboxCounts.map(([key, label]) => <div className="between" key={key}><dt>{t(label)}</dt><dd>{count.format(read.value![key].length)}</dd></div>)}
     </dl>}
     {read.value && canResolveCheckout && !denied && !badScope && <section className="stack" aria-labelledby="checkout-attention">
@@ -270,7 +293,8 @@ function ReconcilePanel({ client, market, platformFinance }: { client: ApiClient
         const reply = await client.ops.reconcile(market.id, day);
         const elapsed = Date.parse(reply.rangeTo) - Date.parse(reply.rangeFrom);
         if (reply.marketId !== market.id || reply.localDate !== day || reply.timeZone !== market.timezone
-          || !Number.isFinite(elapsed) || elapsed <= 0 || (reply.imported && !platformFinance)) {
+          || !Number.isFinite(elapsed) || elapsed <= 0 || (reply.imported && !platformFinance)
+          || reply.openExceptions.some(({ marketId }) => !matchesMarket(marketId, market.id, platformFinance))) {
           throw new ApiError(0, 'reconciliation_identity_mismatch');
         }
         return reply;

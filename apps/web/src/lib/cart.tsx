@@ -1,8 +1,9 @@
 'use client';
 
 import {
-  ApiError, applyCheckoutResult, basketToPreview, createCheckoutFlow, getOrCreateCart, purchaseState, replaceCartLines, startRepeatPurchase, type BasketLine,
+  ApiError, applyCheckoutResult, basketToPreview, createCheckoutFlow, getOrCreateCart, replaceCartLines, startRepeatPurchase, type BasketLine,
   type ApiClient, type CheckoutCart, type CheckoutFlow, type CheckoutHistory, type CheckoutOutcome, type CheckoutResult,
+  type PendingCheckoutStore,
 } from '@sah/contracts';
 import { indexedDbCheckoutStore } from '@sah/contracts/indexeddb';
 import { basketContentsDigest, basketDigest } from '@sah/domain';
@@ -111,10 +112,15 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     if (!personId || !active || scopeRef.current !== identity || !canRepeatReceipt(active, receipt)) {
       throw new ApiError(409, 'cart_changed');
     }
-    const state = await purchaseState(store, personId, active);
-    if (scopeRef.current !== identity) return;
-    if (state === 'pending') throw new ApiError(409, 'purchase_in_progress');
-    const updated = await startRepeatPurchase(store, personId, active, receipt.clientIntentId);
+    // Check pending consent inside the transaction that verifies and advances the cart.
+    const repeatStore: PendingCheckoutStore = {
+      transaction: (buyerId, write) => store.transaction(buyerId, async (tx) => {
+        if (await tx.getPending()) throw new ApiError(409, 'purchase_in_progress');
+        if (scopeRef.current !== identity) throw new ApiError(409, 'cart_changed');
+        return write(tx);
+      }),
+    };
+    const updated = await startRepeatPurchase(repeatStore, personId, active, receipt.clientIntentId);
     if (scopeRef.current === identity) {
       setScope((current) => current?.identity === identity && current.cart?.cartId === updated.cartId
         && (current.cart.version > updated.version || current.cart.generation > updated.generation)
