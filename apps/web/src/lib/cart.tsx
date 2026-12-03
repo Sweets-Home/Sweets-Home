@@ -23,9 +23,15 @@ type CartValue = {
   startNewRequest: (receipt: CheckoutResult) => Promise<void>;
   remember: (outcome: CheckoutOutcome, from?: CheckoutHistory) => void;
   rememberReceipt: (receipt: CheckoutResult, from?: CheckoutHistory) => void;
+  leaveCheckoutResult: (outcome: CheckoutOutcome) => void;
+  hasLeftCheckoutResult: (outcome: CheckoutOutcome) => boolean;
 };
 const emptyHistory: CheckoutHistory = {};
 const emptyOutcomes: CheckoutState['outcomes'] = {};
+
+function recoveryKey({ result, draft }: CheckoutOutcome) {
+  return JSON.stringify([result.clientIntentId, draft.marketId, draft.cartId, draft.version, draft.generation]);
+}
 
 export function canRepeatReceipt(cart: CheckoutCart | null, receipt: CheckoutResult) {
   if (!cart?.lines.length || cart.marketId !== receipt.marketId || cart.repeatOf === receipt.clientIntentId
@@ -69,6 +75,21 @@ export function BasketProvider({ children }: { children: ReactNode }) {
   const [checkout, setCheckout] = useState<CheckoutState | null>(null);
   const active = scope?.identity === identity ? scope.cart : null;
   const flow = useMemo(() => identity.personId ? createCheckoutFlow(identity.client, identity.store, identity.personId) : null, [identity]);
+  // The layout survives route changes. This preference belongs to the current buyer view.
+  const leftResults = useMemo(() => new Set<string>(), [identity]);
+
+  function canLeaveCheckoutResult(outcome: CheckoutOutcome) {
+    return personId && scopeRef.current === identity && outcome.result.marketId === marketId
+      && outcome.draft.marketId === marketId && outcome.result.status !== 'processing';
+  }
+
+  function leaveCheckoutResult(outcome: CheckoutOutcome) {
+    if (canLeaveCheckoutResult(outcome)) leftResults.add(recoveryKey(outcome));
+  }
+
+  function hasLeftCheckoutResult(outcome: CheckoutOutcome) {
+    return Boolean(canLeaveCheckoutResult(outcome) && leftResults.has(recoveryKey(outcome)));
+  }
 
   const refresh = useCallback(async (notify = false) => {
     if (!personId) return;
@@ -157,7 +178,7 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     scopeVersion,
     outcomes: checkout?.identity === identity ? checkout.outcomes : emptyOutcomes,
     history: checkout?.identity === identity ? checkout.history : emptyHistory,
-    edit, refresh, startNewRequest, remember, rememberReceipt,
+    edit, refresh, startNewRequest, remember, rememberReceipt, leaveCheckoutResult, hasLeftCheckoutResult,
   }}>{children}</Context.Provider>;
 }
 
