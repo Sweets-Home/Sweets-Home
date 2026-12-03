@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T12:43:41.748Z",
+  "updatedAt": "2026-12-03T12:45:04.689Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -226,6 +226,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-03T11:46:40.061Z",
       "evidence": "RecordKareemactualindependentcurrent9f6 API14/W6realbrowser3/targeted97and99proofrawlogs, plusaccepted102PG16.4CI6169031663/47096944175/47096966261 ACTUAL14/57andfulldefaultCI expectedmerge44216a7f58bc8fbfe81a773ccdf01f521c2c1ee3/tree50a842. 4exactdocsONLY; prependdatedcurrentevidence/historycontextretainalloriginalA01/A07textbyteforbyte; newreportallowlistedobservations+manifestprovenance, no formalA01/A07Pass/device/provider/physical/bilingualclaims. DoNOTcopysecret/ownerToken/sessiontoken/pickupcodes/rawlogs wholesale. No app/root/otherQA/board paths or localruntimeactions/externalwrites/nestedagents. StandingfinitesyntheticQA scope, independentdocumentQA/actualhead/baseCIrequired. Fourunknown+coordinator+source6of7; reviewcapacityavailable. Deterministicbranchpositivelycreatedlatest44216a7f; markbeforeoneinvocation. Actualsingleinvocationreturned/root/noor_cto19_live_record supportedsol/xhighrequestedruntimeconfirmationunavailable; boundbeforeGO. RecordsKareemindependentobservationsnotselftestcertification."
+    },
+    {
+      "id": "rami-w8a01names-v3-a6c7eb48",
+      "ownerToken": "rami-w8a01names-v3-a6c7eb48",
+      "ticketId": "W8-A01-NAMES",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W8-A01-pending-maker-names-v2",
+      "employeeId": "web",
+      "task": "P1 actual fresh receipt detail maker names across pending, admitted, rejected and completion states; second bounded implementation after independent real-browser hold",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto19-batch94-95-a6c7eb48",
+      "exclusiveWritePaths": [
+        "apps/web/src/lib/api.tsx",
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/components/pending-maker-names.test.tsx",
+        "docs/delivery/handoffs/W8-A01-NAMES.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-03T12:45:04.689Z",
+      "evidence": "IndependentPR103head70a5/base442 COMMENT6170038338 realPG16browser confirmsBpendingfriendlybutprocessingdetailAUUID; samecompletedetailbothUUIDs whilelistfriendly. Actualguest401403networkprivate200/1POSTclaim2holds0charges allpassed andbothPG16.4CIgreen, notacceptance. Prior2typedsource5b2c38closed0c556/QAexplicitclosed d8f168, preserveallhistory/draftPR. Fresh3distincttoken SAMEunrevokedcanonicalbranch undernormalpostclosecorrectionprotocol; existingrefpositivelyreconciled70a5 notrecreated/force. Startisolatedlatestactualmain442, explicitlyimportcurrent4candidatepostimages70a5/frozen5b2c38thenfixallrealhistory/detailmakerrows missingknownnameswithsameguestscopedresolver+localizedfallback. Nootherscope/API/claims/wires/digest/cart/charge/role/helper/mobile/rootchange. Newtestfirst freshcomplete/allrowkinds/processingtocomplete named→named/rejected fallback/auxauthfailure andscopeguards, old20testsretained/fullwebcontractsplans/typesbuild; exactCI+freshindependentactualbrowserbeforemerge. Secondboundedcodefix(firstepoch1noeditswasascopecheckpoint), ifsame-defectreturnagaincheckpoint/reassessnotblindthird. Source-onlynodb/providerkeys/purchases/sweep/nested/externalwrites;solxhighruntimeunavailable. Fourunknown+parent+Noor4docs+thissource7."
     }
   ],
   "releases": [
@@ -8877,12 +8902,12 @@
       "status": "active"
     },
     "W8-A01-NAMES": {
-      "epoch": 2,
-      "reservationId": "rami-w8a01names-v2-a6c7eb48",
-      "ownerToken": "rami-w8a01names-v2-a6c7eb48",
+      "epoch": 3,
+      "reservationId": "rami-w8a01names-v3-a6c7eb48",
+      "ownerToken": "rami-w8a01names-v3-a6c7eb48",
       "branch": "cx4/W8-A01-pending-maker-names-v2",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
