@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T20:55:17.582Z",
+  "updatedAt": "2026-12-08T20:55:45.695Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -233,8 +233,8 @@
       "employeeId": "qa",
       "task": "Independent exact PR109 head/base founder Stripe proof evidence and documentation review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_f5_proof_review",
       "parentReservationId": "atlas-f5-proof-20261208-43c7b731",
       "exclusiveWritePaths": [],
       "requestedModel": null,
@@ -242,7 +242,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T20:55:11.773Z",
-      "evidence": "AGENTS/CTO requires separate qualified exact-head/base QA; documentation-only proof supplied by founder. Review PR109 head94ca3d01471d9fd305bda576e553e6fcca85a3df/basec60f5723031b1c1063e5a280f4c38cf8da0aa83c. No application/Stripe execution/keys/source writes or case acceptance. Inherited settings runtime unconfirmed. Four unknown+externalClaude+Atlas+thisreview=7."
+      "evidence": "AGENTS/CTO requires separate qualified exact-head/base QA; documentation-only proof supplied by founder. Review PR109 head94ca3d01471d9fd305bda576e553e6fcca85a3df/basec60f5723031b1c1063e5a280f4c38cf8da0aa83c. No application/Stripe execution/keys/source writes or case acceptance. Inherited settings runtime unconfirmed. Four unknown+externalClaude+Atlas+thisreview=7. Actual one spawn returned /root/lina_f5_proof_review; bound before GO. Inherited settings, runtime confirmation unavailable."
     }
   ],
   "releases": [
