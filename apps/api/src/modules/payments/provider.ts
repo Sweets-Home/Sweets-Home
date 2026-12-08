@@ -101,6 +101,11 @@ export interface PaymentSetup {
   clientSecret: string;
 }
 
+/** A persisted attempt's final eligibility check after provider preflight and before sending. */
+export interface RefundDispatchGuard {
+  assertCanDispatch(): Promise<void>;
+}
+
 export interface PaymentProvider {
   readonly name: ProviderName;
   readonly account: string;
@@ -123,7 +128,7 @@ export interface PaymentProvider {
   reconcilePayment(request: PaymentReconciliationRequest): Promise<PaymentReconciliation>;
   cancelPayment(objectId: string): Promise<PaymentCancellation>;
   /** Reuse an attempt key on an unknown outcome. A verified failure can start a new attempt. */
-  createRefund(request: RefundRequest): Promise<RefundSnapshot>;
+  createRefund(request: RefundRequest, guard?: RefundDispatchGuard): Promise<RefundSnapshot>;
   retrieveRefund(objectId: string): Promise<RefundSnapshot>;
   verifyEvent(rawBody: Buffer, headers: Record<string, string | string[] | undefined>): ProviderEvent;
   listTransactions(range: { from: Date; to: Date }): Promise<ProviderTransaction[]>;

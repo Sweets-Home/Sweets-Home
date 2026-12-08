@@ -9,12 +9,11 @@ import { chargeMismatch } from './attempts';
 import { recordProviderEvent } from './events';
 import type { ProviderEvent } from './provider';
 import { nudgePaymentAction, paymentActionFor } from './retry';
+import { recheckStripeBuyer, stripeSetupRoutes } from './stripe-routes';
 
 const complete = z.strictObject({ setupId: z.string().min(3).max(200) });
 
-/** The O4 setup path uses only the in-process fake test port. */
-export const paymentRoutes: RouteModule = async (app, deps) => {
-  if (!isSandboxEnvironment(deps.config.APP_ENV) || deps.config.PAYMENT_PROVIDER !== 'fake' || deps.payments.name !== 'fake') return;
+const fakeSetupRoutes: RouteModule = (app, deps) => {
   const providerInstanceId = randomUUID();
 
   app.post('/v1/payment-methods/setup', async (req, reply) => {
@@ -46,7 +45,6 @@ export const paymentRoutes: RouteModule = async (app, deps) => {
     });
     return reply.header('cache-control', 'no-store').send({ provider: 'fake', ...setup });
   });
-
   app.post('/v1/payment-methods/complete', async (req, reply) => {
     const personId = requirePerson(req);
     const { setupId } = complete.parse(req.body);
@@ -76,6 +74,13 @@ export const paymentRoutes: RouteModule = async (app, deps) => {
     });
     return reply.header('cache-control', 'no-store').send(result);
   });
+};
+
+export const paymentRoutes: RouteModule = async (app, deps) => {
+  if (!isSandboxEnvironment(deps.config.APP_ENV) || deps.config.PAYMENT_PROVIDER !== deps.payments.name
+    || deps.payments.environment !== 'test') return;
+  if (deps.payments.name === 'stripe') await stripeSetupRoutes(app, deps);
+  else await fakeSetupRoutes(app, deps);
 
   app.get<{ Params: { orderId: string } }>('/v1/orders/:orderId/payment-action', async (req, reply) => {
     reply.header('cache-control', 'no-store');
@@ -93,6 +98,7 @@ export const paymentRoutes: RouteModule = async (app, deps) => {
         || snapshot.status !== 'requires_action' || !snapshot.clientSecret) {
       throw err.conflict('payment_action_unavailable');
     }
+    if (deps.payments.name === 'stripe') await recheckStripeBuyer(req, deps, personId);
     return { provider: deps.payments.name, clientSecret: snapshot.clientSecret,
       paymentMethodRef: after.attempt.paymentMethodRef, until: after.until };
   });

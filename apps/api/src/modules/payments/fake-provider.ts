@@ -14,6 +14,7 @@ import {
   type PaymentSetup,
   type ProviderEvent,
   type ProviderTransaction,
+  type RefundDispatchGuard,
   type RefundRequest,
   type RefundSnapshot,
 } from './provider';
@@ -240,12 +241,13 @@ export class FakePaymentProvider implements PaymentProvider {
     this.hiddenFees.delete(objectId);
   }
 
-  async createRefund(request: RefundRequest): Promise<RefundSnapshot> {
+  async createRefund(request: RefundRequest, guard?: RefundDispatchGuard): Promise<RefundSnapshot> {
     const { remedyKey, chargeObjectId, amountMinor, refundAttemptId, currency } = request;
     const operationKey = request.operationKey ?? remedyKey;
     assertMinor(amountMinor);
     if (amountMinor <= 0) throw new RangeError('fake: refund amount must be positive');
     if (!remedyKey || !operationKey || refundAttemptId === '') throw new Error('fake: missing refund identity');
+    if (guard) await guard.assertCanDispatch();
 
     const known = this.refundDispatches.get(operationKey);
     if (known) {
