@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T21:08:24.938Z",
+  "updatedAt": "2026-12-08T21:27:02.171Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -228,34 +228,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T21:04:54.242Z",
       "evidence": "Trusted founder explicitly instructs finish Stripe backend,web,mobile,finalrehearsal; assign readyteam tasks and keep includedquota. Accepted proofPR109/main51b3. Fourunknownholds+activeexternalClaudeCI-AUDITdocs retained. No previouscoordinator reused; current foreground freshID. Lower7 includesallparticipants; no purchases/livepayments/agentkeys/prod/sweep."
-    },
-    {
-      "id": "maya-f5-adapter-20261208-43c7b731",
-      "ownerToken": "maya-f5-adapter-20261208-43c7b731",
-      "ticketId": "F5-ADAPTER",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/F5-stripe-adapter",
-      "employeeId": "finance",
-      "task": "Complete F5 test-only Stripe PaymentProvider and factory after authentic founder proof; current-port offline fixtures and CI, no keys/provider calls",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f5_stripe_adapter",
-      "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/stripe-provider.ts",
-        "apps/api/src/modules/payments/stripe/",
-        "apps/api/src/platform/payment-factory.ts",
-        "apps/api/test/payments/stripe-provider.test.ts",
-        "apps/api/test/payments/stripe/",
-        "apps/api/test/platform/payment-factory.test.ts",
-        "docs/delivery/handoffs/F5-ADAPTER.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-08T21:07:36.005Z",
-      "evidence": "Trusted founder requestsremainingbackend/web/mobile/rehearsal test-only. MatchingCX1CX3 delegation 788eff68b446bffcfb06283e6e9981cd8e27c90b frommain51b3. PreservehistoricalF5epoch2map/two closed samebranch owners: freshF5-ADAPTERsubtaskepoch1 onnewbranch, not reclaimofunknown. StatepreflightrejecteddistinctF5parentremappingbeforeanypublication; no worker started. Allholds/externalwriterretained. Currentport/testfirstallmethods/signature/replay/reconcile/cancel/refundattempt/fee/scope; separatepairQA/PG16CIrequired. No provider/key/live/prod/sweep/spend. One actual spawn returned /root/maya_f5_stripe_adapter; requested supported gpt-6.2-sol/xhigh applied via executor, runtime-confirmed identity unavailable; positive bind before GO."
     }
   ],
   "releases": [
@@ -9228,6 +9200,44 @@
       "releasedAt": "2026-12-08T21:02:04.858Z",
       "releaseReason": "Founder Stripe proof recorded, independently reviewed, CI-passed and merged; evidence-only coordinator cleanly surrendered",
       "releaseEvidence": "Actual foreground:/workspace/scratch/43c7b731fac9:/root:F5-PROOF-20261208 explicitly ends all engineering/merge/dispatch work under this token now. PR109 source94ca3d01471d9fd305bda576e553e6fcca85a3df/basec60f5723031b1c1063e5a280f4c38cf8da0aa83c independently accepted actual Lina /root/lina_f5_proof_review (review6249406582) and both required CI48159210687/48159168932 completed success. Expected-head merge51b3db08cc7063b13782308a3caccf30b3584980 positively reread on main/PR; exact acceptedtree1d551285335bda5cac95c33fa4cfbde86cbcc744 and F5-PROOF postimage match. Only3docs changed: board/F5handoff/F5-PROOF full founder-suppliedJSON and source revision. Task16a supplied evidence meets checklist; no agent provider/key/rawjournal/signature attestation. FullF5adapter/factory/clientsW7M4/Q3/formalA-cases unfinished;30of34unchanged. Next F5 implementation ready subject to fresh admission and sharedfiledelegation, no actual source worker launched. All4unknown and active unrelated Claude docwriter/history preserved; no realpayments/prod/sweep/purchase. Reviewer cleanly surrendered separately; any further engineering requires NEW normal admission."
+    },
+    {
+      "id": "maya-f5-adapter-20261208-43c7b731",
+      "ownerToken": "maya-f5-adapter-20261208-43c7b731",
+      "ticketId": "F5-ADAPTER",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F5-stripe-adapter",
+      "employeeId": "finance",
+      "task": "Complete F5 test-only Stripe PaymentProvider and factory after authentic founder proof; current-port offline fixtures and CI, no keys/provider calls",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f5_stripe_adapter",
+      "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/stripe-provider.ts",
+        "apps/api/src/modules/payments/stripe/",
+        "apps/api/src/platform/payment-factory.ts",
+        "apps/api/test/payments/stripe-provider.test.ts",
+        "apps/api/test/payments/stripe/",
+        "apps/api/test/platform/payment-factory.test.ts",
+        "docs/delivery/handoffs/F5-ADAPTER.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-08T21:07:36.005Z",
+      "evidence": "Trusted founder requestsremainingbackend/web/mobile/rehearsal test-only. MatchingCX1CX3 delegation 788eff68b446bffcfb06283e6e9981cd8e27c90b frommain51b3. PreservehistoricalF5epoch2map/two closed samebranch owners: freshF5-ADAPTERsubtaskepoch1 onnewbranch, not reclaimofunknown. StatepreflightrejecteddistinctF5parentremappingbeforeanypublication; no worker started. Allholds/externalwriterretained. Currentport/testfirstallmethods/signature/replay/reconcile/cancel/refundattempt/fee/scope; separatepairQA/PG16CIrequired. No provider/key/live/prod/sweep/spend. One actual spawn returned /root/maya_f5_stripe_adapter; requested supported gpt-6.2-sol/xhigh applied via executor, runtime-confirmed identity unavailable; positive bind before GO.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-08T21:27:02.170Z",
+      "releaseReason": "Maya submitted committed adapter and explicitly cleanly surrendered",
+      "releaseEvidence": "Actual /root/maya_f5_stripe_adapter finalsource f8757a94a495114540a14c2c5793072439b7a6ff parent51b3db08cc7063b13782308a3caccf30b3584980/tree7690a5781efeab66069671af54cfd2671ad74a83 seven100644scopeblobs. Full actuallocalPG16.13/PostGIS3.5.4 workspace516API/118mobile/198web/213contracts/101domain/32i18n;48newSDK/factory;100focused;2overlap/15foundation/6kernel/57QA/types/webpack18pass. DefaultTurbopack externalcachelinkrestriction documented; currenthostedCI/independentQA pending. No provider/key/remoteeffects. F5APIroutes/refundretention are blockers BEFOREfactorymerge. Author explicitlyendedallsource work/tools; futuretasknotstarted.",
+      "submission": {
+        "sessionId": "/root/maya_f5_stripe_adapter",
+        "sourceCommit": "f8757a94a495114540a14c2c5793072439b7a6ff",
+        "observedAt": "2026-12-08T21:27:02.171Z",
+        "branch": "cx3/F5-stripe-adapter"
+      }
     }
   ],
   "ticketOwners": {
@@ -9821,7 +9831,7 @@
       "ownerToken": "maya-f5-adapter-20261208-43c7b731",
       "branch": "cx3/F5-stripe-adapter",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
