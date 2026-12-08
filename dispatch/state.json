@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T20:55:45.695Z",
+  "updatedAt": "2026-12-08T20:57:18.368Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -224,25 +224,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T20:53:18.308Z",
       "evidence": "Trusted founder supplies complete allowlisted proof JSON run cbf29e67 at c60f5723. Current shared d805 has four preserved unknown holds, one distinct active Claude doc-only writer, no unrevoked coordinator and no overlapping paths. Fresh foreground token; no reuse of old surrendered Atlas identity. Evidence-only documentation scope; no keys/provider calls/production/application money effects. Bound this actual foreground run after winning reservation and branch creation; no external process/session launch claimed."
-    },
-    {
-      "id": "lina-f5-proof-20261208-43c7b731",
-      "ownerToken": "lina-f5-proof-20261208-43c7b731",
-      "ticketId": "QA-F5-PROOF",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "qa",
-      "task": "Independent exact PR109 head/base founder Stripe proof evidence and documentation review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_f5_proof_review",
-      "parentReservationId": "atlas-f5-proof-20261208-43c7b731",
-      "exclusiveWritePaths": [],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-08T20:55:11.773Z",
-      "evidence": "AGENTS/CTO requires separate qualified exact-head/base QA; documentation-only proof supplied by founder. Review PR109 head94ca3d01471d9fd305bda576e553e6fcca85a3df/basec60f5723031b1c1063e5a280f4c38cf8da0aa83c. No application/Stripe execution/keys/source writes or case acceptance. Inherited settings runtime unconfirmed. Four unknown+externalClaude+Atlas+thisreview=7. Actual one spawn returned /root/lina_f5_proof_review; bound before GO. Inherited settings, runtime confirmation unavailable."
     }
   ],
   "releases": [
@@ -9164,6 +9145,29 @@
         "observedAt": "2026-12-08T05:35:35.961Z",
         "branch": "cl1/CI-AUDIT-GLOB-override"
       }
+    },
+    {
+      "id": "lina-f5-proof-20261208-43c7b731",
+      "ownerToken": "lina-f5-proof-20261208-43c7b731",
+      "ticketId": "QA-F5-PROOF",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent exact PR109 head/base founder Stripe proof evidence and documentation review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_f5_proof_review",
+      "parentReservationId": "atlas-f5-proof-20261208-43c7b731",
+      "exclusiveWritePaths": [],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-08T20:55:11.773Z",
+      "evidence": "AGENTS/CTO requires separate qualified exact-head/base QA; documentation-only proof supplied by founder. Review PR109 head94ca3d01471d9fd305bda576e553e6fcca85a3df/basec60f5723031b1c1063e5a280f4c38cf8da0aa83c. No application/Stripe execution/keys/source writes or case acceptance. Inherited settings runtime unconfirmed. Four unknown+externalClaude+Atlas+thisreview=7. Actual one spawn returned /root/lina_f5_proof_review; bound before GO. Inherited settings, runtime confirmation unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-08T20:57:18.368Z",
+      "releaseReason": "Independent evidence-only PR109 review ACCEPT; actual reviewer explicitly cleanly surrendered",
+      "releaseEvidence": "Observed /root/lina_f5_proof_review ACCEPT exact PR109 head94ca3d01471d9fd305bda576e553e6fcca85a3df/basec60f5723031b1c1063e5a280f4c38cf8da0aa83c. Three admitted docs only, suppliedJSONexact,2120=91+2029/fullUSDrefund/status/replay/signedEvent; historicalhandoffverbatim/boardonlyintendedrow; linksresolve/no keys/rawjournal/event; command'scompletechecks tracedwrapperblob0e7f88c6. Correctfounderprovenance/wholeF5W7M4Q3incomplete/30of34unchanged/noRule6applicationeffect. CI jobs147806858150+147806712401 running, not source pass inference. Reviewer explicitly ended all engineering actions and permits parent record clean surrender. Fourunknown/externalClaude retained."
     }
   ],
   "ticketOwners": {
