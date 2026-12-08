@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T21:28:42.295Z",
+  "updatedAt": "2026-12-08T21:29:19.885Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,8 +237,8 @@
       "employeeId": "security",
       "task": "Independent Stripe adapter source/SDK/factory review exact PR110 head/base; hold integration pending API/refund bridge",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f5_adapter_review",
       "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -246,7 +246,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T21:28:29.609Z",
-      "evidence": "Maya typedsourcef8757 submitted/released beforepublication; PR110headc7460a2885b06990bbbecf5f3f1e7a1973fef41e/base51b3db08cc7063b13782308a3caccf30b3584980 exact7postimages/tree7690. Full sourceauthor516API/118mobile/198web/213contracts/101domain/32i18n/48newtests/types/webpack/overlap/QApass. Separate currentexactpair review required; source-onlyACCEPTnotfactorymerge: F5APIroutes/refundretentionblocking. No provider/key/remote/source/state mutation/nested; fourunknown+externalClaude+parent+thisreview7."
+      "evidence": "Maya typedsourcef8757 submitted/released beforepublication; PR110headc7460a2885b06990bbbecf5f3f1e7a1973fef41e/base51b3db08cc7063b13782308a3caccf30b3584980 exact7postimages/tree7690. Full sourceauthor516API/118mobile/198web/213contracts/101domain/32i18n/48newtests/types/webpack/overlap/QApass. Separate currentexactpair review required; source-onlyACCEPTnotfactorymerge: F5APIroutes/refundretentionblocking. No provider/key/remote/source/state mutation/nested; fourunknown+externalClaude+parent+thisreview7. One actual spawn returned /root/nabil_f5_adapter_review; sol/xhigh requested/applied, runtimeconfirmedidentity unavailable; bound beforeGO."
     }
   ],
   "releases": [
