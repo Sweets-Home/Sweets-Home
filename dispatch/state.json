@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T22:22:06.129Z",
+  "updatedAt": "2026-12-08T22:22:44.760Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,8 +237,8 @@
       "employeeId": "security",
       "task": "Independent whole Stripe backend review including prior three reproduced findings and API/refund bridge on accepted Orders base",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f5_adapter_review",
       "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -246,7 +246,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T22:21:59.088Z",
-      "evidence": "Fresh task after observed NabilPR111ACCEPT+clean surrender7508ab0. Maya8653typedsubmitted/released, exact15blobs publishedPR112head14e57cfb1ccb85d24ac7b11f282f0a1ee42a5440/basecb2d686dfb74a6864f50bf07f832f54040ad524c/treecbdb6cc3148103433188aa20d9e8d6209e2e11d2. OrdersPR111acceptedQA6250546784+bothCI andmergedcb2acceptedtree7707383. PriorPR110closed supersededretainingrejection6249946851/source. Final103focused+APItypes, priorfull536APIbefore2authchecks; currenthostCIrequired. RootserialW6baselineall3PASS/no browserloadnow. Fourunknown+externalClaude+root+review7. No writes/keys/provider/nested/live/prod/sweep/spend."
+      "evidence": "Fresh task after observed NabilPR111ACCEPT+clean surrender7508ab0. Maya8653typedsubmitted/released, exact15blobs publishedPR112head14e57cfb1ccb85d24ac7b11f282f0a1ee42a5440/basecb2d686dfb74a6864f50bf07f832f54040ad524c/treecbdb6cc3148103433188aa20d9e8d6209e2e11d2. OrdersPR111acceptedQA6250546784+bothCI andmergedcb2acceptedtree7707383. PriorPR110closed supersededretainingrejection6249946851/source. Final103focused+APItypes, priorfull536APIbefore2authchecks; currenthostCIrequired. RootserialW6baselineall3PASS/no browserloadnow. Fourunknown+externalClaude+root+review7. No writes/keys/provider/nested/live/prod/sweep/spend. One actual followup_task after priorreviewcleanclose binds sameknownnative /root/nabil_f5_adapter_review to NEWtoken/task, notoldownerrevival; supportedsol/xhighinherited, runtimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
