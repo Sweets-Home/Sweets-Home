@@ -22,4 +22,4 @@ F5 full adapter, W7/M4 integration and final provider/device/bilingual rehearsal
 
 ## Next ticket can start (yes or no, and why)
 
-Yes, F5 after fresh epoch3 source admission/branch/bind under the matching lane scope. Other work waits for its actual dependencies and capacity. Every implementation needs separate exact-head/base QA and required CI. End this coordinator through explicit clean surrender after a concrete completion or unavoidable blocker.
+Yes, F5 after fresh F5-ADAPTER epoch1 source admission/branch/bind under the matching lane scope. Other work waits for its actual dependencies and capacity. Every implementation needs separate exact-head/base QA and required CI. End this coordinator through explicit clean surrender after a concrete completion or unavoidable blocker.
