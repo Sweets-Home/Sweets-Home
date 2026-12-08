@@ -8,9 +8,11 @@ import { loadActor } from '../src/modules/identity/actor';
 import { connectWithin } from '../src/modules/orders/budget';
 import { admissionRetryDelay, admitChild, isAdmissionBusy, registerCheckout, settleAdmissions } from '../src/modules/orders/checkout';
 import type { PreviewInput } from '../src/modules/orders/offers';
+import type { PaymentProvider } from '../src/modules/payments/provider';
 import { claimJobs } from '../src/platform/jobs';
 import { api, checkout, checkoutOne, createSandbox, drain, getOrderAs, preview, setupPayment, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../src/sandbox/seed';
+import { buildServer } from '../src/server';
 import { freshWorld } from './helpers/sandbox';
 
 let sb: Sandbox;
@@ -89,6 +91,87 @@ describe('checkout with owned PostgreSQL', () => {
     }
     throw new Error(`maker ${makerId} has no committed order`);
   }
+
+  describe('Stripe checkout card ownership', () => {
+    const stripeBuyer = P.support;
+    const defaultCard = 'pm_stripe_checkout_default';
+    const selectedCard = 'pm_stripe_checkout_selected';
+    const foreignCard = 'pm_stripe_checkout_foreign';
+    const providerCall = vi.fn((): never => { throw new Error('Checkout called its payment provider'); });
+    const payments: PaymentProvider = {
+      name: 'stripe', account: 'acct_stripe_checkout_test', environment: 'test', createReplayWindowMs: 0,
+      createPaymentSetup: providerCall, completePaymentSetup: providerCall, createCharge: providerCall,
+      retrievePayment: providerCall, retrieveCharge: providerCall, replayCreate: providerCall,
+      reconcilePayment: providerCall, cancelPayment: providerCall, createRefund: providerCall,
+      retrieveRefund: providerCall, verifyEvent: providerCall, listTransactions: providerCall,
+    };
+    let stripe: Sandbox;
+
+    beforeEach(async () => {
+      providerCall.mockClear();
+      await sb.deps.pool.query(
+        `INSERT INTO payment_customers (person_id, provider, customer_ref, default_payment_method_ref, created_at)
+         VALUES ($1, 'stripe', 'cus_stripe_checkout_buyer', $3, $5),
+                ($2, 'stripe', 'cus_stripe_checkout_other', $4, $5)`,
+        [stripeBuyer, P.founderA, defaultCard, foreignCard, START],
+      );
+      await sb.deps.pool.query(
+        `INSERT INTO payment_methods (person_id, payment_method_ref) VALUES ($1, $3), ($1, $4), ($2, $5)`,
+        [stripeBuyer, P.founderA, defaultCard, selectedCard, foreignCard],
+      );
+      // The test config still selects fake. Checkout must scope its lookup to the injected server payment port.
+      const deps = { ...sb.deps, payments };
+      stripe = { ...sb, deps, app: await buildServer(deps) };
+    });
+
+    afterEach(async () => {
+      await stripe?.app.close();
+      expect(providerCall).not.toHaveBeenCalled();
+    });
+
+    const checkoutState = async () => (await sb.deps.pool.query(`
+      SELECT (SELECT count(*)::int FROM checkout_sessions) AS sessions,
+             (SELECT count(*)::int FROM purchase_claims) AS claims,
+             (SELECT count(*)::int FROM seller_orders) AS orders,
+             (SELECT count(*)::int FROM reservations) AS reservations,
+             (SELECT count(*)::int FROM payment_attempts) AS attempts,
+             (SELECT count(*)::int FROM jobs WHERE kind = 'payment.start') AS payment_jobs`
+    )).rows[0];
+
+    it.each([
+      { selection: 'its default', explicit: undefined, expected: defaultCard },
+      { selection: 'an explicitly selected', explicit: selectedCard, expected: selectedCard },
+    ])('admits $selection owned Stripe card and retains one claim and hold across retries', async ({ explicit, expected }) => {
+      const quote = await preview(stripe, stripeBuyer, { sellers: [trayA] });
+      expect(quote.status).toBe(200);
+      const intent = randomUUID();
+      const key = randomUUID();
+      const body = checkoutBody(quote.body.offers, intent, explicit);
+      const send = () => api(stripe, stripeBuyer, 'POST', '/v1/checkouts', body, { idempotencyKey: key });
+      const placed = await send();
+      expect(placed).toMatchObject({ status: 201, body: { clientIntentId: intent, paymentMethodRef: expected,
+        orders: [expect.objectContaining({ makerId: C.makers.a, currentStatus: 'held', chargedMinor: 0 })] } });
+      const { sessionId } = placed.body;
+      expect(await send()).toMatchObject({ status: 201, headers: { 'idempotent-replayed': 'true' }, body: { sessionId } });
+      const claimed = await api(stripe, stripeBuyer, 'POST', '/v1/checkouts', { ...body, clientIntentId: randomUUID() });
+      expect(claimed).toMatchObject({ status: 201, body: { sessionId, claimedBy: intent, paymentMethodRef: expected } });
+      expect(await checkoutState()).toEqual({ sessions: 1, claims: 1, orders: 1, reservations: 1, attempts: 0, payment_jobs: 0 });
+      expect(await getAvailability(sb.deps.pool, C.listings.brownies)).toMatchObject({ held: 1, available: 0 });
+    });
+
+    it.each([
+      { card: 'another Stripe buyer’s saved card', personId: stripeBuyer, explicit: foreignCard, code: 'payment_method_not_owned' },
+      { card: 'a fake default card', personId: P.buyer1, explicit: undefined, code: 'payment_method_required' },
+      { card: 'an explicitly selected fake card', personId: P.buyer1, explicit: 'pm_fake_visa', code: 'payment_method_required' },
+    ])('rejects $card before creating a purchase', async ({ personId, explicit, code }) => {
+      const quote = await preview(stripe, personId, { sellers: [trayA] });
+      expect(quote.status).toBe(200);
+      const result = await api(stripe, personId, 'POST', '/v1/checkouts', checkoutBody(quote.body.offers, randomUUID(), explicit));
+      expect(result).toMatchObject({ status: 422, body: { error: { code } } });
+      expect(await checkoutState()).toEqual({ sessions: 0, claims: 0, orders: 0, reservations: 0, attempts: 0, payment_jobs: 0 });
+      expect(await getAvailability(sb.deps.pool, C.listings.brownies)).toMatchObject({ held: 0, available: 1 });
+    });
+  });
 
   describe('checkout preview and submission', () => {
     it('prices each maker on the server without holding stock or starting the five-minute clock (A07)', async () => {
