@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T03:00:06.513Z",
+  "updatedAt": "2026-12-08T03:32:44.325Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,6 +177,30 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
+    },
+    {
+      "id": "ahmed-cifix-mxe58t6p",
+      "ownerToken": "ahmed-cifix-mxe58t6p",
+      "ticketId": "CI-AUDIT-GLOB",
+      "branch": "cl1/CI-AUDIT-GLOB-override",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "CI-AUDIT-GLOB: P0 failing build. Override test-exclude's glob to ^14.0.6 so npm audit --audit-level=moderate passes (GHSA-c6wh-w8c3-cv3g); CL-1 contributed by Ahmed Salah under founder and CTO permission",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "package.json",
+        "package-lock.json",
+        "docs/delivery/handoffs/CI-AUDIT-GLOB.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-08T03:32:44.325Z",
+      "evidence": "Founder Ahmed Salah instructed CL-1 on 8 December 2026 to fix the CI npm audit failure with CTO permission. Scope is the root package.json overrides entry, the regenerated package-lock.json and the handoff only."
     }
   ],
   "releases": [
@@ -9634,6 +9658,14 @@
       "branch": "cl1/Q3-A11-leases-restore",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "CI-AUDIT-GLOB": {
+      "epoch": 1,
+      "reservationId": "ahmed-cifix-mxe58t6p",
+      "ownerToken": "ahmed-cifix-mxe58t6p",
+      "branch": "cl1/CI-AUDIT-GLOB-override",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
