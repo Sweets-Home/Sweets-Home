@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T02:58:46.879Z",
+  "updatedAt": "2026-12-08T02:58:52.554Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -187,8 +187,8 @@
       "employeeId": "lead",
       "task": "Record founder-authorized one-ticket Claude root dependency-file delegation for CI audit blocker; no implementation or unrelated dispatch",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:/workspace/scratch/43c7b731fac9:/root:DEP2-DELEGATION-20261208",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/agents/CX-1-lead-platform.md",
@@ -200,7 +200,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T02:58:04.878Z",
-      "evidence": "Trusted founder directly requests Atlas give Claude access to repair reported glob/Jest npm audit blocker. Current exact state e02a3869 has four unknown holds and no unrevoked coordinator; all holds retained. This foreground /root is a fresh run, not prior token adoption. No Claude session is launched or claimed."
+      "evidence": "Trusted founder directly requests Atlas give Claude access to repair reported glob/Jest npm audit blocker. Current exact state e02a3869 has four unknown holds and no unrevoked coordinator; all holds retained. This foreground /root is a fresh run, not prior token adoption. No Claude session is launched or claimed. Positive binding of this already executing foreground session after winning reservation and branch creation; no child executor invoked."
     }
   ],
   "releases": [
