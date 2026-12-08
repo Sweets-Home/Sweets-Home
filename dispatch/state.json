@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T20:57:18.368Z",
+  "updatedAt": "2026-12-08T21:02:04.858Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -200,30 +200,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T13:16:36.113Z",
       "evidence": "Founder-requested doc follow-up to merged PR #108"
-    },
-    {
-      "id": "atlas-f5-proof-20261208-43c7b731",
-      "ownerToken": "atlas-f5-proof-20261208-43c7b731",
-      "ticketId": "F5-PROOF",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/F5-founder-proof-20261208",
-      "employeeId": "lead",
-      "task": "Record and independently review founder-supplied Task16a Stripe proof at exact tested revision; update F5 dependency status only",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "foreground:/workspace/scratch/43c7b731fac9:/root:F5-PROOF-20261208",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/board.md",
-        "docs/delivery/handoffs/F5.md",
-        "docs/delivery/handoffs/F5-PROOF.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-08T20:53:18.308Z",
-      "evidence": "Trusted founder supplies complete allowlisted proof JSON run cbf29e67 at c60f5723. Current shared d805 has four preserved unknown holds, one distinct active Claude doc-only writer, no unrevoked coordinator and no overlapping paths. Fresh foreground token; no reuse of old surrendered Atlas identity. Evidence-only documentation scope; no keys/provider calls/production/application money effects. Bound this actual foreground run after winning reservation and branch creation; no external process/session launch claimed."
     }
   ],
   "releases": [
@@ -9168,6 +9144,34 @@
       "releasedAt": "2026-12-08T20:57:18.368Z",
       "releaseReason": "Independent evidence-only PR109 review ACCEPT; actual reviewer explicitly cleanly surrendered",
       "releaseEvidence": "Observed /root/lina_f5_proof_review ACCEPT exact PR109 head94ca3d01471d9fd305bda576e553e6fcca85a3df/basec60f5723031b1c1063e5a280f4c38cf8da0aa83c. Three admitted docs only, suppliedJSONexact,2120=91+2029/fullUSDrefund/status/replay/signedEvent; historicalhandoffverbatim/boardonlyintendedrow; linksresolve/no keys/rawjournal/event; command'scompletechecks tracedwrapperblob0e7f88c6. Correctfounderprovenance/wholeF5W7M4Q3incomplete/30of34unchanged/noRule6applicationeffect. CI jobs147806858150+147806712401 running, not source pass inference. Reviewer explicitly ended all engineering actions and permits parent record clean surrender. Fourunknown/externalClaude retained."
+    },
+    {
+      "id": "atlas-f5-proof-20261208-43c7b731",
+      "ownerToken": "atlas-f5-proof-20261208-43c7b731",
+      "ticketId": "F5-PROOF",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/F5-founder-proof-20261208",
+      "employeeId": "lead",
+      "task": "Record and independently review founder-supplied Task16a Stripe proof at exact tested revision; update F5 dependency status only",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "foreground:/workspace/scratch/43c7b731fac9:/root:F5-PROOF-20261208",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/board.md",
+        "docs/delivery/handoffs/F5.md",
+        "docs/delivery/handoffs/F5-PROOF.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-08T20:53:18.308Z",
+      "evidence": "Trusted founder supplies complete allowlisted proof JSON run cbf29e67 at c60f5723. Current shared d805 has four preserved unknown holds, one distinct active Claude doc-only writer, no unrevoked coordinator and no overlapping paths. Fresh foreground token; no reuse of old surrendered Atlas identity. Evidence-only documentation scope; no keys/provider calls/production/application money effects. Bound this actual foreground run after winning reservation and branch creation; no external process/session launch claimed.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-08T21:02:04.858Z",
+      "releaseReason": "Founder Stripe proof recorded, independently reviewed, CI-passed and merged; evidence-only coordinator cleanly surrendered",
+      "releaseEvidence": "Actual foreground:/workspace/scratch/43c7b731fac9:/root:F5-PROOF-20261208 explicitly ends all engineering/merge/dispatch work under this token now. PR109 source94ca3d01471d9fd305bda576e553e6fcca85a3df/basec60f5723031b1c1063e5a280f4c38cf8da0aa83c independently accepted actual Lina /root/lina_f5_proof_review (review6249406582) and both required CI48159210687/48159168932 completed success. Expected-head merge51b3db08cc7063b13782308a3caccf30b3584980 positively reread on main/PR; exact acceptedtree1d551285335bda5cac95c33fa4cfbde86cbcc744 and F5-PROOF postimage match. Only3docs changed: board/F5handoff/F5-PROOF full founder-suppliedJSON and source revision. Task16a supplied evidence meets checklist; no agent provider/key/rawjournal/signature attestation. FullF5adapter/factory/clientsW7M4/Q3/formalA-cases unfinished;30of34unchanged. Next F5 implementation ready subject to fresh admission and sharedfiledelegation, no actual source worker launched. All4unknown and active unrelated Claude docwriter/history preserved; no realpayments/prod/sweep/purchase. Reviewer cleanly surrendered separately; any further engineering requires NEW normal admission."
     }
   ],
   "ticketOwners": {
