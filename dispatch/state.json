@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T22:21:59.088Z",
+  "updatedAt": "2026-12-08T22:22:06.129Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,7 +237,7 @@
       "employeeId": "security",
       "task": "Independent whole Stripe backend review including prior three reproduced findings and API/refund bridge on accepted Orders base",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
       "exclusiveWritePaths": [],
