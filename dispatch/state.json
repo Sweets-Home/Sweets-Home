@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T21:40:15.245Z",
+  "updatedAt": "2026-12-08T22:04:52.641Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -230,40 +230,28 @@
       "evidence": "Trusted founder explicitly instructs finish Stripe backend,web,mobile,finalrehearsal; assign readyteam tasks and keep includedquota. Accepted proofPR109/main51b3. Fourunknownholds+activeexternalClaudeCI-AUDITdocs retained. No previouscoordinator reused; current foreground freshID. Lower7 includesallparticipants; no purchases/livepayments/agentkeys/prod/sweep."
     },
     {
-      "id": "maya-f5-integration-20261208-43c7b731",
-      "ownerToken": "maya-f5-integration-20261208-43c7b731",
-      "ticketId": "F5-INTEGRATION",
+      "id": "omar-f5-checkout-20261208-43c7b731",
+      "ownerToken": "omar-f5-checkout-20261208-43c7b731",
+      "ticketId": "F5-CHECKOUT",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/F5-stripe-integration",
-      "employeeId": "finance",
-      "task": "Coherent Stripe backend integration: import submitted adapter, fix three independent findings and complete API/refund dispatch bridge",
+      "branch": "cx2/F5-stripe-checkout",
+      "employeeId": "orders",
+      "task": "Correct server-authoritative payment provider lookup for Stripe checkout, preserving all existing purchase claims and fake behavior",
       "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f5_stripe_adapter",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/provider.ts",
-        "apps/api/src/modules/payments/fake-provider.ts",
-        "apps/api/src/modules/payments/stripe-provider.ts",
-        "apps/api/src/modules/payments/stripe/",
-        "apps/api/src/modules/payments/routes.ts",
-        "apps/api/src/modules/payments/stripe-routes.ts",
-        "apps/api/src/modules/payments/refunds.ts",
-        "apps/api/src/platform/payment-factory.ts",
-        "apps/api/test/payments/stripe-provider.test.ts",
-        "apps/api/test/payments/stripe/",
-        "apps/api/test/platform/payment-factory.test.ts",
-        "apps/api/test/payments/stripe-routes.test.ts",
-        "apps/api/test/payments/refund-retention.test.ts",
-        "docs/delivery/handoffs/F5-ADAPTER.md",
-        "docs/delivery/handoffs/F5-INTEGRATION.md"
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/test/checkout.test.ts",
+        "docs/delivery/handoffs/F5-CHECKOUT.md"
       ],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-08T21:39:16.165Z",
-      "evidence": "MatchingCX1CX3 delegation9fa635b2f06f05dba64caa6469af2c4929855d13 published beforefreshadmission. Both oldMayaadapter and Nabilreview explicitlyclosed. PR110c746 draft/sourcef875 preserved withqualifiedCHANGES6249946851: finaldispatchretention, actualchbinding, SDK402auth. Newsubtaskepoch1 sourcebranchfromlatestmain51b3 imports exactold7blobs, implementsallcaller/provider fixes coherently, notoldtokenreuse orblindthirdfix. No migratedscope/root/deps/keys/provider/live/prod/sweep/spend. Actualsol/xhighinherited fromknownnative, runtimeconfirmationunavailable. Fourunknown+externalClaude+root+source7. One actual followup_task invoked known idle native /root/maya_f5_stripe_adapter for NEWtask after prior explicitsource surrender; boundbeforeGO, sol/xhighinherited andruntimeconfirmationunavailable. Worktreef5-integration frommain51b3 contains exact7precursorpostimages staged; no correctionstartedbeforebinding."
+      "observedAt": "2026-12-08T22:04:52.641Z",
+      "evidence": "NativeCX2OrdersownerOmar ownsall3paths; no crosslanedelegation or sourceoutsideapprovedscope. Root confirmedfakehardcode registration45-54. Maya backendtypedsubmitted/closed, heldlocaluntilOrderscurrentbasemerge. Currentmain51b3, regressionPGproviderownership+unchangedclaims/nocreation, separateNabilQA+CIbeforemerge. Founder8DecfiniteStripefinishauthorizes testonly; preservehumanrisklabel. No keys/provider/live/prod/sweep/spend/nested. Fourunknown+Claude+root+newsource7."
     }
   ],
   "releases": [
@@ -9297,6 +9285,52 @@
       "releasedAt": "2026-12-08T21:35:51.451Z",
       "releaseReason": "Independent exact PR110 source review CHANGES REQUIRED; reviewer cleanly surrendered",
       "releaseEvidence": "Observed /root/nabil_f5_adapter_review exactPR110c7460a2885b06990bbbecf5f3f1e7a1973fef41e/base51b3db08cc7063b13782308a3caccf30b3584980/sourcef875/tree7690/7blobs verified. Focused actualPG16.13/PostGIS3.5.4 48/48passed. OfflineactualSDK20.4.1 probe/tmp/nabil-f5/probe.mts reproduced (1) adapterinternalGET crosses23hretention cutoff beforePOST, (2) succeededrefundacceptedwrongch despitecapturedPI, (3) 402topauthentication_required+matchingPInull last_error normalizedprocessing/no clientsecret. Requires finaldispatchguard afterallawaits, chbinding and sanitizedSDKauthcode/conflictsunknown; fakeonlyHTTPbridge alsoblocks. RecommendedseparateassertCanDispatch context notpersistedwitheconomicrequest; callerexactDB/lease/time/scopes andFinancehold, adapterguardafterpreflight immediatePOST, fakeguardbeforestate mutation without requestequalitychange, fenceunchanged. Authorno source/PR/state/keys/provider/nested mutations; ownedtestPGclosed; explicitallengineeringclean surrender. HostedCIaudit/types/defaultbuildpassed/testsstillrunning atverdict; notCIacceptance."
+    },
+    {
+      "id": "maya-f5-integration-20261208-43c7b731",
+      "ownerToken": "maya-f5-integration-20261208-43c7b731",
+      "ticketId": "F5-INTEGRATION",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F5-stripe-integration",
+      "employeeId": "finance",
+      "task": "Coherent Stripe backend integration: import submitted adapter, fix three independent findings and complete API/refund dispatch bridge",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f5_stripe_adapter",
+      "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/provider.ts",
+        "apps/api/src/modules/payments/fake-provider.ts",
+        "apps/api/src/modules/payments/stripe-provider.ts",
+        "apps/api/src/modules/payments/stripe/",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/payments/stripe-routes.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/platform/payment-factory.ts",
+        "apps/api/test/payments/stripe-provider.test.ts",
+        "apps/api/test/payments/stripe/",
+        "apps/api/test/platform/payment-factory.test.ts",
+        "apps/api/test/payments/stripe-routes.test.ts",
+        "apps/api/test/payments/refund-retention.test.ts",
+        "docs/delivery/handoffs/F5-ADAPTER.md",
+        "docs/delivery/handoffs/F5-INTEGRATION.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-08T21:39:16.165Z",
+      "evidence": "MatchingCX1CX3 delegation9fa635b2f06f05dba64caa6469af2c4929855d13 published beforefreshadmission. Both oldMayaadapter and Nabilreview explicitlyclosed. PR110c746 draft/sourcef875 preserved withqualifiedCHANGES6249946851: finaldispatchretention, actualchbinding, SDK402auth. Newsubtaskepoch1 sourcebranchfromlatestmain51b3 imports exactold7blobs, implementsallcaller/provider fixes coherently, notoldtokenreuse orblindthirdfix. No migratedscope/root/deps/keys/provider/live/prod/sweep/spend. Actualsol/xhighinherited fromknownnative, runtimeconfirmationunavailable. Fourunknown+externalClaude+root+source7. One actual followup_task invoked known idle native /root/maya_f5_stripe_adapter for NEWtask after prior explicitsource surrender; boundbeforeGO, sol/xhighinherited andruntimeconfirmationunavailable. Worktreef5-integration frommain51b3 contains exact7precursorpostimages staged; no correctionstartedbeforebinding.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-08T22:04:52.641Z",
+      "releaseReason": "Observed committed F5-INTEGRATION source and explicit clean surrender",
+      "releaseEvidence": "Actual /root/maya_f5_stripe_adapter exactsource8653ef988c68a8b23bff170a6e4a8757228c21c8/tree827fdda0058328835ee7e209337a5b4027da6242/base51b3;15 scoped100644blobs, clean source/processes ended. Final103focused+APItypes passPG16.13/PostGIS3.5.4; priorfull536API/118mobile/198web/213contracts/101domain/32i18n beforefinalauthguard, finalrollbackregressions pass. Earlierloadfailures/TDD documented. SeparateOrdersrequired, fullhostedCI/independentreview/provider/devicepending.",
+      "submission": {
+        "sessionId": "/root/maya_f5_stripe_adapter",
+        "sourceCommit": "8653ef988c68a8b23bff170a6e4a8757228c21c8",
+        "observedAt": "2026-12-08T22:04:52.641Z",
+        "branch": "cx3/F5-stripe-integration"
+      }
     }
   ],
   "ticketOwners": {
@@ -9897,6 +9931,14 @@
       "reservationId": "maya-f5-integration-20261208-43c7b731",
       "ownerToken": "maya-f5-integration-20261208-43c7b731",
       "branch": "cx3/F5-stripe-integration",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released"
+    },
+    "F5-CHECKOUT": {
+      "epoch": 1,
+      "reservationId": "omar-f5-checkout-20261208-43c7b731",
+      "ownerToken": "omar-f5-checkout-20261208-43c7b731",
+      "branch": "cx2/F5-stripe-checkout",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
