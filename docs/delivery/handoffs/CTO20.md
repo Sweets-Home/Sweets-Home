@@ -23,3 +23,8 @@ F5 full adapter, W7/M4 integration and final provider/device/bilingual rehearsal
 ## Next ticket can start (yes or no, and why)
 
 Yes, F5 after fresh F5-ADAPTER epoch1 source admission/branch/bind under the matching lane scope. Other work waits for its actual dependencies and capacity. Every implementation needs separate exact-head/base QA and required CI. End this coordinator through explicit clean surrender after a concrete completion or unavoidable blocker.
+
+
+### Integration findings
+
+Source inspection found the entire paymentRoutes module fake-only, including raw webhook and same-charge action routes. A separate F5-API bridge is required before claiming full F5 or starting client integration. Original refund dispatch retention also needs a cutoff before unknown-key replay; existing immutable dispatched_at supplies its persisted timing. Matching CX1/CX3 future scope is recorded above. No app source changed in this coordination record.
