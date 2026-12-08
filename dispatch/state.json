@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T22:32:20.148Z",
+  "updatedAt": "2026-12-08T22:32:52.014Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -238,7 +238,7 @@
       "employeeId": "finance",
       "task": "First whole-backend correction: preserve verified Stripe bank action through fresh nullable-error reads and transient uncertainty",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
       "exclusiveWritePaths": [
@@ -264,7 +264,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T22:32:20.148Z",
-      "evidence": "Freshnormalepoch2 after Maya8653typedsourcecleanrelease and independentNabilCHANGES6250683374/cleanrelease254eacb. Canonicalnonrevokedbranch/PR112head14e57/sourcehistory retained; actualmaincb2 includesacceptedOrders111. PairedCX1CX3scope8e4454bd29d28394fd07c3a9e527b04c1279efd6 publishedbeforeadmission: priorallscope+exactattempts.ts onlycurrentverifiedStripeaction preservationthroughunresolvedreads; optionaltypedaction-onlyreadcontext fromauthenticatedDBrow andfreshfullPIidentity/beforeafter/buyer/deadlinechecks. Genericreadsconservative/no secretpersistence/newintent/deadline/cardchange. QualifiedrealPG2defects/design accepted, original3SDKprobespass; boundedfirstwholebackendcorrectionnotblindthirdpatch. Distincttoken aftercleanownerclose, no unknownreleased. Sourcefromlatestmain+exact15predecessorblobs; freshindependentpairQA+fullCIrequired. Knownsol/xhighinherited runtimeconfirmationunavailable; no keys/provider/live/prod/sweep/spend/nested."
+      "evidence": "Freshnormalepoch2 after Maya8653typedsourcecleanrelease and independentNabilCHANGES6250683374/cleanrelease254eacb. Canonicalnonrevokedbranch/PR112head14e57/sourcehistory retained; actualmaincb2 includesacceptedOrders111. PairedCX1CX3scope8e4454bd29d28394fd07c3a9e527b04c1279efd6 publishedbeforeadmission: priorallscope+exactattempts.ts onlycurrentverifiedStripeaction preservationthroughunresolvedreads; optionaltypedaction-onlyreadcontext fromauthenticatedDBrow andfreshfullPIidentity/beforeafter/buyer/deadlinechecks. Genericreadsconservative/no secretpersistence/newintent/deadline/cardchange. QualifiedrealPG2defects/design accepted, original3SDKprobespass; boundedfirstwholebackendcorrectionnotblindthirdpatch. Distincttoken aftercleanownerclose, no unknownreleased. Sourcefromlatestmain+exact15predecessorblobs; freshindependentpairQA+fullCIrequired. Knownsol/xhighinherited runtimeconfirmationunavailable; no keys/provider/live/prod/sweep/spend/nested. Existingcanonicalremote14e57reconciledwithpreviousclosedsource. Oldlocalbranch8653archivedpreservingref. Newworktreef5-integration-e2 oncanonicalbranchfromlatestmaincb2, sourceimports15onlyafterGO. One idleknownnativefollowuplaunchnext."
     }
   ],
   "releases": [
