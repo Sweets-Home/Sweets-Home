@@ -28,3 +28,8 @@ Yes, F5 after fresh F5-ADAPTER epoch1 source admission/branch/bind under the mat
 ### Integration findings
 
 Source inspection found the entire paymentRoutes module fake-only, including raw webhook and same-charge action routes. A separate F5-API bridge is required before claiming full F5 or starting client integration. Original refund dispatch retention also needs a cutoff before unknown-key replay; existing immutable dispatched_at supplies its persisted timing. Matching CX1/CX3 future scope is recorded above. No app source changed in this coordination record.
+
+
+### Independent correction checkpoint
+
+Draft110 has independent CHANGES REQUIRED6249946851 for final refund guard, captured Charge binding and SDK top-level authentication handling;48 independent focused tests passed but the SDK probe reproduced three failures. No source is merged. Fresh F5-INTEGRATION supersedes the unlaunched F5-API plan, imports the exact precursor and fixes caller/provider together, retaining all source/review history. W7/M4 stay queued for accepted whole backend. A successor is not running until actual shared admission/binding.
