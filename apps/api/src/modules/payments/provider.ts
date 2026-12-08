@@ -101,6 +101,26 @@ export interface PaymentSetup {
   clientSecret: string;
 }
 
+/** A persisted attempt's final eligibility check after provider preflight and before sending. */
+export interface RefundDispatchGuard {
+  assertCanDispatch(): Promise<void>;
+}
+
+/** Only the authenticated buyer action route supplies this binding from the current stored attempt. */
+export interface PaymentActionRead extends ProviderScope {
+  kind: 'buyer_payment_action';
+  providerObjectId: string;
+  attemptId: string;
+  sellerOrderId: string;
+  operationId: string | null;
+  operationKey: string;
+  customerRef: string;
+  paymentMethodRef: string;
+  amountMinor: number;
+  currency: string;
+  recordedAuthentication: boolean;
+}
+
 export interface PaymentProvider {
   readonly name: ProviderName;
   readonly account: string;
@@ -111,7 +131,7 @@ export interface PaymentProvider {
   completePaymentSetup(setupId: string, customerRef: string): Promise<{ paymentMethodRef: string }>;
   /** Starts a new operation, idempotent on operationKey during provider retention. */
   createCharge(request: ChargeRequest): Promise<ChargeSnapshot>;
-  retrievePayment(objectId: string): Promise<ChargeSnapshot>;
+  retrievePayment(objectId: string, action?: PaymentActionRead): Promise<ChargeSnapshot>;
   /** Task 3 compatibility alias for retrievePayment. */
   retrieveCharge(objectId: string): Promise<ChargeSnapshot>;
   /**
@@ -123,7 +143,7 @@ export interface PaymentProvider {
   reconcilePayment(request: PaymentReconciliationRequest): Promise<PaymentReconciliation>;
   cancelPayment(objectId: string): Promise<PaymentCancellation>;
   /** Reuse an attempt key on an unknown outcome. A verified failure can start a new attempt. */
-  createRefund(request: RefundRequest): Promise<RefundSnapshot>;
+  createRefund(request: RefundRequest, guard?: RefundDispatchGuard): Promise<RefundSnapshot>;
   retrieveRefund(objectId: string): Promise<RefundSnapshot>;
   verifyEvent(rawBody: Buffer, headers: Record<string, string | string[] | undefined>): ProviderEvent;
   listTransactions(range: { from: Date; to: Date }): Promise<ProviderTransaction[]>;
