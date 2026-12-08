@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T22:33:49.644Z",
+  "updatedAt": "2026-12-08T22:44:03.484Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -228,43 +228,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T21:04:54.242Z",
       "evidence": "Trusted founder explicitly instructs finish Stripe backend,web,mobile,finalrehearsal; assign readyteam tasks and keep includedquota. Accepted proofPR109/main51b3. Fourunknownholds+activeexternalClaudeCI-AUDITdocs retained. No previouscoordinator reused; current foreground freshID. Lower7 includesallparticipants; no purchases/livepayments/agentkeys/prod/sweep."
-    },
-    {
-      "id": "maya-f5-integration-e2-20261208-43c7b731",
-      "ownerToken": "maya-f5-integration-e2-20261208-43c7b731",
-      "ticketId": "F5-INTEGRATION",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx3/F5-stripe-integration",
-      "employeeId": "finance",
-      "task": "First whole-backend correction: preserve verified Stripe bank action through fresh nullable-error reads and transient uncertainty",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya_f5_stripe_adapter",
-      "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/provider.ts",
-        "apps/api/src/modules/payments/fake-provider.ts",
-        "apps/api/src/modules/payments/stripe-provider.ts",
-        "apps/api/src/modules/payments/stripe/",
-        "apps/api/src/modules/payments/routes.ts",
-        "apps/api/src/modules/payments/stripe-routes.ts",
-        "apps/api/src/modules/payments/refunds.ts",
-        "apps/api/src/platform/payment-factory.ts",
-        "apps/api/test/payments/stripe-provider.test.ts",
-        "apps/api/test/payments/stripe/",
-        "apps/api/test/platform/payment-factory.test.ts",
-        "apps/api/test/payments/stripe-routes.test.ts",
-        "apps/api/test/payments/refund-retention.test.ts",
-        "docs/delivery/handoffs/F5-ADAPTER.md",
-        "docs/delivery/handoffs/F5-INTEGRATION.md",
-        "apps/api/src/modules/payments/attempts.ts"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-08T22:32:20.148Z",
-      "evidence": "Freshnormalepoch2 after Maya8653typedsourcecleanrelease and independentNabilCHANGES6250683374/cleanrelease254eacb. Canonicalnonrevokedbranch/PR112head14e57/sourcehistory retained; actualmaincb2 includesacceptedOrders111. PairedCX1CX3scope8e4454bd29d28394fd07c3a9e527b04c1279efd6 publishedbeforeadmission: priorallscope+exactattempts.ts onlycurrentverifiedStripeaction preservationthroughunresolvedreads; optionaltypedaction-onlyreadcontext fromauthenticatedDBrow andfreshfullPIidentity/beforeafter/buyer/deadlinechecks. Genericreadsconservative/no secretpersistence/newintent/deadline/cardchange. QualifiedrealPG2defects/design accepted, original3SDKprobespass; boundedfirstwholebackendcorrectionnotblindthirdpatch. Distincttoken aftercleanownerclose, no unknownreleased. Sourcefromlatestmain+exact15predecessorblobs; freshindependentpairQA+fullCIrequired. Knownsol/xhighinherited runtimeconfirmationunavailable; no keys/provider/live/prod/sweep/spend/nested. Existingcanonicalremote14e57reconciledwithpreviousclosedsource. Oldlocalbranch8653archivedpreservingref. Newworktreef5-integration-e2 oncanonicalbranchfromlatestmaincb2, sourceimports15onlyafterGO. One idleknownnativefollowuplaunchnext. Oneactualfollowup_task newepoch2afterpriorcleanrelease binds knownnative /root/maya_f5_stripe_adapter beforeGO; sameexecutionlabelnotoldtokenreuse; knownsol/xhighinheritedconfirmationunavailable."
     }
   ],
   "releases": [
@@ -9424,6 +9387,53 @@
       "releasedAt": "2026-12-08T22:29:56.871Z",
       "releaseReason": "Independent whole backend CHANGES REQUIRED with exact SDK and realPG worker/HTTP proof; explicit clean surrender",
       "releaseEvidence": "PR112head14e57cfb1ccb85d24ac7b11f282f0a1ee42a5440/basecb2d686dfb74a6864f50bf07f832f54040ad524c/treecbdb6cc3 all15sourceblobs+3Orderspreserved. OriginalthreeSDKprobes pass. NewrealPG setup/checkout/accept1create402authnull persistsaction_required/authentication_required butsamePIownbuyerGET409; onlynestederrorfixturechange200,otherbuyer404. Signedprocessingeventretainsaction; transientretrieve+uncertainreconcile changesattempt/orderunknown,hidesverificationafterrecovery. Qualifiedbounddesign: optionaltypedactiononlyreadcontext fromauthenticatedDBattempt; verifyfullfreshPIidentity/customer/PM/scope/amount/key andexactbeforeafter, no secretpersistence/genericinference; attempts.tspreserveonlycurrentverifiedStripeactionthroughunresolvedreads whilediagnostics/retry/cancel/expiry/terminalrulesremain. Independently249focused+checkoutPG16pass; APItypespassedaloneafterconcurrent137; bothhostCIpassedbutnotQAaccept. AllreviewPGstopped/no source/state/remote/key/providerwrites; explicitclean surrender."
+    },
+    {
+      "id": "maya-f5-integration-e2-20261208-43c7b731",
+      "ownerToken": "maya-f5-integration-e2-20261208-43c7b731",
+      "ticketId": "F5-INTEGRATION",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx3/F5-stripe-integration",
+      "employeeId": "finance",
+      "task": "First whole-backend correction: preserve verified Stripe bank action through fresh nullable-error reads and transient uncertainty",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya_f5_stripe_adapter",
+      "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/provider.ts",
+        "apps/api/src/modules/payments/fake-provider.ts",
+        "apps/api/src/modules/payments/stripe-provider.ts",
+        "apps/api/src/modules/payments/stripe/",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/payments/stripe-routes.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/platform/payment-factory.ts",
+        "apps/api/test/payments/stripe-provider.test.ts",
+        "apps/api/test/payments/stripe/",
+        "apps/api/test/platform/payment-factory.test.ts",
+        "apps/api/test/payments/stripe-routes.test.ts",
+        "apps/api/test/payments/refund-retention.test.ts",
+        "docs/delivery/handoffs/F5-ADAPTER.md",
+        "docs/delivery/handoffs/F5-INTEGRATION.md",
+        "apps/api/src/modules/payments/attempts.ts"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-08T22:32:20.148Z",
+      "evidence": "Freshnormalepoch2 after Maya8653typedsourcecleanrelease and independentNabilCHANGES6250683374/cleanrelease254eacb. Canonicalnonrevokedbranch/PR112head14e57/sourcehistory retained; actualmaincb2 includesacceptedOrders111. PairedCX1CX3scope8e4454bd29d28394fd07c3a9e527b04c1279efd6 publishedbeforeadmission: priorallscope+exactattempts.ts onlycurrentverifiedStripeaction preservationthroughunresolvedreads; optionaltypedaction-onlyreadcontext fromauthenticatedDBrow andfreshfullPIidentity/beforeafter/buyer/deadlinechecks. Genericreadsconservative/no secretpersistence/newintent/deadline/cardchange. QualifiedrealPG2defects/design accepted, original3SDKprobespass; boundedfirstwholebackendcorrectionnotblindthirdpatch. Distincttoken aftercleanownerclose, no unknownreleased. Sourcefromlatestmain+exact15predecessorblobs; freshindependentpairQA+fullCIrequired. Knownsol/xhighinherited runtimeconfirmationunavailable; no keys/provider/live/prod/sweep/spend/nested. Existingcanonicalremote14e57reconciledwithpreviousclosedsource. Oldlocalbranch8653archivedpreservingref. Newworktreef5-integration-e2 oncanonicalbranchfromlatestmaincb2, sourceimports15onlyafterGO. One idleknownnativefollowuplaunchnext. Oneactualfollowup_task newepoch2afterpriorcleanrelease binds knownnative /root/maya_f5_stripe_adapter beforeGO; sameexecutionlabelnotoldtokenreuse; knownsol/xhighinheritedconfirmationunavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-08T22:44:03.483Z",
+      "releaseReason": "Epoch2 exact committed action continuity correction and explicit clean surrender",
+      "releaseEvidence": "ActualMaya sourceb947a82a3a28aba00832657abf7fea816fe4eafa/currentbasecb2/tree9d28acd9aaaa9e1ba5aab0e03599fb103b0c6798, 16exactscoped100644blobs (previous15+attempts.ts), cleannewworktreef5-integration-e2 andallprocessesended. Verifiedstate6ad227/maincb2/remotebranch14e57beforecommit. RealPG16.13/PostGIS3.5.4 red22/83, green83, final8suites331/331 includingcheckout146 andscoped132+confirm/recovery; APItypes/diffcheckpass. Earliernewexpirytest hitcorrect60sleaseguard, onlynewfixtureclaims1msbeforedeadline toseparateordertimewindow; final331pass, retainedtestsunchanged. No remote/keys/provider/deviceeffects. HostnewheadfullCI andfreshindependentcurrentpairQArequired.",
+      "submission": {
+        "sessionId": "/root/maya_f5_stripe_adapter",
+        "sourceCommit": "b947a82a3a28aba00832657abf7fea816fe4eafa",
+        "observedAt": "2026-12-08T22:44:03.483Z",
+        "branch": "cx3/F5-stripe-integration"
+      }
     }
   ],
   "ticketOwners": {
@@ -10025,7 +10035,7 @@
       "ownerToken": "maya-f5-integration-e2-20261208-43c7b731",
       "branch": "cx3/F5-stripe-integration",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "F5-CHECKOUT": {
       "epoch": 1,
