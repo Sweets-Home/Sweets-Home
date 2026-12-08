@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T20:54:13.231Z",
+  "updatedAt": "2026-12-08T20:54:18.377Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -210,8 +210,8 @@
       "employeeId": "lead",
       "task": "Record and independently review founder-supplied Task16a Stripe proof at exact tested revision; update F5 dependency status only",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:/workspace/scratch/43c7b731fac9:/root:F5-PROOF-20261208",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/board.md",
@@ -223,7 +223,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T20:53:18.308Z",
-      "evidence": "Trusted founder supplies complete allowlisted proof JSON run cbf29e67 at c60f5723. Current shared d805 has four preserved unknown holds, one distinct active Claude doc-only writer, no unrevoked coordinator and no overlapping paths. Fresh foreground token; no reuse of old surrendered Atlas identity. Evidence-only documentation scope; no keys/provider calls/production/application money effects."
+      "evidence": "Trusted founder supplies complete allowlisted proof JSON run cbf29e67 at c60f5723. Current shared d805 has four preserved unknown holds, one distinct active Claude doc-only writer, no unrevoked coordinator and no overlapping paths. Fresh foreground token; no reuse of old surrendered Atlas identity. Evidence-only documentation scope; no keys/provider calls/production/application money effects. Bound this actual foreground run after winning reservation and branch creation; no external process/session launch claimed."
     }
   ],
   "releases": [
