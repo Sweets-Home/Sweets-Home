@@ -1,5 +1,13 @@
 # Delivery board
 
+## F5 founder proof received · 8 December 2026
+
+The founder supplied the authentic command summary for Task 16a on `c60f5723031b1c1063e5a280f4c38cf8da0aa83c`, run `cbf29e67-6c1d-43c4-90e1-033900f10cf7`. [Exact result and provenance](handoffs/F5-PROOF.md) · [F5 current checkpoint](handoffs/F5.md). The result reports complete, same-key replay, USD 2,120 = 91 fee + 2,029 net, full succeeded refund and verified signed success event. The founder-run proof prerequisite is satisfied by this submitted evidence; agents have not independently rerun Stripe or obtained secrets.
+
+F5 now awaits full test-only adapter/factory implementation and independent current-source review/CI. W7 and M4 continue to depend on accepted F5 integration; Q3/device/bilingual/final acceptance remain separate. Source integration stays **30/34 (88.2% by ticket count)**, and no A01–A12 case is marked passed. Existing finite test-only authorization remains; no unchanged founder approval is requested again. Current main when received is `c60f5723`, with CI audit remediation PR108 and A11 Windows evidence PR106 integrated. PR106 records Windows restore defects, not their repair. Live payments, production activation and automatic sweeping remain OFF.
+
+Earlier frozen checkpoints below retain historical evidence and do not override this proof update.
+
 ## CTO19 current finite-delivery checkpoint
 
 Actual main `fb3460a6b085c60ac83f2092d80fdbc24fe3502a` contains independently accepted corrections PR96 (A07 helper raw-origin/terminal behavior with the later transport limitation below), PR97 (web result navigation) and PR99 (first-review pickup comparison), with exact source/base, PostgreSQL16 CI and accepted-tree verification. The earlier partner integrations PR93–95 are preserved. [CTO19 handoff](handoffs/CTO19.md) records source, tests and limits. No A01–A12 case was passed by these integrations.
@@ -241,7 +249,7 @@ Requested settings are per task: O2 and security/concurrency review use `gpt-6.2
 | F2 Ledger, payables, statement | P01 T10 | L2, O1, O4 | PR #37 first correction integrated2229e373 after exact79de6c5c/base08b2742f, separate Lina6117862876/Kareem6117873269 and both actual PGCI ledger12/API313+7TODO/fullchecks. Nine source blobs/290unrelated base paths/PDFs and accepted merge tree verified; own source/reviews surrendered | Integrated |
 | F3 Payment send and verified events | P01 T11 + R2-11a–e/R3 | O5, F2 | PR47 exact960ac0c6/basefbda independently accepted by Nabil/Kareem; both PGCI345API/27protocol23DB/full+overlap passed. Authenticated Abdulrahman approval recorded7316943333; expected-head merged019f894b. Product acceptance remains separate | Integrated |
 | F4 Failures, retry window, unknown results | P01 T12 + R2-12a–c | F3; named human approval now recorded | PR51 source externally integrated; a3aab751/source0f46e143 has separate Kareem6135918468/actualPG16CI380API+6TODO/full gates. Trusted founder approval of unchanged implementation recorded7333489102 during CTO13; F6/L5 source continuation is now eligible | Integrated |
-| F5 Stripe test proof, then adapter | P01 T16 (16a first) | F1; founders' authentic test proof | PR23 wrapper source integrated historically. CTO13 founder authorizes F5 code and finite test-only plan; actual founder-run charge/refund/authentic signed-event evidence and full adapter remain incomplete. No agent handles a key; real payments stay OFF | In progress |
+| F5 Stripe test proof, then adapter | P01 T16 (16a first) | F1; founders' authentic test proof | Founder complete Task16a result received at c60f5723, run cbf29e67; exact summary/provenance in handoffs/F5-PROOF.md. Existing finite test-only implementation authorization remains. Full adapter/factory integration and independent current-source QA/CI remain incomplete; W7/M4 wait for accepted F5. Real payments OFF | In progress |
 | F6 Maker-cancel refund, reconciliation | P01 T14 + R2-14a-g | F4 | PR58 integrated1c930924 after independent Orders/Platform QA, finite-plan owner authorization7334380868 and bothPG16CI430API+3TODO/22F6PostgreSQL cases+2observation-validation checks; A-cases separate | Integrated |
 | F7 Operations, approvals, remedies | P01 T15/15b + binding amendments | F6 | Source PR62 integrated5e134cab; current APIs consumed by accepted PR72. Historical board assignment is closed | Integrated |
 
