@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T21:39:16.165Z",
+  "updatedAt": "2026-12-08T21:39:25.909Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -238,7 +238,7 @@
       "employeeId": "finance",
       "task": "Coherent Stripe backend integration: import submitted adapter, fix three independent findings and complete API/refund dispatch bridge",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
       "exclusiveWritePaths": [
