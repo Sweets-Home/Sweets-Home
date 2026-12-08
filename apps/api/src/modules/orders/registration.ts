@@ -7,6 +7,7 @@ import { err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
 import { enqueueJob } from '../../platform/jobs';
 import { assertCheckoutOpen, getMarket } from '../markets/markets';
+import type { ProviderName } from '../payments/provider';
 import { findIntent, intentView, loadSession, SESSION_COLUMNS, type IntentView, type Revision, type SessionRow } from './intents';
 import { OFFER_SELECT, termChanges, type OfferRow } from './offers';
 import { hexDigest, uuid } from './validation';
@@ -42,11 +43,11 @@ async function lockIdentity(tx: Tx, key: string) {
   await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`checkout:${key}`]);
 }
 
-async function resolveCard(tx: Tx, customerId: string, explicit?: string): Promise<string> {
+async function resolveCard(tx: Tx, customerId: string, provider: ProviderName, explicit?: string): Promise<string> {
   const { rows } = await tx.query<{ reference: string | null }>(
-    `SELECT COALESCE($2::text, default_payment_method_ref) AS reference FROM payment_customers
-     WHERE person_id = $1 AND provider = 'fake'`,
-    [customerId, explicit ?? null],
+    `SELECT COALESCE($3::text, default_payment_method_ref) AS reference FROM payment_customers
+     WHERE person_id = $1 AND provider = $2`,
+    [customerId, provider, explicit ?? null],
   );
   const reference = rows[0]?.reference;
   if (!reference) throw err.invalid('payment_method_required');
@@ -198,7 +199,7 @@ export async function registerCheckout({ tx, actor, deps }: TxContext, input: Su
   const priorParent = prior?.revisesSessionId ? await loadSession(tx, prior.revisesSessionId) : undefined;
   const parent = !prior && input.revises ? await revisionParent(tx, customerId, input, candidates) : undefined;
   const revisionCard = input.revises ? (parent ?? priorParent)?.paymentMethodRef : undefined;
-  const paymentMethodRef = await resolveCard(tx, customerId, input.paymentMethodRef ?? revisionCard);
+  const paymentMethodRef = await resolveCard(tx, customerId, deps.payments.name, input.paymentMethodRef ?? revisionCard);
   const requestDigest = digest({
     marketId: input.marketId, paymentMethodRef, offers: [...input.offers].sort((a, b) => a.offerId < b.offerId ? -1 : 1),
     repeatOf: input.repeatOf, revises: input.revises,
