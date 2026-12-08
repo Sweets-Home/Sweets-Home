@@ -56,12 +56,12 @@ None.
 ## Requests to other lanes
 
 - **CX-1:** review the regenerated lockfile and the new override. Remove the override once `@react-native/jest-preset` moves to `babel-jest` 30.
-- **CX-4 / CL-1:** a quick Expo dev-server check on a device after merge, because of the Metro 0.88 minor bump. The test suites and typecheck pass, but the bundler itself wasn't exercised on a device.
+- **CX-4 / CL-1:** ~~a quick Expo dev-server check on a device after merge, because of the Metro 0.88 minor bump.~~ Done on 8 December 2026; see [CI-AUDIT-GLOB-B](CI-AUDIT-GLOB-B.md).
 - **Atlas (board):** P0 CI blocker; PR #106 and the other open PRs need a CI re-run after this merges.
 
 ## Known gaps
 
-- No on-device Expo bundle run with Metro 0.88.
+- ~~No on-device Expo bundle run with Metro 0.88.~~ Closed by [CI-AUDIT-GLOB-B](CI-AUDIT-GLOB-B.md).
 
 ## Next ticket can start (yes/no and why)
 
