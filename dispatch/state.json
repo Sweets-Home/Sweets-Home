@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-03T18:37:45.698Z",
+  "updatedAt": "2026-12-08T02:58:04.878Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,6 +177,30 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
+    },
+    {
+      "id": "atlas-dep2-delegation-20261208-43c7b731",
+      "ownerToken": "atlas-dep2-delegation-20261208-43c7b731",
+      "ticketId": "DEP2-DELEGATION",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/DEP2-claude-delegation",
+      "employeeId": "lead",
+      "task": "Record founder-authorized one-ticket Claude root dependency-file delegation for CI audit blocker; no implementation or unrelated dispatch",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/agents/CX-1-lead-platform.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md",
+        "docs/delivery/handoffs/DEP2-DELEGATION.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-08T02:58:04.878Z",
+      "evidence": "Trusted founder directly requests Atlas give Claude access to repair reported glob/Jest npm audit blocker. Current exact state e02a3869 has four unknown holds and no unrevoked coordinator; all holds retained. This foreground /root is a fresh run, not prior token adoption. No Claude session is launched or claimed."
     }
   ],
   "releases": [
