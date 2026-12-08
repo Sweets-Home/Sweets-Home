@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-08T22:45:39.538Z",
+  "updatedAt": "2026-12-08T22:46:17.527Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,8 +237,8 @@
       "employeeId": "security",
       "task": "Independent corrected full Stripe backend review exact PR112 after verified action continuity repair",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_f5_adapter_review",
       "parentReservationId": "atlas-cto20-stripe-20261208-43c7b731",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -246,7 +246,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T22:45:32.923Z",
-      "evidence": "Fresh independenttask after NabilCHANGES6250683374+explicitcleanrelease254eacb, sourceMayaepoch2b947typedsubmitted/released22bbbf. PR112newhead34af3b24a91dde004820343f778d2bb8f3380298/basecb2d686dfb74a6864f50bf07f832f54040ad524c/tree9d28acd9aaaa9e1ba5aab0e03599fb103b0c6798 exact16verifiedsourceblobs, oldhead14e57 retainedadditionalparent/nonforce. Pairedscope8e4454b addsnarrowattempts.tspreservation+typedactiononlycontext. Final331PG+APItypespass, newhostCIrequired. Fourunknown+externalClaude+root+review7. No source/remote/statewrites/provider/keys/nested/live/prod/sweep/spend."
+      "evidence": "Fresh independenttask after NabilCHANGES6250683374+explicitcleanrelease254eacb, sourceMayaepoch2b947typedsubmitted/released22bbbf. PR112newhead34af3b24a91dde004820343f778d2bb8f3380298/basecb2d686dfb74a6864f50bf07f832f54040ad524c/tree9d28acd9aaaa9e1ba5aab0e03599fb103b0c6798 exact16verifiedsourceblobs, oldhead14e57 retainedadditionalparent/nonforce. Pairedscope8e4454b addsnarrowattempts.tspreservation+typedactiononlycontext. Final331PG+APItypespass, newhostCIrequired. Fourunknown+externalClaude+root+review7. No source/remote/statewrites/provider/keys/nested/live/prod/sweep/spend. Oneactualfollowup_taskafterpreviouscleanreviewclose binds sameknownnative /root/nabil_f5_adapter_review to freshcorrectedreviewtoken, notoldownerreuse. Sol/xhighinheritedfromactualprioroverride, runtimeconfirmationunavailable; boundbeforeGO."
     }
   ],
   "releases": [
