@@ -1,5 +1,13 @@
 # Merge queue
 
+## M4 current queue · 9 December 2026
+
+W7 PR115 and corrected M4 PR116 are merged. M4 accepted head `2ef5f80659727a4c40f4cde5117c19dbe3aa5d03` / base `ec44b38e88ee1c8d56ce51e45e133013a78d1e9d` received independent whole-PR ACCEPT6256497627, both required hosted CI successes48259313287/48259305082 and SHA-guarded merge `73c3ee76e323ff2fbc5cb804c151ad71e6171c76`. Actual main tree matches accepted `34bee716058986000af707d62d8da8631269f165`. Merged-main CI48261182749 was in progress at this documentation snapshot; final status is recorded in the PR conversation/shared closeout.
+
+No M4 source implementation or source review remains queued. This three-document closeout needs its own independent current-head/base review and required checks. Q3 retains the unpassed browser, native/device/provider, accessibility, bilingual and formal acceptance gates in [M4-HANDOVER](handoffs/M4-HANDOVER.md). The nine fake operational scenarios passed; they do not replace those gates. Existing founder Task16a proof remains complete. Preserve old source/history and all five older uncertain holds; the owner's finite two-reservation reassignment is not execution-termination evidence. Current master must positively surrender before exit, with no further engineering under that token. Future runs use normal fresh admission.
+
+Earlier queue sections below are historical and do not reopen integrated W7/M4 source.
+
 ## CTO21 current queue
 
 F5 backend112 and REC3 proposal113 are merged; REC3 operational fence1079f3b4 is independently accepted and both scoped recovery roles surrendered before new Atlas admission. No current implementation PR is open at this checkpoint. Rami W7, separate exact-pair review/CI, then Noor M4 and its independent review, then Q3 integrated rehearsal. Five uncertain holds plus Atlas plus one source/reviewer enforce actual7; root-lock writes are serial. Matching lane scopes precede source launch. This coordination branch and any later implementation need independent exact-head/current-main QA/current CI before authorized integration. Shared state determines actual sessions.
