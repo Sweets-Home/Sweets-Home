@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T11:50:30.684098+00:00",
+  "updatedAt": "2026-12-09T11:56:27.406165+00:00",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -241,6 +241,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T09:21:44.907Z",
       "evidence": "Founder requested the M4/W7 device rehearsal setup on 2026-12-09; agents never handle keys"
+    },
+    {
+      "id": "mobile-real-integrate-b375-20261209",
+      "ownerToken": "mobile-real-integrate-b375-20261209",
+      "ticketId": "MOBILE-REAL-INTEGRATE",
+      "employeeId": "lead",
+      "task": "Founder explicitly approved PR118 merge; exact-head integration and Windows private test-payment instructions",
+      "role": "coordinator",
+      "status": "reserved",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/mobile-real-integrate",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/MOBILE-REAL-INTEGRATE.md",
+        "docs/delivery/board.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T11:56:27.406165+00:00",
+      "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     }
   ],
   "releases": [
