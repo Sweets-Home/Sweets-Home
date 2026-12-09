@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiError, Session, type ApiClient, type Health, type Market, type Me, type OwnedMaker } from '@sah/contracts';
+import { ApiError, Session, type ApiClient, type Health, type Market, type Me, type OwnedMaker, type PaymentSetup } from '@sah/contracts';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRead } from './read';
 import { createSandboxTransport, fixtureBackend, sandboxStorage, type SandboxBackend } from './sandbox-backend';
@@ -13,7 +13,8 @@ type ApiValue = {
   backendError: unknown; mode: SandboxBackend['kind']; marketId: string; ownedMaker: OwnedMaker | null;
   storage: ReturnType<typeof sandboxStorage>;
   restoring: boolean; signIn: (id: string) => Promise<SignInResult>; signOut: () => void; refreshMarket: () => Promise<void>;
-  setupFakeCard: () => Promise<string>;
+  isSessionCurrent: () => boolean;
+  setupFakeCard: (setup: PaymentSetup) => Promise<string>;
 };
 const Context = createContext<ApiValue | null>(null);
 
@@ -148,11 +149,14 @@ function ScopedApiProvider({ children, backend, initialStorage }: {
     }
   }
 
-  const setupFakeCard = useCallback(() => transport.setupFakeCard(client), [client, transport]);
+  const isSessionCurrent = useCallback(
+    () => mounted.current && account !== null && active.current === account, [account],
+  );
+  const setupFakeCard = useCallback((setup: PaymentSetup) => transport.setupFakeCard(client, setup), [client, transport]);
   return <Context.Provider value={{
     client, discoverPublic: guest.discovery, person: account?.person ?? null, ownedMaker: account?.ownedMaker ?? null, market, build,
     backendError: mode === 'fixture' ? null : healthError ?? (market ? null : marketError),
-    mode, marketId, storage, restoring, signIn, signOut, refreshMarket, setupFakeCard,
+    mode, marketId, storage, restoring, signIn, signOut, refreshMarket, isSessionCurrent, setupFakeCard,
   }}>{children}</Context.Provider>;
 }
 

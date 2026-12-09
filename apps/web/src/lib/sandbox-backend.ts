@@ -1,4 +1,4 @@
-import { ApiError, createApiClient, type ApiClient, type Health } from '@sah/contracts';
+import { ApiError, createApiClient, type ApiClient, type Health, type PaymentSetup } from '@sah/contracts';
 import { z } from 'zod';
 import { sandboxMarketId } from './sandbox-config';
 
@@ -157,9 +157,9 @@ export function createSandboxTransport(backend: SandboxBackend, { fetchImpl, pag
     };
   }
 
-  async function setupFakeCard(api: ApiClient) {
+  async function setupFakeCard(api: ApiClient, existingSetup?: PaymentSetup) {
     if (!real) throw new ApiError(0, 'sandbox_payment_unavailable');
-    const setup = await api.setupPayment();
+    const setup = existingSetup ?? await api.setupPayment();
     if (setup.provider !== 'fake') throw new ApiError(0, 'sandbox_payment_unavailable');
     const { paymentMethodRef } = await api.completePayment(setup.setupId);
     if (!paymentMethodRef.trim()) throw new ApiError(0, 'sandbox_payment_unavailable');

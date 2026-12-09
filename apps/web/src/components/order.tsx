@@ -3,12 +3,13 @@
 import { ApiError, chargeAmounts, chargeStatus, formatRemaining, presentOrder, remainingMs, type ApiClient, type NextAction, type Order } from '@sah/contracts';
 import { formatInstant, isolate, normalizeDigits } from '@sah/i18n';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApi } from '../lib/api';
 import { useLocale } from '../lib/locale';
 import { useRead } from '../lib/read';
 import { sandboxCards } from '../lib/sandbox-config';
 import { Allergens, AuthGate, ErrorBanner, isMaker } from './common';
+import { BankVerification, cardConfigurationError, TestCardSetup } from './test-payments';
 
 const cardNames = ['checkout.pay_test_card', 'checkout.pay_test_declined', 'bank'] as const;
 
@@ -58,14 +59,15 @@ export function OrderCharge({ order }: { order: Order }) {
   </div>;
 }
 
-export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Date.now(), zone = 'America/New_York', real = false }: {
+export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Date.now(), zone = 'America/New_York', real = false, buyerPayments = false }: {
   order: Order; viewer: 'customer' | 'maker'; onAction: (action: NextAction) => void;
-  busy?: boolean; code?: string | null; fetchedAt?: number; zone?: string; real?: boolean;
+  busy?: boolean; code?: string | null; fetchedAt?: number; zone?: string; real?: boolean; buyerPayments?: boolean;
 }) {
   const { t, ui, money } = useLocale();
   const presented = presentOrder(order, viewer);
   const details = t(presented.detailKey);
-  const actions = real ? presented.actions.filter((action) => realOrderActions.has(action)) : presented.actions;
+  const actions = real ? presented.actions.filter((action) =>
+    realOrderActions.has(action) || (buyerPayments && viewer === 'customer' && buyerPaymentActions.has(action))) : presented.actions;
   return <article className="panel order-panel">
     <p className="eyebrow">{order.maker.publicName} · {order.maker.locality}</p>
     <div role="status" aria-live="polite" aria-atomic="true">
@@ -93,10 +95,11 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
   </article>;
 }
 
-// Fulfillment uses the integrated server's current nextActions; fake bank simulation remains fixture-only.
+// The order view exposes only the supported actions returned for the current actor.
 const realOrderActions = new Set<NextAction>([
   'cancel', 'accept', 'decline', 'show_handoff_code', 'enter_handoff_code', 'confirm_handoff', 'maker_cancel',
 ]);
+const buyerPaymentActions = new Set<NextAction>(['retry_payment', 'complete_payment_action']);
 
 async function readScopedOrder(client: ApiClient, id: string, marketId: string, ownedMakerId?: string) {
   const order = await client.order(id);
@@ -121,13 +124,13 @@ async function readScopedOrder(client: ApiClient, id: string, marketId: string, 
 
 export function OrderPage({ id }: { id: string }) {
   const api = useApi();
-  const { person, restoring } = api;
+  const { person, restoring, marketId, storage } = api;
   const maker = isMaker(api);
-  return <AuthGate maker={!restoring && maker}>{person && <ActiveOrder key={`${person.personId}:${id}`} id={id} maker={maker} />}</AuthGate>;
+  return <AuthGate maker={!restoring && maker}>{person && <ActiveOrder key={JSON.stringify([storage?.scope, marketId, person.personId, id])} id={id} maker={maker} />}</AuthGate>;
 }
 
 function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
-  const { client, market, marketId, mode, ownedMaker } = useApi();
+  const { client, market, marketId, mode, ownedMaker, isSessionCurrent } = useApi();
   const { t, ui, href, money } = useLocale();
   const real = mode === 'real';
   const ownedMakerId = ownedMaker?.id;
@@ -140,6 +143,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
   const status = order?.status;
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const running = useRef(false);
   const [code, setCode] = useState<string | null>(null);
   const [entry, setEntry] = useState('');
   const [card, setCard] = useState<string | undefined>(() => real ? undefined : sandboxCards[0]);
@@ -155,16 +159,18 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
   }, [status, read.reload]);
 
   async function execute(run: (current: Order) => Promise<void>) {
-    if (!order || busy) return;
+    if (!order || running.current) return;
     const current = order;
+    running.current = true;
     setBusy(true); setError(null); setNotice('');
     try { await run(current); }
     catch (problem) { setError(problem); }
-    finally { await read.reload(); setBusy(false); }
+    finally { await read.reload(); running.current = false; setBusy(false); }
   }
 
   function action(next: NextAction) {
-    if (real && !realOrderActions.has(next)) return;
+    if (real && !realOrderActions.has(next) && (maker || !buyerPaymentActions.has(next))) return;
+    if (real && next === 'retry_payment') setCard(undefined);
     setChoice(null);
     setError(null);
     if (next === 'retry_payment' || next === 'enter_handoff_code' || next === 'maker_cancel' || next === 'decline' || next === 'complete_payment_action') {
@@ -183,7 +189,18 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
 
   function confirm() {
     void execute(async (current) => {
-      if (choice === 'retry_payment' && !real) await client.retryPayment(id, card);
+      if (choice === 'retry_payment') {
+        if (real) {
+          if (!isSessionCurrent() || !card || !current.nextActions.includes('retry_payment')) return;
+          const configError = cardConfigurationError(card);
+          if (configError) throw configError;
+          const deadline = current.deadlines.retryDeadlineAt;
+          if (!deadline || remainingMs(deadline, current.serverNow, read.value!.fetchedAt, Date.now()) <= 0) {
+            throw new ApiError(410, 'retry_window_expired');
+          }
+        }
+        await client.retryPayment(id, card);
+      }
       if (choice === 'enter_handoff_code') {
         const clean = normalizeDigits(entry).trim();
         if (!/^\d{6}$/.test(clean)) throw new ApiError(422, 'invalid_code');
@@ -212,10 +229,13 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
     {notice && <p className="notice" role="status">{notice}</p>}
     {!order && read.pending && <p role="status">{ui('loading')}</p>}
     {order && <OrderPanel order={order} viewer={maker ? 'maker' : 'customer'} onAction={action} busy={busy}
-      real={real} code={status === 'confirmed' ? code : null} fetchedAt={read.value?.fetchedAt} zone={market?.timezone} />}
+      real={real} buyerPayments={!maker} code={status === 'confirmed' ? code : null} fetchedAt={read.value?.fetchedAt} zone={market?.timezone} />}
     {choice && order?.nextActions.includes(choice) && <section className="panel form-panel" aria-label={t(`action.${choice}`)}>
       <h2>{choice === 'maker_cancel' ? t('maker_cancel.title') : t(`action.${choice}`)}</h2>
-      {choice === 'retry_payment' && <TestCardPicker value={card ?? sandboxCards[0]} onChange={setCard} />}
+      {choice === 'retry_payment' && (real ? <>
+        {card && <p>{ui('card')}: {cardLabel(card, t, ui, true)}</p>}
+        <TestCardSetup disabled={busy} onStart={() => setCard(undefined)} onResult={setCard} />
+      </> : <TestCardPicker value={card ?? sandboxCards[0]} onChange={setCard} />)}
       {choice === 'enter_handoff_code' && <label className="field">{t('handoff.enter_code')}
         <input autoComplete="one-time-code" inputMode="numeric" dir="ltr" value={entry} onChange={(event) => setEntry(event.target.value)} />
       </label>}
@@ -230,10 +250,15 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
         </fieldset>
       </>}
       <div className="actions">
-        {choice === 'complete_payment_action' ? <>
+        {choice === 'complete_payment_action' ? real ? <BankVerification orderId={id}
+          key={JSON.stringify([order.payment.attempts.at(-1)?.attemptNo, order.deadlines.retryDeadlineAt])}
+          intentRef={order.payment.attempts.findLast((attempt) => attempt.status === 'action_required')?.providerRef}
+          until={order.deadlines.retryDeadlineAt} serverNow={order.serverNow} fetchedAt={read.value!.fetchedAt}
+          onDone={async () => { setChoice(null); await read.reload(); }} /> : <>
           <button disabled={busy} onClick={() => verify('succeeded')}>{t('payment.approve_test_verification')}</button>
           <button disabled={busy} className="secondary" onClick={() => verify('failed')}>{t('payment.reject_test_verification')}</button>
-        </> : <button disabled={busy || ((choice === 'maker_cancel' || choice === 'decline') && !reason.trim())} onClick={confirm}>
+        </> : <button disabled={busy || (real && choice === 'retry_payment' && !card)
+          || ((choice === 'maker_cancel' || choice === 'decline') && !reason.trim())} onClick={confirm}>
           {choice === 'maker_cancel' ? t('maker_cancel.confirm') : choice === 'decline' ? ui('declineConfirm')
             : choice === 'enter_handoff_code' ? t('handoff.submit') : t('action.retry_payment')}</button>}
         <button className="secondary" disabled={busy} onClick={() => setChoice(null)}>{ui('close')}</button>
