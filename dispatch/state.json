@@ -249,10 +249,10 @@
       "employeeId": "mobile",
       "task": "Founder-requested real mobile completion: reviewed corrections plus R12 dispatch/R14 test cancellation and authoritative handoff guard",
       "role": "implementer",
-      "status": "launching",
+      "status": "running",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "cl1/MOBILE-REAL-customer-app",
-      "sessionId": null,
+      "sessionId": "foreground:b375ba2eef8c:/root:mobile-real-source3",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/mobile/src/",
