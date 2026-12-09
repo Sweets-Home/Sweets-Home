@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T02:33:59.213Z",
+  "updatedAt": "2026-12-09T02:37:35.992Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -246,6 +246,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T02:33:46.128Z",
       "evidence": "Fresh distinct normal coordinator admission after independent REC3 phaseA/B and both operational roles cleanly surrendered at9d0622d592fbab68c65b4d43af9dbadbf5132fec. Old CTO20 now counted/revoked unknown; four older unknowns retained. Current actual root adopts no prior token. Trusted founder finite test-only authorization8Dec and try now; no future manual diff inspection/provider/device proof inferred. Lower7, only one worker/reviewer at a time with five held+root."
+    },
+    {
+      "id": "rami-w7-stripe-ea4a4385-20261209",
+      "ownerToken": "rami-w7-stripe-ea4a4385-20261209",
+      "ticketId": "W7",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W7-stripe-test-mode",
+      "employeeId": "web",
+      "task": "P1 W7 complete web Stripe setup/new-card collection/same-intent bank verification with retained fake flows and meaningful tests",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "packages/i18n/src/en.ts",
+        "packages/i18n/src/ar.ts",
+        "packages/i18n/test/",
+        "package-lock.json",
+        "docs/delivery/handoffs/W7.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T02:37:35.992Z",
+      "evidence": "Founder finite test-only authorization8Dec, REC3 complete1079f3b4/both operationalrolesclosed9d0622d5, distinctAtlasroot. Exact paired scope35ee88976bdce7c0f29cb264dec4900f75a29375 in CX1/CX4/CL1 committed before admission; only boundedStripewebSDK lock exception. AcceptedF5backend112/currentmain619f15dc/current CI green. Existingcontract supports accepted setup/complete/action. One worker source at actual7; M4/QA serial after positive sourceclose. P1launchrequirement/paymentidentity/stalecallback/concurrencyrisks justify sol/xhigh. Includedonly/synthetic/mockSDK/noactualproviderkeys/calls/live/prod/sweep/purchases."
     }
   ],
   "releases": [
@@ -10269,6 +10296,14 @@
       "branch": "cx2/F5-stripe-checkout",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "W7": {
+      "epoch": 1,
+      "reservationId": "rami-w7-stripe-ea4a4385-20261209",
+      "ownerToken": "rami-w7-stripe-ea4a4385-20261209",
+      "branch": "cx4/W7-stripe-test-mode",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
