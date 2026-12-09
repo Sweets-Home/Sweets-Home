@@ -241,42 +241,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T09:21:44.907Z",
       "evidence": "Founder requested the M4/W7 device rehearsal setup on 2026-12-09; agents never handle keys"
-    },
-    {
-      "id": "mobile-real-source2-b375-20261209",
-      "ownerToken": "mobile-real-source2-b375-20261209",
-      "ticketId": "MOBILE-REAL",
-      "employeeId": "mobile",
-      "task": "Founder-requested real mobile completion: reviewed corrections plus R12 dispatch/R14 test cancellation and authoritative handoff guard",
-      "role": "implementer",
-      "status": "reserved",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/MOBILE-REAL-customer-app",
-      "sessionId": null,
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/mobile/src/",
-        "apps/mobile/app/",
-        "apps/mobile/__tests__/",
-        "apps/mobile/README.md",
-        "apps/api/src/modules/identity/",
-        "apps/api/src/modules/orders/",
-        "apps/api/src/modules/fulfillment/",
-        "apps/api/src/http/auth.ts",
-        "apps/api/src/routes.ts",
-        "apps/api/src/db/migrations/014_customer_accounts_fulfillment.sql",
-        "apps/api/test/mobile-real.test.ts",
-        "packages/contracts/src/",
-        "packages/contracts/test/",
-        "docs/delivery/handoffs/MOBILE-REAL.md",
-        "apps/api/src/modules/handoff/handoff.ts"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T11:24:16.873Z",
-      "evidence": "Normal same-branch continuation after positive own submitted checkpoint, new token/epoch2. Current founder explicitly requests finish real mobile delivery/pickup/test payments; R12.03/R14.01 already agreed in requirements. New narrow handoff file scope is required to prevent direct completion before authoritative departure; no ledger/shared root ownership changes. Prior source token closed, all five unknown holds/external Q3 unchanged; reviewer2 positively surrendered. Retained local WIP is known own source only. Existing test-only/no keys/provider/live/purchases restrictions and independent finance/security/current-CI/human gates apply."
     }
   ],
   "releases": [
@@ -10221,6 +10185,46 @@
         "observedAt": "2026-12-09T11:24:16.873Z",
         "branch": "cl1/MOBILE-REAL-customer-app"
       }
+    },
+    {
+      "id": "mobile-real-source2-b375-20261209",
+      "ownerToken": "mobile-real-source2-b375-20261209",
+      "ticketId": "MOBILE-REAL",
+      "employeeId": "mobile",
+      "task": "Founder-requested real mobile completion: reviewed corrections plus R12 dispatch/R14 test cancellation and authoritative handoff guard",
+      "role": "implementer",
+      "status": "released",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/MOBILE-REAL-customer-app",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/src/",
+        "apps/mobile/app/",
+        "apps/mobile/__tests__/",
+        "apps/mobile/README.md",
+        "apps/api/src/modules/identity/",
+        "apps/api/src/modules/orders/",
+        "apps/api/src/modules/fulfillment/",
+        "apps/api/src/http/auth.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/db/migrations/014_customer_accounts_fulfillment.sql",
+        "apps/api/test/mobile-real.test.ts",
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "docs/delivery/handoffs/MOBILE-REAL.md",
+        "apps/api/src/modules/handoff/handoff.ts"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T11:24:16.873Z",
+      "evidence": "Normal same-branch continuation after positive own submitted checkpoint, new token/epoch2. Current founder explicitly requests finish real mobile delivery/pickup/test payments; R12.03/R14.01 already agreed in requirements. New narrow handoff file scope is required to prevent direct completion before authoritative departure; no ledger/shared root ownership changes. Prior source token closed, all five unknown holds/external Q3 unchanged; reviewer2 positively surrendered. Retained local WIP is known own source only. Existing test-only/no keys/provider/live/purchases restrictions and independent finance/security/current-CI/human gates apply.",
+      "releaseKind": "no-start",
+      "releasedAt": "2026-12-09T11:25:58.614394+00:00",
+      "releaseReason": "Preflight rejected combined same-branch close/reserve transition; no source2 launch occurred",
+      "releaseEvidence": "Exact current source2 reservation remains reserved with null session; interrupted call performed preflight only. Historical invalid transition is retained, not rewritten or accepted. Close this no-start reservation first; only a later distinct winning admission may continue source work."
     }
   ],
   "ticketOwners": {
@@ -10862,7 +10866,7 @@
       "ownerToken": "mobile-real-source2-b375-20261209",
       "branch": "cl1/MOBILE-REAL-customer-app",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
