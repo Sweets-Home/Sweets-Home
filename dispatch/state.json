@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T07:53:05.260Z",
+  "updatedAt": "2026-12-09T07:53:54.386Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -217,6 +217,34 @@
         "revokedAt": "2026-12-09T02:28:24.600Z",
         "ticketEpoch": null
       }
+    },
+    {
+      "id": "atlas-m4-master-b375ba2eef8c-20261209",
+      "ownerToken": "atlas-m4-master-b375ba2eef8c-20261209",
+      "ticketId": "M4-MASTER",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/M4-owner-handover-master",
+      "employeeId": "lead",
+      "task": "Founder-directed M4 handover, independent QA, checked integration and available rehearsal",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "AGENTS.md",
+        "tools/dispatch-checks/",
+        "docs/delivery/handoffs/M4-HANDOVER.md",
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/agents/CX-1-lead-platform.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T07:53:54.386Z",
+      "evidence": "Explicit current founder instruction appoints this session master and directs final Noor39a97d5 submission, publication/independentQA/fixes/greenmerge/rehearsal/own surrender. One-time owner-reassigned closeoutabcf9875 preserves original records and five historic holds. Direct founder exception in scoped local AGENTS, pending independent review. No old token adopted/no termination claims/no purchases/keys/provider/production/sweep."
     }
   ],
   "releases": [
