@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T02:28:24.600Z",
+  "updatedAt": "2026-12-09T02:33:33.372Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -239,26 +239,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T02:26:20.434Z",
       "evidence": "Exact REC3 proposal113 merged619f15dc, independent6252428190 and trusted originating founder approval merge passed go ahead and assign the tasks attested7537796900, now try now. Partner own clean surrender at59400508/d2f958cd positively recorded, so five retained plus integrator plus independent reviewer fits actual7. Preserve incumbent and all historical reservations; no normal dispatch until independently accepted fence, own closeout and distinct successor admission. Included/test-only."
-    },
-    {
-      "id": "rec3-ops-review-ea4a4385-20261209",
-      "ownerToken": "rec3-ops-review-ea4a4385-20261209",
-      "ticketId": "QA-REC3-EXECUTION",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/REC3-independent-ops-review",
-      "employeeId": "security",
-      "task": "Independent REC3 effects/candidate/winning-postread review only; no source/recovery authoring or normal dispatch",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/rec3_operational_review",
-      "parentReservationId": "rec3-integrator-ea4a4385-20261209",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T02:27:20.828Z",
-      "evidence": "Founder-approved exact REC3 merged proposal requires independent candidate and winning-postread acceptance. Partner positive surrender permits5held+integrator+reviewer=7. Reviewer distinct from proposal/fence authors, no additional nested agents. P0 authority/concurrency prerequisite, xhigh. Runtime model/effort confirmation remains unavailable. Actual once-only collaboration.spawn_agent returned /root/rec3_operational_review with gpt-6.2-sol/xhigh explicitly selected; runtime-confirmed identity/effort unavailable."
     }
   ],
   "releases": [
@@ -9622,6 +9602,30 @@
       "releasedAt": "2026-12-09T02:22:52.027Z",
       "releaseReason": "Clean surrender at founder request; work checkpointed on branch, no PR opened",
       "releaseEvidence": "Branch cl1/CI-AUDIT-GLOB-B-device-check pushed at d2f958cd54ea126cacbe6de10de11ec89191e8e9 (handoffs CI-AUDIT-GLOB-B.md and CI-AUDIT-GLOB.md only). No PR, no merge. Owner performs no further engineering on this ticket without re-admission; publication needs a new admitted owner."
+    },
+    {
+      "id": "rec3-ops-review-ea4a4385-20261209",
+      "ownerToken": "rec3-ops-review-ea4a4385-20261209",
+      "ticketId": "QA-REC3-EXECUTION",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/REC3-independent-ops-review",
+      "employeeId": "security",
+      "task": "Independent REC3 effects/candidate/winning-postread review only; no source/recovery authoring or normal dispatch",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/rec3_operational_review",
+      "parentReservationId": "rec3-integrator-ea4a4385-20261209",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T02:27:20.828Z",
+      "evidence": "Founder-approved exact REC3 merged proposal requires independent candidate and winning-postread acceptance. Partner positive surrender permits5held+integrator+reviewer=7. Reviewer distinct from proposal/fence authors, no additional nested agents. P0 authority/concurrency prerequisite, xhigh. Runtime model/effort confirmation remains unavailable. Actual once-only collaboration.spawn_agent returned /root/rec3_operational_review with gpt-6.2-sol/xhigh explicitly selected; runtime-confirmed identity/effort unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-09T02:33:33.372Z",
+      "releaseReason": "Actual independent /root/rec3_operational_review FINAL explicitly cleanly surrendered all engineering after phaseA and exact winning phaseB ACCEPT.",
+      "releaseEvidence": "Native Nabil FINAL verifies fence1079f3b4 soleparent8f2d0f4a/treea6077f67/blob4a72a1d9/SHA2563de0303f0c62604cac18a331c8658fdcdd8ee0a7b5517abca0a0b5bb76d50483; integrated validator rejects old authority, all histories/five holds/partnerd2f958cd unchanged. No reviewer GitHub mutations; no more reviewer work without new admission."
     }
   ],
   "ticketOwners": {
