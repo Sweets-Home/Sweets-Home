@@ -16,11 +16,12 @@ export function useMoneyText() {
 }
 
 function Terms({ offer, makerName }: { offer: Offer; makerName: string }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   return (
     <View style={styles.offer}>
       <LocalizedText accessibilityRole="header" style={styles.maker}>{makerName}</LocalizedText>
-      <LocalizedText style={screenStyles.body}>{t('listing.pickup_only')} · {offer.pickup.locality}</LocalizedText>
+      <LocalizedText style={screenStyles.body}>{offer.fulfillment ? (offer.fulfillment.address.line1 + ', ' + offer.fulfillment.address.city + ', ' + offer.fulfillment.address.region + ' ' + offer.fulfillment.address.postalCode) : t('listing.pickup_only') + ' · ' + offer.pickup.locality}</LocalizedText>
+      {offer.fulfillment && <><LocalizedText>{offer.fulfillment.address.line2 ?? ''} · {offer.fulfillment.etaMinutes} {locale === 'ar' ? 'دقيقة تقريبًا بعد المغادرة' : 'minutes estimated after dispatch'}</LocalizedText><View style={styles.row}><LocalizedText>{locale === 'ar' ? 'التوصيل' : 'Delivery'}</LocalizedText><Money minor={offer.deliveryMinor} currency={offer.currency} /></View></>}
       {offer.lines.map((line) => (
         <View key={line.listingId}>
           <View style={styles.row}>
@@ -104,7 +105,7 @@ export function CheckoutReview({ prompt, makerNames, busy, onPlace, onReview, on
               </LocalizedText>
             )}
             {changes.length > 0 && <LocalizedText style={styles.changeText}>{t('basket.review_changes', { maker: name(makerId) })}</LocalizedText>}
-            {describeChanges(t, changes, (minor) => money(minor, currency)).map((sentence) => (
+            {describeChanges(t, changes, (minor) => money(minor, currency), locale).map((sentence) => (
               <LocalizedText key={sentence} style={styles.changeText}>{sentence}</LocalizedText>
             ))}
           </View>

@@ -1,3 +1,4 @@
+import { deliveryText } from '../delivery-copy';
 import { ApiError } from '@sah/contracts';
 import { normalizeDigits } from '@sah/i18n';
 import { useState } from 'react';
@@ -12,9 +13,10 @@ import { ErrorBanner } from './ErrorBanner';
  * Once no attempts are left (or the server reports the lock) the screen says so and Complete pickup stays
  * disabled until a new code is typed, so a locked order is not submitted again by accident.
  */
-export function CodeEntry({ orderId, onDone }: { orderId: string; onDone: () => void }) {
+export function CodeEntry({ orderId, onDone, delivery = false }: { delivery?: boolean; orderId: string; onDone: () => void }) {
   const { client } = useApi();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const label = (key: string) => deliveryText(delivery, key, locale, t(key));
   const [code, setCode] = useState('');
   const [error, setError] = useState<unknown>(null);
   const [left, setLeft] = useState<number | null>(null);
@@ -44,12 +46,12 @@ export function CodeEntry({ orderId, onDone }: { orderId: string; onDone: () => 
 
   return (
     <View style={styles.box}>
-      <LocalizedText style={styles.label}>{t('handoff.enter_code')}</LocalizedText>
+      <LocalizedText style={styles.label}>{label('handoff.enter_code')}</LocalizedText>
       <TextInput
-        accessibilityLabel={t('handoff.enter_code')} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code"
+        accessibilityLabel={label('handoff.enter_code')} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code"
         value={code} onChangeText={edit} style={styles.input}
       />
-      <Action label={t('handoff.submit')} busy={busy || code.length === 0 || locked} onPress={() => void submit()} primary />
+      <Action label={label('handoff.submit')} busy={busy || code.length === 0 || locked} onPress={() => void submit()} primary />
       {locked ? <ErrorBanner code="code_locked" /> : <ErrorBanner error={error} />}
       {left !== null && !locked && <LocalizedText accessibilityLiveRegion="polite" style={styles.label}>{t('handoff.attempts_left', { count: left })}</LocalizedText>}
     </View>

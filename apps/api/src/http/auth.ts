@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { isSandboxEnvironment } from '../config';
 import type { Deps } from '../platform/deps';
 import { err } from '../platform/errors';
+import { accountPerson } from '../modules/identity/accounts';
 
 declare module 'fastify' {
   interface FastifyRequest { personId: string | null }
@@ -41,7 +42,9 @@ export function registerAuth(app: FastifyInstance, deps: Deps): void {
     const token = /^Bearer ([^\s,]+)$/i.exec(header)?.[1];
     if (!token || !isSandboxEnvironment(deps.config.APP_ENV)) throw err.unauthenticated();
     try {
-      req.personId = await verifyDevToken(deps.config.DEV_TOKEN_SECRET, token, deps.clock.now());
+      req.personId = token.startsWith('sah_session_')
+        ? await accountPerson(deps.pool, token, deps.clock.now())
+        : await verifyDevToken(deps.config.DEV_TOKEN_SECRET, token, deps.clock.now());
     } catch {
       throw err.unauthenticated();
     }

@@ -123,7 +123,7 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
   try {
     const made = await createSellerOrder(tx, {
       sessionId: child.sessionId, market, customerId: child.customerId, makerId: offer.makerId,
-      offer: { id: offer.id, digest: offer.digest }, lines: current.lines, priced: current.priced, now,
+      fulfillment: current.terms.fulfillment, offer: { id: offer.id, digest: offer.digest }, lines: current.lines, priced: current.priced, now,
     });
     await tx.query('UPDATE checkout_offers SET consumed_session_id = $2 WHERE id = $1', [offer.id, child.sessionId]);
     await tx.query(

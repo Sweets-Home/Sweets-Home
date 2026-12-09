@@ -22,7 +22,7 @@ export const newIdempotencyKey = randomId;
 
 export interface PreviewRequest {
   marketId: string;
-  sellers: { makerId: string; lines: { listingVersionId: string; quantity: number }[] }[];
+  sellers: { makerId: string; fulfillment?: S.FulfillmentInput; lines: { listingVersionId: string; quantity: number }[] }[];
 }
 
 /** An accepted basket and offer references only. Card data stays with the payment provider. */
@@ -93,6 +93,11 @@ export function createApiClient(opts: ClientOptions) {
     health: () => request('GET', '/health', S.Health),
     personas: () => request('GET', '/v1/dev/personas', S.Personas),
     signIn: (personId: string) => request('POST', '/v1/dev/sessions', S.Session, { personId }),
+    accountLogin: (body: { email: string; password: string }) => request('POST', '/v1/auth/login', S.AccountSession, body),
+    accountSignup: (body: { email: string; password: string; displayName: string; preferredLanguage?: 'en' | 'ar' }) => request('POST', '/v1/auth/signup', S.AccountSession, body),
+    accountLogout: () => request('POST', '/v1/auth/logout', z.object({ signedOut: z.literal(true) }), {}),
+    fulfillmentOptions: (makerId: string) => request('GET', `/v1/makers/${q(makerId)}/fulfillment`, S.FulfillmentOptions),
+    updateFulfillment: (body: { enabled: boolean; listingIds: string[]; postalCodes: string[]; feeMinor: number; etaMinutes: number }) => request('PUT', '/v1/maker/fulfillment', z.object({ makerId: z.string(), enabled: z.boolean(), listingIds: z.array(z.string()), postalCodes: z.array(z.string()), feeMinor: z.number(), etaMinutes: z.number(), revision: z.number() }), body),
     me: () => request('GET', '/v1/me', S.Me),
     ownedMaker: () => request('GET', '/v1/makers/me', S.OwnedMaker),
     market: (id: string) => request('GET', `/v1/markets/${q(id)}`, S.Market),
@@ -122,6 +127,7 @@ export function createApiClient(opts: ClientOptions) {
     makerQueue: () => request('GET', '/v1/maker/orders', z.object({ orders: z.array(S.Order) })),
     makerCancel: (id: string, expectedVersion: number, reason: string, disposition: 'return_to_stock' | 'waste') =>
       request('POST', `/v1/orders/${q(id)}/maker-cancel`, S.Order, { expectedVersion, reason, disposition }),
+    startDelivery: (id: string, expectedVersion: number) => request('POST', `/v1/orders/${q(id)}/start-delivery`, S.Order, { expectedVersion }),
     accept: (id: string, expectedVersion: number) => request('POST', `/v1/orders/${q(id)}/accept`, S.AcceptResult, { expectedVersion }),
     decline: (id: string, expectedVersion: number, reason: string) => request('POST', `/v1/orders/${q(id)}/decline`, S.Order, { expectedVersion, reason }),
     submitCode: (id: string, code: string) => request('POST', `/v1/orders/${q(id)}/handoffs/code`, S.HandoffCodeResult, { code }),

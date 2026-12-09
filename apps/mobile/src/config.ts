@@ -17,3 +17,8 @@ export function localSandboxOrigin(value: string): string | null {
     return null;
   }
 }
+
+/** Customer test builds use loopback/USB until sandbox ingress is separately isolated. */
+export function customerApiOrigin(value: string): string | null {
+  return localSandboxOrigin(value);
+}

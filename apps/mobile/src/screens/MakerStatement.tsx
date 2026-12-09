@@ -1,3 +1,4 @@
+import { deliveryText } from '../delivery-copy';
 import type { Statement } from '@sah/contracts';
 import { formatInstant, isolate } from '@sah/i18n';
 import { useEffect, useState } from 'react';
@@ -20,7 +21,7 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 
 /** What each order earns the maker after commission, whether it is awaiting pickup or earned, and adjustments. */
 export function MakerStatement() {
-  const { client, market } = useApi();
+  const { client, market, mode } = useApi();
   const { t, locale } = useLocale();
   const copy = useCopy();
   const money = useMoneyText();
@@ -41,16 +42,17 @@ export function MakerStatement() {
       {data && (
         <>
           <View style={styles.card}>
-            <Row label={t('statement.pending')} value={money(data.totals.pendingMinor, data.currency)} />
+            <Row label={deliveryText(mode === 'real', 'statement.pending', locale, t('statement.pending'))} value={money(data.totals.pendingMinor, data.currency)} />
             <Row label={t('statement.earned')} value={money(data.totals.earnedMinor, data.currency)} />
             <Row label={t('statement.adjustments')} value={money(data.totals.adjustmentsMinor, data.currency)} />
           </View>
           {data.lines.map((line) => (
             <View key={line.sellerOrderId} style={styles.card}>
-              <LocalizedText style={styles.strong}>{t(`statement.earning_reason.${line.earningReason}`)}</LocalizedText>
+              <LocalizedText style={styles.strong}>{deliveryText(mode === 'real', `statement.earning_reason.${line.earningReason}`, locale, t(`statement.earning_reason.${line.earningReason}`))}</LocalizedText>
               <Row label={t('checkout.products')} value={money(line.productNetMinor, data.currency)} />
               <Row label={t('statement.commission')} value={money(line.commissionMinor, data.currency)} />
-              <Row label={t('statement.you_receive')} value={money(line.makerPayableMinor, data.currency)} strong />
+              {line.deliveryMinor !== 0 && <Row label={line.payableStatus === 'reversed' ? (locale === 'ar' ? 'رسوم التوصيل الأصلية' : 'Original delivery fee') : (locale === 'ar' ? 'رسوم التوصيل للطباخ' : 'Delivery fee passed to maker')} value={money(line.deliveryMinor, data.currency)} />}
+              <Row label={t('statement.you_receive')} value={money(line.payableMinor, data.currency)} strong />
               {line.eligibleAt && market && (
                 <LocalizedText style={screenStyles.body}>{t('statement.eligible_on', { time: isolate(formatInstant(locale, line.eligibleAt, market.timezone)) })}</LocalizedText>
               )}
@@ -60,7 +62,7 @@ export function MakerStatement() {
           {data.adjustments.length > 0 && <LocalizedText accessibilityRole="header" style={styles.strong}>{t('statement.adjustments')}</LocalizedText>}
           {data.adjustments.map((adjustment, index) => (
             <View key={index} style={styles.card}>
-              <Row label={adjustment.reason} value={money(adjustment.amountMinor, data.currency)} />
+              <Row label={adjustment.reason === 'customer_late_cancel_retained' ? (locale === 'ar' ? 'مستحقات محفوظة بعد إلغاء العميل' : 'Retained proceeds after customer cancellation') : adjustment.reason} value={money(adjustment.amountMinor, data.currency)} />
             </View>
           ))}
         </>

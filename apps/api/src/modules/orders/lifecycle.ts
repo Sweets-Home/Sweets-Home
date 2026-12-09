@@ -9,6 +9,7 @@ import { settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
 import { releaseReservations } from '../inventory/stock';
 import { queuePaymentReconciliation } from '../payments/attempts';
+import { cancelConfirmedDelivery } from './delivery';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
 
 /** At the end of the buffer, route the request to the maker's manual queue (p.9 step 3). */
@@ -72,6 +73,7 @@ export async function cancelByCustomer(ctx: TxContext, input: { orderId: string;
   if (order.customerId !== actor.personId) throw err.notFound('order_not_found');
   if (order.status === 'canceled') return order;
   if (order.version !== input.expectedVersion) throw err.conflict('stale_version', { version: order.version });
+  if (order.status === 'confirmed' && order.method === 'delivery') return cancelConfirmedDelivery(ctx, order);
   if (order.status === 'confirmed' || order.status === 'completed') throw err.conflict('post_confirmation_cancel_not_enabled');
   if (order.status !== 'held' && order.status !== 'maker_pending' && order.status !== 'accepted') {
     throw err.conflict('order_closed', { status: order.status });
