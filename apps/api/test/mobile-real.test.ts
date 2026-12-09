@@ -111,8 +111,10 @@ describe('customer accounts and delivery on owned PostgreSQL 16', () => {
     const setup = await request('POST', '/v1/payment-methods/setup', {});
     const card = await request('POST', '/v1/payment-methods/complete', { setupId: setup.body.setupId });
     const placed = await request('POST', '/v1/checkouts', { marketId: SANDBOX_IDS.markets.pilot, clientIntentId: randomUUID(), basketDigest: basketDigest(quote.body.offers), paymentMethodRef: card.body.paymentMethodRef, offers: quote.body.offers.map((offer: { offerId: string; digest: string }) => ({ offerId: offer.offerId, digest: offer.digest })) });
-    expect(placed.body.orders).toEqual([]);
-    expect(placed.body.rejected[0]).toMatchObject({ code: 'offer_changed', offer: { deliveryMinor: 550, totalMinor: 2670 } });
+    expect(placed.status).toBe(409);
+    expect(placed.body.error.code).toBe('checkout_rejected');
+    expect(placed.body.error.orders).toEqual([]);
+    expect(placed.body.error.rejected[0]).toMatchObject({ code: 'offer_changed', offer: { deliveryMinor: 550, totalMinor: 2670 } });
   });
 });
 

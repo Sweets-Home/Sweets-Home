@@ -39,3 +39,11 @@ Not a production launch: backend still supports only isolated sandbox/test envir
 ## Next ticket can start
 
 Independent QA can start after source submission and available admitted review capacity. Do not mark product A-cases passed from this source or merge without the required independent/current-CI/human gates.
+
+## Follow-up validation and review admission
+
+First exact source20a CI48286040104 executed actual PostgreSQL16/PostGIS:579 API cases passed, including the new account/session/no-grant tests and delivery through maker acceptance/verified fake payment; one new stale-quote test failed because it read a standardized checkout-rejected409 response at the top level instead of its error envelope. Corrected the assertion to require status409, codecheckout_rejected, zero admitted orders and the changed offer inside that envelope; no implementation guard or existing test was weakened. All189 mobile cases,216 contracts and retained other workspace suites passed in that run. A fresh full corrected-head CI remains required.
+
+Android release JavaScript export succeeded with a single Metro worker and768MB heap (1394modules,3.8MB Hermes), with new account/delivery strings verified in the output. Initial default parallel export was killed by resource limits. This is not an APK/device/provider acceptance.
+
+After the concrete PR and capacity question, the authenticated founder stated: "i dont have access to this chat, i approve u for another slot to keep working". Apply this only as one additional counted independent reviewer reservation for MOBILE-REAL, up to the existing founder ceiling8, retaining all five unknown holds and external Q3 reservation unchanged. This is a narrow administrative admission exception, not evidence that any old execution ended or that the platform's seven native slots increased. Only root plus one new actual native reviewer are launched here. Reviewer must independently assess this exact exception and source before acceptance; no self-review, purchases or live activation are authorized.
