@@ -249,7 +249,7 @@
       "employeeId": "mobile",
       "task": "Founder-requested real mobile completion: reviewed corrections plus R12 dispatch/R14 test cancellation and authoritative handoff guard",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "cl1/MOBILE-REAL-customer-app",
       "sessionId": null,
