@@ -1,6 +1,6 @@
 import { ApiError, groupByMaker, type CheckoutOutcome, type CheckoutStep } from '@sah/contracts';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useApi } from '../api';
 import { useBasket } from '../basket';
@@ -21,8 +21,13 @@ export const resultPath = (clientIntentId: string): `/checkout-result?intent=${s
  * only through the shared checkout controller, so a lost reply is looked up instead of resent (A01).
  */
 export function BasketScreen() {
+  const { scopeVersion } = useBasket();
+  return <BasketView key={scopeVersion} />;
+}
+
+function BasketView() {
   const { cart, error: storageError, remove, setQuantity, flow, remember, refresh } = useBasket();
-  const { market } = useApi();
+  const { market, isScopeCurrent } = useApi();
   const { t } = useLocale();
   const copy = useCopy();
   const router = useRouter();
@@ -31,33 +36,37 @@ export function BasketScreen() {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
-  const mounted = useRef(true);
+  const mounted = useRef(false);
+  const currentFlow = useRef(flow);
   const hydrated = useRef<string | null>(null);
   const groups = cart ? groupByMaker(cart.lines) : [];
   const makerNames = Object.fromEntries(groups.map((group) => [group.makerId, group.makerName]));
   const paused = market?.checkoutEnabled === false;
   const cartKey = cart ? `${cart.cartId}:${cart.version}:${cart.generation}` : null;
 
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useLayoutEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useLayoutEffect(() => { currentFlow.current = flow; }, [flow]);
   useEffect(() => { if (cart) flow?.setSelection(cart, card); }, [cart, card, flow]);
 
   function showOutcome(outcome: CheckoutOutcome) {
-    if (!mounted.current) return;
+    if (!mounted.current || !isScopeCurrent()) return;
     remember(outcome);
     router.push(resultPath(outcome.result.clientIntentId));
   }
 
   async function run(task: () => Promise<CheckoutStep | CheckoutOutcome | null>) {
-    if (busyRef.current || !flow) return;
+    if (busyRef.current || !flow || !isScopeCurrent()) return;
+    const current = () => mounted.current && isScopeCurrent() && currentFlow.current === flow;
     busyRef.current = true;
     setBusy(true);
     setError(null);
     try {
       const next = await task();
+      if (!current()) return;
       if (next?.step === 'result') showOutcome(next);
-      else if (mounted.current) setStep(next);
+      else setStep(next);
     } catch (problem) {
-      if (mounted.current) setError(problem);
+      if (current()) setError(problem);
     } finally {
       busyRef.current = false;
       if (mounted.current) setBusy(false);
@@ -80,7 +89,7 @@ export function BasketScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartKey, flow]);
 
-  function chooseCard(ref: string) {
+  function chooseCard(ref: string | undefined) {
     if (cart) flow?.setSelection(cart, ref);
     setCard(ref);
     setStep(null);

@@ -12,7 +12,16 @@ REPOSITORY = "Sweets-Home/Sweets-Home"
 CAP = 8
 ACTIVE = {"reserved", "launching", "running", "unknown"}
 ROLES = {"coordinator", "implementer", "policy_editor", "reviewer"}
-RELEASE_KINDS = {"submitted", "terminal", "surrendered", "no-start"}
+RELEASE_KINDS = {"submitted", "terminal", "surrendered", "no-start", "owner-reassigned"}
+# One finite founder-directed handover, not a general timeout/cancellation rule.
+# Its administrative retirement does not attest termination of the old executors.
+FOUNDER_M4_HANDOVERS = {
+    "atlas-cto21-stripe-ea4a4385-20261209": (
+        "coordinator", "ops/CTO21-stripe-client-completion",
+        "foreground:/workspace/scratch/ea4a4385fad9:/root:CTO21-STRIPE-20261209"),
+    "noor-m4-stripe-ea4a4385-20261209": (
+        "implementer", "cl1/M4-stripe-test-mode", "/root/noor_m4_stripe"),
+}
 STATE_FIELDS = {
     "schemaVersion", "repository", "maxActiveEngineering", "activeReservations", "releases",
     "ticketOwners", "quarantinedBranches", "policyAuthority", "bootstrappedAt", "updatedAt",
@@ -125,6 +134,15 @@ def release_check(row, where):
         return  # Legacy evidence can be read but grants no publication authority.
     kind = row["releaseKind"]
     require(isinstance(kind, str) and kind in RELEASE_KINDS, f"{where}.releaseKind is invalid")
+    if kind == "owner-reassigned":
+        require(FOUNDER_M4_HANDOVERS.get(row["id"])
+                == (row["role"], row.get("branch"), row.get("sessionId"))
+                and row["ownerToken"] == row["id"] and "authorityRevocation" not in row
+                and not row.get("quarantined")
+                and row["releaseReason"] == "Founder-directed task reassignment; execution termination unconfirmed."
+                and row["releaseEvidence"].startswith("Trusted founder instruction 2026-12-09:")
+                and "execution termination" in row["releaseEvidence"],
+                f"{where}: owner reassignment is limited to the explicit founder M4 handover")
     if kind == "no-start":
         require(row.get("sessionId") is None and not row.get("quarantined"),
                 f"{where}: no-start is inconsistent with observed execution")

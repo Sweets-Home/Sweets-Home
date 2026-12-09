@@ -15,7 +15,8 @@ const copy = {
     retryWithCard: 'Retry payment with this card', close: 'Close', noOrders: 'You have no orders yet.', orderRef: 'Order reference',
     reason: 'Reason', declineConfirm: 'Decline this request', open: 'Open', queueEmpty: 'No requests right now.',
     youReceive: 'You receive', cardFee: 'Card processing fee', total: 'Total',
-    addTestCard: 'Add a sandbox test card', cardRegistered: 'Sandbox test card registered',
+    addTestCard: 'Add a sandbox test card', cardRegistered: 'Sandbox test card registered', replaceTestCard: 'Replace test card',
+    stripeNativeRequired: 'Open the native development build to use Stripe test payments.',
     decrease: 'Decrease', increase: 'Increase',
   },
   ar: {
@@ -27,7 +28,8 @@ const copy = {
     retryWithCard: 'أعد محاولة الدفع بهذه البطاقة', close: 'إغلاق', noOrders: 'لا توجد لديك طلبات بعد.', orderRef: 'رقم الطلب',
     reason: 'السبب', declineConfirm: 'رفض هذا الطلب', open: 'فتح', queueEmpty: 'لا توجد طلبات الآن.',
     youReceive: 'تحصل على', cardFee: 'رسوم معالجة البطاقة', total: 'الإجمالي',
-    addTestCard: 'أضف بطاقة اختبار تجريبية', cardRegistered: 'تم تسجيل بطاقة الاختبار التجريبية',
+    addTestCard: 'أضف بطاقة اختبار تجريبية', cardRegistered: 'تم تسجيل بطاقة الاختبار التجريبية', replaceTestCard: 'استبدل بطاقة الاختبار',
+    stripeNativeRequired: 'افتح إصدار التطوير على الجهاز لاستخدام مدفوعات Stripe التجريبية.',
     decrease: 'إنقاص', increase: 'زيادة',
   },
 } satisfies Record<Locale, Record<string, string>>;
@@ -39,7 +41,7 @@ export function useCopy(): (key: CopyKey) => string {
   return (key) => copy[locale][key];
 }
 
-/** Sandbox fake-provider cards. Real card entry arrives with M4 (Stripe test mode). */
+/** Synthetic cards for the in-app fixture. */
 export const sandboxCards = [
   { ref: 'pm_fake_visa', key: 'testCardSucceeds' },
   { ref: 'pm_fake_declined', key: 'testCardDeclines' },

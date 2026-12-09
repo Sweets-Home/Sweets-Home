@@ -1,36 +1,50 @@
 import { ApiError } from '@sah/contracts';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useApi } from '../api';
 import { sandboxCards, useCopy } from '../copy';
-import { LocalizedText } from '../locale';
+import { LocalizedText, useLocale } from '../locale';
+import { usePaymentOperation } from '../payment-operation';
+import { collectStripeCard, isCardReference } from '../stripe-payment';
 import { Action } from './CheckoutReview';
 import { ErrorBanner } from './ErrorBanner';
 
-/**
- * Sandbox cards only; M4 adds Stripe test-mode card entry.
- * In-app sandbox: choose a scripted test card. Real sandbox API: the server registers a fake-provider card
- * for this buyer, because it charges only cards it registered (payment_method_not_owned otherwise).
- */
-export function CardPicker({ value, onChange, disabled = false }: { value: string | undefined; onChange: (ref: string) => void; disabled?: boolean }) {
-  const { client, mode } = useApi();
+export function CardPicker({ value, onChange, disabled = false, isViewCurrent }: {
+  value: string | undefined;
+  onChange: (ref: string | undefined) => void;
+  disabled?: boolean;
+  isViewCurrent?: () => boolean;
+}) {
+  const { mode, scope } = useApi();
   const copy = useCopy();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
+  const { t } = useLocale();
+  const operation = usePaymentOperation(isViewCurrent);
+  const [problem, setProblem] = useState<{ scope: symbol; error: ApiError } | null>(null);
+  const choose = useRef(onChange);
+  useLayoutEffect(() => { choose.current = onChange; }, [onChange]);
 
   async function register() {
-    setBusy(true);
-    setError(null);
+    const attempt = operation.start();
+    if (!attempt) return;
+    const failure = () => new ApiError(0, 'stripe_setup_failed');
+    setProblem(null);
+    if (value) choose.current(undefined);
     try {
+      const client = attempt.client();
       const setup = await client.setupPayment();
-      if (setup.provider !== 'fake') throw new ApiError(0, 'sandbox_payment_unavailable');
+      attempt.guard();
+      if (!setup.setupId || setup.setupId.includes('_secret_')) throw failure();
+      const verified = setup.provider === 'stripe' ? await collectStripeCard(setup, attempt.guard) : null;
+      attempt.guard();
+      if (setup.provider === 'stripe' && verified === null) return; // PaymentSheet canceled
       const { paymentMethodRef } = await client.completePayment(setup.setupId);
-      if (!paymentMethodRef.trim()) throw new ApiError(0, 'sandbox_payment_unavailable');
-      onChange(paymentMethodRef);
-    } catch (problem) {
-      setError(problem);
+      attempt.guard();
+      if (!isCardReference(paymentMethodRef) || (verified !== null && verified !== paymentMethodRef)) throw failure();
+      choose.current(paymentMethodRef);
+    } catch (error) {
+      if (attempt.current()) setProblem({ scope, error: error instanceof ApiError ? error : failure() });
     } finally {
-      setBusy(false);
+      attempt.finish();
     }
   }
 
@@ -38,8 +52,12 @@ export function CardPicker({ value, onChange, disabled = false }: { value: strin
     return (
       <View style={styles.group}>
         {value && <LocalizedText accessibilityLiveRegion="polite" style={styles.registered}>{copy('cardRegistered')}</LocalizedText>}
-        {!value && <Action label={copy('addTestCard')} busy={busy || disabled} onPress={() => void register()} />}
-        <ErrorBanner error={error} />
+        <Action label={copy(value ? 'replaceTestCard' : 'addTestCard')} busy={operation.pending || disabled} onPress={() => void register()} />
+        {operation.pending && <>
+          <LocalizedText accessibilityLiveRegion="polite">{t('payment.saving_test_card')}</LocalizedText>
+          {!isViewCurrent && <Action label={copy('close')} onPress={operation.cancel} />}
+        </>}
+        <ErrorBanner error={problem?.scope === scope ? problem.error : null} />
       </View>
     );
   }

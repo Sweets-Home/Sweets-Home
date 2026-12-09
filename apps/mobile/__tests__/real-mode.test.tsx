@@ -1,11 +1,11 @@
 import { memoryCheckoutStore, type CheckoutRequest, type PreviewRequest, type PublicListing } from '@sah/contracts';
 import { basketDigest } from '@sah/domain';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { BasketProvider, useBasket } from '../src/basket';
 import { CardPicker } from '../src/components/CardPicker';
 import { LocalizedText } from '../src/locale';
 import { BasketScreen } from '../src/screens/BasketScreen';
-import { fakeClient, MARKET, renderWithProviders } from './helpers';
+import { deferred, fakeClient, MARKET, renderWithProviders } from './helpers';
 
 const router = jest.requireMock('expo-router').__router;
 const buyer = { personId: 'p1', token: 'real-token', displayName: 'Buyer One (sandbox)' };
@@ -89,4 +89,31 @@ describe('cards in fixture mode', () => {
     expect(screen.queryByRole('button', { name: 'Add a sandbox test card' })).toBeNull();
     expect(api.setupPayment).not.toHaveBeenCalled();
   });
+});
+
+it('replacing a registered card clears the old review before setup and requires fresh assent', async () => {
+  const secondSetup = deferred<{ provider: 'fake'; customerRef: string; setupId: string; clientSecret: string }>();
+  const api = realClient();
+  api.setupPayment.mockImplementationOnce(async () => ({ provider: 'fake', customerRef: 'cus_fake_1', setupId: 'seti_fake_1', clientSecret: 'seti_fake_1_secret_synthetic' }));
+  api.setupPayment.mockImplementationOnce(() => secondSetup.promise);
+  api.completePayment.mockResolvedValueOnce({ paymentMethodRef: 'pm_old' }).mockResolvedValueOnce({ paymentMethodRef: 'pm_new' });
+  await renderWithProviders(<BasketProvider store={memoryCheckoutStore()}><Seed /><BasketScreen /></BasketProvider>,
+    { client: api.client, session: buyer, market: MARKET, mode: 'real' });
+  await fireEvent.press(await screen.findByText('seed 0'));
+  await screen.findByText('seed 1');
+  await fireEvent.press(screen.getByRole('button', { name: 'Add a sandbox test card' }));
+  await screen.findByText('Sandbox test card registered');
+  await fireEvent.press(screen.getByRole('button', { name: 'Review request' }));
+  await screen.findByRole('button', { name: 'Place request' });
+  await fireEvent.press(screen.getByRole('button', { name: 'Replace test card' }));
+  expect(screen.queryByRole('button', { name: 'Place request' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Review request' })).toBeDisabled();
+  await act(async () => {
+    secondSetup.resolve({ provider: 'fake', customerRef: 'cus_fake_1', setupId: 'seti_fake_2', clientSecret: 'seti_fake_2_secret_synthetic' });
+  });
+  expect(screen.queryByRole('button', { name: 'Place request' })).toBeNull();
+  expect(api.checkout).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Review request' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Place request' }));
+  await waitFor(() => expect(api.checkout).toHaveBeenCalledWith(expect.objectContaining({ paymentMethodRef: 'pm_new' }), expect.anything()));
 });
