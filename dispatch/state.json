@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T02:33:33.372Z",
+  "updatedAt": "2026-12-09T02:33:39.885Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -217,28 +217,6 @@
         "revokedAt": "2026-12-09T02:28:24.600Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "rec3-integrator-ea4a4385-20261209",
-      "ownerToken": "rec3-integrator-ea4a4385-20261209",
-      "ticketId": "REC3-EXECUTION",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/REC3-authority-execution",
-      "employeeId": "lead",
-      "task": "Execute founder-approved bounded REC3 recovery only with independent candidate and winning-state review; no client dispatch until successor admission",
-      "role": "policy_editor",
-      "status": "running",
-      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:REC3-INTEGRATOR-20261209",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/runbooks/REC3-execution.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T02:26:20.434Z",
-      "evidence": "Exact REC3 proposal113 merged619f15dc, independent6252428190 and trusted originating founder approval merge passed go ahead and assign the tasks attested7537796900, now try now. Partner own clean surrender at59400508/d2f958cd positively recorded, so five retained plus integrator plus independent reviewer fits actual7. Preserve incumbent and all historical reservations; no normal dispatch until independently accepted fence, own closeout and distinct successor admission. Included/test-only."
     }
   ],
   "releases": [
@@ -9626,6 +9604,32 @@
       "releasedAt": "2026-12-09T02:33:33.372Z",
       "releaseReason": "Actual independent /root/rec3_operational_review FINAL explicitly cleanly surrendered all engineering after phaseA and exact winning phaseB ACCEPT.",
       "releaseEvidence": "Native Nabil FINAL verifies fence1079f3b4 soleparent8f2d0f4a/treea6077f67/blob4a72a1d9/SHA2563de0303f0c62604cac18a331c8658fdcdd8ee0a7b5517abca0a0b5bb76d50483; integrated validator rejects old authority, all histories/five holds/partnerd2f958cd unchanged. No reviewer GitHub mutations; no more reviewer work without new admission."
+    },
+    {
+      "id": "rec3-integrator-ea4a4385-20261209",
+      "ownerToken": "rec3-integrator-ea4a4385-20261209",
+      "ticketId": "REC3-EXECUTION",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/REC3-authority-execution",
+      "employeeId": "lead",
+      "task": "Execute founder-approved bounded REC3 recovery only with independent candidate and winning-state review; no client dispatch until successor admission",
+      "role": "policy_editor",
+      "status": "released",
+      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:REC3-INTEGRATOR-20261209",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/runbooks/REC3-execution.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T02:26:20.434Z",
+      "evidence": "Exact REC3 proposal113 merged619f15dc, independent6252428190 and trusted originating founder approval merge passed go ahead and assign the tasks attested7537796900, now try now. Partner own clean surrender at59400508/d2f958cd positively recorded, so five retained plus integrator plus independent reviewer fits actual7. Preserve incumbent and all historical reservations; no normal dispatch until independently accepted fence, own closeout and distinct successor admission. Included/test-only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-09T02:33:39.885Z",
+      "releaseReason": "REC3 exact reviewed authority fence and independent winning operational acceptance complete; bounded integrator explicitly surrenders all engineering/recovery/dispatch work. Fresh normal admission required for successor.",
+      "releaseEvidence": "Fence1079f3b4/parent8f2d0f4a, native independent phaseA/B ACCEPT and reviewer positive surrender recorded; durable PR113 execution audit comment. Five unknown execution holds preserved; no client source or dispatch before successor."
     }
   ],
   "ticketOwners": {
