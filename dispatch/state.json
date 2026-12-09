@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T02:07:34.815Z",
+  "updatedAt": "2026-12-09T02:22:52.027Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -177,29 +177,6 @@
         "revokedAt": "2026-12-03T00:46:06.784Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "ahmed-cifixb-mxeq3db9",
-      "ownerToken": "ahmed-cifixb-mxeq3db9",
-      "ticketId": "CI-AUDIT-GLOB-B",
-      "branch": "cl1/CI-AUDIT-GLOB-B-device-check",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "Record the on-device Expo check of Metro 0.88 after PR #108",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/handoffs/CI-AUDIT-GLOB.md",
-        "docs/delivery/handoffs/CI-AUDIT-GLOB-B.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-08T13:16:36.113Z",
-      "evidence": "Founder-requested doc follow-up to merged PR #108"
     },
     {
       "id": "atlas-cto20-stripe-20261208-43c7b731",
@@ -9564,6 +9541,33 @@
       "releasedAt": "2026-12-09T02:07:34.437Z",
       "releaseReason": "Bounded REC3 approval/capacity preflight completed; trusted founder approval recorded at PR113 and existing continuation prompt refreshed/verified preserving schedule. Editor explicitly ends all engineering, policy, dispatch, PR, office and automation work; original six reservations unchanged.",
       "releaseEvidence": "PR113 comment7537796900; Finish Cook Portal payments Automation_d7df0a3ab4ac8191a83936a5d528f858 prompt exact postread verified. Capacity blocked; no recovery or W7/M4 worker launched."
+    },
+    {
+      "id": "ahmed-cifixb-mxeq3db9",
+      "ownerToken": "ahmed-cifixb-mxeq3db9",
+      "ticketId": "CI-AUDIT-GLOB-B",
+      "branch": "cl1/CI-AUDIT-GLOB-B-device-check",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Record the on-device Expo check of Metro 0.88 after PR #108",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/CI-AUDIT-GLOB.md",
+        "docs/delivery/handoffs/CI-AUDIT-GLOB-B.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-08T13:16:36.113Z",
+      "evidence": "Founder-requested doc follow-up to merged PR #108",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-09T02:22:52.027Z",
+      "releaseReason": "Clean surrender at founder request; work checkpointed on branch, no PR opened",
+      "releaseEvidence": "Branch cl1/CI-AUDIT-GLOB-B-device-check pushed at d2f958cd54ea126cacbe6de10de11ec89191e8e9 (handoffs CI-AUDIT-GLOB-B.md and CI-AUDIT-GLOB.md only). No PR, no merge. Owner performs no further engineering on this ticket without re-admission; publication needs a new admitted owner."
     }
   ],
   "ticketOwners": {
@@ -10149,7 +10153,7 @@
       "ownerToken": "ahmed-cifixb-mxeq3db9",
       "branch": "cl1/CI-AUDIT-GLOB-B-device-check",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "F5-ADAPTER": {
       "epoch": 1,
