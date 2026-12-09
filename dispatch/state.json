@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T11:08:14.736Z",
+  "updatedAt": "2026-12-09T11:13:58.449Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -276,6 +276,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T10:35:27.732Z",
       "evidence": "Trusted founder request and explicit paired scope 2c54d463d6d93e5182fcb9fe0d448f68aa8d88d9. Seven counted maximum; external Q3 app.json/evidence and five unknown holds unchanged. No live keys/provider calls/purchases/production. Independent review after source submission; no self acceptance."
+    },
+    {
+      "id": "mobile-real-review2-b375-20261209",
+      "ownerToken": "mobile-real-review2-b375-20261209",
+      "ticketId": "MOBILE-REAL-REVIEW2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/MOBILE-REAL-review2",
+      "employeeId": "qa",
+      "task": "Independent refreshed exact-head source and review-fix assessment for MOBILE-REAL PR118",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "mobile-real-source-b375-20261209",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T11:13:58.449Z",
+      "evidence": "Reuse only the one extra counted read-only reviewer slot explicitly approved by current founder; previous reviewer positively surrendered with REQUEST_CHANGES. New reservation/token/branch, all five unknown holds and external Q3 unchanged. Native limit7 unchanged, actual root plus one reviewer only. Review exact cd63ce1101fbec7f0c7441079c7ab2a4182d6ed0/base418124b. Fresh source fixes market/auth race, actual delivery change consent, method-aware copy, local-only transport and expiry. No keys/provider/data/purchases or self acceptance."
     }
   ],
   "releases": [
