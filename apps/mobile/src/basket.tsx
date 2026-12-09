@@ -51,13 +51,13 @@ export function canRepeatReceipt(cart: CheckoutCart | null, receipt: CheckoutRes
 
 /** One cart per backend, signed-in buyer and market, held in the shared transactional checkout store. */
 export function BasketProvider({ children, store: injected }: { children: ReactNode; store?: PendingCheckoutStore }) {
-  const { client, session, market, mode } = useApi();
+  const { client, session, market, mode, scope: apiScope, paymentClient } = useApi();
   const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? API_URL;
   const namespace = mobileCheckoutNamespace(mode, apiUrl);
   const store = useMemo(() => injected ?? createMobileCheckoutStore(mode, apiUrl), [injected, mode, apiUrl]);
   const personId = session?.personId ?? null;
   const marketId = market?.id ?? PILOT_MARKET_ID;
-  const scope = useMemo(() => ({ namespace, session, marketId, client, store }), [namespace, session, marketId, client, store]);
+  const scope = useMemo(() => ({ namespace, session, marketId, apiScope, client, store }), [namespace, session, marketId, apiScope, client, store]);
   const scopeRef = useRef<typeof scope | null>(null);
   useLayoutEffect(() => {
     scopeRef.current = scope;
@@ -70,7 +70,7 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
   const [checkout, setCheckout] = useState<{ scope: typeof scope; history: CheckoutHistory; outcomes: Outcomes } | null>(null);
   // Edits are serialized so two quick taps build on each other instead of racing on one cart version.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const flow = useMemo(() => scope.session && createCheckoutFlow(scope.client, scope.store, scope.session.personId), [scope]);
+  const flow = useMemo(() => scope.session && createCheckoutFlow(paymentClient(() => {}), scope.store, scope.session.personId), [scope, paymentClient]);
 
   const refresh = useCallback(async () => {
     if (!personId) return;

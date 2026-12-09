@@ -93,6 +93,51 @@ def target(*, head_repository=REPO, head_branch=NEW, reservation_id="new",
     return locals()
 
 
+class FounderM4HandoverTest(unittest.TestCase):
+    def setUp(self):
+        self.old = reservation(
+            "noor-m4-stripe-ea4a4385-20261209", status="running", ticketId="M4",
+            ownerToken="noor-m4-stripe-ea4a4385-20261209",
+            sessionId="/root/noor_m4_stripe", branch="cl1/M4-stripe-test-mode",
+        )
+        self.closed = {
+            **release(self.old, "owner-reassigned"),
+            "releaseReason": "Founder-directed task reassignment; execution termination unconfirmed.",
+            "releaseEvidence": "Trusted founder instruction 2026-12-09: all other chats deleted; current session is master. Original source39a97d5 preserved. This is authority transfer, not observed execution termination.",
+        }
+
+    def test_exact_owner_directed_handover_preserves_original_record(self):
+        validate_state(state(releases=[self.closed]), state(self.old))
+        self.assertEqual(self.closed["sessionId"], self.old["sessionId"])
+
+    def test_exception_cannot_retire_unrelated_unknown_or_forge_submission(self):
+        for changes in ({"id": "unrelated"}, {"sessionId": "/root/other"},
+                        {"submission": {"sourceCommit": "b" * 40}},
+                        {"releaseEvidence": "stale heartbeat"}):
+            with self.subTest(changes=changes), self.assertRaises(ValidationError):
+                validate_state(state(releases=[{**self.closed, **changes}]))
+
+    def test_handover_does_not_authorize_original_branch_publication(self):
+        with self.assertRaises(ValidationError):
+            validate_publication(state(releases=[self.closed]),
+                head_repository=REPO, head_branch=self.old["branch"],
+                reservation_id=self.old["id"], owner_token=self.old["ownerToken"], ticket_id="M4")
+
+    def test_original_branch_cannot_be_reused_and_history_cannot_change(self):
+        before = state(releases=[self.closed])
+        with self.assertRaises(ValidationError):
+            validate_state(state(reservation("new", branch=self.old["branch"]),
+                                 releases=[self.closed]), before)
+        with self.assertRaises(ValidationError):
+            validate_state(state(releases=[{**self.closed, "releaseEvidence": "changed"}]), before)
+
+    def test_owner_handover_cannot_rewrite_any_original_evidence(self):
+        for changes in ({"evidence": "rewritten source history"}, {"observedAt": "2026-12-09T08:00:00Z"},
+                        {"reason": "invented prior reason"}):
+            with self.subTest(changes=changes), self.assertRaises(ValidationError):
+                validate_state(state(releases=[{**self.closed, **changes}]), state(self.old))
+
+
 class BranchRevisionTest(unittest.TestCase):
     branch = "cx4/W1-contract"
 

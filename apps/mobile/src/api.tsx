@@ -1,6 +1,6 @@
-import { createApiClient, type ApiClient, type Market, type Session as ContractSession } from '@sah/contracts';
+import { ApiError, createApiClient, type ApiClient, type Market, type Session as ContractSession } from '@sah/contracts';
 import { fetch as expoFetch } from 'expo/fetch';
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { API_URL, localSandboxOrigin, PILOT_MARKET_ID, SANDBOX_POLL_MS } from './config';
 import { fixtureFetch } from './fixtures';
 import { useSandboxResource } from './hooks';
@@ -26,24 +26,27 @@ interface ApiState {
   setSession: (session: Session | null) => void;
   market: Market | null;
   marketError: unknown;
+  scope: symbol;
+  isScopeCurrent: () => boolean;
+  paymentClient: (guard: () => void) => ApiClient;
 }
 
 const ApiContext = createContext<ApiState | null>(null);
 const unavailableFetch: typeof fetch = async () => { throw new Error('sandbox_api_unavailable'); };
 
-function defaultClient(getToken: () => string | null) {
-  if (!__DEV__) return createApiClient({ baseUrl: API_URL, getToken, fetchImpl: unavailableFetch });
-
-  const configured = process.env.EXPO_PUBLIC_API_URL;
-  if (!configured) return createApiClient({ baseUrl: API_URL, getToken, fetchImpl: fixtureFetch });
-
-  const origin = localSandboxOrigin(configured);
-  if (!origin) return createApiClient({ baseUrl: API_URL, getToken, fetchImpl: unavailableFetch });
-  return createApiClient({
-    baseUrl: origin,
-    getToken,
+function defaultClient(configured: string | undefined, getToken: () => string | null, guard?: () => void) {
+  const origin = __DEV__ && configured ? localSandboxOrigin(configured) : null;
+  const transport: typeof fetch = !__DEV__ ? unavailableFetch : !configured ? fixtureFetch
+    : !origin ? unavailableFetch
     // The React Native global fetch can ignore the redirect policy.
-    fetchImpl: (input, init) => expoFetch(input, { ...init, redirect: 'error' }),
+    : (input, init) => expoFetch(input, { ...init, redirect: 'error' });
+  return createApiClient({
+    baseUrl: origin ?? API_URL,
+    getToken,
+    fetchImpl: (input, init) => {
+      guard?.();
+      return transport(input, init);
+    },
   });
 }
 
@@ -57,18 +60,39 @@ export function ApiProvider({
   initialSession?: Session | null;
   initialMarket?: Market | null;
 }) {
-  const [session, updateSession] = useState<Session | null>(initialSession);
+  const [sessionState, updateSession] = useState({ session: initialSession });
+  const { session } = sessionState;
   const token = useRef(initialSession?.token ?? null);
+  const currentScope = useRef<symbol | null>(null);
   const setSession = useCallback((next: Session | null) => {
+    currentScope.current = null;
     token.current = next?.token ?? null;
-    updateSession(next);
+    updateSession({ session: next });
   }, []);
-  const client = useMemo(() => injected ?? defaultClient(() => token.current), [injected]);
+  const configured = process.env.EXPO_PUBLIC_API_URL;
+  const client = useMemo(() => injected ?? defaultClient(configured, () => token.current), [configured, injected]);
   const mode = injectedMode ?? (injected ? 'fixture' : defaultMode());
   const loadMarket = useCallback(() => client.market(PILOT_MARKET_ID), [client]);
   const { data: market, error: marketError } = useSandboxResource(loadMarket, SANDBOX_POLL_MS, initialMarket);
+  const marketId = market?.id;
+  const scope = useMemo(() => Symbol('sandbox API scope'), [client, configured, mode, marketId, sessionState]);
+  useLayoutEffect(() => {
+    currentScope.current = scope;
+    return () => { if (currentScope.current === scope) currentScope.current = null; };
+  }, [scope]);
+  const isScopeCurrent = useCallback(() => currentScope.current === scope, [scope]);
+  const accessToken = session?.token ?? null;
+  const paymentClient = useCallback((guard: () => void) => {
+    const beforeSend = () => {
+      if (!isScopeCurrent() || !accessToken) throw new ApiError(401, 'unauthenticated');
+      guard();
+    };
+    // Real transport has no asynchronous preflight. Recheck at the actual fetch boundary
+    // with this operation's captured credential, including after any future async caller work.
+    return injected ?? defaultClient(configured, () => accessToken, beforeSend);
+  }, [accessToken, configured, injected, isScopeCurrent]);
 
-  return <ApiContext.Provider value={{ client, mode, session, setSession, market, marketError }}>{children}</ApiContext.Provider>;
+  return <ApiContext.Provider value={{ client, mode, session, setSession, market, marketError, scope, isScopeCurrent, paymentClient }}>{children}</ApiContext.Provider>;
 }
 
 export function useApi(): ApiState {
