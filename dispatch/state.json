@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T07:56:57.264Z",
+  "updatedAt": "2026-12-09T07:57:28.441Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -255,8 +255,8 @@
       "employeeId": "qa",
       "task": "Independent whole PR116 current-head/current-base M4 payment/source and bounded founder-handover review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_m4_final_review",
       "parentReservationId": "atlas-m4-master-b375ba2eef8c-20261209",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -264,7 +264,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T07:56:53.313Z",
-      "evidence": "Current founder explicitly directs independentQA/fixes/greenmerge/available rehearsal and appoints master after deletingotherchats. Exactheadcc43e709/baseec44/tree839dbf81 local0c66fa43 includes Noor20sourcepaths+4policyhelperpaths. Source importer positively submitted; five olderholds+master+reviewer7. Readonly/no source edits/keys/provider/externalcalls/live/prod/sweep/purchases/nestedagents. Financialidentity/concurrency and ownerexception require xhigh."
+      "evidence": "Current founder explicitly directs independentQA/fixes/greenmerge/available rehearsal and appoints master after deletingotherchats. Exactheadcc43e709/baseec44/tree839dbf81 local0c66fa43 includes Noor20sourcepaths+4policyhelperpaths. Source importer positively submitted; five olderholds+master+reviewer7. Readonly/no source edits/keys/provider/externalcalls/live/prod/sweep/purchases/nestedagents. Financialidentity/concurrency and ownerexception require xhigh. Actual once-only native spawn returned /root/lina_m4_final_review; requested sol/xhigh applied, runtime-confirmed identity unavailable."
     }
   ],
   "releases": [
