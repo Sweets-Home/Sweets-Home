@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T04:21:22.834Z",
+  "updatedAt": "2026-12-09T04:24:00.266Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -246,26 +246,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T02:33:46.128Z",
       "evidence": "Fresh distinct normal coordinator admission after independent REC3 phaseA/B and both operational roles cleanly surrendered at9d0622d592fbab68c65b4d43af9dbadbf5132fec. Old CTO20 now counted/revoked unknown; four older unknowns retained. Current actual root adopts no prior token. Trusted founder finite test-only authorization8Dec and try now; no future manual diff inspection/provider/device proof inferred. Lower7, only one worker/reviewer at a time with five held+root."
-    },
-    {
-      "id": "lina-w7-fix1-qa-ea4a4385-20261209",
-      "ownerToken": "lina-w7-fix1-qa-ea4a4385-20261209",
-      "ticketId": "QA-W7-FIX1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/QA-W7-first-repair",
-      "employeeId": "qa",
-      "task": "Independent exact-current first W7 repair retest and regression/financial-boundary review",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina_w7_review",
-      "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T04:20:40.456Z",
-      "evidence": "Prior same-native Lina original reviewer positively closed; first-repair author now submitted/surrendered. Reuse known completed native once under fresh QA token. Original explicitly selected sol/xhigh inherited, no new setting claim/runtimeconfirmationunavailable. Exact PR115 heada07a50a4fece902715c6ee0dd20d8e4747446d02/base2b78/tree8c633421 and localf1c7b5cd same tree. No source mutation/keys/provider/live/prod/sweep/spending/nestedagents; lower7. Actual once-only collaboration.followup_task invoked known positively closed native /root/lina_w7_review; original selected sol/xhigh inherited, actual identity/effort unavailable."
     }
   ],
   "releases": [
@@ -9808,6 +9788,30 @@
         "observedAt": "2026-12-09T04:20:34.229Z",
         "branch": "cx4/W7-stripe-test-mode-handover"
       }
+    },
+    {
+      "id": "lina-w7-fix1-qa-ea4a4385-20261209",
+      "ownerToken": "lina-w7-fix1-qa-ea4a4385-20261209",
+      "ticketId": "QA-W7-FIX1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/QA-W7-first-repair",
+      "employeeId": "qa",
+      "task": "Independent exact-current first W7 repair retest and regression/financial-boundary review",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina_w7_review",
+      "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T04:20:40.456Z",
+      "evidence": "Prior same-native Lina original reviewer positively closed; first-repair author now submitted/surrendered. Reuse known completed native once under fresh QA token. Original explicitly selected sol/xhigh inherited, no new setting claim/runtimeconfirmationunavailable. Exact PR115 heada07a50a4fece902715c6ee0dd20d8e4747446d02/base2b78/tree8c633421 and localf1c7b5cd same tree. No source mutation/keys/provider/live/prod/sweep/spending/nestedagents; lower7. Actual once-only collaboration.followup_task invoked known positively closed native /root/lina_w7_review; original selected sol/xhigh inherited, actual identity/effort unavailable.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-09T04:24:00.266Z",
+      "releaseReason": "Observed independent Lina FINAL SOURCE ACCEPT and explicit clean surrender of first-repair QA.",
+      "releaseEvidence": "Exact remotea07a50a4/base2b78/tree8c633421;6blobsverified/241web43focused11independentprobes/diffpass. Allthree prior findings resolved, original31focused case names/assertions retained+12. Full hosted CI pending at verdict; no provider/device/bilingual/formal acceptance. Only own reviewer slot released."
     }
   ],
   "ticketOwners": {
