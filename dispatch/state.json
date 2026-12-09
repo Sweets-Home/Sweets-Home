@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T00:53:56.100Z",
+  "updatedAt": "2026-12-09T00:54:02.023Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -238,8 +238,8 @@
       "employeeId": "platform",
       "task": "Prepare only a scoped CTO20 succession proposal; no dispatch, revocation, application changes or incumbent surrender",
       "role": "policy_editor",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:REC3-PROPOSAL",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/runbooks/REC3-restart-proposal.md",
@@ -250,7 +250,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T00:53:42.598Z",
-      "evidence": "Trusted founder requests continue W7 Rami/M4 Noor and clean surrender if this session cannot continue. Distinct runtime cannot surrender incumbent foreground43c7; scoped policy editor allowed alongside sole coordinator by admission policy. Concrete reviewable recovery proposal only, preserve all6 existing reservations/history; capacity7. No dispatch/unknown release/authority revocation/keys/spend. Independent review sequential after own source closeout."
+      "evidence": "Trusted founder requests continue W7 Rami/M4 Noor and clean surrender if this session cannot continue. Distinct runtime cannot surrender incumbent foreground43c7; scoped policy editor allowed alongside sole coordinator by admission policy. Concrete reviewable recovery proposal only, preserve all6 existing reservations/history; capacity7. No dispatch/unknown release/authority revocation/keys/spend. Independent review sequential after own source closeout. Bound to this actual foreground root for this proposal only, not incumbent CTO20 or another engineering dispatcher."
     }
   ],
   "releases": [
