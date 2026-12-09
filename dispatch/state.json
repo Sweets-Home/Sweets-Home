@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T08:09:05.484Z",
+  "updatedAt": "2026-12-09T08:16:17.584Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -245,29 +245,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T07:53:54.386Z",
       "evidence": "Explicit current founder instruction appoints this session master and directs final Noor39a97d5 submission, publication/independentQA/fixes/greenmerge/rehearsal/own surrender. One-time owner-reassigned closeoutabcf9875 preserves original records and five historic holds. Direct founder exception in scoped local AGENTS, pending independent review. No old token adopted/no termination claims/no purchases/keys/provider/production/sweep."
-    },
-    {
-      "id": "noor-m4-repair1-b375ba2eef8c-20261209",
-      "ownerToken": "noor-m4-repair1-b375ba2eef8c-20261209",
-      "ticketId": "M4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/M4-stripe-owner-handover",
-      "employeeId": "mobile",
-      "task": "First M4 correction of three independently reproduced native payment/attempt callback findings",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor_m4_repair1",
-      "parentReservationId": "atlas-m4-master-b375ba2eef8c-20261209",
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "docs/delivery/handoffs/M4.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T08:08:18.840Z",
-      "evidence": "Actual LinaFINAL/surrender recordedf5382efd; sourceimportsubmitted. Independentreview6256351051 three mobile repros retained scratch. First source correction; preserve original165 tests and exact probes plus controls. No dependencies/locks/API/contracts/sharedcopy/CI/keys/provider/live/prod/sweep/purchases/nestedagents. Parentowns separate dispatchvalidator fourthfinding. Fivehistoric holds+master+worker7. Actual once-only fresh native spawn /root/noor_m4_repair1 requestedsol/xhigh applied; runtimeconfirmation unavailable."
     }
   ],
   "releases": [
@@ -9953,6 +9930,39 @@
       "releasedAt": "2026-12-09T08:07:54.806Z",
       "releaseReason": "Observed actual independent reviewer FINAL BLOCK and explicit clean surrender; repair required.",
       "releaseEvidence": "Native/root/lina_m4_final_review FINAL exactcc43e709/baseec44/tree839dbf81. Reproduced165mobile/44dispatch/typecheck, all20Noorblobs exact. Three new independent mobile probes fail: freshsamecarddecline reconfirm, oldintent callback forwarded, retryattempt replacement. Ownerhandoveractualhistory intact but validator permits rewriting old evidence; fourth repairfinding. Reviewer source/probes preserved, no merge acceptance."
+    },
+    {
+      "id": "noor-m4-repair1-b375ba2eef8c-20261209",
+      "ownerToken": "noor-m4-repair1-b375ba2eef8c-20261209",
+      "ticketId": "M4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/M4-stripe-owner-handover",
+      "employeeId": "mobile",
+      "task": "First M4 correction of three independently reproduced native payment/attempt callback findings",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor_m4_repair1",
+      "parentReservationId": "atlas-m4-master-b375ba2eef8c-20261209",
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/M4.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T08:08:18.840Z",
+      "evidence": "Actual LinaFINAL/surrender recordedf5382efd; sourceimportsubmitted. Independentreview6256351051 three mobile repros retained scratch. First source correction; preserve original165 tests and exact probes plus controls. No dependencies/locks/API/contracts/sharedcopy/CI/keys/provider/live/prod/sweep/purchases/nestedagents. Parentowns separate dispatchvalidator fourthfinding. Fivehistoric holds+master+worker7. Actual once-only fresh native spawn /root/noor_m4_repair1 requestedsol/xhigh applied; runtimeconfirmation unavailable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-09T08:16:17.584Z",
+      "releaseReason": "Observed actual repair worker FINAL exact source7017ee03 and explicit clean surrender.",
+      "releaseEvidence": "Actual/root/noor_m4_repair1 submitted8exactblobs local7017ee03/tree1de536a6. Parent packaged with separate2validatorpaths3843597 to remote2ef5f80659727a4c40f4cde5117c19dbe3aa5d03/fulltree34bee716058986000af707d62d8da8631269f165 local e6f56c73. Original3probes red then pass,183mobile/45dispatch/allworkspaceTC pass. Independent review/currentCI mandatory, no acceptance/provider/device claim.",
+      "submission": {
+        "sessionId": "/root/noor_m4_repair1",
+        "sourceCommit": "2ef5f80659727a4c40f4cde5117c19dbe3aa5d03",
+        "observedAt": "2026-12-09T08:16:17.584Z",
+        "branch": "cl1/M4-stripe-owner-handover"
+      }
     }
   ],
   "ticketOwners": {
@@ -10578,7 +10588,7 @@
       "ownerToken": "noor-m4-repair1-b375ba2eef8c-20261209",
       "branch": "cl1/M4-stripe-owner-handover",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
