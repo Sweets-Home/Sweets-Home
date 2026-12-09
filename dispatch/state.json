@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T04:04:00.673Z",
+  "updatedAt": "2026-12-09T04:04:46.801Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -256,8 +256,8 @@
       "employeeId": "qa",
       "task": "Independent exact W7 PR115/current-base source and meaningful runtime review; inspect CTO21 docs114 separately",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w7_review",
       "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -265,7 +265,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T04:03:54.745Z",
-      "evidence": "Explicit founder instructs Lina review preserved W7 then fixes/greenCI/merge/M4/Q3. Source epoch2 now positively submitted700ce427/treeea79e851; integrator is NOT reviewer. Five historical holds+Atlas+Lina=7. Read-only source review, synthetic/mockSDK only, no keys/provider/network/live/prod/sweep/purchases/nested agents. Qualified xhigh for financial identity/concurrency boundaries. Current main619f15dc. Exact scope/head/base will be supplied to actual once-only supported launch."
+      "evidence": "Explicit founder instructs Lina review preserved W7 then fixes/greenCI/merge/M4/Q3. Source epoch2 now positively submitted700ce427/treeea79e851; integrator is NOT reviewer. Five historical holds+Atlas+Lina=7. Read-only source review, synthetic/mockSDK only, no keys/provider/network/live/prod/sweep/purchases/nested agents. Qualified xhigh for financial identity/concurrency boundaries. Current main619f15dc. Exact scope/head/base will be supplied to actual once-only supported launch. Actual once-only collaboration.spawn_agent returned /root/lina_w7_review with requested gpt-6.2-sol/xhigh explicitly selected; runtime-confirmed settings unavailable."
     }
   ],
   "releases": [
