@@ -28,7 +28,7 @@ export interface AuthorizedHandoff {
 }
 
 export function canHandoff(order: OrderRow): boolean {
-  return order.status === 'confirmed' && hasPaidOrder(order);
+  return order.status === 'confirmed' && hasPaidOrder(order) && (order.method !== 'delivery' || !!order.dispatchedAt);
 }
 
 export function requireDistinctCodeParties(customerId: string, makerPersonId: string): void {

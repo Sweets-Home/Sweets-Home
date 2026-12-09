@@ -40,6 +40,77 @@ describe('customer accounts and delivery on owned PostgreSQL 16', () => {
   }
   const quoteBody = () => ({ marketId: SANDBOX_IDS.markets.pilot, sellers: [{ makerId: C.makers.a, fulfillment: { method: 'delivery', address }, lines: [{ listingVersionId: C.versions.brownies, quantity: 1 }] }] });
 
+  async function confirmedDelivery() {
+    const result = await account();
+    await api(sb, P.makerA, 'PUT', '/v1/maker/fulfillment', settings());
+    const setup = await result.request('POST', '/v1/payment-methods/setup', {});
+    const card = await result.request('POST', '/v1/payment-methods/complete', { setupId: setup.body.setupId });
+    const quote = await result.request('POST', '/v1/checkout/preview', quoteBody());
+    expect(quote.body.offers).toHaveLength(1);
+    const placed = await result.request('POST', '/v1/checkouts', { marketId: SANDBOX_IDS.markets.pilot, clientIntentId: randomUUID(), basketDigest: basketDigest(quote.body.offers), paymentMethodRef: card.body.paymentMethodRef, offers: quote.body.offers.map((o: { offerId: string; digest: string }) => ({ offerId: o.offerId, digest: o.digest })) });
+    expect(placed.status).toBe(201);
+    const orderId = placed.body.orders[0].sellerOrderId;
+    sb.clock.advance(5 * 60_000); await drain(sb);
+    const maker = await api(sb, P.makerA, 'GET', `/v1/orders/${orderId}`);
+    await api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/accept`, { expectedVersion: maker.body.version }); await drain(sb);
+    const order = (await result.request('GET', `/v1/orders/${orderId}`)).body;
+    expect(order.status).toBe('confirmed');
+    return { ...result, orderId, order };
+  }
+
+  it('cancels confirmed delivery before dispatch, returns delivery once, and preserves the retained product split', async () => {
+    const { request, orderId, order } = await confirmedDelivery();
+    expect((await request('POST', `/v1/orders/${orderId}/handoffs/confirm`, {})).status).toBe(409);
+    const canceled = await request('POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: order.version });
+    expect(canceled.status).toBe(200);
+    expect(canceled.body.status).toBe('canceled');
+    await request('POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: order.version });
+    await drain(sb);
+    const view = (await request('GET', `/v1/orders/${orderId}`)).body;
+    expect(view.payment.refunds).toHaveLength(1);
+    expect(view.payment.refunds[0]).toMatchObject({ amountMinor: 450, status: 'settled' });
+    const payable = await sb.deps.pool.query('SELECT status,amount_minor FROM payables WHERE seller_order_id=$1', [orderId]);
+    expect(payable.rows[0]).toEqual({ status: 'reversed', amount_minor: 2130 });
+    const adjustments = await sb.deps.pool.query('SELECT amount_minor,reason FROM maker_adjustments WHERE seller_order_id=$1', [orderId]);
+    expect(adjustments.rows).toEqual([{ amount_minor: 1680, reason: 'customer_late_cancel_retained' }]);
+    const statement = await api(sb, P.makerA, 'GET', '/v1/maker/statement');
+    expect(statement.body.totals.ledgerOwedToMakerMinor).toBe(1680);
+    expect((await api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/start-delivery`, { expectedVersion: view.version })).status).toBe(409);
+  });
+
+  it('records an authorized actual departure once and retains delivery on later cancellation', async () => {
+    const { request, orderId, order } = await confirmedDelivery();
+    expect((await api(sb, P.buyer1, 'POST', `/v1/orders/${orderId}/start-delivery`, { expectedVersion: order.version })).status).toBe(404);
+    const dispatched = await api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/start-delivery`, { expectedVersion: order.version });
+    expect(dispatched.status).toBe(200);
+    expect(dispatched.body.dispatchedAt).toBe(sb.clock.now().toISOString());
+    sb.clock.advance(60_000);
+    const replay = await api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/start-delivery`, { expectedVersion: order.version });
+    expect(replay.body.dispatchedAt).toBe(dispatched.body.dispatchedAt);
+    const canceled = await request('POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: dispatched.body.version });
+    expect(canceled.status).toBe(200); await drain(sb);
+    const view = (await request('GET', `/v1/orders/${orderId}`)).body;
+    expect(view.payment.refunds).toEqual([]);
+    expect((await api(sb, P.makerA, 'GET', '/v1/maker/statement')).body.totals.ledgerOwedToMakerMinor).toBe(2130);
+  });
+
+  it('serializes customer cancellation and maker dispatch without double refund or changing the departure record', async () => {
+    const { request, orderId, order } = await confirmedDelivery();
+    const results = await Promise.all([
+      request('POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: order.version }),
+      api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/start-delivery`, { expectedVersion: order.version }),
+    ]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    let view = (await request('GET', `/v1/orders/${orderId}`)).body;
+    if (view.status === 'confirmed') {
+      expect(view.dispatchedAt).toBeTruthy();
+      expect((await request('POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: view.version })).status).toBe(200);
+    }
+    await drain(sb); view = (await request('GET', `/v1/orders/${orderId}`)).body;
+    expect(view.status).toBe('canceled');
+    expect(view.payment.refunds.reduce((n: number, r: { amountMinor: number }) => n + r.amountMinor, 0)).toBe(view.dispatchedAt ? 0 : 450);
+  });
+
   it('creates a customer without grants; login works and logout revokes the actual session', async () => {
     const { session, request } = await account();
     expect((await request('GET', '/v1/me')).body.grants).toEqual([]);
@@ -93,6 +164,12 @@ describe('customer accounts and delivery on owned PostgreSQL 16', () => {
     expect((await api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/accept`, { expectedVersion: maker.body.version })).status).toBe(202);
     await drain(sb);
     expect((await request('GET', `/v1/orders/${orderId}`)).body).toMatchObject({ status: 'confirmed', paymentStatus: 'succeeded' });
+    const ready = (await request('GET', `/v1/orders/${orderId}`)).body;
+    expect((await api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/start-delivery`, { expectedVersion: ready.version })).status).toBe(200);
+    const code = await request('GET', `/v1/orders/${orderId}/handoff-code`);
+    expect(code.status).toBe(200);
+    expect((await api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/code`, { code: code.body.code })).status).toBe(200);
+    expect((await request('GET', `/v1/orders/${orderId}`)).body.status).toBe('completed');
     expect((await sb.deps.pool.query('SELECT count(*)::int AS n FROM role_grants WHERE person_id=$1', [session.personId])).rows[0].n).toBe(0);
   });
 

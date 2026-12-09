@@ -14,10 +14,16 @@ export function nextActions(order: OrderRow, viewer: Viewer, now: Date): string[
     const windowOpen = order.retryDeadlineAt !== null && isOpen(now, order.retryDeadlineAt);
     if (order.status === 'accepted' && order.paymentStatus === 'definite_failure' && windowOpen) actions.push('retry_payment');
     if (order.status === 'accepted' && order.paymentStatus === 'action_required' && windowOpen && !order.cancelRequestedAt) actions.push('complete_payment_action');
-    if (order.status === 'confirmed') actions.push('show_handoff_code', 'confirm_handoff');
+    if (order.status === 'confirmed') {
+      if (order.method !== 'delivery' || order.dispatchedAt) actions.push('show_handoff_code', 'confirm_handoff');
+      if (order.method === 'delivery' && order.taxMinor === 0) actions.push('cancel');
+    }
   } else {
     if (order.status === 'maker_pending') actions.push('accept', 'decline');
-    if (order.status === 'confirmed') actions.push('enter_handoff_code', 'confirm_handoff', 'maker_cancel');
+    if (order.status === 'confirmed') {
+      if (order.method === 'delivery' && !order.dispatchedAt) actions.push('start_delivery', 'maker_cancel');
+      else actions.push('enter_handoff_code', 'confirm_handoff', 'maker_cancel');
+    }
   }
   return actions;
 }
@@ -38,6 +44,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     cancelReason: order.cancelReason,
     maker: { id: order.makerId, ...maker },
     method: order.method ?? 'pickup',
+    dispatchedAt: order.dispatchedAt ?? null,
     ...(order.terms?.fulfillment ? { fulfillment: order.terms.fulfillment } : {}),
     currency: order.currency,
     items: items.map(({ stockItemId: _s, ...rest }) => rest),

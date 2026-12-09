@@ -24,11 +24,11 @@ const twoStep = new Set<NextAction>(['retry_payment', 'complete_payment_action',
 /** Plain buttons per viewer. Code entry and maker cancel have their own components below the status. */
 const buttonActions: Record<'customer' | 'maker', Set<NextAction>> = {
   customer: new Set(['cancel', 'retry_payment', 'complete_payment_action', 'show_handoff_code', 'confirm_handoff']),
-  maker: new Set(['accept', 'decline', 'confirm_handoff']),
+  maker: new Set(['accept', 'decline', 'confirm_handoff', 'start_delivery']),
 };
 
 type OrderDetailProps = { orderId: string; viewer?: 'customer' | 'maker' };
-type OrderChoice = { action: NextAction; retryAttempt?: string };
+type OrderChoice = { action: NextAction; retryAttempt?: string; cancelVersion?: number };
 
 function retryIdentity(order: Order): string {
   const attempts = order.payment.attempts;
@@ -39,6 +39,7 @@ function retryIdentity(order: Order): string {
 
 function choiceAvailable(choice: OrderChoice, order: Order): boolean {
   return order.nextActions.includes(choice.action)
+    && (choice.action !== 'cancel' || order.status !== 'confirmed' || order.method !== 'delivery' || choice.cancelVersion === order.version)
     && (choice.action !== 'retry_payment' || choice.retryAttempt === retryIdentity(order));
 }
 
@@ -53,7 +54,10 @@ export function OrderDetail(props: OrderDetailProps) {
 function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   const { client, market, isScopeCurrent, paymentClient } = useApi();
   const { t, locale } = useLocale();
-  const orderLabel = (key: string) => deliveryText(order?.method === 'delivery', key, locale, t(key));
+  const orderLabel = (key: string) => {
+    if (order?.method === 'delivery' && order.status === 'confirmed' && !order.dispatchedAt && key === 'order.detail.show_code_at_pickup') return locale === 'ar' ? 'لم يبدأ الطباخ التوصيل بعد.' : 'The maker has not started delivery yet.';
+    return deliveryText(order?.method === 'delivery', key, locale, t(key));
+  };
   const copy = useCopy();
   const money = useMoneyText();
   const [read, setRead] = useState<OrderRead | null>(null);
@@ -135,6 +139,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
 
   function act(action: NextAction) {
     setError(null);
+    if (action === 'cancel' && order?.method === 'delivery' && order.status === 'confirmed') { setChoice({ action, cancelVersion: order.version }); return; }
     if (twoStep.has(action)) {
       if (!order) return;
       const next = action === 'retry_payment' ? { action, retryAttempt: retryIdentity(order) } : { action };
@@ -146,6 +151,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
     setChoice(null);
     void execute(async (current) => {
       if (action === 'cancel') await client.cancel(orderId, current.version);
+      if (action === 'start_delivery') await client.startDelivery(orderId, current.version);
       if (action === 'accept') await client.accept(orderId, current.version);
       if (action === 'show_handoff_code') {
         const shown = await client.handoffCode(orderId);
@@ -203,6 +209,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
               <LocalizedText testID="pickup-code" style={styles.codeValue}>{isolate(code)}</LocalizedText>
             </View>
           )}
+          {order.dispatchedAt && <LocalizedText>{locale === 'ar' ? 'بدأ التوصيل في' : 'Delivery started at'} {order.dispatchedAt}</LocalizedText>}
           {order.fulfillment && <LocalizedText style={screenStyles.body}>{locale === 'ar' ? 'التوصيل' : 'Delivery'}: {order.fulfillment.address.line1}, {order.fulfillment.address.line2 ?? ''} {order.fulfillment.address.city}, {order.fulfillment.address.region} {order.fulfillment.address.postalCode} · {order.fulfillment.etaMinutes} {locale === 'ar' ? 'دقيقة تقريبًا بعد المغادرة' : 'minutes estimated after dispatch'}</LocalizedText>}
           {order.pickup?.instructions ? <LocalizedText style={screenStyles.body}>{order.pickup.instructions}</LocalizedText> : null}
           <View style={styles.actions}>
@@ -213,8 +220,15 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
           {choice && selected && choiceAvailable(selected, order) && (
             <View style={styles.panel}>
               <LocalizedText accessibilityRole="header" style={styles.strong}>
-                {choice === 'retry_payment' ? t('payment.choose_card') : t(`action.${choice}`)}
+                {choice === 'retry_payment' ? t('payment.choose_card') : orderLabel(`action.${choice}`)}
               </LocalizedText>
+              {choice === 'cancel' && order.method === 'delivery' && <>
+                <LocalizedText>{locale === 'ar' ? 'لن تُرد قيمة المنتجات ورسوم خدمتها. رد رسوم التوصيل:' : 'Products and their service fee will not be refunded. Delivery refund:'} {money(order.dispatchedAt ? 0 : order.totals.deliveryMinor, order.currency)}</LocalizedText>
+                <Action label={locale === 'ar' ? 'تأكيد الإلغاء بهذه الشروط' : 'Confirm cancellation with these terms'} busy={busy} onPress={() => {
+                  if (!selected || !isChoiceCurrent()) return;
+                  void execute(async current => { if (!choiceAvailable(selected, current)) throw new ApiError(409, 'stale_version'); await client.cancel(orderId, selected.cancelVersion!); if (viewCurrent()) setChoice(null); });
+                }} primary />
+              </>}
               {choice === 'retry_payment' && (
                 <>
                   <CardPicker value={card} onChange={(value) => { if (isChoiceCurrent()) setCard(value); }} disabled={busy} isViewCurrent={isChoiceCurrent} />
@@ -254,6 +268,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
               <LocalizedText style={screenStyles.body}>{t('checkout.service_fee')}</LocalizedText>
               <LocalizedText style={screenStyles.body}>{money(order.totals.serviceFeeMinor, order.currency)}</LocalizedText>
             </View>
+            {order.method === 'delivery' && <View style={styles.row}><LocalizedText style={screenStyles.body}>{locale === 'ar' ? 'رسوم التوصيل' : 'Delivery fee'}</LocalizedText><LocalizedText style={screenStyles.body}>{money(order.totals.deliveryMinor, order.currency)}</LocalizedText></View>}
             <View style={styles.row}>
               <LocalizedText style={styles.strong}>{t('checkout.total')}</LocalizedText>
               <LocalizedText style={styles.strong}>{money(order.totals.totalMinor, order.currency)}</LocalizedText>

@@ -5,7 +5,7 @@ const minor = z.number().int();
 
 export const OrderStatus = z.enum(['held', 'maker_pending', 'accepted', 'confirmed', 'completed', 'canceled', 'declined', 'expired']);
 export const PaymentStatus = z.enum(['none', 'processing', 'succeeded', 'definite_failure', 'unknown', 'action_required']);
-export const NextAction = z.enum(['cancel', 'retry_payment', 'complete_payment_action', 'show_handoff_code', 'confirm_handoff', 'accept', 'decline', 'enter_handoff_code', 'maker_cancel']);
+export const NextAction = z.enum(['cancel', 'retry_payment', 'complete_payment_action', 'show_handoff_code', 'confirm_handoff', 'accept', 'decline', 'enter_handoff_code', 'maker_cancel', 'start_delivery']);
 
 export const OrderItem = z.object({
   lineId: z.string(), listingId: z.string(), listingVersionId: z.string(), title: z.string(), quantity: z.number().int(),
@@ -23,7 +23,7 @@ export const Order = z.object({
   id: z.string(), sessionId: z.string(), status: OrderStatus, paymentStatus: PaymentStatus,
   cancellationRequested: z.boolean(), cancelReason: z.string().nullable(),
   maker: z.object({ id: z.string(), publicName: z.string(), locality: z.string() }),
-  method: z.enum(['pickup', 'delivery']), fulfillment: DeliveryTerms.optional(), currency: z.string(), items: z.array(OrderItem),
+  method: z.enum(['pickup', 'delivery']), dispatchedAt: iso.nullable().optional(), fulfillment: DeliveryTerms.optional(), currency: z.string(), items: z.array(OrderItem),
   totals: z.object({
     netProductMinor: minor, serviceFeeMinor: minor, deliveryMinor: minor, taxMinor: minor, totalMinor: minor,
     commissionMinor: minor.optional(), makerPayableMinor: minor.optional(),

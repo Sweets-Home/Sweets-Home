@@ -127,6 +127,7 @@ export function createApiClient(opts: ClientOptions) {
     makerQueue: () => request('GET', '/v1/maker/orders', z.object({ orders: z.array(S.Order) })),
     makerCancel: (id: string, expectedVersion: number, reason: string, disposition: 'return_to_stock' | 'waste') =>
       request('POST', `/v1/orders/${q(id)}/maker-cancel`, S.Order, { expectedVersion, reason, disposition }),
+    startDelivery: (id: string, expectedVersion: number) => request('POST', `/v1/orders/${q(id)}/start-delivery`, S.Order, { expectedVersion }),
     accept: (id: string, expectedVersion: number) => request('POST', `/v1/orders/${q(id)}/accept`, S.AcceptResult, { expectedVersion }),
     decline: (id: string, expectedVersion: number, reason: string) => request('POST', `/v1/orders/${q(id)}/decline`, S.Order, { expectedVersion, reason }),
     submitCode: (id: string, code: string) => request('POST', `/v1/orders/${q(id)}/handoffs/code`, S.HandoffCodeResult, { code }),

@@ -20,6 +20,7 @@ import { PreviewBody, previewCheckout } from './offers';
 import { registerCheckout, SubmitBody, type RegisteredCheckout } from './registration';
 import { getOrder, lockOrder } from './repo';
 import { hexDigest, uuid } from './validation';
+import { startDelivery } from './delivery';
 import { orderView } from './view';
 
 const versionBody = z.strictObject({ expectedVersion: z.number().int().positive() });
@@ -111,6 +112,10 @@ export const orderRoutes: RouteModule = (app, deps) => {
   app.get('/v1/maker/orders', query(deps, async ({ tx, actor }) => {
     const maker = await requireOwnMaker(tx, actor, 'share');
     return { orders: await listMakerQueue(tx, maker.id, deps.clock.now()) };
+  }));
+  app.post('/v1/orders/:orderId/start-delivery', makerCommand(deps, 'delivery.start', versionBody, async (ctx, orderId, body) => {
+    const order = await startDelivery(ctx, orderId, body.expectedVersion);
+    return ok(await makerOrderView(ctx.tx, order, ctx.deps.clock.now()));
   }));
   app.post('/v1/orders/:orderId/accept', makerCommand(deps, 'order.accept', versionBody, async (ctx, orderId, body) => {
     const { order, operationId } = await acceptOrder(ctx, { orderId, expectedVersion: body.expectedVersion });

@@ -28,3 +28,14 @@ CREATE TABLE maker_delivery_settings (
 );
 ALTER TABLE seller_orders DROP CONSTRAINT seller_orders_method_check;
 ALTER TABLE seller_orders ADD CONSTRAINT seller_orders_method_check CHECK (method IN ('pickup', 'delivery'));
+ALTER TABLE seller_orders ADD COLUMN dispatched_at timestamptz;
+ALTER TABLE seller_orders ADD CONSTRAINT delivery_dispatch_scope CHECK (dispatched_at IS NULL OR (method='delivery' AND confirmed_at IS NOT NULL AND dispatched_at >= confirmed_at));
+
+CREATE FUNCTION preserve_delivery_departure() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.dispatched_at IS NOT NULL AND NEW.dispatched_at IS DISTINCT FROM OLD.dispatched_at THEN
+    RAISE EXCEPTION 'actual delivery departure is immutable';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER seller_orders_departure_immutable BEFORE UPDATE ON seller_orders FOR EACH ROW EXECUTE FUNCTION preserve_delivery_departure();
