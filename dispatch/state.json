@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T00:58:58.583Z",
+  "updatedAt": "2026-12-09T01:06:34.991Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -228,6 +228,25 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T21:04:54.242Z",
       "evidence": "Trusted founder explicitly instructs finish Stripe backend,web,mobile,finalrehearsal; assign readyteam tasks and keep includedquota. Accepted proofPR109/main51b3. Fourunknownholds+activeexternalClaudeCI-AUDITdocs retained. No previouscoordinator reused; current foreground freshID. Lower7 includesallparticipants; no purchases/livepayments/agentkeys/prod/sweep."
+    },
+    {
+      "id": "rec3-independent-review-ea4a4385-20261209",
+      "ownerToken": "rec3-independent-review-ea4a4385-20261209",
+      "ticketId": "REC3-PROPOSAL-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "qa",
+      "task": "Independent read-only exact PR113 proposal review only; no coordinator or source authorship",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T01:06:34.991Z",
+      "evidence": "Founder explicitly requested separate independent reviewer after source submitted release c3e986b. Six retained active reservations + this reviewer = seven lower runtime cap. Distinct bounded review task/session; no source edits, dispatch, authority revocation, unknown release, subagents or spend. Incumbent CTO20 preserved."
     }
   ],
   "releases": [
