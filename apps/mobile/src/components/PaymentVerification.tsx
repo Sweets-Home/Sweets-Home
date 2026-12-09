@@ -44,7 +44,8 @@ export function PaymentVerification({ read, latest, isViewCurrent, onClose, onDo
   const copy = useCopy();
   const original = useRef(read).current;
   const identity = verificationIdentity(original.order);
-  const intentRef = actionAttempt(original.order)?.providerRef ?? null;
+  const originalAttempt = actionAttempt(original.order);
+  const intentRef = originalAttempt?.providerRef ?? null;
   const operation = usePaymentOperation(isViewCurrent);
   const [fake, setFake] = useState(mode === 'fixture');
   const [error, setError] = useState<unknown>(null);
@@ -76,7 +77,8 @@ export function PaymentVerification({ read, latest, isViewCurrent, onClose, onDo
       } else {
         // The visible latest attempt must already identify the original PI.
         if (outcome || !isIntentReference(intentRef)) throw paymentUnavailable();
-        if (!await verifyStripePayment(action, intentRef, attempt.guard)) return;
+        const recordedAuthentication = originalAttempt?.failureCode === 'authentication_required';
+        if (!await verifyStripePayment(action, intentRef, recordedAuthentication, attempt.guard)) return;
         attempt.guard();
         await client.completePaymentAction(orderId);
       }

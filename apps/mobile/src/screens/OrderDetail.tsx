@@ -27,6 +27,19 @@ const buttonActions: Record<'customer' | 'maker', Set<NextAction>> = {
 };
 
 type OrderDetailProps = { orderId: string; viewer?: 'customer' | 'maker' };
+type OrderChoice = { action: NextAction; retryAttempt?: string };
+
+function retryIdentity(order: Order): string {
+  const attempts = order.payment.attempts;
+  const latestNo = Math.max(...attempts.map(({ attemptNo }) => attemptNo));
+  const latest = attempts.find(({ attemptNo }) => attemptNo === latestNo);
+  return JSON.stringify([latest?.attemptNo, latest?.providerRef]);
+}
+
+function choiceAvailable(choice: OrderChoice, order: Order): boolean {
+  return order.nextActions.includes(choice.action)
+    && (choice.action !== 'retry_payment' || choice.retryAttempt === retryIdentity(order));
+}
 
 /** One order's status, countdown, receipt and the actions the server currently allows this viewer. */
 export function OrderDetail(props: OrderDetailProps) {
@@ -47,22 +60,21 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [selected, setSelected] = useState<{ action: NextAction } | null>(null);
-  const selectedRef = useRef<typeof selected>(null);
-  const choice = selected?.action;
-  const isChoiceCurrent = () => selected !== null && selectedRef.current === selected
-    && latest.current?.order.nextActions.includes(selected.action) === true;
-  function setChoice(action: NextAction | null) {
-    const next = action ? { action } : null;
-    selectedRef.current = next;
-    setSelected(next);
-  }
+  const [selected, setSelected] = useState<OrderChoice | null>(null);
+  const selectedRef = useRef<OrderChoice | null>(null);
   const [card, setCard] = useState<string | undefined>(undefined);
   const [reason, setReason] = useState('');
   const mounted = useRef(false);
   const latest = useRef<OrderRead | null>(null);
   const requestedRead = useRef(0);
   const appliedRead = useRef(0);
+  const isChoiceCurrent = () => selected !== null && selectedRef.current === selected && latest.current !== null
+    && choiceAvailable(selected, latest.current.order);
+  const setChoice = useCallback((next: OrderChoice | null) => {
+    selectedRef.current = next;
+    setSelected(next);
+    setCard(undefined);
+  }, []);
   useLayoutEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; latest.current = null; };
@@ -82,15 +94,18 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
       appliedRead.current = request;
       const next = { order, wallTime, monotonicTime, fetchedAt: Date.now() };
       latest.current = next;
+      const currentChoice = selectedRef.current;
+      if (currentChoice?.action === 'retry_payment' && !choiceAvailable(currentChoice, order)) setChoice(null);
       setRead(next);
       setLoadError(null);
     } catch (problem) {
       if (viewCurrent() && request >= appliedRead.current) setLoadError(problem);
     }
-  }, [client, orderId, viewCurrent]);
+  }, [client, orderId, setChoice, viewCurrent]);
 
   useEffect(() => { void load(); }, [load]);
   const order = read?.order;
+  const choice = selected?.action;
   const status = order?.status;
   useEffect(() => {
     if (!status || terminal.has(status)) return;
@@ -118,7 +133,14 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
 
   function act(action: NextAction) {
     setError(null);
-    if (twoStep.has(action)) { setChoice(action); setCard(undefined); setReason(''); return; }
+    if (twoStep.has(action)) {
+      if (!order) return;
+      const next = action === 'retry_payment' ? { action, retryAttempt: retryIdentity(order) } : { action };
+      if (action === 'retry_payment' && (!latest.current || !choiceAvailable(next, latest.current.order))) return;
+      setChoice(next);
+      setReason('');
+      return;
+    }
     setChoice(null);
     void execute(async (current) => {
       if (action === 'cancel') await client.cancel(orderId, current.version);
@@ -185,14 +207,14 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
               <Action key={action} label={t(`action.${action}`)} busy={busy || action === choice} primary={action !== 'cancel' && action !== 'decline'} onPress={() => act(action)} />
             ))}
           </View>
-          {choice && order.nextActions.includes(choice) && (
+          {choice && selected && choiceAvailable(selected, order) && (
             <View style={styles.panel}>
               <LocalizedText accessibilityRole="header" style={styles.strong}>
                 {choice === 'retry_payment' ? t('payment.choose_card') : t(`action.${choice}`)}
               </LocalizedText>
               {choice === 'retry_payment' && (
                 <>
-                  <CardPicker value={card} onChange={setCard} disabled={busy} isViewCurrent={isChoiceCurrent} />
+                  <CardPicker value={card} onChange={(value) => { if (isChoiceCurrent()) setCard(value); }} disabled={busy} isViewCurrent={isChoiceCurrent} />
                   <Action label={copy('retryWithCard')} busy={busy || !card} onPress={retry} primary />
                 </>
               )}

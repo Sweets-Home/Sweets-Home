@@ -1,11 +1,12 @@
 import { ApiError } from '@sah/contracts';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { addEventListener } from 'expo-linking';
-import { isPaymentReturn, paymentScheme } from './stripe-link';
+import { paymentReturnMatches, paymentScheme, type StripeReturnIntent } from './stripe-link';
 
 let busy = false;
 
 export async function withNativeStripe<T>(
+  intent: StripeReturnIntent,
   guard: () => void,
   task: (sdk: typeof import('@stripe/stripe-react-native')) => Promise<T>,
 ): Promise<T> {
@@ -31,8 +32,9 @@ export async function withNativeStripe<T>(
       throw new ApiError(0, 'stripe_load_failed');
     }
     guard();
+    let listening = true;
     const subscription = addEventListener('url', ({ url }) => {
-      if (!isPaymentReturn(url)) return;
+      if (!listening || !paymentReturnMatches(url, intent)) return;
       try {
         guard();
         void sdk.handleURLCallback(url).catch(() => {});
@@ -43,6 +45,7 @@ export async function withNativeStripe<T>(
     try {
       return await task(sdk);
     } finally {
+      listening = false;
       subscription.remove();
     }
   } finally {

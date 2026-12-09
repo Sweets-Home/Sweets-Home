@@ -32,7 +32,7 @@ function methodId(intent: { paymentMethod?: { id: string } | null; paymentMethod
 export async function collectStripeCard(setup: PaymentSetup, guard: () => void): Promise<string | null> {
   const failure = () => new ApiError(0, 'stripe_setup_failed');
   if (!matchesSecret(setup.clientSecret, setup.setupId, 'seti')) throw failure();
-  return withNativeStripe(guard, async (sdk) => {
+  return withNativeStripe({ kind: 'setup_intent', id: setup.setupId, clientSecret: setup.clientSecret }, guard, async (sdk) => {
     const form = await sdk.initPaymentSheet({
       merchantDisplayName: 'Online Cook Portal',
       setupIntentClientSecret: setup.clientSecret,
@@ -58,27 +58,35 @@ export async function collectStripeCard(setup: PaymentSetup, guard: () => void):
 
 export async function verifyStripePayment(
   action: PaymentAction,
-  intentRef: string | null,
+  intentRef: string,
+  recordedAuthentication: boolean,
   guard: () => void,
 ): Promise<boolean> {
   const failure = () => new ApiError(0, 'stripe_verification_failed');
   const { clientSecret, paymentMethodRef } = action;
-  if (!intentRef || !matchesSecret(clientSecret, intentRef, 'pi') || !isCardReference(paymentMethodRef)) {
+  if (!matchesSecret(clientSecret, intentRef, 'pi') || !isCardReference(paymentMethodRef)) {
     throw paymentUnavailable();
   }
-  return withNativeStripe(guard, async (sdk) => {
+  return withNativeStripe({ kind: 'payment_intent', id: intentRef, clientSecret }, guard, async (sdk) => {
     const retrieved = await sdk.retrievePaymentIntent(clientSecret);
     guard();
     const intent = retrieved.paymentIntent;
     if (retrieved.error || intent?.id !== intentRef || intent.livemode !== false) throw failure();
     const method = methodId(intent);
-    const failedMethod = intent.lastPaymentError?.paymentMethod?.id;
-    // A Stripe off-session attempt can require a bank action already, or need
-    // to be re-confirmed on-session on the same intent using the stored card.
-    const result = intent.status === 'RequiresAction' && method === paymentMethodRef
+    const lastError = intent.lastPaymentError;
+    const failedMethod = lastError?.paymentMethod?.id;
+    const codes = [lastError?.code, lastError?.declineCode];
+    const freshAuthentication = codes.includes('authentication_required');
+    const conflictingError = codes.some((code) => code && code !== 'authentication_required'
+      && !(code === 'card_declined' && freshAuthentication));
+    const needsMethod = intent.status === 'RequiresPaymentMethod';
+    if (conflictingError || (failedMethod != null && failedMethod !== paymentMethodRef)
+      || (method !== paymentMethodRef && !(needsMethod && recordedAuthentication && method === null))) throw failure();
+    // Stripe can clear lastPaymentError. The original attempt's recorded
+    // authentication requirement then supplies the evidence for reconfirmation.
+    const result = intent.status === 'RequiresAction'
       ? await sdk.handleNextAction(clientSecret, paymentReturnURL)
-      : intent.status === 'RequiresPaymentMethod' && (method === null || method === paymentMethodRef)
-        && (!failedMethod || failedMethod === paymentMethodRef)
+      : needsMethod && (freshAuthentication || (recordedAuthentication && lastError == null))
         ? await sdk.confirmPayment(clientSecret, { paymentMethodType: 'Card', paymentMethodData: { paymentMethodId: paymentMethodRef } })
         : null;
     guard();

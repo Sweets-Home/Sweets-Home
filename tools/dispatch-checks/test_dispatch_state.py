@@ -131,6 +131,12 @@ class FounderM4HandoverTest(unittest.TestCase):
         with self.assertRaises(ValidationError):
             validate_state(state(releases=[{**self.closed, "releaseEvidence": "changed"}]), before)
 
+    def test_owner_handover_cannot_rewrite_any_original_evidence(self):
+        for changes in ({"evidence": "rewritten source history"}, {"observedAt": "2026-12-09T08:00:00Z"},
+                        {"reason": "invented prior reason"}):
+            with self.subTest(changes=changes), self.assertRaises(ValidationError):
+                validate_state(state(releases=[{**self.closed, **changes}]), state(self.old))
+
 
 class BranchRevisionTest(unittest.TestCase):
     branch = "cx4/W1-contract"

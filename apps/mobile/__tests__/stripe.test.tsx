@@ -502,3 +502,257 @@ it('closing the retry panel cancels a pending card without sending a retry or co
   expect(api.completePayment).not.toHaveBeenCalled();
   expect(retryPayment).not.toHaveBeenCalled();
 });
+
+jest.mock('expo-linking', () => ({
+  ...jest.requireActual('expo-linking'),
+  addEventListener: jest.fn(() => ({ remove: jest.fn() })),
+}));
+
+it('independent probe rejects a same-card definite decline seen only by the fresh native read', async () => {
+  sdk.retrievePaymentIntent.mockResolvedValue({ paymentIntent: {
+    ...payment, status: 'RequiresPaymentMethod', paymentMethod: null,
+    lastPaymentError: { code: 'card_declined', declineCode: 'insufficient_funds', paymentMethod: { id: card } },
+  } });
+  const api = bankApi();
+  await render(box(<OrderDetail orderId="o1" />, api.client));
+  await bank();
+  await waitFor(() => expect(sdk.retrievePaymentIntent).toHaveBeenCalled());
+  await nextJob();
+  expect(sdk.confirmPayment).not.toHaveBeenCalled();
+  expect(api.completePaymentAction).not.toHaveBeenCalled();
+});
+
+it('independent probe does not dispatch a late callback identifying a retired setup to the new bank SDK operation', async () => {
+  const { addEventListener } = jest.requireMock('expo-linking');
+  addEventListener.mockClear();
+  sdk.handleURLCallback.mockResolvedValue(true);
+  const sheet = deferred<unknown>();
+  const challenge = deferred<unknown>();
+  sdk.presentPaymentSheet.mockReturnValue(sheet.promise);
+  sdk.handleNextAction.mockReturnValue(challenge.promise);
+  const api = bankApi({ setupPayment: cardApi().setupPayment });
+  await render(box(<><Picker /><OrderDetail orderId="o1" /></>, api.client));
+  await pick();
+  await waitFor(() => expect(sdk.presentPaymentSheet).toHaveBeenCalled());
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => { sheet.resolve({ error: { code: 'Canceled' } }); });
+  await bank();
+  await waitFor(() => expect(sdk.handleNextAction).toHaveBeenCalled());
+  const receive = addEventListener.mock.calls.at(-1)[1] as (event: {url: string}) => void;
+  const oldCallback = 'online-cook-portal://safepay?setup_intent=' + setup.setupId + '&setup_intent_client_secret=' + setup.clientSecret;
+  await act(async () => { receive({ url: oldCallback }); });
+  await act(async () => { challenge.resolve({ error: { code: 'Canceled' } }); });
+  expect(sdk.handleURLCallback).not.toHaveBeenCalled();
+});
+
+it('independent probe retires a pending retry setup across an observed failed-attempt replacement', async () => {
+  jest.useFakeTimers();
+  const sheet = deferred<unknown>();
+  sdk.presentPaymentSheet.mockReturnValue(sheet.promise);
+  const fail = (attemptNo: number) => {
+    const base = order(`pi_failed${attemptNo}`, { paymentStatus: 'definite_failure', nextActions: ['retry_payment'] });
+    return { ...base, version: attemptNo, payment: { ...base.payment,
+      attempts: [{ ...base.payment.attempts[0], attemptNo, status: 'definite_failure', failureCode: 'card_declined' }],
+    } };
+  };
+  const read = jest.fn(async () => fail(2)).mockResolvedValueOnce(fail(1));
+  const api = cardApi({ order: read });
+  await render(box(<OrderDetail orderId="o1" />, api.client));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Retry payment' }));
+  await pick();
+  await waitFor(() => expect(sdk.presentPaymentSheet).toHaveBeenCalled());
+  await act(async () => { jest.advanceTimersByTime(3500); });
+  expect(read).toHaveBeenCalledTimes(2);
+  await act(async () => { sheet.resolve({}); });
+  expect(api.completePayment).not.toHaveBeenCalled();
+});
+
+it.each([
+  { code: 'authentication_required', declineCode: 'card_declined' },
+  { code: 'card_declined', declineCode: 'authentication_required' },
+])('accepts authentication evidence alongside a generic Stripe decline code %#', async (lastPaymentError) => {
+  sdk.retrievePaymentIntent.mockResolvedValue({ paymentIntent: {
+    ...payment, status: 'RequiresPaymentMethod', paymentMethod: null,
+    lastPaymentError: { ...lastPaymentError, paymentMethod: { id: card } },
+  } });
+  const api = bankApi();
+  await render(box(<OrderDetail orderId="o1" />, api.client));
+  await bank();
+  await waitFor(() => expect(api.completePaymentAction).toHaveBeenCalledWith('o1'));
+  expect(sdk.confirmPayment).toHaveBeenCalledWith(action.clientSecret, { paymentMethodType: 'Card', paymentMethodData: { paymentMethodId: card } });
+});
+
+it.each([
+  { lastPaymentError: { code: 'authentication_required', declineCode: 'insufficient_funds' } },
+  { lastPaymentError: { code: 'card_declined' } },
+  { lastPaymentError: { code: null, declineCode: null } },
+  { lastPaymentError: { code: 'authentication_required', paymentMethod: { id: 'pm_other' } } },
+  { id: 'pi_other' },
+  { paymentMethod: { id: 'pm_other' } },
+  { status: 'RequiresAction', paymentMethod: { id: card }, lastPaymentError: { code: 'card_declined', declineCode: 'insufficient_funds' } },
+])('rejects contradictory fresh bank evidence %#', async (patch) => {
+  sdk.retrievePaymentIntent.mockResolvedValue({ paymentIntent: {
+    ...payment, status: 'RequiresPaymentMethod', paymentMethod: null, ...patch,
+  } });
+  const api = bankApi();
+  await render(box(<OrderDetail orderId="o1" />, api.client));
+  await bank();
+  expect(await screen.findByRole('alert')).toHaveTextContent(/We could not verify this payment/);
+  expect(sdk.handleNextAction).not.toHaveBeenCalled();
+  expect(sdk.confirmPayment).not.toHaveBeenCalled();
+  expect(api.completePaymentAction).not.toHaveBeenCalled();
+});
+
+it('requires original authentication evidence when the fresh Stripe read has cleared the error', async () => {
+  sdk.retrievePaymentIntent.mockResolvedValue({ paymentIntent: { ...payment, status: 'RequiresPaymentMethod', lastPaymentError: null } });
+  const current = order();
+  const nonAuthenticationAttempt = { ...current.payment.attempts[0], failureCode: null };
+  const api = bankApi({ order: jest.fn(async () => ({ ...current, payment: { ...current.payment, attempts: [nonAuthenticationAttempt] } })) });
+  await render(box(<OrderDetail orderId="o1" />, api.client));
+  await bank();
+  expect(await screen.findByRole('alert')).toHaveTextContent(/We could not verify this payment/);
+  expect(sdk.confirmPayment).not.toHaveBeenCalled();
+  expect(api.completePaymentAction).not.toHaveBeenCalled();
+});
+
+const returnURL = 'online-cook-portal://safepay';
+
+function lastReturnListener(): (event: { url: string }) => void {
+  return jest.requireMock('expo-linking').addEventListener.mock.calls.at(-1)[1];
+}
+
+it('delivers only matching or marker-free bank callbacks to the active SDK operation', async () => {
+  sdk.handleURLCallback.mockResolvedValue(true);
+  const challenge = deferred<unknown>();
+  sdk.handleNextAction.mockReturnValue(challenge.promise);
+  const api = bankApi();
+  await render(box(<OrderDetail orderId="o1" />, api.client));
+  await bank();
+  await waitFor(() => expect(sdk.handleNextAction).toHaveBeenCalled());
+  const receive = lastReturnListener();
+  const matching = `${returnURL}?payment%5Fintent=${payment.id}&payment_intent_client_secret=${action.clientSecret}`;
+  const markerFree = `${returnURL}?redirect_status=succeeded`;
+  await act(async () => {
+    for (const query of [
+      'payment_intent=pi_other',
+      `setup_intent=${payment.id}`,
+      `payment_intent=${payment.id}&setup_intent_client_secret=${setup.clientSecret}`,
+      `payment_intent=${payment.id}&payment_intent_client_secret=pi_original_secret_old`,
+      `payment_intent=${payment.id}&payment%5Fintent=${payment.id}`,
+      `payment_intent_client_secret=${action.clientSecret}&payment_intent_client_secret=${action.clientSecret}`,
+      `payment_intent=${payment.id}=unexpected`,
+      'payment_intent_client_secret',
+      'payment_intent=',
+      'payment_intent=%ZZ',
+    ]) receive({ url: `${returnURL}?${query}` });
+    receive({ url: 'online-cook-portal://other?payment_intent=pi_original' });
+    receive({ url: matching });
+    receive({ url: markerFree });
+  });
+  expect(sdk.handleURLCallback.mock.calls).toEqual([[matching], [markerFree]]);
+  await act(async () => { challenge.resolve({ paymentIntent: payment }); });
+  await waitFor(() => expect(api.completePaymentAction).toHaveBeenCalledWith('o1'));
+  await act(async () => { receive({ url: matching }); });
+  expect(sdk.handleURLCallback).toHaveBeenCalledTimes(2);
+  expect(JSON.stringify(jest.mocked(AsyncStorage.setItem).mock.calls)).not.toContain(action.clientSecret);
+});
+
+it('delivers a matching SetupIntent callback and retires its listener when the picker closes', async () => {
+  sdk.handleURLCallback.mockResolvedValue(true);
+  const sheet = deferred<unknown>();
+  sdk.presentPaymentSheet.mockReturnValue(sheet.promise);
+  const api = cardApi();
+  await render(box(<Picker />, api.client));
+  await pick();
+  await waitFor(() => expect(sdk.presentPaymentSheet).toHaveBeenCalled());
+  const receive = lastReturnListener();
+  const matching = `${returnURL}?setup_intent=${setup.setupId}&setup_intent_client_secret=${setup.clientSecret}`;
+  await act(async () => {
+    receive({ url: `${returnURL}?payment_intent=${payment.id}` });
+    receive({ url: matching });
+    receive({ url: returnURL });
+  });
+  expect(sdk.handleURLCallback.mock.calls).toEqual([[matching], [returnURL]]);
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => { receive({ url: matching }); });
+  await act(async () => { sheet.resolve({ error: { code: 'Canceled' } }); });
+  await act(async () => { receive({ url: returnURL }); });
+  expect(sdk.handleURLCallback).toHaveBeenCalledTimes(2);
+  expect(api.completePayment).not.toHaveBeenCalled();
+});
+
+function failedOrder(attemptNo: number, providerRef = `pi_failed${attemptNo}`): Order {
+  const base = order(providerRef, { paymentStatus: 'definite_failure', nextActions: ['retry_payment'] });
+  return { ...base, version: attemptNo, payment: { ...base.payment,
+    attempts: [{ ...base.payment.attempts[0], attemptNo, status: 'definite_failure', failureCode: 'card_declined' }],
+  } };
+}
+
+it('keeps retry setup and the selected card across same-attempt polls', async () => {
+  jest.useFakeTimers();
+  const sheet = deferred<unknown>();
+  sdk.presentPaymentSheet.mockReturnValue(sheet.promise);
+  const failed = failedOrder(1);
+  const read = jest.fn(async () => ({ ...failed, version: 2 })).mockResolvedValueOnce(failed);
+  const retryPayment = jest.fn(async () => ({ operationId: 'retry', operationUrl: '/v1/operations/retry', order: failed }));
+  const api = cardApi({ order: read, retryPayment });
+  await render(box(<OrderDetail orderId="o1" />, api.client));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Retry payment' }));
+  await pick();
+  await waitFor(() => expect(sdk.presentPaymentSheet).toHaveBeenCalled());
+  await act(async () => { jest.advanceTimersByTime(3500); });
+  await act(async () => { sheet.resolve({}); });
+  await screen.findByText('Sandbox test card registered');
+  await act(async () => { jest.advanceTimersByTime(3500); });
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry payment with this card' }));
+  expect(read).toHaveBeenCalledTimes(4);
+  expect(api.completePayment).toHaveBeenCalledWith(setup.setupId);
+  expect(retryPayment).toHaveBeenCalledWith('o1', card);
+});
+
+it('clears a selected card when a poll replaces the provider reference and requires a fresh retry choice', async () => {
+  jest.useFakeTimers();
+  const failed = failedOrder(1);
+  const replacement = failedOrder(1, 'pi_replacement');
+  const read = jest.fn(async () => replacement).mockResolvedValueOnce(failed);
+  const retryPayment = jest.fn(async () => ({ operationId: 'retry', operationUrl: '/v1/operations/retry', order: replacement }));
+  const api = cardApi({ order: read, retryPayment });
+  await render(box(<OrderDetail orderId="o1" />, api.client));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Retry payment' }));
+  await pick();
+  await screen.findByText('Sandbox test card registered');
+  await act(async () => { jest.advanceTimersByTime(3500); });
+  expect(screen.queryByRole('button', { name: 'Retry payment with this card' })).toBeNull();
+  expect(retryPayment).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry payment' }));
+  expect(screen.getByRole('button', { name: 'Retry payment with this card' })).toBeDisabled();
+  await pick();
+  await screen.findByText('Sandbox test card registered');
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry payment with this card' }));
+  expect(retryPayment.mock.calls).toEqual([['o1', card]]);
+});
+
+it('discards a real transport setup response after a poll retires its retry choice', async () => {
+  jest.useFakeTimers();
+  process.env.EXPO_PUBLIC_API_URL = 'http://127.0.0.1:3000';
+  const setupBody = deferred<typeof setup>();
+  const json = jest.fn(() => setupBody.promise);
+  let reads = 0;
+  const fetch = jest.mocked(expoFetch);
+  fetch.mockImplementation(async (input) => {
+    const path = new URL(String(input)).pathname;
+    if (path === '/v1/orders/o1') return response(failedOrder(++reads));
+    if (path.endsWith('/setup')) return Object.assign(response(null), { json });
+    return response({ paymentMethodRef: card });
+  });
+  await render(box(<OrderDetail orderId="o1" />, undefined));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Retry payment' }));
+  await pick();
+  await waitFor(() => expect(json).toHaveBeenCalled());
+  await act(async () => { jest.advanceTimersByTime(3500); });
+  expect(reads).toBe(2);
+  expect(screen.queryByRole('button', { name: 'Retry payment with this card' })).toBeNull();
+  await act(async () => { setupBody.resolve(setup); });
+  expect(sdk.initStripe).not.toHaveBeenCalled();
+  expect(fetch.mock.calls.filter(([url]) => /(?:payment-retry|payment-methods\/complete)$/.test(String(url)))).toHaveLength(0);
+});

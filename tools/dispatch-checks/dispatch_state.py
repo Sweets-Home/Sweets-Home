@@ -435,6 +435,11 @@ def check_transition(current, previous, *, previous_head=None):
                         and {k: v for k, v in row.items() if k not in {"releaseKind", "submission"}} == old)
             require(row == old or enriched, "release history is immutable")
             continue
+        if row.get("releaseKind") == "owner-reassigned":
+            retained = {k: v for k, v in row.items() if k not in RELEASE_FIELDS}
+            retained["status"] = old["status"]
+            require(retained == old, "owner reassignment must preserve the exact original record")
+            continue
         if "authorityRevocation" in old:
             if row["status"] == "released":
                 require(row.get("authorityRevocation") == old["authorityRevocation"],
