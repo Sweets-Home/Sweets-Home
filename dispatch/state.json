@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T08:35:18.981Z",
+  "updatedAt": "2026-12-09T08:35:47.932Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -245,6 +245,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T07:53:54.386Z",
       "evidence": "Explicit current founder instruction appoints this session master and directs final Noor39a97d5 submission, publication/independentQA/fixes/greenmerge/rehearsal/own surrender. One-time owner-reassigned closeoutabcf9875 preserves original records and five historic holds. Direct founder exception in scoped local AGENTS, pending independent review. No old token adopted/no termination claims/no purchases/keys/provider/production/sweep."
+    },
+    {
+      "id": "nabil-m4-closeout-repair-qa-b375ba2eef8c-20261209",
+      "ownerToken": "nabil-m4-closeout-repair-qa-b375ba2eef8c-20261209",
+      "ticketId": "QA-M4-CLOSEOUT-FIX",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/QA-M4-closeout-correction",
+      "employeeId": "security",
+      "task": "Independent corrected three-document M4 closeout review",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-m4-master-b375ba2eef8c-20261209",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T08:35:47.932Z",
+      "evidence": "PreviousNabilFINAL/surrender71470a40; twofindingsfixed sourcecopydocs only. ExactPR11753abaf0b/base73c3/tree6a8dc11 localbcdf159. Sameknownnative via one followup; originallyselectedsol/medium inherited/runtimeunknown. Fiveolderholds+master+reviewer7. Readonly/no sourcewrites/nested/keys/providercalls/spend/live/prod/sweep."
     }
   ],
   "releases": [
