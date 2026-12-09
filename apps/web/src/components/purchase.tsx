@@ -18,6 +18,7 @@ import { useRead } from '../lib/read';
 import { sandboxCards, sandboxMakerNames, sandboxMarketId } from '../lib/sandbox-config';
 import { Allergens, AuthGate, ErrorBanner } from './common';
 import { cardLabel, OrderCharge, TestCardPicker } from './order';
+import { cardConfigurationError, isCardReference, TestCardSetup } from './test-payments';
 
 const resultPath = (id: string) => `/checkout-result?intent=${encodeURIComponent(id)}`;
 const prePaymentStatuses = new Set(['held', 'maker_pending', 'declined', 'expired']);
@@ -163,7 +164,7 @@ export function BasketPage() {
 }
 
 function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefObject<string | null> }) {
-  const { market, refreshMarket, mode, storage, setupFakeCard } = useApi();
+  const { market, refreshMarket, mode, storage } = useApi();
   const real = mode === 'real';
   const checkoutBlocked = real ? market?.checkoutEnabled !== true : market?.checkoutEnabled === false;
   const { cart, error: storageError, flow, edit, refresh, remember, hasLeftCheckoutResult } = useBasket();
@@ -174,9 +175,12 @@ function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefO
     const fallback = real ? undefined : sandboxCards[0];
     try {
       const saved = sessionStorage.getItem(cardKey);
-      return real ? saved?.trim() ? saved : undefined : sandboxCards.find((candidate) => candidate === saved) ?? fallback;
+      return real ? (saved && isCardReference(saved) ? saved : undefined)
+        : sandboxCards.find((candidate) => candidate === saved) ?? fallback;
     } catch { return fallback; }
   });
+  const cardError = real ? cardConfigurationError(card) : null;
+  const canAssent = Boolean(card && !cardError && !checkoutBlocked);
   const [step, setStep] = useState<CheckoutStep | null>(null);
   const [recoveryScreen, setRecoveryScreen] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -244,23 +248,14 @@ function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefO
     }
   }
 
-  function chooseCard(value: string) {
+  function chooseCard(value?: string) {
     if (!current.current) return;
     if (cart) flow?.setSelection(cart, value);
-    try { sessionStorage.setItem(cardKey, value); } catch { /* The selected card remains available in this view. */ }
+    try {
+      if (value) sessionStorage.setItem(cardKey, value);
+      else sessionStorage.removeItem(cardKey);
+    } catch { /* The selected card remains available in this view. */ }
     setCard(value); setStep(null); setError(null);
-  }
-
-  async function addTestCard() {
-    if (busyRef.current || checkoutBlocked) return;
-    busyRef.current = true;
-    setSettingUp(true); setError(null);
-    try { chooseCard(await setupFakeCard()); }
-    catch (problem) { if (current.current) setError(problem); }
-    finally {
-      busyRef.current = false;
-      if (current.current) setSettingUp(false);
-    }
   }
 
   async function change(listingId: string, quantity: number) {
@@ -277,7 +272,7 @@ function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefO
     && step.binding.cartVersion === cart.version && step.binding.paymentMethodRef === card ? step : null;
   return <>
     <div className="page-heading"><h1>{t('basket.title')}</h1><p>{t('basket.separate_orders')}</p></div>
-    <ConflictNotice error={error ?? storageError} />
+    <ConflictNotice error={error ?? storageError ?? cardError} />
     {!cart && !storageError && <p role="status">{ui('loading')}</p>}
     {cart && !cart.lines.length && <section className="empty"><p>{t('basket.empty')}</p><Link className="button" href={href()}>{ui('browse')}</Link></section>}
     {groups.length > 0 && <div className="basket-layout"><div className="stack">
@@ -295,13 +290,17 @@ function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefO
       <h2>{ui('total')}</h2><p className="price">{formatEstimate(groups.reduce((sum, group) => sum + group.totalMinor, 0))}</p>
       {real ? <div className="stack">
         {card && <p>{ui('card')}: {cardLabel(card, t, ui, true)}</p>}
-        <button type="button" className="secondary" disabled={settingUp || busy || checkoutBlocked} onClick={() => void addTestCard()}>
-          {ui(settingUp ? 'cardSettingUp' : 'cardSetup')}
-        </button>
+        <TestCardSetup disabled={busy || checkoutBlocked} onStart={() => {
+          setSettingUp(true);
+          chooseCard(undefined);
+        }} onResult={(reference) => {
+          setSettingUp(false);
+          if (reference) chooseCard(reference);
+        }} />
       </div> : <TestCardPicker value={card ?? sandboxCards[0]} onChange={chooseCard} />}
       <p>{t('checkout.terms')}</p>
       <div className="actions">
-        <button disabled={!flow || !card || busy || settingUp || editing || checkoutBlocked} onClick={() => void run(() => flow!.prepareCheckout())}>{t('checkout.review')}</button>
+        <button disabled={!flow || !canAssent || busy || settingUp || editing} onClick={() => void run(() => flow!.prepareCheckout())}>{t('checkout.review')}</button>
         {(error || step?.step === 'recover' || (screenKey && recoveryScreen === screenKey))
           && <button className="secondary" disabled={busy} onClick={() => void run(() => flow!.recoverCheckout())}>{ui('recover')}</button>}
       </div>
@@ -311,9 +310,9 @@ function ActiveBasket({ personId, hydrated }: { personId: string; hydrated: RefO
     {step?.step === 'unavailable' && <div className="notice error" role="alert"><p>{ui('failedPreview')}</p>
       {step.preview?.unavailable.map((entry) => <p key={entry.makerId}><MakerName id={entry.makerId} names={makerNames} /> · {t(`errors.${entry.code}`)}</p>)}
     </div>}
-    {prompt && <CheckoutReview prompt={prompt} makerNames={makerNames} real={real} market={market} busy={busy || settingUp || editing || checkoutBlocked}
-      onReview={() => void run(() => flow!.prepareCheckout())}
-      onPlace={(action) => void run(() => flow!.placeRequest(prompt, action), true)} />}
+    {prompt && <CheckoutReview prompt={prompt} makerNames={makerNames} real={real} market={market} busy={busy || settingUp || editing || !canAssent}
+      onReview={() => { if (canAssent) void run(() => flow!.prepareCheckout()); }}
+      onPlace={(action) => { if (canAssent) void run(() => flow!.placeRequest(prompt, action), true); }} />}
   </>;
 }
 
@@ -435,13 +434,19 @@ function ResultPage({ intent }: { intent: string }) {
     finally { if (id === runId.current) setBusy(false); }
   }
 
+  function permitsNewAssent(reference?: string) {
+    const problem = real ? cardConfigurationError(reference) : null;
+    if (problem) setError(problem);
+    return !problem;
+  }
+
   async function revise(makerId: string) {
     if (!flow || !cart || !result || checkoutBlocked) return;
     const candidates = [result, ...Object.values(history).filter((value) => value.revises?.makerId === makerId && value.rejected.some((entry) => entry.makerId === makerId))]
       .filter((value) => value.rejected.some((entry) => entry.makerId === makerId && entry.offer));
     const parent = candidates.filter((value) => isLinkedPurchase(value, intent, history))
       .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).at(-1);
-    if (!parent) return;
+    if (!parent || !permitsNewAssent(parent.paymentMethodRef)) return;
     flow.setSelection(cart, parent.paymentMethodRef);
     await run(() => flow.prepareRevision(parent, makerId));
   }
@@ -493,7 +498,9 @@ function ResultPage({ intent }: { intent: string }) {
         <button onClick={() => void finish()} disabled={busy}>{ui('finish')}</button>
         {tracked?.disposition === 'own' && result.status === 'complete' && !result.orders.length && result.rejected.length > 0
           && <button className="secondary" disabled={busy || !flow || checkoutBlocked}
-            onClick={() => void run(() => flow!.sendAgain(tracked), true)}>{t('checkout.send_again')}</button>}
+            onClick={() => {
+              if (permitsNewAssent(result.paymentMethodRef)) void run(() => flow!.sendAgain(tracked), true);
+            }}>{t('checkout.send_again')}</button>}
         {repeatReceipt && <button className="secondary" disabled={busy || checkoutBlocked}
           onClick={() => void repeat()}>{t('duplicate.send_new')}</button>}
         <button className="secondary" onClick={refreshResult}>{ui('refresh')}</button>
@@ -501,8 +508,11 @@ function ResultPage({ intent }: { intent: string }) {
     </>}
     {step?.step === 'stale' && <p className="notice" role="status">{ui('cartChanged')}</p>}
     {step?.step === 'unavailable' && <p className="notice" role="alert">{ui('failedPreview')}</p>}
-    {activePrompt && <CheckoutReview prompt={activePrompt} busy={busy || checkoutBlocked} real={real} makerNames={makerNames} market={market} onReview={() => void run(() => flow!.prepareCheckout())}
-      onPlace={(action) => void run(() => flow!.placeRequest(activePrompt, action), true)} />}
+    {activePrompt && <CheckoutReview prompt={activePrompt} busy={busy || checkoutBlocked} real={real} makerNames={makerNames} market={market}
+      onReview={() => { if (permitsNewAssent(activePrompt.binding.paymentMethodRef)) void run(() => flow!.prepareCheckout()); }}
+      onPlace={(action) => {
+        if (permitsNewAssent(activePrompt.binding.paymentMethodRef)) void run(() => flow!.placeRequest(activePrompt, action), true);
+      }} />}
   </div>;
 }
 
