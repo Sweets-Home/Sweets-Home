@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T02:28:18.942Z",
+  "updatedAt": "2026-12-09T02:28:24.600Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -204,7 +204,19 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T21:04:54.242Z",
-      "evidence": "Trusted founder explicitly instructs finish Stripe backend,web,mobile,finalrehearsal; assign readyteam tasks and keep includedquota. Accepted proofPR109/main51b3. Fourunknownholds+activeexternalClaudeCI-AUDITdocs retained. No previouscoordinator reused; current foreground freshID. Lower7 includesallparticipants; no purchases/livepayments/agentkeys/prod/sweep. REC3 approved separate unknown transition: original recorded foreground executor is not exposed by current collaboration.list_agents (only actual current root and scoped new reviewer); resumption/authentic surrender unavailable here. This records uncertainty only, preserves whole reservation/session/branch/scope/capacity, and grants no successor authority. Originalref8e4454bd/allstatePR[]/five docs and fresh visible automation/notification effects reconciled; no process termination inferred."
+      "evidence": "Trusted founder explicitly instructs finish Stripe backend,web,mobile,finalrehearsal; assign readyteam tasks and keep includedquota. Accepted proofPR109/main51b3. Fourunknownholds+activeexternalClaudeCI-AUDITdocs retained. No previouscoordinator reused; current foreground freshID. Lower7 includesallparticipants; no purchases/livepayments/agentkeys/prod/sweep. REC3 approved separate unknown transition: original recorded foreground executor is not exposed by current collaboration.list_agents (only actual current root and scoped new reviewer); resumption/authentic surrender unavailable here. This records uncertainty only, preserves whole reservation/session/branch/scope/capacity, and grants no successor authority. Originalref8e4454bd/allstatePR[]/five docs and fresh visible automation/notification effects reconciled; no process termination inferred.",
+      "authorityRevocation": {
+        "incident": "REC3",
+        "policyCommit": "619f15dc402e50338270ac73696b8ec5cf012b02",
+        "branch": "ops/CTO20-stripe-completion",
+        "observedHead": "8e4454bd29d28394fd07c3a9e527b04c1279efd6",
+        "observedStateHead": "8f2d0f4a2ff9e3e37c21e9e8a94e2d7aef1459ea",
+        "authorizationEvidence": "Authenticated founder Abdulrahman Ibrahim in trusted originating ChatGPT after exact reviewed REC3 decision: merge passed, go ahead and assign the tasks; then try now after partner own surrender. Exact merged proposal113619f15dc, approval attestation7537796900. One-time bounded authority recovery only; no capacity release, keys/provider/device/production or blanket future takeover authorization.",
+        "reviewEvidence": "Separate admitted independent reviewer rec3-ops-review-ea4a4385-20261209, actual /root/rec3_operational_review, reviews this exact authority-only candidate and immediate state predecessor before publication. Apply only after positive independent ACCEPT of exact unchanged candidate; independent winning post-read acceptance remains required before successor admission.",
+        "scopeEvidence": "Original8e4454bd/six commits/five documentation files CX1/CX3/CX4/CL1 and CTO20 handoff preserved; no original all-state PR. Currentmain619f15dc/accepted backend112 and greenmain48208655275 retained. Current local inventory cannot inspect original executor, not termination. Fresh active Finish Cook Portal payments prompt validates live actors and approved REC3; last completed run preflight-only, historical dispatchers paused. Targeted matching Sent since8Dec and drafts[]; no visible unexplained conflicting effect identified within inspected scope, not absence of unobservable execution. Partner positive own surrender59400508/d2f958cd preserved. All four historic holds, releases, mappings, branch history and prior revocations untouched; effective7 includes recovery operator and reviewer.",
+        "revokedAt": "2026-12-09T02:28:24.600Z",
+        "ticketEpoch": null
+      }
     },
     {
       "id": "rec3-integrator-ea4a4385-20261209",
