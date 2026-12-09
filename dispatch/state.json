@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T10:35:27.733Z",
+  "updatedAt": "2026-12-09T11:05:09.035Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -294,7 +294,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-09T11:02:00Z",
+      "observedAt": "2026-12-09T11:05:09.035Z",
       "evidence": "Authenticated founder after concrete PR118 and capacity question: i dont have access to this chat, i approve u for another slot to keep working. Narrow one extra counted reviewer up to original ceiling8; all five unknown holds and external Q3 preserved. Native tool cap7 unchanged; root plus one actual child only. Exact source d6f0143b7f672644d4485459bd48646bfa3e03da/base418124b. Read-only independent assessment, no keys/provider calls/live effects/purchases or self acceptance. Reviewer must assess this exception before source acceptance. Actual native spawn returned /root/mobile_real_review; model/effort explicitly requested in supported spawn parameters; runtime internals unavailable beyond tool selection."
     }
   ],
