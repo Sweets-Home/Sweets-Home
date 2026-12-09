@@ -27,3 +27,27 @@ No observation of original execution termination is claimed. Native/provider/dev
 ## Next ticket can start
 
 M4 publication and independent QA may proceed under the owner's explicit reassignment after atomic administrative closeout and fresh admission. Available final rehearsal follows accepted merge.
+
+## Accepted source and available rehearsal closeout
+
+PR116 merged `73c3ee76e323ff2fbc5cb804c151ad71e6171c76` with accepted head `2ef5f80659727a4c40f4cde5117c19dbe3aa5d03`, base `ec44b38e88ee1c8d56ce51e45e133013a78d1e9d` and tree `34bee716058986000af707d62d8da8631269f165`. Independent Lina whole-PR review6256497627 closes the three native payment findings and original-record mutation finding from rejection6256351051. All original tests/probes remain;183 mobile/45 dispatch tests, full workspace types and independent extra probes pass. Both current-head full hosted CI runs48259313287/48259305082 succeeded. The merge verification run48261182749 was in progress when these documentation bytes were written; its final result is in the PR conversation/shared closeout. No original runtime was attested stopped.
+
+The first repair blocks fresh contradictory native declines, binds callback intent/type/secret markers to the active operation, invalidates retry setup/selection when the latest attempt changes, and preserves every original reservation field during the specific owner reassignment. The source author and both reviewer assignments explicitly surrendered their own fresh reservations; the final master closeout is administrative and occurs before exit.
+
+A fresh owned PostgreSQL16.13/PostGIS3.5.4 run executed `node --import tsx apps/api/scripts/scenarios.ts` on local `e6f56c7391ad3efd5e167b953bbd2ee38bc902c9`, the exact tree later merged. Report start `2026-12-09T08:22:31.576Z`, elapsed9947ms, providerfake, pass true. All nine scenarios passed:
+
+| Check | Observed result |
+| --- | --- |
+| S1 pickup/charge/signed replay | One2120 capture,1680 payable, one stock commitment,10 signed deliveries |
+| S2.1 / S2.2 / S2.3 | Three100-buyer competitions:100 settled, one held order/stock commitment, zero processing receipts/final on-hand/final held in each |
+| S3 cancellation/release | Cancellation at299seconds and fresh release at300seconds; zero charged orders |
+| S4 retry/late capture | Original300second retry window; one2120 refund |
+| S5 pickup | Wrong-code422;1680 earned;48hour eligibility |
+| S6 cancellation/remedies |2120maker cancellation refund,91processor cost,1200owed refund and separately approved500goodwill |
+| S7 reconciliation | One-cent difference retained/resolved, final fee92, zero open exceptions |
+
+The run-owned database lifecycle completed successfully (exit0) and its PostgreSQL process stopped; no shared database or customer history was touched. All A01–A12 entries in the report remain pending.
+
+Browser rehearsal remains unaccepted. Report `b9102f28-80e9-4bc8-af41-3950643b7014` failed with Chromium Page crashed after checkout; `32788bba-80ac-4a65-b350-2c266d2edc2f` reached buyer order/accessibility but timed out at second persona Loading; diagnostic `9286a4fb-0c6d-4a0a-8c25-6912b1641c91` added page foreground/network-error logging in an isolated scratch runner, changed no assertions or application source, and Next exited during compilation. These reports are retained in the originating scratch checkout; they are neither a pass nor a diagnosed application defect. Do not retry blindly or weaken browser assertions. A supported stable browser runtime/independent reassessment remains Q3 work.
+
+Founders privately enter `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` in a native development build (not Expo Go for Stripe); actual Android/iOS PaymentSheet/redirects, both original-intent authentication branches, success/decline/refund reconciliation, screen readers and Arabic require genuine results. Agents do not obtain private keys or call Stripe. Source integration is33/34tickets, not launch readiness. This closeout does not reactivate live payments, production, purchases or sweeping.
