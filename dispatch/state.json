@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T04:28:16.754Z",
+  "updatedAt": "2026-12-09T07:53:05.260Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -217,59 +217,6 @@
         "revokedAt": "2026-12-09T02:28:24.600Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "atlas-cto21-stripe-ea4a4385-20261209",
-      "ownerToken": "atlas-cto21-stripe-ea4a4385-20261209",
-      "ticketId": "CTO21",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/CTO21-stripe-client-completion",
-      "employeeId": "lead",
-      "task": "Continue founder-authorized W7/M4 test-only Stripe clients and independent QA/final rehearsal after completed REC3; included quota only",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:CTO21-STRIPE-20261209",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/board.md",
-        "docs/delivery/merge-queue.md",
-        "docs/delivery/agents/CX-1-lead-platform.md",
-        "docs/delivery/agents/CX-3-payments-finance.md",
-        "docs/delivery/agents/CX-4-web-contract.md",
-        "docs/delivery/agents/CL-1-mobile-qa.md",
-        "docs/delivery/handoffs/CTO21.md",
-        "docs/runbooks/REC3-execution.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T02:33:46.128Z",
-      "evidence": "Fresh distinct normal coordinator admission after independent REC3 phaseA/B and both operational roles cleanly surrendered at9d0622d592fbab68c65b4d43af9dbadbf5132fec. Old CTO20 now counted/revoked unknown; four older unknowns retained. Current actual root adopts no prior token. Trusted founder finite test-only authorization8Dec and try now; no future manual diff inspection/provider/device proof inferred. Lower7, only one worker/reviewer at a time with five held+root."
-    },
-    {
-      "id": "noor-m4-stripe-ea4a4385-20261209",
-      "ownerToken": "noor-m4-stripe-ea4a4385-20261209",
-      "ticketId": "M4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/M4-stripe-test-mode",
-      "employeeId": "mobile",
-      "task": "P1 M4 Expo-compatible Stripe test card collection and original-intent bank verification, preserving native journeys",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor_m4_stripe",
-      "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "package-lock.json",
-        "docs/delivery/handoffs/M4.md"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T04:27:17.299Z",
-      "evidence": "Founder explicit W7 handover then M4/finalrehearsal authorization, existing finite test-only approval. W7 PR115 accepted independent6254096752 and both current CI48227718875/48227710986 successful; expected-head mergedec44b38e/fullacceptedtree8c633421 verified. W7 source/reviewer positivelyclosed, root lock released; paired CX1/CL1 one-task M4 delegation integrateddocs114/2b78. Exclusive mobile+onlynecessary nativeStripe lock records+M4handoff. Expo installed58.1.1 bundledSDKmetadata0.81.0 verified/currentprimarydocs; inspect actual types/primary docs, preserve native persistence/quantity/repeat/receipt/callback work. Synthetic/mockSDK only/no keys/provider/network/live/prod/sweep/purchases/nestedagents. Five historical unknowns+root+source=7. xhigh for payment identity, session/deadline/transport concurrency. Actual once-only collaboration.spawn_agent returned /root/noor_m4_stripe with gpt-6.2-sol/xhigh explicitly selected; runtime-confirmed settings unavailable."
     }
   ],
   "releases": [
@@ -9836,6 +9783,67 @@
       "releasedAt": "2026-12-09T04:24:00.266Z",
       "releaseReason": "Observed independent Lina FINAL SOURCE ACCEPT and explicit clean surrender of first-repair QA.",
       "releaseEvidence": "Exact remotea07a50a4/base2b78/tree8c633421;6blobsverified/241web43focused11independentprobes/diffpass. Allthree prior findings resolved, original31focused case names/assertions retained+12. Full hosted CI pending at verdict; no provider/device/bilingual/formal acceptance. Only own reviewer slot released."
+    },
+    {
+      "id": "atlas-cto21-stripe-ea4a4385-20261209",
+      "ownerToken": "atlas-cto21-stripe-ea4a4385-20261209",
+      "ticketId": "CTO21",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/CTO21-stripe-client-completion",
+      "employeeId": "lead",
+      "task": "Continue founder-authorized W7/M4 test-only Stripe clients and independent QA/final rehearsal after completed REC3; included quota only",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:CTO21-STRIPE-20261209",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/board.md",
+        "docs/delivery/merge-queue.md",
+        "docs/delivery/agents/CX-1-lead-platform.md",
+        "docs/delivery/agents/CX-3-payments-finance.md",
+        "docs/delivery/agents/CX-4-web-contract.md",
+        "docs/delivery/agents/CL-1-mobile-qa.md",
+        "docs/delivery/handoffs/CTO21.md",
+        "docs/runbooks/REC3-execution.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T02:33:46.128Z",
+      "evidence": "Fresh distinct normal coordinator admission after independent REC3 phaseA/B and both operational roles cleanly surrendered at9d0622d592fbab68c65b4d43af9dbadbf5132fec. Old CTO20 now counted/revoked unknown; four older unknowns retained. Current actual root adopts no prior token. Trusted founder finite test-only authorization8Dec and try now; no future manual diff inspection/provider/device proof inferred. Lower7, only one worker/reviewer at a time with five held+root.",
+      "releaseKind": "owner-reassigned",
+      "releasedAt": "2026-12-09T07:53:05.260Z",
+      "releaseReason": "Founder-directed task reassignment; execution termination unconfirmed.",
+      "releaseEvidence": "Trusted founder instruction 2026-12-09: collect final M4 source39a97d5, publish, independently review, fix and merge after checks; all other chats deleted and this session appointed master. Explicit owner-directed authority transfer, not observed execution termination or original-executor surrender. Preserve original identities/source/branches; only these two task reservations reassigned under the bounded AGENTS exception. Five earlier unknown holds remain counted."
+    },
+    {
+      "id": "noor-m4-stripe-ea4a4385-20261209",
+      "ownerToken": "noor-m4-stripe-ea4a4385-20261209",
+      "ticketId": "M4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/M4-stripe-test-mode",
+      "employeeId": "mobile",
+      "task": "P1 M4 Expo-compatible Stripe test card collection and original-intent bank verification, preserving native journeys",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor_m4_stripe",
+      "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "package-lock.json",
+        "docs/delivery/handoffs/M4.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T04:27:17.299Z",
+      "evidence": "Founder explicit W7 handover then M4/finalrehearsal authorization, existing finite test-only approval. W7 PR115 accepted independent6254096752 and both current CI48227718875/48227710986 successful; expected-head mergedec44b38e/fullacceptedtree8c633421 verified. W7 source/reviewer positivelyclosed, root lock released; paired CX1/CL1 one-task M4 delegation integrateddocs114/2b78. Exclusive mobile+onlynecessary nativeStripe lock records+M4handoff. Expo installed58.1.1 bundledSDKmetadata0.81.0 verified/currentprimarydocs; inspect actual types/primary docs, preserve native persistence/quantity/repeat/receipt/callback work. Synthetic/mockSDK only/no keys/provider/network/live/prod/sweep/purchases/nestedagents. Five historical unknowns+root+source=7. xhigh for payment identity, session/deadline/transport concurrency. Actual once-only collaboration.spawn_agent returned /root/noor_m4_stripe with gpt-6.2-sol/xhigh explicitly selected; runtime-confirmed settings unavailable.",
+      "releaseKind": "owner-reassigned",
+      "releasedAt": "2026-12-09T07:53:05.260Z",
+      "releaseReason": "Founder-directed task reassignment; execution termination unconfirmed.",
+      "releaseEvidence": "Trusted founder instruction 2026-12-09: collect final M4 source39a97d5, publish, independently review, fix and merge after checks; all other chats deleted and this session appointed master. Explicit owner-directed authority transfer, not observed execution termination or original-executor surrender. Preserve original identities/source/branches; only these two task reservations reassigned under the bounded AGENTS exception. Five earlier unknown holds remain counted."
     }
   ],
   "ticketOwners": {
@@ -10461,7 +10469,7 @@
       "ownerToken": "noor-m4-stripe-ea4a4385-20261209",
       "branch": "cl1/M4-stripe-test-mode",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
