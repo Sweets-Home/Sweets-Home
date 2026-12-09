@@ -286,8 +286,8 @@
       "employeeId": "qa",
       "task": "Independent exact-head/main security payment review and narrow founder extra-reservation assessment for PR118",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/mobile_real_review",
       "parentReservationId": "mobile-real-source-b375-20261209",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -295,7 +295,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:02:00Z",
-      "evidence": "Authenticated founder after concrete PR118 and capacity question: i dont have access to this chat, i approve u for another slot to keep working. Narrow one extra counted reviewer up to original ceiling8; all five unknown holds and external Q3 preserved. Native tool cap7 unchanged; root plus one actual child only. Exact source d6f0143b7f672644d4485459bd48646bfa3e03da/base418124b. Read-only independent assessment, no keys/provider calls/live effects/purchases or self acceptance. Reviewer must assess this exception before source acceptance."
+      "evidence": "Authenticated founder after concrete PR118 and capacity question: i dont have access to this chat, i approve u for another slot to keep working. Narrow one extra counted reviewer up to original ceiling8; all five unknown holds and external Q3 preserved. Native tool cap7 unchanged; root plus one actual child only. Exact source d6f0143b7f672644d4485459bd48646bfa3e03da/base418124b. Read-only independent assessment, no keys/provider calls/live effects/purchases or self acceptance. Reviewer must assess this exception before source acceptance. Actual native spawn returned /root/mobile_real_review; model/effort explicitly requested in supported spawn parameters; runtime internals unavailable beyond tool selection."
     }
   ],
   "releases": [
