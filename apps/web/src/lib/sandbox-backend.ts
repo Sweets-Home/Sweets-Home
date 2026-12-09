@@ -41,7 +41,7 @@ export function sandboxStorage(backend: SandboxBackend) {
 }
 
 type TransportOptions = { fetchImpl?: typeof fetch; pageOrigin?: string };
-type RequestScope = { isCurrent?: () => boolean; onDenied?: () => void };
+type RequestScope = { isCurrent?: () => boolean; onDenied?: () => void; beforeDispatch?: () => void };
 const allowedDevEndpoints = new Set(['/v1/dev/personas', '/v1/dev/sessions']);
 
 export function createSandboxTransport(backend: SandboxBackend, { fetchImpl, pageOrigin }: TransportOptions = {}) {
@@ -73,7 +73,7 @@ export function createSandboxTransport(backend: SandboxBackend, { fetchImpl, pag
     return healthInFlight;
   }
 
-  function client(getToken: () => string | null, { isCurrent = () => true, onDenied }: RequestScope = {}): ApiClient {
+  function client(getToken: () => string | null, { isCurrent = () => true, onDenied, beforeDispatch }: RequestScope = {}): ApiClient {
     if (backend.kind === 'fixture') return createApiClient({ baseUrl, getToken, fetchImpl: doFetch });
     const assertCurrent = () => {
       if (!isCurrent()) throw new ApiError(401, 'unauthenticated');
@@ -91,6 +91,7 @@ export function createSandboxTransport(backend: SandboxBackend, { fetchImpl, pag
           throw new ApiError(0, 'sandbox_backend_invalid');
         }
         assertCurrent();
+        beforeDispatch?.();
         const target = new URL(String(input));
         if (target.origin !== real.origin || !target.pathname.startsWith('/v1/')
           || (target.pathname.startsWith('/v1/dev/') && !allowedDevEndpoints.has(target.pathname))) {
@@ -103,6 +104,8 @@ export function createSandboxTransport(backend: SandboxBackend, { fetchImpl, pag
           throw error;
         }
         assertCurrent();
+        // Form scope governs dispatch. The session guard still handles responses to requests already sent.
+        beforeDispatch?.();
         return localFetch(target.href, init).then((response) => {
           assertCurrent();
           if (retiresSession(response.status, new Headers(init?.headers).has('authorization'))) onDenied?.();

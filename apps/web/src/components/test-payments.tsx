@@ -3,7 +3,7 @@
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import type { Stripe } from '@stripe/stripe-js';
 import { loadStripe } from '@stripe/stripe-js/pure';
-import { ApiError, remainingMs } from '@sah/contracts';
+import { ApiError, remainingMs, type ApiClient } from '@sah/contracts';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useApi } from '../lib/api';
 import { useLocale } from '../lib/locale';
@@ -47,7 +47,7 @@ export function cardConfigurationError(reference?: string) {
 
 /** Keep async work scoped to the visible form and the exact authenticated API session. */
 function usePaymentOperation() {
-  const { client, isSessionCurrent, marketId, person, storage } = useApi();
+  const { client, createPaymentClient, isSessionCurrent, marketId, person, storage } = useApi();
   const operation = useRef<AbortController | null>(null);
 
   const cancel = useCallback(() => {
@@ -57,11 +57,18 @@ function usePaymentOperation() {
 
   useLayoutEffect(() => cancel, [cancel, client, isSessionCurrent, marketId, person?.personId, storage?.scope]);
 
-  function begin() {
+  function begin(checkDeadline?: () => void) {
     if (operation.current || !isSessionCurrent()) return null;
     const controller = new AbortController();
     operation.current = controller;
-    return () => !controller.signal.aborted && isSessionCurrent();
+    const current = () => !controller.signal.aborted && isSessionCurrent();
+    return {
+      current,
+      createClient: () => createPaymentClient(() => {
+        if (!current()) throw new ApiError(401, 'unauthenticated');
+        checkDeadline?.();
+      }),
+    };
   }
 
   return { begin, cancel };
@@ -72,6 +79,7 @@ type CardForm = {
   clientSecret: string;
   stripe: Stripe;
   current: () => boolean;
+  completePayment: ApiClient['completePayment'];
 };
 
 export function TestCardSetup({ disabled, onStart, onResult }: {
@@ -79,7 +87,6 @@ export function TestCardSetup({ disabled, onStart, onResult }: {
   onStart: () => void;
   onResult: (reference?: string) => void;
 }) {
-  const { client, setupFakeCard } = useApi();
   const { locale, t, ui } = useLocale();
   const operation = usePaymentOperation();
   const [pending, setPending] = useState(false);
@@ -101,16 +108,18 @@ export function TestCardSetup({ disabled, onStart, onResult }: {
 
   async function start() {
     if (disabled) return;
-    const current = operation.begin();
-    if (!current) return;
+    const attempt = operation.begin();
+    if (!attempt) return;
+    const { current, createClient } = attempt;
     onStart();
     setError(null);
     setPending(true);
     try {
+      const client = createClient();
       const setup = await client.setupPayment();
       if (!current()) return;
       if (setup.provider === 'fake') {
-        const reference = await setupFakeCard(setup);
+        const reference = await client.setupFakeCard(setup);
         if (!current()) return;
         if (!isCardReference(reference) || isStripeCardReference(reference)) throw stripeProblem('sandbox_payment_unavailable');
         finish(reference);
@@ -121,14 +130,16 @@ export function TestCardSetup({ disabled, onStart, onResult }: {
         || !setup.clientSecret.startsWith(`${setup.setupId}_secret_`)
         || !/^seti_[A-Za-z0-9_]+_secret_[A-Za-z0-9_]+$/.test(setup.clientSecret)) throw stripeProblem('stripe_setup_failed');
       const stripe = await loadTestStripe(key);
-      if (current()) setForm({ setupId: setup.setupId, clientSecret: setup.clientSecret, stripe, current });
+      if (current()) setForm({
+        setupId: setup.setupId, clientSecret: setup.clientSecret, stripe, current, completePayment: client.completePayment,
+      });
     } catch (problem) { fail(problem, current); }
   }
 
   async function complete(setup: CardForm, confirmedReference: string) {
     if (!setup.current()) return;
     try {
-      const { paymentMethodRef } = await client.completePayment(setup.setupId);
+      const { paymentMethodRef } = await setup.completePayment(setup.setupId);
       if (!setup.current()) return;
       if (paymentMethodRef !== confirmedReference) throw stripeProblem('stripe_setup_failed');
       finish(paymentMethodRef);
@@ -200,57 +211,69 @@ function StripeCardForm({ setup, disabled, onComplete, onFailure }: {
   </>;
 }
 
-export function BankVerification({ orderId, intentRef, until, serverNow, fetchedAt, onDone }: {
+type OrderRequestClock = { wallTime: number; monotonicTime: number };
+
+function orderTimeRemaining(until: string | null, serverNow: string, clock: OrderRequestClock) {
+  const now = Math.max(Date.now(), clock.wallTime + (performance.now() - clock.monotonicTime));
+  return until ? remainingMs(until, serverNow, clock.wallTime, now) : 0;
+}
+
+export function BankVerification({ orderId, intentRef, until, serverNow, requestClock, onDone }: {
   orderId: string;
-  intentRef?: string | null;
+  intentRef: string | null;
   until: string | null;
   serverNow: string;
-  fetchedAt: number;
+  requestClock: OrderRequestClock;
   onDone: () => Promise<void>;
 }) {
-  const { client } = useApi();
   const { t } = useLocale();
   const operation = usePaymentOperation();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const latestClock = useRef({ until, serverNow, fetchedAt });
-  useLayoutEffect(() => { latestClock.current = { until, serverNow, fetchedAt }; }, [until, serverNow, fetchedAt]);
+  const latestClock = useRef({ until, serverNow, requestClock });
+  useLayoutEffect(() => { latestClock.current = { until, serverNow, requestClock }; }, [until, serverNow, requestClock]);
 
   async function verify() {
-    const current = operation.begin();
-    if (!current) return;
+    let actionUntil: string | undefined;
+    const attempt = operation.begin(checkDeadline);
+    if (!attempt) return;
+    const { current, createClient } = attempt;
     setPending(true);
     setError(null);
 
-    function checkDeadline(actionUntil?: string) {
-      const now = Date.now();
+    function checkDeadline() {
       const latest = latestClock.current;
       // A polling response may narrow the window. The original deadline always applies.
-      if (!until || !latest.until || remainingMs(until, serverNow, fetchedAt, now) === 0
-        || remainingMs(latest.until, latest.serverNow, latest.fetchedAt, now) === 0
-        || (actionUntil && Math.min(remainingMs(actionUntil, serverNow, fetchedAt, now),
-          remainingMs(actionUntil, latest.serverNow, latest.fetchedAt, now)) === 0)) {
+      if (orderTimeRemaining(until, serverNow, requestClock) === 0
+        || orderTimeRemaining(latest.until, latest.serverNow, latest.requestClock) === 0
+        || (actionUntil !== undefined && (orderTimeRemaining(actionUntil, serverNow, requestClock) === 0
+          || orderTimeRemaining(actionUntil, latest.serverNow, latest.requestClock) === 0))) {
         throw stripeProblem('payment_action_unavailable');
       }
     }
 
     try {
+      if (!intentRef || !/^pi_[A-Za-z0-9][A-Za-z0-9_]*$/.test(intentRef) || intentRef.includes('_secret_')) {
+        throw stripeProblem('payment_action_unavailable');
+      }
+      const client = createClient();
       checkDeadline();
       const action = await client.paymentAction(orderId);
       if (!current()) return;
       if (action.provider !== 'stripe') throw stripeProblem('payment_action_unavailable');
       const key = stripeTestKey();
       const intentId = /^(pi_[A-Za-z0-9_]+?)_secret_[A-Za-z0-9_]+$/.exec(action.clientSecret)?.[1];
-      if (!intentId || (intentRef && intentRef !== intentId) || !isStripeCardReference(action.paymentMethodRef)) {
+      if (intentId !== intentRef || !isStripeCardReference(action.paymentMethodRef)) {
         throw stripeProblem('payment_action_unavailable');
       }
-      checkDeadline(action.until);
+      actionUntil = action.until;
+      checkDeadline();
       const stripe = await loadTestStripe(key);
       if (!current()) return;
-      checkDeadline(action.until);
+      checkDeadline();
       const result = await stripe.confirmCardPayment(action.clientSecret, { payment_method: action.paymentMethodRef });
       if (!current()) return;
-      checkDeadline(action.until);
+      checkDeadline();
 
       const payment = result.paymentIntent ?? result.error?.payment_intent;
       const method = stripeMethodId(payment?.payment_method);
@@ -260,7 +283,7 @@ export function BankVerification({ orderId, intentRef, until, serverNow, fetched
       const failedBankCheck = result.error?.code === 'payment_intent_authentication_failure'
         && payment?.status === 'requires_payment_method' && (!errorMethod || errorMethod === action.paymentMethodRef)
         && (method === null || method === action.paymentMethodRef);
-      if (payment?.id !== intentId || payment.livemode !== false || (!succeeded && !failedBankCheck)) {
+      if (payment?.id !== intentRef || payment.livemode !== false || (!succeeded && !failedBankCheck)) {
         throw stripeProblem('stripe_verification_failed');
       }
 

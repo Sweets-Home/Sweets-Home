@@ -5,13 +5,16 @@ import {
 } from '@sah/contracts';
 import { useEffect, type ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { ApiProvider } from '../lib/api';
 import { BasketProvider } from '../lib/cart';
 import { LocaleProvider } from '../lib/locale';
+import { sandboxStorage } from '../lib/sandbox-backend';
 import { OrderPage } from './order';
 import { BasketPage, CheckoutResultPage } from './purchase';
 
 const mock = vi.hoisted(() => ({
   api: {} as Record<string, unknown>,
+  useRealApi: false,
   store: null as ReturnType<typeof memoryCheckoutStore> | null,
   load: vi.fn(),
   confirmSetup: vi.fn(),
@@ -19,7 +22,10 @@ const mock = vi.hoisted(() => ({
   elements: {},
   stripeOptions: vi.fn(),
 }));
-vi.mock('../lib/api', () => ({ useApi: () => mock.api }));
+vi.mock('../lib/api', async (importOriginal) => {
+  const api = await importOriginal<typeof import('../lib/api')>();
+  return { ...api, useApi: () => mock.useRealApi ? api.useApi() : mock.api };
+});
 vi.mock('@sah/contracts/indexeddb', () => ({ indexedDbCheckoutStore: () => mock.store }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@stripe/stripe-js/pure', () => ({ loadStripe: mock.load }));
@@ -94,7 +100,10 @@ beforeEach(() => {
   mock.api = {
     client, person: buyer, market, marketId: market.id, mode: 'real', storage: { scope: 'w7', cardPrefix: 'w7:card:' },
     isSessionCurrent: () => true,
-    setupFakeCard: async ({ setupId }: PaymentSetup) => (await client.completePayment(setupId)).paymentMethodRef,
+    createPaymentClient: () => ({
+      ...client,
+      setupFakeCard: async ({ setupId }: PaymentSetup) => (await client.completePayment(setupId)).paymentMethodRef,
+    }),
   };
   mock.load.mockResolvedValue({ confirmCardPayment: mock.confirmCardPayment });
   mock.confirmSetup.mockResolvedValue({ setupIntent: stripeSetupIntent });
@@ -113,17 +122,24 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  mock.useRealApi = false;
+  vi.useRealTimers();
   vi.resetAllMocks();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   sessionStorage.clear();
   localStorage.clear();
 });
 
-async function showBasket(locale: 'en' | 'ar' = 'en') {
+async function seedBasket() {
   mock.store = memoryCheckoutStore();
   const cart = await getOrCreateCart(mock.store, buyer.personId, market.id);
   await replaceCartLines(mock.store, buyer.personId, cart, lines);
+}
+
+async function showBasket(locale: 'en' | 'ar' = 'en') {
+  await seedBasket();
   return render(<LocaleProvider locale={locale}><BasketProvider><BasketPage /></BasketProvider></LocaleProvider>);
 }
 
@@ -335,6 +351,7 @@ it('authenticates the original PaymentIntent with its original saved method, the
 it.each([
   ['expired', { ...bank, until: order.serverNow }],
   ['non-Stripe', { ...bank, provider: 'fake' }],
+  ['different intent', { ...bank, clientSecret: 'pi_other_secret_memoryOnly' }],
 ] as const)('pauses bank verification for a %s action', async (_label, action) => {
   client.paymentAction.mockResolvedValue(action);
   render(viewOrder());
@@ -387,4 +404,193 @@ it.each(['close', 'signout', 'unmount', 'expire'] as const)('never nudges verifi
   await act(async () => result.resolve({ paymentIntent: stripePaymentIntent }));
   expect(client.completePaymentAction).not.toHaveBeenCalled();
   expect(client.retryPayment).not.toHaveBeenCalled();
+});
+
+it.each(['missing original reference', 'older actionable attempt'] as const)(
+  'refuses to start a bank verification with %s', async (condition) => {
+    const original = order.payment.attempts[0];
+    const attempts = condition === 'missing original reference'
+      ? [{ ...original, providerRef: null }]
+      : [original, { ...original, attemptNo: 2, status: 'processing', providerRef: 'pi_newer' }];
+    if (condition === 'missing original reference') {
+      client.paymentAction.mockResolvedValue({ ...bank, clientSecret: 'pi_substitute_secret_memoryOnly' });
+      mock.confirmCardPayment.mockResolvedValue({ paymentIntent: { ...stripePaymentIntent, id: 'pi_substitute' } });
+    }
+    client.order.mockResolvedValue({ ...order, payment: { attempts, refunds: [] } });
+    render(viewOrder());
+    const verify = await startBank();
+    await act(async () => { fireEvent.click(verify); });
+    expect(client.paymentAction).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toMatch(/bank verification is no longer available/i);
+    expect(mock.confirmCardPayment).not.toHaveBeenCalled();
+    expect(client.completePaymentAction).not.toHaveBeenCalled();
+  },
+);
+
+it('drops a pending bank verification when polling replaces the reference on the same attempt', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  const loader = deferred<{ confirmCardPayment: typeof mock.confirmCardPayment }>();
+  mock.load.mockReturnValue(loader.promise);
+  render(viewOrder());
+  const verify = await startBank();
+  await act(async () => { fireEvent.click(verify); });
+  expect(mock.load).toHaveBeenCalledOnce();
+  client.order.mockResolvedValue({
+    ...order,
+    payment: { attempts: [{ ...order.payment.attempts[0], providerRef: 'pi_replacement' }], refunds: [] },
+  });
+  await act(async () => { await vi.advanceTimersByTimeAsync(3500); });
+  expect(client.order).toHaveBeenCalledTimes(2);
+  await act(async () => loader.resolve({ confirmCardPayment: mock.confirmCardPayment }));
+  expect(mock.confirmCardPayment).not.toHaveBeenCalled();
+  expect(client.completePaymentAction).not.toHaveBeenCalled();
+});
+
+it.each(['order membership delay', 'device clock rollback'] as const)(
+  'honors the original bank deadline through %s', async (condition) => {
+    const membership = deferred<{ intents: typeof receipt[]; nextCursor: null }>();
+    const loader = deferred<{ confirmCardPayment: typeof mock.confirmCardPayment }>();
+    const wallStart = 2_000_000_000_000;
+    let elapsed = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => wallStart + (condition === 'device clock rollback' ? -elapsed : elapsed));
+    vi.spyOn(performance, 'now').mockImplementation(() => elapsed);
+    client.order.mockResolvedValue({ ...order, serverNow: '2026-12-09T11:10:57Z' });
+    client.intents.mockReturnValue(membership.promise);
+    client.paymentAction.mockResolvedValue({ ...bank, until: '2026-12-09T11:12:00Z' });
+    mock.load.mockReturnValue(loader.promise);
+
+    render(viewOrder());
+    await waitFor(() => expect(client.intents).toHaveBeenCalled());
+    elapsed = 2_000;
+    await act(async () => membership.resolve({ intents: [receipt], nextCursor: null }));
+    fireEvent.click(await startBank());
+    await waitFor(() => expect(mock.load).toHaveBeenCalledOnce());
+    elapsed = 3_100;
+    await act(async () => loader.resolve({ confirmCardPayment: mock.confirmCardPayment }));
+    expect(mock.confirmCardPayment).not.toHaveBeenCalled();
+    expect(client.completePaymentAction).not.toHaveBeenCalled();
+    expect((await screen.findByRole('alert')).textContent).toMatch(/bank verification is no longer available/i);
+  },
+);
+
+async function showRealPaymentPage(page: 'order' | 'basket', {
+  setupProvider = 'stripe', serverNow = order.serverNow, bankCompletion,
+}: {
+  setupProvider?: PaymentSetup['provider'];
+  serverNow?: string;
+  bankCompletion?: Promise<Response>;
+} = {}) {
+  const backend = { kind: 'real', origin: 'http://127.0.0.1:3100', marketId: market.id } as const;
+  const health = { status: 'ok', environment: 'test', build: 'test' };
+  const completionHealth = deferred<Response>();
+  const healthStarted = deferred<void>();
+  const setupCompletePath = '/v1/payment-methods/complete';
+  const bankCompletePath = `/v1/orders/${order.id}/payment-action/complete`;
+  let holdHealth = false;
+  const fetchImpl = vi.fn<typeof fetch>(async (input) => {
+    switch (new URL(String(input)).pathname) {
+      case '/health':
+        if (holdHealth) {
+          healthStarted.resolve();
+          return completionHealth.promise;
+        }
+        return Response.json(health);
+      case '/v1/me': return Response.json({
+        ...buyer, displayName: 'Test buyer', preferredLanguage: 'en',
+        grants: [{ role: 'customer', marketId: market.id, expiresAt: null }],
+      });
+      case '/v1/makers/me': return Response.json({ error: { code: 'maker_not_found' } }, { status: 404 });
+      case `/v1/markets/${market.id}`: return Response.json({
+        ...market, code: 'TEST', name: 'Test market', timezone: 'UTC', languages: ['en', 'ar'],
+      });
+      case `/v1/orders/${order.id}`: return Response.json({ ...order, serverNow });
+      case '/v1/checkout-intents': return Response.json({ intents: [receipt], nextCursor: null, serverNow });
+      case `/v1/orders/${order.id}/payment-action`:
+        holdHealth = true;
+        return Response.json(bank);
+      case '/v1/payment-methods/setup':
+        holdHealth = setupProvider === 'fake';
+        return Response.json({ ...setup, provider: setupProvider });
+      case setupCompletePath: return Response.json({ paymentMethodRef: setupProvider === 'fake' ? 'pm_fake_visa' : 'pm_new' });
+      case bankCompletePath: return bankCompletion ?? Response.json({ operationId: 'op_existing' });
+      default: return Response.json({ error: { code: 'not_found' } }, { status: 404 });
+    }
+  });
+  vi.stubGlobal('fetch', fetchImpl);
+  const { sessionKey } = sandboxStorage(backend);
+  sessionStorage.setItem(sessionKey, JSON.stringify({ personId: buyer.personId, token: 'synthetic-session' }));
+  if (page === 'basket') await seedBasket();
+  mock.useRealApi = true;
+  render(<ApiProvider backend={backend}><LocaleProvider locale="en">
+    {page === 'order' ? <OrderPage id={order.id} /> : <BasketProvider><BasketPage /></BasketProvider>}
+  </LocaleProvider></ApiProvider>);
+
+  return {
+    setupCompletePath, bankCompletePath, sessionKey, healthStarted: healthStarted.promise,
+    holdNextHealth: () => { holdHealth = true; },
+    releaseHealth: () => {
+      holdHealth = false;
+      completionHealth.resolve(Response.json(health));
+    },
+    requests: () => fetchImpl.mock.calls.map(([url, init]) => ({
+      path: new URL(String(url)).pathname,
+      auth: new Headers(init?.headers).get('authorization'),
+      method: init?.method,
+    })),
+  };
+}
+
+it.each(['stripe', 'fake'] as const)('never sends %s setup completion after Cancel during real health preflight', async (setupProvider) => {
+  const transport = await showRealPaymentPage('basket', { setupProvider });
+  if (setupProvider === 'stripe') {
+    const save = await startSetup();
+    transport.holdNextHealth();
+    fireEvent.click(save);
+  } else {
+    const add = await screen.findByRole<HTMLButtonElement>('button', { name: 'Set up a test card' });
+    await waitFor(() => expect(add.disabled).toBe(false));
+    fireEvent.click(add);
+  }
+  await transport.healthStarted;
+  expect(transport.requests().at(-1)).toMatchObject({ path: '/health', auth: null });
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel card setup' }));
+  await act(async () => transport.releaseHealth());
+  expect(transport.requests().map(({ path }) => path)).not.toContain(transport.setupCompletePath);
+});
+
+it.each(['close', 'expiry', 'active'] as const)(
+  'checks %s bank verification at the real completion dispatch boundary', async (condition) => {
+    const wallStart = 2_000_000_000_000;
+    let elapsed = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => wallStart + elapsed);
+    vi.spyOn(performance, 'now').mockImplementation(() => elapsed);
+    const transport = await showRealPaymentPage('order', { serverNow: '2026-12-09T11:10:57Z' });
+    fireEvent.click(await startBank());
+    await transport.healthStarted;
+    expect(transport.requests().at(-1)).toMatchObject({ path: '/health', auth: null });
+    expect(mock.confirmCardPayment).toHaveBeenCalledOnce();
+    if (condition === 'close') fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    if (condition === 'expiry') elapsed = 3_100;
+
+    await act(async () => transport.releaseHealth());
+    expect(transport.requests().filter(({ path }) => path === transport.bankCompletePath)).toEqual(
+      condition === 'active' ? [{ path: transport.bankCompletePath, auth: 'Bearer synthetic-session', method: 'POST' }] : [],
+    );
+    if (condition === 'expiry') {
+      expect((await screen.findByRole('alert')).textContent).toMatch(/bank verification is no longer available/i);
+    }
+  },
+);
+
+it('retires the session on an already dispatched bank completion denial after Close', async () => {
+  const denial = deferred<Response>();
+  const transport = await showRealPaymentPage('order', { bankCompletion: denial.promise });
+  fireEvent.click(await startBank());
+  await transport.healthStarted;
+  await act(async () => transport.releaseHealth());
+  expect(transport.requests().some(({ path }) => path === transport.bankCompletePath)).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(sessionStorage.getItem(transport.sessionKey)).not.toBeNull();
+  await act(async () => denial.resolve(Response.json({ error: { code: 'missing_grant' } }, { status: 403 })));
+  expect(sessionStorage.getItem(transport.sessionKey)).toBeNull();
 });

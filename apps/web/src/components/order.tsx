@@ -134,12 +134,16 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
   const { t, ui, href, money } = useLocale();
   const real = mode === 'real';
   const ownedMakerId = ownedMaker?.id;
-  const load = useCallback(async () => ({
-    order: real ? await readScopedOrder(client, id, marketId, ownedMakerId) : await client.order(id),
-    fetchedAt: Date.now(),
-  }), [client, id, real, marketId, ownedMakerId]);
+  const load = useCallback(async () => {
+    // Start before the request so order and receipt latency spend time from the server's window.
+    const requestClock = { wallTime: Date.now(), monotonicTime: performance.now() };
+    const order = real ? await readScopedOrder(client, id, marketId, ownedMakerId) : await client.order(id);
+    return { order, requestClock };
+  }, [client, id, real, marketId, ownedMakerId]);
   const read = useRead(load);
   const order = read.value?.order;
+  const latestAttempt = order?.payment.attempts.at(-1);
+  const bankIntentRef = latestAttempt?.status === 'action_required' ? latestAttempt.providerRef : null;
   const status = order?.status;
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -195,7 +199,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
           const configError = cardConfigurationError(card);
           if (configError) throw configError;
           const deadline = current.deadlines.retryDeadlineAt;
-          if (!deadline || remainingMs(deadline, current.serverNow, read.value!.fetchedAt, Date.now()) <= 0) {
+          if (!deadline || remainingMs(deadline, current.serverNow, read.value!.requestClock.wallTime, Date.now()) <= 0) {
             throw new ApiError(410, 'retry_window_expired');
           }
         }
@@ -229,7 +233,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
     {notice && <p className="notice" role="status">{notice}</p>}
     {!order && read.pending && <p role="status">{ui('loading')}</p>}
     {order && <OrderPanel order={order} viewer={maker ? 'maker' : 'customer'} onAction={action} busy={busy}
-      real={real} buyerPayments={!maker} code={status === 'confirmed' ? code : null} fetchedAt={read.value?.fetchedAt} zone={market?.timezone} />}
+      real={real} buyerPayments={!maker} code={status === 'confirmed' ? code : null} fetchedAt={read.value?.requestClock.wallTime} zone={market?.timezone} />}
     {choice && order?.nextActions.includes(choice) && <section className="panel form-panel" aria-label={t(`action.${choice}`)}>
       <h2>{choice === 'maker_cancel' ? t('maker_cancel.title') : t(`action.${choice}`)}</h2>
       {choice === 'retry_payment' && (real ? <>
@@ -251,9 +255,9 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
       </>}
       <div className="actions">
         {choice === 'complete_payment_action' ? real ? <BankVerification orderId={id}
-          key={JSON.stringify([order.payment.attempts.at(-1)?.attemptNo, order.deadlines.retryDeadlineAt])}
-          intentRef={order.payment.attempts.findLast((attempt) => attempt.status === 'action_required')?.providerRef}
-          until={order.deadlines.retryDeadlineAt} serverNow={order.serverNow} fetchedAt={read.value!.fetchedAt}
+          key={JSON.stringify([latestAttempt?.attemptNo, bankIntentRef, order.deadlines.retryDeadlineAt])}
+          intentRef={bankIntentRef}
+          until={order.deadlines.retryDeadlineAt} serverNow={order.serverNow} requestClock={read.value!.requestClock}
           onDone={async () => { setChoice(null); await read.reload(); }} /> : <>
           <button disabled={busy} onClick={() => verify('succeeded')}>{t('payment.approve_test_verification')}</button>
           <button disabled={busy} className="secondary" onClick={() => verify('failed')}>{t('payment.reject_test_verification')}</button>

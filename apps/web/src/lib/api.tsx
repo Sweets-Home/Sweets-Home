@@ -7,6 +7,9 @@ import { createSandboxTransport, fixtureBackend, sandboxStorage, type SandboxBac
 
 type Account = { session: Session; person: Me; ownedMaker: OwnedMaker | null };
 type SignInResult = { person: Me; maker: boolean };
+type PaymentClient = Pick<ApiClient, 'setupPayment' | 'completePayment' | 'paymentAction' | 'completePaymentAction'> & {
+  setupFakeCard: (setup: PaymentSetup) => Promise<string>;
+};
 type ApiValue = {
   client: ApiClient; person: Me | null; market: Market | null; build: Health | null;
   discoverPublic: ApiClient['discovery'];
@@ -14,7 +17,7 @@ type ApiValue = {
   storage: ReturnType<typeof sandboxStorage>;
   restoring: boolean; signIn: (id: string) => Promise<SignInResult>; signOut: () => void; refreshMarket: () => Promise<void>;
   isSessionCurrent: () => boolean;
-  setupFakeCard: (setup: PaymentSetup) => Promise<string>;
+  createPaymentClient: (beforeDispatch: () => void) => PaymentClient;
 };
 const Context = createContext<ApiValue | null>(null);
 
@@ -75,10 +78,13 @@ function ScopedApiProvider({ children, backend, initialStorage }: {
     setRestoring(false);
   }, [updateAccount]);
 
+  const isSessionCurrent = useCallback(
+    () => mounted.current && account !== null && active.current === account, [account],
+  );
   const client = useMemo(() => account ? transport.client(() => account.session.token, {
-    isCurrent: () => mounted.current && active.current === account,
+    isCurrent: isSessionCurrent,
     onDenied: signOut,
-  }) : guest, [account, guest, signOut, transport]);
+  }) : guest, [account, guest, isSessionCurrent, signOut, transport]);
 
   const bindSession = useCallback(async (session: Session, version: number): Promise<Account> => {
     const current = () => isCurrent(version);
@@ -149,14 +155,19 @@ function ScopedApiProvider({ children, backend, initialStorage }: {
     }
   }
 
-  const isSessionCurrent = useCallback(
-    () => mounted.current && account !== null && active.current === account, [account],
-  );
-  const setupFakeCard = useCallback((setup: PaymentSetup) => transport.setupFakeCard(client, setup), [client, transport]);
+  function createPaymentClient(beforeDispatch: () => void): PaymentClient {
+    if (!account || mode !== 'real') throw new ApiError(401, 'unauthenticated');
+    const scoped = transport.client(() => account.session.token, { isCurrent: isSessionCurrent, onDenied: signOut, beforeDispatch });
+    return {
+      setupPayment: scoped.setupPayment, completePayment: scoped.completePayment,
+      paymentAction: scoped.paymentAction, completePaymentAction: scoped.completePaymentAction,
+      setupFakeCard: (setup) => transport.setupFakeCard(scoped, setup),
+    };
+  }
   return <Context.Provider value={{
     client, discoverPublic: guest.discovery, person: account?.person ?? null, ownedMaker: account?.ownedMaker ?? null, market, build,
     backendError: mode === 'fixture' ? null : healthError ?? (market ? null : marketError),
-    mode, marketId, storage, restoring, signIn, signOut, refreshMarket, isSessionCurrent, setupFakeCard,
+    mode, marketId, storage, restoring, signIn, signOut, refreshMarket, isSessionCurrent, createPaymentClient,
   }}>{children}</Context.Provider>;
 }
 
