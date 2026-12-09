@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T11:39:30.564186+00:00",
+  "updatedAt": "2026-12-09T11:40:00.393409+00:00",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -287,15 +287,15 @@
       "employeeId": "qa",
       "task": "Independent final exact-head security/financial review of MOBILE-REAL PR118 delivery lifecycle",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/mobile_real_review",
       "parentReservationId": "mobile-real-source3-b375-20261209",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-09T11:39:30.564186+00:00",
+      "observedAt": "2026-12-09T11:40:00.393409+00:00",
       "evidence": "Founder explicitly approved one extra counted independent reviewer slot. Prior review2 positively surrendered. Preserve five unknown holds and external Q3; actual root plus one native reviewer. Read-only exact5b9dcca/base418124b review of accounts, dispatch/handoff, cancellation retention/refund ledger and stale consent; assess normal source3 epoch3 admission after source2 no-start audit. No provider calls, credentials, purchases or source edits."
     }
   ],
