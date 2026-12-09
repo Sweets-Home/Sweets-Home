@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T00:55:17.744Z",
+  "updatedAt": "2026-12-09T00:58:58.583Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -228,29 +228,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T21:04:54.242Z",
       "evidence": "Trusted founder explicitly instructs finish Stripe backend,web,mobile,finalrehearsal; assign readyteam tasks and keep includedquota. Accepted proofPR109/main51b3. Fourunknownholds+activeexternalClaudeCI-AUDITdocs retained. No previouscoordinator reused; current foreground freshID. Lower7 includesallparticipants; no purchases/livepayments/agentkeys/prod/sweep."
-    },
-    {
-      "id": "rec3-proposal-source-ea4a4385-20261209",
-      "ownerToken": "rec3-proposal-source-ea4a4385-20261209",
-      "ticketId": "REC3-PROPOSAL",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/REC3-CTO20-reviewed-restart",
-      "employeeId": "platform",
-      "task": "Prepare concrete REC3 proposal in disjoint runbook/handoff only; no dispatcher, authority revocation or app changes",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:REC3-PROPOSAL-SOURCE",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/runbooks/REC3-restart-proposal.md",
-        "docs/delivery/handoffs/REC3-PROPOSAL.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T00:55:03.955Z",
-      "evidence": "Distinct bounded proposal author after own policy preflight clean surrender. First candidate same no-source branch rejected locally before any blob/ref/state publication; NEW distinct branch removes shared-branch alias without changing history. Sole incumbent CTO20 remains authoritative;6 existing reservations retained, cap7. User progress/handoff instruction supports concrete proposal only, not authority recovery execution. No dispatch/merges/keys/spend."
     }
   ],
   "releases": [
@@ -9507,6 +9484,39 @@
       "releasedAt": "2026-12-09T00:54:45.116Z",
       "releaseReason": "Scoped policy preflight ended; this editor cleanly surrenders all work. No source or incumbent changes. Any concrete proposal implementation uses fresh admission.",
       "releaseEvidence": "Actual foreground root explicitly closes policy-editor activity after checking integrated validator: implementation publication requires a distinct implementer reservation. No source created under this policy editor."
+    },
+    {
+      "id": "rec3-proposal-source-ea4a4385-20261209",
+      "ownerToken": "rec3-proposal-source-ea4a4385-20261209",
+      "ticketId": "REC3-PROPOSAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/REC3-CTO20-reviewed-restart",
+      "employeeId": "platform",
+      "task": "Prepare concrete REC3 proposal in disjoint runbook/handoff only; no dispatcher, authority revocation or app changes",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:REC3-PROPOSAL-SOURCE",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/runbooks/REC3-restart-proposal.md",
+        "docs/delivery/handoffs/REC3-PROPOSAL.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T00:55:03.955Z",
+      "evidence": "Distinct bounded proposal author after own policy preflight clean surrender. First candidate same no-source branch rejected locally before any blob/ref/state publication; NEW distinct branch removes shared-branch alias without changing history. Sole incumbent CTO20 remains authoritative;6 existing reservations retained, cap7. User progress/handoff instruction supports concrete proposal only, not authority recovery execution. No dispatch/merges/keys/spend.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-09T00:58:58.583Z",
+      "releaseReason": "Exact two-file REC3 proposal submitted as draftPR113; actual source author explicitly cleanly surrenders all own engineering and dispatch activity. Does not surrender incumbent CTO20.",
+      "releaseEvidence": "Actual foreground root source332ae57d27c303190923d9169149e35e05fa8e22/base08d12d8f/tree2e1e397 exactly2Markdownadditions; publicationR1checkpassed and draftPR113published, bothhostCI48200570512/48200565978inprogress at last observation. Separate one-time independent scoped reviewer requested to acquire own slot only after this positive release. No fence/coordinator takeover/unknown release/app/provider/keys/production/sweep/purchase. All incumbent authorities and6 original reservations untouched. This root will perform no further engineering after winning surrender.",
+      "submission": {
+        "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:REC3-PROPOSAL-SOURCE",
+        "sourceCommit": "332ae57d27c303190923d9169149e35e05fa8e22",
+        "observedAt": "2026-12-09T00:58:58.583Z",
+        "branch": "ops/REC3-CTO20-reviewed-restart"
+      }
     }
   ],
   "ticketOwners": {
