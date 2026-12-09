@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { isSandboxEnvironment } from '../../config';
 import { withTx } from '../../db/pool';
@@ -7,14 +8,13 @@ import { err } from '../../platform/errors';
 import type { RouteModule } from '../../routes';
 import { chargeMismatch } from './attempts';
 import { recordProviderEvent } from './events';
-import type { ProviderEvent } from './provider';
+import type { PaymentActionRead, ProviderEvent } from './provider';
 import { nudgePaymentAction, paymentActionFor } from './retry';
+import { recheckStripeBuyer, stripeSetupRoutes } from './stripe-routes';
 
 const complete = z.strictObject({ setupId: z.string().min(3).max(200) });
 
-/** The O4 setup path uses only the in-process fake test port. */
-export const paymentRoutes: RouteModule = async (app, deps) => {
-  if (!isSandboxEnvironment(deps.config.APP_ENV) || deps.config.PAYMENT_PROVIDER !== 'fake' || deps.payments.name !== 'fake') return;
+const fakeSetupRoutes: RouteModule = (app, deps) => {
   const providerInstanceId = randomUUID();
 
   app.post('/v1/payment-methods/setup', async (req, reply) => {
@@ -46,7 +46,6 @@ export const paymentRoutes: RouteModule = async (app, deps) => {
     });
     return reply.header('cache-control', 'no-store').send({ provider: 'fake', ...setup });
   });
-
   app.post('/v1/payment-methods/complete', async (req, reply) => {
     const personId = requirePerson(req);
     const { setupId } = complete.parse(req.body);
@@ -76,22 +75,43 @@ export const paymentRoutes: RouteModule = async (app, deps) => {
     });
     return reply.header('cache-control', 'no-store').send(result);
   });
+};
+
+export const paymentRoutes: RouteModule = async (app, deps) => {
+  if (!isSandboxEnvironment(deps.config.APP_ENV) || deps.config.PAYMENT_PROVIDER !== deps.payments.name
+    || deps.payments.environment !== 'test') return;
+  if (deps.payments.name === 'stripe') await stripeSetupRoutes(app, deps);
+  else await fakeSetupRoutes(app, deps);
 
   app.get<{ Params: { orderId: string } }>('/v1/orders/:orderId/payment-action', async (req, reply) => {
     reply.header('cache-control', 'no-store');
     const personId = requirePerson(req);
     const input = { orderId: z.uuid().parse(req.params.orderId), personId, clock: deps.clock, provider: deps.payments };
     const before = await withTx(deps.pool, tx => paymentActionFor(tx, input));
+    const attempt = before.attempt;
+    const action: PaymentActionRead | undefined = attempt.provider === 'stripe' ? {
+      kind: 'buyer_payment_action', provider: attempt.provider, account: attempt.account, environment: attempt.environment,
+      providerObjectId: attempt.providerObjectId, attemptId: attempt.id, sellerOrderId: attempt.sellerOrderId,
+      operationId: attempt.operationId, operationKey: attempt.operationKey, customerRef: attempt.customerRef,
+      paymentMethodRef: attempt.paymentMethodRef, amountMinor: attempt.amountMinor, currency: attempt.currency,
+      recordedAuthentication: attempt.status === 'action_required' && attempt.failureCode === 'authentication_required',
+    } : undefined;
     let snapshot;
     try {
-      snapshot = await deps.payments.retrievePayment(before.attempt.providerObjectId);
+      snapshot = action ? await deps.payments.retrievePayment(attempt.providerObjectId, action)
+        : await deps.payments.retrievePayment(attempt.providerObjectId);
     } catch {
       throw err.conflict('payment_action_unavailable');
     }
     const after = await withTx(deps.pool, tx => paymentActionFor(tx, input));
-    if (after.attempt.id !== before.attempt.id || chargeMismatch(after.attempt, snapshot)
+    const changed = action ? !isDeepStrictEqual(after, before) : after.attempt.id !== attempt.id;
+    if (changed || chargeMismatch(after.attempt, snapshot)
         || snapshot.status !== 'requires_action' || !snapshot.clientSecret) {
       throw err.conflict('payment_action_unavailable');
+    }
+    if (action) {
+      await recheckStripeBuyer(req, deps, personId);
+      if (!(deps.clock.now() < after.until)) throw err.conflict('payment_action_unavailable');
     }
     return { provider: deps.payments.name, clientSecret: snapshot.clientSecret,
       paymentMethodRef: after.attempt.paymentMethodRef, until: after.until };

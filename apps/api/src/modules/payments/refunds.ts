@@ -4,15 +4,15 @@ import type { Queryable, Tx } from '../../db/pool';
 import { PAYMENT_POLICY } from '../../policy';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
-import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
+import { enqueueJob, LeaseLost, RetryLater, type Job, type JobHandler, type JobLease } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import { appendOutbox } from '../../platform/outbox';
 import type { AppDeps } from '../../worker-deps';
 import { requireAnyRole, type Actor } from '../identity/actor';
 import { postRefundSettlement } from '../ledger/postings';
 import { lockOrder } from '../orders/repo';
-import { getAttempt, providerMatches, recordPaymentException, type AttemptRow } from './attempts';
-import { ProviderUnavailableError, type ProviderScope, type RefundSnapshot } from './provider';
+import { chargeRecoveryMode, getAttempt, providerMatches, recordPaymentException, type AttemptRow } from './attempts';
+import { ProviderReplayUnavailableError, ProviderUnavailableError, type ProviderScope, type RefundSnapshot } from './provider';
 
 interface Reservation {
   id: string;
@@ -177,6 +177,48 @@ export async function applyRefundSnapshot(tx: Tx, { snapshot, now }: { snapshot:
   return applyRefundToAttempt(tx, rows[0], snapshot, now);
 }
 
+interface PreparedRefund {
+  refund: RefundRow;
+  capture: AttemptRow;
+  chargeObjectId: string;
+  firstDispatch: boolean;
+}
+
+async function assertRefundDispatch(deps: AppDeps, job: Job, lease: JobLease, prepared: PreparedRefund) {
+  const { refund, capture, chargeObjectId, firstDispatch } = prepared;
+  const { active, expiry } = await lease.withLease(async (tx) => {
+    const currentCapture = await getAttempt(tx, capture.id, true);
+    const current = await refundById(tx, refund.id, true);
+    const { rows: [claim] } = await tx.query<{ expiry: Date }>(
+      `SELECT lease_expires_at AS expiry FROM jobs WHERE id = $1 AND status = 'leased' AND lease_token = $2`,
+      [job.id, job.leaseToken ?? null]);
+    if (!claim) throw new LeaseLost();
+    if (current.providerObjectId || current.status !== 'processing' || current.reservationSettledAt
+      || current.operationKey !== job.operationKey || current.operationKey !== refund.operationKey
+      || current.reservationId !== refund.reservationId || current.attemptId !== capture.id || current.remedyKey !== refund.remedyKey
+      || current.amountMinor !== refund.amountMinor || current.currency !== refund.currency || current.orderId !== refund.orderId
+      || currentCapture.status !== 'succeeded' || currentCapture.providerObjectId !== chargeObjectId
+      || currentCapture.operationKey !== capture.operationKey || currentCapture.sellerOrderId !== current.orderId
+      || currentCapture.currency !== current.currency || currentCapture.amountMinor !== capture.amountMinor
+      || !providerMatches(current, deps.payments) || !providerMatches(currentCapture, deps.payments)) {
+      // A newly recorded object ID goes through the next pass's retrieve path.
+      throw new RetryLater('refund dispatch state changed', PAYMENT_POLICY.reconcileFirstDelayMs);
+    }
+    return { active: current, expiry: claim.expiry };
+  });
+  const now = deps.clock.now();
+  if (!(now < expiry)) throw new LeaseLost();
+  const originalTime = active.dispatchedAt instanceof Date ? active.dispatchedAt : null;
+  const preparedTime = refund.dispatchedAt instanceof Date ? refund.dispatchedAt.getTime() : null;
+  const advertisedWindow = deps.payments.createReplayWindowMs;
+  const recordedWindow = capture.replayWindowMs ?? (firstDispatch ? advertisedWindow : null);
+  if (!originalTime || originalTime.getTime() !== preparedTime || chargeRecoveryMode({
+    providerObjectId: null, dispatchedAt: originalTime, replayWindowMs: recordedWindow,
+  }, advertisedWindow, now) !== 'replay') {
+    throw new ProviderReplayUnavailableError('Refund original dispatch retention cannot be verified', 'not_dispatched');
+  }
+}
+
 async function applyRefundToAttempt(
   tx: Tx, expected: RefundRow, snapshot: RefundSnapshot, now: Date, requireExactReplyIdentity = false,
 ): Promise<string> {
@@ -221,20 +263,22 @@ async function applyRefundToAttempt(
 export const handleRefundSend: JobHandler = async (job, jobDeps, lease) => {
   const deps = jobDeps as AppDeps;
   const refundId = String(job.payload.refundId);
-  const prepared = await lease.withLease(async tx => {
+  const prepared = await lease.withLease<PreparedRefund | null>(async tx => {
     const candidate = await refundById(tx, refundId);
     const capture = await getAttempt(tx, candidate.attemptId, true);
     const refund = await refundById(tx, refundId, true);
     if (refund.status !== 'due' && refund.status !== 'processing') return null;
-    if (refund.reservationSettledAt || capture.status !== 'succeeded' || !capture.providerObjectId
+    if (job.operationKey !== refund.operationKey || refund.reservationSettledAt || capture.status !== 'succeeded' || !capture.providerObjectId
       || capture.currency !== refund.currency || capture.sellerOrderId !== refund.orderId
       || !providerMatches(capture, deps.payments) || !providerMatches(refund, deps.payments)) {
       throw new RetryLater('refund capture identity unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
     }
     const now = deps.clock.now();
-    await tx.query("UPDATE refunds SET status = 'processing', dispatched_at = COALESCE(dispatched_at, $2), updated_at = $2 WHERE id = $1",
-      [refund.id, now]);
-    return { refund, capture, chargeObjectId: capture.providerObjectId };
+    const firstDispatch = refund.status === 'due' && refund.dispatchedAt === null && refund.providerObjectId === null;
+    const { rows: [updated] } = await tx.query<{ dispatchedAt: Date | null }>(`UPDATE refunds SET status = 'processing',
+      dispatched_at = CASE WHEN $3 THEN COALESCE(dispatched_at, $2) ELSE dispatched_at END, updated_at = $2
+      WHERE id = $1 RETURNING dispatched_at AS "dispatchedAt"`, [refund.id, now, firstDispatch]);
+    return { refund: { ...refund, dispatchedAt: updated.dispatchedAt }, capture, chargeObjectId: capture.providerObjectId, firstDispatch };
   });
   if (!prepared) return;
 
@@ -254,11 +298,26 @@ export const handleRefundSend: JobHandler = async (job, jobDeps, lease) => {
           reason: 'refund_charge_mismatch', now: deps.clock.now() }));
         throw new RetryLater('refund capture identity unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
       }
-      await lease.assertLease();
       snapshot = await deps.payments.createRefund({ remedyKey: refund.remedyKey, operationKey: refund.operationKey,
-        refundAttemptId: refund.id, chargeObjectId, currency: refund.currency, amountMinor: refund.amountMinor });
+        refundAttemptId: refund.id, chargeObjectId, currency: refund.currency, amountMinor: refund.amountMinor }, {
+        assertCanDispatch: () => assertRefundDispatch(deps, job, lease, prepared),
+      });
     }
   } catch (error) {
+    if (error instanceof ProviderReplayUnavailableError && error.dispatch === 'not_dispatched') {
+      await lease.withLease(async (tx) => {
+        // The exception references the order. Follow settlement's lock order
+        // so its foreign-key check cannot wait behind a refund row we locked.
+        await lockOrder(tx, refund.orderId);
+        const current = await refundById(tx, refund.id, true);
+        if (current.providerObjectId || current.status !== 'processing' || current.reservationSettledAt) {
+          throw new RetryLater('refund dispatch state changed', PAYMENT_POLICY.reconcileFirstDelayMs);
+        }
+        await recordPaymentException(tx, { ...current, objectId: current.id, sellerOrderId: current.orderId,
+          reason: 'refund_dispatch_retention_uncertain', now: deps.clock.now() });
+      });
+      return;
+    }
     if (error instanceof ProviderUnavailableError) throw new RetryLater('refund outcome unresolved', PAYMENT_POLICY.reconcileFirstDelayMs);
     throw error;
   }

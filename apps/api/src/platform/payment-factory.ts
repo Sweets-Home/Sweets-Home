@@ -6,5 +6,9 @@ import type { Clock } from './clock';
 export async function createPaymentProvider(config: Config, clock: Clock): Promise<PaymentProvider> {
   if (!isSandboxEnvironment(config.APP_ENV)) throw new Error('Only sandbox and test payment environments are supported');
   if (config.PAYMENT_PROVIDER === 'fake') return new FakePaymentProvider({ now: () => clock.now() });
-  throw new Error('PAYMENT_PROVIDER=stripe is enabled by Task 16 of this plan');
+  const { STRIPE_SECRET_KEY: secretKey, STRIPE_WEBHOOK_SECRET: webhookSecret } = config;
+  if (!secretKey || !webhookSecret) throw new Error('PAYMENT_PROVIDER=stripe requires both Stripe credentials');
+  if (!secretKey.startsWith('sk_test_')) throw new Error('Only Stripe test-mode keys are permitted');
+  const { StripePaymentProvider } = await import('../modules/payments/stripe-provider');
+  return StripePaymentProvider.create(secretKey, webhookSecret);
 }

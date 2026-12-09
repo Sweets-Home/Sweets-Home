@@ -198,17 +198,29 @@ export async function queuePaymentReconciliation(
   });
 }
 
-export async function markAttemptUnknown(tx: Tx, input: { attemptId: string; error: string; now: Date }): Promise<void> {
+export async function markAttemptUnknown(tx: Tx, input: {
+  attemptId: string; error: string; now: Date | (() => Date); preserveActionFor?: PaymentProvider;
+}): Promise<void> {
   const prior = await getAttempt(tx, input.attemptId);
   const order = await lockOrder(tx, prior.sellerOrderId);
   const attempt = await getAttempt(tx, input.attemptId, true);
   if (terminalAttempt(attempt)) return;
-  await tx.query("UPDATE payment_attempts SET status = 'unknown', last_error = $2, updated_at = $3 WHERE id = $1",
-    [attempt.id, input.error, input.now]);
-  if (order.status === 'accepted' && order.paymentOperationId === attempt.operationId && order.paymentStatus !== 'unknown') {
-    await updateOrder(tx, order.id, { payment_status: 'unknown' });
+  const now = typeof input.now === 'function' ? input.now() : input.now;
+  const current = order.status === 'accepted' && order.paymentOperationId === attempt.operationId;
+  const preserveAction = input.preserveActionFor?.name === 'stripe' && providerMatches(attempt, input.preserveActionFor)
+    && attempt.status === 'action_required' && attempt.failureCode === 'authentication_required'
+    && !!attempt.providerObjectId && !!attempt.dispatchedAt && !!attempt.operationId
+    && attempt.amountMinor === order.totalMinor && attempt.currency === order.currency
+    && current && order.paymentStatus === 'action_required' && !order.cancelRequestedAt
+    && !!order.retryDeadlineAt && isOpen(now, order.retryDeadlineAt);
+  if (preserveAction) {
+    await tx.query('UPDATE payment_attempts SET last_error = $2, updated_at = $3 WHERE id = $1', [attempt.id, input.error, now]);
+  } else {
+    await tx.query("UPDATE payment_attempts SET status = 'unknown', last_error = $2, updated_at = $3 WHERE id = $1",
+      [attempt.id, input.error, now]);
+    if (current && order.paymentStatus !== 'unknown') await updateOrder(tx, order.id, { payment_status: 'unknown' });
   }
-  await queuePaymentReconciliation(tx, attempt.id, input.now);
+  await queuePaymentReconciliation(tx, attempt.id, now);
 }
 
 async function reconcile(provider: PaymentProvider, attempt: AttemptRow): Promise<ChargeSnapshot | null> {
@@ -286,7 +298,10 @@ export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?:
     snapshot = null;
   }
   if (!snapshot) {
-    await local(tx => markAttemptUnknown(tx, { attemptId: attempt.id, error: 'provider_outcome_unknown', now: deps.clock.now() }));
+    await local(tx => markAttemptUnknown(tx, {
+      attemptId: attempt.id, error: 'provider_outcome_unknown',
+      now: provider.name === 'stripe' ? () => deps.clock.now() : deps.clock.now(), preserveActionFor: provider,
+    }));
     return 'unknown';
   }
   return local(tx => applyChargeSnapshot(tx, deps, { attemptId: attempt.id, snapshot }));
