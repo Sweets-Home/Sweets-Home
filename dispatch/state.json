@@ -286,7 +286,7 @@
       "employeeId": "qa",
       "task": "Independent refreshed exact-head source and review-fix assessment for MOBILE-REAL PR118",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "mobile-real-source-b375-20261209",
       "exclusiveWritePaths": [],
