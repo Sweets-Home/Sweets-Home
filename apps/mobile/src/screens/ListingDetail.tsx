@@ -12,9 +12,9 @@ import { screenStyles } from './styles';
 
 /** A listing goes into the multi-maker basket; there is no single-item purchase. */
 export function ListingDetail({ listingId }: { listingId: string }) {
-  const { client, session } = useApi();
+  const { client, session, customerApp } = useApi();
   const { add } = useBasket();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [loaded, setLoaded] = useState<{ listing: PublicListing | null; error: unknown } | null>(null);
   const [added, setAdded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ export function ListingDetail({ listingId }: { listingId: string }) {
         <>
           <LocalizedText accessibilityRole="header" style={screenStyles.heading}>{listing.title}</LocalizedText>
           <LocalizedText style={screenStyles.body}>{listing.maker.publicName}</LocalizedText>
-          <LocalizedText style={screenStyles.body}>{listing.maker.locality} · {t('listing.pickup_only')}</LocalizedText>
+          <LocalizedText style={screenStyles.body}>{listing.maker.locality} · {customerApp || listing.methods.includes('delivery') ? (locale === 'ar' ? 'خيارات الاستلام والتوصيل في السلة' : 'Pickup/delivery options in basket') : t('listing.pickup_only')}</LocalizedText>
           <Money minor={listing.priceMinor} currency={listing.currency} style={styles.price} />
           <LocalizedText style={screenStyles.body}>{listing.portion}</LocalizedText>
           <LocalizedText style={screenStyles.body}>{listing.description}</LocalizedText>

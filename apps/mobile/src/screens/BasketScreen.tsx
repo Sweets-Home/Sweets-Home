@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useApi } from '../api';
 import { useBasket } from '../basket';
+import { FulfillmentPicker } from '../components/FulfillmentPicker';
 import { CardPicker } from '../components/CardPicker';
 import { Action, CheckoutReview } from '../components/CheckoutReview';
 import { ErrorBanner } from '../components/ErrorBanner';
@@ -27,10 +28,12 @@ export function BasketScreen() {
 
 function BasketView() {
   const { cart, error: storageError, remove, setQuantity, flow, remember, refresh } = useBasket();
-  const { market, isScopeCurrent } = useApi();
+  const { market, isScopeCurrent, customerApp } = useApi();
   const { t } = useLocale();
   const copy = useCopy();
   const router = useRouter();
+  const [fulfillmentDirty, setFulfillmentDirty] = useState<Record<string, boolean>>({});
+  const dirty = cart?.lines.some(line => fulfillmentDirty[line.makerId]) ?? false;
   const [card, setCard] = useState<string | undefined>(undefined);
   const [step, setStep] = useState<CheckoutStep | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -147,6 +150,8 @@ function BasketView() {
               </Pressable>
             </View>
           ))}
+          {customerApp && <FulfillmentPicker listingIds={group.lines.map(line => line.listingId)} makerId={group.makerId} currency={group.lines[0].currency} selection={group.lines[0].fulfillment} disabled={busy}
+            onEdit={(dirty) => { setStep(null); setFulfillmentDirty(current => ({ ...current, [group.makerId]: dirty })); }} />}
           <View style={styles.line}>
             <LocalizedText style={styles.total}>{t('basket.maker_total', { maker: group.makerName })}</LocalizedText>
             <Money minor={group.totalMinor} currency={group.lines[0].currency} style={styles.total} />
@@ -158,7 +163,7 @@ function BasketView() {
           <LocalizedText accessibilityRole="header" style={styles.maker}>{copy('card')}</LocalizedText>
           <CardPicker value={card} onChange={chooseCard} disabled={busy} />
           {paused && <LocalizedText accessibilityRole="alert" style={styles.notice}>{t('errors.market_paused')}</LocalizedText>}
-          <Action label={copy('review')} busy={busy || !card || paused || !flow} onPress={() => void run(() => flow!.prepareCheckout())} primary />
+          <Action label={copy('review')} busy={busy || dirty || !card || paused || !flow} onPress={() => void run(() => flow!.prepareCheckout())} primary />
         </View>
       )}
       <ErrorBanner error={error ?? storageError} />
@@ -177,7 +182,7 @@ function BasketView() {
             : <LocalizedText style={styles.problemText}>{t(`errors.${step.code}`) === `errors.${step.code}` ? '' : t(`errors.${step.code}`)}</LocalizedText>}
         </View>
       )}
-      {prompt && (
+      {prompt && !dirty && (
         <CheckoutReview
           prompt={prompt} makerNames={makerNames} busy={busy || paused}
           onReview={() => void run(() => flow!.prepareCheckout())}

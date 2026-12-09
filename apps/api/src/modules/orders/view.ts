@@ -25,7 +25,7 @@ export function nextActions(order: OrderRow, viewer: Viewer, now: Date): string[
 export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, now: Date) {
   const items = await getOrderItems(db, order.id);
   const maker = (await db.query(`SELECT public_name AS "publicName", locality FROM makers WHERE id = $1`, [order.makerId])).rows[0];
-  const showPickup = viewer === 'customer' && (order.status === 'confirmed' || order.status === 'completed');
+  const showPickup = order.method !== 'delivery' && viewer === 'customer' && (order.status === 'confirmed' || order.status === 'completed');
   const pickup = showPickup
     ? (await db.query(`SELECT pickup_instructions AS "instructions" FROM maker_private_details WHERE maker_id = $1`, [order.makerId])).rows[0] ?? null
     : null;
@@ -37,7 +37,8 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     cancellationRequested: order.cancelRequestedAt !== null,
     cancelReason: order.cancelReason,
     maker: { id: order.makerId, ...maker },
-    method: 'pickup',
+    method: order.method ?? 'pickup',
+    ...(order.terms?.fulfillment ? { fulfillment: order.terms.fulfillment } : {}),
     currency: order.currency,
     items: items.map(({ stockItemId: _s, ...rest }) => rest),
     totals: {

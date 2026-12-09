@@ -13,6 +13,7 @@ export interface CartLine {
   quantity: number;
   /** Public pickup locality shown when this listing was first added. Absent on older carts. */
   pickupLocality?: string;
+  fulfillment?: import('./schemas').FulfillmentInput;
 }
 
 export interface CheckoutCart extends PurchaseDraft {

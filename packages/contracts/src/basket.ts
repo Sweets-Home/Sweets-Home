@@ -25,6 +25,7 @@ export function addToBasket(basket: readonly BasketLine[], listing: PublicListin
   const listedPickup = listing.methods.includes('pickup') ? listing.maker.locality : undefined;
   // Increasing a quantity carries forward the existing line's pickup expectation, including a missing legacy value.
   const pickupLocality = existing?.makerId === listing.maker.id ? existing.pickupLocality : listedPickup;
+  const fulfillment = existing?.fulfillment ?? basket.find(line => line.makerId === listing.maker.id)?.fulfillment;
   const updated: BasketLine = {
     listingId: listing.listingId,
     versionId: listing.versionId,
@@ -34,6 +35,7 @@ export function addToBasket(basket: readonly BasketLine[], listing: PublicListin
     unitPriceMinor: listing.priceMinor,
     currency: listing.currency,
     quantity: Math.min(MAX_QUANTITY, quantity + (existing?.quantity ?? 0)),
+    ...(fulfillment ? { fulfillment } : {}),
     ...(pickupLocality?.trim() ? { pickupLocality } : {}),
   };
   return existing ? basket.map((line) => line === existing ? updated : line) : [...basket, updated];
@@ -68,10 +70,15 @@ export function groupByMaker(basket: readonly BasketLine[]): MakerGroup[] {
 }
 
 export function basketToPreview(basket: readonly BasketLine[], marketId: string): PreviewRequest {
+  for (const lines of makerLines(basket).values()) {
+    const choice = JSON.stringify(lines[0].fulfillment ?? { method: 'pickup' });
+    if (lines.some(line => JSON.stringify(line.fulfillment ?? { method: 'pickup' }) !== choice)) throw new Error('fulfillment_selection_inconsistent');
+  }
   return {
     marketId,
     sellers: Array.from(makerLines(basket), ([makerId, lines]) => ({
       makerId,
+      ...(lines[0].fulfillment ? { fulfillment: lines[0].fulfillment } : {}),
       lines: lines.map((line) => ({ listingVersionId: line.versionId, quantity: line.quantity })),
     })),
   };

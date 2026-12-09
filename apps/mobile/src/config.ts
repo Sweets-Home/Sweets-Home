@@ -17,3 +17,14 @@ export function localSandboxOrigin(value: string): string | null {
     return null;
   }
 }
+
+/** Customer builds accept an explicit HTTPS API or a local USB-forwarded test API. */
+export function customerApiOrigin(value: string): string | null {
+  const local = localSandboxOrigin(value);
+  if (local) return local;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) return null;
+    return url.origin;
+  } catch { return null; }
+}

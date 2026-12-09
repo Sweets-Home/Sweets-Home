@@ -201,6 +201,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
               <LocalizedText testID="pickup-code" style={styles.codeValue}>{isolate(code)}</LocalizedText>
             </View>
           )}
+          {order.fulfillment && <LocalizedText style={screenStyles.body}>Delivery: {order.fulfillment.address.line1}, {order.fulfillment.address.line2 ?? ''} {order.fulfillment.address.city}, {order.fulfillment.address.region} {order.fulfillment.address.postalCode} · {order.fulfillment.etaMinutes} min after dispatch</LocalizedText>}
           {order.pickup?.instructions ? <LocalizedText style={screenStyles.body}>{order.pickup.instructions}</LocalizedText> : null}
           <View style={styles.actions}>
             {actions.map((action) => (

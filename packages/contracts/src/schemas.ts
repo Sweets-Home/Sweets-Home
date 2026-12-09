@@ -12,11 +12,18 @@ export const OrderItem = z.object({
   unitPriceMinor: minor, netMinor: minor, ingredients: z.array(z.string()), allergensDeclared: z.array(z.string()), crossContact: z.array(z.string()),
 });
 
+export const DeliveryAddress = z.strictObject({ line1: z.string().trim().min(3).max(120), line2: z.string().trim().max(120).optional(), city: z.string().trim().min(1).max(80), region: z.string().trim().min(2).max(40), postalCode: z.string().regex(/^\d{5}$/) });
+export const FulfillmentInput = z.discriminatedUnion('method', [z.strictObject({ method: z.literal('pickup') }), z.strictObject({ method: z.literal('delivery'), address: DeliveryAddress })]);
+export type FulfillmentInput = z.infer<typeof FulfillmentInput>;
+export const DeliveryTerms = z.object({ method: z.literal('delivery'), address: DeliveryAddress, feeMinor: minor.nonnegative(), etaMinutes: z.number().int().positive(), revision: z.number().int().positive() });
+export const FulfillmentOptions = z.object({ makerId: z.string(), pickupLocality: z.string(), delivery: z.object({ enabled: z.boolean(), listingIds: z.array(z.string()), postalCodes: z.array(z.string()), feeMinor: minor.nonnegative(), etaMinutes: z.number().int().positive(), revision: z.number().int().positive() }).nullable() });
+export const AccountSession = z.object({ personId: z.string(), displayName: z.string(), token: z.string(), expiresAt: iso });
+
 export const Order = z.object({
   id: z.string(), sessionId: z.string(), status: OrderStatus, paymentStatus: PaymentStatus,
   cancellationRequested: z.boolean(), cancelReason: z.string().nullable(),
   maker: z.object({ id: z.string(), publicName: z.string(), locality: z.string() }),
-  method: z.literal('pickup'), currency: z.string(), items: z.array(OrderItem),
+  method: z.enum(['pickup', 'delivery']), fulfillment: DeliveryTerms.optional(), currency: z.string(), items: z.array(OrderItem),
   totals: z.object({
     netProductMinor: minor, serviceFeeMinor: minor, deliveryMinor: minor, taxMinor: minor, totalMinor: minor,
     commissionMinor: minor.optional(), makerPayableMinor: minor.optional(),
@@ -56,7 +63,7 @@ export const TermChange = z.discriminatedUnion('kind', [
 /** One maker's server-priced terms. The buyer accepts exactly these; the server re-checks them at admission (A07). */
 export const Offer = z.object({
   offerId: z.string(), digest: z.string(), expiresAt: iso, makerId: z.string(), currency: z.string(),
-  changes: z.array(TermChange), pickup: z.object({ method: z.string(), locality: z.string() }),
+  fulfillment: DeliveryTerms.optional(), changes: z.array(TermChange), pickup: z.object({ method: z.string(), locality: z.string() }),
   lines: z.array(z.object({
     listingId: z.string(), listingVersionId: z.string(), title: z.string(), quantity: z.number().int(), unitPriceMinor: minor, netMinor: minor,
     serviceFeeMinor: minor, allergensDeclared: z.array(z.string()), crossContact: z.array(z.string()), available: z.number().int(),

@@ -1,0 +1,41 @@
+# MOBILE-REAL · Customer mobile test journey
+
+## Done
+
+Founder requested real mobile login/signup, pickup/delivery and test payments after finding only the development sandbox. Source starts from integrated main418124b; existing M4/W7 source is preserved. Explicit serial CX1/CX4/CL1 delegation was published in intake2c54d463d6d93e5182fcb9fe0d448f68aa8d88d9 before source admission. External Q3-STRIPE-DEVICE app.json/evidence ownership is untouched; five unknown holds remain counted. This source reservation is distinct from the surrendered intake coordinator.
+
+Customer builds now start at account login/signup and protect authenticated routes; explicit development sandbox mode retains persona/fixture testing. Added salted bounded scrypt passwords, opaque hashed/revocable eight-hour sessions, database-backed account/IP attempt budgets, bounded password-derivation concurrency, strict signup validation and no role grants. Tokens and passwords remain in memory, outside AsyncStorage, commands, URLs and logs. Restart requires login; server-side cart/order identity survives.
+
+Added maker-owned delivery settings with market ZIP coverage, exact authorized products, fee and ETA; default off. Customer basket accepts pickup or a complete covered address per maker. Unsaved edits invalidate/hide review and block re-review until saved. Saved choices use the existing cart-version/pending-request fencing and durable storage. Server-priced delivery terms (address, fee, ETA, revision) are digested, repriced under existing maker/market admission locks, persisted to the order, and shown only to authorized order parties. Changed terms require renewed consent; fees flow through the existing per-order price/payable/payment pipeline. The original stock, buffer, maker acceptance, verified test payment and protected handoff flow is retained. Public signup cannot claim a seeded maker/founder account.
+
+Existing native Stripe setup, card binding, same-intent action/retry and stale-callback guards remain. Customer transport supports explicitly configured HTTPS or local USB-forwarded API; development sandbox origin restrictions remain. Customer and sandbox storage namespaces are separate. README contains Windows Docker/API/ADB/Metro commands and private test-configuration steps. No dependency/lock/root manifest, active app.json, QA case evidence, live provider or production environment changes.
+
+## Tests run (commands and results)
+
+- Initial new password/delivery tests failed on missing implementation, then passed (3 unit cases).
+- `npm run typecheck`: all six workspaces passed; final source recheck also passed after final test edits.
+- `npm test -w @sah/contracts`: 12 files, 216 tests passed.
+- Retained mobile suites were run per-file with `NODE_OPTIONS=--max-old-space-size=768` because a whole-process run was killed with exit137. Existing account/shell/checkout/catalog/fixture/hooks/locale/maker/orders/persistence/R3R4/real-mode/rehearsal/repeat/random/Stripe checks pass. Routing fixtures were explicitly put in sandbox mode, preserving all original assertions, with a new customer release login/signup/deep-link test (4 routing cases pass). New account component tests:3 pass. New fulfillment component tests:2 pass. Total:189 mobile cases pass across18 suites, executed per-file; no original test was deleted or weakened. The initial new fulfillment mock needed a Jest-hoisting name correction before its2 cases ran.
+- `node_modules/.bin/vitest run apps/api/test/mobile-real.test.ts -t 'customer account password boundary|maker-authorized delivery'`:3 unit cases pass; five database cases are excluded by that explicit unit selection, not verified by it.
+- `npm test -w @sah/api -- --run test/mobile-real.test.ts`: cannot establish owned test database, PostgreSQL connection ECONNREFUSED on localhost5432. No database assertions executed locally. Available embedded PostgreSQL is18.6 without required PostGIS and was deliberately not substituted for required16. Hosted required CI must run migrations and all API/integration/overlap/rehearsal checks.
+- Five new owned-PostgreSQL integration cases cover signup/login/logout/expiry/no-grants, normalization/strict fields, throttling, quoted delivery through maker acceptance and verified fake payment, and unauthorized/tampered/out-of-area/stale quote rejection. Native Stripe external/device evidence remains separate from mocks/fake.
+
+## Contract
+
+Additive `POST /v1/auth/signup`, `/login`, `/logout`; account session has personId, displayName, opaque token, expiresAt. Signup accepts email/password/displayName/preferredLanguage only. No permissions are granted.
+
+Additive public `GET /v1/makers/:makerId/fulfillment`, authenticated owner `PUT /v1/maker/fulfillment` with enabled/listingIds/postalCodes/feeMinor/etaMinutes. Server validates listing ownership and market coverage, increments revision and records audit history. Delivery eligibility is an explicit maker policy for selected products; the original catalog version defaults to pickup and is not silently rewritten.
+
+Preview sellers accept optional `fulfillment: {method:'pickup'}` or `{method:'delivery',address:{line1,line2?,city,region,postalCode}}`; clients never supply price/ETA/revision. Offers and authorized orders optionally include immutable delivery terms; order.method may now be delivery. Existing pickup requests/replies remain compatible. Existing Stripe setup/complete/payment-action endpoints unchanged.
+
+## Requests to other lanes
+
+Independent exact-head/current-main security/payment QA and green full PostgreSQL16 CI are required before integration. CX1 retains root/shared-file ownership. Existing Q3 device owner must finish or positively surrender its own reservation before a coordinator plus reviewer can coexist within seven counted slots; this source does not release that task or any unknown hold. Named human engineering owner approves the concrete financial/authentication revision before merge (`needs-human-signoff`). Public web delivery presentation is not expanded in this mobile ticket; CX4 should separately validate labels for mobile-origin delivery orders before enabling that path on the website.
+
+## Known gaps
+
+Not a production launch: backend still supports only isolated sandbox/test environments. Public account email verification/reset/deletion, maker credential enrollment/onboarding, production retention/hosting and native store/device/provider acceptance remain separate. This ticket handles maker delivery using approved ZIPs and a quoted ETA, not geocoding/radius calculation, third-party courier dispatch or continuous tracking. Arabic copy requires bilingual device review. Sessions deliberately do not persist tokens across process restarts. Real data, real keys, live transactions, automatic sweeping and purchases stay off. Agents never read founder keyfiles or call Stripe.
+
+## Next ticket can start
+
+Independent QA can start after source submission and available admitted review capacity. Do not mark product A-cases passed from this source or merge without the required independent/current-CI/human gates.

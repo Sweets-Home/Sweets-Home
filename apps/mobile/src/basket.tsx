@@ -1,7 +1,7 @@
 import {
   addToBasket, applyCheckoutResult, basketToPreview, createCheckoutFlow, getOrCreateCart, removeFromBasket, replaceCartLines, startRepeatPurchase, ApiError,
   type BasketLine, type CheckoutCart, type CheckoutFlow, type CheckoutHistory, type CheckoutOutcome, type CheckoutResult,
-  type PendingCheckoutStore, type PublicListing,
+  type PendingCheckoutStore, type PublicListing, type FulfillmentInput,
 } from '@sah/contracts';
 import { basketContentsDigest, basketDigest } from '@sah/domain';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -27,6 +27,7 @@ interface BasketValue {
   add: (listing: PublicListing) => Promise<void>;
   remove: (listingId: string) => Promise<void>;
   /** Sets one line to 1–20 units. */
+  setFulfillment: (makerId: string, fulfillment: FulfillmentInput) => Promise<void>;
   setQuantity: (listingId: string, quantity: number) => Promise<void>;
   /** The buyer explicitly asks for a new purchase of the same basket, linked to an earlier one (R4-A6 repeatOf). */
   startNewRequest: (receipt: CheckoutResult, expected: CheckoutCart, isViewCurrent?: () => boolean) => Promise<void>;
@@ -51,10 +52,10 @@ export function canRepeatReceipt(cart: CheckoutCart | null, receipt: CheckoutRes
 
 /** One cart per backend, signed-in buyer and market, held in the shared transactional checkout store. */
 export function BasketProvider({ children, store: injected }: { children: ReactNode; store?: PendingCheckoutStore }) {
-  const { client, session, market, mode, scope: apiScope, paymentClient } = useApi();
+  const { client, session, market, mode, customerApp, scope: apiScope, paymentClient } = useApi();
   const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? API_URL;
-  const namespace = mobileCheckoutNamespace(mode, apiUrl);
-  const store = useMemo(() => injected ?? createMobileCheckoutStore(mode, apiUrl), [injected, mode, apiUrl]);
+  const namespace = mobileCheckoutNamespace(mode, apiUrl, customerApp);
+  const store = useMemo(() => injected ?? createMobileCheckoutStore(mode, apiUrl, customerApp), [injected, mode, apiUrl, customerApp]);
   const personId = session?.personId ?? null;
   const marketId = market?.id ?? PILOT_MARKET_ID;
   const scope = useMemo(() => ({ namespace, session, marketId, apiScope, client, store }), [namespace, session, marketId, apiScope, client, store]);
@@ -162,6 +163,7 @@ export function BasketProvider({ children, store: injected }: { children: ReactN
     remove: (listingId) => edit((lines) => removeFromBasket(lines, listingId)),
     setQuantity: (listingId, quantity) => edit((lines) => lines.map((line) => (line.listingId === listingId
       ? { ...line, quantity: Math.max(1, Math.min(MAX_QUANTITY, Math.round(quantity))) } : line))),
+    setFulfillment: (makerId, fulfillment) => edit((lines) => lines.map((line) => line.makerId === makerId ? { ...line, fulfillment } : line)),
     startNewRequest,
     refresh,
     remember,

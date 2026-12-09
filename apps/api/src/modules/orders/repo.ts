@@ -9,6 +9,7 @@ export const TERMINAL_STATUSES: OrderStatus[] = ['completed', 'canceled', 'decli
 export interface OrderRow {
   id: string; sessionId: string; marketId: string; makerId: string; customerId: string;
   status: OrderStatus; paymentStatus: PaymentStatus; cancelRequestedAt: Date | null; cancelReason: string | null;
+  method?: 'pickup' | 'delivery'; terms?: { fulfillment?: import('./offers').OfferTerms['fulfillment'] };
   currency: string; netProductMinor: number; serviceFeeMinor: number; deliveryMinor: number; taxMinor: number; totalMinor: number;
   commissionBps: number; commissionMinor: number; makerPayableMinor: number;
   bufferEndsAt: Date; responseDeadlineAt: Date | null; retryDeadlineAt: Date | null; paymentOperationId: string | null;
@@ -16,7 +17,7 @@ export interface OrderRow {
 }
 
 const COLUMNS = `id, session_id AS "sessionId", market_id AS "marketId", maker_id AS "makerId", customer_id AS "customerId",
-  status, payment_status AS "paymentStatus", cancel_requested_at AS "cancelRequestedAt", cancel_reason AS "cancelReason",
+  method, terms, status, payment_status AS "paymentStatus", cancel_requested_at AS "cancelRequestedAt", cancel_reason AS "cancelReason",
   currency, net_product_minor AS "netProductMinor", service_fee_minor AS "serviceFeeMinor", delivery_minor AS "deliveryMinor",
   tax_minor AS "taxMinor", total_minor AS "totalMinor", commission_bps AS "commissionBps", commission_minor AS "commissionMinor",
   maker_payable_minor AS "makerPayableMinor", buffer_ends_at AS "bufferEndsAt", response_deadline_at AS "responseDeadlineAt",

@@ -20,7 +20,7 @@ const makerLinks = [
 
 /** Buyers get the shopping journey; a persona that runs a kitchen gets its requests and earnings. */
 export function Home() {
-  const { session, setSession, client } = useApi();
+  const { session, setSession, client, customerApp } = useApi();
   const { locale, t } = useLocale();
   const router = useRouter();
   const [maker, setMaker] = useState<{ token: string; owned: OwnedMaker | null } | null>(null);
@@ -48,12 +48,15 @@ export function Home() {
           <LocalizedText style={screenStyles.secondaryLabel}>{t(label)}</LocalizedText>
         </Pressable>
       ))}
+      {known?.owned && <Pressable accessibilityRole="button" onPress={() => router.push('/maker/fulfillment')} style={screenStyles.secondaryButton}>
+        <LocalizedText style={screenStyles.secondaryLabel}>{locale === 'ar' ? 'إعدادات التوصيل' : 'Delivery settings'}</LocalizedText>
+      </Pressable>}
       <Pressable
         accessibilityRole="button"
-        onPress={() => setSession(null)}
+        onPress={() => { if (customerApp) void client.accountLogout().catch(() => {}); setSession(null); }}
         style={screenStyles.primaryButton}
       >
-        <LocalizedText style={screenStyles.primaryLabel}>{switchPersona[locale]}</LocalizedText>
+        <LocalizedText style={screenStyles.primaryLabel}>{customerApp ? (locale === 'ar' ? 'تسجيل الخروج' : 'Sign out') : switchPersona[locale]}</LocalizedText>
       </Pressable>
       <LanguageButton />
     </ScrollView>

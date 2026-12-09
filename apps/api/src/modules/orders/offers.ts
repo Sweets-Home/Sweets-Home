@@ -13,6 +13,7 @@ import { appendOutbox } from '../../platform/outbox';
 import { getAvailability, reserveStock } from '../inventory/stock';
 import { assertCheckoutOpen, getMarket, type Market } from '../markets/markets';
 import { uuid } from './validation';
+import { DELIVERY_SELECT, Fulfillment, validateDelivery, type FulfillmentInput, type DeliveryPolicy } from '../fulfillment/fulfillment';
 
 const Line = z.strictObject({
   listingVersionId: uuid,
@@ -22,7 +23,7 @@ const Line = z.strictObject({
 /** A07: pricing a basket holds no stock and starts no five-minute clock. */
 export const PreviewBody = z.strictObject({
   marketId: uuid,
-  sellers: z.array(z.strictObject({ makerId: uuid, lines: z.array(Line).min(1).max(20) })).min(1).max(10),
+  sellers: z.array(z.strictObject({ makerId: uuid, fulfillment: Fulfillment.optional(), lines: z.array(Line).min(1).max(20) })).min(1).max(10),
 });
 export type PreviewInput = z.infer<typeof PreviewBody>;
 
@@ -51,7 +52,8 @@ interface PricedLine { lineId: string; v: VersionRow; quantity: number }
 export interface OfferTerms {
   marketId: string; makerId: string; currency: string; pricingPolicyVersion: string;
   pickupContextRevision: number;
-  pickup: { method: 'pickup'; locality: string };
+  pickup: { method: 'pickup' | 'delivery'; locality: string };
+  fulfillment?: { method: 'delivery'; address: Extract<FulfillmentInput, { method: 'delivery' }>['address']; feeMinor: number; etaMinutes: number; revision: number };
   lines: {
     listingId: string; listingVersionId: string; title: string; quantity: number; unitPriceMinor: number; netMinor: number; serviceFeeMinor: number;
     allergensDeclared: string[]; crossContact: string[];
@@ -95,7 +97,7 @@ export function termChanges(before: OfferTerms, after: OfferTerms): TermChange[]
     if (b) out.push(...lineChanges(b, a));
   }
   if (before.pickup.method !== after.pickup.method || before.pickup.locality !== after.pickup.locality
-    || before.pickupContextRevision !== after.pickupContextRevision) {
+    || before.pickupContextRevision !== after.pickupContextRevision || digest(before.fulfillment ?? null) !== digest(after.fulfillment ?? null)) {
     out.push({ kind: 'pickup', before: before.pickup, after: after.pickup });
   }
   return out;
@@ -110,12 +112,14 @@ const asComparable = (v: VersionRow): ComparableLine => ({
  * current published version and the change is reported with its values, so the buyer sees and accepts it (A07).
  * Throws a DomainError when the maker cannot sell these items now. Stock is checked at admission only.
  */
-async function priceMaker(tx: Tx, market: Market, seller: { makerId: string; lines: z.infer<typeof Line>[] }, opts: { followCurrent?: boolean } = {}) {
+async function priceMaker(tx: Tx, market: Market, seller: { makerId: string; fulfillment?: FulfillmentInput; lines: z.infer<typeof Line>[] }, opts: { followCurrent?: boolean } = {}) {
   const maker = (await tx.query<{ status: string; marketId: string; locality: string; pickupContextRevision: number }>(
     `SELECT status, market_id AS "marketId", locality, guidance_context_revision AS "pickupContextRevision"
      FROM makers WHERE id = $1`, [seller.makerId],
   )).rows[0];
   if (!maker || maker.status !== 'active' || maker.marketId !== market.id) throw err.conflict('maker_unavailable');
+  const deliveryPolicy = seller.fulfillment?.method === 'delivery' ? (await tx.query<DeliveryPolicy>(DELIVERY_SELECT, [seller.makerId])).rows[0] : undefined;
+  if (seller.fulfillment?.method === 'delivery' && (market.country !== 'US' || seller.fulfillment.address.region.toUpperCase() !== market.region.toUpperCase() || !market.postalCodes.includes(seller.fulfillment.address.postalCode))) throw err.conflict('delivery_unavailable');
   const lines: PricedLine[] = [];
   const changes: TermChange[] = [];
   for (const line of seller.lines) {
@@ -131,25 +135,28 @@ async function priceMaker(tx: Tx, market: Market, seller: { makerId: string; lin
     if (!v.allergenInfoComplete || !v.allergensDeclared || !v.crossContact || v.priceMinor === null || !v.title)
       throw err.conflict('listing_unavailable', { listingId: v.listingId });
     if (v.currency !== market.currency) throw err.conflict('currency_mismatch');
-    if (!v.methods.includes('pickup') || !v.orderTypes.includes('ready')) throw err.conflict('method_unavailable', { listingId: v.listingId });
+    if ((seller.fulfillment?.method === 'delivery' ? !deliveryPolicy?.listingIds.includes(v.listingId) : !v.methods.includes('pickup')) || !v.orderTypes.includes('ready')) throw err.conflict('method_unavailable', { listingId: v.listingId });
     if (!v.stockItemId) throw err.conflict('insufficient_stock', { stockItemId: null, available: 0 });
     if (lines.some((l) => l.v.listingId === v!.listingId)) throw err.invalid('duplicate_line', { listingId: v.listingId });
     lines.push({ lineId: v.listingId, v, quantity: line.quantity });
   }
   lines.sort((a, b) => a.lineId < b.lineId ? -1 : a.lineId > b.lineId ? 1 : 0);
+  const delivery = seller.fulfillment?.method === 'delivery'
+    ? validateDelivery(deliveryPolicy, seller.fulfillment.address) : null;
   const priced = priceSellerOrder({
     lines: lines.map((l) => ({ lineId: l.lineId, unitPriceMinor: l.v.priceMinor, quantity: l.quantity })),
-    orderDiscountMinor: 0, serviceFeeBps: ORDER_POLICY.serviceFeeBps, commissionBps: ORDER_POLICY.marketplaceCommissionBps, deliveryMinor: 0, taxMinor: 0,
+    orderDiscountMinor: 0, serviceFeeBps: ORDER_POLICY.serviceFeeBps, commissionBps: ORDER_POLICY.marketplaceCommissionBps, deliveryMinor: delivery?.feeMinor ?? 0, taxMinor: 0,
   });
-  return { lines, priced, locality: maker.locality, pickupContextRevision: maker.pickupContextRevision, changes };
+  return { lines, priced, delivery, locality: maker.locality, pickupContextRevision: maker.pickupContextRevision, changes };
 }
 
 function offerTerms(market: Market, makerId: string,
-  { locality, pickupContextRevision, lines, priced }: Awaited<ReturnType<typeof priceMaker>>,
+  { locality, pickupContextRevision, lines, priced, delivery }: Awaited<ReturnType<typeof priceMaker>>,
 ): OfferTerms {
   return {
     marketId: market.id, makerId, currency: market.currency, pricingPolicyVersion: ORDER_POLICY.pricingPolicyVersion,
-    pickup: { method: 'pickup', locality }, pickupContextRevision,
+    pickup: { method: delivery ? 'delivery' : 'pickup', locality: delivery ? [delivery.address.line1, delivery.address.line2, delivery.address.city, delivery.address.region, delivery.address.postalCode].filter(Boolean).join(', ') : locality }, pickupContextRevision,
+    ...(delivery ? { fulfillment: { method: 'delivery' as const, ...delivery } } : {}),
     lines: priced.lines.map((pl) => {
       const l = lines.find((x) => x.lineId === pl.lineId)!;
       return {
@@ -157,7 +164,7 @@ function offerTerms(market: Market, makerId: string,
         netMinor: pl.netMinor, serviceFeeMinor: pl.serviceFeeMinor, allergensDeclared: l.v.allergensDeclared, crossContact: l.v.crossContact,
       };
     }),
-    netProductMinor: priced.netProductMinor, serviceFeeMinor: priced.serviceFeeMinor, deliveryMinor: 0, taxMinor: 0, totalMinor: priced.totalMinor,
+    netProductMinor: priced.netProductMinor, serviceFeeMinor: priced.serviceFeeMinor, deliveryMinor: priced.deliveryMinor, taxMinor: 0, totalMinor: priced.totalMinor,
   };
 }
 
@@ -207,7 +214,7 @@ export async function repriceOffer(tx: Tx, market: Market, row: OfferRow) {
     if (!cur) throw err.conflict('listing_unavailable', { listingId: l.listingId });
     lines.push({ listingVersionId: cur.versionId, quantity: l.quantity });
   }
-  const quote = await priceMaker(tx, market, { makerId: row.makerId, lines });
+  const quote = await priceMaker(tx, market, { makerId: row.makerId, lines, fulfillment: row.terms.fulfillment ? { method: 'delivery', address: row.terms.fulfillment.address } : { method: 'pickup' } });
   return { lines: quote.lines, priced: quote.priced, terms: offerTerms(market, row.makerId, quote) };
 }
 
@@ -217,7 +224,7 @@ export async function repriceOffer(tx: Tx, market: Market, row: OfferRow) {
  * not when the buyer pressed Submit (R2, A09).
  */
 export async function createSellerOrder(tx: Tx, input: {
-  sessionId: string; market: Market; customerId: string; makerId: string; offer: { id: string; digest: string }; lines: PricedLine[]; priced: PricedOrder; now: Date;
+  fulfillment?: OfferTerms['fulfillment']; sessionId: string; market: Market; customerId: string; makerId: string; offer: { id: string; digest: string }; lines: PricedLine[]; priced: PricedOrder; now: Date;
 }) {
   const { market, priced, lines, now } = input;
   const orderId = randomUUID();
@@ -226,15 +233,16 @@ export async function createSellerOrder(tx: Tx, input: {
   const terms = {
     bufferMs: ORDER_POLICY.bufferMs, freeCancellation: 'until_confirmation', manualResponseMs: ORDER_POLICY.readyManualResponseMs,
     paymentTiming: 'full_payment_after_maker_acceptance', pricingPolicyVersion: ORDER_POLICY.pricingPolicyVersion,
+    ...(input.fulfillment ? { fulfillment: input.fulfillment } : {}),
     acceptedOfferId: input.offer.id, acceptedOfferDigest: input.offer.digest,
   };
   await tx.query(
     `INSERT INTO seller_orders (id, session_id, market_id, maker_id, customer_id, status, currency, net_product_minor, service_fee_minor, delivery_minor, tax_minor,
-       total_minor, service_fee_bps, commission_bps, commission_minor, maker_payable_minor, pricing_policy_version, terms, buffer_ends_at, created_at)
-     VALUES ($1, $2, $3, $4, $5, 'held', $6, $7, $8, 0, 0, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
+       total_minor, service_fee_bps, commission_bps, commission_minor, maker_payable_minor, pricing_policy_version, terms, buffer_ends_at, created_at, method)
+     VALUES ($1, $2, $3, $4, $5, 'held', $6, $7, $8, $18, 0, $9, $10, $11, $12, $13, $14, $15, $16, $17, $19)`,
     [orderId, input.sessionId, market.id, input.makerId, input.customerId, market.currency, priced.netProductMinor, priced.serviceFeeMinor,
       priced.totalMinor, ORDER_POLICY.serviceFeeBps, ORDER_POLICY.marketplaceCommissionBps, priced.commissionMinor, priced.makerPayableMinor,
-      ORDER_POLICY.pricingPolicyVersion, JSON.stringify(terms), bufferEndsAt, now],
+      ORDER_POLICY.pricingPolicyVersion, JSON.stringify(terms), bufferEndsAt, now, priced.deliveryMinor, input.fulfillment ? 'delivery' : 'pickup'],
   );
   for (const pl of priced.lines) {
     const l = lines.find((x) => x.lineId === pl.lineId)!;

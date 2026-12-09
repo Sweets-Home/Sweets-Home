@@ -20,7 +20,8 @@ function Terms({ offer, makerName }: { offer: Offer; makerName: string }) {
   return (
     <View style={styles.offer}>
       <LocalizedText accessibilityRole="header" style={styles.maker}>{makerName}</LocalizedText>
-      <LocalizedText style={screenStyles.body}>{t('listing.pickup_only')} · {offer.pickup.locality}</LocalizedText>
+      <LocalizedText style={screenStyles.body}>{offer.fulfillment ? (offer.fulfillment.address.line1 + ', ' + offer.fulfillment.address.city + ' ' + offer.fulfillment.address.postalCode) : t('listing.pickup_only') + ' · ' + offer.pickup.locality}</LocalizedText>
+      {offer.fulfillment && <><LocalizedText>{offer.fulfillment.address.line2 ?? ''} · {offer.fulfillment.etaMinutes} min</LocalizedText><View style={styles.row}><LocalizedText>Delivery</LocalizedText><Money minor={offer.deliveryMinor} currency={offer.currency} /></View></>}
       {offer.lines.map((line) => (
         <View key={line.listingId}>
           <View style={styles.row}>
