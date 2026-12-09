@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T04:01:33.256Z",
+  "updatedAt": "2026-12-09T04:03:30.116Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -246,33 +246,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T02:33:46.128Z",
       "evidence": "Fresh distinct normal coordinator admission after independent REC3 phaseA/B and both operational roles cleanly surrendered at9d0622d592fbab68c65b4d43af9dbadbf5132fec. Old CTO20 now counted/revoked unknown; four older unknowns retained. Current actual root adopts no prior token. Trusted founder finite test-only authorization8Dec and try now; no future manual diff inspection/provider/device proof inferred. Lower7, only one worker/reviewer at a time with five held+root."
-    },
-    {
-      "id": "atlas-w7-handover-source-ea4a4385-20261209",
-      "ownerToken": "atlas-w7-handover-source-ea4a4385-20261209",
-      "ticketId": "W7",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cx4/W7-stripe-test-mode-handover",
-      "employeeId": "web",
-      "task": "Founder-approved W7 source preservation/finalization by current Atlas; independent Lina review required before merge",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:CTO21-STRIPE-20261209",
-      "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
-      "exclusiveWritePaths": [
-        "apps/web/",
-        "packages/i18n/src/en.ts",
-        "packages/i18n/src/ar.ts",
-        "packages/i18n/test/",
-        "package-lock.json",
-        "docs/delivery/handoffs/W7.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T04:01:11.965Z",
-      "evidence": "Explicit originating founder W7 handover authorizes preserving exact Rami snapshot, reclaiming reservation, qualified independent Lina review, fixes and merge after checks, then M4/Q3. Current coordinator performs bounded source integration in the SAME actual root session (no extra executor/model claim), separately recorded writable scope and epoch2. Old Rami branch retained, old token no longer current. Original snapshot manifest15a7d45c/11files preserved. Existing paired CX1/CX4 lock delegation scope unchanged. Only source packaging/handoff until independent review; no selfacceptance, keys/provider network/live/prod/sweep/purchases."
     }
   ],
   "releases": [
@@ -9717,6 +9690,43 @@
       "releasedAt": "2026-12-09T04:00:49.350Z",
       "releaseReason": "Founder-directed administrative surrender and reclaim of W7 task reservation; explicit exception to positive-worker-surrender rule. Old execution termination is UNVERIFIED.",
       "releaseEvidence": "Authenticated founder instruction in this originating ChatGPT: Approve the W7 handover. Preserve Rami’s work, reclaim his reservation, have Lina review it, fix any findings and merge once checks pass, then continue M4 and the final rehearsal. Exact11-file source snapshot preserved under parent619f15dc; manifest SHA25615a7d45cea774946897e7795f88b88dd81ad7bf5080a678b3fce200daa820d1a. collaboration.list_agents exposed only root and send_message to original Rami returned not found; neither is claimed as process termination. Reclaim is based on explicit founder override. Original branch/history/source preserved; current ticket mapping and distinct successor branch deny old-owner publication authority."
+    },
+    {
+      "id": "atlas-w7-handover-source-ea4a4385-20261209",
+      "ownerToken": "atlas-w7-handover-source-ea4a4385-20261209",
+      "ticketId": "W7",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W7-stripe-test-mode-handover",
+      "employeeId": "web",
+      "task": "Founder-approved W7 source preservation/finalization by current Atlas; independent Lina review required before merge",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:CTO21-STRIPE-20261209",
+      "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "packages/i18n/src/en.ts",
+        "packages/i18n/src/ar.ts",
+        "packages/i18n/test/",
+        "package-lock.json",
+        "docs/delivery/handoffs/W7.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T04:01:11.965Z",
+      "evidence": "Explicit originating founder W7 handover authorizes preserving exact Rami snapshot, reclaiming reservation, qualified independent Lina review, fixes and merge after checks, then M4/Q3. Current coordinator performs bounded source integration in the SAME actual root session (no extra executor/model claim), separately recorded writable scope and epoch2. Old Rami branch retained, old token no longer current. Original snapshot manifest15a7d45c/11files preserved. Existing paired CX1/CX4 lock delegation scope unchanged. Only source packaging/handoff until independent review; no selfacceptance, keys/provider network/live/prod/sweep/purchases.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-09T04:03:30.116Z",
+      "releaseReason": "Same actual root completed bounded source packaging and explicitly surrenders all W7 implementation writes pending any fresh repair admission.",
+      "releaseEvidence": "Exact preserved11-file source, remotehead700ce4270fe7b95c0ebcd76f2651559d2de42dab/treeea79e851642a6d5de4d6226f6f22461afc4b2c2e over619f15dc. Local sourcee00daa37 has identical full tree; every application/dependency blob matches original snapshot. Only W7 handoff appended authorization/verified tests. 229web/allworkspaceTC/webpackbuild/diff pass. Independent Lina and full hosted CI required; no selfacceptance.",
+      "submission": {
+        "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:CTO21-STRIPE-20261209",
+        "sourceCommit": "700ce4270fe7b95c0ebcd76f2651559d2de42dab",
+        "observedAt": "2026-12-09T04:03:30.116Z",
+        "branch": "cx4/W7-stripe-test-mode-handover"
+      }
     }
   ],
   "ticketOwners": {
@@ -10334,7 +10344,7 @@
       "ownerToken": "atlas-w7-handover-source-ea4a4385-20261209",
       "branch": "cx4/W7-stripe-test-mode-handover",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
