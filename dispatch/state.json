@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T02:06:11.946Z",
+  "updatedAt": "2026-12-09T02:06:18.399Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -238,8 +238,8 @@
       "employeeId": "lead",
       "task": "Bounded REC3 approval/capacity preflight and durable founder-authority attestation; no takeover or client dispatch",
       "role": "policy_editor",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:REC3-APPROVED-PREFLIGHT-20261209",
       "parentReservationId": null,
       "exclusiveWritePaths": [],
       "requestedModel": null,
@@ -247,7 +247,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T02:05:54.902Z",
-      "evidence": "Trusted founder in originating conversation after exact PR113 recovery decision: merge passed, go ahead and assign the tasks. PR113 merged619f15dc. Admission is solely bounded preflight/approval record; incumbent CTO20, four historical holds and partner session remain unchanged. Effective7; no worker or operational reviewer can launch while six retained slots plus this editor are counted."
+      "evidence": "Trusted founder in originating conversation after exact PR113 recovery decision: merge passed, go ahead and assign the tasks. PR113 merged619f15dc. Admission is solely bounded preflight/approval record; incumbent CTO20, four historical holds and partner session remain unchanged. Effective7; no worker or operational reviewer can launch while six retained slots plus this editor are counted. Same actual foreground root bound once; no child launch, coordinator token adoption, or recovery transition."
     }
   ],
   "releases": [
