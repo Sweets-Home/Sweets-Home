@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T08:08:18.840Z",
+  "updatedAt": "2026-12-09T08:08:23.445Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -255,7 +255,7 @@
       "employeeId": "mobile",
       "task": "First M4 correction of three independently reproduced native payment/attempt callback findings",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-m4-master-b375ba2eef8c-20261209",
       "exclusiveWritePaths": [
