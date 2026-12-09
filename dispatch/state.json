@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T11:20:24.534Z",
+  "updatedAt": "2026-12-09T11:24:16.873Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -243,16 +243,16 @@
       "evidence": "Founder requested the M4/W7 device rehearsal setup on 2026-12-09; agents never handle keys"
     },
     {
-      "id": "mobile-real-source-b375-20261209",
-      "ownerToken": "mobile-real-source-b375-20261209",
+      "id": "mobile-real-source2-b375-20261209",
+      "ownerToken": "mobile-real-source2-b375-20261209",
       "ticketId": "MOBILE-REAL",
       "employeeId": "mobile",
-      "task": "Founder real customer app test journey; serial CX1 auth/fulfillment, CX4 contracts, CL1 screens under published intake delegation",
+      "task": "Founder-requested real mobile completion: reviewed corrections plus R12 dispatch/R14 test cancellation and authoritative handoff guard",
       "role": "implementer",
-      "status": "running",
+      "status": "reserved",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "cl1/MOBILE-REAL-customer-app",
-      "sessionId": "foreground:b375ba2eef8c:/root:mobile-real-source",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/mobile/src/",
@@ -268,14 +268,15 @@
         "apps/api/test/mobile-real.test.ts",
         "packages/contracts/src/",
         "packages/contracts/test/",
-        "docs/delivery/handoffs/MOBILE-REAL.md"
+        "docs/delivery/handoffs/MOBILE-REAL.md",
+        "apps/api/src/modules/handoff/handoff.ts"
       ],
       "requestedModel": null,
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-09T10:35:27.732Z",
-      "evidence": "Trusted founder request and explicit paired scope 2c54d463d6d93e5182fcb9fe0d448f68aa8d88d9. Seven counted maximum; external Q3 app.json/evidence and five unknown holds unchanged. No live keys/provider calls/purchases/production. Independent review after source submission; no self acceptance."
+      "observedAt": "2026-12-09T11:24:16.873Z",
+      "evidence": "Normal same-branch continuation after positive own submitted checkpoint, new token/epoch2. Current founder explicitly requests finish real mobile delivery/pickup/test payments; R12.03/R14.01 already agreed in requirements. New narrow handoff file scope is required to prevent direct completion before authoritative departure; no ledger/shared root ownership changes. Prior source token closed, all five unknown holds/external Q3 unchanged; reviewer2 positively surrendered. Retained local WIP is known own source only. Existing test-only/no keys/provider/live/purchases restrictions and independent finance/security/current-CI/human gates apply."
     }
   ],
   "releases": [
@@ -10175,6 +10176,51 @@
       "releasedAt": "2026-12-09T11:20:24.534Z",
       "releaseReason": "Observed independent review2 REQUEST_CHANGES and explicit clean surrender",
       "releaseEvidence": "Native /root/mobile_real_review final on cd63/main418: previous auth/ingress/consent fixes verified;15 focused mobile,217 contracts,3 API unit and all types passed. Requires receipt fee rows, Delivered/neutral Completed wording and history locale. Dispatch/cancellation must be implemented or explicitly pending before full-delivery claim. No source edits/provider calls; original holds unchanged."
+    },
+    {
+      "id": "mobile-real-source-b375-20261209",
+      "ownerToken": "mobile-real-source-b375-20261209",
+      "ticketId": "MOBILE-REAL",
+      "employeeId": "mobile",
+      "task": "Founder real customer app test journey; serial CX1 auth/fulfillment, CX4 contracts, CL1 screens under published intake delegation",
+      "role": "implementer",
+      "status": "released",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/MOBILE-REAL-customer-app",
+      "sessionId": "foreground:b375ba2eef8c:/root:mobile-real-source",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/src/",
+        "apps/mobile/app/",
+        "apps/mobile/__tests__/",
+        "apps/mobile/README.md",
+        "apps/api/src/modules/identity/",
+        "apps/api/src/modules/orders/",
+        "apps/api/src/modules/fulfillment/",
+        "apps/api/src/http/auth.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/db/migrations/014_customer_accounts_fulfillment.sql",
+        "apps/api/test/mobile-real.test.ts",
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "docs/delivery/handoffs/MOBILE-REAL.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T10:35:27.732Z",
+      "evidence": "Trusted founder request and explicit paired scope 2c54d463d6d93e5182fcb9fe0d448f68aa8d88d9. Seven counted maximum; external Q3 app.json/evidence and five unknown holds unchanged. No live keys/provider calls/purchases/production. Independent review after source submission; no self acceptance.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-09T11:24:16.873Z",
+      "releaseReason": "Publish reviewed checkpoint before normal fresh scoped source continuation for required dispatch/cancellation and handoff guard",
+      "releaseEvidence": "Observed own source cd63ce1101fbec7f0c7441079c7ab2a4182d6ed0, review2 REQUEST_CHANGES; local owned WIP receipts and dispatch tests preserved separately for same continuous-root continuation. No claim all work complete. Old source token will perform no further source actions.",
+      "submission": {
+        "sessionId": "foreground:b375ba2eef8c:/root:mobile-real-source",
+        "sourceCommit": "cd63ce1101fbec7f0c7441079c7ab2a4182d6ed0",
+        "observedAt": "2026-12-09T11:24:16.873Z",
+        "branch": "cl1/MOBILE-REAL-customer-app"
+      }
     }
   ],
   "ticketOwners": {
@@ -10807,6 +10853,14 @@
       "reservationId": "ahmed-q3stripe-mxfx55ik",
       "ownerToken": "ahmed-q3stripe-mxfx55ik",
       "branch": "cl1/Q3-STRIPE-DEVICE-rehearsal",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "MOBILE-REAL": {
+      "epoch": 2,
+      "reservationId": "mobile-real-source2-b375-20261209",
+      "ownerToken": "mobile-real-source2-b375-20261209",
+      "branch": "cl1/MOBILE-REAL-customer-app",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
