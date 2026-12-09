@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T02:27:20.828Z",
+  "updatedAt": "2026-12-09T02:27:26.331Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,7 +237,7 @@
       "employeeId": "security",
       "task": "Independent REC3 effects/candidate/winning-postread review only; no source/recovery authoring or normal dispatch",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "rec3-integrator-ea4a4385-20261209",
       "exclusiveWritePaths": [],
