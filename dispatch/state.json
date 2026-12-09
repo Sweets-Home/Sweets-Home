@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T04:00:49.350Z",
+  "updatedAt": "2026-12-09T04:01:11.965Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -246,6 +246,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T02:33:46.128Z",
       "evidence": "Fresh distinct normal coordinator admission after independent REC3 phaseA/B and both operational roles cleanly surrendered at9d0622d592fbab68c65b4d43af9dbadbf5132fec. Old CTO20 now counted/revoked unknown; four older unknowns retained. Current actual root adopts no prior token. Trusted founder finite test-only authorization8Dec and try now; no future manual diff inspection/provider/device proof inferred. Lower7, only one worker/reviewer at a time with five held+root."
+    },
+    {
+      "id": "atlas-w7-handover-source-ea4a4385-20261209",
+      "ownerToken": "atlas-w7-handover-source-ea4a4385-20261209",
+      "ticketId": "W7",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cx4/W7-stripe-test-mode-handover",
+      "employeeId": "web",
+      "task": "Founder-approved W7 source preservation/finalization by current Atlas; independent Lina review required before merge",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "packages/i18n/src/en.ts",
+        "packages/i18n/src/ar.ts",
+        "packages/i18n/test/",
+        "package-lock.json",
+        "docs/delivery/handoffs/W7.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T04:01:11.965Z",
+      "evidence": "Explicit originating founder W7 handover authorizes preserving exact Rami snapshot, reclaiming reservation, qualified independent Lina review, fixes and merge after checks, then M4/Q3. Current coordinator performs bounded source integration in the SAME actual root session (no extra executor/model claim), separately recorded writable scope and epoch2. Old Rami branch retained, old token no longer current. Original snapshot manifest15a7d45c/11files preserved. Existing paired CX1/CX4 lock delegation scope unchanged. Only source packaging/handoff until independent review; no selfacceptance, keys/provider network/live/prod/sweep/purchases."
     }
   ],
   "releases": [
@@ -10302,12 +10329,12 @@
       "status": "released"
     },
     "W7": {
-      "epoch": 1,
-      "reservationId": "rami-w7-stripe-ea4a4385-20261209",
-      "ownerToken": "rami-w7-stripe-ea4a4385-20261209",
-      "branch": "cx4/W7-stripe-test-mode",
+      "epoch": 2,
+      "reservationId": "atlas-w7-handover-source-ea4a4385-20261209",
+      "ownerToken": "atlas-w7-handover-source-ea4a4385-20261209",
+      "branch": "cx4/W7-stripe-test-mode-handover",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
