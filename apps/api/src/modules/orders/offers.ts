@@ -68,7 +68,7 @@ export interface OfferTerms {
 export type TermChange =
   | { kind: 'price'; listingId: string; title: string; beforeMinor: number; afterMinor: number }
   | { kind: 'allergens'; listingId: string; title: string; added: string[]; removed: string[]; crossContactAdded: string[]; crossContactRemoved: string[] }
-  | { kind: 'pickup'; before: OfferTerms['pickup']; after: OfferTerms['pickup'] }
+  | { kind: 'pickup'; before: OfferTerms['pickup'] & { deliveryMinor?: number; etaMinutes?: number | null }; after: OfferTerms['pickup'] & { deliveryMinor?: number; etaMinutes?: number | null } }
   | { kind: 'item_details'; listingId: string; title: string; beforeTitle: string; beforeVersionId: string; afterVersionId: string };
 
 type ComparableLine = Pick<OfferTerms['lines'][number], 'listingId' | 'listingVersionId' | 'title' | 'unitPriceMinor' | 'allergensDeclared' | 'crossContact'>;
@@ -98,7 +98,7 @@ export function termChanges(before: OfferTerms, after: OfferTerms): TermChange[]
   }
   if (before.pickup.method !== after.pickup.method || before.pickup.locality !== after.pickup.locality
     || before.pickupContextRevision !== after.pickupContextRevision || digest(before.fulfillment ?? null) !== digest(after.fulfillment ?? null)) {
-    out.push({ kind: 'pickup', before: before.pickup, after: after.pickup });
+    out.push({ kind: 'pickup', before: { ...before.pickup, ...(before.fulfillment || after.fulfillment ? { deliveryMinor: before.deliveryMinor, etaMinutes: before.fulfillment?.etaMinutes ?? null } : {}) }, after: { ...after.pickup, ...(before.fulfillment || after.fulfillment ? { deliveryMinor: after.deliveryMinor, etaMinutes: after.fulfillment?.etaMinutes ?? null } : {}) } });
   }
   return out;
 }

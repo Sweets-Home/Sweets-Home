@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { addToBasket, asyncStorageCheckoutStore, basketToPreview, createApiClient, getOrCreateCart, replaceCartLines, type PublicListing } from '../src';
+import { addToBasket, asyncStorageCheckoutStore, basketToPreview, createApiClient, describeChanges, getOrCreateCart, replaceCartLines, type PublicListing } from '../src';
 
 const choice = { method: 'delivery' as const, address: { line1: '1 Synthetic Street', city: 'Nottingham', region: 'MD', postalCode: '21236' } };
 const listing = (id: string): PublicListing => ({ listingId: id, versionId: id + '-v1', title: id, description: '', priceMinor: 2000, currency: 'USD', portion: '', ingredients: [], allergensDeclared: [], crossContact: [], storage: '', methods: ['pickup'], orderTypes: ['ready'], available: 2, maker: { id: 'maker', publicName: 'Test Maker', locality: 'Nottingham' } });
 
 describe('fulfillment choice and customer contract', () => {
+  it('shows actual old/new delivery fee and ETA without inventing a pickup move', () => {
+    const change = { kind: 'pickup' as const, before: { method: 'delivery', locality: '1 Synthetic Street, MD 21236', deliveryMinor: 450, etaMinutes: 45 }, after: { method: 'delivery', locality: '1 Synthetic Street, MD 21236', deliveryMinor: 550, etaMinutes: 60 } };
+    const en = describeChanges(key => key, [change], minor => `$${(minor / 100).toFixed(2)}`).join(' ');
+    expect(en).toContain('fee $4.50; estimated 45 minutes');
+    expect(en).toContain('fee $5.50; estimated 60 minutes');
+    expect(en).not.toContain('Pickup moved');
+    const ar = describeChanges(key => key, [change], String, 'ar').join(' ');
+    expect(ar).toContain('الرسوم 450'); expect(ar).toContain('الرسوم 550'); expect(ar).toContain('60 دقيقة');
+  });
   it('preserves the maker choice when another item is added and rejects inconsistent maker choices', () => {
     const lines = addToBasket([{ ...addToBasket([], listing('first'))[0], fulfillment: choice }], listing('second'));
     expect(lines[1].fulfillment).toEqual(choice);

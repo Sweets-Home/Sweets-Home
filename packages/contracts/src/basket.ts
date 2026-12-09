@@ -139,7 +139,7 @@ export function priceDifferences(
 export type Translate = (key: string, vars?: Record<string, string | number>) => string;
 
 /** R2: one plain sentence per change, with the actual values, for both clients ("Brownie tray now lists: peanut."). */
-export function describeChanges(t: Translate, changes: readonly TermChange[], money: (minor: number) => string): string[] {
+export function describeChanges(t: Translate, changes: readonly TermChange[], money: (minor: number) => string, locale: 'en' | 'ar' = 'en'): string[] {
   return changes.flatMap((c): string[] => {
     switch (c.kind) {
       case 'price': return [t('change.price_line', { item: c.title, was: money(c.beforeMinor), now: money(c.afterMinor) })];
@@ -149,7 +149,13 @@ export function describeChanges(t: Translate, changes: readonly TermChange[], mo
         ...(c.crossContactAdded.length ? [t('change.cross_contact_added', { item: c.title, list: c.crossContactAdded.join(', ') })] : []),
         ...(c.crossContactRemoved.length ? [t('change.cross_contact_removed', { item: c.title, list: c.crossContactRemoved.join(', ') })] : []),
       ];
-      case 'pickup': return [t('change.pickup_place', { was: c.before.locality, now: c.after.locality })];
+      case 'pickup': {
+        if (c.before.method !== 'delivery' && c.after.method !== 'delivery') return [t('change.pickup_place', { was: c.before.locality, now: c.after.locality })];
+        const terms = (value: typeof c.before) => value.method === 'delivery'
+          ? (locale === 'ar' ? `توصيل إلى ${value.locality}؛ الرسوم ${money(value.deliveryMinor ?? 0)}؛ المدة ${value.etaMinutes ?? '—'} دقيقة بعد المغادرة` : `Delivery to ${value.locality}; fee ${money(value.deliveryMinor ?? 0)}; estimated ${value.etaMinutes ?? '—'} minutes after dispatch`)
+          : (locale === 'ar' ? `استلام من ${value.locality}` : `Pickup at ${value.locality}`);
+        return [locale === 'ar' ? `شروط التسليم السابقة: ${terms(c.before)}. الشروط الجديدة: ${terms(c.after)}.` : `Previous fulfillment: ${terms(c.before)}. New fulfillment: ${terms(c.after)}.`];
+      }
       case 'item_details': return [t('change.item_details_line', { item: c.title })];
     }
   });

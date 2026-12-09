@@ -9,7 +9,7 @@ import { LocalizedText, useLocale } from '../locale';
 import { screenStyles } from './styles';
 
 export function AccountScreen({ signup = false }: { signup?: boolean }) {
-  const { client, setSession, isScopeCurrent } = useApi();
+  const { client, setSession, isAuthCurrent } = useApi();
   const { locale } = useLocale();
   const ar = locale === 'ar';
   const router = useRouter();
@@ -19,7 +19,8 @@ export function AccountScreen({ signup = false }: { signup?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const live = useRef(true);
-  const pending = useRef(false);
+  const pending = useRef<symbol | null>(null);
+  useEffect(() => { pending.current = null; setBusy(false); return () => { pending.current = null; }; }, [client, isAuthCurrent]);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   async function submit() {
     if (pending.current) return;
@@ -27,20 +28,20 @@ export function AccountScreen({ signup = false }: { signup?: boolean }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || password.length < (signup ? 12 : 1) || password.length > 128 || (signup && !displayName.trim())) {
       setProblem(ar ? 'أدخل بريدًا صحيحًا وكلمة مرور صالحة (١٢ حرفًا على الأقل للحساب الجديد).' : 'Enter a valid email and password (at least 12 characters for a new account).'); return;
     }
-    pending.current = true; setBusy(true); setProblem('');
+    const attempt = Symbol('account submission'); pending.current = attempt; setBusy(true); setProblem('');
     try {
       const session = signup ? await client.accountSignup({ email: address, password, displayName: displayName.trim(), preferredLanguage: locale }) : await client.accountLogin({ email: address, password });
-      if (!live.current || !isScopeCurrent()) return;
+      if (!live.current || pending.current !== attempt || !isAuthCurrent()) return;
       setPassword(''); setSession(session); router.replace('/home');
     } catch (error) {
-      if (live.current) setProblem(error instanceof ApiError && error.status === 401
+      if (live.current && pending.current === attempt && isAuthCurrent()) setProblem(error instanceof ApiError && error.status === 401
         ? (ar ? 'البريد أو كلمة المرور غير صحيحة.' : 'Email or password is incorrect.')
         : error instanceof ApiError && error.code === 'account_unavailable'
           ? (ar ? 'لا يمكن إنشاء الحساب. جرّب تسجيل الدخول.' : 'Unable to create this account. Try signing in.')
           : error instanceof ApiError && error.status === 429
             ? (ar ? 'محاولات كثيرة. حاول بعد ١٥ دقيقة.' : 'Too many attempts. Try again in 15 minutes.')
             : (ar ? 'تعذر الاتصال. تأكد من تشغيل واجهة API واتصال الهاتف.' : 'Could not complete the request. Check that the API is running and your phone is connected.'));
-    } finally { pending.current = false; if (live.current) setBusy(false); }
+    } finally { if (pending.current === attempt) { pending.current = null; if (live.current) setBusy(false); } }
   }
   const field = { borderWidth: 1, borderColor: '#8A9A90', borderRadius: 8, padding: 14, minHeight: 48, color: '#19352B', backgroundColor: '#FFFFFF' };
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

@@ -10,6 +10,7 @@ From the repository root in Command Prompt, install locked dependencies with `np
 npm run db:up
 npm run db:migrate
 npm run seed -w @sah/api
+set HOST=127.0.0.1
 npm run dev -w @sah/api
 ```
 
@@ -41,11 +42,11 @@ Browse, add items to the basket, choose pickup or available delivery per maker, 
 
 Delivery is disabled by default. An authenticated maker sets ZIP coverage (within the configured market), fee, estimated minutes after dispatch and the exact products authorized for delivery in **Home → Delivery settings**. This is maker delivery, with a quoted ETA rather than live courier tracking. No geocoding, radius calculation or shipping service is assumed. Address, fee and ETA are bound to the accepted offer and order; another customer cannot read them. The handoff flow uses the existing code/party confirmation protections for both methods.
 
-Seeded makers retain their sandbox persona identities; public signup cannot claim a seeded maker or founder email. To configure or accept a synthetic maker's order, use the preserved real-API sandbox mode below (or its existing web interface). New customer accounts see the same catalog and their own server orders. Maker onboarding and production credential enrollment are not supplied by public customer signup.
+Seeded makers retain their sandbox persona identities; public signup cannot claim a seeded maker or founder email. To configure or accept a synthetic maker's order, use the preserved real-API sandbox mode below (use the preserved mobile sandbox to validate delivery; the current web delivery presentation is not part of this ticket). New customer accounts see the same catalog and their own server orders. Maker onboarding and production credential enrollment are not supplied by public customer signup.
 
 ## Preserve and use the sandbox
 
-Set `EXPO_PUBLIC_APP_MODE=sandbox` and restart Metro to use the existing development persona picker. With `EXPO_PUBLIC_API_URL` set to the loopback API, personas use the real isolated API. Remove that URL for the original in-app fixtures. Fixture mode has no new account or delivery-settings endpoints; use the real sandbox API for those checks. The fixture-backed screens and persona picker remain development-only; release builds cannot enable them by setting the sandbox flag. Customer and sandbox checkout storage have separate stable namespaces.
+Set `EXPO_PUBLIC_APP_MODE=sandbox` and restart Metro to use the existing development persona picker. With `EXPO_PUBLIC_API_URL` set to the loopback API, personas use the real isolated API. Remove that URL for the original in-app fixtures. Fixture mode has no new account or delivery-settings endpoints; use the real sandbox API for those checks. The fixture-backed screens and persona picker remain development-only; release builds cannot enable them by setting the sandbox flag. Customer and sandbox checkout storage have separate stable namespaces. This deliverable accepts only loopback/USB API origins. Do not expose the sandbox API on a public host: its development persona endpoints include privileged test actors. Remote use requires a separately reviewed private ingress or removal/isolation of those endpoints.
 
 ## Stripe test mode
 

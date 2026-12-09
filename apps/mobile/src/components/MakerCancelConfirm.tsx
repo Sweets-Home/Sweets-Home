@@ -1,3 +1,4 @@
+import { deliveryText } from '../delivery-copy';
 import type { Order } from '@sah/contracts';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -15,7 +16,7 @@ const REASON = 'Canceled by maker before pickup';
  */
 export function MakerCancelConfirm({ order, onDone }: { order: Order; onDone: () => void }) {
   const { client } = useApi();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const money = useMoneyText();
   const [open, setOpen] = useState(false);
   const [disposition, setDisposition] = useState<Disposition | null>(null);
@@ -28,7 +29,7 @@ export function MakerCancelConfirm({ order, onDone }: { order: Order; onDone: ()
     setBusy(true);
     setError(null);
     try {
-      await client.makerCancel(order.id, order.version, REASON, disposition);
+      await client.makerCancel(order.id, order.version, order.method === 'delivery' ? 'Canceled by maker before delivery handoff' : REASON, disposition);
       setOpen(false);
       onDone();
     } catch (problem) {
@@ -41,7 +42,7 @@ export function MakerCancelConfirm({ order, onDone }: { order: Order; onDone: ()
   if (!open) return <Action label={t('action.maker_cancel')} onPress={() => setOpen(true)} />;
   return (
     <View style={styles.box}>
-      <LocalizedText accessibilityRole="header" style={styles.strong}>{t('maker_cancel.title')}</LocalizedText>
+      <LocalizedText accessibilityRole="header" style={styles.strong}>{deliveryText(order.method === 'delivery', 'maker_cancel.title', locale, t('maker_cancel.title'))}</LocalizedText>
       <LocalizedText style={styles.body}>{t('maker_cancel.explain', { amount: money(order.totals.totalMinor, order.currency) })}</LocalizedText>
       <View accessibilityRole="radiogroup" style={styles.group}>
         {(['return_to_stock', 'waste'] as const).map((choice) => (

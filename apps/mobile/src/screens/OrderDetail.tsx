@@ -1,3 +1,4 @@
+import { deliveryText } from '../delivery-copy';
 import { ApiError, chargeStatus, presentOrder, type NextAction, type Order } from '@sah/contracts';
 import { isolate } from '@sah/i18n';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -51,7 +52,8 @@ export function OrderDetail(props: OrderDetailProps) {
 
 function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   const { client, market, isScopeCurrent, paymentClient } = useApi();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const orderLabel = (key: string) => deliveryText(order?.method === 'delivery', key, locale, t(key));
   const copy = useCopy();
   const money = useMoneyText();
   const [read, setRead] = useState<OrderRead | null>(null);
@@ -114,7 +116,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   }, [status, load]);
 
   const view = order ? presentOrder(order, viewer) : null;
-  useAnnounce(view ? t(view.titleKey) : null, view?.announceKey ?? null);
+  useAnnounce(view ? orderLabel(view.titleKey) : null, view?.announceKey ?? null);
 
   async function execute(task: (current: Order) => Promise<void>) {
     if (!order || busy || !viewCurrent()) return;
@@ -177,7 +179,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   }
 
   const charge = order ? chargeStatus(order) : null;
-  const detail = view ? t(view.detailKey) : '';
+  const detail = view ? orderLabel(view.detailKey) : '';
   const actions = view?.actions.filter((action) => buttonActions[viewer].has(action)) ?? [];
 
   return (
@@ -188,7 +190,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
         <>
           <LocalizedText style={screenStyles.body}>{order.maker.publicName} · {order.maker.locality}</LocalizedText>
           <View accessibilityLiveRegion="polite" style={[styles.status, styles[view.tone]]}>
-            <LocalizedText accessibilityRole="header" style={screenStyles.heading}>{t(view.titleKey)}</LocalizedText>
+            <LocalizedText accessibilityRole="header" style={screenStyles.heading}>{orderLabel(view.titleKey)}</LocalizedText>
             <LocalizedText style={screenStyles.body}>{detail === view.detailKey ? t('order.cancel_reason.unknown') : detail}</LocalizedText>
           </View>
           {view.countdown && market && (
@@ -197,15 +199,15 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
           {notice && <LocalizedText accessibilityRole="alert" style={styles.notice}>{notice}</LocalizedText>}
           {code && status === 'confirmed' && (
             <View style={styles.code}>
-              <LocalizedText style={screenStyles.body}>{t('handoff.code_label')}</LocalizedText>
+              <LocalizedText style={screenStyles.body}>{orderLabel('handoff.code_label')}</LocalizedText>
               <LocalizedText testID="pickup-code" style={styles.codeValue}>{isolate(code)}</LocalizedText>
             </View>
           )}
-          {order.fulfillment && <LocalizedText style={screenStyles.body}>Delivery: {order.fulfillment.address.line1}, {order.fulfillment.address.line2 ?? ''} {order.fulfillment.address.city}, {order.fulfillment.address.region} {order.fulfillment.address.postalCode} · {order.fulfillment.etaMinutes} min after dispatch</LocalizedText>}
+          {order.fulfillment && <LocalizedText style={screenStyles.body}>{locale === 'ar' ? 'التوصيل' : 'Delivery'}: {order.fulfillment.address.line1}, {order.fulfillment.address.line2 ?? ''} {order.fulfillment.address.city}, {order.fulfillment.address.region} {order.fulfillment.address.postalCode} · {order.fulfillment.etaMinutes} {locale === 'ar' ? 'دقيقة تقريبًا بعد المغادرة' : 'minutes estimated after dispatch'}</LocalizedText>}
           {order.pickup?.instructions ? <LocalizedText style={screenStyles.body}>{order.pickup.instructions}</LocalizedText> : null}
           <View style={styles.actions}>
             {actions.map((action) => (
-              <Action key={action} label={t(`action.${action}`)} busy={busy || action === choice} primary={action !== 'cancel' && action !== 'decline'} onPress={() => act(action)} />
+              <Action key={action} label={orderLabel(`action.${action}`)} busy={busy || action === choice} primary={action !== 'cancel' && action !== 'decline'} onPress={() => act(action)} />
             ))}
           </View>
           {choice && selected && choiceAvailable(selected, order) && (
@@ -235,7 +237,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
               {choice !== 'complete_payment_action' && <Action label={copy('close')} busy={busy} onPress={() => setChoice(null)} />}
             </View>
           )}
-          {viewer === 'maker' && order.nextActions.includes('enter_handoff_code') && <CodeEntry orderId={order.id} onDone={() => void load()} />}
+          {viewer === 'maker' && order.nextActions.includes('enter_handoff_code') && <CodeEntry orderId={order.id} delivery={order.method === 'delivery'} onDone={() => void load()} />}
           {viewer === 'maker' && <MakerCancelConfirm order={order} onDone={() => void load()} />}
           <View style={styles.panel}>
             <LocalizedText accessibilityRole="header" style={styles.strong}>{t('receipt.title')}</LocalizedText>

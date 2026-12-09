@@ -13,10 +13,10 @@ test('saves only a complete supported delivery address and marks unsaved changes
   await fireEvent.press(await screen.findByRole('button', { name: 'Delivery' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Save delivery address' }));
   expect(mockSave).not.toHaveBeenCalled();
-  for (const [field, value] of Object.entries({ line1: '1 Synthetic Street', city: 'Nottingham', region: 'MD', postalCode: '99999' })) await fireEvent.changeText(screen.getByLabelText(field), value);
+  for (const [field, value] of Object.entries({ line1: '1 Synthetic Street', city: 'Nottingham', region: 'MD', postalCode: '99999' })) await fireEvent.changeText(screen.getByLabelText(({ line1: 'Street address', city: 'City', region: 'State', postalCode: 'ZIP code' } as Record<string, string>)[field]), value);
   await fireEvent.press(screen.getByRole('button', { name: 'Save delivery address' }));
   expect(mockSave).not.toHaveBeenCalled();
-  await fireEvent.changeText(screen.getByLabelText('postalCode'), '21236');
+  await fireEvent.changeText(screen.getByLabelText('ZIP code'), '21236');
   await fireEvent.press(screen.getByRole('button', { name: 'Save delivery address' }));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith('maker', { method: 'delivery', address: { line1: '1 Synthetic Street', line2: '', city: 'Nottingham', region: 'MD', postalCode: '21236' } }));
   expect(onEdit).toHaveBeenCalledWith(true);

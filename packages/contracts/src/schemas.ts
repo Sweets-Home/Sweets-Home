@@ -56,7 +56,7 @@ export const Discovery = z.object({ market: Market, listings: z.array(PublicList
 export const TermChange = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('price'), listingId: z.string(), title: z.string(), beforeMinor: minor, afterMinor: minor }),
   z.object({ kind: z.literal('allergens'), listingId: z.string(), title: z.string(), added: z.array(z.string()), removed: z.array(z.string()), crossContactAdded: z.array(z.string()), crossContactRemoved: z.array(z.string()) }),
-  z.object({ kind: z.literal('pickup'), before: z.object({ method: z.string(), locality: z.string() }), after: z.object({ method: z.string(), locality: z.string() }) }),
+  z.object({ kind: z.literal('pickup'), before: z.object({ method: z.string(), locality: z.string(), deliveryMinor: minor.optional(), etaMinutes: z.number().int().nullable().optional() }), after: z.object({ method: z.string(), locality: z.string(), deliveryMinor: minor.optional(), etaMinutes: z.number().int().nullable().optional() }) }),
   z.object({ kind: z.literal('item_details'), listingId: z.string(), title: z.string(), beforeTitle: z.string(), beforeVersionId: z.string(), afterVersionId: z.string() }),
 ]);
 

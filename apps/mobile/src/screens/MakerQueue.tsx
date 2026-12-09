@@ -1,3 +1,4 @@
+import { deliveryText } from '../delivery-copy';
 import { presentOrder, type Order } from '@sah/contracts';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -16,7 +17,7 @@ const POLL_MS = 5000;
 /** The maker's requests, with the reply deadline. Accept and decline always send the version shown. */
 export function MakerQueue() {
   const { client, market } = useApi();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const copy = useCopy();
   const money = useMoneyText();
   const router = useRouter();
@@ -63,7 +64,7 @@ export function MakerQueue() {
         const titles = order.items.map((item) => `${item.quantity} × ${item.title}`).join(', ');
         return (
           <View key={order.id} style={[styles.card, styles[view.tone]]}>
-            <LocalizedText accessibilityRole="header" style={styles.title}>{t(view.titleKey)}</LocalizedText>
+            <LocalizedText accessibilityRole="header" style={styles.title}>{deliveryText(order.method === 'delivery', view.titleKey, locale, t(view.titleKey))}</LocalizedText>
             <LocalizedText style={screenStyles.body}>{titles}</LocalizedText>
             <View style={styles.row}>
               <LocalizedText style={screenStyles.body}>{t('checkout.total')}</LocalizedText>

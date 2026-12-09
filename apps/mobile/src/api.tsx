@@ -1,6 +1,6 @@
 import { ApiError, createApiClient, type ApiClient, type Market, type Session as ContractSession } from '@sah/contracts';
 import { fetch as expoFetch } from 'expo/fetch';
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { API_URL, customerApiOrigin, localSandboxOrigin, PILOT_MARKET_ID, SANDBOX_POLL_MS } from './config';
 import { useSandboxResource } from './hooks';
 
@@ -8,6 +8,7 @@ export { API_URL, PILOT_MARKET_ID } from './config';
 
 export interface Session extends ContractSession {
   displayName: string;
+  expiresAt?: string;
 }
 
 /** fixture: the in-app sandbox; real: the local sandbox API named by EXPO_PUBLIC_API_URL. */
@@ -28,6 +29,7 @@ interface ApiState {
   marketError: unknown;
   scope: symbol;
   isScopeCurrent: () => boolean;
+  isAuthCurrent: () => boolean;
   paymentClient: (guard: () => void) => ApiClient;
 }
 
@@ -65,14 +67,25 @@ export function ApiProvider({
   const { session } = sessionState;
   const token = useRef(initialSession?.token ?? null);
   const currentScope = useRef<symbol | null>(null);
+  const currentAuthScope = useRef<symbol | null>(null);
   const setSession = useCallback((next: Session | null) => {
     currentScope.current = null;
+    currentAuthScope.current = null;
     token.current = next?.token ?? null;
     updateSession({ session: next });
   }, []);
   const configured = process.env.EXPO_PUBLIC_API_URL;
   const client = useMemo(() => injected ?? defaultClient(configured, () => token.current, undefined, customerApp), [configured, injected, customerApp]);
   const mode = injectedMode ?? (customerApp ? 'real' : injected ? 'fixture' : defaultMode());
+  const authScope = useMemo(() => Symbol('authentication scope'), [client, configured, mode, sessionState]);
+  useLayoutEffect(() => { currentAuthScope.current = authScope; return () => { if (currentAuthScope.current === authScope) currentAuthScope.current = null; }; }, [authScope]);
+  const isAuthCurrent = useCallback(() => currentAuthScope.current === authScope, [authScope]);
+  useEffect(() => {
+    if (!customerApp || !session?.expiresAt) return;
+    const remaining = Date.parse(session.expiresAt) - Date.now();
+    const timer = setTimeout(() => { if (token.current === session.token) setSession(null); }, Number.isFinite(remaining) ? Math.max(0, remaining) : 0);
+    return () => clearTimeout(timer);
+  }, [session, customerApp, setSession]);
   const loadMarket = useCallback(() => client.market(PILOT_MARKET_ID), [client]);
   const { data: market, error: marketError } = useSandboxResource(loadMarket, SANDBOX_POLL_MS, initialMarket);
   const marketId = market?.id;
@@ -93,7 +106,7 @@ export function ApiProvider({
     return injected ?? defaultClient(configured, () => accessToken, beforeSend, customerApp);
   }, [accessToken, configured, injected, isScopeCurrent, customerApp]);
 
-  return <ApiContext.Provider value={{ customerApp, client, mode, session, setSession, market, marketError, scope, isScopeCurrent, paymentClient }}>{children}</ApiContext.Provider>;
+  return <ApiContext.Provider value={{ customerApp, client, mode, session, setSession, market, marketError, scope, isScopeCurrent, isAuthCurrent, paymentClient }}>{children}</ApiContext.Provider>;
 }
 
 export function useApi(): ApiState {

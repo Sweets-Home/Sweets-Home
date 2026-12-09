@@ -30,7 +30,7 @@ export function FulfillmentPicker({ makerId, listingIds, selection, currency, di
       setProblem(ar ? 'أدخل عنوانًا كاملًا داخل الرموز البريدية المتاحة.' : 'Enter a complete address in one of the supported ZIP codes.'); return;
     }
     onEdit(true); setSaving(true); setProblem('');
-    try { await setFulfillment(makerId, parsed.data); if (isScopeCurrent()) onEdit(false); }
+    try { await setFulfillment(makerId, parsed.data); if (isScopeCurrent()) { if (parsed.data.method === 'delivery') setAddress(parsed.data.address); onEdit(false); } }
     catch { if (isScopeCurrent()) setProblem(ar ? 'تعذر حفظ الخيار. حاول مجددًا.' : 'Could not save your choice. Try again.'); }
     finally { if (isScopeCurrent()) setSaving(false); }
   }
@@ -47,7 +47,7 @@ export function FulfillmentPicker({ makerId, listingIds, selection, currency, di
     {!eligible && options && <LocalizedText>{ar ? 'لم يفعّل هذا الطباخ التوصيل.' : 'This maker has not enabled delivery.'}</LocalizedText>}
     {delivery && (['line1', 'line2', 'city', 'region', 'postalCode'] as const).map(key => <View key={key}>
       <LocalizedText>{({ line1: ar ? 'العنوان' : 'Street address', line2: ar ? 'الشقة (اختياري)' : 'Apartment (optional)', city: ar ? 'المدينة' : 'City', region: ar ? 'الولاية' : 'State', postalCode: ar ? 'الرمز البريدي' : 'ZIP code' })[key]}</LocalizedText>
-      <TextInput accessibilityLabel={key} value={address[key] ?? ''} editable={!disabled && !saving} maxLength={key === 'postalCode' ? 5 : 120}
+      <TextInput accessibilityLabel={key === 'line1' ? (ar ? 'العنوان' : 'Street address') : key === 'line2' ? (ar ? 'الشقة' : 'Apartment') : key === 'postalCode' ? (ar ? 'الرمز البريدي' : 'ZIP code') : key === 'city' ? (ar ? 'المدينة' : 'City') : (ar ? 'الولاية' : 'State')} value={address[key] ?? ''} editable={!disabled && !saving} maxLength={key === 'postalCode' ? 5 : 120}
         onChangeText={value => { onEdit(true); setAddress(current => ({ ...current, [key]: value })); }} keyboardType={key === 'postalCode' ? 'number-pad' : 'default'}
         style={{ minHeight: 48, borderWidth: 1, borderColor: '#8A9A90', padding: 12, borderRadius: 8, backgroundColor: '#FFFFFF', color: '#19352B' }} />
     </View>)}
