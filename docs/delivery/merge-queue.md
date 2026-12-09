@@ -1,5 +1,10 @@
 # Merge queue
 
+## CTO21 current queue
+
+F5 backend112 and REC3 proposal113 are merged; REC3 operational fence1079f3b4 is independently accepted and both scoped recovery roles surrendered before new Atlas admission. No current implementation PR is open at this checkpoint. Rami W7, separate exact-pair review/CI, then Noor M4 and its independent review, then Q3 integrated rehearsal. Five uncertain holds plus Atlas plus one source/reviewer enforce actual7; root-lock writes are serial. Matching lane scopes precede source launch. This coordination branch and any later implementation need independent exact-head/current-main QA/current CI before authorized integration. Shared state determines actual sessions.
+
+
 ## CTO19 current acceptance and repair queue
 
 1. PR96 and PR97 are accepted/integrated at `8e708e0b1fd39d7d794435308a50141810b3d55d` / tree `0b5af84e1e124ef8913b0eaf4899896836ff0513` and `5c16db5e47137e0544f29ef017d65626e2fb6f93` / tree `2b1fefad8b4bcc3760b12c64cd52924bb6a0fdd9`. Do not merge them again. Both used independent current-pair QA, required actual PostgreSQL16 CI, expected-head merge and positive post-read.
