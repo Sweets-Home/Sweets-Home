@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T01:07:34.328Z",
+  "updatedAt": "2026-12-09T01:07:49.803Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -237,8 +237,8 @@
       "employeeId": "qa",
       "task": "Independent read-only exact PR113 proposal review only; no coordinator or source authorship",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "automation:/workspace/scratch/ea4a4385fad9:/root:REC3-INDEPENDENT-REVIEW-20261209",
       "parentReservationId": null,
       "exclusiveWritePaths": [],
       "requestedModel": null,
@@ -246,7 +246,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T01:06:34.991Z",
-      "evidence": "Founder explicitly requested separate independent reviewer after source submitted release c3e986b. Six retained active reservations + this reviewer = seven lower runtime cap. Distinct bounded review task/session; no source edits, dispatch, authority revocation, unknown release, subagents or spend. Incumbent CTO20 preserved."
+      "evidence": "Founder explicitly requested separate independent reviewer after source submitted release c3e986b. Six retained active reservations + this reviewer = seven lower runtime cap. Distinct bounded review task/session; no source edits, dispatch, authority revocation, unknown release, subagents or spend. Incumbent CTO20 preserved. Actual current independent automation root observed and bound; no spawned executor or adopted author identity."
     }
   ],
   "releases": [
