@@ -113,11 +113,12 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   const order = read?.order;
   const choice = selected?.action;
   const status = order?.status;
+  const pendingDeliveryRefund = order?.method === 'delivery' && order.payment.refunds.some(({ status }) => status === 'due' || status === 'processing');
   useEffect(() => {
-    if (!status || terminal.has(status)) return;
+    if (!status || (terminal.has(status) && !pendingDeliveryRefund)) return;
     const timer = setInterval(() => { void load(); }, POLL_MS);
     return () => clearInterval(timer);
-  }, [status, load]);
+  }, [status, pendingDeliveryRefund, load]);
 
   const view = order ? presentOrder(order, viewer) : null;
   useAnnounce(view ? orderLabel(view.titleKey) : null, view?.announceKey ?? null);
@@ -275,7 +276,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
             </View>
             {viewer === 'maker' && order.totals.makerPayableMinor != null && (
               <View style={styles.row}>
-                <LocalizedText style={styles.strong}>{t('statement.you_receive')}</LocalizedText>
+                <LocalizedText style={styles.strong}>{order.status === 'canceled' && order.method === 'delivery' ? (locale === 'ar' ? 'المبلغ الأصلي للطباخ' : 'Original maker amount') : t('statement.you_receive')}</LocalizedText>
                 <LocalizedText style={styles.strong}>{money(order.totals.makerPayableMinor, order.currency)}</LocalizedText>
               </View>
             )}

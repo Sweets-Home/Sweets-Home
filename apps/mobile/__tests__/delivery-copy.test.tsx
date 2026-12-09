@@ -68,6 +68,29 @@ test('a dispatch update invalidates the previous cancellation consent', async ()
   } finally { jest.useRealTimers(); }
 });
 
+test('canceled delivery receipt identifies the original maker amount instead of promising it again', async () => {
+  await renderWithProviders(<OrderDetail orderId="delivery" viewer="maker" />, { market: MARKET, client: fakeClient({ order: async () => ({ ...order, status: 'canceled', dispatchedAt: null, cancelReason: 'customer_delivery_cancel_before_dispatch', totals: { ...order.totals, makerPayableMinor: 2130 }, nextActions: [] }) }) });
+  expect(await screen.findByText('Original maker amount')).toBeTruthy();
+  expect(screen.queryByText('You receive')).toBeNull();
+});
+
+test.each(['settled', 'failed'] as const)('canceled delivery keeps refreshing its refund until %s', async (outcome) => {
+  jest.useFakeTimers();
+  try {
+    const refund = { amountMinor: 450, status: 'due' as const, reason: 'customer_delivery_canceled_before_dispatch', settledAt: null };
+    const canceled: Order = { ...order, status: 'canceled', nextActions: [], payment: { ...order.payment, refunds: [refund] } };
+    const final: Order = { ...canceled, payment: { ...canceled.payment, refunds: [{ ...refund, status: outcome, settledAt: outcome === 'settled' ? order.serverNow : null }] } };
+    const get = jest.fn().mockResolvedValueOnce(canceled).mockResolvedValue(final);
+    await renderWithProviders(<OrderDetail orderId="delivery" />, { market: MARKET, client: fakeClient({ order: get }) });
+    expect(await screen.findByText(/Refund queued/)).toBeTruthy();
+    await act(() => jest.advanceTimersByTime(3500));
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+    expect(screen.getByText(outcome === 'settled' ? /Refunded ·/ : /Refund needs attention/)).toBeTruthy();
+    await act(() => jest.advanceTimersByTime(7000));
+    expect(get).toHaveBeenCalledTimes(2);
+  } finally { jest.useRealTimers(); }
+});
+
 test('maker receipt explains delivery passed through to its payable', async () => {
   const statement = { currency: 'USD', lines: [{ sellerOrderId: 'delivery', createdAt: order.serverNow, orderStatus: 'confirmed' as const, productNetMinor: 2000, commissionMinor: 320, deliveryMinor: 450, makerPayableMinor: 2130, payableStatus: 'pending' as const, payableMinor: 2130, eligibleAt: null, providerRef: null, earningReason: 'awaiting_handoff' }], adjustments: [], totals: { pendingMinor: 2130, earnedMinor: 0, adjustmentsMinor: 0, ledgerOwedToMakerMinor: 2130 } };
   await renderWithProviders(<MakerStatement />, { mode: 'real', client: fakeClient({ statement: async () => statement }) });
