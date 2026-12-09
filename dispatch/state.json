@@ -276,6 +276,26 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T10:35:27.732Z",
       "evidence": "Trusted founder request and explicit paired scope 2c54d463d6d93e5182fcb9fe0d448f68aa8d88d9. Seven counted maximum; external Q3 app.json/evidence and five unknown holds unchanged. No live keys/provider calls/purchases/production. Independent review after source submission; no self acceptance."
+    },
+    {
+      "id": "mobile-real-review-b375-20261209",
+      "ownerToken": "mobile-real-review-b375-20261209",
+      "ticketId": "MOBILE-REAL-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/MOBILE-REAL-review",
+      "employeeId": "qa",
+      "task": "Independent exact-head/main security payment review and narrow founder extra-reservation assessment for PR118",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "mobile-real-source-b375-20261209",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T11:02:00Z",
+      "evidence": "Authenticated founder after concrete PR118 and capacity question: i dont have access to this chat, i approve u for another slot to keep working. Narrow one extra counted reviewer up to original ceiling8; all five unknown holds and external Q3 preserved. Native tool cap7 unchanged; root plus one actual child only. Exact source d6f0143b7f672644d4485459bd48646bfa3e03da/base418124b. Read-only independent assessment, no keys/provider calls/live effects/purchases or self acceptance. Reviewer must assess this exception before source acceptance."
     }
   ],
   "releases": [
