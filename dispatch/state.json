@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T08:42:55.072Z",
+  "updatedAt": "2026-12-09T09:21:29.217Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -217,6 +217,30 @@
         "revokedAt": "2026-12-09T02:28:24.600Z",
         "ticketEpoch": null
       }
+    },
+    {
+      "id": "ahmed-q3stripe-mxfx55ik",
+      "ownerToken": "ahmed-q3stripe-mxfx55ik",
+      "ticketId": "Q3-STRIPE-DEVICE",
+      "branch": "cl1/Q3-STRIPE-DEVICE-rehearsal",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Founder-run Stripe sandbox device rehearsal of merged M4/W7: local Android dev build on founder phone, web comparison, record evidence",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/app.json",
+        "docs/delivery/qa/stripe-device-2026-12-09.md",
+        "docs/delivery/handoffs/Q3-STRIPE-DEVICE.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T09:21:29.217Z",
+      "evidence": "Founder requested the M4/W7 device rehearsal setup on 2026-12-09; agents never handle keys"
     }
   ],
   "releases": [
@@ -10665,6 +10689,14 @@
       "branch": "cl1/M4-stripe-owner-handover",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "Q3-STRIPE-DEVICE": {
+      "epoch": 1,
+      "reservationId": "ahmed-q3stripe-mxfx55ik",
+      "ownerToken": "ahmed-q3stripe-mxfx55ik",
+      "branch": "cl1/Q3-STRIPE-DEVICE-rehearsal",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
