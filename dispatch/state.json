@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T02:33:53.381Z",
+  "updatedAt": "2026-12-09T02:33:59.213Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -227,8 +227,8 @@
       "employeeId": "lead",
       "task": "Continue founder-authorized W7/M4 test-only Stripe clients and independent QA/final rehearsal after completed REC3; included quota only",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:CTO21-STRIPE-20261209",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/board.md",
