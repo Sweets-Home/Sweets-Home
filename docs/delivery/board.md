@@ -10,6 +10,10 @@ Independent validation passed183 mobile tests,45 dispatch tests, workspace types
 
 Remaining Q3 gates: independently completed integrated browser rehearsal; physical Android/iOS native PaymentSheet and redirects; genuine founder-entered Stripe test-provider success, decline/authentication and reconciliation; TalkBack/VoiceOver; bilingual approval and complete A01–A12 evidence. Existing Task16a proof is already complete and must not be requested again. Live payments, production, purchases, agent-held keys and automatic sweeping stay off. The master records its own positive surrender before ending; future continuation needs fresh admission.
 
+## Historical checkpoints below
+
+Every checkpoint below records its original dated state. Earlier uses of "current", pending W7/M4 and source-base identifiers are historical; the M4 master closeout above is authoritative for this delivery.
+
 ## CTO21 current checkpoint — accepted Stripe backend and completed REC3
 
 Current source base is main619f15dc. Corrected F5 backend PR112 merged08d12d8f after separate whole-backend QA (331 PostgreSQL cases) and green hosted CI; merged-mainCI48196479642 and proposal-mainCI48208655275 succeeded. Founder Task16a proof remains complete. F5 source is integrated; W7, M4 and Q3 remain, so principal source integration is31/34 (91.2% by ticket count), not launch readiness or effort completion. No whole A01–A12 case is passed by these integrations.

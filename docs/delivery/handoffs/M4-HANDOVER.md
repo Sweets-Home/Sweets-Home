@@ -36,15 +36,17 @@ The first repair blocks fresh contradictory native declines, binds callback inte
 
 A fresh owned PostgreSQL16.13/PostGIS3.5.4 run executed `node --import tsx apps/api/scripts/scenarios.ts` on local `e6f56c7391ad3efd5e167b953bbd2ee38bc902c9`, the exact tree later merged. Report start `2026-12-09T08:22:31.576Z`, elapsed9947ms, providerfake, pass true. All nine scenarios passed:
 
+All monetary amounts in the following table are **USD minor units (cents)**; for example, 2,120 means $21.20 and 1,680 means $16.80.
+
 | Check | Observed result |
 | --- | --- |
-| S1 pickup/charge/signed replay | One2120 capture,1680 payable, one stock commitment,10 signed deliveries |
-| S2.1 / S2.2 / S2.3 | Three100-buyer competitions:100 settled, one held order/stock commitment, zero processing receipts/final on-hand/final held in each |
-| S3 cancellation/release | Cancellation at299seconds and fresh release at300seconds; zero charged orders |
-| S4 retry/late capture | Original300second retry window; one2120 refund |
-| S5 pickup | Wrong-code422;1680 earned;48hour eligibility |
-| S6 cancellation/remedies |2120maker cancellation refund,91processor cost,1200owed refund and separately approved500goodwill |
-| S7 reconciliation | One-cent difference retained/resolved, final fee92, zero open exceptions |
+| S1 pickup/charge/signed replay | One 2,120 capture, 1,680 payable, one stock commitment, 10 signed deliveries |
+| S2.1 / S2.2 / S2.3 | Three 100-buyer competitions: 100 settled, one held order/stock commitment, zero processing receipts/final on-hand/final held in each |
+| S3 cancellation/release | Cancellation at 299 seconds and fresh release at 300 seconds; zero charged orders |
+| S4 retry/late capture | Original 300-second retry window; one 2,120 refund |
+| S5 pickup | Wrong-code status 422; 1,680 earned; 48-hour eligibility |
+| S6 cancellation/remedies | 2,120 maker cancellation refund, 91 processor cost, 1,200 owed refund and separately approved 500 goodwill; 1,700 approval aggregate |
+| S7 reconciliation | One-cent difference retained/resolved, final fee 92, zero open exceptions |
 
 The run-owned database lifecycle completed successfully (exit0) and its PostgreSQL process stopped; no shared database or customer history was touched. All A01–A12 entries in the report remain pending.
 
