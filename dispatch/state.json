@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T04:20:45.851Z",
+  "updatedAt": "2026-12-09T04:21:22.834Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -256,8 +256,8 @@
       "employeeId": "qa",
       "task": "Independent exact-current first W7 repair retest and regression/financial-boundary review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina_w7_review",
       "parentReservationId": "atlas-cto21-stripe-ea4a4385-20261209",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -265,7 +265,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T04:20:40.456Z",
-      "evidence": "Prior same-native Lina original reviewer positively closed; first-repair author now submitted/surrendered. Reuse known completed native once under fresh QA token. Original explicitly selected sol/xhigh inherited, no new setting claim/runtimeconfirmationunavailable. Exact PR115 heada07a50a4fece902715c6ee0dd20d8e4747446d02/base2b78/tree8c633421 and localf1c7b5cd same tree. No source mutation/keys/provider/live/prod/sweep/spending/nestedagents; lower7."
+      "evidence": "Prior same-native Lina original reviewer positively closed; first-repair author now submitted/surrendered. Reuse known completed native once under fresh QA token. Original explicitly selected sol/xhigh inherited, no new setting claim/runtimeconfirmationunavailable. Exact PR115 heada07a50a4fece902715c6ee0dd20d8e4747446d02/base2b78/tree8c633421 and localf1c7b5cd same tree. No source mutation/keys/provider/live/prod/sweep/spending/nestedagents; lower7. Actual once-only collaboration.followup_task invoked known positively closed native /root/lina_w7_review; original selected sol/xhigh inherited, actual identity/effort unavailable."
     }
   ],
   "releases": [
