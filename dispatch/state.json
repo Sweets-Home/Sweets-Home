@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T08:31:09.554Z",
+  "updatedAt": "2026-12-09T08:31:43.287Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -255,8 +255,8 @@
       "employeeId": "security",
       "task": "Independent exact three-document M4 integration/rehearsal closeout review",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nabil_m4_closeout_review",
       "parentReservationId": "atlas-m4-master-b375ba2eef8c-20261209",
       "exclusiveWritePaths": [],
       "requestedModel": "gpt-6.2-sol",
@@ -264,7 +264,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T08:31:03.668Z",
-      "evidence": "SourcePR116 accepted6256497627 and merged73c3/tree34bee afterbothcurrentCIpasses. Rootauthors three closeoutdocs; separate reviewer required exactPR117e7ed/base73c3/tree731a31. Validate sourcebytesunchanged, no inflatedbrowser/native/provider/Acase claims, actual9scenario report facts. Fiveolderholds+master+reviewer7; read-only/no source edits/nested/providerkeys/calls/spend/prod/sweep."
+      "evidence": "SourcePR116 accepted6256497627 and merged73c3/tree34bee afterbothcurrentCIpasses. Rootauthors three closeoutdocs; separate reviewer required exactPR117e7ed/base73c3/tree731a31. Validate sourcebytesunchanged, no inflatedbrowser/native/provider/Acase claims, actual9scenario report facts. Fiveolderholds+master+reviewer7; read-only/no source edits/nested/providerkeys/calls/spend/prod/sweep. Actual once-only fresh native spawn /root/nabil_m4_closeout_review requested sol/medium applied; runtimeconfirmedsettingsunavailable."
     }
   ],
   "releases": [
