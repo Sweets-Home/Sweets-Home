@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T00:54:02.023Z",
+  "updatedAt": "2026-12-09T00:54:45.116Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -228,29 +228,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-08T21:04:54.242Z",
       "evidence": "Trusted founder explicitly instructs finish Stripe backend,web,mobile,finalrehearsal; assign readyteam tasks and keep includedquota. Accepted proofPR109/main51b3. Fourunknownholds+activeexternalClaudeCI-AUDITdocs retained. No previouscoordinator reused; current foreground freshID. Lower7 includesallparticipants; no purchases/livepayments/agentkeys/prod/sweep."
-    },
-    {
-      "id": "rec3-proposal-ea4a4385-20261209",
-      "ownerToken": "rec3-proposal-ea4a4385-20261209",
-      "ticketId": "REC3-PROPOSAL",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "ops/REC3-CTO20-succession-proposal",
-      "employeeId": "platform",
-      "task": "Prepare only a scoped CTO20 succession proposal; no dispatch, revocation, application changes or incumbent surrender",
-      "role": "policy_editor",
-      "status": "running",
-      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:REC3-PROPOSAL",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/runbooks/REC3-restart-proposal.md",
-        "docs/delivery/handoffs/REC3-PROPOSAL.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T00:53:42.598Z",
-      "evidence": "Trusted founder requests continue W7 Rami/M4 Noor and clean surrender if this session cannot continue. Distinct runtime cannot surrender incumbent foreground43c7; scoped policy editor allowed alongside sole coordinator by admission policy. Concrete reviewable recovery proposal only, preserve all6 existing reservations/history; capacity7. No dispatch/unknown release/authority revocation/keys/spend. Independent review sequential after own source closeout. Bound to this actual foreground root for this proposal only, not incumbent CTO20 or another engineering dispatcher."
     }
   ],
   "releases": [
@@ -9480,6 +9457,33 @@
       "releasedAt": "2026-12-08T22:50:25.265Z",
       "releaseReason": "Independent corrected whole backend ACCEPT and explicit clean surrender",
       "releaseEvidence": "ActualNabil acceptedPR112head34af3b24a91dde004820343f778d2bb8f3380298/currentbasecb2d686dfb74a6864f50bf07f832f54040ad524c/tree9d28acd9aaaa9e1ba5aab0e03599fb103b0c6798 all16remote/sourceb947blobsmatch+all3Orderspreserved. IndependentrealPG16.13/PostGIS3.5.4 eight331/331, APItypes/diff, scratchworker→HTTPoriginalnullableauth+transientretrieve/uncertainreconcile resumesoriginalPI/card/deadline; foreignbuyer404/stalecard409nosecret; onePI/attempt/zero refunds/journals. OriginalSDKrefundcutoff+1/chbinding/topauth/conflictsallpass. HostnewCIpendingatverdict, no provider/device/Acaseacceptance. ReviewerallownedPGstopped, source/remote/state/key/provider/nestedunmodified, explicitterminalclean surrender."
+    },
+    {
+      "id": "rec3-proposal-ea4a4385-20261209",
+      "ownerToken": "rec3-proposal-ea4a4385-20261209",
+      "ticketId": "REC3-PROPOSAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "ops/REC3-CTO20-succession-proposal",
+      "employeeId": "platform",
+      "task": "Prepare only a scoped CTO20 succession proposal; no dispatch, revocation, application changes or incumbent surrender",
+      "role": "policy_editor",
+      "status": "released",
+      "sessionId": "foreground:/workspace/scratch/ea4a4385fad9:/root:REC3-PROPOSAL",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/runbooks/REC3-restart-proposal.md",
+        "docs/delivery/handoffs/REC3-PROPOSAL.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T00:53:42.598Z",
+      "evidence": "Trusted founder requests continue W7 Rami/M4 Noor and clean surrender if this session cannot continue. Distinct runtime cannot surrender incumbent foreground43c7; scoped policy editor allowed alongside sole coordinator by admission policy. Concrete reviewable recovery proposal only, preserve all6 existing reservations/history; capacity7. No dispatch/unknown release/authority revocation/keys/spend. Independent review sequential after own source closeout. Bound to this actual foreground root for this proposal only, not incumbent CTO20 or another engineering dispatcher.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-09T00:54:45.116Z",
+      "releaseReason": "Scoped policy preflight ended; this editor cleanly surrenders all work. No source or incumbent changes. Any concrete proposal implementation uses fresh admission.",
+      "releaseEvidence": "Actual foreground root explicitly closes policy-editor activity after checking integrated validator: implementation publication requires a distinct implementer reservation. No source created under this policy editor."
     }
   ],
   "ticketOwners": {
