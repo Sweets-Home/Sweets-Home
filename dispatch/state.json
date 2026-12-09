@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-09T11:40:00.393409+00:00",
+  "updatedAt": "2026-12-09T11:44:19.139990+00:00",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -277,26 +277,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:26:30.401946+00:00",
       "evidence": "Normal same-branch epoch3 admission AFTER separately published positively closed source2 no-start93592ac. Source2 was never launched and its rejected combined transition remains audited. Same trusted founder real-mobile scope, preserved owned WIP, required handoff guard path, test-only financial rules R12/R14, five unknown holds and external Q3 unchanged. No source work before winning running bind; independent review/current CI/human gates remain."
-    },
-    {
-      "id": "mobile-real-review3-b375-20261209",
-      "ownerToken": "mobile-real-review3-b375-20261209",
-      "ticketId": "MOBILE-REAL-REVIEW3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "qa/MOBILE-REAL-review3",
-      "employeeId": "qa",
-      "task": "Independent final exact-head security/financial review of MOBILE-REAL PR118 delivery lifecycle",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/mobile_real_review",
-      "parentReservationId": "mobile-real-source3-b375-20261209",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T11:40:00.393409+00:00",
-      "evidence": "Founder explicitly approved one extra counted independent reviewer slot. Prior review2 positively surrendered. Preserve five unknown holds and external Q3; actual root plus one native reviewer. Read-only exact5b9dcca/base418124b review of accounts, dispatch/handoff, cancellation retention/refund ledger and stale consent; assess normal source3 epoch3 admission after source2 no-start audit. No provider calls, credentials, purchases or source edits."
     }
   ],
   "releases": [
@@ -10281,6 +10261,30 @@
       "releasedAt": "2026-12-09T11:25:58.614394+00:00",
       "releaseReason": "Preflight rejected combined same-branch close/reserve transition; no source2 launch occurred",
       "releaseEvidence": "Exact current source2 reservation remains reserved with null session; interrupted call performed preflight only. Historical invalid transition is retained, not rewritten or accepted. Close this no-start reservation first; only a later distinct winning admission may continue source work."
+    },
+    {
+      "id": "mobile-real-review3-b375-20261209",
+      "ownerToken": "mobile-real-review3-b375-20261209",
+      "ticketId": "MOBILE-REAL-REVIEW3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "qa/MOBILE-REAL-review3",
+      "employeeId": "qa",
+      "task": "Independent final exact-head security/financial review of MOBILE-REAL PR118 delivery lifecycle",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/mobile_real_review",
+      "parentReservationId": "mobile-real-source3-b375-20261209",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T11:40:00.393409+00:00",
+      "evidence": "Founder explicitly approved one extra counted independent reviewer slot. Prior review2 positively surrendered. Preserve five unknown holds and external Q3; actual root plus one native reviewer. Read-only exact5b9dcca/base418124b review of accounts, dispatch/handoff, cancellation retention/refund ledger and stale consent; assess normal source3 epoch3 admission after source2 no-start audit. No provider calls, credentials, purchases or source edits.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-09T11:44:19.139990+00:00",
+      "releaseReason": "Observed final independent exact-head ACCEPT and explicit clean surrender",
+      "releaseEvidence": "Actual /root/mobile_real_review final ACCEPT32a01c4/base418124b;22focusedmobile+217contracts pass. Dispatch/cancel/handoff lock, capture/refund bound, ledger retained liability, receipt and pendingrefundpolling verified. ExactheadCI48294264709 pending;human/device/provider gates remain. Source3epoch3 and audited source2no-start validated; fiveunknownholds+externalQ3 unchanged."
     }
   ],
   "ticketOwners": {
