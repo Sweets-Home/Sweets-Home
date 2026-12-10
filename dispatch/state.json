@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T10:48:49.756Z",
+  "updatedAt": "2026-12-10T10:53:45.864Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,32 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-refund-poll-fix-01a25dc5-20261210",
-      "ownerToken": "m1-refund-poll-fix-01a25dc5-20261210-owner",
-      "ticketId": "M1-REFUND-POLL",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-REFUND-POLL-20261210",
-      "employeeId": "cl1",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-REFUND-POLL",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/mobile/src/screens/OrderDetail.tsx",
-        "apps/mobile/__tests__/refund-polling.test.tsx",
-        "docs/delivery/handoffs/M1-REFUND-POLL.md",
-        "docs/delivery/qa/m1-refund-poll-fix-2026-12-10/"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T10:48:49.756Z",
-      "task": "Fix F-M1-REFUND-01 native canceled pickup pending-refund screen refresh before broad QA",
-      "evidence": "Founder latest instruction fix those before testing extends existing scoped serial eighth-slot fix/review authorization. Preserve seven original reservations/uncertain holds and all history. Last independent QA reviewer surrendered0c5cf01c. New CL1-scoped ticket/source branch from live main11f46be5, separate source tests/handoff/QA directory; no app.json, contracts, manifest, money-command/config/permissions/DB/device edits. Test-first due-processing-settled pickup polling, retain delivery and persona/order/unmount guards; targeted/full mobile verification, separate qualified review after positive author surrender.",
-      "reason": "P1 launch refund status is stale although economics settled. Read-only polling correction; high requested for lifecycle/identity regression risk. Actual inherited runtime model/effort confirmation unavailable. Broader device acceptance follows source fixes, no unexecuted check will pass."
     }
   ],
   "releases": [
@@ -11019,6 +10993,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Clean surrender of all independent engineering and QA after posting the PR 141 review.",
       "releaseEvidence": "Independent GitHub COMMENT https://github.com/Sweets-Home/Sweets-Home/pull/141#pullrequestreview-6278210528 ACCEPT the corrected evidence only on exact PR141 head 45830f94df12f231db5237ceb659fcb88e44a3f6, current main 11f46be570f2fcf77d5401664f914b9b05f71faa. Prior retrospective finding resolved. Chromium159 and Firefox118 original-reviewed draft returned same intent/order with one total POST, no additional POST and no new preview; explicit earlier-sent notice FAIL/exit1 retained in both. D22 PARTIAL. 71 rows, 11 bounded PASS, 51 PARTIAL, 9 BLOCKED, 59 mandatory unaccepted, all A01-A12 PARTIAL, milestone BLOCKED. 205 canonical hashes, 245 relative links and 32 scoped changed paths checked. Both exact CI jobs 48526535793 and 48526708482 passed 21 steps. PR open/draft, no merge/readiness change by this reviewer. No edits or product/device/provider/shared-data actions; seven prior holds and release history preserved. All independent reviewer engineering and QA positively surrendered; future activity requires fresh admission."
+    },
+    {
+      "id": "m1-refund-poll-fix-01a25dc5-20261210",
+      "ownerToken": "m1-refund-poll-fix-01a25dc5-20261210-owner",
+      "ticketId": "M1-REFUND-POLL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-REFUND-POLL-20261210",
+      "employeeId": "cl1",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-REFUND-POLL",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/src/screens/OrderDetail.tsx",
+        "apps/mobile/__tests__/refund-polling.test.tsx",
+        "docs/delivery/handoffs/M1-REFUND-POLL.md",
+        "docs/delivery/qa/m1-refund-poll-fix-2026-12-10/"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T10:48:49.756Z",
+      "task": "Fix F-M1-REFUND-01 native canceled pickup pending-refund screen refresh before broad QA",
+      "evidence": "Founder latest instruction fix those before testing extends existing scoped serial eighth-slot fix/review authorization. Preserve seven original reservations/uncertain holds and all history. Last independent QA reviewer surrendered0c5cf01c. New CL1-scoped ticket/source branch from live main11f46be5, separate source tests/handoff/QA directory; no app.json, contracts, manifest, money-command/config/permissions/DB/device edits. Test-first due-processing-settled pickup polling, retain delivery and persona/order/unmount guards; targeted/full mobile verification, separate qualified review after positive author surrender.",
+      "reason": "P1 launch refund status is stale although economics settled. Read-only polling correction; high requested for lifecycle/identity regression risk. Actual inherited runtime model/effort confirmation unavailable. Broader device acceptance follows source fixes, no unexecuted check will pass.",
+      "releasedAt": "2026-12-10T10:53:45.864Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Published M1-REFUND-POLL source fix PR142 and positively surrendered before independent review.",
+      "releaseEvidence": "PR142 draft head7a084154bad9e7fd8dcd17650fbfe84977ad64f9/base11f46be570f2fcf77d5401664f914b9b05f71faa. Three-line read-only pending-refund polling correction, five test-first regressions fail before then pass; retained delivery15/15, full mobile214/214 in21suites, types/diff exit0. No money commands/contracts/config/keys/shareddata/device/app.json changes. Newnative retest deferred to testingphase perfounder; no devicepass claimed. Worktree clean, no owned running testprocess. Allsevenoldholds/releasespreserved. Rootdoesnoengineeringwhilerevieweractive.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-REFUND-POLL",
+        "sourceCommit": "7a084154bad9e7fd8dcd17650fbfe84977ad64f9",
+        "observedAt": "2026-12-10T10:53:45.864Z",
+        "branch": "codex/M1-REFUND-POLL-20261210"
+      }
     }
   ],
   "ticketOwners": {
