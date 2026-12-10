@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T10:38:50.824Z",
+  "updatedAt": "2026-12-10T10:39:36.549Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,8 +273,8 @@
       "branch": "codex/QA-M1-STALE-DRAFT-REVIEW-20261210",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/milestone_closeout_review",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/milestone-1-completion-2026-12-10/qa-review/"
@@ -283,7 +283,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T10:38:50.824Z",
+      "observedAt": "2026-12-10T10:39:36.549Z",
       "task": "Independent final current-pair review PR141 D22 exact original-stale-draft evidence and honest matrix correction",
       "evidence": "Founder serial eighth-slot independent-review authorization unchanged; preserve originalseven/history. Rootauthor positive submittedPR141head45830f94/base11f46be5 and surrenderededb517bc. Freshreviewtoken/distinctbranch, reuse qualified /root/milestone_closeout_review who authored neither evidence nor fixes; inherited initiallyactuallyconfiguredastra/xhigh, no newoverrideclaim, runtimeconfirmationunavailable. Verify205Gitblobhashes,zeroextraPOSTcorePASSvsnoticeFAILretained,D22PARTIAL59open,M00/E08accuracy,no productsource/data/credential/device changes. CI48526535793/48526708482 pending; rootdoesnoengineeringwhilereviewerholds.",
       "reason": "Final independent acceptance needed after earlier finding and externalmerge; do not inferfullD22PASS ormilestonecompletion. Review only, no merge/sourcefix/providerfinancialcommands."
