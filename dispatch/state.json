@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T21:46:08.837Z",
+  "updatedAt": "2026-12-10T21:47:25.236Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,35 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-stale-notice-correction-01a25dc5-20261210-r2",
+      "ownerToken": "m1-stale-notice-correction-01a25dc5-20261210-r2-owner",
+      "ticketId": "M1-STALE-NOTICE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-STALE-NOTICE-20261210",
+      "employeeId": "cx4",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/components/stale-notice.test.tsx",
+        "packages/contracts/src/checkout-flow.ts",
+        "packages/contracts/src/checkout-once.ts",
+        "packages/contracts/test/checkout-origin.test.ts",
+        "docs/delivery/handoffs/M1-STALE-NOTICE.md",
+        "docs/delivery/qa/m1-stale-notice-fix-2026-12-10/revision-2/"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T21:47:25.236Z",
+      "task": "Correct independent PR152 findings: distinguish a new definitive rejection from saved replay, and avoid announcing pending receipt as finished",
+      "evidence": "Latestfounderfix-before-broadtestingandserialeighthslot authorization. Prior source positivelysubmitted1c6e55c3; reviewerCHANGESREQUIRED6288871144 thenpositivesurrender4efaebcc. ReconcileexistingownedPR152branchhead2ee6a179/base11f46be5, no branchreplacement/newticket. All7oldholds/releasespreserved. Freshcanonicalowner/tokenepoch2; originalunmappedsubmissionretainedimmutable. ExpandedCX4scopeforaccurateclientoutcomeorigin and regressiontests becausefresh409andcachedreplayhaveidenticalpublicoutcomes. NoAPI/server/payment/i18n/root/lock/device/privateconfiguration/sharedsandbox changes. TDDactualfirst409/replay+processing and retainedsuccess/claimed; independentreviewaftercleanclose. Two-strikerulebinding.",
+      "reason": "xhigh checkout identity/recovery metadata crosses shared clients; source correction must avoid changing consent, acknowledgement or duplicate behavior. Inheritedruntime model/effortconfirmationunavailable. Thisis secondsourceattemptforthe displayissue, notauthoritytoweaken tests orclaimwholeacceptance."
     }
   ],
   "releases": [
@@ -11801,6 +11830,14 @@
       "branch": "codex/QA-M1-COMPLETION-20261210",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "M1-STALE-NOTICE": {
+      "epoch": 2,
+      "reservationId": "m1-stale-notice-correction-01a25dc5-20261210-r2",
+      "ownerToken": "m1-stale-notice-correction-01a25dc5-20261210-r2-owner",
+      "branch": "codex/M1-STALE-NOTICE-20261210",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
