@@ -8,6 +8,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { STATUS_LABEL, isOpen, roomOf, tasksFor, validateData } from './logic.js';
 import { buildWorld } from './world.js';
 import { createPerson, HAIR_STYLES, TOP_STYLES } from './humans.js';
+import { loadRocketbox } from './rocketbox.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -43,7 +44,7 @@ function angleLerp(a, b, t) {
   return a + d * t;
 }
 
-function start() {
+async function start() {
   const tasks = taskExport.tasks;
   const depts = office.departments;
   const dept = (id) => depts.find((d) => d.id === id) || depts[0];
@@ -52,7 +53,7 @@ function start() {
 
   // ---------- settings ----------
   const lookOf = (id) => office.members.find((m) => m.id === id)?.look || {};
-  const defaultsFor = (who) => ({ who, label: '', top: '#5a3828', topStyle: 'blazer', skin: SKIN[3], hair: '#1d1612', hairStyle: 'short', beard: false, body: 'a', ...lookOf(who) });
+  const defaultsFor = (who) => ({ who, label: '', avatar: office.members.find((m) => m.id === who)?.avatar, top: '#5a3828', topStyle: 'blazer', skin: SKIN[3], hair: '#1d1612', hairStyle: 'short', beard: false, body: 'a', ...lookOf(who) });
   let settings = defaultsFor(founders[0]?.id ?? 'founder-1');
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
@@ -82,6 +83,9 @@ function start() {
   scene.add(sun);
 
   const world = buildWorld(office, tasks);
+  let rb = null; // filled once the Rocketbox people finish loading
+  /** Lifelike Rocketbox figure when the models are downloaded, otherwise the code-built one. */
+  const figure = (avatar, look, badge, own = false) => (rb && avatar ? rb.make(avatar, { badge, own }) : createPerson(look, badge));
   scene.add(world.merged, world.extras);
   const nav = world.nav;
 
@@ -128,7 +132,7 @@ function start() {
     let nextSpot = 0;
     for (const m of sorted) {
       if (m.id === settings.who) continue; // that founder is you
-      const person = createPerson(m.look, m.kind === 'founder' ? 'founder' : 'ai');
+      const person = figure(m.avatar, m.look, m.kind === 'founder' ? 'founder' : 'ai');
       const d = dept(m.dept);
       const tag = nameTag(m.name, m.kind === 'founder' ? 'Founder · not connected' : `AI · ${m.role_en}`, d.color);
       tag.position.y = 2.0 * (m.look?.height || 1); tag.visible = false;
@@ -211,7 +215,7 @@ function start() {
   function buildMe() {
     if (myPerson) rig.remove(myPerson.root);
     const look = { skin: settings.skin, hair: settings.hair, hairStyle: settings.hairStyle, beard: settings.beard, top: settings.top, topStyle: settings.topStyle, bottom: settings.bottom || '#2d3142', body: settings.body, height: settings.height || 1 };
-    myPerson = createPerson(look, 'founder');
+    myPerson = figure(settings.avatar, look, 'founder', true);
     myTag = nameTag(myLabel(), `You · ${me()?.role_en ?? 'Founder'}`, settings.top);
     myTag.position.y = 2.0; myPerson.root.add(myTag);
     myPerson.root.rotation.y = Math.PI;
@@ -506,6 +510,8 @@ function start() {
   function fillForm() {
     $('#sWho').value = settings.who; $('#sLabel').value = settings.label; $('#sLabel').placeholder = me()?.name || 'Founder';
     $('#sShirt').value = settings.top; $('#sHair').value = settings.hair;
+    $('#avatarField').style.display = rb ? '' : 'none'; $('#lookFields').style.display = rb ? 'none' : '';
+    if (rb) { $('#sAvatar').innerHTML = rb.avatars.map((a) => `<option value="${a.id}">${esc(a.label)}</option>`).join(''); $('#sAvatar').value = settings.avatar || rb.avatars[0].id; }
     $('#sBody').value = settings.body; $('#sHairStyle').value = settings.hairStyle; $('#sTopStyle').value = settings.topStyle; $('#sBeard').checked = !!settings.beard;
     pendingSkin = settings.skin;
     $('#skins').innerHTML = SKIN.map((s, i) => `<button type="button" data-skin="${s}" aria-label="Skin tone ${i + 1}" aria-pressed="${s === pendingSkin}" style="background:${s}"></button>`).join('');
@@ -519,7 +525,7 @@ function start() {
   $('#closeSettings').addEventListener('click', () => { form.style.display = 'none'; });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    settings = { ...settings, who: $('#sWho').value, label: $('#sLabel').value.slice(0, 24), top: $('#sShirt').value, skin: pendingSkin, hair: $('#sHair').value, body: $('#sBody').value, hairStyle: $('#sHairStyle').value, topStyle: $('#sTopStyle').value, beard: $('#sBeard').checked };
+    settings = { ...settings, avatar: rb ? $('#sAvatar').value : settings.avatar, who: $('#sWho').value, label: $('#sLabel').value.slice(0, 24), top: $('#sShirt').value, skin: pendingSkin, hair: $('#sHair').value, body: $('#sBody').value, hairStyle: $('#sHairStyle').value, topStyle: $('#sTopStyle').value, beard: $('#sBeard').checked };
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode: keep for this visit */ }
     closeInspect(); buildPeople(); buildMe();
     form.style.display = 'none';
@@ -539,14 +545,21 @@ function start() {
   });
 
   // ---------- loop ----------
-  buildPeople();
-  buildMe();
   teleportTo(world.spawn.x, world.spawn.z, 0);
+  camera.position.set(0, 1.9, 2.3);
+  // show the office straight away; people appear when their models have loaded
+  $('#hint').textContent = 'Loading people…'; $('#hint').style.display = 'block';
+  loadRocketbox().catch((e) => { console.warn('Rocketbox people not loaded:', e.message); return null; }).then((loaded) => {
+    rb = loaded;
+    $('#hint').style.display = 'none';
+    buildPeople(); buildMe();
+  });
   const clock = new THREE.Clock();
   const lastHead = new THREE.Vector3();
   let mySpeed = 0;
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.1);
+    if (!myPerson) { renderer.render(scene, camera); return; }
     let moved = 0, faceAngle = null;
     if (renderer.xr.isPresenting) {
       xrSticks(dt);

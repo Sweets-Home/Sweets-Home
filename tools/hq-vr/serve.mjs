@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const lan = process.argv.includes('--lan');
 const portArg = process.argv.find((a) => a.startsWith('--port='));
 const port = portArg ? Number(portArg.slice(7)) : 8080;
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.md': 'text/plain; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.png': 'image/png', '.fbx': 'application/octet-stream' };
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -24,7 +24,7 @@ const server = createServer(async (req, res) => {
   }
   try {
     const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
+    res.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': rel.startsWith('models') ? 'public, max-age=86400' : 'no-store' }).end(body);
   } catch {
     res.writeHead(404).end('Not found');
   }

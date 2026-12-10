@@ -1,6 +1,8 @@
 # Lifelike people for the VR office: options (researched 10 Dec 2026)
 
-The prototype's people are built from shapes in code (`humans.js`). Lifelike people need ready-made rigged 3D characters. None of the options below has been downloaded; each needs a founder decision first. All four candidates are free of charge, but every one needs some setup work.
+**Decision, 10 Dec 2026:** the founder chose Microsoft Rocketbox. It is now in use through `fetch-models.mjs` and `rocketbox.js`; see the README. The comparison below is kept for the record.
+
+The prototype's people were built from shapes in code (`humans.js`). Lifelike people need ready-made rigged 3D characters. All four candidates are free of charge, but every one needs some setup work.
 
 | Option | Looks | Licence | Formats and animation | Work and risk |
 |---|---|---|---|---|

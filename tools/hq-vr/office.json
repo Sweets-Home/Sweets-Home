@@ -179,7 +179,8 @@
         "bottom": "#3a3f4a",
         "body": "a",
         "height": 1.02
-      }
+      },
+      "avatar": "Business_Male_01"
     },
     {
       "id": "rami",
@@ -201,7 +202,8 @@
         "bottom": "#34495e",
         "body": "a",
         "height": 1
-      }
+      },
+      "avatar": "Male_Adult_04"
     },
     {
       "id": "noor",
@@ -223,7 +225,8 @@
         "bottom": "#2d3142",
         "body": "b",
         "height": 0.95
-      }
+      },
+      "avatar": "Female_Adult_10"
     },
     {
       "id": "maya",
@@ -245,7 +248,8 @@
         "bottom": "#24324a",
         "body": "b",
         "height": 0.96
-      }
+      },
+      "avatar": "Business_Female_01"
     },
     {
       "id": "omar",
@@ -268,7 +272,8 @@
         "bottom": "#4a4f57",
         "body": "a",
         "height": 1.01
-      }
+      },
+      "avatar": "Business_Male_02"
     },
     {
       "id": "kareem",
@@ -290,7 +295,8 @@
         "bottom": "#2d3142",
         "body": "a",
         "height": 0.99
-      }
+      },
+      "avatar": "Business_Male_03"
     },
     {
       "id": "zain",
@@ -312,7 +318,8 @@
         "bottom": "#3b3f46",
         "body": "a",
         "height": 1.03
-      }
+      },
+      "avatar": "Business_Male_04"
     },
     {
       "id": "lina",
@@ -334,7 +341,8 @@
         "bottom": "#2d3142",
         "body": "b",
         "height": 0.95
-      }
+      },
+      "avatar": "Business_Female_03"
     },
     {
       "id": "nabil",
@@ -356,7 +364,8 @@
         "bottom": "#2a2d33",
         "body": "a",
         "height": 1
-      }
+      },
+      "avatar": "Business_Male_05"
     },
     {
       "id": "salma",
@@ -378,7 +387,8 @@
         "bottom": "#2d3142",
         "body": "b",
         "height": 0.96
-      }
+      },
+      "avatar": "Business_Female_02"
     },
     {
       "id": "yara",
@@ -400,7 +410,8 @@
         "bottom": "#5a6273",
         "body": "b",
         "height": 0.94
-      }
+      },
+      "avatar": "Female_Adult_11"
     },
     {
       "id": "hadi",
@@ -422,7 +433,8 @@
         "bottom": "#3a3f4a",
         "body": "a",
         "height": 1
-      }
+      },
+      "avatar": "Business_Male_06"
     },
     {
       "id": "reem",
@@ -444,7 +456,8 @@
         "bottom": "#3b3f46",
         "body": "b",
         "height": 0.96
-      }
+      },
+      "avatar": "Business_Female_04"
     },
     {
       "id": "sami",
@@ -467,7 +480,8 @@
         "bottom": "#4a4f57",
         "body": "a",
         "height": 1
-      }
+      },
+      "avatar": "Male_Adult_05"
     },
     {
       "id": "founder-1",
@@ -489,7 +503,8 @@
         "bottom": "#2d3142",
         "body": "a",
         "height": 1
-      }
+      },
+      "avatar": "Business_Male_07"
     },
     {
       "id": "founder-2",
@@ -512,7 +527,8 @@
         "bottom": "#2a2d33",
         "body": "a",
         "height": 1.01
-      }
+      },
+      "avatar": "Male_Adult_03"
     }
   ],
   "building": {

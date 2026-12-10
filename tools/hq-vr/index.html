@@ -75,6 +75,11 @@
   <select id="sWho"></select>
   <label for="sLabel">Name tag</label>
   <input id="sLabel" type="text" maxlength="24" autocomplete="off">
+  <div id="avatarField" style="display:none">
+  <label for="sAvatar">Character</label>
+  <select id="sAvatar"></select>
+  </div>
+  <div id="lookFields">
   <label for="sBody">Body</label>
   <select id="sBody"><option value="a">Broader shoulders</option><option value="b">Narrower shoulders</option></select>
   <label for="sTopStyle">Clothes</label>
@@ -88,6 +93,7 @@
   <label for="sHair">Hair colour</label>
   <input id="sHair" type="color">
   <label><input id="sBeard" type="checkbox"> Beard</label>
+  </div>
   <div class="bar" style="display:flex;gap:6px;margin-top:10px">
     <button type="submit">Save</button>
     <button type="button" id="closeSettings">Close</button>
