@@ -1,0 +1,24 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:50994
+- Network:       http://127.0.0.1:50994
+✓ Ready in 1373ms
+✓ Running next.config.ts took 206ms
+
+ GET /en/sign-in 200 in 1403ms
+⨯ SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>) {
+  page: '/en/sign-in'
+}
+ GET /en/sign-in 200 in 1265ms (next.js: 4ms, generate-params: 650ms, application-code: 611ms)
+ GET /en/sign-in 200 in 1093ms (next.js: 172ms, generate-params: 15ms, application-code: 906ms)
+ GET /en/sign-in 200 in 144ms (next.js: 5ms, generate-params: 0.1ms, application-code: 139ms)
+ GET /en 200 in 1625ms (next.js: 191ms, generate-params: 1223ms, application-code: 211ms)
+ GET /en 200 in 57ms (next.js: 7ms, generate-params: 11ms, application-code: 40ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 1693ms (next.js: 1479ms, application-code: 214ms)
+ GET /en 200 in 502ms (next.js: 11ms, generate-params: 9ms, application-code: 482ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 89ms (next.js: 14ms, application-code: 75ms)
+ GET /en 200 in 850ms (next.js: 14ms, generate-params: 11ms, application-code: 825ms)
+ GET /en/basket 200 in 1932ms (next.js: 187ms, generate-params: 1635ms, application-code: 111ms)
+ GET /en/basket 200 in 50ms (next.js: 5ms, generate-params: 10ms, application-code: 36ms)
+ GET /en/checkout-result?intent=6242d077-5f55-8002-bc2f-7a733de2ce05 200 in 1816ms (next.js: 188ms, generate-params: 1445ms, application-code: 183ms)
+ GET /en/checkout-result?intent=6242d077-5f55-8002-bc2f-7a733de2ce05 200 in 50ms (next.js: 5ms, generate-params: 9ms, application-code: 36ms)
