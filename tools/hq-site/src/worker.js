@@ -109,7 +109,7 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data:",
+  "img-src 'self' data: blob:", // the 3D office's model loader turns textures into blob: images
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",

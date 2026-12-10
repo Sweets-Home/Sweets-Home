@@ -33,6 +33,9 @@ button{cursor:pointer}
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:#ead8d6;text-align:start;font-size:16px}
 .nav button:hover{background:#3b2824}
+.navlink{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;color:#ead8d6;text-decoration:none;font-size:16px;margin-top:6px;border:1px solid #5a443f}
+.navlink:hover{background:#3b2824}
+.navlink svg{width:20px;height:20px;flex:none}
 .nav button[aria-current=page]{background:#f6ebe8;color:var(--cacao);font-weight:600}
 .nav svg{width:20px;height:20px;flex:none}
 .side .foot{margin-top:auto;display:grid;gap:10px;font-size:13px;color:#d9bfc3}
@@ -172,6 +175,7 @@ td.t{white-space:nowrap;color:var(--mute);font-size:14px}
     <button data-v="sessions"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg><span data-t="nav_sessions"></span></button>
     <button data-v="learning"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9zM8 17h4"/></svg><span data-t="nav_learning"></span></button>
     <button data-v="connect"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 12 12 8M6.5 9.5 4.8 11.2a3 3 0 0 0 4 4l1.7-1.7M13.5 10.5l1.7-1.7a3 3 0 0 0-4-4L9.5 6.5"/></svg><span data-t="nav_connect"></span></button>
+    <a class="navlink" href="/office3d/"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17V7l7-4 7 4v10M7 17v-5h6v5"/></svg><span data-t="nav_3d"></span></a>
   </nav>
   <div class="foot">
     <div class="sv" id="svText"><span class="dot busy" id="svDot"></span><span id="svMsg"></span></div>

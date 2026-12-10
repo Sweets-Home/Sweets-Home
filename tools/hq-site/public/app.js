@@ -7,7 +7,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let lang='ar';
 try{lang=localStorage.getItem('hq-lang')||'ar'}catch(e){}
 const I18N={
-en:{hq:'Virtual HQ',nav_office:'Office',nav_tasks:'Tasks',nav_sessions:'Sessions',nav_learning:'Learning & research',nav_connect:'Connect',
+en:{hq:'Virtual HQ',nav_office:'Office',nav_tasks:'Tasks',nav_sessions:'Sessions',nav_learning:'Learning & research',nav_connect:'Connect',nav_3d:'Walk the 3D office',
 office_title:'Sweets＠Home HQ',office_sub:'Who is on the team, where they sit and what they are working on. People with no open task wait in the break room.',
 new_emp:'+ New employee',st_sessions:'Active sessions reported',st_agents:'AI employees',st_founders:'Founders',st_open:'Open tasks',st_saved:'Changes',
 all:'All',in_view:'{n} people in view',
@@ -45,7 +45,7 @@ auto_started:'Started automatically on GitHub.',no_config:'The HQ team config is
 k_tasks:'Shared task list (GitHub)',d_tasks:'{n} tasks from GitHub Issues labelled hq:task. Refreshed {t}; changes you make here are saved to GitHub at once.',
 k_auto:'Automatic starts and chains',d_auto_on:'hq-auto.yml is active: a Ready task with Claude or Codex as runner starts by itself, and chain steps start when the tasks before them close.',d_auto_off:'Not active yet: hq-auto.yml starts working once PR #145 is merged into main.',
 k_claude:'Claude on GitHub (@claude)',d_claude_on:'claude.yml is active: writing @claude on a task starts a Claude run on your plan.',d_claude_off:'Not active yet: claude.yml starts working once PR #145 is merged into main.'},
-ar:{hq:'المقر الافتراضي',nav_office:'المكتب',nav_tasks:'المهام',nav_sessions:'الجلسات',nav_learning:'التعلّم والبحث',nav_connect:'الربط',
+ar:{hq:'المقر الافتراضي',nav_office:'المكتب',nav_tasks:'المهام',nav_sessions:'الجلسات',nav_learning:'التعلّم والبحث',nav_connect:'الربط',nav_3d:'تجوّل في المكتب ثلاثي الأبعاد',
 office_title:'مقر Sweets＠Home',office_sub:'من في الفريق، وأين يجلس، وعلى ماذا يعمل. من ليست لديه مهمة مفتوحة ينتظر في غرفة الاستراحة.',
 new_emp:'+ موظف جديد',st_sessions:'جلسات نشطة مُبلَّغ عنها',st_agents:'موظفو الذكاء الاصطناعي',st_founders:'المؤسسون',st_open:'مهام مفتوحة',st_saved:'التغييرات',
 all:'الكل',in_view:'{n} في العرض',

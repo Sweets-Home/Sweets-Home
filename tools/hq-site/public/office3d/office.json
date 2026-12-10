@@ -1,0 +1,539 @@
+{
+  "source": "Mirror of the Virtual HQ members collection (fields in docs/hq/virtual-hq.md), copied 2026-12-10. Synthetic roles only; founders have no real names.",
+  "unit": 2,
+  "departments": [
+    {
+      "id": "eng",
+      "en": "Engineering",
+      "ar": "الهندسة",
+      "color": "#4a5fd0",
+      "room": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 4
+      },
+      "doors": [
+        {
+          "side": "s",
+          "at": 0.5
+        }
+      ],
+      "carpet": "#5f6670"
+    },
+    {
+      "id": "sc",
+      "en": "Security & Compliance",
+      "ar": "الأمن والامتثال",
+      "color": "#7a4b9e",
+      "room": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "doors": [
+        {
+          "side": "s",
+          "at": 0.5
+        }
+      ],
+      "walls": "solid",
+      "carpet": "#5d5866"
+    },
+    {
+      "id": "pd",
+      "en": "Product & Design",
+      "ar": "المنتج والتصميم",
+      "color": "#c2185b",
+      "room": {
+        "x": 0,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
+      "doors": [
+        {
+          "side": "n",
+          "at": 0.5
+        },
+        {
+          "side": "s",
+          "at": 0.5
+        }
+      ],
+      "carpet": "#6f6468"
+    },
+    {
+      "id": "mo",
+      "en": "Marketing & Ops",
+      "ar": "التسويق والعمليات",
+      "color": "#c9821a",
+      "room": {
+        "x": 5,
+        "y": 5,
+        "w": 3,
+        "h": 4
+      },
+      "doors": [
+        {
+          "side": "n",
+          "at": 0.5
+        },
+        {
+          "side": "s",
+          "at": 0.5
+        }
+      ],
+      "carpet": "#6e6a60"
+    },
+    {
+      "id": "rl",
+      "en": "Research & Learning",
+      "ar": "البحث والتعلّم",
+      "color": "#14806f",
+      "room": {
+        "x": 9,
+        "y": 5,
+        "w": 3,
+        "h": 4
+      },
+      "doors": [
+        {
+          "side": "n",
+          "at": 0.5
+        },
+        {
+          "side": "s",
+          "at": 0.5
+        }
+      ],
+      "carpet": "#5c6a66"
+    },
+    {
+      "id": "fd",
+      "en": "Founders",
+      "ar": "المؤسسون",
+      "color": "#7b4e33",
+      "room": {
+        "x": 0,
+        "y": 10,
+        "w": 5,
+        "h": 3
+      },
+      "doors": [
+        {
+          "side": "n",
+          "at": 0.62
+        },
+        {
+          "side": "s",
+          "at": 0.62
+        }
+      ],
+      "floor": "wood"
+    },
+    {
+      "id": "br",
+      "en": "Break room",
+      "ar": "غرفة الاستراحة",
+      "color": "#8a8f86",
+      "room": {
+        "x": 6,
+        "y": 10,
+        "w": 6,
+        "h": 4
+      },
+      "doors": [
+        {
+          "side": "n",
+          "at": 0.5
+        },
+        {
+          "side": "s",
+          "at": 0.5
+        }
+      ],
+      "floor": "wood"
+    }
+  ],
+  "members": [
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "kind": "agent",
+      "dept": "eng",
+      "order": 1,
+      "model": "opus",
+      "agent": "atlas-cto",
+      "role_en": "CTO and delivery coordinator",
+      "role_ar": "المدير التقني ومنسّق التسليم",
+      "desc": "Turns founder requests into tickets, picks the next ready task by priority and dependencies, assigns the right teammate and integrates reviewed pull requests.",
+      "look": {
+        "skin": "#c68e66",
+        "hair": "#3a2a20",
+        "hairStyle": "side",
+        "beard": true,
+        "top": "#2f3e5c",
+        "topStyle": "blazer",
+        "bottom": "#3a3f4a",
+        "body": "a",
+        "height": 1.02
+      },
+      "avatar": "Business_Male_01"
+    },
+    {
+      "id": "rami",
+      "name": "Rami",
+      "kind": "agent",
+      "dept": "eng",
+      "order": 2,
+      "model": "sonnet",
+      "agent": "rami-web",
+      "role_en": "Web and client contract engineer",
+      "role_ar": "مهندس الويب وعقد العميل",
+      "desc": "Owns the Next.js customer, maker and staff web app and the shared client contract in packages/contracts (CX-4 lane).",
+      "look": {
+        "skin": "#d9a27c",
+        "hair": "#1d1612",
+        "hairStyle": "short",
+        "top": "#4a5fd0",
+        "topStyle": "hoodie",
+        "bottom": "#34495e",
+        "body": "a",
+        "height": 1
+      },
+      "avatar": "Male_Adult_04"
+    },
+    {
+      "id": "noor",
+      "name": "Noor",
+      "kind": "agent",
+      "dept": "eng",
+      "order": 3,
+      "model": "sonnet",
+      "agent": "noor-mobile",
+      "role_en": "Mobile engineer",
+      "role_ar": "مهندسة تطبيق الجوال",
+      "desc": "Builds the Expo / React Native app for customers and makers, Arabic RTL and accessibility from the first screen (CL-1 mobile).",
+      "look": {
+        "skin": "#e8b896",
+        "hair": "#2b1d14",
+        "hairStyle": "long",
+        "top": "#6c7ae0",
+        "topStyle": "sweater",
+        "bottom": "#2d3142",
+        "body": "b",
+        "height": 0.95
+      },
+      "avatar": "Female_Adult_10"
+    },
+    {
+      "id": "maya",
+      "name": "Maya",
+      "kind": "agent",
+      "dept": "eng",
+      "order": 4,
+      "model": "opus",
+      "agent": "maya-payments",
+      "role_en": "Payments and finance engineer",
+      "role_ar": "مهندسة المدفوعات والمالية",
+      "desc": "Owns the ledger, the Stripe test-mode adapter, refunds, failures and reconciliation (CX-3 lane).",
+      "look": {
+        "skin": "#b97c56",
+        "hair": "#1a1210",
+        "hairStyle": "bun",
+        "top": "#f1f0ec",
+        "topStyle": "shirt",
+        "bottom": "#24324a",
+        "body": "b",
+        "height": 0.96
+      },
+      "avatar": "Business_Female_01"
+    },
+    {
+      "id": "omar",
+      "name": "Omar",
+      "kind": "agent",
+      "dept": "eng",
+      "order": 5,
+      "model": "sonnet",
+      "agent": "omar-orders",
+      "role_en": "Orders engineer",
+      "role_ar": "مهندس الطلبات",
+      "desc": "Owns domain rules, stock reservations, the maker queue (accept, decline, expiry) and the pickup handoff (CX-2 lane).",
+      "look": {
+        "skin": "#8d5a3b",
+        "hair": "#120c09",
+        "hairStyle": "buzz",
+        "beard": true,
+        "top": "#3c5a8a",
+        "topStyle": "tee",
+        "bottom": "#4a4f57",
+        "body": "a",
+        "height": 1.01
+      },
+      "avatar": "Business_Male_02"
+    },
+    {
+      "id": "kareem",
+      "name": "Kareem",
+      "kind": "agent",
+      "dept": "eng",
+      "order": 6,
+      "model": "sonnet",
+      "agent": "kareem-checkout",
+      "role_en": "Checkout and catalog engineer",
+      "role_ar": "مهندس الدفع والكتالوج",
+      "desc": "Owns maker onboarding, listings and the checkout-once flow, including duplicate-purchase protection (CX-2 lane).",
+      "look": {
+        "skin": "#d9a27c",
+        "hair": "#4a3020",
+        "hairStyle": "curly",
+        "top": "#e2e6ee",
+        "topStyle": "tee",
+        "bottom": "#2d3142",
+        "body": "a",
+        "height": 0.99
+      },
+      "avatar": "Business_Male_03"
+    },
+    {
+      "id": "zain",
+      "name": "Zain",
+      "kind": "agent",
+      "dept": "eng",
+      "order": 7,
+      "model": "sonnet",
+      "agent": "zain-platform",
+      "role_en": "Platform and runtime engineer",
+      "role_ar": "مهندس المنصّة والتشغيل",
+      "desc": "Owns the workspace, database, CI, platform kernel, resilience and the sandbox runtime (CX-1 / CX-5 lanes).",
+      "look": {
+        "skin": "#c68e66",
+        "hair": "#231a14",
+        "hairStyle": "short",
+        "top": "#2b2f36",
+        "topStyle": "hoodie",
+        "bottom": "#3b3f46",
+        "body": "a",
+        "height": 1.03
+      },
+      "avatar": "Business_Male_04"
+    },
+    {
+      "id": "lina",
+      "name": "Lina",
+      "kind": "agent",
+      "dept": "sc",
+      "order": 8,
+      "model": "opus",
+      "agent": "lina-qa",
+      "role_en": "Independent QA lead",
+      "role_ar": "قائدة ضمان الجودة المستقلة",
+      "desc": "Verifies other people's pull requests against the exact head and base, runs the required tests and records A01–A12 acceptance evidence.",
+      "look": {
+        "skin": "#f1c7a5",
+        "hair": "#6b4a2b",
+        "hairStyle": "long",
+        "top": "#7a4b9e",
+        "topStyle": "sweater",
+        "bottom": "#2d3142",
+        "body": "b",
+        "height": 0.95
+      },
+      "avatar": "Business_Female_03"
+    },
+    {
+      "id": "nabil",
+      "name": "Nabil",
+      "kind": "agent",
+      "dept": "sc",
+      "order": 9,
+      "model": "opus",
+      "agent": "nabil-security",
+      "role_en": "Security reviewer",
+      "role_ar": "مراجع الأمن",
+      "desc": "Reviews changes that touch money, permissions, secrets, sign-in and network boundaries, and reports findings by severity.",
+      "look": {
+        "skin": "#b97c56",
+        "hair": "#151010",
+        "hairStyle": "side",
+        "top": "#4b3a5e",
+        "topStyle": "shirt",
+        "bottom": "#2a2d33",
+        "body": "a",
+        "height": 1
+      },
+      "avatar": "Business_Male_05"
+    },
+    {
+      "id": "salma",
+      "name": "Salma",
+      "kind": "agent",
+      "dept": "pd",
+      "order": 10,
+      "model": "sonnet",
+      "agent": "salma-product",
+      "role_en": "Product manager",
+      "role_ar": "مديرة المنتج",
+      "desc": "Keeps the backlog aligned with the specification, writes acceptance criteria and prepares founder decision sheets.",
+      "look": {
+        "skin": "#d9a27c",
+        "hair": "#2b1d14",
+        "hairStyle": "bun",
+        "top": "#c2185b",
+        "topStyle": "blazer",
+        "bottom": "#2d3142",
+        "body": "b",
+        "height": 0.96
+      },
+      "avatar": "Business_Female_02"
+    },
+    {
+      "id": "yara",
+      "name": "Yara",
+      "kind": "agent",
+      "dept": "pd",
+      "order": 11,
+      "model": "sonnet",
+      "agent": "yara-design",
+      "role_en": "UX and RTL designer",
+      "role_ar": "مصممة تجربة الاستخدام والواجهات العربية",
+      "desc": "Designs screens and copy in English and Arabic, and checks RTL layout, contrast and screen-reader labels on phone and web.",
+      "look": {
+        "skin": "#e8b896",
+        "hair": "#3d2416",
+        "hairStyle": "curly",
+        "top": "#f3d9e2",
+        "topStyle": "tee",
+        "bottom": "#5a6273",
+        "body": "b",
+        "height": 0.94
+      },
+      "avatar": "Female_Adult_11"
+    },
+    {
+      "id": "hadi",
+      "name": "Hadi",
+      "kind": "agent",
+      "dept": "mo",
+      "order": 12,
+      "model": "sonnet",
+      "agent": "hadi-growth",
+      "role_en": "Maker onboarding and growth",
+      "role_ar": "ضمّ الصانعين والنمو",
+      "desc": "Plans the maker cohort, starter listings and launch messages for the pilot ZIPs 21236 and 21128.",
+      "look": {
+        "skin": "#8d5a3b",
+        "hair": "#120c09",
+        "hairStyle": "short",
+        "top": "#c9821a",
+        "topStyle": "shirt",
+        "bottom": "#3a3f4a",
+        "body": "a",
+        "height": 1
+      },
+      "avatar": "Business_Male_06"
+    },
+    {
+      "id": "reem",
+      "name": "Reem",
+      "kind": "agent",
+      "dept": "mo",
+      "order": 13,
+      "model": "sonnet",
+      "agent": "reem-ops",
+      "role_en": "Operations and support",
+      "role_ar": "العمليات والدعم",
+      "desc": "Writes and rehearses runbooks for complaints, late refunds, payout failures and safety pauses in the sandbox.",
+      "look": {
+        "skin": "#c68e66",
+        "hair": "#1d1612",
+        "hairStyle": "long",
+        "top": "#e7c58f",
+        "topStyle": "sweater",
+        "bottom": "#3b3f46",
+        "body": "b",
+        "height": 0.96
+      },
+      "avatar": "Business_Female_04"
+    },
+    {
+      "id": "sami",
+      "name": "Sami",
+      "kind": "agent",
+      "dept": "rl",
+      "order": 14,
+      "model": "sonnet",
+      "agent": "sami-research",
+      "role_en": "Research and trainer",
+      "role_ar": "البحث والتدريب",
+      "desc": "Researches open questions, studies how the team works and proposes findings and better briefs for the other roles.",
+      "look": {
+        "skin": "#f1c7a5",
+        "hair": "#8a6a48",
+        "hairStyle": "side",
+        "beard": true,
+        "top": "#14806f",
+        "topStyle": "sweater",
+        "bottom": "#4a4f57",
+        "body": "a",
+        "height": 1
+      },
+      "avatar": "Male_Adult_05"
+    },
+    {
+      "id": "founder-1",
+      "name": "Founder 1",
+      "kind": "founder",
+      "dept": "fd",
+      "order": 15,
+      "model": "",
+      "agent": "",
+      "role_en": "Founder, product and operations",
+      "role_ar": "مؤسس، المنتج والعمليات",
+      "desc": "Sets priorities, signs feature activation and runs device and screen-reader checks.",
+      "look": {
+        "skin": "#b97c56",
+        "hair": "#1d1612",
+        "hairStyle": "short",
+        "top": "#5a3828",
+        "topStyle": "blazer",
+        "bottom": "#2d3142",
+        "body": "a",
+        "height": 1
+      },
+      "avatar": "Business_Male_07"
+    },
+    {
+      "id": "founder-2",
+      "name": "Founder 2",
+      "kind": "founder",
+      "dept": "fd",
+      "order": 16,
+      "model": "",
+      "agent": "",
+      "role_en": "Founder, finance",
+      "role_ar": "مؤسس، المالية",
+      "desc": "Owns the flow of funds, enters Stripe test keys and signs off on money-moving changes with the engineering owner.",
+      "look": {
+        "skin": "#c68e66",
+        "hair": "#231a14",
+        "hairStyle": "side",
+        "beard": true,
+        "top": "#33475b",
+        "topStyle": "shirt",
+        "bottom": "#2a2d33",
+        "body": "a",
+        "height": 1.01
+      },
+      "avatar": "Male_Adult_03"
+    }
+  ],
+  "building": {
+    "margin": 2,
+    "lobby": 6,
+    "height": 3
+  }
+}
