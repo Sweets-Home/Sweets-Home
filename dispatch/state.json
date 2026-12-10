@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T07:22:18.658Z",
+  "updatedAt": "2026-12-10T07:22:40.991Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,8 +273,8 @@
       "branch": "codex/QA-M1-STRIPE-CONTRACT-REVIEW-20261210",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/milestone_final_review",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/review/"
@@ -283,7 +283,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T07:22:18.658Z",
+      "observedAt": "2026-12-10T07:22:40.991Z",
       "task": "Independent financial/security review of PR139 integrated TEST adapter network-contract harness on exacthead4aa7069/base97e4",
       "evidence": "Trusted founder explicit serial eighth-slot exception for milestone missing-checks and independent reviewer. All seven prior reservations and every uncertain hold preserved. Author root submitted source and surrendered in previous state. Reuse positively identified /root/milestone_final_review who authored none of PR139 harness/tests/evidence or P1 fixes, once-only followup. Previous actual requested/applied initial astra/xhigh reused; runtime confirmation unavailable; no new override claimed. Reviewer may inspect code/test via offline fixtures and existing CI only; no real network/keys, shared DB/order/stock, device or configuration changes. Root does no engineering during review. Source immutability, no self-review, no live/purchases/sweep and named human merge gate remain.",
       "reason": "P1 payment/refund/replay safety and genuine network provenance require separate qualified exact-head/base review before founder invocation."
