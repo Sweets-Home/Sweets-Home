@@ -471,7 +471,7 @@ export function buildWorld(office, tasks) {
     place(f.x0 + 0.22, f.z1 - 1.4, Math.PI / 2, (g) => bookshelf(g, 1.4, 1.6, 23), [1.4, 0.36]);
     place(f.x0 + 0.45, f.z0 + 0.45, 0, (g) => plant(g, 0, 0, 1.4, 'tall'), [0.45, 0.45]);
     place(f.x1 - 0.5, f.z0 + 0.5, 0, (g) => plant(g, 0, 0, 1, 'tree'), [0.5, 0.5]);
-    spawn = { x: f.x0 + 3.2, z: f.z1 - 1.4 };
+    spawn = { x: f.x0 + 3.2, z: f.z0 + 3.3 };
   }
   // Break room: kitchen, lounge, dining, chat corner
   if (r.br) {
