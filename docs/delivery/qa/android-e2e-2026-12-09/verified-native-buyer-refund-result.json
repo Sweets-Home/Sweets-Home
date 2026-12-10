@@ -1,0 +1,277 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox) · Nottingham, MD",
+    "bounds": [
+      75,
+      531,
+      1365,
+      612
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "أُلغي الطلب",
+    "bounds": [
+      135,
+      725,
+      1305,
+      904
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "استُرد مبلغ الدفع بالكامل.",
+    "bounds": [
+      135,
+      934,
+      1305,
+      1036
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإيصال",
+    "bounds": [
+      131,
+      1257,
+      1309,
+      1359
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Ghorayeba box × 1",
+    "bounds": [
+      814,
+      1389,
+      1308,
+      1470
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.00 US$⁩",
+    "bounds": [
+      131,
+      1389,
+      407,
+      1470
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "المكوّنات",
+    "bounds": [
+      131,
+      1522,
+      1309,
+      1624
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, ghee, sugar, pistachio",
+    "bounds": [
+      131,
+      1639,
+      1309,
+      1720
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "يحتوي على (حسب إفادة الصانع)",
+    "bounds": [
+      131,
+      1758,
+      1309,
+      1860
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, tree nuts",
+    "bounds": [
+      131,
+      1875,
+      1309,
+      1956
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "قد يحتوي على (تلامس محتمل)",
+    "bounds": [
+      131,
+      1993,
+      1309,
+      2095
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      2110,
+      1309,
+      2191
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رسوم الخدمة (6%)",
+    "bounds": [
+      890,
+      2252,
+      1308,
+      2354
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏0.90 US$⁩",
+    "bounds": [
+      131,
+      2262,
+      373,
+      2343
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1122,
+      2384,
+      1308,
+      2486
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.90 US$⁩",
+    "bounds": [
+      131,
+      2394,
+      405,
+      2475
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم استرداد ⁨‏15.90 US$⁩",
+    "bounds": [
+      131,
+      2515,
+      1309,
+      2617
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "المبالغ المستردة",
+    "bounds": [
+      131,
+      2647,
+      1309,
+      2749
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم الاسترداد · ⁨‏15.90 US$⁩",
+    "bounds": [
+      131,
+      2779,
+      1309,
+      2881
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رقم الطلب ⁨bf017ad8-c359-404b-bb87-3f978671dd53⁩",
+    "bounds": [
+      131,
+      2911,
+      1309,
+      2994
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2791,
+      1403,
+      2970
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2848,
+      144,
+      2916
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2840,
+      1264,
+      2923
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

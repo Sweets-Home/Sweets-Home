@@ -1,0 +1,167 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build local · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ghorayeba box",
+    "bounds": [
+      75,
+      491,
+      1365,
+      631
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      75,
+      698,
+      1365,
+      779
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Nottingham, MD · Pickup",
+    "bounds": [
+      75,
+      832,
+      1365,
+      913
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.00⁩",
+    "bounds": [
+      75,
+      965,
+      1365,
+      1066
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "15 pieces",
+    "bounds": [
+      75,
+      1119,
+      1365,
+      1200
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ghorayeba box (synthetic sandbox listing)",
+    "bounds": [
+      75,
+      1252,
+      1365,
+      1333
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      75,
+      1438,
+      1365,
+      1519
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, ghee, sugar, pistachio",
+    "bounds": [
+      75,
+      1534,
+      1365,
+      1615
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      75,
+      1653,
+      1365,
+      1734
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, tree nuts",
+    "bounds": [
+      75,
+      1749,
+      1365,
+      1830
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "May contain (possible cross-contact)",
+    "bounds": [
+      75,
+      1867,
+      1365,
+      1948
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      75,
+      1963,
+      1365,
+      2044
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Sold out",
+    "bounds": [
+      75,
+      2127,
+      1365,
+      2208
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

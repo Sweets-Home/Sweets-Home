@@ -1,0 +1,11 @@
+OFFLINE FIXTURE ONLY; NOT STRIPE NETWORK EVIDENCE
+Command: node ../../node_modules/vitest/vitest.mjs run --config C:/Users/abdul/AppData/Local/Temp/ocp-stripe-contract-vitest.mjs
+Exit: 0
+
+ RUN  v4.1.12 C:/Users/abdul/.codex/worktrees/m1-contract/Sweets-Home/apps/api
+
+
+ Test Files  2 passed (2)
+      Tests  105 passed (105)
+   Start at  02:47:40
+   Duration  6.03s (transform 465ms, setup 0ms, import 1.77s, tests 5.10s, environment 0ms)

@@ -1,0 +1,507 @@
+{
+  "recordedAt": "2026-12-10T03:24:47.684466+00:00",
+  "dateAmericaNewYork": "2026-12-09",
+  "source": "418124b3e8422f0185e86dc2982c734a3bf14512",
+  "apiBuild": "local",
+  "tester": "Codex foreground",
+  "counts": {
+    "PASS": 13,
+    "FAIL": 3,
+    "BLOCKED": 15
+  },
+  "productDefects": [
+    "QA-ANDROID-01",
+    "QA-PAYMENT-02"
+  ],
+  "acceptance": "No blanket A01-A12 or launch signoff",
+  "cases": [
+    {
+      "id": "DEVICE",
+      "name": "ADB detection",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Initial adb devices -l detected authorized Samsung SM-S928U1 / Android 17. Reconnected after a real USB interruption; final detection also succeeded.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "CANCEL",
+      "name": "Cancellation before acceptance",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "PASS",
+        "api": "PASS"
+      },
+      "actual": "Native and web each canceled a newly submitted held order. No attempts or refunds on either; native order recovered after force-stop before cancellation.",
+      "evidence": [
+        "native-canceled-order.png",
+        "web-ar-canceled.jpg"
+      ],
+      "orderReferences": [
+        "2c2b68c3-7a52-4ced-bfa9-0921c4a8c415",
+        "c4ebd591-d3b2-40b9-945d-c30337692dea"
+      ]
+    },
+    {
+      "id": "DECLINE",
+      "name": "Maker decline",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "BLOCKED",
+        "api": "PASS"
+      },
+      "actual": "Maker A opened the new native request, entered a synthetic reason and declined. Server status declined, zero payment attempts. Separate two-maker B decline was driven through API.",
+      "evidence": [
+        "verified-native-decline-reason.png",
+        "verified-native-maker-declined.png"
+      ],
+      "orderReferences": [
+        "f0f32c0f-9453-414f-a2a8-4d9a60d35d7a",
+        "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1"
+      ]
+    },
+    {
+      "id": "REFUND",
+      "name": "Full maker-cancellation refund",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "BLOCKED",
+        "api": "PASS"
+      },
+      "actual": "Native Maker B chose return to stock and confirmed cancellation in Arabic. Exactly one settled 1590-cent full refund; buyer native screen then displayed refunded in full. Separate API-driven full refund also settled once.",
+      "evidence": [
+        "verified-native-maker-cancel-confirm.png",
+        "verified-native-buyer-refund-result.png"
+      ],
+      "orderReferences": [
+        "bf017ad8-c359-404b-bb87-3f978671dd53",
+        "017639a4-c6cd-4cf0-91f0-9f3a35218933"
+      ]
+    },
+    {
+      "id": "RETRY",
+      "name": "Declined-card retry",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "PASS",
+        "api": "PASS"
+      },
+      "actual": "Native and web each selected a new successful TEST card after a generic decline. Each retained its order and has exactly two attempts: one definite failure and one succeeded capture.",
+      "evidence": [
+        "verified-native-retry-confirmed.png",
+        "web-retry-confirmed.jpg"
+      ],
+      "orderReferences": [
+        "4d7e9933-e3ad-4efc-b3ee-2a9b21eb6f7c",
+        "b365809a-94b5-43ad-afa6-f0fe2bc077db"
+      ]
+    },
+    {
+      "id": "BANK-SUCCESS",
+      "name": "Bank authentication success",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "PASS",
+        "api": "PASS"
+      },
+      "actual": "Actual Stripe TEST challenges completed through native Secure Checkout activity and through web. Each order retained one original PaymentIntent and one capture. Native challenge is SDK UI, including its bank WebView; it is not a mobile browser test.",
+      "evidence": [
+        "verified-native-3ds-challenge-loaded.png",
+        "verified-native-bank-success-confirmed.png",
+        "web-bank-success.jpg"
+      ],
+      "orderReferences": [
+        "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+        "bf017ad8-c359-404b-bb87-3f978671dd53"
+      ]
+    },
+    {
+      "id": "BANK-CANCEL",
+      "name": "Bank authentication cancellation",
+      "status": "FAIL",
+      "surfaces": {
+        "android": "FAIL",
+        "web": "FAIL",
+        "api": "FAIL"
+      },
+      "actual": "QA-PAYMENT-02: native and web cancellation retained one original PaymentIntent and zero captures but extended the original deadline. Native: 03:08:46.377Z -> 03:11:03.045Z. Same-intent subchecks passed; full case fails.",
+      "evidence": [
+        "verified-native-bank-cancel-return.png",
+        "web-bank-canceled.jpg"
+      ],
+      "orderReferences": [
+        "8c0b6410-772f-4adb-b750-26f7d81dd856",
+        "e553ae4b-ecf2-41a5-982c-42c3bca40673"
+      ]
+    },
+    {
+      "id": "BANK-FAIL",
+      "name": "Bank authentication failure",
+      "status": "FAIL",
+      "surfaces": {
+        "android": "FAIL",
+        "web": "FAIL",
+        "api": "FAIL"
+      },
+      "actual": "QA-PAYMENT-02: actual Fail was selected in native and web challenges. Same PaymentIntent, zero capture, but deadline extended. Native replacement: 03:19:44.607Z -> 03:20:43.248Z. Initial native fixture expired unexecuted and is separately BLOCKED.",
+      "evidence": [
+        "verified-native-failure-challenge-loaded.png",
+        "verified-native-bank-failure-result.png",
+        "web-bank-failed.jpg"
+      ],
+      "orderReferences": [
+        "ab23259f-d01f-4239-bb76-ce2665e5e886",
+        "890e886f-136a-44c2-95f7-dd9660f2edfe"
+      ]
+    },
+    {
+      "id": "SHEET-CANCEL",
+      "name": "Payment-sheet cancellation",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "PASS",
+        "api": "PASS"
+      },
+      "actual": "Native Stripe TEST sheet and web setup were opened and canceled. No card was selected and Review remained disabled. No order was submitted by those cancellation actions.",
+      "evidence": [
+        "native-payment-sheet.png",
+        "native-payment-canceled.png"
+      ],
+      "orderReferences": []
+    },
+    {
+      "id": "DUPLICATES",
+      "name": "Duplicate submissions",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "BLOCKED",
+        "api": "PASS"
+      },
+      "actual": "Two rapid native submit taps plus immediate force-stop produced exactly one new buyer order. Two concurrent API submissions with distinct idempotency keys but the same client intent returned the same two-maker purchase/order IDs. Concurrent two-browser-tab UI is unexecuted.",
+      "evidence": [
+        "native-recovered-basket.png"
+      ],
+      "orderReferences": [
+        "2c2b68c3-7a52-4ced-bfa9-0921c4a8c415",
+        "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+        "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1"
+      ]
+    },
+    {
+      "id": "RECOVERY",
+      "name": "Interruption / restart recovery",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "BLOCKED",
+        "api": "PASS"
+      },
+      "actual": "Force-stop immediately after native double submit; relaunch, choose same buyer, reopen basket. App recovered the same receipt and server had one order. Airplane-mode and sign-in expiry variants were not executed.",
+      "evidence": [
+        "native-restarted-ready.png",
+        "native-recovered-basket.png"
+      ],
+      "orderReferences": [
+        "2c2b68c3-7a52-4ced-bfa9-0921c4a8c415"
+      ]
+    },
+    {
+      "id": "TWO-MAKER",
+      "name": "Two-maker outcomes and receipt",
+      "status": "FAIL",
+      "surfaces": {
+        "android": "FAIL",
+        "web": "BLOCKED",
+        "api": "PASS"
+      },
+      "actual": "API purchase created one order per maker; A accepted and captured 1908, B declined without a payment attempt. Native history and deep-link receipt render both as Unknown maker (QA-ANDROID-01). Phone-submitted two-maker purchase itself remains BLOCKED below.",
+      "evidence": [
+        "verified-native-normal-history-receipt.png",
+        "verified-native-unknown-maker.png"
+      ],
+      "orderReferences": [
+        "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+        "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1"
+      ]
+    },
+    {
+      "id": "DELIVERY-COVERAGE",
+      "name": "Delivery coverage",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Current integrated client contract and synthetic listings support pickup only. No executable delivery selection, coverage/fee quote, departure or delivery order state was available. Pickup is not substituted for delivery evidence.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "DELIVERY-FEES",
+      "name": "Delivery fees",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Current integrated client contract and synthetic listings support pickup only. No executable delivery selection, coverage/fee quote, departure or delivery order state was available. Pickup is not substituted for delivery evidence.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "DELIVERY-DEPARTURE",
+      "name": "Delivery departure",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Current integrated client contract and synthetic listings support pickup only. No executable delivery selection, coverage/fee quote, departure or delivery order state was available. Pickup is not substituted for delivery evidence.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "DELIVERY-HANDOFF",
+      "name": "Delivery handoff",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Current integrated client contract and synthetic listings support pickup only. No executable delivery selection, coverage/fee quote, departure or delivery order state was available. Pickup is not substituted for delivery evidence.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "DELIVERY-CANCEL",
+      "name": "Delivery cancellation",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Current integrated client contract and synthetic listings support pickup only. No executable delivery selection, coverage/fee quote, departure or delivery order state was available. Pickup is not substituted for delivery evidence.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "ISOLATION",
+      "name": "Account isolation",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "BLOCKED",
+        "api": "PASS"
+      },
+      "actual": "Buyer One could not read Buyer Two new order or purchase; unrelated Maker B could not read Maker A order (403/404). Native wrong-buyer order showed a generic error with no order details. Scope is read isolation of these references, not every permission/mutation.",
+      "evidence": [
+        "native-other-buyer-denied.png"
+      ],
+      "orderReferences": [
+        "583091fa-27ca-4733-9ff2-7d5c927b7e7b"
+      ]
+    },
+    {
+      "id": "STOCK",
+      "name": "Stock accuracy",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "BLOCKED",
+        "api": "PASS"
+      },
+      "actual": "Observed API available-stock deltas matched the unique QA order quantities and releases; native Discover/listing reflected sold out and unavailable Add. Final audit stockPassed=True. No database stock-ledger or full last-unit concurrency proof is claimed.",
+      "evidence": [
+        "native-stock-soldout.png",
+        "native-stock-disabled-add.png",
+        "verified-native-two-maker-listing-a.png"
+      ],
+      "orderReferences": []
+    },
+    {
+      "id": "EN",
+      "name": "English layout",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "PASS",
+        "api": "BLOCKED"
+      },
+      "actual": "Observed native home, discovery, listing, basket, review, result, retry and confirmed screens; web basket and order at 390px. Actions and amounts were legible in the sampled screens. No complete accessibility or maximum-font pass.",
+      "evidence": [
+        "native-buyer-home.png",
+        "verified-native-retry-confirmed.png",
+        "web-en-basket-390.jpg"
+      ],
+      "orderReferences": []
+    },
+    {
+      "id": "AR",
+      "name": "Arabic layout",
+      "status": "PASS",
+      "surfaces": {
+        "android": "PASS",
+        "web": "PASS",
+        "api": "BLOCKED"
+      },
+      "actual": "Observed native canceled/refunded order and maker cancellation, and web confirmed order at 390px RTL. Currency/order reference remained legible; web main/heading bounds were within viewport. Maker-name content defect remains a separate FAIL. No bilingual approval or small-physical-phone/screen-reader signoff.",
+      "evidence": [
+        "native-ar-canceled.png",
+        "verified-native-buyer-refund-result.png",
+        "verified-web-ar-confirmed-390.jpg"
+      ],
+      "orderReferences": []
+    },
+    {
+      "id": "PHONE-TWO-SUBMIT",
+      "name": "Phone-submitted two-maker purchase (checklist 5)",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Native basket contained one item per maker. New TEST-card entry hit a system autofill interruption, then two bounded driver repairs failed: clearing ended with blank fields; focused-entry validation rejected mismatched input. Under AGENTS rule 8 the approach stopped. No Place request was sent. Existing successful single-maker phone submission is not substituted.",
+      "evidence": [
+        "verified-native-two-maker-basket.png",
+        "verified-native-two-card-filled.png"
+      ],
+      "orderReferences": []
+    },
+    {
+      "id": "NATIVE-FAIL-INITIAL",
+      "name": "Initial native failure fixture",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "UIAutomator could not obtain a fresh idle tree; initial native Fail challenge was not reached before expiry. That order was preserved. Replacement ab23259f executed Fail successfully and exposed the deadline defect.",
+      "evidence": [],
+      "orderReferences": [
+        "a21fbf8b-88ae-4b83-819e-3ce7e4a78e12"
+      ]
+    },
+    {
+      "id": "TALKBACK",
+      "name": "TalkBack",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Not executed; native accessibility-tree inspection is not TalkBack.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "IPHONE",
+      "name": "iPhone / VoiceOver",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "No iPhone or VoiceOver session was executed.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "WEB-TABS",
+      "name": "Concurrent browser-tab UI",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "API concurrency does not pass the two-tab browser/device checklist.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "OFFLINE",
+      "name": "Airplane mode / network-off at submit",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Only force-stop/restart was executed; USB disconnection during setup is not the required offline-submit case.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "FONT",
+      "name": "Maximum font size",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Observed Android font scale was 1.0; scale 2.0 was not executed.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "BILINGUAL",
+      "name": "Bilingual copy approval",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Arabic remains draft; no qualified bilingual approval supplied.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "OTHER-BROWSERS",
+      "name": "Other browser/device matrix",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "No Safari, Firefox, small physical phone or other unexecuted device is passed.",
+      "evidence": [],
+      "orderReferences": []
+    },
+    {
+      "id": "KEYBOARD",
+      "name": "Complete keyboard-only web journey",
+      "status": "BLOCKED",
+      "surfaces": {
+        "android": "BLOCKED",
+        "web": "BLOCKED",
+        "api": "BLOCKED"
+      },
+      "actual": "Keyboard interaction with Stripe challenge controls does not pass the full keyboard-navigation checklist.",
+      "evidence": [],
+      "orderReferences": []
+    }
+  ]
+}

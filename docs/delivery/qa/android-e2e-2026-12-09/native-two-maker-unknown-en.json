@@ -1,0 +1,233 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build local · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Your requests",
+    "bounds": [
+      75,
+      491,
+      1365,
+      631
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Card: Sandbox test card registered",
+    "bounds": [
+      75,
+      698,
+      1365,
+      779
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Unknown maker",
+    "bounds": [
+      131,
+      888,
+      590,
+      974
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Charged ⁨$19.08⁩",
+    "bounds": [
+      882,
+      890,
+      1308,
+      971
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirmed",
+    "bounds": [
+      131,
+      996,
+      1309,
+      1077
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      1100,
+      267,
+      1181
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$19.08⁩",
+    "bounds": [
+      1122,
+      1100,
+      1308,
+      1181
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order Unknown maker",
+    "bounds": [
+      131,
+      1204,
+      1309,
+      1391
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Order Unknown maker",
+    "bounds": [
+      198,
+      1257,
+      1242,
+      1338
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Unknown maker",
+    "bounds": [
+      131,
+      1541,
+      590,
+      1627
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Not charged",
+    "bounds": [
+      979,
+      1543,
+      1308,
+      1624
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Declined by the maker",
+    "bounds": [
+      131,
+      1649,
+      1309,
+      1730
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      1753,
+      267,
+      1834
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.90⁩",
+    "bounds": [
+      1122,
+      1753,
+      1308,
+      1834
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order Unknown maker",
+    "bounds": [
+      131,
+      1857,
+      1309,
+      2044
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Order Unknown maker",
+    "bounds": [
+      198,
+      1910,
+      1242,
+      1991
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total captured before refunds: ⁨$19.08⁩",
+    "bounds": [
+      75,
+      2138,
+      1365,
+      2219
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Done",
+    "bounds": [
+      75,
+      2272,
+      1365,
+      2460
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Done",
+    "bounds": [
+      135,
+      2325,
+      1305,
+      2406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

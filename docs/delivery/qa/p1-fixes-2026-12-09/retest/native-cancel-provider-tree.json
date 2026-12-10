@@ -1,0 +1,24 @@
+[
+  {
+    "text": "Secure Checkout",
+    "bounds": [
+      60,
+      183,
+      625,
+      284
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "CANCEL",
+    "bounds": [
+      1118,
+      144,
+      1440,
+      324
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  }
+]

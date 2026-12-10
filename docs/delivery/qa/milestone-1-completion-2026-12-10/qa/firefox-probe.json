@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "scope": "tool capability probe only; no product acceptance",
+  "version": "118.0.1",
+  "binarySha256": "8129b0347008779328695afe703adc74a7f1194d4569cca00fcbe93bdb7d4966",
+  "mechanism": "real Firefox preference dom.weblocks.enabled=false in a fresh isolated profile; no injected API override",
+  "observed": {
+    "secureContext": true,
+    "webLocks": false
+  }
+}

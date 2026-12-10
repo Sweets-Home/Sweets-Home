@@ -1,0 +1,11 @@
+{
+  "restoredAt": "2026-12-10T04:20:27.655523+00:00",
+  "deviceSerial": "R5CX81QDEXJ",
+  "locale": "ar",
+  "deviceAwakeOriginal": 0,
+  "deviceAwakeDuringQa": 2,
+  "deviceAwakeRestored": 0,
+  "basketBeforeAfterUiLabelsAndControlsIdentical": true,
+  "before": "native-draft-before-removal.json",
+  "after": "native-restored-ar-basket.json"
+}

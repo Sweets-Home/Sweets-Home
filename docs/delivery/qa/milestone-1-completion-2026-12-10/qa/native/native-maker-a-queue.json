@@ -1,0 +1,178 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build completion-55082e7d · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Requests",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "New request",
+    "bounds": [
+      135,
+      821,
+      1305,
+      912
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Brownie tray",
+    "bounds": [
+      135,
+      942,
+      1305,
+      1023
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      135,
+      1053,
+      271,
+      1134
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$21.20⁩",
+    "bounds": [
+      1120,
+      1053,
+      1305,
+      1134
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker replies within until ⁨10:51 AM⁩",
+    "bounds": [
+      135,
+      1164,
+      1305,
+      1306
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "Maker replies within 28:59",
+    "bounds": [
+      135,
+      1164,
+      1305,
+      1235
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "until ⁨10:51 AM⁩",
+    "bounds": [
+      135,
+      1235,
+      1305,
+      1306
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Accept",
+    "bounds": [
+      135,
+      1336,
+      1305,
+      1524
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Accept",
+    "bounds": [
+      195,
+      1389,
+      1245,
+      1470
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Decline",
+    "bounds": [
+      135,
+      1554,
+      1305,
+      1741
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Decline",
+    "bounds": [
+      202,
+      1607,
+      1237,
+      1688
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open Brownie tray",
+    "bounds": [
+      135,
+      1771,
+      1305,
+      1959
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Open Brownie tray",
+    "bounds": [
+      202,
+      1824,
+      1237,
+      1905
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

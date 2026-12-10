@@ -1,0 +1,549 @@
+{
+  "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+  "build": "completion-55082e7d",
+  "provider": "fake",
+  "surface": "Native Android actions with read-only API/SQL verification",
+  "dbName": "sah_test_baeafd14e514",
+  "runId": "baeafd14e514",
+  "observedAt": "2026-12-10T09:56:06.798Z",
+  "health": {
+    "status": "ok",
+    "build": "completion-55082e7d",
+    "environment": "sandbox"
+  },
+  "history": {
+    "intents": [
+      {
+        "clientIntentId": "eca48f90-9c6b-8bc3-8843-bd66bf2b1218",
+        "sessionId": "da67e8ce-7493-45dd-ae6c-42c5a263cc06",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-07T15:34:55.400Z",
+        "basketDigest": "02253d5a8fbc8eb50f2f8d6bc5dc09f5e5829cef7444d0865ec10e039a3ea817",
+        "basketContentsDigest": "9fac97a3eb4396af5dd03d43a0ded36f887c0c39389de35e0d1afb8ad0211493",
+        "paymentMethodRef": "pm_fake_visa",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/eca48f90-9c6b-8bc3-8843-bd66bf2b1218",
+        "orders": [
+          {
+            "sellerOrderId": "0b479c2c-e340-4a6e-be31-c40107f8dbf9",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "canceled",
+            "totalMinor": 1908,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-07T15:39:55.444Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      },
+      {
+        "clientIntentId": "e4da54ff-58c2-8651-a3fc-34c31dc4d1aa",
+        "sessionId": "6fd7e768-6b3c-40b1-a986-f59718efa773",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-07T15:16:14.118Z",
+        "basketDigest": "e76ee0e16b8ec3efb0d544934663a43459d37e3369f0d7b58e329fc4ded608dd",
+        "basketContentsDigest": "33d75da1595ba99973cb13ba33235cd3cbfa62cf531e88988c6fc6fb08721054",
+        "paymentMethodRef": "pm_fake_visa",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/e4da54ff-58c2-8651-a3fc-34c31dc4d1aa",
+        "orders": [
+          {
+            "sellerOrderId": "bd2583d6-13ba-401e-a57e-72202f23daec",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "canceled",
+            "totalMinor": 2120,
+            "chargedMinor": 2120,
+            "bufferEndsAt": "2026-12-07T15:21:14.173Z"
+          },
+          {
+            "sellerOrderId": "d46e7ff4-a9b8-4e2c-922b-ddcd98a40033",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "declined",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-07T15:21:14.193Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    ],
+    "nextCursor": null,
+    "serverNow": "2026-12-07T15:40:58.797Z"
+  },
+  "receipts": [
+    {
+      "receipt": {
+        "clientIntentId": "eca48f90-9c6b-8bc3-8843-bd66bf2b1218",
+        "sessionId": "da67e8ce-7493-45dd-ae6c-42c5a263cc06",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-07T15:34:55.400Z",
+        "basketDigest": "02253d5a8fbc8eb50f2f8d6bc5dc09f5e5829cef7444d0865ec10e039a3ea817",
+        "basketContentsDigest": "9fac97a3eb4396af5dd03d43a0ded36f887c0c39389de35e0d1afb8ad0211493",
+        "paymentMethodRef": "pm_fake_visa",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/eca48f90-9c6b-8bc3-8843-bd66bf2b1218",
+        "orders": [
+          {
+            "sellerOrderId": "0b479c2c-e340-4a6e-be31-c40107f8dbf9",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "canceled",
+            "totalMinor": 1908,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-07T15:39:55.444Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      },
+      "orders": [
+        {
+          "id": "0b479c2c-e340-4a6e-be31-c40107f8dbf9",
+          "sessionId": "da67e8ce-7493-45dd-ae6c-42c5a263cc06",
+          "status": "canceled",
+          "paymentStatus": "none",
+          "cancellationRequested": false,
+          "cancelReason": "customer_free_cancel",
+          "maker": {
+            "id": "00000000-0000-4000-8000-000000000501",
+            "publicName": "Maker A Sweets (sandbox)",
+            "locality": "Perry Hall, MD"
+          },
+          "method": "pickup",
+          "dispatchedAt": null,
+          "currency": "USD",
+          "items": [
+            {
+              "lineId": "bcaa4f6e-d6bc-423a-8ebc-fecc3287a63b",
+              "listingId": "00000000-0000-4000-8000-000000000602",
+              "listingVersionId": "00000000-0000-4000-8000-000000000702",
+              "title": "Date maamoul box",
+              "quantity": 1,
+              "unitPriceMinor": 1800,
+              "netMinor": 1800,
+              "ingredients": [
+                "semolina",
+                "dates",
+                "butter",
+                "orange blossom water"
+              ],
+              "allergensDeclared": [
+                "wheat",
+                "milk"
+              ],
+              "crossContact": [
+                "sesame"
+              ]
+            }
+          ],
+          "totals": {
+            "netProductMinor": 1800,
+            "serviceFeeMinor": 108,
+            "deliveryMinor": 0,
+            "taxMinor": 0,
+            "totalMinor": 1908
+          },
+          "deadlines": {
+            "bufferEndsAt": "2026-12-07T15:39:55.444Z",
+            "responseDeadlineAt": null,
+            "retryDeadlineAt": null
+          },
+          "payment": {
+            "attempts": [],
+            "refunds": []
+          },
+          "pickup": null,
+          "version": 2,
+          "createdAt": "2026-12-07T15:34:55.444Z",
+          "confirmedAt": null,
+          "completedAt": null,
+          "nextActions": [],
+          "serverNow": "2026-12-07T15:40:58.847Z"
+        }
+      ]
+    },
+    {
+      "receipt": {
+        "clientIntentId": "e4da54ff-58c2-8651-a3fc-34c31dc4d1aa",
+        "sessionId": "6fd7e768-6b3c-40b1-a986-f59718efa773",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-07T15:16:14.118Z",
+        "basketDigest": "e76ee0e16b8ec3efb0d544934663a43459d37e3369f0d7b58e329fc4ded608dd",
+        "basketContentsDigest": "33d75da1595ba99973cb13ba33235cd3cbfa62cf531e88988c6fc6fb08721054",
+        "paymentMethodRef": "pm_fake_visa",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/e4da54ff-58c2-8651-a3fc-34c31dc4d1aa",
+        "orders": [
+          {
+            "sellerOrderId": "bd2583d6-13ba-401e-a57e-72202f23daec",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "canceled",
+            "totalMinor": 2120,
+            "chargedMinor": 2120,
+            "bufferEndsAt": "2026-12-07T15:21:14.173Z"
+          },
+          {
+            "sellerOrderId": "d46e7ff4-a9b8-4e2c-922b-ddcd98a40033",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "declined",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-07T15:21:14.193Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      },
+      "orders": [
+        {
+          "id": "bd2583d6-13ba-401e-a57e-72202f23daec",
+          "sessionId": "6fd7e768-6b3c-40b1-a986-f59718efa773",
+          "status": "canceled",
+          "paymentStatus": "succeeded",
+          "cancellationRequested": false,
+          "cancelReason": "maker_canceled",
+          "maker": {
+            "id": "00000000-0000-4000-8000-000000000501",
+            "publicName": "Maker A Sweets (sandbox)",
+            "locality": "Perry Hall, MD"
+          },
+          "method": "pickup",
+          "dispatchedAt": null,
+          "currency": "USD",
+          "items": [
+            {
+              "lineId": "b7507d89-d4ce-48ba-95e6-5473712683f9",
+              "listingId": "00000000-0000-4000-8000-000000000601",
+              "listingVersionId": "00000000-0000-4000-8000-000000000701",
+              "title": "Brownie tray",
+              "quantity": 1,
+              "unitPriceMinor": 2000,
+              "netMinor": 2000,
+              "ingredients": [
+                "flour",
+                "cocoa",
+                "butter",
+                "eggs",
+                "sugar"
+              ],
+              "allergensDeclared": [
+                "wheat",
+                "milk",
+                "egg"
+              ],
+              "crossContact": [
+                "sesame"
+              ]
+            }
+          ],
+          "totals": {
+            "netProductMinor": 2000,
+            "serviceFeeMinor": 120,
+            "deliveryMinor": 0,
+            "taxMinor": 0,
+            "totalMinor": 2120
+          },
+          "deadlines": {
+            "bufferEndsAt": "2026-12-07T15:21:14.173Z",
+            "responseDeadlineAt": "2026-12-07T15:51:32.651Z",
+            "retryDeadlineAt": null
+          },
+          "payment": {
+            "attempts": [
+              {
+                "attemptNo": 1,
+                "status": "succeeded",
+                "failureCode": null,
+                "providerRef": "pi_fake_0ff3f69f-9f60-4ac4-bc32-77d9a167ef6b_2",
+                "amountMinor": 2120
+              }
+            ],
+            "refunds": [
+              {
+                "amountMinor": 2120,
+                "status": "settled",
+                "reason": "maker_canceled",
+                "settledAt": "2026-12-07T15:32:04.651Z"
+              }
+            ]
+          },
+          "pickup": null,
+          "version": 5,
+          "createdAt": "2026-12-07T15:16:14.173Z",
+          "confirmedAt": "2026-12-07T15:26:09.681Z",
+          "completedAt": null,
+          "nextActions": [],
+          "serverNow": "2026-12-07T15:40:58.915Z"
+        },
+        {
+          "id": "d46e7ff4-a9b8-4e2c-922b-ddcd98a40033",
+          "sessionId": "6fd7e768-6b3c-40b1-a986-f59718efa773",
+          "status": "declined",
+          "paymentStatus": "none",
+          "cancellationRequested": false,
+          "cancelReason": "Synthetic QA maker decline",
+          "maker": {
+            "id": "00000000-0000-4000-8000-000000000502",
+            "publicName": "Maker B Bakery (sandbox)",
+            "locality": "Nottingham, MD"
+          },
+          "method": "pickup",
+          "dispatchedAt": null,
+          "currency": "USD",
+          "items": [
+            {
+              "lineId": "0dc19afb-b33d-480c-81d7-e6e5d2678309",
+              "listingId": "00000000-0000-4000-8000-000000000603",
+              "listingVersionId": "00000000-0000-4000-8000-000000000703",
+              "title": "Ghorayeba box",
+              "quantity": 1,
+              "unitPriceMinor": 1500,
+              "netMinor": 1500,
+              "ingredients": [
+                "flour",
+                "ghee",
+                "sugar",
+                "pistachio"
+              ],
+              "allergensDeclared": [
+                "wheat",
+                "milk",
+                "tree nuts"
+              ],
+              "crossContact": [
+                "sesame"
+              ]
+            }
+          ],
+          "totals": {
+            "netProductMinor": 1500,
+            "serviceFeeMinor": 90,
+            "deliveryMinor": 0,
+            "taxMinor": 0,
+            "totalMinor": 1590
+          },
+          "deadlines": {
+            "bufferEndsAt": "2026-12-07T15:21:14.193Z",
+            "responseDeadlineAt": "2026-12-07T15:51:32.685Z",
+            "retryDeadlineAt": null
+          },
+          "payment": {
+            "attempts": [],
+            "refunds": []
+          },
+          "pickup": null,
+          "version": 3,
+          "createdAt": "2026-12-07T15:16:14.193Z",
+          "confirmedAt": null,
+          "completedAt": null,
+          "nextActions": [],
+          "serverNow": "2026-12-07T15:40:58.944Z"
+        }
+      ]
+    }
+  ],
+  "stock": [
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000601",
+      "on_hand": 1,
+      "held": 0,
+      "available": 1
+    },
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000602",
+      "on_hand": 5,
+      "held": 0,
+      "available": 5
+    },
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000603",
+      "on_hand": 3,
+      "held": 0,
+      "available": 3
+    }
+  ],
+  "movements": [
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000803",
+      "kind": "batch_add",
+      "quantity": 3,
+      "reason": "synthetic sandbox seed"
+    },
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000802",
+      "kind": "batch_add",
+      "quantity": 5,
+      "reason": "synthetic sandbox seed"
+    },
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000801",
+      "kind": "batch_add",
+      "quantity": 1,
+      "reason": "synthetic sandbox seed"
+    },
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000801",
+      "kind": "sale_commit",
+      "quantity": 1,
+      "reason": "verified payment"
+    },
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000801",
+      "kind": "return_to_stock",
+      "quantity": 1,
+      "reason": "Canceled by maker before pickup"
+    }
+  ],
+  "moneyTrails": [
+    {
+      "orderId": "0b479c2c-e340-4a6e-be31-c40107f8dbf9",
+      "status": "canceled",
+      "totalMinor": 1908,
+      "charges": [],
+      "refunds": [],
+      "providerTransactions": [],
+      "journals": [],
+      "makerPayable": null,
+      "adjustments": []
+    },
+    {
+      "orderId": "bd2583d6-13ba-401e-a57e-72202f23daec",
+      "status": "canceled",
+      "totalMinor": 2120,
+      "charges": [
+        {
+          "providerObjectId": "pi_fake_0ff3f69f-9f60-4ac4-bc32-77d9a167ef6b_2",
+          "amountMinor": 2120,
+          "status": "succeeded"
+        }
+      ],
+      "refunds": [
+        {
+          "providerRefundId": "re_fake_0ff3f69f-9f60-4ac4-bc32-77d9a167ef6b_3",
+          "amountMinor": 2120,
+          "status": "settled"
+        }
+      ],
+      "providerTransactions": [],
+      "journals": [
+        {
+          "journalId": "40a019f5-c8b4-4ebe-bee9-e4fec8a87757",
+          "kind": "capture",
+          "economicEventKey": "capture:fd33c33f-4b18-4abb-9f6e-60490b649363",
+          "providerRef": "pi_fake_0ff3f69f-9f60-4ac4-bc32-77d9a167ef6b_2",
+          "postedAt": "2026-12-07T15:26:09.681Z"
+        },
+        {
+          "journalId": "c7a1dd44-3402-441a-9f05-062fdaf440ba",
+          "kind": "processing_fee",
+          "economicEventKey": "fee:fd33c33f-4b18-4abb-9f6e-60490b649363",
+          "providerRef": null,
+          "postedAt": "2026-12-07T15:26:09.681Z"
+        },
+        {
+          "journalId": "38319c38-1fa5-43bb-875b-f9385ca13719",
+          "kind": "maker_processor_cost",
+          "economicEventKey": "maker-processor-cost:bd2583d6-13ba-401e-a57e-72202f23daec",
+          "providerRef": null,
+          "postedAt": "2026-12-07T15:32:04.260Z"
+        },
+        {
+          "journalId": "73b3847f-2724-4810-bda6-c167a25ff133",
+          "kind": "maker_cancel_reversal",
+          "economicEventKey": "maker-cancel:bd2583d6-13ba-401e-a57e-72202f23daec",
+          "providerRef": null,
+          "postedAt": "2026-12-07T15:32:04.260Z"
+        },
+        {
+          "journalId": "710297d0-8acc-429d-bec1-40d43df0c7df",
+          "kind": "refund_settled",
+          "economicEventKey": "refund:2a449599-4d86-484e-b72a-9544fbe5376e",
+          "providerRef": "re_fake_0ff3f69f-9f60-4ac4-bc32-77d9a167ef6b_3",
+          "postedAt": "2026-12-07T15:32:04.651Z"
+        }
+      ],
+      "makerPayable": {
+        "status": "reversed",
+        "amountMinor": 1680,
+        "eligibleAt": null
+      },
+      "adjustments": [
+        {
+          "amountMinor": -91,
+          "reason": "unrecovered_processor_cost",
+          "createdAt": "2026-12-07T15:32:04.260Z"
+        }
+      ]
+    },
+    {
+      "orderId": "d46e7ff4-a9b8-4e2c-922b-ddcd98a40033",
+      "status": "declined",
+      "totalMinor": 1590,
+      "charges": [],
+      "refunds": [],
+      "providerTransactions": [],
+      "journals": [],
+      "makerPayable": null,
+      "adjustments": []
+    }
+  ],
+  "accountIsolation": {
+    "buyerTwoReceiptAndOrderReads": "404 for every observed Buyer One order and receipt"
+  },
+  "statements": {
+    "makerA": {
+      "currency": "USD",
+      "lines": [
+        {
+          "sellerOrderId": "bd2583d6-13ba-401e-a57e-72202f23daec",
+          "createdAt": "2026-12-07T15:16:14.173Z",
+          "orderStatus": "canceled",
+          "productNetMinor": 2000,
+          "commissionMinor": 320,
+          "deliveryMinor": 0,
+          "makerPayableMinor": 1680,
+          "payableStatus": "reversed",
+          "payableMinor": 0,
+          "eligibleAt": null,
+          "providerRef": "pi_fake_0ff3f69f-9f60-4ac4-bc32-77d9a167ef6b_2",
+          "earningReason": "order_reversed"
+        }
+      ],
+      "adjustments": [
+        {
+          "sellerOrderId": "bd2583d6-13ba-401e-a57e-72202f23daec",
+          "amountMinor": -91,
+          "reason": "unrecovered_processor_cost",
+          "createdAt": "2026-12-07T15:32:04.260Z"
+        }
+      ],
+      "totals": {
+        "pendingMinor": 0,
+        "earnedMinor": 0,
+        "adjustmentsMinor": -91,
+        "ledgerOwedToMakerMinor": -91
+      }
+    },
+    "makerB": {
+      "currency": "USD",
+      "lines": [],
+      "adjustments": [],
+      "totals": {
+        "pendingMinor": 0,
+        "earnedMinor": 0,
+        "adjustmentsMinor": 0,
+        "ledgerOwedToMakerMinor": 0
+      }
+    }
+  }
+}

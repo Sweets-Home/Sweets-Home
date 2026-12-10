@@ -1,0 +1,26 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:51605
+- Network:       http://127.0.0.1:51605
+✓ Ready in 1060ms
+✓ Running next.config.ts took 75ms
+
+ GET /en/sign-in 200 in 637ms
+⨯ SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>) {
+  page: '/en/sign-in'
+}
+ GET /en/sign-in 500 in 1727ms
+ GET /en/sign-in 200 in 888ms (next.js: 8ms, generate-params: 23ms, application-code: 856ms)
+○ Compiling /_error ...
+ GET /en/sign-in 200 in 773ms (next.js: 3ms, generate-params: 0.1ms, application-code: 769ms)
+⚠ Blocked cross-origin request to Next.js dev resource /_next/hmr from "ocp-qa.invalid".
+Cross-origin access to Next.js dev resources is blocked by default for safety.
+
+To allow this host in development, add it to "allowedDevOrigins" in next.config.js and restart the dev server:
+
+// next.config.js
+module.exports = {
+  allowedDevOrigins: ['ocp-qa.invalid'],
+}
+
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins

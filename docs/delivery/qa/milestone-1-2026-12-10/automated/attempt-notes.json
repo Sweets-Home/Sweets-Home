@@ -1,0 +1,10 @@
+{
+  "source": "19eea628ec2a384b3d2021899e956678d8db675c",
+  "strictA09": [
+    {"attempt": 1, "acceptedTrials": 0, "result": "Connection terminated unexpectedly during new container initialization", "exactTimestamp": "not captured", "correction": "Wait for final TCP readiness, not temporary initialization socket"},
+    {"attempt": 2, "acceptedTrials": 0, "result": "required controlled pool/stock pressure assertion failed", "stderr": "strict-a09.stderr.txt", "furtherRepairInThisTask": false}
+  ],
+  "native": {"executedCurrentMainJourneys": 0, "adbDetectedPhysicalPhone": true, "capture": "target app not visible / Android lock surface", "metroLaunch": "automatic approval review rejected: blocked by policy; no more specific reason supplied", "plannedLaterAdbMutationsRan": false},
+  "tabs": {"initialPrecondition": "about:blank feature check was not application secure context", "enabledTrial": "passed", "disabledTrial": "requested Blink flag left navigator.locks present; guard failed before checkout", "injectedPropertyRemovalUsed": false},
+  "keyboard": {"initialFailure": "tab traversal began before persona data loaded", "correction": "wait for visible persona control before keyboard-only traversal", "final": "passed narrow persona and Discover scope"}
+}

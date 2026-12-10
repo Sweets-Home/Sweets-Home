@@ -1,0 +1,266 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build completion-55082e7d · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "My orders",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Recent checkouts",
+    "bounds": [
+      75,
+      760,
+      1365,
+      861
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "⁨10:16 AM⁩",
+    "bounds": [
+      75,
+      914,
+      1365,
+      985
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1071,
+      853,
+      1232
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Charged ⁨$21.20⁩",
+    "bounds": [
+      882,
+      1111,
+      1308,
+      1192
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirmed",
+    "bounds": [
+      131,
+      1254,
+      1309,
+      1335
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      1358,
+      267,
+      1439
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$21.20⁩",
+    "bounds": [
+      1122,
+      1358,
+      1308,
+      1439
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1462,
+      1309,
+      1649
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Order Maker A Sweets (sandbox)",
+    "bounds": [
+      198,
+      1515,
+      1242,
+      1596
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      1799,
+      877,
+      1885
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Not charged",
+    "bounds": [
+      979,
+      1801,
+      1308,
+      1882
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Declined by the maker",
+    "bounds": [
+      131,
+      1907,
+      1309,
+      1988
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      2011,
+      267,
+      2092
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.90⁩",
+    "bounds": [
+      1122,
+      2011,
+      1308,
+      2092
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      2115,
+      1309,
+      2302
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Order Maker B Bakery (sandbox)",
+    "bounds": [
+      198,
+      2168,
+      1242,
+      2249
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total captured before refunds: ⁨$21.20⁩",
+    "bounds": [
+      75,
+      2396,
+      1365,
+      2477
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "View · Order ⁨e4da54ff⁩",
+    "bounds": [
+      75,
+      2507,
+      1365,
+      2694
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "View · Order ⁨e4da54ff⁩",
+    "bounds": [
+      142,
+      2560,
+      1297,
+      2641
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Refresh",
+    "bounds": [
+      75,
+      2796,
+      1365,
+      2983
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Refresh",
+    "bounds": [
+      142,
+      2849,
+      1297,
+      2930
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

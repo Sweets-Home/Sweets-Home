@@ -1,0 +1,189 @@
+[
+  {
+    "text": "Close sheet",
+    "bounds": [
+      0,
+      129,
+      1440,
+      923
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Add your payment information",
+    "bounds": [
+      75,
+      1133,
+      1085,
+      1234
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Card information",
+    "bounds": [
+      75,
+      1294,
+      429,
+      1360
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "4 4 2 4 2 4 2 4 2 4 2 4 2 4 2",
+    "bounds": [
+      79,
+      1394,
+      1361,
+      1593
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Card number",
+    "bounds": [
+      139,
+      1413,
+      435,
+      1484
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Expiration date. December 2030",
+    "bounds": [
+      79,
+      1597,
+      718,
+      1796
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 2 3",
+    "bounds": [
+      722,
+      1597,
+      1361,
+      1796
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "CVC",
+    "bounds": [
+      782,
+      1616,
+      883,
+      1687
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Your card's number is invalid.",
+    "bounds": [
+      75,
+      1808,
+      681,
+      1874
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Billing address",
+    "bounds": [
+      75,
+      1934,
+      383,
+      2000
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Country or region",
+    "bounds": [
+      139,
+      2053,
+      535,
+      2124
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "2 1 2 3 6",
+    "bounds": [
+      79,
+      2237,
+      1361,
+      2436
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "ZIP Code",
+    "bounds": [
+      139,
+      2256,
+      349,
+      2327
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "By providing your card information, you allow Online Cook Portal to charge your card for future payments in accordance with their terms.",
+    "bounds": [
+      75,
+      2445,
+      1365,
+      2625
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Set up",
+    "bounds": [
+      635,
+      2789,
+      805,
+      2860
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Close",
+    "bounds": [
+      83,
+      1006,
+      128,
+      1051
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "TEST",
+    "bounds": [
+      293,
+      995,
+      407,
+      1061
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

@@ -1,0 +1,110 @@
+OFFLINE FIXTURE ONLY; NOT STRIPE NETWORK EVIDENCE
+Command: node ../../node_modules/vitest/vitest.mjs run --config C:/Users/abdul/AppData/Local/Temp/ocp-stripe-contract-vitest.mjs
+Exit: 1
+
+ RUN  v4.1.12 C:/Users/abdul/.codex/worktrees/m1-contract/Sweets-Home/apps/api
+
+ ❯ test/payments/stripe-contract.test.ts (29 tests | 7 failed) 1471ms
+     × rejects absent, live, fake, fenced or insecure configuration without revealing values: {"RESTORE_FENCE":"true"} 9ms
+     × rejects absent, live, fake, fenced or insecure configuration without revealing values: {"WORKER_FENCED":"1"} 2ms
+     × rejects absent, live, fake, fenced or insecure configuration without revealing values: {"NODE_TLS_REJECT_UNAUTHORIZED":"false"} 1ms
+     × review regression: a missing resume journal blocks before connecting and never resets retention 37ms
+     × review regression: authenticated provider time prevents replay despite a slow or corrected host clock 90ms
+     × review regression: a conflicting replay identity is permanent, observable and cannot later become PASS 49ms
+     × review regression: source binding rejects dirty domain/dependencies and allows only private evidence artifacts 373ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/payments/stripe-contract.test.ts > founder-run integrated Stripe contract (offline safety tests) > rejects absent, live, fake, fenced or insecure configuration without revealing values: {"RESTORE_FENCE":"true"}
+ FAIL  test/payments/stripe-contract.test.ts > founder-run integrated Stripe contract (offline safety tests) > rejects absent, live, fake, fenced or insecure configuration without revealing values: {"WORKER_FENCED":"1"}
+ FAIL  test/payments/stripe-contract.test.ts > founder-run integrated Stripe contract (offline safety tests) > rejects absent, live, fake, fenced or insecure configuration without revealing values: {"NODE_TLS_REJECT_UNAUTHORIZED":"false"}
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/payments/stripe-contract.test.ts:109:86
+    107|     { NODE_TLS_REJECT_UNAUTHORIZED: '0' }, { NODE_TLS_REJECT_UNAUTHORI…
+    108|   ])('rejects absent, live, fake, fenced or insecure configuration wit…
+    109|     expect(() => contractConfiguration({ ...validEnvironment, ...inval…
+       |                                                                                      ^
+    110|   });
+    111|   it('requires explicit opt-in and a UUID before connecting or creatin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/payments/stripe-contract.test.ts > founder-run integrated Stripe contract (offline safety tests) > review regression: a missing resume journal blocks before connecting and never resets retention
+AssertionError: expected { status: 'BLOCKED', …(10) } to match object { status: 'BLOCKED', …(1) }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "local_state_unverified",
++   "reason": "invalid_command",
+    "status": "BLOCKED",
+  }
+
+ ❯ test/payments/stripe-contract.test.ts:206:20
+    204|     const before = f.calls.length;
+    205|     const result = await runStripeContract(['--resume', '--execute-tes…
+    206|     expect(result).toMatchObject({ status: 'BLOCKED', reason: 'local_s…
+       |                    ^
+    207|     expect(f.calls).toHaveLength(before);
+    208|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/payments/stripe-contract.test.ts > founder-run integrated Stripe contract (offline safety tests) > review regression: authenticated provider time prevents replay despite a slow or corrected host clock
+AssertionError: expected 'PASS' to be 'BLOCKED' // Object.is equality
+
+Expected: "BLOCKED"
+Received: "PASS"
+
+ ❯ test/payments/stripe-contract.test.ts:214:62
+    212|     f.advanceProviderOnly(25 * 60 * 60 * 1000);
+    213|     const before = f.calls.filter(c => c.method === 'POST').length;
+    214|     expect((await runStripeContract(f.args, f.deps)).status).toBe('BLO…
+       |                                                              ^
+    215|     expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(befo…
+    216|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/payments/stripe-contract.test.ts > founder-run integrated Stripe contract (offline safety tests) > review regression: a conflicting replay identity is permanent, observable and cannot later become PASS
+AssertionError: expected 'BLOCKED' to be 'FAIL' // Object.is equality
+
+Expected: "FAIL"
+Received: "BLOCKED"
+
+ ❯ test/payments/stripe-contract.test.ts:219:62
+    217|   it('review regression: a conflicting replay identity is permanent, o…
+    218|     const f = await fixture({ wrongReplay: true });
+    219|     expect((await runStripeContract(f.args, f.deps)).status).toBe('FAI…
+       |                                                              ^
+    220|     f.normalizeReplay();
+    221|     const before = f.calls.filter(c => c.method === 'POST').length;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/payments/stripe-contract.test.ts > founder-run integrated Stripe contract (offline safety tests) > review regression: source binding rejects dirty domain/dependencies and allows only private evidence artifacts
+TypeError: verify is not a function
+ ❯ test/payments/stripe-contract.test.ts:239:12
+    237|     git(['-c', 'user.name=Synthetic QA', '-c', 'user.email=qa@example.…
+    238|     const verify = (contractModule as unknown as { verifiedContractSou…
+    239|     expect(verify(directory, modulePath)).toMatch(/^[a-f0-9]{40}$/);
+       |            ^
+    240|     for (const path of ['packages/domain/src/index.ts', 'package-lock.…
+    241|       await writeFile(join(directory, path), 'changed\n');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  7 failed | 92 passed (99)
+   Start at  02:31:20
+   Duration  2.72s (transform 477ms, setup 0ms, import 1.69s, tests 1.78s, environment 0ms)

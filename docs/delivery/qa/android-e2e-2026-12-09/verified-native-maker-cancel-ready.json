@@ -1,0 +1,233 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox) · Nottingham, MD",
+    "bounds": [
+      75,
+      531,
+      1365,
+      612
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم التأكيد: جاهز للاستلام",
+    "bounds": [
+      135,
+      725,
+      1305,
+      904
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "أدخل رمز العميل عند التسليم.",
+    "bounds": [
+      135,
+      934,
+      1305,
+      1036
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تأكيد التسليم",
+    "bounds": [
+      75,
+      1148,
+      1365,
+      1340
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "تأكيد التسليم",
+    "bounds": [
+      135,
+      1193,
+      1305,
+      1295
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رمز العميل",
+    "bounds": [
+      131,
+      1449,
+      1309,
+      1551
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إتمام التسليم بالرمز",
+    "bounds": [
+      131,
+      1830,
+      1309,
+      2022
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "إتمام التسليم بالرمز",
+    "bounds": [
+      191,
+      1875,
+      1249,
+      1977
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إلغاء هذا الطلب",
+    "bounds": [
+      75,
+      2130,
+      1365,
+      2337
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "إلغاء هذا الطلب",
+    "bounds": [
+      142,
+      2182,
+      1297,
+      2284
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإيصال",
+    "bounds": [
+      131,
+      2446,
+      1309,
+      2548
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Ghorayeba box × 1",
+    "bounds": [
+      814,
+      2578,
+      1308,
+      2659
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.00 US$⁩",
+    "bounds": [
+      131,
+      2578,
+      407,
+      2659
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "المكوّنات",
+    "bounds": [
+      131,
+      2711,
+      1309,
+      2813
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, ghee, sugar, pistachio",
+    "bounds": [
+      131,
+      2828,
+      1309,
+      2909
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "يحتوي على (حسب إفادة الصانع)",
+    "bounds": [
+      131,
+      2947,
+      1309,
+      3049
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2791,
+      1403,
+      2970
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2848,
+      144,
+      2916
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2840,
+      1264,
+      2923
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

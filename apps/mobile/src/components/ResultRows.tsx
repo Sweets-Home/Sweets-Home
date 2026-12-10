@@ -19,7 +19,7 @@ export function ResultRows({ result, presentation = presentCheckoutResult(result
   result: CheckoutResult; presentation?: CheckoutPresentation; makerNames: Record<string, string>;
   onReviewOffer?: (makerId: string) => void; onOpenOrder?: (orderId: string) => void;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const copy = useCopy();
   const money = useMoneyText();
   return (
@@ -37,7 +37,7 @@ export function ResultRows({ result, presentation = presentCheckoutResult(result
             </View>
             {entry.kind === 'order' ? (
               <>
-                <LocalizedText style={screenStyles.body}>{t(statusTitle(entry.status))}</LocalizedText>
+                <LocalizedText style={screenStyles.body}>{entry.status === 'completed' ? (locale === 'ar' ? 'مكتمل' : 'Completed') : t(statusTitle(entry.status))}</LocalizedText>
                 <View style={styles.row}>
                   <LocalizedText style={screenStyles.body}>{t('checkout.total')}</LocalizedText>
                   <LocalizedText style={screenStyles.body}>{money(entry.totalMinor)}</LocalizedText>
@@ -52,7 +52,7 @@ export function ResultRows({ result, presentation = presentCheckoutResult(result
                     <LocalizedText style={screenStyles.body}>
                       {t(`errors.${entry.code}`) === `errors.${entry.code}` ? t('errors.offer_changed') : t(`errors.${entry.code}`)}
                     </LocalizedText>
-                    {describeChanges(t, entry.changes ?? entry.offer?.changes ?? [], (minor) => money(minor, entry.offer?.currency)).map((line) => (
+                    {describeChanges(t, entry.changes ?? entry.offer?.changes ?? [], (minor) => money(minor, entry.offer?.currency), locale).map((line) => (
                       <LocalizedText key={line} style={screenStyles.body}>{line}</LocalizedText>
                     ))}
                     {entry.offer && entry.makerId && onReviewOffer && (

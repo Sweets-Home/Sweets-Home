@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "error": "Set AXE_CORE_PATH to the installed axe-core axe.min.js",
+  "cleanup": "not certified; see error",
+  "recordedAt": "2026-12-10T05:57:26.234Z",
+  "sourceRevision": "19eea628ec2a384b3d2021899e956678d8db675c",
+  "backend": "real local PostgreSQL 16 sandbox; fake provider",
+  "acceptance": "A01–A12 remain pending independent integrated QA",
+  "results": [
+    {
+      "name": "same server order in EN/AR, pickup and earnings, no serious accessibility violations",
+      "passed": false,
+      "detail": "Set AXE_CORE_PATH to the installed axe-core axe.min.js"
+    }
+  ]
+}

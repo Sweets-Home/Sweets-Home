@@ -1,0 +1,17 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: expected observed pool and controlled stock lock pressure
+    at submitAtBarrier (C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\docs\delivery\qa\milestone-1-2026-12-10\strict-a09.mjs:119:5)
+    at async trial (C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\docs\delivery\qa\milestone-1-2026-12-10\strict-a09.mjs:196:38)
+    at async <anonymous> (C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\docs\delivery\qa\milestone-1-2026-12-10\strict-a09.mjs:354:18) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

@@ -1,0 +1,126 @@
+{
+  "at": "2026-12-10T05:59:15.855Z",
+  "health": {
+    "status": "ok",
+    "build": "local",
+    "environment": "sandbox"
+  },
+  "existingOrdersReadable": [
+    {
+      "id": "c4ebd591-d3b2-40b9-945d-c30337692dea",
+      "status": "canceled",
+      "paymentStatus": "none"
+    },
+    {
+      "id": "41ccbe98-52c1-4a97-89fc-5afa716d9b87",
+      "status": "completed",
+      "paymentStatus": "succeeded"
+    },
+    {
+      "id": "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+      "status": "confirmed",
+      "paymentStatus": "succeeded"
+    },
+    {
+      "id": "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1",
+      "status": "declined",
+      "paymentStatus": "none"
+    },
+    {
+      "id": "017639a4-c6cd-4cf0-91f0-9f3a35218933",
+      "status": "canceled",
+      "paymentStatus": "succeeded"
+    },
+    {
+      "id": "e553ae4b-ecf2-41a5-982c-42c3bca40673",
+      "status": "canceled",
+      "paymentStatus": "definite_failure"
+    },
+    {
+      "id": "890e886f-136a-44c2-95f7-dd9660f2edfe",
+      "status": "canceled",
+      "paymentStatus": "definite_failure"
+    },
+    {
+      "id": "bf017ad8-c359-404b-bb87-3f978671dd53",
+      "status": "canceled",
+      "paymentStatus": "succeeded"
+    },
+    {
+      "id": "b365809a-94b5-43ad-afa6-f0fe2bc077db",
+      "status": "confirmed",
+      "paymentStatus": "succeeded"
+    },
+    {
+      "id": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+      "status": "canceled",
+      "paymentStatus": "definite_failure"
+    },
+    {
+      "id": "a21fbf8b-88ae-4b83-819e-3ce7e4a78e12",
+      "status": "canceled",
+      "paymentStatus": "action_required"
+    },
+    {
+      "id": "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+      "status": "confirmed",
+      "paymentStatus": "succeeded"
+    },
+    {
+      "id": "4d7e9933-e3ad-4efc-b3ee-2a9b21eb6f7c",
+      "status": "confirmed",
+      "paymentStatus": "succeeded"
+    },
+    {
+      "id": "f0f32c0f-9453-414f-a2a8-4d9a60d35d7a",
+      "status": "declined",
+      "paymentStatus": "none"
+    },
+    {
+      "id": "ab23259f-d01f-4239-bb76-ce2665e5e886",
+      "status": "canceled",
+      "paymentStatus": "definite_failure"
+    },
+    {
+      "id": "2c2b68c3-7a52-4ced-bfa9-0921c4a8c415",
+      "status": "canceled",
+      "paymentStatus": "none"
+    },
+    {
+      "id": "01abf6ed-5ca9-49e2-b320-7e067c114830",
+      "status": "canceled",
+      "paymentStatus": "definite_failure"
+    },
+    {
+      "id": "a3e1c85f-1e1f-4c03-82e5-56b19afe1d9f",
+      "status": "canceled",
+      "paymentStatus": "definite_failure"
+    },
+    {
+      "id": "ff9bd2db-7b82-4dba-b47b-65b4f32c4518",
+      "status": "canceled",
+      "paymentStatus": "definite_failure"
+    },
+    {
+      "id": "553982cb-0bba-4f45-8c37-08fbe701e0fe",
+      "status": "canceled",
+      "paymentStatus": "definite_failure"
+    }
+  ],
+  "stock": [
+    {
+      "listingId": "00000000-0000-4000-8000-000000000601",
+      "available": 0
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000602",
+      "available": 1
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000603",
+      "available": 2
+    }
+  ],
+  "operations": "GET only after transient synthetic dev sign-in; no shared sandbox clock/stock/order/data changes",
+  "sourceOfRunningSandbox": "418124b3 plus two exact P1 production blobs; not current-main acceptance"
+}

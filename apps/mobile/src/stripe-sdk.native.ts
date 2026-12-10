@@ -11,7 +11,7 @@ export async function withNativeStripe<T>(
   task: (sdk: typeof import('@stripe/stripe-react-native')) => Promise<T>,
 ): Promise<T> {
   const publishableKey = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY;
-  if (!__DEV__ || !publishableKey || !/^pk_test_[A-Za-z0-9_]+$/.test(publishableKey)) {
+  if ((!__DEV__ && process.env.EXPO_PUBLIC_APP_MODE === 'sandbox') || !publishableKey || !/^pk_test_[A-Za-z0-9_]+$/.test(publishableKey)) {
     throw new ApiError(0, 'stripe_test_key');
   }
   if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {

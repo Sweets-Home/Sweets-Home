@@ -1,0 +1,145 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build completion-55082e7d · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A (sandbox)",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Requests",
+    "bounds": [
+      75,
+      761,
+      1365,
+      949
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Requests",
+    "bounds": [
+      142,
+      814,
+      1297,
+      895
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Earnings",
+    "bounds": [
+      75,
+      1001,
+      1365,
+      1189
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Earnings",
+    "bounds": [
+      142,
+      1054,
+      1297,
+      1135
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Delivery settings",
+    "bounds": [
+      75,
+      1241,
+      1365,
+      1429
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Delivery settings",
+    "bounds": [
+      142,
+      1294,
+      1297,
+      1375
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Switch persona",
+    "bounds": [
+      75,
+      1481,
+      1365,
+      1669
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Switch persona",
+    "bounds": [
+      135,
+      1534,
+      1305,
+      1615
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "العربية",
+    "bounds": [
+      75,
+      1721,
+      315,
+      1901
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "العربية",
+    "bounds": [
+      120,
+      1760,
+      270,
+      1862
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

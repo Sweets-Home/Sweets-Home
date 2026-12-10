@@ -1,0 +1,79 @@
+[
+  {
+    "text": "Change Bundle Location",
+    "bounds": [
+      186,
+      865,
+      1254,
+      966
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Provide a custom bundler address and port:",
+    "bounds": [
+      156,
+      1026,
+      1284,
+      1097
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "localhost:8081",
+    "bounds": [
+      156,
+      1277,
+      540,
+      1457
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "[LAN ADDRESS REDACTED]:8081",
+    "bounds": [
+      540,
+      1277,
+      950,
+      1457
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "You can connect either via USB (localhost - default) or Wifi. If you connect via USB and running with a physical device, make sure you:\n 1. Connect your device via USB\n 2. Set the bundle location to `localhost:8081`\n 3. Run this command in your terminal:\n      `adb reverse tcp:8081 tcp:8081`",
+    "bounds": [
+      156,
+      1472,
+      1284,
+      1915
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "APPLY CHANGES",
+    "bounds": [
+      156,
+      1975,
+      1284,
+      2155
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "CANCEL",
+    "bounds": [
+      156,
+      2155,
+      1284,
+      2335
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  }
+]

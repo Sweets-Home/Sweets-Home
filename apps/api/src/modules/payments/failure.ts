@@ -57,7 +57,10 @@ export async function onDefiniteFailure(
     const cancelReason = order.cancelRequestedAt ? 'customer_free_cancel'
       : attempt.attemptNo > PAYMENT_POLICY.maxRetries ? 'payment_failed' : null;
     const expired = !order.cancelRequestedAt && paymentWindowEnded(order, now);
-    const retryUntil = !cancelReason && !expired ? addMs(now, PAYMENT_POLICY.retryWindowMs) : null;
+    // Bank cancellation/failure belongs to the already-open action window. Never
+    // give that attempt more time merely because its verified outcome arrived later.
+    const retryUntil = !cancelReason && !expired
+      ? order.retryDeadlineAt ?? addMs(now, PAYMENT_POLICY.retryWindowMs) : null;
     const failed = await updateOrder(tx, order.id, { payment_status: 'definite_failure',
       ...(retryUntil ? { retry_deadline_at: retryUntil } : {}) });
     await recordAudit(tx, { actorId: null, action: 'payment.failed', subjectType: 'seller_order',

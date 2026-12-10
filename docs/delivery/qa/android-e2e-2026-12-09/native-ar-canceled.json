@@ -1,0 +1,222 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      75,
+      531,
+      1365,
+      612
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "أُلغي الطلب",
+    "bounds": [
+      135,
+      725,
+      1305,
+      904
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "ألغيت الطلب. لم يُخصم أي مبلغ.",
+    "bounds": [
+      135,
+      934,
+      1305,
+      1036
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإيصال",
+    "bounds": [
+      131,
+      1257,
+      1309,
+      1359
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Date maamoul box × 1",
+    "bounds": [
+      709,
+      1389,
+      1308,
+      1470
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏18.00 US$⁩",
+    "bounds": [
+      131,
+      1389,
+      407,
+      1470
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "المكوّنات",
+    "bounds": [
+      131,
+      1522,
+      1309,
+      1624
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "semolina, dates, butter, orange blossom water",
+    "bounds": [
+      131,
+      1639,
+      1309,
+      1791
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "يحتوي على (حسب إفادة الصانع)",
+    "bounds": [
+      131,
+      1829,
+      1309,
+      1931
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk",
+    "bounds": [
+      131,
+      1946,
+      1309,
+      2027
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "قد يحتوي على (تلامس محتمل)",
+    "bounds": [
+      131,
+      2064,
+      1309,
+      2166
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      2181,
+      1309,
+      2262
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رسوم الخدمة (6%)",
+    "bounds": [
+      890,
+      2323,
+      1308,
+      2425
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏1.08 US$⁩",
+    "bounds": [
+      131,
+      2333,
+      373,
+      2414
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1122,
+      2455,
+      1308,
+      2557
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏19.08 US$⁩",
+    "bounds": [
+      131,
+      2465,
+      405,
+      2546
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "لم يُخصم أي مبلغ",
+    "bounds": [
+      131,
+      2586,
+      1309,
+      2688
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رقم الطلب ⁨2c2b68c3-7a52-4ced-bfa9-0921c4a8c415⁩",
+    "bounds": [
+      131,
+      2718,
+      1309,
+      2801
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

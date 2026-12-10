@@ -3,7 +3,7 @@ import { hasValidExpectedContents, matchesCheckoutResult, matchesResultIdentity,
 import { ApiError } from './client';
 import type { BuyerState, CheckoutCart, PendingCheckout, StoredCheckoutResult } from './checkout-store';
 import { purchaseIntentId } from './ids';
-import { CheckoutResult, CheckoutRevision, IntentBodyChanged } from './schemas';
+import { CheckoutResult, CheckoutRevision, IntentBodyChanged, FulfillmentInput } from './schemas';
 
 // A technical budget for local decoding. Checkout rate and basket policy are owned by the server.
 const maxTextUnits = 2 * 1024 * 1024;
@@ -59,6 +59,7 @@ const purchaseDraft = z.strictObject({
 const cartLine = z.strictObject({
   listingId: identifier, versionId: identifier, makerId: identifier, makerName: z.string(),
   title: z.string(), unitPriceMinor: z.number().int().nonnegative(), currency: identifier, quantity: counter,
+  fulfillment: FulfillmentInput.optional(),
   pickupLocality: z.string().refine((locality) => locality.trim().length > 0).optional(),
 }).refine((line) => !Object.hasOwn(line, 'pickupLocality') || line.pickupLocality !== undefined);
 const cartSchema = purchaseDraft.extend({

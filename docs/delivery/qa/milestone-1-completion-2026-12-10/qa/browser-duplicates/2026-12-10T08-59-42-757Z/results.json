@@ -1,0 +1,38 @@
+[
+  {
+    "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+    "surface": "Windows Chromium browser, not native Android",
+    "name": "secure-loopback-locks",
+    "status": "FAIL",
+    "requestedLocks": true,
+    "stage": "feature-and-basket",
+    "mechanism": "secure loopback",
+    "build": "w6-a7032e5c-3e16-4247-96d2-5b2106f9994b",
+    "browserVersion": "159.0.8154.6",
+    "webUrl": "http://127.0.0.1:60602",
+    "apiUrl": "http://127.0.0.1:61295",
+    "dbName": "sah_test_a4f2fca4ddb8",
+    "runId": "a4f2fca4ddb8",
+    "observedFeatures": {
+      "secureContext": true,
+      "webLocks": true
+    },
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Review', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled>Review</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+  },
+  {
+    "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+    "surface": "Windows Chromium browser, not native Android",
+    "name": "named-http-no-locks",
+    "status": "FAIL",
+    "requestedLocks": false,
+    "stage": "feature-and-basket",
+    "mechanism": "real named HTTP origin; browser SecureContext restriction; no injected API override",
+    "build": "w6-a43c9623-73c8-47e7-99b6-541ed15bac13",
+    "browserVersion": "159.0.8154.6",
+    "webUrl": "http://ocp-qa.invalid:51605",
+    "apiUrl": "http://127.0.0.1:51609",
+    "dbName": "sah_test_c0d2e8cd104b",
+    "runId": "c0d2e8cd104b",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Buyer One/ })\u001b[22m\n"
+  }
+]

@@ -14,10 +14,16 @@ export function nextActions(order: OrderRow, viewer: Viewer, now: Date): string[
     const windowOpen = order.retryDeadlineAt !== null && isOpen(now, order.retryDeadlineAt);
     if (order.status === 'accepted' && order.paymentStatus === 'definite_failure' && windowOpen) actions.push('retry_payment');
     if (order.status === 'accepted' && order.paymentStatus === 'action_required' && windowOpen && !order.cancelRequestedAt) actions.push('complete_payment_action');
-    if (order.status === 'confirmed') actions.push('show_handoff_code', 'confirm_handoff');
+    if (order.status === 'confirmed') {
+      if (order.method !== 'delivery' || order.dispatchedAt) actions.push('show_handoff_code', 'confirm_handoff');
+      if (order.method === 'delivery' && order.taxMinor === 0) actions.push('cancel');
+    }
   } else {
     if (order.status === 'maker_pending') actions.push('accept', 'decline');
-    if (order.status === 'confirmed') actions.push('enter_handoff_code', 'confirm_handoff', 'maker_cancel');
+    if (order.status === 'confirmed') {
+      if (order.method === 'delivery' && !order.dispatchedAt) actions.push('start_delivery', 'maker_cancel');
+      else actions.push('enter_handoff_code', 'confirm_handoff', 'maker_cancel');
+    }
   }
   return actions;
 }
@@ -25,7 +31,7 @@ export function nextActions(order: OrderRow, viewer: Viewer, now: Date): string[
 export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, now: Date) {
   const items = await getOrderItems(db, order.id);
   const maker = (await db.query(`SELECT public_name AS "publicName", locality FROM makers WHERE id = $1`, [order.makerId])).rows[0];
-  const showPickup = viewer === 'customer' && (order.status === 'confirmed' || order.status === 'completed');
+  const showPickup = order.method !== 'delivery' && viewer === 'customer' && (order.status === 'confirmed' || order.status === 'completed');
   const pickup = showPickup
     ? (await db.query(`SELECT pickup_instructions AS "instructions" FROM maker_private_details WHERE maker_id = $1`, [order.makerId])).rows[0] ?? null
     : null;
@@ -37,7 +43,9 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     cancellationRequested: order.cancelRequestedAt !== null,
     cancelReason: order.cancelReason,
     maker: { id: order.makerId, ...maker },
-    method: 'pickup',
+    method: order.method ?? 'pickup',
+    dispatchedAt: order.dispatchedAt ?? null,
+    ...(order.terms?.fulfillment ? { fulfillment: order.terms.fulfillment } : {}),
     currency: order.currency,
     items: items.map(({ stockItemId: _s, ...rest }) => rest),
     totals: {

@@ -5,18 +5,25 @@ const minor = z.number().int();
 
 export const OrderStatus = z.enum(['held', 'maker_pending', 'accepted', 'confirmed', 'completed', 'canceled', 'declined', 'expired']);
 export const PaymentStatus = z.enum(['none', 'processing', 'succeeded', 'definite_failure', 'unknown', 'action_required']);
-export const NextAction = z.enum(['cancel', 'retry_payment', 'complete_payment_action', 'show_handoff_code', 'confirm_handoff', 'accept', 'decline', 'enter_handoff_code', 'maker_cancel']);
+export const NextAction = z.enum(['cancel', 'retry_payment', 'complete_payment_action', 'show_handoff_code', 'confirm_handoff', 'accept', 'decline', 'enter_handoff_code', 'maker_cancel', 'start_delivery']);
 
 export const OrderItem = z.object({
   lineId: z.string(), listingId: z.string(), listingVersionId: z.string(), title: z.string(), quantity: z.number().int(),
   unitPriceMinor: minor, netMinor: minor, ingredients: z.array(z.string()), allergensDeclared: z.array(z.string()), crossContact: z.array(z.string()),
 });
 
+export const DeliveryAddress = z.strictObject({ line1: z.string().trim().min(3).max(120), line2: z.string().trim().max(120).optional(), city: z.string().trim().min(1).max(80), region: z.string().trim().min(2).max(40), postalCode: z.string().regex(/^\d{5}$/) });
+export const FulfillmentInput = z.discriminatedUnion('method', [z.strictObject({ method: z.literal('pickup') }), z.strictObject({ method: z.literal('delivery'), address: DeliveryAddress })]);
+export type FulfillmentInput = z.infer<typeof FulfillmentInput>;
+export const DeliveryTerms = z.object({ method: z.literal('delivery'), address: DeliveryAddress, feeMinor: minor.nonnegative(), etaMinutes: z.number().int().positive(), revision: z.number().int().positive() });
+export const FulfillmentOptions = z.object({ makerId: z.string(), pickupLocality: z.string(), delivery: z.object({ enabled: z.boolean(), listingIds: z.array(z.string()), postalCodes: z.array(z.string()), feeMinor: minor.nonnegative(), etaMinutes: z.number().int().positive(), revision: z.number().int().positive() }).nullable() });
+export const AccountSession = z.object({ personId: z.string(), displayName: z.string(), token: z.string(), expiresAt: iso });
+
 export const Order = z.object({
   id: z.string(), sessionId: z.string(), status: OrderStatus, paymentStatus: PaymentStatus,
   cancellationRequested: z.boolean(), cancelReason: z.string().nullable(),
   maker: z.object({ id: z.string(), publicName: z.string(), locality: z.string() }),
-  method: z.literal('pickup'), currency: z.string(), items: z.array(OrderItem),
+  method: z.enum(['pickup', 'delivery']), dispatchedAt: iso.nullable().optional(), fulfillment: DeliveryTerms.optional(), currency: z.string(), items: z.array(OrderItem),
   totals: z.object({
     netProductMinor: minor, serviceFeeMinor: minor, deliveryMinor: minor, taxMinor: minor, totalMinor: minor,
     commissionMinor: minor.optional(), makerPayableMinor: minor.optional(),
@@ -49,14 +56,14 @@ export const Discovery = z.object({ market: Market, listings: z.array(PublicList
 export const TermChange = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('price'), listingId: z.string(), title: z.string(), beforeMinor: minor, afterMinor: minor }),
   z.object({ kind: z.literal('allergens'), listingId: z.string(), title: z.string(), added: z.array(z.string()), removed: z.array(z.string()), crossContactAdded: z.array(z.string()), crossContactRemoved: z.array(z.string()) }),
-  z.object({ kind: z.literal('pickup'), before: z.object({ method: z.string(), locality: z.string() }), after: z.object({ method: z.string(), locality: z.string() }) }),
+  z.object({ kind: z.literal('pickup'), before: z.object({ method: z.string(), locality: z.string(), deliveryMinor: minor.optional(), etaMinutes: z.number().int().nullable().optional() }), after: z.object({ method: z.string(), locality: z.string(), deliveryMinor: minor.optional(), etaMinutes: z.number().int().nullable().optional() }) }),
   z.object({ kind: z.literal('item_details'), listingId: z.string(), title: z.string(), beforeTitle: z.string(), beforeVersionId: z.string(), afterVersionId: z.string() }),
 ]);
 
 /** One maker's server-priced terms. The buyer accepts exactly these; the server re-checks them at admission (A07). */
 export const Offer = z.object({
   offerId: z.string(), digest: z.string(), expiresAt: iso, makerId: z.string(), currency: z.string(),
-  changes: z.array(TermChange), pickup: z.object({ method: z.string(), locality: z.string() }),
+  fulfillment: DeliveryTerms.optional(), changes: z.array(TermChange), pickup: z.object({ method: z.string(), locality: z.string() }),
   lines: z.array(z.object({
     listingId: z.string(), listingVersionId: z.string(), title: z.string(), quantity: z.number().int(), unitPriceMinor: minor, netMinor: minor,
     serviceFeeMinor: minor, allergensDeclared: z.array(z.string()), crossContact: z.array(z.string()), available: z.number().int(),

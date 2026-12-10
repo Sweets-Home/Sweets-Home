@@ -1,0 +1,76 @@
+- iframe [active] [name="__privateStripeFrame9532"]:
+  - dialog:
+    - button "Cancel"
+    - iframe [active] [id="challengeFrame"] [name="stripe-challenge-frame"]:
+      - banner:
+        - heading "3D Secure 2 Test Page" [level=1]:
+          - text: 3D Secure 2
+          - text: Test Page
+      - text: → →
+      - heading "This is a test 3D Secure 2 authentication for a transaction with SYNVELIS SANDBOX." [level=3]:
+        - text: This is a test 3D Secure 2 authentication for a transaction with
+        - strong: SYNVELIS SANDBOX
+        - text: .
+      - paragraph: In live mode, customers will be asked to verify their identity with a push notification, a text message, or another method chosen by their bank.
+      - button "Fail"
+      - button "Complete"
+- link:
+  - /url: "#main"
+  - text: Skip to content
+- banner:
+  - link:
+    - /url: /en
+    - generic: ✿
+    - text: Sweets at Home
+  - navigation:
+    - link:
+      - /url: /en
+      - text: Discover
+    - link:
+      - /url: /en/basket
+      - text: Basket
+      - generic: "1"
+    - link:
+      - /url: /en/orders
+      - text: My orders
+  - link:
+    - /url: /ar/orders/ff9bd2db-7b82-4dba-b47b-65b4f32c4518
+    - text: العربية
+  - generic: Buyer Two (sandbox)
+- generic: "Sandbox: test data and test payments only"
+- generic: API build ⁨local⁩ · Maryland pilot (sandbox)
+- main:
+  - link:
+    - /url: /en/orders
+    - text: My orders
+  - article:
+    - paragraph: Maker A Sweets (sandbox) · Perry Hall, MD
+    - status:
+      - heading [level=1]: Confirm with your bank
+      - paragraph: Your bank asked you to verify this payment.
+    - generic: Confirm within
+    - timer: 4:34
+    - time: until 11:08 PM
+    - button: Cancel order
+    - button: Confirm with bank
+    - heading [level=2]: Receipt
+    - strong: Date maamoul box × 1
+    - generic: ⁨$18.00⁩
+    - paragraph:
+      - strong: Contains (declared by the maker)
+      - text: wheat, milk
+    - paragraph:
+      - strong: May contain (possible cross-contact)
+      - text: sesame
+    - generic: Total
+    - strong: ⁨$19.08⁩
+    - paragraph: Payment being verified
+    - paragraph: Order ⁨ff9bd2db-7b82-4dba-b47b-65b4f32c4518⁩
+  - region:
+    - heading [level=2]: Confirm with bank
+    - button [disabled]: Continue to bank
+    - status: Waiting for bank verification…
+    - button: Close
+- contentinfo:
+  - generic: Sweets at Home · Sandbox
+- alert

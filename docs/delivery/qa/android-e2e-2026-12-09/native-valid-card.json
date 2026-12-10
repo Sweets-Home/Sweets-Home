@@ -1,0 +1,156 @@
+[
+  {
+    "text": "Add your payment information",
+    "bounds": [
+      75,
+      339,
+      1085,
+      440
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Card information",
+    "bounds": [
+      75,
+      500,
+      429,
+      566
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "4 4 2 4 2 4 2 4 2 4 2 4 2 4 2",
+    "bounds": [
+      79,
+      600,
+      1361,
+      799
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Card number",
+    "bounds": [
+      139,
+      619,
+      435,
+      690
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Expiration date. December 2030",
+    "bounds": [
+      79,
+      803,
+      718,
+      1002
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 2 3",
+    "bounds": [
+      722,
+      803,
+      1361,
+      1002
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "CVC",
+    "bounds": [
+      782,
+      822,
+      883,
+      893
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Billing address",
+    "bounds": [
+      75,
+      1066,
+      383,
+      1132
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Country or region",
+    "bounds": [
+      139,
+      1185,
+      535,
+      1256
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "2 1 2 3 6",
+    "bounds": [
+      79,
+      1369,
+      1361,
+      1568
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "ZIP Code",
+    "bounds": [
+      139,
+      1388,
+      349,
+      1459
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "By providing your card information, you allow Online Cook Portal to charge your card for future payments in accordance with their terms.",
+    "bounds": [
+      75,
+      1577,
+      1365,
+      1757
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Close",
+    "bounds": [
+      83,
+      212,
+      128,
+      257
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "TEST",
+    "bounds": [
+      293,
+      201,
+      407,
+      267
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]
