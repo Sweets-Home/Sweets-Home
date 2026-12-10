@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T21:57:41.754Z",
+  "updatedAt": "2026-12-10T22:02:17.097Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,29 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-stale-notice-review-r2-01a25dc5-20261210",
-      "ownerToken": "m1-stale-notice-review-r2-01a25dc5-20261210-owner",
-      "ticketId": "M1-STALE-NOTICE-REVIEW-R2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-STALE-NOTICE-REVIEW-R2-20261210",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/milestone_closeout_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-stale-notice-fix-2026-12-10/revision-2/review/"
-      ],
-      "requestedModel": "gpt-6.2-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T21:57:41.754Z",
-      "task": "Final independent PR152 R2 review of accurate rejection origin and completed-only recovered-receipt feedback",
-      "evidence": "Founderfix-firstandserialeighthslotauthorization. Canonicalsourceepoch2positivelysubmitted/surrenderedef2a8071, exactPR152head33d27b7/base11f46be5. Reuse /root/milestone_closeout_review independentofsource/evidenceauthor; inheritedinitialactualastra/xhigh, runtimeconfirmationunavailable. Priorreview6288871144findingsnowcorrectedwithsourceTDD. All7oldholds/historyuntouched. Readonlysource/tests/evidence/currentCIreview; rootidle. No device/privateconfig/provider/sharedsandbox actions, no agents spawned.",
-      "reason": "xhigh independent checkout claim-origin/replay/async receipt feedback assessment. Separate qualifiedreviewmustaccept exactcurrenthead/base; sourcechecksnotnative/integratedmilestoneacceptance. Preserve2-strikestopifsecondsourceattemptfails."
     }
   ],
   "releases": [
@@ -11181,6 +11158,33 @@
         "observedAt": "2026-12-10T21:56:30.612Z",
         "branch": "codex/M1-STALE-NOTICE-20261210"
       }
+    },
+    {
+      "id": "m1-stale-notice-review-r2-01a25dc5-20261210",
+      "ownerToken": "m1-stale-notice-review-r2-01a25dc5-20261210-owner",
+      "ticketId": "M1-STALE-NOTICE-REVIEW-R2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-STALE-NOTICE-REVIEW-R2-20261210",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/milestone_closeout_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-stale-notice-fix-2026-12-10/revision-2/review/"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T21:57:41.754Z",
+      "task": "Final independent PR152 R2 review of accurate rejection origin and completed-only recovered-receipt feedback",
+      "evidence": "Founderfix-firstandserialeighthslotauthorization. Canonicalsourceepoch2positivelysubmitted/surrenderedef2a8071, exactPR152head33d27b7/base11f46be5. Reuse /root/milestone_closeout_review independentofsource/evidenceauthor; inheritedinitialactualastra/xhigh, runtimeconfirmationunavailable. Priorreview6288871144findingsnowcorrectedwithsourceTDD. All7oldholds/historyuntouched. Readonlysource/tests/evidence/currentCIreview; rootidle. No device/privateconfig/provider/sharedsandbox actions, no agents spawned.",
+      "reason": "xhigh independent checkout claim-origin/replay/async receipt feedback assessment. Separate qualifiedreviewmustaccept exactcurrenthead/base; sourcechecksnotnative/integratedmilestoneacceptance. Preserve2-strikestopifsecondsourceattemptfails.",
+      "releasedAt": "2026-12-10T22:02:17.097Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Clean surrender of all independent engineering and QA after posting the PR 152 R2 review.",
+      "releaseEvidence": "Independent source QA COMMENT https://github.com/Sweets-Home/Sweets-Home/pull/152#pullrequestreview-6289094806 ACCEPT PR152 corrected head 33d27b7a4a4cbfab2a20e34b5f6ca8a0a96793e0 against current base 11f46be570f2fcf77d5401664f914b9b05f71faa; inspected epoch2 typed submitted source. Prior review6288871144 blockers resolved: first HTTP409 rejection no earlier notice versus original stored all-rejected replay, and saved processing/needs-attention omit completion wording. Independent focused62/62 web, fullweb255/255 and contracts220/220, plus two previous component repros verified corrected. New22 and prior17 canonical hashes verified, six new screenshots inspected, candidate Chromium159/Firefox118 original-draft outcome accepted within scope; actual native/integrated D22/milestone pending. Exact push CI 48656840890 and PR CI 48656852390 completed 21/21. Open/draft when reviewed; no merge/readiness/source changes/private credentials/device/shared-data/provider activity by reviewer. Seven prior reservations and full previous releases preserved. Positively surrender all engineering and QA; new work requires new admission."
     }
   ],
   "ticketOwners": {
