@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T07:08:16.285Z",
+  "updatedAt": "2026-12-10T07:22:04.972Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,32 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-stripe-contract-01a25dc5-20261210",
-      "ownerToken": "m1-stripe-contract-01a25dc5-20261210-owner",
-      "ticketId": "QA-M1-STRIPE-CONTRACT",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210",
-      "employeeId": "finance",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STRIPE-CONTRACT",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/stripe-contract.ts",
-        "apps/api/test/payments/stripe-contract.test.ts",
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/",
-        "docs/delivery/handoffs/QA-M1-STRIPE-CONTRACT.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T07:07:53.980Z",
-      "task": "P1 missing integrated-adapter Stripe TEST contract harness and offline safety tests; founder-only real execution",
-      "evidence": "Trusted founder current chat: go ahead and finish all of these, following earlier explicit scoped serial eighth-slot milestone exception including missing checks and independent review. Continuation scoped to outstanding Plans01/02 acceptance, no unrelated dispatch or second coordinator. Preserve all seven original reservations/uncertain holds. One author/reviewer serially in eighth slot; no self-review. Founder reports only PC and Samsung; iPhone/second-machine remain unavailable. This ticket prepares explicitly opt-in real-network contract through canonical integrated adapter plus unit safety tests and precise human command; agents never obtain/read/print keys, real execution remains founder-owned. Existing sandbox/orders/stock/private/device config unchanged; no live payments/purchases/sweep. Source branch starts currentmain97e4d785. Requested xhigh for payment identity/refund/replay/data secrecy; actual inherited model/effort unavailable.",
-      "reason": "Resolve H08 technical prerequisite, without treating70offline tests or completedTask16a as live adapter evidence. Test-first fail-closed opt-in/identity/replay/redaction safety, exact run-owned TEST object lineage, safe resumability and no stock/app-order mutations; independent qualified review and named-human merge gate before actual founder execution."
     }
   ],
   "releases": [
@@ -10670,6 +10644,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Independent reviewer accepted the corrected blocked milestone audit on the exact new PR head and current base and cleanly surrendered.",
       "releaseEvidence": "PR138 COMMENT 6275107978 on 524b299fdac69e6ca9ed42ab768bc0902d69a1fb over main 19eea628ec2a384b3d2021899e956678d8db675c. Both prior procedure findings resolved in H07b and H08. Evidence audit ACCEPTED; engineering milestone BLOCKED with 61 mandatory requirements unaccepted and all A01-A12 PARTIAL. Independently recomputed 313 published Git blob hashes; manifest membership matches 314-path full PR. Corrected PR CI 48489109534 and push CI 48489103018 each passed 21 steps. Draft/needs-human-signoff and human merge gate retained; no merge, product edits, live or device actions. Final actions ended with this distinct reviewer surrender, seven original reservations and all prior releases preserved."
+    },
+    {
+      "id": "m1-stripe-contract-01a25dc5-20261210",
+      "ownerToken": "m1-stripe-contract-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-STRIPE-CONTRACT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210",
+      "employeeId": "finance",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STRIPE-CONTRACT",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/stripe-contract.ts",
+        "apps/api/test/payments/stripe-contract.test.ts",
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/",
+        "docs/delivery/handoffs/QA-M1-STRIPE-CONTRACT.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T07:07:53.980Z",
+      "task": "P1 missing integrated-adapter Stripe TEST contract harness and offline safety tests; founder-only real execution",
+      "evidence": "Trusted founder current chat: go ahead and finish all of these, following earlier explicit scoped serial eighth-slot milestone exception including missing checks and independent review. Continuation scoped to outstanding Plans01/02 acceptance, no unrelated dispatch or second coordinator. Preserve all seven original reservations/uncertain holds. One author/reviewer serially in eighth slot; no self-review. Founder reports only PC and Samsung; iPhone/second-machine remain unavailable. This ticket prepares explicitly opt-in real-network contract through canonical integrated adapter plus unit safety tests and precise human command; agents never obtain/read/print keys, real execution remains founder-owned. Existing sandbox/orders/stock/private/device config unchanged; no live payments/purchases/sweep. Source branch starts currentmain97e4d785. Requested xhigh for payment identity/refund/replay/data secrecy; actual inherited model/effort unavailable.",
+      "reason": "Resolve H08 technical prerequisite, without treating70offline tests or completedTask16a as live adapter evidence. Test-first fail-closed opt-in/identity/replay/redaction safety, exact run-owned TEST object lineage, safe resumability and no stock/app-order mutations; independent qualified review and named-human merge gate before actual founder execution.",
+      "releasedAt": "2026-12-10T07:22:04.972Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Implementation submitted; author cleanly ends engineering actions for serial independent review.",
+      "releaseEvidence": "PR139 exact4aa7069cb86310923038515c36409877f4a6b069 base97e4d785b772bcf7045cb630f6ade3976522e9d9;22new+70existingoffline tests92PASS, APItscexit0, nooptCLIblocked. Draft/needs-human-signoff; realnetwork pending. No sandbox/stock/order/config/device mutations or key access.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STRIPE-CONTRACT",
+        "sourceCommit": "4aa7069cb86310923038515c36409877f4a6b069",
+        "observedAt": "2026-12-10T07:22:04.972Z",
+        "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210"
+      }
     }
   ],
   "ticketOwners": {
