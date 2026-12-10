@@ -102,6 +102,10 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--panel);padding:1px 6
 .card h3{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:15px;font-weight:600;margin:4px 0}
 .card p{margin:0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .who-l{margin-top:8px;font-size:13px;display:flex;align-items:center;gap:6px}
+.gh{font-size:12px;font-weight:600;color:var(--rasp);text-decoration:none;white-space:nowrap}
+.gh.off{color:var(--mute);font-weight:400}
+.run{margin-inline-start:auto;font-size:12px;font-weight:600;padding:0 6px;border-radius:6px;border:1px solid var(--line)}
+.run.codex{color:var(--mint)}.run.claude{color:var(--car)}
 .av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;color:#fff;font-weight:600;flex:none}
 .empty{color:var(--mute);font-size:14px;padding:8px 4px}
 .note{background:var(--panel);border-inline-start:4px solid var(--rasp);border-radius:10px;padding:14px 16px;margin-bottom:16px}
@@ -242,7 +246,9 @@ code:'ID',title:'Title',desc:'Description',status:'Column',assignee:'Assignee',p
 r_agent:'Agent',r_ticket:'Task',r_session:'Session or run ID',r_summary:'Summary',r_outputs:'Outputs (branch, PR, files)',r_evidence:'Evidence (tests, checks)',r_when:'When',
 fi_title:'Finding',fi_body:'What we learned and what to change',fi_by:'Proposed by',fi_source:'Source',new_task_opt:'+ New task…',pick_task:'Task',new_title:'New task title',
 edit_task:'Edit task',new_task:'New task',new_member:'New employee',edit_member:'Edit role and persona',new_report:'Log a session report',new_finding:'New finding',
-saved_toast:'Saved',deleted_toast:'Deleted',err_toast:'Could not save: ',copy_manual:'Copy this brief',confirm_del:'Delete for good?',yes_del:'Yes, delete'},
+saved_toast:'Saved',deleted_toast:'Deleted',err_toast:'Could not save: ',copy_manual:'Copy this brief',confirm_del:'Delete for good?',yes_del:'Yes, delete',
+runner:'Run with',r_claude:'Claude',r_codex:'Codex',not_on_gh:'Not on GitHub yet',k_codex:'Codex (partner)',d_codex:'Your partner runs Codex agents on the same GitHub tasks. Codex reads AGENTS.md and docs/hq/shared-tasks.md, claims a task, works as its role and reports on the issue.',
+d_git2:'Shared task list: GitHub Issues labelled hq:task in Sweets-Home/Sweets-Home. Last sync {t}. Ask Claude to “sync the HQ” to refresh.',never:'never'},
 ar:{hq:'المقر الافتراضي',nav_office:'المكتب',nav_tasks:'المهام',nav_sessions:'الجلسات',nav_learning:'التعلّم والبحث',nav_connect:'الربط',
 office_title:'مقر Sweets＠Home',office_sub:'من في الفريق، وأين يجلس، وعلى ماذا يعمل. من ليست لديه مهمة مفتوحة ينتظر في غرفة الاستراحة.',
 new_emp:'+ موظف جديد',st_sessions:'جلسات نشطة مُبلَّغ عنها',st_agents:'موظفو الذكاء الاصطناعي',st_founders:'المؤسسون',st_open:'مهام مفتوحة',st_saved:'التغييرات',
@@ -269,7 +275,9 @@ code:'المعرّف',title:'العنوان',desc:'الوصف',status:'العم�
 r_agent:'الوكيل',r_ticket:'المهمة',r_session:'معرّف الجلسة أو التشغيل',r_summary:'الملخّص',r_outputs:'المخرجات (فرع، طلب دمج، ملفات)',r_evidence:'الأدلة (اختبارات، فحوص)',r_when:'الوقت',
 fi_title:'النتيجة',fi_body:'ما تعلّمناه وما يجب تغييره',fi_by:'اقترحها',fi_source:'المصدر',new_task_opt:'+ مهمة جديدة…',pick_task:'المهمة',new_title:'عنوان المهمة الجديدة',
 edit_task:'تعديل المهمة',new_task:'مهمة جديدة',new_member:'موظف جديد',edit_member:'تعديل الدور والشخصية',new_report:'تسجيل تقرير جلسة',new_finding:'نتيجة جديدة',
-saved_toast:'تم الحفظ',deleted_toast:'تم الحذف',err_toast:'تعذّر الحفظ: ',copy_manual:'انسخ هذا الملخّص',confirm_del:'حذف نهائيًا؟',yes_del:'نعم، احذف'}};
+saved_toast:'تم الحفظ',deleted_toast:'تم الحذف',err_toast:'تعذّر الحفظ: ',copy_manual:'انسخ هذا الملخّص',confirm_del:'حذف نهائيًا؟',yes_del:'نعم، احذف',
+runner:'التشغيل عبر',r_claude:'Claude',r_codex:'Codex',not_on_gh:'ليست على GitHub بعد',k_codex:'Codex (الشريك)',d_codex:'يشغّل شريكك وكلاء Codex على مهام GitHub نفسها. يقرأ Codex ملفي AGENTS.md وdocs/hq/shared-tasks.md، ويحجز المهمة، ويعمل بدورها، ويكتب تقريره على المهمة.',
+d_git2:'قائمة المهام المشتركة: مهام GitHub ذات الوسم hq:task في Sweets-Home/Sweets-Home. آخر مزامنة {t}. اطلب من Claude «مزامنة المقر» للتحديث.',never:'لم تتم بعد'}};
 const t=(k,v)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??k;if(v)for(const n in v)s=s.replace('{'+n+'}',v[n]);return s};
 const DEPTS=[
 {id:'eng',en:'Engineering',ar:'الهندسة',c:'#4a5fd0'},
@@ -393,6 +401,7 @@ const closeModal=()=>{$('#modal').classList.remove('on');onSave=onDel=null};
 const memberOpts=(blank=true)=>[...(blank?[['',t('unassigned')]]:[]),...S.members.filter(m=>m.kind!=='founder').sort(byOrder).map(m=>[m.id,m.name+' · '+role(m)])];
 const statusOpts=()=>COLS.map(c=>[c,t('c_'+c)]);
 const prOpts=[['P0','P0'],['P1','P1'],['P2','P2'],['P3','P3']];
+const runOpts=()=>[['claude',t('r_claude')],['codex',t('r_codex')]];
 
 function memberForm(m){const isNew=!m;m=m||{kind:'agent',dept:'eng',model:'sonnet'};
  modal(t(isNew?'new_member':'edit_member'),fld('mName',t('name'),m.name)+`<div class="row2">${fld('mRoleEn',t('role_en'),m.role_en)}${fld('mRoleAr',t('role_ar'),m.role_ar)}</div>
@@ -405,20 +414,23 @@ function memberForm(m){const isNew=!m;m=m||{kind:'agent',dept:'eng',model:'sonne
  isNew?null:async()=>{if(await del('members/'+m.id)){closeModal();sel=null;renderDrawer()}})}
 function taskForm(x,preset){const isNew=!x;x=x||{status:preset||'ready',priority:'P1',assignee:''};
  modal(t(isNew?'new_task':'edit_task'),`<div class="row2">${fld('tCode',t('code'),x.code||('HQ-'+(S.tasks.length+1)))}${fld('tPr',t('priority'),x.priority,'select',prOpts)}</div>${fld('tTitle',t('title'),x.title)}${fld('tDesc',t('desc'),x.desc,'textarea')}
- <div class="row2">${fld('tStatus',t('status'),x.status,'select',statusOpts())}${fld('tWho',t('assignee'),x.assignee,'select',memberOpts())}</div>`,
+ <div class="row2">${fld('tStatus',t('status'),x.status,'select',statusOpts())}${fld('tWho',t('assignee'),x.assignee,'select',memberOpts())}</div>${fld('tRun',t('runner'),x.runner||'claude','select',runOpts())}`,
  async()=>{const title=val('tTitle');if(!title)return;const id=x.id||nid('t');
-  if(await put('tasks/'+id,{...strip(x),code:val('tCode'),title,desc:val('tDesc'),priority:val('tPr'),status:val('tStatus'),assignee:val('tWho'),updatedAt:new Date().toISOString()})){closeModal();toast(t('saved_toast'))}},
+  if(await put('tasks/'+id,{...strip(x),code:val('tCode'),title,desc:val('tDesc'),priority:val('tPr'),status:val('tStatus'),assignee:val('tWho'),runner:val('tRun'),dirty:true,updatedAt:new Date().toISOString()})){closeModal();toast(t('saved_toast'))}},
  isNew?null:async()=>{if(await del('tasks/'+x.id))closeModal()})}
 function assignForm(m){const opts=[['__new',t('new_task_opt')],...S.tasks.filter(x=>!['merged','verified'].includes(x.status)).map(x=>[x.id,`${x.code} · ${x.title}${x.assignee&&x.assignee!==m.id?' ('+mName(x.assignee)+')':''}`])];
- modal(t('assign')+': '+m.name,fld('aTask',t('pick_task'),'__new','select',opts)+fld('aTitle',t('new_title'),'')+fld('aDesc',t('desc'),'','textarea'),
- async()=>{const pick=val('aTask'),now=new Date().toISOString();
-  if(pick==='__new'){const title=val('aTitle');if(!title)return;if(await put('tasks/'+nid('t'),{code:'HQ-'+(S.tasks.length+1),title,desc:val('aDesc'),priority:'P1',status:'ready',assignee:m.id,updatedAt:now})){closeModal();toast(t('saved_toast'))}}
-  else{const x=S.tasks.find(k=>k.id===pick);if(!x)return;if(await put('tasks/'+x.id,{...strip(x),assignee:m.id,status:x.status==='waiting'?'ready':x.status,updatedAt:now})){closeModal();toast(t('saved_toast'))}}})}
-function brief(m){const ot=openTasks(m.id),x=ot[0];
- return [`Ask the ${m.name} subagent to take this on (${m.role_en||''}).`,`Subagent: .claude/agents/${m.agent||'?'}.md   Model: ${m.model||'inherit'}`,'',
- x?`Task ${x.code}: ${x.title}\nPriority: ${x.priority||'P1'}\n${x.desc||''}`:`No task is assigned yet. Role: ${m.desc||''}`,'',
- 'Rules: follow AGENTS.md and the lane file (admission, exclusive paths, test first, one ticket per branch and PR, handoff note). Never handle live or production keys.',
- `When you finish or stop, report to the Sweets＠Home HQ as described in docs/hq/virtual-hq.md: agent "${m.id}", task "${x?x.code:''}", status, session ID, summary, outputs and evidence.`].join('\n')}
+ modal(t('assign')+': '+m.name,fld('aTask',t('pick_task'),'__new','select',opts)+fld('aTitle',t('new_title'),'')+fld('aDesc',t('desc'),'','textarea')+fld('aRun',t('runner'),'claude','select',runOpts()),
+ async()=>{const pick=val('aTask'),now=new Date().toISOString(),runner=val('aRun');
+  if(pick==='__new'){const title=val('aTitle');if(!title)return;if(await put('tasks/'+nid('t'),{code:'HQ-'+(S.tasks.length+1),title,desc:val('aDesc'),priority:'P1',status:'ready',assignee:m.id,runner,dirty:true,updatedAt:now})){closeModal();toast(t('saved_toast'))}}
+  else{const x=S.tasks.find(k=>k.id===pick);if(!x)return;if(await put('tasks/'+x.id,{...strip(x),assignee:m.id,runner,dirty:true,status:x.status==='waiting'?'ready':x.status,updatedAt:now})){closeModal();toast(t('saved_toast'))}}})}
+function brief(m){const ot=openTasks(m.id),x=ot[0],n=x&&parseInt(x.issue,10)>0?parseInt(x.issue,10):0,ref=n?`GitHub task #${n}`:(x?`task ${x.code}`:'');
+ const role=`${m.name} (${m.role_en||''}), role file .claude/agents/${m.agent||'?'}.md`;
+ const how=!x?[]:x.runner==='codex'?[`Run with Codex: in Codex, pick the Sweets-Home repository and say: "Work on ${ref} as ${role}. Follow AGENTS.md and docs/hq/shared-tasks.md."`]:
+  [n?`Run with Claude from GitHub: comment on issue #${n}: "@claude work on this task as the ${m.agent} agent, following docs/hq/shared-tasks.md."`:`Not on GitHub yet: ask Claude to "sync the HQ" first, or run it from the Claude app.`,
+   `Or from the Claude app: "Use the ${m.agent} agent to work on ${ref}, following docs/hq/shared-tasks.md."`];
+ return [`${m.name} · ${m.role_en||''}   Model: ${m.model||'inherit'}`,'',
+ x?`Task ${x.code}${n?' (#'+n+')':''}: ${x.title}\nPriority: ${x.priority||'P1'}\n${x.desc||''}`:`No task is assigned yet. Role: ${m.desc||''}`,'',...how,'',
+ 'Rules: claim the task first, follow AGENTS.md and the lane file (admission, exclusive paths, test first, one task per branch and PR, handoff note), and finish with an HQ REPORT comment. Never handle live or production keys.'].join('\n')}
 async function copyBrief(m){const b=brief(m);try{await navigator.clipboard.writeText(b);toast(t('copied'))}catch(e){modal(t('copy_manual'),fld('bTxt','',b,'textarea'),null);$('#bTxt').style.minHeight='260px';$('#bTxt').select()}}
 function reportForm(){modal(t('new_report'),`<div class="row2">${fld('rAgent',t('r_agent'),'','select',memberOpts(false))}${fld('rStatus',t('th_status'),'done','select',['running','done','blocked','failed'].map(s=>[s,t('s_'+s)]))}</div>
  <div class="row2">${fld('rTicket',t('r_ticket'),'')}${fld('rSession',t('r_session'),'')}</div>${fld('rSummary',t('r_summary'),'','textarea')}${fld('rOutputs',t('r_outputs'),'')}${fld('rEvidence',t('r_evidence'),'')}`,
@@ -429,8 +441,9 @@ function findingForm(){modal(t('new_finding'),fld('fTitle',t('fi_title'),'')+fld
 /* tasks */
 function renderTasks(){$('#board').innerHTML=COLS.map(c=>{const list=S.tasks.filter(x=>x.status===c).sort((a,b)=>String(a.priority).localeCompare(String(b.priority))||String(a.code).localeCompare(String(b.code)));
  return `<div class="col" data-col="${c}"><div class="colh"><h2>${esc(t('c_'+c))}</h2><span>${list.length}</span><button data-add="${c}" aria-label="${esc(t('add_task')+': '+t('c_'+c))}">+</button></div>
- ${list.map(x=>{const m=mem(x.assignee);return `<button class="card" draggable="true" data-task="${esc(x.id)}"><div class="top"><span>${esc(x.code)}</span><span class="pr ${String(x.priority).toLowerCase()}">${esc(x.priority||'')}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>
- <div class="who-l"><span class="av" style="background:${m?shirt(m):'#999'}">${esc((m?m.name:'?').slice(0,1))}</span>${esc(m?m.name:t('unassigned'))}</div></button>`}).join('')||`<div class="empty">${esc(t('no_cards'))}</div>`}</div>`}).join('')}
+ ${list.map(x=>{const m=mem(x.assignee),n=parseInt(x.issue,10),gh=n>0?`<a class="gh" href="https://github.com/Sweets-Home/Sweets-Home/issues/${n}" target="_blank" rel="noopener">#${n}</a>`:(['merged','verified'].includes(x.status)?'':`<span class="gh off">${esc(t('not_on_gh'))}</span>`);
+ return `<div class="card" draggable="true" data-task="${esc(x.id)}" tabindex="0" role="button"><div class="top"><span>${esc(x.code)}</span>${gh}<span class="pr ${String(x.priority).toLowerCase()}">${esc(x.priority||'')}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>
+ <div class="who-l"><span class="av" style="background:${m?shirt(m):'#999'}">${esc((m?m.name:'?').slice(0,1))}</span>${esc(m?m.name:t('unassigned'))}${x.runner==='claude'||x.runner==='codex'?`<span class="run ${x.runner}">${esc(t('r_'+x.runner))}</span>`:''}</div></div>`}).join('')||`<div class="empty">${esc(t('no_cards'))}</div>`}</div>`}).join('')}
 
 /* sessions */
 function renderSessions(){const rs=[...S.reports].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
@@ -448,7 +461,7 @@ function renderLearning(){const fs=[...S.findings].sort((a,b)=>String(b.at).loca
 /* connect */
 function renderConnect(){const last=[...S.reports].sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0],M=S.meta||{};
  const cards=[['k_people',S.members.length?'ready':'off',t('d_people',{n:S.members.length}),null],['k_reports',last?'on':'off',last?t('d_reports_on',{n:S.reports.length,t:rel(last.at)}):t('d_reports_off'),null],
- ['k_runner',M.runner?'on':'off',M.runnerNote||t('d_runner'),'runner'],['k_git',M.git?'on':'off',M.gitNote||t('d_git'),'git']];
+ ['k_runner',M.runner?'on':'off',M.runnerNote||t('d_runner'),'runner'],['k_git',M.git?'on':'off',M.git?t('d_git2',{t:M.lastSync?rel(M.lastSync):t('never')}):t('d_git'),'git'],['k_codex',M.codex?'on':'off',t('d_codex'),'codex']];
  $('#conn').innerHTML=cards.map(([k,s,d,key])=>`<article class="box"><div><span class="st ${s==='ready'?'on':s}">${esc(t(s==='ready'?'ready':s))}</span></div><h3>${esc(t(k))}</h3><p>${esc(d)}</p>${key?`<div class="acts"><button class="btn sm" data-conn="${key}">${esc(t(M[key]?'mark_off':'mark_on'))}</button></div>`:''}</article>`).join('')}
 
 function renderAll(){applyStatic();renderStats();renderOffice();renderTasks();renderSessions();renderLearning();renderConnect();renderDrawer()}
@@ -474,11 +487,12 @@ $('#drawer').addEventListener('click',e=>{const m=mem(sel);if(!m)return;
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('#mCancel'))closeModal();else if(e.target.closest('#mDel')){const b=e.target.closest('#mDel');if(b.dataset.sure){onDel&&onDel()}else{b.dataset.sure='1';b.textContent=t('yes_del')}}});
 $('#modal').addEventListener('submit',e=>{e.preventDefault();onSave&&onSave()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if(sel){sel=null;renderOffice();renderDrawer()}}});
-$('#board').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a)return taskForm(null,a.dataset.add);const c=e.target.closest('[data-task]');if(c)taskForm(S.tasks.find(x=>x.id===c.dataset.task))});
+$('#board').addEventListener('keydown',e=>{const c=e.target.closest('[data-task]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();taskForm(S.tasks.find(x=>x.id===c.dataset.task))}});
+$('#board').addEventListener('click',e=>{if(e.target.closest('a'))return;const a=e.target.closest('[data-add]');if(a)return taskForm(null,a.dataset.add);const c=e.target.closest('[data-task]');if(c)taskForm(S.tasks.find(x=>x.id===c.dataset.task))});
 $('#board').addEventListener('dragstart',e=>{const c=e.target.closest('[data-task]');if(c){dragId=c.dataset.task;e.dataTransfer.effectAllowed='move'}});
 $('#board').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&dragId){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
 $('#board').addEventListener('drop',async e=>{const c=e.target.closest('.col');document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'));if(!c||!dragId)return;e.preventDefault();
- const x=S.tasks.find(k=>k.id===dragId);dragId=null;if(x&&x.status!==c.dataset.col)await put('tasks/'+x.id,{...strip(x),status:c.dataset.col,updatedAt:new Date().toISOString()})});
+ const x=S.tasks.find(k=>k.id===dragId);dragId=null;if(x&&x.status!==c.dataset.col)await put('tasks/'+x.id,{...strip(x),status:c.dataset.col,dirty:true,updatedAt:new Date().toISOString()})});
 $('#board').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
 $('#addReport').addEventListener('click',reportForm);
 $('#reports').addEventListener('click',e=>{const b=e.target.closest('[data-delr]');if(!b)return;if(b.dataset.sure)del('reports/'+b.dataset.delr);else{b.dataset.sure='1';b.textContent=t('yes_del')}});

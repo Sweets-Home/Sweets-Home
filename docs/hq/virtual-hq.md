@@ -7,6 +7,10 @@ The Virtual HQ is a private Claude artifact that shows the team, the planning bo
 - Page source: `docs/hq/virtual-hq.html` (republish with the claude-artifacts `publish_files` tool after editing)
 - Team: one subagent per role in `.claude/agents/`
 
+**Tasks live on GitHub.** The shared task list for both founders, Claude and Codex, is GitHub Issues labelled `hq:task` ([rules](shared-tasks.md)). The HQ board mirrors it: ask Claude to "sync the HQ" (the `hq-sync` skill), or run that on a schedule. Cards added or moved on the HQ are pushed to GitHub on the next sync.
+
+**Partner access.** The HQ page opens only for someone signed in to claude.ai; a free account is enough. The owner shares it from the page's Share menu on claude.ai, as Editor, with the partner's email. Without that, the partner uses the GitHub issues directly.
+
 **Roles ≠ running sessions.** The office and the task board are planning tools. Moving a card or opening a profile starts nothing. A row appears on the Sessions page only when a real session reports. `AGENTS.md` still governs capacity, admission, paths, tests, QA and human sign-off.
 
 ## Assign work
@@ -18,6 +22,8 @@ The Virtual HQ is a private Claude artifact that shows the team, the planning bo
 Independent work: QA (`lina-qa`) and security review (`nabil-security`) must run in a different session from the one that wrote the change.
 
 ## Report status (every session)
+
+For a GitHub task, the report is an `HQ REPORT` comment on the issue (see [shared-tasks.md](shared-tasks.md)); the next sync copies it here. Codex runs always report this way. A Claude session may also write directly to the HQ as below.
 
 When a session finishes, stops or gets blocked, it writes one report. A subagent ends its answer with this block, and the session that ran it writes the block to the HQ:
 
@@ -62,10 +68,10 @@ Never put keys, secrets, pickup codes or personal data in a report. Reports are 
 | Collection | Fields |
 |---|---|
 | `members/<id>` | `name`, `kind` (`agent` or `founder`), `dept` (`eng`, `pd`, `mo`, `rl`, `sc`, `fd`), `role_en`, `role_ar`, `desc`, `desc_ar`, `persona`, `agent` (file name without `.md`), `model`, `session`, `order` |
-| `tasks/<id>` | `code`, `title`, `desc`, `priority` (`P0`–`P3`), `status`, `assignee` (member id), `updatedAt` |
+| `tasks/<id>` | `code`, `title`, `desc`, `priority` (`P0`–`P3`), `status`, `assignee` (member id), `runner` (`claude` or `codex`), `issue` (GitHub issue number), `dirty` (changed on the HQ since the last sync), `updatedAt` |
 | `reports/<id>` | `agent`, `ticket`, `status`, `session`, `at`, `summary`, `outputs`, `evidence` |
 | `findings/<id>` | `title`, `body`, `by`, `source`, `status` (`proposed`, `accepted`, `rejected`), `at` |
-| `meta/connect` | `runner`, `git` (booleans shown on the Connect page) |
+| `meta/connect` | `runner`, `git`, `codex` (booleans shown on the Connect page), `lastSync` (ISO time of the last GitHub sync) |
 
 People with no task in Ready, In progress or In review sit in the break room.
 
