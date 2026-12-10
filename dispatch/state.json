@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T06:27:59.502Z",
+  "updatedAt": "2026-12-10T06:34:35.086Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,29 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "milestone1-final-review-01a25dc5-20261210",
-      "ownerToken": "milestone1-final-review-01a25dc5-20261210-owner",
-      "ticketId": "QA-M1-FINAL-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-FINAL-REVIEW-20261210",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/milestone_final_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/milestone-1-2026-12-10/final-review/"
-      ],
-      "requestedModel": "gpt-6.2-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T06:27:59.502Z",
-      "task": "Fresh independent final assessment of Plans01/02 milestone evidence PR138 exact head/base; not an author of fixes or evidence",
-      "evidence": "Founder explicitly authorizes this milestone audit/evidence PR/new independent reviewer under scoped eighth-slot exception, serially, preserving all seven original reservations/uncertain holds. Root evidence/fix author positively submitted and surrendered. Prior independent_p1_review authored accepted P1 evidence and is NOT reused. New fresh-context qualified Finance/Platform/QA reviewer, requested astra/xhigh for 71 cross-system acceptance requirements, provenance, permission/payment/stock integrity and unresolved tests. Apply requested settings at actual once-only launch; runtime confirmation unavailable separately. Reviewer read-only implementation/evidence; may write own final-review report and COMMENT exact-head/base on PR138. No evidence/source repairs, merge, credential access, sandbox mutation, data deletion/reseed/sweep/live activation/purchase or unrelated dispatch. Root performs no engineering while reviewer owns slot.",
-      "reason": "User requires final reviewer with no fix/evidence authorship. Done when exact PR pair, current CI, all requirements/reuse/gaps/human steps/preservation/privacy checked and honest final verdict posted, or concrete changes required. Do not rerun completed product tests without a reason; inspect real artifacts/immutable hashes. Milestone complete only if all mandatory accepted evidence exists."
     }
   ],
   "releases": [
@@ -10577,6 +10554,33 @@
         "sourceCommit": "a8845b032a099cca771e9f6446f4e0099ac935c4",
         "observedAt": "2026-12-10T06:25:44.482Z"
       }
+    },
+    {
+      "id": "milestone1-final-review-01a25dc5-20261210",
+      "ownerToken": "milestone1-final-review-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-FINAL-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-FINAL-REVIEW-20261210",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/milestone_final_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/milestone-1-2026-12-10/final-review/"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T06:27:59.502Z",
+      "task": "Fresh independent final assessment of Plans01/02 milestone evidence PR138 exact head/base; not an author of fixes or evidence",
+      "evidence": "Founder explicitly authorizes this milestone audit/evidence PR/new independent reviewer under scoped eighth-slot exception, serially, preserving all seven original reservations/uncertain holds. Root evidence/fix author positively submitted and surrendered. Prior independent_p1_review authored accepted P1 evidence and is NOT reused. New fresh-context qualified Finance/Platform/QA reviewer, requested astra/xhigh for 71 cross-system acceptance requirements, provenance, permission/payment/stock integrity and unresolved tests. Apply requested settings at actual once-only launch; runtime confirmation unavailable separately. Reviewer read-only implementation/evidence; may write own final-review report and COMMENT exact-head/base on PR138. No evidence/source repairs, merge, credential access, sandbox mutation, data deletion/reseed/sweep/live activation/purchase or unrelated dispatch. Root performs no engineering while reviewer owns slot.",
+      "reason": "User requires final reviewer with no fix/evidence authorship. Done when exact PR pair, current CI, all requirements/reuse/gaps/human steps/preservation/privacy checked and honest final verdict posted, or concrete changes required. Do not rerun completed product tests without a reason; inspect real artifacts/immutable hashes. Milestone complete only if all mandatory accepted evidence exists.",
+      "releasedAt": "2026-12-10T06:34:35.086Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Fresh independent milestone evidence reviewer completed exact-head review, requested two documentation corrections and cleanly surrendered.",
+      "releaseEvidence": "PR138 COMMENT 6274991794 on a8845b032a099cca771e9f6446f4e0099ac935c4 over current main 19eea628ec2a384b3d2021899e956678d8db675c. Verdict CHANGES REQUIRED on evidence instructions for P01.07 founder-account adapter contract and P01.01 independent second-machine clean setup. Milestone BLOCKED: all A01-A12 PARTIAL, 61 mandatory rows open. Artifact validator and diff check passed, 313 hashes plus manifest; main, push and PR CI green. Draft, named human signoff retained. No evidence or implementation edits, product/device/provider operations or merge. Engineering ends at this clean surrender. Seven preexisting reservations and all previous releases preserved."
     }
   ],
   "ticketOwners": {
