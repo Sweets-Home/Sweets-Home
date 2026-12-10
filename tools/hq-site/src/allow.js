@@ -3,6 +3,7 @@
 const RULES = [
   ['GET', /^\/issues$/],
   ['POST', /^\/issues$/],
+  ['GET', /^\/issues\/comments$/],
   ['GET', /^\/issues\/\d+$/],
   ['PATCH', /^\/issues\/\d+$/],
   ['GET', /^\/issues\/\d+\/comments$/],

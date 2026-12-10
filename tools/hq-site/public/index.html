@@ -1,53 +1,221 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sweets@Home HQ</title>
+<title>Sweets＠Home HQ</title>
+<meta name="description" content="A virtual headquarters for a small AI product team: an isometric office map with a character for each team member grouped into department rooms, profile panels, a six-column task board, session reports and a research log. Works in Arabic right-to-left or English. Similar to a team dashboard, kanban board and agent control room.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1214);--ink:light-dark(#25171b,#f4e9eb);--mute:light-dark(#6e5b60,#b9a6ab);--rasp:light-dark(#c2185b,#ff7aa2);--line:light-dark(#eee2e5,#3a2a2f)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px}
-main{max-width:520px;width:100%;border:1px solid var(--line);border-radius:16px;padding:24px}
-h1{margin:0 0 8px;font-size:28px}
-p{color:var(--mute);margin:6px 0}
-button,a.btn{display:inline-block;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--rasp);background:var(--rasp);color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;margin-top:12px}
-button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-code{font-size:14px}
+/* VOICE work: a calm control room for a small team, precise and warm
+   IDEA a patisserie atelier seen from above: rooms like trays, people at their benches
+   PICTURE the isometric office, one tinted floor per department, a character per person
+   COLOUR white ground, cacao sidebar, raspberry accent, caramel for work in motion
+   TYPE Baloo Bhaijaan 2 for titles and names + IBM Plex Sans Arabic for text (both scripts)
+   LAYOUT sidebar + main; office map full width under figures; stacks to a top bar under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#25171b,#f4e9eb);--mute:light-dark(#6e5b60,#b9a6ab);--line:light-dark(#eee2e5,#3a2a2f);--panel:light-dark(#fbf6f7,#22191c);--rasp:light-dark(#c2185b,#ff7aa2);--on-rasp:light-dark(#fff,#2a0d17);--car:light-dark(#b8740f,#f0b04a);--mint:light-dark(#137a6a,#5fd3bd);--floor:light-dark(#f5ecee,#261c1f);--wood:light-dark(#c99a70,#7d5a40);--cacao:#2a1a17}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px);text-wrap:balance}
+h2{font-size:22px}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rasp);outline-offset:2px}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.side{background:var(--cacao);color:#f6ebe8;padding:22px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.brand b{font-family:"Baloo Bhaijaan 2",sans-serif;font-size:19px;line-height:1;white-space:nowrap}
+.brand small{display:block;color:#d9bfc3;font-size:13px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:#ead8d6;text-align:start;font-size:16px}
+.nav button:hover{background:#3b2824}
+.nav button[aria-current=page]{background:#f6ebe8;color:var(--cacao);font-weight:600}
+.nav svg{width:20px;height:20px;flex:none}
+.side .foot{margin-top:auto;display:grid;gap:10px;font-size:13px;color:#d9bfc3}
+.lang{min-height:44px;border:1px solid #5a443f;background:transparent;color:#f6ebe8;border-radius:10px;font-weight:600}
+.lang:hover{background:#3b2824}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8fd1a8;margin-inline-end:6px}
+.dot.busy{background:var(--car)}.dot.bad{background:#ff6b6b}
+main{padding:28px max(3.5vw,16px) 48px;min-width:0}
+.view{display:none;max-width:1240px;margin:0 auto}
+.view.on{display:block}
+.vh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin-bottom:18px}
+.vh>div{flex:1 1 320px}
+.vh p{margin:6px 0 0;color:var(--mute);max-width:64ch}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--rasp)}
+.btn.pri{background:var(--rasp);border-color:var(--rasp);color:var(--on-rasp)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));border-block:1px solid var(--line);margin-bottom:16px}
+.stat{padding:12px 16px;border-inline-start:1px solid var(--line)}
+.stat:first-child{border-inline-start:0;padding-inline-start:0}
+.stat b{display:block;font-family:"Baloo Bhaijaan 2",sans-serif;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:14px}
+.stat b.small{font-size:17px;padding-block:9px 2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.chip{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{margin-inline-start:auto;color:var(--mute);font-size:14px}
+.mapwrap{background:var(--floor);border-radius:18px;overflow-x:auto}
+#map{display:block;width:100%;min-width:760px;height:auto;direction:ltr}
+#map text{font-family:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif;paint-order:stroke;stroke:var(--floor);stroke-width:4px;stroke-linejoin:round}
+.who{cursor:pointer}
+.who:hover .bd,.who:focus .bd{filter:brightness(1.12)}
+.who:focus{outline:none}
+.who:focus .ring,.who.sel .ring{opacity:1}
+.ring{opacity:0}
+.dim{opacity:.22}
+.drawer{position:fixed;inset-block:0;inset-inline-end:0;width:min(440px,100%);background:var(--bg);border-inline-start:1px solid var(--line);box-shadow:0 0 40px rgb(0 0 0/.18);padding:20px;overflow-y:auto;z-index:20;display:none}
+.drawer.on{display:block}
+.dh{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.dh svg{width:64px;height:64px;flex:none;background:var(--floor);border-radius:16px}
+.dh p{margin:2px 0 0;color:var(--mute)}
+.x{margin-inline-start:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px;line-height:1}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{min-height:44px;border:0;background:none;padding:6px 12px;border-bottom:3px solid transparent;color:var(--mute);font-weight:600}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--rasp)}
+.kv{display:grid;gap:12px;margin:0}
+.kv dt{color:var(--mute);font-size:14px}
+.kv dd{margin:2px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+code{font-size:14px;overflow-wrap:anywhere;background:var(--panel);padding:1px 6px;border-radius:6px}
+.task-mini{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:6px}
+.task-mini b{font-weight:600}
+.board{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--panel);border-radius:14px;padding:10px;min-height:240px;display:flex;flex-direction:column;gap:8px}
+.col.over{outline:2px dashed var(--rasp)}
+.colh{display:flex;align-items:center;gap:8px;padding:2px 4px}
+.colh h2{font-size:17px}
+.colh span{color:var(--mute);font-size:14px}
+.colh button{margin-inline-start:auto;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:18px;line-height:1}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:grab;text-align:start;width:100%;display:block}
+.card:hover{border-color:var(--rasp)}
+.card .top{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.card .pr{margin-inline-start:auto;font-weight:600;font-size:12px;padding:0 6px;border-radius:6px;background:var(--floor);color:var(--ink)}
+.card .pr.p0{background:var(--rasp);color:var(--on-rasp)}
+.card h3{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:15px;font-weight:600;margin:4px 0}
+.card p{margin:0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .who-l{margin-top:8px;font-size:13px;display:flex;align-items:center;gap:6px}
+.gh{font-size:12px;font-weight:600;color:var(--rasp);text-decoration:none;white-space:nowrap}
+.gh.off{color:var(--mute);font-weight:400}
+.aft{margin-top:6px;font-size:13px;color:var(--car);font-weight:600}
+.run{margin-inline-start:auto;font-size:12px;font-weight:600;padding:0 6px;border-radius:6px;border:1px solid var(--line)}
+.run.codex{color:var(--mint)}.run.claude{color:var(--car)}
+.av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;color:#fff;font-weight:600;flex:none}
+.empty{color:var(--mute);font-size:14px;padding:8px 4px}
+.note{background:var(--panel);border-inline-start:4px solid var(--rasp);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.note b{font-family:"Baloo Bhaijaan 2",sans-serif;font-size:19px;display:block}
+.note p{margin:4px 0 0;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-weight:600;color:var(--mute);font-size:14px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.t{white-space:nowrap;color:var(--mute);font-size:14px}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;background:var(--floor)}
+.st.running{background:color-mix(in srgb,var(--car) 22%,transparent);color:var(--car)}
+.st.done,.st.accepted,.st.on{background:color-mix(in srgb,var(--mint) 18%,transparent);color:var(--mint)}
+.st.blocked,.st.failed,.st.off,.st.rejected{background:color-mix(in srgb,var(--rasp) 15%,transparent);color:var(--rasp)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:14px}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.box p{margin:0;color:var(--mute);font-size:15px}
+.box .meta{font-size:13px}
+.box .acts{margin-top:auto;padding-top:6px}
+.modal{position:fixed;inset:0;background:rgb(20 8 12/.45);display:none;place-items:center;padding:16px;z-index:30}
+.modal.on{display:grid}
+.mbox{background:var(--bg);border-radius:16px;padding:20px;width:min(560px,100%);max-height:calc(100% - 32px);overflow-y:auto}
+.mbox h2{margin-bottom:12px}
+.f{display:grid;gap:4px;margin-bottom:12px}
+.f label{font-size:14px;color:var(--mute)}
+.f input,.f select,.f textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.f textarea{min-height:96px;resize:vertical}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:0 12px}
+.mfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
+.mfoot .del{margin-inline-end:auto;color:var(--rasp)}
+.toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:40;display:none;font-size:15px}
+[dir=rtl] .toast{transform:translateX(50%)}
+.toast.on{display:block}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:8px;z-index:10}
+.brand small{display:none}
+.nav{flex-direction:row;overflow-x:auto;order:3;width:100%;scrollbar-width:none}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nav button{flex:none;padding:6px 10px}
+.nav button span{font-size:15px}
+.side .foot{margin:0 0 0 auto;margin-inline-start:auto;display:flex;align-items:center}
+.side .foot .sv{display:none}
+.lang{padding:0 12px}
+.stat{padding:10px 12px}
+.stat:nth-child(odd){border-inline-start:0;padding-inline-start:0}
+}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.drawer.on{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.4}}[dir=rtl] .drawer.on{animation-name:slider}@keyframes slider{from{transform:translateX(-24px);opacity:.4}}}
 </style>
+
 </head>
 <body>
+<div class="app">
+<aside class="side">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M7 18h24l-3 15H10z" fill="#f6ebe8"/><path d="M10 33h18l1-5H9z" fill="#d9bfc3"/><path d="M6 19c0-7 6-12 13-12s13 5 13 12c-2 2-4 2-6 0-2 2-4 2-7 0-3 2-5 2-7 0-2 2-4 2-6 0z" fill="#ff7aa2"/><circle cx="19" cy="5" r="3" fill="#c2185b"/></svg>
+    <div><b>Sweets＠Home</b><small data-t="hq"></small></div>
+  </div>
+  <nav class="nav" id="nav">
+    <button data-v="office"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2 18 6 10 10 2 6z"/><path d="M2 6v8l8 4 8-4V6M10 10v8"/></svg><span data-t="nav_office"></span></button>
+    <button data-v="tasks"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="4.5" height="14" rx="1"/><rect x="7.8" y="3" width="4.5" height="9" rx="1"/><rect x="13.5" y="3" width="4.5" height="11" rx="1"/></svg><span data-t="nav_tasks"></span></button>
+    <button data-v="sessions"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg><span data-t="nav_sessions"></span></button>
+    <button data-v="learning"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9zM8 17h4"/></svg><span data-t="nav_learning"></span></button>
+    <button data-v="connect"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 12 12 8M6.5 9.5 4.8 11.2a3 3 0 0 0 4 4l1.7-1.7M13.5 10.5l1.7-1.7a3 3 0 0 0-4-4L9.5 6.5"/></svg><span data-t="nav_connect"></span></button>
+  </nav>
+  <div class="foot">
+    <div class="sv" id="svText"><span class="dot busy" id="svDot"></span><span id="svMsg"></span></div>
+    <div class="acct"><span id="who"></span> <button class="btn ghost sm" id="signout" data-t="signout" style="color:#d9bfc3"></button></div>
+    <button class="lang" id="langBtn"></button>
+  </div>
+</aside>
+
 <main>
-  <h1>Sweets@Home HQ</h1>
-  <p id="msg">Checking your sign-in…</p>
-  <div id="acts"></div>
-  <p style="font-size:14px;margin-top:18px">Phase 1 of the self-hosted HQ: sign-in and the GitHub connection. The full office and task board arrive in phase 2.</p>
+<section class="view" id="v-office">
+  <div class="vh"><div><h1 data-t="office_title"></h1><p data-t="office_sub"></p></div><button class="btn pri" id="newEmp" data-t="new_emp"></button></div>
+  <div class="stats" id="stats"></div>
+  <div class="bar" id="chips"></div>
+  <div class="mapwrap"><svg id="map" role="group" aria-label="Office map"></svg></div>
+</section>
+
+<section class="view" id="v-tasks">
+  <div class="vh"><div><h1 data-t="tasks_title"></h1><p data-t="tasks_sub"></p></div></div>
+  <div class="board" id="board"></div>
+</section>
+
+<section class="view" id="v-sessions">
+  <div class="vh"><div><h1 data-t="sess_title"></h1><p data-t="sess_sub"></p></div><button class="btn" id="addReport" data-t="log_report"></button></div>
+  <div class="note"><b data-t="roles_ne"></b><p data-t="roles_ne_p"></p></div>
+  <div class="scroll"><table class="stack" id="reports"></table></div>
+</section>
+
+<section class="view" id="v-learning">
+  <div class="vh"><div><h1 data-t="learn_title"></h1><p data-t="learn_sub"></p></div><button class="btn pri" id="addFinding" data-t="add_finding"></button></div>
+  <div class="grid2" id="findings"></div>
+</section>
+
+<section class="view" id="v-connect">
+  <div class="vh"><div><h1 data-t="conn_title"></h1><p data-t="conn_sub"></p></div></div>
+  <div class="grid2" id="conn"></div>
+</section>
 </main>
-<script>
-{
-const $ = s => document.querySelector(s);
-const say = t => { $('#msg').textContent = t; };
-async function load() {
-  let me;
-  try { const r = await fetch('/auth/me', { credentials: 'same-origin' }); me = r.ok ? await r.json() : null; }
-  catch { say('Cannot reach the HQ server.'); return; }
-  if (!me) {
-    say('Sign in with the GitHub account that has write access to the repository.');
-    $('#acts').innerHTML = '<a class="btn" href="/auth/login">Sign in with GitHub</a>';
-    return;
-  }
-  say('Signed in as ' + me.login + ' for ' + me.repo + '. Reading tasks…');
-  const r = await fetch('/api/repos/' + me.repo + '/issues?labels=hq%3Atask&state=open&per_page=100', { credentials: 'same-origin' });
-  const list = r.ok ? await r.json() : [];
-  say('Signed in as ' + me.login + '. ' + (r.ok ? list.filter(i => !i.pull_request).length + ' open HQ tasks on GitHub.' : 'Could not read tasks (' + r.status + ').'));
-  $('#acts').innerHTML = '<button class="ghost" id="out">Sign out</button>';
-  $('#out').addEventListener('click', async () => {
-    await fetch('/auth/logout', { method: 'POST', headers: { 'x-hq': '1' }, credentials: 'same-origin' });
-    location.reload();
-  });
-}
-load();
-}
-</script>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Profile"></aside>
+<div class="modal" id="modal"><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="signin"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="siT"><h2 id="siT" data-t="signin_title"></h2><p data-t="signin_p"></p><div class="mfoot"><a class="btn pri" href="/auth/login" data-t="signin_btn"></a></div></div></div>
+
+<script src="app.js"></script>
 </body>
 </html>

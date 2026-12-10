@@ -102,9 +102,33 @@ export async function handle(req, env, { fetchFn = fetch } = {}) {
   return null; // not ours: static assets
 }
 
+// Browser protections for every response (review finding M-1): no inline or foreign scripts,
+// no framing, no MIME sniffing, no referrer. Styles may be inline; fonts come from Google Fonts.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+export function withSecurityHeaders(res) {
+  const out = new Response(res.body, res);
+  out.headers.set('content-security-policy', CSP);
+  out.headers.set('x-content-type-options', 'nosniff');
+  out.headers.set('x-frame-options', 'DENY');
+  out.headers.set('referrer-policy', 'no-referrer');
+  return out;
+}
+
 export default {
   async fetch(req, env, ctx) {
     const res = await handle(req, env);
-    return res || env.ASSETS.fetch(req);
+    return withSecurityHeaders(res || await env.ASSETS.fetch(req));
   },
 };
