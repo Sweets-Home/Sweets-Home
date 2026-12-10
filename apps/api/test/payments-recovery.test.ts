@@ -354,17 +354,17 @@ describe('bank verification', () => {
     expect(present).toBe(false);
   });
 
-  it('sets one ordinary five-minute retry window from a verified bank failure and accepts a verified replacement card', async () => {
+  it('keeps the original bank window and accepts a verified replacement card before its cutoff', async () => {
     sb.fake.scriptCharges('requires_action', 'succeed');
     const id = await acceptedOrder();
     sb.clock.advance(120_000);
     sb.fake.settleCharge((await attempt(id)).provider_object_id, 'failed');
     expect((await completeAction(id)).status).toBe(202);
     await drain(sb);
-    expect(await order(id)).toMatchObject({ deadlines: { retryDeadlineAt: '2026-12-07T15:12:00.000Z' },
+    expect(await order(id)).toMatchObject({ deadlines: { retryDeadlineAt: cutoff },
       nextActions: ['cancel', 'retry_payment'] });
     await sb.deps.pool.query('INSERT INTO payment_methods (person_id, payment_method_ref) VALUES ($1, $2)', [P.buyer1, 'pm_fake_switch']);
-    sb.clock.set(cutoff);
+    sb.clock.set(new Date(Date.parse(cutoff) - 1).toISOString());
     await drain(sb);
     expect((await retry(id, { paymentMethodRef: 'pm_fake_switch' })).status).toBe(202);
     await drain(sb);
