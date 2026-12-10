@@ -1,0 +1,20 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:49708
+- Network:       http://127.0.0.1:49708
+✓ Ready in 1125ms
+✓ Running next.config.ts took 68ms
+
+ GET /en/sign-in 200 in 461ms
+ GET /en/sign-in 200 in 1335ms (next.js: 3ms, generate-params: 1257ms, application-code: 74ms)
+ GET /en/sign-in 200 in 78ms (next.js: 3ms, generate-params: 11ms, application-code: 65ms)
+ GET /en/sign-in 200 in 98ms (next.js: 4ms, generate-params: 0.1ms, application-code: 94ms)
+ GET /en 200 in 1513ms (next.js: 171ms, generate-params: 1137ms, application-code: 206ms)
+ GET /en 200 in 54ms (next.js: 4ms, generate-params: 9ms, application-code: 41ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 1306ms (next.js: 1210ms, application-code: 96ms)
+ GET /en 200 in 305ms (next.js: 7ms, generate-params: 9ms, application-code: 289ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 82ms (next.js: 14ms, application-code: 68ms)
+ GET /en 200 in 648ms (next.js: 13ms, generate-params: 16ms, application-code: 619ms)
+ GET /en/basket 200 in 1805ms (next.js: 103ms, generate-params: 1595ms, application-code: 107ms)
+ GET /en/basket 200 in 43ms (next.js: 5ms, generate-params: 9ms, application-code: 29ms)
+ GET /en/checkout-result?intent=d0c315b4-de3f-8248-a850-e4346ce76716 200 in 1822ms (next.js: 183ms, generate-params: 1462ms, application-code: 176ms)
+ GET /en/checkout-result?intent=d0c315b4-de3f-8248-a850-e4346ce76716 200 in 53ms (next.js: 3ms, generate-params: 11ms, application-code: 39ms)

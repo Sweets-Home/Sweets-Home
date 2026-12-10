@@ -1,0 +1,13 @@
+
+> test
+> vitest run src/components/stale-notice.test.tsx src/components/tracked-receipt.test.tsx src/components/claimed-repeat.test.tsx src/components/receipt-refresh.test.tsx src/components/checkout-navigation.test.tsx
+
+
+ RUN  v4.1.12 C:/Users/abdul/.codex/worktrees/m1-completion/Sweets-Home/apps/web
+
+
+ Test Files  5 passed (5)
+      Tests  50 passed (50)
+   Start at  06:05:34
+   Duration  6.43s (transform 2.92s, setup 2.48s, import 6.76s, tests 4.56s, environment 14.20s)
+

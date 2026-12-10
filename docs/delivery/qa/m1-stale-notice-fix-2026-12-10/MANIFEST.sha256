@@ -1,0 +1,17 @@
+08c98cd5120234f65944e0c394cdb7347f9b68818693c95a644396ffe4ce16c5  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/README.md
+95cbbce9daf43cdcc20c3140197872c07de5cdcb6e6a36fe447be8ead911537e  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-run.txt
+00f1a687563b159be97e010a936e4c71f4d54a47f4bd48e5a1f48b7f9e20e094  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original.mts
+ce6788f36d82e5daff604f2b9abc9803f4543d31356762e35315995327dcb131  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/chromium-with-locks/b-earlier-result-no-post.png
+2a28ecf4d50c347bf51956844e8f3b6c3071f895d39d5789cd3dd0753e455d96  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/chromium-with-locks/b-original-after-a-completed.png
+2a28ecf4d50c347bf51956844e8f3b6c3071f895d39d5789cd3dd0753e455d96  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/chromium-with-locks/b-original-review.png
+4ea253db17bc0ded3c8583c48c0629f589121da694379fc95dd3dcd35d9b3762  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/chromium-with-locks/next.log
+71040a67e5dfae20e86926f1da90c8c0c27d6fa16357d1534e17fe35a4a6185d  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/firefox-without-locks/b-earlier-result-no-post.png
+287a69395d5d261958be89940d97f3443b83d8f48f9277733d1200b7d823b701  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/firefox-without-locks/b-original-after-a-completed.png
+8e20efb8438512efc64378ab465f36d30010266efde4d5c2f1003e686b3ed157  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/firefox-without-locks/b-original-review.png
+7357280a29c51b9e30d698873b4ac237891557a88186d3b310e84d1887369ad5  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/firefox-without-locks/next.log
+f01229635c0ec930f4001d6373395b4b09a647320b5c334ac9e4b306d4c081d8  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/results.json
+71498095b8d6463f2abe7b9f1fa8a727b67bee840ab0228215b840a2f7b54d74  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/build.txt
+fe7de70211c0a5af2f6ae2035d1890fb2669d00e17640f225dc9860187204c69  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/full-web.txt
+a78c720d5530bed9a14fb292179858a89ad6cdf0ed037fa2a4919173ec235234  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/green.txt
+e2eb0ed813a1bcde6f76972701a1a09f5bfef8995d4b5ac78305b59040eff6d1  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/red.txt
+555c70edb794c45b374a551ae74baf3b899e2145265d9082846f81c1a1f1ec7b  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/typecheck.txt
