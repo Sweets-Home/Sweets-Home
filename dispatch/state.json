@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T06:36:18.640Z",
+  "updatedAt": "2026-12-10T06:40:07.041Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -266,30 +266,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "milestone1-audit-repair1-01a25dc5-20261210",
-      "ownerToken": "milestone1-audit-repair1-01a25dc5-20261210-owner",
-      "ticketId": "QA-M1-ACCEPTANCE",
+      "id": "milestone1-final-review2-01a25dc5-20261210",
+      "ownerToken": "milestone1-final-review2-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-FINAL-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-ACCEPTANCE-20261210",
+      "branch": "codex/QA-M1-FINAL-REVIEW2-20261210",
       "employeeId": "qa",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-ACCEPTANCE-repair1",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "docs/delivery/qa/milestone-1-2026-12-10/",
-        "docs/delivery/handoffs/QA-M1-ACCEPTANCE.md",
-        "docs/delivery/qa/android-e2e-2026-12-09/",
-        "docs/delivery/qa/p1-fixes-2026-12-09/"
+        "docs/delivery/qa/milestone-1-2026-12-10/final-review/"
       ],
-      "requestedModel": null,
+      "requestedModel": "gpt-6.2-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T06:36:05.267Z",
-      "evidence": "Trusted founder current chat 2026-12-10 explicitly authorizes scoped serial eighth-slot exception for this milestone audit, matrix, genuinely missing automated/device checks, evidence PR and new independent final reviewer. Preserve all seven current reservations and uncertain holds byte-for-byte. Root authors evidence then submits/surrenders before distinct final reviewer with no source/evidence authorship is launched. No second coordinator or unrelated dispatch. Current main19eea628. Read-only source; prior local QA evidence paths may be imported unchanged/redacted for reviewable publication; new evidence in milestone directory. Preserve existing sandbox/orders/private configuration/stock/device settings; destructive fixtures only repository isolated harness. StripeTEST only, no credential access/sweep/live/purchase/production effects. Actual inherited model/reasoning unavailable; xhigh requested for evidence identity, permissions/payment and concurrency acceptance. Positively self-bound after winning reservation and latest-main distinct branch; no additional executor invoked. Fresh serial admission after final reviewer positive surrender e44a3da4. Two material procedure omissions only, no status promotion or product rerun. Same nonrevoked evidence branch after submitted sourcea8845b0; canonical epoch1 for normal closed-owner correction. Preserve prior artifacts/hashes except actual authored procedure/matrix/verdict/handoff changes; actual provider/second-machine human checks remain pending. Current CI for a884green, source main19ee unchanged. Independent reviewer refresh on new exact head/base after this owner surrenders.",
-      "reason": "Founder milestone1 Plans01/02 acceptance audit. Done criteria: full per-requirement matrix with exact source/environment provenance and gaps, genuinely missing safe tests, precise pending human procedures, independent final exact-head/base review and published evidence PR/verdict; complete only when all mandatory evidence accepted.",
-      "task": "First bounded documentation correction after independent final review6274991794: distinct Stripe adapter contract and second-machine setup procedures"
+      "observedAt": "2026-12-10T06:40:07.041Z",
+      "task": "Refreshed independent final acceptance audit after two procedure corrections, PR138 head524b299/base19ee",
+      "evidence": "Founder-scoped serial eighth-slot milestone exception retained; original seven untouched. Initial independent reviewer /root/milestone_final_review positively surrendered e44a3da4 with two findings. Root first correction now submitted and surrendered. Fresh reviewer token and DISTINCT branch, no old token/branch reuse. Once-only followup to same positively identified independent reviewer (authored none of fixes/target evidence); inherited actual agent configuration astra/xhigh from initial explicit spawn, no new override claimed, runtime confirmation unavailable. Inspect changed procedures and fullhash integrity, refresh currentPR/head/base/CI, COMMENT verdict; no producttest reruns without reason, source/evidence edits, purchases, keys/data/device/config/live changes or merge. Root does no engineering while reviewer active.",
+      "reason": "Close two material final-review documentation findings and obtain exact-new-revision independent verdict. Milestone remains BLOCKED unless all mandatory evidence truly exists; this review accepts only honest audit accuracy."
     }
   ],
   "releases": [
@@ -10607,6 +10604,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Fresh independent milestone evidence reviewer completed exact-head review, requested two documentation corrections and cleanly surrendered.",
       "releaseEvidence": "PR138 COMMENT 6274991794 on a8845b032a099cca771e9f6446f4e0099ac935c4 over current main 19eea628ec2a384b3d2021899e956678d8db675c. Verdict CHANGES REQUIRED on evidence instructions for P01.07 founder-account adapter contract and P01.01 independent second-machine clean setup. Milestone BLOCKED: all A01-A12 PARTIAL, 61 mandatory rows open. Artifact validator and diff check passed, 313 hashes plus manifest; main, push and PR CI green. Draft, named human signoff retained. No evidence or implementation edits, product/device/provider operations or merge. Engineering ends at this clean surrender. Seven preexisting reservations and all previous releases preserved."
+    },
+    {
+      "id": "milestone1-audit-repair1-01a25dc5-20261210",
+      "ownerToken": "milestone1-audit-repair1-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-ACCEPTANCE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-ACCEPTANCE-20261210",
+      "employeeId": "qa",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-ACCEPTANCE-repair1",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/milestone-1-2026-12-10/",
+        "docs/delivery/handoffs/QA-M1-ACCEPTANCE.md",
+        "docs/delivery/qa/android-e2e-2026-12-09/",
+        "docs/delivery/qa/p1-fixes-2026-12-09/"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T06:36:05.267Z",
+      "evidence": "Trusted founder current chat 2026-12-10 explicitly authorizes scoped serial eighth-slot exception for this milestone audit, matrix, genuinely missing automated/device checks, evidence PR and new independent final reviewer. Preserve all seven current reservations and uncertain holds byte-for-byte. Root authors evidence then submits/surrenders before distinct final reviewer with no source/evidence authorship is launched. No second coordinator or unrelated dispatch. Current main19eea628. Read-only source; prior local QA evidence paths may be imported unchanged/redacted for reviewable publication; new evidence in milestone directory. Preserve existing sandbox/orders/private configuration/stock/device settings; destructive fixtures only repository isolated harness. StripeTEST only, no credential access/sweep/live/purchase/production effects. Actual inherited model/reasoning unavailable; xhigh requested for evidence identity, permissions/payment and concurrency acceptance. Positively self-bound after winning reservation and latest-main distinct branch; no additional executor invoked. Fresh serial admission after final reviewer positive surrender e44a3da4. Two material procedure omissions only, no status promotion or product rerun. Same nonrevoked evidence branch after submitted sourcea8845b0; canonical epoch1 for normal closed-owner correction. Preserve prior artifacts/hashes except actual authored procedure/matrix/verdict/handoff changes; actual provider/second-machine human checks remain pending. Current CI for a884green, source main19ee unchanged. Independent reviewer refresh on new exact head/base after this owner surrenders.",
+      "reason": "Founder milestone1 Plans01/02 acceptance audit. Done criteria: full per-requirement matrix with exact source/environment provenance and gaps, genuinely missing safe tests, precise pending human procedures, independent final exact-head/base review and published evidence PR/verdict; complete only when all mandatory evidence accepted.",
+      "task": "First bounded documentation correction after independent final review6274991794: distinct Stripe adapter contract and second-machine setup procedures",
+      "releasedAt": "2026-12-10T06:40:07.041Z",
+      "releaseKind": "submitted",
+      "releaseReason": "First bounded milestone evidence correction submitted; author clean surrender before refreshed independent review.",
+      "releaseEvidence": "PR138 new exact head524b299fdac69e6ca9ed42ab768bc0902d69a1fb/currentbase19ee. Independent6274991794 two findings addressed in H07b/H08/matrix/verdict/handoff; both requirements remain unaccepted, all71counts unchanged, full313hashmanifest/coverage/paths/sourcebytechecks pass. No product/source/config/data changes or reruns. Author ends engineering under this token; root idle during fresh reviewer admission. Every original seven row retained exact.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-ACCEPTANCE-repair1",
+        "branch": "codex/QA-M1-ACCEPTANCE-20261210",
+        "sourceCommit": "524b299fdac69e6ca9ed42ab768bc0902d69a1fb",
+        "observedAt": "2026-12-10T06:40:07.041Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -11272,7 +11305,7 @@
       "ownerToken": "milestone1-audit-repair1-01a25dc5-20261210-owner",
       "branch": "codex/QA-M1-ACCEPTANCE-20261210",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
