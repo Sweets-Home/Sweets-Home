@@ -1,0 +1,160 @@
+{
+  "source": "19eea628ec2a384b3d2021899e956678d8db675c",
+  "passed": true,
+  "seen": [
+    {
+      "page": "sign-in",
+      "tag": "A",
+      "text": "Skip to content",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "sign-in",
+      "tag": "A",
+      "text": "✿\nSweets at Home",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "sign-in",
+      "tag": "A",
+      "text": "Discover",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "sign-in",
+      "tag": "A",
+      "text": "Basket",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "sign-in",
+      "tag": "A",
+      "text": "My orders",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "sign-in",
+      "tag": "A",
+      "text": "العربية",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "sign-in",
+      "tag": "A",
+      "text": "Sign in",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "sign-in",
+      "tag": "BUTTON",
+      "text": "Buyer One (sandbox)",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "home",
+      "tag": "INPUT",
+      "text": "",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "home",
+      "tag": "BUTTON",
+      "text": "Search desserts",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "home",
+      "tag": "A",
+      "text": "Brownie tray",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "home",
+      "tag": "A",
+      "text": "Date maamoul box",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "home",
+      "tag": "A",
+      "text": "Ghorayeba box",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "home",
+      "tag": "BODY",
+      "text": "",
+      "visible": true,
+      "outline": "none",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "home",
+      "tag": "A",
+      "text": "Skip to content",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "home",
+      "tag": "A",
+      "text": "✿\nSweets at Home",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "none"
+    },
+    {
+      "page": "home",
+      "tag": "A",
+      "text": "Discover",
+      "visible": true,
+      "outline": "solid",
+      "width": 3,
+      "shadow": "rgba(48, 19, 26, 0.098) 0px 1px 3px 0px"
+    }
+  ],
+  "scope": "Keyboard-only persona selection and Discover navigation, with visible focus. Does not pass every action in checklist row 9."
+}

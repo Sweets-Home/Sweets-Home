@@ -1,0 +1,233 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "طلباتك",
+    "bounds": [
+      75,
+      531,
+      1365,
+      710
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "البطاقة: تم تسجيل بطاقة الاختبار التجريبية",
+    "bounds": [
+      75,
+      777,
+      1365,
+      879
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "صانع غير معروف",
+    "bounds": [
+      905,
+      988,
+      1308,
+      1097
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "تم خصم ⁨‏19.08 US$⁩",
+    "bounds": [
+      131,
+      991,
+      603,
+      1093
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم التأكيد",
+    "bounds": [
+      131,
+      1119,
+      1309,
+      1221
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1131,
+      1244,
+      1308,
+      1346
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏19.08 US$⁩",
+    "bounds": [
+      131,
+      1254,
+      407,
+      1335
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الطلب صانع غير معروف",
+    "bounds": [
+      131,
+      1369,
+      1309,
+      1576
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الطلب صانع غير معروف",
+    "bounds": [
+      198,
+      1421,
+      1242,
+      1523
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "صانع غير معروف",
+    "bounds": [
+      905,
+      1726,
+      1308,
+      1835
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "لم يُخصم أي مبلغ",
+    "bounds": [
+      131,
+      1729,
+      501,
+      1831
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رفض الصانع الطلب",
+    "bounds": [
+      131,
+      1857,
+      1309,
+      1959
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1131,
+      1982,
+      1308,
+      2084
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.90 US$⁩",
+    "bounds": [
+      131,
+      1992,
+      407,
+      2073
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الطلب صانع غير معروف",
+    "bounds": [
+      131,
+      2107,
+      1309,
+      2314
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الطلب صانع غير معروف",
+    "bounds": [
+      198,
+      2159,
+      1242,
+      2261
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إجمالي المبلغ المحصّل قبل ردّ أي مبالغ: ⁨‏19.08 US$⁩",
+    "bounds": [
+      75,
+      2407,
+      1365,
+      2509
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم",
+    "bounds": [
+      75,
+      2562,
+      1365,
+      2754
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "تم",
+    "bounds": [
+      135,
+      2607,
+      1305,
+      2709
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

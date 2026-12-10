@@ -1,0 +1,294 @@
+{
+  "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+  "build": "completion-55082e7d",
+  "provider": "fake",
+  "surface": "Native Android actions with read-only API/SQL verification",
+  "dbName": "sah_test_baeafd14e514",
+  "runId": "baeafd14e514",
+  "observedAt": "2026-12-10T09:36:25.896Z",
+  "health": {
+    "status": "ok",
+    "build": "completion-55082e7d",
+    "environment": "sandbox"
+  },
+  "history": {
+    "intents": [
+      {
+        "clientIntentId": "e4da54ff-58c2-8651-a3fc-34c31dc4d1aa",
+        "sessionId": "6fd7e768-6b3c-40b1-a986-f59718efa773",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-07T15:16:14.118Z",
+        "basketDigest": "e76ee0e16b8ec3efb0d544934663a43459d37e3369f0d7b58e329fc4ded608dd",
+        "basketContentsDigest": "33d75da1595ba99973cb13ba33235cd3cbfa62cf531e88988c6fc6fb08721054",
+        "paymentMethodRef": "pm_fake_visa",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/e4da54ff-58c2-8651-a3fc-34c31dc4d1aa",
+        "orders": [
+          {
+            "sellerOrderId": "bd2583d6-13ba-401e-a57e-72202f23daec",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 2120,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-07T15:21:14.173Z"
+          },
+          {
+            "sellerOrderId": "d46e7ff4-a9b8-4e2c-922b-ddcd98a40033",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-07T15:21:14.193Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    ],
+    "nextCursor": null,
+    "serverNow": "2026-12-07T15:16:18.155Z"
+  },
+  "receipts": [
+    {
+      "receipt": {
+        "clientIntentId": "e4da54ff-58c2-8651-a3fc-34c31dc4d1aa",
+        "sessionId": "6fd7e768-6b3c-40b1-a986-f59718efa773",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-07T15:16:14.118Z",
+        "basketDigest": "e76ee0e16b8ec3efb0d544934663a43459d37e3369f0d7b58e329fc4ded608dd",
+        "basketContentsDigest": "33d75da1595ba99973cb13ba33235cd3cbfa62cf531e88988c6fc6fb08721054",
+        "paymentMethodRef": "pm_fake_visa",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/e4da54ff-58c2-8651-a3fc-34c31dc4d1aa",
+        "orders": [
+          {
+            "sellerOrderId": "bd2583d6-13ba-401e-a57e-72202f23daec",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 2120,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-07T15:21:14.173Z"
+          },
+          {
+            "sellerOrderId": "d46e7ff4-a9b8-4e2c-922b-ddcd98a40033",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-07T15:21:14.193Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      },
+      "orders": [
+        {
+          "id": "bd2583d6-13ba-401e-a57e-72202f23daec",
+          "sessionId": "6fd7e768-6b3c-40b1-a986-f59718efa773",
+          "status": "held",
+          "paymentStatus": "none",
+          "cancellationRequested": false,
+          "cancelReason": null,
+          "maker": {
+            "id": "00000000-0000-4000-8000-000000000501",
+            "publicName": "Maker A Sweets (sandbox)",
+            "locality": "Perry Hall, MD"
+          },
+          "method": "pickup",
+          "dispatchedAt": null,
+          "currency": "USD",
+          "items": [
+            {
+              "lineId": "b7507d89-d4ce-48ba-95e6-5473712683f9",
+              "listingId": "00000000-0000-4000-8000-000000000601",
+              "listingVersionId": "00000000-0000-4000-8000-000000000701",
+              "title": "Brownie tray",
+              "quantity": 1,
+              "unitPriceMinor": 2000,
+              "netMinor": 2000,
+              "ingredients": [
+                "flour",
+                "cocoa",
+                "butter",
+                "eggs",
+                "sugar"
+              ],
+              "allergensDeclared": [
+                "wheat",
+                "milk",
+                "egg"
+              ],
+              "crossContact": [
+                "sesame"
+              ]
+            }
+          ],
+          "totals": {
+            "netProductMinor": 2000,
+            "serviceFeeMinor": 120,
+            "deliveryMinor": 0,
+            "taxMinor": 0,
+            "totalMinor": 2120
+          },
+          "deadlines": {
+            "bufferEndsAt": "2026-12-07T15:21:14.173Z",
+            "responseDeadlineAt": null,
+            "retryDeadlineAt": null
+          },
+          "payment": {
+            "attempts": [],
+            "refunds": []
+          },
+          "pickup": null,
+          "version": 1,
+          "createdAt": "2026-12-07T15:16:14.173Z",
+          "confirmedAt": null,
+          "completedAt": null,
+          "nextActions": [
+            "cancel"
+          ],
+          "serverNow": "2026-12-07T15:16:18.202Z"
+        },
+        {
+          "id": "d46e7ff4-a9b8-4e2c-922b-ddcd98a40033",
+          "sessionId": "6fd7e768-6b3c-40b1-a986-f59718efa773",
+          "status": "held",
+          "paymentStatus": "none",
+          "cancellationRequested": false,
+          "cancelReason": null,
+          "maker": {
+            "id": "00000000-0000-4000-8000-000000000502",
+            "publicName": "Maker B Bakery (sandbox)",
+            "locality": "Nottingham, MD"
+          },
+          "method": "pickup",
+          "dispatchedAt": null,
+          "currency": "USD",
+          "items": [
+            {
+              "lineId": "0dc19afb-b33d-480c-81d7-e6e5d2678309",
+              "listingId": "00000000-0000-4000-8000-000000000603",
+              "listingVersionId": "00000000-0000-4000-8000-000000000703",
+              "title": "Ghorayeba box",
+              "quantity": 1,
+              "unitPriceMinor": 1500,
+              "netMinor": 1500,
+              "ingredients": [
+                "flour",
+                "ghee",
+                "sugar",
+                "pistachio"
+              ],
+              "allergensDeclared": [
+                "wheat",
+                "milk",
+                "tree nuts"
+              ],
+              "crossContact": [
+                "sesame"
+              ]
+            }
+          ],
+          "totals": {
+            "netProductMinor": 1500,
+            "serviceFeeMinor": 90,
+            "deliveryMinor": 0,
+            "taxMinor": 0,
+            "totalMinor": 1590
+          },
+          "deadlines": {
+            "bufferEndsAt": "2026-12-07T15:21:14.193Z",
+            "responseDeadlineAt": null,
+            "retryDeadlineAt": null
+          },
+          "payment": {
+            "attempts": [],
+            "refunds": []
+          },
+          "pickup": null,
+          "version": 1,
+          "createdAt": "2026-12-07T15:16:14.193Z",
+          "confirmedAt": null,
+          "completedAt": null,
+          "nextActions": [
+            "cancel"
+          ],
+          "serverNow": "2026-12-07T15:16:18.250Z"
+        }
+      ]
+    }
+  ],
+  "stock": [
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000601",
+      "on_hand": 1,
+      "held": 1,
+      "available": 0
+    },
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000602",
+      "on_hand": 5,
+      "held": 0,
+      "available": 5
+    },
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000603",
+      "on_hand": 3,
+      "held": 1,
+      "available": 2
+    }
+  ],
+  "movements": [
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000803",
+      "kind": "batch_add",
+      "quantity": 3,
+      "reason": "synthetic sandbox seed"
+    },
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000802",
+      "kind": "batch_add",
+      "quantity": 5,
+      "reason": "synthetic sandbox seed"
+    },
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000801",
+      "kind": "batch_add",
+      "quantity": 1,
+      "reason": "synthetic sandbox seed"
+    }
+  ],
+  "accountIsolation": {
+    "buyerTwoReceiptAndOrderReads": "404 for every observed Buyer One order and receipt"
+  },
+  "statements": {
+    "makerA": {
+      "currency": "USD",
+      "lines": [],
+      "adjustments": [],
+      "totals": {
+        "pendingMinor": 0,
+        "earnedMinor": 0,
+        "adjustmentsMinor": 0,
+        "ledgerOwedToMakerMinor": 0
+      }
+    },
+    "makerB": {
+      "currency": "USD",
+      "lines": [],
+      "adjustments": [],
+      "totals": {
+        "pendingMinor": 0,
+        "earnedMinor": 0,
+        "adjustmentsMinor": 0,
+        "ledgerOwedToMakerMinor": 0
+      }
+    }
+  }
+}

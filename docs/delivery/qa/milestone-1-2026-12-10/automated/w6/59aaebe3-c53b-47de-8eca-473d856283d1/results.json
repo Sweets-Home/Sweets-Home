@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "error": "The owned Next development server did not become ready",
+  "cleanup": "not certified; see error",
+  "recordedAt": "2026-12-10T05:51:21.744Z",
+  "sourceRevision": "19eea628ec2a384b3d2021899e956678d8db675c",
+  "backend": "real local PostgreSQL 16 sandbox; fake provider",
+  "acceptance": "A01–A12 remain pending independent integrated QA",
+  "results": []
+}

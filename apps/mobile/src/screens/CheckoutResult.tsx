@@ -31,7 +31,7 @@ export function CheckoutResult({ intent }: { intent: string }) {
 }
 
 function CheckoutReceipt({ intent }: { intent: string }) {
-  const { client, market, mode } = useApi();
+  const { client, market, mode, isScopeCurrent } = useApi();
   const { personId, marketId, flow, cart, history, outcomes, remember, rememberReceipt, refresh, startNewRequest } = useBasket();
   const { t } = useLocale();
   const copy = useCopy();
@@ -40,6 +40,9 @@ function CheckoutReceipt({ intent }: { intent: string }) {
   const [error, setError] = useState<unknown>(null);
   const [step, setStep] = useState<CheckoutStep | null>(null);
   const [busy, setBusy] = useState(false);
+  const [recoveredNames, setRecoveredNames] = useState<{ key: string; names: Record<string, string> } | null>(null);
+  const [namesError, setNamesError] = useState<unknown>(null);
+  const [namesReload, setNamesReload] = useState(0);
   const busyRef = useRef(false);
   const mounted = useRef(false);
   const readId = useRef(0);
@@ -53,8 +56,32 @@ function CheckoutReceipt({ intent }: { intent: string }) {
   const known = Object.hasOwn(history, intent) ? history[intent] : undefined;
   const result = known ?? tracked?.result ?? fetched;
   const presentation = known ? presentCheckoutHistory(history, intent) : null;
+  const namesKey = result ? JSON.stringify([result.sessionId,
+    result.orders.map((order) => [order.sellerOrderId, order.makerId])]) : '';
   const names = new Map<string, string>((cart?.lines ?? []).map((line) => [line.makerId, line.makerName]));
-  const makerNames = Object.fromEntries(names);
+  const makerNames = { ...Object.fromEntries(names), ...(recoveredNames?.key === namesKey ? recoveredNames.names : {}) };
+
+  // A cold/cross-device receipt has no original basket. Read only its scoped order
+  // records, and validate their identities before using the returned public names.
+  useEffect(() => {
+    if (!personId || !result || result.clientIntentId !== intent || result.marketId !== marketId) return;
+    let current = true;
+    setNamesError(null);
+    void Promise.allSettled(result.orders.map(async (entry) => {
+      const order = await client.order(entry.sellerOrderId);
+      if (order.id !== entry.sellerOrderId || order.sessionId !== result.sessionId || order.maker.id !== entry.makerId) {
+        throw new ApiError(409, 'checkout_identity_mismatch');
+      }
+      return [entry.makerId, order.maker.publicName] as const;
+    })).then((replies) => {
+      if (!current || !mounted.current || !isScopeCurrent()) return;
+      setRecoveredNames({ key: namesKey, names: Object.fromEntries(replies.flatMap(reply => reply.status === 'fulfilled' ? [reply.value] : [])) });
+      const failed = replies.find(reply => reply.status === 'rejected');
+      setNamesError(failed?.status === 'rejected' ? failed.reason : null);
+    });
+    return () => { current = false; };
+    // namesKey includes every order/maker identity and the checkout session.
+  }, [client, personId, marketId, intent, namesKey, namesReload, isScopeCurrent]);
 
   const load = useCallback(async () => {
     const id = ++readId.current;
@@ -170,7 +197,8 @@ function CheckoutReceipt({ intent }: { intent: string }) {
   return (
     <ScrollView style={screenStyles.canvas} contentContainerStyle={screenStyles.page}>
       <LocalizedText accessibilityRole="header" style={screenStyles.heading}>{t('result.title')}</LocalizedText>
-      <ErrorBanner error={staleCart ? null : error} />
+      <ErrorBanner error={staleCart ? null : error ?? namesError} />
+      {namesError != null && <Action label={copy('refresh')} onPress={() => setNamesReload(value => value + 1)} />}
       {staleCart && <LocalizedText accessibilityRole="alert" style={styles.notice}>{copy('cartChanged')}</LocalizedText>}
       {!result && !error && <LocalizedText style={screenStyles.body}>{copy('loading')}</LocalizedText>}
       {!result && error != null && <Action label={copy('refresh')} onPress={() => void load()} />}

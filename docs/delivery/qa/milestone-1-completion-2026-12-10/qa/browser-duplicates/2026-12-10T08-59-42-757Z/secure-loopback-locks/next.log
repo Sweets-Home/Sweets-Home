@@ -1,0 +1,16 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:60602
+- Network:       http://127.0.0.1:60602
+✓ Ready in 1249ms
+✓ Running next.config.ts took 88ms
+
+ GET /en/sign-in 200 in 1502ms
+ GET /en/sign-in 200 in 978ms (next.js: 4ms, generate-params: 801ms, application-code: 174ms)
+ GET /en/sign-in 200 in 92ms (next.js: 3ms, generate-params: 9ms, application-code: 80ms)
+ GET /en 200 in 1855ms (next.js: 179ms, generate-params: 1337ms, application-code: 339ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 1342ms (next.js: 1245ms, application-code: 96ms)
+ GET /en/basket 200 in 1450ms (next.js: 99ms, generate-params: 1264ms, application-code: 88ms)
+ GET /en/sign-in 200 in 460ms (next.js: 12ms, generate-params: 11ms, application-code: 438ms)
+ GET /en/basket 200 in 99ms (next.js: 2ms, generate-params: 11ms, application-code: 85ms)
+ GET /en 200 in 52ms (next.js: 12ms, generate-params: 8ms, application-code: 32ms)
+ GET /en/basket 200 in 71ms (next.js: 6ms, generate-params: 0.1ms, application-code: 65ms)

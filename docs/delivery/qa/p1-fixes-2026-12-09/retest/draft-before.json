@@ -1,0 +1,9 @@
+{
+  "persona": "Buyer Two (sandbox)",
+  "allowedTemporaryRemovalAndRestore": true,
+  "paymentSelected": false,
+  "lines": [
+    {"listingId":"00000000-0000-4000-8000-000000000602","versionId":"00000000-0000-4000-8000-000000000702","title":"Date maamoul box","quantity":1},
+    {"listingId":"00000000-0000-4000-8000-000000000603","versionId":"00000000-0000-4000-8000-000000000703","title":"Ghorayeba box","quantity":1}
+  ]
+}

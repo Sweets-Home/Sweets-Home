@@ -1,0 +1,200 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build completion-55082e7d · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Basket",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      817,
+      1309,
+      908
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Date maamoul box",
+    "bounds": [
+      131,
+      944,
+      601,
+      1096
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Decrease Date maamoul box",
+    "bounds": [
+      631,
+      938,
+      796,
+      1103
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "−",
+    "bounds": [
+      692,
+      970,
+      735,
+      1071
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Increase Date maamoul box",
+    "bounds": [
+      819,
+      938,
+      984,
+      1103
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "+",
+    "bounds": [
+      880,
+      970,
+      923,
+      1071
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Remove Date maamoul box",
+    "bounds": [
+      1014,
+      938,
+      1309,
+      1103
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Remove",
+    "bounds": [
+      1059,
+      982,
+      1264,
+      1059
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total for Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1133,
+      1085,
+      1214
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$19.08⁩",
+    "bounds": [
+      1123,
+      1133,
+      1308,
+      1214
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Card",
+    "bounds": [
+      75,
+      1323,
+      1365,
+      1414
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Add a sandbox test card",
+    "bounds": [
+      75,
+      1452,
+      1365,
+      1639
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Add a sandbox test card",
+    "bounds": [
+      142,
+      1505,
+      1297,
+      1586
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      75,
+      1677,
+      1365,
+      1864
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      135,
+      1730,
+      1305,
+      1811
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

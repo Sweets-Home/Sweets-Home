@@ -1,0 +1,56 @@
+{
+  "name": "web-cancel",
+  "phase": "verified",
+  "id": "ff9bd2db-7b82-4dba-b47b-65b4f32c4518",
+  "clientIntentId": "1f823774-c963-4a0a-8098-7964b3a02c58",
+  "maker": "11",
+  "staged": {
+    "id": "ff9bd2db-7b82-4dba-b47b-65b4f32c4518",
+    "status": "held",
+    "paymentStatus": "none",
+    "totalMinor": 1908,
+    "deadline": null,
+    "bufferEndsAt": "2026-12-10T04:03:37.479Z",
+    "serverNow": "2026-12-10T03:58:37.517Z",
+    "attempts": []
+  },
+  "before": {
+    "id": "ff9bd2db-7b82-4dba-b47b-65b4f32c4518",
+    "status": "accepted",
+    "paymentStatus": "action_required",
+    "totalMinor": 1908,
+    "deadline": "2026-12-10T04:08:40.875Z",
+    "bufferEndsAt": "2026-12-10T04:03:37.479Z",
+    "serverNow": "2026-12-10T04:03:41.371Z",
+    "attempts": [
+      {
+        "attemptNo": 1,
+        "status": "action_required",
+        "providerRef": "pi_3Ukya2RkQmk3osGZ0mBonyCa"
+      }
+    ]
+  },
+  "after": {
+    "id": "ff9bd2db-7b82-4dba-b47b-65b4f32c4518",
+    "status": "accepted",
+    "paymentStatus": "definite_failure",
+    "totalMinor": 1908,
+    "deadline": "2026-12-10T04:08:40.875Z",
+    "bufferEndsAt": "2026-12-10T04:03:37.479Z",
+    "serverNow": "2026-12-10T04:04:44.953Z",
+    "attempts": [
+      {
+        "attemptNo": 1,
+        "status": "definite_failure",
+        "providerRef": "pi_3Ukya2RkQmk3osGZ0mBonyCa"
+      }
+    ]
+  },
+  "captures": 0,
+  "gate": {
+    "originalDeadline": true,
+    "originalAttempt": true,
+    "zeroCaptures": true
+  },
+  "successfulAttempts": 0
+}

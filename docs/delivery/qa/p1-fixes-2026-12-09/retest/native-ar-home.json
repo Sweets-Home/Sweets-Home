@@ -1,0 +1,145 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Buyer Two (sandbox)",
+    "bounds": [
+      75,
+      531,
+      1365,
+      671
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "اكتشف",
+    "bounds": [
+      75,
+      739,
+      1365,
+      946
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "اكتشف",
+    "bounds": [
+      142,
+      791,
+      1297,
+      893
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "السلة",
+    "bounds": [
+      75,
+      998,
+      1365,
+      1205
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "السلة",
+    "bounds": [
+      142,
+      1050,
+      1297,
+      1152
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "طلباتي",
+    "bounds": [
+      75,
+      1258,
+      1365,
+      1465
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "طلباتي",
+    "bounds": [
+      142,
+      1310,
+      1297,
+      1412
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تبديل الشخصية التجريبية",
+    "bounds": [
+      75,
+      1517,
+      1365,
+      1709
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "تبديل الشخصية التجريبية",
+    "bounds": [
+      135,
+      1562,
+      1305,
+      1664
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "English",
+    "bounds": [
+      1080,
+      1762,
+      1365,
+      1942
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "English",
+    "bounds": [
+      1125,
+      1811,
+      1320,
+      1892
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

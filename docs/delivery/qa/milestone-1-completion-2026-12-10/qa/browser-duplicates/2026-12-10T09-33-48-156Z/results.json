@@ -1,0 +1,216 @@
+[
+  {
+    "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+    "surface": "Windows Chromium browser, not native Android",
+    "name": "chromium-with-locks",
+    "status": "FAIL",
+    "requestedLocks": true,
+    "stage": "simultaneous-submit",
+    "mechanism": "secure loopback",
+    "build": "w6-7ab7e817-32da-4774-b778-0928e4fbef83",
+    "browserVersion": "159.0.8154.6",
+    "webUrl": "http://127.0.0.1:61211",
+    "apiUrl": "http://127.0.0.1:58763",
+    "dbName": "sah_test_605e4775f390",
+    "runId": "605e4775f390",
+    "observedFeatures": {
+      "secureContext": true,
+      "webLocks": true
+    },
+    "beforeSubmit": {
+      "stock": {
+        "on_hand": 2,
+        "held": 0,
+        "available": 2
+      },
+      "previews": [
+        [
+          {
+            "offerId": "42ac2eb8-b31c-4d96-bba3-cb9f9627dbf5",
+            "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda",
+            "expiresAt": "2026-12-07T15:15:34.763Z",
+            "changes": [],
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "currency": "USD",
+            "pickup": {
+              "method": "pickup",
+              "locality": "Perry Hall, MD"
+            },
+            "lines": [
+              {
+                "listingId": "00000000-0000-4000-8000-000000000601",
+                "listingVersionId": "00000000-0000-4000-8000-000000000701",
+                "title": "Brownie tray",
+                "quantity": 1,
+                "unitPriceMinor": 2000,
+                "netMinor": 2000,
+                "serviceFeeMinor": 120,
+                "allergensDeclared": [
+                  "wheat",
+                  "milk",
+                  "egg"
+                ],
+                "crossContact": [
+                  "sesame"
+                ],
+                "available": 2
+              }
+            ],
+            "netProductMinor": 2000,
+            "serviceFeeMinor": 120,
+            "deliveryMinor": 0,
+            "taxMinor": 0,
+            "totalMinor": 2120
+          }
+        ],
+        [
+          {
+            "offerId": "20bc6539-1e84-4a24-8ab3-87d687ef2176",
+            "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda",
+            "expiresAt": "2026-12-07T15:15:36.275Z",
+            "changes": [],
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "currency": "USD",
+            "pickup": {
+              "method": "pickup",
+              "locality": "Perry Hall, MD"
+            },
+            "lines": [
+              {
+                "listingId": "00000000-0000-4000-8000-000000000601",
+                "listingVersionId": "00000000-0000-4000-8000-000000000701",
+                "title": "Brownie tray",
+                "quantity": 1,
+                "unitPriceMinor": 2000,
+                "netMinor": 2000,
+                "serviceFeeMinor": 120,
+                "allergensDeclared": [
+                  "wheat",
+                  "milk",
+                  "egg"
+                ],
+                "crossContact": [
+                  "sesame"
+                ],
+                "available": 2
+              }
+            ],
+            "netProductMinor": 2000,
+            "serviceFeeMinor": 120,
+            "deliveryMinor": 0,
+            "taxMinor": 0,
+            "totalMinor": 2120
+          }
+        ]
+      ]
+    },
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Place request', exact: true })\u001b[22m\n"
+  },
+  {
+    "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+    "surface": "Windows Firefox browser, not native Android",
+    "name": "firefox-without-locks",
+    "status": "FAIL",
+    "requestedLocks": false,
+    "stage": "simultaneous-submit",
+    "mechanism": "real Firefox preference dom.weblocks.enabled=false, fresh isolated profile, secure loopback; no injected API override",
+    "build": "w6-23ff3634-3a8b-4a71-9358-ed867f6f3ff8",
+    "browserVersion": "118.0.1",
+    "webUrl": "http://127.0.0.1:65193",
+    "apiUrl": "http://127.0.0.1:65205",
+    "dbName": "sah_test_2aae1760a696",
+    "runId": "2aae1760a696",
+    "observedFeatures": {
+      "secureContext": true,
+      "webLocks": false
+    },
+    "beforeSubmit": {
+      "stock": {
+        "on_hand": 2,
+        "held": 0,
+        "available": 2
+      },
+      "previews": [
+        [
+          {
+            "offerId": "08016ed1-5aeb-4d8f-b9ba-e014ff25099d",
+            "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda",
+            "expiresAt": "2026-12-07T15:15:37.617Z",
+            "changes": [],
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "currency": "USD",
+            "pickup": {
+              "method": "pickup",
+              "locality": "Perry Hall, MD"
+            },
+            "lines": [
+              {
+                "listingId": "00000000-0000-4000-8000-000000000601",
+                "listingVersionId": "00000000-0000-4000-8000-000000000701",
+                "title": "Brownie tray",
+                "quantity": 1,
+                "unitPriceMinor": 2000,
+                "netMinor": 2000,
+                "serviceFeeMinor": 120,
+                "allergensDeclared": [
+                  "wheat",
+                  "milk",
+                  "egg"
+                ],
+                "crossContact": [
+                  "sesame"
+                ],
+                "available": 2
+              }
+            ],
+            "netProductMinor": 2000,
+            "serviceFeeMinor": 120,
+            "deliveryMinor": 0,
+            "taxMinor": 0,
+            "totalMinor": 2120
+          }
+        ],
+        [
+          {
+            "offerId": "ea8c466b-220c-4cea-bc18-a260897f0d22",
+            "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda",
+            "expiresAt": "2026-12-07T15:15:40.404Z",
+            "changes": [],
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "currency": "USD",
+            "pickup": {
+              "method": "pickup",
+              "locality": "Perry Hall, MD"
+            },
+            "lines": [
+              {
+                "listingId": "00000000-0000-4000-8000-000000000601",
+                "listingVersionId": "00000000-0000-4000-8000-000000000701",
+                "title": "Brownie tray",
+                "quantity": 1,
+                "unitPriceMinor": 2000,
+                "netMinor": 2000,
+                "serviceFeeMinor": 120,
+                "allergensDeclared": [
+                  "wheat",
+                  "milk",
+                  "egg"
+                ],
+                "crossContact": [
+                  "sesame"
+                ],
+                "available": 2
+              }
+            ],
+            "netProductMinor": 2000,
+            "serviceFeeMinor": 120,
+            "deliveryMinor": 0,
+            "taxMinor": 0,
+            "totalMinor": 2120
+          }
+        ]
+      ]
+    },
+    "error": "locator.click: Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for getByRole('button', { name: 'Place request', exact: true })\n============================================================"
+  }
+]

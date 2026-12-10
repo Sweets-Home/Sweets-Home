@@ -1,0 +1,321 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إعادة المنتج إلى المخزون",
+    "bounds": [
+      135,
+      456,
+      1305,
+      475
+    ],
+    "enabled": "true",
+    "class": "android.widget.RadioButton"
+  },
+  {
+    "text": "لا يمكن بيع المنتج",
+    "bounds": [
+      135,
+      505,
+      1305,
+      685
+    ],
+    "enabled": "true",
+    "class": "android.widget.RadioButton"
+  },
+  {
+    "text": "لا يمكن بيع المنتج",
+    "bounds": [
+      191,
+      544,
+      1249,
+      646
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "ألغِ الطلب وابدأ ردّ المبلغ للعميل",
+    "bounds": [
+      135,
+      723,
+      1305,
+      915
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "ألغِ الطلب وابدأ ردّ المبلغ للعميل",
+    "bounds": [
+      195,
+      768,
+      1245,
+      870
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإبقاء على الطلب",
+    "bounds": [
+      135,
+      952,
+      1305,
+      1159
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الإبقاء على الطلب",
+    "bounds": [
+      202,
+      1004,
+      1237,
+      1106
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإيصال",
+    "bounds": [
+      131,
+      1328,
+      1309,
+      1430
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Ghorayeba box × 1",
+    "bounds": [
+      814,
+      1460,
+      1308,
+      1541
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.00 US$⁩",
+    "bounds": [
+      131,
+      1460,
+      407,
+      1541
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "المكوّنات",
+    "bounds": [
+      131,
+      1593,
+      1309,
+      1695
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, ghee, sugar, pistachio",
+    "bounds": [
+      131,
+      1710,
+      1309,
+      1791
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "يحتوي على (حسب إفادة الصانع)",
+    "bounds": [
+      131,
+      1829,
+      1309,
+      1931
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, tree nuts",
+    "bounds": [
+      131,
+      1946,
+      1309,
+      2027
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "قد يحتوي على (تلامس محتمل)",
+    "bounds": [
+      131,
+      2064,
+      1309,
+      2166
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      2181,
+      1309,
+      2262
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رسوم الخدمة (6%)",
+    "bounds": [
+      890,
+      2323,
+      1308,
+      2425
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏0.90 US$⁩",
+    "bounds": [
+      131,
+      2333,
+      373,
+      2414
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1122,
+      2455,
+      1308,
+      2557
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.90 US$⁩",
+    "bounds": [
+      131,
+      2465,
+      405,
+      2546
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "صافي مستحقاتك",
+    "bounds": [
+      924,
+      2587,
+      1308,
+      2689
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏12.60 US$⁩",
+    "bounds": [
+      131,
+      2597,
+      405,
+      2678
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم خصم ⁨‏15.90 US$⁩",
+    "bounds": [
+      131,
+      2718,
+      1309,
+      2820
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رقم الطلب ⁨bf017ad8-c359-404b-bb87-3f978671dd53⁩",
+    "bounds": [
+      131,
+      2850,
+      1309,
+      2933
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2791,
+      1403,
+      2970
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2848,
+      144,
+      2916
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2840,
+      1264,
+      2923
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

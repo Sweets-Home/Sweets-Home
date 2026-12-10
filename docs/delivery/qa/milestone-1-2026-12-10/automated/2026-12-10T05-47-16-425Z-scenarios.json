@@ -1,0 +1,245 @@
+{
+  "run": "founder-scenarios",
+  "startedAt": "2026-12-10T05:47:16.425Z",
+  "elapsedMs": 37932,
+  "gitSha": "19eea628ec2a384b3d2021899e956678d8db675c",
+  "build": "milestone1-19eea628",
+  "provider": "fake",
+  "pass": true,
+  "checks": [
+    {
+      "id": "S1",
+      "title": "Pickup charge, maker payable and signed event replay",
+      "pass": true,
+      "details": {
+        "chargedMinor": 2120,
+        "payableMinor": 1680,
+        "captures": 1,
+        "stockCommits": 1,
+        "signedDeliveries": 10
+      }
+    },
+    {
+      "id": "S2.1",
+      "title": "100 distinct buyers compete for one tray",
+      "pass": true,
+      "details": {
+        "buyers": 100,
+        "submitted": 100,
+        "settled": 100,
+        "heldOrders": 1,
+        "processingReceipts": 50,
+        "stockCommits": 1,
+        "finalOnHand": 0,
+        "finalHeld": 0
+      }
+    },
+    {
+      "id": "S2.2",
+      "title": "100 distinct buyers compete for one tray",
+      "pass": true,
+      "details": {
+        "buyers": 100,
+        "submitted": 100,
+        "settled": 100,
+        "heldOrders": 1,
+        "processingReceipts": 80,
+        "stockCommits": 1,
+        "finalOnHand": 0,
+        "finalHeld": 0
+      }
+    },
+    {
+      "id": "S2.3",
+      "title": "100 distinct buyers compete for one tray",
+      "pass": true,
+      "details": {
+        "buyers": 100,
+        "submitted": 100,
+        "settled": 100,
+        "heldOrders": 1,
+        "processingReceipts": 100,
+        "stockCommits": 1,
+        "finalOnHand": 0,
+        "finalHeld": 0
+      }
+    },
+    {
+      "id": "S3",
+      "title": "Free cancellation at 4:59 and a fresh release at 5:00",
+      "pass": true,
+      "details": {
+        "canceledAtSeconds": 299,
+        "freshReleaseAtSeconds": 300,
+        "chargedOrders": 0
+      }
+    },
+    {
+      "id": "S4",
+      "title": "Separate retry window and one verified late-capture refund",
+      "pass": true,
+      "details": {
+        "retryWindowSeconds": 300,
+        "refunds": 1,
+        "refundedMinor": 2120
+      }
+    },
+    {
+      "id": "S5",
+      "title": "Pickup proof earns one payable",
+      "pass": true,
+      "details": {
+        "wrongCodeStatus": 422,
+        "earnedMinor": 1680,
+        "eligibilityHours": 48
+      }
+    },
+    {
+      "id": "S6",
+      "title": "Maker cancellation, owed cash and separately approved goodwill",
+      "pass": true,
+      "details": {
+        "makerCancelRefundMinor": 2120,
+        "processorCostMinor": 91,
+        "owedRefundMinor": 1200,
+        "goodwillMinor": 500,
+        "approvalAggregateMinor": 1700
+      }
+    },
+    {
+      "id": "S7",
+      "title": "Reconciliation retains and resolves a one-cent difference",
+      "pass": true,
+      "details": {
+        "differenceMinor": 1,
+        "finalFeeMinor": 92,
+        "openExceptions": 0
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "A01",
+      "scenarioChecks": [],
+      "otherEvidence": "Checkout concurrency, lost-reply recovery and client receipts",
+      "status": "pending"
+    },
+    {
+      "id": "A02",
+      "scenarioChecks": [],
+      "otherEvidence": "Payment cancellation before and during dispatch, plus client pending states",
+      "status": "pending"
+    },
+    {
+      "id": "A03",
+      "scenarioChecks": [
+        {
+          "id": "S4",
+          "pass": true
+        }
+      ],
+      "otherEvidence": "Payment deadline races and integrated review",
+      "status": "pending"
+    },
+    {
+      "id": "A04",
+      "scenarioChecks": [],
+      "otherEvidence": "Bank verification and decline on both clients with founder Stripe test evidence",
+      "status": "pending"
+    },
+    {
+      "id": "A05",
+      "scenarioChecks": [
+        {
+          "id": "S6",
+          "pass": true
+        }
+      ],
+      "otherEvidence": "Fee revision and verified failed-refund retry evidence",
+      "status": "pending"
+    },
+    {
+      "id": "A06",
+      "scenarioChecks": [
+        {
+          "id": "S6",
+          "pass": true
+        }
+      ],
+      "otherEvidence": "Distinct staff, scoped grants and revision/approval integration",
+      "status": "pending"
+    },
+    {
+      "id": "A07",
+      "scenarioChecks": [],
+      "otherEvidence": "Two-maker basket journeys on mobile and web",
+      "status": "pending"
+    },
+    {
+      "id": "A08",
+      "scenarioChecks": [
+        {
+          "id": "S1",
+          "pass": true
+        },
+        {
+          "id": "S6",
+          "pass": true
+        }
+      ],
+      "otherEvidence": "Complete staff money trail and founder Stripe test record",
+      "status": "pending"
+    },
+    {
+      "id": "A09",
+      "scenarioChecks": [
+        {
+          "id": "S2.1",
+          "pass": true
+        },
+        {
+          "id": "S2.2",
+          "pass": true
+        },
+        {
+          "id": "S2.3",
+          "pass": true
+        },
+        {
+          "id": "S3",
+          "pass": true
+        }
+      ],
+      "otherEvidence": "Two-phone demo and integrated inventory review",
+      "status": "pending"
+    },
+    {
+      "id": "A10",
+      "scenarioChecks": [
+        {
+          "id": "S5",
+          "pass": true
+        }
+      ],
+      "otherEvidence": "Integrated pickup and assistive-technology evidence on both clients",
+      "status": "pending"
+    },
+    {
+      "id": "A11",
+      "scenarioChecks": [],
+      "otherEvidence": "Lease test, fenced restore and seeded founder rehearsal",
+      "status": "pending"
+    },
+    {
+      "id": "A12",
+      "scenarioChecks": [
+        {
+          "id": "S7",
+          "pass": true
+        }
+      ],
+      "otherEvidence": "Late reports, local-day boundaries and reviewed integrated reconciliation",
+      "status": "pending"
+    }
+  ]
+}

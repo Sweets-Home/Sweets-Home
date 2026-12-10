@@ -1,0 +1,55 @@
+[
+  {
+    "source": "19eea628ec2a384b3d2021899e956678d8db675c",
+    "requestedWebLocks": true,
+    "passed": true,
+    "observedWebLocks": true,
+    "build": "w6-b55857c5-6651-492d-9335-cac151243385",
+    "clickInvocationSpreadMs": 0.4540999999953783,
+    "intent": "a4bc7b8c-efa2-8c42-b861-4469590fc47b",
+    "previews": [
+      [
+        {
+          "offerId": "5723adb2-bef3-44f0-b7ff-4438e9f854b2",
+          "digest": "4226bc8fbb06a1e456607ceff0d806cece0cd5cd250244fb20d7c277ee2160c6"
+        },
+        {
+          "offerId": "11a72c0b-581f-489e-bee7-e8cc1cb760f1",
+          "digest": "9dfde8a7e2fe910f28da67b6c7730940223054f65ecf1284f72b39de6cbbcd03"
+        }
+      ],
+      [
+        {
+          "offerId": "363fdafa-f704-490f-bef7-9e5bdc78799d",
+          "digest": "4226bc8fbb06a1e456607ceff0d806cece0cd5cd250244fb20d7c277ee2160c6"
+        },
+        {
+          "offerId": "d063a1ab-c140-405a-91fb-81dacd12dd73",
+          "digest": "9dfde8a7e2fe910f28da67b6c7730940223054f65ecf1284f72b39de6cbbcd03"
+        }
+      ]
+    ],
+    "orders": [
+      {
+        "id": "49e5ae26-4287-417d-abf0-06f8a9e873da",
+        "makerId": "00000000-0000-4000-8000-000000000501",
+        "status": "held",
+        "attempts": 0
+      },
+      {
+        "id": "113508a7-1e95-4cfd-9732-7c20cd022147",
+        "makerId": "00000000-0000-4000-8000-000000000502",
+        "status": "held",
+        "attempts": 0
+      }
+    ],
+    "scope": "Two pages opened before initialization in a fresh browser context; identical reviewed two-maker basket; separate previews; concurrent click invocations; one checkout and two held seller orders. Seed stock A5/B3, rather than exact two-unit fork. Not a phone/web simultaneous race."
+  },
+  {
+    "source": "19eea628ec2a384b3d2021899e956678d8db675c",
+    "requestedWebLocks": false,
+    "passed": false,
+    "observedWebLocks": true,
+    "error": "Browser feature flag must genuinely remove Web Locks\n\ntrue !== false\n"
+  }
+]

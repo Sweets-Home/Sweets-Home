@@ -1,0 +1,2821 @@
+{
+  "startedAt": "2026-12-10T02:37:41.182Z",
+  "sourceRevision": "418124b3e8422f0185e86dc2982c734a3bf14512",
+  "build": {
+    "status": "ok",
+    "build": "local",
+    "environment": "sandbox"
+  },
+  "surface": "API supplemental; never native or browser E2E",
+  "results": [
+    {
+      "name": "web-created cancellation: no attempts or refunds",
+      "status": "PASS",
+      "at": "2026-12-10T02:37:41.246Z",
+      "detail": {
+        "id": "c4ebd591-d3b2-40b9-945d-c30337692dea",
+        "status": "canceled",
+        "paymentStatus": "none",
+        "version": 2,
+        "totalMinor": 1908,
+        "method": "pickup",
+        "bufferEndsAt": "2026-12-10T02:40:32.802Z",
+        "serverNow": "2026-12-10T02:37:41.234Z",
+        "attempts": [],
+        "refunds": []
+      }
+    },
+    {
+      "name": "two-maker checkout plus concurrent duplicate submission",
+      "status": "PASS",
+      "at": "2026-12-10T02:37:41.436Z",
+      "detail": {
+        "clientIntentId": "c8aa0c54-d4a0-44d5-ac88-b78957d4096b",
+        "sessionId": "1e6049c2-a2b2-4528-8bff-5647b63559e2",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:37:41.318Z",
+        "basketDigest": "d12917a5b2a54f5ca18dbf0db608a9747e1d44888ff6e45e516f01f8cab17c0f",
+        "basketContentsDigest": "6f4ad98b0b0a233fa588c4ffbfc36ae96dfd1a5cdf84c46a34cd25b1a2025c66",
+        "paymentMethodRef": "pm_1UkxCVRkQmk3osGZZx0rwI7H",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/c8aa0c54-d4a0-44d5-ac88-b78957d4096b",
+        "orders": [
+          {
+            "sellerOrderId": "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1908,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T02:42:41.353Z"
+          },
+          {
+            "sellerOrderId": "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T02:42:41.376Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "stage full maker-cancellation refund",
+      "status": "PASS",
+      "at": "2026-12-10T02:37:41.555Z",
+      "detail": {
+        "clientIntentId": "1038910d-7aaa-4b85-b370-6a79a1fe2c33",
+        "sessionId": "52ff8c15-8dac-4d7c-8dfa-e3672a74538f",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:37:41.489Z",
+        "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+        "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+        "paymentMethodRef": "pm_1UkxCVRkQmk3osGZZx0rwI7H",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/1038910d-7aaa-4b85-b370-6a79a1fe2c33",
+        "orders": [
+          {
+            "sellerOrderId": "017639a4-c6cd-4cf0-91f0-9f3a35218933",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T02:42:41.516Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "stage maker decline",
+      "status": "PASS",
+      "at": "2026-12-10T02:37:41.612Z",
+      "detail": {
+        "clientIntentId": "2f11c951-8523-8780-bc66-9fcd18e4c87d",
+        "sessionId": "b518c580-7528-42f5-92e9-700f9ee7a781",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:35:32.759Z",
+        "basketDigest": "02253d5a8fbc8eb50f2f8d6bc5dc09f5e5829cef7444d0865ec10e039a3ea817",
+        "basketContentsDigest": "9fac97a3eb4396af5dd03d43a0ded36f887c0c39389de35e0d1afb8ad0211493",
+        "paymentMethodRef": "pm_1UkxCVRkQmk3osGZZx0rwI7H",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/2f11c951-8523-8780-bc66-9fcd18e4c87d",
+        "orders": [
+          {
+            "sellerOrderId": "c4ebd591-d3b2-40b9-945d-c30337692dea",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "canceled",
+            "totalMinor": 1908,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T02:40:32.802Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": [],
+        "claimedBy": "2f11c951-8523-8780-bc66-9fcd18e4c87d"
+      }
+    },
+    {
+      "name": "account isolation of new order and purchase",
+      "status": "PASS",
+      "at": "2026-12-10T02:37:41.649Z",
+      "detail": {
+        "id": "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+        "denials": [
+          {
+            "status": 404,
+            "code": "order_not_found"
+          },
+          {
+            "status": 404,
+            "code": "intent_not_found"
+          },
+          {
+            "status": 404,
+            "code": "order_not_found"
+          }
+        ]
+      }
+    },
+    {
+      "name": "standalone decline fixture",
+      "status": "BLOCKED",
+      "detail": "Server coalesced the identical basket with the earlier canceled purchase. No standalone new order was created. Maker decline is exercised on the two-maker B order below."
+    },
+    {
+      "name": "two-maker outcome: A accepted charged; B declined uncharged",
+      "status": "PASS",
+      "at": "2026-12-10T02:42:46.320Z",
+      "detail": {
+        "accepted": {
+          "id": "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+          "status": "confirmed",
+          "paymentStatus": "succeeded",
+          "version": 4,
+          "totalMinor": 1908,
+          "method": "pickup",
+          "bufferEndsAt": "2026-12-10T02:42:41.353Z",
+          "serverNow": "2026-12-10T02:42:46.293Z",
+          "attempts": [
+            {
+              "attemptNo": 1,
+              "status": "succeeded",
+              "failureCode": null,
+              "providerRef": "pi_3UkxJiRkQmk3osGZ11TBRL6C",
+              "amountMinor": 1908
+            }
+          ],
+          "refunds": []
+        },
+        "declined": {
+          "id": "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1",
+          "status": "declined",
+          "paymentStatus": "none",
+          "version": 3,
+          "totalMinor": 1590,
+          "method": "pickup",
+          "bufferEndsAt": "2026-12-10T02:42:41.376Z",
+          "serverNow": "2026-12-10T02:42:46.309Z",
+          "attempts": [],
+          "refunds": []
+        }
+      }
+    },
+    {
+      "name": "full maker-cancellation: exactly one settled full refund",
+      "status": "PASS",
+      "at": "2026-12-10T02:42:51.616Z",
+      "detail": {
+        "id": "017639a4-c6cd-4cf0-91f0-9f3a35218933",
+        "status": "canceled",
+        "paymentStatus": "succeeded",
+        "version": 5,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "bufferEndsAt": "2026-12-10T02:42:41.516Z",
+        "serverNow": "2026-12-10T02:42:51.603Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxJlRkQmk3osGZ0Ej8M6lO",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [
+          {
+            "amountMinor": 1590,
+            "status": "settled",
+            "reason": "maker_canceled",
+            "settledAt": "2026-12-10T02:42:50.839Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stage scaCancel",
+      "status": "PASS",
+      "at": "2026-12-10T02:45:07.002Z",
+      "detail": {
+        "clientIntentId": "535c19e4-9a74-4888-b583-f2077b0a7f37",
+        "sessionId": "749f75b1-0191-426f-a05d-bbb79b423f5b",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:45:06.897Z",
+        "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+        "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+        "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/535c19e4-9a74-4888-b583-f2077b0a7f37",
+        "orders": [
+          {
+            "sellerOrderId": "e553ae4b-ecf2-41a5-982c-42c3bca40673",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T02:50:06.938Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "stage scaFail",
+      "status": "PASS",
+      "at": "2026-12-10T02:45:07.124Z",
+      "detail": {
+        "clientIntentId": "c18c1335-5ce5-4918-a427-9aacff88656e",
+        "sessionId": "32b53e81-9c25-4385-a0da-1193e378c8f5",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:45:07.051Z",
+        "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+        "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+        "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/c18c1335-5ce5-4918-a427-9aacff88656e",
+        "orders": [
+          {
+            "sellerOrderId": "890e886f-136a-44c2-95f7-dd9660f2edfe",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T02:50:07.082Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "stage scaSuccess",
+      "status": "PASS",
+      "at": "2026-12-10T02:45:07.234Z",
+      "detail": {
+        "clientIntentId": "942d050d-7edf-479c-bf0f-ecf080f10487",
+        "sessionId": "6e612095-0293-4012-8657-a61bd3f2cc23",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:45:07.166Z",
+        "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+        "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+        "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/942d050d-7edf-479c-bf0f-ecf080f10487",
+        "orders": [
+          {
+            "sellerOrderId": "bf017ad8-c359-404b-bb87-3f978671dd53",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T02:50:07.193Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "declined card produces definite failure before retry",
+      "status": "FAIL",
+      "at": "2026-12-10T02:47:19.278Z",
+      "code": "state_timeout_held_none"
+    },
+    {
+      "name": "declined card produces definite failure before retry",
+      "status": "PASS",
+      "at": "2026-12-10T02:47:37.075Z",
+      "detail": {
+        "id": "b365809a-94b5-43ad-afa6-f0fe2bc077db",
+        "status": "accepted",
+        "paymentStatus": "definite_failure",
+        "version": 4,
+        "totalMinor": 3816,
+        "method": "pickup",
+        "bufferEndsAt": "2026-12-10T02:47:25.079Z",
+        "serverNow": "2026-12-10T02:47:37.064Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "generic_decline",
+            "providerRef": "pi_3UkxOQRkQmk3osGZ0SgZ2PDg",
+            "amountMinor": 3816
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "scaCancel awaits real bank authentication",
+      "status": "PASS",
+      "at": "2026-12-10T02:50:38.530Z",
+      "detail": {
+        "id": "e553ae4b-ecf2-41a5-982c-42c3bca40673",
+        "status": "accepted",
+        "paymentStatus": "action_required",
+        "version": 4,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "bufferEndsAt": "2026-12-10T02:50:06.938Z",
+        "serverNow": "2026-12-10T02:50:38.511Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "action_required",
+            "failureCode": "authentication_required",
+            "providerRef": "pi_3UkxRLRkQmk3osGZ0mfoV2Uv",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "scaFail awaits real bank authentication",
+      "status": "PASS",
+      "at": "2026-12-10T02:50:39.609Z",
+      "detail": {
+        "id": "890e886f-136a-44c2-95f7-dd9660f2edfe",
+        "status": "accepted",
+        "paymentStatus": "action_required",
+        "version": 4,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "bufferEndsAt": "2026-12-10T02:50:07.082Z",
+        "serverNow": "2026-12-10T02:50:39.589Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "action_required",
+            "failureCode": "authentication_required",
+            "providerRef": "pi_3UkxRNRkQmk3osGZ1Dua14Et",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "scaSuccess awaits real bank authentication",
+      "status": "PASS",
+      "at": "2026-12-10T02:50:41.715Z",
+      "detail": {
+        "id": "bf017ad8-c359-404b-bb87-3f978671dd53",
+        "status": "accepted",
+        "paymentStatus": "action_required",
+        "version": 4,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "bufferEndsAt": "2026-12-10T02:50:07.193Z",
+        "serverNow": "2026-12-10T02:50:41.695Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "action_required",
+            "failureCode": "authentication_required",
+            "providerRef": "pi_3UkxRORkQmk3osGZ16qJnNYw",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "scaCancel same original PaymentIntent after web UI",
+      "status": "PASS",
+      "at": "2026-12-10T02:54:07.641Z",
+      "detail": {
+        "id": "e553ae4b-ecf2-41a5-982c-42c3bca40673",
+        "status": "accepted",
+        "paymentStatus": "definite_failure",
+        "version": 5,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:50:06.938Z",
+          "responseDeadlineAt": "2026-12-10T03:20:07.737Z",
+          "retryDeadlineAt": "2026-12-10T02:57:04.482Z"
+        },
+        "bufferEndsAt": "2026-12-10T02:50:06.938Z",
+        "serverNow": "2026-12-10T02:54:07.622Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "payment_intent_authentication_failure",
+            "providerRef": "pi_3UkxRLRkQmk3osGZ0mfoV2Uv",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "scaFail same original PaymentIntent after web UI",
+      "status": "PASS",
+      "at": "2026-12-10T02:54:07.657Z",
+      "detail": {
+        "id": "890e886f-136a-44c2-95f7-dd9660f2edfe",
+        "status": "accepted",
+        "paymentStatus": "definite_failure",
+        "version": 5,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:50:07.082Z",
+          "responseDeadlineAt": "2026-12-10T03:20:07.775Z",
+          "retryDeadlineAt": "2026-12-10T02:57:54.431Z"
+        },
+        "bufferEndsAt": "2026-12-10T02:50:07.082Z",
+        "serverNow": "2026-12-10T02:54:07.646Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "payment_intent_authentication_failure",
+            "providerRef": "pi_3UkxRNRkQmk3osGZ1Dua14Et",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "scaSuccess same original PaymentIntent after web UI",
+      "status": "PASS",
+      "at": "2026-12-10T02:54:07.675Z",
+      "detail": {
+        "id": "bf017ad8-c359-404b-bb87-3f978671dd53",
+        "status": "confirmed",
+        "paymentStatus": "succeeded",
+        "version": 5,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:50:07.193Z",
+          "responseDeadlineAt": "2026-12-10T03:20:07.806Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:50:07.193Z",
+        "serverNow": "2026-12-10T02:54:07.661Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxRORkQmk3osGZ16qJnNYw",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "web declined-card retry: one failure and one capture on same order",
+      "status": "PASS",
+      "at": "2026-12-10T02:54:07.692Z",
+      "detail": {
+        "id": "b365809a-94b5-43ad-afa6-f0fe2bc077db",
+        "status": "confirmed",
+        "paymentStatus": "succeeded",
+        "version": 6,
+        "totalMinor": 3816,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:47:25.079Z",
+          "responseDeadlineAt": "2026-12-10T03:17:25.948Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:47:25.079Z",
+        "serverNow": "2026-12-10T02:54:07.679Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "generic_decline",
+            "providerRef": "pi_3UkxOQRkQmk3osGZ0SgZ2PDg",
+            "amountMinor": 3816
+          },
+          {
+            "attemptNo": 2,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxRyRkQmk3osGZ13aAlMxw",
+            "amountMinor": 3816
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "stage nativeScaCancel",
+      "status": "PASS",
+      "at": "2026-12-10T02:58:44.657Z",
+      "detail": {
+        "clientIntentId": "2d5c593b-a441-4625-a2be-d54209cacbf6",
+        "sessionId": "635d321c-b167-4bec-98e2-8eabf7ae348b",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:58:44.576Z",
+        "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+        "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+        "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/2d5c593b-a441-4625-a2be-d54209cacbf6",
+        "orders": [
+          {
+            "sellerOrderId": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T03:03:44.608Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "stage nativeScaFail",
+      "status": "PASS",
+      "at": "2026-12-10T02:58:44.765Z",
+      "detail": {
+        "clientIntentId": "ac4d8f57-2afc-468e-bbb0-8db813351775",
+        "sessionId": "96bf611f-d1c9-4ca0-9763-5f7aef336afe",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:58:44.705Z",
+        "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+        "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+        "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/ac4d8f57-2afc-468e-bbb0-8db813351775",
+        "orders": [
+          {
+            "sellerOrderId": "a21fbf8b-88ae-4b83-819e-3ce7e4a78e12",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T03:03:44.732Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "stage nativeScaSuccess",
+      "status": "PASS",
+      "at": "2026-12-10T02:58:44.868Z",
+      "detail": {
+        "clientIntentId": "9234e9ef-67db-407a-bee6-8dbd0ba92dd5",
+        "sessionId": "9151fc76-9803-453c-a012-fd1a0bbff3be",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:58:44.808Z",
+        "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+        "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+        "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/9234e9ef-67db-407a-bee6-8dbd0ba92dd5",
+        "orders": [
+          {
+            "sellerOrderId": "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+            "makerId": "00000000-0000-4000-8000-000000000502",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1590,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T03:03:44.832Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "stage native declined-card retry",
+      "status": "PASS",
+      "at": "2026-12-10T02:58:44.998Z",
+      "detail": {
+        "clientIntentId": "bb6e8187-e9ea-4909-a145-c4ee563c840b",
+        "sessionId": "db0e075e-4155-446b-bdb3-03663cc277a5",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:58:44.911Z",
+        "basketDigest": "02253d5a8fbc8eb50f2f8d6bc5dc09f5e5829cef7444d0865ec10e039a3ea817",
+        "basketContentsDigest": "9fac97a3eb4396af5dd03d43a0ded36f887c0c39389de35e0d1afb8ad0211493",
+        "paymentMethodRef": "pm_1UkxJ0RkQmk3osGZ4A7RbUrl",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/bb6e8187-e9ea-4909-a145-c4ee563c840b",
+        "orders": [
+          {
+            "sellerOrderId": "4d7e9933-e3ad-4efc-b3ee-2a9b21eb6f7c",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1908,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T03:03:44.942Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "stage native maker decline",
+      "status": "PASS",
+      "at": "2026-12-10T02:58:45.137Z",
+      "detail": {
+        "clientIntentId": "3d00470b-062a-4d99-b6fb-cc66c83989be",
+        "sessionId": "6856822c-2eea-414f-b077-c4c8aabe8834",
+        "marketId": "00000000-0000-4000-8000-000000000101",
+        "createdAt": "2026-12-10T02:58:45.054Z",
+        "basketDigest": "02253d5a8fbc8eb50f2f8d6bc5dc09f5e5829cef7444d0865ec10e039a3ea817",
+        "basketContentsDigest": "9fac97a3eb4396af5dd03d43a0ded36f887c0c39389de35e0d1afb8ad0211493",
+        "paymentMethodRef": "pm_1UkxCVRkQmk3osGZZx0rwI7H",
+        "status": "complete",
+        "lookup": "/v1/checkout-intents/3d00470b-062a-4d99-b6fb-cc66c83989be",
+        "orders": [
+          {
+            "sellerOrderId": "f0f32c0f-9453-414f-a2a8-4d9a60d35d7a",
+            "makerId": "00000000-0000-4000-8000-000000000501",
+            "status": "held",
+            "currentStatus": "held",
+            "totalMinor": 1908,
+            "chargedMinor": 0,
+            "bufferEndsAt": "2026-12-10T03:03:45.093Z"
+          }
+        ],
+        "rejected": [],
+        "pendingMakers": [],
+        "needsAttention": []
+      }
+    },
+    {
+      "name": "nativeScaCancel ready for native UI",
+      "status": "PASS",
+      "at": "2026-12-10T03:03:46.917Z",
+      "detail": {
+        "id": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+        "status": "accepted",
+        "paymentStatus": "action_required",
+        "version": 4,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+          "responseDeadlineAt": "2026-12-10T03:33:44.770Z",
+          "retryDeadlineAt": "2026-12-10T03:08:46.377Z"
+        },
+        "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+        "serverNow": "2026-12-10T03:03:46.906Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "action_required",
+            "failureCode": "authentication_required",
+            "providerRef": "pi_3Ukxe4RkQmk3osGZ1UJKv4l7",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "nativeScaFail ready for native UI",
+      "status": "PASS",
+      "at": "2026-12-10T03:03:49.013Z",
+      "detail": {
+        "id": "a21fbf8b-88ae-4b83-819e-3ce7e4a78e12",
+        "status": "accepted",
+        "paymentStatus": "action_required",
+        "version": 4,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:44.732Z",
+          "responseDeadlineAt": "2026-12-10T03:33:44.789Z",
+          "retryDeadlineAt": "2026-12-10T03:08:48.251Z"
+        },
+        "bufferEndsAt": "2026-12-10T03:03:44.732Z",
+        "serverNow": "2026-12-10T03:03:49.003Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "action_required",
+            "failureCode": "authentication_required",
+            "providerRef": "pi_3Ukxe5RkQmk3osGZ0ZbLozZd",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "nativeScaSuccess ready for native UI",
+      "status": "PASS",
+      "at": "2026-12-10T03:03:50.083Z",
+      "detail": {
+        "id": "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+        "status": "accepted",
+        "paymentStatus": "action_required",
+        "version": 4,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+          "responseDeadlineAt": "2026-12-10T03:33:46.400Z",
+          "retryDeadlineAt": "2026-12-10T03:08:50.006Z"
+        },
+        "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+        "serverNow": "2026-12-10T03:03:50.073Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "action_required",
+            "failureCode": "authentication_required",
+            "providerRef": "pi_3Ukxe7RkQmk3osGZ1WkGvr9K",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "nativeRetry ready for native UI",
+      "status": "PASS",
+      "at": "2026-12-10T03:03:52.192Z",
+      "detail": {
+        "id": "4d7e9933-e3ad-4efc-b3ee-2a9b21eb6f7c",
+        "status": "accepted",
+        "paymentStatus": "definite_failure",
+        "version": 4,
+        "totalMinor": 1908,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:44.942Z",
+          "responseDeadlineAt": "2026-12-10T03:33:46.416Z",
+          "retryDeadlineAt": "2026-12-10T03:08:51.703Z"
+        },
+        "bufferEndsAt": "2026-12-10T03:03:44.942Z",
+        "serverNow": "2026-12-10T03:03:52.182Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "generic_decline",
+            "providerRef": "pi_3Ukxe9RkQmk3osGZ1jSM5sqE",
+            "amountMinor": 1908
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "nativeScaFail initial UI execution",
+      "status": "BLOCKED",
+      "detail": "Fresh UIAutomator idle acquisition failed; challenge was not reached before original deadline. Existing order preserved and naturally expired. Not a successful bank failure test."
+    },
+    {
+      "name": "nativeScaFailReplacement ready for native UI",
+      "status": "PASS",
+      "at": "2026-12-10T03:14:45.028Z",
+      "detail": {
+        "id": "ab23259f-d01f-4239-bb76-ce2665e5e886",
+        "status": "accepted",
+        "paymentStatus": "action_required",
+        "version": 4,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+          "responseDeadlineAt": "2026-12-10T03:44:43.063Z",
+          "retryDeadlineAt": "2026-12-10T03:19:44.607Z"
+        },
+        "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+        "serverNow": "2026-12-10T03:14:45.016Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "action_required",
+            "failureCode": "authentication_required",
+            "providerRef": "pi_3UkxogRkQmk3osGZ0OWBvY1d",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "nativeScaCancel native SDK same original PaymentIntent",
+      "status": "PASS",
+      "at": "2026-12-10T03:17:12.056Z",
+      "detail": {
+        "before": {
+          "id": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+          "status": "accepted",
+          "paymentStatus": "action_required",
+          "version": 4,
+          "totalMinor": 1590,
+          "method": "pickup",
+          "deadlines": {
+            "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+            "responseDeadlineAt": "2026-12-10T03:33:44.770Z",
+            "retryDeadlineAt": "2026-12-10T03:08:46.377Z"
+          },
+          "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+          "serverNow": "2026-12-10T03:03:46.906Z",
+          "attempts": [
+            {
+              "attemptNo": 1,
+              "status": "action_required",
+              "failureCode": "authentication_required",
+              "providerRef": "pi_3Ukxe4RkQmk3osGZ1UJKv4l7",
+              "amountMinor": 1590
+            }
+          ],
+          "refunds": []
+        },
+        "after": {
+          "id": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+          "status": "canceled",
+          "paymentStatus": "definite_failure",
+          "version": 6,
+          "totalMinor": 1590,
+          "method": "pickup",
+          "deadlines": {
+            "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+            "responseDeadlineAt": "2026-12-10T03:33:44.770Z",
+            "retryDeadlineAt": "2026-12-10T03:11:03.045Z"
+          },
+          "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+          "serverNow": "2026-12-10T03:17:12.038Z",
+          "attempts": [
+            {
+              "attemptNo": 1,
+              "status": "definite_failure",
+              "failureCode": "payment_intent_authentication_failure",
+              "providerRef": "pi_3Ukxe4RkQmk3osGZ1UJKv4l7",
+              "amountMinor": 1590
+            }
+          ],
+          "refunds": []
+        },
+        "deadlinePreserved": false
+      }
+    },
+    {
+      "name": "nativeScaFailReplacement native SDK same original PaymentIntent",
+      "status": "PASS",
+      "at": "2026-12-10T03:17:12.072Z",
+      "detail": {
+        "before": {
+          "id": "ab23259f-d01f-4239-bb76-ce2665e5e886",
+          "status": "accepted",
+          "paymentStatus": "action_required",
+          "version": 4,
+          "totalMinor": 1590,
+          "method": "pickup",
+          "deadlines": {
+            "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+            "responseDeadlineAt": "2026-12-10T03:44:43.063Z",
+            "retryDeadlineAt": "2026-12-10T03:19:44.607Z"
+          },
+          "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+          "serverNow": "2026-12-10T03:14:45.016Z",
+          "attempts": [
+            {
+              "attemptNo": 1,
+              "status": "action_required",
+              "failureCode": "authentication_required",
+              "providerRef": "pi_3UkxogRkQmk3osGZ0OWBvY1d",
+              "amountMinor": 1590
+            }
+          ],
+          "refunds": []
+        },
+        "after": {
+          "id": "ab23259f-d01f-4239-bb76-ce2665e5e886",
+          "status": "accepted",
+          "paymentStatus": "definite_failure",
+          "version": 5,
+          "totalMinor": 1590,
+          "method": "pickup",
+          "deadlines": {
+            "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+            "responseDeadlineAt": "2026-12-10T03:44:43.063Z",
+            "retryDeadlineAt": "2026-12-10T03:20:43.248Z"
+          },
+          "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+          "serverNow": "2026-12-10T03:17:12.062Z",
+          "attempts": [
+            {
+              "attemptNo": 1,
+              "status": "definite_failure",
+              "failureCode": "payment_intent_authentication_failure",
+              "providerRef": "pi_3UkxogRkQmk3osGZ0OWBvY1d",
+              "amountMinor": 1590
+            }
+          ],
+          "refunds": []
+        },
+        "deadlinePreserved": false
+      }
+    },
+    {
+      "name": "nativeScaSuccess native SDK same original PaymentIntent",
+      "status": "PASS",
+      "at": "2026-12-10T03:17:12.086Z",
+      "detail": {
+        "before": {
+          "id": "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+          "status": "accepted",
+          "paymentStatus": "action_required",
+          "version": 4,
+          "totalMinor": 1590,
+          "method": "pickup",
+          "deadlines": {
+            "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+            "responseDeadlineAt": "2026-12-10T03:33:46.400Z",
+            "retryDeadlineAt": "2026-12-10T03:08:50.006Z"
+          },
+          "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+          "serverNow": "2026-12-10T03:03:50.073Z",
+          "attempts": [
+            {
+              "attemptNo": 1,
+              "status": "action_required",
+              "failureCode": "authentication_required",
+              "providerRef": "pi_3Ukxe7RkQmk3osGZ1WkGvr9K",
+              "amountMinor": 1590
+            }
+          ],
+          "refunds": []
+        },
+        "after": {
+          "id": "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+          "status": "confirmed",
+          "paymentStatus": "succeeded",
+          "version": 5,
+          "totalMinor": 1590,
+          "method": "pickup",
+          "deadlines": {
+            "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+            "responseDeadlineAt": "2026-12-10T03:33:46.400Z",
+            "retryDeadlineAt": null
+          },
+          "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+          "serverNow": "2026-12-10T03:17:12.076Z",
+          "attempts": [
+            {
+              "attemptNo": 1,
+              "status": "succeeded",
+              "failureCode": null,
+              "providerRef": "pi_3Ukxe7RkQmk3osGZ1WkGvr9K",
+              "amountMinor": 1590
+            }
+          ],
+          "refunds": []
+        },
+        "deadlinePreserved": null
+      }
+    },
+    {
+      "name": "native retry: one failed attempt and one capture",
+      "status": "PASS",
+      "at": "2026-12-10T03:17:12.100Z",
+      "detail": {
+        "id": "4d7e9933-e3ad-4efc-b3ee-2a9b21eb6f7c",
+        "status": "confirmed",
+        "paymentStatus": "succeeded",
+        "version": 6,
+        "totalMinor": 1908,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:44.942Z",
+          "responseDeadlineAt": "2026-12-10T03:33:46.416Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T03:03:44.942Z",
+        "serverNow": "2026-12-10T03:17:12.090Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "generic_decline",
+            "providerRef": "pi_3Ukxe9RkQmk3osGZ1jSM5sqE",
+            "amountMinor": 1908
+          },
+          {
+            "attemptNo": 2,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxiqRkQmk3osGZ0jlZzZol",
+            "amountMinor": 1908
+          }
+        ],
+        "refunds": []
+      }
+    },
+    {
+      "name": "native maker decline: zero payment attempts",
+      "status": "PASS",
+      "at": "2026-12-10T03:17:12.113Z",
+      "detail": {
+        "id": "f0f32c0f-9453-414f-a2a8-4d9a60d35d7a",
+        "status": "declined",
+        "paymentStatus": "none",
+        "version": 3,
+        "totalMinor": 1908,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:45.093Z",
+          "responseDeadlineAt": "2026-12-10T03:33:46.435Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T03:03:45.093Z",
+        "serverNow": "2026-12-10T03:17:12.104Z",
+        "attempts": [],
+        "refunds": []
+      }
+    },
+    {
+      "name": "native maker cancellation: one settled full refund",
+      "status": "PASS",
+      "at": "2026-12-10T03:17:12.128Z",
+      "detail": {
+        "id": "bf017ad8-c359-404b-bb87-3f978671dd53",
+        "status": "canceled",
+        "paymentStatus": "succeeded",
+        "version": 6,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:50:07.193Z",
+          "responseDeadlineAt": "2026-12-10T03:20:07.806Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:50:07.193Z",
+        "serverNow": "2026-12-10T03:17:12.117Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxRORkQmk3osGZ16qJnNYw",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [
+          {
+            "amountMinor": 1590,
+            "status": "settled",
+            "reason": "maker_canceled",
+            "settledAt": "2026-12-10T02:57:42.622Z"
+          }
+        ]
+      }
+    }
+  ],
+  "orders": {
+    "twoMaker": {
+      "clientIntentId": "c8aa0c54-d4a0-44d5-ac88-b78957d4096b",
+      "sessionId": "1e6049c2-a2b2-4528-8bff-5647b63559e2",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:37:41.318Z",
+      "basketDigest": "d12917a5b2a54f5ca18dbf0db608a9747e1d44888ff6e45e516f01f8cab17c0f",
+      "basketContentsDigest": "6f4ad98b0b0a233fa588c4ffbfc36ae96dfd1a5cdf84c46a34cd25b1a2025c66",
+      "paymentMethodRef": "pm_1UkxCVRkQmk3osGZZx0rwI7H",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/c8aa0c54-d4a0-44d5-ac88-b78957d4096b",
+      "orders": [
+        {
+          "sellerOrderId": "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+          "makerId": "00000000-0000-4000-8000-000000000501",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1908,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T02:42:41.353Z"
+        },
+        {
+          "sellerOrderId": "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1",
+          "makerId": "00000000-0000-4000-8000-000000000502",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1590,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T02:42:41.376Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "refund": {
+      "clientIntentId": "1038910d-7aaa-4b85-b370-6a79a1fe2c33",
+      "sessionId": "52ff8c15-8dac-4d7c-8dfa-e3672a74538f",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:37:41.489Z",
+      "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+      "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+      "paymentMethodRef": "pm_1UkxCVRkQmk3osGZZx0rwI7H",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/1038910d-7aaa-4b85-b370-6a79a1fe2c33",
+      "orders": [
+        {
+          "sellerOrderId": "017639a4-c6cd-4cf0-91f0-9f3a35218933",
+          "makerId": "00000000-0000-4000-8000-000000000502",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1590,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T02:42:41.516Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "decline": {
+      "clientIntentId": "2f11c951-8523-8780-bc66-9fcd18e4c87d",
+      "sessionId": "b518c580-7528-42f5-92e9-700f9ee7a781",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:35:32.759Z",
+      "basketDigest": "02253d5a8fbc8eb50f2f8d6bc5dc09f5e5829cef7444d0865ec10e039a3ea817",
+      "basketContentsDigest": "9fac97a3eb4396af5dd03d43a0ded36f887c0c39389de35e0d1afb8ad0211493",
+      "paymentMethodRef": "pm_1UkxCVRkQmk3osGZZx0rwI7H",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/2f11c951-8523-8780-bc66-9fcd18e4c87d",
+      "orders": [
+        {
+          "sellerOrderId": "c4ebd591-d3b2-40b9-945d-c30337692dea",
+          "makerId": "00000000-0000-4000-8000-000000000501",
+          "status": "held",
+          "currentStatus": "canceled",
+          "totalMinor": 1908,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T02:40:32.802Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": [],
+      "claimedBy": "2f11c951-8523-8780-bc66-9fcd18e4c87d"
+    },
+    "scaCancel": {
+      "clientIntentId": "535c19e4-9a74-4888-b583-f2077b0a7f37",
+      "sessionId": "749f75b1-0191-426f-a05d-bbb79b423f5b",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:45:06.897Z",
+      "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+      "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+      "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/535c19e4-9a74-4888-b583-f2077b0a7f37",
+      "orders": [
+        {
+          "sellerOrderId": "e553ae4b-ecf2-41a5-982c-42c3bca40673",
+          "makerId": "00000000-0000-4000-8000-000000000502",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1590,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T02:50:06.938Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "scaFail": {
+      "clientIntentId": "c18c1335-5ce5-4918-a427-9aacff88656e",
+      "sessionId": "32b53e81-9c25-4385-a0da-1193e378c8f5",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:45:07.051Z",
+      "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+      "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+      "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/c18c1335-5ce5-4918-a427-9aacff88656e",
+      "orders": [
+        {
+          "sellerOrderId": "890e886f-136a-44c2-95f7-dd9660f2edfe",
+          "makerId": "00000000-0000-4000-8000-000000000502",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1590,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T02:50:07.082Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "scaSuccess": {
+      "clientIntentId": "942d050d-7edf-479c-bf0f-ecf080f10487",
+      "sessionId": "6e612095-0293-4012-8657-a61bd3f2cc23",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:45:07.166Z",
+      "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+      "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+      "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/942d050d-7edf-479c-bf0f-ecf080f10487",
+      "orders": [
+        {
+          "sellerOrderId": "bf017ad8-c359-404b-bb87-3f978671dd53",
+          "makerId": "00000000-0000-4000-8000-000000000502",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1590,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T02:50:07.193Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "retry": {
+      "clientIntentId": "c4571889-50fb-8f1b-b5ff-2617ecf2fba7",
+      "sessionId": "358e73bd-c2e4-46ca-b097-8757465c4bb0",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:42:25.047Z",
+      "basketDigest": "9d9d8c7fd657eacb0114a1b8c9ce0e44e40c1b3c151cfdcda3ad5938fa223dbf",
+      "basketContentsDigest": "6ad2a183b7d2fd5e403750f25c53629d14df54d1f0e1de075280eed2ded4ea22",
+      "paymentMethodRef": "pm_1UkxJ0RkQmk3osGZ4A7RbUrl",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/c4571889-50fb-8f1b-b5ff-2617ecf2fba7",
+      "orders": [
+        {
+          "sellerOrderId": "b365809a-94b5-43ad-afa6-f0fe2bc077db",
+          "makerId": "00000000-0000-4000-8000-000000000501",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 3816,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T02:47:25.079Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "nativeScaCancel": {
+      "clientIntentId": "2d5c593b-a441-4625-a2be-d54209cacbf6",
+      "sessionId": "635d321c-b167-4bec-98e2-8eabf7ae348b",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:58:44.576Z",
+      "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+      "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+      "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/2d5c593b-a441-4625-a2be-d54209cacbf6",
+      "orders": [
+        {
+          "sellerOrderId": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+          "makerId": "00000000-0000-4000-8000-000000000502",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1590,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T03:03:44.608Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "nativeScaFail": {
+      "clientIntentId": "ac4d8f57-2afc-468e-bbb0-8db813351775",
+      "sessionId": "96bf611f-d1c9-4ca0-9763-5f7aef336afe",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:58:44.705Z",
+      "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+      "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+      "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/ac4d8f57-2afc-468e-bbb0-8db813351775",
+      "orders": [
+        {
+          "sellerOrderId": "a21fbf8b-88ae-4b83-819e-3ce7e4a78e12",
+          "makerId": "00000000-0000-4000-8000-000000000502",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1590,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T03:03:44.732Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "nativeScaSuccess": {
+      "clientIntentId": "9234e9ef-67db-407a-bee6-8dbd0ba92dd5",
+      "sessionId": "9151fc76-9803-453c-a012-fd1a0bbff3be",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:58:44.808Z",
+      "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+      "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+      "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/9234e9ef-67db-407a-bee6-8dbd0ba92dd5",
+      "orders": [
+        {
+          "sellerOrderId": "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+          "makerId": "00000000-0000-4000-8000-000000000502",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1590,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T03:03:44.832Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "nativeRetry": {
+      "clientIntentId": "bb6e8187-e9ea-4909-a145-c4ee563c840b",
+      "sessionId": "db0e075e-4155-446b-bdb3-03663cc277a5",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:58:44.911Z",
+      "basketDigest": "02253d5a8fbc8eb50f2f8d6bc5dc09f5e5829cef7444d0865ec10e039a3ea817",
+      "basketContentsDigest": "9fac97a3eb4396af5dd03d43a0ded36f887c0c39389de35e0d1afb8ad0211493",
+      "paymentMethodRef": "pm_1UkxJ0RkQmk3osGZ4A7RbUrl",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/bb6e8187-e9ea-4909-a145-c4ee563c840b",
+      "orders": [
+        {
+          "sellerOrderId": "4d7e9933-e3ad-4efc-b3ee-2a9b21eb6f7c",
+          "makerId": "00000000-0000-4000-8000-000000000501",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1908,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T03:03:44.942Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "nativeDecline": {
+      "clientIntentId": "3d00470b-062a-4d99-b6fb-cc66c83989be",
+      "sessionId": "6856822c-2eea-414f-b077-c4c8aabe8834",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T02:58:45.054Z",
+      "basketDigest": "02253d5a8fbc8eb50f2f8d6bc5dc09f5e5829cef7444d0865ec10e039a3ea817",
+      "basketContentsDigest": "9fac97a3eb4396af5dd03d43a0ded36f887c0c39389de35e0d1afb8ad0211493",
+      "paymentMethodRef": "pm_1UkxCVRkQmk3osGZZx0rwI7H",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/3d00470b-062a-4d99-b6fb-cc66c83989be",
+      "orders": [
+        {
+          "sellerOrderId": "f0f32c0f-9453-414f-a2a8-4d9a60d35d7a",
+          "makerId": "00000000-0000-4000-8000-000000000501",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1908,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T03:03:45.093Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    },
+    "nativeScaFailReplacement": {
+      "clientIntentId": "2bb05800-7bf0-442c-9edd-8d9122877862",
+      "sessionId": "f2971f8a-6a01-4ebd-9ad2-98491ffc3d4f",
+      "marketId": "00000000-0000-4000-8000-000000000101",
+      "createdAt": "2026-12-10T03:09:42.266Z",
+      "basketDigest": "9b626e48755746bdcf0f56e75ff99e1a64854089470a8fdf1080cca2326e7248",
+      "basketContentsDigest": "e495c929f4c685933f531e36e339b1786c8fd503b9768baa70ebe3a824cd9381",
+      "paymentMethodRef": "pm_1UkxKXRkQmk3osGZBegJIH7v",
+      "status": "complete",
+      "lookup": "/v1/checkout-intents/2bb05800-7bf0-442c-9edd-8d9122877862",
+      "orders": [
+        {
+          "sellerOrderId": "ab23259f-d01f-4239-bb76-ce2665e5e886",
+          "makerId": "00000000-0000-4000-8000-000000000502",
+          "status": "held",
+          "currentStatus": "held",
+          "totalMinor": 1590,
+          "chargedMinor": 0,
+          "bufferEndsAt": "2026-12-10T03:14:42.293Z"
+        }
+      ],
+      "rejected": [],
+      "pendingMakers": [],
+      "needsAttention": []
+    }
+  },
+  "baselineStock": [
+    {
+      "listingId": "00000000-0000-4000-8000-000000000602",
+      "available": 5,
+      "methods": [
+        "pickup"
+      ]
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000603",
+      "available": 3,
+      "methods": [
+        "pickup"
+      ]
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000601",
+      "available": 0,
+      "methods": [
+        "pickup"
+      ]
+    }
+  ],
+  "preexistingBuyerOrderIds": [
+    "c4ebd591-d3b2-40b9-945d-c30337692dea"
+  ],
+  "afterHoldsStock": [
+    {
+      "listingId": "00000000-0000-4000-8000-000000000602",
+      "available": 4,
+      "methods": [
+        "pickup"
+      ]
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000603",
+      "available": 1,
+      "methods": [
+        "pickup"
+      ]
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000601",
+      "available": 0,
+      "methods": [
+        "pickup"
+      ]
+    }
+  ],
+  "nativeBefore": {
+    "ids": [
+      "41ccbe98-52c1-4a97-89fc-5afa716d9b87"
+    ],
+    "stock": [
+      {
+        "listingId": "00000000-0000-4000-8000-000000000602",
+        "available": 4,
+        "methods": [
+          "pickup"
+        ]
+      },
+      {
+        "listingId": "00000000-0000-4000-8000-000000000603",
+        "available": 1,
+        "methods": [
+          "pickup"
+        ]
+      },
+      {
+        "listingId": "00000000-0000-4000-8000-000000000601",
+        "available": 0,
+        "methods": [
+          "pickup"
+        ]
+      }
+    ]
+  },
+  "nativeAfter": [
+    {
+      "id": "2c2b68c3-7a52-4ced-bfa9-0921c4a8c415",
+      "status": "canceled",
+      "paymentStatus": "none",
+      "version": 2,
+      "totalMinor": 1908,
+      "method": "pickup",
+      "bufferEndsAt": "2026-12-10T02:44:04.349Z",
+      "serverNow": "2026-12-10T02:40:24.894Z",
+      "attempts": [],
+      "refunds": []
+    }
+  ],
+  "observedOrders": [
+    {
+      "id": "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+      "status": "confirmed",
+      "paymentStatus": "succeeded",
+      "version": 4,
+      "totalMinor": 1908,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T02:42:41.353Z",
+        "responseDeadlineAt": "2026-12-10T03:12:41.635Z",
+        "retryDeadlineAt": null
+      },
+      "bufferEndsAt": "2026-12-10T02:42:41.353Z",
+      "serverNow": "2026-12-10T03:15:59.156Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "succeeded",
+          "failureCode": null,
+          "providerRef": "pi_3UkxJiRkQmk3osGZ11TBRL6C",
+          "amountMinor": 1908
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "id": "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1",
+      "status": "declined",
+      "paymentStatus": "none",
+      "version": 3,
+      "totalMinor": 1590,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T02:42:41.376Z",
+        "responseDeadlineAt": "2026-12-10T03:12:41.663Z",
+        "retryDeadlineAt": null
+      },
+      "bufferEndsAt": "2026-12-10T02:42:41.376Z",
+      "serverNow": "2026-12-10T03:15:59.196Z",
+      "attempts": [],
+      "refunds": []
+    },
+    {
+      "id": "017639a4-c6cd-4cf0-91f0-9f3a35218933",
+      "status": "canceled",
+      "paymentStatus": "succeeded",
+      "version": 5,
+      "totalMinor": 1590,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T02:42:41.516Z",
+        "responseDeadlineAt": "2026-12-10T03:12:41.682Z",
+        "retryDeadlineAt": null
+      },
+      "bufferEndsAt": "2026-12-10T02:42:41.516Z",
+      "serverNow": "2026-12-10T03:15:59.215Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "succeeded",
+          "failureCode": null,
+          "providerRef": "pi_3UkxJlRkQmk3osGZ0Ej8M6lO",
+          "amountMinor": 1590
+        }
+      ],
+      "refunds": [
+        {
+          "amountMinor": 1590,
+          "status": "settled",
+          "reason": "maker_canceled",
+          "settledAt": "2026-12-10T02:42:50.839Z"
+        }
+      ]
+    },
+    {
+      "id": "c4ebd591-d3b2-40b9-945d-c30337692dea",
+      "status": "canceled",
+      "paymentStatus": "none",
+      "version": 2,
+      "totalMinor": 1908,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T02:40:32.802Z",
+        "responseDeadlineAt": null,
+        "retryDeadlineAt": null
+      },
+      "bufferEndsAt": "2026-12-10T02:40:32.802Z",
+      "serverNow": "2026-12-10T03:15:59.236Z",
+      "attempts": [],
+      "refunds": []
+    },
+    {
+      "id": "e553ae4b-ecf2-41a5-982c-42c3bca40673",
+      "status": "canceled",
+      "paymentStatus": "definite_failure",
+      "version": 6,
+      "totalMinor": 1590,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T02:50:06.938Z",
+        "responseDeadlineAt": "2026-12-10T03:20:07.737Z",
+        "retryDeadlineAt": "2026-12-10T02:57:04.482Z"
+      },
+      "bufferEndsAt": "2026-12-10T02:50:06.938Z",
+      "serverNow": "2026-12-10T03:15:59.254Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "definite_failure",
+          "failureCode": "payment_intent_authentication_failure",
+          "providerRef": "pi_3UkxRLRkQmk3osGZ0mfoV2Uv",
+          "amountMinor": 1590
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "id": "890e886f-136a-44c2-95f7-dd9660f2edfe",
+      "status": "canceled",
+      "paymentStatus": "definite_failure",
+      "version": 6,
+      "totalMinor": 1590,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T02:50:07.082Z",
+        "responseDeadlineAt": "2026-12-10T03:20:07.775Z",
+        "retryDeadlineAt": "2026-12-10T02:57:54.431Z"
+      },
+      "bufferEndsAt": "2026-12-10T02:50:07.082Z",
+      "serverNow": "2026-12-10T03:15:59.273Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "definite_failure",
+          "failureCode": "payment_intent_authentication_failure",
+          "providerRef": "pi_3UkxRNRkQmk3osGZ1Dua14Et",
+          "amountMinor": 1590
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "id": "bf017ad8-c359-404b-bb87-3f978671dd53",
+      "status": "canceled",
+      "paymentStatus": "succeeded",
+      "version": 6,
+      "totalMinor": 1590,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T02:50:07.193Z",
+        "responseDeadlineAt": "2026-12-10T03:20:07.806Z",
+        "retryDeadlineAt": null
+      },
+      "bufferEndsAt": "2026-12-10T02:50:07.193Z",
+      "serverNow": "2026-12-10T03:15:59.293Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "succeeded",
+          "failureCode": null,
+          "providerRef": "pi_3UkxRORkQmk3osGZ16qJnNYw",
+          "amountMinor": 1590
+        }
+      ],
+      "refunds": [
+        {
+          "amountMinor": 1590,
+          "status": "settled",
+          "reason": "maker_canceled",
+          "settledAt": "2026-12-10T02:57:42.622Z"
+        }
+      ]
+    },
+    {
+      "id": "b365809a-94b5-43ad-afa6-f0fe2bc077db",
+      "status": "confirmed",
+      "paymentStatus": "succeeded",
+      "version": 6,
+      "totalMinor": 3816,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T02:47:25.079Z",
+        "responseDeadlineAt": "2026-12-10T03:17:25.948Z",
+        "retryDeadlineAt": null
+      },
+      "bufferEndsAt": "2026-12-10T02:47:25.079Z",
+      "serverNow": "2026-12-10T03:15:59.334Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "definite_failure",
+          "failureCode": "generic_decline",
+          "providerRef": "pi_3UkxOQRkQmk3osGZ0SgZ2PDg",
+          "amountMinor": 3816
+        },
+        {
+          "attemptNo": 2,
+          "status": "succeeded",
+          "failureCode": null,
+          "providerRef": "pi_3UkxRyRkQmk3osGZ13aAlMxw",
+          "amountMinor": 3816
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "id": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+      "status": "canceled",
+      "paymentStatus": "definite_failure",
+      "version": 6,
+      "totalMinor": 1590,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+        "responseDeadlineAt": "2026-12-10T03:33:44.770Z",
+        "retryDeadlineAt": "2026-12-10T03:11:03.045Z"
+      },
+      "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+      "serverNow": "2026-12-10T03:15:59.350Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "definite_failure",
+          "failureCode": "payment_intent_authentication_failure",
+          "providerRef": "pi_3Ukxe4RkQmk3osGZ1UJKv4l7",
+          "amountMinor": 1590
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "id": "a21fbf8b-88ae-4b83-819e-3ce7e4a78e12",
+      "status": "canceled",
+      "paymentStatus": "action_required",
+      "version": 5,
+      "totalMinor": 1590,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T03:03:44.732Z",
+        "responseDeadlineAt": "2026-12-10T03:33:44.789Z",
+        "retryDeadlineAt": "2026-12-10T03:08:48.251Z"
+      },
+      "bufferEndsAt": "2026-12-10T03:03:44.732Z",
+      "serverNow": "2026-12-10T03:15:59.364Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "action_required",
+          "failureCode": "authentication_required",
+          "providerRef": "pi_3Ukxe5RkQmk3osGZ0ZbLozZd",
+          "amountMinor": 1590
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "id": "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+      "status": "confirmed",
+      "paymentStatus": "succeeded",
+      "version": 5,
+      "totalMinor": 1590,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+        "responseDeadlineAt": "2026-12-10T03:33:46.400Z",
+        "retryDeadlineAt": null
+      },
+      "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+      "serverNow": "2026-12-10T03:15:59.377Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "succeeded",
+          "failureCode": null,
+          "providerRef": "pi_3Ukxe7RkQmk3osGZ1WkGvr9K",
+          "amountMinor": 1590
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "id": "4d7e9933-e3ad-4efc-b3ee-2a9b21eb6f7c",
+      "status": "confirmed",
+      "paymentStatus": "succeeded",
+      "version": 6,
+      "totalMinor": 1908,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T03:03:44.942Z",
+        "responseDeadlineAt": "2026-12-10T03:33:46.416Z",
+        "retryDeadlineAt": null
+      },
+      "bufferEndsAt": "2026-12-10T03:03:44.942Z",
+      "serverNow": "2026-12-10T03:15:59.391Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "definite_failure",
+          "failureCode": "generic_decline",
+          "providerRef": "pi_3Ukxe9RkQmk3osGZ1jSM5sqE",
+          "amountMinor": 1908
+        },
+        {
+          "attemptNo": 2,
+          "status": "succeeded",
+          "failureCode": null,
+          "providerRef": "pi_3UkxiqRkQmk3osGZ0jlZzZol",
+          "amountMinor": 1908
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "id": "f0f32c0f-9453-414f-a2a8-4d9a60d35d7a",
+      "status": "declined",
+      "paymentStatus": "none",
+      "version": 3,
+      "totalMinor": 1908,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T03:03:45.093Z",
+        "responseDeadlineAt": "2026-12-10T03:33:46.435Z",
+        "retryDeadlineAt": null
+      },
+      "bufferEndsAt": "2026-12-10T03:03:45.093Z",
+      "serverNow": "2026-12-10T03:15:59.404Z",
+      "attempts": [],
+      "refunds": []
+    },
+    {
+      "id": "ab23259f-d01f-4239-bb76-ce2665e5e886",
+      "status": "accepted",
+      "paymentStatus": "definite_failure",
+      "version": 5,
+      "totalMinor": 1590,
+      "method": "pickup",
+      "deadlines": {
+        "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+        "responseDeadlineAt": "2026-12-10T03:44:43.063Z",
+        "retryDeadlineAt": "2026-12-10T03:20:43.248Z"
+      },
+      "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+      "serverNow": "2026-12-10T03:15:59.418Z",
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "status": "definite_failure",
+          "failureCode": "payment_intent_authentication_failure",
+          "providerRef": "pi_3UkxogRkQmk3osGZ0OWBvY1d",
+          "amountMinor": 1590
+        }
+      ],
+      "refunds": []
+    }
+  ],
+  "currentStock": [
+    {
+      "listingId": "00000000-0000-4000-8000-000000000602",
+      "available": 1,
+      "methods": [
+        "pickup"
+      ]
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000603",
+      "available": 1,
+      "methods": [
+        "pickup"
+      ]
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000601",
+      "available": 0,
+      "methods": [
+        "pickup"
+      ]
+    }
+  ],
+  "preexistingBuyerOrdersStillPresent": true,
+  "lastAuditAt": "2026-12-10T03:15:59.455Z",
+  "finalStock": [
+    {
+      "listingId": "00000000-0000-4000-8000-000000000602",
+      "available": 2,
+      "methods": [
+        "pickup"
+      ]
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000603",
+      "available": 3,
+      "methods": [
+        "pickup"
+      ]
+    },
+    {
+      "listingId": "00000000-0000-4000-8000-000000000601",
+      "available": 0,
+      "methods": [
+        "pickup"
+      ]
+    }
+  ],
+  "moneyReferences": [
+    {
+      "case": "refund",
+      "orderId": "017639a4-c6cd-4cf0-91f0-9f3a35218933",
+      "charges": [
+        {
+          "providerObjectId": "pi_3UkxJlRkQmk3osGZ0Ej8M6lO",
+          "amountMinor": 1590,
+          "status": "succeeded"
+        }
+      ],
+      "refunds": [
+        {
+          "providerRefundId": "re_3UkxJlRkQmk3osGZ0DYOaEGA",
+          "amountMinor": 1590,
+          "status": "settled"
+        }
+      ]
+    },
+    {
+      "case": "retry",
+      "orderId": "b365809a-94b5-43ad-afa6-f0fe2bc077db",
+      "charges": [
+        {
+          "providerObjectId": "pi_3UkxOQRkQmk3osGZ0SgZ2PDg",
+          "amountMinor": 3816,
+          "status": "definite_failure"
+        },
+        {
+          "providerObjectId": "pi_3UkxRyRkQmk3osGZ13aAlMxw",
+          "amountMinor": 3816,
+          "status": "succeeded"
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "case": "scaCancel",
+      "orderId": "e553ae4b-ecf2-41a5-982c-42c3bca40673",
+      "charges": [
+        {
+          "providerObjectId": "pi_3UkxRLRkQmk3osGZ0mfoV2Uv",
+          "amountMinor": 1590,
+          "status": "definite_failure"
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "case": "scaFail",
+      "orderId": "890e886f-136a-44c2-95f7-dd9660f2edfe",
+      "charges": [
+        {
+          "providerObjectId": "pi_3UkxRNRkQmk3osGZ1Dua14Et",
+          "amountMinor": 1590,
+          "status": "definite_failure"
+        }
+      ],
+      "refunds": []
+    },
+    {
+      "case": "scaSuccess",
+      "orderId": "bf017ad8-c359-404b-bb87-3f978671dd53",
+      "charges": [
+        {
+          "providerObjectId": "pi_3UkxRORkQmk3osGZ16qJnNYw",
+          "amountMinor": 1590,
+          "status": "succeeded"
+        }
+      ],
+      "refunds": []
+    }
+  ],
+  "nativeCancelBeforeClose": {
+    "id": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+    "status": "accepted",
+    "paymentStatus": "definite_failure",
+    "version": 5,
+    "totalMinor": 1590,
+    "method": "pickup",
+    "deadlines": {
+      "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+      "responseDeadlineAt": "2026-12-10T03:33:44.770Z",
+      "retryDeadlineAt": "2026-12-10T03:11:03.045Z"
+    },
+    "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+    "serverNow": "2026-12-10T03:09:42.344Z",
+    "attempts": [
+      {
+        "attemptNo": 1,
+        "status": "definite_failure",
+        "failureCode": "payment_intent_authentication_failure",
+        "providerRef": "pi_3Ukxe4RkQmk3osGZ1UJKv4l7",
+        "amountMinor": 1590
+      }
+    ],
+    "refunds": []
+  },
+  "finalAudit": {
+    "at": "2026-12-10T03:22:11.518Z",
+    "orders": [
+      {
+        "id": "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+        "status": "confirmed",
+        "paymentStatus": "succeeded",
+        "version": 4,
+        "totalMinor": 1908,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:42:41.353Z",
+          "responseDeadlineAt": "2026-12-10T03:12:41.635Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:42:41.353Z",
+        "serverNow": "2026-12-10T03:22:11.538Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxJiRkQmk3osGZ11TBRL6C",
+            "amountMinor": 1908
+          }
+        ],
+        "refunds": [],
+        "cancelReason": null,
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000602",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1",
+        "status": "declined",
+        "paymentStatus": "none",
+        "version": 3,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:42:41.376Z",
+          "responseDeadlineAt": "2026-12-10T03:12:41.663Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:42:41.376Z",
+        "serverNow": "2026-12-10T03:22:11.597Z",
+        "attempts": [],
+        "refunds": [],
+        "cancelReason": "QA synthetic unavailable",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000603",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "017639a4-c6cd-4cf0-91f0-9f3a35218933",
+        "status": "canceled",
+        "paymentStatus": "succeeded",
+        "version": 5,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:42:41.516Z",
+          "responseDeadlineAt": "2026-12-10T03:12:41.682Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:42:41.516Z",
+        "serverNow": "2026-12-10T03:22:11.634Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxJlRkQmk3osGZ0Ej8M6lO",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [
+          {
+            "amountMinor": 1590,
+            "status": "settled",
+            "reason": "maker_canceled",
+            "settledAt": "2026-12-10T02:42:50.839Z"
+          }
+        ],
+        "cancelReason": "maker_canceled",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000603",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "c4ebd591-d3b2-40b9-945d-c30337692dea",
+        "status": "canceled",
+        "paymentStatus": "none",
+        "version": 2,
+        "totalMinor": 1908,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:40:32.802Z",
+          "responseDeadlineAt": null,
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:40:32.802Z",
+        "serverNow": "2026-12-10T03:22:11.674Z",
+        "attempts": [],
+        "refunds": [],
+        "cancelReason": "customer_free_cancel",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000602",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "e553ae4b-ecf2-41a5-982c-42c3bca40673",
+        "status": "canceled",
+        "paymentStatus": "definite_failure",
+        "version": 6,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:50:06.938Z",
+          "responseDeadlineAt": "2026-12-10T03:20:07.737Z",
+          "retryDeadlineAt": "2026-12-10T02:57:04.482Z"
+        },
+        "bufferEndsAt": "2026-12-10T02:50:06.938Z",
+        "serverNow": "2026-12-10T03:22:11.711Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "payment_intent_authentication_failure",
+            "providerRef": "pi_3UkxRLRkQmk3osGZ0mfoV2Uv",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [],
+        "cancelReason": "payment_retry_expired",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000603",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "890e886f-136a-44c2-95f7-dd9660f2edfe",
+        "status": "canceled",
+        "paymentStatus": "definite_failure",
+        "version": 6,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:50:07.082Z",
+          "responseDeadlineAt": "2026-12-10T03:20:07.775Z",
+          "retryDeadlineAt": "2026-12-10T02:57:54.431Z"
+        },
+        "bufferEndsAt": "2026-12-10T02:50:07.082Z",
+        "serverNow": "2026-12-10T03:22:11.747Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "payment_intent_authentication_failure",
+            "providerRef": "pi_3UkxRNRkQmk3osGZ1Dua14Et",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [],
+        "cancelReason": "payment_retry_expired",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000603",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "bf017ad8-c359-404b-bb87-3f978671dd53",
+        "status": "canceled",
+        "paymentStatus": "succeeded",
+        "version": 6,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:50:07.193Z",
+          "responseDeadlineAt": "2026-12-10T03:20:07.806Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:50:07.193Z",
+        "serverNow": "2026-12-10T03:22:11.782Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxRORkQmk3osGZ16qJnNYw",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [
+          {
+            "amountMinor": 1590,
+            "status": "settled",
+            "reason": "maker_canceled",
+            "settledAt": "2026-12-10T02:57:42.622Z"
+          }
+        ],
+        "cancelReason": "maker_canceled",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000603",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "b365809a-94b5-43ad-afa6-f0fe2bc077db",
+        "status": "confirmed",
+        "paymentStatus": "succeeded",
+        "version": 6,
+        "totalMinor": 3816,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:47:25.079Z",
+          "responseDeadlineAt": "2026-12-10T03:17:25.948Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:47:25.079Z",
+        "serverNow": "2026-12-10T03:22:11.816Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "generic_decline",
+            "providerRef": "pi_3UkxOQRkQmk3osGZ0SgZ2PDg",
+            "amountMinor": 3816
+          },
+          {
+            "attemptNo": 2,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxRyRkQmk3osGZ13aAlMxw",
+            "amountMinor": 3816
+          }
+        ],
+        "refunds": [],
+        "cancelReason": null,
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000602",
+            "quantity": 2
+          }
+        ]
+      },
+      {
+        "id": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+        "status": "canceled",
+        "paymentStatus": "definite_failure",
+        "version": 6,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+          "responseDeadlineAt": "2026-12-10T03:33:44.770Z",
+          "retryDeadlineAt": "2026-12-10T03:11:03.045Z"
+        },
+        "bufferEndsAt": "2026-12-10T03:03:44.608Z",
+        "serverNow": "2026-12-10T03:22:11.851Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "payment_intent_authentication_failure",
+            "providerRef": "pi_3Ukxe4RkQmk3osGZ1UJKv4l7",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [],
+        "cancelReason": "customer_free_cancel",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000603",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "a21fbf8b-88ae-4b83-819e-3ce7e4a78e12",
+        "status": "canceled",
+        "paymentStatus": "action_required",
+        "version": 5,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:44.732Z",
+          "responseDeadlineAt": "2026-12-10T03:33:44.789Z",
+          "retryDeadlineAt": "2026-12-10T03:08:48.251Z"
+        },
+        "bufferEndsAt": "2026-12-10T03:03:44.732Z",
+        "serverNow": "2026-12-10T03:22:11.890Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "action_required",
+            "failureCode": "authentication_required",
+            "providerRef": "pi_3Ukxe5RkQmk3osGZ0ZbLozZd",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [],
+        "cancelReason": "payment_retry_expired",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000603",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+        "status": "confirmed",
+        "paymentStatus": "succeeded",
+        "version": 5,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+          "responseDeadlineAt": "2026-12-10T03:33:46.400Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T03:03:44.832Z",
+        "serverNow": "2026-12-10T03:22:11.926Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3Ukxe7RkQmk3osGZ1WkGvr9K",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [],
+        "cancelReason": null,
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000603",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "4d7e9933-e3ad-4efc-b3ee-2a9b21eb6f7c",
+        "status": "confirmed",
+        "paymentStatus": "succeeded",
+        "version": 6,
+        "totalMinor": 1908,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:44.942Z",
+          "responseDeadlineAt": "2026-12-10T03:33:46.416Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T03:03:44.942Z",
+        "serverNow": "2026-12-10T03:22:11.965Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "generic_decline",
+            "providerRef": "pi_3Ukxe9RkQmk3osGZ1jSM5sqE",
+            "amountMinor": 1908
+          },
+          {
+            "attemptNo": 2,
+            "status": "succeeded",
+            "failureCode": null,
+            "providerRef": "pi_3UkxiqRkQmk3osGZ0jlZzZol",
+            "amountMinor": 1908
+          }
+        ],
+        "refunds": [],
+        "cancelReason": null,
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000602",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "f0f32c0f-9453-414f-a2a8-4d9a60d35d7a",
+        "status": "declined",
+        "paymentStatus": "none",
+        "version": 3,
+        "totalMinor": 1908,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:03:45.093Z",
+          "responseDeadlineAt": "2026-12-10T03:33:46.435Z",
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T03:03:45.093Z",
+        "serverNow": "2026-12-10T03:22:12.004Z",
+        "attempts": [],
+        "refunds": [],
+        "cancelReason": "QA_synthetic_unavailable",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000602",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "ab23259f-d01f-4239-bb76-ce2665e5e886",
+        "status": "canceled",
+        "paymentStatus": "definite_failure",
+        "version": 6,
+        "totalMinor": 1590,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+          "responseDeadlineAt": "2026-12-10T03:44:43.063Z",
+          "retryDeadlineAt": "2026-12-10T03:20:43.248Z"
+        },
+        "bufferEndsAt": "2026-12-10T03:14:42.293Z",
+        "serverNow": "2026-12-10T03:22:12.042Z",
+        "attempts": [
+          {
+            "attemptNo": 1,
+            "status": "definite_failure",
+            "failureCode": "payment_intent_authentication_failure",
+            "providerRef": "pi_3UkxogRkQmk3osGZ0OWBvY1d",
+            "amountMinor": 1590
+          }
+        ],
+        "refunds": [],
+        "cancelReason": "payment_retry_expired",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000603",
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "2c2b68c3-7a52-4ced-bfa9-0921c4a8c415",
+        "status": "canceled",
+        "paymentStatus": "none",
+        "version": 2,
+        "totalMinor": 1908,
+        "method": "pickup",
+        "deadlines": {
+          "bufferEndsAt": "2026-12-10T02:44:04.349Z",
+          "responseDeadlineAt": null,
+          "retryDeadlineAt": null
+        },
+        "bufferEndsAt": "2026-12-10T02:44:04.349Z",
+        "serverNow": "2026-12-10T03:22:12.088Z",
+        "attempts": [],
+        "refunds": [],
+        "cancelReason": "customer_free_cancel",
+        "items": [
+          {
+            "listingId": "00000000-0000-4000-8000-000000000602",
+            "quantity": 1
+          }
+        ]
+      }
+    ],
+    "money": [
+      {
+        "orderId": "583091fa-27ca-4733-9ff2-7d5c927b7e7b",
+        "charges": [
+          {
+            "providerObjectId": "pi_3UkxJiRkQmk3osGZ11TBRL6C",
+            "amountMinor": 1908,
+            "status": "succeeded"
+          }
+        ],
+        "refunds": [],
+        "makerPayable": {
+          "status": "pending",
+          "amountMinor": 1512,
+          "eligibleAt": null
+        },
+        "adjustments": []
+      },
+      {
+        "orderId": "d7a53f93-d178-4b6e-8cd9-b4dfa8b719f1",
+        "charges": [],
+        "refunds": [],
+        "makerPayable": null,
+        "adjustments": []
+      },
+      {
+        "orderId": "017639a4-c6cd-4cf0-91f0-9f3a35218933",
+        "charges": [
+          {
+            "providerObjectId": "pi_3UkxJlRkQmk3osGZ0Ej8M6lO",
+            "amountMinor": 1590,
+            "status": "succeeded"
+          }
+        ],
+        "refunds": [
+          {
+            "providerRefundId": "re_3UkxJlRkQmk3osGZ0DYOaEGA",
+            "amountMinor": 1590,
+            "status": "settled"
+          }
+        ],
+        "makerPayable": {
+          "status": "reversed",
+          "amountMinor": 1260,
+          "eligibleAt": null
+        },
+        "adjustments": [
+          {
+            "amountMinor": -76,
+            "reason": "unrecovered_processor_cost",
+            "createdAt": "2026-12-10T02:42:48.466Z"
+          }
+        ]
+      },
+      {
+        "orderId": "c4ebd591-d3b2-40b9-945d-c30337692dea",
+        "charges": [],
+        "refunds": [],
+        "makerPayable": null,
+        "adjustments": []
+      },
+      {
+        "orderId": "e553ae4b-ecf2-41a5-982c-42c3bca40673",
+        "charges": [
+          {
+            "providerObjectId": "pi_3UkxRLRkQmk3osGZ0mfoV2Uv",
+            "amountMinor": 1590,
+            "status": "definite_failure"
+          }
+        ],
+        "refunds": [],
+        "makerPayable": null,
+        "adjustments": []
+      },
+      {
+        "orderId": "890e886f-136a-44c2-95f7-dd9660f2edfe",
+        "charges": [
+          {
+            "providerObjectId": "pi_3UkxRNRkQmk3osGZ1Dua14Et",
+            "amountMinor": 1590,
+            "status": "definite_failure"
+          }
+        ],
+        "refunds": [],
+        "makerPayable": null,
+        "adjustments": []
+      },
+      {
+        "orderId": "bf017ad8-c359-404b-bb87-3f978671dd53",
+        "charges": [
+          {
+            "providerObjectId": "pi_3UkxRORkQmk3osGZ16qJnNYw",
+            "amountMinor": 1590,
+            "status": "succeeded"
+          }
+        ],
+        "refunds": [
+          {
+            "providerRefundId": "re_3UkxRORkQmk3osGZ1tQlmHK7",
+            "amountMinor": 1590,
+            "status": "settled"
+          }
+        ],
+        "makerPayable": {
+          "status": "reversed",
+          "amountMinor": 1260,
+          "eligibleAt": null
+        },
+        "adjustments": [
+          {
+            "amountMinor": -100,
+            "reason": "unrecovered_processor_cost",
+            "createdAt": "2026-12-10T02:57:40.476Z"
+          }
+        ]
+      },
+      {
+        "orderId": "b365809a-94b5-43ad-afa6-f0fe2bc077db",
+        "charges": [
+          {
+            "providerObjectId": "pi_3UkxOQRkQmk3osGZ0SgZ2PDg",
+            "amountMinor": 3816,
+            "status": "definite_failure"
+          },
+          {
+            "providerObjectId": "pi_3UkxRyRkQmk3osGZ13aAlMxw",
+            "amountMinor": 3816,
+            "status": "succeeded"
+          }
+        ],
+        "refunds": [],
+        "makerPayable": {
+          "status": "pending",
+          "amountMinor": 3024,
+          "eligibleAt": null
+        },
+        "adjustments": []
+      },
+      {
+        "orderId": "8c0b6410-772f-4adb-b750-26f7d81dd856",
+        "charges": [
+          {
+            "providerObjectId": "pi_3Ukxe4RkQmk3osGZ1UJKv4l7",
+            "amountMinor": 1590,
+            "status": "definite_failure"
+          }
+        ],
+        "refunds": [],
+        "makerPayable": null,
+        "adjustments": []
+      },
+      {
+        "orderId": "a21fbf8b-88ae-4b83-819e-3ce7e4a78e12",
+        "charges": [
+          {
+            "providerObjectId": "pi_3Ukxe5RkQmk3osGZ0ZbLozZd",
+            "amountMinor": 1590,
+            "status": "action_required"
+          }
+        ],
+        "refunds": [],
+        "makerPayable": null,
+        "adjustments": []
+      },
+      {
+        "orderId": "c81fcd95-e0cc-4851-bcbe-45bfa4309370",
+        "charges": [
+          {
+            "providerObjectId": "pi_3Ukxe7RkQmk3osGZ1WkGvr9K",
+            "amountMinor": 1590,
+            "status": "succeeded"
+          }
+        ],
+        "refunds": [],
+        "makerPayable": {
+          "status": "pending",
+          "amountMinor": 1260,
+          "eligibleAt": null
+        },
+        "adjustments": []
+      },
+      {
+        "orderId": "4d7e9933-e3ad-4efc-b3ee-2a9b21eb6f7c",
+        "charges": [
+          {
+            "providerObjectId": "pi_3Ukxe9RkQmk3osGZ1jSM5sqE",
+            "amountMinor": 1908,
+            "status": "definite_failure"
+          },
+          {
+            "providerObjectId": "pi_3UkxiqRkQmk3osGZ0jlZzZol",
+            "amountMinor": 1908,
+            "status": "succeeded"
+          }
+        ],
+        "refunds": [],
+        "makerPayable": {
+          "status": "pending",
+          "amountMinor": 1512,
+          "eligibleAt": null
+        },
+        "adjustments": []
+      },
+      {
+        "orderId": "f0f32c0f-9453-414f-a2a8-4d9a60d35d7a",
+        "charges": [],
+        "refunds": [],
+        "makerPayable": null,
+        "adjustments": []
+      },
+      {
+        "orderId": "ab23259f-d01f-4239-bb76-ce2665e5e886",
+        "charges": [
+          {
+            "providerObjectId": "pi_3UkxogRkQmk3osGZ0OWBvY1d",
+            "amountMinor": 1590,
+            "status": "definite_failure"
+          }
+        ],
+        "refunds": [],
+        "makerPayable": null,
+        "adjustments": []
+      },
+      {
+        "orderId": "2c2b68c3-7a52-4ced-bfa9-0921c4a8c415",
+        "charges": [],
+        "refunds": [],
+        "makerPayable": null,
+        "adjustments": []
+      }
+    ],
+    "stock": [
+      {
+        "listingId": "00000000-0000-4000-8000-000000000602",
+        "available": 1,
+        "methods": [
+          "pickup"
+        ]
+      },
+      {
+        "listingId": "00000000-0000-4000-8000-000000000603",
+        "available": 2,
+        "methods": [
+          "pickup"
+        ]
+      },
+      {
+        "listingId": "00000000-0000-4000-8000-000000000601",
+        "available": 0,
+        "methods": [
+          "pickup"
+        ]
+      }
+    ],
+    "expectedStock": [
+      {
+        "listingId": "00000000-0000-4000-8000-000000000602",
+        "baselineAvailable": 5,
+        "scopedReservedOrConsumed": 4,
+        "expected": 1,
+        "actual": 1,
+        "passed": true
+      },
+      {
+        "listingId": "00000000-0000-4000-8000-000000000603",
+        "baselineAvailable": 3,
+        "scopedReservedOrConsumed": 1,
+        "expected": 2,
+        "actual": 2,
+        "passed": true
+      },
+      {
+        "listingId": "00000000-0000-4000-8000-000000000601",
+        "baselineAvailable": 0,
+        "scopedReservedOrConsumed": 0,
+        "expected": 0,
+        "actual": 0,
+        "passed": true
+      }
+    ],
+    "preservedOriginalIds": [
+      "c4ebd591-d3b2-40b9-945d-c30337692dea",
+      "41ccbe98-52c1-4a97-89fc-5afa716d9b87"
+    ],
+    "stockPassed": true
+  }
+}
