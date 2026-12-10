@@ -1,0 +1,106 @@
+FAIL apps/mobile/__tests__/refund-polling.test.tsx (18.013 s)
+  ● customer pending pickup refund › refreshes due and processing refunds until settled, then stops
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          21 |
+          22 | describe.each(['customer', 'maker'] as const)('%s pending pickup refund', viewer => {
+        > 23 |   test.each(['settled', 'failed'] as const)('refreshes due and processing refunds until %s, then stops', async outcome => {
+             |                                            ^
+          24 |     jest.useFakeTimers();
+          25 |     const get = jest.fn().mockResolvedValueOnce(canceledPickup('due'))
+          26 |       .mockResolvedValueOnce(canceledPickup('processing')).mockResolvedValue(canceledPickup(outcome));
+
+          at eachBind (../../node_modules/jest-each/build/index.js:54:13)
+          at __tests__/refund-polling.test.tsx:23:44
+          at Object.<anonymous> (__tests__/refund-polling.test.tsx:22:46)
+
+  ● customer pending pickup refund › refreshes due and processing refunds until failed, then stops
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      31 |       expect(await screen.findByText(/Refund queued/)).toBeTruthy();
+      32 |       await act(() => jest.advanceTimersByTime(3500));
+    > 33 |       expect(get).toHaveBeenCalledTimes(2);
+         |                   ^
+      34 |       expect(screen.getByText(/Refund in progress/)).toBeTruthy();
+      35 |       await act(() => jest.advanceTimersByTime(3500));
+      36 |       expect(get).toHaveBeenCalledTimes(3);
+
+      at toHaveBeenCalledTimes (__tests__/refund-polling.test.tsx:33:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● maker pending pickup refund › refreshes due and processing refunds until settled, then stops
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      31 |       expect(await screen.findByText(/Refund queued/)).toBeTruthy();
+      32 |       await act(() => jest.advanceTimersByTime(3500));
+    > 33 |       expect(get).toHaveBeenCalledTimes(2);
+         |                   ^
+      34 |       expect(screen.getByText(/Refund in progress/)).toBeTruthy();
+      35 |       await act(() => jest.advanceTimersByTime(3500));
+      36 |       expect(get).toHaveBeenCalledTimes(3);
+
+      at toHaveBeenCalledTimes (__tests__/refund-polling.test.tsx:33:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● maker pending pickup refund › refreshes due and processing refunds until failed, then stops
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      31 |       expect(await screen.findByText(/Refund queued/)).toBeTruthy();
+      32 |       await act(() => jest.advanceTimersByTime(3500));
+    > 33 |       expect(get).toHaveBeenCalledTimes(2);
+         |                   ^
+      34 |       expect(screen.getByText(/Refund in progress/)).toBeTruthy();
+      35 |       await act(() => jest.advanceTimersByTime(3500));
+      36 |       expect(get).toHaveBeenCalledTimes(3);
+
+      at toHaveBeenCalledTimes (__tests__/refund-polling.test.tsx:33:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● stops pickup refund polling after unmount while a refund read is still in flight
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      50 |     expect(await screen.findByText(/Refund queued/)).toBeTruthy();
+      51 |     await act(() => jest.advanceTimersByTime(3500));
+    > 52 |     expect(get).toHaveBeenCalledTimes(2);
+         |                 ^
+      53 |     await view.unmount();
+      54 |     await act(() => pending.resolve(canceledPickup('settled')));
+      55 |     await act(() => jest.advanceTimersByTime(10500));
+
+      at Object.toHaveBeenCalledTimes (__tests__/refund-polling.test.tsx:52:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 5 total
+Snapshots:   0 total
+Time:        19.411 s
+Ran all test suites within paths "apps/mobile/__tests__/refund-polling.test.tsx".
