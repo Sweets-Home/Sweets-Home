@@ -1,0 +1,64 @@
+OFFLINE FIXTURE ONLY; NOT STRIPE NETWORK EVIDENCE
+Command: node ../../node_modules/vitest/vitest.mjs run --config C:/Users/abdul/AppData/Local/Temp/ocp-stripe-contract-vitest.mjs
+Exit: 1
+
+ RUN  v4.1.12 C:/Users/abdul/.codex/worktrees/m1-contract/Sweets-Home/apps/api
+
+ ❯ test/payments/stripe-contract.test.ts (35 tests | 2 failed) 4683ms
+     × second review regression: repeating the original network invocation after journal loss never sends another POST 194ms
+     × second review regression: allocation alone has no network capability, even when repeated after a missing journal 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/payments/stripe-contract.test.ts > founder-run integrated Stripe contract (offline safety tests) > second review regression: repeating the original network invocation after journal loss never sends another POST
+AssertionError: expected [ { method: 'POST', …(3) }, …(7) ] to have a length of 4 but got 8
+
+- Expected
++ Received
+
+- 4
++ 8
+
+ ❯ test/payments/stripe-contract.test.ts:240:54
+    238|     const result = await runStripeContract(f.args, { ...f.deps, direct…
+    239|     expect(result.status).toBe('BLOCKED');
+    240|     expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(befo…
+       |                                                      ^
+    241|   });
+    242|   it('second review regression: allocation alone has no network capabi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/payments/stripe-contract.test.ts > founder-run integrated Stripe contract (offline safety tests) > second review regression: allocation alone has no network capability, even when repeated after a missing journal
+AssertionError: expected { status: 'BLOCKED', …(11) } to match object { status: 'ALLOCATED', …(2) }
+(16 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "cases": {
+      "chargeReplayRefund": "PENDING",
+      "declinedCharge": "PENDING",
+    },
+-   "provenance": "offline-allocation",
+-   "status": "ALLOCATED",
++   "provenance": "offline-fixture",
++   "status": "BLOCKED",
+  }
+
+ ❯ test/payments/stripe-contract.test.ts:245:20
+    243|     const f = await fixture();
+    244|     const result = await runStripeContract(['--allocate'], f.deps);
+    245|     expect(result).toMatchObject({ status: 'ALLOCATED', provenance: 'o…
+       |                    ^
+    246|     expect(f.deps.connect).not.toHaveBeenCalled();
+    247|     await runStripeContract(['--allocate'], { ...f.deps, directory: jo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 103 passed (105)
+   Start at  02:46:39
+   Duration  5.89s (transform 485ms, setup 0ms, import 1.62s, tests 5.03s, environment 0ms)

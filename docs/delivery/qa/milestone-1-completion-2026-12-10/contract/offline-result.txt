@@ -1,0 +1,12 @@
+OFFLINE FIXTURE ONLY; NOT A FOUNDER STRIPE NETWORK CONTRACT
+Command: node ../../node_modules/vitest/vitest.mjs run --config C:/Users/abdul/AppData/Local/Temp/ocp-stripe-contract-vitest.mjs
+Config: export default { test: { globalSetup: [], setupFiles: [], include: ['test/payments/stripe-provider.test.ts', 'test/payments/stripe-contract.test.ts'], testTimeout: 30000 } };
+Exit: 0
+
+ RUN  v4.1.12 C:/Users/abdul/.codex/worktrees/m1-contract/Sweets-Home/apps/api
+
+
+ Test Files  2 passed (2)
+      Tests  92 passed (92)
+   Start at  02:20:18
+   Duration  2.64s (transform 421ms, setup 0ms, import 1.56s, tests 1.82s, environment 0ms)
