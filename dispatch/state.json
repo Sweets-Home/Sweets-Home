@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T07:45:53.493Z",
+  "updatedAt": "2026-12-10T07:50:18.778Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,32 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-stripe-contract-fix2-01a25dc5-20261210",
-      "ownerToken": "m1-stripe-contract-fix2-01a25dc5-20261210-owner",
-      "ticketId": "QA-M1-STRIPE-CONTRACT",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210",
-      "employeeId": "finance",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STRIPE-CONTRACT-fix2",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/stripe-contract.ts",
-        "apps/api/test/payments/stripe-contract.test.ts",
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/",
-        "docs/delivery/handoffs/QA-M1-STRIPE-CONTRACT.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T07:45:53.493Z",
-      "task": "Second and final bounded correction of PR139 missing-journal execution and POSIX path equality findings",
-      "evidence": "Founder serial eighth-slot missing-checks exception; allpriorseven/holds preserved. Review6275745339 rejected6951463/base97e4 with P1 repeat network-start aftermissingjournal and P2 POSIXcasefold; reviewerpositivesurrenderbe8465e5. Fresh canonicalepoch2, nooldtokenreuse. Offline allocation only generates run/journal, allnetworkinvocations requireexistingjournal; testfirst with exact repeat/missing/retention noPOST regression. FixOSpathsemantics, required LinuxCI/independentreview, nokeys/directnetwork/sharedsandbox/device/configmutations. This is correction2 for original missingjournal defect; further unresolvedsameissue stops under two-strike rule.",
-      "reason": "Resolve experimentally confirmed P1 restart safety without silently newcharging from repeated shell command. Author cannotaccept ownsource."
     }
   ],
   "releases": [
@@ -10796,6 +10770,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Independent reviewer completed exact-head first-correction review and cleanly surrendered for follow-up.",
       "releaseEvidence": "PR139 COMMENT 6275745339 on 6951463f17b9c9bec362fb04867a308cf0d0a6ae / main 97e4d785b772bcf7045cb630f6ade3976522e9d9. CHANGES REQUIRED: repeating original network start with a missing journal after 25 hours dispatched another fixture charge POST; unconditional case folding can accept a distinct POSIX workspace. Verified provider-clock, conflict persistence and strict fence repairs. 103 supplied offline tests, independent synthetic replay probe, API typecheck and diff check passed. Push 48497225048 and PR 48497232155 each green 21 steps. No external payment, credential access, source edit, device action, merge or H08 acceptance. Seven previous reservations and all historical releases preserved."
+    },
+    {
+      "id": "m1-stripe-contract-fix2-01a25dc5-20261210",
+      "ownerToken": "m1-stripe-contract-fix2-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-STRIPE-CONTRACT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210",
+      "employeeId": "finance",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STRIPE-CONTRACT-fix2",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/stripe-contract.ts",
+        "apps/api/test/payments/stripe-contract.test.ts",
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/",
+        "docs/delivery/handoffs/QA-M1-STRIPE-CONTRACT.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T07:45:53.493Z",
+      "task": "Second and final bounded correction of PR139 missing-journal execution and POSIX path equality findings",
+      "evidence": "Founder serial eighth-slot missing-checks exception; allpriorseven/holds preserved. Review6275745339 rejected6951463/base97e4 with P1 repeat network-start aftermissingjournal and P2 POSIXcasefold; reviewerpositivesurrenderbe8465e5. Fresh canonicalepoch2, nooldtokenreuse. Offline allocation only generates run/journal, allnetworkinvocations requireexistingjournal; testfirst with exact repeat/missing/retention noPOST regression. FixOSpathsemantics, required LinuxCI/independentreview, nokeys/directnetwork/sharedsandbox/device/configmutations. This is correction2 for original missingjournal defect; further unresolvedsameissue stops under two-strike rule.",
+      "reason": "Resolve experimentally confirmed P1 restart safety without silently newcharging from repeated shell command. Author cannotaccept ownsource.",
+      "releasedAt": "2026-12-10T07:50:18.778Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Second and final bounded source correction submitted; author cleanly ends engineering for refreshed review.",
+      "releaseEvidence": "PR139 exact7731044c34325a9b1d67cccf1b536fb8cbf701c4 over97e4. Testfirst2failed/103pass confirms repeatedoriginalnetworkinvocationaftermissingjournal. Offlineallocation/journalrequirednetwork implemented;35+70unit105PASS,APItsc0,exactsourcehelper773...; requiredfreshCI/POSIXcase and independentreview/humangate pending. No actualStripe network,credentials,sharedsandbox/data/stock/config/device mutations. Anyremaining originalrestartdefect ends ticketundertwostrikerule.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STRIPE-CONTRACT-fix2",
+        "sourceCommit": "7731044c34325a9b1d67cccf1b536fb8cbf701c4",
+        "observedAt": "2026-12-10T07:50:18.778Z",
+        "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210"
+      }
     }
   ],
   "ticketOwners": {
@@ -11469,7 +11479,7 @@
       "ownerToken": "m1-stripe-contract-fix2-01a25dc5-20261210-owner",
       "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
