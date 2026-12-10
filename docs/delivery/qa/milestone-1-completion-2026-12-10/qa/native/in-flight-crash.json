@@ -1,0 +1,16 @@
+{
+  "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+  "dbName": "sah_test_baeafd14e514",
+  "runId": "baeafd14e514",
+  "barrier": {
+    "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+    "dbName": "sah_test_baeafd14e514",
+    "runId": "baeafd14e514",
+    "clientIntentId": "eca48f90-9c6b-8bc3-8843-bd66bf2b1218",
+    "httpStatus": 201,
+    "observedAt": "2026-12-10T09:50:03.053Z",
+    "phase": "durable checkout committed; native response still withheld"
+  },
+  "stoppedAt": "2026-12-10T09:50:29.195Z",
+  "action": "native package force-stopped only after SQL proved durable registration and HTTP response remained withheld"
+}

@@ -1,0 +1,35 @@
+{
+  "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+  "provider": "fake",
+  "dbName": "sah_test_baeafd14e514",
+  "runId": "baeafd14e514",
+  "verification": "PASS",
+  "meaning": "Saved native observations checked; separate reviewer acceptance pending. No new device/provider execution.",
+  "boundedCases": {
+    "nativeTwoMaker": "PASS",
+    "makerDecline": "PASS",
+    "refundEconomics": "PASS",
+    "nativeRefundScreenConvergence": "FAIL",
+    "controlledInFlightRestart": "PASS",
+    "freeCancel": "PASS",
+    "buyerIsolation": "PASS",
+    "englishArabicReceipt": "PASS"
+  },
+  "exclusions": [
+    "This crash fixture had Date stock5, not the exact-two-unit D12 fork",
+    "No airplane mode or auth-expiry fork",
+    "No Stripe network/native bank authentication",
+    "No TalkBack, VoiceOver, iPhone or second-machine attestation"
+  ],
+  "originalIntent": "e4da54ff-58c2-8651-a3fc-34c31dc4d1aa",
+  "originalOrders": [
+    "bd2583d6-13ba-401e-a57e-72202f23daec",
+    "d46e7ff4-a9b8-4e2c-922b-ddcd98a40033"
+  ],
+  "recoveredIntent": "eca48f90-9c6b-8bc3-8843-bd66bf2b1218",
+  "recoveredOrder": "0b479c2c-e340-4a6e-be31-c40107f8dbf9",
+  "charge": "pi_fake_0ff3f69f-9f60-4ac4-bc32-77d9a167ef6b_2",
+  "refund": "re_fake_0ff3f69f-9f60-4ac4-bc32-77d9a167ef6b_3",
+  "captureJournal": "40a019f5-c8b4-4ebe-bee9-e4fec8a87757",
+  "refundJournal": "710297d0-8acc-429d-bec1-40d43df0c7df"
+}

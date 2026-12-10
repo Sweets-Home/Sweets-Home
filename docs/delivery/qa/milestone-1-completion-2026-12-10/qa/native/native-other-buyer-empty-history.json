@@ -1,0 +1,68 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨completion-55082e7d⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      448
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "طلباتي",
+    "bounds": [
+      75,
+      595,
+      1365,
+      774
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "لا توجد لديك طلبات بعد.",
+    "bounds": [
+      75,
+      841,
+      1365,
+      943
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تحديث",
+    "bounds": [
+      75,
+      996,
+      1365,
+      1203
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "تحديث",
+    "bounds": [
+      142,
+      1048,
+      1297,
+      1150
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

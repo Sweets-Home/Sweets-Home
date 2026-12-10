@@ -1,0 +1,37 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:51998
+- Network:       http://127.0.0.1:51998
+✓ Ready in 1841ms
+✓ Running next.config.ts took 267ms
+
+○ Compiling /[locale]/sign-in/page ...
+ GET /en/sign-in 200 in 1251ms
+ GET /en/sign-in 200 in 998ms (next.js: 5ms, generate-params: 928ms, application-code: 65ms)
+ GET /en/sign-in 200 in 84ms (next.js: 3ms, generate-params: 14ms, application-code: 67ms)
+ GET /en/sign-in 200 in 76ms (next.js: 3ms, generate-params: 0.0ms, application-code: 73ms)
+ GET /en 200 in 1944ms (next.js: 193ms, generate-params: 1545ms, application-code: 205ms)
+ GET /en 200 in 58ms (next.js: 4ms, generate-params: 12ms, application-code: 42ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 2.5s (next.js: 2.3s, application-code: 166ms)
+ GET /en 200 in 600ms (next.js: 17ms, generate-params: 25ms, application-code: 558ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 167ms (next.js: 21ms, application-code: 146ms)
+ GET /en 200 in 869ms (next.js: 31ms, generate-params: 24ms, application-code: 815ms)
+ GET /en/basket 200 in 3.8s (next.js: 254ms, generate-params: 3.3s, application-code: 221ms)
+ GET /en/basket 200 in 224ms (next.js: 35ms, generate-params: 30ms, application-code: 159ms)
+⨯ SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>) {
+  page: '/en/checkout-result'
+}
+ GET /en/checkout-result?intent=eeda52f7-b882-8cd8-9f65-ed498c95af83 200 in 4.5s (next.js: 655ms, generate-params: 3.3s, application-code: 534ms)
+○ Compiling /_error ...
+ GET /en/checkout-result?intent=eeda52f7-b882-8cd8-9f65-ed498c95af83 307 in 18.3s
+ GET /en/checkout-result?intent=eeda52f7-b882-8cd8-9f65-ed498c95af83 307 in 39ms
+ GET /en/checkout-result?intent=eeda52f7-b882-8cd8-9f65-ed498c95af83 200 in 2.1s (next.js: 526ms, generate-params: 47ms, application-code: 1529ms)
+ GET /en/checkout-result?intent=eeda52f7-b882-8cd8-9f65-ed498c95af83 200 in 2.1s (next.js: 1461ms, generate-params: 0.0ms, application-code: 642ms)
+ GET /en/checkout-result?intent=eeda52f7-b882-8cd8-9f65-ed498c95af83 200 in 410ms (next.js: 67ms, generate-params: 0.1ms, application-code: 343ms)
+ GET /en/checkout-result?intent=eeda52f7-b882-8cd8-9f65-ed498c95af83 200 in 732ms (next.js: 86ms, generate-params: 0.0ms, application-code: 646ms)
+ GET /en/checkout-result?intent=eeda52f7-b882-8cd8-9f65-ed498c95af83 200 in 332ms (next.js: 13ms, generate-params: 0.0ms, application-code: 318ms)
+ GET /en 200 in 161ms (next.js: 100ms, generate-params: 19ms, application-code: 42ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 197ms (next.js: 71ms, application-code: 126ms)
+ GET /en/basket 200 in 139ms (next.js: 51ms, generate-params: 22ms, application-code: 66ms)
+ GET /en/checkout-result?intent=aa901b99-2c7c-869e-b1a3-6b4e9d2142a9 200 in 212ms (next.js: 6ms, generate-params: 22ms, application-code: 184ms)
+ GET /en/checkout-result?intent=aa901b99-2c7c-869e-b1a3-6b4e9d2142a9 200 in 142ms (next.js: 17ms, generate-params: 0.1ms, application-code: 124ms)

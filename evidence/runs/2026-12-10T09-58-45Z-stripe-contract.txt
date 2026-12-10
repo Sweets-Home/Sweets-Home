@@ -1,0 +1,42 @@
+Founder-run integrated Stripe TEST adapter contract
+Tester: Abdul-Rahman Ibrahim (founder; user-supplied Windows PowerShell transcript in this chat)
+Source executed: 7731044c34325a9b1d67cccf1b536fb8cbf701c4
+Integrated main: 55082e7d821b072f5c73968198b3149f006b19a8
+Comparison: git diff --stat 7731044c34325a9b1d67cccf1b536fb8cbf701c4 55082e7d821b072f5c73968198b3149f006b19a8 emitted no difference; identical full trees.
+Independent source review: https://github.com/Sweets-Home/Sweets-Home/pull/139#pullrequestreview-6275891117
+Named human approval: founder approved TEST-only PR139 at this exact source in this chat; PR comment7579451081 records that approval.
+Private configuration remained on the founder PC; agent did not load configuration or invoke the network command.
+Command (private configuration path omitted):
+node --env-file=<existing-private-configuration> --import tsx apps/api/src/modules/payments/stripe-contract.ts --resume --execute-test-only --run 17de7c15-2170-43bc-b979-d3e817137138
+Exit code supplied by founder: 0
+Offline allocation: 2026-12-10T09:53:14.851Z
+Authenticated provider execution began: 2026-12-10T09:58:39.000Z
+Finished: 2026-12-10T09:58:45.316Z
+Account identifier redacted; actual supplied result matched the expected account under the harness gate.
+Safe JSON supplied by founder (account field redacted; all other values retained):
+{
+  "status": "PASS",
+  "provenance": "stripe-sdk-default-network",
+  "source": "7731044c34325a9b1d67cccf1b536fb8cbf701c4",
+  "runId": "17de7c15-2170-43bc-b979-d3e817137138",
+  "account": "[TEST ACCOUNT REDACTED]",
+  "startedAt": 1796896394851,
+  "endedAt": 1796896725316,
+  "cases": { "chargeReplayRefund": "PASS", "declinedCharge": "PASS" },
+  "providerTime": { "source": "authenticated-stripe-response-date", "startedAt": 1796896719000, "lastObservedAt": 1796896726000 },
+  "refs": {
+    "charge": "pi_3Ul47YRkQmk3osGZ0yTrhlfP",
+    "decline": "pi_3Ul47eRkQmk3osGZ0s8oRQaM",
+    "refund": "re_3Ul47YRkQmk3osGZ0Tsf1PrR"
+  },
+  "observations": {
+    "chargeObjectId": "ch_3Ul47YRkQmk3osGZ049ECMsm",
+    "captureTransactionId": "txn_3Ul47YRkQmk3osGZ01fscPzG",
+    "amountMinor": 2120,
+    "feeMinor": 91,
+    "netMinor": 2029,
+    "refundTransactionId": "txn_3Ul47YRkQmk3osGZ0NusY83R",
+    "declineCapturedMinor": 0
+  }
+}
+Independent artifact acceptance remains required. This is distinct from completed Task16a and the still-pending native/web/two-founder portal financial demo. No additional run or key is needed for a completed contract.

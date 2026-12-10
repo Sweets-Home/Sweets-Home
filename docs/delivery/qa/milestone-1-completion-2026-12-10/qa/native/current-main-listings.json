@@ -1,0 +1,200 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build completion-55082e7d · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Desserts near you",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Brownie tray, Maker A Sweets (sandbox)",
+    "bounds": [
+      75,
+      993,
+      1365,
+      1388
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Brownie tray",
+    "bounds": [
+      131,
+      1049,
+      1309,
+      1140
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      131,
+      1155,
+      1309,
+      1236
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      131,
+      1251,
+      316,
+      1332
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "1 available",
+    "bounds": [
+      1020,
+      1251,
+      1308,
+      1332
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Date maamoul box, Maker A Sweets (sandbox)",
+    "bounds": [
+      75,
+      1441,
+      1365,
+      1836
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Date maamoul box",
+    "bounds": [
+      131,
+      1497,
+      1309,
+      1588
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      131,
+      1603,
+      1309,
+      1684
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$18.00⁩",
+    "bounds": [
+      131,
+      1699,
+      316,
+      1780
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "5 available",
+    "bounds": [
+      1020,
+      1699,
+      1308,
+      1780
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ghorayeba box, Maker B Bakery (sandbox)",
+    "bounds": [
+      75,
+      1889,
+      1365,
+      2355
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Ghorayeba box",
+    "bounds": [
+      131,
+      1945,
+      1309,
+      2036
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox) · Nottingham, MD",
+    "bounds": [
+      131,
+      2051,
+      1309,
+      2203
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.00⁩",
+    "bounds": [
+      131,
+      2218,
+      316,
+      2299
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "3 available",
+    "bounds": [
+      1020,
+      2218,
+      1308,
+      2299
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

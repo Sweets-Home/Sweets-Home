@@ -1,0 +1,233 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build completion-55082e7d · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Your requests",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Card: Sandbox test card registered",
+    "bounds": [
+      75,
+      760,
+      1365,
+      841
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      950,
+      853,
+      1111
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Charged ⁨$21.20⁩",
+    "bounds": [
+      882,
+      990,
+      1308,
+      1071
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirmed",
+    "bounds": [
+      131,
+      1133,
+      1309,
+      1214
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      1237,
+      267,
+      1318
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$21.20⁩",
+    "bounds": [
+      1122,
+      1237,
+      1308,
+      1318
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1341,
+      1309,
+      1528
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Order Maker A Sweets (sandbox)",
+    "bounds": [
+      198,
+      1394,
+      1242,
+      1475
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      1678,
+      877,
+      1764
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Not charged",
+    "bounds": [
+      979,
+      1680,
+      1308,
+      1761
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Declined by the maker",
+    "bounds": [
+      131,
+      1786,
+      1309,
+      1867
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      1890,
+      267,
+      1971
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.90⁩",
+    "bounds": [
+      1122,
+      1890,
+      1308,
+      1971
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      1994,
+      1309,
+      2181
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Order Maker B Bakery (sandbox)",
+    "bounds": [
+      198,
+      2047,
+      1242,
+      2128
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total captured before refunds: ⁨$21.20⁩",
+    "bounds": [
+      75,
+      2275,
+      1365,
+      2356
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Done",
+    "bounds": [
+      75,
+      2409,
+      1365,
+      2597
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Done",
+    "bounds": [
+      135,
+      2462,
+      1305,
+      2543
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

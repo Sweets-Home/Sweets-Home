@@ -1,0 +1,34 @@
+[
+  {
+    "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+    "surface": "Windows Chromium browser, not native Android",
+    "name": "secure-loopback-locks",
+    "status": "FAIL",
+    "requestedLocks": true,
+    "stage": "startup",
+    "mechanism": "secure loopback",
+    "build": "w6-19a7b0a8-c368-43cc-95b0-c428e0900f61",
+    "browserVersion": "159.0.8154.6",
+    "webUrl": "http://127.0.0.1:55315",
+    "apiUrl": "http://127.0.0.1:55321",
+    "dbName": "sah_test_adce099c843a",
+    "runId": "adce099c843a",
+    "error": "Cannot read properties of undefined (reading 'brownies')"
+  },
+  {
+    "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+    "surface": "Windows Chromium browser, not native Android",
+    "name": "named-http-no-locks",
+    "status": "FAIL",
+    "requestedLocks": false,
+    "stage": "startup",
+    "mechanism": "real named HTTP origin; browser SecureContext restriction; no injected API override",
+    "build": "w6-b2675243-f429-4fbc-aa23-40841eccfdf5",
+    "browserVersion": "159.0.8154.6",
+    "webUrl": "http://ocp-qa.invalid:56761",
+    "apiUrl": "http://127.0.0.1:61978",
+    "dbName": "sah_test_7a3e411b8a8e",
+    "runId": "7a3e411b8a8e",
+    "error": "Cannot read properties of undefined (reading 'brownies')"
+  }
+]

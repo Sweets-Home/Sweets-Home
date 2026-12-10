@@ -1,0 +1,233 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨completion-55082e7d⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      448
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "طلباتك",
+    "bounds": [
+      75,
+      595,
+      1365,
+      774
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "البطاقة: تم تسجيل بطاقة الاختبار التجريبية",
+    "bounds": [
+      75,
+      841,
+      1365,
+      943
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      633,
+      1052,
+      1309,
+      1213
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "تم خصم ⁨‏21.20 US$⁩",
+    "bounds": [
+      131,
+      1081,
+      603,
+      1183
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم التأكيد",
+    "bounds": [
+      131,
+      1235,
+      1309,
+      1337
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1131,
+      1360,
+      1308,
+      1462
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏21.20 US$⁩",
+    "bounds": [
+      131,
+      1370,
+      407,
+      1451
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الطلب Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1485,
+      1309,
+      1692
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الطلب Maker A Sweets (sandbox)",
+    "bounds": [
+      198,
+      1537,
+      1242,
+      1639
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      562,
+      1850,
+      1308,
+      1936
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "لم يُخصم أي مبلغ",
+    "bounds": [
+      131,
+      1842,
+      501,
+      1944
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رفض الصانع الطلب",
+    "bounds": [
+      131,
+      1966,
+      1309,
+      2068
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1131,
+      2091,
+      1308,
+      2193
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.90 US$⁩",
+    "bounds": [
+      131,
+      2101,
+      407,
+      2182
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الطلب Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      2216,
+      1309,
+      2423
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الطلب Maker B Bakery (sandbox)",
+    "bounds": [
+      198,
+      2268,
+      1242,
+      2370
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إجمالي المبلغ المحصّل قبل ردّ أي مبالغ: ⁨‏21.20 US$⁩",
+    "bounds": [
+      75,
+      2516,
+      1365,
+      2618
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم",
+    "bounds": [
+      75,
+      2671,
+      1365,
+      2863
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "تم",
+    "bounds": [
+      135,
+      2716,
+      1305,
+      2818
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

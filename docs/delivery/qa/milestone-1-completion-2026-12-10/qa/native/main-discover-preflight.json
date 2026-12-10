@@ -1,0 +1,200 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build local · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Desserts near you",
+    "bounds": [
+      75,
+      491,
+      1365,
+      631
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Date maamoul box, Maker A Sweets (sandbox)",
+    "bounds": [
+      75,
+      931,
+      1365,
+      1326
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Date maamoul box",
+    "bounds": [
+      131,
+      987,
+      1309,
+      1078
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      131,
+      1093,
+      1309,
+      1174
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$18.00⁩",
+    "bounds": [
+      131,
+      1189,
+      316,
+      1270
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "1 available",
+    "bounds": [
+      1020,
+      1189,
+      1308,
+      1270
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ghorayeba box, Maker B Bakery (sandbox)",
+    "bounds": [
+      75,
+      1379,
+      1365,
+      1845
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Ghorayeba box",
+    "bounds": [
+      131,
+      1435,
+      1309,
+      1526
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox) · Nottingham, MD",
+    "bounds": [
+      131,
+      1541,
+      1309,
+      1693
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.00⁩",
+    "bounds": [
+      131,
+      1708,
+      316,
+      1789
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "2 available",
+    "bounds": [
+      1020,
+      1708,
+      1308,
+      1789
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Brownie tray, Maker A Sweets (sandbox), Sold out",
+    "bounds": [
+      75,
+      1898,
+      1365,
+      2293
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Brownie tray",
+    "bounds": [
+      131,
+      1954,
+      1309,
+      2045
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      131,
+      2060,
+      1309,
+      2141
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      131,
+      2156,
+      316,
+      2237
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Sold out",
+    "bounds": [
+      1098,
+      2158,
+      1308,
+      2235
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

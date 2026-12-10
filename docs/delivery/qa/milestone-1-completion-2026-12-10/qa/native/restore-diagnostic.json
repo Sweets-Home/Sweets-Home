@@ -1,0 +1,211 @@
+[
+  {
+    "text": "Unable to load script.\n\nMake sure you're running Metro or that your bundle 'index.android.bundle' is packaged correctly for release.\n\nThe device must either be USB connected (with bundler set to \"localhost:8081\") or be on the same Wi-Fi network as your computer (with bundler set to your computer IP) to connect to Metro.\n\nIf you're using USB on a physical device, make sure you also run this command:\n  adb reverse tcp:8081 tcp:8081",
+    "bounds": [
+      0,
+      129,
+      1440,
+      1324
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "loadJSBundleFromAssets",
+    "bounds": [
+      60,
+      1354,
+      1380,
+      1425
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "ReactInstance.kt",
+    "bounds": [
+      60,
+      1425,
+      1380,
+      1486
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "access$loadJSBundleFromAssets",
+    "bounds": [
+      60,
+      1546,
+      1380,
+      1617
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "ReactInstance.kt:85",
+    "bounds": [
+      60,
+      1617,
+      1380,
+      1678
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "loadScriptFromAssets",
+    "bounds": [
+      60,
+      1738,
+      1380,
+      1809
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "ReactInstance.kt:330",
+    "bounds": [
+      60,
+      1809,
+      1380,
+      1870
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "loadScript",
+    "bounds": [
+      60,
+      1930,
+      1380,
+      2001
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "JSBundleLoader.kt:33",
+    "bounds": [
+      60,
+      2001,
+      1380,
+      2062
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "loadJSBundle",
+    "bounds": [
+      60,
+      2122,
+      1380,
+      2193
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "ReactInstance.kt:309",
+    "bounds": [
+      60,
+      2193,
+      1380,
+      2254
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "getOrCreateReactInstanceTask$lambda$45$lambda$41",
+    "bounds": [
+      60,
+      2314,
+      1380,
+      2447
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "ReactHostImpl.kt:1058",
+    "bounds": [
+      60,
+      2447,
+      1380,
+      2508
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "then",
+    "bounds": [
+      60,
+      2568,
+      1380,
+      2639
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "D8$$SyntheticClass",
+    "bounds": [
+      60,
+      2639,
+      1380,
+      2700
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "completeImmediately$lambda$3",
+    "bounds": [
+      60,
+      2760,
+      1380,
+      2831
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Task.kt:359",
+    "bounds": [
+      60,
+      2831,
+      1380,
+      2854
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "DISMISS\n(ESC)",
+    "bounds": [
+      15,
+      2869,
+      705,
+      3049
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "RELOAD\n(R, R)",
+    "bounds": [
+      735,
+      2869,
+      1425,
+      3049
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  }
+]

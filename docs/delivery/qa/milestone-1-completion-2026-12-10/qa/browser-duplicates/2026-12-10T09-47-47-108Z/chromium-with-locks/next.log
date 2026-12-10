@@ -1,0 +1,24 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:62099
+- Network:       http://127.0.0.1:62099
+✓ Ready in 1188ms
+✓ Running next.config.ts took 75ms
+
+○ Compiling /[locale]/sign-in/page ...
+ GET /en/sign-in 200 in 1074ms
+ GET /en/sign-in 200 in 1934ms
+ GET /en/sign-in 200 in 138ms (next.js: 5ms, generate-params: 16ms, application-code: 118ms)
+ GET /en/sign-in 200 in 142ms (next.js: 3ms, generate-params: 0.1ms, application-code: 138ms)
+ GET /en/sign-in 200 in 158ms (next.js: 3ms, generate-params: 0.1ms, application-code: 155ms)
+ GET /en 200 in 3.4s (next.js: 290ms, generate-params: 2.8s, application-code: 305ms)
+ GET /en 200 in 93ms (next.js: 6ms, generate-params: 45ms, application-code: 42ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 2.6s (next.js: 2.3s, application-code: 279ms)
+ GET /en 200 in 575ms (next.js: 12ms, generate-params: 12ms, application-code: 551ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 151ms (next.js: 17ms, application-code: 134ms)
+ GET /en 200 in 753ms (next.js: 11ms, generate-params: 12ms, application-code: 730ms)
+ GET /en/basket 200 in 4.5s (next.js: 283ms, generate-params: 4.0s, application-code: 167ms)
+ GET /en/basket 200 in 52ms (next.js: 4ms, generate-params: 10ms, application-code: 38ms)
+ GET /en/checkout-result?intent=d327e52d-50f9-81bf-be2d-90c59c78756a 200 in 2.5s (next.js: 404ms, generate-params: 1897ms, application-code: 238ms)
+ GET /en/checkout-result?intent=d327e52d-50f9-81bf-be2d-90c59c78756a 200 in 2.5s (next.js: 424ms, generate-params: 2.1s, application-code: 44ms)
+ GET /en/basket 200 in 71ms (next.js: 24ms, generate-params: 11ms, application-code: 36ms)
+ GET /en/checkout-result?intent=d327e52d-50f9-81bf-be2d-90c59c78756a 200 in 52ms (next.js: 3ms, generate-params: 11ms, application-code: 38ms)
