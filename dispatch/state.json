@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T07:28:51.548Z",
+  "updatedAt": "2026-12-10T07:29:59.148Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-stripe-contract-fix1-01a25dc5-20261210",
+      "ownerToken": "m1-stripe-contract-fix1-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-STRIPE-CONTRACT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210",
+      "employeeId": "finance",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/stripe-contract.ts",
+        "apps/api/test/payments/stripe-contract.test.ts",
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/",
+        "docs/delivery/handoffs/QA-M1-STRIPE-CONTRACT.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T07:29:59.148Z",
+      "task": "First source correction for all five independent PR139 contract review findings",
+      "evidence": "Founder continuation and explicit serial eighth-slot missing-checks exception; preserve seven original reservations and all histories. Independent reviewer6275546695 changes required exact4aa7069/base97e4, positively surrendered d9a4795e after92unit/fullCI. Fresh root token normal samebranch correction with canonical mapping, not old-token adoption. Test-first missing-resume-journal/provider-time/conflict latch/fence/source binding regressions, no keys or real network. Requested xhigh; inherited actual model/effort unavailable. Draft/needs-human-signoff retained.",
+      "reason": "P1 prerequisite safety correction1 only after independent reviewer positive surrender. Author never accepts own output; refreshed independent exacthead/base review required."
     }
   ],
   "releases": [
@@ -11373,6 +11399,14 @@
       "branch": "codex/QA-M1-ACCEPTANCE-20261210",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "QA-M1-STRIPE-CONTRACT": {
+      "epoch": 1,
+      "reservationId": "m1-stripe-contract-fix1-01a25dc5-20261210",
+      "ownerToken": "m1-stripe-contract-fix1-01a25dc5-20261210-owner",
+      "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
