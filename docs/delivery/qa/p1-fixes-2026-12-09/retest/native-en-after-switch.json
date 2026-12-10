@@ -1,0 +1,145 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build local · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Buyer Two (sandbox)",
+    "bounds": [
+      75,
+      491,
+      1365,
+      631
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Discover",
+    "bounds": [
+      75,
+      699,
+      1365,
+      887
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Discover",
+    "bounds": [
+      142,
+      752,
+      1297,
+      833
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Basket",
+    "bounds": [
+      75,
+      939,
+      1365,
+      1127
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Basket",
+    "bounds": [
+      142,
+      992,
+      1297,
+      1073
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "My orders",
+    "bounds": [
+      75,
+      1179,
+      1365,
+      1367
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "My orders",
+    "bounds": [
+      142,
+      1232,
+      1297,
+      1313
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Switch persona",
+    "bounds": [
+      75,
+      1419,
+      1365,
+      1607
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Switch persona",
+    "bounds": [
+      135,
+      1472,
+      1305,
+      1553
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "العربية",
+    "bounds": [
+      75,
+      1659,
+      315,
+      1839
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "العربية",
+    "bounds": [
+      120,
+      1698,
+      270,
+      1800
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

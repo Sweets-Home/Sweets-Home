@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "cleanup": "owned database retained",
+  "recordedAt": "2026-12-10T05:59:31.986Z",
+  "sourceRevision": "19eea628ec2a384b3d2021899e956678d8db675c",
+  "backend": "real local PostgreSQL 16 sandbox; fake provider",
+  "acceptance": "A01–A12 remain pending independent integrated QA",
+  "results": [
+    {
+      "name": "same server order in EN/AR, pickup and earnings, no serious accessibility violations",
+      "passed": true,
+      "detail": {
+        "orderId": "60f3047b-7bee-4f7c-a07a-7fba814c6952",
+        "capturedMinor": 2120,
+        "payableMinor": 1680
+      }
+    },
+    {
+      "name": "two-maker UI checkout charges only the accepting maker",
+      "passed": true,
+      "detail": {
+        "acceptedOrder": "e0d79f06-1498-4668-977e-0b9142614b48",
+        "declinedOrder": "2ded7ff1-04dd-4aa5-97f2-1a5a465b7ca1",
+        "capturedMinor": 1908
+      }
+    },
+    {
+      "name": "maker cancels from the real UI and settles exactly one full refund",
+      "passed": true,
+      "detail": {
+        "orderId": "85bbef80-a1f4-4e73-9393-756081825fd9",
+        "refunds": 1,
+        "settledRefundMinor": 1590
+      }
+    }
+  ]
+}

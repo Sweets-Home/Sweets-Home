@@ -1,0 +1,9 @@
+[
+  {
+    "source": "19eea628ec2a384b3d2021899e956678d8db675c",
+    "requestedWebLocks": true,
+    "passed": false,
+    "observedWebLocks": false,
+    "error": "Browser feature flag must genuinely remove Web Locks\n\nfalse !== true\n"
+  }
+]

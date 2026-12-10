@@ -1,0 +1,68 @@
+[
+  {
+    "text": "Secure Checkout",
+    "bounds": [
+      60,
+      183,
+      625,
+      284
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "CANCEL",
+    "bounds": [
+      1118,
+      144,
+      1440,
+      324
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "This is a test 3D Secure 2 authentication for a transaction with SYNVELIS SANDBOX.",
+    "bounds": [
+      75,
+      714,
+      1368,
+      1055
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "In live mode, customers will be asked to verify their identity with a push notification, a text message, or another method chosen by their bank.",
+    "bounds": [
+      75,
+      1047,
+      1368,
+      1475
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "FAIL",
+    "bounds": [
+      693,
+      1614,
+      926,
+      1767
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "COMPLETE",
+    "bounds": [
+      960,
+      1614,
+      1368,
+      1767
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  }
+]

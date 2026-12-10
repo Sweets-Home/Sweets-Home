@@ -1,0 +1,50 @@
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Sweets at Home":
+    - /url: /en
+    - generic: ✿
+    - text: Sweets at Home
+  - navigation "Account":
+    - link "Discover":
+      - /url: /en
+    - link "Basket 1":
+      - /url: /en/basket
+      - text: Basket
+      - generic: "1"
+    - link "My orders":
+      - /url: /en/orders
+  - link "العربية":
+    - /url: /ar/orders/ff9bd2db-7b82-4dba-b47b-65b4f32c4518
+  - generic "Buyer Two (sandbox)"
+- generic: "Sandbox: test data and test payments only"
+- generic: API build ⁨local⁩ · Maryland pilot (sandbox)
+- main:
+  - link "My orders":
+    - /url: /en/orders
+  - article:
+    - paragraph: Maker A Sweets (sandbox) · Perry Hall, MD
+    - status:
+      - heading "Payment failed" [level=1]
+      - paragraph: Your item is held while you retry.
+    - generic: Retry payment within
+    - timer: 4:03
+    - time: until 11:08 PM
+    - button "Cancel order"
+    - button "Retry payment"
+    - heading "Receipt" [level=2]
+    - strong: Date maamoul box × 1
+    - generic: ⁨$18.00⁩
+    - paragraph:
+      - strong: Contains (declared by the maker)
+      - text: wheat, milk
+    - paragraph:
+      - strong: May contain (possible cross-contact)
+      - text: sesame
+    - generic: Total
+    - strong: ⁨$19.08⁩
+    - paragraph: Not charged yet
+    - paragraph: Order ⁨ff9bd2db-7b82-4dba-b47b-65b4f32c4518⁩
+- contentinfo:
+  - generic: Sweets at Home · Sandbox
+- alert
