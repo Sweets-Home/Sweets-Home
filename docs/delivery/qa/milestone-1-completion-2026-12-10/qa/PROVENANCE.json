@@ -1,0 +1,22 @@
+{
+  "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+  "earlierAcceptedApplicationSource": "19eea628ec2a384b3d2021899e956678d8db675c",
+  "comparisonCommand": "git diff --name-status 19eea628ec2a384b3d2021899e956678d8db675c 55082e7d821b072f5c73968198b3149f006b19a8 -- apps packages",
+  "applicationDelta": ["A apps/api/src/modules/payments/stripe-contract.ts", "A apps/api/test/payments/stripe-contract.test.ts"],
+  "deltaMeaning": "Standalone opt-in contract CLI/test only; no existing runtime entry imports stripe-contract. Existing app source, clients, contracts, migrations and lockfile unchanged. Earlier tests retain their actual execution build and are reused only for unchanged behavior.",
+  "approvedContractSource": "7731044c34325a9b1d67cccf1b536fb8cbf701c4",
+  "approvedContractTreeComparison": "git diff --stat 7731044c34325a9b1d67cccf1b536fb8cbf701c4 55082e7d821b072f5c73968198b3149f006b19a8: no output; identical full trees",
+  "mainCi": {"id":48500918399,"status":"completed","conclusion":"success","url":"https://github.com/Sweets-Home/Sweets-Home/actions/runs/48500918399"},
+  "node": "24.21.0",
+  "packageLockSha256": "29000b328f9ab649b4becfc69a3930cfcf8466427ba7280ed2e1943350a4ee2b",
+  "native": {"device":"Samsung SM-S928U1","serial":"R5CX81QDEXJ","android":"17","api":37,"size":"1440x3120","density":600,"package":"com.anonymous.onlinecookportal","versionName":"0.0.0","versionCode":1,"build":"completion-55082e7d","apiPort":3301,"metroPort":8083,"provider":"fake","dbName":"sah_test_baeafd14e514","runId":"baeafd14e514","startedAt":"2026-12-10T09:20:08.367Z","stoppedAt":"2026-12-10T09:59:14.704Z","retained":true},
+  "browserFinalReport": "browser-duplicates/2026-12-10T09-51-11-420Z/results.json",
+  "browserSurfaces": ["Windows Chromium159.0.8154.6, actual Web Locks present", "Windows Firefox118.0.1, real dom.weblocks.enabled=false preference; actual Web Locks absent"],
+  "firefoxSource": "https://raw.githubusercontent.com/microsoft/playwright/v1.39.0/packages/playwright-core/browsers.json",
+  "toolIsolation": "Legacy Playwright1.39/Firefox118 installed only in a temporary QA tools directory and used only against loopback fake fixtures. Application package manifests/lock unchanged; no browser profile/device installation or purchases.",
+  "engineeringAdmission": {"reservation":"m1-completion-qa-01a25dc5-20261210","stateHead":"32820a83403db009c6505952a39d04d372b6937e","counted":8,"sevenPriorReservationsPreserved":true,"authority":"Founder authorized scoped serial eighth slot for milestone audit, missing checks, evidence PR and independent reviewer; actual inherited model/effort confirmation unavailable"},
+  "nativeSetup": "User started Metro manually after automatic approval review rejected agent launch as blocked by policy. Wrong-port/old-runtime controls were excluded. Cross-drive vendor resolution failed once; a clean npm ci --offline --no-audit --no-fund in the isolated checkout installed1221 locked packages with exit0. No source/manifest/lock or private .env edits. Original install remained untouched.",
+  "restoration": {"savedBundleLocation":"localhost:8081","usbMappings":["device8081 -> host8081","device3000 -> host3000"],"temporary3301Removed":true,"fontScale":1.0,"usbStayAwake":0,"originalAppObservedBuild":"local","originalApiPort":3000,"originalWebPort":3200,"originalMetroPort":8081},
+  "notExecuted": ["iPhone/VoiceOver", "new TalkBack/second-tester reader-only purchase", "current-main real Stripe native/web bank success and PaymentSheet/replacement-card forks", "second-machine setup", "both-founders portal financial demo", "all remaining detailed matrix forks"],
+  "privacy": "No credential/keyfile read, export or printing by agent. Founder privately ran the approved real TEST contract. Native status bars/input/URLs/pickup codes redacted; original pre-redaction LAN bundle screenshot and active local-control pointers are excluded from publication, retained locally. Existing accepted evidence and all failed reports remain unchanged."
+}

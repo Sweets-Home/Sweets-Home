@@ -1,0 +1,211 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build completion-55082e7d · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      75,
+      553,
+      1365,
+      634
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirmed: ready for pickup",
+    "bounds": [
+      135,
+      747,
+      1305,
+      1010
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Enter the customer's code at handoff.",
+    "bounds": [
+      135,
+      1040,
+      1305,
+      1121
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirm handoff",
+    "bounds": [
+      75,
+      1233,
+      1365,
+      1420
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Confirm handoff",
+    "bounds": [
+      135,
+      1286,
+      1305,
+      1367
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Customer code",
+    "bounds": [
+      131,
+      1529,
+      1309,
+      1610
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Complete pickup",
+    "bounds": [
+      131,
+      1889,
+      1309,
+      2076
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Complete pickup",
+    "bounds": [
+      191,
+      1942,
+      1249,
+      2023
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Cancel this order",
+    "bounds": [
+      75,
+      2185,
+      1365,
+      2372
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Cancel this order",
+    "bounds": [
+      142,
+      2238,
+      1297,
+      2319
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Receipt",
+    "bounds": [
+      131,
+      2481,
+      1309,
+      2562
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      131,
+      2592,
+      557,
+      2673
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      1122,
+      2592,
+      1308,
+      2673
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      2725,
+      1309,
+      2806
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, cocoa, butter, eggs, sugar",
+    "bounds": [
+      131,
+      2821,
+      1309,
+      2902
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      131,
+      2940,
+      1309,
+      3021
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, egg",
+    "bounds": [
+      131,
+      3036,
+      1309,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

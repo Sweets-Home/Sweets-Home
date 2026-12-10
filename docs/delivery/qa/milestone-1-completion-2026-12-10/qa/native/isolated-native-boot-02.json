@@ -1,0 +1,211 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build local · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Choose a sandbox persona",
+    "bounds": [
+      75,
+      491,
+      1365,
+      631
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Buyer One (sandbox)",
+    "bounds": [
+      75,
+      699,
+      1365,
+      909
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Buyer One (sandbox)",
+    "bounds": [
+      138,
+      761,
+      1302,
+      847
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Buyer Two (sandbox)",
+    "bounds": [
+      75,
+      961,
+      1365,
+      1171
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Buyer Two (sandbox)",
+    "bounds": [
+      138,
+      1023,
+      1302,
+      1109
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Founder A (sandbox)",
+    "bounds": [
+      75,
+      1224,
+      1365,
+      1434
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Founder A (sandbox)",
+    "bounds": [
+      138,
+      1286,
+      1302,
+      1372
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Founder B (sandbox)",
+    "bounds": [
+      75,
+      1486,
+      1365,
+      1696
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Founder B (sandbox)",
+    "bounds": [
+      138,
+      1548,
+      1302,
+      1634
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A (sandbox)",
+    "bounds": [
+      75,
+      1749,
+      1365,
+      1959
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Maker A (sandbox)",
+    "bounds": [
+      138,
+      1811,
+      1302,
+      1897
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B (sandbox)",
+    "bounds": [
+      75,
+      2011,
+      1365,
+      2221
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Maker B (sandbox)",
+    "bounds": [
+      138,
+      2073,
+      1302,
+      2159
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Support Agent (sandbox)",
+    "bounds": [
+      75,
+      2274,
+      1365,
+      2484
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Support Agent (sandbox)",
+    "bounds": [
+      138,
+      2336,
+      1302,
+      2422
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "العربية",
+    "bounds": [
+      75,
+      2536,
+      315,
+      2716
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "العربية",
+    "bounds": [
+      120,
+      2575,
+      270,
+      2677
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

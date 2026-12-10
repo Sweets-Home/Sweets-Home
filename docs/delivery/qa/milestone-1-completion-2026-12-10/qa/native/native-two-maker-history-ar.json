@@ -1,0 +1,244 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨completion-55082e7d⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      448
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "طلباتي",
+    "bounds": [
+      75,
+      595,
+      1365,
+      774
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "عمليات الشراء الأخيرة",
+    "bounds": [
+      75,
+      841,
+      1365,
+      969
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "⁨10:16 ص⁩",
+    "bounds": [
+      75,
+      1022,
+      1365,
+      1113
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      633,
+      1199,
+      1309,
+      1360
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "تم خصم ⁨‏21.20 US$⁩",
+    "bounds": [
+      131,
+      1228,
+      603,
+      1330
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم التأكيد",
+    "bounds": [
+      131,
+      1382,
+      1309,
+      1484
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1131,
+      1507,
+      1308,
+      1609
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏21.20 US$⁩",
+    "bounds": [
+      131,
+      1517,
+      407,
+      1598
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الطلب Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1632,
+      1309,
+      1839
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الطلب Maker A Sweets (sandbox)",
+    "bounds": [
+      198,
+      1684,
+      1242,
+      1786
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      562,
+      1997,
+      1308,
+      2083
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "لم يُخصم أي مبلغ",
+    "bounds": [
+      131,
+      1989,
+      501,
+      2091
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رفض الصانع الطلب",
+    "bounds": [
+      131,
+      2113,
+      1309,
+      2215
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1131,
+      2238,
+      1308,
+      2340
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.90 US$⁩",
+    "bounds": [
+      131,
+      2248,
+      407,
+      2329
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الطلب Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      2363,
+      1309,
+      2570
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الطلب Maker B Bakery (sandbox)",
+    "bounds": [
+      198,
+      2415,
+      1242,
+      2517
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إجمالي المبلغ المحصّل قبل ردّ أي مبالغ: ⁨‏21.20 US$⁩",
+    "bounds": [
+      75,
+      2663,
+      1365,
+      2765
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "عرض · الطلب ⁨e4da54ff⁩",
+    "bounds": [
+      75,
+      2795,
+      1365,
+      3002
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "عرض · الطلب ⁨e4da54ff⁩",
+    "bounds": [
+      142,
+      2847,
+      1297,
+      2949
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

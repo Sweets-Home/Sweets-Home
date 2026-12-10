@@ -1,0 +1,36 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:65445
+- Network:       http://127.0.0.1:65445
+✓ Ready in 1118ms
+✓ Running next.config.ts took 85ms
+
+○ Compiling /[locale]/sign-in/page ...
+ GET /en/sign-in 200 in 1292ms
+ GET /en/sign-in 200 in 85ms (next.js: 3ms, generate-params: 10ms, application-code: 73ms)
+ GET /en/sign-in 200 in 180ms (next.js: 4ms, generate-params: 10ms, application-code: 166ms)
+ GET /en/sign-in 200 in 90ms (next.js: 3ms, generate-params: 0.1ms, application-code: 87ms)
+⨯ SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>) {
+  page: '/en'
+}
+ GET /en 200 in 1550ms (next.js: 9ms, generate-params: 1140ms, application-code: 401ms)
+ GET /favicon.ico 404 in 3.4s (next.js: 288ms, generate-params: 2.1s, application-code: 1067ms)
+ GET /favicon.ico 404 in 3.5s (next.js: 300ms, generate-params: 2.9s, application-code: 272ms)
+○ Compiling /_error ...
+ GET /en 307 in 5.4s
+ GET /en 307 in 6ms
+ GET /en 200 in 408ms (next.js: 158ms, generate-params: 17ms, application-code: 233ms)
+ GET /en 200 in 410ms (next.js: 342ms, generate-params: 0.1ms, application-code: 67ms)
+ GET /en 200 in 44ms (next.js: 6ms, generate-params: 0.0ms, application-code: 37ms)
+ GET /en 200 in 423ms (next.js: 5ms, generate-params: 0.1ms, application-code: 418ms)
+ GET /en 200 in 77ms (next.js: 7ms, generate-params: 0.0ms, application-code: 70ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 1655ms (next.js: 1466ms, application-code: 189ms)
+ GET /en 200 in 498ms (next.js: 12ms, generate-params: 10ms, application-code: 476ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 82ms (next.js: 13ms, application-code: 69ms)
+ GET /en/basket 200 in 2.2s (next.js: 195ms, generate-params: 1299ms, application-code: 724ms)
+ GET /en 200 in 83ms (next.js: 11ms, generate-params: 11ms, application-code: 62ms)
+ GET /en/basket 200 in 56ms (next.js: 5ms, generate-params: 11ms, application-code: 40ms)
+ GET /en/checkout-result?intent=06ba599c-cf9d-8a22-b1bb-6bb2d83eed76 200 in 1951ms (next.js: 255ms, generate-params: 1459ms, application-code: 237ms)
+ GET /en/checkout-result?intent=06ba599c-cf9d-8a22-b1bb-6bb2d83eed76 200 in 1952ms (next.js: 278ms, generate-params: 1633ms, application-code: 41ms)
+ GET /en/basket 200 in 68ms (next.js: 22ms, generate-params: 10ms, application-code: 36ms)
+ GET /en/checkout-result?intent=06ba599c-cf9d-8a22-b1bb-6bb2d83eed76 200 in 55ms (next.js: 4ms, generate-params: 10ms, application-code: 42ms)

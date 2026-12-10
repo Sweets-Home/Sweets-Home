@@ -1,0 +1,28 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:52390
+- Network:       http://127.0.0.1:52390
+✓ Ready in 1670ms
+✓ Running next.config.ts took 187ms
+
+○ Compiling /[locale]/sign-in/page ...
+ GET /en/sign-in 200 in 1387ms
+ GET /en/sign-in 200 in 91ms (next.js: 4ms, generate-params: 11ms, application-code: 76ms)
+ GET /en/sign-in 200 in 174ms (next.js: 3ms, generate-params: 12ms, application-code: 159ms)
+ GET /en/sign-in 200 in 81ms (next.js: 3ms, generate-params: 0.1ms, application-code: 78ms)
+ GET /en 200 in 731ms (next.js: 12ms, generate-params: 612ms, application-code: 107ms)
+ GET /en 200 in 713ms (next.js: 6ms, generate-params: 632ms, application-code: 76ms)
+ GET /favicon.ico 404 in 3.3s (next.js: 324ms, generate-params: 2.4s, application-code: 550ms)
+ GET /favicon.ico 404 in 3.3s (next.js: 297ms, generate-params: 2.9s, application-code: 140ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 1678ms (next.js: 1557ms, application-code: 121ms)
+ GET /en 200 in 224ms (next.js: 12ms, generate-params: 8ms, application-code: 204ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 103ms (next.js: 15ms, application-code: 88ms)
+ GET /en/basket 200 in 3.1s (next.js: 412ms, generate-params: 2.2s, application-code: 534ms)
+ GET /en 200 in 100ms (next.js: 11ms, generate-params: 12ms, application-code: 77ms)
+ GET /en/basket 200 in 74ms (next.js: 8ms, generate-params: 18ms, application-code: 48ms)
+ GET /en/checkout-result?intent=4fd2870a-ae9a-8033-9b44-5160aa7c90dc 200 in 1675ms (next.js: 220ms, generate-params: 1273ms, application-code: 182ms)
+ GET /en/checkout-result?intent=4fd2870a-ae9a-8033-9b44-5160aa7c90dc 200 in 1676ms (next.js: 232ms, generate-params: 1409ms, application-code: 35ms)
+ GET /en 200 in 85ms (next.js: 23ms, generate-params: 18ms, application-code: 43ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 78ms (next.js: 31ms, application-code: 48ms)
+ GET /en/basket 200 in 109ms (next.js: 29ms, generate-params: 10ms, application-code: 70ms)
+ GET /en/checkout-result?intent=cc174288-2e76-88bd-9e39-3387388becbe 200 in 88ms (next.js: 6ms, generate-params: 28ms, application-code: 53ms)
+ GET /en/checkout-result?intent=cc174288-2e76-88bd-9e39-3387388becbe 200 in 133ms (next.js: 7ms, generate-params: 0.0ms, application-code: 126ms)
