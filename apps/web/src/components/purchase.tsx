@@ -488,7 +488,7 @@ function ResultPage({ intent }: { intent: string }) {
     {!result && read.pending && <p role="status">{ui('loading')}</p>}
     {!result && read.error ? <button onClick={refreshResult}>{ui('refresh')}</button> : null}
     {result && <>
-      {(tracked?.disposition === 'earlier' || (tracked?.disposition === 'own' && tracked.alreadySent))
+      {result.status === 'complete' && (tracked?.disposition === 'earlier' || (tracked?.disposition === 'own' && tracked.alreadySent))
         && <p className="notice" role="status">{t('result.earlier_request')}</p>}
       {(tracked?.disposition === 'claimed' || result.claimedBy) && <p className="notice" role="status">{t('result.claimed_by_other_device')}</p>}
       {(processing || inFlight || result.status === 'processing') && <p className="notice" role="status">{t('result.processing')}</p>}

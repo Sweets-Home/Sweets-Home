@@ -209,18 +209,18 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
     return view;
   }
 
-  function storedView(record: StoredCheckoutResult, current: boolean): CheckoutOutcome {
+  function storedView(record: StoredCheckoutResult, current: boolean, alreadySent = true): CheckoutOutcome {
     if ('conflict' in record) {
       const { status, code, details } = record.conflict;
       throw new ApiError(status, code, details);
     }
     return resultView({
-      result: record.result, draft: record.attempt.draft, alreadySent: true, resumed: true,
+      result: record.result, draft: record.attempt.draft, alreadySent, resumed: true,
       disposition: record.result.claimedBy ? 'claimed' : 'own',
     }, record.attempt.body.paymentMethodRef, current);
   }
 
-  async function rejectedView(error: unknown, intentIds: readonly string[], current: boolean): Promise<CheckoutOutcome> {
+  async function rejectedView(error: unknown, intentIds: readonly string[], current: boolean, alreadySent = true): Promise<CheckoutOutcome> {
     // W1 saves valid definitive views first. Use only that matching persisted view.
     if (error instanceof ApiError && error.status === 409 && error.code === 'checkout_rejected') {
       const parsed = CheckoutResult.safeParse(error.details);
@@ -233,7 +233,7 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
           }
           return null;
         });
-        if (saved) return storedView(saved, current && saved.attempt.body.clientIntentId === intentIds[0]);
+        if (saved) return storedView(saved, current && saved.attempt.body.clientIntentId === intentIds[0], alreadySent);
       }
     }
     throw error;
@@ -297,9 +297,11 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
       const pending = await store.transaction(personId, (tx) => tx.getPending());
       if (request !== epoch) return { step: 'stale' };
       const clientIntentId = purchaseIntentId(personId, draft, prompt.revises);
+      let alreadySent = true;
       try {
         const result = await submitCheckoutOnce(client, store, {
           personId, draft, paymentMethodRef: input.paymentMethodRef, offers: prompt.offers, revises: prompt.revises,
+          onClaim: (kind) => { alreadySent = kind !== 'new'; },
         });
         return resultView(result, input.paymentMethodRef, request === epoch && !result.resumed);
       } catch (error) {
@@ -317,7 +319,7 @@ export function createCheckoutFlow(client: CheckoutClient, store: PendingCheckou
             }
           }
         }
-        return rejectedView(error, [clientIntentId, pending?.body.clientIntentId ?? clientIntentId], request === epoch);
+        return rejectedView(error, [clientIntentId, pending?.body.clientIntentId ?? clientIntentId], request === epoch, alreadySent);
       }
     },
 

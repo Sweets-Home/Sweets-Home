@@ -16,6 +16,8 @@ export interface SubmitInput {
   revises?: CheckoutRevision;
   paymentMethodRef?: string;
   offers: readonly OfferTerms[];
+  /** Call-local claim provenance; never included in the request or durable record. */
+  onClaim?: (kind: 'new' | 'saved' | 'pending') => void;
 }
 
 export interface CheckoutSubmission {
@@ -222,6 +224,7 @@ export async function submitCheckoutOnce(
     return { kind: 'new', attempt } as const;
   });
 
+  input.onClaim?.(claim.kind);
   if (claim.kind === 'saved') return submission(claim.result, claim.attempt, false, true);
   if (claim.kind === 'new') return submission(await send(client, store, personId, claim.attempt), claim.attempt, false, false);
 

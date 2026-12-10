@@ -18,15 +18,18 @@ const copy = {
   en: {
     earlier: 'We finished your earlier request first. Your basket is still here.',
     claimed: 'This request was already sent from your other device.',
+    processing: 'Some requests are still being placed. This page updates automatically.',
   },
   ar: {
     earlier: 'أكملنا طلبك السابق أولًا. ما زالت سلتك كما هي.',
     claimed: 'أُرسل هذا الطلب بالفعل من جهازك الآخر.',
+    processing: 'بعض الطلبات لدى الصنّاع لا تزال قيد التقديم. تُحدَّث هذه الصفحة تلقائيًا.',
   },
 };
 let buyerNumber = 0;
 
-async function openReceipt(locale: 'en' | 'ar', kind: 'stale' | 'fresh' | 'claimed') {
+type ReceiptKind = 'stale' | 'fresh' | 'claimed' | 'fresh-rejected' | 'stale-rejected' | 'stale-processing' | 'stale-attention';
+async function openReceipt(locale: 'en' | 'ar', kind: ReceiptKind) {
   const store = memoryCheckoutStore();
   mocks.store = store;
   const personId = `stale-notice-buyer-${++buyerNumber}`;
@@ -55,8 +58,14 @@ async function openReceipt(locale: 'en' | 'ar', kind: 'stale' | 'fresh' | 'claim
           clientIntentId: canonicalId, basketDigest: body.basketDigest, marketId: body.marketId,
           paymentMethodRef: body.paymentMethodRef,
           ...(kind === 'claimed' && { claimedBy: canonicalId }),
+          ...(kind.endsWith('-rejected') && { orders: [], rejected: [{ makerId: 'a', code: 'insufficient_stock' }] }),
+          ...(kind === 'stale-processing' && { status: 'processing', orders: [], pendingMakers: ['a'] }),
+          ...(kind === 'stale-attention' && { status: 'needs_attention', orders: [],
+            needsAttention: [{ makerId: 'a', status: 'needs_attention', chargedMinor: 0 }] }),
         });
-        return Response.json(receipt, { status: 201 });
+        return kind.endsWith('-rejected')
+          ? Response.json({ error: { code: 'checkout_rejected', ...receipt } }, { status: 409 })
+          : Response.json(receipt, { status: kind === 'stale-processing' ? 202 : 201 });
       }
       if (receipt && path === `/v1/checkout-intents/${receipt.clientIntentId}`) return Response.json(receipt);
       throw new Error(`Unexpected synthetic route: ${path}`);
@@ -75,7 +84,7 @@ async function openReceipt(locale: 'en' | 'ar', kind: 'stale' | 'fresh' | 'claim
       flow.setSelection(cart, 'pm_fake_visa');
       const originalPrompt = await flow.prepareCheckout();
       if (originalPrompt.step !== 'review') throw new Error(`Expected original review: ${originalPrompt.step}`);
-      if (kind !== 'fresh') {
+      if (kind.startsWith('stale') || kind === 'claimed') {
         // A second controller completes while this view retains its ORIGINAL prompt.
         const firstTab = createCheckoutFlow(client, store, personId);
         firstTab.setSelection(cart, 'pm_fake_visa');
@@ -127,5 +136,31 @@ it.each(['en', 'ar'] as const)('keeps the specific claimed-device notice without
   const outcome = await openReceipt(locale, 'claimed');
   expect(outcome).toMatchObject({ disposition: 'claimed', alreadySent: true });
   expect(screen.getByText(copy[locale].claimed).getAttribute('role')).toBe('status');
+  expect(screen.queryByText(copy[locale].earlier)).toBeNull();
+});
+
+it.each(['en', 'ar'] as const)('does not invent an earlier request for the first HTTP409 rejection in %s', async (locale) => {
+  const outcome = await openReceipt(locale, 'fresh-rejected');
+  expect(outcome.result).toMatchObject({ status: 'complete', orders: [], rejected: [{ code: 'insufficient_stock' }] });
+  expect(screen.queryByText(copy[locale].earlier)).toBeNull();
+  expect(outcome).toMatchObject({ disposition: 'own', alreadySent: false });
+});
+
+it.each(['en', 'ar'] as const)('explains a genuine cached all-rejected HTTP409 result in %s', async (locale) => {
+  const outcome = await openReceipt(locale, 'stale-rejected');
+  expect(outcome).toMatchObject({ disposition: 'own', alreadySent: true, result: { orders: [] } });
+  expect(screen.getByText(copy[locale].earlier).getAttribute('role')).toBe('status');
+});
+
+it.each(['en', 'ar'] as const)('does not announce a saved HTTP202 processing receipt as finished in %s', async (locale) => {
+  const outcome = await openReceipt(locale, 'stale-processing');
+  expect(outcome).toMatchObject({ disposition: 'own', alreadySent: true, result: { status: 'processing' } });
+  expect(screen.getByText(copy[locale].processing).getAttribute('role')).toBe('status');
+  expect(screen.queryByText(copy[locale].earlier)).toBeNull();
+});
+
+it.each(['en', 'ar'] as const)('does not announce a saved needs-attention receipt as finished in %s', async (locale) => {
+  const outcome = await openReceipt(locale, 'stale-attention');
+  expect(outcome).toMatchObject({ disposition: 'own', alreadySent: true, result: { status: 'needs_attention' } });
   expect(screen.queryByText(copy[locale].earlier)).toBeNull();
 });
