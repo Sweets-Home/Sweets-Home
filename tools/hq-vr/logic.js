@@ -64,6 +64,28 @@ export function seatPositions(rect, n, spacing = 1.8, margin = 1.2) {
   return seats;
 }
 
+/**
+ * Desk pods for n people: two desks back to back per pod, pods side by side in rows.
+ * Each seat: where the person sits (x, z), which way they face (ry, 0 = +z) and their desk centre.
+ */
+export function deskLayout(rect, n, { step = 1.5, rowStep = 4.2, offsetZ = 0.6, deskDepth = 0.75, seatGap = 0.45 } = {}) {
+  if (n <= 0) return [];
+  const pods = Math.ceil(n / 2);
+  const perRow = Math.max(1, Math.min(pods, Math.floor((rect.w - 2.4) / step)));
+  const rows = Math.ceil(pods / perRow);
+  const seats = [];
+  for (let p = 0; p < pods; p++) {
+    const row = Math.floor(p / perRow), col = p % perRow;
+    const inRow = Math.min(perRow, pods - row * perRow);
+    const px = rect.cx - ((inRow - 1) * step) / 2 + col * step;
+    const pz = rect.cz + offsetZ - ((rows - 1) * rowStep) / 2 + row * rowStep;
+    const off = deskDepth + seatGap; // seat distance from the pod centre line
+    seats.push({ x: px, z: pz - off, ry: 0, deskX: px, deskZ: pz - deskDepth / 2 });
+    if (seats.length < n) seats.push({ x: px, z: pz + off, ry: Math.PI, deskX: px, deskZ: pz + deskDepth / 2 });
+  }
+  return seats;
+}
+
 /** Problems that would make the scene wrong. Empty array means the data is usable. */
 export function validateData(office, tasks) {
   const errors = [];
