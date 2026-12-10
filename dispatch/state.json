@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T03:52:01.827Z",
+  "updatedAt": "2026-12-10T03:53:18.604Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -266,35 +266,30 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "fix-payment-02-repair1-01a25dc5-20261209",
-      "ownerToken": "fix-payment-02-repair1-01a25dc5-20261209-owner",
-      "ticketId": "QA-PAYMENT-02",
+      "id": "review-p1-fixes-01a25dc5-20261209",
+      "ownerToken": "review-p1-fixes-01a25dc5-20261209-owner",
+      "ticketId": "QA-P1-FIX-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-PAYMENT-02-preserve-deadline",
-      "employeeId": "finance",
-      "task": "QA-PAYMENT-02 first bounded correction of old contradictory regression assertion; stack on unchanged QA-ANDROID-01 source for retained CI",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-PAYMENT-02-repair1",
+      "branch": "codex/QA-P1-FIX-REVIEW-20261209",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "task": "Independent exact-head/base review of PR137 and PR136; rerun failed native/web QA against exact source in existing sandbox; serial eighth-slot exception",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
+        "docs/delivery/qa/p1-fixes-2026-12-09/review/",
+        "docs/delivery/qa/p1-fixes-2026-12-09/retest/",
         "apps/api/src/modules/payments/failure.ts",
-        "apps/api/test/payments/",
-        "docs/delivery/handoffs/QA-PAYMENT-02.md",
-        "docs/delivery/qa/p1-fixes-2026-12-09/payment/",
-        "apps/api/test/payments-recovery.test.ts",
-        "apps/mobile/src/screens/CheckoutResult.tsx",
-        "apps/mobile/__tests__/receipt-maker-names.test.tsx",
-        "apps/mobile/__tests__/fixture-checkout.test.tsx",
-        "docs/delivery/handoffs/QA-ANDROID-01.md"
+        "apps/mobile/src/screens/CheckoutResult.tsx"
       ],
-      "requestedModel": null,
+      "requestedModel": "gpt-6.2-sol",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T03:51:49.823Z",
-      "evidence": "Trusted founder in current chat explicitly authorizes scoped eighth-slot exception for both P1 fixes and independent review performed serially, preserving all seven existing reservations and uncertain holds. Existing test Stripe/sandbox only, no credentials, data deletion/reseed/live activation/purchase. Current foreground chat 01a25dc5-d9b4-7ef3-9ff6-63ff35977834. Source author will surrender before separate independent reviewer consumes same slot; no second coordinator, no unrelated dispatch. One ticket per branch/PR from latest main5a84def4; human-signoff gate retained. Runtime model/effort unavailable inherited; xhigh requested for deadline/payment integrity. Positively self-bound continuous foreground after winning reservation and distinct latest-main branch; no new executor or agent started. First actual retained CI590pass/1failure expects extended deadline (now forbidden); mobilefixture separately repaired in PR137. Fresh admission after positive submission1865176. Integrate only exact unchanged mobile323a938 commit on this branch, base PR136 on PR137 so its diff remains payment-only; no edits to imported mobile paths. Independent reviewer assesses both sources and scope exception. No changes to existing seven or sandbox data.",
-      "reason": "P1 money deadline integrity; dependent on integrated F4/F5/M4; done when cancel/failure retains original unexpired deadline with unchanged payment identity; test-first regression, retained payment tests, independent exact-head/base review and actual native/web retest."
+      "observedAt": "2026-12-10T03:53:18.604Z",
+      "evidence": "Founder explicitly authorizes scoped eighth-slot P1 fixes and independent review performed serially. Both source authors positively submitted/surrendered, including repair0e85329. Root performs no engineering while reviewer owns eighth slot. Preserve all seven original reservations/uncertain holds, sandbox orders/config/testStripe/localdirtyfiles. Independent source reviewer cannot change implementation; two runtime source paths are delegated solely to install exact reviewed blobs into original running app after verifying unchanged preimages, allowing real device reruns. No self-review/merge/livepayment/reseed/delete/credential/purchase authority. Review source & tests/serial exception; current CI exacthead/base; actual native/browser evidence separated. Requested capable sol/xhigh applied at actual once-only spawn; runtime confirmation separately unavailable until observed.",
+      "reason": "P1 payment/deadline and receipt identity independent QA. Done when exact revisions reviewed, findings recorded, relevant executed QA cases rerun PASS/FAIL/BLOCKED with build/device/refs/redacted captures, or concrete blocker documented. One active reviewer; source author surrendered."
     }
   ],
   "releases": [
@@ -10478,6 +10473,47 @@
         "sourceCommit": "323a93885c8a729890df53a69dc3650bcb017ea2",
         "observedAt": "2026-12-10T03:51:21.954Z"
       }
+    },
+    {
+      "id": "fix-payment-02-repair1-01a25dc5-20261209",
+      "ownerToken": "fix-payment-02-repair1-01a25dc5-20261209-owner",
+      "ticketId": "QA-PAYMENT-02",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-PAYMENT-02-preserve-deadline",
+      "employeeId": "finance",
+      "task": "QA-PAYMENT-02 first bounded correction of old contradictory regression assertion; stack on unchanged QA-ANDROID-01 source for retained CI",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-PAYMENT-02-repair1",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/failure.ts",
+        "apps/api/test/payments/",
+        "docs/delivery/handoffs/QA-PAYMENT-02.md",
+        "docs/delivery/qa/p1-fixes-2026-12-09/payment/",
+        "apps/api/test/payments-recovery.test.ts",
+        "apps/mobile/src/screens/CheckoutResult.tsx",
+        "apps/mobile/__tests__/receipt-maker-names.test.tsx",
+        "apps/mobile/__tests__/fixture-checkout.test.tsx",
+        "docs/delivery/handoffs/QA-ANDROID-01.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T03:51:49.823Z",
+      "evidence": "Trusted founder in current chat explicitly authorizes scoped eighth-slot exception for both P1 fixes and independent review performed serially, preserving all seven existing reservations and uncertain holds. Existing test Stripe/sandbox only, no credentials, data deletion/reseed/live activation/purchase. Current foreground chat 01a25dc5-d9b4-7ef3-9ff6-63ff35977834. Source author will surrender before separate independent reviewer consumes same slot; no second coordinator, no unrelated dispatch. One ticket per branch/PR from latest main5a84def4; human-signoff gate retained. Runtime model/effort unavailable inherited; xhigh requested for deadline/payment integrity. Positively self-bound continuous foreground after winning reservation and distinct latest-main branch; no new executor or agent started. First actual retained CI590pass/1failure expects extended deadline (now forbidden); mobilefixture separately repaired in PR137. Fresh admission after positive submission1865176. Integrate only exact unchanged mobile323a938 commit on this branch, base PR136 on PR137 so its diff remains payment-only; no edits to imported mobile paths. Independent reviewer assesses both sources and scope exception. No changes to existing seven or sandbox data.",
+      "reason": "P1 money deadline integrity; dependent on integrated F4/F5/M4; done when cancel/failure retains original unexpired deadline with unchanged payment identity; test-first regression, retained payment tests, independent exact-head/base review and actual native/web retest.",
+      "releasedAt": "2026-12-10T03:53:18.604Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Corrected payment source submitted; clean surrender before independent review/retest consumes eighth slot.",
+      "releaseEvidence": "DraftPR136 head0e853292bd057927ce57fbdb277ea5ba530e3bd3 base323a938; 113 offline payment tests pass; current full hosted CI pending. Unchanged mobile source imported only as exact prerequisite. No more source/QA/dispatch actions by this owner; separate reviewer will independently bind. All seven originals unchanged; no data/configuration modifications.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-PAYMENT-02-repair1",
+        "branch": "codex/QA-PAYMENT-02-preserve-deadline",
+        "sourceCommit": "0e853292bd057927ce57fbdb277ea5ba530e3bd3",
+        "observedAt": "2026-12-10T03:53:18.604Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -11135,7 +11171,7 @@
       "ownerToken": "fix-payment-02-repair1-01a25dc5-20261209-owner",
       "branch": "codex/QA-PAYMENT-02-preserve-deadline",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
