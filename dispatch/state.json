@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T03:51:49.825Z",
+  "updatedAt": "2026-12-10T03:51:55.466Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -274,7 +274,7 @@
       "employeeId": "finance",
       "task": "QA-PAYMENT-02 first bounded correction of old contradictory regression assertion; stack on unchanged QA-ANDROID-01 source for retained CI",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
