@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T07:51:24.710Z",
+  "updatedAt": "2026-12-10T07:57:44.805Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,29 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-stripe-contract-review3-01a25dc5-20261210",
-      "ownerToken": "m1-stripe-contract-review3-01a25dc5-20261210-owner",
-      "ticketId": "QA-M1-STRIPE-CONTRACT-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-STRIPE-CONTRACT-REVIEW3-20261210",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/milestone_final_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/review/"
-      ],
-      "requestedModel": "gpt-6.2-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T07:51:24.710Z",
-      "task": "Final independent PR139 review of second bounded correction7731044 over97e4",
-      "evidence": "Founder serial eighth-slot exception unchanged; preserve priorseven/history. Reviewer2positivesurrenderbe8465e5, author secondfinalcorrectionpositive submittedpriorstate. Freshreviewertoken/distinctbranch, once-only followup knownindependent /root/milestone_final_review. Inherited actualinitialastra/xhigh used, no newoverrideclaimed/confirmationunavailable. Inspect offlineallocation separatingfinancialmutation from missingjournal restart, OSawarepathcomparison, allpriorinvariants, exactfreshCI includingLinuxPOSIXsourcefixture. No keys/directrealnetwork/sharedsandbox/device/configmutations. Rootdoesnoengineeringwhilerevieweractive.",
-      "reason": "Final independent currenthead/base verification; correction2sameoriginalP1 ifunresolvedmustcheckpointandstop, neverthirdblindfix. Network H08 stayspending."
     }
   ],
   "releases": [
@@ -10829,6 +10806,33 @@
         "observedAt": "2026-12-10T07:50:18.778Z",
         "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210"
       }
+    },
+    {
+      "id": "m1-stripe-contract-review3-01a25dc5-20261210",
+      "ownerToken": "m1-stripe-contract-review3-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-STRIPE-CONTRACT-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-STRIPE-CONTRACT-REVIEW3-20261210",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/milestone_final_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/review/"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T07:51:24.710Z",
+      "task": "Final independent PR139 review of second bounded correction7731044 over97e4",
+      "evidence": "Founder serial eighth-slot exception unchanged; preserve priorseven/history. Reviewer2positivesurrenderbe8465e5, author secondfinalcorrectionpositive submittedpriorstate. Freshreviewertoken/distinctbranch, once-only followup knownindependent /root/milestone_final_review. Inherited actualinitialastra/xhigh used, no newoverrideclaimed/confirmationunavailable. Inspect offlineallocation separatingfinancialmutation from missingjournal restart, OSawarepathcomparison, allpriorinvariants, exactfreshCI includingLinuxPOSIXsourcefixture. No keys/directrealnetwork/sharedsandbox/device/configmutations. Rootdoesnoengineeringwhilerevieweractive.",
+      "reason": "Final independent currenthead/base verification; correction2sameoriginalP1 ifunresolvedmustcheckpointandstop, neverthirdblindfix. Network H08 stayspending.",
+      "releasedAt": "2026-12-10T07:57:44.805Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Independent final reviewer accepted the second corrected contract harness and cleanly surrendered.",
+      "releaseEvidence": "PR139 COMMENT 6275891117 on 7731044c34325a9b1d67cccf1b536fb8cbf701c4 / main 97e4d785b772bcf7045cb630f6ade3976522e9d9. Exact-source harness ACCEPT. Prior missing-journal and POSIX case findings resolved: 105 offline tests plus independent charge/refund loss and actual credential-free allocation checks; typecheck/diff green. Both Ubuntu CI jobs ran the case-sensitive source assertion, exact 35 runner/70 adapter tests and all 21 green steps, push 48499030951 and PR 48499039732. Draft/needs-human-signoff retained. Founder financial run H08/P01.07 still unexecuted; milestone blocked. No live/shared data/device/credential operations, source changes or merge. Only this reviewer closes; original seven and all prior releases preserved."
     }
   ],
   "ticketOwners": {
