@@ -60,7 +60,7 @@ Detailed expected/observed/build/evidence columns: [ACCEPTANCE-MATRIX.md](ACCEPT
 
 - **E14 — BLOCKED**: **Day-30 sign-off, in Stripe test mode:** a $20 order placed on the phone is visible on web with $21.20 charged and $16.80 owed to the maker. A second order placed on web is canceled by the maker from the maker's own screen before handoff and refunded $21.20 once. Both reconcile with Stripe test mode. **Remaining:** H04 mandatory founder execution and actual reconciliation, not fake W6.
 
-- **P01.01 — PARTIAL**: `npm test` is green from a clean checkout on a second machine (T01 "another engineer repeats setup"). **Remaining:** H07: independent engineer records setup reproduction if required by T01; CI is not a human attestation.
+- **P01.01 — PARTIAL**: `npm test` is green from a clean checkout on a second machine (T01 "another engineer repeats setup"). **Remaining:** H07b: mandatory independent engineer clean setup/test on a second machine with dated attestation; current CI does not replace that execution.
 
 - **P01.03 — BLOCKED**: Each of A01–A12 has its evidence attached (test output, drill files, Stripe IDs, screen recordings) and is marked pass by a person who checked it. Plan 02 supplies A07, A08 and the client parts of A01–A04. **Remaining:** All A01–A12 mandatory evidence must be completed and independently accepted.
 
@@ -68,7 +68,7 @@ Detailed expected/observed/build/evidence columns: [ACCEPTANCE-MATRIX.md](ACCEPT
 
 - **P01.05 — PARTIAL**: `docs/decision-log.md` lists every proposed value used. Founders have seen it and assigned an owner to each `Proposed` row. **Remaining:** H07: record seen/owner for every Proposed row, without requesting already-supplied unchanged source approvals again.
 
-- **P01.07 — PARTIAL**: Stripe test-mode contract tests pass against the founders' own Stripe test account (`evidence/runs/*-stripe-contract.txt`). This is required before the day-30 demo, not optional. **Remaining:** Reuse Task16a; H04 closes remaining actual-account contract/client/reconciliation proof.
+- **P01.07 — PARTIAL**: Stripe test-mode contract tests pass against the founders' own Stripe test account (`evidence/runs/*-stripe-contract.txt`). This is required before the day-30 demo, not optional. **Remaining:** H08: distinct real-network integrated-adapter contract artifact before H04 day-30 demo. Current suite is offline; preserve completed Task16a proof separately.
 
 - **P02.03 — PARTIAL**: The lost-reply test passes: with 2 in stock, a resent purchase creates exactly one order (contracts and API tests, plus device checklist row 12). **Remaining:** H01/H09 current native lost reply/airplane/in-flight case.
 

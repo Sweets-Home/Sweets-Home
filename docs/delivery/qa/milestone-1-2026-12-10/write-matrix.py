@@ -57,13 +57,13 @@ for n,(expected,fact) in enumerate(zip(exits,exitfacts),1): add(f'E{n:02}',expec
 
 planfiles=['2026-11-19-01-server-core-ready-pickup.md','2026-11-19-02-mobile-web-clients-slice.md']
 planfacts=[[
-('Clean hosted current-main checkout/install/test on a separate GitHub runner is green; second human setup attestation not supplied.',CI,'PARTIAL','H07: independent engineer records setup reproduction if required by T01; CI is not a human attestation.'),
+('Clean hosted current-main checkout/install/test on a separate GitHub runner is green; second human setup attestation not supplied.',CI,'PARTIAL','H07b: mandatory independent engineer clean setup/test on a second machine with dated attestation; current CI does not replace that execution.'),
 ('Fresh current-main JSON contains all nine S1–S7 checks true, three S2 trials; automatic A01–A12 dispositions remain pending.',S,'PASS','Do not turn pending case dispositions into passes.'),
 ('This matrix records all A01–A12, with material gaps and no whole-case pass.', '[ACCEPTANCE-MATRIX.json](ACCEPTANCE-MATRIX.json)','BLOCKED','All A01–A12 mandatory evidence must be completed and independently accepted.'),
 ('No accepted current standalone restore pass JSON; historical Linux proof and current CI support exist.',CI+'; [A11](../evidence/A11.md)','PARTIAL','G02/H06; preserve failed Windows record, do not invent pass.'),
 ('Decision log retains Proposed rows and functional owner roles; no complete dated two-founder review/owner assignment attestation was found. Prior finite test-only approvals are preserved.', '[decision log](../../../decision-log.md)','PARTIAL','H07: record seen/owner for every Proposed row, without requesting already-supplied unchanged source approvals again.'),
 ('Current-main remedies and approvals tests pass, S6 confirms owed cash and aggregate goodwill.',CI+'; '+S,'PASS','Live role-scoped views remain A06 gaps; this checkbox is its automated suite.'),
-('Accepted founder-run Task16a proof complete; full current portal/adapter account demo and matching evidence remain open.', '[proof](../../handoffs/F5-PROOF.md)','PARTIAL','Reuse Task16a; H04 closes remaining actual-account contract/client/reconciliation proof.'),
+('Accepted founder-run Task16a proof complete; full current portal/adapter account demo and matching evidence remain open.', '[proof](../../handoffs/F5-PROOF.md)','PARTIAL','H08: distinct real-network integrated-adapter contract artifact before H04 day-30 demo. Current suite is offline; preserve completed Task16a proof separately.'),
 ('Current contracts/API tests and W6 consume stable order, queue, statement, dev-session shapes.',CI+'; '+W,'PASS','Plan02 implementation already exists; no launch acceptance inferred.')], [
 ('All workspaces pass on exact integrated main in clean hosted CI.',CI,'PASS','None for this automated checkbox.'),
 ('Unchanged repository W6 completed three real-browser/PG/fake journeys with successful cleanup/retention.',W,'PASS','Windows prerequisite failures retained; not native or actual Stripe proof.'),

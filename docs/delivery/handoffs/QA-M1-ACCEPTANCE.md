@@ -27,6 +27,8 @@ Separate final evidence review on exact head/base, preserving serial admission. 
 
 ## Known gaps
 
+First bounded evidence correction after independent review6274991794: mandatory second-machine setup/test attestation now has H07b's exact human procedure; integrated founder-account adapter contract now has distinct H08, its required `*-stripe-contract.txt` artifact and explicit current missing network-harness prerequisite, separate from Task16a and H04 day30. Both rows stay PARTIAL; all71counts/61mandatory open unchanged. No product test rerun or source change. Manifest validation was corrected to preserve/check the entire earlier artifact set plus staged corrections rather than resealing only changed prose. New exact head requires fresh independent review and configured CI.
+
 The evidence PR includes executable owned test-data fixtures, so retain needs-human-signoff for rule6; no merge is performed in this task. Imported artifacts preserve CRLF/raw hashes through scoped -text attributes; whitespace checks explicitly recognize CR-at-EOL while retaining normal whitespace checks. The new prose handoff uses standard Git LF normalization. The published manifest excludes the raw W6 pickup-code image and compiled caches.
 
 See FINAL-VERDICT.md and all unaccepted mandatory rows. Milestone remains BLOCKED until every mandatory exit requirement has independently accepted evidence. Green CI and two P1 fixes are insufficient. Bilingual live approval and Plan03/04 authoring are not expanded into P1 blockers. Source branch begins at latest main; documentation/evidence-only PR must remain reviewable.

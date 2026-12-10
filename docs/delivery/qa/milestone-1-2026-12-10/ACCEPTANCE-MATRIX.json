@@ -281,7 +281,7 @@
       "evidence": "[current-main CI](automated/current-main-ci.json)",
       "build_environment": "main 19eea628; hosted Linux PG16/fake; local Windows Node24.21 PG16/PostGIS fake",
       "status": "PARTIAL",
-      "gap": "H07: independent engineer records setup reproduction if required by T01; CI is not a human attestation.",
+      "gap": "H07b: mandatory independent engineer clean setup/test on a second machine with dated attestation; current CI does not replace that execution.",
       "mandatory": true
     },
     {
@@ -341,7 +341,7 @@
       "evidence": "[proof](../../handoffs/F5-PROOF.md)",
       "build_environment": "main 19eea628; hosted Linux PG16/fake; local Windows Node24.21 PG16/PostGIS fake",
       "status": "PARTIAL",
-      "gap": "Reuse Task16a; H04 closes remaining actual-account contract/client/reconciliation proof.",
+      "gap": "H08: distinct real-network integrated-adapter contract artifact before H04 day-30 demo. Current suite is offline; preserve completed Task16a proof separately.",
       "mandatory": true
     },
     {

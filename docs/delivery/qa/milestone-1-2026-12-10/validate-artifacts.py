@@ -18,9 +18,13 @@ for name in ('README.md','ACCEPTANCE-MATRIX.md','FINAL-VERDICT.md','HUMAN-CHECKS
     for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)',path.read_text(encoding='utf-8')):
         if target.startswith(('https://','http://','#')): continue
         assert (path.parent/target.split('#')[0]).exists(), (name,target)
-files=[p for p in git('diff','--cached','--name-only','--diff-filter=ACM').decode().splitlines() if p != str((HERE/'EVIDENCE-SHA256.json').relative_to(ROOT)).replace('\\','/')]
-if not files:
-    files=json.loads((HERE/'EVIDENCE-SHA256.json').read_text(encoding='utf-8'))['files'].keys()
+manifest=HERE/'EVIDENCE-SHA256.json'
+staged=[p for p in git('diff','--cached','--name-only','--diff-filter=ACM').decode().splitlines() if p != str(manifest.relative_to(ROOT)).replace('\\','/')]
+previous=json.loads(manifest.read_text(encoding='utf-8')).get('files',{}) if manifest.exists() else {}
+# Corrections validate/seal the entire published artifact set, not only the few
+# newly staged prose files. Retain all earlier immutable evidence hashes.
+files=sorted(set(previous)|set(staged))
+assert files, 'No published artifacts selected'
 pattern=re.compile(rb'(?:sk|pk)_(?:test|live)_[A-Za-z0-9]{12,}|[a-z]+_[A-Za-z0-9]+_secret_[A-Za-z0-9]{12,}|Bearer\s+eyJ[A-Za-z0-9_-]{20,}')
 hashes={}
 files=list(files)
