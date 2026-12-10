@@ -1,9 +1,11 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Stripe from 'stripe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { contractConfiguration, runStripeContract, type ContractDependencies } from '../../src/modules/payments/stripe-contract';
+import * as contractModule from '../../src/modules/payments/stripe-contract';
 import { StripePaymentProvider } from '../../src/modules/payments/stripe-provider';
 import { StripeTransport } from '../../src/modules/payments/stripe/transport';
 
@@ -12,10 +14,11 @@ const source = 'a'.repeat(40);
 const directories: string[] = [];
 afterEach(async () => { for (const path of directories.splice(0)) await rm(path, { recursive: true, force: true }); });
 
-async function fixture(options: { lostCharge?: boolean; lostRefund?: boolean; wrongReplay?: boolean; pendingRefund?: boolean; fee?: number } = {}) {
+async function fixture(options: { lostCharge?: boolean; lostRefund?: boolean; wrongReplay?: boolean; pendingRefund?: boolean; fee?: number; providerDate?: string | null } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'ocp-contract-unit-'));
   directories.push(directory);
   let time = Date.parse('2026-12-10T12:00:00Z');
+  let providerTime = time;
   const calls: { method: string; path: string; key: string | null; params: URLSearchParams }[] = [];
   const customers = new Map<string, string>();
   const methods = new Map<string, string>();
@@ -62,7 +65,9 @@ async function fixture(options: { lostCharge?: boolean; lostRefund?: boolean; wr
           status: success ? 'succeeded' : 'requires_payment_method', latest_charge: success ? charge : null,
           metadata: Object.fromEntries([...params].filter(([key]) => key.startsWith('metadata[')).map(([key, value]) => [key.slice(9, -1), value])),
           last_payment_error: success ? null : { code: 'card_declined', decline_code: 'generic_decline' }, client_secret: `${id}_secret_NEVER_OUTPUT` });
-      } else if (options.wrongReplay && success) body = { ...payments.get(id), id: 'pi_other' };
+      } else if (options.wrongReplay && success) body = { ...payments.get(id), id: 'pi_other', latest_charge: {
+        ...charge, id: 'ch_other', payment_intent: 'pi_other', balance_transaction: { ...balance, source: 'ch_other' },
+      } };
       body ??= payments.get(id);
       if (success && lose) { lose = false; throw new Error('SECRET_RESPONSE_MUST_NOT_ESCAPE'); }
       if (!success) { status = 402; body = { error: { type: 'card_error', code: 'card_declined', decline_code: 'generic_decline', payment_intent: body } }; }
@@ -78,7 +83,8 @@ async function fixture(options: { lostCharge?: boolean; lostRefund?: boolean; wr
       ...(refunds ? [{ ...balance, id: 'txn_refund', type: 'refund', amount: -2120, fee: 0, net: -2120, source: refund() }] : []),
     ] };
     else throw new Error(`Unmatched offline route: ${method} ${url.pathname}`);
-    return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json',
+      ...(options.providerDate === null ? {} : { date: options.providerDate ?? new Date(providerTime).toUTCString() }) } });
   });
   const deps: ContractDependencies = {
     directory, source, now: () => time, sleep: async () => {}, provenance: 'offline-fixture',
@@ -87,8 +93,12 @@ async function fixture(options: { lostCharge?: boolean; lostRefund?: boolean; wr
       fixtures: await StripeTransport.connect('sk_test_fixture', Stripe.createFetchHttpClient(fetch)), expectedAccount: 'acct_fixture',
     })),
   };
-  const args = ['--execute-test-only', '--run', runId];
-  return { deps, args, calls, directory, advance: (ms: number) => { time += ms; }, counts: () => ({ creates, refunds }) };
+  const args = ['--start', '--execute-test-only', '--run', runId];
+  const resume = ['--resume', '--execute-test-only', '--run', runId];
+  return { deps, args, resume, calls, directory,
+    advance: (ms: number) => { time += ms; providerTime += ms; },
+    advanceProviderOnly: (ms: number) => { providerTime += ms; }, normalizeReplay: () => { options.wrongReplay = false; },
+    counts: () => ({ creates, refunds }) };
 }
 
 describe('founder-run integrated Stripe contract (offline safety tests)', () => {
@@ -97,7 +107,8 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
   it.each([
     { APP_ENV: 'production' }, { PAYMENT_PROVIDER: 'fake' }, { STRIPE_SECRET_KEY: 'sk_live_fixture' },
     { STRIPE_SECRET_KEY: '' }, { STRIPE_WEBHOOK_SECRET: '' }, { STRIPE_CONTRACT_ACCOUNT: '' },
-    { RESTORE_FENCE: '1' }, { WORKER_FENCED: 'true' }, { NODE_TLS_REJECT_UNAUTHORIZED: '0' },
+    { RESTORE_FENCE: '1' }, { RESTORE_FENCE: 'true' }, { WORKER_FENCED: 'true' }, { WORKER_FENCED: '1' },
+    { NODE_TLS_REJECT_UNAUTHORIZED: '0' }, { NODE_TLS_REJECT_UNAUTHORIZED: 'false' },
   ])('rejects absent, live, fake, fenced or insecure configuration without revealing values: %j', invalid => {
     expect(() => contractConfiguration({ ...validEnvironment, ...invalid }, source)).toThrow(/^account_unverified$/);
   });
@@ -133,7 +144,7 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
     const first = await runStripeContract(f.args, f.deps);
     expect(first).toMatchObject({ status: 'BLOCKED', reason: 'provider_or_contract_unverified' });
     expect(JSON.stringify(first)).not.toContain('SECRET_RESPONSE');
-    const resumed = await runStripeContract(f.args, f.deps);
+    const resumed = await runStripeContract(f.resume, f.deps);
     expect(resumed.status).toBe('PASS');
     expect(f.counts()).toEqual({ creates: 2, refunds: 1 });
   });
@@ -142,7 +153,7 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
     await runStripeContract(f.args, f.deps);
     f.advance(24 * 60 * 60 * 1000);
     const before = f.calls.filter(c => c.method === 'POST').length;
-    expect((await runStripeContract(f.args, f.deps)).status).toBe('BLOCKED');
+    expect((await runStripeContract(f.resume, f.deps)).status).toBe('BLOCKED');
     expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(before);
     expect(f.counts()).toEqual({ creates: 1, refunds: 0 });
   });
@@ -150,7 +161,7 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
     const f = await fixture({ lostCharge: true });
     await runStripeContract(f.args, f.deps);
     const before = f.calls.length;
-    expect((await runStripeContract(f.args, { ...f.deps, source: 'b'.repeat(40) })).status).toBe('BLOCKED');
+    expect((await runStripeContract(f.resume, { ...f.deps, source: 'b'.repeat(40) })).status).toBe('BLOCKED');
     expect(f.calls).toHaveLength(before);
   });
   it.each([{ wrongReplay: true }, { fee: 0 }, { pendingRefund: true }])('cannot pass incomplete or inconsistent network results and still refunds the owned capture: %j', async options => {
@@ -161,7 +172,7 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
   it('resumes an unknown refund using its original key and dispatch guard', async () => {
     const f = await fixture({ lostRefund: true });
     expect((await runStripeContract(f.args, f.deps)).status).toBe('BLOCKED');
-    expect((await runStripeContract(f.args, f.deps)).status).toBe('PASS');
+    expect((await runStripeContract(f.resume, f.deps)).status).toBe('PASS');
     const posts = f.calls.filter(c => c.path === '/v1/refunds' && c.method === 'POST');
     expect(posts).toHaveLength(2);
     expect(posts[0].key).toBe(posts[1].key);
@@ -173,7 +184,7 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
     await runStripeContract(f.args, f.deps);
     f.advance(24 * 60 * 60 * 1000);
     const before = f.calls.filter(c => c.method === 'POST').length;
-    expect((await runStripeContract(f.args, f.deps)).status).toBe('BLOCKED');
+    expect((await runStripeContract(f.resume, f.deps)).status).toBe('BLOCKED');
     expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(before);
   });
   it('admits only one concurrent run for the same journal', async () => {
@@ -186,7 +197,93 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
     const f = await fixture();
     expect((await runStripeContract(f.args, f.deps)).status).toBe('PASS');
     const before = f.calls.filter(c => c.method === 'POST').length;
-    expect((await runStripeContract(f.args, f.deps)).status).toBe('PASS');
+    expect((await runStripeContract(f.resume, f.deps)).status).toBe('PASS');
     expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(before);
+  });
+  it('refuses a second start for an existing UUID before connecting', async () => {
+    const f = await fixture({ lostCharge: true });
+    await runStripeContract(f.args, f.deps);
+    const before = f.calls.length;
+    expect((await runStripeContract(f.args, f.deps)).status).toBe('BLOCKED');
+    expect(f.calls).toHaveLength(before);
+  });
+  it.each([null, 'not-a-provider-date'])('never dispatches without a valid authenticated provider date: %j', async providerDate => {
+    const f = await fixture({ providerDate });
+    expect((await runStripeContract(f.args, f.deps)).status).toBe('BLOCKED');
+    expect(f.calls.filter(c => c.method === 'POST')).toEqual([]);
+  });
+  it('refuses a provider clock moving backwards on resume', async () => {
+    const f = await fixture({ lostCharge: true });
+    await runStripeContract(f.args, f.deps);
+    f.advanceProviderOnly(-60 * 60 * 1000);
+    const before = f.calls.filter(c => c.method === 'POST').length;
+    expect((await runStripeContract(f.resume, f.deps)).status).toBe('BLOCKED');
+    expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(before);
+  });
+  it('review regression: a missing resume journal blocks before connecting and never resets retention', async () => {
+    const f = await fixture({ lostCharge: true });
+    await runStripeContract(f.args, f.deps);
+    f.advance(25 * 60 * 60 * 1000);
+    const missing = join(f.directory, 'different-checkout');
+    const before = f.calls.length;
+    const result = await runStripeContract(['--resume', '--execute-test-only', '--run', runId], { ...f.deps, directory: missing });
+    expect(result).toMatchObject({ status: 'BLOCKED', reason: 'local_state_unverified' });
+    expect(f.calls).toHaveLength(before);
+  });
+  it('review regression: authenticated provider time prevents replay despite a slow or corrected host clock', async () => {
+    const f = await fixture({ lostCharge: true });
+    await runStripeContract(f.args, f.deps);
+    f.advanceProviderOnly(25 * 60 * 60 * 1000);
+    const before = f.calls.filter(c => c.method === 'POST').length;
+    expect((await runStripeContract(f.resume, f.deps)).status).toBe('BLOCKED');
+    expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(before);
+  });
+  it('review regression: a conflicting replay identity is permanent, observable and cannot later become PASS', async () => {
+    const f = await fixture({ wrongReplay: true });
+    expect((await runStripeContract(f.args, f.deps)).status).toBe('FAIL');
+    f.normalizeReplay();
+    const before = f.calls.filter(c => c.method === 'POST').length;
+    const result = await runStripeContract(f.resume, f.deps);
+    expect(result).toMatchObject({ status: 'FAIL', refs: { conflictingReplay: 'pi_other' } });
+    expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(before);
+  });
+  it('review regression: source binding rejects dirty domain/dependencies and allows only private evidence artifacts', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'ocp-contract-unit-source-'));
+    directories.push(directory);
+    const modulePath = join(directory, 'apps/api/src/modules/payments/stripe-contract.ts');
+    await mkdir(join(directory, 'apps/api/src/modules/payments'), { recursive: true });
+    await mkdir(join(directory, 'packages/domain/src'), { recursive: true });
+    await writeFile(modulePath, 'export {};\n');
+    await writeFile(join(directory, 'packages/domain/src/index.ts'), 'export {};\n');
+    await writeFile(join(directory, 'packages/domain/package.json'), '{"name":"@sah/domain","type":"module","exports":"./src/index.ts"}\n');
+    await writeFile(join(directory, '.gitignore'), 'node_modules/\n');
+    await mkdir(join(directory, 'node_modules/@sah'), { recursive: true });
+    const domainLink = join(directory, 'node_modules/@sah/domain');
+    await symlink(join(directory, 'packages/domain'), domainLink, process.platform === 'win32' ? 'junction' : 'dir');
+    await writeFile(join(directory, 'package-lock.json'), '{}\n');
+    const git = (args: string[]) => execFileSync('git', ['-C', directory, ...args], { stdio: 'ignore' });
+    git(['init', '--quiet']); git(['add', '.']);
+    git(['-c', 'user.name=Synthetic QA', '-c', 'user.email=qa@example.test', 'commit', '--quiet', '-m', 'Synthetic source fixture']);
+    const verify = (contractModule as unknown as { verifiedContractSource: (root: string, entry: string) => string }).verifiedContractSource;
+    expect(verify(directory, modulePath)).toMatch(/^[a-f0-9]{40}$/);
+    for (const path of ['packages/domain/src/index.ts', 'package-lock.json']) {
+      await writeFile(join(directory, path), 'changed\n');
+      expect(() => verify(directory, modulePath)).toThrow('source_changed');
+      git(['checkout', '--', path]);
+    }
+    await mkdir(join(directory, 'evidence/runs'), { recursive: true });
+    await writeFile(join(directory, 'evidence/runs/private-artifact.txt'), 'synthetic\n');
+    expect(verify(directory, modulePath)).toMatch(/^[a-f0-9]{40}$/);
+    const external = await mkdtemp(join(tmpdir(), 'ocp-contract-unit-external-'));
+    directories.push(external);
+    await writeFile(join(external, 'package.json'), '{"name":"@sah/domain","exports":"./index.ts"}\n');
+    await writeFile(join(external, 'index.ts'), 'export {};\n');
+    await unlink(domainLink);
+    await symlink(external, domainLink, process.platform === 'win32' ? 'junction' : 'dir');
+    expect(() => verify(directory, modulePath)).toThrow('source_changed');
+    await unlink(domainLink);
+    await symlink(join(directory, 'packages/domain'), domainLink, process.platform === 'win32' ? 'junction' : 'dir');
+    await writeFile(join(directory, 'packages/domain/src/untracked.ts'), 'export {};\n');
+    expect(() => verify(directory, modulePath)).toThrow('source_changed');
   });
 });

@@ -4,10 +4,13 @@
 
 Added a founder-run, explicit TEST-only integrated adapter network-contract command, replacing the missing runnable prerequisite identified by P01.07/H08. It uses the normal factory, pins the exact clean source/account/run, journals safe economic identities before dispatch, fences concurrent invocations and expired replay, fully refunds its own known capture even after later assertion failure, and emits only allowlisted evidence. No network execution, key access, existing-order/stock mutation, device-setting change or milestone acceptance was performed by this task.
 
+First independent review [6275546695](https://github.com/Sweets-Home/Sweets-Home/pull/139#pullrequestreview-6275546695) rejected five material gaps despite original green CI. First correction separates start/resume with a stable per-user journal; uses authenticated provider time; permanently retains conflicting replay identities; rejects malformed fences/TLS settings; and binds the full clean repository plus actual workspace-domain resolution. [Correction evidence](../qa/milestone-1-completion-2026-12-10/contract/CORRECTION-1.md) includes failing regressions before implementation. Refreshed exact-head/base independent QA is mandatory.
+
 ## Tests run (commands and results)
 
 - Test-first: `node ../../node_modules/vitest/vitest.mjs run --config C:/Users/abdul/AppData/Local/Temp/ocp-stripe-contract-vitest.mjs` from apps/api: initially failed on missing `stripe-contract` module; implementation fixture diagnosis and correction are recorded in the contract README. No assertion was weakened or skipped to get green.
 - Same command, isolated offline config with no global database setup:22/22 new safety cases PASS. Final combined adapter/runner execution and raw output are in the contract evidence directory. This is injected offline transport, not Stripe account evidence.
+- First correction:7 newly demonstrated failures (missing resume semantics, provider clock, forgotten conflict,3 malformed gates, full source binding) before implementation. Separate cross-checkout workspace-resolution regression also failed before its fix. Final33 runner +70 unchanged adapter cases =103/103 PASS; no assertions deleted, weakened or skipped for green. Raw red and green correction outputs are retained in the contract directory.
 - `node ../../node_modules/typescript/bin/tsc -p tsconfig.json` from apps/api: exit0.
 - Required full hosted CI, separate current-head/base review and named human sign-off are pending at submission. Existing main merge CI48492157472 passed; it predates this new code and is not this PR's validation.
 

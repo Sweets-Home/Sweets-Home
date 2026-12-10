@@ -1,8 +1,11 @@
 import { execFileSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { mkdir, open, readFile, rename, rmdir } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import type { Config } from '../../config';
 import { createPaymentProvider } from '../../platform/payment-factory';
@@ -12,17 +15,18 @@ import { StripeTransport } from './stripe/transport';
 
 // Founder-only, standalone contract. No application database, orders, stock or webhooks are changed.
 // Bump this version if a dispatched request/key or journal interpretation changes.
-const version = 1;
+const version = 2;
 const step = z.enum(['success-customer', 'success-method', 'success-attach', 'decline-customer', 'decline-method', 'decline-attach', 'charge', 'decline', 'refund']);
-const ref = (prefix: string) => z.string().regex(new RegExp(`^${prefix}_[A-Za-z0-9_]+$`));
+const ref = (prefix: string) => z.string().regex(new RegExp(`^${prefix}_[A-Za-z0-9]+$`));
 const sides = (prefix: string) => z.strictObject({ success: ref(prefix).optional(), decline: ref(prefix).optional() });
 const journalSchema = z.strictObject({
   version: z.literal(version), runId: z.uuidv4(), source: z.string().regex(/^[a-f0-9]{40}$/),
   startedAt: z.number().int().positive(), account: ref('acct').optional(),
+  providerStartedAt: z.number().int().positive().optional(), lastProviderAt: z.number().int().positive().optional(),
   sent: z.partialRecord(step, z.number().int().positive()),
   customers: sides('cus'), methods: sides('pm'), attached: z.strictObject({ success: z.boolean(), decline: z.boolean() }),
   charge: ref('pi').optional(), decline: ref('pi').optional(), refund: ref('re').optional(),
-  replayVerified: z.boolean(),
+  replayVerified: z.boolean(), conflictingReplay: ref('pi').optional(),
 });
 type Journal = z.infer<typeof journalSchema>;
 type Step = z.infer<typeof step>;
@@ -33,7 +37,7 @@ export type ContractDependencies = {
   provenance: 'stripe-sdk-default-network' | 'offline-fixture'; connect: () => Promise<Connection>;
 };
 type Reason = 'invalid_command' | 'local_state_unverified' | 'source_changed' | 'account_unverified'
-  | 'retention_expired' | 'contract_assertion_failed' | 'provider_or_contract_unverified';
+  | 'retention_expired' | 'provider_time_unverified' | 'contract_assertion_failed' | 'provider_or_contract_unverified';
 class ContractFailure extends Error {
   constructor(readonly reason: Reason, readonly failed = false) { super(reason); }
 }
@@ -45,16 +49,38 @@ function object(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 function command(args: string[]) {
-  if (args.length !== 3 || args[0] !== '--execute-test-only' || args[1] !== '--run' || !z.uuidv4().safeParse(args[2]).success) {
+  if (args.length !== 4 || !['--start', '--resume'].includes(args[0]) || args[1] !== '--execute-test-only'
+    || args[2] !== '--run' || !z.uuidv4().safeParse(args[3]).success) {
     throw new ContractFailure('invalid_command');
   }
-  return args[2];
+  return { runId: args[3], start: args[0] === '--start' };
+}
+
+/** Bind all tracked runtime/dependency inputs and reject untracked source, without reading private files. */
+export function verifiedContractSource(directory = process.cwd(), entry = fileURLToPath(import.meta.url)): string {
+  try {
+    const git = (args: string[]) => execFileSync('git', ['-C', directory, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const root = git(['rev-parse', '--show-toplevel']);
+    if (resolve(root).toLowerCase() !== resolve(directory).toLowerCase()
+      || resolve(entry).toLowerCase() !== resolve(root, 'apps/api/src/modules/payments/stripe-contract.ts').toLowerCase()) throw new Error();
+    // A reused node_modules junction must not silently load another checkout's workspace source.
+    const domainEntry = createRequire(pathToFileURL(entry)).resolve('@sah/domain');
+    if (realpathSync(domainEntry).toLowerCase() !== realpathSync(resolve(root, 'packages/domain/src/index.ts')).toLowerCase()) throw new Error();
+    git(['ls-files', '--error-unmatch', 'apps/api/src/modules/payments/stripe-contract.ts']);
+    // Only untracked run artifacts may be added. Tracked evidence/source changes also invalidate the build.
+    git(['diff', '--exit-code', 'HEAD']);
+    if (git(['status', '--porcelain', '--untracked-files=all', '--', '.', ':(exclude)evidence'])) throw new Error();
+    const source = git(['rev-parse', 'HEAD']);
+    if (!/^[a-f0-9]{40}$/.test(source)) throw new Error();
+    return source;
+  } catch { throw new ContractFailure('source_changed'); }
 }
 
 /** Pure validation for the founder-owned process. Never return these values in evidence. */
 export function contractConfiguration(env: NodeJS.ProcessEnv, source: string): { config: Config; expectedAccount: string } {
   if (!['test', 'sandbox'].includes(env.APP_ENV ?? '') || env.PAYMENT_PROVIDER !== 'stripe'
-    || env.RESTORE_FENCE === '1' || env.WORKER_FENCED === 'true' || env.NODE_TLS_REJECT_UNAUTHORIZED === '0'
+    || ![undefined, '0'].includes(env.RESTORE_FENCE) || ![undefined, 'false'].includes(env.WORKER_FENCED)
+    || ![undefined, '1'].includes(env.NODE_TLS_REJECT_UNAUTHORIZED)
     || !/^sk_test_[A-Za-z0-9_]+$/.test(env.STRIPE_SECRET_KEY ?? '') || !/^whsec_[A-Za-z0-9_]+$/.test(env.STRIPE_WEBHOOK_SECRET ?? '')
     || !ref('acct').safeParse(env.STRIPE_CONTRACT_ACCOUNT).success) throw new ContractFailure('account_unverified');
   return { expectedAccount: env.STRIPE_CONTRACT_ACCOUNT!, config: {
@@ -74,24 +100,27 @@ export async function runStripeContract(args: string[], deps: ContractDependenci
   const report = (status: 'PASS' | 'FAIL' | 'BLOCKED', reason?: Reason) => ({
     status, ...(reason && { reason }), provenance: deps.provenance, source: deps.source,
     runId: journal?.runId, account: journal?.account, startedAt: journal?.startedAt, endedAt: deps.now(), cases,
-    refs: { charge: journal?.charge, decline: journal?.decline, refund: journal?.refund }, observations,
+    providerTime: { source: 'authenticated-stripe-response-date', startedAt: journal?.providerStartedAt, lastObservedAt: journal?.lastProviderAt },
+    refs: { charge: journal?.charge, decline: journal?.decline, refund: journal?.refund, conflictingReplay: journal?.conflictingReplay }, observations,
   });
   try {
-    const runId = command(args);
+    const { runId, start } = command(args);
     if (!/^[a-f0-9]{40}$/.test(deps.source)) throw new ContractFailure('source_changed');
     await mkdir(deps.directory, { recursive: true });
     const path = resolve(deps.directory, `${runId}.json`);
     lockPath = `${path}.lock`;
     // A crash retains the lock for human reconciliation; an ambiguous second launch never dispatches.
     try { await mkdir(lockPath); locked = true; } catch { throw new ContractFailure('local_state_unverified'); }
-    try {
-      journal = journalSchema.parse(JSON.parse(await readFile(path, 'utf8')));
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw new ContractFailure('local_state_unverified');
+    if (start) {
       journal = { version, runId, source: deps.source, startedAt: deps.now(), sent: {}, customers: {}, methods: {},
         attached: { success: false, decline: false }, replayVerified: false };
-      const file = await open(path, 'wx', 0o600);
-      try { await file.writeFile(JSON.stringify(journal)); await file.sync(); } finally { await file.close(); }
+      try {
+        const file = await open(path, 'wx', 0o600);
+        try { await file.writeFile(JSON.stringify(journal)); await file.sync(); } finally { await file.close(); }
+      } catch { throw new ContractFailure('local_state_unverified'); }
+    } else {
+      try { journal = journalSchema.parse(JSON.parse(await readFile(path, 'utf8'))); }
+      catch { throw new ContractFailure('local_state_unverified'); }
     }
     const state = journal;
     if (state.runId !== runId || state.source !== deps.source) throw new ContractFailure('source_changed');
@@ -109,9 +138,23 @@ export async function runStripeContract(args: string[], deps: ContractDependenci
     }
     state.account = expectedAccount;
     await save();
+    async function stripeNow() {
+      const response = object(await fixtures.read('/v1/account'));
+      const headers = object(response.lastResponse).headers;
+      const date = headers instanceof Headers ? headers.get('date') : object(headers).date;
+      const time = typeof date === 'string' ? Date.parse(date) : NaN;
+      // This is the authenticated default Stripe transport response, never host Date.now or a fallback.
+      if (!Number.isSafeInteger(time) || time <= 0 || (state.lastProviderAt !== undefined && time < state.lastProviderAt)) {
+        throw new ContractFailure('provider_time_unverified');
+      }
+      state.providerStartedAt ??= time;
+      state.lastProviderAt = time;
+      await save();
+      return time;
+    }
     async function sending(phase: Step) {
       const prior = state.sent[phase];
-      const now = deps.now();
+      const now = await stripeNow();
       if (!Number.isSafeInteger(now) || (prior !== undefined && (now < prior || now - prior >= provider.createReplayWindowMs))) {
         throw new ContractFailure('retention_expired');
       }
@@ -164,6 +207,10 @@ export async function runStripeContract(args: string[], deps: ContractDependenci
       for (let i = 0; i < 4 && !ready(value); ++i) { await deps.sleep(1000); value = await read(); }
       return value;
     }
+    async function transactions() {
+      const to = await stripeNow();
+      return provider.listTransactions({ from: new Date(state.providerStartedAt! - 60_000), to: new Date(to + 1000) });
+    }
     await prepare('success');
     let chargeProblem: unknown;
     try {
@@ -175,10 +222,15 @@ export async function runStripeContract(args: string[], deps: ContractDependenci
       }
       const original = await provider.retrievePayment(state.charge);
       verifyPayment(original, 'success'); requireThat(original.status === 'succeeded');
+      if (state.conflictingReplay) throw new ContractFailure('contract_assertion_failed', true);
       if (!state.replayVerified) {
         await sending('charge'); // Persisted original dispatch, never a new key after retention.
         const replay = await provider.replayCreate(request('success'), request('success').operationKey);
-        verifyPayment(replay, 'success'); requireThat(replay.objectId === state.charge && replay.status === 'succeeded');
+        if (replay.objectId !== state.charge) {
+          state.conflictingReplay = ref('pi').parse(replay.objectId); await save();
+          throw new ContractFailure('contract_assertion_failed', true);
+        }
+        verifyPayment(replay, 'success'); requireThat(replay.status === 'succeeded');
         state.replayVerified = true; await save();
       }
       const charges = await chargeList(state.charge);
@@ -186,12 +238,12 @@ export async function runStripeContract(args: string[], deps: ContractDependenci
       observations.chargeObjectId = ref('ch').parse(charges[0].id);
       const capture = await poll(() => provider.retrievePayment(state.charge!), value => value.feeMinor !== null);
       verifyPayment(capture, 'success'); requireThat(capture.feeMinor !== null && capture.feeMinor > 0 && capture.feeMinor < 2120);
-      const movements = await poll(() => provider.listTransactions({ from: new Date(state.startedAt - 60_000), to: new Date(deps.now() + 1000) }),
+      const movements = await poll(transactions,
         rows => rows.some(row => row.objectId === state.charge && row.kind === 'charge'));
       const matching = movements.filter(row => row.objectId === state.charge && row.kind === 'charge');
       requireThat(matching.length === 1 && matching[0].amountMinor === 2120 && matching[0].currency === 'USD'
         && matching[0].feeMinor === capture.feeMinor && matching[0].amountMinor - matching[0].feeMinor === matching[0].netMinor);
-      Object.assign(observations, { captureTransactionId: matching[0].transactionId, amountMinor: 2120, feeMinor: matching[0].feeMinor, netMinor: matching[0].netMinor });
+      Object.assign(observations, { captureTransactionId: ref('txn').parse(matching[0].transactionId), amountMinor: 2120, feeMinor: matching[0].feeMinor, netMinor: matching[0].netMinor });
     } catch (error) { chargeProblem = error; }
     // Refund the known, verified, run-owned successful charge even if replay or fee assertions fail.
     if (state.charge) {
@@ -213,12 +265,12 @@ export async function runStripeContract(args: string[], deps: ContractDependenci
       }
       const refund = await poll(() => provider.retrieveRefund(state.refund!), value => value.status !== 'pending');
       verifyRefund(refund); requireThat(refund.status === 'succeeded');
-      const movements = await poll(() => provider.listTransactions({ from: new Date(state.startedAt - 60_000), to: new Date(deps.now() + 1000) }),
+      const movements = await poll(transactions,
         rows => rows.some(row => row.objectId === state.refund && row.kind === 'refund'));
       const matching = movements.filter(row => row.objectId === state.refund && row.kind === 'refund');
       requireThat(matching.length === 1 && matching[0].amountMinor === -2120 && matching[0].currency === 'USD'
         && matching[0].amountMinor - matching[0].feeMinor === matching[0].netMinor);
-      observations.refundTransactionId = matching[0].transactionId;
+      observations.refundTransactionId = ref('txn').parse(matching[0].transactionId);
       const charges = await chargeList(state.charge);
       requireThat(charges.length === 1 && charges[0].amount_refunded === 2120);
     }
@@ -251,14 +303,10 @@ async function main() {
   try {
     // Validate opt-in before looking at private configuration or touching the network.
     command(process.argv.slice(2));
-    const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    if (resolve(root).toLowerCase() !== resolve(process.cwd()).toLowerCase()) throw new ContractFailure('source_changed');
-    const source = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    execFileSync('git', ['ls-files', '--error-unmatch', 'apps/api/src/modules/payments/stripe-contract.ts'], { stdio: 'ignore' });
-    const changed = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', 'apps/api/src'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    if (changed.trim()) throw new ContractFailure('source_changed');
+    const source = verifiedContractSource();
     const result = await runStripeContract(process.argv.slice(2), {
-      source, directory: resolve('evidence/runs/stripe-contract-journals'), now: Date.now, sleep,
+      source, directory: process.platform === 'win32' ? resolve(process.env.LOCALAPPDATA ?? resolve(homedir(), 'AppData/Local'), 'OnlineCookPortal/stripe-contract-journals')
+        : resolve(homedir(), '.local/state/online-cook-portal/stripe-contract-journals'), now: Date.now, sleep,
       provenance: 'stripe-sdk-default-network', connect: async () => {
         const { config, expectedAccount } = contractConfiguration(process.env, source);
         const provider = await createPaymentProvider(config, systemClock);
