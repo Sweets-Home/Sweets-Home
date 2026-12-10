@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T10:54:51.737Z",
+  "updatedAt": "2026-12-10T11:00:09.467Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,29 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-refund-poll-review-01a25dc5-20261210",
-      "ownerToken": "m1-refund-poll-review-01a25dc5-20261210-owner",
-      "ticketId": "M1-REFUND-POLL-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-REFUND-POLL-REVIEW-20261210",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/milestone_closeout_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-refund-poll-fix-2026-12-10/review/"
-      ],
-      "requestedModel": "gpt-6.2-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T10:54:51.737Z",
-      "task": "Independent source review native pickup pending-refund polling fix PR142 exact current pair",
-      "evidence": "Founder requested fixes before broader testing under existing serial eighth-slot exception; originalsevenholds/historypreserved. Sourceauthor positively submitted/surrenderede56e7837, PR142head7a084154/base11f46be5. Reuse qualified independent /root/milestone_closeout_review; inherited initial actualastra/xhigh configuration, no newoverrideclaim, confirmationunavailable. Review three-line read-onlypollingdiff/testfirst5cases/full214/types and requiredCI. No sourcefix/device/providerfinancialcommands/keys/privateconfig/sharedDB actions. Rootidlewhilerevieweractive; bind/surrender fresh token normally.",
-      "reason": "Independent lifecycle/stale-view and financial-status presentation review, no author selfacceptance. Existing reviewercontext reduces dispatch overhead; source guard semantics require carefulassessment."
     }
   ],
   "releases": [
@@ -11052,6 +11029,33 @@
         "observedAt": "2026-12-10T10:53:45.864Z",
         "branch": "codex/M1-REFUND-POLL-20261210"
       }
+    },
+    {
+      "id": "m1-refund-poll-review-01a25dc5-20261210",
+      "ownerToken": "m1-refund-poll-review-01a25dc5-20261210-owner",
+      "ticketId": "M1-REFUND-POLL-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-REFUND-POLL-REVIEW-20261210",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/milestone_closeout_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-refund-poll-fix-2026-12-10/review/"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T10:54:51.737Z",
+      "task": "Independent source review native pickup pending-refund polling fix PR142 exact current pair",
+      "evidence": "Founder requested fixes before broader testing under existing serial eighth-slot exception; originalsevenholds/historypreserved. Sourceauthor positively submitted/surrenderede56e7837, PR142head7a084154/base11f46be5. Reuse qualified independent /root/milestone_closeout_review; inherited initial actualastra/xhigh configuration, no newoverrideclaim, confirmationunavailable. Review three-line read-onlypollingdiff/testfirst5cases/full214/types and requiredCI. No sourcefix/device/providerfinancialcommands/keys/privateconfig/sharedDB actions. Rootidlewhilerevieweractive; bind/surrender fresh token normally.",
+      "reason": "Independent lifecycle/stale-view and financial-status presentation review, no author selfacceptance. Existing reviewercontext reduces dispatch overhead; source guard semantics require carefulassessment.",
+      "releasedAt": "2026-12-10T11:00:09.467Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Clean surrender of all independent engineering and QA after posting the PR 142 review.",
+      "releaseEvidence": "Independent source QA COMMENT https://github.com/Sweets-Home/Sweets-Home/pull/142#pullrequestreview-6278468944 ACCEPT the F-M1-REFUND-01 read-only pickup refund polling source correction on head 7a084154bad9e7fd8dcd17650fbfe84977ad64f9 and current base 11f46be570f2fcf77d5401664f914b9b05f71faa. Independently reproduced 15/15 pickup/delivery regressions, 214/214 tests in 21 mobile suites, mobile typecheck exit0 and git diff --check exit0. Both exact CI runs 48529665897 and 48529710185 passed all 21 steps. PR observed open/draft. Native Samsung integrated convergence retest still pending; no D17 or milestone acceptance. No source mutations, device/provider/private configuration/shared-data actions or merge/readiness changes by reviewer; seven older reservations and all history preserved. All independent engineering and QA positively surrendered."
     }
   ],
   "ticketOwners": {
