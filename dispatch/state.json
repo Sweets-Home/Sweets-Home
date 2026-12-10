@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T10:11:02.691Z",
+  "updatedAt": "2026-12-10T10:11:08.238Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,8 +273,8 @@
       "branch": "codex/QA-M1-COMPLETION-20261210",
       "employeeId": "qa",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-COMPLETION:artifact",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/milestone-1-completion-2026-12-10/qa/",
@@ -286,7 +286,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T10:11:02.691Z",
+      "observedAt": "2026-12-10T10:11:08.238Z",
       "task": "Finish same QA ticket canonical founder contract artifact placement and evidence normalization before final independent review",
       "evidence": "Founder scoped serial eighth-slot authorization unchanged; seven original holds/release history preserved. Prior author positively submitted be54349 and surrendered at ce54343f, no token adopted. Same ticket/branch normal correction epoch1; new owner distinct. Only copy already supplied redacted human Stripe PASS artifact into mandatory root path, normalize Git-blob evidence manifest, update QA notes and publish draft PR. No product code/keys/network payments/device/data mutation. Fresh review follows author surrender.",
       "reason": "Required canonical P01.07 evidence placement needs fresh immutable scope after prior validator correctly rejected in-place extension; included allowance only, no scope bypass."
