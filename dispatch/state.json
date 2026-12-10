@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T07:38:39.458Z",
+  "updatedAt": "2026-12-10T07:39:29.678Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,8 +273,8 @@
       "branch": "codex/QA-M1-STRIPE-CONTRACT-REVIEW2-20261210",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/milestone_final_review",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/review/"
@@ -283,7 +283,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T07:38:39.458Z",
+      "observedAt": "2026-12-10T07:39:29.678Z",
       "task": "Refreshed independent PR139 review after first source correction6951463 over97e4",
       "evidence": "Founder serial eighth-slot exception unchanged; priorseven preserved. Original reviewerpositivelysurrenderedd9a4795e, author firstcorrectionfreshadmissionpositivelysubmitted; distinct reviewer token/branch, once-only followup knownindependent /root/milestone_final_review. Inherited astra/xhigh frominitialactualspawn reused; no newlyappliedoverride claimed, confirmedunavailable. Review allfivefindings/currentdiff/CI throughofflinefixturesexclusively. No keys/directrealnetwork/sharedsandbox/device/configmutations. Rootdoesnoengineeringwhile revieweractive.",
       "reason": "Independent exactnewhead/base validation of five P1 contract safety corrections before founder invocation/humanmergegate."
