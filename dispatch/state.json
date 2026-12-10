@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T10:15:29.315Z",
+  "updatedAt": "2026-12-10T10:16:18.720Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-completion-final-review-01a25dc5-20261210",
+      "ownerToken": "m1-completion-final-review-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-COMPLETION-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-COMPLETION-REVIEW-01a25dc5-20261210",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/qa-review/"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T10:16:18.720Z",
+      "task": "Independent final evidence/acceptance review PR140 a06ce5be on main55082e7d, including founder actual TEST contract and honest blocked milestone",
+      "evidence": "User explicitly requested separate qualified reviewer not authoring fixes/evidence and authorized serial eighth slot; seven original holds preserved. Evidence author positivelysubmitted/surrendered102a0684 after PR140 published. Earlier reviewers not in live agent inventory (list_agents rootonly); launch one fresh qualified independent reviewer, fork none, requestedastra/xhigh actuallyconfigured via spawn. No extraengineeringworker, sourcefix orparallelrootwork. Reviewerbinds ownfreshsessiontoken normally. ExactPRCI48522869708/push48522645817 pending; verify final green orreportblocked. No credentials/privateconfiguration/providerfinancialcommands/shareddata/devicemutations; sourceevidence readonly except ownreviewnotes/comment.",
+      "reason": "Financial evidence identity/retention and matrix independence require capable xhigh review. Verify currenthead/base,182Gitblobhashes,realnativeversusbrowser,founder defaultnetworkPASS provenance,12boundedPASS58open mandatory,knownrefundUIFAIL. Rootdoesnoengineeringwhile reviewer active; no merge/selfapproval."
     }
   ],
   "releases": [
