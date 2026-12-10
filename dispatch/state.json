@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T08:00:09.892Z",
+  "updatedAt": "2026-12-10T10:09:49.540Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,31 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-completion-qa-01a25dc5-20261210",
-      "ownerToken": "m1-completion-qa-01a25dc5-20261210-owner",
-      "ticketId": "QA-M1-COMPLETION",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-COMPLETION-20261210",
-      "employeeId": "qa",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-COMPLETION",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/qa/",
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/STATUS.md",
-        "docs/delivery/handoffs/QA-M1-COMPLETION.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T08:00:09.892Z",
-      "task": "P1 remaining Plans01/02 currentmain Samsung native and isolated browser acceptance evidence; update honest pending status",
-      "evidence": "Trusted founder goaheadfinishall plus explicit scoped serial eighth-slot missing-checks/evidence/review exception; alloriginalseven/uncertainholds/history preserved. OnlyPC/Samsungavailable. Contract PR139 current773 independentlyaccepted6275891117 fullCIgreen, reviewerpositive surrender35211ed2; human gate/network H08 pending separately. Fresh QA author token/branch starts latestmain97e4d785b772bcf7045cb630f6ade3976522e9d9. Source-only read; save repeatable QA scripts/evidence/handoff in new scopes, never selfaccept. Use repository marker-owned isolated fixtures for mutations, preserve existing sandbox20orders/stock/privateconfiguration/nativebasket/devicesettings; no keys/live/purchases/sweep. Native tests only actualADB/app UI; no browser mislabeledphone. Focus genuinelymissing current-build native H09 and real actual WebLocks-absent browser D22/D25 with exact stock2, stale-tab/new-request followup. Preserve all completed valid prior evidence; no blind third A09 pressure repair.",
-      "reason": "Close remaining automated/currentAndroid gaps while human-approved founder Stripe/TalkBack and unavailable iPhone/secondmachine remain pending. Requested xhigh for duplicate/multi-maker/identity/state preservation; actualinheritedsettings unavailable. Rootauthors artifacts; later separate qualified reviewer required."
     }
   ],
   "releases": [
@@ -10858,6 +10833,41 @@
       "releaseKind": "surrendered",
       "releaseReason": "Independent final reviewer accepted the second corrected contract harness and cleanly surrendered.",
       "releaseEvidence": "PR139 COMMENT 6275891117 on 7731044c34325a9b1d67cccf1b536fb8cbf701c4 / main 97e4d785b772bcf7045cb630f6ade3976522e9d9. Exact-source harness ACCEPT. Prior missing-journal and POSIX case findings resolved: 105 offline tests plus independent charge/refund loss and actual credential-free allocation checks; typecheck/diff green. Both Ubuntu CI jobs ran the case-sensitive source assertion, exact 35 runner/70 adapter tests and all 21 green steps, push 48499030951 and PR 48499039732. Draft/needs-human-signoff retained. Founder financial run H08/P01.07 still unexecuted; milestone blocked. No live/shared data/device/credential operations, source changes or merge. Only this reviewer closes; original seven and all prior releases preserved."
+    },
+    {
+      "id": "m1-completion-qa-01a25dc5-20261210",
+      "ownerToken": "m1-completion-qa-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-COMPLETION",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-COMPLETION-20261210",
+      "employeeId": "qa",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-COMPLETION",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/qa/",
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/STATUS.md",
+        "docs/delivery/handoffs/QA-M1-COMPLETION.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T08:00:09.892Z",
+      "task": "P1 remaining Plans01/02 currentmain Samsung native and isolated browser acceptance evidence; update honest pending status",
+      "evidence": "Trusted founder goaheadfinishall plus explicit scoped serial eighth-slot missing-checks/evidence/review exception; alloriginalseven/uncertainholds/history preserved. OnlyPC/Samsungavailable. Contract PR139 current773 independentlyaccepted6275891117 fullCIgreen, reviewerpositive surrender35211ed2; human gate/network H08 pending separately. Fresh QA author token/branch starts latestmain97e4d785b772bcf7045cb630f6ade3976522e9d9. Source-only read; save repeatable QA scripts/evidence/handoff in new scopes, never selfaccept. Use repository marker-owned isolated fixtures for mutations, preserve existing sandbox20orders/stock/privateconfiguration/nativebasket/devicesettings; no keys/live/purchases/sweep. Native tests only actualADB/app UI; no browser mislabeledphone. Focus genuinelymissing current-build native H09 and real actual WebLocks-absent browser D22/D25 with exact stock2, stale-tab/new-request followup. Preserve all completed valid prior evidence; no blind third A09 pressure repair.",
+      "reason": "Close remaining automated/currentAndroid gaps while human-approved founder Stripe/TalkBack and unavailable iPhone/secondmachine remain pending. Requested xhigh for duplicate/multi-maker/identity/state preservation; actualinheritedsettings unavailable. Rootauthors artifacts; later separate qualified reviewer required.",
+      "releasedAt": "2026-12-10T10:09:49.540Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Published QA checkpoint and positively surrendered before fresh bounded artifact-placement admission.",
+      "releaseEvidence": "Published be54349a2857e1abf4e003bfc7948984fa67384f on codex/QA-M1-COMPLETION-20261210. Native/browser/founder TEST evidence recorded, milestone BLOCKED58 mandatory open, refund UI defect F-M1-REFUND-01. Owned API/browser fixtures stopped/retained; phone original connection restored/font1 awake0;20 original orders/statuses and stock0/1/2 verified unchanged. In-place scope extension rejected by immutable-scope validator before state write; canonical root contract copy needs fresh normal admission. All seven prior holds/releases unchanged.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-COMPLETION",
+        "sourceCommit": "be54349a2857e1abf4e003bfc7948984fa67384f",
+        "observedAt": "2026-12-10T10:09:49.540Z",
+        "branch": "codex/QA-M1-COMPLETION-20261210"
+      }
     }
   ],
   "ticketOwners": {
