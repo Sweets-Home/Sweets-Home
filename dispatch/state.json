@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T07:59:51.375Z",
+  "updatedAt": "2026-12-10T08:00:02.888Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,7 +273,7 @@
       "branch": "codex/QA-M1-COMPLETION-20261210",
       "employeeId": "qa",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -285,7 +285,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T07:59:51.375Z",
+      "observedAt": "2026-12-10T08:00:02.888Z",
       "task": "P1 remaining Plans01/02 currentmain Samsung native and isolated browser acceptance evidence; update honest pending status",
       "evidence": "Trusted founder goaheadfinishall plus explicit scoped serial eighth-slot missing-checks/evidence/review exception; alloriginalseven/uncertainholds/history preserved. OnlyPC/Samsungavailable. Contract PR139 current773 independentlyaccepted6275891117 fullCIgreen, reviewerpositive surrender35211ed2; human gate/network H08 pending separately. Fresh QA author token/branch starts latestmain97e4d785b772bcf7045cb630f6ade3976522e9d9. Source-only read; save repeatable QA scripts/evidence/handoff in new scopes, never selfaccept. Use repository marker-owned isolated fixtures for mutations, preserve existing sandbox20orders/stock/privateconfiguration/nativebasket/devicesettings; no keys/live/purchases/sweep. Native tests only actualADB/app UI; no browser mislabeledphone. Focus genuinelymissing current-build native H09 and real actual WebLocks-absent browser D22/D25 with exact stock2, stale-tab/new-request followup. Preserve all completed valid prior evidence; no blind third A09 pressure repair.",
       "reason": "Close remaining automated/currentAndroid gaps while human-approved founder Stripe/TalkBack and unavailable iPhone/secondmachine remain pending. Requested xhigh for duplicate/multi-maker/identity/state preservation; actualinheritedsettings unavailable. Rootauthors artifacts; later separate qualified reviewer required."
