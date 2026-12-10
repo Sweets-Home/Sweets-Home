@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T03:55:33.985Z",
+  "updatedAt": "2026-12-10T04:22:07.142Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,32 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "review-p1-fixes-01a25dc5-20261209",
-      "ownerToken": "review-p1-fixes-01a25dc5-20261209-owner",
-      "ticketId": "QA-P1-FIX-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-P1-FIX-REVIEW-20261209",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "task": "Independent exact-head/base review of PR137 and PR136; rerun failed native/web QA against exact source in existing sandbox; serial eighth-slot exception",
-      "status": "running",
-      "sessionId": "/root/independent_p1_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p1-fixes-2026-12-09/review/",
-        "docs/delivery/qa/p1-fixes-2026-12-09/retest/",
-        "apps/api/src/modules/payments/failure.ts",
-        "apps/mobile/src/screens/CheckoutResult.tsx"
-      ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T03:55:33.985Z",
-      "evidence": "Founder explicitly authorizes scoped eighth-slot P1 fixes and independent review performed serially. Both source authors positively submitted/surrendered, including repair0e85329. Root performs no engineering while reviewer owns eighth slot. Preserve all seven original reservations/uncertain holds, sandbox orders/config/testStripe/localdirtyfiles. Independent source reviewer cannot change implementation; two runtime source paths are delegated solely to install exact reviewed blobs into original running app after verifying unchanged preimages, allowing real device reruns. No self-review/merge/livepayment/reseed/delete/credential/purchase authority. Review source & tests/serial exception; current CI exacthead/base; actual native/browser evidence separated. Requested capable sol/xhigh applied at actual once-only spawn; runtime confirmation separately unavailable until observed.",
-      "reason": "P1 payment/deadline and receipt identity independent QA. Done when exact revisions reviewed, findings recorded, relevant executed QA cases rerun PASS/FAIL/BLOCKED with build/device/refs/redacted captures, or concrete blocker documented. One active reviewer; source author surrendered."
     }
   ],
   "releases": [
@@ -10514,6 +10488,36 @@
         "sourceCommit": "0e853292bd057927ce57fbdb277ea5ba530e3bd3",
         "observedAt": "2026-12-10T03:53:18.604Z"
       }
+    },
+    {
+      "id": "review-p1-fixes-01a25dc5-20261209",
+      "ownerToken": "review-p1-fixes-01a25dc5-20261209-owner",
+      "ticketId": "QA-P1-FIX-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-P1-FIX-REVIEW-20261209",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "task": "Independent exact-head/base review of PR137 and PR136; rerun failed native/web QA against exact source in existing sandbox; serial eighth-slot exception",
+      "status": "released",
+      "sessionId": "/root/independent_p1_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p1-fixes-2026-12-09/review/",
+        "docs/delivery/qa/p1-fixes-2026-12-09/retest/",
+        "apps/api/src/modules/payments/failure.ts",
+        "apps/mobile/src/screens/CheckoutResult.tsx"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T03:55:33.985Z",
+      "evidence": "Founder explicitly authorizes scoped eighth-slot P1 fixes and independent review performed serially. Both source authors positively submitted/surrendered, including repair0e85329. Root performs no engineering while reviewer owns eighth slot. Preserve all seven original reservations/uncertain holds, sandbox orders/config/testStripe/localdirtyfiles. Independent source reviewer cannot change implementation; two runtime source paths are delegated solely to install exact reviewed blobs into original running app after verifying unchanged preimages, allowing real device reruns. No self-review/merge/livepayment/reseed/delete/credential/purchase authority. Review source & tests/serial exception; current CI exacthead/base; actual native/browser evidence separated. Requested capable sol/xhigh applied at actual once-only spawn; runtime confirmation separately unavailable until observed.",
+      "reason": "P1 payment/deadline and receipt identity independent QA. Done when exact revisions reviewed, findings recorded, relevant executed QA cases rerun PASS/FAIL/BLOCKED with build/device/refs/redacted captures, or concrete blocker documented. One active reviewer; source author surrendered.",
+      "releasedAt": "2026-12-10T04:22:07.142Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Independent reviewer completed P1 source review and candidate runtime QA and cleanly surrendered.",
+      "releaseEvidence": "Independent exact-head/base QA accepted both tickets in GitHub COMMENT reviews 6273721653 and 6273721893. Physical Android empty-cart receipt paths passed in EN/AR, all four Android/browser Stripe TEST Cancel/Fail cases passed, natural expiry closed four new orders with zero capture, 16 original orders remained readable, baseline stock and approved draft/locale/device settings restored. Redacted local review/retest evidence and SHA-256 manifest verified, both hosted PR/push checks succeeded. Source authors already surrendered. Ending this distinct reviewer session's engineering actions; original seven reservations and every prior release/history preserved."
     }
   ],
   "ticketOwners": {
