@@ -3,6 +3,7 @@
 $repo = 'Sweets-Home/Sweets-Home'
 $labels = @(
   @('hq:task',            '7b4e33', 'Task on the Sweets@Home HQ board'),
+  @('hq:config',          '5b3a29', 'Pinned HQ team config: departments, skills, resources'),
   @('status:waiting',     'c9b9a8', 'Blocked on a dependency or a founder action'),
   @('status:ready',       '2f81f7', 'Can be claimed'),
   @('status:in-progress', 'f0b04a', 'Claimed by an agent run'),

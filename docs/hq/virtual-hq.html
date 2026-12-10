@@ -104,6 +104,7 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--panel);padding:1px 6
 .card .who-l{margin-top:8px;font-size:13px;display:flex;align-items:center;gap:6px}
 .gh{font-size:12px;font-weight:600;color:var(--rasp);text-decoration:none;white-space:nowrap}
 .gh.off{color:var(--mute);font-weight:400}
+.aft{margin-top:6px;font-size:13px;color:var(--car);font-weight:600}
 .run{margin-inline-start:auto;font-size:12px;font-weight:600;padding:0 6px;border-radius:6px;border:1px solid var(--line)}
 .run.codex{color:var(--mint)}.run.claude{color:var(--car)}
 .av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;color:#fff;font-weight:600;flex:none}
@@ -248,7 +249,11 @@ fi_title:'Finding',fi_body:'What we learned and what to change',fi_by:'Proposed 
 edit_task:'Edit task',new_task:'New task',new_member:'New employee',edit_member:'Edit role and persona',new_report:'Log a session report',new_finding:'New finding',
 saved_toast:'Saved',deleted_toast:'Deleted',err_toast:'Could not save: ',copy_manual:'Copy this brief',confirm_del:'Delete for good?',yes_del:'Yes, delete',
 runner:'Run with',r_claude:'Claude',r_codex:'Codex',not_on_gh:'Not on GitHub yet',k_codex:'Codex (partner)',d_codex:'Your partner runs Codex agents on the same GitHub tasks. Codex reads AGENTS.md and docs/hq/shared-tasks.md, claims a task, works as its role and reports on the issue.',
-d_git2:'Shared task list: GitHub Issues labelled hq:task in Sweets-Home/Sweets-Home. Last sync {t}. Ask Claude to “sync the HQ” to refresh.',never:'never'},
+d_git2:'Shared task list: GitHub Issues labelled hq:task in Sweets-Home/Sweets-Home. Last sync {t}. Ask Claude to “sync the HQ” to refresh.',never:'never',
+new_dept:'+ Department',edit_dept:'Edit department',dept_en:'Name (English)',dept_ar:'Name (Arabic)',color:'Room colour',d_skills:'Skills (one per line: a .claude/skills name)',d_resources:'Resources (one per line: title | link or repo path)',
+dept_note:'Every agent in this department also gets these skills and resources. Saved here; the next HQ sync shares them with Claude and Codex through the HQ team config issue.',dept_busy:'Move this department’s people elsewhere first.',
+f_kit:'Skills and resources',k_skills:'Skills',k_res:'Resources',from_dept:'from {d}',no_kit:'None yet. Add them in Edit role and persona, or on the department.',
+after:'Starts after (task numbers)',after_hint:'Example: #119, #120. The task waits until those are closed, then becomes Ready and starts by itself if it has Claude or Codex as runner. Auto-start runs on GitHub after the next HQ sync; each run uses the runner’s plan.',after_card:'Starts after {x}'},
 ar:{hq:'المقر الافتراضي',nav_office:'المكتب',nav_tasks:'المهام',nav_sessions:'الجلسات',nav_learning:'التعلّم والبحث',nav_connect:'الربط',
 office_title:'مقر Sweets＠Home',office_sub:'من في الفريق، وأين يجلس، وعلى ماذا يعمل. من ليست لديه مهمة مفتوحة ينتظر في غرفة الاستراحة.',
 new_emp:'+ موظف جديد',st_sessions:'جلسات نشطة مُبلَّغ عنها',st_agents:'موظفو الذكاء الاصطناعي',st_founders:'المؤسسون',st_open:'مهام مفتوحة',st_saved:'التغييرات',
@@ -277,21 +282,30 @@ fi_title:'النتيجة',fi_body:'ما تعلّمناه وما يجب تغيي�
 edit_task:'تعديل المهمة',new_task:'مهمة جديدة',new_member:'موظف جديد',edit_member:'تعديل الدور والشخصية',new_report:'تسجيل تقرير جلسة',new_finding:'نتيجة جديدة',
 saved_toast:'تم الحفظ',deleted_toast:'تم الحذف',err_toast:'تعذّر الحفظ: ',copy_manual:'انسخ هذا الملخّص',confirm_del:'حذف نهائيًا؟',yes_del:'نعم، احذف',
 runner:'التشغيل عبر',r_claude:'Claude',r_codex:'Codex',not_on_gh:'ليست على GitHub بعد',k_codex:'Codex (الشريك)',d_codex:'يشغّل شريكك وكلاء Codex على مهام GitHub نفسها. يقرأ Codex ملفي AGENTS.md وdocs/hq/shared-tasks.md، ويحجز المهمة، ويعمل بدورها، ويكتب تقريره على المهمة.',
-d_git2:'قائمة المهام المشتركة: مهام GitHub ذات الوسم hq:task في Sweets-Home/Sweets-Home. آخر مزامنة {t}. اطلب من Claude «مزامنة المقر» للتحديث.',never:'لم تتم بعد'}};
+d_git2:'قائمة المهام المشتركة: مهام GitHub ذات الوسم hq:task في Sweets-Home/Sweets-Home. آخر مزامنة {t}. اطلب من Claude «مزامنة المقر» للتحديث.',never:'لم تتم بعد',
+new_dept:'+ قسم',edit_dept:'تعديل القسم',dept_en:'الاسم (بالإنجليزية)',dept_ar:'الاسم (بالعربية)',color:'لون الغرفة',d_skills:'المهارات (واحدة في كل سطر: اسم مهارة من ‎.claude/skills‎)',d_resources:'الموارد (واحد في كل سطر: العنوان | رابط أو مسار في المستودع)',
+dept_note:'كل وكيل في هذا القسم يحصل أيضًا على هذه المهارات والموارد. تُحفظ هنا، وتشاركها المزامنة التالية مع Claude وCodex عبر مهمة إعدادات الفريق.',dept_busy:'انقل موظفي هذا القسم إلى قسم آخر أولًا.',
+f_kit:'المهارات والموارد',k_skills:'المهارات',k_res:'الموارد',from_dept:'من {d}',no_kit:'لا شيء بعد. أضفها من تعديل الدور والشخصية أو من القسم.',
+after:'تبدأ بعد (أرقام المهام)',after_hint:'مثال: ‎#119, #120‎. تنتظر المهمة حتى تُغلق تلك المهام، ثم تصبح جاهزة وتبدأ تلقائيًا إذا كان مشغّلها Claude أو Codex. يعمل البدء التلقائي على GitHub بعد المزامنة التالية، وكل تشغيل يستهلك من خطة المشغّل.',after_card:'تبدأ بعد {x}'}};
 const t=(k,v)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??k;if(v)for(const n in v)s=s.replace('{'+n+'}',v[n]);return s};
-const DEPTS=[
-{id:'eng',en:'Engineering',ar:'الهندسة',c:'#4a5fd0'},
-{id:'pd',en:'Product & Design',ar:'المنتج والتصميم',c:'#c2185b'},
-{id:'mo',en:'Marketing & Ops',ar:'التسويق والعمليات',c:'#c9821a'},
-{id:'rl',en:'Research & Learning',ar:'البحث والتعلّم',c:'#14806f'},
-{id:'sc',en:'Security & Compliance',ar:'الأمن والامتثال',c:'#7a4b9e'},
-{id:'fd',en:'Founders',ar:'المؤسسون',c:'#7b4e33'},
-{id:'br',en:'Break room',ar:'غرفة الاستراحة',c:'#8a8f86'}];
+const DEF_DEPTS=[
+{id:'eng',en:'Engineering',ar:'الهندسة',c:'#4a5fd0',x:0,y:0,w:7,h:4,order:1},
+{id:'pd',en:'Product & Design',ar:'المنتج والتصميم',c:'#c2185b',x:0,y:5,w:4,h:4,order:3},
+{id:'mo',en:'Marketing & Ops',ar:'التسويق والعمليات',c:'#c9821a',x:5,y:5,w:3,h:4,order:4},
+{id:'rl',en:'Research & Learning',ar:'البحث والتعلّم',c:'#14806f',x:9,y:5,w:3,h:4,order:5},
+{id:'sc',en:'Security & Compliance',ar:'الأمن والامتثال',c:'#7a4b9e',x:8,y:0,w:4,h:4,order:2},
+{id:'fd',en:'Founders',ar:'المؤسسون',c:'#7b4e33',x:0,y:10,w:5,h:3,order:90},
+{id:'br',en:'Break room',ar:'غرفة الاستراحة',c:'#8a8f86',x:6,y:10,w:6,h:4,order:91}];
+let DEPTS=DEF_DEPTS.slice();
 const dept=id=>DEPTS.find(d=>d.id===id)||DEPTS[0];
-const dn=d=>lang==='ar'?d.ar:d.en;
+const dn=d=>lang==='ar'?(d.ar||d.en||d.id):(d.en||d.id);
+const lines=v=>Array.isArray(v)?v.map(String).filter(Boolean):String(v||'').split('\n').map(s=>s.trim()).filter(Boolean);
+const workDepts=()=>DEPTS.filter(d=>d.id!=='br'&&d.id!=='fd');
 const COLS=['waiting','ready','progress','review','merged','verified'];
 const OPEN=['ready','progress','review'];
-const ROOMS={eng:{x:0,y:0,w:7,h:4},sc:{x:8,y:0,w:4,h:4},pd:{x:0,y:5,w:4,h:4},mo:{x:5,y:5,w:3,h:4},rl:{x:9,y:5,w:3,h:4},fd:{x:0,y:10,w:5,h:3},br:{x:6,y:10,w:6,h:4}};
+function rooms(){const R={},todo=[];for(const d of [...DEPTS].sort((a,b)=>(a.order??50)-(b.order??50))){if([d.x,d.y,d.w,d.h].every(v=>Number.isFinite(+v)&&v!==''&&v!=null))R[d.id]={x:+d.x,y:+d.y,w:Math.max(3,+d.w),h:Math.max(3,+d.h)};else todo.push(d)}
+ let bottom=Object.values(R).reduce((m,r)=>Math.max(m,r.y+r.h),0)+1,cx=0;
+ for(const d of todo){const w=4;if(cx+w>12){cx=0;bottom+=5}R[d.id]={x:cx,y:bottom,w,h:4};cx+=w+1}return R}
 const SKIN=['#f1c7a5','#d9a27c','#b97c56','#8d5a3b','#e8b896','#6f452c'];
 const HAIR=['#2b1d16','#4a2f1f','#7a4a28','#1b1b1b','#a8662f','#5b3a29','#c9b9a8'];
 const S={members:[],tasks:[],reports:[],findings:[],meta:{}};
@@ -337,12 +351,13 @@ function renderStats(){const ag=S.members.filter(m=>m.kind!=='founder').length,f
  $('#stats').innerHTML=[[act,'st_sessions'],[ag,'st_agents'],[fo,'st_founders'],[op,'st_open']].map(([n,k])=>`<div class="stat"><b>${n}</b><span>${esc(t(k))}</span></div>`).join('')+
  `<div class="stat"><b class="small"><span class="dot${status==='ok'?'':status==='saving'||status==='load'?' busy':' bad'}"></span>${esc(sv)}</b><span>${esc(t('st_saved'))}</span></div>`}
 function renderChips(){const n=S.members.filter(m=>inFilter(m)).length;
- $('#chips').innerHTML=`<button class="chip" data-f="all" aria-pressed="${filter==='all'}">${esc(t('all'))}</button>`+DEPTS.map(d=>`<button class="chip" data-f="${d.id}" aria-pressed="${filter===d.id}"><i style="background:${d.c}"></i>${esc(dn(d))}</button>`).join('')+`<span class="count">${esc(t('in_view',{n}))}</span>`}
-const roomOf=m=>m.kind==='founder'?'fd':idle(m)?'br':(ROOMS[m.dept]?m.dept:'eng');
+ $('#chips').innerHTML=`<button class="chip" data-f="all" aria-pressed="${filter==='all'}">${esc(t('all'))}</button>`+DEPTS.map(d=>`<button class="chip" data-f="${esc(d.id)}" aria-pressed="${filter===d.id}"><i style="background:${d.c}"></i>${esc(dn(d))}</button>`).join('')+`<button class="chip" data-dact="new">${esc(t('new_dept'))}</button>`+
+ (filter!=='all'?`<button class="chip" data-dact="edit">${esc(t('edit_dept'))}</button>`:'')+`<span class="count">${esc(t('in_view',{n}))}</span>`}
+const roomOf=m=>m.kind==='founder'?'fd':idle(m)?'br':(DEPTS.some(d=>d.id===m.dept)?m.dept:(workDepts()[0]||DEPTS[0]).id);
 const inFilter=m=>filter==='all'||m.dept===filter||(filter==='br'&&roomOf(m)==='br')||(filter==='fd'&&m.kind==='founder');
 
 /* isometric office */
-const TW=64,TH=32,WH=24,OX=14*32+20,OY=56;
+const TW=64,TH=32,WH=24,OY=56;let OX=14*32+20;
 const P=(gx,gy,z=0)=>[(gx-gy)*TW/2+OX,(gx+gy)*TH/2+OY-z];
 const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
 const mix=(c,p,b='var(--floor)')=>`color-mix(in srgb,${c} ${p}%,${b})`;
@@ -353,14 +368,15 @@ function person(m,sx,sy,scale=1){const L=look(m),sh=shirt(m);
  return `<g transform="translate(${sx.toFixed(1)},${sy.toFixed(1)}) scale(${scale})"><ellipse class="ring" rx="17" ry="7.5" fill="none" stroke="var(--rasp)" stroke-width="3"/><ellipse rx="12" ry="5" fill="#000" opacity=".16"/>
  <g class="bd"><path d="M-10,-4 v-17 a10,10 0 0 1 20,0 v17 a10,4 0 0 1 -20,0z" fill="${sh}"/><path d="M3,-30 a10,10 0 0 1 7,9 v17 a10,4 0 0 1 -5,3.4z" fill="#000" opacity=".18"/>
  <circle cy="-38" r="9.5" fill="${L.skin}"/><path d="M2,-46 a9.5,9.5 0 0 1 0,17 a12,12 0 0 0 0,-17z" fill="#000" opacity=".12"/>${hair}</g></g>`}
-function renderOffice(){renderChips();const svg=$('#map');const maxX=12,maxY=14;
+function renderOffice(){renderChips();const svg=$('#map'),ROOMS=rooms(),RV=Object.values(ROOMS);
+ const maxX=Math.max(12,...RV.map(r=>r.x+r.w)),maxY=Math.max(14,...RV.map(r=>r.y+r.h));OX=maxY*TW/2+20;
  const W=(maxX+maxY)*TW/2+40,H=(maxX+maxY)*TH/2+OY+60;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  let floors='',items=[],names='';
  const occ={};for(const m of [...S.members].sort(byOrder)){const r=roomOf(m);(occ[r]=occ[r]||[]).push(m)}
- for(const id of ['eng','sc','pd','mo','rl','fd','br']){const r=ROOMS[id],d=dept(id),dim=filter!=='all'&&filter!==id&&!(occ[id]||[]).some(inFilter)?' dim':'';
+ for(const id of Object.keys(ROOMS)){const r=ROOMS[id],d=dept(id),dim=filter!=='all'&&filter!==id&&!(occ[id]||[]).some(inFilter)?' dim':'';
   const f=[P(r.x,r.y),P(r.x+r.w,r.y),P(r.x+r.w,r.y+r.h),P(r.x,r.y+r.h)];
   const wy=[P(r.x,r.y),P(r.x+r.w,r.y),P(r.x+r.w,r.y,WH),P(r.x,r.y,WH)],wx=[P(r.x,r.y),P(r.x,r.y+r.h),P(r.x,r.y+r.h,WH),P(r.x,r.y,WH)];
-  const [lx,ly]=P(r.x+.35,r.y+r.h-.3),fs=id==='sc'||id==='rl'?12.5:14;
+  const [lx,ly]=P(r.x+.35,r.y+r.h-.3),fs=Math.max(10,Math.min(14,(r.w-.7)*35.8/(Math.max(8,dn(d).length)*.6)));
   floors+=`<g class="room${dim}"><polygon points="${pts(f)}" style="fill:${mix(d.c,16)}"/><polygon points="${pts(wx)}" style="fill:${mix(d.c,42)}"/><polygon points="${pts(wy)}" style="fill:${mix(d.c,58)}"/>
   <polyline points="${pts([P(r.x,r.y+r.h,WH),P(r.x,r.y,WH),P(r.x+r.w,r.y,WH)])}" fill="none" style="stroke:${mix(d.c,25,'#fff')}" stroke-width="2"/>
   <text transform="matrix(.894,.447,-.894,.447,${lx.toFixed(1)},${ly.toFixed(1)})" font-size="${fs}" font-weight="700" style="fill:${mix(d.c,80,'var(--ink)')};stroke:none">${esc(dn(d))}</text></g>`;
@@ -374,13 +390,18 @@ function renderOffice(){renderChips();const svg=$('#map');const maxX=12,maxY=14;
  svg.innerHTML=floors+items.map(i=>i.dm?`<g class="dim">${i.s}</g>`:i.s).join('')+`<g pointer-events="none">${names}</g>`}
 
 /* drawer */
+const kit=m=>{const d=dept(m.dept);return {skills:[...new Set([...lines(m.skills),...lines(d.skills)])],resources:[...new Set([...lines(m.resources),...lines(d.resources)])],own:lines(m.skills).length+lines(m.resources).length,d}};
+function kitHtml(m){const d=dept(m.dept),row=(arr,from)=>arr.map(s=>`<span class="st" style="margin:2px">${esc(s)}</span>`).join('')+(from&&arr.length?` <span class="empty">${esc(t('from_dept',{d:dn(d)}))}</span>`:'');
+ const a=row(lines(m.skills),0)+row(lines(d.skills),1),b=row(lines(m.resources),0)+row(lines(d.resources),1);
+ return a||b?`${a?`<div>${esc(t('k_skills'))}: ${a}</div>`:''}${b?`<div>${esc(t('k_res'))}: ${b}</div>`:''}`:esc(t('no_kit'))}
 function avatarSvg(m){return `<svg viewBox="-32 -60 64 72" aria-hidden="true">${person(m,0,0,1.05)}</svg>`}
 function renderDrawer(){const dr=$('#drawer'),m=sel&&mem(sel);if(!m){dr.classList.remove('on');dr.innerHTML='';return}
  const d=dept(m.dept),ot=openTasks(m.id),lastR=S.reports.filter(r=>r.agent===m.id).sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];
  let body;
  if(tab==='work')body=`<dl class="kv"><div><dt>${esc(t('f_desc'))}</dt><dd>${esc(mdesc(m))}</dd></div>${m.kind==='founder'?`<div><dd>${esc(t('founder_note'))}</dd></div>`:`
  <div><dt>${esc(t('f_current'))}</dt><dd>${ot.length?ot.map(x=>`<div class="task-mini"><b>${esc(x.code)}</b> ${esc(x.title)}<br><span class="st">${esc(t('c_'+x.status))}</span></div>`).join(''):esc(t('none_open'))}</dd></div>
- <div><dt>${esc(t('f_persona'))}</dt><dd>${esc(m.persona||'')}</dd></div>`}</dl>
+ <div><dt>${esc(t('f_persona'))}</dt><dd>${esc(m.persona||'')}</dd></div>
+ <div><dt>${esc(t('f_kit'))}</dt><dd>${kitHtml(m)}</dd></div>`}</dl>
  <div class="acts">${m.kind==='founder'?'':`<button class="btn pri" id="dAssign">${esc(t('assign'))}</button><button class="btn" id="dBrief">${esc(t('copy_brief'))}</button>`}<button class="btn" id="dEdit">${esc(t('edit_role'))}</button></div>`;
  else body=`<dl class="kv"><div><dt>${esc(t('f_agent'))}</dt><dd>${m.agent?`<code>.claude/agents/${esc(m.agent)}.md</code>`:'—'}</dd></div><div><dt>${esc(t('f_model'))}</dt><dd>${esc(m.model||'—')}</dd></div>
  <div><dt>${esc(t('f_session'))}</dt><dd>${m.session?`<code>${esc(m.session)}</code>`:esc(t('no_session'))}</dd></div>
@@ -407,16 +428,17 @@ function memberForm(m){const isNew=!m;m=m||{kind:'agent',dept:'eng',model:'sonne
  modal(t(isNew?'new_member':'edit_member'),fld('mName',t('name'),m.name)+`<div class="row2">${fld('mRoleEn',t('role_en'),m.role_en)}${fld('mRoleAr',t('role_ar'),m.role_ar)}</div>
  <div class="row2">${fld('mDept',t('dept'),m.dept,'select',DEPTS.filter(d=>d.id!=='br').map(d=>[d.id,dn(d)]))}${fld('mKind',t('kind'),m.kind,'select',[['agent',t('k_agent')],['founder',t('k_founder')]])}</div>
  ${fld('mDesc',t('desc_en'),m.desc,'textarea')}${fld('mDescAr',t('desc_ar'),m.desc_ar,'textarea')}${fld('mPersona',t('f_persona'),m.persona,'textarea')}
- <div class="row2">${fld('mAgent',t('f_agent')+' (.claude/agents/…)',m.agent)}${fld('mModel',t('f_model'),m.model,'select',[['opus','opus'],['sonnet','sonnet'],['haiku','haiku'],['inherit','inherit']])}</div>${fld('mSession',t('f_session'),m.session)}`,
+ <div class="row2">${fld('mAgent',t('f_agent')+' (.claude/agents/…)',m.agent)}${fld('mModel',t('f_model'),m.model,'select',[['opus','opus'],['sonnet','sonnet'],['haiku','haiku'],['inherit','inherit']])}</div>${fld('mSession',t('f_session'),m.session)}
+ ${fld('mSkills',t('d_skills'),lines(m.skills).join('\n'),'textarea')}${fld('mRes',t('d_resources'),lines(m.resources).join('\n'),'textarea')}`,
  async()=>{const name=val('mName');if(!name)return;const id=m.id||nid(name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member');
-  const doc={...strip(m),name,role_en:val('mRoleEn'),role_ar:val('mRoleAr'),dept:val('mDept'),kind:val('mKind'),desc:val('mDesc'),desc_ar:val('mDescAr'),persona:val('mPersona'),agent:val('mAgent'),model:val('mModel'),session:val('mSession'),order:m.order??(S.members.length+1)};
+  const doc={...strip(m),name,role_en:val('mRoleEn'),role_ar:val('mRoleAr'),dept:val('mDept'),kind:val('mKind'),desc:val('mDesc'),desc_ar:val('mDescAr'),persona:val('mPersona'),agent:val('mAgent'),model:val('mModel'),session:val('mSession'),skills:lines(val('mSkills')),resources:lines(val('mRes')),configDirty:true,order:m.order??(S.members.length+1)};
   if(await put('members/'+id,doc)){closeModal();toast(t('saved_toast'));sel=id;renderDrawer()}},
  isNew?null:async()=>{if(await del('members/'+m.id)){closeModal();sel=null;renderDrawer()}})}
 function taskForm(x,preset){const isNew=!x;x=x||{status:preset||'ready',priority:'P1',assignee:''};
  modal(t(isNew?'new_task':'edit_task'),`<div class="row2">${fld('tCode',t('code'),x.code||('HQ-'+(S.tasks.length+1)))}${fld('tPr',t('priority'),x.priority,'select',prOpts)}</div>${fld('tTitle',t('title'),x.title)}${fld('tDesc',t('desc'),x.desc,'textarea')}
- <div class="row2">${fld('tStatus',t('status'),x.status,'select',statusOpts())}${fld('tWho',t('assignee'),x.assignee,'select',memberOpts())}</div>${fld('tRun',t('runner'),x.runner||'claude','select',runOpts())}`,
+ <div class="row2">${fld('tStatus',t('status'),x.status,'select',statusOpts())}${fld('tWho',t('assignee'),x.assignee,'select',memberOpts())}</div><div class="row2">${fld('tRun',t('runner'),x.runner||'claude','select',runOpts())}${fld('tAfter',t('after'),x.after||'')}</div><p class="empty">${esc(t('after_hint'))}</p>`,
  async()=>{const title=val('tTitle');if(!title)return;const id=x.id||nid('t');
-  if(await put('tasks/'+id,{...strip(x),code:val('tCode'),title,desc:val('tDesc'),priority:val('tPr'),status:val('tStatus'),assignee:val('tWho'),runner:val('tRun'),dirty:true,updatedAt:new Date().toISOString()})){closeModal();toast(t('saved_toast'))}},
+  if(await put('tasks/'+id,{...strip(x),code:val('tCode'),title,desc:val('tDesc'),priority:val('tPr'),status:val('tStatus'),assignee:val('tWho'),runner:val('tRun'),after:(val('tAfter').match(/#?\d+/g)||[]).map(s=>'#'+s.replace('#','')).join(', '),dirty:true,updatedAt:new Date().toISOString()})){closeModal();toast(t('saved_toast'))}},
  isNew?null:async()=>{if(await del('tasks/'+x.id))closeModal()})}
 function assignForm(m){const opts=[['__new',t('new_task_opt')],...S.tasks.filter(x=>!['merged','verified'].includes(x.status)).map(x=>[x.id,`${x.code} · ${x.title}${x.assignee&&x.assignee!==m.id?' ('+mName(x.assignee)+')':''}`])];
  modal(t('assign')+': '+m.name,fld('aTask',t('pick_task'),'__new','select',opts)+fld('aTitle',t('new_title'),'')+fld('aDesc',t('desc'),'','textarea')+fld('aRun',t('runner'),'claude','select',runOpts()),
@@ -428,8 +450,10 @@ function brief(m){const ot=openTasks(m.id),x=ot[0],n=x&&parseInt(x.issue,10)>0?p
  const how=!x?[]:x.runner==='codex'?[`Run with Codex: in Codex, pick the Sweets-Home repository and say: "Work on ${ref} as ${role}. Follow AGENTS.md and docs/hq/shared-tasks.md."`]:
   [n?`Run with Claude from GitHub: comment on issue #${n}: "@claude work on this task as the ${m.agent} agent, following docs/hq/shared-tasks.md."`:`Not on GitHub yet: ask Claude to "sync the HQ" first, or run it from the Claude app.`,
    `Or from the Claude app: "Use the ${m.agent} agent to work on ${ref}, following docs/hq/shared-tasks.md."`];
+ const K=kit(m);
  return [`${m.name} · ${m.role_en||''}   Model: ${m.model||'inherit'}`,'',
- x?`Task ${x.code}${n?' (#'+n+')':''}: ${x.title}\nPriority: ${x.priority||'P1'}\n${x.desc||''}`:`No task is assigned yet. Role: ${m.desc||''}`,'',...how,'',
+ x?`Task ${x.code}${n?' (#'+n+')':''}: ${x.title}\nPriority: ${x.priority||'P1'}${x.after?'\nStarts after: '+x.after:''}\n${x.desc||''}`:`No task is assigned yet. Role: ${m.desc||''}`,'',
+ ...(K.skills.length?[`Skills: ${K.skills.join(', ')}`]:[]),...(K.resources.length?[`Resources: ${K.resources.join('; ')}`]:[]),...(K.skills.length||K.resources.length?['']:[]),...how,'',
  'Rules: claim the task first, follow AGENTS.md and the lane file (admission, exclusive paths, test first, one task per branch and PR, handoff note), and finish with an HQ REPORT comment. Never handle live or production keys.'].join('\n')}
 async function copyBrief(m){const b=brief(m);try{await navigator.clipboard.writeText(b);toast(t('copied'))}catch(e){modal(t('copy_manual'),fld('bTxt','',b,'textarea'),null);$('#bTxt').style.minHeight='260px';$('#bTxt').select()}}
 function reportForm(){modal(t('new_report'),`<div class="row2">${fld('rAgent',t('r_agent'),'','select',memberOpts(false))}${fld('rStatus',t('th_status'),'done','select',['running','done','blocked','failed'].map(s=>[s,t('s_'+s)]))}</div>
@@ -438,11 +462,19 @@ function reportForm(){modal(t('new_report'),`<div class="row2">${fld('rAgent',t(
 function findingForm(){modal(t('new_finding'),fld('fTitle',t('fi_title'),'')+fld('fBody',t('fi_body'),'','textarea')+`<div class="row2">${fld('fBy',t('fi_by'),'sami','select',memberOpts(false))}${fld('fSrc',t('fi_source'),'')}</div>`,
  async()=>{const title=val('fTitle');if(!title)return;if(await put('findings/'+nid('f'),{title,body:val('fBody'),by:val('fBy'),source:val('fSrc'),status:'proposed',at:new Date().toISOString()})){closeModal();toast(t('saved_toast'))}})}
 
+function deptForm(d){const isNew=!d;d=d||{c:'#3f7fbf',skills:[],resources:[]};const special=d.id==='fd'||d.id==='br';
+ modal(t(isNew?'new_dept':'edit_dept'),`<div class="row2">${fld('dEn',t('dept_en'),d.en)}${fld('dAr',t('dept_ar'),d.ar)}</div>${fld('dColor',t('color'),d.c,'color')}
+ ${fld('dSkills',t('d_skills'),lines(d.skills).join('\n'),'textarea')}${fld('dRes',t('d_resources'),lines(d.resources).join('\n'),'textarea')}<p class="empty">${esc(t('dept_note'))}</p>`,
+ async()=>{const en=val('dEn');if(!en)return;const id=d.id||nid(en.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'dept');
+  const c=/^#[0-9a-f]{6}$/i.test(val('dColor'))?val('dColor'):'#3f7fbf';
+  if(await put('departments/'+id,{...strip(d),en,ar:val('dAr'),c,skills:lines(val('dSkills')),resources:lines(val('dRes')),order:d.order??(60+DEPTS.length),configDirty:true})){closeModal();toast(t('saved_toast'));filter=id;renderOffice()}},
+ isNew||special?null:async()=>{if(S.members.some(m=>m.dept===d.id)){toast(t('dept_busy'));return}if(await del('departments/'+d.id)){closeModal();filter='all';renderOffice()}})}
+
 /* tasks */
 function renderTasks(){$('#board').innerHTML=COLS.map(c=>{const list=S.tasks.filter(x=>x.status===c).sort((a,b)=>String(a.priority).localeCompare(String(b.priority))||String(a.code).localeCompare(String(b.code)));
  return `<div class="col" data-col="${c}"><div class="colh"><h2>${esc(t('c_'+c))}</h2><span>${list.length}</span><button data-add="${c}" aria-label="${esc(t('add_task')+': '+t('c_'+c))}">+</button></div>
  ${list.map(x=>{const m=mem(x.assignee),n=parseInt(x.issue,10),gh=n>0?`<a class="gh" href="https://github.com/Sweets-Home/Sweets-Home/issues/${n}" target="_blank" rel="noopener">#${n}</a>`:(['merged','verified'].includes(x.status)?'':`<span class="gh off">${esc(t('not_on_gh'))}</span>`);
- return `<div class="card" draggable="true" data-task="${esc(x.id)}" tabindex="0" role="button"><div class="top"><span>${esc(x.code)}</span>${gh}<span class="pr ${String(x.priority).toLowerCase()}">${esc(x.priority||'')}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>
+ return `<div class="card" draggable="true" data-task="${esc(x.id)}" tabindex="0" role="button"><div class="top"><span>${esc(x.code)}</span>${gh}<span class="pr ${String(x.priority).toLowerCase()}">${esc(x.priority||'')}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>${x.after?`<div class="aft">${esc(t('after_card',{x:x.after}))}</div>`:''}
  <div class="who-l"><span class="av" style="background:${m?shirt(m):'#999'}">${esc((m?m.name:'?').slice(0,1))}</span>${esc(m?m.name:t('unassigned'))}${x.runner==='claude'||x.runner==='codex'?`<span class="run ${x.runner}">${esc(t('r_'+x.runner))}</span>`:''}</div></div>`}).join('')||`<div class="empty">${esc(t('no_cards'))}</div>`}</div>`}).join('')}
 
 /* sessions */
@@ -475,7 +507,7 @@ window.addEventListener('hashchange',route);
 /* events */
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v}});
 $('#langBtn').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('hq-lang',lang)}catch(e){}renderAll()});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;renderOffice()}});
+$('#chips').addEventListener('click',e=>{const a=e.target.closest('[data-dact]');if(a)return deptForm(a.dataset.dact==='edit'?dept(filter):null);const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;renderOffice()}});
 const pick=e=>{const g=e.target.closest('.who');if(g)openMember(g.dataset.id)};
 $('#map').addEventListener('click',pick);
 $('#map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
@@ -515,6 +547,8 @@ const slow=setTimeout(()=>{if(!Object.values(got).every(Boolean))setStatus('slow
  live('tasks',()=>{renderStats();renderOffice();renderTasks();renderDrawer()});
  live('reports',()=>{renderStats();renderSessions();renderConnect();renderDrawer()});
  live('findings',()=>renderLearning());
+ db.collection('departments').onSnapshot(s=>{const docs=s.docs.map(d=>{const x={id:d.id,...d.data()};x.c=/^#[0-9a-f]{6}$/i.test(String(x.c))?x.c:'#888888';return x});
+  if(docs.length)DEPTS=docs;else if(!s.metadata.fromCache)DEPTS=DEF_DEPTS.slice();if(filter!=='all'&&!DEPTS.some(d=>d.id===filter))filter='all';renderOffice();renderDrawer()},()=>{});
  db.doc('meta/connect').onSnapshot(s=>{S.meta=s.exists?{...s.data()}:{};renderConnect()},()=>{});
 })();
 }

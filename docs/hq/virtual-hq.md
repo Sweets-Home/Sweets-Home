@@ -9,6 +9,8 @@ The Virtual HQ is a private Claude artifact that shows the team, the planning bo
 
 **Tasks live on GitHub.** The shared task list for both founders, Claude and Codex, is GitHub Issues labelled `hq:task` ([rules](shared-tasks.md)). The HQ board mirrors it: ask Claude to "sync the HQ" (the `hq-sync` skill), or run that on a schedule. Cards added or moved on the HQ are pushed to GitHub on the next sync.
 
+**Automatic runs and chains.** A task that is Ready with runner Claude or Codex starts by itself on GitHub (`.github/workflows/hq-auto.yml`); a task with "Starts after #n" waits and starts when those close. There is no timer: nothing runs while idle, and an HQ edit starts work only after the next sync pushes it to GitHub. Skills and resources set on agents and departments reach both tools through the pinned "HQ team config" issue (#144). Details and costs: [shared-tasks.md](shared-tasks.md).
+
 **Partner access.** The HQ page opens only for someone signed in to claude.ai; a free account is enough. The owner shares it from the page's Share menu on claude.ai, as Editor, with the partner's email. Without that, the partner uses the GitHub issues directly.
 
 **Roles ≠ running sessions.** The office and the task board are planning tools. Moving a card or opening a profile starts nothing. A row appears on the Sessions page only when a real session reports. `AGENTS.md` still governs capacity, admission, paths, tests, QA and human sign-off.
@@ -67,10 +69,11 @@ Never put keys, secrets, pickup codes or personal data in a report. Reports are 
 
 | Collection | Fields |
 |---|---|
-| `members/<id>` | `name`, `kind` (`agent` or `founder`), `dept` (`eng`, `pd`, `mo`, `rl`, `sc`, `fd`), `role_en`, `role_ar`, `desc`, `desc_ar`, `persona`, `agent` (file name without `.md`), `model`, `session`, `order` |
-| `tasks/<id>` | `code`, `title`, `desc`, `priority` (`P0`–`P3`), `status`, `assignee` (member id), `runner` (`claude` or `codex`), `issue` (GitHub issue number), `dirty` (changed on the HQ since the last sync), `updatedAt` |
+| `members/<id>` | `skills`, `resources` (lists, added to the department's), `name`, `kind` (`agent` or `founder`), `dept` (`eng`, `pd`, `mo`, `rl`, `sc`, `fd`), `role_en`, `role_ar`, `desc`, `desc_ar`, `persona`, `agent` (file name without `.md`), `model`, `session`, `order` |
+| `tasks/<id>` | `code`, `title`, `desc`, `priority` (`P0`–`P3`), `status`, `assignee` (member id), `runner` (`claude` or `codex`), `issue` (GitHub issue number), `after` (chain: issue numbers it waits for, as text like `#119, #120`), `dirty` (changed on the HQ since the last sync), `updatedAt` |
 | `reports/<id>` | `agent`, `ticket`, `status`, `session`, `at`, `summary`, `outputs`, `evidence` |
 | `findings/<id>` | `title`, `body`, `by`, `source`, `status` (`proposed`, `accepted`, `rejected`), `at` |
+| `departments/<id>` | `en`, `ar`, `c` (room colour, `#rrggbb`), `x`, `y`, `w`, `h` (room on the office grid; new departments are placed automatically), `order`, `skills` (list), `resources` (list of `title | link or path`), `configDirty`. `fd` (founders) and `br` (break room) are special rooms |
 | `meta/connect` | `runner`, `git`, `codex` (booleans shown on the Connect page), `lastSync` (ISO time of the last GitHub sync) |
 
 People with no task in Ready, In progress or In review sit in the break room.

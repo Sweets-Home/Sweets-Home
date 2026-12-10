@@ -1,0 +1,155 @@
+# Sweets＠Home HQ automation: task chains and automatic starts. Event-driven only (no timer):
+# it runs when an HQ task is labelled or closed, so nothing runs while the team is idle.
+#
+# - Chains: an issue whose body has a line "After: #12, #15" waits (status:waiting). When the
+#   last of those issues closes, it moves to status:ready and is started like any ready task.
+# - Auto-start: an open hq:task issue with status:ready plus run:claude or run:codex starts
+#   once. Claude runs here with the founder's Claude plan token (CLAUDE_CODE_OAUTH_TOKEN).
+#   Codex runs are started by an "@codex" comment posted with the partner's own token
+#   (secret CODEX_TRIGGER_TOKEN, entered by him); without it, the comment just notifies the
+#   GitHub user in the repository variable CODEX_FOUNDER_LOGIN.
+# - At most 2 automatic Claude runs at once from one event. Every run still claims the task
+#   and the shared admission slot (AGENTS.md); nothing here merges or approves anything.
+# Rules: docs/hq/shared-tasks.md
+name: hq-auto
+
+on:
+  issues:
+    types: [labeled, closed]
+
+permissions: {}
+
+jobs:
+  plan:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'hq:task')
+      && (github.event.action == 'closed'
+        || github.event.label.name == 'status:ready'
+        || github.event.label.name == 'run:claude'
+        || github.event.label.name == 'run:codex')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: hq-plan-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    permissions:
+      issues: write
+    outputs:
+      claude: ${{ steps.p.outputs.claude }}
+      codex: ${{ steps.p.outputs.codex }}
+    steps:
+      - id: p
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const ev = context.payload;
+            const FILES = { atlas: 'atlas-cto', rami: 'rami-web', noor: 'noor-mobile', maya: 'maya-payments',
+              omar: 'omar-orders', kareem: 'kareem-checkout', zain: 'zain-platform', lina: 'lina-qa',
+              nabil: 'nabil-security', salma: 'salma-product', yara: 'yara-design', hadi: 'hadi-growth',
+              reem: 'reem-ops', sami: 'sami-research' };
+            // Agents added on the HQ are listed in the pinned "HQ team config" issue (label hq:config).
+            try {
+              const cfg = await github.rest.issues.listForRepo({ owner, repo, labels: 'hq:config', state: 'open', per_page: 1 });
+              const m = cfg.data[0] && (cfg.data[0].body || '').match(/```json\s*([\s\S]*?)```/);
+              if (m) for (const a of (JSON.parse(m[1]).members || [])) if (a.id && a.agent) FILES[a.id] = a.agent;
+            } catch (e) { core.warning('Team config not read: ' + e.message); }
+            const names = i => (i.labels || []).map(l => typeof l === 'string' ? l : l.name);
+            const deps = i => { const m = (i.body || '').match(/^After:\s*(.+)$/mi); return m ? [...m[1].matchAll(/#(\d+)/g)].map(x => +x[1]) : []; };
+            const allClosed = async ds => { for (const d of ds) { const r = await github.rest.issues.get({ owner, repo, issue_number: d }); if (r.data.state !== 'closed') return false; } return true; };
+            const candidates = [];
+            if (ev.action === 'closed') {
+              const done = ev.issue.number;
+              const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'hq:task', per_page: 100 });
+              for (const i of open) {
+                if (i.pull_request || !deps(i).includes(done) || !names(i).includes('status:waiting')) continue;
+                if (!(await allClosed(deps(i)))) continue;
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: i.number, name: 'status:waiting' }).catch(() => {});
+                await github.rest.issues.addLabels({ owner, repo, issue_number: i.number, labels: ['status:ready'] });
+                await github.rest.issues.createComment({ owner, repo, issue_number: i.number,
+                  body: `HQ: everything this task waits for (${deps(i).map(d => '#' + d).join(', ')}) is closed, so it moved to Ready.` });
+                i.labels = names(i).filter(n => n !== 'status:waiting').concat('status:ready');
+                candidates.push(i);
+              }
+            } else {
+              if (ev.sender.type === 'Bot') { core.info('Label added by a bot; not starting.'); }
+              else candidates.push(ev.issue);
+            }
+            const claude = [], codex = [];
+            for (const i of candidates) {
+              const L = names(i);
+              if (i.state !== 'open' || !L.includes('status:ready')) continue;
+              const run = L.includes('run:claude') ? 'claude' : L.includes('run:codex') ? 'codex' : null;
+              if (!run) continue;
+              if (deps(i).length && !(await allClosed(deps(i)))) { core.info(`#${i.number} still waits on open tasks.`); continue; }
+              const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: i.number, per_page: 100 });
+              if (comments.some(c => /^HQ AUTO-START/m.test(c.body || '') || /^HQ CLAIM/m.test(c.body || ''))) { core.info(`#${i.number} already started or claimed.`); continue; }
+              const agentLabel = L.find(n => n.startsWith('agent:'));
+              const agent = agentLabel ? agentLabel.slice(6) : '';
+              const file = FILES[agent] || '';
+              await github.rest.issues.createComment({ owner, repo, issue_number: i.number,
+                body: `HQ AUTO-START\nrunner: ${run}\nagent: ${agent || 'none'}\nStarted automatically because the task is Ready with run:${run}. The run claims it next (docs/hq/shared-tasks.md).` });
+              (run === 'claude' ? claude : codex).push({ n: i.number, agent, file });
+            }
+            core.setOutput('claude', JSON.stringify(claude));
+            core.setOutput('codex', JSON.stringify(codex));
+
+  claude:
+    needs: plan
+    if: needs.plan.outputs.claude != '' && needs.plan.outputs.claude != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(needs.plan.outputs.claude) }}
+    concurrency:
+      group: claude-${{ matrix.task.n }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You were started automatically for GitHub issue #${{ matrix.task.n }} in ${{ github.repository }} (Sweets＠Home shared task list).
+            Read the issue and its comments first. Follow AGENTS.md and docs/hq/shared-tasks.md exactly: claim the task, obtain the shared admission slot, and stop if the claim or admission fails.
+            Act as the "${{ matrix.task.agent }}" role: its instructions are in .claude/agents/${{ matrix.task.file }}.md.
+            Use the skills and resources listed for your role and department in the open issue labelled hq:config ("HQ team config") and in this issue's body.
+            Work on one branch, open a pull request with "Closes #${{ matrix.task.n }}", never merge, and finish with an HQ REPORT comment on the issue.
+
+  codex:
+    needs: plan
+    if: needs.plan.outputs.codex != '' && needs.plan.outputs.codex != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          TASKS: ${{ needs.plan.outputs.codex }}
+          HAS_PARTNER_TOKEN: ${{ secrets.CODEX_TRIGGER_TOKEN != '' }}
+          PARTNER: ${{ vars.CODEX_FOUNDER_LOGIN }}
+        with:
+          github-token: ${{ secrets.CODEX_TRIGGER_TOKEN || github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const viaPartner = process.env.HAS_PARTNER_TOKEN === 'true';
+            const who = process.env.PARTNER ? '@' + process.env.PARTNER : 'the Codex founder';
+            for (const t of JSON.parse(process.env.TASKS)) {
+              const role = t.file ? `the "${t.agent}" role (.claude/agents/${t.file}.md)` : 'the role named by the agent: label';
+              const body = viaPartner
+                ? `@codex Work on this task as ${role}. Follow AGENTS.md and docs/hq/shared-tasks.md: claim it first, open a pull request with "Closes #${t.n}", never merge, and finish with an HQ REPORT comment. Use the skills and resources in the issue labelled hq:config.`
+                : `Ready for Codex: ${who}, start it in Codex with "Work on GitHub task #${t.n} as ${role}".`;
+              await github.rest.issues.createComment({ owner, repo, issue_number: t.n, body });
+            }

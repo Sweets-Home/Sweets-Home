@@ -27,12 +27,30 @@ A role's instructions are in `.claude/agents/<file>.md` (for example `agent:lina
 | Claude, from the Claude app | "Work on GitHub task #12." |
 | Claude, from GitHub (either founder) | Comment `@claude work on this task` on the issue. Needs the one-time setup in `.github/workflows/claude.yml`. |
 | Codex (either founder's Codex) | In Codex, choose the repository and say "Work on GitHub task #12." |
+| Automatic (no typing) | A task starts by itself when it is open, has `status:ready` and has `run:claude` or `run:codex` (workflow `.github/workflows/hq-auto.yml`). Set those labels on GitHub, or assign the task on the HQ and sync. |
+
+### Automatic starts
+
+- Triggered only by events: a person adding `status:ready`, `run:claude` or `run:codex` to an `hq:task` issue, or a chain step becoming ready. There is no timer, so nothing runs while the team is idle. Labels added by bots do not start runs.
+- The workflow posts an `HQ AUTO-START` comment, then starts the run once. A task that already has an `HQ AUTO-START` or `HQ CLAIM` comment is never started again automatically.
+- **Claude** runs on GitHub with the founder's Claude plan token, at most two at once from one event.
+- **Codex** is started by an `@codex` comment posted with the partner's own GitHub token (secret `CODEX_TRIGGER_TOKEN`, which he enters himself). Without that secret, or if Codex ignores the comment, the comment instead notifies the GitHub user in the repository variable `CODEX_FOUNDER_LOGIN`, who starts it in Codex.
+- Every automatic run still claims the task and the admission slot below. Nothing automatic merges, approves or removes `needs-human-signoff`.
+- Cost: each automatic Claude run uses the founder's Claude plan and GitHub Actions minutes; each Codex run uses the partner's ChatGPT plan. The small planning step runs only on label changes and closures of HQ tasks.
+
+### Chains
+
+Add a line `After: #12, #15` to a task's description (or fill "Starts after" on the HQ). Give it `status:waiting`. When the last of those issues closes, the workflow moves it to `status:ready`, comments, and starts it automatically if it has a `run:` label. Chain steps start as soon as the step before is closed; there is no per-chain timer.
+
+### Skills, resources and departments
+
+The open issue labelled `hq:config` ("HQ team config") holds a JSON block with every department and agent: their skills (names of `.claude/skills/<name>` skills, which Codex reads as `.claude/skills/<name>/SKILL.md`) and resources (documents, links or repository paths). An agent uses its own skills and resources plus those of its department. The HQ sync writes this issue from the HQ page, where founders edit departments, skills and resources. A task's description may list extra skills or resources for that task only.
 
 Several tasks can run in parallel from both sides. They never share a task or files because of the claim rule below and the exclusive paths in each lane file. The total number of running agents, Claude and Codex together, stays within the limit in `AGENTS.md`, counted in the shared admission record (`docs/delivery/dispatch-admission.md`).
 
 ## Claim before any work
 
-1. Read the issue, its labels and comments. Continue only if it has `status:ready` (or a founder told this run to take it). If another run's `HQ CLAIM` has no later `HQ RELEASE`, stop.
+1. Read the issue, its labels and comments, and the `hq:config` issue for your role's skills and resources. Continue only if it has `status:ready` (or a founder told this run to take it) and every issue in its `After:` line is closed. If another run's `HQ CLAIM` has no later `HQ RELEASE`, stop.
 2. For engineering work, obtain the shared admission slot required by `AGENTS.md`. If capacity is full, leave the task `status:ready` and stop.
 3. Comment:
    ```
