@@ -1,0 +1,6 @@
+
+Test Suites: 20 passed, 20 total
+Tests:       209 passed, 209 total
+Snapshots:   0 total
+Time:        50.88 s
+Ran all test suites.

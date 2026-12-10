@@ -1,0 +1,11 @@
+
+> @sah/contracts@0.0.0 typecheck
+> tsc -p tsconfig.json
+
+
+> typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+All three typechecks passed; exit 0.

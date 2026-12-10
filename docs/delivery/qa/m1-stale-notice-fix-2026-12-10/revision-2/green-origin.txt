@@ -1,0 +1,12 @@
+
+> @sah/contracts@0.0.0 test
+> vitest run test/checkout-origin.test.ts
+
+
+ RUN  v4.1.12 C:/Users/abdul/.codex/worktrees/m1-completion/Sweets-Home/packages/contracts
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:52:39
+   Duration  1.12s (transform 393ms, setup 0ms, import 750ms, tests 75ms, environment 0ms)

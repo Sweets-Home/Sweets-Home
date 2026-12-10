@@ -1,0 +1,21 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:52311
+- Network:       http://127.0.0.1:52311
+✓ Ready in 1219ms
+✓ Running next.config.ts took 81ms
+
+○ Compiling /[locale]/sign-in/page ...
+ GET /en/sign-in 200 in 684ms
+ GET /en/sign-in 200 in 1129ms (next.js: 5ms, generate-params: 1030ms, application-code: 95ms)
+ GET /en/sign-in 200 in 86ms (next.js: 3ms, generate-params: 12ms, application-code: 71ms)
+ GET /en/sign-in 200 in 93ms (next.js: 3ms, generate-params: 0.0ms, application-code: 90ms)
+ GET /en 200 in 1486ms (next.js: 203ms, generate-params: 1135ms, application-code: 147ms)
+ GET /en 200 in 67ms (next.js: 5ms, generate-params: 12ms, application-code: 50ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 1314ms (next.js: 1225ms, application-code: 90ms)
+ GET /en 200 in 260ms (next.js: 11ms, generate-params: 9ms, application-code: 240ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 95ms (next.js: 15ms, application-code: 79ms)
+ GET /en 200 in 359ms (next.js: 9ms, generate-params: 10ms, application-code: 340ms)
+ GET /en/basket 200 in 1506ms (next.js: 103ms, generate-params: 1303ms, application-code: 100ms)
+ GET /en/basket 200 in 48ms (next.js: 4ms, generate-params: 10ms, application-code: 34ms)
+ GET /en/checkout-result?intent=2983f854-c61f-875c-93b8-4f616faadd97 200 in 1479ms (next.js: 183ms, generate-params: 1161ms, application-code: 136ms)
+ GET /en/checkout-result?intent=2983f854-c61f-875c-93b8-4f616faadd97 200 in 56ms (next.js: 4ms, generate-params: 14ms, application-code: 38ms)
