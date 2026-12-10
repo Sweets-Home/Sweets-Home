@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T03:38:07.050Z",
+  "updatedAt": "2026-12-10T03:39:00.465Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -274,7 +274,7 @@
       "employeeId": "finance",
       "task": "P1 fix original bank-authentication deadline preservation and regression tests; serial eighth-slot exception",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -287,7 +287,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T03:38:07.050Z",
+      "observedAt": "2026-12-10T03:39:00.464Z",
       "evidence": "Trusted founder in current chat explicitly authorizes scoped eighth-slot exception for both P1 fixes and independent review performed serially, preserving all seven existing reservations and uncertain holds. Existing test Stripe/sandbox only, no credentials, data deletion/reseed/live activation/purchase. Current foreground chat 01a25dc5-d9b4-7ef3-9ff6-63ff35977834. Source author will surrender before separate independent reviewer consumes same slot; no second coordinator, no unrelated dispatch. One ticket per branch/PR from latest main5a84def4; human-signoff gate retained. Runtime model/effort unavailable inherited; xhigh requested for deadline/payment integrity.",
       "reason": "P1 money deadline integrity; dependent on integrated F4/F5/M4; done when cancel/failure retains original unexpired deadline with unchanged payment identity; test-first regression, retained payment tests, independent exact-head/base review and actual native/web retest."
     }
