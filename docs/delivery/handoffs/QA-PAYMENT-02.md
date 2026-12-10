@@ -24,6 +24,10 @@ Independent payment/Orders review of exact PR head/base; retain `needs-human-sig
 
 ## Known gaps
 
+First bounded correction after hosted CI: all 590 other API cases passed, including both new persisted Stripe cancel/failure regressions. The one old bank-replacement regression explicitly expected an extension from 15:10 to 15:12 and retried at the original cutoff. It now requires the original cutoff and submits the replacement at cutoff minus 1 ms; its replacement-card/confirmed assertions remain. Expiry-at-cutoff and post-cutoff suppression remain tested separately. This aligns the test with the founder's requested invariant; no assertions are dropped or skipped.
+
+PR136 is stacked on unchanged PR137 (`323a93885c8a729890df53a69dc3650bcb017ea2`) so retained mobile CI includes that prerequisite's deterministic fixture clock. The PR136 diff against that base remains payment-only. The exact imported mobile commit is unchanged; no other mobile source, contracts, root files or configuration are modified. Fresh correction reservation `fix-payment-02-repair1-01a25dc5-20261209` follows the observed submitted first source and serial mobile closeout; all prior seven remain counted. New head invalidates the old CI/review; current CI and independent review required.
+
 Required hosted CI, independent review, real Stripe TEST UI/native retest and named human approval are recorded separately when observed. The source is not merged. Existing sandbox orders remain intact. No live payment activation, secret access, reseed, deletion, global clock advance, sweep or purchases.
 
 ## Next ticket can start
