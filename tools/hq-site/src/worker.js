@@ -53,7 +53,11 @@ export async function handle(req, env, { fetchFn = fetch } = {}) {
       headers: { accept: 'application/json', 'content-type': 'application/json', 'user-agent': 'sah-hq-site' },
       body: JSON.stringify({ client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET, code, redirect_uri: env.SITE_ORIGIN + '/auth/callback' }),
     }).then(r => r.json()).catch(() => ({}));
-    if (!tok.access_token) return json(401, { error: 'GitHub did not sign you in. Try again.' });
+    if (!tok.access_token) {
+      // GitHub's error is a short code such as incorrect_client_credentials or bad_verification_code; show only that.
+      const reason = /^[a-z_]{1,64}$/.test(String(tok.error || '')) ? tok.error : 'unknown';
+      return json(401, { error: 'GitHub did not sign you in. Try again.', reason });
+    }
     const user = await fetchFn(GH_API + '/user', { headers: ghHeaders(tok.access_token) }).then(r => (r.ok ? r.json() : null)).catch(() => null);
     if (!user || !user.login) return json(401, { error: 'Could not read your GitHub account.' });
     const perm = await fetchFn(`${GH_API}/repos/${env.REPO}/collaborators/${encodeURIComponent(user.login)}/permission`, { headers: ghHeaders(tok.access_token) })

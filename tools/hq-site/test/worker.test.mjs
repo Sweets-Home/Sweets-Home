@@ -86,6 +86,21 @@ test('callback refuses someone without write access', async () => {
   assert.equal((await handle(req, env, { fetchFn: gh404.fetchFn })).status, 403);
 });
 
+test('a refused token exchange names GitHub\'s error code but never echoes other fields', async () => {
+  const gh = fakeGithub([
+    ['/login/oauth/access_token', { body: { error: 'incorrect_client_credentials', error_description: 'secret s3cret is wrong', error_uri: 'https://x' } }],
+  ]);
+  const req = new Request(ORIGIN + '/auth/callback?code=c&state=sssssssssssssssssssss', { headers: { cookie: 'hq_state=sssssssssssssssssssss' } });
+  const res = await handle(req, env, { fetchFn: gh.fetchFn });
+  assert.equal(res.status, 401);
+  const body = await res.json();
+  assert.equal(body.reason, 'incorrect_client_credentials');
+  assert.ok(!JSON.stringify(body).includes('s3cret'));
+  const odd = fakeGithub([['/login/oauth/access_token', { body: { error: '<script>x</script>' } }]]);
+  const res2 = await handle(new Request(ORIGIN + '/auth/callback?code=c&state=sssssssssssssssssssss', { headers: { cookie: 'hq_state=sssssssssssssssssssss' } }), env, { fetchFn: odd.fetchFn });
+  assert.equal((await res2.json()).reason, 'unknown');
+});
+
 test('me answers with the login when signed in, 401 otherwise', async () => {
   const fetchFn = fakeGithub([]).fetchFn;
   const ok = await handle(new Request(ORIGIN + '/auth/me', { headers: { cookie: await sessionCookie() } }), env, { fetchFn });
