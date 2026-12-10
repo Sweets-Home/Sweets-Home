@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T10:25:23.440Z",
+  "updatedAt": "2026-12-10T10:25:28.520Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,8 +273,8 @@
       "branch": "codex/QA-M1-STALE-DRAFT-20261210",
       "employeeId": "qa",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STALE-DRAFT",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/milestone-1-completion-2026-12-10/qa/",
@@ -285,7 +285,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T10:25:23.440Z",
+      "observedAt": "2026-12-10T10:25:28.520Z",
       "task": "Address independent PR140 D22 finding with exact original-reviewed-tab late-submit proof and honest matrix descriptions on current main",
       "evidence": "Founder authorized scoped serial eighth-slot missing-checks/evidence/review work unchanged. Finalreviewer positively surrendered7ef3b5df after retrospective CHANGESREQUIRED6277926667; PR140 merged externally11f46be5 before verdict. Preserve all seven older holds/history. New ticket/branch from live main11f46be570f2fcf77d5401664f914b9b05f71faa; no oldtoken adopted. RootonlyQA source/evidence under scoped paths, fake marker-owned browser fixtures, no productcode/credentials/Stripefinancialexecution/device/shareddata changes. Add genuinelymissing lateBoriginaldraft test with zero additionalPOST, correct D22 counts if no exactproof and reconcileM00/E08 currentnative support. Separate fresh current-head/base independent review after surrender.",
       "reason": "Independent review found rebuilt-cart warning did not close stale original draft. Exact missing automatedfork is feasible; do not inferPASS from simultaneousrace or repeat tests."
