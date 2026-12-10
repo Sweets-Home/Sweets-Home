@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T06:25:53.023Z",
+  "updatedAt": "2026-12-10T06:27:59.502Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,8 +273,8 @@
       "branch": "codex/QA-M1-FINAL-REVIEW-20261210",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/milestone_final_review",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/milestone-1-2026-12-10/final-review/"
@@ -283,7 +283,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-10T06:25:44.482Z",
+      "observedAt": "2026-12-10T06:27:59.502Z",
       "task": "Fresh independent final assessment of Plans01/02 milestone evidence PR138 exact head/base; not an author of fixes or evidence",
       "evidence": "Founder explicitly authorizes this milestone audit/evidence PR/new independent reviewer under scoped eighth-slot exception, serially, preserving all seven original reservations/uncertain holds. Root evidence/fix author positively submitted and surrendered. Prior independent_p1_review authored accepted P1 evidence and is NOT reused. New fresh-context qualified Finance/Platform/QA reviewer, requested astra/xhigh for 71 cross-system acceptance requirements, provenance, permission/payment/stock integrity and unresolved tests. Apply requested settings at actual once-only launch; runtime confirmation unavailable separately. Reviewer read-only implementation/evidence; may write own final-review report and COMMENT exact-head/base on PR138. No evidence/source repairs, merge, credential access, sandbox mutation, data deletion/reseed/sweep/live activation/purchase or unrelated dispatch. Root performs no engineering while reviewer owns slot.",
       "reason": "User requires final reviewer with no fix/evidence authorship. Done when exact PR pair, current CI, all requirements/reuse/gaps/human steps/preservation/privacy checked and honest final verdict posted, or concrete changes required. Do not rerun completed product tests without a reason; inspect real artifacts/immutable hashes. Milestone complete only if all mandatory accepted evidence exists."
