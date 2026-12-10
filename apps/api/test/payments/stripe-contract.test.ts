@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import Stripe from 'stripe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { contractConfiguration, runStripeContract, type ContractDependencies } from '../../src/modules/payments/stripe-contract';
@@ -14,7 +14,7 @@ const source = 'a'.repeat(40);
 const directories: string[] = [];
 afterEach(async () => { for (const path of directories.splice(0)) await rm(path, { recursive: true, force: true }); });
 
-async function fixture(options: { lostCharge?: boolean; lostRefund?: boolean; wrongReplay?: boolean; pendingRefund?: boolean; fee?: number; providerDate?: string | null } = {}) {
+async function fixture(options: { lostCharge?: boolean; lostRefund?: boolean; wrongReplay?: boolean; pendingRefund?: boolean; fee?: number; providerDate?: string | null; allocate?: boolean } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'ocp-contract-unit-'));
   directories.push(directory);
   let time = Date.parse('2026-12-10T12:00:00Z');
@@ -87,13 +87,16 @@ async function fixture(options: { lostCharge?: boolean; lostRefund?: boolean; wr
       ...(options.providerDate === null ? {} : { date: options.providerDate ?? new Date(providerTime).toUTCString() }) } });
   });
   const deps: ContractDependencies = {
-    directory, source, now: () => time, sleep: async () => {}, provenance: 'offline-fixture',
+    directory, source, now: () => time, sleep: async () => {}, newRunId: () => runId, provenance: 'offline-fixture',
     connect: vi.fn(async () => ({
       provider: await StripePaymentProvider.create('sk_test_fixture', 'whsec_fixture', Stripe.createFetchHttpClient(fetch)),
       fixtures: await StripeTransport.connect('sk_test_fixture', Stripe.createFetchHttpClient(fetch)), expectedAccount: 'acct_fixture',
     })),
   };
-  const args = ['--start', '--execute-test-only', '--run', runId];
+  if (options.allocate !== false) {
+    expect((await runStripeContract(['--allocate'], deps)).status).toBe('ALLOCATED');
+  }
+  const args = ['--resume', '--execute-test-only', '--run', runId];
   const resume = ['--resume', '--execute-test-only', '--run', runId];
   return { deps, args, resume, calls, directory,
     advance: (ms: number) => { time += ms; providerTime += ms; },
@@ -200,11 +203,11 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
     expect((await runStripeContract(f.resume, f.deps)).status).toBe('PASS');
     expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(before);
   });
-  it('refuses a second start for an existing UUID before connecting', async () => {
+  it('rejects the legacy caller-supplied start command before connecting', async () => {
     const f = await fixture({ lostCharge: true });
     await runStripeContract(f.args, f.deps);
     const before = f.calls.length;
-    expect((await runStripeContract(f.args, f.deps)).status).toBe('BLOCKED');
+    expect((await runStripeContract(['--start', '--execute-test-only', '--run', runId], f.deps)).status).toBe('BLOCKED');
     expect(f.calls).toHaveLength(before);
   });
   it.each([null, 'not-a-provider-date'])('never dispatches without a valid authenticated provider date: %j', async providerDate => {
@@ -229,6 +232,24 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
     const result = await runStripeContract(['--resume', '--execute-test-only', '--run', runId], { ...f.deps, directory: missing });
     expect(result).toMatchObject({ status: 'BLOCKED', reason: 'local_state_unverified' });
     expect(f.calls).toHaveLength(before);
+  });
+  it('second review regression: repeating the original network invocation after journal loss never sends another POST', async () => {
+    const f = await fixture({ lostCharge: true });
+    await runStripeContract(f.args, f.deps);
+    f.advance(25 * 60 * 60 * 1000);
+    const before = f.calls.filter(c => c.method === 'POST').length;
+    const result = await runStripeContract(f.args, { ...f.deps, directory: join(f.directory, 'lost-journal') });
+    expect(result.status).toBe('BLOCKED');
+    expect(f.calls.filter(c => c.method === 'POST')).toHaveLength(before);
+  });
+  it('second review regression: allocation alone has no network capability, even when repeated after a missing journal', async () => {
+    const f = await fixture({ allocate: false });
+    const result = await runStripeContract(['--allocate'], f.deps);
+    expect(result).toMatchObject({ status: 'ALLOCATED', provenance: 'offline-allocation', cases: { chargeReplayRefund: 'PENDING', declinedCharge: 'PENDING' } });
+    expect(f.deps.connect).not.toHaveBeenCalled();
+    await runStripeContract(['--allocate'], { ...f.deps, directory: join(f.directory, 'another-checkout') });
+    expect(f.deps.connect).not.toHaveBeenCalled();
+    expect(f.calls).toEqual([]);
   });
   it('review regression: authenticated provider time prevents replay despite a slow or corrected host clock', async () => {
     const f = await fixture({ lostCharge: true });
@@ -274,6 +295,17 @@ describe('founder-run integrated Stripe contract (offline safety tests)', () => 
     await mkdir(join(directory, 'evidence/runs'), { recursive: true });
     await writeFile(join(directory, 'evidence/runs/private-artifact.txt'), 'synthetic\n');
     expect(verify(directory, modulePath)).toMatch(/^[a-f0-9]{40}$/);
+    if (process.platform !== 'win32') {
+      // Real case-sensitive filesystem observation; executed by required Linux CI, not claimed on Windows.
+      const twin = join(dirname(directory), basename(directory).toUpperCase());
+      directories.push(twin);
+      const twinEntry = join(twin, 'apps/api/src/modules/payments/stripe-contract.ts');
+      await mkdir(dirname(twinEntry), { recursive: true });
+      await writeFile(twinEntry, 'export const differentCheckout = true;\n');
+      await mkdir(join(twin, 'node_modules/@sah'), { recursive: true });
+      await symlink(join(directory, 'packages/domain'), join(twin, 'node_modules/@sah/domain'), 'dir');
+      expect(() => verify(directory, twinEntry)).toThrow('source_changed');
+    }
     const external = await mkdtemp(join(tmpdir(), 'ocp-contract-unit-external-'));
     directories.push(external);
     await writeFile(join(external, 'package.json'), '{"name":"@sah/domain","exports":"./index.ts"}\n');

@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { mkdir, open, readFile, rename, rmdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -15,7 +16,7 @@ import { StripeTransport } from './stripe/transport';
 
 // Founder-only, standalone contract. No application database, orders, stock or webhooks are changed.
 // Bump this version if a dispatched request/key or journal interpretation changes.
-const version = 2;
+const version = 3;
 const step = z.enum(['success-customer', 'success-method', 'success-attach', 'decline-customer', 'decline-method', 'decline-attach', 'charge', 'decline', 'refund']);
 const ref = (prefix: string) => z.string().regex(new RegExp(`^${prefix}_[A-Za-z0-9]+$`));
 const sides = (prefix: string) => z.strictObject({ success: ref(prefix).optional(), decline: ref(prefix).optional() });
@@ -34,6 +35,7 @@ type Side = 'success' | 'decline';
 type Connection = { provider: PaymentProvider; fixtures: StripeTransport; expectedAccount: string };
 export type ContractDependencies = {
   directory: string; source: string; now: () => number; sleep: (ms: number) => Promise<void>;
+  newRunId: () => string;
   provenance: 'stripe-sdk-default-network' | 'offline-fixture'; connect: () => Promise<Connection>;
 };
 type Reason = 'invalid_command' | 'local_state_unverified' | 'source_changed' | 'account_unverified'
@@ -49,11 +51,17 @@ function object(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 function command(args: string[]) {
-  if (args.length !== 4 || !['--start', '--resume'].includes(args[0]) || args[1] !== '--execute-test-only'
+  if (args.length === 1 && args[0] === '--allocate') return { allocate: true, runId: undefined } as const;
+  if (args.length !== 4 || args[0] !== '--resume' || args[1] !== '--execute-test-only'
     || args[2] !== '--run' || !z.uuidv4().safeParse(args[3]).success) {
     throw new ContractFailure('invalid_command');
   }
-  return { runId: args[3], start: args[0] === '--start' };
+  return { allocate: false, runId: args[3] } as const;
+}
+
+function samePath(left: string, right: string) {
+  const a = resolve(left), b = resolve(right);
+  return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
 /** Bind all tracked runtime/dependency inputs and reject untracked source, without reading private files. */
@@ -61,11 +69,10 @@ export function verifiedContractSource(directory = process.cwd(), entry = fileUR
   try {
     const git = (args: string[]) => execFileSync('git', ['-C', directory, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     const root = git(['rev-parse', '--show-toplevel']);
-    if (resolve(root).toLowerCase() !== resolve(directory).toLowerCase()
-      || resolve(entry).toLowerCase() !== resolve(root, 'apps/api/src/modules/payments/stripe-contract.ts').toLowerCase()) throw new Error();
+    if (!samePath(root, directory) || !samePath(entry, resolve(root, 'apps/api/src/modules/payments/stripe-contract.ts'))) throw new Error();
     // A reused node_modules junction must not silently load another checkout's workspace source.
     const domainEntry = createRequire(pathToFileURL(entry)).resolve('@sah/domain');
-    if (realpathSync(domainEntry).toLowerCase() !== realpathSync(resolve(root, 'packages/domain/src/index.ts')).toLowerCase()) throw new Error();
+    if (!samePath(realpathSync(domainEntry), realpathSync(resolve(root, 'packages/domain/src/index.ts')))) throw new Error();
     git(['ls-files', '--error-unmatch', 'apps/api/src/modules/payments/stripe-contract.ts']);
     // Only untracked run artifacts may be added. Tracked evidence/source changes also invalidate the build.
     git(['diff', '--exit-code', 'HEAD']);
@@ -97,27 +104,31 @@ export async function runStripeContract(args: string[], deps: ContractDependenci
     chargeReplayRefund: 'PENDING', declinedCharge: 'PENDING',
   };
   const observations: Record<string, string | number> = {};
-  const report = (status: 'PASS' | 'FAIL' | 'BLOCKED', reason?: Reason) => ({
-    status, ...(reason && { reason }), provenance: deps.provenance, source: deps.source,
+  const report = (status: 'PASS' | 'FAIL' | 'BLOCKED' | 'ALLOCATED', reason?: Reason) => ({
+    status, ...(reason && { reason }), provenance: status === 'ALLOCATED' ? 'offline-allocation' : deps.provenance, source: deps.source,
     runId: journal?.runId, account: journal?.account, startedAt: journal?.startedAt, endedAt: deps.now(), cases,
     providerTime: { source: 'authenticated-stripe-response-date', startedAt: journal?.providerStartedAt, lastObservedAt: journal?.lastProviderAt },
     refs: { charge: journal?.charge, decline: journal?.decline, refund: journal?.refund, conflictingReplay: journal?.conflictingReplay }, observations,
   });
   try {
-    const { runId, start } = command(args);
+    const instruction = command(args);
+    const runId = instruction.allocate ? deps.newRunId() : instruction.runId;
+    if (!z.uuidv4().safeParse(runId).success) throw new ContractFailure('invalid_command');
     if (!/^[a-f0-9]{40}$/.test(deps.source)) throw new ContractFailure('source_changed');
     await mkdir(deps.directory, { recursive: true });
     const path = resolve(deps.directory, `${runId}.json`);
     lockPath = `${path}.lock`;
     // A crash retains the lock for human reconciliation; an ambiguous second launch never dispatches.
     try { await mkdir(lockPath); locked = true; } catch { throw new ContractFailure('local_state_unverified'); }
-    if (start) {
+    if (instruction.allocate) {
       journal = { version, runId, source: deps.source, startedAt: deps.now(), sent: {}, customers: {}, methods: {},
         attached: { success: false, decline: false }, replayVerified: false };
       try {
         const file = await open(path, 'wx', 0o600);
         try { await file.writeFile(JSON.stringify(journal)); await file.sync(); } finally { await file.close(); }
       } catch { throw new ContractFailure('local_state_unverified'); }
+      // Allocation has no provider capability. Every network invocation below requires this existing journal.
+      return report('ALLOCATED');
     } else {
       try { journal = journalSchema.parse(JSON.parse(await readFile(path, 'utf8'))); }
       catch { throw new ContractFailure('local_state_unverified'); }
@@ -306,7 +317,7 @@ async function main() {
     const source = verifiedContractSource();
     const result = await runStripeContract(process.argv.slice(2), {
       source, directory: process.platform === 'win32' ? resolve(process.env.LOCALAPPDATA ?? resolve(homedir(), 'AppData/Local'), 'OnlineCookPortal/stripe-contract-journals')
-        : resolve(homedir(), '.local/state/online-cook-portal/stripe-contract-journals'), now: Date.now, sleep,
+        : resolve(homedir(), '.local/state/online-cook-portal/stripe-contract-journals'), now: Date.now, sleep, newRunId: randomUUID,
       provenance: 'stripe-sdk-default-network', connect: async () => {
         const { config, expectedAccount } = contractConfiguration(process.env, source);
         const provider = await createPaymentProvider(config, systemClock);
@@ -314,7 +325,7 @@ async function main() {
       },
     });
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    process.exitCode = result.status === 'PASS' ? 0 : 1;
+    process.exitCode = result.status === 'PASS' || result.status === 'ALLOCATED' ? 0 : 1;
   } catch {
     process.stdout.write('{"status":"BLOCKED","reason":"command_configuration_or_source_unverified"}\n');
     process.exitCode = 1;
