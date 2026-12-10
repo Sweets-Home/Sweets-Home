@@ -21,8 +21,8 @@ Uses Node 24's built-in test runner and Web Crypto; nothing to install.
 
 ## One-time setup (founders only; agents never see these values)
 
-1. **Cloudflare account.** Sign up at dash.cloudflare.com on the Free plan, and check that its terms fit your use.
-2. **Deploy the Worker.** In Workers & Pages, choose Create, then Import a repository. Pick `Sweets-Home/Sweets-Home` and set the root directory to `tools/hq-site`. Cloudflare reads `wrangler.toml` and deploys. Note the address it gives, for example `https://sah-hq.<your-subdomain>.workers.dev`.
+1. **Cloudflare account.** Done: Free plan, connected.
+2. **Deploy the Worker.** Done from a founder's PC with `npx wrangler deploy` (Wrangler is a dev dependency here). The address is **`https://sah-hq.sah-hq-site.workers.dev`**. To deploy automatically on every merge instead, connect the repository in Workers & Pages → the `sah-hq` Worker → Settings → Builds, with root directory `tools/hq-site`.
 3. **GitHub App.** In GitHub, go to Settings → Developer settings → GitHub Apps → New GitHub App (under the Sweets-Home organisation):
    - Homepage URL: the Worker address.
    - Callback URL: the Worker address followed by `/auth/callback`.
@@ -36,7 +36,7 @@ Uses Node 24's built-in test runner and Web Crypto; nothing to install.
      ```powershell
      node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
      ```
-   - Then redeploy. You can also put `GITHUB_CLIENT_ID` and `SITE_ORIGIN` in `wrangler.toml` through a reviewed PR instead.
+   - `SITE_ORIGIN` is `https://sah-hq.sah-hq-site.workers.dev`. `wrangler.toml` sets `keep_vars = true`, so later deploys keep these dashboard values.
 5. **Check it.** Open the address and sign in. It should say "Signed in as … N open HQ tasks on GitHub." A GitHub account without write access should be refused.
 
 Cost: $0 on Cloudflare's Free plan, which allows 100,000 Worker requests a day and serves static files free. Changes the HQ makes are made as the signed-in founder, so GitHub still starts the `hq-auto` workflow from them.

@@ -5,5 +5,8 @@
   "description": "Self-hosted Sweets@Home HQ: Cloudflare Worker for GitHub sign-in and a narrow GitHub API proxy, plus the static HQ page.",
   "scripts": {
     "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
   }
 }

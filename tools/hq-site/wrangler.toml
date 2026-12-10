@@ -4,6 +4,8 @@
 name = "sah-hq"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
+# GITHUB_CLIENT_ID and SITE_ORIGIN are set in the Cloudflare dashboard; keep them across deploys.
+keep_vars = true
 
 [assets]
 directory = "public"
@@ -12,6 +14,3 @@ run_worker_first = true
 
 [vars]
 REPO = "Sweets-Home/Sweets-Home"
-# Fill both after creating the GitHub App and the first deploy (see README.md).
-GITHUB_CLIENT_ID = ""
-SITE_ORIGIN = ""
