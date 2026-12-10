@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T03:42:58.344Z",
+  "updatedAt": "2026-12-10T03:44:10.602Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,32 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "fix-android-01-01a25dc5-20261209",
-      "ownerToken": "fix-android-01-01a25dc5-20261209-owner",
-      "ticketId": "QA-ANDROID-01",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-ANDROID-01-receipt-maker-names",
-      "employeeId": "mobile",
-      "task": "P1 recover maker names on native cold/cross-device receipts; serial eighth-slot exception",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-ANDROID-01",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/mobile/src/screens/CheckoutResult.tsx",
-        "apps/mobile/test/",
-        "docs/delivery/handoffs/QA-ANDROID-01.md",
-        "docs/delivery/qa/p1-fixes-2026-12-09/mobile/"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T03:42:42.843Z",
-      "evidence": "Trusted founder current chat explicitly authorizes scoped eighth-slot exception for both P1 fixes and independent review performed serially. Prior payment author surrendered with submitted sourcePR136. Preserve all seven existing reservations/unknown holds/local dirty files/orders. No second coordinator, unrelated dispatch, credentials/livepayments/reseed/delete/purchases. Separate reviewer after source closeout. Inherited model/effort unavailable; requested xhigh due account/stale-callback data isolation. Same continuous foreground positively self-bound after winning reservation/distinct branch; no agent launched.",
-      "reason": "P1 clear maker identity per outcome; depends on integrated M4/current contracts. Test-first empty/unrelated cart receipt recovery EN/AR and persona/unmount fencing, retained suite/types; independent exact-head/base review; actual phone retest."
     }
   ],
   "releases": [
@@ -10407,6 +10381,36 @@
         "sourceCommit": "1865176b6ed1800528ed5139216a3b6ec9a774e0",
         "observedAt": "2026-12-10T03:42:42.843Z"
       }
+    },
+    {
+      "id": "fix-android-01-01a25dc5-20261209",
+      "ownerToken": "fix-android-01-01a25dc5-20261209-owner",
+      "ticketId": "QA-ANDROID-01",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-ANDROID-01-receipt-maker-names",
+      "employeeId": "mobile",
+      "task": "P1 recover maker names on native cold/cross-device receipts; serial eighth-slot exception",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-ANDROID-01",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/src/screens/CheckoutResult.tsx",
+        "apps/mobile/test/",
+        "docs/delivery/handoffs/QA-ANDROID-01.md",
+        "docs/delivery/qa/p1-fixes-2026-12-09/mobile/"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T03:42:42.843Z",
+      "evidence": "Trusted founder current chat explicitly authorizes scoped eighth-slot exception for both P1 fixes and independent review performed serially. Prior payment author surrendered with submitted sourcePR136. Preserve all seven existing reservations/unknown holds/local dirty files/orders. No second coordinator, unrelated dispatch, credentials/livepayments/reseed/delete/purchases. Separate reviewer after source closeout. Inherited model/effort unavailable; requested xhigh due account/stale-callback data isolation. Same continuous foreground positively self-bound after winning reservation/distinct branch; no agent launched.",
+      "reason": "P1 clear maker identity per outcome; depends on integrated M4/current contracts. Test-first empty/unrelated cart receipt recovery EN/AR and persona/unmount fencing, retained suite/types; independent exact-head/base review; actual phone retest.",
+      "releasedAt": "2026-12-10T03:44:10.602Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Clean no-source surrender before correcting the test-directory admission scope.",
+      "releaseEvidence": "No mobile source/test edits. Actual tests live at apps/mobile/__tests__, not reserved apps/mobile/test. Branch unchanged5a84def4. No old owner adoption or scope overwrite. All existing seven remain exactly preserved. This token ends all engineering actions."
     }
   ],
   "ticketOwners": {
