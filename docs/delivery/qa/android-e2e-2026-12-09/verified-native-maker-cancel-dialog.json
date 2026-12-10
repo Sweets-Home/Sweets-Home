@@ -1,0 +1,233 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox) · Nottingham, MD",
+    "bounds": [
+      75,
+      531,
+      1365,
+      612
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم التأكيد: جاهز للاستلام",
+    "bounds": [
+      135,
+      725,
+      1305,
+      904
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "أدخل رمز العميل عند التسليم.",
+    "bounds": [
+      135,
+      934,
+      1305,
+      1036
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تأكيد التسليم",
+    "bounds": [
+      75,
+      1148,
+      1365,
+      1340
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "تأكيد التسليم",
+    "bounds": [
+      135,
+      1193,
+      1305,
+      1295
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رمز العميل",
+    "bounds": [
+      131,
+      1449,
+      1309,
+      1551
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إتمام التسليم بالرمز",
+    "bounds": [
+      131,
+      1830,
+      1309,
+      2022
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "إتمام التسليم بالرمز",
+    "bounds": [
+      191,
+      1875,
+      1249,
+      1977
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إلغاء هذا الطلب قبل الاستلام؟",
+    "bounds": [
+      135,
+      2190,
+      1305,
+      2299
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "عند الإلغاء، تبدأ عملية ردّ المبلغ كاملًا إلى العميل (⁨‏15.90 US$⁩). تتحمّل رسوم معالجة البطاقة.",
+    "bounds": [
+      135,
+      2336,
+      1305,
+      2540
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إعادة المنتج إلى المخزون",
+    "bounds": [
+      135,
+      2578,
+      1305,
+      2758
+    ],
+    "enabled": "true",
+    "class": "android.widget.RadioButton"
+  },
+  {
+    "text": "إعادة المنتج إلى المخزون",
+    "bounds": [
+      191,
+      2617,
+      1249,
+      2719
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "لا يمكن بيع المنتج",
+    "bounds": [
+      135,
+      2788,
+      1305,
+      2968
+    ],
+    "enabled": "true",
+    "class": "android.widget.RadioButton"
+  },
+  {
+    "text": "لا يمكن بيع المنتج",
+    "bounds": [
+      191,
+      2827,
+      1249,
+      2929
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "ألغِ الطلب وابدأ ردّ المبلغ للعميل",
+    "bounds": [
+      135,
+      3006,
+      1305,
+      3064
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "ألغِ الطلب وابدأ ردّ المبلغ للعميل",
+    "bounds": [
+      195,
+      3051,
+      1245,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2791,
+      1403,
+      2970
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2848,
+      144,
+      2916
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2840,
+      1264,
+      2923
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

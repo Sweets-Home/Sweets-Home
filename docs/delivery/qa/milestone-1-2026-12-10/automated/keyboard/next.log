@@ -1,0 +1,17 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:51527
+- Network:       http://127.0.0.1:51527
+✓ Ready in 1408ms
+✓ Running next.config.ts took 154ms
+
+ GET /en/sign-in 200 in 1305ms
+⨯ SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>) {
+  page: '/en/sign-in'
+}
+ GET /en/sign-in 500 in 1519ms
+ GET /en/sign-in 200 in 361ms (next.js: 3ms, generate-params: 11ms, application-code: 347ms)
+○ Compiling /_error ...
+ GET /en/sign-in 200 in 854ms (next.js: 178ms, generate-params: 16ms, application-code: 660ms)
+ GET /en 200 in 1569ms (next.js: 189ms, generate-params: 1261ms, application-code: 120ms)
+ GET /en 200 in 53ms (next.js: 5ms, generate-params: 11ms, application-code: 37ms)

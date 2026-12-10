@@ -1,0 +1,299 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build local · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Basket",
+    "bounds": [
+      75,
+      491,
+      1365,
+      631
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      755,
+      1309,
+      846
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Date maamoul box",
+    "bounds": [
+      131,
+      882,
+      601,
+      1034
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Decrease Date maamoul box",
+    "bounds": [
+      631,
+      876,
+      796,
+      1041
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "−",
+    "bounds": [
+      692,
+      908,
+      735,
+      1009
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Increase Date maamoul box",
+    "bounds": [
+      819,
+      876,
+      984,
+      1041
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "+",
+    "bounds": [
+      880,
+      908,
+      923,
+      1009
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Remove Date maamoul box",
+    "bounds": [
+      1014,
+      876,
+      1309,
+      1041
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Remove",
+    "bounds": [
+      1059,
+      920,
+      1264,
+      997
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total for Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1071,
+      1085,
+      1152
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$19.08⁩",
+    "bounds": [
+      1123,
+      1071,
+      1308,
+      1152
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Card",
+    "bounds": [
+      75,
+      1261,
+      1365,
+      1352
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Sandbox test card registered",
+    "bounds": [
+      75,
+      1390,
+      1365,
+      1471
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Replace test card",
+    "bounds": [
+      75,
+      1501,
+      1365,
+      1688
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Replace test card",
+    "bounds": [
+      142,
+      1554,
+      1297,
+      1635
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      75,
+      1726,
+      1365,
+      1913
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      135,
+      1779,
+      1305,
+      1860
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review your request",
+    "bounds": [
+      75,
+      1995,
+      1365,
+      2135
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "These are the server’s prices. Nothing is sent until you choose Place request.",
+    "bounds": [
+      75,
+      2187,
+      1365,
+      2339
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      2433,
+      1309,
+      2524
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Pickup · Perry Hall, MD",
+    "bounds": [
+      131,
+      2546,
+      1309,
+      2627
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Date maamoul box × 1",
+    "bounds": [
+      131,
+      2650,
+      730,
+      2731
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$18.00⁩",
+    "bounds": [
+      1122,
+      2650,
+      1308,
+      2731
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      2783,
+      1309,
+      2864
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      131,
+      2998,
+      1309,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  }
+]

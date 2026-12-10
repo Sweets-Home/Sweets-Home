@@ -1,0 +1,3870 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:56147
+- Network:       http://127.0.0.1:56147
+✓ Ready in 1489ms
+✓ Running next.config.ts took 150ms
+
+○ Compiling /[locale]/sign-in/page ...
+⨯ Module not found: Error: Can't resolve './A:/Work/Sweets-Home/node_modules/next/dist/client/app-next-dev.js' in 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web'
+ GET /en/sign-in 500 in 469ms
+ GET /en/sign-in 500 in 1592ms
+⨯ Module not found: Error: Can't resolve './A:/Work/Sweets-Home/node_modules/next/dist/client/next-dev.js' in 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web'
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 744ms
+ GET /en/sign-in 500 in 744ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 651ms
+ GET /en/sign-in 500 in 651ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 659ms
+ GET /en/sign-in 500 in 659ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 659ms
+ GET /en/sign-in 500 in 660ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 647ms
+ GET /en/sign-in 500 in 647ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 629ms
+ GET /en/sign-in 500 in 629ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 704ms
+ GET /en/sign-in 500 in 704ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 653ms
+ GET /en/sign-in 500 in 653ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 633ms
+ GET /en/sign-in 500 in 633ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 665ms
+ GET /en/sign-in 500 in 665ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 657ms
+ GET /en/sign-in 500 in 657ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 652ms
+ GET /en/sign-in 500 in 652ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 646ms
+ GET /en/sign-in 500 in 646ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 656ms
+ GET /en/sign-in 500 in 656ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 673ms
+ GET /en/sign-in 500 in 673ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 630ms
+ GET /en/sign-in 500 in 630ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 633ms
+ GET /en/sign-in 500 in 633ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 656ms
+ GET /en/sign-in 500 in 657ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 655ms
+ GET /en/sign-in 500 in 655ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 644ms
+ GET /en/sign-in 500 in 644ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 683ms
+ GET /en/sign-in 500 in 683ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 683ms
+ GET /en/sign-in 500 in 683ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 666ms
+ GET /en/sign-in 500 in 666ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 675ms
+ GET /en/sign-in 500 in 675ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 669ms
+ GET /en/sign-in 500 in 669ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 657ms
+ GET /en/sign-in 500 in 657ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 653ms
+ GET /en/sign-in 500 in 653ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 682ms
+ GET /en/sign-in 500 in 682ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 670ms
+ GET /en/sign-in 500 in 670ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 670ms
+ GET /en/sign-in 500 in 670ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 646ms
+ GET /en/sign-in 500 in 646ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 662ms
+ GET /en/sign-in 500 in 663ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 632ms
+ GET /en/sign-in 500 in 632ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 661ms
+ GET /en/sign-in 500 in 661ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 648ms
+ GET /en/sign-in 500 in 648ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 646ms
+ GET /en/sign-in 500 in 646ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 653ms
+ GET /en/sign-in 500 in 653ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 660ms
+ GET /en/sign-in 500 in 660ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 639ms
+ GET /en/sign-in 500 in 639ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 661ms
+ GET /en/sign-in 500 in 661ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 646ms
+ GET /en/sign-in 500 in 646ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 631ms
+ GET /en/sign-in 500 in 632ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 644ms
+ GET /en/sign-in 500 in 644ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 639ms
+ GET /en/sign-in 500 in 639ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 678ms
+ GET /en/sign-in 500 in 678ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 665ms
+ GET /en/sign-in 500 in 665ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 708ms
+ GET /en/sign-in 500 in 708ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 648ms
+ GET /en/sign-in 500 in 648ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 640ms
+ GET /en/sign-in 500 in 640ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 688ms
+ GET /en/sign-in 500 in 688ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 701ms
+ GET /en/sign-in 500 in 701ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 1408ms
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 641ms
+ GET /en/sign-in 500 in 641ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 657ms
+ GET /en/sign-in 500 in 658ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 637ms
+ GET /en/sign-in 500 in 637ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 644ms
+ GET /en/sign-in 500 in 644ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 643ms
+ GET /en/sign-in 500 in 643ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 637ms
+ GET /en/sign-in 500 in 637ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 655ms
+ GET /en/sign-in 500 in 656ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 654ms
+ GET /en/sign-in 500 in 654ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 660ms
+ GET /en/sign-in 500 in 660ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 643ms
+ GET /en/sign-in 500 in 643ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 663ms
+ GET /en/sign-in 500 in 663ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 640ms
+ GET /en/sign-in 500 in 640ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 652ms
+ GET /en/sign-in 500 in 652ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 644ms
+ GET /en/sign-in 500 in 644ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 662ms
+ GET /en/sign-in 500 in 662ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 633ms
+ GET /en/sign-in 500 in 633ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 677ms
+ GET /en/sign-in 500 in 677ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 645ms
+ GET /en/sign-in 500 in 645ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 662ms
+ GET /en/sign-in 500 in 663ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 633ms
+ GET /en/sign-in 500 in 633ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 671ms
+ GET /en/sign-in 500 in 671ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 662ms
+ GET /en/sign-in 500 in 662ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 650ms
+ GET /en/sign-in 500 in 650ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 677ms
+ GET /en/sign-in 500 in 677ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 642ms
+ GET /en/sign-in 500 in 642ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 650ms
+ GET /en/sign-in 500 in 650ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 655ms
+ GET /en/sign-in 500 in 655ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 650ms
+ GET /en/sign-in 500 in 650ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 631ms
+ GET /en/sign-in 500 in 632ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 640ms
+ GET /en/sign-in 500 in 640ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 629ms
+ GET /en/sign-in 500 in 629ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 638ms
+ GET /en/sign-in 500 in 638ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 641ms
+ GET /en/sign-in 500 in 641ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 654ms
+ GET /en/sign-in 500 in 654ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 642ms
+ GET /en/sign-in 500 in 642ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 641ms
+ GET /en/sign-in 500 in 641ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 658ms
+ GET /en/sign-in 500 in 658ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 658ms
+ GET /en/sign-in 500 in 658ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 645ms
+ GET /en/sign-in 500 in 646ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 646ms
+ GET /en/sign-in 500 in 646ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 670ms
+ GET /en/sign-in 500 in 670ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 660ms
+ GET /en/sign-in 500 in 660ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 665ms
+ GET /en/sign-in 500 in 665ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 680ms
+ GET /en/sign-in 500 in 680ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 667ms
+ GET /en/sign-in 500 in 667ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 641ms
+ GET /en/sign-in 500 in 641ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 653ms
+ GET /en/sign-in 500 in 653ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 665ms
+ GET /en/sign-in 500 in 665ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 633ms
+ GET /en/sign-in 500 in 633ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 666ms
+ GET /en/sign-in 500 in 666ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 646ms
+ GET /en/sign-in 500 in 646ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 658ms
+ GET /en/sign-in 500 in 658ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 641ms
+ GET /en/sign-in 500 in 641ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 669ms
+ GET /en/sign-in 500 in 669ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 672ms
+ GET /en/sign-in 500 in 672ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 666ms
+ GET /en/sign-in 500 in 666ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 655ms
+ GET /en/sign-in 500 in 655ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 655ms
+ GET /en/sign-in 500 in 655ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 671ms
+ GET /en/sign-in 500 in 671ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 639ms
+ GET /en/sign-in 500 in 639ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 632ms
+ GET /en/sign-in 500 in 632ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 666ms
+ GET /en/sign-in 500 in 666ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 667ms
+ GET /en/sign-in 500 in 667ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 630ms
+ GET /en/sign-in 500 in 630ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 654ms
+ GET /en/sign-in 500 in 654ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 657ms
+ GET /en/sign-in 500 in 657ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 668ms
+ GET /en/sign-in 500 in 668ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 657ms
+ GET /en/sign-in 500 in 657ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 654ms
+ GET /en/sign-in 500 in 654ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 657ms
+ GET /en/sign-in 500 in 657ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 662ms
+ GET /en/sign-in 500 in 662ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 660ms
+ GET /en/sign-in 500 in 660ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 648ms
+ GET /en/sign-in 500 in 648ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 658ms
+ GET /en/sign-in 500 in 658ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 659ms
+ GET /en/sign-in 500 in 659ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 665ms
+ GET /en/sign-in 500 in 665ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 661ms
+ GET /en/sign-in 500 in 661ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 658ms
+ GET /en/sign-in 500 in 658ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 655ms
+ GET /en/sign-in 500 in 655ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 660ms
+ GET /en/sign-in 500 in 660ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 662ms
+ GET /en/sign-in 500 in 662ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 669ms
+ GET /en/sign-in 500 in 669ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 660ms
+ GET /en/sign-in 500 in 660ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 655ms
+ GET /en/sign-in 500 in 655ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 657ms
+ GET /en/sign-in 500 in 657ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 633ms
+ GET /en/sign-in 500 in 633ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 633ms
+ GET /en/sign-in 500 in 633ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 643ms
+ GET /en/sign-in 500 in 643ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 653ms
+ GET /en/sign-in 500 in 654ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 647ms
+ GET /en/sign-in 500 in 647ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 653ms
+ GET /en/sign-in 500 in 653ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 654ms
+ GET /en/sign-in 500 in 654ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 649ms
+ GET /en/sign-in 500 in 649ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 666ms
+ GET /en/sign-in 500 in 666ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 660ms
+ GET /en/sign-in 500 in 660ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 661ms
+ GET /en/sign-in 500 in 661ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 659ms
+ GET /en/sign-in 500 in 659ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 656ms
+ GET /en/sign-in 500 in 656ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 650ms
+ GET /en/sign-in 500 in 650ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 665ms
+ GET /en/sign-in 500 in 666ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 676ms
+ GET /en/sign-in 500 in 676ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 639ms
+ GET /en/sign-in 500 in 639ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 642ms
+ GET /en/sign-in 500 in 642ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 670ms
+ GET /en/sign-in 500 in 670ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 686ms
+ GET /en/sign-in 500 in 686ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 656ms
+ GET /en/sign-in 500 in 656ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 667ms
+ GET /en/sign-in 500 in 667ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 651ms
+ GET /en/sign-in 500 in 651ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 654ms
+ GET /en/sign-in 500 in 654ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 645ms
+ GET /en/sign-in 500 in 645ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 665ms
+ GET /en/sign-in 500 in 665ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 662ms
+ GET /en/sign-in 500 in 662ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 666ms
+ GET /en/sign-in 500 in 666ms
+⨯ Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+Error: ENOENT: no such file or directory, open 'C:\Users\abdul\.codex\worktrees\milestone1\Sweets-Home\apps\web\.next\dev\fallback-build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\abdul\\.codex\\worktrees\\milestone1\\Sweets-Home\\apps\\web\\.next\\dev\\fallback-build-manifest.json'
+}
+ GET /en/sign-in 500 in 667ms
+ GET /en/sign-in 500 in 667ms

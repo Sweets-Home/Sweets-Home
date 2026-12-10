@@ -1,0 +1,321 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "السلة",
+    "bounds": [
+      75,
+      531,
+      1365,
+      710
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "لكل صانع طلب منفصل. يُقبل كل طلب ويُخصم ويُسترد بشكل مستقل.",
+    "bounds": [
+      75,
+      777,
+      1365,
+      981
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1090,
+      1309,
+      1181
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Date maamoul box",
+    "bounds": [
+      729,
+      1217,
+      1308,
+      1369
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إنقاص Date maamoul box",
+    "bounds": [
+      535,
+      1211,
+      700,
+      1376
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "−",
+    "bounds": [
+      596,
+      1243,
+      639,
+      1344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "زيادة Date maamoul box",
+    "bounds": [
+      347,
+      1211,
+      512,
+      1376
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "+",
+    "bounds": [
+      408,
+      1243,
+      451,
+      1344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إزالة Date maamoul box",
+    "bounds": [
+      131,
+      1211,
+      317,
+      1376
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "إزالة",
+    "bounds": [
+      176,
+      1245,
+      272,
+      1342
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي لدى Maker A Sweets (sandbox)",
+    "bounds": [
+      298,
+      1406,
+      1308,
+      1508
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏19.08 US$⁩",
+    "bounds": [
+      0,
+      1416,
+      268,
+      1497
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      1673,
+      1309,
+      1764
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Ghorayeba box",
+    "bounds": [
+      813,
+      1836,
+      1308,
+      1917
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إنقاص Ghorayeba box",
+    "bounds": [
+      577,
+      1794,
+      742,
+      1959
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "−",
+    "bounds": [
+      638,
+      1826,
+      681,
+      1927
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "زيادة Ghorayeba box",
+    "bounds": [
+      389,
+      1794,
+      554,
+      1959
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "+",
+    "bounds": [
+      450,
+      1826,
+      493,
+      1927
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إزالة Ghorayeba box",
+    "bounds": [
+      131,
+      1794,
+      317,
+      1959
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "إزالة",
+    "bounds": [
+      176,
+      1828,
+      272,
+      1925
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي لدى Maker B Bakery (sandbox)",
+    "bounds": [
+      314,
+      1989,
+      1308,
+      2091
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.90 US$⁩",
+    "bounds": [
+      10,
+      1999,
+      284,
+      2080
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "البطاقة",
+    "bounds": [
+      75,
+      2200,
+      1365,
+      2316
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "أضف بطاقة اختبار تجريبية",
+    "bounds": [
+      75,
+      2354,
+      1365,
+      2561
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "أضف بطاقة اختبار تجريبية",
+    "bounds": [
+      142,
+      2406,
+      1297,
+      2508
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "مراجعة الطلب",
+    "bounds": [
+      75,
+      2598,
+      1365,
+      2790
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "مراجعة الطلب",
+    "bounds": [
+      135,
+      2643,
+      1305,
+      2745
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

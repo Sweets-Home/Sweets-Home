@@ -1,0 +1,101 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "اختر شخصية تجريبية",
+    "bounds": [
+      75,
+      531,
+      1365,
+      710
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "جارٍ تحميل الشخصيات التجريبية",
+    "bounds": [
+      682,
+      778,
+      757,
+      853
+    ],
+    "enabled": "true",
+    "class": "android.widget.FrameLayout"
+  },
+  {
+    "text": "English",
+    "bounds": [
+      1080,
+      905,
+      1365,
+      1085
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "English",
+    "bounds": [
+      1125,
+      954,
+      1320,
+      1035
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2791,
+      1403,
+      2970
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2848,
+      144,
+      2916
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2840,
+      1264,
+      2923
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

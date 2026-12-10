@@ -1,0 +1,15 @@
+{
+  "reservationId": "qa-android-e2e-20261209-01a25dc5",
+  "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:Q3-ANDROID-E2E",
+  "releaseKind": "surrendered",
+  "releaseCommit": "4344ccb89354b91a5979d4b8af346f8703aa70cc",
+  "expectedPreviousHead": "a02d9de1cfe47fbed10db114b5fdfb449cb1bca2",
+  "recordedAt": "2026-12-10T03:25:21Z",
+  "priorReservationsUnchanged": true,
+  "priorCount": 7,
+  "validation": "Integrated dispatch snapshot and transition validators PASS before publication",
+  "report": "RESULTS.md",
+  "references": "references.json",
+  "manifest": "manifest.json",
+  "publicationVerification": "The final chat confirmation records the winning ref readback; a prepared commit alone is not proof of publication."
+}

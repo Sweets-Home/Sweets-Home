@@ -1,0 +1,27 @@
+# Reproducible gaps and ownership
+
+## G01 · Current strict A09 pressure proof unavailable
+
+**Owner: Platform/QA with Orders review. Blocks acceptance of the strict current-main pressure fixture; no oversell defect is inferred.**
+
+The existing strict three-trial driver is published in Appendix B of docs/delivery/handoffs/F1-A09-IDENTITIES.md. `prepare.py` extracts it unchanged except for the asserted main/fake-provider blob provenance. Run on Node24.21/Windows with the existing PostGIS16-3.4 image in an isolated loopback-only test container, track_commit_timestamp=on, and the normal marker-owned test database helper. The initial attempt stopped during temporary PostgreSQL initialization with Connection terminated unexpectedly; it supplied no accepted fixture. A bounded TCP readiness correction reached the actual driver. It exited1 at strict-a09.mjs:119, **expected observed pool and controlled stock lock pressure**. [Unchanged assertion and driver](strict-a09.mjs), [stderr](automated/strict-a09.stderr.txt). Its stdout is empty: zero accepted strict trials. The owned container was stopped; existing sandbox unchanged.
+
+The simpler current-main nine-scenario report passes three independent100-buyer races, but does not export all 300 distinct references and raw controlled pressure samples. It cannot substitute for the failed stronger proof. Earlier strict accepted trials remain historical at their recorded source. Stop this driver approach after the two unsuccessful executions; do not remove/relax its pressure assertion or call the run green. A separately admitted investigation must retain samples even on failure, verify the actual holder/waiter query and current admission lock order, then reproduce all three strict trials.
+
+## G02 · Current restore artifact and Windows limitations
+
+**Owner: Platform.** The recorded Windows F-A11-01 import/drive-path and F-A11-02 child-stop issues remain documented in a11-leases-restore-2026-12-03.md. Current source still uses fileURLToPath(import.meta.url) as an --import argument in the child launcher. Existing current-main CI passes real PG16 resilience/lease checks, and the earlier owned Linux genuine pending-work drill remains valid within its source scope. This audit did not rerun a known unsupported Windows drill just to reproduce the same defect. Complete H06 on a supported isolated runtime or obtain a separately reviewed Platform correction. Do not equate CI or a locally patched/reverted launcher with the final standalone current build/founder artifact.
+
+## G03 · Browser environment prerequisites, retained attempts
+
+**Owner: QA/runtime; resolved for the bounded W6 run.** The first current-main W6 run failed before journeys because the C: worktree's installed Next entry resolved across an A: dependency junction as ./A:/…/app-next-dev.js. A local physical copy of the same installed Next package into the ignored worktree dependency directory fixed that environment path without source or manifest changes. A subsequent run reached the first journey but its axe path guard required native Windows canonical separators; the supplied forward-slash path failed resolve(source)===source. Canonical full paths fixed that prerequisite. The third unchanged W6 run passed 3/3 and completed cleanup/owned retention. All failed reports/logs remain [under automated/w6](automated/w6/). No assertion, axe rule or product code was weakened.
+
+Keyboard first attempt tabbed through the loading shell before persona data arrived. Its sanitized focus trace is retained; a readiness wait preceded the passing retry. The scripted keyboard scope is persona and Discover only, not all actions. The fresh-tabs harness first probed Web Locks on about:blank rather than the secure application origin; that failed precondition is retained. Any corrected run must still assert actual feature presence/absence on loopback. See its final report for what actually executed, not the intended run list.
+
+## G04 · Current-main native automation unavailable
+
+**Owner: permitted QA execution environment/device tester.** ADB sees R5CX81QDEXJ; font1.0 and USB awake0 were read and unchanged. Native snapshot stopped because the target app was not visible; focus showed Android NotificationShade/lock screen. Separately, automatic approval review rejected the launch of a current-main Metro server with “blocked by policy” and no further reason. The batch ended before its subsequent ADB reverse/awake/navigation commands ran. No current-main native pass is claimed, no lock credential was requested, and no alternate launch was used to evade the rejection. The temporary isolated native API started/stopped cleanly and its owned database was retained; it created no purchase. H09 defines the prerequisite; H03 lists the pending actual device work.
+
+## Remaining requirement register
+
+[ACCEPTANCE-MATRIX.json](ACCEPTANCE-MATRIX.json) lists every unaccepted mandatory requirement by ID, actual observations and gap. A01–A12 are all PARTIAL, not passed. H01–H07/H09 cover all specified detailed expectation forks and human exit requirements. iPhone/VoiceOver, new-control TalkBack, maximum native font, second tester screen-reader-only purchase, controlled native lifecycle/UUID/outage, full live staff views and both-founders Stripe financial/reconciliation/demo evidence are not executed by this audit. Live-only bilingual approval and later-plan authoring are explicitly separate from the P1 exit gate.

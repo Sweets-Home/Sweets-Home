@@ -1,0 +1,134 @@
+[
+  {
+    "text": "Add your payment information",
+    "bounds": [
+      75,
+      339,
+      1085,
+      440
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Card information",
+    "bounds": [
+      75,
+      500,
+      429,
+      566
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "[TEST INPUT REDACTED]",
+    "bounds": [
+      79,
+      600,
+      1361,
+      799
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Card number",
+    "bounds": [
+      139,
+      619,
+      435,
+      690
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Expiration date. Two digit month and two digit year, empty",
+    "bounds": [
+      79,
+      803,
+      718,
+      1002
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "CVC",
+    "bounds": [
+      782,
+      867,
+      883,
+      938
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Billing address",
+    "bounds": [
+      75,
+      1066,
+      383,
+      1132
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Country or region",
+    "bounds": [
+      139,
+      1185,
+      535,
+      1256
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "ZIP Code",
+    "bounds": [
+      139,
+      1433,
+      349,
+      1504
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "By providing your card information, you allow Online Cook Portal to charge your card for future payments in accordance with their terms.",
+    "bounds": [
+      75,
+      1577,
+      1365,
+      1757
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Close",
+    "bounds": [
+      83,
+      212,
+      128,
+      257
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "TEST",
+    "bounds": [
+      293,
+      201,
+      407,
+      267
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

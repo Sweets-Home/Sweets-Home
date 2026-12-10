@@ -1,0 +1,10 @@
+{
+  "apiUrl": "http://127.0.0.1:3301",
+  "build": "milestone1-19eea628",
+  "dbName": "sah_test_19e6233f037b",
+  "runId": "19e6233f037b",
+  "pid": 11528,
+  "source": "19eea628ec2a384b3d2021899e956678d8db675c",
+  "provider": "fake",
+  "startedAt": "2026-12-10T05:48:19.891Z"
+}

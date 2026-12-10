@@ -1,0 +1,173 @@
+{
+  "source": "19eea628ec2a384b3d2021899e956678d8db675c",
+  "runId": 48474699032,
+  "url": "https://github.com/Sweets-Home/Sweets-Home/actions/runs/48474699032",
+  "jobUrl": "https://github.com/Sweets-Home/Sweets-Home/actions/runs/48474699032/job/148907292478",
+  "conclusion": "success",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Initialize containers",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-node@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run python3 tools/bootstrap-checks/test_bootstrap.py",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run python3 -B -m unittest discover -s tools/dispatch-checks -p 'test_*.py' -v",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm ci",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm audit --audit-level=moderate",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run node --import tsx --test apps/api/test/platform/kernel.node.ts",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm run typecheck",
+      "conclusion": "success"
+    },
+    {
+      "name": "Build web production bundle when present",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm run test:foundation:unit -w @sah/api",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm test",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm run test:overlap -w @sah/api",
+      "conclusion": "success"
+    },
+    {
+      "name": "QA helper regressions",
+      "conclusion": "success"
+    },
+    {
+      "name": "Strict typecheck for QA helpers",
+      "conclusion": "success"
+    },
+    {
+      "name": "A01 owned fake recovery rehearsal (PostgreSQL 16)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/setup-node@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Stop containers",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "allowlistedOutput": [
+    "2026-12-10T04:49:11.3208360Z found 0 vulnerabilities",
+    "2026-12-10T04:49:12.0222476Z found 0 vulnerabilities",
+    "2026-12-10T04:51:14.2568092Z  ✓ test/checkout.test.ts (146 tests) 89163ms",
+    "2026-12-10T04:51:31.9843217Z  ✓ test/contracts.test.ts (15 tests) 17339ms",
+    "2026-12-10T04:51:41.0302108Z  ✓ test/payments-confirm.test.ts (27 tests) 8701ms",
+    "2026-12-10T04:51:41.4364073Z  ✓ test/payments/stripe-provider.test.ts (70 tests) 131ms",
+    "2026-12-10T04:51:48.1359819Z  ✓ test/reconciliation.test.ts (19 tests) 6390ms",
+    "2026-12-10T04:51:48.3693088Z  ✓ test/payments/fake-provider.test.ts (33 tests) 33ms",
+    "2026-12-10T04:51:54.6792444Z  ✓ test/payments/stripe-routes.test.ts (18 tests) 5937ms",
+    "2026-12-10T04:52:02.7800292Z  ✓ test/handoff.test.ts (18 tests) 7765ms",
+    "2026-12-10T04:52:10.3773700Z  ✓ test/catalog.test.ts (24 tests) 7271ms",
+    "2026-12-10T04:52:16.4318396Z  ✓ test/approvals.test.ts (15 tests) 5735ms",
+    "2026-12-10T04:52:27.9531740Z  ✓ test/payments-recovery.test.ts (26 tests) 11188ms",
+    "2026-12-10T04:52:28.4526204Z  ✓ test/payments/stripe-test-proof.test.ts (19 tests) 275ms",
+    "2026-12-10T04:52:38.2020794Z  ✓ test/maker-queue.test.ts (26 tests) 9430ms",
+    "2026-12-10T04:52:42.2930365Z  ✓ test/ledger.test.ts (12 tests) 3761ms",
+    "2026-12-10T04:52:47.4403140Z  ✓ test/mobile-real.test.ts (11 tests) 4843ms",
+    "2026-12-10T04:52:49.9182065Z  ✓ test/identity.test.ts (13 tests) 2176ms",
+    "2026-12-10T04:53:01.3118493Z  ✓ test/platform/lifecycle-r4.test.ts (8 tests) 11253ms",
+    "2026-12-10T04:53:05.3863524Z  ✓ test/inventory.test.ts (11 tests) 3776ms",
+    "2026-12-10T04:53:08.6464189Z  ✓ test/payments/refund-retention.test.ts (10 tests) 2908ms",
+    "2026-12-10T04:53:10.7215348Z  ✓ test/platform/kernel.test.ts (11 tests) 1896ms",
+    "2026-12-10T04:53:12.5223151Z  ✓ test/remedies.test.ts (4 tests) 1502ms",
+    "2026-12-10T04:53:18.2573931Z  ✓ test/resilience.test.ts (5 tests) 5399ms",
+    "2026-12-10T04:53:19.9322927Z  ✓ test/operations.test.ts (4 tests) 1376ms",
+    "2026-12-10T04:53:22.1226571Z  ✓ test/maker-cancel-recon.test.ts (5 tests) 1876ms",
+    "2026-12-10T04:53:23.5867881Z  ✓ test/payments/unique-setup.test.ts (3 tests) 1162ms",
+    "2026-12-10T04:53:24.4288197Z  ✓ test/web-client.test.ts (1 test) 495ms",
+    "2026-12-10T04:53:26.5052793Z  ✓ test/discovery.test.ts (4 tests) 1742ms",
+    "2026-12-10T04:53:26.6601510Z  ✓ test/payments/failure-deadline.test.ts (6 tests) 9ms",
+    "2026-12-10T04:53:27.6537811Z  ✓ test/platform/jobs.test.ts (3 tests) 818ms",
+    "2026-12-10T04:53:29.7020102Z  ✓ test/sandbox-controls.test.ts (4 tests) 1756ms",
+    "2026-12-10T04:53:30.1207514Z  ✓ test/payments/retry.test.ts (4 tests) 121ms",
+    "2026-12-10T04:53:31.7638130Z  ✓ test/platform/operations-abandoned.test.ts (5 tests) 1344ms",
+    "2026-12-10T04:53:33.0263153Z  ✓ test/foundation.test.ts (6 tests) 966ms",
+    "2026-12-10T04:53:33.2193507Z  ✓ test/platform/payment-factory.test.ts (3 tests) 7ms",
+    "2026-12-10T04:53:43.6658369Z  ✓ test/scenarios.test.ts (1 test) 10122ms",
+    "2026-12-10T04:53:44.2747716Z  ✓ test/isolation-probe.test.ts (1 test) 476ms",
+    "2026-12-10T04:53:44.2804362Z  Test Files  36 passed (36)",
+    "2026-12-10T04:53:44.2805374Z       Tests  591 passed (591)",
+    "2026-12-10T04:54:19.2969444Z  Test Files  18 passed (18)",
+    "2026-12-10T04:54:19.2970165Z       Tests  241 passed (241)",
+    "2026-12-10T04:54:20.1502006Z  ✓ test/checkout-flow.test.ts (27 tests) 85ms",
+    "2026-12-10T04:54:20.1674821Z  ✓ test/checkout-storage.test.ts (31 tests) 105ms",
+    "2026-12-10T04:54:20.1816532Z  ✓ test/checkout-once.test.ts (50 tests) 118ms",
+    "2026-12-10T04:54:20.4843194Z  ✓ test/present.test.ts (35 tests) 12ms",
+    "2026-12-10T04:54:20.5152903Z  ✓ test/client.test.ts (16 tests) 59ms",
+    "2026-12-10T04:54:20.6386396Z  ✓ test/checkout-claim-binding.test.ts (26 tests) 168ms",
+    "2026-12-10T04:54:20.8008805Z  ✓ test/basket.test.ts (6 tests) 12ms",
+    "2026-12-10T04:54:20.8523018Z  ✓ test/fixtures.test.ts (8 tests) 33ms",
+    "2026-12-10T04:54:20.9446496Z  ✓ test/checkout-attention.test.ts (9 tests) 45ms",
+    "2026-12-10T04:54:21.0963329Z  ✓ test/ids.test.ts (1 test) 3ms",
+    "2026-12-10T04:54:21.1213180Z  ✓ test/fulfillment.test.ts (4 tests) 43ms",
+    "2026-12-10T04:54:21.1758739Z  ✓ test/ops-money-trail.test.ts (4 tests) 28ms",
+    "2026-12-10T04:54:21.1792592Z  Test Files  12 passed (12)",
+    "2026-12-10T04:54:21.1793543Z       Tests  217 passed (217)",
+    "2026-12-10T04:54:21.7084833Z  ✓ test/digest.test.ts (14 tests) 14ms",
+    "2026-12-10T04:54:21.7142968Z  ✓ test/contents-digest.test.ts (25 tests) 14ms",
+    "2026-12-10T04:54:21.7287870Z  ✓ test/boundaries.test.ts (29 tests) 33ms",
+    "2026-12-10T04:54:21.8849766Z  ✓ test/pricing.test.ts (5 tests) 6ms",
+    "2026-12-10T04:54:21.9155670Z  ✓ test/money.test.ts (8 tests) 6ms",
+    "2026-12-10T04:54:21.9308063Z  ✓ test/authority.test.ts (16 tests) 7ms",
+    "2026-12-10T04:54:22.0545292Z  ✓ test/fingerprint.test.ts (1 test) 3ms",
+    "2026-12-10T04:54:22.0600236Z  ✓ test/calendar.test.ts (3 tests) 18ms",
+    "2026-12-10T04:54:22.0641851Z  Test Files  8 passed (8)",
+    "2026-12-10T04:54:22.0642622Z       Tests  101 passed (101)",
+    "2026-12-10T04:54:22.5732259Z  ✓ test/i18n.test.ts (32 tests) 42ms",
+    "2026-12-10T04:54:22.5773683Z  Test Files  1 passed (1)",
+    "2026-12-10T04:54:22.5774545Z       Tests  32 passed (32)",
+    "2026-12-10T04:54:24.7929519Z  ✓ test/isolation-probe.test.ts (1 test) 387ms",
+    "2026-12-10T04:54:24.7956060Z  Test Files  1 passed (1)",
+    "2026-12-10T04:54:24.7956837Z       Tests  1 passed (1)",
+    "2026-12-10T04:54:24.8278881Z  ✓ test/isolation-probe.test.ts (1 test) 404ms",
+    "2026-12-10T04:54:24.8305459Z  Test Files  1 passed (1)",
+    "2026-12-10T04:54:24.8305994Z       Tests  1 passed (1)",
+    "2026-12-10T04:54:25.0793016Z two overlapping runs kept their own fixtures",
+    "2026-12-10T04:54:52.2124281Z PASS: 14/14 checks (run database sah_test_014ba2091cb4)"
+  ],
+  "meaning": "Current integrated source automated support; not whole A01-A12/device acceptance."
+}

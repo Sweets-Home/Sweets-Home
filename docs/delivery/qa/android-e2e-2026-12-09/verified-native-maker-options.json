@@ -1,0 +1,255 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رمز العميل",
+    "bounds": [
+      131,
+      456,
+      1309,
+      527
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إتمام التسليم بالرمز",
+    "bounds": [
+      131,
+      806,
+      1309,
+      998
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "إتمام التسليم بالرمز",
+    "bounds": [
+      191,
+      851,
+      1249,
+      953
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إلغاء هذا الطلب قبل الاستلام؟",
+    "bounds": [
+      135,
+      1166,
+      1305,
+      1275
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "عند الإلغاء، تبدأ عملية ردّ المبلغ كاملًا إلى العميل (⁨‏15.90 US$⁩). تتحمّل رسوم معالجة البطاقة.",
+    "bounds": [
+      135,
+      1312,
+      1305,
+      1516
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إعادة المنتج إلى المخزون",
+    "bounds": [
+      135,
+      1554,
+      1305,
+      1734
+    ],
+    "enabled": "true",
+    "class": "android.widget.RadioButton"
+  },
+  {
+    "text": "إعادة المنتج إلى المخزون",
+    "bounds": [
+      191,
+      1593,
+      1249,
+      1695
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "لا يمكن بيع المنتج",
+    "bounds": [
+      135,
+      1764,
+      1305,
+      1944
+    ],
+    "enabled": "true",
+    "class": "android.widget.RadioButton"
+  },
+  {
+    "text": "لا يمكن بيع المنتج",
+    "bounds": [
+      191,
+      1803,
+      1249,
+      1905
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "ألغِ الطلب وابدأ ردّ المبلغ للعميل",
+    "bounds": [
+      135,
+      1982,
+      1305,
+      2174
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "ألغِ الطلب وابدأ ردّ المبلغ للعميل",
+    "bounds": [
+      195,
+      2027,
+      1245,
+      2129
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإبقاء على الطلب",
+    "bounds": [
+      135,
+      2211,
+      1305,
+      2418
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الإبقاء على الطلب",
+    "bounds": [
+      202,
+      2263,
+      1237,
+      2365
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإيصال",
+    "bounds": [
+      131,
+      2587,
+      1309,
+      2689
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Ghorayeba box × 1",
+    "bounds": [
+      814,
+      2719,
+      1308,
+      2800
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.00 US$⁩",
+    "bounds": [
+      131,
+      2719,
+      407,
+      2800
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "المكوّنات",
+    "bounds": [
+      131,
+      2852,
+      1309,
+      2954
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, ghee, sugar, pistachio",
+    "bounds": [
+      131,
+      2969,
+      1309,
+      3050
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2791,
+      1403,
+      2970
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2848,
+      144,
+      2916
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2840,
+      1264,
+      2923
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

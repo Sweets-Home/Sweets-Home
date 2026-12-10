@@ -1,0 +1,255 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨local⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      384
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "طلباتي",
+    "bounds": [
+      75,
+      531,
+      1365,
+      710
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "عمليات الشراء الأخيرة",
+    "bounds": [
+      75,
+      777,
+      1365,
+      905
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "⁨10:58 م⁩",
+    "bounds": [
+      75,
+      958,
+      1365,
+      1049
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      545,
+      1143,
+      1308,
+      1229
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "لم يُخصم أي مبلغ",
+    "bounds": [
+      131,
+      1135,
+      501,
+      1237
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم إرسال الطلب",
+    "bounds": [
+      131,
+      1259,
+      1309,
+      1361
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1131,
+      1384,
+      1308,
+      1486
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏19.08 US$⁩",
+    "bounds": [
+      131,
+      1394,
+      407,
+      1475
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الطلب Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1509,
+      1309,
+      1716
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الطلب Maker A Sweets (sandbox)",
+    "bounds": [
+      198,
+      1561,
+      1242,
+      1663
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إجمالي المبلغ المحصّل قبل ردّ أي مبالغ: ⁨‏0.00 US$⁩",
+    "bounds": [
+      75,
+      1809,
+      1365,
+      1911
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "عرض · الطلب ⁨1f823774⁩",
+    "bounds": [
+      75,
+      1942,
+      1365,
+      2149
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "عرض · الطلب ⁨1f823774⁩",
+    "bounds": [
+      142,
+      1994,
+      1297,
+      2096
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨10:58 م⁩",
+    "bounds": [
+      75,
+      2250,
+      1365,
+      2341
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      562,
+      2435,
+      1308,
+      2521
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "لم يُخصم أي مبلغ",
+    "bounds": [
+      131,
+      2427,
+      501,
+      2529
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم إرسال الطلب",
+    "bounds": [
+      131,
+      2551,
+      1309,
+      2653
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1131,
+      2676,
+      1308,
+      2778
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏15.90 US$⁩",
+    "bounds": [
+      131,
+      2686,
+      407,
+      2767
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الطلب Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      2801,
+      1309,
+      3008
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "الطلب Maker B Bakery (sandbox)",
+    "bounds": [
+      198,
+      2853,
+      1242,
+      2955
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

@@ -1,0 +1,12 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:52309
+- Network:       http://127.0.0.1:52309
+✓ Ready in 1347ms
+✓ Running next.config.ts took 101ms
+
+ GET /en/sign-in 200 in 1490ms
+ GET /en/sign-in 200 in 1129ms (next.js: 5ms, generate-params: 999ms, application-code: 124ms)
+ GET /en/sign-in 200 in 112ms (next.js: 5ms, generate-params: 13ms, application-code: 94ms)
+ GET /en/sign-in 200 in 118ms (next.js: 6ms, generate-params: 0.4ms, application-code: 112ms)
+ GET /en 200 in 1611ms (next.js: 187ms, generate-params: 1256ms, application-code: 168ms)
+ GET /en 200 in 59ms (next.js: 9ms, generate-params: 12ms, application-code: 38ms)
