@@ -30,8 +30,8 @@ update('E09','Controlled native crash after durable registration recovered one i
        'H01 native lost-reply/airplane fork must use exact stock2; current Date crash fixture had stock5.',N+'; '+B)
 update('E11',by_id['A07']['actual'],'H01/H04 current native/web different-card retry and successful same-charge bank proof remain; new native two-maker portion is executed.')
 update('P01.07','Founder executed the separately reviewed and human-approved default-network integrated TEST adapter contract: chargeReplayRefund PASS, declinedCharge PASS, exit0. One2120 capture/replay/full refund, actual fee91/net2029, separate500 decline captured0. Exact source7731044 has identical full tree to current main55082e7d.',
-       'No execution gap for this bounded contract. Final independent artifact acceptance pending; canonical evidence/runs copy must accompany publication. This does not pass Task16a again or H04.',
-       '[founder transcript](stripe-contract-founder.txt); [approved harness](../contract/README.md)', 'PASS')
+       'No execution gap for this bounded contract. Final independent artifact acceptance pending. This does not pass Task16a again or H04.',
+       '[canonical contract artifact](../../../../../evidence/runs/2026-12-10T09-58-45Z-stripe-contract.txt); [founder transcript](stripe-contract-founder.txt); [approved harness](../contract/README.md)', 'PASS')
 update('P02.03',by_id['E09']['actual'],by_id['E09']['gap'],N+'; '+B)
 update('D01','Current-main Samsung native sign-in and completion-55082e7d banner observed; unchanged current-app Windows browser banner evidence reused.',
        'H03 applicable iPhone/other target-device row sets remain unavailable; do not treat Samsung as every target.')
