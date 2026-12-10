@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T07:22:40.991Z",
+  "updatedAt": "2026-12-10T07:28:51.548Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,29 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-stripe-contract-review-01a25dc5-20261210",
-      "ownerToken": "m1-stripe-contract-review-01a25dc5-20261210-owner",
-      "ticketId": "QA-M1-STRIPE-CONTRACT-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-STRIPE-CONTRACT-REVIEW-20261210",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/milestone_final_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/review/"
-      ],
-      "requestedModel": "gpt-6.2-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T07:22:40.991Z",
-      "task": "Independent financial/security review of PR139 integrated TEST adapter network-contract harness on exacthead4aa7069/base97e4",
-      "evidence": "Trusted founder explicit serial eighth-slot exception for milestone missing-checks and independent reviewer. All seven prior reservations and every uncertain hold preserved. Author root submitted source and surrendered in previous state. Reuse positively identified /root/milestone_final_review who authored none of PR139 harness/tests/evidence or P1 fixes, once-only followup. Previous actual requested/applied initial astra/xhigh reused; runtime confirmation unavailable; no new override claimed. Reviewer may inspect code/test via offline fixtures and existing CI only; no real network/keys, shared DB/order/stock, device or configuration changes. Root does no engineering during review. Source immutability, no self-review, no live/purchases/sweep and named human merge gate remain.",
-      "reason": "P1 payment/refund/replay safety and genuine network provenance require separate qualified exact-head/base review before founder invocation."
     }
   ],
   "releases": [
@@ -10703,6 +10680,33 @@
         "observedAt": "2026-12-10T07:22:04.972Z",
         "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210"
       }
+    },
+    {
+      "id": "m1-stripe-contract-review-01a25dc5-20261210",
+      "ownerToken": "m1-stripe-contract-review-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-STRIPE-CONTRACT-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-STRIPE-CONTRACT-REVIEW-20261210",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/milestone_final_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/review/"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T07:22:40.991Z",
+      "task": "Independent financial/security review of PR139 integrated TEST adapter network-contract harness on exacthead4aa7069/base97e4",
+      "evidence": "Trusted founder explicit serial eighth-slot exception for milestone missing-checks and independent reviewer. All seven prior reservations and every uncertain hold preserved. Author root submitted source and surrendered in previous state. Reuse positively identified /root/milestone_final_review who authored none of PR139 harness/tests/evidence or P1 fixes, once-only followup. Previous actual requested/applied initial astra/xhigh reused; runtime confirmation unavailable; no new override claimed. Reviewer may inspect code/test via offline fixtures and existing CI only; no real network/keys, shared DB/order/stock, device or configuration changes. Root does no engineering during review. Source immutability, no self-review, no live/purchases/sweep and named human merge gate remain.",
+      "reason": "P1 payment/refund/replay safety and genuine network provenance require separate qualified exact-head/base review before founder invocation.",
+      "releasedAt": "2026-12-10T07:28:51.548Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Independent reviewer completed PR139 exact-pair harness assessment and cleanly surrendered for bounded correction.",
+      "releaseEvidence": "PR139 COMMENT 6275546695 on 4aa7069cb86310923038515c36409877f4a6b069 over 97e4d785b772bcf7045cb630f6ade3976522e9d9 requested corrections for missing journal, untrusted host replay timing, forgotten replay identity conflicts, malformed restore fence and incomplete source coverage. Independent offline suites 92/92, four targeted fixture checks reproduced material issues, API typecheck and diff check passed. Push CI 48494944604 and PR CI 48494949080 passed 21 steps each. No actual Stripe network contract or credential handling, shared data/device changes, source edits, merge or H08 acceptance. Ending this distinct reviewer reservation with all seven original reservations and all previous releases preserved."
     }
   ],
   "ticketOwners": {
