@@ -1,0 +1,6 @@
+{
+  "name": "hq-vr-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway WebXR prototype of the Sweets@Home virtual office. Not a workspace; no dependencies."
+}
