@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T10:11:08.238Z",
+  "updatedAt": "2026-12-10T10:15:29.315Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,32 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-completion-artifact-01a25dc5-20261210",
-      "ownerToken": "m1-completion-artifact-01a25dc5-20261210-owner",
-      "ticketId": "QA-M1-COMPLETION",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-COMPLETION-20261210",
-      "employeeId": "qa",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-COMPLETION:artifact",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/qa/",
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/STATUS.md",
-        "docs/delivery/handoffs/QA-M1-COMPLETION.md",
-        "evidence/runs/2026-12-10T09-58-45Z-stripe-contract.txt"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T10:11:08.238Z",
-      "task": "Finish same QA ticket canonical founder contract artifact placement and evidence normalization before final independent review",
-      "evidence": "Founder scoped serial eighth-slot authorization unchanged; seven original holds/release history preserved. Prior author positively submitted be54349 and surrendered at ce54343f, no token adopted. Same ticket/branch normal correction epoch1; new owner distinct. Only copy already supplied redacted human Stripe PASS artifact into mandatory root path, normalize Git-blob evidence manifest, update QA notes and publish draft PR. No product code/keys/network payments/device/data mutation. Fresh review follows author surrender.",
-      "reason": "Required canonical P01.07 evidence placement needs fresh immutable scope after prior validator correctly rejected in-place extension; included allowance only, no scope bypass."
     }
   ],
   "releases": [
@@ -10894,6 +10868,42 @@
         "observedAt": "2026-12-10T10:09:49.540Z",
         "branch": "codex/QA-M1-COMPLETION-20261210"
       }
+    },
+    {
+      "id": "m1-completion-artifact-01a25dc5-20261210",
+      "ownerToken": "m1-completion-artifact-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-COMPLETION",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-COMPLETION-20261210",
+      "employeeId": "qa",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-COMPLETION:artifact",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/qa/",
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/STATUS.md",
+        "docs/delivery/handoffs/QA-M1-COMPLETION.md",
+        "evidence/runs/2026-12-10T09-58-45Z-stripe-contract.txt"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T10:11:08.238Z",
+      "task": "Finish same QA ticket canonical founder contract artifact placement and evidence normalization before final independent review",
+      "evidence": "Founder scoped serial eighth-slot authorization unchanged; seven original holds/release history preserved. Prior author positively submitted be54349 and surrendered at ce54343f, no token adopted. Same ticket/branch normal correction epoch1; new owner distinct. Only copy already supplied redacted human Stripe PASS artifact into mandatory root path, normalize Git-blob evidence manifest, update QA notes and publish draft PR. No product code/keys/network payments/device/data mutation. Fresh review follows author surrender.",
+      "reason": "Required canonical P01.07 evidence placement needs fresh immutable scope after prior validator correctly rejected in-place extension; included allowance only, no scope bypass.",
+      "releasedAt": "2026-12-10T10:15:29.315Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Published final evidence PR140 and positively surrendered all engineering before independent review.",
+      "releaseEvidence": "PR140 draft head a06ce5be2808582b54a66d2b6d30d289ef7b0b66/base55082e7d821b072f5c73968198b3149f006b19a8, source/fixtures stopped and original phone/20orders/stock preserved. Canonical founder TEST artifact supplied;182 canonicalGitblob hashes verified,links0broken,credentialpattern0,diff/statusclean. Matrix71rows12boundedPASS50PARTIAL9BLOCKED58mandatoryopen;no milestonecomplete. F-M1-REFUND-01 remainsFAIL/separatesourcefixneeded. FinalPR/pushCIinprogress48522869708/48522645817; separate reviewer mustverify. All seven old holds/history preserved. Rootdoesnoengineeringwhilerevieweractive.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-COMPLETION:artifact",
+        "sourceCommit": "a06ce5be2808582b54a66d2b6d30d289ef7b0b66",
+        "observedAt": "2026-12-10T10:15:29.315Z",
+        "branch": "codex/QA-M1-COMPLETION-20261210"
+      }
     }
   ],
   "ticketOwners": {
@@ -11575,7 +11585,7 @@
       "ownerToken": "m1-completion-artifact-01a25dc5-20261210-owner",
       "branch": "codex/QA-M1-COMPLETION-20261210",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
