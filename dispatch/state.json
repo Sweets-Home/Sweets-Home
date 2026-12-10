@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T06:46:23.086Z",
+  "updatedAt": "2026-12-10T07:07:53.981Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-stripe-contract-01a25dc5-20261210",
+      "ownerToken": "m1-stripe-contract-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-STRIPE-CONTRACT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-STRIPE-CONTRACT-20261210",
+      "employeeId": "finance",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/stripe-contract.ts",
+        "apps/api/test/payments/stripe-contract.test.ts",
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/contract/",
+        "docs/delivery/handoffs/QA-M1-STRIPE-CONTRACT.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T07:07:53.980Z",
+      "task": "P1 missing integrated-adapter Stripe TEST contract harness and offline safety tests; founder-only real execution",
+      "evidence": "Trusted founder current chat: go ahead and finish all of these, following earlier explicit scoped serial eighth-slot milestone exception including missing checks and independent review. Continuation scoped to outstanding Plans01/02 acceptance, no unrelated dispatch or second coordinator. Preserve all seven original reservations/uncertain holds. One author/reviewer serially in eighth slot; no self-review. Founder reports only PC and Samsung; iPhone/second-machine remain unavailable. This ticket prepares explicitly opt-in real-network contract through canonical integrated adapter plus unit safety tests and precise human command; agents never obtain/read/print keys, real execution remains founder-owned. Existing sandbox/orders/stock/private/device config unchanged; no live payments/purchases/sweep. Source branch starts currentmain97e4d785. Requested xhigh for payment identity/refund/replay/data secrecy; actual inherited model/effort unavailable.",
+      "reason": "Resolve H08 technical prerequisite, without treating70offline tests or completedTask16a as live adapter evidence. Test-first fail-closed opt-in/identity/replay/redaction safety, exact run-owned TEST object lineage, safe resumability and no stock/app-order mutations; independent qualified review and named-human merge gate before actual founder execution."
     }
   ],
   "releases": [
