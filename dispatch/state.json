@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T10:25:28.520Z",
+  "updatedAt": "2026-12-10T10:37:47.003Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,31 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-stale-draft-01a25dc5-20261210",
-      "ownerToken": "m1-stale-draft-01a25dc5-20261210-owner",
-      "ticketId": "QA-M1-STALE-DRAFT",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-STALE-DRAFT-20261210",
-      "employeeId": "qa",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STALE-DRAFT",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/qa/",
-        "docs/delivery/qa/milestone-1-completion-2026-12-10/STATUS.md",
-        "docs/delivery/handoffs/QA-M1-STALE-DRAFT.md"
-      ],
-      "requestedModel": null,
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-10T10:25:28.520Z",
-      "task": "Address independent PR140 D22 finding with exact original-reviewed-tab late-submit proof and honest matrix descriptions on current main",
-      "evidence": "Founder authorized scoped serial eighth-slot missing-checks/evidence/review work unchanged. Finalreviewer positively surrendered7ef3b5df after retrospective CHANGESREQUIRED6277926667; PR140 merged externally11f46be5 before verdict. Preserve all seven older holds/history. New ticket/branch from live main11f46be570f2fcf77d5401664f914b9b05f71faa; no oldtoken adopted. RootonlyQA source/evidence under scoped paths, fake marker-owned browser fixtures, no productcode/credentials/Stripefinancialexecution/device/shareddata changes. Add genuinelymissing lateBoriginaldraft test with zero additionalPOST, correct D22 counts if no exactproof and reconcileM00/E08 currentnative support. Separate fresh current-head/base independent review after surrender.",
-      "reason": "Independent review found rebuilt-cart warning did not close stale original draft. Exact missing automatedfork is feasible; do not inferPASS from simultaneousrace or repeat tests."
     }
   ],
   "releases": [
@@ -10956,6 +10931,41 @@
       "releaseKind": "surrendered",
       "releaseReason": "Clean surrender of all independent engineering and QA after posting the PR 140 review.",
       "releaseEvidence": "Independent retrospective COMMENT review https://github.com/Sweets-Home/Sweets-Home/pull/140#pullrequestreview-6277926667 on PR head a06ce5be2808582b54a66d2b6d30d289ef7b0b66 and assessed base 55082e7d821b072f5c73968198b3149f006b19a8. PR140 merged externally 11f46be570f2fcf77d5401664f914b9b05f71faa before reviewer verdict, identical full tree to reviewed evidence. CHANGES REQUIRED: D22 old-draft late resubmission unexecuted. Proposed12/50/9 with58 mandatory open requires correction to11/51/9 with59 mandatory open or separate exact evidence. D05 and P01.07 independently accepted within scope. F-M1-REFUND-01 remains FAIL; all whole A01-A12 PARTIAL, milestone BLOCKED. Head push48522645817 PR48522869708 and assessed base48500918399 green. No source or author evidence edited; seven earlier reservations and all prior releases preserved. All engineering, QA and publication work positively surrendered."
+    },
+    {
+      "id": "m1-stale-draft-01a25dc5-20261210",
+      "ownerToken": "m1-stale-draft-01a25dc5-20261210-owner",
+      "ticketId": "QA-M1-STALE-DRAFT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-STALE-DRAFT-20261210",
+      "employeeId": "qa",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STALE-DRAFT",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/qa/",
+        "docs/delivery/qa/milestone-1-completion-2026-12-10/STATUS.md",
+        "docs/delivery/handoffs/QA-M1-STALE-DRAFT.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T10:25:28.520Z",
+      "task": "Address independent PR140 D22 finding with exact original-reviewed-tab late-submit proof and honest matrix descriptions on current main",
+      "evidence": "Founder authorized scoped serial eighth-slot missing-checks/evidence/review work unchanged. Finalreviewer positively surrendered7ef3b5df after retrospective CHANGESREQUIRED6277926667; PR140 merged externally11f46be5 before verdict. Preserve all seven older holds/history. New ticket/branch from live main11f46be570f2fcf77d5401664f914b9b05f71faa; no oldtoken adopted. RootonlyQA source/evidence under scoped paths, fake marker-owned browser fixtures, no productcode/credentials/Stripefinancialexecution/device/shareddata changes. Add genuinelymissing lateBoriginaldraft test with zero additionalPOST, correct D22 counts if no exactproof and reconcileM00/E08 currentnative support. Separate fresh current-head/base independent review after surrender.",
+      "reason": "Independent review found rebuilt-cart warning did not close stale original draft. Exact missing automatedfork is feasible; do not inferPASS from simultaneousrace or repeat tests.",
+      "releasedAt": "2026-12-10T10:37:47.003Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Published PR141 exact original-draft follow-up and positively surrendered before new independent review.",
+      "releaseEvidence": "PR141 draft head45830f94df12f231db5237ceb659fcb88e44a3f6/base11f46be570f2fcf77d5401664f914b9b05f71faa. Both actual original-late-B tests provezeroextraPOST/originalreceipt/stock2held1/0attempts, explicitnoticeFAIL retainedexit1. D22PARTIAL11PASS51PARTIAL9BLOCKED59mandatoryopen. M00/E08 corrected,205canonicalGitblobhashes verified,links0broken,credentialpatterns0,apps/packages unchanged. Fake browserfixtures stopped/retained; no native/shareddata/provider/config changes. CIpush48526535793/PR48526708482 pending. Rootdoesnoengineeringwhilerevieweractive; all seven priorholds/releases unchanged.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-STALE-DRAFT",
+        "sourceCommit": "45830f94df12f231db5237ceb659fcb88e44a3f6",
+        "observedAt": "2026-12-10T10:37:47.003Z",
+        "branch": "codex/QA-M1-STALE-DRAFT-20261210"
+      }
     }
   ],
   "ticketOwners": {
