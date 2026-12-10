@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T11:00:09.467Z",
+  "updatedAt": "2026-12-10T11:01:00.286Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-stale-notice-fix-01a25dc5-20261210",
+      "ownerToken": "m1-stale-notice-fix-01a25dc5-20261210-owner",
+      "ticketId": "M1-STALE-NOTICE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-STALE-NOTICE-20261210",
+      "employeeId": "cx4",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/web/src/components/purchase.tsx",
+        "apps/web/src/components/stale-notice.test.tsx",
+        "docs/delivery/handoffs/M1-STALE-NOTICE.md",
+        "docs/delivery/qa/m1-stale-notice-fix-2026-12-10/"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-10T11:01:00.286Z",
+      "task": "Fix explicit already-sent feedback when a stale original web draft resolves to its saved receipt, preserving checkout ownership/ack/repeat behavior",
+      "evidence": "Founder latest fix-those-before-testing instruction under scoped serial eighth-slot authorization. Prior refund source independentlyacceptedPR1426278468944, reviewerpositive surrender2b861ebd. Originalsevenholds/historypreserved including RamiREC1authority-revokedunknown; nooldtoken/branchadopted. NewCX4ticket/branchfromlive main11f46be5, webpresentation/test/newQA/handoffonly. Existingcontracts/i18n/payment/cartsemantics unmodified. Test-first saved ownalreadySent receipt notice, no falsefresh/claimed notice; exactfailedbrowserfork retest on fake marker-owned fixtures wherefeasible. Separate qualifiedreviewafterauthorpositiveclose.",
+      "reason": "Checkout recovery feedback crosses ownership/replay states, requestedxhigh for identity/duplicate safety even though intendedproductionchange is displayonly. Actual inherited model/effort confirmationunavailable. Do notmakeunexecuteddeviceorwholeA-casePASS."
     }
   ],
   "releases": [
