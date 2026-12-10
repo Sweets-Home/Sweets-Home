@@ -33,3 +33,5 @@ $LASTEXITCODE
 ```
 
 The secure loopback legacy Firefox profile is created fresh for this test only; it is not a general browsing profile. The helper asserts clean tracked apps/packages against HEAD before generating evidence. New runs allocate their own databases and timestamped evidence directories; never adopt or overwrite an earlier run. The new-folder MANIFEST.sha256 uses canonical Git-index blobs, excluding itself, so Windows CRLF does not change accepted evidence identity. Independent exact-head/base review and required CI are recorded on the PR, not inferred from this author-written record.
+
+Console evidence has trailing spaces and redundant terminal blank lines normalized; execution results and assertions are unchanged. The red record is explicitly an excerpt.

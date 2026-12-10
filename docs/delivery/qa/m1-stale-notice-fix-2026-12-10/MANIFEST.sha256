@@ -1,4 +1,4 @@
-08c98cd5120234f65944e0c394cdb7347f9b68818693c95a644396ffe4ce16c5  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/README.md
+7901281780b21b1b85f76473cd751c5a0bff9bbae92e283ed0acec5411f55638  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/README.md
 95cbbce9daf43cdcc20c3140197872c07de5cdcb6e6a36fe447be8ead911537e  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-run.txt
 00f1a687563b159be97e010a936e4c71f4d54a47f4bd48e5a1f48b7f9e20e094  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original.mts
 ce6788f36d82e5daff604f2b9abc9803f4543d31356762e35315995327dcb131  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/chromium-with-locks/b-earlier-result-no-post.png
@@ -10,8 +10,8 @@ ce6788f36d82e5daff604f2b9abc9803f4543d31356762e35315995327dcb131  docs/delivery/
 8e20efb8438512efc64378ab465f36d30010266efde4d5c2f1003e686b3ed157  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/firefox-without-locks/b-original-review.png
 7357280a29c51b9e30d698873b4ac237891557a88186d3b310e84d1887369ad5  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/firefox-without-locks/next.log
 f01229635c0ec930f4001d6373395b4b09a647320b5c334ac9e4b306d4c081d8  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/browser-stale-original/2026-12-10T11-06-54-770Z/results.json
-71498095b8d6463f2abe7b9f1fa8a727b67bee840ab0228215b840a2f7b54d74  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/build.txt
-fe7de70211c0a5af2f6ae2035d1890fb2669d00e17640f225dc9860187204c69  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/full-web.txt
-a78c720d5530bed9a14fb292179858a89ad6cdf0ed037fa2a4919173ec235234  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/green.txt
+37fbc93bc50e066cd8f1d0ec9140b80087dcc65c954cc46c3e2e66251cbe483b  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/build.txt
+9a0a60716d52e82e877c920cbf1ca4ef65014f5c83e168e731dc3e0d1c87f1c5  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/full-web.txt
+a54e8404147e078a1fe9f5eb5557f7d0dd29ae04159945961d4d1eb7d54259d5  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/green.txt
 e2eb0ed813a1bcde6f76972701a1a09f5bfef8995d4b5ac78305b59040eff6d1  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/red.txt
 555c70edb794c45b374a551ae74baf3b899e2145265d9082846f81c1a1f1ec7b  docs/delivery/qa/m1-stale-notice-fix-2026-12-10/typecheck.txt
