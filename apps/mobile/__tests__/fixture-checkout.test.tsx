@@ -29,6 +29,9 @@ afterEach(() => { jest.useRealTimers(); });
 
 /** The in-app sandbox backend must satisfy the shared checkout controller end to end. */
 it('prices, places once and answers a lookup for the same request', async () => {
+  // This shared fixture's later journeys move forward through December 7–9.
+  // Using the wall clock here makes those requests look like earlier duplicates.
+  jest.useFakeTimers({ now: Date.parse('2026-12-06T15:00:00.000Z'), doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   const { listings } = await buyer.discovery(PILOT_MARKET_ID);
   const outcome = await place(buyer, [listings[0], listings[1]], 'pm_fake_visa');
   expect(outcome.result.orders.map((order) => order.totalMinor)).toEqual([2120, 1590]);

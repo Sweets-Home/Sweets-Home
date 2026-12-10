@@ -317,6 +317,35 @@ describe('Stripe payment routes with PostgreSQL', () => {
     expect(createCount()).toBe(1);
   });
 
+  it.each(['canceled', 'failed'] as const)('preserves the original bank deadline after verified %s and replay', async outcome => {
+    const { stripe, path, providerPayment, orderId, readState, createCount } = await startStripeBankAction();
+    const { deps, sb, fetch } = world;
+    const original = await readState();
+    sb.clock.advance(90_000);
+    const failed = outcome === 'canceled'
+      ? { ...providerPayment, status: 'canceled', cancellation_reason: 'requested_by_customer' }
+      : { ...providerPayment, status: 'requires_payment_method',
+          last_payment_error: { code: 'payment_intent_authentication_failure', decline_code: null } };
+    expect((await api(stripe, P.buyer1, 'POST', `${path}/complete`, {})).status).toBe(202);
+    fetch.mockResolvedValueOnce(reply(failed));
+    await runDueJobs(deps, jobHandlers);
+    expect(await readState()).toMatchObject({ status: 'definite_failure', payment_status: 'definite_failure',
+      provider_object_id: original.provider_object_id, retry_deadline_at: original.retry_deadline_at });
+    const attempts = await deps.pool.query('SELECT COUNT(*) AS count FROM payment_attempts WHERE seller_order_id = $1', [orderId]);
+    expect(attempts.rows).toEqual([{ count: 1 }]);
+    expect((await deps.pool.query("SELECT COUNT(*) AS count FROM journals WHERE seller_order_id = $1 AND kind = 'capture'", [orderId])).rows)
+      .toEqual([{ count: 0 }]);
+    expect(createCount()).toBe(1);
+    sb.clock.advance(30_000);
+    await runDueJobs(deps, jobHandlers);
+    expect((await readState()).retry_deadline_at).toEqual(original.retry_deadline_at);
+    sb.clock.set(original.retry_deadline_at.toISOString());
+    await runDueJobs(deps, jobHandlers);
+    expect((await api(stripe, P.buyer1, 'GET', `/v1/orders/${orderId}`)).body)
+      .toMatchObject({ status: 'canceled', cancelReason: 'payment_retry_expired' });
+    expect(createCount()).toBe(1);
+  });
+
   it('does not create a bank action from a formerly verified attempt already marked unknown', async () => {
     const { stripe, path, providerPayment, orderId, readState, createCount } = await startStripeBankAction();
     const { deps, sb, fetch } = world;
