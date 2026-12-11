@@ -1,0 +1,304 @@
+{
+  "status": "PASS",
+  "phase": "before",
+  "readOnly": true,
+  "runId": "a29f943addfe",
+  "base": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "deviceAlias": "qa-samsung",
+  "observedAt": "2026-12-11T11:17:40.675Z",
+  "dataSha256": "97be5d56349eae1d27abf32b88bee3eb240cb2c9afd7aea1c7c2a53d578f690d",
+  "data": {
+    "orders": [
+      {
+        "id": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+        "status": "canceled",
+        "version": 5
+      },
+      {
+        "id": "95099725-9393-458e-b7de-f52d8d60db82",
+        "status": "completed",
+        "version": 5
+      },
+      {
+        "id": "bf97ec9c-b4ec-483c-b55e-becfcdf81326",
+        "status": "canceled",
+        "version": 2
+      }
+    ],
+    "checkouts": [
+      {
+        "id": "132c01e3-0c3c-4812-846f-14bba861b02b",
+        "client_intent_id": "9b102c0a-423a-848c-8ca6-9467a16ae569"
+      },
+      {
+        "id": "20afb6cd-cf72-4768-a077-f2dccc052fc8",
+        "client_intent_id": "482bd8d3-6212-8616-b920-dd25b763f534"
+      },
+      {
+        "id": "6fbba0bb-32b0-41cc-ab88-8a625302f02f",
+        "client_intent_id": "d7f995c2-22f5-4c4d-9dbc-bca29e5c7088"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "payments": [
+      {
+        "id": "1cdf20d2-e695-489a-aece-bb87deb14842",
+        "seller_order_id": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+        "amount_minor": 2120,
+        "currency": "USD",
+        "status": "succeeded",
+        "provider": "fake",
+        "provider_object_id": "pi_fake_1080ef54-1b7d-468e-a814-4c08725be244_4",
+        "fee_minor": 91
+      },
+      {
+        "id": "942fbfb6-5313-4f4a-8b74-e68338385a62",
+        "seller_order_id": "95099725-9393-458e-b7de-f52d8d60db82",
+        "amount_minor": 2120,
+        "currency": "USD",
+        "status": "succeeded",
+        "provider": "fake",
+        "provider_object_id": "pi_fake_1080ef54-1b7d-468e-a814-4c08725be244_2",
+        "fee_minor": 91
+      }
+    ],
+    "refunds": [
+      {
+        "id": "859f6c49-4f97-42e9-9bf5-0e9b42666af4",
+        "reservation_id": "0aae3ec0-94b7-42cb-baa7-a5afcfc84267",
+        "status": "settled",
+        "provider": "fake",
+        "provider_object_id": "re_fake_1080ef54-1b7d-468e-a814-4c08725be244_5"
+      }
+    ],
+    "journals": [
+      {
+        "id": "00e8f3d5-6ddb-46ec-9c9f-e5078cb5379c",
+        "kind": "capture",
+        "seller_order_id": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+        "currency": "USD",
+        "posting_count": 4
+      },
+      {
+        "id": "041b6d38-98d6-4d61-be53-a7e0a370c6dc",
+        "kind": "processing_fee",
+        "seller_order_id": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+        "currency": "USD",
+        "posting_count": 2
+      },
+      {
+        "id": "5dcad0ae-a7f2-498d-8be2-aae484c8c4ff",
+        "kind": "capture",
+        "seller_order_id": "95099725-9393-458e-b7de-f52d8d60db82",
+        "currency": "USD",
+        "posting_count": 4
+      },
+      {
+        "id": "98596741-712e-4f57-b48b-de184563a7cc",
+        "kind": "maker_cancel_reversal",
+        "seller_order_id": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+        "currency": "USD",
+        "posting_count": 4
+      },
+      {
+        "id": "bc3ffa54-2633-4b8d-9aea-e4f131eca897",
+        "kind": "maker_processor_cost",
+        "seller_order_id": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+        "currency": "USD",
+        "posting_count": 2
+      },
+      {
+        "id": "d8b78f67-388d-4e3f-a437-601d483f943e",
+        "kind": "processing_fee",
+        "seller_order_id": "95099725-9393-458e-b7de-f52d8d60db82",
+        "currency": "USD",
+        "posting_count": 2
+      },
+      {
+        "id": "f466e8dc-26b2-4c6e-adc1-0a62e784c7f5",
+        "kind": "refund_settled",
+        "seller_order_id": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+        "currency": "USD",
+        "posting_count": 2
+      }
+    ],
+    "postings": [
+      {
+        "id": "25194dfb-6e9e-4735-b75f-18e3a973eba6",
+        "journal_id": "98596741-712e-4f57-b48b-de184563a7cc",
+        "account": "liability:maker_payable",
+        "owner_id": "00000000-0000-4000-8000-000000000501",
+        "amount_minor": 1680,
+        "currency": "USD"
+      },
+      {
+        "id": "575825b8-9fda-465a-a1b4-64a4b6c623d5",
+        "journal_id": "041b6d38-98d6-4d61-be53-a7e0a370c6dc",
+        "account": "expense:processing",
+        "owner_id": null,
+        "amount_minor": 91,
+        "currency": "USD"
+      },
+      {
+        "id": "57dbdd7d-be9d-4505-bce2-f702810321dd",
+        "journal_id": "00e8f3d5-6ddb-46ec-9c9f-e5078cb5379c",
+        "account": "asset:processor_clearing",
+        "owner_id": null,
+        "amount_minor": 2120,
+        "currency": "USD"
+      },
+      {
+        "id": "61ab4470-a43f-4292-8905-b9b3fa1f5431",
+        "journal_id": "d8b78f67-388d-4e3f-a437-601d483f943e",
+        "account": "asset:processor_clearing",
+        "owner_id": null,
+        "amount_minor": -91,
+        "currency": "USD"
+      },
+      {
+        "id": "70cccfb2-7060-4137-b017-435dffe42d19",
+        "journal_id": "00e8f3d5-6ddb-46ec-9c9f-e5078cb5379c",
+        "account": "liability:maker_payable",
+        "owner_id": "00000000-0000-4000-8000-000000000501",
+        "amount_minor": -1680,
+        "currency": "USD"
+      },
+      {
+        "id": "788d4216-d70b-451d-afcf-1c754c120cc2",
+        "journal_id": "5dcad0ae-a7f2-498d-8be2-aae484c8c4ff",
+        "account": "asset:processor_clearing",
+        "owner_id": null,
+        "amount_minor": 2120,
+        "currency": "USD"
+      },
+      {
+        "id": "827c5985-2baf-479a-a8c5-b9023b692137",
+        "journal_id": "5dcad0ae-a7f2-498d-8be2-aae484c8c4ff",
+        "account": "revenue:commission",
+        "owner_id": null,
+        "amount_minor": -320,
+        "currency": "USD"
+      },
+      {
+        "id": "847bf107-5245-4d9c-a376-2a151d6bfea7",
+        "journal_id": "bc3ffa54-2633-4b8d-9aea-e4f131eca897",
+        "account": "liability:maker_payable",
+        "owner_id": "00000000-0000-4000-8000-000000000501",
+        "amount_minor": 91,
+        "currency": "USD"
+      },
+      {
+        "id": "9044c7af-28e7-4c18-9b7c-05b55d5b3d0b",
+        "journal_id": "00e8f3d5-6ddb-46ec-9c9f-e5078cb5379c",
+        "account": "revenue:commission",
+        "owner_id": null,
+        "amount_minor": -320,
+        "currency": "USD"
+      },
+      {
+        "id": "95b6979e-f3d5-411f-b397-c40b54cbd243",
+        "journal_id": "f466e8dc-26b2-4c6e-adc1-0a62e784c7f5",
+        "account": "asset:processor_clearing",
+        "owner_id": null,
+        "amount_minor": -2120,
+        "currency": "USD"
+      },
+      {
+        "id": "97380019-dd90-4bd5-bf6f-39a7836ac269",
+        "journal_id": "041b6d38-98d6-4d61-be53-a7e0a370c6dc",
+        "account": "asset:processor_clearing",
+        "owner_id": null,
+        "amount_minor": -91,
+        "currency": "USD"
+      },
+      {
+        "id": "9efc5ad2-41f4-4ff8-9bb3-f5f5c537ac84",
+        "journal_id": "bc3ffa54-2633-4b8d-9aea-e4f131eca897",
+        "account": "contra_expense:maker_processor_cost",
+        "owner_id": null,
+        "amount_minor": -91,
+        "currency": "USD"
+      },
+      {
+        "id": "ac9447ff-2191-424c-bf42-6f1b929a91a3",
+        "journal_id": "5dcad0ae-a7f2-498d-8be2-aae484c8c4ff",
+        "account": "liability:maker_payable",
+        "owner_id": "00000000-0000-4000-8000-000000000501",
+        "amount_minor": -1680,
+        "currency": "USD"
+      },
+      {
+        "id": "b5ae1282-2a0d-4b18-8682-ebd09333d24c",
+        "journal_id": "5dcad0ae-a7f2-498d-8be2-aae484c8c4ff",
+        "account": "revenue:service_fee",
+        "owner_id": null,
+        "amount_minor": -120,
+        "currency": "USD"
+      },
+      {
+        "id": "b88f8ebd-95a1-4e91-bb78-ac58aa984cb8",
+        "journal_id": "98596741-712e-4f57-b48b-de184563a7cc",
+        "account": "revenue:commission",
+        "owner_id": null,
+        "amount_minor": 320,
+        "currency": "USD"
+      },
+      {
+        "id": "c74a8f70-38e0-4bc9-968f-1fa434f64f63",
+        "journal_id": "00e8f3d5-6ddb-46ec-9c9f-e5078cb5379c",
+        "account": "revenue:service_fee",
+        "owner_id": null,
+        "amount_minor": -120,
+        "currency": "USD"
+      },
+      {
+        "id": "ddba648a-e5ca-4499-93c4-ecb9e23c5ebc",
+        "journal_id": "98596741-712e-4f57-b48b-de184563a7cc",
+        "account": "revenue:service_fee",
+        "owner_id": null,
+        "amount_minor": 120,
+        "currency": "USD"
+      },
+      {
+        "id": "e43d2a05-590c-40fd-a168-110eff7cce9e",
+        "journal_id": "d8b78f67-388d-4e3f-a437-601d483f943e",
+        "account": "expense:processing",
+        "owner_id": null,
+        "amount_minor": 91,
+        "currency": "USD"
+      },
+      {
+        "id": "f101e6eb-5cd5-43da-8ce9-bc7e861b9658",
+        "journal_id": "f466e8dc-26b2-4c6e-adc1-0a62e784c7f5",
+        "account": "liability:refund_obligation",
+        "owner_id": null,
+        "amount_minor": 2120,
+        "currency": "USD"
+      },
+      {
+        "id": "fc3cdce3-13b6-4b2b-93b4-cac859db89c1",
+        "journal_id": "98596741-712e-4f57-b48b-de184563a7cc",
+        "account": "liability:refund_obligation",
+        "owner_id": null,
+        "amount_minor": -2120,
+        "currency": "USD"
+      }
+    ]
+  }
+}

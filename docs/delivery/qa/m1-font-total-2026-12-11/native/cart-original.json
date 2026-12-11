@@ -1,0 +1,12 @@
+{
+  "observedAfterExactlyOneAdd": "candidate-basket-after-one-add-ar.json",
+  "observedQuantityAfterAdd": 2,
+  "derivedOriginalLines": [
+    {
+      "title": "Brownie tray",
+      "quantity": 1
+    }
+  ],
+  "restorationPlan": "decrease the one added Brownie unit; retain the original one and no other edits",
+  "noServerStockReservation": true
+}

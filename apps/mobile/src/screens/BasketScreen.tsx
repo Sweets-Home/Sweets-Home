@@ -152,7 +152,7 @@ function BasketView() {
           ))}
           {customerApp && <FulfillmentPicker listingIds={group.lines.map(line => line.listingId)} makerId={group.makerId} currency={group.lines[0].currency} selection={group.lines[0].fulfillment} disabled={busy}
             onEdit={(dirty) => { setStep(null); setFulfillmentDirty(current => ({ ...current, [group.makerId]: dirty })); }} />}
-          <View style={styles.line}>
+          <View style={styles.makerTotal}>
             <LocalizedText style={styles.total}>{t('basket.maker_total', { maker: group.makerName })}</LocalizedText>
             <Money minor={group.totalMinor} currency={group.lines[0].currency} style={styles.total} />
           </View>
@@ -198,6 +198,8 @@ const styles = StyleSheet.create({
   group: { padding: 14, borderRadius: 10, borderWidth: 1, borderColor: '#C9D3CC', backgroundColor: '#FFFFFF', gap: 8 },
   maker: { color: '#19352B', fontSize: 18, fontWeight: '700' },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  // Bound both lines to the card width so large RTL labels cannot push the amount off-screen.
+  makerTotal: { gap: 4 },
   total: { color: '#19352B', fontSize: 16, fontWeight: '700' },
   remove: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   title: { flexShrink: 1 },

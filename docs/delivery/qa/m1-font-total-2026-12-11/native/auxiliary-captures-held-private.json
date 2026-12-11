@@ -1,0 +1,15 @@
+{
+  "observedAt": "2026-12-11T11:53:06.651659+00:00",
+  "captures": [
+    {
+      "capture": "native/unobscured-font2-recreated.png",
+      "sha256": "305ea6f275fe97225e2805383b10029d0015d05039151ce29f15c19ac7e1df2c",
+      "reason": "Auxiliary setup image omitted from published monetary cases; retained privately"
+    },
+    {
+      "capture": "native/unobscured-start.png",
+      "sha256": "06b79905a38a36929ef99980414bb6138c1e69def5372630364914773f770388",
+      "reason": "Auxiliary setup image omitted from published monetary cases; retained privately"
+    }
+  ]
+}

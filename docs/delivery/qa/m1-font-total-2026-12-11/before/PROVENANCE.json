@@ -1,0 +1,38 @@
+{
+  "evidenceCommit": "e2ae47cf5b0f7ce304c4751a7605a97a9f40eeab",
+  "testedProduct": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "independentReview": "https://github.com/Sweets-Home/Sweets-Home/pull/154#pullrequestreview-6297437855",
+  "copiedOriginalNotNewExecution": true,
+  "files": [
+    {
+      "source": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/verify-native-money-bounds.py",
+      "copiedTo": "verify-native-money-bounds.py",
+      "sha256": "f400d90ca97c9f86737cfbeb0bb97c01c144fbd865e2d41625eb50e1d2a97def"
+    },
+    {
+      "source": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/phone.py",
+      "copiedTo": "native/phone.py",
+      "sha256": "cb684e204754cb87807c8858e1210224cd5dac23fe95f529fcd5c09a07b531fe"
+    },
+    {
+      "source": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/font-scale.py",
+      "copiedTo": "native/font-scale.py",
+      "sha256": "443bc1d9271c6225e3259230556541854328a00cf10a321c469ef752da4b7d56"
+    },
+    {
+      "source": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/font2-basket-ar-top.json",
+      "copiedTo": "before/font2-basket-ar-top.json",
+      "sha256": "55b75f5a732ae7ad64499ca8e781ee892a7ca1aa44b56310c10f3f9413af927c"
+    },
+    {
+      "source": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/font2-basket-ar-top.png",
+      "copiedTo": "before/font2-basket-ar-top.png",
+      "sha256": "356bbfdd79f155c44ab4f18bfcfae6852fa1b20817454e0967911966cad722a7"
+    },
+    {
+      "source": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/exact-two-basket-en.json",
+      "copiedTo": "before/font1-basket-en.json",
+      "sha256": "9381aeb5d934bb10161292ff1443c2db0b1ffe8cb1bf0215b5af236e78ca7f2e"
+    }
+  ]
+}

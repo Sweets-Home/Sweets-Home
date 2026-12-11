@@ -1,0 +1,244 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build android-web-7ff4c9bb · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Choose a sandbox persona",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Buyer One (sandbox)",
+    "bounds": [
+      75,
+      761,
+      1365,
+      971
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Buyer One (sandbox)",
+    "bounds": [
+      138,
+      823,
+      1302,
+      909
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Buyer Two (sandbox)",
+    "bounds": [
+      75,
+      1023,
+      1365,
+      1233
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Buyer Two (sandbox)",
+    "bounds": [
+      138,
+      1085,
+      1302,
+      1171
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Founder A (sandbox)",
+    "bounds": [
+      75,
+      1286,
+      1365,
+      1496
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Founder A (sandbox)",
+    "bounds": [
+      138,
+      1348,
+      1302,
+      1434
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Founder B (sandbox)",
+    "bounds": [
+      75,
+      1548,
+      1365,
+      1758
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Founder B (sandbox)",
+    "bounds": [
+      138,
+      1610,
+      1302,
+      1696
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A (sandbox)",
+    "bounds": [
+      75,
+      1811,
+      1365,
+      2021
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Maker A (sandbox)",
+    "bounds": [
+      138,
+      1873,
+      1302,
+      1959
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B (sandbox)",
+    "bounds": [
+      75,
+      2073,
+      1365,
+      2283
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Maker B (sandbox)",
+    "bounds": [
+      138,
+      2135,
+      1302,
+      2221
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Support Agent (sandbox)",
+    "bounds": [
+      75,
+      2336,
+      1365,
+      2546
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Support Agent (sandbox)",
+    "bounds": [
+      138,
+      2398,
+      1302,
+      2484
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "العربية",
+    "bounds": [
+      75,
+      2598,
+      315,
+      2778
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "العربية",
+    "bounds": [
+      120,
+      2637,
+      270,
+      2739
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2791,
+      1403,
+      2970
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2848,
+      144,
+      2916
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2840,
+      1264,
+      2923
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

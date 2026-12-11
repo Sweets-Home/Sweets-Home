@@ -1,0 +1,10 @@
+{
+  "deviceAlias": "qa-samsung",
+  "samePhysicalDevicePrivatelyVerified": true,
+  "fontScale": "1.0",
+  "stayAwake": "0",
+  "talkBackEnabled": false,
+  "appLocaleAfterBuyerTwoSignin": "ar",
+  "initialScreen": "persona chooser; Basket recovered prior canceled receipt",
+  "noNewOrderPlaced": true
+}

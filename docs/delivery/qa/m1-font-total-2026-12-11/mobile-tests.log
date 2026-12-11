@@ -1,0 +1,10 @@
+
+> @sah/mobile@0.0.0 test
+> jest --runInBand --watch=false
+
+
+Test Suites: 21 passed, 21 total
+Tests:       214 passed, 214 total
+Snapshots:   0 total
+Time:        83.95 s
+Ran all test suites.
