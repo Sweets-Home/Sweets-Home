@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T10:33:59.741Z",
+  "updatedAt": "2026-12-11T10:40:20.372Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,29 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "qa-m1-aw-review-01a25dc5-20261211",
-      "ownerToken": "qa-m1-aw-review-01a25dc5-20261211-owner",
-      "ticketId": "QA-M1-ANDROID-WEB-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-ANDROID-WEB-REVIEW-20261211",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa_m1_aw_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-android-web-closeout-2026-12-11/review/"
-      ],
-      "requestedModel": "gpt-6.2-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-11T10:33:59.741Z",
-      "task": "Independent final source/evidence review of PR154 current head/base, truth of bounded results, newP1 triage, scope deferral and all remaining acceptance requirements",
-      "reason": "P1 financial/concurrency/recovery/permission evidence needs a qualified separate xhigh reviewer who authored neither fixes nor accepted raw evidence. Fresh isolated executor; included allowance only.",
-      "evidence": "Trusted founder explicitly authorized the scoped serial eighth slot for this milestone audit and a new independent reviewer, preserving all seven older reservations/uncertain holds. Atomic handoff submits the author and reserves only this reviewer; no concurrent engineering or new coordinator. PR154 c8a2fbc/base7ff4c9bb stays draft, milestone BLOCKED; reviewer must not author product fixes or accepted test evidence, rerun completed tests without a reason, handle private keys or spawn agents. Actual tool launch must apply requested gpt-6.2-astra/xhigh; runtime confirmation remains unavailable until observed. Actual independent review session /root/qa_m1_aw_review positively observed; specific runtime-confirmed model and reasoning unavailable."
     }
   ],
   "releases": [
@@ -11268,6 +11245,33 @@
         "observedAt": "2026-12-11T10:31:01.877Z",
         "branch": "codex/QA-M1-ANDROID-WEB-20261211"
       }
+    },
+    {
+      "id": "qa-m1-aw-review-01a25dc5-20261211",
+      "ownerToken": "qa-m1-aw-review-01a25dc5-20261211-owner",
+      "ticketId": "QA-M1-ANDROID-WEB-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-ANDROID-WEB-REVIEW-20261211",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa_m1_aw_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-android-web-closeout-2026-12-11/review/"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T10:33:59.741Z",
+      "task": "Independent final source/evidence review of PR154 current head/base, truth of bounded results, newP1 triage, scope deferral and all remaining acceptance requirements",
+      "reason": "P1 financial/concurrency/recovery/permission evidence needs a qualified separate xhigh reviewer who authored neither fixes nor accepted raw evidence. Fresh isolated executor; included allowance only.",
+      "evidence": "Trusted founder explicitly authorized the scoped serial eighth slot for this milestone audit and a new independent reviewer, preserving all seven older reservations/uncertain holds. Atomic handoff submits the author and reserves only this reviewer; no concurrent engineering or new coordinator. PR154 c8a2fbc/base7ff4c9bb stays draft, milestone BLOCKED; reviewer must not author product fixes or accepted test evidence, rerun completed tests without a reason, handle private keys or spawn agents. Actual tool launch must apply requested gpt-6.2-astra/xhigh; runtime confirmation remains unavailable until observed. Actual independent review session /root/qa_m1_aw_review positively observed; specific runtime-confirmed model and reasoning unavailable.",
+      "releasedAt": "2026-12-11T10:40:20.372Z",
+      "releaseReason": "Independent exact-revision review completed; reviewer explicitly surrenders all engineering work.",
+      "releaseEvidence": "Independent reviewer /root/qa_m1_aw_review posted and verified COMMENT review 6297186232 at https://github.com/Sweets-Home/Sweets-Home/pull/154#pullrequestreview-6297186232 on c8a2fbc7df5b765d9e09c12bc2c2e7a190294bca against current main 7ff4c9bb187c514ef131e6b14253b9234816982e. Verdict CHANGES REQUESTED; Phase 1 BLOCKED. Both required CI runs succeeded. I explicitly end my engineering, QA, write, dispatch and integration actions under this reservation. Seven earlier reservations and all their holds remain preserved.",
+      "releaseKind": "surrendered"
     }
   ],
   "ticketOwners": {
