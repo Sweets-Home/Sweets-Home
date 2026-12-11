@@ -1,5 +1,7 @@
 # Executed case results · 10 December 2026
 
+**Independent-review qualification:** D05 and P01.07 have bounded acceptance in [review6277926667](https://github.com/Sweets-Home/Sweets-Home/pull/140#pullrequestreview-6277926667). That review followed an external merge and is not premerge acceptance. D22 remains PARTIAL: the09:51 stale-tab warning below follows a rebuilt basket. The exact original-reviewed-draft follow-up is recorded separately in [FOLLOWUP.md](FOLLOWUP.md) and its timestamped `browser-stale-original` reports. The original passing race/rebuilt-warning/explicit-repeat observations are preserved with their bounded scope; they do not by themselves pass the whole D22 requirement.
+
 Application source: integrated main `55082e7d821b072f5c73968198b3149f006b19a8`. Tester: admitted root QA agent, except the real Stripe contract privately executed by founder Abdul-Rahman Ibrahim and supplied in this chat. Separate qualified final acceptance pending. [Provenance](PROVENANCE.json), [matrix](ACCEPTANCE-MATRIX.md).
 
 Native surface: physical Samsung SM-S928U1, serialR5CX81QDEXJ, Android17/API37, 1440×3120/density600; installed package `com.anonymous.onlinecookportal`0.0.0/code1. Exact-main bundle through Metro8083, fake API3301 banner `completion-55082e7d`, marker-owned DB `sah_test_baeafd14e514`. Native ADB UI actions and screenshots are distinct from Windows browser tests. Windows Node24.21/PostgreSQL16/PostGIS; no private .env loading by the agent.

@@ -1,14 +1,14 @@
 # FINAL VERDICT: BLOCKED
 
-The first engineering milestone for Plans01/02 is **not complete**. Source `55082e7d821b072f5c73968198b3149f006b19a8`. 12 bounded PASS, 50 PARTIAL, 9 BLOCKED; **58 mandatory requirements remain unaccepted**. All A01–A12 remain PARTIAL. This is the evidence author's proposed disposition; separate qualified exact-head/current-base review is required.
+The first engineering milestone for Plans01/02 is **not complete**. Source `11f46be570f2fcf77d5401664f914b9b05f71faa`. 11 bounded PASS, 51 PARTIAL, 9 BLOCKED; **59 mandatory requirements remain unaccepted**. All A01–A12 remain PARTIAL. This is the evidence author's proposed disposition; separate qualified exact-head/current-base review is required.
 
-New executed evidence closes the Samsung two-maker row, real no-Web-Locks/exact-two-unit browser duplicate/stale/repeat row, and supplies the founder-account integrated TEST adapter contract. Controlled native in-flight recovery, free cancel, maker decline, refund economics, account isolation and EN/AR receipts have bounded results. A native pickup refund screen convergence defect remains FAIL. No iPhone, VoiceOver, new TalkBack or second-machine attestation is invented.
+The Samsung two-maker row and founder-account integrated TEST adapter contract have independent bounded acceptance. Genuine no-Web-Locks/exact-two-unit races and explicit repeats pass, while D22 retains the exact original-stale-draft coverage/notice limit documented in FOLLOWUP.md. Controlled native in-flight recovery, free cancel, maker decline, refund economics, account isolation and EN/AR receipts have bounded results. A native pickup refund screen convergence defect remains FAIL. No iPhone, VoiceOver, new TalkBack or second-machine attestation is invented.
 
 Details: [matrix](ACCEPTANCE-MATRIX.md), [results](RESULTS.md), [defect](DEFECTS.md), [precise human steps](HUMAN-STEPS.md). Existing orders/stock/private configuration and all seven prior holds are preserved; destructive fixtures use marker-owned fake databases. The real Stripe run was performed privately by the founder using the approved harness.
 
 ## Every remaining mandatory requirement
 
-- **M00 — PARTIAL**: Mobile-initiated sandbox purchase visible on web, one inventory movement and one balanced maker payable after provider replay. **Remaining:** H01/H03/H04/H09; mandatory definition remains open.
+- **M00 — PARTIAL**: Mobile-initiated sandbox purchase visible on web, one inventory movement and one balanced maker payable after provider replay. **Remaining:** H01/H04 same-order native/web comparison and verified-handoff earned payable/provider replay remain; pending1680 then reversed payable is not an earned/replayed acceptance.
 
 - **A01 — PARTIAL**: A lost reply, a restart, an expired sign-in, two tabs with their own previews or a second device never make a second order; the buyer can always find the original checkout, also while it is still `processing`, and sees each maker's outcome on mobile and web **Remaining:** H01 remaining auth-expiry pre/postcommit, API restart before child admission, phone/web simultaneous claims, pending-maker OPS/locks, 30-minute boundaries, delayed acknowledgement/new cart edits, lookup outage and installed no-randomUUID image. Crash fixture Date stock5 does not close exact-two-unit D12.
 
@@ -42,7 +42,7 @@ Details: [matrix](ACCEPTANCE-MATRIX.md), [results](RESULTS.md), [defect](DEFECTS
 
 - **E07 — PARTIAL**: A restored backup reproduces the same control totals, and a fenced worker sends nothing. **Remaining:** G02/H06; full control-total/outbound/founder proof still pending.
 
-- **E08 — PARTIAL**: The same order opened on mobile and on web shows the same server state in English and Arabic. **Remaining:** H03/H09: same current-main order in native and web both locales.
+- **E08 — PARTIAL**: The same order opened on mobile and on web shows the same server state in English and Arabic. **Remaining:** H03/H04 same actual current order on native and web in both locales remains.
 
 - **E09 — PARTIAL**: A purchase whose reply was lost, resent with a listing that has 2 in stock, creates exactly one order. **Remaining:** H01 native lost-reply/airplane fork must use exact stock2; current Date crash fixture had stock5.
 
@@ -115,6 +115,8 @@ Details: [matrix](ACCEPTANCE-MATRIX.md), [results](RESULTS.md), [defect](DEFECTS
 - **D20 — PARTIAL**: Open the basket in two browser tabs and tap Submit in both at once: one checkout and one order per maker appear. Turn off the network right after Submit, clear the browser's data, sign in on the phone and find the checkout under My orders, even while it says "Still being placed" **Remaining:** H01 separate test profile only; do not clear existing user app data.
 
 - **D21 — PARTIAL**: A maker adds peanut (same price) after the buyer opened the basket: both apps show "Brownie tray now lists: peanut." and nothing is sent until the buyer accepts **Remaining:** H02/H09 current both real screens with explicit fresh allergen assent, no stale send.
+
+- **D22 — PARTIAL**: Two web tabs, each with its own preview, stock for two: press Submit in both, once with Web Locks and once in a browser without them. One seller order per maker. Tab B, opened earlier, shows "already sent" when used again. Only "Send a new request" makes a second order **Remaining:** Independent finding6277926667: retain PARTIAL pending exact original-draft result/zero-POST evidence and disposition of the unobserved already-sent notice. Failed check remains visible; no oversell failure inferred.
 
 - **D23 — BLOCKED**: The installed mobile build (not Expo Go) on a device or emulator image where `crypto.randomUUID` is missing: a checkout completes and the purchase ID in the request is a valid UUID **Remaining:** H09 use a separate supported test image/build, record missing feature and valid submitted UUID; not a browser test.
 
