@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-10T22:02:17.097Z",
+  "updatedAt": "2026-12-11T07:26:42.036Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,27 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-status-01a25dc5-20261211",
+      "ownerToken": "m1-status-01a25dc5-20261211-owner",
+      "ticketId": "M1-STATUS-20261211",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-STATUS-20261211",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [],
+      "requestedModel": null,
+      "requestedReasoning": "medium",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T07:26:42.036Z",
+      "task": "Read-only Phase1 status lookup and concrete remaining acceptance requirements for founder; no QA acceptance or source work",
+      "evidence": "Founder askswhatremainsto finishPhase1. Existingmilestoneauditscopeds erialeighthslot authorizationpersists; originalsevenreservationsanduncertainholds unchanged. Priorreviewpositiveclose22aac2fe. PR141and142nowmerged; PR152open/draft. Readexactcurrentmain5b7ae492 evidence/exitcriteria andlivePR/CIstatusonly; no source/testexecution/device/provider/config/orders/stock/acceptancewrites oragents. Thisisstatusreportnotselfacceptance.",
+      "reason": "Bounded evidence/status synthesis; requestedmediumwithactualinheritedmodel/effortconfirmationunavailable. Positivelysurrenderownslotbeforefinalanswer."
     }
   ],
   "releases": [
