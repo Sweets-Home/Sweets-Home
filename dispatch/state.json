@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T12:39:09.433Z",
+  "updatedAt": "2026-12-11T12:43:46.970Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,29 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-font-cleanup-review-01a25dc5-20261211",
-      "ownerToken": "m1-font-cleanup-review-01a25dc5-20261211-owner",
-      "ticketId": "M1-FONT2-TOTAL-CLEANUP-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-FONT2-TOTAL-cleanup-review-20261211",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa_m1_aw_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-font-total-2026-12-11/review/"
-      ],
-      "requestedModel": "gpt-6.2-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-11T12:39:09.433Z",
-      "task": "Independent final exact-head/current-base review of PR155 correction4d5c3a2a/base14cb88df. Confirm checkpoint-based failure cleanup and honest incomplete-restoration reporting via offline fault tests; validate immutable accepted product/native/images/preservation, canonical manifest and both current CI; publish review then cleanly surrender.",
-      "reason": "Qualified separate review for device-setting failure recovery and P1 closure. Reuse positively completed /root/qa_m1_aw_review whose original actual Astra/xhigh launch settings are inherited on followup; no new override or runtime confirmation claimed. No new agent, parallel engineering or coordinator.",
-      "evidence": "Founder scoped serial eighth-slot exception and independent-review authorization persist. Author positively submits and surrenders in this transition. Previous reviewer cleanly surrendered a990b7a after6298580381 accepted product/four native cases/5images/preservation and identified only helper P2. Fresh token and branch;7olderholds untouched. Reviewer authored neither fix nor accepted raw evidence. Own review directory only; no app/source/evidence edits or ADB/phone/service/data/provider/private configuration/credentials. Offline mocked regression execution justified by actual cleanup change; do not rerun accepted phone214tests. Reviewer must verify current PR head/base, source-applicability and all5image hashes unchanged; inspect original physical evidence via earlier review where still exact. Phase1/D08 remain incomplete, iPhone/VoiceOver deferredPhase2 and stopped TalkBack followup closed. Actual independent review session /root/qa_m1_aw_review positively observed; specific runtime-confirmed model and reasoning unavailable."
     }
   ],
   "releases": [
@@ -11486,6 +11463,33 @@
         "observedAt": "2026-12-11T12:37:51.889Z",
         "branch": "cl1/M1-FONT2-TOTAL-visible-money"
       }
+    },
+    {
+      "id": "m1-font-cleanup-review-01a25dc5-20261211",
+      "ownerToken": "m1-font-cleanup-review-01a25dc5-20261211-owner",
+      "ticketId": "M1-FONT2-TOTAL-CLEANUP-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-FONT2-TOTAL-cleanup-review-20261211",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa_m1_aw_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-font-total-2026-12-11/review/"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T12:39:09.433Z",
+      "task": "Independent final exact-head/current-base review of PR155 correction4d5c3a2a/base14cb88df. Confirm checkpoint-based failure cleanup and honest incomplete-restoration reporting via offline fault tests; validate immutable accepted product/native/images/preservation, canonical manifest and both current CI; publish review then cleanly surrender.",
+      "reason": "Qualified separate review for device-setting failure recovery and P1 closure. Reuse positively completed /root/qa_m1_aw_review whose original actual Astra/xhigh launch settings are inherited on followup; no new override or runtime confirmation claimed. No new agent, parallel engineering or coordinator.",
+      "evidence": "Founder scoped serial eighth-slot exception and independent-review authorization persist. Author positively submits and surrenders in this transition. Previous reviewer cleanly surrendered a990b7a after6298580381 accepted product/four native cases/5images/preservation and identified only helper P2. Fresh token and branch;7olderholds untouched. Reviewer authored neither fix nor accepted raw evidence. Own review directory only; no app/source/evidence edits or ADB/phone/service/data/provider/private configuration/credentials. Offline mocked regression execution justified by actual cleanup change; do not rerun accepted phone214tests. Reviewer must verify current PR head/base, source-applicability and all5image hashes unchanged; inspect original physical evidence via earlier review where still exact. Phase1/D08 remain incomplete, iPhone/VoiceOver deferredPhase2 and stopped TalkBack followup closed. Actual independent review session /root/qa_m1_aw_review positively observed; specific runtime-confirmed model and reasoning unavailable.",
+      "releasedAt": "2026-12-11T12:43:46.970Z",
+      "releaseReason": "Independent exact-revision review completed; reviewer explicitly surrenders all engineering work.",
+      "releaseEvidence": "Independent reviewer /root/qa_m1_aw_review verified COMMENT review 6298849480 on PR155 exact head 4d5c3a2a8977c5adc160c3fc832f160f9088e5ff against main 14cb88dfd67e31754668e2afa6e525800203d257. Verdict ACCEPT bounded P1 basket source, physical evidence and corrected test helper. New pull request CI48784396090 and push CI48784387907 passed 21 steps each. Five offline regressions and independent restoration-failure branch passed. I explicitly surrender all engineering, QA, dispatch and integration actions under this reservation; seven prior counted holds remain intact.",
+      "releaseKind": "surrendered"
     }
   ],
   "ticketOwners": {
