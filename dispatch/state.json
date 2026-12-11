@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T10:31:01.877Z",
+  "updatedAt": "2026-12-11T10:31:53.041Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,7 +273,7 @@
       "branch": "codex/QA-M1-ANDROID-WEB-REVIEW-20261211",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -283,7 +283,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-11T10:31:01.877Z",
+      "observedAt": "2026-12-11T10:31:53.041Z",
       "task": "Independent final source/evidence review of PR154 current head/base, truth of bounded results, newP1 triage, scope deferral and all remaining acceptance requirements",
       "reason": "P1 financial/concurrency/recovery/permission evidence needs a qualified separate xhigh reviewer who authored neither fixes nor accepted raw evidence. Fresh isolated executor; included allowance only.",
       "evidence": "Trusted founder explicitly authorized the scoped serial eighth slot for this milestone audit and a new independent reviewer, preserving all seven older reservations/uncertain holds. Atomic handoff submits the author and reserves only this reviewer; no concurrent engineering or new coordinator. PR154 c8a2fbc/base7ff4c9bb stays draft, milestone BLOCKED; reviewer must not author product fixes or accepted test evidence, rerun completed tests without a reason, handle private keys or spawn agents. Actual tool launch must apply requested gpt-6.2-astra/xhigh; runtime confirmation remains unavailable until observed."
