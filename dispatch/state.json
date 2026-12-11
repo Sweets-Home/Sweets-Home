@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T10:56:27.415Z",
+  "updatedAt": "2026-12-11T10:58:17.653Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,8 +273,8 @@
       "branch": "codex/QA-M1-ANDROID-WEB-REVIEW-R2-20261211",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/qa_m1_aw_review",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/m1-android-web-closeout-2026-12-11/review/"
@@ -283,10 +283,10 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-11T10:56:27.415Z",
+      "observedAt": "2026-12-11T10:58:17.653Z",
       "task": "Independent re-review of corrected PR154 head e2ae47c/current main; confirm four findings corrected, retain valid earlier raw evidence/source applicability, verify required new CI, post qualified exact-pair verdict and surrender.",
       "reason": "Same qualified /root/qa_m1_aw_review authored neither fixes nor accepted raw evidence and positively surrendered previous run. Reuse its available executor with a fresh reserved token/run. Requested original actual spawn gpt-6.2-astra/xhigh is inherited on followup; no new override or separate runtime confirmation claimed. P1 financial/recovery acceptance requires xhigh.",
-      "evidence": "Founder explicitly authorized this scoped serial eighth-slot milestone audit and independent review. Root correction author positively submits in the same atomic handoff; all seven original reservations/uncertain holds preserved. Existing reviewer is completed and positively inspectable via collaboration.list_agents; only one followup launch allowed after winning launching state. No other agents, coordinator takeover, private keys/config, device/data/provider actions, unnecessary completed test reruns or product fixes. Review branch is fresh from latest main; old reviewer token remains closed."
+      "evidence": "Founder explicitly authorized this scoped serial eighth-slot milestone audit and independent review. Root correction author positively submits in the same atomic handoff; all seven original reservations/uncertain holds preserved. Existing reviewer is completed and positively inspectable via collaboration.list_agents; only one followup launch allowed after winning launching state. No other agents, coordinator takeover, private keys/config, device/data/provider actions, unnecessary completed test reruns or product fixes. Review branch is fresh from latest main; old reviewer token remains closed. Actual independent review session /root/qa_m1_aw_review positively observed; specific runtime-confirmed model and reasoning unavailable."
     }
   ],
   "releases": [
