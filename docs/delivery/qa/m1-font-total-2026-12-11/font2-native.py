@@ -1,7 +1,8 @@
 """Physical Samsung font2 monetary regression; no checkout, card registration or order action.
 Preconditions: inspected unobscured portal on Metro8083/API33741, owned BuyerTwo basket with
 one Brownie, OCP_QA_DEVICE selected locally, and matching single-file candidate overlay.
-Every run label creates fresh captures/checkpoints and always restores the original font.
+Every run label creates fresh captures/checkpoints. Cleanup attempts the saved original
+even after partial setup failure; unavailable-device restoration stays explicitly pending.
 """
 import argparse,datetime,json,os,pathlib,re,shutil,subprocess,sys
 HERE=pathlib.Path(__file__).resolve().parent
@@ -55,10 +56,9 @@ def check(locale):
     result.update(locale=locale,fontScale='2.0',enlargedPriceHeight=price[0]['bounds'][3]-price[0]['bounds'][1])
     results.append(result)
     print(json.dumps(result),flush=True)
-started=False
 status='FAIL'
 try:
-    command(font,'set2',timeout=30);started=True
+    command(font,'set2',timeout=30)
     nodes=snap(a.run_label+'-font2-recreated')
     dismiss_toast(nodes)
     ui('tap','Buyer Two (sandbox)')
@@ -68,13 +68,34 @@ try:
     check('en')
     status='PASS'
 finally:
+    primary_failure=sys.exc_info()[0] is not None
     restored=None
-    if started:restored=json.loads(command(font,'restore',timeout=30))
+    cleanup={'required':False,'attempted':False,'complete':None,'manualRestorationRequired':False}
+    checkpoint=cycle/'font-test-original.json'
+    # The child checkpoints before writing the setting. Its return code cannot tell
+    # us whether the write happened before a failed readback or timeout.
+    if checkpoint.exists():
+        cleanup['required']=True
+        try:
+            saved=json.loads(checkpoint.read_text(encoding='utf-8'))
+            assert saved.get('original')=='1.0' and saved.get('temporary')=='2.0' and saved.get('restorationRequired') is True,'Unusable owned checkpoint'
+            cleanup['attempted']=True
+            restored=json.loads(command(font,'restore',timeout=30))
+            assert restored.get('restored') is True and restored.get('fontScale')==saved['original'],'Original font restoration was not verified'
+            cleanup['complete']=True
+        except Exception:
+            status='FAIL'
+            restored=None
+            cleanup.update(complete=False,manualRestorationRequired=True,
+              checkpoint='font-test-original.json',
+              error='Original font restoration is unverified; retain the checkpoint and inspect the device locally')
     report={'status':status,'candidateBlob':overlay['candidateBlob'],'base':overlay['base'],
       'surface':'installed native Android, not browser','deviceAlias':'qa-samsung',
       'observedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),
-      'results':results,'fontRestoration':restored,'purchaseActions':0,
+      'results':results,'fontRestoration':restored,'fontCleanup':cleanup,'purchaseActions':0,
       'visualReviewRequired':True,'finalIndependentAcceptancePending':True,
       'limits':'Monetary basket layout only; not full checklistD08, TalkBack, iOS, payment-sheet or order-journey acceptance'}
     with (cycle/'RESULT.json').open('x',encoding='utf-8') as f:json.dump(report,f,indent=2)
-    print(json.dumps({'status':status,'fontRestored':restored,'nativeMoneyCases':len(results)}),flush=True)
+    print(json.dumps({'status':status,'fontRestored':restored,'fontCleanup':cleanup,'nativeMoneyCases':len(results)}),flush=True)
+    if cleanup['manualRestorationRequired'] and not primary_failure:
+        raise SystemExit('Font restoration remains unverified; retain the checkpoint for local recovery')

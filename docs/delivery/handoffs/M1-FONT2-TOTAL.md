@@ -6,12 +6,15 @@ Fixed P1 F-M1-FONT2-TOTAL-01 by stacking the maker-total label and unchanged Mon
 
 The founder's serial eighth-slot exception was followed and all seven earlier reservations/uncertain holds preserved. Initial setup named non-existent Basket.tsx; that run positively surrendered without product edits. A fresh scope2 owner/epoch2 owns actual BasketScreen.tsx on the reconciled unchanged branch. No old token was adopted. Requested Sol/high; this foreground executor inherited its settings, with runtime model/effort confirmation unavailable.
 
+The scope2 author submitted47145ee and surrendered before independent review6298580381. That reviewer accepted product/native/preservation evidence and requested a P2 font-helper cleanup correction, then positively surrendered. A fresh scoped epoch3 author owns only this QA directory and handoff for that correction, on the reconciled same branch. Seven prior holds remain unchanged. Cleanup now attempts the validated saved original after a partial setup failure; unreachable-device cleanup is reported as unverified and retains its checkpoint. No app source or accepted image changed in this repair.
+
 ## Tests run (commands and results)
 
 - Native geometry from the accepted original7ff hierarchy: exit1, x0..101 clipped to20. Current four unobscured native hierarchies: exit0, x131..1309. Actual enlarged font2 text height140px. Four PNGs visually inspected and free of personal overlays.
 - npm run typecheck -w @sah/mobile: exit0. npm test -w @sah/mobile -- --watch=false:21 suites/214 tests passed,83.95s, exit0.
 - font2-native.py --run-label unobscured: both locales PASS and font1.0 restored in finally. The prior obstructed attempt/failure remains excluded from accepted visual evidence.
 - preservation.mts before/after: read-only exact identity guard, identical data SHA25697be5d56349eae1d27abf32b88bee3eb240cb2c9afd7aea1c7c2a53d578f690d; all three existing orders, checkout identities, stock, payment/refund and journal/posting records preserved.
+- python docs/delivery/qa/m1-font-total-2026-12-11/test_font2_cleanup.py: actual old wrapper red exit1 (two failures and one missing-report-field error); corrected wrapper five offline failure-path tests PASS/exit0. [Red](../qa/m1-font-total-2026-12-11/offline-cleanup-red.log), [green](../qa/m1-font-total-2026-12-11/offline-cleanup-green.log). No phone, ADB, API, provider or existing fixture operation. The four accepted native cases and214 mobile tests were not repeated for this helper-only repair.
 - See [actual cases, commands and limitations](../qa/m1-font-total-2026-12-11/RESULTS.md). No completed unrelated journey or provider test was repeated.
 
 ## Contract

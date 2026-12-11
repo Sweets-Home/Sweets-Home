@@ -1,0 +1,49 @@
+Command: python docs/delivery/qa/m1-font-total-2026-12-11/test_font2_cleanup.py
+Wrapper under test: published 47145ee0a2f18c72dbaecfdd387fb29b699c6561
+Exit: 1 (expected red; copied command output follows)
+test_failed_restore_keeps_checkpoint_and_records_uncertainty (__main__.FontCleanupTest.test_failed_restore_keeps_checkpoint_and_records_uncertainty) ... FAIL
+test_failure_after_write_restores_original (__main__.FontCleanupTest.test_failure_after_write_restores_original) ... FAIL
+test_failure_before_checkpoint_does_not_write_or_restore (__main__.FontCleanupTest.test_failure_before_checkpoint_does_not_write_or_restore) ... ok
+test_ui_failure_after_successful_setup_still_restores (__main__.FontCleanupTest.test_ui_failure_after_successful_setup_still_restores) ... ok
+test_unusable_checkpoint_is_preserved_without_guessing_a_setting (__main__.FontCleanupTest.test_unusable_checkpoint_is_preserved_without_guessing_a_setting) ... ERROR
+
+======================================================================
+ERROR: test_unusable_checkpoint_is_preserved_without_guessing_a_setting (__main__.FontCleanupTest.test_unusable_checkpoint_is_preserved_without_guessing_a_setting)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\abdul\.codex\worktrees\m1-font-total\Sweets-Home\docs\delivery\qa\m1-font-total-2026-12-11\test_font2_cleanup.py", line 115, in test_unusable_checkpoint_is_preserved_without_guessing_a_setting
+    self.assertFalse(report['fontCleanup']['attempted'])
+                     ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'fontCleanup'
+
+======================================================================
+FAIL: test_failed_restore_keeps_checkpoint_and_records_uncertainty (__main__.FontCleanupTest.test_failed_restore_keeps_checkpoint_and_records_uncertainty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\abdul\.codex\worktrees\m1-font-total\Sweets-Home\docs\delivery\qa\m1-font-total-2026-12-11\test_font2_cleanup.py", line 100, in test_failed_restore_keeps_checkpoint_and_records_uncertainty
+    self.assertEqual(state, {'fontScale': '2.0', 'commands': ['set2', 'restore']})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'fontScale': '2.0', 'commands': ['set2']} != {'fontScale': '2.0', 'commands': ['set2', 'restore']}
+- {'commands': ['set2'], 'fontScale': '2.0'}
++ {'commands': ['set2', 'restore'], 'fontScale': '2.0'}
+?                     +++++++++++
+
+
+======================================================================
+FAIL: test_failure_after_write_restores_original (__main__.FontCleanupTest.test_failure_after_write_restores_original)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\abdul\.codex\worktrees\m1-font-total\Sweets-Home\docs\delivery\qa\m1-font-total-2026-12-11\test_font2_cleanup.py", line 83, in test_failure_after_write_restores_original
+    self.assertEqual(state['fontScale'], '1.0', 'A failed setup must still restore its saved original')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '2.0' != '1.0'
+- 2.0
+? ^
++ 1.0
+? ^
+ : A failed setup must still restore its saved original
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.414s
+
+FAILED (failures=2, errors=1)

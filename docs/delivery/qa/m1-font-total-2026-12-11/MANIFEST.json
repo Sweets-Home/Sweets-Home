@@ -2,7 +2,7 @@
   "base": "7ff4c9bb187c514ef131e6b14253b9234816982e",
   "testedFrontendBlob": "94148e7392b34607287a80b6a3944606674746de",
   "hashBasis": "Canonical staged Git blobs; manifest excludes itself; image inspection hashes enforced",
-  "generatedAt": "2026-12-11T12:02:33.949137+00:00",
+  "generatedAt": "2026-12-11T12:35:53.742812+00:00",
   "files": [
     {
       "path": "apps/mobile/src/screens/BasketScreen.tsx",
@@ -12,9 +12,9 @@
     },
     {
       "path": "docs/delivery/handoffs/M1-FONT2-TOTAL.md",
-      "gitBlob": "2952379f0dacd53990720791920f329f7b777835",
-      "sha256": "0080861ab792cc6d7c130905357153505d5f3ab390c6314cceb4431aae694f12",
-      "bytes": 3887
+      "gitBlob": "776c41c1aa41ccadb53f4e2d97bc7ae4ddf56ffa",
+      "sha256": "662b2ed0f53af650fb41149c914fec9b6a8d47407b58a1d3ed95268e1f1c99ec",
+      "bytes": 4995
     },
     {
       "path": "docs/delivery/qa/m1-font-total-2026-12-11/.gitignore",
@@ -36,9 +36,9 @@
     },
     {
       "path": "docs/delivery/qa/m1-font-total-2026-12-11/RESULTS.md",
-      "gitBlob": "3f40db26391525974eb15c4cd3fc0dc0b09d970b",
-      "sha256": "5ca52fb66c5ed1ddd39084ee30669660cde958366d043ba270432665f929e043",
-      "bytes": 9028
+      "gitBlob": "0d83b68211d042712700dd8e85baf31dbc01fdd3",
+      "sha256": "772904bad3b8c9310685d5b6159f7605f3c7b87c1acf5a770be0335c3e78c8da",
+      "bytes": 11541
     },
     {
       "path": "docs/delivery/qa/m1-font-total-2026-12-11/before/PROVENANCE.json",
@@ -72,9 +72,9 @@
     },
     {
       "path": "docs/delivery/qa/m1-font-total-2026-12-11/font2-native.py",
-      "gitBlob": "4167fd0070160ed8f167bb0e8f0d8fa795c432dc",
-      "sha256": "c9f6f53eebf7286835eb6aaeb34461e45777d1b997a574ae5b000bbafb188c2e",
-      "bytes": 4485
+      "gitBlob": "c48682db98b949461dc2d5777412e22931c12f91",
+      "sha256": "79ad67255ccc4d394e0252389afe2d75aec8a0a95af28262d1b54c13e467a79f",
+      "bytes": 5956
     },
     {
       "path": "docs/delivery/qa/m1-font-total-2026-12-11/log-normalization.json",
@@ -443,6 +443,18 @@
       "bytes": 3332
     },
     {
+      "path": "docs/delivery/qa/m1-font-total-2026-12-11/offline-cleanup-green.log",
+      "gitBlob": "2d47a8c046fc8d67851e4c3773ede807f7a509df",
+      "sha256": "c5f77f2d0f29e8f434417540cfb9c97bed62faf673e174fb1dec6f83a4c9e86c",
+      "bytes": 916
+    },
+    {
+      "path": "docs/delivery/qa/m1-font-total-2026-12-11/offline-cleanup-red.log",
+      "gitBlob": "8b04b335dd807a86014ae5748da01dd35cbdc400",
+      "sha256": "0fe7c9962e20ca3283a7e6d73f92ba802955fa66d445a4a895d2565ce80ae905",
+      "bytes": 3500
+    },
+    {
       "path": "docs/delivery/qa/m1-font-total-2026-12-11/preservation.mts",
       "gitBlob": "fb53a0fc30c0e4a35a1608846716146f04410abe",
       "sha256": "6c0079a6d4eee81fa54b57e32664012fe228ca2503a00df2959ae1291065a4f1",
@@ -453,6 +465,12 @@
       "gitBlob": "137b7fece48ea613f66e808e1316fded17bb8e4c",
       "sha256": "7e02d9da25ef357e6e4503c81606971353889561b5eff0322dc1235c76a3d6dd",
       "bytes": 2560
+    },
+    {
+      "path": "docs/delivery/qa/m1-font-total-2026-12-11/test_font2_cleanup.py",
+      "gitBlob": "559334ac1fdc5380c4875b87f488c5009509929f",
+      "sha256": "a5ff97578a07f807dc157c35bf39e979d42a4a25fdc484dd8957d6aad7e09359",
+      "bytes": 6724
     },
     {
       "path": "docs/delivery/qa/m1-font-total-2026-12-11/typecheck.log",
