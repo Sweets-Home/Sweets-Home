@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T07:26:49.886Z",
+  "updatedAt": "2026-12-11T07:26:56.229Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,15 +273,15 @@
       "branch": "codex/M1-STATUS-20261211",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-STATUS-20261211",
       "parentReservationId": null,
       "exclusiveWritePaths": [],
       "requestedModel": null,
       "requestedReasoning": "medium",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-11T07:26:49.886Z",
+      "observedAt": "2026-12-11T07:26:56.229Z",
       "task": "Read-only Phase1 status lookup and concrete remaining acceptance requirements for founder; no QA acceptance or source work",
       "evidence": "Founder askswhatremainsto finishPhase1. Existingmilestoneauditscopeds erialeighthslot authorizationpersists; originalsevenreservationsanduncertainholds unchanged. Priorreviewpositiveclose22aac2fe. PR141and142nowmerged; PR152open/draft. Readexactcurrentmain5b7ae492 evidence/exitcriteria andlivePR/CIstatusonly; no source/testexecution/device/provider/config/orders/stock/acceptancewrites oragents. Thisisstatusreportnotselfacceptance.",
       "reason": "Bounded evidence/status synthesis; requestedmediumwithactualinheritedmodel/effortconfirmationunavailable. Positivelysurrenderownslotbeforefinalanswer."
