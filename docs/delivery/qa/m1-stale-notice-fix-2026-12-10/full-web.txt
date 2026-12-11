@@ -1,0 +1,12 @@
+
+> test
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/abdul/.codex/worktrees/m1-completion/Sweets-Home/apps/web
+
+
+ Test Files  19 passed (19)
+      Tests  247 passed (247)
+   Start at  06:05:48
+   Duration  15.95s (transform 8.01s, setup 16.62s, import 27.29s, tests 19.31s, environment 85.86s)

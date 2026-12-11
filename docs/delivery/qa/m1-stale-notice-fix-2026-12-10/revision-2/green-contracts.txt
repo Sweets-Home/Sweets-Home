@@ -1,0 +1,12 @@
+
+> @sah/contracts@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/abdul/.codex/worktrees/m1-completion/Sweets-Home/packages/contracts
+
+
+ Test Files  13 passed (13)
+      Tests  220 passed (220)
+   Start at  16:50:08
+   Duration  3.70s (transform 3.07s, setup 0ms, import 14.23s, tests 1.75s, environment 4ms)
