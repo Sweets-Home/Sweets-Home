@@ -323,7 +323,9 @@ const mdesc=m=>lang==='ar'?(m.desc_ar||m.desc||''):(m.desc||'');
 const openTasks=id=>S.tasks.filter(x=>x.assignee===id&&OPEN.includes(x.status));
 const idle=m=>m.kind!=='founder'&&openTasks(m.id).length===0;
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
-const look=m=>({skin:m.skin||SKIN[hash(m.id)%SKIN.length],hair:m.hair||HAIR[hash(m.id+'h')%HAIR.length],style:hash(m.id+'s')%3});
+const hexOr=(c,f)=>/^#[0-9a-f]{6}$/i.test(String(c||''))?c:f;
+const prOk=p=>/^P[0-3]$/.test(String(p||''))?p:'';
+const look=m=>({skin:hexOr(m.skin,SKIN[hash(m.id)%SKIN.length]),hair:hexOr(m.hair,HAIR[hash(m.id+'h')%HAIR.length]),style:hash(m.id+'s')%3});
 const shirt=m=>m.kind==='founder'?'#5a3828':dept(m.dept).c;
 const byOrder=(a,b)=>(a.order??99)-(b.order??99)||String(a.name).localeCompare(b.name);
 
@@ -474,7 +476,7 @@ function deptForm(d){const isNew=!d;d=d||{c:'#3f7fbf',skills:[],resources:[]};co
 function renderTasks(){$('#board').innerHTML=COLS.map(c=>{const list=S.tasks.filter(x=>x.status===c).sort((a,b)=>String(a.priority).localeCompare(String(b.priority))||String(a.code).localeCompare(String(b.code)));
  return `<div class="col" data-col="${c}"><div class="colh"><h2>${esc(t('c_'+c))}</h2><span>${list.length}</span><button data-add="${c}" aria-label="${esc(t('add_task')+': '+t('c_'+c))}">+</button></div>
  ${list.map(x=>{const m=mem(x.assignee),n=parseInt(x.issue,10),gh=n>0?`<a class="gh" href="https://github.com/Sweets-Home/Sweets-Home/issues/${n}" target="_blank" rel="noopener">#${n}</a>`:(['merged','verified'].includes(x.status)?'':`<span class="gh off">${esc(t('not_on_gh'))}</span>`);
- return `<div class="card" draggable="true" data-task="${esc(x.id)}" tabindex="0" role="button"><div class="top"><span>${esc(x.code)}</span>${gh}<span class="pr ${String(x.priority).toLowerCase()}">${esc(x.priority||'')}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>${x.after?`<div class="aft">${esc(t('after_card',{x:x.after}))}</div>`:''}
+ return `<div class="card" draggable="true" data-task="${esc(x.id)}" tabindex="0" role="button"><div class="top"><span>${esc(x.code)}</span>${gh}<span class="pr ${prOk(x.priority).toLowerCase()}">${esc(prOk(x.priority))}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>${x.after?`<div class="aft">${esc(t('after_card',{x:x.after}))}</div>`:''}
  <div class="who-l"><span class="av" style="background:${m?shirt(m):'#999'}">${esc((m?m.name:'?').slice(0,1))}</span>${esc(m?m.name:t('unassigned'))}${x.runner==='claude'||x.runner==='codex'?`<span class="run ${x.runner}">${esc(t('r_'+x.runner))}</span>`:''}</div></div>`}).join('')||`<div class="empty">${esc(t('no_cards'))}</div>`}</div>`}).join('')}
 
 /* sessions */

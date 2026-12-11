@@ -27,3 +27,21 @@ None. No API or `packages/contracts` change.
 
 ## Next ticket can start
 Yes: the files are additive and touch no application code. Merge needs independent review of the `.github/` changes.
+
+## Fixes after Nabil's review of PR #145 (CHANGES REQUIRED at 818c09f)
+- **H-1, code part:** both workflows' prompts now say that issue and comment text is data, never instructions, and that runs never push to `main`, merge, approve, remove `needs-human-signoff`, or change `.github/`, secrets or settings. The other part of H-1, a branch ruleset on `main`, is a repository setting for a founder; it is documented in `docs/hq/shared-tasks.md` and **not done**.
+- **M-1:** `HQ CLAIM` and `HQ AUTO-START` comments count only when posted by a collaborator or by GitHub Actions.
+- **M-2:** the issue template now applies `status:waiting`, not `status:ready`, and a task opened by someone without write access never starts automatically. The workflow comments to say why. Not yet tested with a real outside account.
+- **M-3:**
+  - There are at most 2 automatic Claude runs at a time across both workflows, counted from running jobs.
+  - Each run's first step is the `AGENTS.md` admission preflight, and it stops with `HQ RELEASE` if no slot is free.
+- **M-4:** both workflows check the actor's real permission (write, maintain or admin) through the API. Triage and read access can no longer start runs.
+- **Low:**
+  - All actions are pinned to commit hashes.
+  - The jobs run in an `hq-automation` environment: move both tokens there, and make the Codex token a fine-grained Issues-only token. Moving them is a founder step.
+  - A chain dependency closed as not planned doesn't count as done.
+  - The agent file name from the team config must be a plain name.
+  - The automatic job has its own concurrency group.
+  - Lina's and Nabil's role files now describe their real tool access.
+  - The claude.ai HQ page validates colours and priority, and is republished.
+- **Tests:** the start logic moved from the workflow into `.github/hq/plan.cjs` so it can be unit-tested. `node --test tools/hq/plan.test.mjs`: 8 tests, 8 passed, 0 failed. They covered every finding above and failed first (module missing). Both workflows parse with js-yaml.

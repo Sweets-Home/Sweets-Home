@@ -1,12 +1,13 @@
 name: HQ task
 description: A task for the Sweets＠Home team. It appears on the HQ board after the next sync.
 title: "[CODE] Short task title"
-labels: ["hq:task", "status:ready"]
+labels: ["hq:task", "status:waiting"]
 body:
   - type: markdown
     attributes:
       value: |
-        Also add the matching labels on the right: one `agent:<name>`, one `run:claude` or `run:codex`, one `priority:P0`–`P3`.
+        A founder or collaborator then sets the labels on the right: one `agent:<name>`, one `run:claude` or `run:codex`, one `priority:P0`–`P3`, and `status:ready` when it should start.
+        Tasks opened by people without write access to the repository never start automatically.
         Rules for whoever works on it: `docs/hq/shared-tasks.md`.
   - type: dropdown
     id: agent
