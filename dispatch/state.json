@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T11:09:30.116Z",
+  "updatedAt": "2026-12-11T12:15:01.922Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -266,31 +266,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "m1-font-total-scope2-01a25dc5-20261211",
-      "ownerToken": "m1-font-total-scope2-01a25dc5-20261211-owner",
-      "ticketId": "M1-FONT2-TOTAL",
+      "id": "m1-font-total-review-01a25dc5-20261211",
+      "ownerToken": "m1-font-total-review-01a25dc5-20261211-owner",
+      "ticketId": "M1-FONT2-TOTAL-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "cl1/M1-FONT2-TOTAL-visible-money",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-FONT2-TOTAL-scope2",
+      "branch": "codex/M1-FONT2-TOTAL-review-20261211",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "apps/mobile/src/screens/BasketScreen.tsx",
-        "apps/mobile/src/components/Money.tsx",
-        "apps/mobile/__tests__/checkout.test.tsx",
-        "docs/delivery/qa/m1-font-total-2026-12-11/",
-        "docs/delivery/handoffs/M1-FONT2-TOTAL.md"
+        "docs/delivery/qa/m1-font-total-2026-12-11/review/"
       ],
-      "requestedModel": "gpt-6.2-sol",
-      "requestedReasoning": "high",
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-11T11:09:30.116Z",
-      "task": "P1 F-M1-FONT2-TOTAL-01: preserve the complete server-formatted money in Arabic/English native BasketScreen at font2.0 without disabling scaling; native geometry red/green and source/type/regression validation; separate independent exact-head/base review.",
-      "reason": "Bounded mobile layout correction with uncertain RTL/large-font native geometry and checkout readability warrants high reasoning. Foreground inherited settings; no applied model override or runtime confirmation claimed. CL1 owns these mobile/QA paths under Plan02 Task5/global EN/AR accessibility and checklistD08; no API/contracts/shared manifests changes.",
-      "evidence": "Founder authorized finishing remaining Phase1 Android/web issues and scoped serial eighth-slot P1 fixes/review while preserving all seven prior reservations/uncertain holds. PR154 evidence accepted independently6297437855 at e2ae47c/base7ff, CI48768053743/48768047647 passed; reviewer positive surrender6073348. P1 reproduction on actual Samsung, font2 native amount x0..101 vs page75..1365, font1 control pass. New ticket/branch from currentmain7ff; old tokens not reused; no second coordinator/parallel worker. Preserve existing sandbox/orders/stock/private config and test-only Stripe; no reseed/deletes/provider calls. Existing isolated fake dataset and running Metro reused with exact single-file candidate overlay/preimage restoration in QA checkout if needed; not relabeled integrated main. Done: full monetary text/actions reachable at1.0/2.0 EN/AR with retained raw native geometry/screens, baseline restoration, required mobile/types/CI, separate qualified review; all larger phase exits remain pending. Board update requested through handoff only. Initial setup run positively surrendered without product edits after locating actual BasketScreen.tsx. Scope2 is a fresh owner/token and greater epoch2 on the reconciled unchanged branch; old run cannot publish. All other original paths/risk/done criteria remain."
+      "observedAt": "2026-12-11T12:15:01.922Z",
+      "task": "Independent qualified exact-head/current-base review of PR155 native basket money visibility source/evidence, required CI, source applicability, privacy exclusions and preservation; publish verdict and surrender.",
+      "reason": "P1 essential monetary visibility plus privacy/preservation evidence requires qualified independent review. Reuse positively completed /root/qa_m1_aw_review executor; original actual Astra/xhigh spawn settings inherited on followup, no new override or runtime-confirmed settings claimed.",
+      "evidence": "Founder explicitly authorized scoped serial eighth-slot P1 fixes/independent review and milestone completion work, preserving all7existing reservations/uncertain holds. Root source author positively submitted in this same transition; no concurrent engineering/new coordinator/new agents. Existing reviewer completed/surrendered6073348 and is inspectably available, authored neither font fix nor accepted raw evidence. Fresh reviewer token/branch, not adoption of earlier owners. No product/test-evidence edits, phone/service/data/provider actions, private keys/config, new tests absent a reason, or nested agents. Geometry does not establish occlusion absence: reviewer must visually inspect all5published images and verify no private overlay. Source-author observations are not independent acceptance. Current main14 merged accepted audit154, unchanged app/dep blobs from7ff. Only final source/evidence/CI verdict, not wholeD08/A01-A12/milestonePASS."
     }
   ],
   "releases": [
@@ -11392,6 +11388,43 @@
       "releasedAt": "2026-12-11T11:09:03.243Z",
       "releaseReason": "Clean scope-intake surrender before product edits; actual screen is BasketScreen.tsx.",
       "releaseEvidence": "The initial narrow assignment named non-existent Basket.tsx. Positively inspected repository filename BasketScreen.tsx; no product/evidence file changed and checkout remains main7ff4c9bb. Own foreground run ends engineering now; fresh scope2 owner will reserve after this release. All seven prior holds and all orders/config/settings intact. Only read-only ADB readiness and empty isolated worktree setup performed."
+    },
+    {
+      "id": "m1-font-total-scope2-01a25dc5-20261211",
+      "ownerToken": "m1-font-total-scope2-01a25dc5-20261211-owner",
+      "ticketId": "M1-FONT2-TOTAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/M1-FONT2-TOTAL-visible-money",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-FONT2-TOTAL-scope2",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/src/screens/BasketScreen.tsx",
+        "apps/mobile/src/components/Money.tsx",
+        "apps/mobile/__tests__/checkout.test.tsx",
+        "docs/delivery/qa/m1-font-total-2026-12-11/",
+        "docs/delivery/handoffs/M1-FONT2-TOTAL.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T11:09:30.116Z",
+      "task": "P1 F-M1-FONT2-TOTAL-01: preserve the complete server-formatted money in Arabic/English native BasketScreen at font2.0 without disabling scaling; native geometry red/green and source/type/regression validation; separate independent exact-head/base review.",
+      "reason": "Bounded mobile layout correction with uncertain RTL/large-font native geometry and checkout readability warrants high reasoning. Foreground inherited settings; no applied model override or runtime confirmation claimed. CL1 owns these mobile/QA paths under Plan02 Task5/global EN/AR accessibility and checklistD08; no API/contracts/shared manifests changes.",
+      "evidence": "Founder authorized finishing remaining Phase1 Android/web issues and scoped serial eighth-slot P1 fixes/review while preserving all seven prior reservations/uncertain holds. PR154 evidence accepted independently6297437855 at e2ae47c/base7ff, CI48768053743/48768047647 passed; reviewer positive surrender6073348. P1 reproduction on actual Samsung, font2 native amount x0..101 vs page75..1365, font1 control pass. New ticket/branch from currentmain7ff; old tokens not reused; no second coordinator/parallel worker. Preserve existing sandbox/orders/stock/private config and test-only Stripe; no reseed/deletes/provider calls. Existing isolated fake dataset and running Metro reused with exact single-file candidate overlay/preimage restoration in QA checkout if needed; not relabeled integrated main. Done: full monetary text/actions reachable at1.0/2.0 EN/AR with retained raw native geometry/screens, baseline restoration, required mobile/types/CI, separate qualified review; all larger phase exits remain pending. Board update requested through handoff only. Initial setup run positively surrendered without product edits after locating actual BasketScreen.tsx. Scope2 is a fresh owner/token and greater epoch2 on the reconciled unchanged branch; old run cannot publish. All other original paths/risk/done criteria remain.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-11T12:15:01.922Z",
+      "releaseReason": "Observed source/evidence PR155 published; author cleanly ends engineering for serial independent review.",
+      "releaseEvidence": "PR155 draft head47145ee0a2f18c72dbaecfdd387fb29b699c6561 against main14cb88df. One product file BasketScreen, tested blob94148e7.214 mobile tests/typecheck pass, four actual unobscured native EN/AR font1/2 cases pass, original red case retained.77 canonical manifest records and5 manually inspected images; obscured images held privately outside Git. Identical3-order financial/stock/checkout snapshot97be5d56349eae1d27abf32b88bee3eb240cb2c9afd7aea1c7c2a53d578f690d; font1/awake0/TalkBackOFF and original one Brownie retained, CQA source preimage restored. Main14 docs-only/app-equivalent to tested7ff. No new order, credential read, provider call/reset/delete/purchase. All7prior holds untouched. Root ends engineering now, only reserved launch handoff then idle. WholeD08/Phase1 remain incomplete.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-FONT2-TOTAL-scope2",
+        "sourceCommit": "47145ee0a2f18c72dbaecfdd387fb29b699c6561",
+        "observedAt": "2026-12-11T12:15:01.922Z",
+        "branch": "cl1/M1-FONT2-TOTAL-visible-money"
+      }
     }
   ],
   "ticketOwners": {
@@ -12097,7 +12130,7 @@
       "ownerToken": "m1-font-total-scope2-01a25dc5-20261211-owner",
       "branch": "cl1/M1-FONT2-TOTAL-visible-money",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
