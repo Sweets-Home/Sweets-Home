@@ -1,0 +1,13 @@
+# Independent review corrections
+
+The [separate agent review](https://github.com/Sweets-Home/Sweets-Home/pull/154#pullrequestreview-6297186232) requested changes to PR154 at c8a2fbc7 against main7ff4c9bb. The reviewer authored neither fixes nor accepted raw evidence. Both CI runs passed; the review correctly distinguished CI from mandatory acceptance.
+
+- P02.03 is PARTIAL because device row12 still lacks the exact-two airplane-mode reconnect/resubmit interaction. The native force-close trace remains valid; the current API same-intent resend test is linked separately under E09. Counts are20 PASS,45 PARTIAL,6 BLOCKED;50 mandatory non-PASS rows overlap in scope. All twelve whole cases remain PARTIAL.
+- Ten signed fake event deliveries mean one first ingestion and nine duplicate acknowledgements, one processed event and unchanged totals. The historical losing-phone observation and current copy test are linked under E02; the actual current-main root-test CI is linked under P02.01.
+- VoiceOver is DEFERRED to Phase2 throughout. Historical TalkBack connection/procedure sections are closed to further action. The founder stopped artifact follow-up; D13 remains PARTIAL and no repeat purchase/recording is assigned.
+- The current package uses local device alias qa-samsung, model/OS/package/build and timestamps. It omits the stable physical ADB identifier from the five reviewed paths. Helpers require explicit local OCP_QA_DEVICE selection without a published default. Original baseline retained privately outside the repository; SHA-256 64f912e79fd6eddc849683620ebc7a9d4245e00e1d599e7ae8af206a5e8f5c03. Earlier Git history remains intact; no force push/history rewrite was performed.
+- No device, database, order, stock or payment operation was needed or repeated for these corrections. The separate Android P1 and web P2 remain open.
+
+After staging scoped changes, run python docs/delivery/qa/m1-android-web-closeout-2026-12-11/refresh-manifest.py --write, stage MANIFEST.json, then run it without --write. It hashes canonical staged Git blobs, rejects out-of-scope files/deletions and excludes its own manifest. Fresh exact-head/current-base independent review remains required; this author does not self-accept the revision.
+
+Validation for this correction: build-acceptance.py exited0 with71 rows and the counts above;338 local Markdown link occurrences resolved; Python AST parsing and node --check native-exact-two.mts passed; the current changed publication contains no physical device identifier; git diff --check passed. Canonical manifest refresh/verification is performed after staging. No completed browser/native/database/provider test was rerun to refresh its date.

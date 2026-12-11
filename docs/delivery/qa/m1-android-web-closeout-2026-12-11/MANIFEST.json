@@ -1,13 +1,13 @@
 {
   "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
   "hashBasis": "Canonical Git-index blobs, not Windows working-copy line endings; manifest excludes itself",
-  "generatedAt": "2026-12-11T10:20:09.624497+00:00",
+  "generatedAt": "2026-12-11T10:50:38.659186+00:00",
   "files": [
     {
       "path": "docs/delivery/handoffs/QA-M1-ANDROID-WEB.md",
-      "gitBlob": "c72ed2d8fd114d94bcabd9def101f33fab81e9ad",
-      "sha256": "3c0752e49e11ceafdbb9772f2817dbe861a11466534f99cbcbd426eedf9f7d52",
-      "bytes": 4118
+      "gitBlob": "891cb47e41853baed259ff9658a1dfd24c634c27",
+      "sha256": "2fa79eba5a6b6823a1109d6816d43f6f19ee0a6f1961c7d04947f89643db0775",
+      "bytes": 4985
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/.gitignore",
@@ -17,15 +17,15 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/ACCEPTANCE-MATRIX.json",
-      "gitBlob": "c218d7d6c96ce61bee1f8815e9766b37daf872bf",
-      "sha256": "f0111f58caf2a106fea829e604925aabea7e93136e784ea10a46f20dcacb1968",
-      "bytes": 101310
+      "gitBlob": "cbbea5052e92954a965d5912031f0f67ce44f548",
+      "sha256": "5a6dde421aa39d5ce95045d9fd95a87f7d4e0a00fc484bbfdd11ad07b2dfaf82",
+      "bytes": 103526
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/ACCEPTANCE-MATRIX.md",
-      "gitBlob": "585ef0045ea624b16c4c058a2daaa6a469da224b",
-      "sha256": "72cf8160617d11294696a5f4afc58e094651d54c59a717d22cf687a41819642b",
-      "bytes": 82994
+      "gitBlob": "355950268c8f99cd5d86298f39aabd7467bc8b74",
+      "sha256": "992a821dde56e5f62ced4a5cb1da670bfbab3383f4945a85d80292d10fdd3230",
+      "bytes": 85196
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/DEFECTS.md",
@@ -35,9 +35,9 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/FINAL-VERDICT.md",
-      "gitBlob": "8afb2116959f9da939ccd9aac91538ae76c5fb57",
-      "sha256": "879d09ae09c0b064b09ffc95a4cf021aea7eacd7affa29fc5f0ff7f66099e6c3",
-      "bytes": 17722
+      "gitBlob": "b72929058f187caed00d66d3706e84454fda411b",
+      "sha256": "a5fc89060c049f98f56c02cfbf5d0477052870f0eaf2b07b8a3a8957c8878e78",
+      "bytes": 18273
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/HUMAN-RESULT.md",
@@ -53,15 +53,15 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/HUMAN-STEPS.md",
-      "gitBlob": "1777bb931166042ef1a35f1f34f317a468ab25f3",
-      "sha256": "c5322bc53a8dd2adc983f54cab48b32d77486018fc60c8832cd4edc3e7dfbf75",
-      "bytes": 9224
+      "gitBlob": "d9dff241e4daf97574785d16334545785e6006e5",
+      "sha256": "db685b8923b0073363dbf21e0c9e0afff6c8aa87f61d3c405bce5946fca886e1",
+      "bytes": 10042
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/PHASE2-IOS.md",
-      "gitBlob": "c64b1ed4fad3c3dae2509938d56688f261c7f078",
-      "sha256": "a2e2873861a765c4e160f630939ac0efe2da06affe91876a08857e98024f8d79",
-      "bytes": 1164
+      "gitBlob": "b56192986c9301f981299927350781315e21868e",
+      "sha256": "eba374171740eee8d654d6f4545be0179046127d5470a71c9bfdc4492aefc3ee",
+      "bytes": 1161
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/PRESSURE.md",
@@ -71,8 +71,8 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/PROVENANCE.json",
-      "gitBlob": "6c81db1630834a3741037da1d1ddb0690e08bb14",
-      "sha256": "1447cc0fb9744bb9f08ff0eb3daeef59ddce294db4c80eb4d2b51648b186fcf4",
+      "gitBlob": "96773db96948abc811110cd4b11ef055d617a399",
+      "sha256": "394113d06a13b534402501a88f1a46230fe5de18cfe2115dec8faab511866772",
       "bytes": 2424
     },
     {
@@ -89,9 +89,15 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/RESULTS.md",
-      "gitBlob": "18548b2f62281347b4bd9b3e1efc953328b53282",
-      "sha256": "b02e0082a86723263f7afad4bdb2e83de0b0270e864a33271ee15918c2e2a46f",
-      "bytes": 11625
+      "gitBlob": "8538455a5db79cda480360de319319ff4aa0ceb0",
+      "sha256": "be0f73af2270812c441d7111f027ade8a21a3abfa7c6b88d8c9be4b0f380ab07",
+      "bytes": 11671
+    },
+    {
+      "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/REVIEW-CORRECTIONS.md",
+      "gitBlob": "c8653ee7a8f69324225cdc9a39ba4ceea60cb4bc",
+      "sha256": "3a72ec1238532bfb104d245ae320e296e321f184d9672652b426ded5fc1728d8",
+      "bytes": 2690
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/SCOPE.md",
@@ -101,9 +107,9 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/build-acceptance.py",
-      "gitBlob": "16ce3810c70f5a2989e42dd7bc183ddd3ef63798",
-      "sha256": "2ccb8ad255f93a0dd3cd27a2db7fcdf881fabe6a69c2c4548a4c3df9c04edc89",
-      "bytes": 19658
+      "gitBlob": "25b322177d51128fe0e03c5973134b0bcf741885",
+      "sha256": "37ddb109e1e643af95c225e14c892cfcfd8354cc739dedcf44c62f6caecd7458",
+      "bytes": 22192
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/environment.mts",
@@ -137,9 +143,9 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native-exact-two.mts",
-      "gitBlob": "e3decc9ab363f92d416b12120f796e97bb5f9eba",
-      "sha256": "93cf548c1580e468cef55e6768f77c509413668343d54d963653d06885533de7",
-      "bytes": 6756
+      "gitBlob": "273dd0930780cc0637dccde480aa5642689f3cab",
+      "sha256": "31ec0493bae241c0f95e73a250644a6cd6378c9db987d74e593ca52f87bce8da",
+      "bytes": 6939
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native-geometry-control.txt",
@@ -251,9 +257,9 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/device-baseline.json",
-      "gitBlob": "f094998839ebe5ac9d4625f43cdd74be188546c1",
-      "sha256": "de901849a096371d74d69c4009dcbd15faf0f013400b72360abc469a16e3c144",
-      "bytes": 493
+      "gitBlob": "86d3ae64689aece3f21838d007f3f698c94f7d7a",
+      "sha256": "ee058c378afa2c9a5c79b5826f5aeda52d9aa6602a97549d8cb69f681f345070",
+      "bytes": 590
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/exact-two-after-explicit-new.json",
@@ -443,9 +449,9 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/font-scale.py",
-      "gitBlob": "afca3ec60157c3c6668198561deb00fe3eae9eca",
-      "sha256": "12dcaf9022766e9316d9186868c88254cee0410b4c9982c01c6a04a0ece168bb",
-      "bytes": 1697
+      "gitBlob": "c3535598da95746a0d6aafec102bf1437d98fccd",
+      "sha256": "443bc1d9271c6225e3259230556541854328a00cf10a321c469ef752da4b7d56",
+      "bytes": 2210
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/font-test-original.json",
@@ -647,9 +653,9 @@
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/phone.py",
-      "gitBlob": "cb6a7166b8cccbe835bce170616f5bcfd81b28be",
-      "sha256": "05977ad77f14712902b7b492d0aa80dd245b817530c731a5470216d9c6d9d0c9",
-      "bytes": 7216
+      "gitBlob": "165031ce3e0cbe45082124addb9bbcc80df9a3bc",
+      "sha256": "cb684e204754cb87807c8858e1210224cd5dac23fe95f529fcd5c09a07b531fe",
+      "bytes": 7811
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/native/refund-buyer-home-en.json",
@@ -938,6 +944,12 @@
       "gitBlob": "9fb5570d22da0d2eb45e6123775fe743f889aadb",
       "sha256": "a35ce507d055467ddebc954dc2b88046068d9621fb943e29bdfd3f3efe593bc4",
       "bytes": 101343
+    },
+    {
+      "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/refresh-manifest.py",
+      "gitBlob": "9db45af1dfb6af2b4f041d0abe48e15ccfb7b5e6",
+      "sha256": "2b4576c3628496d84ac463b3a2f2ecab5ca57544f90e32fe656496e1636cd434",
+      "bytes": 2136
     },
     {
       "path": "docs/delivery/qa/m1-android-web-closeout-2026-12-11/refund-retest.mts",

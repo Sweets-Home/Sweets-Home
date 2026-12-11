@@ -1,8 +1,18 @@
 """Temporary checklist font2.0, with an immutable original-value checkpoint and explicit restoration."""
-import datetime,json,pathlib,subprocess,sys
+import datetime,json,os,pathlib,re,subprocess,sys
 ROOT=pathlib.Path(__file__).resolve().parent
+def selected_device():
+    device = os.environ.get('OCP_QA_DEVICE', '').strip()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}', device):
+        raise SystemExit('Set OCP_QA_DEVICE to the locally selected ADB device; do not publish its value')
+    return device
+
 def adb(*args):
-    return subprocess.run(['adb','-s','R5CX81QDEXJ',*args],check=True,capture_output=True,text=True,timeout=10).stdout.strip()
+    device=selected_device()
+    try:
+        return subprocess.run(['adb','-s',device,*args],check=True,capture_output=True,text=True,timeout=10).stdout.strip()
+    except (subprocess.CalledProcessError,subprocess.TimeoutExpired,OSError):
+        raise SystemExit('ADB operation failed; inspect locally without publishing the device identifier') from None
 def read(): return adb('shell','settings','get','system','font_scale')
 action=sys.argv[1]
 checkpoint=ROOT/'font-test-original.json'

@@ -1,8 +1,10 @@
 # Abdulrahman and Ahmed: manual Phase1 checks
 
-**Execution status: PENDING.** These instructions are not a PASS. Wait for the assigned test's READY message before changing screens; native automation and the human test must not operate the phone at the same time. Use only the assigned synthetic personas/order in the owned fixture, preserving existing sandbox data and settings. iPhone/VoiceOver is [deferred](SCOPE.md).
+**Execution status: mixed. Sections1-2 are historical and CLOSED to further action; [HUMAN-RESULT.md](HUMAN-RESULT.md) records the reported test and the founder\'s stopped artifact follow-up. D13 remains PARTIAL, with no TalkBack follow-up assigned. Sections3-6 contain remaining pending checks/decisions.** These instructions are not a PASS. Wait for the assigned test's READY message before changing screens; native automation and the human test must not operate the phone at the same time. Use only the assigned synthetic personas/order in the owned fixture, preserving existing sandbox data and settings. iPhone/VoiceOver is [deferred](SCOPE.md).
 
-## 1. Abdulrahman: connection and recording
+## 1. Historical connection and recording instructions (closed)
+
+**Historical record only: do not execute these recording instructions.** The founder stopped the filename/final-native-screen follow-up; no repeat purchase or recording is assigned.
 
 Keep the Samsung USB-connected/unlocked and the QA Metro PowerShell window open. Current QA uses Metro8083 and the fresh fake API33741. The installed app must show API build `android-web-7ff4c9bb` and sandbox/test-payment labeling before a case starts. We checkpointed original bundle localhost8081, font1.0, awake0 and TalkBack disabled; these settings must be restored after the relevant tests. No app clearing/reinstall or original sandbox seeding is authorized.
 
@@ -10,7 +12,9 @@ Use the phone's existing screen recorder with spoken audio if it can capture Tal
 
 The recording is started on the **Samsung**, not from the maker web tab: open Quick settings from the top-right, select Screen recorder, choose Media sounds and mic, and Start recording. Return to the portal; the recorder's Stop control saves the clip in Gallery. Verify a short clip contains TalkBack speech before starting the full purchase recording. If the tile is absent, expand/edit the Quick settings buttons to find the existing Screen recorder. See [Samsung's recorder instructions](https://www.samsung.com/us/support/answer/ANS10001616/). The portal itself does not show a recording prompt. The other founder asked this question before executing the case; no completion is inferred.
 
-## 2. Ahmed: independent TalkBack-only purchase and pickup (D13)
+## 2. Historical Ahmed TalkBack procedure (D13, follow-up closed)
+
+**The procedure below preserves what was assigned before the founder stopped follow-up. Do not execute it again.** See [the attributed result](HUMAN-RESULT.md); the reported success is PARTIAL pending accepted evidence, with no new human action assigned.
 
 This case uses the assigned **fake-provider** fixture; the separate actual Stripe TEST founder demo is section4. Abdulrahman acts as maker on the PC and records observations. Ahmed must not have created this scenario, and must navigate/act on the phone using spoken feedback alone. Sighted navigation help or automated phone taps during the case leaves the independent requirement open.
 
@@ -25,7 +29,7 @@ This case uses the assigned **fake-provider** fixture; the separate actual Strip
 
 ## 3. Both founders: Arabic, large text and keyboard
 
-After the reader-only case, run separately assigned Arabic screens and font2.0 checks. Record the original scale before any change, test listing/basket/review/retry/handoff controls for clipping/reachability and spoken order, then restore the exact original1.0. Arabic totals/deadlines/leading-zero codes must be legible and correctly ordered; published code values stay redacted. A large Samsung is not evidence for an unavailable small physical Android.
+Only after a new QA READY message, run separately assigned Arabic screens and font2.0 checks. The stopped TalkBack follow-up is not a prerequisite or a new assignment. Record the original scale before any change, test listing/basket/review/retry/handoff controls for clipping/reachability and spoken order, then restore the exact original1.0. Arabic totals/deadlines/leading-zero codes must be legible and correctly ordered; published code values stay redacted. A large Samsung is not evidence for an unavailable small physical Android.
 
 For keyboard-only web, use the assigned fresh browser profile and Tab/Shift+Tab plus Enter/Space on listing, basket editing, review/changed-terms, duplicate/outage choices, orders/retry, maker actions, pickup and staff forms. Record focus order, visible focus and any trap; no mouse actions during the assigned keyboard case. QA will provide case URLs and initial state, not assume all actions passed from one page.
 

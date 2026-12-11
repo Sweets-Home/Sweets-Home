@@ -11,6 +11,9 @@ const directory = new URL('./native/', import.meta.url);
 const session = JSON.parse(await readFile(new URL('active-session.json', directory), 'utf8'));
 assert.equal(session.source, source); assert.equal(session.provider, 'fake'); assert.equal(session.runId, 'a29f943addfe');
 assert.equal(session.apiUrl, 'http://127.0.0.1:33741');
+const action = process.argv[2];
+const device = process.env.OCP_QA_DEVICE?.trim() ?? '';
+if (action === 'crash') assert.match(device, /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/, 'Select OCP_QA_DEVICE locally; do not publish its value');
 const pool = createPool(`postgres://sah:sah_local_only@127.0.0.1:56321/${session.dbName}`, 1);
 const save = (name: string, value: unknown) => writeFile(new URL(`${name}.json`, directory), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
 async function control(kind: string) {
@@ -20,7 +23,6 @@ async function control(kind: string) {
 const stock = async () => (await pool.query("SELECT on_hand,held FROM stock_items WHERE listing_id='00000000-0000-4000-8000-000000000601'")).rows[0];
 try {
   assert.equal((await pool.query('SELECT run_id FROM test_run_identity')).rows[0].run_id, session.runId);
-  const action = process.argv[2];
   if (action === 'arm') {
     const features = JSON.parse(await readFile(new URL('runtime-before-exact-two-submit.json', directory), 'utf8'));
     assert.equal(features.features.hermes, true); assert.equal(features.features.randomUUID, 'undefined');
@@ -53,9 +55,9 @@ try {
       assert.equal(rows.length, 1); assert.equal(rows[0].status, 'held');
       assert.deepEqual(await stock(), { on_hand: 2, held: 1 });
       assert.equal((await pool.query('SELECT 1 FROM payment_attempts WHERE seller_order_id=$1', [rows[0].id])).rowCount, 0);
-      const before = await runTool('adb', ['-s', 'R5CX81QDEXJ', 'shell', 'pidof', 'com.anonymous.onlinecookportal'], { timeout: 8000 });
+      const before = await runTool('adb', ['-s', device, 'shell', 'pidof', 'com.anonymous.onlinecookportal'], { timeout: 8000 });
       assert.match(before.stdout.trim(), /^\d+$/);
-      await runTool('adb', ['-s', 'R5CX81QDEXJ', 'shell', 'am', 'force-stop', 'com.anonymous.onlinecookportal'], { timeout: 8000 });
+      await runTool('adb', ['-s', device, 'shell', 'am', 'force-stop', 'com.anonymous.onlinecookportal'], { timeout: 8000 });
       const proof = { source, runId: session.runId, orderId: rows[0].id, clientIntentId: barrier.clientIntentId,
         barrier, stoppedAt: new Date().toISOString(), beforePid: before.stdout.trim(), stock: await stock(),
         paymentAttempts: 0, action: 'force-stopped installed package only after durable checkout and withheld HTTP reply were proven' };

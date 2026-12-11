@@ -4,7 +4,7 @@
 
 Assessed integrated main7ff4c9bb under the founder's scoped serial eighth-slot exception. Preserved the seven existing reservations/uncertain holds, original sandbox/private configuration, and historical evidence. Added the approved Android+web scope/iPhone-VoiceOver Phase2 carry-forward, attributed human procedures/results, fresh strict3x100 pressure proof, genuine-job shipped standalone Linux restore proof, actual native refund polling retest, native exact-two lost-reply/force-close recovery/free cancel and actual missing-randomUUID checkout evidence. Product source remains unchanged in this ticket.
 
-The founder reports Ahmed completed the customer phone purchase/pickup with TalkBack, maker on web, then asked to skip recording/final-native-screen follow-up. Preserve that report; assistive acceptance remains PARTIAL. The completed order's2120 capture,1680 earned payable, one stock commitment and unchanged totals after ten signed fake replays are verified. The current native pickup-refund regression is retested PASS. New native Arabic/font2.0 clipped maker total is P1 FAIL; separate source fix required. A stale web first-party waiting notice after completion needs independent triage (proposedP2).
+The founder reports Ahmed completed the customer phone purchase/pickup with TalkBack, maker on web, then asked to skip recording/final-native-screen follow-up. Preserve that report; assistive acceptance remains PARTIAL. The completed order's2120 capture,1680 earned payable, one stock commitment and unchanged totals after ten signed fake event deliveries (one first ingestion and nine duplicate acknowledgements) are verified. The current native pickup-refund regression is retested PASS. New native Arabic/font2.0 clipped maker total is P1 FAIL; separate source fix required. A stale web first-party waiting notice after completion was independently triaged P2.
 
 ## Tests run (commands and results)
 
@@ -28,3 +28,7 @@ Milestone verdict remains BLOCKED. Every unaccepted mandatory requirement is lis
 ## Next ticket can start
 
 Yes: the bounded CL-1 P1 total-visibility correction after this author positively submits/surrenders and a fresh exclusive reservation/branch is admitted serially. No other agent/ticket may consume the eighth slot concurrently. Final qualified evidence/source review still required before integration. Phase1 itself cannot be marked complete from this handoff.
+
+## Independent review corrections
+
+[Separate review6297186232](https://github.com/Sweets-Home/Sweets-Home/pull/154#pullrequestreview-6297186232) requested evidence corrections at c8a2fbc/base7ff. This revision makes P02.03 PARTIAL while retaining E09\'s exact-two API resend and distinct native force-close result; counts are20 PASS/45 PARTIAL/6 BLOCKED,50 mandatory non-PASS. It corrects replay attribution/links, carries VoiceOver to Phase2 consistently, closes the stopped TalkBack instructions to further action, and replaces the physical serial with a local alias/explicit local helper selection. No product/device/database/payment operation was rerun for these documentation corrections. All previous holds and orders remain preserved. Fresh exact-head/current-base independent acceptance is required.

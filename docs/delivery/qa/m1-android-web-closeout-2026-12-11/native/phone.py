@@ -1,16 +1,27 @@
 """Non-destructive ADB UI driver. No install, clear-data, seed, or database operations.
+Select the ADB device locally with OCP_QA_DEVICE; its value is never published.
 Usage: python phone.py snapshot NAME | tap EXACT_LABEL | key BACK | launch
 Snapshots only expose target-app UI; status bar, editable fields, payment identifiers
 and developer URLs are redacted. Raw screenshots/XML are never written to disk.
 """
-import io, json, pathlib, re, subprocess, sys, time, uuid, xml.etree.ElementTree as ET
+import io, json, os, pathlib, re, subprocess, sys, time, uuid, xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PACKAGE = 'com.anonymous.onlinecookportal'
 
+def selected_device():
+    device = os.environ.get('OCP_QA_DEVICE', '').strip()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}', device):
+        raise SystemExit('Set OCP_QA_DEVICE to the locally selected ADB device; do not publish its value')
+    return device
+
 def adb(*args):
-    return subprocess.run(['adb', '-s', 'R5CX81QDEXJ', *args], check=True, capture_output=True, timeout=30).stdout
+    device = selected_device()
+    try:
+        return subprocess.run(['adb', '-s', device, *args], check=True, capture_output=True, timeout=30).stdout
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
+        raise SystemExit('ADB operation failed; inspect locally without publishing the device identifier') from None
 
 def tree():
     # Some device dumps left a reused filename stale. Never trust an old file.
