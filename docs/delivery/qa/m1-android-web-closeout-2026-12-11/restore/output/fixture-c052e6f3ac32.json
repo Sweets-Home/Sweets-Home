@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "surface": "Local Linux container / real PostgreSQL and shipped standalone CLI; no phone/browser or second-machine claim",
+  "observedAt": "2026-12-11T09:18:37.414Z",
+  "node": "v24.20.0",
+  "dbName": "sah_test_c052e6f3ac32",
+  "runId": "c052e6f3ac32",
+  "canceledOrderId": "4acc2c18-c2fd-458d-a9a2-f9cae5cafc31",
+  "pendingOrderId": "f9ad2995-a714-471f-899d-839d1306b43b",
+  "originalCharge": "pi_fake_e65f4d2d-5cab-4339-b488-f55c611d154e_3",
+  "pending": [
+    {
+      "kind": "payment.start",
+      "n": 1
+    },
+    {
+      "kind": "provider_event.process",
+      "n": 1
+    },
+    {
+      "kind": "refund.send",
+      "n": 1
+    }
+  ],
+  "before": {
+    "ordersByStatus": {
+      "accepted": 1,
+      "canceled": 1
+    },
+    "heldUnits": 1,
+    "stockOnHandUnits": 9,
+    "succeededCaptures": {
+      "count": 1,
+      "sumMinor": 2120
+    },
+    "payablesByStatus": {
+      "reversed": 1680
+    },
+    "refundsByStatus": {
+      "due": 2120
+    },
+    "ledgerByAccount": {
+      "expense:processing:USD": 91,
+      "revenue:commission:USD": 0,
+      "revenue:service_fee:USD": 0,
+      "liability:maker_payable:USD": 91,
+      "asset:processor_clearing:USD": 2029,
+      "liability:refund_obligation:USD": -2120,
+      "contra_expense:maker_processor_cost:USD": -91
+    },
+    "journalCount": 4,
+    "unprocessedProviderEvents": 1
+  },
+  "afterSource": {
+    "ordersByStatus": {
+      "accepted": 1,
+      "canceled": 1
+    },
+    "heldUnits": 1,
+    "stockOnHandUnits": 9,
+    "succeededCaptures": {
+      "count": 1,
+      "sumMinor": 2120
+    },
+    "payablesByStatus": {
+      "reversed": 1680
+    },
+    "refundsByStatus": {
+      "due": 2120
+    },
+    "ledgerByAccount": {
+      "expense:processing:USD": 91,
+      "revenue:commission:USD": 0,
+      "revenue:service_fee:USD": 0,
+      "liability:maker_payable:USD": 91,
+      "asset:processor_clearing:USD": 2029,
+      "liability:refund_obligation:USD": -2120,
+      "contra_expense:maker_processor_cost:USD": -91
+    },
+    "journalCount": 4,
+    "unprocessedProviderEvents": 1
+  },
+  "artifact": "2026-12-11T09-18-29-014Z-restore-drill.json",
+  "cliStdout": "PASS restore drill in 7242 ms → /workspace/evidence/runs/2026-12-11T09-18-29-014Z-restore-drill.json",
+  "cliStderr": "",
+  "sourceRetained": true,
+  "syntheticJobs": [],
+  "humanRehearsal": "PENDING",
+  "restoredFrontendUI": "NOT EXECUTED"
+}

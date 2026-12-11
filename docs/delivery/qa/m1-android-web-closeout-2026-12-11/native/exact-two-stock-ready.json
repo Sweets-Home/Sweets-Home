@@ -1,0 +1,21 @@
+{
+  "status": "READY",
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "runId": "a29f943addfe",
+  "listingId": "00000000-0000-4000-8000-000000000601",
+  "before": {
+    "on_hand": 1,
+    "held": 0
+  },
+  "after": {
+    "on_hand": 2,
+    "held": 0
+  },
+  "surface": "normal maker stock API",
+  "observedAt": "2026-12-11T09:43:15.395Z",
+  "preserved": [
+    "completed human order",
+    "canceled settled-refund order",
+    "original sandbox"
+  ]
+}

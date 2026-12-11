@@ -1,0 +1,33 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "verifiedAt": "2026-12-11T10:48:08.796811+00:00",
+  "workingHeadAtGeneration": "c8a2fbc7df5b765d9e09c12bc2c2e7a190294bca",
+  "productWorkingDiff": "",
+  "previousMatrixSource": "11f46be570f2fcf77d5401664f914b9b05f71faa",
+  "deltaFromPreviousAudit": [
+    "A\tapps/mobile/__tests__/refund-polling.test.tsx",
+    "M\tapps/mobile/src/screens/OrderDetail.tsx",
+    "M\tapps/web/src/components/purchase.tsx",
+    "A\tapps/web/src/components/stale-notice.test.tsx",
+    "M\tpackages/contracts/src/checkout-flow.ts",
+    "M\tpackages/contracts/src/checkout-once.ts",
+    "A\tpackages/contracts/test/checkout-origin.test.ts"
+  ],
+  "browserTestSource": "745a28d7ca5180c9ccec767d53a6437deb9b042d",
+  "browserApiWebContractsDelta": [],
+  "reuseRationale": {
+    "backend": "No apps/api change from previous11f46be5 audit. Prior19ee\u219255082\u219211f source comparison and original evidence stay linked in the predecessor provenance.",
+    "webContracts": "Current API/web/contracts/root dependency blobs equal the corrected real-browser745a28d7/PR152 source. Earlier atomic race/repeat assertions remain relevant: the only contracts dispatch delta is optional call-local onClaim reporting; no request, durable shape, lock, claim or send behavior changed. Final reviewer must assess combined coverage.",
+    "mobile": "Only OrderDetail refund polling and its tests changed from11f; changed native refund view was newly physically retested. Receipt, payment setup, catalog and two-maker UI retain their prior blobs. Shared callback has no wire/durable shape change. No global A01\u2013A12 PASS inferred."
+  },
+  "mainCI": {
+    "id": 48739575223,
+    "status": "completed",
+    "conclusion": "success",
+    "head": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+    "url": "https://github.com/Sweets-Home/Sweets-Home/actions/runs/48739575223"
+  },
+  "native": "Physical SamsungSM-S928U1 Android17, installed packagecom.anonymous.onlinecookportal0.0.0/code1, exact-source Metro8083, fakeAPI33741, ownedDBa29f943addfe; not browser emulation.",
+  "restoration": "Font1.0 verified restored; TalkBackOFF/awake0 verified; bundle8081 and temporaryUSB mappings still require final connection cleanup.",
+  "limits": "Earlier evidence is not relabeled new. Source-review/CI alone do not establish full coverage. Human/phone/browser/Linux/standalone TEST adapter scopes stay distinct."
+}

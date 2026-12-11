@@ -1,0 +1,59 @@
+{
+  "drill": "restore",
+  "build": "restore-7ff4c9bb",
+  "startedAt": "2026-12-11T09:18:29.014Z",
+  "elapsedMs": 7242,
+  "archiveTransport": "host-pg16",
+  "differences": [],
+  "totals": {
+    "ordersByStatus": {
+      "accepted": 1,
+      "canceled": 1
+    },
+    "heldUnits": 1,
+    "stockOnHandUnits": 9,
+    "succeededCaptures": {
+      "count": 1,
+      "sumMinor": 2120
+    },
+    "payablesByStatus": {
+      "reversed": 1680
+    },
+    "refundsByStatus": {
+      "due": 2120
+    },
+    "ledgerByAccount": {
+      "expense:processing:USD": 91,
+      "revenue:commission:USD": 0,
+      "revenue:service_fee:USD": 0,
+      "liability:maker_payable:USD": 91,
+      "asset:processor_clearing:USD": 2029,
+      "liability:refund_obligation:USD": -2120,
+      "contra_expense:maker_processor_cost:USD": -91
+    },
+    "journalCount": 4,
+    "unprocessedProviderEvents": 1
+  },
+  "pendingProviderJobs": {
+    "payment.start": 1,
+    "refund.send": 1,
+    "provider_event.process": 1
+  },
+  "syntheticJobs": [],
+  "externalJobsChanged": false,
+  "api": {
+    "workerPolls": 2,
+    "adapterAttempts": 0,
+    "outboundAttempts": 0,
+    "blockedTransports": {},
+    "health": true
+  },
+  "worker": {
+    "workerPolls": 3,
+    "adapterAttempts": 0,
+    "outboundAttempts": 0,
+    "blockedTransports": {}
+  },
+  "cleanStop": true,
+  "pass": true
+}

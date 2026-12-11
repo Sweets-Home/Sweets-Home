@@ -1,0 +1,1428 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "canonicalBytes": true,
+  "files": [
+    {
+      "path": "apps/api/package.json",
+      "mode": "100644",
+      "gitBlob": "c3f9eb0659cbf45816e47c5d7382d0f5ccd0d7db",
+      "sha256": "8c849d720c2a7e72620d434b748a38eb8f01ea6d5d349e84631559da0a72d7e6"
+    },
+    {
+      "path": "apps/api/scripts/restore-drill.ts",
+      "mode": "100644",
+      "gitBlob": "2299da28d551b0504f8c5e3564aa65ee7d2bb201",
+      "sha256": "39a0abbb19ed5a21be842ae2ca960aab2cc068d00e815dc14e16209f518f46a7"
+    },
+    {
+      "path": "apps/api/scripts/scenarios.ts",
+      "mode": "100644",
+      "gitBlob": "242b849bf1e89f4f419240fa6353e8587e47495c",
+      "sha256": "139498de847aafd7fa2dcece4ae07788bd02d012b526232b7c13e94f4d81bf71"
+    },
+    {
+      "path": "apps/api/scripts/sweep-test-dbs.ts",
+      "mode": "100644",
+      "gitBlob": "d9b9f620bf340e5f814366d74bf6abd0d8ff1aa9",
+      "sha256": "34a1c03b7340607215ea2ece80f1b64cb9b36cf1d26bda0b7a15cdfdfce7cdf0"
+    },
+    {
+      "path": "apps/api/scripts/test-overlap.mjs",
+      "mode": "100644",
+      "gitBlob": "b6239880bd65ca1c406fd9d8ed09c90461056ddd",
+      "sha256": "9332bf9faa54762d1e13ea81a23c362e604dddb5a2a57eea5a6ac8c40a975025"
+    },
+    {
+      "path": "apps/api/src/config.ts",
+      "mode": "100644",
+      "gitBlob": "9fe0e07bc301ff2e23c43d8d81116f65c19b8bff",
+      "sha256": "9754686a22ebf26e0c642472a5ae32e0da7ee9f954508f0b836017ad83c9c959"
+    },
+    {
+      "path": "apps/api/src/db/migrate-cli.ts",
+      "mode": "100644",
+      "gitBlob": "4b145c8af47bc4f79396de3d06f3cfec6cf23fe8",
+      "sha256": "1d3b93f66e463f8e21dc3c2ea8e63e29f4ba380c4aa9d178d5aca7ad17a2c6ae"
+    },
+    {
+      "path": "apps/api/src/db/migrate.ts",
+      "mode": "100644",
+      "gitBlob": "dbd87b8ca352cc20b1e346389431a16847fb2804",
+      "sha256": "698a67462962a01dd5580b36dc609168eb4525fd7d8654739b1f5b9db833bc0b"
+    },
+    {
+      "path": "apps/api/src/db/migrations/001_extensions.sql",
+      "mode": "100644",
+      "gitBlob": "576e54260c5e68fd2520daf42345fcb0daf3f2a1",
+      "sha256": "a6f930447ac37ac87795cfa0652ad6d44f6cf683422cb0226f00b181e33fb1bd"
+    },
+    {
+      "path": "apps/api/src/db/migrations/002_platform.sql",
+      "mode": "100644",
+      "gitBlob": "121b2aeefc4648e0bcc147cb25d38bb851a98eba",
+      "sha256": "a2aff9ff77912c282a73d0929256d168c1957944b757aaededf7a912ae92a963"
+    },
+    {
+      "path": "apps/api/src/db/migrations/003_identity_markets.sql",
+      "mode": "100644",
+      "gitBlob": "7d28afbeae67cf49c0969d3b2a6c238148a489b5",
+      "sha256": "1527108b658d9b968369222fd7505de6c683014066428a3c41422c8c5e6be229"
+    },
+    {
+      "path": "apps/api/src/db/migrations/004_catalog.sql",
+      "mode": "100644",
+      "gitBlob": "3fa457ec7d2fd7aedc894ca20f754a7d690b5c4e",
+      "sha256": "dbbcfd2b45f07ca87345662996f68123397aa3f0365e8550146d0ebbb108b70a"
+    },
+    {
+      "path": "apps/api/src/db/migrations/005_inventory.sql",
+      "mode": "100644",
+      "gitBlob": "29f3701063e41ab3684c15e4fd28e74d059d1568",
+      "sha256": "c0e5df2c791e052f629159dbb1646e20af9d6f8c68ba6ec76418af5f2249f6e4"
+    },
+    {
+      "path": "apps/api/src/db/migrations/006_orders.sql",
+      "mode": "100644",
+      "gitBlob": "a3d2d53625f04cd6c5c70666963fd913a7fe2f00",
+      "sha256": "76359a1adeb1816d9f4fe523df6961f77fcf9c20f0c4cd49f198e3a0c986aa3f"
+    },
+    {
+      "path": "apps/api/src/db/migrations/007_ledger.sql",
+      "mode": "100644",
+      "gitBlob": "907616750f808dd7159c3cfe2cca84a597909f46",
+      "sha256": "572382f7e050bff0f520acd8067aa4758cf2dffb3100757aeaaece0358e39c99"
+    },
+    {
+      "path": "apps/api/src/db/migrations/008_payments.sql",
+      "mode": "100644",
+      "gitBlob": "e5ceb3e310187b21597d0133664c5946cd1fcd0d",
+      "sha256": "17906e909a8bff9cade6ae0f355ed28a1f2ccd79791696d79f632c71d4566069"
+    },
+    {
+      "path": "apps/api/src/db/migrations/009_handoff.sql",
+      "mode": "100644",
+      "gitBlob": "f6fb2945ebaf2b0ec8dfc617fe02db667f83d97b",
+      "sha256": "63c6ed22df4efaa271cbf094833bbc9da5d37833c70027b674a4b234ec5af787"
+    },
+    {
+      "path": "apps/api/src/db/migrations/010_reconciliation.sql",
+      "mode": "100644",
+      "gitBlob": "95e7459f6fc91422fd5857ed9f8ec2b76376cbca",
+      "sha256": "597339b94ac774430a640ab79692921d2d0b0a78e8183fb62e9c734274441035"
+    },
+    {
+      "path": "apps/api/src/db/migrations/011_approvals.sql",
+      "mode": "100644",
+      "gitBlob": "c5b5498b4d35d5337c66d0ce471d4dd962f3e634",
+      "sha256": "9c0d598becf523c6a95f85d239413d4a618ddfcd6038309ddd5be6d953d21a48"
+    },
+    {
+      "path": "apps/api/src/db/migrations/012_remedies.sql",
+      "mode": "100644",
+      "gitBlob": "9b61f47c68d922393d26aa1b210a839c2dcb36fb",
+      "sha256": "a779d9c339c7c5aad018a6124fac0648e1c382952a9d57edb6d75f81237e2346"
+    },
+    {
+      "path": "apps/api/src/db/migrations/013_operations_abandoned.sql",
+      "mode": "100644",
+      "gitBlob": "a7b7276ab94d26a104fff27027f49f8a21288b6e",
+      "sha256": "45b6b34966571d2b90b26336ed840be5b655df9492e51d33aaff4909bf17638e"
+    },
+    {
+      "path": "apps/api/src/db/migrations/014_customer_accounts_fulfillment.sql",
+      "mode": "100644",
+      "gitBlob": "0f5628853816cab11ab2f5a40c65f0bdd8f190bc",
+      "sha256": "777dc8544910662f47d1776c10c39201e49f5ad7c03554cd6cb3d28b05751382"
+    },
+    {
+      "path": "apps/api/src/db/pool.ts",
+      "mode": "100644",
+      "gitBlob": "d2ce2213e77e858763efdd438185d9914487cd66",
+      "sha256": "591622d848c14b16e2e1a9f77fc729b3cceb6ef2465ef9ef29762249ac98f8a7"
+    },
+    {
+      "path": "apps/api/src/http/auth.ts",
+      "mode": "100644",
+      "gitBlob": "98cbd69d1fc07b894388d1a53dd31346f764b5d5",
+      "sha256": "4948940c301cbc14ce9d8480aaecca87be594597e8d271c4e14fe1670aa626ac"
+    },
+    {
+      "path": "apps/api/src/http/command.ts",
+      "mode": "100644",
+      "gitBlob": "8c708ac7efdc5a62b8d23c06b6795fc45f0453eb",
+      "sha256": "6bb111391e915b1b7485fd50083a7a0cb60794f791a91a91331355d071f53620"
+    },
+    {
+      "path": "apps/api/src/http/errors.ts",
+      "mode": "100644",
+      "gitBlob": "2dbc43d8fc37fc3ce6591120cf5dbbe0e0df6e41",
+      "sha256": "9899bd3599b121dbf0b1827ecc59a00146bb6fae45370735dd0adff6ee6efe5e"
+    },
+    {
+      "path": "apps/api/src/http/health.ts",
+      "mode": "100644",
+      "gitBlob": "fca30c08db4a4497e1ada3ced9566d704efd0bec",
+      "sha256": "23e227095f65bd0720b4173218814b8072dbbd91c92b7e699b24a0ca9e89ae53"
+    },
+    {
+      "path": "apps/api/src/jobs/registry.ts",
+      "mode": "100644",
+      "gitBlob": "6cfd42907389b002965e1c3c7e1ab05932ea4e05",
+      "sha256": "bba813c4298aa13e1e1f1bef0c5e91006692deef042bc26e7ee05f81069cb76d"
+    },
+    {
+      "path": "apps/api/src/main-api.ts",
+      "mode": "100644",
+      "gitBlob": "084805ea45be902cfb13129655b488d0caacd091",
+      "sha256": "dd16d693d11a76e4f31bd14449aae28fbd56551a381c95549a3564a14ee67c71"
+    },
+    {
+      "path": "apps/api/src/main-worker.ts",
+      "mode": "100644",
+      "gitBlob": "a8b97c6c3bc581d51c6f11da12aa75df19dd0c94",
+      "sha256": "220788e738911ad6762376f0e2c10708db407b9893045ee6f0a29c0a9c709888"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/guidance.ts",
+      "mode": "100644",
+      "gitBlob": "7b0a09d017766b91722cd909e445679c4ad5c254",
+      "sha256": "75177923dd1aa7b249c66e9fd39168c567e17e499beeafae3d9a4e5729551e7e"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/listings.ts",
+      "mode": "100644",
+      "gitBlob": "89de6dc4eb1b5dc501d2e50495efe065bd757bea",
+      "sha256": "b502bbd4ab2831b4af7da8b7203111677339a3362ab14f107ae4f7841e31003e"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/makers.ts",
+      "mode": "100644",
+      "gitBlob": "4aecff5876ab2bf077575f78d1ff872560a0d572",
+      "sha256": "0a82e3299830dcd64ebb605b5066803ddc7190902bba9458b17248a8dfddd81b"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/readiness.ts",
+      "mode": "100644",
+      "gitBlob": "f6964b391825e12f9c692aca03beca507321662f",
+      "sha256": "02e41d1b3c8b7e16c94c28f50eb24586b941e8517445a0f9897a499f71baa15c"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/routes.ts",
+      "mode": "100644",
+      "gitBlob": "f056bf923d716e4c8a4216e20f4019ea8492ae75",
+      "sha256": "b0ec76b01c9419a10c7dc4484207fb1b884dfd25b0b4c5d9477942f3741e0cf1"
+    },
+    {
+      "path": "apps/api/src/modules/fulfillment/fulfillment.ts",
+      "mode": "100644",
+      "gitBlob": "2d6425e7a49400b08f7179799165124457ea842c",
+      "sha256": "601bdb9e0371afc7c0492e4103a6323c54602473d79affffc0525a72b1d25140"
+    },
+    {
+      "path": "apps/api/src/modules/handoff/code.ts",
+      "mode": "100644",
+      "gitBlob": "179cb36278519f02ffd949bcb870b0fc8e76cc67",
+      "sha256": "19a6bb299a031698cffb61388e04c63366ae257d5be0a29da42d23ccc6f73d5d"
+    },
+    {
+      "path": "apps/api/src/modules/handoff/handoff.ts",
+      "mode": "100644",
+      "gitBlob": "6689aa7ecc5658a8f6b5c5f7c5c2d087d712a2fd",
+      "sha256": "80695cd4754fd0ad5e0d4ad69f2fd701904acd248246e5cd790a865fe0e6bfe1"
+    },
+    {
+      "path": "apps/api/src/modules/handoff/routes.ts",
+      "mode": "100644",
+      "gitBlob": "541be1f07ba038975628fa0f97f56270cf40eaad",
+      "sha256": "eacf8d0e7ce750285222278c1c4757a267b56a7464a8a8ca892009403be73dc4"
+    },
+    {
+      "path": "apps/api/src/modules/identity/accounts.ts",
+      "mode": "100644",
+      "gitBlob": "ffeb72161b4377ac7ad7e06280db117c1a460a60",
+      "sha256": "d665fe3af0407e569991854e78c344fc4fec93e89612f18bf11820ed62f4c737"
+    },
+    {
+      "path": "apps/api/src/modules/identity/actor.ts",
+      "mode": "100644",
+      "gitBlob": "59e9fa7eb464a5f82afdef61ed083707d0d03916",
+      "sha256": "e3ddf86ec37180b878c5757f512e02bd76595232dc9cbd008a4f6b5c59005bb7"
+    },
+    {
+      "path": "apps/api/src/modules/identity/grants.ts",
+      "mode": "100644",
+      "gitBlob": "e8c00c1fe8127d46ea65c7475b0e5b36ac6d4a3a",
+      "sha256": "cc5dc09998959797a1c799d03caec20e4ff528a27123039d326ca7f6d5a9e39f"
+    },
+    {
+      "path": "apps/api/src/modules/identity/routes.ts",
+      "mode": "100644",
+      "gitBlob": "c404a5ed07d935f138564991fc762b3ea7f801d5",
+      "sha256": "2504497911248b3a7a01f0b86fef66cc721d5e905fd8aa03ec010b60fc9fe39a"
+    },
+    {
+      "path": "apps/api/src/modules/inventory/discovery.ts",
+      "mode": "100644",
+      "gitBlob": "89218b0008421b399c7004122c311534066e5763",
+      "sha256": "daabc1adcebb1d2927f7f913034e9890eb729fecacd8ff8827847c7e3c731d2e"
+    },
+    {
+      "path": "apps/api/src/modules/inventory/routes.ts",
+      "mode": "100644",
+      "gitBlob": "e6b16c78fef1f86b78e42b5553aa52ed44e2afae",
+      "sha256": "a5320ec049db135c41c2043e50fe6dad7bc93e2fcdbaafff2883404fc1b13007"
+    },
+    {
+      "path": "apps/api/src/modules/inventory/stock.ts",
+      "mode": "100644",
+      "gitBlob": "18ea546a4e18299c65d32417442ad6102b72d982",
+      "sha256": "db42c9c134bf5ba5f26694128129425c180f7ab6b33f91666ac7c713af0af698"
+    },
+    {
+      "path": "apps/api/src/modules/ledger/journals.ts",
+      "mode": "100644",
+      "gitBlob": "7dca51aa3956e1bfd286e94c3890d0e038239bca",
+      "sha256": "40f914e68677a1a0bf66e5b0a6d4444da2c5f63c0ae93d2756347ac65eac5583"
+    },
+    {
+      "path": "apps/api/src/modules/ledger/payables.ts",
+      "mode": "100644",
+      "gitBlob": "7924b49cea800cb4de8927ff077e1041aefb2beb",
+      "sha256": "0d2821150b3d337e39ade9f97ace782f9e01cdc5fbe6a2486c380db15e5d2193"
+    },
+    {
+      "path": "apps/api/src/modules/ledger/postings.ts",
+      "mode": "100644",
+      "gitBlob": "b1b6b8b011af3c707ffa7c75e9f2032452270177",
+      "sha256": "4fd3afc78e73c65758296aaf3f622c41160da6e37a888952417df6662e4a6923"
+    },
+    {
+      "path": "apps/api/src/modules/ledger/routes.ts",
+      "mode": "100644",
+      "gitBlob": "aacbcfa9a0a105f153aa66a5d8e4a62a5520b453",
+      "sha256": "9832e2fe56e56aec39deff9c0c38abc84264b0cdc84268bb5090c9f77c399ee0"
+    },
+    {
+      "path": "apps/api/src/modules/ledger/statement.ts",
+      "mode": "100644",
+      "gitBlob": "cd82de637fb032aa5404147e48935cd8d2d9d0cd",
+      "sha256": "f2c8aa739a88f934534b86bfc36a72df8ad75d3bdae0f47e92e16576eff78f11"
+    },
+    {
+      "path": "apps/api/src/modules/markets/markets.ts",
+      "mode": "100644",
+      "gitBlob": "9ae3e348af5486731ef769e4af5d48cc214211d7",
+      "sha256": "007a33b1ef9c95825761ad929936fe8d13a3648c201013053141421078a4b5af"
+    },
+    {
+      "path": "apps/api/src/modules/markets/routes.ts",
+      "mode": "100644",
+      "gitBlob": "faee2b1b724664a1ad42dc2eaae839d4ead2c753",
+      "sha256": "3a9f53e6ab2c26905949a0d1aff54412381301446613c7c9372d2a899d2d0fff"
+    },
+    {
+      "path": "apps/api/src/modules/operations/approval-signatures.ts",
+      "mode": "100644",
+      "gitBlob": "a88fd7a384577fa41859c4c56ad2fd25e30f6faa",
+      "sha256": "36206f20629f9a255dda03825f38c658e9ec6deb145e39cc946dbf9df754f158"
+    },
+    {
+      "path": "apps/api/src/modules/operations/approval-terms.ts",
+      "mode": "100644",
+      "gitBlob": "e4b6d1befa6aaed0c0cad9283cce8b430fdc64f9",
+      "sha256": "d68384dbf7cdac20d938f22a898b93fdc8adf88d4f6d7ff4cafeaf9d1c52dc66"
+    },
+    {
+      "path": "apps/api/src/modules/operations/approvals.ts",
+      "mode": "100644",
+      "gitBlob": "ca79674af3c9942bcf50a7f03ff37350413147c2",
+      "sha256": "539a3a0db925ef489240ea7ee72cf290321858834c80c5d11fad8c0120a84393"
+    },
+    {
+      "path": "apps/api/src/modules/operations/checkout-recovery.ts",
+      "mode": "100644",
+      "gitBlob": "7ae01e90a2317f83b24886f87611e440f8944852",
+      "sha256": "de1bda2325782d6dc1bb7632430e1dd13460642661c187b027ffdb5b3cef7251"
+    },
+    {
+      "path": "apps/api/src/modules/operations/inbox.ts",
+      "mode": "100644",
+      "gitBlob": "6a537e9d3535ea357c964ba89db00c08f160fb01",
+      "sha256": "fcfc6dc50e81686245dc7633e2eb6feb6b58fe34e7cc7d0006b9d59bf8f7f2f6"
+    },
+    {
+      "path": "apps/api/src/modules/operations/jobs-admin.ts",
+      "mode": "100644",
+      "gitBlob": "4a54e547184b80cea553f926a3c8c6eea4f48f7d",
+      "sha256": "8272465b4e93fcc52c457699ff094f7e61cca5d2fca0f0ee36c17900c200c730"
+    },
+    {
+      "path": "apps/api/src/modules/operations/remedies.ts",
+      "mode": "100644",
+      "gitBlob": "9c4fd9b3af291b7d05a3623670fa0ca94ad2e509",
+      "sha256": "41e5caa40bd671d774d9d5c9d996392d0fcf2cb21fc5eb6e8aaf89b7e08a504e"
+    },
+    {
+      "path": "apps/api/src/modules/operations/remedy-cash.ts",
+      "mode": "100644",
+      "gitBlob": "b0124765639753d5f6d7d5d0b1d2702f8cc6f370",
+      "sha256": "2203567cd44231064db2855152a6b75e9726a383c8747ae4573e4da7b548da8a"
+    },
+    {
+      "path": "apps/api/src/modules/operations/routes.ts",
+      "mode": "100644",
+      "gitBlob": "f4e1c2c41d6b9b1f0365e7e29330d6f1c1389cd0",
+      "sha256": "e38df7cbec3af23e6533c36801a173c48b7db3d8f5dca3161e171ce1975aa24d"
+    },
+    {
+      "path": "apps/api/src/modules/operations/scoped-command.ts",
+      "mode": "100644",
+      "gitBlob": "b09a3f5b1b1016a2e750de7bfd3bac2d0ff754e8",
+      "sha256": "87bdd550724d7cc110561db3dbfb525a4154af6a164d13d99e50d6588b5a21ab"
+    },
+    {
+      "path": "apps/api/src/modules/operations/timeline.ts",
+      "mode": "100644",
+      "gitBlob": "2e031a35f50f38b961fe4f1f08b1ebea423e23d7",
+      "sha256": "91c82e035ee1ebd2a961188f5c27c1c893b6c2642b688232e898b3a2ba0a4392"
+    },
+    {
+      "path": "apps/api/src/modules/orders/budget.ts",
+      "mode": "100644",
+      "gitBlob": "99a719748b75535388d315fc4ac8f725faaa58cb",
+      "sha256": "0bf6d42e48de9797897a96d05c06d37c5798c61f0a081ec038fb9edfb450bb5b"
+    },
+    {
+      "path": "apps/api/src/modules/orders/checkout.ts",
+      "mode": "100644",
+      "gitBlob": "8d021b8e9e21b1ada4d616f08857b3cfb266ae21",
+      "sha256": "aa1e30e7db2905c5f7f206c4ea6823356627e3cc32a565276a4d650bad2b34ae"
+    },
+    {
+      "path": "apps/api/src/modules/orders/delivery.ts",
+      "mode": "100644",
+      "gitBlob": "0cb3f011d7329150a003591327067472ff7b1a62",
+      "sha256": "17514b08e4736aefc4b66aecdb3b57da847fa1227cd147e23da03287f1252cae"
+    },
+    {
+      "path": "apps/api/src/modules/orders/intents.ts",
+      "mode": "100644",
+      "gitBlob": "7e2ed2fdd72df2720d6672ae39b4ce284278b0a2",
+      "sha256": "ea0a6c96c96aa8987b7797f387de93a519fd1a855803d2019f584fc6bab5f628"
+    },
+    {
+      "path": "apps/api/src/modules/orders/lifecycle.ts",
+      "mode": "100644",
+      "gitBlob": "b548bde95b35fed1316f288054e7c6f5b69c4a58",
+      "sha256": "8408b80c1e46400bd6d6b7b3b264635d80a42742f6e19706aff8510204e4ed2e"
+    },
+    {
+      "path": "apps/api/src/modules/orders/maker-actions.ts",
+      "mode": "100644",
+      "gitBlob": "d50797c9a2e647cab3788abb37a96451674de67e",
+      "sha256": "88dce144db54df6ee5b1a3977f87c6f406312559211175c4a6a72ac5d1b638a1"
+    },
+    {
+      "path": "apps/api/src/modules/orders/maker-cancel.ts",
+      "mode": "100644",
+      "gitBlob": "65f3ae72ddea81fa3523c8921326d863123ce3a8",
+      "sha256": "e4981e3afb98d90229e5450b5b5eb3aae0d8fd0bb4b805d0d2bcd4127dcd31fa"
+    },
+    {
+      "path": "apps/api/src/modules/orders/offers.ts",
+      "mode": "100644",
+      "gitBlob": "46e819dd6df5e5b7c12ce69825c14d73ea418986",
+      "sha256": "0305d2a350b3ec7be967d6ea3f50e575321a3d21705f6b9af53c9d78a33ff5f0"
+    },
+    {
+      "path": "apps/api/src/modules/orders/registration.ts",
+      "mode": "100644",
+      "gitBlob": "50f6bb5fa3ecb993a647f93557bd2809902554ad",
+      "sha256": "b653d79d95a585b5cf2f9c909b0e9781b825a40ef20c51a9eca66732fd0ffd4e"
+    },
+    {
+      "path": "apps/api/src/modules/orders/repo.ts",
+      "mode": "100644",
+      "gitBlob": "f603cec40549005e6537ae8528dc5f6a1cb54c4e",
+      "sha256": "3edbda61accb805c6a160b2a01b0a9cd3db8790633c4f042c5c499b81283b876"
+    },
+    {
+      "path": "apps/api/src/modules/orders/routes.ts",
+      "mode": "100644",
+      "gitBlob": "7f40f26f43df0a1dc73551db177556a025c6cf60",
+      "sha256": "1c9607e36083119985a4207f5f4505e8ff54eb56cb32594cf8480650ab000aa9"
+    },
+    {
+      "path": "apps/api/src/modules/orders/validation.ts",
+      "mode": "100644",
+      "gitBlob": "bb85003b843086e00d34170314cd1c65a602814c",
+      "sha256": "b810f6ad37b616caab520fbd2910a47efe71d6a54aeba6afd5b95955913c6934"
+    },
+    {
+      "path": "apps/api/src/modules/orders/view.ts",
+      "mode": "100644",
+      "gitBlob": "46185ac2947a70975595341d5cb30f11515ab7c6",
+      "sha256": "4a2b2af9391b67ded817b5410ecb853a7b860b01848511cae990d65a78ccd453"
+    },
+    {
+      "path": "apps/api/src/modules/payments/attempts.ts",
+      "mode": "100644",
+      "gitBlob": "8c74b920bf0ab0660ca5458e4a25640b20b44e26",
+      "sha256": "7ff52b6cb2b273cae09da2d2fce298176bdc2292bb3e9265c6ef2ed9a9a5195a"
+    },
+    {
+      "path": "apps/api/src/modules/payments/events.ts",
+      "mode": "100644",
+      "gitBlob": "d0dfc1e4351554402c06b8751f6d4c67cc5ecbf2",
+      "sha256": "054b4bdf985b07798f47f2b12a099fcac04b0b6848d4445dd6a871f07bcdb223"
+    },
+    {
+      "path": "apps/api/src/modules/payments/failure.ts",
+      "mode": "100644",
+      "gitBlob": "f305272f11d8469d29196508c7fca9338b648558",
+      "sha256": "3e4c654347c7c0fbc3775e515d6ce2d08389e56ead8f0e136a19c8e71bd9d071"
+    },
+    {
+      "path": "apps/api/src/modules/payments/fake-provider.ts",
+      "mode": "100644",
+      "gitBlob": "45131cdffccf67fa61ca38ba22c1ead4fb39ddc2",
+      "sha256": "1748c679e4ff9568cec19e82e1664d53740f430ad9bfc938fa710edd83f267ce"
+    },
+    {
+      "path": "apps/api/src/modules/payments/fees.ts",
+      "mode": "100644",
+      "gitBlob": "aafd66731f33cb8cd817b1d1d16b87fd9d360147",
+      "sha256": "7251f1021cbb9b4d6563522222c64c701926429e978cc56c794e7738fc516c6a"
+    },
+    {
+      "path": "apps/api/src/modules/payments/jobs.ts",
+      "mode": "100644",
+      "gitBlob": "dfc7655f0c7ca42ab41b0a3791355daf6ad63323",
+      "sha256": "014a1e8defbf02b72f02914608f882a6ace8ae0cce00dfff2b2ae5861b4da5d4"
+    },
+    {
+      "path": "apps/api/src/modules/payments/provider.ts",
+      "mode": "100644",
+      "gitBlob": "95a01b7be971c16ab5a2804ac33bb61e60826e13",
+      "sha256": "f8b0108e69b51b94c1eaec6ef344096e586e7fabb0821a25deed3c2145a954c0"
+    },
+    {
+      "path": "apps/api/src/modules/payments/refunds.ts",
+      "mode": "100644",
+      "gitBlob": "8470ca2bbbe63d069a473ab76700d95f766bd77b",
+      "sha256": "3405011382bf7117f4ca76385f1db3f78021c90f1922e051d41171a495784dbe"
+    },
+    {
+      "path": "apps/api/src/modules/payments/retry.ts",
+      "mode": "100644",
+      "gitBlob": "aa01ebb0bc98bbc2ac4a82f8bd9e30eb1474f384",
+      "sha256": "0dbd4ec25543b9db3c19cf0f01bb7b1e976e303d8c96c11205e3e686edc60884"
+    },
+    {
+      "path": "apps/api/src/modules/payments/routes.ts",
+      "mode": "100644",
+      "gitBlob": "4a3b0e7003775d7d5e9b8048a3e5fde4a9390ba2",
+      "sha256": "764510d2734c93e8dc604e06d7ec21ccf264b55d23ea272ff98d4e61c45fa224"
+    },
+    {
+      "path": "apps/api/src/modules/payments/stripe-contract.ts",
+      "mode": "100644",
+      "gitBlob": "d31c533dfdccfb970549754832e13e416a001f5e",
+      "sha256": "f5e709cbb358b8f50e3610044220bcc4fd6721ff0dd0c6b898082d3ec66b3c16"
+    },
+    {
+      "path": "apps/api/src/modules/payments/stripe-provider.ts",
+      "mode": "100644",
+      "gitBlob": "89b9798f229501123f6ab09a66b29dc152390829",
+      "sha256": "9f58e167e03fadf7ecda18efd29d8529d314d213f49675d6455f5b55d30ab274"
+    },
+    {
+      "path": "apps/api/src/modules/payments/stripe-routes.ts",
+      "mode": "100644",
+      "gitBlob": "5489a48728f79e9e7294270eeb842af575d5b94e",
+      "sha256": "0711ddbee722a7f34706b284859090f73042c68a8edde88872df9740227dda87"
+    },
+    {
+      "path": "apps/api/src/modules/payments/stripe-test-proof.ts",
+      "mode": "100644",
+      "gitBlob": "0e7f88c6a06400b1ac2be451c5dbdfed52c64ffc",
+      "sha256": "cb2b7dff80e6d4c02d55326aeab1e16eaed287023de267bed35d0ad51e28eb7c"
+    },
+    {
+      "path": "apps/api/src/modules/payments/stripe/snapshots.ts",
+      "mode": "100644",
+      "gitBlob": "ae4fc28863c7be45921f89b0ba23ce34b5138a75",
+      "sha256": "1d6b59e390915c81032eaae07a10a226bb7ca86cc82e0a1e75fccfd143a499e0"
+    },
+    {
+      "path": "apps/api/src/modules/payments/stripe/transport.ts",
+      "mode": "100644",
+      "gitBlob": "f920eb05cbd2c970e387a6979d480e102d7d56d1",
+      "sha256": "73de31fd299445757138e95a4e3b8d7a05f90a8fbdad534b3ffdd03b17786c6f"
+    },
+    {
+      "path": "apps/api/src/modules/payments/summary.ts",
+      "mode": "100644",
+      "gitBlob": "b2075a027a7de8c28448e52bea95b5af5b712e58",
+      "sha256": "f210cd894762d7402fbb649e05739d542fcb30f175c11371e7f17940a9d48580"
+    },
+    {
+      "path": "apps/api/src/modules/reconciliation/money-trail.ts",
+      "mode": "100644",
+      "gitBlob": "ea6cc6b1545946b6259b9f045d96d7a84deb3e04",
+      "sha256": "5cba920d34b4b5f0acc73117482099c6105a1e4baa245b1635ad8d2f3ecc1cbf"
+    },
+    {
+      "path": "apps/api/src/modules/reconciliation/observations.ts",
+      "mode": "100644",
+      "gitBlob": "82cee40761244595d79fa073c7fdf732d3d5920b",
+      "sha256": "7a6a5b318d8dc91fabbfcf9d88d54d9e6921bd7bdcbfe018408afc550e892b3e"
+    },
+    {
+      "path": "apps/api/src/modules/reconciliation/reconcile.ts",
+      "mode": "100644",
+      "gitBlob": "8a0222c4f33745fcc281c08a0e805390237b220b",
+      "sha256": "7a36d670e033bdda28ef107b87240ed328fc775399804a29079b98ff92f2ebd0"
+    },
+    {
+      "path": "apps/api/src/modules/reconciliation/routes.ts",
+      "mode": "100644",
+      "gitBlob": "e4aa2c2593c35fa11ef0c5700312a3b4db2d0d44",
+      "sha256": "504878748bc8ce058fb242e8448efd272aeb10647cc04e80cd7a4d86abb28b89"
+    },
+    {
+      "path": "apps/api/src/ops/control-totals.ts",
+      "mode": "100644",
+      "gitBlob": "ba93e74ddef097b5725e191e104e9deae5a55213",
+      "sha256": "b1b1f5646e67b2c82fc8415ae5949371e267490de43be970d8d3d97b223c51fa"
+    },
+    {
+      "path": "apps/api/src/ops/fenced-provider.ts",
+      "mode": "100644",
+      "gitBlob": "3a71f7a64ca273b9c241e9a70188d599ae15b31b",
+      "sha256": "6f93e543c1e949fa26a6dd1dc93d03b9d84b9ad388142935022c62fe76a93fef"
+    },
+    {
+      "path": "apps/api/src/ops/queue-health.ts",
+      "mode": "100644",
+      "gitBlob": "f6c459874353c98ba0f3bf545ff19b83f8fd3c77",
+      "sha256": "d49d6ba4ecbc544c85995a3ae50c4dbf18dea6954b61a6b68ca13c00abedf948"
+    },
+    {
+      "path": "apps/api/src/ops/truncate.ts",
+      "mode": "100644",
+      "gitBlob": "9d822285e5e5cfd976fe7917766bc90da249cb2d",
+      "sha256": "f9b2b8f31bf9a0657f60c257d8a9c536d6134b6c97a390397595824318580c51"
+    },
+    {
+      "path": "apps/api/src/platform/audit.ts",
+      "mode": "100644",
+      "gitBlob": "c7e879327d88437abcdd5f425c640695a7b32673",
+      "sha256": "dd4da1b8fa536f35513a8ed9d1e160883d6fdeb91d0a3134d3d610239c41bcd0"
+    },
+    {
+      "path": "apps/api/src/platform/clock.ts",
+      "mode": "100644",
+      "gitBlob": "6acf43eec0b48826753432b0eb4a4148fc0ac0b4",
+      "sha256": "e8f8c6cf5ffb2524a9c9af159b438634f97bbbe0978708c37f1b44ba758b324e"
+    },
+    {
+      "path": "apps/api/src/platform/deps.ts",
+      "mode": "100644",
+      "gitBlob": "41863cdbdc4032116f30330cc2114c7642e5f3bc",
+      "sha256": "af8c37f8474d3f74fff63a2767cab011126c760883c4637c2d1dd12c3175bf5e"
+    },
+    {
+      "path": "apps/api/src/platform/errors.ts",
+      "mode": "100644",
+      "gitBlob": "a4276a2946d9e206792821b5fb6b0fa4c28dd582",
+      "sha256": "9cb980509f6e58f4df7f500c46616d877207d880ede73f58c3ff97d196b9f2ab"
+    },
+    {
+      "path": "apps/api/src/platform/idempotency.ts",
+      "mode": "100644",
+      "gitBlob": "f7e204f62d5b27b7df6c1ab94f82fd401ed96433",
+      "sha256": "73f8dce2c09c6ac0e767122e8d9ce8f46bf0da78509b4d5e354342e116f14513"
+    },
+    {
+      "path": "apps/api/src/platform/jobs.ts",
+      "mode": "100644",
+      "gitBlob": "e1aeb68c38754c36e32ece3af49c56a36fdc6fe9",
+      "sha256": "9eba6acdd134588120064bcc31c77222e59a583d579275a1400e7b3112046fd4"
+    },
+    {
+      "path": "apps/api/src/platform/notifications.ts",
+      "mode": "100644",
+      "gitBlob": "dd3b853a115fca4c6adff2a05c3318922b0330e9",
+      "sha256": "8c07b56a1acd883d4b1dfc1467ab146187fdc388d942d7a75b80d322d7da68ce"
+    },
+    {
+      "path": "apps/api/src/platform/operations.ts",
+      "mode": "100644",
+      "gitBlob": "c7e9644aec52b5fe6ead9e02fab010d91c484e3d",
+      "sha256": "27421d27361c8d69a752c7fda0b84b8d9409a81b14118c7c7823a6319a60bd62"
+    },
+    {
+      "path": "apps/api/src/platform/outbox.ts",
+      "mode": "100644",
+      "gitBlob": "80226c699a043f8c91a2775a8cf203657a019bd0",
+      "sha256": "6ab51c6bfdd62e5c6233bf531d2acb63f66f17954b281b5aac7422830425f640"
+    },
+    {
+      "path": "apps/api/src/platform/payment-factory.ts",
+      "mode": "100644",
+      "gitBlob": "bf873a14254dfe518f6eaef819022c299e32b361",
+      "sha256": "edc124e096c9282212cefbb8c66577682a3328187f22047dd65d1e168996b586"
+    },
+    {
+      "path": "apps/api/src/policy.ts",
+      "mode": "100644",
+      "gitBlob": "f57a8016b4c46006603930bebf67e051b11fa1ba",
+      "sha256": "0ad13e3a768ff0cb6b232ddf46f6f342e602bc3546d04c4e9d264d262386ccf8"
+    },
+    {
+      "path": "apps/api/src/routes.ts",
+      "mode": "100644",
+      "gitBlob": "c67e002e3deac352c19bc706d4ce7776be7cf23c",
+      "sha256": "257cbdc765d379158b2cd4ec9fcefee6599557d6998435175272c16144ae9109"
+    },
+    {
+      "path": "apps/api/src/sandbox/dev-routes.ts",
+      "mode": "100644",
+      "gitBlob": "e5ec576275d314927b850de8f847a7b669985953",
+      "sha256": "855a3f9ad9ad129117866fe5de98031f76446495c7607b14c01ab79d1f11668b"
+    },
+    {
+      "path": "apps/api/src/sandbox/driver.ts",
+      "mode": "100644",
+      "gitBlob": "f878fde1fd4d4384fa8daa08af34906b9519a030",
+      "sha256": "fc6fcb93210982385f49681bc70dd9e5aae512360561138f6314c8251c3d8c79"
+    },
+    {
+      "path": "apps/api/src/sandbox/offset-clock.ts",
+      "mode": "100644",
+      "gitBlob": "d04e39b4375153567b0b6a7453252665fca00973",
+      "sha256": "adef16f202f4ef202b9b50c954e30cd97263c80f8560acb5d87b7029368dcd92"
+    },
+    {
+      "path": "apps/api/src/sandbox/scenarios.ts",
+      "mode": "100644",
+      "gitBlob": "50c55558303f655e5340bff603ddeae326c3267e",
+      "sha256": "181ae2815bedaea2a665516889de5931dfcda84f238fd403ca3098f5e423b7a6"
+    },
+    {
+      "path": "apps/api/src/sandbox/seed-cli.ts",
+      "mode": "100644",
+      "gitBlob": "3fd8cdbe3a86c52f8e2589004f57c32434fd68b8",
+      "sha256": "a3885d279a16cd4bd8d8c414895db7f70be034b22b87b1cb84b53d1ca2ba4f64"
+    },
+    {
+      "path": "apps/api/src/sandbox/seed.ts",
+      "mode": "100644",
+      "gitBlob": "eaf1b6d66e741455cf988823dfc25a0e5bb03d1a",
+      "sha256": "737f703184ed44c109d96773ba93340b60220e1919b1db5813b139e9f9b8b7f7"
+    },
+    {
+      "path": "apps/api/src/server.ts",
+      "mode": "100644",
+      "gitBlob": "370869a3f7b5e0f9bc5550ba092738411b1a3e37",
+      "sha256": "01251f4ebe048193db3472d025092d8c32296cdb141f1933ac24343535530527"
+    },
+    {
+      "path": "apps/api/src/worker-deps.ts",
+      "mode": "100644",
+      "gitBlob": "16c9251484a9ec27940911d419be57c067066f24",
+      "sha256": "78d0eb74465bc30013283f15434c202ed9c2773f822f9c676b7775dd8e1be854"
+    },
+    {
+      "path": "apps/api/test/approvals.test.ts",
+      "mode": "100644",
+      "gitBlob": "d418bc1706eef0afc2225c7106cfcbb6bfbf2e5d",
+      "sha256": "a066aaaca70474515998f82e010dafe32295cf6cc02f976145b0dfb28e58fe6b"
+    },
+    {
+      "path": "apps/api/test/catalog.test.ts",
+      "mode": "100644",
+      "gitBlob": "19ee62ac6de81eee79b04234ed7c407baf65802d",
+      "sha256": "864d6f2638cfc27f430f6bfc29ef215eea1be11527fa04c9888bed0114b834c4"
+    },
+    {
+      "path": "apps/api/test/checkout.test.ts",
+      "mode": "100644",
+      "gitBlob": "03c2d982bf11b88021d155891d908ae58733d24c",
+      "sha256": "c831861a0b51fe3534425635fedd61c318677b1f8134b726213df4ec4c624f0d"
+    },
+    {
+      "path": "apps/api/test/contracts.test.ts",
+      "mode": "100644",
+      "gitBlob": "9494cd7fd8b95e96a306e06cf329e3f85bb68947",
+      "sha256": "4cb5d496fcb13cc4dc12a0d1af550c5095d88634c2e0a6616c614a10ead1c4d7"
+    },
+    {
+      "path": "apps/api/test/discovery.test.ts",
+      "mode": "100644",
+      "gitBlob": "82368571918acd1057e0839085e3925b10f66a8d",
+      "sha256": "36504c9f56b90d38519a75c17ba2293f8babc5ae507fed93d5de9d120cf0d73e"
+    },
+    {
+      "path": "apps/api/test/foundation.test.ts",
+      "mode": "100644",
+      "gitBlob": "b028c813bbc50f963632c6d3ee777a542e1b52b8",
+      "sha256": "dcd531ad89235dd39473de88313d505110a932400e630136ff54783f4b7176a0"
+    },
+    {
+      "path": "apps/api/test/handoff.test.ts",
+      "mode": "100644",
+      "gitBlob": "db8a8ad127e595c706472388bc65170aa59f13e9",
+      "sha256": "9db820928cb4b80dcaf33525db6f0a13cb8ef124fc56343121b97804555e7f6e"
+    },
+    {
+      "path": "apps/api/test/helpers/db.ts",
+      "mode": "100644",
+      "gitBlob": "b464d73e95519cf61f91f68d8e2fe3049058421b",
+      "sha256": "a164e26b4130f2f226ece9d1976d9971b31a5d3474b5a800b686f7a1904b8a67"
+    },
+    {
+      "path": "apps/api/test/helpers/global-db.ts",
+      "mode": "100644",
+      "gitBlob": "90c109edc0d49af01ad781f3b1f807dfb7bf0015",
+      "sha256": "df717d8b669b3315639b6fd69502ace9d61c631032e3c857cd7bb73c71b039e4"
+    },
+    {
+      "path": "apps/api/test/helpers/lifecycle-child.ts",
+      "mode": "100644",
+      "gitBlob": "296e00b71ecdfbc7cc0ad0bd54948e52e8ce65f9",
+      "sha256": "587d9f231128e04d9d085c3fb3dd2bc41d544dda3252462467c3d0d2cd8e453c"
+    },
+    {
+      "path": "apps/api/test/helpers/run-db.ts",
+      "mode": "100644",
+      "gitBlob": "05e1f926362f01759a43246bb6fdc64fc4b9e44a",
+      "sha256": "1aee4a0822f326cebf5e9cec4e5d9ef7672f250cd20691eefdbec06bd474f6c4"
+    },
+    {
+      "path": "apps/api/test/helpers/sandbox.ts",
+      "mode": "100644",
+      "gitBlob": "43266f2b4088ddf3bf233fc037f23fee57df2feb",
+      "sha256": "fab152a336865bda6253b660c03ae28da9a26c1fb44f8d488ad746bacdde3f58"
+    },
+    {
+      "path": "apps/api/test/helpers/setup.ts",
+      "mode": "100644",
+      "gitBlob": "8e4c6205d4cb643dece1b289f2df94480b06bba6",
+      "sha256": "88b7b1e6dee6d73d8c4c9c1025c6703b5e9e3291cdcee3207595d1e4772f9525"
+    },
+    {
+      "path": "apps/api/test/identity.test.ts",
+      "mode": "100644",
+      "gitBlob": "37e8da4c2038a23120255eaa09fa2ef3bd671deb",
+      "sha256": "e7fb0fb1bfdaadf19ba89f1b17e76de61a25dab5105356cc3f800c670012bd61"
+    },
+    {
+      "path": "apps/api/test/inventory.test.ts",
+      "mode": "100644",
+      "gitBlob": "1844179e48108e3449456cd16322841d0b3cf8de",
+      "sha256": "3d49877e30edff5c542a75ec89e30d55994ea593c7d775d5fd4e390c1313f886"
+    },
+    {
+      "path": "apps/api/test/isolation-probe.test.ts",
+      "mode": "100644",
+      "gitBlob": "50eea7c7f7cf4cdf9f32a4d38be283aa9c88b6eb",
+      "sha256": "09c9dd682495478bfcf2e8b00862e27b54d7bcde27deb2144479b5dab411be0b"
+    },
+    {
+      "path": "apps/api/test/ledger.test.ts",
+      "mode": "100644",
+      "gitBlob": "8a738d89d71a125d3ee2f57e6087d6d01fc65ab6",
+      "sha256": "f19b904a31e53f760377a4ceb9c271170ae317bbf2bb65026ebb33c3cde6d172"
+    },
+    {
+      "path": "apps/api/test/maker-cancel-recon.test.ts",
+      "mode": "100644",
+      "gitBlob": "a53549a78da8628734d62c40aee1df32aeeb03bb",
+      "sha256": "30fa595c9cce6d3dd795b376048b1466f43955717db7127348292280714f3a7b"
+    },
+    {
+      "path": "apps/api/test/maker-queue.test.ts",
+      "mode": "100644",
+      "gitBlob": "acb11687914f6b7cc982cdd10a7bfab5500f4f52",
+      "sha256": "4eacecff3423594a92d84a936bc6eb8c4a42a55ff9cfa765784f44e018798b4b"
+    },
+    {
+      "path": "apps/api/test/mobile-real.test.ts",
+      "mode": "100644",
+      "gitBlob": "fc4dcdbc7ff8c9494fe0e9d80273703d55d94b7b",
+      "sha256": "11037b2d586fdb3f9b1bea77f4f90f5669cf8516fe8baf1b38cea917e88b1f3b"
+    },
+    {
+      "path": "apps/api/test/operations.test.ts",
+      "mode": "100644",
+      "gitBlob": "d23ec60f1602cae94cd47b32f1cab201c9590609",
+      "sha256": "f9d50f0af85d4b196ba8cf24c75b6978402f33bcc07c16b131a837d98e0e74fb"
+    },
+    {
+      "path": "apps/api/test/payments-confirm.test.ts",
+      "mode": "100644",
+      "gitBlob": "ee5f95fd7e0baddcb539b4db8237c04b5bf8dc16",
+      "sha256": "607a8322268344e440f379f9f511439b899273265b7d90014b7f33b4ecd99df2"
+    },
+    {
+      "path": "apps/api/test/payments-recovery.test.ts",
+      "mode": "100644",
+      "gitBlob": "4eba29a586238ce02c3ddb36b7d950b1a7c0fb38",
+      "sha256": "c5c641ddb2456584ac19ddd960c22d6de70eb068a6aa1ed338363958b9a73239"
+    },
+    {
+      "path": "apps/api/test/payments/failure-deadline.test.ts",
+      "mode": "100644",
+      "gitBlob": "cffc4057e406e665ac4a7fdd5fc156030901aaa0",
+      "sha256": "9d934a76231516e7890536225adb00dc66bbdaa5bbf0d04358851f8a905efc01"
+    },
+    {
+      "path": "apps/api/test/payments/fake-provider.test.ts",
+      "mode": "100644",
+      "gitBlob": "675f1beb88d3d2ec3542979f7f5441da178a03ce",
+      "sha256": "f6eb84ca3f3ea69e56321a96d15d67a78bd708fd19bde1bb820d1b166f8e23fc"
+    },
+    {
+      "path": "apps/api/test/payments/refund-retention.test.ts",
+      "mode": "100644",
+      "gitBlob": "fdea3d03f0cd10ae557d3327ae418524b39ccc14",
+      "sha256": "c95971df7a7b16b46c7f82b4ee8f8b265791d2a39574fe30ef6d2679ddb8b87b"
+    },
+    {
+      "path": "apps/api/test/payments/retry.test.ts",
+      "mode": "100644",
+      "gitBlob": "6604d238028f5cf9bd63a1e12fc2a45a1d25ecdb",
+      "sha256": "8667f978e68cf5718b9f3a5b330793f70042437ad095f74052862c4af0039d5e"
+    },
+    {
+      "path": "apps/api/test/payments/stripe-contract.test.ts",
+      "mode": "100644",
+      "gitBlob": "96b7e81cc6ac0df6c205015b6396863c0b10507c",
+      "sha256": "08a7a3cf95d2e1cc20a5115b22b3f4c5d56c26bc34534fe1a90fe15d42a1d7fa"
+    },
+    {
+      "path": "apps/api/test/payments/stripe-provider.test.ts",
+      "mode": "100644",
+      "gitBlob": "0f686296b7fff9a6d47e143d1b1e36cd10e36381",
+      "sha256": "a260a86c4e2619283880928d6ee2044417be7aa4f176b7eb043dbd681dd6d68d"
+    },
+    {
+      "path": "apps/api/test/payments/stripe-routes.test.ts",
+      "mode": "100644",
+      "gitBlob": "4bf94f530219e000c744118a8b5a2085148ed09c",
+      "sha256": "aac7cfea5fdbe34053723a7322ead74abfa64a3784b27008f277ad42d68cedee"
+    },
+    {
+      "path": "apps/api/test/payments/stripe-test-proof.test.ts",
+      "mode": "100644",
+      "gitBlob": "03fbdf3700858db720fd0ea30cc80585056a80df",
+      "sha256": "f941167e49d00532db34b9947e6b510987b34d5a4b15c3ec20e0e7f2657e5fc6"
+    },
+    {
+      "path": "apps/api/test/payments/unique-setup.test.ts",
+      "mode": "100644",
+      "gitBlob": "4df759f92b89c9739d02bd7c43875d3324112084",
+      "sha256": "05118a0277fc0f7860aa77d5c31f3e6d56c73eaa805865b5852a595a5cfb4e68"
+    },
+    {
+      "path": "apps/api/test/platform/foundation.node.ts",
+      "mode": "100644",
+      "gitBlob": "5810dd3167d56099f94c434c6ad88902ca63d771",
+      "sha256": "893c1ada35e7000619e080591dee905bb6ee1b411835834c53dcc95f44947b12"
+    },
+    {
+      "path": "apps/api/test/platform/jobs.test.ts",
+      "mode": "100644",
+      "gitBlob": "0e0a6e4bdfd6f2b8a3b8244531f8ddc9261767f0",
+      "sha256": "3c73dc0f17a57e9fa92541fae6d786f73d17cd8b1de7966ad4952816ebdb49ee"
+    },
+    {
+      "path": "apps/api/test/platform/kernel.node.ts",
+      "mode": "100644",
+      "gitBlob": "79bfe4cd64a11757ecdb2fc777474703dbae96ad",
+      "sha256": "64bc33571a68ffabf1c7ef6cbe17536d9fb529eb3c5090626b7186524bc77e2e"
+    },
+    {
+      "path": "apps/api/test/platform/kernel.test.ts",
+      "mode": "100644",
+      "gitBlob": "dea0fd4ffcf4982c3166cd59c540194abafdcc5e",
+      "sha256": "9a5c41787ce96147c83a7700855371a0a0160fadedb53235c12352a8019f68cd"
+    },
+    {
+      "path": "apps/api/test/platform/lifecycle-r4.test.ts",
+      "mode": "100644",
+      "gitBlob": "667180b0a030fbd9022380e00c0b38d80375f401",
+      "sha256": "f07866b2343d19200b7499662ac3da3c0bb78537a68d06a4ff18b5e174f609ce"
+    },
+    {
+      "path": "apps/api/test/platform/operations-abandoned.test.ts",
+      "mode": "100644",
+      "gitBlob": "d6016e0c26b18144b1ff7dbbef4beb0c50f0780a",
+      "sha256": "13e420903f67b490be86a442891a880405f151ef4b2cddaf50b4c88d720a6806"
+    },
+    {
+      "path": "apps/api/test/platform/payment-factory.test.ts",
+      "mode": "100644",
+      "gitBlob": "d8b38827074442bae86bf8f03871593465b5058a",
+      "sha256": "124bd9e33094d549c26a02bf514164edebd5e0a1aa7f8af490f5881f0ac64bec"
+    },
+    {
+      "path": "apps/api/test/platform/resilience.node.ts",
+      "mode": "100644",
+      "gitBlob": "f8e04b3d933c622b126e9f249722fafa612ae32a",
+      "sha256": "84652f89f6b76b20bcd23f1ecf96ecdaea551dee992d047fd6baffba6e0a06a3"
+    },
+    {
+      "path": "apps/api/test/platform/sandbox-controls.node.ts",
+      "mode": "100644",
+      "gitBlob": "9e0567a3117acb859bba1cf2fc88717a1ae56573",
+      "sha256": "777a7e53ecf7bd2f4824b0cffd244d070a0e318603a8b2b21fc1b8ec19913760"
+    },
+    {
+      "path": "apps/api/test/platform/test-pool.node.ts",
+      "mode": "100644",
+      "gitBlob": "25247f17372a97d858c52c426d6645231235efd8",
+      "sha256": "2d61253a752c0e5d6af2ec89a6be6ac300ded176b326e0437e20dbf266c1e925"
+    },
+    {
+      "path": "apps/api/test/reconciliation.test.ts",
+      "mode": "100644",
+      "gitBlob": "eb53c179a61fe570f68716b10099c0db794bcb8e",
+      "sha256": "3d10e48932c5964dc9109f1a9e40442482f4ef40a499510d79bffd0e9bd4f412"
+    },
+    {
+      "path": "apps/api/test/remedies.test.ts",
+      "mode": "100644",
+      "gitBlob": "ba6dd085ce739df0e74c3528c98e361d95de1066",
+      "sha256": "b333b3408ba526bda16c1bd5214f1bf19771bbe91058c800765880e1bbc47a26"
+    },
+    {
+      "path": "apps/api/test/resilience.test.ts",
+      "mode": "100644",
+      "gitBlob": "0c4e263be62e2fe8de05e797ee056550c583063e",
+      "sha256": "138d57b74c96a7fb8626938d16834cb8b8ef42824d0bf0462b6dc85932e91717"
+    },
+    {
+      "path": "apps/api/test/sandbox-controls.test.ts",
+      "mode": "100644",
+      "gitBlob": "dd47fb747188cba8cd4f2cf0002b1c5fb2680b4e",
+      "sha256": "a15fa5396ba14d438ba389807628b67a46d8b4feec22f59ece3c26503d17d836"
+    },
+    {
+      "path": "apps/api/test/scenarios.test.ts",
+      "mode": "100644",
+      "gitBlob": "ebdc0d01ee95e8a6f00a5f2716ec97745e2c9bb7",
+      "sha256": "1fbfa688dea896b7dfbdee66f0ff74aca4347dc89457e66a5d1f9b1f702d1f96"
+    },
+    {
+      "path": "apps/api/test/web-client.test.ts",
+      "mode": "100644",
+      "gitBlob": "173429db63f6e1c7a1eedaf05ba0824503b6bf45",
+      "sha256": "17b61d77721ec11048866e556592c358189c5f660d25bfdd013a0018384decaf"
+    },
+    {
+      "path": "apps/api/tsconfig.json",
+      "mode": "100644",
+      "gitBlob": "eab4a0c9b439239e089a1a0ac3ad348074e59bf1",
+      "sha256": "40ea42e79040c1bc432db026dffcf6decc7e6cfd51a7859e9bea24265193a3f2"
+    },
+    {
+      "path": "apps/api/vitest.config.ts",
+      "mode": "100644",
+      "gitBlob": "ccde1ff8948f9955277e956577068271d3976385",
+      "sha256": "2735093cb5f6a36732f8464564dc1489cf988a251ece88521a8d9763bc2e3e72"
+    },
+    {
+      "path": "apps/mobile/package.json",
+      "mode": "100644",
+      "gitBlob": "18b1b2ec74487c5c03413bf80f593e6a315be586",
+      "sha256": "a0a43f91ccd1e1e254ba83442c543d98f6d212a1b171ed36dd778f2ec5e24507"
+    },
+    {
+      "path": "apps/web/package.json",
+      "mode": "100644",
+      "gitBlob": "ab385035610528fdf0bf89828af925318c3fa182",
+      "sha256": "60a35d53af2157afdc2c59d4890c62e7d4e29ab9661b56b1c1b0749e05ed611b"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "gitBlob": "b7ba08e1a0cbf0837bb87fd0aeac59b567869edf",
+      "sha256": "1e0772c1bbc3b9cdfaf5ef2b207a93a481f7f185a64589e14cf688e520b52350"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "gitBlob": "920f85ce277fc2573367f70b6348eb4954fbbdde",
+      "sha256": "2cb30fa9a73a40da0e2d77f8f884856c7ad7a6ee4b9609104cd6b97277bcbd2d"
+    },
+    {
+      "path": "packages/contracts/CHANGELOG.md",
+      "mode": "100644",
+      "gitBlob": "2cb94f1cedc8f8593e381d3ff2641773481e41c8",
+      "sha256": "be6922f4d5b0425b902912c7ea538c56e4246f2fdc879fe4a9ccbae3f9d08a66"
+    },
+    {
+      "path": "packages/contracts/package.json",
+      "mode": "100644",
+      "gitBlob": "3186eef06b503631be67430ea1016dc336c5255a",
+      "sha256": "1555cd3e01c2fa3230aa6d203015a6eeebcb944eed3edf358074d4bff6491c83"
+    },
+    {
+      "path": "packages/contracts/src/basket.ts",
+      "mode": "100644",
+      "gitBlob": "e6b923b8d0e3547bd4793c398dfa1e9bd4727039",
+      "sha256": "a081555d49bd6c78efb1bfde7df23f38a160c94f3824eb846798c82127a6f7b8"
+    },
+    {
+      "path": "packages/contracts/src/checkout-binding.ts",
+      "mode": "100644",
+      "gitBlob": "2d8331c1e7e82e72a2c10e26cb55e4cf3808185a",
+      "sha256": "a5c3df47c4751b329b3e47ba39af39ededfe28b456d0ccca8a1733fba273ff8f"
+    },
+    {
+      "path": "packages/contracts/src/checkout-flow.ts",
+      "mode": "100644",
+      "gitBlob": "b0e56e1e62f50d82ac2dae482466bf18b8ec9899",
+      "sha256": "0833abbe816d190ff28bca6e072613650dfc91638c01450db65d7e0e1a01fb4d"
+    },
+    {
+      "path": "packages/contracts/src/checkout-history.ts",
+      "mode": "100644",
+      "gitBlob": "ccaa93dac454b445d5affedfe1d87f9d35d8d2d1",
+      "sha256": "4aa09584c6b151be34de2675f67a3fc0cf31ec5c50f00f5777673aef5cfba66a"
+    },
+    {
+      "path": "packages/contracts/src/checkout-indexeddb.ts",
+      "mode": "100644",
+      "gitBlob": "baf8924ae688baf80bcdb611942577d4f6c7fea3",
+      "sha256": "5662a8d1f7878bc7707fef2110a3ea79a27f3a8069a9e85cbda6a67a62113cfa"
+    },
+    {
+      "path": "packages/contracts/src/checkout-once.ts",
+      "mode": "100644",
+      "gitBlob": "d4ea46c6ba81314c3fdad0ec35cd5522bcc34ff3",
+      "sha256": "084e530b11aa6a9d49e4d914ec4d2b269488b3de82e197ed316430af96b47700"
+    },
+    {
+      "path": "packages/contracts/src/checkout-storage-validation.ts",
+      "mode": "100644",
+      "gitBlob": "474088583d0616847066e9a2b46da55e3c23cdaa",
+      "sha256": "dc75782512686026bfd96620f52ae7d1fff036c83666fc2a51c71f05376f8287"
+    },
+    {
+      "path": "packages/contracts/src/checkout-storage.ts",
+      "mode": "100644",
+      "gitBlob": "c90206a87ee30d9d8a8642c4f1edd80f989b2e20",
+      "sha256": "2f593df4c28a112522ea6382e035ba33e9c98faac6ce0c9e9bf708b771941abc"
+    },
+    {
+      "path": "packages/contracts/src/checkout-store.ts",
+      "mode": "100644",
+      "gitBlob": "9118004ae55759f76711dfa4792e31d14005df3b",
+      "sha256": "5a56d6cb5f798c71f52b529d47c36788b307a206f3cfd59ad1773468a620ea71"
+    },
+    {
+      "path": "packages/contracts/src/client.ts",
+      "mode": "100644",
+      "gitBlob": "861b37a7b4ce59d45cd85078abc397dc986ac6ba",
+      "sha256": "5c6b7927576cc97a812a5d1159fa0a67324820743d1ffad2bdddf0677235807d"
+    },
+    {
+      "path": "packages/contracts/src/fixtures.ts",
+      "mode": "100644",
+      "gitBlob": "41b7cd251efd55e9a278aa3302cf97b1e77720f5",
+      "sha256": "24b3a892838c89f63fe872faab6397966753fd42b8993aef004b6dfa0d6781c4"
+    },
+    {
+      "path": "packages/contracts/src/ids.ts",
+      "mode": "100644",
+      "gitBlob": "4ab42ebaf4ed6d720da89dc7a699441ba97e21ff",
+      "sha256": "ef58eade40de0f1e5e8ddad9364b98ec66dbd7cea89aa59135a1899f00138d9b"
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "mode": "100644",
+      "gitBlob": "80e4a64edec23be01cb640b7c687bbf37f0334c0",
+      "sha256": "e71571bfe932ff6ceaf594a15836e9897596469b5369f1876590eedea866b542"
+    },
+    {
+      "path": "packages/contracts/src/present.ts",
+      "mode": "100644",
+      "gitBlob": "52a5fb15211d8d6123728d87558e0f07502f35ef",
+      "sha256": "2a7d4b81567b48e71323b34f95a95d5cfd231ef6bd3271a1bcf1f654ae0c94a1"
+    },
+    {
+      "path": "packages/contracts/src/schemas.ts",
+      "mode": "100644",
+      "gitBlob": "dfd334d99a5e4293867f804b4ba4087ec5d7f229",
+      "sha256": "dc4ccd358b4283fcd1b594642d28a9f1ff3bbab348116a4507292fc0f5680730"
+    },
+    {
+      "path": "packages/contracts/test/basket.test.ts",
+      "mode": "100644",
+      "gitBlob": "6fec2efb35c084edd8e355434a74cdf3393f11a8",
+      "sha256": "df050d887a89c5d5c8107b9074abd79ccc7de1e428fbcf78998490bd5774f400"
+    },
+    {
+      "path": "packages/contracts/test/checkout-attention.test.ts",
+      "mode": "100644",
+      "gitBlob": "35ec81f937a0e11bb7d9a4d71f3f0b79d4354f58",
+      "sha256": "d243cd3bf9ba2086ffd8c5f3bc546cdfb80d7a2c67e1e32afe1249295b2c4b74"
+    },
+    {
+      "path": "packages/contracts/test/checkout-claim-binding.test.ts",
+      "mode": "100644",
+      "gitBlob": "1d728dc33e4b5bf46e7eae8175ba6b17a32cd814",
+      "sha256": "4585198a6b53196236838af884aa24290195fb3de8ed1b89a8c49c0e107b24de"
+    },
+    {
+      "path": "packages/contracts/test/checkout-flow.test.ts",
+      "mode": "100644",
+      "gitBlob": "acbecdccd0b352883ff6f94665d51b54fadc7df7",
+      "sha256": "e2a8fe0001efaa900522b72e100977bf29995e0a8b9210280750c0d7269c02e4"
+    },
+    {
+      "path": "packages/contracts/test/checkout-once.test.ts",
+      "mode": "100644",
+      "gitBlob": "d3d73b9bdb946a602b5114b862f265ff8238c8d4",
+      "sha256": "adda55d20042fb6ecc740053cab6967966510a311acffb72e76fad4de4f62abe"
+    },
+    {
+      "path": "packages/contracts/test/checkout-origin.test.ts",
+      "mode": "100644",
+      "gitBlob": "802d69eb3eb64d59b1054412872a1cea2c0e13a8",
+      "sha256": "a092cc58c27fe7ca6acc08d1ec014d87976e3877c66cfd09aaedd8486baac168"
+    },
+    {
+      "path": "packages/contracts/test/checkout-storage.test.ts",
+      "mode": "100644",
+      "gitBlob": "8d2460bff09083faa2f1cf3fdc73949eb10e570b",
+      "sha256": "e6a44f65ba229b6375c35dc70d176a6cf3ef577be4a05ed7915cc5dd6da7e323"
+    },
+    {
+      "path": "packages/contracts/test/client.test.ts",
+      "mode": "100644",
+      "gitBlob": "4452835fc44f8425db27730a8922bfd267470ced",
+      "sha256": "4530876482086fb2d4b6a9cb4dbb20e898f703855075506c20b5c6c89ee280ac"
+    },
+    {
+      "path": "packages/contracts/test/fixtures.test.ts",
+      "mode": "100644",
+      "gitBlob": "98b988bbbac343c9d1f26c9dbf4d681178642513",
+      "sha256": "6bef27f3d89a8ac3e575359f4099c06a1bad650c4c59727addacce4a58720117"
+    },
+    {
+      "path": "packages/contracts/test/fulfillment.test.ts",
+      "mode": "100644",
+      "gitBlob": "453a552b8be1f671f135993c3b1fc0b149fbc864",
+      "sha256": "74a914070d0c540616f62307f36959d875cb4d08110c71cd4eb4fb4100cc2ee7"
+    },
+    {
+      "path": "packages/contracts/test/ids.test.ts",
+      "mode": "100644",
+      "gitBlob": "3b7010e77f55bacec15d16f5430871a55c2bdde9",
+      "sha256": "49aa66c9cad82e8cf616148a66b2da3f1aa1d8396b835167b38b07b608501301"
+    },
+    {
+      "path": "packages/contracts/test/indexeddb.browser.mjs",
+      "mode": "100644",
+      "gitBlob": "b648f826c18e4f2cdd92f7151827f6563af7fb9b",
+      "sha256": "0617f51e3f08ecdeb62f660e4e5f2fa3213c585ee31266996fe1092d70e392f9"
+    },
+    {
+      "path": "packages/contracts/test/ops-money-trail.test.ts",
+      "mode": "100644",
+      "gitBlob": "1b37a3badc489a832f889ded3a9d00035b147ccc",
+      "sha256": "e7112cc09c4fec09426ab85bbadca0b9f49d9b57afced2af7d84abb432379a0e"
+    },
+    {
+      "path": "packages/contracts/test/present.test.ts",
+      "mode": "100644",
+      "gitBlob": "8a90e8e0c0baa380e0cb42899d3d3f8827ab5b0f",
+      "sha256": "4e6f3e39d4e813099b44877b4fc1c569178117cc7a68044427d4dccd80050e4e"
+    },
+    {
+      "path": "packages/contracts/tsconfig.json",
+      "mode": "100644",
+      "gitBlob": "fe531769a468e7de7668d649b1231927fa1fa48b",
+      "sha256": "6e16996b250c80d373c2e31f366e582c67789e0cdfc4fd60055758614dd23803"
+    },
+    {
+      "path": "packages/domain/.gitignore",
+      "mode": "100644",
+      "gitBlob": "3c3629e647f5ddf82548912e337bea9826b434af",
+      "sha256": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97"
+    },
+    {
+      "path": "packages/domain/package.json",
+      "mode": "100644",
+      "gitBlob": "3629acfd6f1e4e3ac21303f15309bb91ef463c4a",
+      "sha256": "6950066671e2e8811b2808ee38773f88a8192823526577fd334e7e6d470d14e3"
+    },
+    {
+      "path": "packages/domain/src/allocation.ts",
+      "mode": "100644",
+      "gitBlob": "e3b240ad4e27938bb5dcb8c157b5e9617fe2816f",
+      "sha256": "c1624c8193dcf1fddd495154db99839c06987b749c963d3e8061434ca7402dd0"
+    },
+    {
+      "path": "packages/domain/src/authority.ts",
+      "mode": "100644",
+      "gitBlob": "6f7a20b2ca458c0c7a933b5a8ce3958273a87998",
+      "sha256": "021d985508f8a1b842c5f67bc4b4fb172ae9f3f53cff9ca6c0b266d768a84994"
+    },
+    {
+      "path": "packages/domain/src/calendar.ts",
+      "mode": "100644",
+      "gitBlob": "762767e15532b71a11bb9a188eb8b8c91bfc3cb6",
+      "sha256": "d661a61caf8cf105d0c4debbb3232bb9e32ce2248d5bce0a225cd9ef43838825"
+    },
+    {
+      "path": "packages/domain/src/deadlines.ts",
+      "mode": "100644",
+      "gitBlob": "d3c58b6ca19e4a51b8d80fb15ff55433115358dc",
+      "sha256": "4da718d8f1ac56c864eb672ab9272a2d2d5f9160a480e40bed395cb81db5a8df"
+    },
+    {
+      "path": "packages/domain/src/fingerprint.ts",
+      "mode": "100644",
+      "gitBlob": "57ad9c511a9b9a6f6c267b6665e3695bfda2d8a5",
+      "sha256": "8ced8eebcc0122e645b9569b23ff273a1562d24d2b160b667a099964f250f25f"
+    },
+    {
+      "path": "packages/domain/src/index.ts",
+      "mode": "100644",
+      "gitBlob": "78568c02714a261a9eab120fa4d8bbe72220dc6d",
+      "sha256": "3791043ee9483e126f15ed2b163134658e1a911763bebb523edbd4f842794a53"
+    },
+    {
+      "path": "packages/domain/src/money.ts",
+      "mode": "100644",
+      "gitBlob": "da204f9f5b5da9e5d89c7f2437e889444e644b50",
+      "sha256": "12e2f12f9c4d20d3276b55a66c729ecf4f3e89902454da80dd467169177ba55d"
+    },
+    {
+      "path": "packages/domain/src/pricing.ts",
+      "mode": "100644",
+      "gitBlob": "2bb3ce76a137077059579400c7e2c125509130a0",
+      "sha256": "97e41ab58d808a70c9f42f29b1b1d193c6dfc9c917b1bbb0226aeeac87de11a9"
+    },
+    {
+      "path": "packages/domain/src/roles.ts",
+      "mode": "100644",
+      "gitBlob": "ff196841b645095f942de0769d949163298a722f",
+      "sha256": "160ee00391d03c89e19e5cc38afab2301c90a0ec4c5f161adf8cb8eec429d88a"
+    },
+    {
+      "path": "packages/domain/test/authority.test.ts",
+      "mode": "100644",
+      "gitBlob": "8fd3887bb590fa2693fc2f5cb6e87f6fbe814cbc",
+      "sha256": "da2547070fa3ae0cd076cc302c0f7608fadb3daa8f92f06299d3d584a74709b7"
+    },
+    {
+      "path": "packages/domain/test/boundaries.test.ts",
+      "mode": "100644",
+      "gitBlob": "07d83bf3a2a5312725625891e5a36fdbd9232df4",
+      "sha256": "2e8448cde6b34aeeecc675fbd4d46f8e6bd3d358a032799e4ab5bbb85625bdca"
+    },
+    {
+      "path": "packages/domain/test/calendar.test.ts",
+      "mode": "100644",
+      "gitBlob": "8be23d96382bc8d1d3d0e95c23ee45aca1554a02",
+      "sha256": "295d278288a54bc99c453224e1d03ea923eb6bcd7279e1dd4fae695cdb2dbe92"
+    },
+    {
+      "path": "packages/domain/test/contents-digest.test.ts",
+      "mode": "100644",
+      "gitBlob": "4fee9603492c79b535b1e9b96898ee3724ecbfe5",
+      "sha256": "c0caa2fa5259d607545aeb4aab5b71ef5c85799bc42b79076457fa946693dfaa"
+    },
+    {
+      "path": "packages/domain/test/digest.test.ts",
+      "mode": "100644",
+      "gitBlob": "76501670d6914c64269576dd682b101643b41b1e",
+      "sha256": "b3709eac8375f42fb5cb31e984f95e8745ef1a07d310f09ac2e7aedd4f29144b"
+    },
+    {
+      "path": "packages/domain/test/fingerprint.test.ts",
+      "mode": "100644",
+      "gitBlob": "7080c68f5f4e94d4650567fbf858b7efa23cee46",
+      "sha256": "856acb5115d76a5d05357f20b48faf34c84bb698ae16804ccb5ebc136cd11ebb"
+    },
+    {
+      "path": "packages/domain/test/money.test.ts",
+      "mode": "100644",
+      "gitBlob": "434b18d1a1b3ed8236bf66d48f363c34534c3ffa",
+      "sha256": "f9606c4ce9674827fa407f8bd7ecd64c87254205d0650e379f5a014894aae3b7"
+    },
+    {
+      "path": "packages/domain/test/pricing.test.ts",
+      "mode": "100644",
+      "gitBlob": "3d02c23afda66ab96e8bdcb39c81b7ecc153cb24",
+      "sha256": "43c4eb1fcb1df51c7c954ad35ec05f1123a99f61632fddf02965dfc528ab3959"
+    },
+    {
+      "path": "packages/domain/tsconfig.json",
+      "mode": "100644",
+      "gitBlob": "9d04942c2cd31ab677cee0c6db28dc03234ebace",
+      "sha256": "2f3d07ee179d399782029221bdabd709e262fe4c9de2bf69c99f5e4e67e92275"
+    },
+    {
+      "path": "packages/i18n/package.json",
+      "mode": "100644",
+      "gitBlob": "285e0bd746c3b47c57d152f04c8edc78cdf4aed1",
+      "sha256": "68515385a7bc502f961dea1d2acff6a80bf4abaa40affa70e2c40d7c0202f632"
+    },
+    {
+      "path": "packages/i18n/src/ar.ts",
+      "mode": "100644",
+      "gitBlob": "7ca74fc9df3307e9a381bf8763c8bcbc8dec40c1",
+      "sha256": "df653cb81110fe6cfc903540597007f1a5db23227b382bac357a6189eb20cb88"
+    },
+    {
+      "path": "packages/i18n/src/en.ts",
+      "mode": "100644",
+      "gitBlob": "cd29cf9f4b856aa98f937d8546c64057669d9f8c",
+      "sha256": "f0261f213d020f45da211646275c092215cd438bcbb8daeaeb0eab3adfdc5a77"
+    },
+    {
+      "path": "packages/i18n/src/format.ts",
+      "mode": "100644",
+      "gitBlob": "64e5eabd7a32068875bb4e9a7baaaaca73a9efd1",
+      "sha256": "a74395f47f4d344f59ba9224c8d426e41211ba2564cc8d45e5666f4bf378108d"
+    },
+    {
+      "path": "packages/i18n/src/index.ts",
+      "mode": "100644",
+      "gitBlob": "403b4e9e9155f059312c66ea5c88e49609012705",
+      "sha256": "3a148301fc355c38a9c58040f7251c523279ef3c35514678aa60cf57b6903b8b"
+    },
+    {
+      "path": "packages/i18n/src/translate.ts",
+      "mode": "100644",
+      "gitBlob": "256d47285b91e7aa78714add79b25fceebe07870",
+      "sha256": "96fe2f3443cc9227dc24d71add7ac3baa347f76e98e674bda6eb430b4a0750d4"
+    },
+    {
+      "path": "packages/i18n/test/i18n.test.ts",
+      "mode": "100644",
+      "gitBlob": "e5e9fc9de064564c9667dc959af9b3611ad36d82",
+      "sha256": "9e36d0cead51fe47831da234181e5788b652663a7e5ca54ca1b7ee1b259b40b8"
+    },
+    {
+      "path": "packages/i18n/tsconfig.json",
+      "mode": "100644",
+      "gitBlob": "9d04942c2cd31ab677cee0c6db28dc03234ebace",
+      "sha256": "2f3d07ee179d399782029221bdabd709e262fe4c9de2bf69c99f5e4e67e92275"
+    },
+    {
+      "path": "tsconfig.base.json",
+      "mode": "100644",
+      "gitBlob": "e66c95b76c8ae859e3a5855ddd7999ae104d5252",
+      "sha256": "6aa0592822826ada9e15ccacdee95d05475c17cdfdb1b9638982963889b24b4b"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "runId": "a29f943addfe",
+  "clientIntentId": "d7f995c2-22f5-4c4d-9dbc-bca29e5c7088",
+  "originalOrderId": "95099725-9393-458e-b7de-f52d8d60db82",
+  "initialStock": {
+    "on_hand": 1,
+    "held": 0
+  },
+  "createdAt": "2026-12-11T09:29:42.085Z",
+  "purpose": "API-staged order; native screen convergence tested separately"
+}

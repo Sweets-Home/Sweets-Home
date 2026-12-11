@@ -1,0 +1,178 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      522
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨android-web-7ff4c9bb⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      544,
+      1365,
+      944
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Buyer Two (sandbox)",
+    "bounds": [
+      75,
+      1091,
+      1365,
+      1441
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "اكتشف",
+    "bounds": [
+      75,
+      1509,
+      1365,
+      1793
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "اكتشف",
+    "bounds": [
+      142,
+      1561,
+      1297,
+      1740
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "السلة",
+    "bounds": [
+      75,
+      1845,
+      1365,
+      2129
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "السلة",
+    "bounds": [
+      142,
+      1897,
+      1297,
+      2076
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "طلباتي",
+    "bounds": [
+      75,
+      2182,
+      1365,
+      2466
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "طلباتي",
+    "bounds": [
+      142,
+      2234,
+      1297,
+      2413
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تبديل الشخصية التجريبية",
+    "bounds": [
+      75,
+      2518,
+      1365,
+      2787
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "تبديل الشخصية التجريبية",
+    "bounds": [
+      135,
+      2563,
+      1305,
+      2742
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "English",
+    "bounds": [
+      935,
+      2840,
+      1365,
+      3020
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "English",
+    "bounds": [
+      980,
+      2860,
+      1320,
+      3000
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2791,
+      1403,
+      2970
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2825,
+      144,
+      2938
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2817,
+      1264,
+      2945
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "runId": "a29f943addfe",
+  "clientIntentId": "d7f995c2-22f5-4c4d-9dbc-bca29e5c7088",
+  "orderId": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+  "status": "confirmed",
+  "amountMinor": 2120,
+  "providerRef": "pi_fake_1080ef54-1b7d-468e-a814-4c08725be244_4",
+  "stagedVia": "normal API",
+  "observedAt": "2026-12-11T09:29:43.993Z"
+}

@@ -1,0 +1,17 @@
+{
+  "observedDateEastern": "2026-12-11",
+  "adbState": "device",
+  "model": "SM-S928U1",
+  "android": "17",
+  "fontScale": "1.0",
+  "stayOnWhilePluggedIn": "0",
+  "initialUsbReverseMappings": [],
+  "package": "com.anonymous.onlinecookportal",
+  "versionName": "0.0.0",
+  "versionCode": 1,
+  "nativeJsBuild": "not yet loaded/verified for this run",
+  "talkBackOriginalState": "disabled",
+  "bundleLocationOriginal": "not yet observed; checkpoint before any change",
+  "deviceAlias": "qa-samsung",
+  "privacy": "Physical ADB identifier omitted from publication; original retained locally."
+}

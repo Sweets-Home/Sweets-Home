@@ -1,0 +1,81 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 30B 0.0s
+#1 transferring dockerfile: 779B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:24-slim
+#2 ...
+
+#3 [internal] load metadata for docker.io/postgis/postgis:16-3.4
+#3 DONE 0.2s
+
+#2 [internal] load metadata for docker.io/library/node:24-slim
+#2 DONE 0.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.1s
+
+#5 [node_tools 1/1] FROM docker.io/library/node:24-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e
+#5 resolve docker.io/library/node:24-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e 0.1s done
+#5 DONE 0.8s
+
+#6 [internal] load build context
+#6 transferring context: 2.54MB 2.0s done
+#6 DONE 2.1s
+
+#7 [stage-1 1/9] FROM docker.io/postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
+#7 resolve docker.io/postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5 0.0s done
+#7 DONE 2.2s
+
+#8 [stage-1 2/9] COPY --from=node_tools /usr/local/bin/node /usr/local/bin/node
+#8 DONE 2.4s
+
+#9 [stage-1 3/9] COPY --from=node_tools /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+#9 DONE 2.2s
+
+#10 [stage-1 4/9] RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && node --version && pg_dump --version
+#10 2.018 v24.20.0
+#10 2.205 pg_dump (PostgreSQL) 16.4 (Debian 16.4-1.pgdg110+2)
+#10 DONE 2.2s
+
+#11 [stage-1 5/9] WORKDIR /workspace
+#11 DONE 0.1s
+
+#12 [stage-1 6/9] COPY package.json package-lock.json tsconfig.base.json ./
+#12 DONE 0.1s
+
+#13 [stage-1 7/9] COPY apps/ ./apps/
+#13 DONE 0.2s
+
+#14 [stage-1 8/9] COPY packages/ ./packages/
+#14 DONE 0.1s
+
+#15 [stage-1 9/9] RUN npm ci --workspace @sah/api --include-workspace-root --no-audit --no-fund
+#15 17.63
+#15 17.63 added 163 packages in 17s
+#15 17.64 npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+#15 17.64 npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+#15 17.64 npm warn install-scripts
+#15 17.64 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+#15 17.64 npm notice
+#15 17.64 npm notice New major version of npm available! 11.19.0 -> 12.2.3
+#15 17.64 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#15 17.64 npm notice To update run: npm install -g npm@12.2.3
+#15 17.64 npm notice
+#15 DONE 18.3s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 16.1s done
+#16 exporting manifest sha256:007b4c105393df6cdf0da8002099806d1d864e1f66907d0e488f0a987ef222ea 0.0s done
+#16 exporting config sha256:c359885d5067d7c90f11d3e07ed931fb5a387fcccf5f0db66d28a16be2659eb8 0.0s done
+#16 exporting attestation manifest sha256:f0f1e5776bb61de68f122f67b0ba1bc1f43afcd82e3d8b010486a5fee43ecc1b 0.0s done
+#16 exporting manifest list sha256:0525e5abe4864e8c72be994807b1d29f21ece36a0da80c6f15031597f346ec26
+#16 exporting manifest list sha256:0525e5abe4864e8c72be994807b1d29f21ece36a0da80c6f15031597f346ec26 0.0s done
+#16 naming to docker.io/library/ocp-m1-restore:7ff4c9bb done
+#16 unpacking to docker.io/library/ocp-m1-restore:7ff4c9bb
+#16 unpacking to docker.io/library/ocp-m1-restore:7ff4c9bb 14.0s done
+#16 DONE 30.4s

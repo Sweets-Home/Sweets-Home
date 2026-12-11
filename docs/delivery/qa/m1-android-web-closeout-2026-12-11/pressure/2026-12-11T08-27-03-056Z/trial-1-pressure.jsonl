@@ -1,0 +1,128 @@
+{"holderPid":7847,"sample":[17.19,100,1,1,0,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[66.381,100,10,0,90,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[93.034,100,10,0,90,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[116.288,100,10,0,90,3,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[136.017,100,10,0,90,5,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[157.676,100,10,0,85,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[183.862,100,10,0,84,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[204.481,100,10,0,83,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[224.861,100,10,0,76,2,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[245.671,100,10,0,74,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[268.947,100,10,0,73,2,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[292.219,100,10,0,67,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[314.792,100,10,0,64,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[335.039,100,10,0,64,3,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[355.666,100,10,0,61,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[381.626,100,10,0,55,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[404.987,100,10,0,53,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[427.09,100,10,0,46,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[451.228,100,10,0,44,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[473.668,100,10,0,43,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[496.587,100,10,0,37,2,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[521.434,100,10,0,34,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[545.926,100,10,0,33,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[568.306,100,10,0,26,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[589.404,100,10,0,24,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[613.266,100,10,0,23,2,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[639.028,100,10,0,16,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[664.153,100,10,0,14,1,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[687.137,100,10,0,11,2,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[708.713,100,10,0,6,0,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[730.518,100,10,0,4,2,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[752.955,100,10,0,3,2,0,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[774.688,100,10,5,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[809.091,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[841.081,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[871.492,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[901.552,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[933.047,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[965.042,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[995.176,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[1025.988,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[1056.963,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[1086.911,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[1117.702,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[1149.738,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[1180.285,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[1211.255,100,10,6,0,4,4,1,1,0],"activity":[{"pid":7814,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blockers":[7847],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7850,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7851,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"},{"pid":7853,"state":"active","wait_event_type":"Lock","wait_event":"tuple","blockers":[7814,7851,7850],"query":"SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE"}]}
+{"holderPid":7847,"sample":[1242.62,100,10,6,0,4,4,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[1262.165,100,10,6,0,3,3,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[1280.406,100,10,6,0,3,3,0,1,0],"activity":[]}
+{"holderPid":7847,"sample":[1301.07,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1319.335,100,10,6,0,4,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1339.404,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1357.861,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1376.662,100,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1394.775,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1413.608,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1431.565,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1449.431,100,10,6,0,3,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1471.062,100,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1490.584,100,10,6,0,4,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1509.284,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1528.568,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1547.458,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1566.229,100,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1586.494,100,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1604.994,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1622.775,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1641.488,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1659.525,100,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1678.139,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1696.826,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1716.554,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1735.376,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1754.352,100,10,6,0,3,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1773.417,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1792.831,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1812.004,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1829.826,100,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1850.572,100,10,6,0,3,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1869.208,100,10,6,0,4,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1887.739,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1907.417,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1925.853,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1944.829,100,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1964.268,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[1985.797,100,10,6,0,4,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2008.787,100,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2027.955,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2049.616,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2068.573,100,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2088.187,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2108.112,100,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2127.011,100,10,6,0,3,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2145.909,97,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2165.779,90,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2184.589,90,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2203.534,89,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2225.884,81,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2243.639,80,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2262.934,80,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2281.555,79,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2301.705,72,10,6,0,3,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2320.306,70,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2340.232,69,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2359.301,63,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2378.345,61,10,6,0,3,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2397.027,60,10,6,0,4,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2416.174,57,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2434.558,52,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2453.637,50,10,6,0,3,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2472.679,49,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2491.247,45,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2510.914,41,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2529.333,40,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2549.002,38,10,6,0,3,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2568.568,32,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2587.557,30,10,6,0,4,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2606.286,29,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2624.885,25,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2646.319,20,10,6,0,3,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2665.071,20,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2682.733,19,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2700.878,13,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2719.803,11,10,6,0,2,2,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2739.353,10,10,6,0,4,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2758.654,6,10,6,0,3,3,0,1,1],"activity":[]}
+{"holderPid":7847,"sample":[2777.824,0,10,6,0,3,3,0,1,1],"activity":[]}
