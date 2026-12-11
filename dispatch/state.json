@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T12:18:08.265Z",
+  "updatedAt": "2026-12-11T12:24:29.400Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,29 +264,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-font-total-review-01a25dc5-20261211",
-      "ownerToken": "m1-font-total-review-01a25dc5-20261211-owner",
-      "ticketId": "M1-FONT2-TOTAL-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-FONT2-TOTAL-review-20261211",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa_m1_aw_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-font-total-2026-12-11/review/"
-      ],
-      "requestedModel": "gpt-6.2-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-11T12:18:08.265Z",
-      "task": "Independent qualified exact-head/current-base review of PR155 native basket money visibility source/evidence, required CI, source applicability, privacy exclusions and preservation; publish verdict and surrender.",
-      "reason": "P1 essential monetary visibility plus privacy/preservation evidence requires qualified independent review. Reuse positively completed /root/qa_m1_aw_review executor; original actual Astra/xhigh spawn settings inherited on followup, no new override or runtime-confirmed settings claimed.",
-      "evidence": "Founder explicitly authorized scoped serial eighth-slot P1 fixes/independent review and milestone completion work, preserving all7existing reservations/uncertain holds. Root source author positively submitted in this same transition; no concurrent engineering/new coordinator/new agents. Existing reviewer completed/surrendered6073348 and is inspectably available, authored neither font fix nor accepted raw evidence. Fresh reviewer token/branch, not adoption of earlier owners. No product/test-evidence edits, phone/service/data/provider actions, private keys/config, new tests absent a reason, or nested agents. Geometry does not establish occlusion absence: reviewer must visually inspect all5published images and verify no private overlay. Source-author observations are not independent acceptance. Current main14 merged accepted audit154, unchanged app/dep blobs from7ff. Only final source/evidence/CI verdict, not wholeD08/A01-A12/milestonePASS. Actual independent review session /root/qa_m1_aw_review positively observed; specific runtime-confirmed model and reasoning unavailable."
     }
   ],
   "releases": [
@@ -11425,6 +11402,33 @@
         "observedAt": "2026-12-11T12:15:01.922Z",
         "branch": "cl1/M1-FONT2-TOTAL-visible-money"
       }
+    },
+    {
+      "id": "m1-font-total-review-01a25dc5-20261211",
+      "ownerToken": "m1-font-total-review-01a25dc5-20261211-owner",
+      "ticketId": "M1-FONT2-TOTAL-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-FONT2-TOTAL-review-20261211",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa_m1_aw_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-font-total-2026-12-11/review/"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T12:18:08.265Z",
+      "task": "Independent qualified exact-head/current-base review of PR155 native basket money visibility source/evidence, required CI, source applicability, privacy exclusions and preservation; publish verdict and surrender.",
+      "reason": "P1 essential monetary visibility plus privacy/preservation evidence requires qualified independent review. Reuse positively completed /root/qa_m1_aw_review executor; original actual Astra/xhigh spawn settings inherited on followup, no new override or runtime-confirmed settings claimed.",
+      "evidence": "Founder explicitly authorized scoped serial eighth-slot P1 fixes/independent review and milestone completion work, preserving all7existing reservations/uncertain holds. Root source author positively submitted in this same transition; no concurrent engineering/new coordinator/new agents. Existing reviewer completed/surrendered6073348 and is inspectably available, authored neither font fix nor accepted raw evidence. Fresh reviewer token/branch, not adoption of earlier owners. No product/test-evidence edits, phone/service/data/provider actions, private keys/config, new tests absent a reason, or nested agents. Geometry does not establish occlusion absence: reviewer must visually inspect all5published images and verify no private overlay. Source-author observations are not independent acceptance. Current main14 merged accepted audit154, unchanged app/dep blobs from7ff. Only final source/evidence/CI verdict, not wholeD08/A01-A12/milestonePASS. Actual independent review session /root/qa_m1_aw_review positively observed; specific runtime-confirmed model and reasoning unavailable.",
+      "releasedAt": "2026-12-11T12:24:29.400Z",
+      "releaseReason": "Independent exact-revision review completed; reviewer explicitly surrenders all engineering work.",
+      "releaseEvidence": "I independently reviewed PR155 head 47145ee0a2f18c72dbaecfdd387fb29b699c6561 against main 14cb88dfd67e31754668e2afa6e525800203d257 and verified posted COMMENT review 6298580381, CHANGES REQUESTED on native helper cleanup after font setup readback failure. Layout fix and four physical results accepted; five screenshots inspected, 77 manifest records and both current 21-step CI runs verified. I explicitly surrender all engineering, QA, integration and dispatch work under this reservation. Seven older holds preserved.",
+      "releaseKind": "surrendered"
     }
   ],
   "ticketOwners": {
