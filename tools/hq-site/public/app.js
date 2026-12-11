@@ -1,3 +1,4 @@
+import { trustedReport, parseConfig, configBody, replaceDescription, labelChanges, safeColor, safePriority, fill } from './hq-lib.js';
 // Sweets@Home HQ page. Data lives in GitHub (issues, comments, the pinned hq:config issue),
 // read and written through this site's Worker at /api and /auth.
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
@@ -40,7 +41,7 @@ new_dept:'+ Department',edit_dept:'Edit department',dept_en:'Name (English)',dep
 dept_note:'Every agent in this department also gets these skills and resources. Saved straight to the pinned HQ team config issue on GitHub, which Claude and Codex runs read.',dept_busy:'Move this department’s people elsewhere first.',
 f_kit:'Skills and resources',k_skills:'Skills',k_res:'Resources',from_dept:'from {d}',no_kit:'None yet. Add them in Edit role and persona, or on the department.',
 after:'Starts after (task numbers)',after_hint:'Example: #119, #120. The task waits until those are closed, then becomes Ready and starts by itself if it has Claude or Codex as runner. It is saved to GitHub at once; each automatic run uses the runner’s plan.',after_card:'Starts after {x}',
-signin_title:'Sign in to the HQ',signin_p:'Use the GitHub account that has write access to Sweets-Home/Sweets-Home. Everything you change here is saved on GitHub as you.',signin_btn:'Sign in with GitHub',signout:'Sign out',waits_on:'Saved as Waiting: it starts when {x} close.',signed_out:'You are signed out.',
+signin_title:'Sign in to the HQ',signin_p:'Use the GitHub account that has write access to Sweets-Home/Sweets-Home. Everything you change here is saved on GitHub as you.',signin_btn:'Sign in with GitHub',signout:'Sign out',cfg_bad:'The HQ team config on GitHub is unreadable, so people and departments can’t be saved. Fix the JSON in the hq:config issue first.',by_user:'posted by {u}',waits_on:'Saved as Waiting: it starts when {x} close.',signed_out:'You are signed out.',
 auto_started:'Started automatically on GitHub.',no_config:'The HQ team config issue (label hq:config) is missing.',
 k_tasks:'Shared task list (GitHub)',d_tasks:'{n} tasks from GitHub Issues labelled hq:task. Refreshed {t}; changes you make here are saved to GitHub at once.',
 k_auto:'Automatic starts and chains',d_auto_on:'hq-auto.yml is active: a Ready task with Claude or Codex as runner starts by itself, and chain steps start when the tasks before them close.',d_auto_off:'Not active yet: hq-auto.yml starts working once PR #145 is merged into main.',
@@ -78,12 +79,12 @@ new_dept:'+ قسم',edit_dept:'تعديل القسم',dept_en:'الاسم (با�
 dept_note:'كل وكيل في هذا القسم يحصل أيضًا على هذه المهارات والموارد. تُحفظ مباشرة في مهمة إعدادات الفريق المثبّتة على GitHub، التي تقرؤها تشغيلات Claude وCodex.',dept_busy:'انقل موظفي هذا القسم إلى قسم آخر أولًا.',
 f_kit:'المهارات والموارد',k_skills:'المهارات',k_res:'الموارد',from_dept:'من {d}',no_kit:'لا شيء بعد. أضفها من تعديل الدور والشخصية أو من القسم.',
 after:'تبدأ بعد (أرقام المهام)',after_hint:'مثال: ‎#119, #120‎. تنتظر المهمة حتى تُغلق تلك المهام، ثم تصبح جاهزة وتبدأ تلقائيًا إذا كان مشغّلها Claude أو Codex. تُحفظ على GitHub فورًا، وكل تشغيل تلقائي يستهلك من خطة المشغّل.',after_card:'تبدأ بعد {x}',
-signin_title:'تسجيل الدخول إلى المقر',signin_p:'استخدم حساب GitHub الذي يملك صلاحية الكتابة على Sweets-Home/Sweets-Home. كل ما تغيّره هنا يُحفظ على GitHub باسمك.',signin_btn:'الدخول عبر GitHub',signout:'تسجيل الخروج',waits_on:'حُفظت كمنتظرة: تبدأ عند إغلاق {x}.',signed_out:'تم تسجيل خروجك.',
+signin_title:'تسجيل الدخول إلى المقر',signin_p:'استخدم حساب GitHub الذي يملك صلاحية الكتابة على Sweets-Home/Sweets-Home. كل ما تغيّره هنا يُحفظ على GitHub باسمك.',signin_btn:'الدخول عبر GitHub',signout:'تسجيل الخروج',cfg_bad:'إعدادات الفريق على GitHub غير مقروءة، لذا لا يمكن حفظ الأشخاص والأقسام. أصلح JSON في مهمة hq:config أولًا.',by_user:'نشره {u}',waits_on:'حُفظت كمنتظرة: تبدأ عند إغلاق {x}.',signed_out:'تم تسجيل خروجك.',
 auto_started:'بدأت تلقائيًا على GitHub.',no_config:'مهمة إعدادات الفريق (الوسم hq:config) غير موجودة.',
 k_tasks:'قائمة المهام المشتركة (GitHub)',d_tasks:'{n} مهمة من مهام GitHub ذات الوسم hq:task. آخر تحديث {t}؛ ما تغيّره هنا يُحفظ على GitHub فورًا.',
 k_auto:'البدء التلقائي والسلاسل',d_auto_on:'hq-auto.yml يعمل: المهمة الجاهزة التي مشغّلها Claude أو Codex تبدأ وحدها، وخطوات السلسلة تبدأ عند إغلاق ما قبلها.',d_auto_off:'لم يعمل بعد: يبدأ hq-auto.yml بالعمل بعد دمج طلب الدمج #145 في main.',
 k_claude:'Claude على GitHub (‎@claude‎)',d_claude_on:'claude.yml يعمل: كتابة ‎@claude‎ على مهمة تبدأ تشغيل Claude على خطتك.',d_claude_off:'لم يعمل بعد: يبدأ claude.yml بالعمل بعد دمج طلب الدمج #145 في main.'}};
-const t=(k,v)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??k;if(v)for(const n in v)s=s.replace('{'+n+'}',v[n]);return s};
+const t=(k,v)=>{const s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??k;return v?fill(s,v):s};
 const DEF_DEPTS=[
 {id:'eng',en:'Engineering',ar:'الهندسة',c:'#4a5fd0',x:0,y:0,w:7,h:4,order:1},
 {id:'pd',en:'Product & Design',ar:'المنتج والتصميم',c:'#c2185b',x:0,y:5,w:4,h:4,order:3},
@@ -119,7 +120,7 @@ const mdesc=m=>lang==='ar'?(m.desc_ar||m.desc||''):(m.desc||'');
 const openTasks=id=>S.tasks.filter(x=>x.assignee===id&&OPEN.includes(x.status));
 const idle=m=>m.kind!=='founder'&&openTasks(m.id).length===0;
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
-const look=m=>({skin:m.skin||SKIN[hash(m.id)%SKIN.length],hair:m.hair||HAIR[hash(m.id+'h')%HAIR.length],style:hash(m.id+'s')%3});
+const look=m=>({skin:safeColor(m.skin,SKIN[hash(m.id)%SKIN.length]),hair:safeColor(m.hair,HAIR[hash(m.id+'h')%HAIR.length]),style:hash(m.id+'s')%3});
 const shirt=m=>m.kind==='founder'?'#5a3828':dept(m.dept).c;
 const byOrder=(a,b)=>(a.order??99)-(b.order??99)||String(a.name).localeCompare(b.name);
 
@@ -138,13 +139,13 @@ async function api(method,path,body){
 const lbl=i=>(i.labels||[]).map(l=>typeof l==='string'?l:l.name);
 const ST2L={waiting:'status:waiting',ready:'status:ready',progress:'status:in-progress',review:'status:in-review',merged:'status:merged',verified:'status:verified'};
 const L2ST={'status:waiting':'waiting','status:ready':'ready','status:in-progress':'progress','status:in-review':'review'};
-function bodyDesc(b){b=String(b||'');const w=b.match(/### What to do\s*\n([\s\S]*?)(?=\n### |$)/);const d=w?w[1]:b.split(/\n---\n/)[0];return d.replace(/^After:.*$/gmi,'').replace(/^Source:.*$/gmi,'').trim().slice(0,1200)}
+function bodyDesc(b){b=String(b||'');const w=b.match(/### What to do\s*\n([\s\S]*?)(?=\n### |$)/);const d=w?w[1]:b.split(/\n---\n/)[0];return d.replace(/^After:.*$/gmi,'').replace(/^Source:.*$/gmi,'').trim()}
 function bodyAfter(b){const m=String(b||'').match(/^After:\s*(.+)$/mi);return m?[...m[1].matchAll(/#(\d+)/g)].map(x=>'#'+x[1]).join(', '):''}
 const pickL=(L,p)=>{const x=L.find(l=>l.startsWith(p));return x?x.slice(p.length):''};
 function toTask(i){const L=lbl(i),m=String(i.title).match(/^\[([^\]]{1,40})\]\s*(.*)$/);let st='waiting';for(const l of L)if(L2ST[l])st=L2ST[l];
  if(i.state==='closed')st=L.includes('status:verified')?'verified':'merged';
  return {id:'gh-'+i.number,issue:i.number,code:m?m[1]:'#'+i.number,title:m?m[2]:i.title,desc:bodyDesc(i.body),after:bodyAfter(i.body),status:st,
-  assignee:pickL(L,'agent:'),runner:pickL(L,'run:'),priority:pickL(L,'priority:'),updatedAt:i.updated_at,_labels:L}}
+  assignee:pickL(L,'agent:'),runner:pickL(L,'run:'),priority:pickL(L,'priority:'),updatedAt:i.updated_at,_labels:L,_body:String(i.body||'')}}
 function toFinding(i){const L=lbl(i),src=(String(i.body||'').match(/^Source:\s*(.+)$/mi)||[])[1]||'';
  return {id:'gh-'+i.number,issue:i.number,title:i.title,body:bodyDesc(i.body),source:src,by:pickL(L,'agent:')||(i.user&&i.user.login)||'',
   status:L.includes('finding:accepted')?'accepted':L.includes('finding:rejected')?'rejected':'proposed',at:i.created_at,_labels:L}}
@@ -152,27 +153,34 @@ function block(body,head){const s=String(body||''),k=s.search(new RegExp('^'+hea
  for(const line of s.slice(k).split('\n').slice(1)){const m=line.match(/^\s*([a-z]+):\s*(.*)$/i);if(m)o[m[1].toLowerCase()]=m[2].trim();else if(!line.trim())break}return o}
 function toReport(c){const n=+((String(c.issue_url).match(/\/(\d+)$/)||[])[1]||0),url=String(c.html_url||'');
  const r=block(c.body,'HQ REPORT');
- if(r)return {id:'c-'+c.id,agent:r.agent||'',status:['running','done','blocked','failed'].includes(r.status)?r.status:'done',ticket:r.task||('#'+n),session:r.session||'',summary:r.summary||'',outputs:r.outputs||'',evidence:r.evidence||'',at:c.created_at,url};
+ if(r)return {id:'c-'+c.id,agent:r.agent||'',status:['running','done','blocked','failed'].includes(r.status)?r.status:'done',ticket:r.task||('#'+n),session:r.session||'',summary:r.summary||'',outputs:r.outputs||'',evidence:r.evidence||'',at:c.created_at,url,by:(c.user&&c.user.login)||''};
  const a=block(c.body,'HQ AUTO-START');
- if(a)return {id:'c-'+c.id,agent:a.agent||'',status:'running',ticket:'#'+n,session:'GitHub Actions · '+(a.runner||''),summary:t('auto_started'),outputs:'',evidence:'',at:c.created_at,url};
+ if(a)return {id:'c-'+c.id,agent:a.agent||'',status:'running',ticket:'#'+n,session:'GitHub Actions · '+(a.runner||''),summary:t('auto_started'),outputs:'',evidence:'',at:c.created_at,url,by:(c.user&&c.user.login)||''};
  return null}
 async function list(path){let all=[];for(let p=1;p<=3;p++){const r=await api('GET',path+'&per_page=100&page='+p);all=all.concat(r);if(r.length<100)break}return all}
 async function loadConfig(){const r=await api('GET','/issues?labels=hq%3Aconfig&state=open&per_page=5');const i=r.find(x=>!x.pull_request);if(!i)return null;
- const s=String(i.body||''),m=s.match(/```json\s*([\s\S]*?)```/);let data={departments:[],members:[]};try{if(m)data=JSON.parse(m[1])}catch(e){}
- CFG={number:i.number,preface:s.split('```json')[0].trim(),data};return CFG}
+ const p=parseConfig(i.body);CFG={number:i.number,parsed:p,ok:p.ok,data:p.ok?p.data:null};return CFG}
 async function loadAll(){
  const since=new Date(Date.now()-60*864e5).toISOString();
  const [tasks,finds,cfg,comments,wf]=await Promise.all([list('/issues?labels=hq%3Atask&state=all'),list('/issues?labels=hq%3Afinding&state=all'),loadConfig(),
   api('GET','/issues/comments?sort=created&direction=desc&per_page=100&since='+encodeURIComponent(since)),api('GET','/actions/workflows').catch(()=>null)]);
  S.tasks=tasks.filter(i=>!i.pull_request&&i.state_reason!=='not_planned').map(toTask);
  S.findings=finds.filter(i=>!i.pull_request&&i.state_reason!=='not_planned').map(toFinding);
- S.reports=comments.map(toReport).filter(Boolean);
- if(cfg){S.members=(cfg.data.members||[]).map(m=>({...m}));const ds=(cfg.data.departments||[]).map(d=>({...d,c:/^#[0-9a-f]{6}$/i.test(String(d.c))?d.c:'#888888'}));DEPTS=ds.length?ds:DEF_DEPTS.slice()}
+ const taskSet=new Set(S.tasks.map(x=>x.issue));
+ S.reports=comments.filter(c=>trustedReport(c,taskSet)).map(toReport).filter(Boolean);
+ if(cfg&&!cfg.ok){setStatus('err');toast(t('cfg_bad'))}
+ if(cfg&&cfg.ok){S.members=(cfg.data.members||[]).map(m=>({...m}));const ds=(cfg.data.departments||[]).map(d=>({...d,c:/^#[0-9a-f]{6}$/i.test(String(d.c))?d.c:'#888888'}));DEPTS=ds.length?ds:DEF_DEPTS.slice()}
  WF=wf&&wf.workflows?wf.workflows.map(w=>String(w.path).split('/').pop()):null;
  if(sel&&!mem(sel))sel=null;if(filter!=='all'&&!DEPTS.some(d=>d.id===filter))filter='all';
  S.meta={loadedAt:new Date().toISOString()};renderAll()}
-async function saveConfig(mut){const c=await loadConfig();if(!c)throw new Error(t('no_config'));mut(c.data);
- await api('PATCH','/issues/'+c.number,{body:(c.preface?c.preface+'\n\n':'')+'```json\n'+JSON.stringify(c.data,null,1)+'\n```\n'})}
+const okState=()=>CFG&&!CFG.ok?'err':'ok';
+async function saveConfig(mut){const c=await loadConfig();if(!c)throw new Error(t('no_config'));if(!c.ok)throw new Error(t('cfg_bad'));
+ const data=c.data;for(const k of ['members','departments'])data[k]=data[k]||[];mut(data);
+ await api('PATCH','/issues/'+c.number,{body:configBody(c.parsed,data)})}
+// L-C: read the issue's current labels, then add and remove only what changes.
+async function setLabels(n,wanted){const cur=await api('GET','/issues/'+n),{add,remove}=labelChanges(lbl(cur),wanted(lbl(cur)));
+ if(add.length)await api('POST','/issues/'+n+'/labels',{labels:add});
+ for(const l of remove)await api('DELETE','/issues/'+n+'/labels/'+encodeURIComponent(l))}
 const cleanDoc=o=>{const c={...o};for(const k of Object.keys(c))if(k.startsWith('_')||['id','dirty','configDirty','updatedAt'].includes(k))delete c[k];return c};
 function taskLabels(d,old){const keep=(old||[]).filter(l=>!/^(hq:task$|status:|agent:|run:|priority:)/.test(l));
  return [...keep,'hq:task',ST2L[d.status]||'status:waiting',...(d.assignee?['agent:'+d.assignee]:[]),...(d.runner?['run:'+d.runner]:[]),...(d.priority?['priority:'+d.priority]:[])]}
@@ -183,24 +191,25 @@ async function put(path,data){const [col,id]=path.split('/');setStatus('saving')
    const openDeps=[...String(data.after||'').matchAll(/#(\d+)/g)].map(x=>+x[1]).filter(n=>S.tasks.some(k=>k.issue===n&&!['merged','verified'].includes(k.status)));
    if(data.status==='ready'&&openDeps.length){data={...data,status:'waiting'};toast(t('waits_on',{x:openDeps.map(n=>'#'+n).join(', ')}))}
    if(!old)await api('POST','/issues',{title:`[${data.code||'HQ'}] ${data.title}`,body:taskBody(data),labels:taskLabels(data,[])});
-   else{const patch={labels:taskLabels(data,old._labels),state:closed?'closed':'open'};if(closed)patch.state_reason='completed';
+   else{await setLabels(old.issue,cur=>taskLabels(data,cur));
+    const patch={};if(closed!==(['merged','verified'].includes(old.status))){patch.state=closed?'closed':'open';if(closed)patch.state_reason='completed'}
     if(data.title!==old.title||data.code!==old.code)patch.title=`[${data.code||old.code}] ${data.title}`;
-    if((data.desc||'')!==(old.desc||'')||(data.after||'')!==(old.after||''))patch.body=taskBody(data);
-    await api('PATCH','/issues/'+old.issue,patch)}}
+    if((data.desc||'')!==(old.desc||'')||(data.after||'')!==(old.after||''))patch.body=replaceDescription(old._body,data.desc,data.after);
+    if(Object.keys(patch).length)await api('PATCH','/issues/'+old.issue,patch)}}
   else if(col==='findings'){const old=S.findings.find(x=>x.id===id);
    if(!old)await api('POST','/issues',{title:data.title,body:(data.body||'')+(data.source?'\n\nSource: '+data.source:''),labels:['hq:finding',...(data.by?['agent:'+data.by]:[])]});
-   else await api('PATCH','/issues/'+old.issue,{labels:[...old._labels.filter(l=>!l.startsWith('finding:')),...(data.status==='proposed'?[]:['finding:'+data.status])]})}
+   else await setLabels(old.issue,cur=>[...cur.filter(l=>!l.startsWith('finding:')),...(data.status==='proposed'?[]:['finding:'+data.status])])}
   else if(col==='members'||col==='departments')await saveConfig(cfg=>{const arr=cfg[col]=cfg[col]||[],k=arr.findIndex(x=>x.id===id),doc={id,...cleanDoc(data)};if(k>=0)arr[k]=doc;else arr.push(doc)});
   else if(col==='reports'){const n=parseInt(String(data.ticket||'').replace('#',''),10);if(!(n>0))throw new Error(t('pick_task'));
    await api('POST','/issues/'+n+'/comments',{body:['HQ REPORT','agent: '+data.agent,'task: #'+n,'status: '+data.status,'session: '+(data.session||''),
     'summary: '+String(data.summary||'').replace(/\s*\n\s*/g,' '),'outputs: '+(data.outputs||''),'evidence: '+(data.evidence||'')].join('\n')})}
-  await loadAll();setStatus('ok');return true
+  await loadAll();setStatus(okState());return true
  }catch(e){setStatus('err');toast(t('err_toast')+(e&&e.message||''));return false}}
 async function del(path){const [col,id]=path.split('/');setStatus('saving');
  try{
   if(col==='tasks'||col==='findings'){const x=(col==='tasks'?S.tasks:S.findings).find(k=>k.id===id);if(x)await api('PATCH','/issues/'+x.issue,{state:'closed',state_reason:'not_planned'})}
   else if(col==='members'||col==='departments')await saveConfig(cfg=>{cfg[col]=(cfg[col]||[]).filter(x=>x.id!==id)});
-  await loadAll();setStatus('ok');toast(t('deleted_toast'));return true
+  await loadAll();setStatus(okState());toast(t('deleted_toast'));return true
  }catch(e){setStatus('err');toast(t('err_toast')+(e&&e.message||''));return false}}
 function showSignIn(){$('#signin').classList.add('on');$('#signin a').focus()}
 const strip=o=>{const c={...o};delete c.id;return c};
@@ -340,13 +349,13 @@ function deptForm(d){const isNew=!d;d=d||{c:'#3f7fbf',skills:[],resources:[]};co
 function renderTasks(){$('#board').innerHTML=COLS.map(c=>{const list=S.tasks.filter(x=>x.status===c).sort((a,b)=>String(a.priority).localeCompare(String(b.priority))||String(a.code).localeCompare(String(b.code)));
  return `<div class="col" data-col="${c}"><div class="colh"><h2>${esc(t('c_'+c))}</h2><span>${list.length}</span><button data-add="${c}" aria-label="${esc(t('add_task')+': '+t('c_'+c))}">+</button></div>
  ${list.map(x=>{const m=mem(x.assignee),n=parseInt(x.issue,10),gh=n>0?`<a class="gh" href="https://github.com/Sweets-Home/Sweets-Home/issues/${n}" target="_blank" rel="noopener">#${n}</a>`:(['merged','verified'].includes(x.status)?'':`<span class="gh off">${esc(t('not_on_gh'))}</span>`);
- return `<div class="card" draggable="true" data-task="${esc(x.id)}" tabindex="0" role="button"><div class="top"><span>${esc(x.code)}</span>${gh}<span class="pr ${String(x.priority).toLowerCase()}">${esc(x.priority||'')}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>${x.after?`<div class="aft">${esc(t('after_card',{x:x.after}))}</div>`:''}
+ return `<div class="card" draggable="true" data-task="${esc(x.id)}" tabindex="0" role="button"><div class="top"><span>${esc(x.code)}</span>${gh}<span class="pr ${safePriority(x.priority).toLowerCase()}">${esc(safePriority(x.priority))}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>${x.after?`<div class="aft">${esc(t('after_card',{x:x.after}))}</div>`:''}
  <div class="who-l"><span class="av" style="background:${m?shirt(m):'#999'}">${esc((m?m.name:'?').slice(0,1))}</span>${esc(m?m.name:t('unassigned'))}${x.runner==='claude'||x.runner==='codex'?`<span class="run ${x.runner}">${esc(t('r_'+x.runner))}</span>`:''}</div></div>`}).join('')||`<div class="empty">${esc(t('no_cards'))}</div>`}</div>`}).join('')}
 
 /* sessions */
 function renderSessions(){const rs=[...S.reports].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
  $('#reports').innerHTML=`<thead><tr><th>${esc(t('th_agent'))}</th><th>${esc(t('th_status'))}</th><th>${esc(t('th_session'))}</th><th>${esc(t('th_time'))}</th><th>${esc(t('th_summary'))}</th><th>${esc(t('th_evidence'))}</th><th></th></tr></thead><tbody>`+
- (rs.length?rs.map(r=>`<tr><td><b>${esc(mName(r.agent))}</b>${r.ticket?`<br><span class="st">${esc(r.ticket)}</span>`:''}</td><td><span class="st ${esc(r.status)}">${esc(t('s_'+r.status))}</span></td><td><code>${esc(r.session||'—')}</code></td>
+ (rs.length?rs.map(r=>`<tr><td><b>${esc(mName(r.agent))}</b>${r.by?`<br><span style="color:var(--mute);font-size:13px">${esc(t('by_user',{u:r.by}))}</span>`:''}${r.ticket?`<br><span class="st">${esc(r.ticket)}</span>`:''}</td><td><span class="st ${esc(r.status)}">${esc(t('s_'+r.status))}</span></td><td><code>${esc(r.session||'—')}</code></td>
  <td class="t" title="${esc(fmtT(r.at))}">${esc(rel(r.at))}<br>${esc(fmtT(r.at))}</td><td>${esc(r.summary)}${r.outputs?`<br><span style="color:var(--mute);font-size:14px">${esc(r.outputs)}</span>`:''}</td><td style="font-size:14px">${esc(r.evidence||'')}</td>
  <td>${r.url&&r.url.startsWith('https://github.com/')?`<a class="gh" href="${esc(r.url)}" target="_blank" rel="noopener">GitHub</a>`:''}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">${esc(t('no_reports'))}</td></tr>`)+'</tbody>'}
 
@@ -411,7 +420,7 @@ route();renderAll();
  try{const r=await fetch('/auth/me',{credentials:'same-origin'});me=r.ok?await r.json():null}catch(e){}
  if(!me){setStatus('off');showSignIn();return}
  REPO=me.repo;$('#who').textContent=me.login;
- try{await loadAll();setStatus('ok')}catch(e){setStatus('err');toast(t('err_toast')+(e&&e.message||''))}
- setInterval(()=>{if(document.hidden||$('#modal').classList.contains('on')||status==='saving')return;loadAll().then(()=>{if(status!=='ok')setStatus('ok')}).catch(()=>setStatus('err'))},60000);
+ try{await loadAll();setStatus(okState())}catch(e){setStatus('err');toast(t('err_toast')+(e&&e.message||''))}
+ setInterval(()=>{if(document.hidden||$('#modal').classList.contains('on')||status==='saving')return;loadAll().then(()=>{if(status!==okState())setStatus(okState())}).catch(()=>setStatus('err'))},60000);
 })();
 }
