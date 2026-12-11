@@ -1,0 +1,255 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build android-web-7ff4c9bb · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review your request",
+    "bounds": [
+      75,
+      478,
+      1365,
+      526
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "These are the server’s prices. Nothing is sent until you choose Place request.",
+    "bounds": [
+      75,
+      578,
+      1365,
+      730
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "You already sent this request at ⁨11:26 AM⁩.",
+    "bounds": [
+      75,
+      768,
+      1365,
+      935
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1029,
+      1309,
+      1120
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Pickup · Perry Hall, MD",
+    "bounds": [
+      131,
+      1142,
+      1309,
+      1223
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      131,
+      1246,
+      557,
+      1327
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      1122,
+      1246,
+      1308,
+      1327
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      1379,
+      1309,
+      1460
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      131,
+      1594,
+      1309,
+      1675
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, egg",
+    "bounds": [
+      131,
+      1690,
+      1309,
+      1771
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "May contain (possible cross-contact)",
+    "bounds": [
+      131,
+      1808,
+      1309,
+      1889
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      1904,
+      1309,
+      1985
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Service fee (6%)",
+    "bounds": [
+      131,
+      2038,
+      561,
+      2119
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$1.20⁩",
+    "bounds": [
+      1156,
+      2038,
+      1308,
+      2119
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      2142,
+      265,
+      2223
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$21.20⁩",
+    "bounds": [
+      1123,
+      2142,
+      1308,
+      2223
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "You can request free cancellation before the order is confirmed. We attempt the full payment only after the maker accepts.",
+    "bounds": [
+      75,
+      2316,
+      1365,
+      2539
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "View it",
+    "bounds": [
+      75,
+      2577,
+      1365,
+      2765
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "View it",
+    "bounds": [
+      142,
+      2630,
+      1297,
+      2711
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Send a new request",
+    "bounds": [
+      75,
+      2802,
+      1365,
+      2990
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Send a new request",
+    "bounds": [
+      135,
+      2855,
+      1305,
+      2936
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "runId": "a29f943addfe",
+  "stock": {
+    "on_hand": 2,
+    "held": 0
+  },
+  "priorOrders": [
+    {
+      "id": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+      "status": "canceled"
+    },
+    {
+      "id": "95099725-9393-458e-b7de-f52d8d60db82",
+      "status": "completed"
+    }
+  ],
+  "runtime": {
+    "surface": "Installed Android app / Hermes runtime; not a browser test",
+    "target": "com.anonymous.onlinecookportal (samsung SM-S928U1)",
+    "features": {
+      "hermes": true,
+      "metro": true,
+      "randomUUID": "undefined"
+    }
+  },
+  "armedAt": "2026-12-11T09:51:38.459Z",
+  "surface": "physical native Android UI"
+}

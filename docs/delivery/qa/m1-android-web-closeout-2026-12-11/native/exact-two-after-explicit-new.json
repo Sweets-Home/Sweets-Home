@@ -1,0 +1,222 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build android-web-7ff4c9bb · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Basket",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      817,
+      1309,
+      908
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Brownie tray",
+    "bounds": [
+      131,
+      980,
+      557,
+      1061
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Decrease Brownie tray",
+    "bounds": [
+      609,
+      938,
+      774,
+      1103
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "−",
+    "bounds": [
+      670,
+      970,
+      713,
+      1071
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Increase Brownie tray",
+    "bounds": [
+      797,
+      938,
+      962,
+      1103
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "+",
+    "bounds": [
+      858,
+      970,
+      901,
+      1071
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Remove Brownie tray",
+    "bounds": [
+      1014,
+      938,
+      1309,
+      1103
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Remove",
+    "bounds": [
+      1059,
+      982,
+      1264,
+      1059
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total for Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1133,
+      1085,
+      1214
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$21.20⁩",
+    "bounds": [
+      1123,
+      1133,
+      1308,
+      1214
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Card",
+    "bounds": [
+      75,
+      1323,
+      1365,
+      1414
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Sandbox test card registered",
+    "bounds": [
+      75,
+      1452,
+      1365,
+      1533
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Replace test card",
+    "bounds": [
+      75,
+      1563,
+      1365,
+      1750
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Replace test card",
+    "bounds": [
+      142,
+      1616,
+      1297,
+      1697
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      75,
+      1788,
+      1365,
+      1975
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      135,
+      1841,
+      1305,
+      1922
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "We're checking your request. You can wait here or come back later.",
+    "bounds": [
+      75,
+      2027,
+      1365,
+      2179
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

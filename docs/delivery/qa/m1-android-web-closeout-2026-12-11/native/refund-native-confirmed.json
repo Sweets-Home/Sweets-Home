@@ -1,0 +1,277 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build android-web-7ff4c9bb · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      75,
+      553,
+      1365,
+      634
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirmed",
+    "bounds": [
+      135,
+      747,
+      1305,
+      887
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Show this code to the maker at pickup.",
+    "bounds": [
+      135,
+      917,
+      1305,
+      998
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "SANDBOX-PRIVATE-PICKUP",
+    "bounds": [
+      75,
+      1110,
+      1365,
+      1191
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Show pickup code",
+    "bounds": [
+      75,
+      1244,
+      1365,
+      1432
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Show pickup code",
+    "bounds": [
+      135,
+      1297,
+      1305,
+      1378
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirm handoff",
+    "bounds": [
+      75,
+      1469,
+      1365,
+      1657
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Confirm handoff",
+    "bounds": [
+      135,
+      1522,
+      1305,
+      1603
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Receipt",
+    "bounds": [
+      131,
+      1765,
+      1309,
+      1846
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      131,
+      1876,
+      557,
+      1957
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      1122,
+      1876,
+      1308,
+      1957
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      2009,
+      1309,
+      2090
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, cocoa, butter, eggs, sugar",
+    "bounds": [
+      131,
+      2105,
+      1309,
+      2186
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      131,
+      2224,
+      1309,
+      2305
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, egg",
+    "bounds": [
+      131,
+      2320,
+      1309,
+      2401
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "May contain (possible cross-contact)",
+    "bounds": [
+      131,
+      2438,
+      1309,
+      2519
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      2534,
+      1309,
+      2615
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Service fee (6%)",
+    "bounds": [
+      131,
+      2676,
+      561,
+      2757
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$1.20⁩",
+    "bounds": [
+      1156,
+      2676,
+      1308,
+      2757
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      2787,
+      265,
+      2868
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$21.20⁩",
+    "bounds": [
+      1123,
+      2787,
+      1308,
+      2868
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Charged ⁨$21.20⁩",
+    "bounds": [
+      131,
+      2897,
+      1309,
+      2978
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order reference ⁨4fc5fb78-634f-4b85-ae9b-9b17db10e382⁩",
+    "bounds": [
+      131,
+      3008,
+      1309,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

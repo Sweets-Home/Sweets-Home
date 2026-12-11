@@ -1,0 +1,9 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "dbName": "sah_test_a29f943addfe",
+  "runId": "a29f943addfe",
+  "clientIntentId": "9b102c0a-423a-848c-8ca6-9467a16ae569",
+  "httpStatus": 201,
+  "observedAt": "2026-12-11T09:51:58.012Z",
+  "phase": "durable checkout committed; native response still withheld"
+}

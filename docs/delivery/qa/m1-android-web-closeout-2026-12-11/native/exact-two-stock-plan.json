@@ -1,0 +1,12 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "runId": "a29f943addfe",
+  "listingId": "00000000-0000-4000-8000-000000000601",
+  "before": {
+    "on_hand": 1,
+    "held": 0
+  },
+  "quantity": 1,
+  "idempotencyKey": "qa-exact-two-stock-de559d18-57a2-4a0f-ae4b-939320c9b58f",
+  "purpose": "normal stock.add in owned synthetic fixture; original sandbox unchanged"
+}

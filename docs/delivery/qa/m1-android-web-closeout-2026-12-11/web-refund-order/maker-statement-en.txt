@@ -1,0 +1,40 @@
+- alert: Earnings
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Sweets at Home":
+    - /url: /en
+    - generic: ✿
+    - text: Sweets at Home
+  - navigation "Account":
+    - link "Maker workspace":
+      - /url: /en/maker
+    - link "Earnings" [active]:
+      - /url: /en/maker/statement
+  - link "العربية":
+    - /url: /ar/maker/statement
+  - generic "Maker A (sandbox)"
+- generic: "Sandbox: test data and test payments only"
+- generic: API build ⁨android-web-7ff4c9bb⁩ · Maryland pilot (sandbox)
+- main:
+  - paragraph: Maker workspace
+  - heading "Earnings" [level=1]
+  - paragraph: Awaiting pickup
+  - strong: ⁨$0.00⁩
+  - paragraph: Earned
+  - strong: ⁨$16.80⁩
+  - paragraph: Adjustments
+  - strong: ⁨-$0.91⁩
+  - article:
+    - link "Order ⁨4fc5fb78-634f-4b85-ae9b-9b17db10e382⁩":
+      - /url: /en/orders/4fc5fb78-634f-4b85-ae9b-9b17db10e382
+    - strong: ⁨$0.00⁩
+    - paragraph: Order reversed · Commission ⁨$3.20⁩
+  - article:
+    - link "Order ⁨95099725-9393-458e-b7de-f52d8d60db82⁩":
+      - /url: /en/orders/95099725-9393-458e-b7de-f52d8d60db82
+    - strong: ⁨$16.80⁩
+    - paragraph: Pickup verified · Commission ⁨$3.20⁩
+    - paragraph: Eligible for payout ⁨11:11 AM⁩
+- contentinfo:
+  - generic: Sweets at Home · Sandbox

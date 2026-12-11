@@ -1,0 +1,255 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨android-web-7ff4c9bb⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      448
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      75,
+      595,
+      1365,
+      676
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "تم إرسال الطلب",
+    "bounds": [
+      135,
+      789,
+      1305,
+      968
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "يمكنك الإلغاء مجانًا. يرى الصانع طلبك عند انتهاء هذا المؤقت.",
+    "bounds": [
+      135,
+      998,
+      1305,
+      1202
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "يرى الصانع الطلب خلال حتى ⁨11:58 ص⁩",
+    "bounds": [
+      75,
+      1314,
+      1365,
+      1496
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "يرى الصانع الطلب خلال 0:02",
+    "bounds": [
+      75,
+      1314,
+      1365,
+      1405
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "حتى ⁨11:58 ص⁩",
+    "bounds": [
+      75,
+      1405,
+      1365,
+      1496
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إلغاء الطلب",
+    "bounds": [
+      75,
+      1549,
+      1365,
+      1756
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "إلغاء الطلب",
+    "bounds": [
+      142,
+      1601,
+      1297,
+      1703
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإيصال",
+    "bounds": [
+      131,
+      1864,
+      1309,
+      1966
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      882,
+      1996,
+      1308,
+      2077
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏20.00 US$⁩",
+    "bounds": [
+      131,
+      1996,
+      407,
+      2077
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "المكوّنات",
+    "bounds": [
+      131,
+      2129,
+      1309,
+      2231
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, cocoa, butter, eggs, sugar",
+    "bounds": [
+      131,
+      2246,
+      1309,
+      2327
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "يحتوي على (حسب إفادة الصانع)",
+    "bounds": [
+      131,
+      2365,
+      1309,
+      2467
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, egg",
+    "bounds": [
+      131,
+      2482,
+      1309,
+      2563
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "قد يحتوي على (تلامس محتمل)",
+    "bounds": [
+      131,
+      2600,
+      1309,
+      2702
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      2717,
+      1309,
+      2798
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "رسوم الخدمة (6%)",
+    "bounds": [
+      890,
+      2859,
+      1308,
+      2961
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏1.20 US$⁩",
+    "bounds": [
+      131,
+      2869,
+      373,
+      2950
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي",
+    "bounds": [
+      1122,
+      2991,
+      1308,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏21.20 US$⁩",
+    "bounds": [
+      131,
+      3001,
+      405,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

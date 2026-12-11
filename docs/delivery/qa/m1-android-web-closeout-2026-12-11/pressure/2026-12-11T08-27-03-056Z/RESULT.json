@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "protocol": "same strict assertions; controlled release is gated by an observed real stock waiter; raw samples retained even on failure",
+  "distinctReferences": 300,
+  "distinctSessions": 300,
+  "trials": [
+    {
+      "trial": 1,
+      "runId": "9b21ac1ab90c",
+      "dbName": "sah_test_9b21ac1ab90c",
+      "winner": "B001",
+      "buyers": 100,
+      "rawReferences": 100,
+      "held": [
+        1,
+        1,
+        0
+      ],
+      "final": [
+        0,
+        0,
+        0
+      ],
+      "maxPoolWait": 90,
+      "maxStockWait": 4,
+      "maxBlockedByControl": 1,
+      "lock": {
+        "pressureObservedMs": 778.98,
+        "releasedMs": 1242.505,
+        "durationMs": 1242.742
+      }
+    },
+    {
+      "trial": 2,
+      "runId": "e25b98ab7915",
+      "dbName": "sah_test_e25b98ab7915",
+      "winner": "B002",
+      "buyers": 100,
+      "rawReferences": 100,
+      "held": [
+        1,
+        1,
+        0
+      ],
+      "final": [
+        0,
+        0,
+        0
+      ],
+      "maxPoolWait": 90,
+      "maxStockWait": 4,
+      "maxBlockedByControl": 1,
+      "lock": {
+        "pressureObservedMs": 810.65,
+        "releasedMs": 1277.855,
+        "durationMs": 1277.931
+      }
+    },
+    {
+      "trial": 3,
+      "runId": "e4921224bcfa",
+      "dbName": "sah_test_e4921224bcfa",
+      "winner": "B001",
+      "buyers": 100,
+      "rawReferences": 100,
+      "held": [
+        1,
+        1,
+        0
+      ],
+      "final": [
+        0,
+        0,
+        0
+      ],
+      "maxPoolWait": 90,
+      "maxStockWait": 4,
+      "maxBlockedByControl": 1,
+      "lock": {
+        "pressureObservedMs": 813.94,
+        "releasedMs": 1271.391,
+        "durationMs": 1271.451
+      }
+    }
+  ]
+}

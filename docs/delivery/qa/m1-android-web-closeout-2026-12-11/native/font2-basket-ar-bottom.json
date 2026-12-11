@@ -1,0 +1,189 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      522
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨android-web-7ff4c9bb⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      544,
+      1365,
+      944
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1025,
+      1309,
+      1309
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Brownie tray",
+    "bounds": [
+      804,
+      1339,
+      1308,
+      1725
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إنقاص Brownie tray",
+    "bounds": [
+      610,
+      1450,
+      775,
+      1615
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "−",
+    "bounds": [
+      655,
+      1453,
+      729,
+      1612
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "زيادة Brownie tray",
+    "bounds": [
+      422,
+      1450,
+      587,
+      1615
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "+",
+    "bounds": [
+      468,
+      1453,
+      541,
+      1612
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إزالة Brownie tray",
+    "bounds": [
+      131,
+      1445,
+      392,
+      1619
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "إزالة",
+    "bounds": [
+      176,
+      1445,
+      347,
+      1619
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي لدى Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1755,
+      1308,
+      2060
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏21.20 US$⁩",
+    "bounds": [
+      0,
+      1837,
+      101,
+      1977
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "البطاقة",
+    "bounds": [
+      75,
+      2169,
+      1365,
+      2362
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "أضف بطاقة اختبار تجريبية",
+    "bounds": [
+      75,
+      2400,
+      1365,
+      2684
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "أضف بطاقة اختبار تجريبية",
+    "bounds": [
+      142,
+      2452,
+      1297,
+      2631
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "مراجعة الطلب",
+    "bounds": [
+      75,
+      2721,
+      1365,
+      2990
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "مراجعة الطلب",
+    "bounds": [
+      135,
+      2766,
+      1305,
+      2945
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

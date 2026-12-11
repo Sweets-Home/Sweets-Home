@@ -1,0 +1,9 @@
+{
+  "status": "BLOCKED_SETUP",
+  "reason": "Initial3301 test API was stopped before executing native cases because the device retains an older checkout namespace at that origin. Use fresh33741 origin; do not clear app data.",
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "retainedDatabase": "sah_test_a9010a22a073",
+  "ordersObservedBeforeStop": 0,
+  "provider": "fake",
+  "nativeAcceptanceCasesExecuted": 0
+}

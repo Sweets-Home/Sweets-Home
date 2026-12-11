@@ -1,0 +1,30 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "orderId": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+  "status": "canceled",
+  "payment": {
+    "attempts": [
+      {
+        "attemptNo": 1,
+        "status": "succeeded",
+        "failureCode": null,
+        "providerRef": "pi_fake_1080ef54-1b7d-468e-a814-4c08725be244_4",
+        "amountMinor": 2120
+      }
+    ],
+    "refunds": [
+      {
+        "amountMinor": 2120,
+        "status": "settled",
+        "reason": "maker_canceled",
+        "settledAt": "2026-12-07T16:39:07.889Z"
+      }
+    ]
+  },
+  "stock": {
+    "on_hand": 1,
+    "held": 0
+  },
+  "originalOrderPreserved": true,
+  "observedAt": "2026-12-11T09:37:23.861Z"
+}

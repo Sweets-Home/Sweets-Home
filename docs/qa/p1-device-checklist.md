@@ -1,5 +1,7 @@
 # P1 device and assistive-technology checklist
 
+**Approved Phase1 amendment · 11December2026:** the founder explicitly approved Android + web for Phase1 and deferred iPhone/VoiceOver acceptance to Phase2. See [scope and exact approval](../delivery/qa/m1-android-web-closeout-2026-12-11/SCOPE.md) and the [Phase2 iOS carry-forward](../delivery/qa/m1-android-web-closeout-2026-12-11/PHASE2-IOS.md). iPhone/VoiceOver portions below are DEFERRED, not passed; Android/web and other mandatory human/financial/second-machine requirements remain pending until executed and independently accepted. Historical results and the original cross-platform procedures below remain intact.
+
 All manual rows remain pending on the target devices until a tester records device, OS, build, name, date, result and retest evidence. Automated browser checks supplement these rows; they do not sign them off.
 
 Existing Android shell startup/persona/EN–AR/TalkBack evidence is in `docs/delivery/qa/M1-device-evidence.md`. It does not establish accessibility of the newer customer/cook screens. iOS/VoiceOver remains pending. The M2-API Android real-API order/pickup run is recorded in `docs/delivery/handoffs/M2-API.md`.

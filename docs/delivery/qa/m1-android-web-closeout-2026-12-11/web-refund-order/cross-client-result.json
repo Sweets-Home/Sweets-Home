@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "orderId": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+  "observedAt": "2026-12-11T10:09:51.838Z",
+  "views": [
+    {
+      "surface": "native Android EN",
+      "evidence": "native/refund-native-settled.json",
+      "orderReferencePresent": true,
+      "amount21_20Present": true,
+      "canceledStatePresent": true
+    },
+    {
+      "surface": "native Android AR",
+      "evidence": "native/refund-native-settled-ar.json",
+      "orderReferencePresent": true,
+      "amount21_20Present": true,
+      "canceledStatePresent": true
+    },
+    {
+      "surface": "Windows browser EN",
+      "evidence": "web-refund-order/settled-en.txt",
+      "orderReferencePresent": true,
+      "amount21_20Present": true,
+      "canceledStatePresent": true
+    },
+    {
+      "surface": "Windows browser AR",
+      "evidence": "web-refund-order/settled-ar.txt",
+      "orderReferencePresent": true,
+      "amount21_20Present": true,
+      "canceledStatePresent": true
+    }
+  ],
+  "scope": "Same settled-refund order in native Android and Windows browser, EN and AR. Not TalkBack or Stripe UI."
+}
