@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T12:37:51.889Z",
+  "updatedAt": "2026-12-11T12:38:21.437Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,7 +273,7 @@
       "branch": "codex/M1-FONT2-TOTAL-cleanup-review-20261211",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -283,7 +283,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-11T12:37:51.889Z",
+      "observedAt": "2026-12-11T12:38:21.437Z",
       "task": "Independent final exact-head/current-base review of PR155 correction4d5c3a2a/base14cb88df. Confirm checkpoint-based failure cleanup and honest incomplete-restoration reporting via offline fault tests; validate immutable accepted product/native/images/preservation, canonical manifest and both current CI; publish review then cleanly surrender.",
       "reason": "Qualified separate review for device-setting failure recovery and P1 closure. Reuse positively completed /root/qa_m1_aw_review whose original actual Astra/xhigh launch settings are inherited on followup; no new override or runtime confirmation claimed. No new agent, parallel engineering or coordinator.",
       "evidence": "Founder scoped serial eighth-slot exception and independent-review authorization persist. Author positively submits and surrenders in this transition. Previous reviewer cleanly surrendered a990b7a after6298580381 accepted product/four native cases/5images/preservation and identified only helper P2. Fresh token and branch;7olderholds untouched. Reviewer authored neither fix nor accepted raw evidence. Own review directory only; no app/source/evidence edits or ADB/phone/service/data/provider/private configuration/credentials. Offline mocked regression execution justified by actual cleanup change; do not rerun accepted phone214tests. Reviewer must verify current PR head/base, source-applicability and all5image hashes unchanged; inspect original physical evidence via earlier review where still exact. Phase1/D08 remain incomplete, iPhone/VoiceOver deferredPhase2 and stopped TalkBack followup closed."
