@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T10:44:37.786Z",
+  "updatedAt": "2026-12-11T10:45:12.498Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -273,8 +273,8 @@
       "branch": "codex/QA-M1-ANDROID-WEB-20261211",
       "employeeId": "qa",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-ANDROID-WEB-repair-r1",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/m1-android-web-closeout-2026-12-11/",
@@ -285,7 +285,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-11T10:44:37.786Z",
+      "observedAt": "2026-12-11T10:45:12.498Z",
       "task": "P1 milestone audit correction of independent review6297186232 on PR154; fix bounded acceptance status, evidence counts/links, founder/deferred human steps and physical serial redaction; regenerate canonical manifest; publish exact-head correction and obtain independent re-review.",
       "reason": "Financial/recovery acceptance evidence requires xhigh review discipline. This foreground executor inherits settings; no model or effort override is applied and runtime-confirmed values are unavailable. Sole reviewer has positively surrendered; founder explicitly authorized this serial eighth-slot audit. Current main7ff4c9bb and PR154 sourcec8a2fbc remain unchanged before correction.",
       "evidence": "Separate reviewer /root/qa_m1_aw_review authored neither fixes nor accepted raw evidence; COMMENT CHANGES REQUESTED6297186232 at headc8a2fbc/base7ff, both CI passed. Verified typed surrender69df41f151bba29f02b56ae35bbd10cc29fd2814. All seven older active reservations and uncertain holds remain counted and byte-identical; no new coordinator/other agents. Same prior implementation branch is reconciled as observed submitted and exact current PR154, not token adoption. One ticket/PR only. No product changes, credentials/private config, live Stripe, data/stock/reset/deletes, device changes or reruns absent justification. Done when corrections/manifest/checks are reviewable and accepted at exact head/base by separate qualified reviewer. Native source P1 remains a separate subsequent ticket."
