@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T10:40:20.372Z",
+  "updatedAt": "2026-12-11T10:44:07.786Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "qa-m1-aw-repair-r1-01a25dc5-20261211",
+      "ownerToken": "qa-m1-aw-repair-r1-01a25dc5-20261211-owner",
+      "ticketId": "QA-M1-ANDROID-WEB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-ANDROID-WEB-20261211",
+      "employeeId": "qa",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-android-web-closeout-2026-12-11/",
+        "docs/delivery/handoffs/QA-M1-ANDROID-WEB.md",
+        "docs/qa/p1-device-checklist.md"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T10:44:07.786Z",
+      "task": "P1 milestone audit correction of independent review6297186232 on PR154; fix bounded acceptance status, evidence counts/links, founder/deferred human steps and physical serial redaction; regenerate canonical manifest; publish exact-head correction and obtain independent re-review.",
+      "reason": "Financial/recovery acceptance evidence requires xhigh review discipline. This foreground executor inherits settings; no model or effort override is applied and runtime-confirmed values are unavailable. Sole reviewer has positively surrendered; founder explicitly authorized this serial eighth-slot audit. Current main7ff4c9bb and PR154 sourcec8a2fbc remain unchanged before correction.",
+      "evidence": "Separate reviewer /root/qa_m1_aw_review authored neither fixes nor accepted raw evidence; COMMENT CHANGES REQUESTED6297186232 at headc8a2fbc/base7ff, both CI passed. Verified typed surrender69df41f151bba29f02b56ae35bbd10cc29fd2814. All seven older active reservations and uncertain holds remain counted and byte-identical; no new coordinator/other agents. Same prior implementation branch is reconciled as observed submitted and exact current PR154, not token adoption. One ticket/PR only. No product changes, credentials/private config, live Stripe, data/stock/reset/deletes, device changes or reruns absent justification. Done when corrections/manifest/checks are reviewable and accepted at exact head/base by separate qualified reviewer. Native source P1 remains a separate subsequent ticket."
     }
   ],
   "releases": [
@@ -11962,6 +11987,14 @@
       "branch": "codex/M1-STALE-NOTICE-20261210",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "QA-M1-ANDROID-WEB": {
+      "epoch": 1,
+      "reservationId": "qa-m1-aw-repair-r1-01a25dc5-20261211",
+      "ownerToken": "qa-m1-aw-repair-r1-01a25dc5-20261211-owner",
+      "branch": "codex/QA-M1-ANDROID-WEB-20261211",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
