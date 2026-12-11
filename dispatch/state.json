@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T10:45:12.498Z",
+  "updatedAt": "2026-12-11T10:52:27.960Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -266,29 +266,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "qa-m1-aw-repair-r1-01a25dc5-20261211",
-      "ownerToken": "qa-m1-aw-repair-r1-01a25dc5-20261211-owner",
-      "ticketId": "QA-M1-ANDROID-WEB",
+      "id": "qa-m1-aw-review-r2-01a25dc5-20261211",
+      "ownerToken": "qa-m1-aw-review-r2-01a25dc5-20261211-owner",
+      "ticketId": "QA-M1-ANDROID-WEB-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/QA-M1-ANDROID-WEB-20261211",
+      "branch": "codex/QA-M1-ANDROID-WEB-REVIEW-R2-20261211",
       "employeeId": "qa",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-ANDROID-WEB-repair-r1",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-android-web-closeout-2026-12-11/",
-        "docs/delivery/handoffs/QA-M1-ANDROID-WEB.md",
-        "docs/qa/p1-device-checklist.md"
+        "docs/delivery/qa/m1-android-web-closeout-2026-12-11/review/"
       ],
       "requestedModel": "gpt-6.2-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-11T10:45:12.498Z",
-      "task": "P1 milestone audit correction of independent review6297186232 on PR154; fix bounded acceptance status, evidence counts/links, founder/deferred human steps and physical serial redaction; regenerate canonical manifest; publish exact-head correction and obtain independent re-review.",
-      "reason": "Financial/recovery acceptance evidence requires xhigh review discipline. This foreground executor inherits settings; no model or effort override is applied and runtime-confirmed values are unavailable. Sole reviewer has positively surrendered; founder explicitly authorized this serial eighth-slot audit. Current main7ff4c9bb and PR154 sourcec8a2fbc remain unchanged before correction.",
-      "evidence": "Separate reviewer /root/qa_m1_aw_review authored neither fixes nor accepted raw evidence; COMMENT CHANGES REQUESTED6297186232 at headc8a2fbc/base7ff, both CI passed. Verified typed surrender69df41f151bba29f02b56ae35bbd10cc29fd2814. All seven older active reservations and uncertain holds remain counted and byte-identical; no new coordinator/other agents. Same prior implementation branch is reconciled as observed submitted and exact current PR154, not token adoption. One ticket/PR only. No product changes, credentials/private config, live Stripe, data/stock/reset/deletes, device changes or reruns absent justification. Done when corrections/manifest/checks are reviewable and accepted at exact head/base by separate qualified reviewer. Native source P1 remains a separate subsequent ticket."
+      "observedAt": "2026-12-11T10:52:27.960Z",
+      "task": "Independent re-review of corrected PR154 head e2ae47c/current main; confirm four findings corrected, retain valid earlier raw evidence/source applicability, verify required new CI, post qualified exact-pair verdict and surrender.",
+      "reason": "Same qualified /root/qa_m1_aw_review authored neither fixes nor accepted raw evidence and positively surrendered previous run. Reuse its available executor with a fresh reserved token/run. Requested original actual spawn gpt-6.2-astra/xhigh is inherited on followup; no new override or separate runtime confirmation claimed. P1 financial/recovery acceptance requires xhigh.",
+      "evidence": "Founder explicitly authorized this scoped serial eighth-slot milestone audit and independent review. Root correction author positively submits in the same atomic handoff; all seven original reservations/uncertain holds preserved. Existing reviewer is completed and positively inspectable via collaboration.list_agents; only one followup launch allowed after winning launching state. No other agents, coordinator takeover, private keys/config, device/data/provider actions, unnecessary completed test reruns or product fixes. Review branch is fresh from latest main; old reviewer token remains closed."
     }
   ],
   "releases": [
@@ -11297,6 +11295,41 @@
       "releaseReason": "Independent exact-revision review completed; reviewer explicitly surrenders all engineering work.",
       "releaseEvidence": "Independent reviewer /root/qa_m1_aw_review posted and verified COMMENT review 6297186232 at https://github.com/Sweets-Home/Sweets-Home/pull/154#pullrequestreview-6297186232 on c8a2fbc7df5b765d9e09c12bc2c2e7a190294bca against current main 7ff4c9bb187c514ef131e6b14253b9234816982e. Verdict CHANGES REQUESTED; Phase 1 BLOCKED. Both required CI runs succeeded. I explicitly end my engineering, QA, write, dispatch and integration actions under this reservation. Seven earlier reservations and all their holds remain preserved.",
       "releaseKind": "surrendered"
+    },
+    {
+      "id": "qa-m1-aw-repair-r1-01a25dc5-20261211",
+      "ownerToken": "qa-m1-aw-repair-r1-01a25dc5-20261211-owner",
+      "ticketId": "QA-M1-ANDROID-WEB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-ANDROID-WEB-20261211",
+      "employeeId": "qa",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-ANDROID-WEB-repair-r1",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-android-web-closeout-2026-12-11/",
+        "docs/delivery/handoffs/QA-M1-ANDROID-WEB.md",
+        "docs/qa/p1-device-checklist.md"
+      ],
+      "requestedModel": "gpt-6.2-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T10:45:12.498Z",
+      "task": "P1 milestone audit correction of independent review6297186232 on PR154; fix bounded acceptance status, evidence counts/links, founder/deferred human steps and physical serial redaction; regenerate canonical manifest; publish exact-head correction and obtain independent re-review.",
+      "reason": "Financial/recovery acceptance evidence requires xhigh review discipline. This foreground executor inherits settings; no model or effort override is applied and runtime-confirmed values are unavailable. Sole reviewer has positively surrendered; founder explicitly authorized this serial eighth-slot audit. Current main7ff4c9bb and PR154 sourcec8a2fbc remain unchanged before correction.",
+      "evidence": "Separate reviewer /root/qa_m1_aw_review authored neither fixes nor accepted raw evidence; COMMENT CHANGES REQUESTED6297186232 at headc8a2fbc/base7ff, both CI passed. Verified typed surrender69df41f151bba29f02b56ae35bbd10cc29fd2814. All seven older active reservations and uncertain holds remain counted and byte-identical; no new coordinator/other agents. Same prior implementation branch is reconciled as observed submitted and exact current PR154, not token adoption. One ticket/PR only. No product changes, credentials/private config, live Stripe, data/stock/reset/deletes, device changes or reruns absent justification. Done when corrections/manifest/checks are reviewable and accepted at exact head/base by separate qualified reviewer. Native source P1 remains a separate subsequent ticket.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-11T10:52:27.960Z",
+      "releaseReason": "Corrected observed PR154 published; author positively ends engineering for serial exact-head re-review.",
+      "releaseEvidence": "PR154 e2ae47cf5b0f7ce304c4751a7605a97a9f40eeab on main7ff4c9bb published and clean. Independent findings6297186232 addressed with20 PASS/45 PARTIAL/6 BLOCKED; milestone BLOCKED/50 mandatory open.199 canonical manifest records verified,338 local links resolved, syntax/whitespace/privacy scan passed. No device/data/provider test rerun. Root performs only launch handoff then remains idle. All seven original reservations/holds unchanged.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:QA-M1-ANDROID-WEB-repair-r1",
+        "sourceCommit": "e2ae47cf5b0f7ce304c4751a7605a97a9f40eeab",
+        "observedAt": "2026-12-11T10:52:27.960Z",
+        "branch": "codex/QA-M1-ANDROID-WEB-20261211"
+      }
     }
   ],
   "ticketOwners": {
@@ -11994,7 +12027,7 @@
       "ownerToken": "qa-m1-aw-repair-r1-01a25dc5-20261211-owner",
       "branch": "codex/QA-M1-ANDROID-WEB-20261211",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
