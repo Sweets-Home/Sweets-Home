@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T12:43:46.970Z",
+  "updatedAt": "2026-12-11T19:24:25.185Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -217,30 +217,6 @@
         "revokedAt": "2026-12-09T02:28:24.600Z",
         "ticketEpoch": null
       }
-    },
-    {
-      "id": "ahmed-q3stripe-mxfx55ik",
-      "ownerToken": "ahmed-q3stripe-mxfx55ik",
-      "ticketId": "Q3-STRIPE-DEVICE",
-      "branch": "cl1/Q3-STRIPE-DEVICE-rehearsal",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "Founder-run Stripe sandbox device rehearsal of merged M4/W7: local Android dev build on founder phone, web comparison, record evidence",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/mobile/app.json",
-        "docs/delivery/qa/stripe-device-2026-12-09.md",
-        "docs/delivery/handoffs/Q3-STRIPE-DEVICE.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-09T09:21:44.907Z",
-      "evidence": "Founder requested the M4/W7 device rehearsal setup on 2026-12-09; agents never handle keys"
     },
     {
       "id": "mobile-real-integrate-b375-20261209",
@@ -11490,6 +11466,40 @@
       "releaseReason": "Independent exact-revision review completed; reviewer explicitly surrenders all engineering work.",
       "releaseEvidence": "Independent reviewer /root/qa_m1_aw_review verified COMMENT review 6298849480 on PR155 exact head 4d5c3a2a8977c5adc160c3fc832f160f9088e5ff against main 14cb88dfd67e31754668e2afa6e525800203d257. Verdict ACCEPT bounded P1 basket source, physical evidence and corrected test helper. New pull request CI48784396090 and push CI48784387907 passed 21 steps each. Five offline regressions and independent restoration-failure branch passed. I explicitly surrender all engineering, QA, dispatch and integration actions under this reservation; seven prior counted holds remain intact.",
       "releaseKind": "surrendered"
+    },
+    {
+      "id": "ahmed-q3stripe-mxfx55ik",
+      "ownerToken": "ahmed-q3stripe-mxfx55ik",
+      "ticketId": "Q3-STRIPE-DEVICE",
+      "branch": "cl1/Q3-STRIPE-DEVICE-rehearsal",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Founder-run Stripe sandbox device rehearsal of merged M4/W7: local Android dev build on founder phone, web comparison, record evidence",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/app.json",
+        "docs/delivery/qa/stripe-device-2026-12-09.md",
+        "docs/delivery/handoffs/Q3-STRIPE-DEVICE.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-09T09:21:44.907Z",
+      "evidence": "Founder requested the M4/W7 device rehearsal setup on 2026-12-09; agents never handle keys",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-11T19:24:25.185Z",
+      "releaseReason": "Submitted PR #156 (documentation only); tests 2-6 not run",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/156 head 051e3558364fe85d74ab6858ff33acc11fc170ae: Founder-run Stripe test 1 passed on SM-S938B; evidence and four setup findings recorded; no keys in repo",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "051e3558364fe85d74ab6858ff33acc11fc170ae",
+        "observedAt": "2026-12-11T19:24:25.185Z",
+        "branch": "cl1/Q3-STRIPE-DEVICE-rehearsal"
+      }
     }
   ],
   "ticketOwners": {
@@ -12123,7 +12133,7 @@
       "ownerToken": "ahmed-q3stripe-mxfx55ik",
       "branch": "cl1/Q3-STRIPE-DEVICE-rehearsal",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "MOBILE-REAL": {
       "epoch": 3,
