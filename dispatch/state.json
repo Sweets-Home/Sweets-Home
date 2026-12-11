@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T11:00:45.685Z",
+  "updatedAt": "2026-12-11T11:04:14.506Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-font-total-01a25dc5-20261211",
+      "ownerToken": "m1-font-total-01a25dc5-20261211-owner",
+      "ticketId": "M1-FONT2-TOTAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/M1-FONT2-TOTAL-visible-money",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/src/screens/Basket.tsx",
+        "apps/mobile/src/components/Money.tsx",
+        "apps/mobile/__tests__/checkout.test.tsx",
+        "docs/delivery/qa/m1-font-total-2026-12-11/",
+        "docs/delivery/handoffs/M1-FONT2-TOTAL.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T11:04:14.506Z",
+      "task": "P1 F-M1-FONT2-TOTAL-01: preserve the complete server-formatted money in Arabic/English native Basket at font2.0 without disabling scaling; native geometry red/green and source/type/regression validation; separate independent exact-head/base review.",
+      "reason": "Bounded mobile layout correction with uncertain RTL/large-font native geometry and checkout readability warrants high reasoning. Foreground inherited settings; no applied model override or runtime confirmation claimed. CL1 owns these mobile/QA paths under Plan02 Task5/global EN/AR accessibility and checklistD08; no API/contracts/shared manifests changes.",
+      "evidence": "Founder authorized finishing remaining Phase1 Android/web issues and scoped serial eighth-slot P1 fixes/review while preserving all seven prior reservations/uncertain holds. PR154 evidence accepted independently6297437855 at e2ae47c/base7ff, CI48768053743/48768047647 passed; reviewer positive surrender6073348. P1 reproduction on actual Samsung, font2 native amount x0..101 vs page75..1365, font1 control pass. New ticket/branch from currentmain7ff; old tokens not reused; no second coordinator/parallel worker. Preserve existing sandbox/orders/stock/private config and test-only Stripe; no reseed/deletes/provider calls. Existing isolated fake dataset and running Metro reused with exact single-file candidate overlay/preimage restoration in QA checkout if needed; not relabeled integrated main. Done: full monetary text/actions reachable at1.0/2.0 EN/AR with retained raw native geometry/screens, baseline restoration, required mobile/types/CI, separate qualified review; all larger phase exits remain pending. Board update requested through handoff only."
     }
   ],
   "releases": [
@@ -12032,6 +12059,14 @@
       "branch": "codex/QA-M1-ANDROID-WEB-20261211",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "M1-FONT2-TOTAL": {
+      "epoch": 1,
+      "reservationId": "m1-font-total-01a25dc5-20261211",
+      "ownerToken": "m1-font-total-01a25dc5-20261211-owner",
+      "branch": "cl1/M1-FONT2-TOTAL-visible-money",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
