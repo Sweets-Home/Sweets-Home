@@ -1,0 +1,9 @@
+{
+  "path": "typecheck.log",
+  "change": "Removed trailing empty line only for git diff --check",
+  "originalRawSha256": "acb1a0caca24e288a610d7635cd9ef570a01a1a57470e13f2214e9cfadfd6792",
+  "normalizedWorkingCopySha256": "032da4e8978824e4a1f99c0da1d3761ef308d22050039fba67ecdfa5fc5d9f33",
+  "originalRetainedPrivately": true,
+  "commandOrResultRemoved": false,
+  "canonicalGitHashesRecordedIn": "MANIFEST.json"
+}

@@ -1,0 +1,11 @@
+{
+  "observedControl": "developer-toast close X, visible left portion",
+  "referenceScreenshot": "clean-start.png",
+  "tap": [
+    1300,
+    2880
+  ],
+  "dismissalVerifiedIn": "clean-toast-dismissed.json",
+  "notAProductConfigurationChange": true,
+  "observedAt": "2026-12-11T11:31:52.490390+00:00"
+}

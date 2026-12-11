@@ -1,0 +1,200 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      271
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨android-web-7ff4c9bb⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      293,
+      1365,
+      448
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "السلة",
+    "bounds": [
+      75,
+      595,
+      1365,
+      774
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      898,
+      1309,
+      989
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Brownie tray",
+    "bounds": [
+      882,
+      1061,
+      1308,
+      1142
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إنقاص Brownie tray",
+    "bounds": [
+      612,
+      1019,
+      777,
+      1184
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "−",
+    "bounds": [
+      673,
+      1051,
+      716,
+      1152
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "زيادة Brownie tray",
+    "bounds": [
+      424,
+      1019,
+      589,
+      1184
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "+",
+    "bounds": [
+      485,
+      1051,
+      528,
+      1152
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "إزالة Brownie tray",
+    "bounds": [
+      131,
+      1019,
+      317,
+      1184
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "إزالة",
+    "bounds": [
+      176,
+      1053,
+      272,
+      1150
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "الإجمالي لدى Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1214,
+      1309,
+      1316
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏21.20 US$⁩",
+    "bounds": [
+      131,
+      1331,
+      1309,
+      1412
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "البطاقة",
+    "bounds": [
+      75,
+      1521,
+      1365,
+      1637
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "أضف بطاقة اختبار تجريبية",
+    "bounds": [
+      75,
+      1675,
+      1365,
+      1882
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "أضف بطاقة اختبار تجريبية",
+    "bounds": [
+      142,
+      1727,
+      1297,
+      1829
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "مراجعة الطلب",
+    "bounds": [
+      75,
+      1919,
+      1365,
+      2111
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "مراجعة الطلب",
+    "bounds": [
+      135,
+      1964,
+      1305,
+      2066
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "candidateBlob": "94148e7392b34607287a80b6a3944606674746de",
+  "base": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "surface": "installed native Android, not browser",
+  "deviceAlias": "qa-samsung",
+  "observedAt": "2026-12-11T11:45:01.343158+00:00",
+  "results": [
+    {
+      "case": "F-M1-FONT2-TOTAL-01",
+      "status": "PASS",
+      "evidence": "unobscured-font2-basket-ar-top.json",
+      "contentBounds": [
+        75,
+        1365
+      ],
+      "priceBounds": [
+        131,
+        2504,
+        1309,
+        2644
+      ],
+      "expected": "Entire maker total remains inside the native content margins; no clipped monetary text",
+      "locale": "ar",
+      "fontScale": "2.0",
+      "enlargedPriceHeight": 140
+    },
+    {
+      "case": "F-M1-FONT2-TOTAL-01",
+      "status": "PASS",
+      "evidence": "unobscured-font2-basket-en-top.json",
+      "contentBounds": [
+        75,
+        1365
+      ],
+      "priceBounds": [
+        131,
+        2278,
+        1309,
+        2418
+      ],
+      "expected": "Entire maker total remains inside the native content margins; no clipped monetary text",
+      "locale": "en",
+      "fontScale": "2.0",
+      "enlargedPriceHeight": 140
+    }
+  ],
+  "fontRestoration": {
+    "fontScale": "1.0",
+    "restored": true,
+    "observedAt": "2026-12-11T11:45:01.327952+00:00"
+  },
+  "purchaseActions": 0,
+  "visualReviewRequired": true,
+  "finalIndependentAcceptancePending": true,
+  "limits": "Monetary basket layout only; not full checklistD08, TalkBack, iOS, payment-sheet or order-journey acceptance"
+}

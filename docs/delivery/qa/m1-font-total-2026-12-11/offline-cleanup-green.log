@@ -1,0 +1,12 @@
+Command: python docs/delivery/qa/m1-font-total-2026-12-11/test_font2_cleanup.py
+Exit: 0
+test_failed_restore_keeps_checkpoint_and_records_uncertainty (__main__.FontCleanupTest.test_failed_restore_keeps_checkpoint_and_records_uncertainty) ... ok
+test_failure_after_write_restores_original (__main__.FontCleanupTest.test_failure_after_write_restores_original) ... ok
+test_failure_before_checkpoint_does_not_write_or_restore (__main__.FontCleanupTest.test_failure_before_checkpoint_does_not_write_or_restore) ... ok
+test_ui_failure_after_successful_setup_still_restores (__main__.FontCleanupTest.test_ui_failure_after_successful_setup_still_restores) ... ok
+test_unusable_checkpoint_is_preserved_without_guessing_a_setting (__main__.FontCleanupTest.test_unusable_checkpoint_is_preserved_without_guessing_a_setting) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.746s
+
+OK

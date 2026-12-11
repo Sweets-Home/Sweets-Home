@@ -1,0 +1,16 @@
+{
+  "testedProductBase": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "currentMain": "14cb88dfd67e31754668e2afa6e525800203d257",
+  "observedAt": "2026-12-11T12:02:23.443621+00:00",
+  "comparedPaths": [
+    "apps",
+    "packages",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.base.json"
+  ],
+  "productDelta": [],
+  "mainChange": "Merge of independently accepted documentation-only PR154",
+  "nativeFrontendBlob": "94148e7392b34607287a80b6a3944606674746de",
+  "reuse": "All application, contracts and root dependency blobs equal tested base. Native single-file candidate and214 mobile/type results retain their exact original environment; not relabeled as a new execution on14cb. Current PR review/CI must assess its actual current head/base."
+}
