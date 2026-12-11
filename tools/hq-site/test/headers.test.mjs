@@ -37,6 +37,12 @@ test('API and auth answers carry the security headers too', async () => {
   checkHeaders(redirect);
 });
 
+test('a server error answer carries the security headers too (review L-3)', async () => {
+  const res = await worker.fetch(new Request(ORIGIN + '/auth/me'), { ...env, SESSION_KEY: 'broken', ASSETS: { fetch: async () => new Response('') } }, {});
+  assert.equal(res.status, 500);
+  checkHeaders(res);
+});
+
 test('withSecurityHeaders keeps status, body and existing headers', async () => {
   const res = withSecurityHeaders(new Response('x', { status: 418, headers: { 'set-cookie': 'a=b', 'content-type': 'text/plain' } }));
   assert.equal(res.status, 418);
