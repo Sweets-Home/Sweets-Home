@@ -51,6 +51,10 @@ Choose by failure impact, complexity, uncertainty and affected systems, not empl
 
 Every assignment records ticket, employee, priority and rationale, exclusive paths, dependencies, done criteria, validation, reviewer, requested model/reasoning, and the real session ID once launched. Record runtime-confirmed model/effort separately; if unavailable, say unavailable. An inherited setting must not be represented as an applied override. If the selected option is unsupported, choose a supported adequate alternative within allowance and explain it, or leave the task pending; never silently downgrade critical work. Apply the two-strike rule before repeating an unsuccessful approach. Higher reasoning never replaces tests, independent QA or named human approval.
 
+## Shared task list (Claude and Codex)
+
+Both founders assign and run work from one list: GitHub Issues labelled `hq:task`. Before working on such an issue, follow `docs/hq/shared-tasks.md`: claim it, act as the role named by its `agent:` label (instructions in `.claude/agents/<file>.md`, which Codex reads as plain text), and finish with an `HQ REPORT` comment. This adds to, and never replaces, the admission, capacity, path, test, QA and sign-off rules in this file.
+
 ## Read before you start a ticket
 
 1. `docs/delivery/README.md`: how the five lanes work together.

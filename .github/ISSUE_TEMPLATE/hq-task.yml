@@ -1,0 +1,63 @@
+name: HQ task
+description: A task for the Sweets＠Home team. It appears on the HQ board after the next sync.
+title: "[CODE] Short task title"
+labels: ["hq:task", "status:waiting"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A founder or collaborator then sets the labels on the right: one `agent:<name>`, one `run:claude` or `run:codex`, one `priority:P0`–`P3`, and `status:ready` when it should start.
+        Tasks opened by people without write access to the repository never start automatically.
+        Rules for whoever works on it: `docs/hq/shared-tasks.md`.
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - Atlas (CTO and coordinator)
+        - Rami (web and client contract)
+        - Noor (mobile)
+        - Maya (payments and finance)
+        - Omar (orders)
+        - Kareem (checkout and catalog)
+        - Zain (platform and runtime)
+        - Lina (independent QA)
+        - Nabil (security review)
+        - Salma (product)
+        - Yara (UX and RTL design)
+        - Hadi (maker onboarding and growth)
+        - Reem (operations and support)
+        - Sami (research)
+    validations:
+      required: true
+  - type: dropdown
+    id: runner
+    attributes:
+      label: Run with
+      options:
+        - Claude
+        - Codex
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: [P0, P1, P2, P3]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What to do
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: The observable result, and the tests or evidence that prove it.
+  - type: input
+    id: paths
+    attributes:
+      label: Files or folders this task may change
