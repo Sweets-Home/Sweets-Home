@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T19:46:51.118Z",
+  "updatedAt": "2026-12-11T20:04:00.968Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,29 +240,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "ahmed-h07-mxjecsbe",
-      "ownerToken": "ahmed-h07-mxjecsbe",
-      "ticketId": "Q3-H07-DECISIONS",
-      "branch": "cl1/Q3-H07-decision-review",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "mobile",
-      "task": "Prepare founder review worksheet for non-agreed decision-log rows (H07 / P01.05) and record founder answers; decision-log edits requested from CX-1",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/h07-decision-review-2026-12-11.md",
-        "docs/delivery/handoffs/Q3-H07-DECISIONS.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-11T19:46:51.118Z",
-      "evidence": "Founder requested on 2026-12-11"
     }
   ],
   "releases": [
@@ -11523,6 +11500,39 @@
         "observedAt": "2026-12-11T19:24:25.185Z",
         "branch": "cl1/Q3-STRIPE-DEVICE-rehearsal"
       }
+    },
+    {
+      "id": "ahmed-h07-mxjecsbe",
+      "ownerToken": "ahmed-h07-mxjecsbe",
+      "ticketId": "Q3-H07-DECISIONS",
+      "branch": "cl1/Q3-H07-decision-review",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Prepare founder review worksheet for non-agreed decision-log rows (H07 / P01.05) and record founder answers; decision-log edits requested from CX-1",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/h07-decision-review-2026-12-11.md",
+        "docs/delivery/handoffs/Q3-H07-DECISIONS.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T19:46:51.118Z",
+      "evidence": "Founder requested on 2026-12-11",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-11T20:04:00.968Z",
+      "releaseReason": "Submitted and merged PR #157 (documentation only)",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/157 head 6b14682170e8301953901b4d6b7de1ece6911f24: Ahmed Salah reviewed 40 non-agreed decision-log rows; owners and goodwill decision recorded; second founder pending",
+      "submission": {
+        "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
+        "sourceCommit": "6b14682170e8301953901b4d6b7de1ece6911f24",
+        "observedAt": "2026-12-11T20:04:00.968Z",
+        "branch": "cl1/Q3-H07-decision-review"
+      }
     }
   ],
   "ticketOwners": {
@@ -12236,7 +12246,7 @@
       "ownerToken": "ahmed-h07-mxjecsbe",
       "branch": "cl1/Q3-H07-decision-review",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
