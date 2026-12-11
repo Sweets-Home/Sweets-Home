@@ -70,3 +70,11 @@ Yes. Phase 3 can start: the remaining polish and retiring the claude.ai HQ. This
   - **L-5:** the 64 KB limit counts bytes.
   - **L-6:** `npm run deploy` does `npm ci`, runs the tests, then deploys.
 - `npm test`: 39 tests, 39 passed, 0 failed.
+
+### Nabil's third-round lows fixed
+- **N-1:** findings manage their own `finding:` labels, so moving a finding between Accepted, Rejected and Proposed adds and removes the right label.
+- **N-2:** backticks in team text are written as `\u0060` inside the JSON block, so text like ```` ```bash``` ```` can't break the config.
+- **N-3:** a description edit reads the issue fresh from GitHub right before replacing that section, so a recent edit made on GitHub is kept.
+- `npm test`: 41 tests, 41 passed. The N-1 and N-2 tests failed first, then passed. Browser checks against a stand-in GitHub:
+  - Accept then reject leaves only `finding:rejected`.
+  - A GitHub edit made after the page loaded survived a description edit on the HQ.

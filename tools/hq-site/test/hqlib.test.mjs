@@ -78,3 +78,19 @@ test('L-A and L-B: colours and priority classes are only ever safe values', () =
 test('nit: text filling does not expand $ patterns from data', () => {
   assert.equal(fill('Task {x} saved', { x: "$& and $' and $1" }), "Task $& and $' and $1 saved");
 });
+
+test('N-1: a finding can move between accepted, rejected and proposed', () => {
+  const FINDING = /^finding:/;
+  assert.deepEqual(labelChanges(['hq:finding', 'finding:accepted'], ['hq:finding', 'finding:rejected'], FINDING), { add: ['finding:rejected'], remove: ['finding:accepted'] });
+  assert.deepEqual(labelChanges(['hq:finding', 'finding:rejected', 'agent:sami'], ['hq:finding', 'agent:sami'], FINDING), { add: [], remove: ['finding:rejected'] });
+  assert.deepEqual(labelChanges(['hq:finding', 'finding:accepted', 'needs-human-signoff'], ['hq:finding'], FINDING).remove, ['finding:accepted']);
+});
+
+test('N-2: backticks in team text survive a save and read back', () => {
+  const p = parseConfig(cfgBody);
+  p.data.members[0].persona = 'Use ```bash``` blocks and `inline` code';
+  const out = configBody(p, p.data);
+  const back = parseConfig(out);
+  assert.equal(back.ok, true);
+  assert.equal(back.data.members[0].persona, 'Use ```bash``` blocks and `inline` code');
+});
