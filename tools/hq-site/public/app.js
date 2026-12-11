@@ -178,7 +178,7 @@ async function saveConfig(mut){const c=await loadConfig();if(!c)throw new Error(
  const data=c.data;for(const k of ['members','departments'])data[k]=data[k]||[];mut(data);
  await api('PATCH','/issues/'+c.number,{body:configBody(c.parsed,data)})}
 // L-C: read the issue's current labels, then add and remove only what changes.
-async function setLabels(n,wanted){const cur=await api('GET','/issues/'+n),{add,remove}=labelChanges(lbl(cur),wanted(lbl(cur)));
+async function setLabels(n,wanted,managed){const cur=await api('GET','/issues/'+n),{add,remove}=labelChanges(lbl(cur),wanted(lbl(cur)),managed);
  if(add.length)await api('POST','/issues/'+n+'/labels',{labels:add});
  for(const l of remove)await api('DELETE','/issues/'+n+'/labels/'+encodeURIComponent(l))}
 const cleanDoc=o=>{const c={...o};for(const k of Object.keys(c))if(k.startsWith('_')||['id','dirty','configDirty','updatedAt'].includes(k))delete c[k];return c};
@@ -194,11 +194,12 @@ async function put(path,data){const [col,id]=path.split('/');setStatus('saving')
    else{await setLabels(old.issue,cur=>taskLabels(data,cur));
     const patch={};if(closed!==(['merged','verified'].includes(old.status))){patch.state=closed?'closed':'open';if(closed)patch.state_reason='completed'}
     if(data.title!==old.title||data.code!==old.code)patch.title=`[${data.code||old.code}] ${data.title}`;
-    if((data.desc||'')!==(old.desc||'')||(data.after||'')!==(old.after||''))patch.body=replaceDescription(old._body,data.desc,data.after);
+    // Read the issue fresh so an edit made on GitHub since the last refresh is kept (review N-3).
+    if((data.desc||'')!==(old.desc||'')||(data.after||'')!==(old.after||'')){const fresh=await api('GET','/issues/'+old.issue);patch.body=replaceDescription(fresh.body,data.desc,data.after)}
     if(Object.keys(patch).length)await api('PATCH','/issues/'+old.issue,patch)}}
   else if(col==='findings'){const old=S.findings.find(x=>x.id===id);
    if(!old)await api('POST','/issues',{title:data.title,body:(data.body||'')+(data.source?'\n\nSource: '+data.source:''),labels:['hq:finding',...(data.by?['agent:'+data.by]:[])]});
-   else await setLabels(old.issue,cur=>[...cur.filter(l=>!l.startsWith('finding:')),...(data.status==='proposed'?[]:['finding:'+data.status])])}
+   else await setLabels(old.issue,cur=>[...cur.filter(l=>!l.startsWith('finding:')),...(data.status==='proposed'?[]:['finding:'+data.status])],/^finding:/)}
   else if(col==='members'||col==='departments')await saveConfig(cfg=>{const arr=cfg[col]=cfg[col]||[],k=arr.findIndex(x=>x.id===id),doc={id,...cleanDoc(data)};if(k>=0)arr[k]=doc;else arr.push(doc)});
   else if(col==='reports'){const n=parseInt(String(data.ticket||'').replace('#',''),10);if(!(n>0))throw new Error(t('pick_task'));
    await api('POST','/issues/'+n+'/comments',{body:['HQ REPORT','agent: '+data.agent,'task: #'+n,'status: '+data.status,'session: '+(data.session||''),

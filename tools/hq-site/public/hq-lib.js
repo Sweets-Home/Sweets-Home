@@ -26,7 +26,9 @@ export function parseConfig(body) {
 
 export function configBody(parsed, data) {
   if (!parsed || !parsed.ok) throw new Error('The HQ team config is unreadable; fix the hq:config issue on GitHub first.');
-  return (parsed.preface ? parsed.preface + '\n\n' : '') + '```json\n' + JSON.stringify(data, null, 1) + '\n```' + parsed.suffix;
+  // Backticks are written as \u0060 so text like ```bash``` can't end the json block early (review N-2).
+  const json = JSON.stringify(data, null, 1).replace(/`/g, '\\u0060');
+  return (parsed.preface ? parsed.preface + '\n\n' : '') + '```json\n' + json + '\n```' + parsed.suffix;
 }
 
 // Replace only the description part of an issue body, keep everything else, never truncate.
@@ -41,11 +43,12 @@ export function replaceDescription(oldBody, desc, after) {
 
 const MANAGED = /^(hq:task$|status:|agent:|run:|priority:)/;
 // Labels to add and remove; labels the HQ does not manage are never removed.
-export function labelChanges(oldLabels, newLabels) {
+// Tasks use the default managed set; findings pass /^finding:/ (review N-1).
+export function labelChanges(oldLabels, newLabels, managed = MANAGED) {
   const before = new Set(oldLabels || []), after = new Set(newLabels || []);
   return {
     add: [...after].filter((l) => !before.has(l)),
-    remove: [...before].filter((l) => !after.has(l) && MANAGED.test(l)),
+    remove: [...before].filter((l) => !after.has(l) && managed.test(l)),
   };
 }
 
