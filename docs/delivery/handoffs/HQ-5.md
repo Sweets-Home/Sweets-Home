@@ -13,7 +13,25 @@
 - **Data copied from the claude.ai HQ:** the full team and departments were written into #144, and the 3 findings became issues #147–#149. Finding labels were created.
 - **Deployed:** https://sah-hq.sah-hq-site.workers.dev (version `7df993bf`).
 
+### Fixes after Nabil's review (CHANGES REQUIRED on f8d7407)
+The rules live in `public/hq-lib.js`, with tests in `test/hqlib.test.mjs`. `app.js` now loads as a module.
+- **M-A:** session reports count only when a repository owner, member or collaborator, or our automation (`github-actions[bot]`, `claude[bot]`), posted them on an `hq:task` issue. Each report shows who posted it.
+- **M-B:** a missing or unreadable `hq:config` JSON block is never written over. The page warns, saving people or departments is refused, and the status shows "Not saved". Text before and after the block is kept on save.
+- **M-C:** editing a description replaces only the "What to do" section, or the text before the first `---`, together with the `After:` line. Every other part of the issue is kept, and nothing is cut to 1,200 characters.
+- **L-A:** skin and hair colours from the config must be `#rrggbb`.
+- **L-B:** priority labels are limited to `P0`–`P3` before they become a CSS class.
+- **L-C:** labels are read fresh from GitHub, then only the ones that change are added or removed. Labels the HQ doesn't manage, such as `needs-human-signoff`, are never removed. Open/closed state changes are sent only when the state actually changes.
+- **Nit:** filling text into messages no longer expands `$` patterns from data.
+- **Not changed (low, carried from #146):** L-D (self-host Google Fonts), and L-2 through L-6.
+
 ## Tests run
+- `cd tools/hq-site; npm test` after the review fixes: 32 tests, 32 passed, 0 failed. The new rule tests failed first because the module was missing, then passed.
+- Browser run of the fixes against a stand-in GitHub:
+  - A forged `HQ REPORT` from a non-collaborator is hidden, and the real one shows "posted by".
+  - Changing a task's runner sent only `POST labels ["run:claude"]`, and `needs-human-signoff` stayed.
+  - Editing the description of a template issue kept "Done when" and the files section.
+  - A department save kept the notes after the config block.
+  - With a broken config, saving a new department made no write and showed the warning.
 - `cd tools/hq-site; npm test`: 23 tests, 23 passed, 0 failed, including new header tests for static pages, API, auth and redirects, and the comment-feed rule.
 - **Local browser run against a stand-in GitHub** that recorded every write, checking reads and writes:
   - Reads: 16 people, tasks in the right columns, a chain line, reports, findings, the Connect cards.
