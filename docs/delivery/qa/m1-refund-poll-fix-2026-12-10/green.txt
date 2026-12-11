@@ -1,0 +1,6 @@
+
+Test Suites: 2 passed, 2 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        6.829 s, estimated 19 s
+Ran all test suites within paths "apps/mobile/__tests__/refund-polling.test.tsx", "apps/mobile/__tests__/delivery-copy.test.tsx".
