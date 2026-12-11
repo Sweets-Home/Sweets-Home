@@ -15,6 +15,9 @@ function checkHeaders(res) {
   assert.match(csp, /object-src 'none'/);
   assert.match(csp, /base-uri 'none'/);
   assert.match(csp, /connect-src 'self'/);
+  assert.match(csp, /font-src 'self'(;|$)/, 'fonts only from the site itself (review L-D)');
+  assert.match(csp, /style-src 'self' 'unsafe-inline'(;|$)/, 'no outside stylesheets (review L-D)');
+  assert.ok(!/googleapis|gstatic/.test(csp));
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(res.headers.get('x-frame-options'), 'DENY');
   assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
@@ -35,6 +38,12 @@ test('API and auth answers carry the security headers too', async () => {
   const redirect = await worker.fetch(new Request(ORIGIN + '/auth/login'), { ...env, ASSETS: { fetch: async () => new Response('') } }, {});
   assert.equal(redirect.status, 302);
   checkHeaders(redirect);
+});
+
+test('a server error answer carries the security headers too (review L-3)', async () => {
+  const res = await worker.fetch(new Request(ORIGIN + '/auth/me'), { ...env, SESSION_KEY: 'broken', ASSETS: { fetch: async () => new Response('') } }, {});
+  assert.equal(res.status, 500);
+  checkHeaders(res);
 });
 
 test('withSecurityHeaders keeps status, body and existing headers', async () => {

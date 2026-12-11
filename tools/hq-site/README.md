@@ -22,7 +22,7 @@ Uses Node 24's built-in test runner and Web Crypto; nothing to install.
 ## One-time setup (founders only; agents never see these values)
 
 1. **Cloudflare account.** Done: Free plan, connected.
-2. **Deploy the Worker.** Done from a founder's PC with `npx wrangler deploy` (Wrangler is a dev dependency here). The address is **`https://sah-hq.sah-hq-site.workers.dev`**. To deploy automatically on every merge instead, connect the repository in Workers & Pages → the `sah-hq` Worker → Settings → Builds, with root directory `tools/hq-site`.
+2. **Deploy the Worker.** Deploy from a founder's PC with `npm run deploy` in `tools/hq-site`: it does a clean install from the lockfile, runs the tests, then `wrangler deploy`. The address is **`https://sah-hq.sah-hq-site.workers.dev`**. To deploy automatically on every merge instead, connect the repository in Workers & Pages → the `sah-hq` Worker → Settings → Builds, with root directory `tools/hq-site`.
 3. **GitHub App.** In GitHub, go to Settings → Developer settings → GitHub Apps → New GitHub App (under the Sweets-Home organisation):
    - Homepage URL: the Worker address.
    - Callback URL: the Worker address followed by `/auth/callback`.

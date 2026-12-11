@@ -70,12 +70,20 @@ export async function handle(req, env, { fetchFn = fetch } = {}) {
     return res;
   }
 
+  const session = await open(key, cookies(req).hq_session);
+
   if (url.pathname === '/auth/logout' && req.method === 'POST') {
     if (!fromSite(req, env)) return json(403, { error: 'Not from the HQ page.' });
+    if (session) {
+      // Revoke the founder's GitHub token too, so a copied cookie stops working (review L-2).
+      await fetchFn(`${GH_API}/applications/${encodeURIComponent(env.GITHUB_CLIENT_ID)}/token`, {
+        method: 'DELETE',
+        headers: { ...ghHeaders(''), authorization: 'Basic ' + btoa(`${env.GITHUB_CLIENT_ID}:${env.GITHUB_CLIENT_SECRET}`), 'content-type': 'application/json' },
+        body: JSON.stringify({ access_token: session.token }),
+      }).catch(() => null);
+    }
     return new Response(null, { status: 204, headers: { 'set-cookie': cookie('hq_session', '', 0, 'Lax') } });
   }
-
-  const session = await open(key, cookies(req).hq_session);
 
   if (url.pathname === '/auth/me' && req.method === 'GET') {
     return session ? json(200, { login: session.login, repo: env.REPO }) : json(401, { error: 'Not signed in.' });
@@ -88,27 +96,34 @@ export async function handle(req, env, { fetchFn = fetch } = {}) {
     if (!allowed(req.method, path, env.REPO)) return json(403, { error: 'The HQ is not allowed to make that call.' });
     let body;
     if (!['GET', 'HEAD', 'DELETE'].includes(req.method)) {
-      body = await req.text();
-      if (body.length > MAX_BODY) return json(413, { error: 'Request too large.' });
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      if (bytes.byteLength > MAX_BODY) return json(413, { error: 'Request too large.' }); // bytes, not characters (L-5)
+      body = new TextDecoder().decode(bytes);
     }
-    const gh = await fetchFn(GH_API + path + url.search, {
-      method: req.method,
-      headers: { ...ghHeaders(session.token), ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
-      body,
-    });
-    return new Response(gh.body, { status: gh.status, headers: { 'content-type': gh.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' } });
+    let gh;
+    try {
+      gh = await fetchFn(GH_API + path + url.search, {
+        method: req.method,
+        headers: { ...ghHeaders(session.token), ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
+        body,
+      });
+    } catch {
+      return json(502, { error: 'GitHub could not be reached. Try again.' }); // L-3
+    }
+    // The GitHub API answers JSON; never pass another type through to the page (L-4).
+    return new Response(gh.body, { status: gh.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
   }
 
   return null; // not ours: static assets
 }
 
 // Browser protections for every response (review finding M-1): no inline or foreign scripts,
-// no framing, no MIME sniffing, no referrer. Styles may be inline; fonts come from Google Fonts.
+// no framing, no MIME sniffing, no referrer. Styles may be inline; fonts are self-hosted in /fonts (L-D).
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data: blob:", // the 3D office's model loader turns textures into blob: images
   "connect-src 'self'",
   "object-src 'none'",
@@ -128,7 +143,13 @@ export function withSecurityHeaders(res) {
 
 export default {
   async fetch(req, env, ctx) {
-    const res = await handle(req, env);
-    return withSecurityHeaders(res || await env.ASSETS.fetch(req));
+    try {
+      const res = await handle(req, env);
+      return withSecurityHeaders(res || await env.ASSETS.fetch(req));
+    } catch {
+      // A crash (for example a broken SESSION_KEY) becomes a plain answer with the security headers,
+      // not a Cloudflare error page (L-3).
+      return withSecurityHeaders(json(500, { error: 'HQ server error. A setting may be wrong; check the Worker settings.' }));
+    }
   },
 };
