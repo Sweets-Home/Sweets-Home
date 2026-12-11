@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T19:24:25.185Z",
+  "updatedAt": "2026-12-11T19:46:37.834Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "ahmed-h07-mxjecsbe",
+      "ownerToken": "ahmed-h07-mxjecsbe",
+      "ticketId": "Q3-H07-DECISIONS",
+      "branch": "cl1/Q3-H07-decision-review",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Prepare founder review worksheet for non-agreed decision-log rows (H07 / P01.05) and record founder answers; decision-log edits requested from CX-1",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/h07-decision-review-2026-12-11.md",
+        "docs/delivery/handoffs/Q3-H07-DECISIONS.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T19:46:37.834Z",
+      "evidence": "Founder requested on 2026-12-11"
     }
   ],
   "releases": [
@@ -12206,6 +12229,14 @@
       "branch": "cl1/M1-FONT2-TOTAL-visible-money",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "Q3-H07-DECISIONS": {
+      "epoch": 1,
+      "reservationId": "ahmed-h07-mxjecsbe",
+      "ownerToken": "ahmed-h07-mxjecsbe",
+      "branch": "cl1/Q3-H07-decision-review",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
