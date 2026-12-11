@@ -4,6 +4,7 @@ $repo = 'Sweets-Home/Sweets-Home'
 $labels = @(
   @('hq:task',            '7b4e33', 'Task on the Sweets@Home HQ board'),
   @('hq:config',          '5b3a29', 'Pinned HQ team config: departments, skills, resources'),
+  @('hq:monitor',         '2f6f9f', 'Pinned HQ monitor issue where Rasid''s reports are posted'),
   @('status:waiting',     'c9b9a8', 'Blocked on a dependency or a founder action'),
   @('status:ready',       '2f81f7', 'Can be claimed'),
   @('status:in-progress', 'f0b04a', 'Claimed by an agent run'),
@@ -17,7 +18,7 @@ $labels = @(
   @('priority:P2',        'fbca04', 'Improvement'),
   @('priority:P3',        'c5def5', 'Expansion')
 )
-foreach ($a in 'atlas','rami','noor','maya','omar','kareem','zain','lina','nabil','salma','yara','hadi','reem','sami') {
+foreach ($a in 'atlas','rami','noor','maya','omar','kareem','zain','lina','nabil','salma','yara','hadi','reem','sami','rasid') {
   $labels += ,@("agent:$a", 'ededed', "Assigned to the $a role (.claude/agents/)")
 }
 foreach ($l in $labels) {
