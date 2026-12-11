@@ -1,0 +1,4 @@
+node_modules/
+# Downloaded people (Microsoft Rocketbox, MIT); fetch with: node tools/hq-site/fetch-models.mjs
+public/office3d/models/
+.wrangler/
