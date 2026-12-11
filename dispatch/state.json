@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T07:29:22.995Z",
+  "updatedAt": "2026-12-11T07:47:18.933Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "qa-m1-android-web-01a25dc5-20261211",
+      "ownerToken": "qa-m1-android-web-01a25dc5-20261211-owner",
+      "ticketId": "QA-M1-ANDROID-WEB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/QA-M1-ANDROID-WEB-20261211",
+      "employeeId": "qa",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-android-web-closeout-2026-12-11/",
+        "docs/delivery/handoffs/QA-M1-ANDROID-WEB.md",
+        "docs/qa/p1-device-checklist.md"
+      ],
+      "requestedModel": null,
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T07:47:18.933Z",
+      "task": "Phase1 Android/web acceptance closeout, approved iPhone/VoiceOver Phase2 deferral, missing isolated/native checks and clear two-founder human procedures",
+      "evidence": "FounderlatestexplicitgoaheadandapprovedPhase1Android+web/iPhoneVoiceOverPhase2; otherfounderis secondhumanhelper. Existingscopedeighthslotexceptionandserialreviewpreserved. Currentmain7ff4c9bbincludesmergedPR152and142. Original7reservations/uncertainholds/historyunchanged. OwnnewQA/evidence/handoff and checklistonly; no app/API/contracts/root/privateconfig changes. Reusevalidolderproofwithsourceprovenance; executegenuinelymissingchecks using marker-ownedfakefixtures, nativeSamsungdistinctfrombrowser. Preserveexistingorders/stock/devicebaseline/StripeTEST; founderonlyprovidercredentials/networkcommands. Sourcefixrequestsbecomeseparatetickets, notsilentQApatches. Newindependentreviewerafterauthorpositiveclose; nootheragentsnow.",
+      "reason": "P1financial/concurrency/permissions/recoveryacceptance requiresxhigh. Requestedsettingsareplanned; actualinheritedmodel/effortconfirmationunavailable. HumanAT/secondmachine/bothfounderdemo remainpendinguntilexecuted; deferralnotPASS. UserapprovedscopechangeappliedonlytoiPhone/VoiceOver."
     }
   ],
   "releases": [
