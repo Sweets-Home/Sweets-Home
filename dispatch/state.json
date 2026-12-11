@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T20:04:00.968Z",
+  "updatedAt": "2026-12-11T20:12:33.347Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "ahmed-q3stripeb-mxjfa4bh",
+      "ownerToken": "ahmed-q3stripeb-mxjfa4bh",
+      "ticketId": "Q3-STRIPE-DEVICE-B",
+      "branch": "cl1/Q3-STRIPE-DEVICE-B-tests",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Agent-driven Stripe sandbox tests 2-4 on founder's Android phone via adb (maker cancel refund, declined card retry, bank authentication); founder enters keys",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/stripe-device-2026-12-11.md",
+        "docs/delivery/handoffs/Q3-STRIPE-DEVICE-B.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T20:12:33.347Z",
+      "evidence": "Founder requested on 2026-12-11; agents never handle keys"
     }
   ],
   "releases": [
@@ -12247,6 +12270,14 @@
       "branch": "cl1/Q3-H07-decision-review",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "Q3-STRIPE-DEVICE-B": {
+      "epoch": 1,
+      "reservationId": "ahmed-q3stripeb-mxjfa4bh",
+      "ownerToken": "ahmed-q3stripeb-mxjfa4bh",
+      "branch": "cl1/Q3-STRIPE-DEVICE-B-tests",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
