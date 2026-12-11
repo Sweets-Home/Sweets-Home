@@ -15,6 +15,9 @@ function checkHeaders(res) {
   assert.match(csp, /object-src 'none'/);
   assert.match(csp, /base-uri 'none'/);
   assert.match(csp, /connect-src 'self'/);
+  assert.match(csp, /font-src 'self'(;|$)/, 'fonts only from the site itself (review L-D)');
+  assert.match(csp, /style-src 'self' 'unsafe-inline'(;|$)/, 'no outside stylesheets (review L-D)');
+  assert.ok(!/googleapis|gstatic/.test(csp));
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(res.headers.get('x-frame-options'), 'DENY');
   assert.equal(res.headers.get('referrer-policy'), 'no-referrer');

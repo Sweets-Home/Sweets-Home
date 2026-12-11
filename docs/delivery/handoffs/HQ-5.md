@@ -60,3 +60,13 @@ None.
 
 ## Next ticket can start
 Yes. Phase 3 can start: the remaining polish and retiring the claude.ai HQ. This branch is stacked on PR #146.
+
+### Remaining low findings fixed (second round)
+- **L-D:** the two fonts (Baloo Bhaijaan 2 and IBM Plex Sans Arabic, SIL OFL 1.1, licences included) are now served from `public/fonts/`. The CSP drops Google: `style-src 'self' 'unsafe-inline'` and `font-src 'self'`. In the browser all three font weights loaded, with no errors.
+- **Merged from #146:**
+  - **L-2:** sign-out also revokes the GitHub token.
+  - **L-3:** a crash, or GitHub being unreachable, gives a plain 500 or 502 JSON answer that carries the security headers.
+  - **L-4:** proxy answers are always `application/json; charset=utf-8`.
+  - **L-5:** the 64 KB limit counts bytes.
+  - **L-6:** `npm run deploy` does `npm ci`, runs the tests, then deploys.
+- `npm test`: 39 tests, 39 passed, 0 failed.

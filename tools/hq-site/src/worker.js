@@ -118,12 +118,12 @@ export async function handle(req, env, { fetchFn = fetch } = {}) {
 }
 
 // Browser protections for every response (review finding M-1): no inline or foreign scripts,
-// no framing, no MIME sniffing, no referrer. Styles may be inline; fonts come from Google Fonts.
+// no framing, no MIME sniffing, no referrer. Styles may be inline; fonts are self-hosted in /fonts (L-D).
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data:",
   "connect-src 'self'",
   "object-src 'none'",
