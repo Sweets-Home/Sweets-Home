@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-11T12:24:29.400Z",
+  "updatedAt": "2026-12-11T12:29:35.118Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -264,6 +264,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-font-cleanup-r1-01a25dc5-20261211",
+      "ownerToken": "m1-font-cleanup-r1-01a25dc5-20261211-owner",
+      "ticketId": "M1-FONT2-TOTAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "cl1/M1-FONT2-TOTAL-visible-money",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-font-total-2026-12-11/",
+        "docs/delivery/handoffs/M1-FONT2-TOTAL.md"
+      ],
+      "requestedModel": "gpt-6.2-sol",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-11T12:29:35.118Z",
+      "task": "PR155 independent finding6298580381: fix partial-set2 failure cleanup from an owned checkpoint and add meaningful OFFLINE fault regressions. Preserve independently accepted product/native evidence, document exact limitation/repair, refresh canonical manifest and publish same-ticket correction for independent re-review.",
+      "reason": "P2 reusable QA-helper device-setting integrity is a prerequisite to P1 ticket closure; high reasoning for failure cleanup and safe offline fault injection. Foreground inherits settings, no model/effort override applied or runtime confirmation claimed. No app product changes; native214-test/four-image evidence already independently accepted and must not be redundantly rerun.",
+      "evidence": "Founder scoped serial eighth-slot exception and finish-remaining-work authorization persist. Independent review6298580381 accepted product fix/four native cases/all5images/preservation and bothCI48780503738/48780491840 green21steps, requests only cleanup when set2 wrote checkpoint/device then readback failed. Reviewer positively surrendered a990b7a; all7older holds unchanged. Distinct new owner/token at epoch3 on reconciled PR155 branch47145ee, prior source2 submitted and source1 surrendered; no token adoption, coordinator takeover or additional agents. Own QA/handoff only. Test first with mock helper/temp fake-state files, prove red then green; no real ADB/phone, services, orders/stock/provider/privateconfig or credentials. No seed/reset/delete/sweep/live/purchases. Done: cleanup attempt based on checkpoint even on partial setup error, failure/uncertainty recorded, offline regression passes, original5approved images/product blob94148e7 unchanged, requiredcurrentCI and qualified separate re-review."
     }
   ],
   "releases": [
@@ -12129,12 +12153,12 @@
       "status": "released"
     },
     "M1-FONT2-TOTAL": {
-      "epoch": 2,
-      "reservationId": "m1-font-total-scope2-01a25dc5-20261211",
-      "ownerToken": "m1-font-total-scope2-01a25dc5-20261211-owner",
+      "epoch": 3,
+      "reservationId": "m1-font-cleanup-r1-01a25dc5-20261211",
+      "ownerToken": "m1-font-cleanup-r1-01a25dc5-20261211-owner",
       "branch": "cl1/M1-FONT2-TOTAL-visible-money",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
