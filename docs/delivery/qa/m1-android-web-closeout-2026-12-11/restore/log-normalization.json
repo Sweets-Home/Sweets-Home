@@ -1,0 +1,14 @@
+[
+  {
+    "file": "restore-image.stderr.txt",
+    "onlyTrailingSpacesRemoved": true,
+    "originalSHA256": "7e253ed37d14286ca94590a473366ce1b251a3290bd771e174cb3c39c1139657",
+    "publishedSHA256": "7204a45d0f7c43b18f2845dad91677c9174a468f5adc4dc5b5fd2c43b5a466c6"
+  },
+  {
+    "file": "restore/image-r2.stderr.txt",
+    "onlyTrailingSpacesRemoved": true,
+    "originalSHA256": "bc78a4ffa474112386062f5874865e050738f4e077dbc96faa2db5b7eebd4dc4",
+    "publishedSHA256": "5b68ad0fa952b6a6410aea551622079a5e71bb3c3cd334bd31e31df52895b803"
+  }
+]

@@ -1,0 +1,32 @@
+Browser tab: 1, Title: "Sweets at Home", URL: "http://localhost:3200/en/orders/95099725-9393-458e-b7de-f52d8d60db82".
+0 AXWebArea Sweets at Home, URL: localhost:3200/en/orders/95099725-9393-458e-b7de-f52d8d60db82
+	1 link Description: Skip to content, Value: localhost:3200/en/orders/95099725-9393-458e-b7de-f52d8d60db82#main
+	2 container
+		3 link Description: Sweets at Home, Value: localhost:3200/en
+		4 container Account
+			5 link Description: Maker workspace, Value: localhost:3200/en/maker
+			6 link Description: Earnings, Value: localhost:3200/en/maker/statement
+		7 link Description: العربية, Value: localhost:3200/ar/orders/95099725-9393-458e-b7de-f52d8d60db82
+		8 button (collapsed) Maker A (sandbox), Secondary Actions: Expand
+			9 text Maker A (sandbox)
+	10 text Sandbox: test data and test payments only
+	11 text API build ⁨android-web-7ff4c9bb⁩ · Maryland pilot (sandbox)
+	12 container main
+		13 link Description: Maker workspace, Value: localhost:3200/en/maker
+		14 text Waiting for the other party to confirm.
+		15 container
+			16 text MAKER A SWEETS (SANDBOX)  ·  PERRY HALL, MD
+			17 heading Picked up, Value: 1
+				18 text Picked up
+			19 text Thank you. Your receipt is below.
+			20 heading Receipt, Value: 2
+				21 text Receipt
+			22 text Brownie tray  ×  1 ⁨$20.00⁩
+			23 text Contains (declared by the maker)
+			24 text wheat, milk, egg
+			25 text May contain (possible cross-contact)
+			26 text sesame Total ⁨$21.20⁩ Charged ⁨$21.20⁩ Order ⁨95099725-9393-458e-b7de-f52d8d60db82⁩
+	27 container
+		28 text Sweets at Home · Sandbox
+
+The focused UI element is 0 AXWebArea Sweets at Home, URL: localhost:3200/en/orders/95099725-9393-458e-b7de-f52d8d60db82

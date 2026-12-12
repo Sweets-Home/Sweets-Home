@@ -1,0 +1,9 @@
+{
+  "surface": "Installed Android app / Hermes runtime; not a browser test",
+  "target": "com.anonymous.onlinecookportal (samsung SM-S928U1)",
+  "features": {
+    "hermes": true,
+    "metro": true,
+    "randomUUID": "undefined"
+  }
+}

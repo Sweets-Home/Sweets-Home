@@ -1,0 +1,1 @@
+{"case": "F-M1-FONT2-TOTAL-01", "status": "PASS", "evidence": "clean-font1-basket-en.json", "contentBounds": [75, 1365], "priceBounds": [131, 1229, 1309, 1310], "expected": "Entire maker total remains inside the native content margins; no clipped monetary text"}

@@ -1,0 +1,2 @@
+{"case": "F-M1-FONT2-TOTAL-01", "status": "FAIL", "evidence": "font2-basket-ar-top.json", "contentBounds": [75, 1365], "priceBounds": [0, 2266, 101, 2406], "expected": "Entire maker total remains inside the native content margins; no clipped monetary text"}
+exitCode=1

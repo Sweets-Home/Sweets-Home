@@ -1,0 +1,12 @@
+{
+  "apiUrl": "http://127.0.0.1:33741",
+  "provider": "fake",
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "build": "android-web-7ff4c9bb",
+  "dbName": "sah_test_a29f943addfe",
+  "runId": "a29f943addfe",
+  "pid": 21780,
+  "startedAt": "2026-12-11T08:03:16.079Z",
+  "preservedOriginalApiPort": 3000,
+  "controlDirectory": "C:\\Users\\abdul\\AppData\\Local\\Temp\\ocp-m1-native-control-6c46a8c6-c549-499e-a49e-cb5a4e9c7f48"
+}

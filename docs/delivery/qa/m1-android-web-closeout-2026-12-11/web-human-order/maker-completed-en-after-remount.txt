@@ -1,0 +1,41 @@
+- alert
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Sweets at Home":
+    - /url: /en
+    - generic: ✿
+    - text: Sweets at Home
+  - navigation "Account":
+    - link "Maker workspace":
+      - /url: /en/maker
+    - link "Earnings":
+      - /url: /en/maker/statement
+  - link "العربية":
+    - /url: /ar/orders/95099725-9393-458e-b7de-f52d8d60db82
+  - generic "Maker A (sandbox)"
+- generic: "Sandbox: test data and test payments only"
+- generic: API build ⁨android-web-7ff4c9bb⁩ · Maryland pilot (sandbox)
+- main:
+  - link "Maker workspace":
+    - /url: /en/maker
+  - article:
+    - paragraph: Maker A Sweets (sandbox) · Perry Hall, MD
+    - status:
+      - heading "Picked up" [level=1]
+      - paragraph: Thank you. Your receipt is below.
+    - heading "Receipt" [level=2]
+    - strong: Brownie tray × 1
+    - generic: ⁨$20.00⁩
+    - paragraph:
+      - strong: Contains (declared by the maker)
+      - text: wheat, milk, egg
+    - paragraph:
+      - strong: May contain (possible cross-contact)
+      - text: sesame
+    - generic: Total
+    - strong: ⁨$21.20⁩
+    - paragraph: Charged ⁨$21.20⁩
+    - paragraph: Order ⁨95099725-9393-458e-b7de-f52d8d60db82⁩
+- contentinfo:
+  - generic: Sweets at Home · Sandbox

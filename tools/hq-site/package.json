@@ -1,0 +1,13 @@
+{
+  "name": "sah-hq-site",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted Sweets@Home HQ: Cloudflare Worker for GitHub sign-in and a narrow GitHub API proxy, plus the static HQ page.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "deploy": "npm ci && npm test && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

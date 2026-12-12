@@ -1,0 +1,174 @@
+
+> test
+> vitest run src/components/stale-notice.test.tsx
+
+
+ RUN  v4.1.12 C:/Users/abdul/.codex/worktrees/m1-completion/Sweets-Home/apps/web
+
+ ❯ src/components/stale-notice.test.tsx (14 tests | 6 failed) 1252ms
+   × does not invent an earlier request for the first HTTP409 rejection in en 50ms
+   × does not invent an earlier request for the first HTTP409 rejection in ar 44ms
+   × does not announce a saved HTTP202 processing receipt as finished in en 34ms
+   × does not announce a saved HTTP202 processing receipt as finished in ar 32ms
+   × does not announce a saved needs-attention receipt as finished in en 41ms
+   × does not announce a saved needs-attention receipt as finished in ar 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/stale-notice.test.tsx > does not invent an earlier request for the first HTTP409 rejection in en
+AssertionError: expected <p class="notice" role="status"></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  class="notice"
+  role="status"
+>
+  We finished your earlier request first. Your basket is still here.
+</p>
+
+ ❯ src/components/stale-notice.test.tsx:145:52
+    143|   const outcome = await openReceipt(locale, 'fresh-rejected');
+    144|   expect(outcome.result).toMatchObject({ status: 'complete', orders: […
+    145|   expect(screen.queryByText(copy[locale].earlier)).toBeNull();
+       |                                                    ^
+    146|   expect(outcome).toMatchObject({ disposition: 'own', alreadySent: fal…
+    147| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/components/stale-notice.test.tsx > does not invent an earlier request for the first HTTP409 rejection in ar
+AssertionError: expected <p class="notice" role="status"></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  class="notice"
+  role="status"
+>
+  أكملنا طلبك السابق أولًا. ما زالت سلتك كما هي.
+</p>
+
+ ❯ src/components/stale-notice.test.tsx:145:52
+    143|   const outcome = await openReceipt(locale, 'fresh-rejected');
+    144|   expect(outcome.result).toMatchObject({ status: 'complete', orders: […
+    145|   expect(screen.queryByText(copy[locale].earlier)).toBeNull();
+       |                                                    ^
+    146|   expect(outcome).toMatchObject({ disposition: 'own', alreadySent: fal…
+    147| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/components/stale-notice.test.tsx > does not announce a saved HTTP202 processing receipt as finished in en
+AssertionError: expected <p class="notice" role="status"></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  class="notice"
+  role="status"
+>
+  We finished your earlier request first. Your basket is still here.
+</p>
+
+ ❯ src/components/stale-notice.test.tsx:159:52
+    157|   expect(outcome).toMatchObject({ disposition: 'own', alreadySent: tru…
+    158|   expect(screen.getByText(copy[locale].processing).getAttribute('role'…
+    159|   expect(screen.queryByText(copy[locale].earlier)).toBeNull();
+       |                                                    ^
+    160| });
+    161|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/components/stale-notice.test.tsx > does not announce a saved HTTP202 processing receipt as finished in ar
+AssertionError: expected <p class="notice" role="status"></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  class="notice"
+  role="status"
+>
+  أكملنا طلبك السابق أولًا. ما زالت سلتك كما هي.
+</p>
+
+ ❯ src/components/stale-notice.test.tsx:159:52
+    157|   expect(outcome).toMatchObject({ disposition: 'own', alreadySent: tru…
+    158|   expect(screen.getByText(copy[locale].processing).getAttribute('role'…
+    159|   expect(screen.queryByText(copy[locale].earlier)).toBeNull();
+       |                                                    ^
+    160| });
+    161|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/components/stale-notice.test.tsx > does not announce a saved needs-attention receipt as finished in en
+AssertionError: expected <p class="notice" role="status"></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  class="notice"
+  role="status"
+>
+  We finished your earlier request first. Your basket is still here.
+</p>
+
+ ❯ src/components/stale-notice.test.tsx:165:52
+    163|   const outcome = await openReceipt(locale, 'stale-attention');
+    164|   expect(outcome).toMatchObject({ disposition: 'own', alreadySent: tru…
+    165|   expect(screen.queryByText(copy[locale].earlier)).toBeNull();
+       |                                                    ^
+    166| });
+    167|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/components/stale-notice.test.tsx > does not announce a saved needs-attention receipt as finished in ar
+AssertionError: expected <p class="notice" role="status"></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  class="notice"
+  role="status"
+>
+  أكملنا طلبك السابق أولًا. ما زالت سلتك كما هي.
+</p>
+
+ ❯ src/components/stale-notice.test.tsx:165:52
+    163|   const outcome = await openReceipt(locale, 'stale-attention');
+    164|   expect(outcome).toMatchObject({ disposition: 'own', alreadySent: tru…
+    165|   expect(screen.queryByText(copy[locale].earlier)).toBeNull();
+       |                                                    ^
+    166| });
+    167|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 8 passed (14)
+   Start at  16:49:37
+   Duration  6.01s (transform 775ms, setup 605ms, import 1.29s, tests 1.25s, environment 2.46s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\abdul\.codex\worktrees\m1-completion\Sweets-Home\apps\web
+npm error workspace @sah/web
+npm error location C:\Users\abdul\.codex\worktrees\m1-completion\Sweets-Home\apps\web
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c vitest run src/components/stale-notice.test.tsx

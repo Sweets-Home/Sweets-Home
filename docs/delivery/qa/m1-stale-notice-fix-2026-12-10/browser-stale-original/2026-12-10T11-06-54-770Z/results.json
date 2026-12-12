@@ -1,0 +1,135 @@
+[
+  {
+    "source": "0a78afa03ad69786ed692b75003e9a9337df534a",
+    "name": "chromium-with-locks",
+    "status": "PASS",
+    "stage": "complete",
+    "surface": "Windows Chromium browser, not native Android",
+    "purpose": "B resumes the same original reviewed draft after only A completes; no cart rebuild, no new preview, no extra checkout POST",
+    "browserVersion": "159.0.8154.6",
+    "build": "w6-7f733234-bbe9-4a07-bc6a-ce16cee893fd",
+    "dbName": "sah_test_0e3c81006275",
+    "runId": "0e3c81006275",
+    "observedFeatures": {
+      "secureContext": true,
+      "webLocks": true
+    },
+    "originalPreviews": [
+      [
+        {
+          "offerId": "ebdc0846-baf2-46bf-89c1-8c3ca335e5e5",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ],
+      [
+        {
+          "offerId": "95a70948-6817-416a-8e33-c8725a3cf4d1",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ]
+    ],
+    "beforeLateB": {
+      "originalIntent": "d0c315b4-de3f-8248-a850-e4346ce76716",
+      "originalOrder": "5677e0f5-432e-4c8d-9e52-3a8fee627253",
+      "checkoutPosts": 1,
+      "previewCount": 2,
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      }
+    },
+    "lateDraftNoAdditionalPost": "PASS",
+    "afterLateB": {
+      "clientIntentId": "d0c315b4-de3f-8248-a850-e4346ce76716",
+      "orderId": "5677e0f5-432e-4c8d-9e52-3a8fee627253",
+      "checkoutPosts": 1,
+      "additionalCheckoutPosts": 0,
+      "previewCount": 2,
+      "visibleNotices": [
+        "We finished your earlier request first. Your basket is still here.",
+        "Your requests"
+      ],
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      },
+      "paymentAttempts": 0
+    },
+    "checkoutPosts": [
+      {
+        "intentId": "d0c315b4-de3f-8248-a850-e4346ce76716",
+        "cardDigest": "8c0cd39dbf954660a6c46f8e0c60eb177da8a1eec9cbfc83c8c6a508dc69da79"
+      }
+    ],
+    "earlierRequestNotice": "PASS",
+    "previewCount": 2
+  },
+  {
+    "source": "0a78afa03ad69786ed692b75003e9a9337df534a",
+    "name": "firefox-without-locks",
+    "status": "PASS",
+    "stage": "complete",
+    "surface": "Windows Firefox browser, not native Android",
+    "purpose": "B resumes the same original reviewed draft after only A completes; no cart rebuild, no new preview, no extra checkout POST",
+    "browserVersion": "118.0.1",
+    "build": "w6-ae304059-1ae5-4059-af5a-6c1205f95534",
+    "dbName": "sah_test_f9e515d234a9",
+    "runId": "f9e515d234a9",
+    "observedFeatures": {
+      "secureContext": true,
+      "webLocks": false
+    },
+    "originalPreviews": [
+      [
+        {
+          "offerId": "840cea04-5497-4dbc-aff1-6a08b0ed97ce",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ],
+      [
+        {
+          "offerId": "8fa0e9c6-eafb-4e57-b921-91bf806635d0",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ]
+    ],
+    "beforeLateB": {
+      "originalIntent": "bf53601e-d3a2-89ef-89e4-8be925f7a7c6",
+      "originalOrder": "3ba16d7e-ac11-46a8-ad67-44ae35ac6954",
+      "checkoutPosts": 1,
+      "previewCount": 2,
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      }
+    },
+    "lateDraftNoAdditionalPost": "PASS",
+    "afterLateB": {
+      "clientIntentId": "bf53601e-d3a2-89ef-89e4-8be925f7a7c6",
+      "orderId": "3ba16d7e-ac11-46a8-ad67-44ae35ac6954",
+      "checkoutPosts": 1,
+      "additionalCheckoutPosts": 0,
+      "previewCount": 2,
+      "visibleNotices": [
+        "We finished your earlier request first. Your basket is still here."
+      ],
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      },
+      "paymentAttempts": 0
+    },
+    "checkoutPosts": [
+      {
+        "intentId": "bf53601e-d3a2-89ef-89e4-8be925f7a7c6",
+        "cardDigest": "8c0cd39dbf954660a6c46f8e0c60eb177da8a1eec9cbfc83c8c6a508dc69da79"
+      }
+    ],
+    "earlierRequestNotice": "PASS",
+    "previewCount": 2
+  }
+]

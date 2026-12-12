@@ -1,0 +1,200 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      430
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build android-web-7ff4c9bb · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      452,
+      1365,
+      813
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Choose a sandbox persona",
+    "bounds": [
+      75,
+      960,
+      1365,
+      1310
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Buyer One (sandbox)",
+    "bounds": [
+      75,
+      1378,
+      1365,
+      1622
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Buyer One (sandbox)",
+    "bounds": [
+      138,
+      1426,
+      1302,
+      1572
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Buyer Two (sandbox)",
+    "bounds": [
+      75,
+      1674,
+      1365,
+      1918
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Buyer Two (sandbox)",
+    "bounds": [
+      138,
+      1722,
+      1302,
+      1868
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Founder A (sandbox)",
+    "bounds": [
+      75,
+      1970,
+      1365,
+      2214
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Founder A (sandbox)",
+    "bounds": [
+      138,
+      2018,
+      1302,
+      2164
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Founder B (sandbox)",
+    "bounds": [
+      75,
+      2266,
+      1365,
+      2510
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Founder B (sandbox)",
+    "bounds": [
+      138,
+      2314,
+      1302,
+      2460
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A (sandbox)",
+    "bounds": [
+      75,
+      2562,
+      1365,
+      2806
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Maker A (sandbox)",
+    "bounds": [
+      138,
+      2610,
+      1302,
+      2756
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B (sandbox)",
+    "bounds": [
+      75,
+      2858,
+      1365,
+      3102
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Maker B (sandbox)",
+    "bounds": [
+      138,
+      2906,
+      1302,
+      3052
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2847,
+      1403,
+      3026
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2881,
+      144,
+      2994
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2873,
+      1264,
+      3001
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

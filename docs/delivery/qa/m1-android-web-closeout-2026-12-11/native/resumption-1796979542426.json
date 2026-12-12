@@ -1,0 +1,26 @@
+{
+  "apiUrl": "http://127.0.0.1:33741",
+  "provider": "fake",
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "build": "android-web-7ff4c9bb",
+  "dbName": "sah_test_a29f943addfe",
+  "runId": "a29f943addfe",
+  "pid": 18496,
+  "startedAt": "2026-12-11T08:03:16.079Z",
+  "preservedOriginalApiPort": 3000,
+  "controlDirectory": "C:\\Users\\abdul\\AppData\\Local\\Temp\\ocp-m1-native-control-207042dd-8151-46dc-9722-0a49c5975e41",
+  "resumedAt": "2026-12-11T08:59:02.426Z",
+  "previousPid": 21780,
+  "preResumeCounts": {
+    "sessions": 0,
+    "orders": 0,
+    "attempts": 0,
+    "refunds": 0,
+    "journals": 0,
+    "events": 0,
+    "movements": 0,
+    "jobs": 0
+  },
+  "demoOffsetMs": -320595677,
+  "recovery": "same physical DB; no seed/migration/reset; fresh control directory; no old commands replayed"
+}

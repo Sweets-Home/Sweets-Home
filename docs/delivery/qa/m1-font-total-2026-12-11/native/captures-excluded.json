@@ -1,0 +1,64 @@
+{
+  "observedAt": "2026-12-11T11:28:04.784951+00:00",
+  "fontRestored": "1.0",
+  "excludedNewCaptureCount": 11,
+  "imagePublicationAllowed": false,
+  "phoneInputsPausedForHumanOverlayRemoval": true,
+  "captures": [
+    {
+      "excludedCapture": "after-signin-observation.png",
+      "sha256": "ba777890b5a919e47112a7684d8d6fad66da2246914770c90ef1ca6634f04545",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "baseline-basket-ar.png",
+      "sha256": "c365dc67aea22a3ca989fd10c392b4c6a23e22b82d339cf37cd98821ca3e2694",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "baseline-start.png",
+      "sha256": "1d3b33ecccef7e73f1df4f80288c741c243fb13eb4243ae5523bec6049737e32",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "candidate-basket-after-one-add-ar.png",
+      "sha256": "3f6b086d3c9db3ead1cd3341f16c27c32e634163d4ad724c9283c419bcdbc3c3",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "candidate-brownie-added-ar.png",
+      "sha256": "0a21885f4caa926efc0eeba1dff88155a91d6d7cc036dc2dc68b5d36e91689b8",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "candidate-brownie-listing-ar.png",
+      "sha256": "01ff528a33503f29ebefc3e09da6aa83087b617671cfdec51dabd1b0652ccaf5",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "candidate-discover-ar.png",
+      "sha256": "f742efc1ac839fb9bd2f3d16397342be79a90fe28f0e1016153f88f710e12155",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "candidate-font1-basket-ar.png",
+      "sha256": "e63b532798842f20cb24f52b3f93f3865e6065398e1bedffe4c50ab98b4bc0c8",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "candidate-font1-basket-en.png",
+      "sha256": "f9cab7489a7d970ba31d127ab212c284931cdbda5670000e31703734a211ef46",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "font2-buyer-home.png",
+      "sha256": "1efa3db61228ec752b4e1538ec37574853c5e7f99a1a7f819f14e897ecfcbb55",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    },
+    {
+      "excludedCapture": "font2-recreated-start.png",
+      "sha256": "f02eef958a97f80263ab66dc3addc5d3acf70a022bee1aa4c80d2b08ae7ddfd1",
+      "reason": "Potential personal floating overlay; private original retained outside repository; not accepted visual evidence"
+    }
+  ]
+}

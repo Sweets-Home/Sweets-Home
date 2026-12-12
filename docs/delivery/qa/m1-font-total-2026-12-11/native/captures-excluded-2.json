@@ -1,0 +1,40 @@
+{
+  "observedAt": "2026-12-11T11:42:34.723822+00:00",
+  "fontRestored": "1.0",
+  "captures": [
+    {
+      "excludedCapture": "clean-font1-basket-ar.png",
+      "sha256": "1ebe85e5a178df03f9bb7fbbb3cc72004d443d4d0c686dfb12ea7cc661f701dd",
+      "reason": "Floating overlay may cover target or expose personal imagery; no visual acceptance"
+    },
+    {
+      "excludedCapture": "clean-font1-basket-en.png",
+      "sha256": "4bb29a0ef5e3488e9b272cb91edad10548653a43ffaa273700eeeebbfa20f697",
+      "reason": "Floating overlay may cover target or expose personal imagery; no visual acceptance"
+    },
+    {
+      "excludedCapture": "clean-font2-basket-ar-top.png",
+      "sha256": "c2cea47e9c933c5c0ee754de35c79c8aba4c1865b2635b57d63a716ebeeec659",
+      "reason": "Floating overlay may cover target or expose personal imagery; no visual acceptance"
+    },
+    {
+      "excludedCapture": "clean-font2-recreated.png",
+      "sha256": "24a04c0c4a8263c2f4ef4959d166bc6bdd0bc07c5480d03b1ba0ae06679b99ba",
+      "reason": "Floating overlay may cover target or expose personal imagery; no visual acceptance"
+    },
+    {
+      "excludedCapture": "clean-start.png",
+      "sha256": "229f4b6e4e4159bb5c99632c3bc9eed906bae31ae12533c3e6a322453502a78f",
+      "reason": "Floating overlay may cover target or expose personal imagery; no visual acceptance"
+    },
+    {
+      "excludedCapture": "clean-toast-dismissed.png",
+      "sha256": "8a943a74ac69ae5209e375dd1a52ef768a03417a820a9b9420103d81001441e8",
+      "reason": "Floating overlay may cover target or expose personal imagery; no visual acceptance"
+    }
+  ],
+  "nativeVisualVerdict": "BLOCKED",
+  "geometryIsNotOcclusionProof": true,
+  "automatedPhoneInputsPaused": true,
+  "noNewPurchaseActions": true
+}

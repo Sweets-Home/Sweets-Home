@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "runId": "a29f943addfe",
+  "orderId": "bf97ec9c-b4ec-483c-b55e-becfcdf81326",
+  "clientIntentId": "9b102c0a-423a-848c-8ca6-9467a16ae569",
+  "allOrders": [
+    {
+      "id": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+      "status": "canceled"
+    },
+    {
+      "id": "95099725-9393-458e-b7de-f52d8d60db82",
+      "status": "completed"
+    },
+    {
+      "id": "bf97ec9c-b4ec-483c-b55e-becfcdf81326",
+      "status": "held"
+    }
+  ],
+  "stock": {
+    "on_hand": 2,
+    "held": 1
+  },
+  "paymentAttempts": 0,
+  "refunds": 0,
+  "observedAt": "2026-12-11T09:56:42.848Z",
+  "surface": "SQL verification of native actions; native screenshots recorded separately"
+}

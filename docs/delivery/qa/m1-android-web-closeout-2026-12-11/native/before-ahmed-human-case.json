@@ -1,0 +1,94 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "build": "android-web-7ff4c9bb",
+  "provider": "fake",
+  "surface": "Native Android actions with read-only API/SQL verification",
+  "dbName": "sah_test_a29f943addfe",
+  "runId": "a29f943addfe",
+  "observedAt": "2026-12-11T08:23:11.531Z",
+  "health": {
+    "status": "ok",
+    "build": "android-web-7ff4c9bb",
+    "environment": "sandbox"
+  },
+  "history": {
+    "intents": [],
+    "nextCursor": null,
+    "serverNow": "2026-12-07T15:19:55.854Z"
+  },
+  "receipts": [],
+  "stock": [
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000601",
+      "on_hand": 2,
+      "held": 0,
+      "available": 2
+    },
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000602",
+      "on_hand": 5,
+      "held": 0,
+      "available": 5
+    },
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000603",
+      "on_hand": 3,
+      "held": 0,
+      "available": 3
+    }
+  ],
+  "movements": [
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000802",
+      "kind": "batch_add",
+      "quantity": 5,
+      "reason": "synthetic sandbox seed"
+    },
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000803",
+      "kind": "batch_add",
+      "quantity": 3,
+      "reason": "synthetic sandbox seed"
+    },
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000801",
+      "kind": "batch_add",
+      "quantity": 1,
+      "reason": "synthetic sandbox seed"
+    },
+    {
+      "stock_item_id": "00000000-0000-4000-8000-000000000801",
+      "kind": "correction_add",
+      "quantity": 1,
+      "reason": "owned Phase1 exact-two-tray native recovery fixture"
+    }
+  ],
+  "moneyTrails": [],
+  "accountIsolation": {
+    "buyerTwoReceiptAndOrderReads": "404 for every observed Buyer One order and receipt"
+  },
+  "statements": {
+    "makerA": {
+      "currency": "USD",
+      "lines": [],
+      "adjustments": [],
+      "totals": {
+        "pendingMinor": 0,
+        "earnedMinor": 0,
+        "adjustmentsMinor": 0,
+        "ledgerOwedToMakerMinor": 0
+      }
+    },
+    "makerB": {
+      "currency": "USD",
+      "lines": [],
+      "adjustments": [],
+      "totals": {
+        "pendingMinor": 0,
+        "earnedMinor": 0,
+        "adjustmentsMinor": 0,
+        "ledgerOwedToMakerMinor": 0
+      }
+    }
+  }
+}

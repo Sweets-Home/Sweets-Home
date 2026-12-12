@@ -1,0 +1,12 @@
+{
+  "commandFile": "1796982754550-39573b61-9227-4f6e-b47a-f675e0180cb2.json",
+  "result": {
+    "status": "PASS",
+    "kind": "release_checkout_response",
+    "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+    "dbName": "sah_test_a29f943addfe",
+    "runId": "a29f943addfe",
+    "serverTime": "2026-12-07T16:54:19.072Z"
+  },
+  "reconciliation": "Done-file proves result write completed; command was not reissued"
+}

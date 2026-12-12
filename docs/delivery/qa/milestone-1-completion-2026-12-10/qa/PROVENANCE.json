@@ -1,5 +1,20 @@
 {
-  "source": "55082e7d821b072f5c73968198b3149f006b19a8",
+  "source": "11f46be570f2fcf77d5401664f914b9b05f71faa",
+  "initialNativeBrowserEvidenceSource": "55082e7d821b072f5c73968198b3149f006b19a8",
+  "followup": {
+    "ticket": "QA-M1-STALE-DRAFT",
+    "base": "11f46be570f2fcf77d5401664f914b9b05f71faa",
+    "applicationComparison": "git diff --name-status 55082e7d821b072f5c73968198b3149f006b19a8 11f46be570f2fcf77d5401664f914b9b05f71faa -- apps packages: empty",
+    "priorPrExternalMerge": "PR140 merged before independent verdict; merged tree equals reviewed a06ce5be2808582b54a66d2b6d30d289ef7b0b66",
+    "review": "https://github.com/Sweets-Home/Sweets-Home/pull/140#pullrequestreview-6277926667",
+    "priorReviewAccepted": ["D05 bounded Samsung row", "P01.07 founder actual TEST contract"],
+    "priorReviewRequiredCorrection": "Original-reviewed late B fork was not covered by the rebuilt-cart duplicate warning; D22 PARTIAL,11PASS51PARTIAL9BLOCKED59mandatoryopen. M00/E08 native initiation and bilingual observations acknowledged with same-order web gap retained.",
+    "reservation": "m1-stale-draft-01a25dc5-20261210",
+    "bindState": "5cdcfb66c84846ce9e42b559a05a25a4ed8e69a6",
+    "exactOriginalDraftReport": "browser-stale-original/2026-12-10T10-30-01-483Z/results.json",
+    "actualResult": "Both engines original receipt and zero extra checkout POST PASS; explicit earlier-request notice assertion FAIL/exit1; full D22 remains PARTIAL. No product source fix, assertion weakening or duplicate-order failure inferred.",
+    "priorHoldsPreserved": 7
+  },
   "earlierAcceptedApplicationSource": "19eea628ec2a384b3d2021899e956678d8db675c",
   "comparisonCommand": "git diff --name-status 19eea628ec2a384b3d2021899e956678d8db675c 55082e7d821b072f5c73968198b3149f006b19a8 -- apps packages",
   "applicationDelta": ["A apps/api/src/modules/payments/stripe-contract.ts", "A apps/api/test/payments/stripe-contract.test.ts"],

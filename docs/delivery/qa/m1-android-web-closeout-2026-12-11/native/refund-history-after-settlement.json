@@ -1,0 +1,189 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build android-web-7ff4c9bb · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "My orders",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Recent checkouts",
+    "bounds": [
+      75,
+      760,
+      1365,
+      861
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "⁨11:26 AM⁩",
+    "bounds": [
+      75,
+      914,
+      1365,
+      985
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1071,
+      853,
+      1232
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Charged ⁨$21.20⁩",
+    "bounds": [
+      882,
+      1111,
+      1308,
+      1192
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirmed",
+    "bounds": [
+      131,
+      1254,
+      1309,
+      1335
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      1358,
+      267,
+      1439
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$21.20⁩",
+    "bounds": [
+      1122,
+      1358,
+      1308,
+      1439
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1462,
+      1309,
+      1649
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Order Maker A Sweets (sandbox)",
+    "bounds": [
+      198,
+      1515,
+      1242,
+      1596
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total captured before refunds: ⁨$21.20⁩",
+    "bounds": [
+      75,
+      1743,
+      1365,
+      1824
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "View · Order ⁨d7f995c2⁩",
+    "bounds": [
+      75,
+      1854,
+      1365,
+      2041
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "View · Order ⁨d7f995c2⁩",
+    "bounds": [
+      142,
+      1907,
+      1297,
+      1988
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Refresh",
+    "bounds": [
+      75,
+      2143,
+      1365,
+      2330
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Refresh",
+    "bounds": [
+      142,
+      2196,
+      1297,
+      2277
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

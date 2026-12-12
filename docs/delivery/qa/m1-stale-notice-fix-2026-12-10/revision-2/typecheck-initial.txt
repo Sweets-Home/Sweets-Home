@@ -1,0 +1,7 @@
+Initial new-test typecheck excerpt; exit2 before web/mobile typechecks were reached:
+npm run typecheck --workspace @sah/contracts
+test/checkout-origin.test.ts(16,65): error TS2345
+Property 'makerName' is missing in the synthetic basket-line fixture but required in type 'CartLine'.
+
+Corrected the fixture by adding makerName: 'Synthetic maker'. No production type or assertion changed.
+The subsequent three-workspace typechecks and focused origin suite passed; see typechecks.txt and green-origin.txt.

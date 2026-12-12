@@ -1,0 +1,28 @@
+{
+  "source": "Read-only export of the Virtual HQ tasks collection, which mirrors GitHub issues labelled hq:task. Replace this file with a newer export to refresh the office.",
+  "exportedAt": "2026-12-10T02:45:00Z",
+  "tasks": [
+    { "id": "q3-acceptance", "code": "Q3-ACC", "title": "Complete A01–A12 acceptance evidence", "priority": "P1", "status": "progress", "assignee": "lina" },
+    { "id": "q3-browser", "code": "Q3-BR", "title": "Integrated browser rehearsal", "priority": "P1", "status": "ready", "assignee": "lina" },
+    { "id": "q3-device", "code": "Q3-DEV", "title": "Android and iOS PaymentSheet and redirects on real phones", "priority": "P1", "status": "progress", "assignee": "noor" },
+    { "id": "q3-stripe", "code": "Q3-STRIPE", "title": "Founder-entered Stripe test success, decline, 3DS and reconciliation", "priority": "P1", "status": "waiting", "assignee": "maya" },
+    { "id": "f-stripe-02", "code": "F-STRIPE-02", "title": "API crashes on idle PostgreSQL connection reset", "priority": "P0", "status": "ready", "assignee": "zain" },
+    { "id": "f-stripe-01", "code": "F-STRIPE-01", "title": "Document the separate job worker for Stripe mode", "priority": "P1", "status": "ready", "assignee": "zain" },
+    { "id": "f-stripe-03", "code": "F-STRIPE-03", "title": "Fix Stripe CLI listen flags in setup steps", "priority": "P2", "status": "ready", "assignee": "maya" },
+    { "id": "f-stripe-04", "code": "F-STRIPE-04", "title": "Windows native build: long paths and CMake 3.31.6", "priority": "P2", "status": "waiting", "assignee": "noor" },
+    { "id": "q3-a11", "code": "Q3-A11", "title": "Repair the Windows restore defects", "priority": "P1", "status": "waiting", "assignee": "zain" },
+    { "id": "q3-ax", "code": "Q3-AX", "title": "TalkBack and VoiceOver checks", "priority": "P1", "status": "waiting", "assignee": "yara" },
+    { "id": "q3-i18n", "code": "Q3-I18N", "title": "Bilingual approval of transactional, legal and safety copy", "priority": "P1", "status": "ready", "assignee": "salma" },
+    { "id": "sec-f02", "code": "SEC-F02", "title": "Security review of the pg error-handling fix", "priority": "P1", "status": "waiting", "assignee": "nabil" },
+    { "id": "d08-cohort", "code": "D08", "title": "Maker cohort roster for ZIPs 21236 and 21128", "priority": "P1", "status": "ready", "assignee": "hadi" },
+    { "id": "ops-rehearsal", "code": "OPS-1", "title": "Rehearse complaint, late refund, payout failure and safety pause", "priority": "P1", "status": "ready", "assignee": "reem" },
+    { "id": "res-maryland", "code": "RES-1", "title": "Brief on Maryland direct sale, payment model and tax", "priority": "P2", "status": "ready", "assignee": "sami" },
+    { "id": "d09-activation", "code": "D09", "title": "Feature-by-feature activation sheet", "priority": "P2", "status": "ready", "assignee": "salma" },
+    { "id": "hq-1", "code": "HQ-1", "title": "Virtual HQ and Claude subagent team", "priority": "P2", "status": "review", "assignee": "atlas" },
+    { "id": "f5", "code": "F5", "title": "Stripe test adapter backend", "priority": "P1", "status": "merged", "assignee": "maya" },
+    { "id": "m4", "code": "M4", "title": "Mobile Stripe test mode", "priority": "P1", "status": "merged", "assignee": "noor" },
+    { "id": "w7", "code": "W7", "title": "Web Stripe test mode", "priority": "P1", "status": "merged", "assignee": "rami" },
+    { "id": "o4", "code": "O4", "title": "Checkout (gate G3)", "priority": "P1", "status": "merged", "assignee": "kareem" },
+    { "id": "o6", "code": "O6", "title": "Pickup handoff", "priority": "P1", "status": "merged", "assignee": "omar" }
+  ]
+}

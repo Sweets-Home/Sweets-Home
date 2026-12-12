@@ -1,0 +1,156 @@
+[
+  {
+    "text": "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+    "bounds": [
+      75,
+      174,
+      1365,
+      522
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "إصدار الخادم ⁨android-web-7ff4c9bb⁩ · ⁨Maryland pilot (sandbox)⁩",
+    "bounds": [
+      75,
+      544,
+      1365,
+      944
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "حلويات بالقرب منك",
+    "bounds": [
+      75,
+      1091,
+      1365,
+      1330
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Brownie tray, Maker A Sweets (sandbox)",
+    "bounds": [
+      75,
+      1715,
+      1365,
+      2574
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Brownie tray",
+    "bounds": [
+      131,
+      1771,
+      1309,
+      1922
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      131,
+      1937,
+      1309,
+      2323
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨‏20.00 US$⁩",
+    "bounds": [
+      828,
+      2357,
+      1308,
+      2497
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "متوفر 2",
+    "bounds": [
+      131,
+      2338,
+      436,
+      2517
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Date maamoul box, Maker A Sweets (sandbox)",
+    "bounds": [
+      75,
+      2626,
+      1365,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Date maamoul box",
+    "bounds": [
+      131,
+      2682,
+      1309,
+      2833
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      131,
+      2848,
+      1309,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "!, Open debugger to view warnings.",
+    "bounds": [
+      38,
+      2791,
+      1403,
+      2970
+    ],
+    "enabled": "true",
+    "class": "android.view.ViewGroup"
+  },
+  {
+    "text": "!",
+    "bounds": [
+      106,
+      2825,
+      144,
+      2938
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Open debugger to view warnings.",
+    "bounds": [
+      229,
+      2817,
+      1264,
+      2945
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

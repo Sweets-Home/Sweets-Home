@@ -1,0 +1,16 @@
+Observed before the production fix, on base 11f46be570f2fcf77d5401664f914b9b05f71faa plus the new regression test.
+Command: npm test --workspace @sah/web -- src/components/stale-notice.test.tsx
+Exit: 1
+Vitest v4.1.12; Duration 7.13s
+Test Files 1 failed (1)
+Tests 2 failed | 4 passed (6)
+
+Failure excerpts (synthetic DOM output omitted):
+FAIL explains the saved original stale draft in en without another checkout POST
+TestingLibraryElementError: Unable to find an element with the text: We finished your earlier request first. Your basket is still here.
+FAIL explains the saved original stale draft in ar without another checkout POST
+TestingLibraryElementError: Unable to find an element with the text: أكملنا طلبك السابق أولًا. ما زالت سلتك كما هي.
+
+Both failures occurred at the notice assertion AFTER the real controller/provider fixture confirmed one total POST, the original receipt, own/alreadySent true, and unchanged basket lines.
+Fresh first submissions and saved claimed-device receipts passed in both locales.
+This is an excerpted execution record, not a full raw console transcript. Native/device acceptance was not executed here.

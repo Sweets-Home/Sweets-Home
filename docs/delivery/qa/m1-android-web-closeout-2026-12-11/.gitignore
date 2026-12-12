@@ -1,0 +1,8 @@
+native/active-session.json
+native/*-raw.png
+native/*-raw.json
+native/__pycache__/
+web/active-web.json
+CURRENT-STATE.md
+web/**/next.log
+restore/raw/

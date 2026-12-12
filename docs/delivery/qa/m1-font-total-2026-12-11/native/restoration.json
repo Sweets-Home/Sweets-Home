@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-11T11:49:49.514303+00:00",
+  "settings": {
+    "fontScale": "1.0",
+    "stayAwake": "0",
+    "talkBackEnabled": false
+  },
+  "originalOneBrownieRetained": true,
+  "lastCartEvidence": "unobscured-font2-basket-en-top.json",
+  "cartVersionAdvancedThroughNormalEdits": true,
+  "noStorageClearOrReinstall": true,
+  "metroSourcePreimageRestored": true,
+  "connectionScope": "Existing QA bundle8083 and USB8083/33741 remain for continuing milestone QA; original8081/full connection cleanup is still pending, not claimed PASS"
+}

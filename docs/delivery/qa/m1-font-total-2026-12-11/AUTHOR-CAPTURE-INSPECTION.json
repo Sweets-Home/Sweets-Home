@@ -1,0 +1,37 @@
+{
+  "observedAt": "2026-12-11T11:49:49.514303+00:00",
+  "finalIndependentAcceptancePending": true,
+  "candidateBlob": "94148e7392b34607287a80b6a3944606674746de",
+  "approvedImages": [
+    {
+      "path": "native/unobscured-font1-basket-ar.png",
+      "sha256": "a413b5aedfc0dc6dbd57b639d00e715390f138de2d9faf5f5579ed809b5f1412",
+      "inspection": "Actual tools.view_image inspected: no personal imagery; full target monetary value visible for candidate, original only20 visible as failure",
+      "authorObservationOnly": true
+    },
+    {
+      "path": "native/unobscured-font1-basket-en.png",
+      "sha256": "64a8a619611f87d6af94a9069a9ef1171f9ee8439f74da9fe68d789657075e0d",
+      "inspection": "Actual tools.view_image inspected: no personal imagery; full target monetary value visible for candidate, original only20 visible as failure",
+      "authorObservationOnly": true
+    },
+    {
+      "path": "native/unobscured-font2-basket-ar-top.png",
+      "sha256": "08ff7cc2e97d9fba9063c8fc23a9dce02bd2788f93be7fc54e39078f6faebd9f",
+      "inspection": "Actual tools.view_image inspected: no personal imagery; full target monetary value visible for candidate, original only20 visible as failure",
+      "authorObservationOnly": true
+    },
+    {
+      "path": "native/unobscured-font2-basket-en-top.png",
+      "sha256": "4cf0e187ef32d062d3531d24054dcc24b32e395f463fd5f0e61350ce871da704",
+      "inspection": "Actual tools.view_image inspected: no personal imagery; full target monetary value visible for candidate, original only20 visible as failure",
+      "authorObservationOnly": true
+    },
+    {
+      "path": "before/font2-basket-ar-top.png",
+      "sha256": "356bbfdd79f155c44ab4f18bfcfae6852fa1b20817454e0967911966cad722a7",
+      "inspection": "Actual tools.view_image inspected: no personal imagery; full target monetary value visible for candidate, original only20 visible as failure",
+      "authorObservationOnly": true
+    }
+  ]
+}

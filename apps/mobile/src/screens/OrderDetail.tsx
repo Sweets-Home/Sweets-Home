@@ -113,12 +113,12 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   const order = read?.order;
   const choice = selected?.action;
   const status = order?.status;
-  const pendingDeliveryRefund = order?.method === 'delivery' && order.payment.refunds.some(({ status }) => status === 'due' || status === 'processing');
+  const pendingRefund = order?.payment.refunds.some(({ status }) => status === 'due' || status === 'processing');
   useEffect(() => {
-    if (!status || (terminal.has(status) && !pendingDeliveryRefund)) return;
+    if (!status || (terminal.has(status) && !pendingRefund)) return;
     const timer = setInterval(() => { void load(); }, POLL_MS);
     return () => clearInterval(timer);
-  }, [status, pendingDeliveryRefund, load]);
+  }, [status, pendingRefund, load]);
 
   const view = order ? presentOrder(order, viewer) : null;
   useAnnounce(view ? orderLabel(view.titleKey) : null, view?.announceKey ?? null);

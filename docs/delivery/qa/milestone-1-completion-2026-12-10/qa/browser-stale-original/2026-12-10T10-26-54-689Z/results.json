@@ -1,0 +1,86 @@
+[
+  {
+    "source": "11f46be570f2fcf77d5401664f914b9b05f71faa",
+    "name": "chromium-with-locks",
+    "status": "FAIL",
+    "stage": "b-resumes-original-without-post",
+    "surface": "Windows Chromium browser, not native Android",
+    "purpose": "B resumes the same original reviewed draft after only A completes; no cart rebuild, no new preview, no extra checkout POST",
+    "browserVersion": "159.0.8154.6",
+    "build": "w6-7f2849a3-20ac-4a70-898b-26ebdda8a5b5",
+    "dbName": "sah_test_6328ae01b9fc",
+    "runId": "6328ae01b9fc",
+    "observedFeatures": {
+      "secureContext": true,
+      "webLocks": true
+    },
+    "originalPreviews": [
+      [
+        {
+          "offerId": "52827853-c568-48c4-8a4c-4393d7ecb1f7",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ],
+      [
+        {
+          "offerId": "62055c3f-982a-474a-aa33-84daf4803190",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ]
+    ],
+    "beforeLateB": {
+      "originalIntent": "6242d077-5f55-8002-bc2f-7a733de2ce05",
+      "originalOrder": "a0794c0d-b776-4656-87f8-791b8cc5b880",
+      "checkoutPosts": 1,
+      "previewCount": 2,
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      }
+    },
+    "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('We finished your earlier request first. Your basket is still here.', { exact: true }) to be visible\u001b[22m\n"
+  },
+  {
+    "source": "11f46be570f2fcf77d5401664f914b9b05f71faa",
+    "name": "firefox-without-locks",
+    "status": "FAIL",
+    "stage": "b-resumes-original-without-post",
+    "surface": "Windows Firefox browser, not native Android",
+    "purpose": "B resumes the same original reviewed draft after only A completes; no cart rebuild, no new preview, no extra checkout POST",
+    "browserVersion": "118.0.1",
+    "build": "w6-26f692e6-c988-4588-9f31-4be27132df6b",
+    "dbName": "sah_test_952a70146605",
+    "runId": "952a70146605",
+    "observedFeatures": {
+      "secureContext": true,
+      "webLocks": false
+    },
+    "originalPreviews": [
+      [
+        {
+          "offerId": "388f1d4b-19f1-494f-8ad8-10bd3ec70199",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ],
+      [
+        {
+          "offerId": "9948660e-c05f-4f2a-be04-3f4939c96ec7",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ]
+    ],
+    "beforeLateB": {
+      "originalIntent": "ee80b439-dd61-8629-ab68-5294439f3a24",
+      "originalOrder": "61ce5561-4274-4529-9f50-bf08cb5e9463",
+      "checkoutPosts": 1,
+      "previewCount": 2,
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      }
+    },
+    "error": "locator.waitFor: Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for getByText('We finished your earlier request first. Your basket is still here.', { exact: true }) to be visible\n============================================================"
+  }
+]

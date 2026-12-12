@@ -1,0 +1,26 @@
+{
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "orderId": "4fc5fb78-634f-4b85-ae9b-9b17db10e382",
+  "status": "canceled",
+  "payment": {
+    "attempts": [
+      {
+        "attemptNo": 1,
+        "status": "succeeded",
+        "failureCode": null,
+        "providerRef": null,
+        "amountMinor": 2120
+      }
+    ],
+    "refunds": [
+      {
+        "amountMinor": 2120,
+        "status": "due",
+        "reason": "maker_canceled",
+        "settledAt": null
+      }
+    ]
+  },
+  "observedAt": "2026-12-11T09:37:08.010Z",
+  "actionSurface": "normal authorized maker API; native observation separate"
+}

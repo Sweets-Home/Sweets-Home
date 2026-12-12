@@ -1,0 +1,16 @@
+# Cloudflare Worker for the self-hosted Sweets@Home HQ (plan: docs/hq/self-hosted-hq-plan.md).
+# Secrets are set by a founder in the Cloudflare dashboard, never here:
+#   GITHUB_CLIENT_SECRET, SESSION_KEY
+name = "sah-hq"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+# GITHUB_CLIENT_ID and SITE_ORIGIN are set in the Cloudflare dashboard; keep them across deploys.
+keep_vars = true
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+REPO = "Sweets-Home/Sweets-Home"

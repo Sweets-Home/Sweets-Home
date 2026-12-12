@@ -1,0 +1,133 @@
+{
+  "status": "PASS",
+  "source": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "runId": "a29f943addfe",
+  "orderId": "95099725-9393-458e-b7de-f52d8d60db82",
+  "eventId": "evt_m1_human_pickup_2642a40f-b46f-4a7f-85bd-3dc46ccac542",
+  "providerRef": "pi_fake_1080ef54-1b7d-468e-a814-4c08725be244_2",
+  "surface": "Read-only SQL checks plus genuine signed fake-provider ingress and normal job processing; not a new phone test",
+  "observedAt": "2026-12-11T09:22:07.290Z",
+  "deliveries": [
+    {
+      "index": 1,
+      "status": 200,
+      "duplicate": false
+    },
+    {
+      "index": 2,
+      "status": 200,
+      "duplicate": true
+    },
+    {
+      "index": 3,
+      "status": 200,
+      "duplicate": true
+    },
+    {
+      "index": 4,
+      "status": 200,
+      "duplicate": true
+    },
+    {
+      "index": 5,
+      "status": 200,
+      "duplicate": true
+    },
+    {
+      "index": 6,
+      "status": 200,
+      "duplicate": true
+    },
+    {
+      "index": 7,
+      "status": 200,
+      "duplicate": true
+    },
+    {
+      "index": 8,
+      "status": 200,
+      "duplicate": true
+    },
+    {
+      "index": 9,
+      "status": 200,
+      "duplicate": true
+    },
+    {
+      "index": 10,
+      "status": 200,
+      "duplicate": true
+    }
+  ],
+  "before": {
+    "ordersByStatus": {
+      "completed": 1
+    },
+    "heldUnits": 0,
+    "stockOnHandUnits": 9,
+    "succeededCaptures": {
+      "count": 1,
+      "sumMinor": 2120
+    },
+    "payablesByStatus": {
+      "earned": 1680
+    },
+    "refundsByStatus": {},
+    "ledgerByAccount": {
+      "expense:processing:USD": 91,
+      "revenue:commission:USD": -320,
+      "revenue:service_fee:USD": -120,
+      "liability:maker_payable:USD": -1680,
+      "asset:processor_clearing:USD": 2029
+    },
+    "journalCount": 2,
+    "unprocessedProviderEvents": 0
+  },
+  "after": {
+    "ordersByStatus": {
+      "completed": 1
+    },
+    "heldUnits": 0,
+    "stockOnHandUnits": 9,
+    "succeededCaptures": {
+      "count": 1,
+      "sumMinor": 2120
+    },
+    "payablesByStatus": {
+      "earned": 1680
+    },
+    "refundsByStatus": {},
+    "ledgerByAccount": {
+      "expense:processing:USD": 91,
+      "revenue:commission:USD": -320,
+      "revenue:service_fee:USD": -120,
+      "liability:maker_payable:USD": -1680,
+      "asset:processor_clearing:USD": 2029
+    },
+    "journalCount": 2,
+    "unprocessedProviderEvents": 0
+  },
+  "commits": {
+    "n": 1,
+    "units": 1
+  },
+  "unbalancedJournals": 0,
+  "confirmations": [
+    {
+      "party": "maker",
+      "actor_id": "00000000-0000-4000-8000-000000000011",
+      "confirmed_at": "2026-12-07T16:11:07.325Z"
+    },
+    {
+      "party": "customer",
+      "actor_id": "00000000-0000-4000-8000-000000000021",
+      "confirmed_at": "2026-12-07T16:11:11.456Z"
+    }
+  ],
+  "handoff": [
+    {
+      "method": "dual_confirmation",
+      "completed_at": "2026-12-07T16:11:11.456Z"
+    }
+  ]
+}

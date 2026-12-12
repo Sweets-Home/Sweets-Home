@@ -1,0 +1,15 @@
+{
+  "base": "7ff4c9bb187c514ef131e6b14253b9234816982e",
+  "candidateSource": "cl1/M1-FONT2-TOTAL-visible-money",
+  "file": "apps/mobile/src/screens/BasketScreen.tsx",
+  "baseBlob": "c80b44e46704f091d85edfd5dffd268ef924f28a",
+  "candidateBlob": "94148e7392b34607287a80b6a3944606674746de",
+  "originalRawSha256": "aa3d3b22c3be0c69d240aa245df4ec04dbd23032f09a90f3915ba43117427835",
+  "candidateRawSha256": "b3e52d8a2c95a12b4d4adf6c8bd704f0f10756011edfd26ca20d8785f9472f88",
+  "appliedAt": "2026-12-11T11:19:52.797227+00:00",
+  "metroPort": 8083,
+  "apiPort": 33741,
+  "apiBuild": "android-web-7ff4c9bb",
+  "nativeFrontend": "candidate single-file overlay; not integrated main",
+  "preimageRestorationRequired": true
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "source": "11f46be570f2fcf77d5401664f914b9b05f71faa",
+    "name": "chromium-with-locks",
+    "status": "FAIL",
+    "stage": "explicit-earlier-request-notice",
+    "surface": "Windows Chromium browser, not native Android",
+    "purpose": "B resumes the same original reviewed draft after only A completes; no cart rebuild, no new preview, no extra checkout POST",
+    "browserVersion": "159.0.8154.6",
+    "build": "w6-3d406f82-7949-4f95-91a9-2e0ab18bd507",
+    "dbName": "sah_test_22f15dbb0d88",
+    "runId": "22f15dbb0d88",
+    "observedFeatures": {
+      "secureContext": true,
+      "webLocks": true
+    },
+    "originalPreviews": [
+      [
+        {
+          "offerId": "b5dd2cc4-0d43-412f-9882-50d211cd2f5a",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ],
+      [
+        {
+          "offerId": "c906df5c-723e-4a40-a89e-d247523dd5ea",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ]
+    ],
+    "beforeLateB": {
+      "originalIntent": "45871eac-80e1-8707-953a-8c2c2c12c391",
+      "originalOrder": "097b8e62-7836-47a1-a901-7963fdf13d72",
+      "checkoutPosts": 1,
+      "previewCount": 2,
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      }
+    },
+    "lateDraftNoAdditionalPost": "PASS",
+    "afterLateB": {
+      "clientIntentId": "45871eac-80e1-8707-953a-8c2c2c12c391",
+      "orderId": "097b8e62-7836-47a1-a901-7963fdf13d72",
+      "checkoutPosts": 1,
+      "additionalCheckoutPosts": 0,
+      "previewCount": 2,
+      "visibleNotices": [
+        "Your requests"
+      ],
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      },
+      "paymentAttempts": 0
+    },
+    "checkoutPosts": [
+      {
+        "intentId": "45871eac-80e1-8707-953a-8c2c2c12c391",
+        "cardDigest": "8c0cd39dbf954660a6c46f8e0c60eb177da8a1eec9cbfc83c8c6a508dc69da79"
+      }
+    ],
+    "previewCount": 2,
+    "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('We finished your earlier request first. Your basket is still here.', { exact: true }) to be visible\u001b[22m\n"
+  },
+  {
+    "source": "11f46be570f2fcf77d5401664f914b9b05f71faa",
+    "name": "firefox-without-locks",
+    "status": "FAIL",
+    "stage": "explicit-earlier-request-notice",
+    "surface": "Windows Firefox browser, not native Android",
+    "purpose": "B resumes the same original reviewed draft after only A completes; no cart rebuild, no new preview, no extra checkout POST",
+    "browserVersion": "118.0.1",
+    "build": "w6-0f418a25-5ef7-4e17-acf8-70b9a9b4dd00",
+    "dbName": "sah_test_4d5f4e9befb7",
+    "runId": "4d5f4e9befb7",
+    "observedFeatures": {
+      "secureContext": true,
+      "webLocks": false
+    },
+    "originalPreviews": [
+      [
+        {
+          "offerId": "009777db-5a2b-46e5-b35c-2119f0ab09c8",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ],
+      [
+        {
+          "offerId": "dbeaabbe-e5d9-40ff-9750-e39d73d9b1fb",
+          "digest": "cdb2afa5a3516b6f3a41cfe86af0bc63db7f2c78bd6639be826c6d8119984eda"
+        }
+      ]
+    ],
+    "beforeLateB": {
+      "originalIntent": "d4fdb053-1ef4-8c85-af38-5fbb85265110",
+      "originalOrder": "9b2dd7ad-6002-4ec8-a283-1baf2ade5cb7",
+      "checkoutPosts": 1,
+      "previewCount": 2,
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      }
+    },
+    "lateDraftNoAdditionalPost": "PASS",
+    "afterLateB": {
+      "clientIntentId": "d4fdb053-1ef4-8c85-af38-5fbb85265110",
+      "orderId": "9b2dd7ad-6002-4ec8-a283-1baf2ade5cb7",
+      "checkoutPosts": 1,
+      "additionalCheckoutPosts": 0,
+      "previewCount": 2,
+      "visibleNotices": [],
+      "stock": {
+        "on_hand": 2,
+        "held": 1,
+        "available": 1
+      },
+      "paymentAttempts": 0
+    },
+    "checkoutPosts": [
+      {
+        "intentId": "d4fdb053-1ef4-8c85-af38-5fbb85265110",
+        "cardDigest": "8c0cd39dbf954660a6c46f8e0c60eb177da8a1eec9cbfc83c8c6a508dc69da79"
+      }
+    ],
+    "previewCount": 2,
+    "error": "locator.waitFor: Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for getByText('We finished your earlier request first. Your basket is still here.', { exact: true }) to be visible\n============================================================"
+  }
+]

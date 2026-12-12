@@ -1,0 +1,27 @@
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://127.0.0.1:51001
+- Network:       http://127.0.0.1:51001
+✓ Ready in 1024ms
+✓ Running next.config.ts took 79ms
+
+ GET /en/sign-in 200 in 555ms
+ GET /en/sign-in 200 in 1492ms (next.js: 6ms, generate-params: 1384ms, application-code: 102ms)
+ GET /en/sign-in 200 in 118ms (next.js: 4ms, generate-params: 20ms, application-code: 93ms)
+ GET /en/sign-in 200 in 176ms (next.js: 2ms, generate-params: 11ms, application-code: 162ms)
+ GET /en/sign-in 200 in 94ms (next.js: 4ms, generate-params: 0.1ms, application-code: 90ms)
+⨯ SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>) {
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 1880ms
+ GET /en 200 in 675ms (next.js: 7ms, generate-params: 566ms, application-code: 102ms)
+ GET /favicon.ico 404 in 2.5s (next.js: 204ms, generate-params: 1680ms, application-code: 571ms)
+ GET /en 200 in 55ms (next.js: 6ms, generate-params: 11ms, application-code: 38ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 1338ms (next.js: 1228ms, application-code: 110ms)
+ GET /en 200 in 219ms (next.js: 11ms, generate-params: 11ms, application-code: 197ms)
+ GET /en/listings/00000000-0000-4000-8000-000000000601 200 in 80ms (next.js: 14ms, application-code: 67ms)
+ GET /en/basket 200 in 1858ms (next.js: 163ms, generate-params: 1111ms, application-code: 584ms)
+ GET /en 200 in 76ms (next.js: 10ms, generate-params: 10ms, application-code: 55ms)
+ GET /en/basket 200 in 61ms (next.js: 5ms, generate-params: 11ms, application-code: 45ms)
+ GET /en/checkout-result?intent=bf53601e-d3a2-89ef-89e4-8be925f7a7c6 200 in 1862ms (next.js: 188ms, generate-params: 1482ms, application-code: 192ms)
+ GET /en/checkout-result?intent=bf53601e-d3a2-89ef-89e4-8be925f7a7c6 200 in 52ms (next.js: 4ms, generate-params: 11ms, application-code: 38ms)
