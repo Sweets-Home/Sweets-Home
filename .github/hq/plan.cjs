@@ -8,7 +8,10 @@
 // - Only HQ CLAIM / HQ AUTO-START comments from collaborators or GitHub Actions count (M-1).
 // - At most MAX_CLAUDE automatic Claude runs at a time across both workflows (M-3).
 // - Chain steps start only when every dependency was completed, not closed as not planned.
+// - Report-only roles never start automatically: an automatic run is a full session with write access,
+//   which their role file's tool limits do not restrict (review of PR #153, M-3).
 const MAX_CLAUDE = 2;
+const REPORT_ONLY = new Set(['rasid']);
 const WRITE = new Set(['admin', 'maintain', 'write']);
 const TRUSTED_ASSOC = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 const FILES = { atlas: 'atlas-cto', rami: 'rami-web', noor: 'noor-mobile', maya: 'maya-payments', omar: 'omar-orders',
@@ -96,6 +99,13 @@ module.exports = async function plan({ github, context, core }) {
     const run = L.includes('run:claude') ? 'claude' : L.includes('run:codex') ? 'codex' : null;
     if (!run) continue;
     if (deps(i).length && !(await allDone(deps(i)))) { core.info(`#${i.number} still waits on unfinished tasks.`); continue; }
+    const agentLabel = L.find((n) => n.startsWith('agent:'));
+    const agent = agentLabel && SAFE_NAME.test(agentLabel.slice(6)) ? agentLabel.slice(6) : '';
+    if (REPORT_ONLY.has(agent)) {
+      await github.rest.issues.createComment({ owner, repo, issue_number: i.number,
+        body: `HQ: not started automatically, because ${agent} is a report-only role. Run it as a subagent from a Claude session instead (docs/hq/monitoring.md).` });
+      continue;
+    }
     if (!(await canWrite(i.user && i.user.login))) {
       await github.rest.issues.createComment({ owner, repo, issue_number: i.number,
         body: 'HQ: not started automatically, because this issue was opened by someone without write access to the repository. To run it, open a new HQ task with the same content.' });
@@ -111,8 +121,7 @@ module.exports = async function plan({ github, context, core }) {
         continue;
       }
     }
-    const agentLabel = L.find((n) => n.startsWith('agent:'));
-    const agent = agentLabel && SAFE_NAME.test(agentLabel.slice(6)) ? agentLabel.slice(6) : '';
+
     const file = files[agent] && SAFE_NAME.test(files[agent]) ? files[agent] : '';
     await github.rest.issues.createComment({ owner, repo, issue_number: i.number,
       body: `HQ AUTO-START\nrunner: ${run}\nagent: ${agent || 'none'}\nStarted automatically because the task is Ready with run:${run}. The run claims it next (docs/hq/shared-tasks.md).` });

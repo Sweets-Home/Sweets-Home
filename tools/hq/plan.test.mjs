@@ -129,3 +129,17 @@ test('agent file names from the team config are only used when they are plain na
     assert.equal(JSON.parse(c.out.claude)[0].file, file, agent);
   }
 });
+
+test('report-only roles (rasid) are never started automatically, for Claude or Codex (review of PR #153, M-3)', async () => {
+  for (const runner of ['run:claude', 'run:codex']) {
+    const i = task(20, ['status:ready', runner, 'agent:rasid']);
+    const config = { body: '```json\n{"members":[{"id":"rasid","agent":"rasid-monitor"}]}\n```' };
+    const g = fakeGithub({ perms: { founder: 'admin' }, issues: { 20: i }, config });
+    const c = core();
+    await plan({ github: g.github, context: ctx({ action: 'labeled', issue: i, label: { name: runner }, sender: { login: 'founder', type: 'User' } }), core: c });
+    assert.equal(c.out.claude, '[]', runner);
+    assert.equal(c.out.codex, '[]', runner);
+    assert.ok(!g.posted.some((p) => /^HQ AUTO-START/.test(p.body)), 'no auto-start marker');
+    assert.ok(g.posted.some((p) => /report-only/.test(p.body)), 'the issue says why it was not started');
+  }
+});
