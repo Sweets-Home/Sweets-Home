@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T03:03:15.345Z",
+  "updatedAt": "2026-12-13T03:08:57.071Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,29 +240,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "webwtqa-01a25dc5",
-      "ownerToken": "webwtqa-01a25dc5-owner",
-      "ticketId": "M1-WEBWAIT-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-WEBWAIT-review",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/m1_auto12_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-webwait/review/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-13T03:01:36.103Z",
-      "task": "Independent P1 QA exact head and base, review regression evidence, CI, surrender.",
-      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
-      "evidence": "Serial review PR163 0b1dd2e5e8136906349c4e5706baeeeb03145862 on 43242f2a5c5f26583ca5a85ff3eb61b51ec15840 preserving all six original holds. No merge."
     }
   ],
   "releases": [
@@ -12119,6 +12096,33 @@
         "observedAt": "2026-12-13T03:01:36.631Z",
         "sourceCommit": "0b1dd2e5e8136906349c4e5706baeeeb03145862"
       }
+    },
+    {
+      "id": "webwtqa-01a25dc5",
+      "ownerToken": "webwtqa-01a25dc5-owner",
+      "ticketId": "M1-WEBWAIT-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-WEBWAIT-review",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/m1_auto12_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-webwait/review/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T03:01:36.103Z",
+      "task": "Independent P1 QA exact head and base, review regression evidence, CI, surrender.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Serial review PR163 0b1dd2e5e8136906349c4e5706baeeeb03145862 on 43242f2a5c5f26583ca5a85ff3eb61b51ec15840 preserving all six original holds. No merge.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-13T03:08:57.071Z",
+      "releaseReason": "Clean surrender after PR163 independent source acceptance and PR162 source refresh. CI green on respective prior bases.",
+      "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/163#pullrequestreview-6317238252 at 0b1dd2e5e8136906349c4e5706baeeeb03145862 against current main 979fe4617f44352d39d94da66112d930fad3afec. Reviewed prior-base CI for both heads. PR162 refreshed 6317224873 against 43242f2 before observed external merge 979fe46. No source edits, device access, app or DB reruns, merge by reviewer, human approval or milestone acceptance. Six earlier reservations preserved."
     }
   ],
   "ticketOwners": {
