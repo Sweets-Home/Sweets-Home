@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T05:11:19.298Z",
+  "updatedAt": "2026-12-13T05:11:41.699Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "fc13-01a25dc5",
+      "ownerToken": "fc13-01a25dc5-owner",
+      "ticketId": "M1-FEECOPY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-FEECOPY",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/src/",
+        "docs/delivery/handoffs/M1-FEECOPY.md",
+        "docs/delivery/qa/m1-feecopy/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T05:11:40.362Z",
+      "task": "P1 CL-1 localize fee reason after full maker cancellation. Test first EN/AR, typed render and independent review.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "PR167 confirmed EN/AR raw label; display only. Preserve holds."
     }
   ],
   "releases": [
@@ -13214,6 +13239,14 @@
       "branch": "codex/M1-CROSS13",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "M1-FEECOPY": {
+      "epoch": 1,
+      "reservationId": "fc13-01a25dc5",
+      "ownerToken": "fc13-01a25dc5-owner",
+      "branch": "codex/M1-FEECOPY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
