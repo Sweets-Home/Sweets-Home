@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T02:44:20.224Z",
+  "updatedAt": "2026-12-13T02:44:42.505Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-webwait-01a25dc5",
+      "ownerToken": "m1-webwait-01a25dc5-owner",
+      "ticketId": "M1-WEBWAIT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-WEBWAIT",
+      "employeeId": "web",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/web/src/components/order.tsx",
+        "apps/web/src/components/handoff-notice.test.tsx",
+        "docs/delivery/handoffs/M1-WEBWAIT.md",
+        "docs/delivery/qa/m1-webwait/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T02:44:41.269Z",
+      "task": "P1/P2 CX4 fix F-M1-HANDOFF-NOTICE-01 and validate handoff/order consistency across web and Android candidate PR162. Regression test first, separate review.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Founder requests all findings. Original Rami execution retained and REC1 authority revoked. No conflicting active path. Serial, no monetary behavior, no private config."
     }
   ],
   "releases": [
@@ -12806,6 +12832,14 @@
       "branch": "codex/M1-NFIX",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "M1-WEBWAIT": {
+      "epoch": 1,
+      "reservationId": "m1-webwait-01a25dc5",
+      "ownerToken": "m1-webwait-01a25dc5-owner",
+      "branch": "codex/M1-WEBWAIT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
