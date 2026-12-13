@@ -1,0 +1,59 @@
+{
+  "mode": "sent",
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "at": "2026-12-13T05:04:22.184Z",
+  "status": "PASS",
+  "reads": [
+    {
+      "pid": 29988,
+      "before": "accepted",
+      "buyer": "accepted",
+      "maker": "accepted",
+      "actions": [
+        "cancel"
+      ],
+      "otherBuyer": 404,
+      "refunds": []
+    },
+    {
+      "pid": 30192,
+      "before": "accepted",
+      "http": 200,
+      "buyer": "accepted",
+      "maker": "accepted",
+      "actions": [],
+      "otherBuyer": 404,
+      "refunds": []
+    },
+    {
+      "pid": 4784,
+      "before": "canceled",
+      "buyer": "canceled",
+      "maker": "canceled",
+      "actions": [],
+      "otherBuyer": 404,
+      "refunds": [
+        [
+          2120,
+          "settled"
+        ]
+      ]
+    }
+  ],
+  "db": "sah_test_89ea03882d00",
+  "order": "c20f103c-53c2-403a-ae95-8d774cd03bea",
+  "object": "pi_fake_37be681c-f910-414e-9e60-24d8656735e2_2",
+  "attempts": [
+    {
+      "id": "eb4d42c1-f641-487d-8982-bc34279e4d8b",
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_37be681c-f910-414e-9e60-24d8656735e2_2"
+    }
+  ],
+  "charges": 1,
+  "refundCalls": 1,
+  "stock": {
+    "on_hand": 1,
+    "held": 0
+  }
+}

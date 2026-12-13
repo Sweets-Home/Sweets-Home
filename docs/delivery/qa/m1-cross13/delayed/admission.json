@@ -1,0 +1,39 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "at": "2026-12-13T05:05:48.579Z",
+  "intent": "04671485-309e-40f9-b0f4-afb48c4b8cc2",
+  "reads": [
+    {
+      "pid": 16468,
+      "kind": "submit",
+      "http": 202,
+      "status": "processing",
+      "lookup": 200,
+      "orders": [
+        "3d2ae798-e93e-4d9a-8e73-573322dc5871"
+      ],
+      "otherBuyer": 404
+    },
+    {
+      "pid": 33888,
+      "kind": "lookup",
+      "status": "processing",
+      "lookup": 200,
+      "orders": [
+        "3d2ae798-e93e-4d9a-8e73-573322dc5871"
+      ],
+      "otherBuyer": 404
+    },
+    {
+      "pid": 34312,
+      "kind": "resume",
+      "status": "processing",
+      "lookup": 200,
+      "orders": [
+        "3d2ae798-e93e-4d9a-8e73-573322dc5871"
+      ],
+      "otherBuyer": 404
+    }
+  ],
+  "db": "sah_test_00f7856c7409"
+}
