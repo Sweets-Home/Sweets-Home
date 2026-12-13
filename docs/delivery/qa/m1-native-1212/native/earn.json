@@ -1,0 +1,222 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build auto12-825fca9b · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Earnings",
+    "bounds": [
+      75,
+      491,
+      1365,
+      631
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Awaiting handoff",
+    "bounds": [
+      131,
+      755,
+      589,
+      836
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.00⁩",
+    "bounds": [
+      1156,
+      755,
+      1308,
+      836
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Earned",
+    "bounds": [
+      131,
+      859,
+      317,
+      940
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.00⁩",
+    "bounds": [
+      1156,
+      859,
+      1308,
+      940
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Adjustments",
+    "bounds": [
+      131,
+      962,
+      471,
+      1043
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨-$0.91⁩",
+    "bounds": [
+      1139,
+      962,
+      1308,
+      1043
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order reversed",
+    "bounds": [
+      131,
+      1208,
+      1309,
+      1289
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Products",
+    "bounds": [
+      131,
+      1312,
+      372,
+      1393
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      1122,
+      1312,
+      1308,
+      1393
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Commission",
+    "bounds": [
+      131,
+      1415,
+      469,
+      1496
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$3.20⁩",
+    "bounds": [
+      1156,
+      1415,
+      1308,
+      1496
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "You receive",
+    "bounds": [
+      131,
+      1519,
+      438,
+      1600
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.00⁩",
+    "bounds": [
+      1157,
+      1519,
+      1308,
+      1600
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order reference ⁨44f4fa4a-ad32-41ee-9c5c-0d56465560f9⁩",
+    "bounds": [
+      131,
+      1622,
+      1309,
+      1745
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Adjustments",
+    "bounds": [
+      75,
+      1853,
+      1365,
+      1934
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "unrecovered_processor_cost",
+    "bounds": [
+      131,
+      2043,
+      896,
+      2124
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨-$0.91⁩",
+    "bounds": [
+      1139,
+      2043,
+      1308,
+      2124
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

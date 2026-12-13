@@ -1,0 +1,310 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build auto12-825fca9b · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      466,
+      1309,
+      557
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Pickup · Towson",
+    "bounds": [
+      131,
+      579,
+      1309,
+      660
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      131,
+      683,
+      557,
+      764
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      1122,
+      683,
+      1308,
+      764
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      816,
+      1309,
+      897
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      131,
+      1031,
+      1309,
+      1112
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, egg",
+    "bounds": [
+      131,
+      1127,
+      1309,
+      1208
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "May contain (possible cross-contact)",
+    "bounds": [
+      131,
+      1245,
+      1309,
+      1326
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      1341,
+      1309,
+      1422
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Service fee (6%)",
+    "bounds": [
+      131,
+      1475,
+      561,
+      1556
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$1.20⁩",
+    "bounds": [
+      1156,
+      1475,
+      1308,
+      1556
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      1579,
+      265,
+      1660
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$21.20⁩",
+    "bounds": [
+      1123,
+      1579,
+      1308,
+      1660
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      1810,
+      1309,
+      1901
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Pickup · Nottingham, MD",
+    "bounds": [
+      131,
+      1923,
+      1309,
+      2004
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ghorayeba box × 1",
+    "bounds": [
+      131,
+      2027,
+      625,
+      2108
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.00⁩",
+    "bounds": [
+      1122,
+      2027,
+      1308,
+      2108
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      2160,
+      1309,
+      2241
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      131,
+      2375,
+      1309,
+      2456
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, tree nuts",
+    "bounds": [
+      131,
+      2471,
+      1309,
+      2552
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "May contain (possible cross-contact)",
+    "bounds": [
+      131,
+      2589,
+      1309,
+      2670
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      2685,
+      1309,
+      2766
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Service fee (6%)",
+    "bounds": [
+      131,
+      2819,
+      561,
+      2900
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.90⁩",
+    "bounds": [
+      1156,
+      2819,
+      1308,
+      2900
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      2923,
+      265,
+      3004
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.90⁩",
+    "bounds": [
+      1123,
+      2923,
+      1308,
+      3004
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

@@ -1,0 +1,244 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build auto12-825fca9b · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      443,
+      894,
+      529
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Not charged",
+    "bounds": [
+      979,
+      445,
+      1308,
+      526
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Not submitted",
+    "bounds": [
+      131,
+      551,
+      1309,
+      632
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "The offer changed. Review the new details.",
+    "bounds": [
+      131,
+      655,
+      1309,
+      736
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "The maker’s allergen declaration for Brownie tray now lists: peanut.",
+    "bounds": [
+      131,
+      758,
+      1309,
+      910
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review the new offer",
+    "bounds": [
+      131,
+      933,
+      1309,
+      1121
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Review the new offer",
+    "bounds": [
+      198,
+      986,
+      1242,
+      1067
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total captured before refunds: ⁨$0.00⁩",
+    "bounds": [
+      75,
+      1214,
+      1365,
+      1295
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Done",
+    "bounds": [
+      75,
+      1348,
+      1365,
+      1535
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Done",
+    "bounds": [
+      135,
+      1401,
+      1305,
+      1482
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review your request",
+    "bounds": [
+      75,
+      1618,
+      1365,
+      1758
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "These are the server’s prices. Nothing is sent until you choose Place request.",
+    "bounds": [
+      75,
+      1810,
+      1365,
+      1962
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "The price for Maker A Sweets (sandbox) changed from ⁨$21.20⁩ to ⁨$23.32⁩.",
+    "bounds": [
+      123,
+      2048,
+      1317,
+      2192
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review what changed for Maker A Sweets (sandbox) before you accept:",
+    "bounds": [
+      123,
+      2207,
+      1317,
+      2351
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "The price of Brownie tray changed from ⁨$20.00⁩ to ⁨$22.00⁩.",
+    "bounds": [
+      123,
+      2366,
+      1317,
+      2510
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      2653,
+      1309,
+      2744
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Pickup · Perry Hall, MD",
+    "bounds": [
+      131,
+      2766,
+      1309,
+      2847
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      131,
+      2870,
+      557,
+      2951
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$22.00⁩",
+    "bounds": [
+      1122,
+      2870,
+      1308,
+      2951
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      3003,
+      1309,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  }
+]
