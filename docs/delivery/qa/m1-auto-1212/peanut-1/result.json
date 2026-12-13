@@ -1,0 +1,68 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "mode": "peanut",
+  "surface": "Windows browser, fake payments, fresh retained PostgreSQL 16",
+  "status": "BLOCKED",
+  "steps": [
+    "original"
+  ],
+  "posts": [
+    "5f4638c2-98e3-87a0-9169-adffa8c0f2fa"
+  ],
+  "stage": "changed offer",
+  "at": "2026-12-13T00:30:23.295Z",
+  "build": "w6-335811b0-6b73-491c-aa8a-622005f8c2bb",
+  "engine": "159.0.8154.6",
+  "database": "sah_test_45bbd7f3d3f9",
+  "before": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "after": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "detail": "locator.waitFor: Timeout 12000ms exceeded.",
+  "controls": [
+    "Review updated offer",
+    "Continue browsing",
+    "Send again",
+    "Refresh"
+  ],
+  "errorType": "TimeoutError",
+  "location": "83:40)"
+}

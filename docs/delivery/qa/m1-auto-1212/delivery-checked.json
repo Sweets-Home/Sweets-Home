@@ -1,0 +1,127 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "surface": "API injection, fake provider, deterministic clock, fresh PostgreSQL 16",
+  "at": "2026-12-13T00:40:01.497Z",
+  "cases": [
+    {
+      "mode": "handoff",
+      "status": "PASS",
+      "db": "sah_test_c9285c84f904",
+      "stage": "final",
+      "outside": "delivery_unavailable",
+      "fee": 450,
+      "total": 2570,
+      "intent": "67d1e320-47eb-4eb7-8ad7-036056cf1e9b",
+      "order": "6f0a3d08-8456-4d5f-8bab-39a23d0ada92",
+      "maker459": 404,
+      "maker500": "maker_pending",
+      "paid": "succeeded",
+      "departed": "2026-12-07T15:05:00.000Z",
+      "oneSide": "confirmed",
+      "final": "completed",
+      "refunds": [],
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "2f761a53-f51f-4519-97c3-8289cc1036a2",
+          "status": "succeeded",
+          "amount_minor": 2570
+        }
+      ],
+      "payable": 2130
+    },
+    {
+      "mode": "cancel-before",
+      "status": "PASS",
+      "db": "sah_test_79be7fa33fea",
+      "stage": "final",
+      "outside": "delivery_unavailable",
+      "fee": 450,
+      "total": 2570,
+      "intent": "fb8c1bc4-5013-4d84-be5e-98b6fcb08487",
+      "order": "a2067acb-d571-412d-bbba-d07569fd71c4",
+      "maker459": 404,
+      "maker500": "maker_pending",
+      "paid": "succeeded",
+      "final": "canceled",
+      "refunds": [
+        {
+          "id": "654d1bd6-e09f-48e1-9e3f-67ee4c950410",
+          "amount_minor": 450,
+          "status": "settled"
+        }
+      ],
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "6d506f2b-faa0-4988-8ebe-0c769bccc355",
+          "status": "succeeded",
+          "amount_minor": 2570
+        }
+      ],
+      "payable": 1680
+    },
+    {
+      "mode": "cancel-after",
+      "status": "PASS",
+      "db": "sah_test_5de12df183d7",
+      "stage": "final",
+      "outside": "delivery_unavailable",
+      "fee": 450,
+      "total": 2570,
+      "intent": "9b6b98a6-4c44-4f9b-ab5f-d5c3e9cbf42f",
+      "order": "1005c018-6e69-4236-ba53-d5fe579a4585",
+      "maker459": 404,
+      "maker500": "maker_pending",
+      "paid": "succeeded",
+      "departed": "2026-12-07T15:05:00.000Z",
+      "final": "canceled",
+      "refunds": [],
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "bee1a218-f40a-4e58-9ef8-354301c130e1",
+          "status": "succeeded",
+          "amount_minor": 2570
+        }
+      ],
+      "payable": 2130
+    },
+    {
+      "mode": "deadline",
+      "status": "PASS",
+      "db": "sah_test_62ebb0914395",
+      "stage": "final",
+      "outside": "delivery_unavailable",
+      "fee": 450,
+      "total": 2570,
+      "intent": "54142e3d-815a-4e35-a1d0-91a668dc669f",
+      "order": "07dd6f79-cb77-4f91-9734-f9501a179ffd",
+      "maker459": 404,
+      "maker500": "maker_pending",
+      "deadline": "2026-12-07T15:35:00.000Z",
+      "before": [
+        "accept",
+        "decline"
+      ],
+      "atDeadline": 409,
+      "final": "expired",
+      "refunds": [],
+      "stock": {
+        "on_hand": 1,
+        "held": 0
+      },
+      "attempts": [],
+      "payable": 0
+    }
+  ]
+}

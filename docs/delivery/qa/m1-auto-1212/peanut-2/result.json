@@ -1,0 +1,91 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "mode": "peanut",
+  "surface": "Windows browser, fake payments, fresh retained PostgreSQL 16",
+  "status": "PASS",
+  "steps": [
+    "original",
+    "changed",
+    "revision",
+    "receipt"
+  ],
+  "posts": [
+    "b845788b-5fbf-86b8-93b9-ec9992750a5f",
+    "4174bd1f-ab31-8635-a70f-7fac723636d2"
+  ],
+  "stage": "receipt",
+  "at": "2026-12-13T00:36:36.088Z",
+  "build": "w6-b1bf2bc6-46d7-4859-85c7-d42682fd4339",
+  "engine": "159.0.8154.6",
+  "database": "sah_test_43178ae20011",
+  "before": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "preAssent": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "sameOriginalCard": true,
+  "after": {
+    "orders": [
+      {
+        "id": "65decc81-4491-4eac-b016-49c20a948870",
+        "status": "held",
+        "maker_id": "00000000-0000-4000-8000-000000000501"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  }
+}

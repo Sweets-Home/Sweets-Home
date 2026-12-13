@@ -1,0 +1,164 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "mode": "finance",
+  "surface": "Windows browser, fake payments, fresh retained PostgreSQL 16",
+  "status": "PASS",
+  "steps": [],
+  "posts": [
+    "897fe10c-a84d-83d7-9c76-8bfc6080b799"
+  ],
+  "stage": "reconciliation 2026-12-07",
+  "at": "2026-12-13T00:39:00.573Z",
+  "build": "w6-e6a78b25-fbfd-4636-b537-6632dbff46f8",
+  "engine": "159.0.8154.6",
+  "database": "sah_test_e78891e3cd35",
+  "before": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "confirmed": {
+    "orders": [
+      {
+        "id": "8f3cc143-0b09-4879-aa1a-aa79cce14fea",
+        "status": "confirmed",
+        "maker_id": "00000000-0000-4000-8000-000000000501"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 0,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 1
+  },
+  "amounts": {
+    "charge": true,
+    "payable": true
+  },
+  "days": [
+    {
+      "day": "2026-03-08",
+      "h": 23,
+      "values": [
+        "21f10e8e-290f-4a4c-b4a4-0f171c7f958b",
+        "2026-03-08",
+        "America/New_York",
+        "2026-03-08T05:00:00.000Z → 2026-03-09T04:00:00.000Z23 hours",
+        "0",
+        "0",
+        "Provider reports imported"
+      ],
+      "times": [
+        "2026-03-08T05:00:00.000Z",
+        "2026-03-09T04:00:00.000Z"
+      ]
+    },
+    {
+      "day": "2026-11-01",
+      "h": 25,
+      "values": [
+        "6513400f-f61f-40f5-b87a-6d4765de682f",
+        "2026-11-01",
+        "America/New_York",
+        "2026-11-01T04:00:00.000Z → 2026-11-02T05:00:00.000Z25 hours",
+        "0",
+        "0",
+        "Provider reports imported"
+      ],
+      "times": [
+        "2026-11-01T04:00:00.000Z",
+        "2026-11-02T05:00:00.000Z"
+      ]
+    },
+    {
+      "day": "2026-12-07",
+      "h": 24,
+      "values": [
+        "caba72a2-4885-46a3-80d9-d388cf1d0e80",
+        "2026-12-07",
+        "America/New_York",
+        "2026-12-07T05:00:00.000Z → 2026-12-08T05:00:00.000Z24 hours",
+        "1",
+        "0",
+        "Provider reports imported"
+      ],
+      "times": [
+        "2026-12-07T05:00:00.000Z",
+        "2026-12-08T05:00:00.000Z"
+      ]
+    },
+    {
+      "day": "2026-12-07",
+      "h": 24,
+      "values": [
+        "1f98ca3e-034e-48ae-ba15-2dcb1868995f",
+        "2026-12-07",
+        "America/New_York",
+        "2026-12-07T05:00:00.000Z → 2026-12-08T05:00:00.000Z24 hours",
+        "1",
+        "0",
+        "Provider reports imported"
+      ],
+      "times": [
+        "2026-12-07T05:00:00.000Z",
+        "2026-12-08T05:00:00.000Z"
+      ]
+    }
+  ],
+  "after": {
+    "orders": [
+      {
+        "id": "8f3cc143-0b09-4879-aa1a-aa79cce14fea",
+        "status": "confirmed",
+        "maker_id": "00000000-0000-4000-8000-000000000501"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 0,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 1
+  }
+}

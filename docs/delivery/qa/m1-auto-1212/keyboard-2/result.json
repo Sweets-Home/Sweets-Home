@@ -1,0 +1,74 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "mode": "keyboard",
+  "surface": "Windows browser, fake payments, fresh retained PostgreSQL 16",
+  "status": "PASS",
+  "steps": [
+    "keyboard-focus",
+    "receipt"
+  ],
+  "posts": [
+    "74288b8c-a412-8852-9583-58dc03b68dce"
+  ],
+  "stage": "receipt",
+  "at": "2026-12-13T00:38:23.183Z",
+  "build": "w6-490633c3-29af-4f4f-be4f-67a305b2c41e",
+  "engine": "159.0.8154.6",
+  "database": "sah_test_8cacbfd45f4a",
+  "before": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "focus": [
+    {
+      "name": "Place request",
+      "visible": true,
+      "outline": "solid",
+      "width": "3px"
+    }
+  ],
+  "after": {
+    "orders": [
+      {
+        "id": "9ceeda5d-1427-41cd-95bc-62bf3190c27e",
+        "status": "held",
+        "maker_id": "00000000-0000-4000-8000-000000000501"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  }
+}
