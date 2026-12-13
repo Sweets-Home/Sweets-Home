@@ -6,8 +6,12 @@ export function AllergenList({ declared, crossContact, ingredients }: { declared
   const { t } = useLocale();
   return (
     <View style={styles.box}>
-      <LocalizedText accessibilityRole="header" style={styles.heading}>{t('listing.ingredients')}</LocalizedText>
-      <LocalizedText style={styles.body}>{ingredients.join(', ')}</LocalizedText>
+      {ingredients.length > 0 && (
+        <>
+          <LocalizedText accessibilityRole="header" style={styles.heading}>{t('listing.ingredients')}</LocalizedText>
+          <LocalizedText style={styles.body}>{ingredients.join(', ')}</LocalizedText>
+        </>
+      )}
       <LocalizedText accessibilityRole="header" style={styles.heading}>{t('listing.allergens_declared')}</LocalizedText>
       {declared.length
         ? <LocalizedText testID="allergens-declared" style={styles.body}>{declared.join(', ')}</LocalizedText>
