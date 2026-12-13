@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react-native';
-import { renderWithProviders } from '../../__tests__/helpers';
+import { fakeClient, renderWithProviders } from '../../__tests__/helpers';
 import { AllergenList } from '../components/AllergenList';
 
 describe.each(['en', 'ar'] as const)('ingredient section in %s', locale => {
@@ -8,7 +8,7 @@ describe.each(['en', 'ar'] as const)('ingredient section in %s', locale => {
   it('omits empty checkout ingredients while retaining both warning groups', async () => {
     await renderWithProviders(
       <AllergenList ingredients={[]} declared={['milk']} crossContact={['sesame']} />,
-      { locale },
+      { locale, client: fakeClient() },
     );
     expect(screen.queryByText(heading)).toBeNull();
     expect(screen.getByTestId('allergens-declared')).toHaveTextContent('milk');
@@ -18,7 +18,7 @@ describe.each(['en', 'ar'] as const)('ingredient section in %s', locale => {
   it('keeps populated details and the no-declaration warning', async () => {
     await renderWithProviders(
       <AllergenList ingredients={['cocoa', 'sugar']} declared={[]} crossContact={[]} />,
-      { locale },
+      { locale, client: fakeClient() },
     );
     expect(screen.getByText(heading)).toBeTruthy();
     expect(screen.getByText('cocoa, sugar')).toBeTruthy();
