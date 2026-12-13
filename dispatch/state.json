@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T00:54:01.243Z",
+  "updatedAt": "2026-12-13T00:55:01.835Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -242,28 +242,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "m1-auto12-trail-01a25dc5",
-      "ownerToken": "m1-auto12-trail-01a25dc5-owner",
-      "ticketId": "M1-AUTO-1212",
+      "id": "m1-auto12-evidence-01a25dc5",
+      "ownerToken": "m1-auto12-evidence-01a25dc5-owner",
+      "ticketId": "M1-AUTO-1212-TRAIL-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-AUTO-1212",
+      "branch": "codex/M1-AUTO-1212-evidence-review",
       "employeeId": "lina",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-AUTO-1212-trail",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-auto-1212/FOUNDERS.md",
-        "docs/delivery/handoffs/M1-AUTO-1212.md"
+        "docs/delivery/qa/m1-auto-1212/review/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-13T00:53:42.679Z",
-      "task": "P1 QA guide distinguish statement from staff readback for reversal postings, re-review PR160",
-      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
-      "evidence": "Fresh same-branch epoch3, earlier stock and identity fixes accepted. Finding6316623476 concerns newly introduced statement scope only. Correct and validate against actual components. Preserve six older reservations, no data or code changes."
+      "observedAt": "2026-12-13T00:55:01.816Z",
+      "task": "Independently assess PR160 exact revision evidence and CI, submit QA verdict, surrender.",
+      "reason": "Independent xhigh financial and recovery evidence review, inherited model, runtime settings unconfirmed.",
+      "evidence": "Fresh independent followup on PR160 ba76dbc3335ee8b8fe4aebc2ec6eaf81a78e65f4 correcting financial evidence guide after review6316623476 and surrender b32b8858. Remain serial and preserve all other reservations."
     }
   ],
   "releases": [
@@ -11712,6 +11711,40 @@
       "releasedAt": "2026-12-13T00:53:17.358Z",
       "releaseReason": "Clean surrender after re-review. Prior blockers resolved, new financial evidence source wording requires correction.",
       "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/160#pullrequestreview-6316623476 at 593152065a128e743baf1f268ae185b3cd6ab844 against main 825fca9b1bb494671cc684ca8a812bf6a2634998. CI pending on superseded candidate. No source edits, test reruns, merge or milestone acceptance. Six earlier reservations preserved."
+    },
+    {
+      "id": "m1-auto12-trail-01a25dc5",
+      "ownerToken": "m1-auto12-trail-01a25dc5-owner",
+      "ticketId": "M1-AUTO-1212",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-AUTO-1212",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-AUTO-1212-trail",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-auto-1212/FOUNDERS.md",
+        "docs/delivery/handoffs/M1-AUTO-1212.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T00:53:42.679Z",
+      "task": "P1 QA guide distinguish statement from staff readback for reversal postings, re-review PR160",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Fresh same-branch epoch3, earlier stock and identity fixes accepted. Finding6316623476 concerns newly introduced statement scope only. Correct and validate against actual components. Preserve six older reservations, no data or code changes.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-13T00:55:01.835Z",
+      "releaseReason": "Guide evidence sources corrected, author cleanly surrenders.",
+      "releaseEvidence": "PR160 observed ba76dbc3335ee8b8fe4aebc2ec6eaf81a78e65f4 only two documentation changes. Ending engineering except reserved handoff.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-AUTO-1212-trail",
+        "branch": "codex/M1-AUTO-1212",
+        "observedAt": "2026-12-13T00:55:01.835Z",
+        "sourceCommit": "ba76dbc3335ee8b8fe4aebc2ec6eaf81a78e65f4"
+      }
     }
   ],
   "ticketOwners": {
@@ -12441,7 +12474,7 @@
       "ownerToken": "m1-auto12-trail-01a25dc5-owner",
       "branch": "codex/M1-AUTO-1212",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
