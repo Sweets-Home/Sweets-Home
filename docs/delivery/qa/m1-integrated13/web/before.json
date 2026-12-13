@@ -1,0 +1,93 @@
+{
+  "mode": "before",
+  "source": "58e2e14c57ae9892a0ac0e49444be7f766820f13",
+  "at": "2026-12-13T10:27:34.166Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "return",
+  "db": "sah_test_1615c8d3a128",
+  "posts": [
+    {
+      "page": 0,
+      "clientIntentId": "c9ce96c3-6482-8189-b4f7-9ebc4da827cd"
+    },
+    {
+      "page": 0,
+      "clientIntentId": "c9ce96c3-6482-8189-b4f7-9ebc4da827cd"
+    }
+  ],
+  "responses": [
+    401
+  ],
+  "first": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "actions": [
+    "Sign in"
+  ],
+  "detail": 404,
+  "other": 404,
+  "returned": [
+    "My orders",
+    "Order ⁨94d417a5⁩",
+    "Continue browsing",
+    "Refresh"
+  ],
+  "recovered": [
+    "My orders",
+    "Order ⁨94d417a5⁩",
+    "Continue browsing",
+    "Refresh"
+  ],
+  "last": [
+    "My orders",
+    "Order ⁨94d417a5⁩",
+    "Continue browsing",
+    "Refresh"
+  ],
+  "final": {
+    "orders": [
+      {
+        "id": "94d417a5-35ff-4c01-b862-51a24ec8f8d9",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "mode": "same",
+  "source": "58e2e14c57ae9892a0ac0e49444be7f766820f13",
+  "at": "2026-12-13T10:35:02.132Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "submit",
+  "db": "sah_test_767eb55a343a",
+  "posts": [
+    {
+      "page": 1,
+      "clientIntentId": "2aeeb555-c9ff-836e-a383-b332faeaf469"
+    }
+  ],
+  "locks": false,
+  "lines": [
+    [
+      [
+        "Brownie tray",
+        "2"
+      ]
+    ],
+    [
+      [
+        "Brownie tray",
+        "2"
+      ]
+    ]
+  ],
+  "clientActions": [
+    [
+      "My orders",
+      "Order ⁨617f828c⁩",
+      "Continue browsing",
+      "Refresh"
+    ],
+    [
+      "My orders",
+      "Order ⁨617f828c⁩",
+      "Continue browsing",
+      "Refresh"
+    ]
+  ],
+  "claims": {
+    "orders": [
+      {
+        "id": "617f828c-7746-417b-a4a8-b0e3c3608d7a",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 2
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "final": {
+    "orders": [
+      {
+        "id": "617f828c-7746-417b-a4a8-b0e3c3608d7a",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 2
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  }
+}
