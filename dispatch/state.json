@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T02:07:57.373Z",
+  "updatedAt": "2026-12-13T02:13:35.931Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-nfix-01a25dc5",
+      "ownerToken": "m1-nfix-01a25dc5-owner",
+      "ticketId": "M1-NFIX",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-NFIX",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/src/",
+        "apps/mobile/test/",
+        "docs/delivery/handoffs/M1-NFIX.md",
+        "docs/delivery/qa/m1-nfix/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T02:13:35.917Z",
+      "task": "P1 CL1 fix native receipt and review freshness N1 N2 N3 in PR161. Test first, validate integrated flows, audit other gaps, separate independent review after submission.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Founder requests fixes, serial admission preserving six prior reservations. No transactions/config changes. Base f3dc0b2."
     }
   ],
   "releases": [
@@ -12609,6 +12635,14 @@
       "branch": "codex/M1-NATIVE-1212",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "M1-NFIX": {
+      "epoch": 1,
+      "reservationId": "m1-nfix-01a25dc5",
+      "ownerToken": "m1-nfix-01a25dc5-owner",
+      "branch": "codex/M1-NFIX",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
