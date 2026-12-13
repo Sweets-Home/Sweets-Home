@@ -1,0 +1,1294 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "at": "2026-12-13T05:41:15.636Z",
+  "exit": 1,
+  "passed": 304,
+  "failed": 1,
+  "suites": [
+    {
+      "file": "approvals.test.ts",
+      "cases": [
+        {
+          "name": "original signing grant validity uses the half-open original deadline even if the current expiry is extended",
+          "status": "passed"
+        },
+        {
+          "name": "original signing grant validity rejects an original revocation, a replacement grant and an incorrect market",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals needs fresh people and slots after a tier change and only the separate worker can execute",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals revises same-tier aggregate terms and replays the first 409 without replacing it",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals checks scope before revealing or refreshing an approval for a foreign-market Finance actor",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals requires new goodwill approval after a material payee change before the worker credits the buyer",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals invalidates a pending signature after expiry and retains its original grant",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals invalidates a pending signature after revocation and regrant and retains its original grant",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals reopens an approved but unexecuted revision when a signing grant has expiry",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals reopens an approved but unexecuted revision when a signing grant has revocation",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals reopens the request on its final worker claim when a grant expires during the write, before owed refund",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals reopens the request on its final worker claim when a grant expires during the write, before fresh approval",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals keeps a failed refund reserved and re-sends the same obligation through its existing Finance route",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals rolls back a blocked decision when the signing role expires and scoped Finance remains",
+          "status": "passed"
+        },
+        {
+          "name": "revision-scoped staff approvals checks revoked authority after the real order lock and writes no decision or command receipt",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "checkout.test.ts",
+      "cases": [
+        {
+          "name": "checkout with owned PostgreSQL Stripe checkout card ownership admits 'its default' owned Stripe card and retains one claim and hold across retries",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL Stripe checkout card ownership admits 'an explicitly selected' owned Stripe card and retains one claim and hold across retries",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL Stripe checkout card ownership rejects 'another Stripe buyer’s saved card' before creating a purchase",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL Stripe checkout card ownership rejects 'a fake default card' before creating a purchase",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL Stripe checkout card ownership rejects 'an explicitly selected fake card' before creating a purchase",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission prices each maker on the server without holding stock or starting the five-minute clock (A07)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission admits an accepted offer: server-priced snapshot, one hold, buffer deadline",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission asks again when a maker changes the price after the preview, says by how much, and keeps the other maker (A07)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission prices a basket line saved at an older version at the current one and reports the actual change (A07, R2)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission asks again when only an allergen changes after the preview, though the total is the same (A07)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission asks again when the pickup locality changes, with the old and new place (A07, R2)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission requires fresh consent for a changed private pickup address within the same locality",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission keeps a half-admitted checkout visible as processing on another device and finishes it once (A01, DL-34)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission answers a busy maker with a bounded 202 and a lookup, then finishes each maker once (A01, R2)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #1",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #2",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #3",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #4",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #5",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #6",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #7",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #8",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #9",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #10",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #11",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #12",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #13",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #14",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #15",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #16",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #17",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #18",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #19",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an offer that expires while waiting creates nothing, and keeps its change reasons (A07, R2) #20",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #1",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #2",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #3",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #4",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #5",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #6",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #7",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #8",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #9",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #10",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #11",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #12",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #13",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #14",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #15",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #16",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #17",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #18",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #19",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: an allergen published while waiting rejects only that maker (A07, R2) #20",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #1",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #2",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #3",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #4",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #5",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #6",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #7",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #8",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #9",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #10",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #11",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #12",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #13",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #14",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #15",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #16",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #17",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #18",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #19",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission decides after the stock lock: a market paused while waiting admits nothing (A07, R2) #20",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #1",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #2",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #3",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #4",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #5",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #6",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #7",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #8",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #9",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #10",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #11",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #12",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #13",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #14",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #15",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #16",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #17",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #18",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #19",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission starts each maker's five-minute buffer when that maker's stock hold is made (R2) #20",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission refuses a repeated offer ID before storing anything, with a documented code (R2)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission returns a structured 409 with every maker's reason and new terms when every maker is rejected (R2)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission keeps the original card when the buyer accepts a revised offer, and leaves the other maker alone (R2)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission refuses new checkouts while the market is paused",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission sells the last tray once and records the other buyer's definite rejection",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission requires a payment method",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission binds fake setup and customer ownership across an actual provider restart",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission replaces an offer older than 15 minutes with a fresh one to accept (DL-33)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission returns the original result when the same intent is sent again, even under a new key and with spare stock (A01)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission refuses a different basket under the same intent, and a different body under the same key (A01)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission admits one checkout when two tabs send the same purchase with their own previews (A01, R2)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission lets the signed-in buyer find every checkout from any device, and nobody else (A01)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission pages the checkout list with a cursor",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL checkout preview and submission finds a recent identical basket in one server lookup, even behind more than five pages of checkouts (DL-31, R2)",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL five-minute buffer hides the request from the maker until 5:00 and then releases it with a 30-minute response window",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL five-minute buffer cancels free during the buffer and after release, releasing the hold once",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL five-minute buffer rejects a cancel with a stale version",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL five-minute buffer resolves a cancel/release race to one consistent outcome, and a replay changes nothing",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL five-minute buffer never shows the order to another customer or another maker",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases replays an equivalent preview and refuses changed card, contents, or terms on the same intent",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases claims one purchase across separate client IDs, limits repeatOf to the owner/market/family, and permits one deliberate repeat",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases keeps the logical claim across a republished price/allergen and reports typed fresh-consent differences",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases reports card and pickup differences on an existing claim and does not create another order",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases links one successor per rejected maker across devices and refuses revisions of accepted or foreign portions",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases keeps a revision linked and returns its own newly changed terms when rejected again",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases keeps the consented card when a linked revision omits it after the default changed",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases rejects a conflicting owned card before linking a successor and permits the consented card",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases expires a settled accepted purchase claim at thirty minutes",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases expires a settled confirmed purchase claim at thirty minutes",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases expires a settled canceled purchase claim at thirty minutes",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases expires a settled completed purchase claim at thirty minutes",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases expires a settled declined purchase claim at thirty minutes",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases expires a settled expired purchase claim at thirty minutes",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases keeps a maker-pending purchase claimed after the window",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases keeps one duplicate-maker rejection and excludes its ambiguous quantity from a mixed purchase claim",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases keeps an owned digest mismatch visible alongside an independently pending portion in the durable receipt",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases does not attribute another order’s succeeded payment to this checkout",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases stores known rejections in the receipt and responds without another connection when admissions cannot connect",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases uses the saved receipt if the optional final read cannot obtain a connection within the remaining budget",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases admits at most four makers across concurrent checkouts with headroom for other connections",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases exposes a mixed charged and unadmitted result after timeout, persists it across reads, and rejects expired recovery with fresh consent",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases admits a seeded unexpired attention child once, and denies an OPS replay after current authority is revoked",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases requires a reason for a scoped OPS rejection and records the disposition only once",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases rechecks current OPS grants after an actual stock lock wait before making any admission",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases keeps a durable attention continuation when a child lock spans the final ready attempt",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases keeps a durable attention continuation when a child lock spans the repeated leases expired at the attempt limit",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases bounds the first OPS child lock, rolls back, frees the permits and retries successfully",
+          "status": "passed"
+        },
+        {
+          "name": "checkout with owned PostgreSQL binding checkout cases finds a 200-line purchase by its 64-hex digest without consulting history pages",
+          "status": "passed"
+        },
+        {
+          "name": "checkout validation treats PostgreSQL statement cancellation and lock timeout as retryable admission pressure",
+          "status": "passed"
+        },
+        {
+          "name": "checkout validation bounds retry backoff without extending the recovery deadline",
+          "status": "passed"
+        },
+        {
+          "name": "checkout validation keeps a bounded recovery delay after the deadline instead of a near-zero retry loop",
+          "status": "passed"
+        },
+        {
+          "name": "checkout validation returns a late acquisition to the pool when its wait times out",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "handoff.test.ts",
+      "cases": [
+        {
+          "name": "pickup code primitives derives reproducible order-specific codes and preserves leading zeros",
+          "status": "passed"
+        },
+        {
+          "name": "pickup code primitives checks codes safely for unequal byte lengths, whitespace and Unicode",
+          "status": "passed"
+        },
+        {
+          "name": "pickup code primitives binds a submission fingerprint to the order, proof and secret",
+          "status": "passed"
+        },
+        {
+          "name": "pickup code primitives denies code authorization when the confirmed customer is the assigned maker person",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL confines reading and submitting the code to the correct person and confirmed state",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL commits wrong attempts, replays one submission once and stores only a keyed fingerprint",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL starts the 15-minute lock after the fifth wrong attempt acquires the order and unlocks at the boundary",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL serializes two correct submissions, preserves the original receipt and leaves charge, ledger and stock intact",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL records independent parties once and completes only after both confirm",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL records only one confirmation when the same person is the buyer and maker",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL denies same-person code reads, submissions and replays while retaining independent Support review",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL serializes a code and the final confirmation with a review pending",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL requires a genuine request and reason, current market authority, an independent reviewer and retained evidence",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL records one reviewed completion under concurrent existing SUP and LEAD authority",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL checks grant expiry after waiting for the order, then allows an existing eligible OPS reviewer",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL rechecks current reviewer grant after an advisory replay wait",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL validates current status after waiting even on a same-key replay",
+          "status": "passed"
+        },
+        {
+          "name": "pickup handoff with PostgreSQL rolls completion back atomically if the previously recorded payable cannot be earned",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "identity.test.ts",
+      "cases": [
+        {
+          "name": "identity HTTP unit rejects requests without a bearer before accessing identity storage",
+          "status": "passed"
+        },
+        {
+          "name": "identity HTTP unit rejects an invalid bearer before accessing identity storage",
+          "status": "passed"
+        },
+        {
+          "name": "identity HTTP unit rejects configuration outside the sandbox before registering persona routes",
+          "status": "passed"
+        },
+        {
+          "name": "identity HTTP unit uses the explicit sandbox clock for token validity, with expiration at equality",
+          "status": "passed"
+        },
+        {
+          "name": "identity HTTP unit keeps CORS allowlisting and exposes idempotent replay to the browser",
+          "status": "passed"
+        },
+        {
+          "name": "identity HTTP unit creates only the integrated fake provider and refuses Stripe startup",
+          "status": "passed"
+        },
+        {
+          "name": "identity and command PostgreSQL lists and authenticates only seeded personas without creating users or issuing owner roles",
+          "status": "passed"
+        },
+        {
+          "name": "identity and command PostgreSQL adds a scoped role to the same identity without treating roles as different people",
+          "status": "passed"
+        },
+        {
+          "name": "identity and command PostgreSQL prevents self-grants, owner changes and cross-scope or elevated administrator delegation",
+          "status": "passed"
+        },
+        {
+          "name": "identity and command PostgreSQL expires authority at the deadline and stops honouring a revoked grant immediately",
+          "status": "passed"
+        },
+        {
+          "name": "identity and command PostgreSQL rechecks authority after a market lock wait when the actor grant is concurrently revoked",
+          "status": "passed"
+        },
+        {
+          "name": "identity and command PostgreSQL pauses new checkout only, retains browsing and records a single audited outbox transition",
+          "status": "passed"
+        },
+        {
+          "name": "identity and command PostgreSQL rejects missing idempotency keys, malformed target IDs and client-supplied authority",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "inventory.test.ts",
+      "cases": [
+        {
+          "name": "inventory validation combines equivalent UUIDs and orders stock IDs deterministically",
+          "status": "passed"
+        },
+        {
+          "name": "inventory validation rejects empty, malformed, nonpositive, fractional and overflowing batches",
+          "status": "passed"
+        },
+        {
+          "name": "inventory with owned PostgreSQL gives the last tray to exactly one of 50 concurrent buyers",
+          "status": "passed"
+        },
+        {
+          "name": "inventory with owned PostgreSQL locks reverse-ordered inputs by ascending stock UUID before changing anything",
+          "status": "passed"
+        },
+        {
+          "name": "inventory with owned PostgreSQL leaves the whole batch untouched when a later item is short even if the caller commits a rejection",
+          "status": "passed"
+        },
+        {
+          "name": "inventory with owned PostgreSQL replays a concurrent equivalent reservation and rejects changed or resolved replays",
+          "status": "passed"
+        },
+        {
+          "name": "inventory with owned PostgreSQL releases exactly once across concurrent retries and refuses later commit",
+          "status": "passed"
+        },
+        {
+          "name": "inventory with owned PostgreSQL commits exactly once across concurrent retries and appends one immutable sale movement",
+          "status": "passed"
+        },
+        {
+          "name": "inventory with owned PostgreSQL serializes commit against release so only one resolution takes effect",
+          "status": "passed"
+        },
+        {
+          "name": "inventory with owned PostgreSQL allows one maker-owned disposition of committed stock across conflicting resolutions",
+          "status": "passed"
+        },
+        {
+          "name": "inventory with owned PostgreSQL adds stock for the owner only, rejects invalid quantities and replays a command",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "ledger.test.ts",
+      "cases": [
+        {
+          "name": "ledger input rejects unsafe or fractional minor units before using a transaction",
+          "status": "passed"
+        },
+        {
+          "name": "ledger input does not round an unbalanced journal to zero at the safe-integer boundary",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL posts the $21.20 capture, $16.80 maker share, $3.20 commission, $1.20 fee and 91-cent processor cost",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL records a returnable capture and its refund without recognizing revenue, fee or a maker payable",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL serializes concurrent economic-event replays, allowing reorder and rejecting any changed payload",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL enforces deferred balance, journal currency, and a complete sealed posting set against raw SQL",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL rejects updates and deletes to journal or posting history",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL keeps USD and GBP apart and refuses unsafe aggregate amounts",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL rejects an order journal in the wrong currency or with another maker as payee, and a spoofed payable",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL links orderless maker adjustments only to their own journal posting",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL earns a pending payable once, binds eligibility to the handoff, and keeps the statement private",
+          "status": "passed"
+        },
+        {
+          "name": "ledger with owned PostgreSQL reverses a payable once and keeps its earned timestamps and accounting distinct",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "maker-cancel-recon.test.ts",
+      "cases": [
+        {
+          "name": "confirmed maker cancellation and owed refunds returns stock and reserves one full refund across concurrent commands and signed event replays",
+          "status": "passed"
+        },
+        {
+          "name": "confirmed maker cancellation and owed refunds allows one cancellation when the maker races two independent request keys",
+          "status": "passed"
+        },
+        {
+          "name": "confirmed maker cancellation and owed refunds keeps order ownership private and rejects cancellation before confirmation",
+          "status": "passed"
+        },
+        {
+          "name": "confirmed maker cancellation and owed refunds reverses a late fee exactly once after a maker recorded waste",
+          "status": "passed"
+        },
+        {
+          "name": "confirmed maker cancellation and owed refunds reuses the existing cash obligation when Finance re-sends a verified failure concurrently",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "operations.test.ts",
+      "cases": [
+        {
+          "name": "operations staff views and dead jobs shows the scoped order timeline and keeps pickup details private",
+          "status": "passed"
+        },
+        {
+          "name": "operations staff views and dead jobs composes checkout, handoff, approval and restricted reconciliation sections on the same route",
+          "status": "passed"
+        },
+        {
+          "name": "operations staff views and dead jobs keeps the default inbox OPS-only and treats conflicting job identity as platform-only",
+          "status": "passed"
+        },
+        {
+          "name": "operations staff views and dead jobs scopes dead provider jobs and requeues the same operation with one audited reason",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "payments-confirm.test.ts",
+      "cases": [
+        {
+          "name": "payment recovery decision (unit) only replays within both recorded and current retention",
+          "status": "passed"
+        },
+        {
+          "name": "payment recovery decision (unit) interprets a verified pre-dispatch transport failure from first create",
+          "status": "passed"
+        },
+        {
+          "name": "payment recovery decision (unit) interprets a verified pre-dispatch transport failure from replay",
+          "status": "passed"
+        },
+        {
+          "name": "payment recovery decision (unit) verifies exact raw bytes before persisting a normalized event and rejects event ID conflicts",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL posts and confirms the accepted full $21.20 order once with the original payment method",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL persists distinct scoped charges and refunds after starting a fresh runtime payment provider",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL suppresses a queued or prepared but unsent attempt on a free cancellation",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL closes cancellation during the first verified pre-dispatch failure without replaying",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL closes cancellation after the first verified pre-dispatch failure without replaying",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL completes an inherited O5 cancellation before any attempt through the worker path",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL completes an inherited O5 cancellation before any attempt through the buyer path",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL completes an inherited O5 cancellation before any attempt through the race path",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL keeps an unknown attempt without a dispatch timestamp in cancellation reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL recovers a dispatch without a second charge when the original object is known: false",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL recovers a dispatch without a second charge when the original object is known: true",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL requires the original operation key even for a known captured object, then confirms a valid retrieval once",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL reconciles by attempt metadata at the provider retention boundary without replaying",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL replays the identical request when the provider captures but loses the actual worker reply",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL leaves an unknown dispatch unresolved when neither replay nor metadata can identify it",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL keeps cancellation requested after an uncertain provider result and refunds one verified late capture",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL allocates one 920 reservation under contention after 1200 is already owed",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL resends a verified failed refund once using its existing reservation and a fresh attempt key",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL keeps equal refunds apart and durably rejects a wrong charge or currency for the right refund identity",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL does not acknowledge a bad signature or persist a raw event body",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL retries an unknown refund on the same identity after the original reply is lost",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL does not apply a valid different refund returned synchronously and retries its original request",
+          "status": "passed"
+        },
+        {
+          "name": "payment protocol with owned PostgreSQL uses the clock after the actual stock wait and returns a capture arriving at the retry cutoff",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "payments-recovery.test.ts",
+      "cases": [
+        {
+          "name": "definite failure and retry keeps stock for five minutes and confirms a linked retry with a new operation and stable key",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry releases stock when the window ends without a retry",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry opens the window when the first create verifies it never reached the provider",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry releases immediately when the only retry fails",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry uses now < deadline at the exact boundary",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry uses the clock after an actual order lock wait for retry eligibility",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry allows two simultaneous retry requests to create only one pending operation and replays the committed command",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry accepts only the order owner and a verified method owned by that customer",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry abandons an expired queued retry with zero provider calls: expiry first",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry abandons an expired queued retry with zero provider calls: start first",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry abandons an expired queued retry with zero provider calls: prepared dispatch waits",
+          "status": "passed"
+        },
+        {
+          "name": "definite failure and retry reconciles a prior dispatch marker after the deadline without issuing or replaying create",
+          "status": "passed"
+        },
+        {
+          "name": "unknown payment and late captures keeps an unknown attempt and recovers using its original economic identity",
+          "status": "passed"
+        },
+        {
+          "name": "unknown payment and late captures turns an in-flight cancellation into a single refund of the original charge",
+          "status": "passed"
+        },
+        {
+          "name": "unknown payment and late captures returns one late retry capture when expiry wins",
+          "status": "passed"
+        },
+        {
+          "name": "unknown payment and late captures returns one late retry capture when expiry delayed",
+          "status": "passed"
+        },
+        {
+          "name": "unknown payment and late captures returns one late retry capture when actual order lock wait",
+          "status": "passed"
+        },
+        {
+          "name": "unknown payment and late captures does not open another bank verification window for a retry after expiry",
+          "status": "passed"
+        },
+        {
+          "name": "bank verification shows only the owner the live bank step and completes the same intent once",
+          "status": "passed"
+        },
+        {
+          "name": "bank verification keeps the original bank window and accepts a verified replacement card before its cutoff",
+          "status": "passed"
+        },
+        {
+          "name": "bank verification cancels the original intent without a prompt after cancellation: cancel first",
+          "status": "passed"
+        },
+        {
+          "name": "bank verification cancels the original intent without a prompt after cancellation: action first",
+          "status": "passed"
+        },
+        {
+          "name": "bank verification keeps an uncertain action cancellation pending and retries cancellation against the same intent",
+          "status": "passed"
+        },
+        {
+          "name": "bank verification runs already_captured through the one-refund path when a bank capture wins the cancellation call",
+          "status": "passed"
+        },
+        {
+          "name": "bank verification returns 409 with no client secret when cancellation wins during a slow read",
+          "status": "passed"
+        },
+        {
+          "name": "bank verification returns 409 with no client secret when deadline wins during a slow read",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "reconciliation.test.ts",
+      "cases": [
+        {
+          "name": "provider observation validation normalizes currency and rejects an inconsistent fee and net before any ledger effect",
+          "status": "passed"
+        },
+        {
+          "name": "provider observation validation accepts signed refund movements and rejects invalid identity, amount, and date fields",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL charges the maker the corrected 70 cents when Finance applied it before cancellation",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL posts the last 21 cents once for A to B to A with delayed and repeated confirmations",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL rejects a stale unapplied correction after a newer report supersedes it",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL rejects a malformed import atomically and exposes only actual run matches in the money trail",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL uses local-day and DST boundaries and resolves a late movement only after its exact match",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL keeps both first-import balance candidates unlinked and posts no fee while they disagree",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL keeps reused balance and object IDs isolated by provider, account, environment and currency",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL keeps a wrong currency unmatched and restricts the unattributed owner queue to platform Finance",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL denies unattributed exceptions when platform Finance is revoked while the protected read is blocked",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL denies a money trail when market OPS is revoked while its charge read is blocked",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL denies a blocked explanation after Finance expiry without disclosing the wrong fee delta",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL denies a blocked settled refund retry after Finance expiry and preserves the obligation",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL denies a blocked failed refund retry after Finance expiry and preserves the obligation",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL denies a held 'malformed' provider report after platform Finance 'revocation'",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL denies a held 'rejected' provider report after platform Finance 'expiry'",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL denies a held 'valid' provider report after platform Finance 'revocation'",
+          "status": "passed"
+        },
+        {
+          "name": "reconciliation with PostgreSQL rolls back imported evidence and late fees when platform Finance expires during the final run update",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "remedies.test.ts",
+      "cases": [
+        {
+          "name": "owed and discretionary remedies returns one line and fee share with one reversal and one owed refund across concurrent keys",
+          "status": "passed"
+        },
+        {
+          "name": "owed and discretionary remedies uses the allocator cash remaining after the concurrent manual-refund worker reserves it",
+          "status": "passed"
+        },
+        {
+          "name": "owed and discretionary remedies checks remaining cash again at final approval after an owed refund creates a new revision",
+          "status": "passed"
+        },
+        {
+          "name": "owed and discretionary remedies adds the owed refund to goodwill authority and books a credit without a second cash refund",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "resilience.test.ts",
+      "cases": [
+        {
+          "name": "resilience with owned PostgreSQL reclaims a signed event after a worker crash and records one capture and payable",
+          "status": "passed"
+        },
+        {
+          "name": "resilience with owned PostgreSQL compares stable numeric totals and identifies a stock-only difference",
+          "status": "passed"
+        },
+        {
+          "name": "resilience with owned PostgreSQL uses the configured fence even when a caller explicitly requests an unfenced job batch",
+          "status": "passed"
+        },
+        {
+          "name": "resilience with owned PostgreSQL reports due queue lag, dead jobs and unresolved attempts only to platform OWN or FIN",
+          "status": "passed"
+        },
+        {
+          "name": "resilience with owned PostgreSQL boots the real API and dedicated worker on restored pending charge, refund and event work without credentials or outbound calls",
+          "status": "failed"
+        }
+      ]
+    }
+  ]
+}

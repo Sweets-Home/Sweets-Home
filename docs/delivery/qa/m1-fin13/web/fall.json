@@ -1,0 +1,176 @@
+{
+  "mode": "fall",
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "at": "2026-12-13T05:43:36.520Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    [
+      "1b99f0e6-0a58-4cbc-8aae-1b0f52ec0332",
+      "2026-11-01",
+      "America/New_York",
+      "2026-11-01T04:00:00.000Z → 2026-11-02T05:00:00.000Z25 hours",
+      "4",
+      "0",
+      "Provider reports imported"
+    ],
+    [
+      "82e6953c-b3fd-4708-be7f-1ae8f6e60a53",
+      "2026-11-02",
+      "America/New_York",
+      "2026-11-02T05:00:00.000Z → 2026-11-03T05:00:00.000Z24 hours",
+      "1",
+      "0",
+      "Provider reports imported"
+    ]
+  ],
+  "stage": "web 2026-11-02",
+  "db": "sah_test_43e6230c1d0b",
+  "sales": [
+    {
+      "id": "7bf591f6-524f-4c7d-8f4c-3d20a5926d11",
+      "at": "2026-11-01T04:00:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_5aafeced-e852-416d-bf7a-2326fd5d3869_3"
+    },
+    {
+      "id": "cb88f5a2-9d9a-4613-bb4f-7a922a2bd590",
+      "at": "2026-11-01T05:30:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_5aafeced-e852-416d-bf7a-2326fd5d3869_4"
+    },
+    {
+      "id": "ea84e293-54e5-41a0-a270-a603a0761e5a",
+      "at": "2026-11-01T06:30:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_5aafeced-e852-416d-bf7a-2326fd5d3869_5"
+    },
+    {
+      "id": "d5d0df5c-f5ab-45d8-a951-85495d087ec1",
+      "at": "2026-11-02T04:59:59.999Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_5aafeced-e852-416d-bf7a-2326fd5d3869_6"
+    },
+    {
+      "id": "4fafd3a5-b8c4-417b-80a4-fbfa8d6c35b5",
+      "at": "2026-11-02T05:00:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_5aafeced-e852-416d-bf7a-2326fd5d3869_7"
+    }
+  ],
+  "runs": [
+    {
+      "runId": "fa8d515c-6755-42d4-abe3-ba2014cdf2c0",
+      "date": "2026-11-01",
+      "rangeFrom": "2026-11-01T04:00:00.000Z",
+      "rangeTo": "2026-11-02T05:00:00.000Z",
+      "importedFrom": "2026-11-01T02:00:00.000Z",
+      "importedTo": "2026-11-02T07:00:00.000Z",
+      "matched": 4,
+      "importedNew": 5,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 7292,
+          "closingMinor": 7292
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 340,
+          "closingMinor": 340
+        }
+      ]
+    },
+    {
+      "runId": "4d819799-eb4b-4b65-ad75-fd95fd29bc64",
+      "date": "2026-11-01",
+      "rangeFrom": "2026-11-01T04:00:00.000Z",
+      "rangeTo": "2026-11-02T05:00:00.000Z",
+      "importedFrom": "2026-11-01T02:00:00.000Z",
+      "importedTo": "2026-11-02T07:00:00.000Z",
+      "matched": 4,
+      "importedNew": 0,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 7292,
+          "closingMinor": 7292
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 340,
+          "closingMinor": 340
+        }
+      ]
+    },
+    {
+      "runId": "0cba52e5-06bf-4f7e-8ae0-852f757a455f",
+      "date": "2026-11-02",
+      "rangeFrom": "2026-11-02T05:00:00.000Z",
+      "rangeTo": "2026-11-03T05:00:00.000Z",
+      "importedFrom": "2026-11-02T03:00:00.000Z",
+      "importedTo": "2026-11-03T07:00:00.000Z",
+      "matched": 1,
+      "importedNew": 0,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 7292,
+          "movementsMinor": 1823,
+          "closingMinor": 9115
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 340,
+          "movementsMinor": 85,
+          "closingMinor": 425
+        }
+      ]
+    },
+    {
+      "runId": "7b54562b-ec5a-4d0c-99ac-69bb5611b958",
+      "date": "2026-11-02",
+      "rangeFrom": "2026-11-02T05:00:00.000Z",
+      "rangeTo": "2026-11-03T05:00:00.000Z",
+      "importedFrom": "2026-11-02T03:00:00.000Z",
+      "importedTo": "2026-11-03T07:00:00.000Z",
+      "matched": 1,
+      "importedNew": 0,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 7292,
+          "movementsMinor": 1823,
+          "closingMinor": 9115
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 340,
+          "movementsMinor": 85,
+          "closingMinor": 425
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "mode": "race",
+  "at": "2026-12-13T05:37:20.554Z",
+  "stage": "readback",
+  "status": "PASS",
+  "events": [
+    {
+      "who": "sup",
+      "tag": "propose-1000",
+      "http": 201,
+      "state": "pending",
+      "aggregate": 1000,
+      "slots": [
+        [
+          "SUP",
+          "LEAD",
+          "OWN"
+        ]
+      ],
+      "revision": 1,
+      "request": "fd1bffe6-d988-4cee-8d19-735dec2a614f",
+      "replayed": "false"
+    },
+    {
+      "who": "sup",
+      "tag": "propose-1000",
+      "http": 201,
+      "state": "pending",
+      "aggregate": 2000,
+      "slots": [
+        [
+          "LEAD",
+          "OWN"
+        ]
+      ],
+      "revision": 1,
+      "request": "95f37ebf-6fa4-4a98-a596-4ec98577a338",
+      "replayed": "false"
+    },
+    {
+      "who": "sup",
+      "tag": "decision",
+      "http": 403,
+      "code": "no_eligible_approval_slot"
+    },
+    {
+      "who": "sup",
+      "tag": "decision",
+      "http": 409,
+      "code": "terms_changed",
+      "aggregate": 2000,
+      "slots": [
+        [
+          "LEAD",
+          "OWN"
+        ]
+      ],
+      "revision": 2,
+      "replayed": "false"
+    },
+    {
+      "who": "sup",
+      "tag": "decision",
+      "http": 403,
+      "code": "no_eligible_approval_slot"
+    }
+  ],
+  "db": "sah_test_c4f7be4e10a2",
+  "order": "40238d1f-01a5-4100-89cc-18533acc9a46",
+  "payment": "pi_fake_a90f3f59-d67a-4526-93b4-77511f988adb_2",
+  "lock": {
+    "pid": 147,
+    "waiters": [
+      {
+        "pid": 149,
+        "blockers": [
+          147
+        ]
+      },
+      {
+        "pid": 150,
+        "blockers": [
+          149
+        ]
+      }
+    ]
+  },
+  "stock": [
+    {
+      "held": 0,
+      "on_hand": 0
+    }
+  ],
+  "refunds": [],
+  "journals": [
+    {
+      "id": "668e4172-4341-47d0-a36c-6caa40b2fb44",
+      "kind": "processing_fee",
+      "balance": "0"
+    },
+    {
+      "id": "a2bb0364-03b5-49af-8150-6fd78ac21e3b",
+      "kind": "capture",
+      "balance": "0"
+    }
+  ],
+  "decisions": []
+}

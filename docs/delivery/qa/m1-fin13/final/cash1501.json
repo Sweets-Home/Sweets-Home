@@ -1,0 +1,95 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "mode": "cash1501",
+  "at": "2026-12-13T05:37:39.239Z",
+  "stage": "readback",
+  "status": "PASS",
+  "events": [
+    {
+      "who": "sup",
+      "tag": "propose-1501",
+      "http": 201,
+      "state": "pending",
+      "aggregate": 1501,
+      "slots": [
+        [
+          "LEAD",
+          "OWN"
+        ]
+      ],
+      "revision": 1,
+      "request": "19bbbd33-7a71-4c1f-9af7-8bf0d4ec6fba",
+      "replayed": "false"
+    },
+    {
+      "who": "outside",
+      "tag": "decision",
+      "http": 404,
+      "code": "approval_not_found"
+    },
+    {
+      "who": "sup",
+      "tag": "decision",
+      "http": 403,
+      "code": "no_eligible_approval_slot"
+    },
+    {
+      "who": "lead",
+      "tag": "decision",
+      "http": 200,
+      "state": "approved",
+      "slots": 1,
+      "revision": 1,
+      "replayed": "false"
+    }
+  ],
+  "db": "sah_test_de593f6a6f39",
+  "order": "83658448-ae9f-43cb-ab4a-102ab9ce7b09",
+  "payment": "pi_fake_825a13bc-2970-42be-9368-25b18c22e823_2",
+  "stock": [
+    {
+      "held": 0,
+      "on_hand": 0
+    }
+  ],
+  "refunds": [
+    {
+      "id": "b46bca86-e382-4afb-bb97-1745717f21c0",
+      "status": "settled",
+      "provider_object_id": "re_fake_825a13bc-2970-42be-9368-25b18c22e823_3",
+      "reservation_id": "4227b8af-02f8-4c79-b9e8-aa12866c390f",
+      "amount_minor": 1501
+    }
+  ],
+  "journals": [
+    {
+      "id": "52b4afca-13f6-4ad8-a636-69fa90107845",
+      "kind": "capture",
+      "balance": "0"
+    },
+    {
+      "id": "891d1a23-d5fc-49ee-8baf-961f60b62139",
+      "kind": "processing_fee",
+      "balance": "0"
+    },
+    {
+      "id": "cfa4f6bf-0033-48ce-90d8-ca18fe6dca08",
+      "kind": "refund_settled",
+      "balance": "0"
+    },
+    {
+      "id": "ff94e2c1-bd46-4a68-8e0b-3314656b73c9",
+      "kind": "platform_funded_remedy",
+      "balance": "0"
+    }
+  ],
+  "decisions": [
+    {
+      "request_id": "19bbbd33-7a71-4c1f-9af7-8bf0d4ec6fba",
+      "revision": 1,
+      "slot_index": 0,
+      "role": "LEAD",
+      "person_id": "2db1d4a1-abdd-4d99-b511-cd31a04761df"
+    }
+  ]
+}

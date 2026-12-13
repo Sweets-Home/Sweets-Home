@@ -1,0 +1,179 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "mode": "delayed",
+  "at": "2026-12-13T05:47:17.467Z",
+  "stage": "readback",
+  "status": "PASS",
+  "events": [
+    {
+      "who": "platform",
+      "tag": "import",
+      "http": 200,
+      "imported": true,
+      "matched": 2,
+      "run": "8d422771-2577-4744-bee9-29d5a1633c98"
+    },
+    {
+      "who": "platform",
+      "tag": "import",
+      "http": 200,
+      "imported": true,
+      "matched": 2,
+      "run": "5229817a-cebf-4b0c-b653-3252d0f515ff"
+    },
+    {
+      "who": "platform",
+      "tag": "import",
+      "http": 200,
+      "imported": true,
+      "matched": 1,
+      "run": "d33be512-4a66-449b-9708-e416d78716b4"
+    },
+    {
+      "who": "platform",
+      "tag": "explain",
+      "http": 200,
+      "state": "explained",
+      "replayed": "false"
+    },
+    {
+      "who": "platform",
+      "tag": "explain",
+      "http": 409,
+      "code": "already_explained"
+    },
+    {
+      "who": "platform",
+      "tag": "import",
+      "http": 200,
+      "imported": true,
+      "matched": 2,
+      "run": "0b052efd-4b54-4bdd-9cab-3a4d5125f630"
+    },
+    {
+      "who": "platform",
+      "tag": "import",
+      "http": 200,
+      "imported": true,
+      "matched": 1,
+      "run": "31933f88-84c8-469f-9627-fa11ca645f24"
+    },
+    {
+      "who": "platform",
+      "tag": "explain",
+      "http": 200,
+      "state": "explained",
+      "replayed": "false"
+    },
+    {
+      "who": "platform",
+      "tag": "explain",
+      "http": 409,
+      "code": "already_explained"
+    },
+    {
+      "who": "platform",
+      "tag": "import",
+      "http": 200,
+      "imported": true,
+      "matched": 2,
+      "run": "1d1ef91c-9610-4161-b235-ea50ff8ef9c9"
+    },
+    {
+      "who": "platform",
+      "tag": "import",
+      "http": 200,
+      "imported": true,
+      "matched": 2,
+      "run": "dab2aa5b-3c76-4c74-988c-c8023fea8760"
+    }
+  ],
+  "db": "sah_test_32fdd0cdabb0",
+  "order": "9c0019f2-7ec9-4294-a871-ad14022be07a",
+  "payment": "pi_fake_49161072-49a5-4944-b82c-469fa3bd884c_2",
+  "transaction": "txn_fake_pi_fake_49161072-49a5-4944-b82c-469fa3bd884c_2",
+  "amounts": [
+    0,
+    -91,
+    -70,
+    -75,
+    -75
+  ],
+  "fees": [
+    {
+      "fee_minor": 70,
+      "net_minor": 2050
+    },
+    {
+      "fee_minor": 75,
+      "net_minor": 2045
+    },
+    {
+      "fee_minor": 91,
+      "net_minor": 2029
+    }
+  ],
+  "stock": [
+    {
+      "held": 0,
+      "on_hand": 0
+    }
+  ],
+  "refunds": [
+    {
+      "id": "335b3fea-4b9f-4a75-b6be-3041db52248a",
+      "status": "settled",
+      "provider_object_id": "re_fake_49161072-49a5-4944-b82c-469fa3bd884c_3",
+      "reservation_id": "bfee7866-7e15-48b9-837f-240aab122c0e",
+      "amount_minor": 2120
+    }
+  ],
+  "journals": [
+    {
+      "id": "18417da4-1a9b-4c46-919a-b0464a40c9c3",
+      "kind": "reconciliation_correction",
+      "balance": "0"
+    },
+    {
+      "id": "22c9fc01-d6ab-49fc-a035-2095552b4a6e",
+      "kind": "reconciliation_correction",
+      "balance": "0"
+    },
+    {
+      "id": "3dddbadb-ffb5-4f6f-ac49-54bd05f9fb0d",
+      "kind": "maker_processor_cost",
+      "balance": "0"
+    },
+    {
+      "id": "634fafb1-b096-4c64-b113-852e116cf81c",
+      "kind": "maker_cancel_reversal",
+      "balance": "0"
+    },
+    {
+      "id": "78ffcd9f-e4d5-49be-93f5-cc286fafed48",
+      "kind": "capture",
+      "balance": "0"
+    },
+    {
+      "id": "79e47245-2fc8-42de-a315-2393d4833a3d",
+      "kind": "maker_processor_cost",
+      "balance": "0"
+    },
+    {
+      "id": "849be3fa-997c-4b0b-bb10-0ff817892882",
+      "kind": "maker_processor_cost",
+      "balance": "0"
+    },
+    {
+      "id": "fc3c2f11-655b-446c-b30f-78f0a51b9e01",
+      "kind": "processing_fee",
+      "balance": "0"
+    },
+    {
+      "id": "fdaa65d6-78d7-464a-b410-7769726484ae",
+      "kind": "refund_settled",
+      "balance": "0"
+    }
+  ],
+  "decisions": []
+}

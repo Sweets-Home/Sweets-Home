@@ -1,0 +1,147 @@
+{
+  "mode": "refund",
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "at": "2026-12-13T05:41:37.602Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "failed",
+      "refunds": [
+        {
+          "id": "f930c575-88a7-4297-8451-cf7d6e8b143b",
+          "status": "failed",
+          "reservation_id": "aa905644-e404-4a5e-bcad-9d2d5b921bf4",
+          "provider_object_id": "re_fake_c4b45d3c-4b5e-4dd3-a636-957f37a140af_3"
+        }
+      ],
+      "ledger": [
+        {
+          "id": "3209caac-b571-4957-b0f4-07ed4a9d418b",
+          "kind": "processing_fee",
+          "balance": "0"
+        },
+        {
+          "id": "3c09069e-724d-4fea-b0fd-b449645e1f6b",
+          "kind": "capture",
+          "balance": "0"
+        },
+        {
+          "id": "5830c826-e7ff-4c52-b318-d3755bb7eb4f",
+          "kind": "platform_funded_remedy",
+          "balance": "0"
+        }
+      ],
+      "labels": [
+        "⁨$21.20⁩",
+        "Charged ⁨$21.20⁩",
+        "Refunds",
+        "Refund needs attention · ⁨$12.00⁩"
+      ]
+    },
+    {
+      "stage": "settled",
+      "refunds": [
+        {
+          "id": "f930c575-88a7-4297-8451-cf7d6e8b143b",
+          "status": "superseded",
+          "reservation_id": "aa905644-e404-4a5e-bcad-9d2d5b921bf4",
+          "provider_object_id": "re_fake_c4b45d3c-4b5e-4dd3-a636-957f37a140af_3"
+        },
+        {
+          "id": "83da76d3-68da-423c-9130-1ff748ab64e6",
+          "status": "settled",
+          "reservation_id": "aa905644-e404-4a5e-bcad-9d2d5b921bf4",
+          "provider_object_id": "re_fake_c4b45d3c-4b5e-4dd3-a636-957f37a140af_4"
+        }
+      ],
+      "ledger": [
+        {
+          "id": "3209caac-b571-4957-b0f4-07ed4a9d418b",
+          "kind": "processing_fee",
+          "balance": "0"
+        },
+        {
+          "id": "3c09069e-724d-4fea-b0fd-b449645e1f6b",
+          "kind": "capture",
+          "balance": "0"
+        },
+        {
+          "id": "4e8964d5-841c-4b5d-8c3a-1b155838a161",
+          "kind": "refund_settled",
+          "balance": "0"
+        },
+        {
+          "id": "5830c826-e7ff-4c52-b318-d3755bb7eb4f",
+          "kind": "platform_funded_remedy",
+          "balance": "0"
+        }
+      ],
+      "labels": [
+        "⁨$21.20⁩",
+        "Captured ⁨$21.20⁩",
+        "Remaining charge after settled refunds: ⁨$9.20⁩",
+        "Refunds",
+        "Refunded · ⁨$12.00⁩"
+      ]
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_34dfdefdefcd",
+  "events": [
+    {
+      "who": "sup",
+      "tag": "propose-1200",
+      "http": 201,
+      "state": "pending",
+      "aggregate": 1200,
+      "slots": [
+        [
+          "SUP",
+          "LEAD",
+          "OWN"
+        ]
+      ],
+      "revision": 1,
+      "request": "649a1b3c-cf17-4f13-aca0-3a1884eb8315",
+      "replayed": "false"
+    },
+    {
+      "who": "sup",
+      "tag": "decision",
+      "http": 200,
+      "state": "approved",
+      "slots": 1,
+      "revision": 1,
+      "replayed": "false"
+    },
+    {
+      "who": "platform",
+      "tag": "retry",
+      "http": 201,
+      "state": "due",
+      "replayed": "false"
+    }
+  ],
+  "order": "cabf6db1-86c2-427e-b318-179cd2584610",
+  "payment": "pi_fake_c4b45d3c-4b5e-4dd3-a636-957f37a140af_2",
+  "journals": [
+    [
+      "3209caac-b571-4957-b0f4-07ed4a9d418b",
+      "processing_fee"
+    ],
+    [
+      "3c09069e-724d-4fea-b0fd-b449645e1f6b",
+      "capture"
+    ],
+    [
+      "4e8964d5-841c-4b5d-8c3a-1b155838a161",
+      "refund_settled"
+    ],
+    [
+      "5830c826-e7ff-4c52-b318-d3755bb7eb4f",
+      "platform_funded_remedy"
+    ]
+  ],
+  "denied": 403
+}
