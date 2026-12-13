@@ -1,0 +1,92 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "at": "2026-12-13T05:06:29.414Z",
+  "intent": "0f2758cd-8199-4da9-b1a3-91f66f9f3bf9",
+  "reads": [
+    {
+      "pid": 2144,
+      "kind": "submit",
+      "http": 202,
+      "status": "processing",
+      "lookup": 200,
+      "orders": [
+        "d73a883d-5cbc-47f3-bfa6-56ba6de33dbd"
+      ],
+      "otherBuyer": 404
+    },
+    {
+      "pid": 15596,
+      "kind": "lookup",
+      "status": "processing",
+      "lookup": 200,
+      "orders": [
+        "d73a883d-5cbc-47f3-bfa6-56ba6de33dbd"
+      ],
+      "otherBuyer": 404
+    },
+    {
+      "pid": 28280,
+      "kind": "resume",
+      "status": "processing",
+      "lookup": 200,
+      "orders": [
+        "d73a883d-5cbc-47f3-bfa6-56ba6de33dbd"
+      ],
+      "otherBuyer": 404
+    },
+    {
+      "pid": 30244,
+      "kind": "resume",
+      "status": "complete",
+      "lookup": 200,
+      "orders": [
+        "d73a883d-5cbc-47f3-bfa6-56ba6de33dbd",
+        "3e0f99a0-1768-40dd-b04c-c16993676505"
+      ],
+      "otherBuyer": 404
+    },
+    {
+      "pid": 8328,
+      "kind": "resume",
+      "status": "complete",
+      "lookup": 200,
+      "orders": [
+        "d73a883d-5cbc-47f3-bfa6-56ba6de33dbd",
+        "3e0f99a0-1768-40dd-b04c-c16993676505"
+      ],
+      "otherBuyer": 404
+    }
+  ],
+  "db": "sah_test_eac9e8328c19",
+  "orders": [
+    {
+      "id": "3e0f99a0-1768-40dd-b04c-c16993676505",
+      "maker_id": "00000000-0000-4000-8000-000000000502",
+      "status": "held"
+    },
+    {
+      "id": "d73a883d-5cbc-47f3-bfa6-56ba6de33dbd",
+      "maker_id": "00000000-0000-4000-8000-000000000501",
+      "status": "held"
+    }
+  ],
+  "stock": [
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000601",
+      "on_hand": 1,
+      "held": 1
+    },
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000602",
+      "on_hand": 5,
+      "held": 0
+    },
+    {
+      "listing_id": "00000000-0000-4000-8000-000000000603",
+      "on_hand": 3,
+      "held": 1
+    }
+  ],
+  "attempts": 0,
+  "status": "PASS"
+}

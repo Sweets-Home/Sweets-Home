@@ -1,0 +1,644 @@
+{
+  "source": "e0545e4ef7c7cb48ed1b994e04f716a81c95831a",
+  "db": "sah_test_3bcfa9bbbf2e",
+  "edge": "158.0.4370.61",
+  "steps": [
+    {
+      "seq": 1,
+      "command": "start",
+      "at": "2026-12-13T04:44:55.156Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "accepted"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "unknown",
+          "amount_minor": 2120,
+          "provider_object_id": null
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 3,
+          "held": 1
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 2,
+      "command": "web",
+      "at": "2026-12-13T04:45:32.495Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "accepted"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "unknown",
+          "amount_minor": 2120,
+          "provider_object_id": null
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 3,
+          "held": 1
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 3,
+      "command": "recover",
+      "at": "2026-12-13T04:46:12.574Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 4,
+      "command": "release",
+      "at": "2026-12-13T04:46:33.253Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 5,
+      "command": "release",
+      "at": "2026-12-13T04:46:34.044Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 6,
+      "command": "release",
+      "at": "2026-12-13T04:46:34.825Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 7,
+      "command": "release",
+      "at": "2026-12-13T04:46:35.627Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 8,
+      "command": "release",
+      "at": "2026-12-13T04:46:36.417Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 9,
+      "command": "release",
+      "at": "2026-12-13T04:46:36.955Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 10,
+      "command": "prepare",
+      "at": "2026-12-13T04:46:38.531Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 0
+    },
+    {
+      "seq": 11,
+      "command": "arm",
+      "at": "2026-12-13T04:47:31.434Z",
+      "orders": [
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404
+      ],
+      "posts": 1
+    },
+    {
+      "seq": 12,
+      "command": "finish",
+      "at": "2026-12-13T04:47:37.252Z",
+      "orders": [
+        {
+          "id": "5efa9e35-a84c-41de-bd52-05605f1cc19b",
+          "status": "held"
+        },
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 2,
+          "held": 1
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404,
+        404
+      ],
+      "posts": 2
+    },
+    {
+      "seq": 13,
+      "command": "accept",
+      "at": "2026-12-13T04:47:54.578Z",
+      "accept": 202,
+      "orders": [
+        {
+          "id": "5efa9e35-a84c-41de-bd52-05605f1cc19b",
+          "status": "confirmed"
+        },
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        },
+        {
+          "seller_order_id": "5efa9e35-a84c-41de-bd52-05605f1cc19b",
+          "id": "a3d52241-f142-4745-8e9b-660c6d470a02",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_5"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 1,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [],
+      "otherBuyer": [
+        404,
+        404
+      ],
+      "posts": 2
+    },
+    {
+      "seq": 14,
+      "command": "maker",
+      "at": "2026-12-13T04:48:12.148Z",
+      "maker": 200,
+      "orders": [
+        {
+          "id": "5efa9e35-a84c-41de-bd52-05605f1cc19b",
+          "status": "completed"
+        },
+        {
+          "id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "status": "confirmed"
+        }
+      ],
+      "attempts": [
+        {
+          "seller_order_id": "7133ab90-768a-4dda-8fda-947f4bd46400",
+          "id": "747c4682-0249-4a48-a8ed-44bb28a78e36",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_2"
+        },
+        {
+          "seller_order_id": "5efa9e35-a84c-41de-bd52-05605f1cc19b",
+          "id": "a3d52241-f142-4745-8e9b-660c6d470a02",
+          "status": "succeeded",
+          "amount_minor": 2120,
+          "provider_object_id": "pi_fake_5c5b20bb-6aed-4d63-b80c-4818cd454109_5"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 1,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 0
+        }
+      ],
+      "handoffs": [
+        {
+          "seller_order_id": "5efa9e35-a84c-41de-bd52-05605f1cc19b",
+          "method": "dual_confirmation"
+        }
+      ],
+      "otherBuyer": [
+        404,
+        404
+      ],
+      "posts": 2
+    }
+  ],
+  "posts": [
+    {
+      "intent": "01c4dc4f-8bdf-8c30-83f6-390b3d30bed7",
+      "at": "2026-12-13T04:47:31.480Z",
+      "surface": "web"
+    },
+    {
+      "intent": "de2d8267-aa79-8f41-b912-43578a7ca304",
+      "at": "2026-12-13T04:47:34.297Z",
+      "surface": "other"
+    }
+  ],
+  "first": "7133ab90-768a-4dda-8fda-947f4bd46400"
+}

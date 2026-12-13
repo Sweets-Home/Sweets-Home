@@ -1,0 +1,47 @@
+{
+  "mode": "queued",
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "at": "2026-12-13T05:04:04.126Z",
+  "status": "PASS",
+  "reads": [
+    {
+      "pid": 32252,
+      "before": "accepted",
+      "buyer": "accepted",
+      "maker": "accepted",
+      "actions": [
+        "cancel"
+      ],
+      "otherBuyer": 404,
+      "refunds": []
+    },
+    {
+      "pid": 33460,
+      "before": "accepted",
+      "http": 200,
+      "buyer": "canceled",
+      "maker": "canceled",
+      "actions": [],
+      "otherBuyer": 404,
+      "refunds": []
+    },
+    {
+      "pid": 17548,
+      "before": "canceled",
+      "buyer": "canceled",
+      "maker": "canceled",
+      "actions": [],
+      "otherBuyer": 404,
+      "refunds": []
+    }
+  ],
+  "db": "sah_test_04cd1b36a499",
+  "order": "e1d32bb7-931c-4020-92c9-7982fb4e7d86",
+  "attempts": [],
+  "charges": 0,
+  "refundCalls": 0,
+  "stock": {
+    "on_hand": 1,
+    "held": 0
+  }
+}
