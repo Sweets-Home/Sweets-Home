@@ -1,0 +1,86 @@
+{
+  "mode": "resend",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:36:03.715Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "refunded",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "0cc00cdd-8ea9-415d-a87d-b8395a17f953",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_617609bc-8516-48b9-a0bb-4ee7b0698c8b_2"
+        }
+      ],
+      "refunds": [
+        [
+          1200,
+          "settled"
+        ]
+      ],
+      "maker": "Picked up",
+      "makerButtons": [],
+      "buyer": "Picked up",
+      "buyerButtons": []
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_c1ecd1153eb1",
+  "order": "c116e2e4-af8e-4236-86c3-5cbffff9b438",
+  "initial": {
+    "id": "7f706305-2ef9-4cb3-a9b8-dbf0acfc3b1c",
+    "status": "failed"
+  },
+  "refused": [
+    [
+      1000,
+      920
+    ],
+    [
+      1200,
+      920
+    ]
+  ],
+  "deniedSupport": 403,
+  "replayed": true,
+  "states": [
+    {
+      "status": "superseded",
+      "reservation_id": "c4bbe581-79fe-408a-99cd-ffe47117895d"
+    },
+    {
+      "status": "settled",
+      "reservation_id": "c4bbe581-79fe-408a-99cd-ffe47117895d"
+    }
+  ],
+  "journals": [
+    [
+      "29de5233-66ef-4961-81e2-78ca3d60d64f",
+      "capture"
+    ],
+    [
+      "46706aea-4c7e-404d-aeb0-a18e97b95761",
+      "processing_fee"
+    ],
+    [
+      "6497bab9-f5ad-4f22-97cb-ac38701ba524",
+      "platform_funded_remedy"
+    ],
+    [
+      "8dd4554a-39c6-49db-987e-8d5d45d71040",
+      "refund_settled"
+    ]
+  ],
+  "denied": 403
+}

@@ -1,0 +1,16 @@
+{
+  "mode": "edit",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:21:38.339Z",
+  "browser": "158.0.4370.61",
+  "status": "BLOCKED",
+  "views": [],
+  "stage": "cart",
+  "db": "sah_test_baf2a8d494b7",
+  "posts": [],
+  "error": [
+    "TimeoutError",
+    null,
+    "17:34)"
+  ]
+}

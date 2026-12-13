@@ -1,0 +1,63 @@
+{
+  "mode": "sent",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:28:16.491Z",
+  "browser": "158.0.4370.61",
+  "status": "BLOCKED",
+  "views": [
+    {
+      "stage": "pending",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "accepted",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [
+        {
+          "id": "d4c1fbb7-e1bb-4579-afa2-a20f431d9349",
+          "attempt_no": 1,
+          "status": "processing",
+          "provider_object_id": null
+        }
+      ],
+      "refunds": [],
+      "buyer": "Cancellation requested",
+      "buyerButtons": [],
+      "maker": "Cancellation requested",
+      "makerButtons": []
+    },
+    {
+      "stage": "canceled",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "accepted",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [
+        {
+          "id": "d4c1fbb7-e1bb-4579-afa2-a20f431d9349",
+          "attempt_no": 1,
+          "status": "unknown",
+          "provider_object_id": null
+        }
+      ],
+      "refunds": [],
+      "buyer": "Cancellation requested",
+      "buyerButtons": []
+    }
+  ],
+  "stage": "canceled",
+  "db": "sah_test_5e104a6cfbc0",
+  "order": "2444e7bd-ae05-493b-b2ae-f4e9c9feb391",
+  "error": [
+    "AssertionError",
+    "ERR_ASSERTION",
+    "83:9)"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "mode": "settled",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:31:35.378Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "sign",
+  "db": "sah_test_4bbf97daf0dc",
+  "posts": [],
+  "intent": "ba277fcf-f746-4e42-a3d2-d6deb86a54b5",
+  "before": "ba277fcf-f746-4e42-a3d2-d6deb86a54b5",
+  "after": "e5eb9682-b810-4e66-83f3-a77b3c85a407",
+  "end": {
+    "orders": [
+      {
+        "id": "43cc16a4-a036-42ce-a48b-5cfc84720524",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "confirmed"
+      },
+      {
+        "id": "0b454f5a-adfa-405f-b9eb-8c1f2a4ce8b0",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 1,
+        "held": 1
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 1
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "mode": "restore",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:24:59.679Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "fence-0",
+  "db": "sah_test_1ed8f38039b8",
+  "order": "a8f3d23a-c871-4374-b356-e8288b684d8d",
+  "pending": "fe1e985d-dd8b-4dd6-9f0e-bfa92b21f371",
+  "before": {
+    "ordersByStatus": {
+      "accepted": 1,
+      "canceled": 1
+    },
+    "heldUnits": 1,
+    "stockOnHandUnits": 9,
+    "succeededCaptures": {
+      "count": 1,
+      "sumMinor": 2120
+    },
+    "payablesByStatus": {
+      "reversed": 1680
+    },
+    "refundsByStatus": {
+      "due": 2120
+    },
+    "ledgerByAccount": {
+      "expense:processing:USD": 91,
+      "revenue:commission:USD": 0,
+      "revenue:service_fee:USD": 0,
+      "liability:maker_payable:USD": 91,
+      "asset:processor_clearing:USD": 2029,
+      "liability:refund_obligation:USD": -2120,
+      "contra_expense:maker_processor_cost:USD": -91
+    },
+    "journalCount": 4,
+    "unprocessedProviderEvents": 0
+  },
+  "target": "sah_test_f2e004420b1e",
+  "copy": {
+    "ordersByStatus": {
+      "accepted": 1,
+      "canceled": 1
+    },
+    "heldUnits": 1,
+    "stockOnHandUnits": 9,
+    "succeededCaptures": {
+      "count": 1,
+      "sumMinor": 2120
+    },
+    "payablesByStatus": {
+      "reversed": 1680
+    },
+    "refundsByStatus": {
+      "due": 2120
+    },
+    "ledgerByAccount": {
+      "expense:processing:USD": 91,
+      "revenue:commission:USD": 0,
+      "revenue:service_fee:USD": 0,
+      "liability:maker_payable:USD": 91,
+      "asset:processor_clearing:USD": 2029,
+      "liability:refund_obligation:USD": -2120,
+      "contra_expense:maker_processor_cost:USD": -91
+    },
+    "journalCount": 4,
+    "unprocessedProviderEvents": 0
+  },
+  "fenced": {
+    "ordersByStatus": {
+      "accepted": 1,
+      "canceled": 1
+    },
+    "heldUnits": 1,
+    "stockOnHandUnits": 9,
+    "succeededCaptures": {
+      "count": 1,
+      "sumMinor": 2120
+    },
+    "payablesByStatus": {
+      "reversed": 1680
+    },
+    "refundsByStatus": {
+      "due": 2120
+    },
+    "ledgerByAccount": {
+      "expense:processing:USD": 91,
+      "revenue:commission:USD": 0,
+      "revenue:service_fee:USD": 0,
+      "liability:maker_payable:USD": 91,
+      "asset:processor_clearing:USD": 2029,
+      "liability:refund_obligation:USD": -2120,
+      "contra_expense:maker_processor_cost:USD": -91
+    },
+    "journalCount": 4,
+    "unprocessedProviderEvents": 0
+  },
+  "after": {
+    "ordersByStatus": {
+      "canceled": 1,
+      "confirmed": 1
+    },
+    "heldUnits": 0,
+    "stockOnHandUnits": 8,
+    "succeededCaptures": {
+      "count": 2,
+      "sumMinor": 4028
+    },
+    "payablesByStatus": {
+      "pending": 1512,
+      "reversed": 1680
+    },
+    "refundsByStatus": {
+      "settled": 2120
+    },
+    "ledgerByAccount": {
+      "expense:processing:USD": 176,
+      "revenue:commission:USD": -288,
+      "revenue:service_fee:USD": -108,
+      "liability:maker_payable:USD": -1421,
+      "asset:processor_clearing:USD": 1732,
+      "liability:refund_obligation:USD": 0,
+      "contra_expense:maker_processor_cost:USD": -91
+    },
+    "journalCount": 7,
+    "unprocessedProviderEvents": 0
+  }
+}

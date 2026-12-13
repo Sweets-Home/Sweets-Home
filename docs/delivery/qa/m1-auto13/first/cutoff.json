@@ -1,0 +1,22 @@
+{
+  "mode": "cutoff",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:15:58.937Z",
+  "browser": "158.0.4370.61",
+  "status": "BLOCKED",
+  "views": [],
+  "stage": "accept",
+  "db": "sah_test_59c7e83fd1d5",
+  "order": "09333505-671a-4e2c-acc6-d732403812c5",
+  "barrier": {
+    "holder": 168,
+    "waiter": 169,
+    "time": "2026-12-07T15:09:59.999Z"
+  },
+  "retry": 410,
+  "error": [
+    "AssertionError",
+    "ERR_ASSERTION",
+    "112:40)"
+  ]
+}

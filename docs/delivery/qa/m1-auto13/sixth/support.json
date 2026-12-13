@@ -1,0 +1,56 @@
+{
+  "mode": "support",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:34:06.134Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "complete",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "96fcd804-5b94-4b25-992a-8d87f3b25f9c",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_117287cd-6b7c-411c-98be-f4676a8afa11_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Picked up",
+      "buyerButtons": [],
+      "maker": "Picked up",
+      "makerButtons": []
+    }
+  ],
+  "stage": "complete",
+  "db": "sah_test_f3426db16f27",
+  "order": "55016903-9daf-4117-a69e-ebd2f2d3a683",
+  "unrequested": 409,
+  "count": "1",
+  "handoffs": [
+    {
+      "method": "support_review",
+      "completed_at": "2026-12-07T15:05:00.000Z"
+    }
+  ],
+  "statement": [
+    "⁨$0.00⁩",
+    "⁨$16.80⁩",
+    "⁨$0.00⁩",
+    "⁨$16.80⁩"
+  ],
+  "totals": {
+    "pendingMinor": 0,
+    "earnedMinor": 1680,
+    "adjustmentsMinor": 0,
+    "ledgerOwedToMakerMinor": 1680
+  }
+}

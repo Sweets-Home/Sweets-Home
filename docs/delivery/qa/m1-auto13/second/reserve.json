@@ -1,0 +1,133 @@
+{
+  "mode": "reserve",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:18:06.228Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "reserved",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "139a688d-7836-4b60-bd36-ca302152bd72",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_f653011d-69b8-404a-828b-c50300cb86f1_2"
+        }
+      ],
+      "refunds": [
+        [
+          1200,
+          "failed"
+        ]
+      ],
+      "buyer": "Picked up",
+      "maker": "Picked up",
+      "buyerButtons": [],
+      "makerButtons": []
+    },
+    {
+      "stage": "earned",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "139a688d-7836-4b60-bd36-ca302152bd72",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_f653011d-69b8-404a-828b-c50300cb86f1_2"
+        }
+      ],
+      "refunds": [
+        [
+          1200,
+          "settled"
+        ]
+      ],
+      "buyer": "Picked up",
+      "buyerButtons": [],
+      "maker": "Picked up",
+      "makerButtons": []
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_e93db6424699",
+  "order": "70714aa6-ae43-412d-8d1a-32de70dfe885",
+  "request": "77ec3df6-2884-4e28-8116-3d5626e7ab7f",
+  "slots": [
+    [
+      "SUP",
+      "LEAD",
+      "OWN"
+    ]
+  ],
+  "revision": 1,
+  "lower": [
+    404,
+    "approval_not_found"
+  ],
+  "final": [
+    200,
+    "approved"
+  ],
+  "remaining": 920,
+  "resend": 201,
+  "refunds": [
+    {
+      "reservation_id": "ee3ad336-75b1-47f9-b557-81877a679692",
+      "status": "superseded"
+    },
+    {
+      "reservation_id": "ee3ad336-75b1-47f9-b557-81877a679692",
+      "status": "settled"
+    }
+  ],
+  "receipt": [
+    "Refunded · ⁨$12.00⁩"
+  ],
+  "statement": [
+    "⁨$0.00⁩",
+    "⁨$16.80⁩",
+    "⁨$0.00⁩",
+    "⁨$16.80⁩"
+  ],
+  "totals": {
+    "pendingMinor": 0,
+    "earnedMinor": 1680,
+    "adjustmentsMinor": 0,
+    "ledgerOwedToMakerMinor": 1680
+  },
+  "journals": [
+    [
+      null,
+      "processing_fee"
+    ],
+    [
+      null,
+      "platform_funded_remedy"
+    ],
+    [
+      null,
+      "capture"
+    ],
+    [
+      null,
+      "refund_settled"
+    ]
+  ],
+  "denied": 403
+}

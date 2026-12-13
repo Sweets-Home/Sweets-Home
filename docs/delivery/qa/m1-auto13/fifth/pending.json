@@ -1,0 +1,38 @@
+{
+  "mode": "pending",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:31:40.441Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "sign",
+  "db": "sah_test_6d4e68c58d38",
+  "posts": [],
+  "intent": "02f98c11-9757-4d94-a9ae-01dcb6eb65ac",
+  "before": "02f98c11-9757-4d94-a9ae-01dcb6eb65ac",
+  "after": "02f98c11-9757-4d94-a9ae-01dcb6eb65ac",
+  "end": {
+    "orders": [
+      {
+        "id": "4e9d649d-07f7-46fa-a7a1-a8d6dec973b4",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "maker_pending"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  }
+}

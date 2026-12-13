@@ -1,0 +1,76 @@
+{
+  "mode": "bank",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:15:15.114Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "challenge",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "accepted",
+      "actions": [
+        "cancel",
+        "complete_payment_action"
+      ],
+      "deadline": "2026-12-07T15:10:00.000Z",
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [
+        {
+          "id": "11699763-5279-4e73-bd7d-ef07ae646b82",
+          "attempt_no": 1,
+          "status": "action_required",
+          "provider_object_id": "pi_fake_2f57775a-cf89-4b17-8127-4285b315372f_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Confirm with your bank",
+      "buyerButtons": [
+        "Cancel order",
+        "Confirm with bank"
+      ],
+      "maker": "Waiting for the customer's bank check",
+      "makerButtons": []
+    },
+    {
+      "stage": "paid",
+      "time": "2026-12-07T15:07:00.000Z",
+      "status": "confirmed",
+      "actions": [
+        "show_handoff_code",
+        "confirm_handoff"
+      ],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "11699763-5279-4e73-bd7d-ef07ae646b82",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_2f57775a-cf89-4b17-8127-4285b315372f_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Confirmed",
+      "buyerButtons": [
+        "Show pickup code",
+        "Confirm handoff"
+      ],
+      "maker": "Confirmed: ready for pickup",
+      "makerButtons": [
+        "Enter pickup code",
+        "Confirm handoff",
+        "Cancel this order"
+      ]
+    }
+  ],
+  "stage": "paid",
+  "db": "sah_test_1afb68b1430a",
+  "order": "c305fd6f-04f3-4ec4-82a9-6c4be7b06c8d"
+}

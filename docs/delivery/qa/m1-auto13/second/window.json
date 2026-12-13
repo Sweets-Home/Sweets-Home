@@ -1,0 +1,97 @@
+{
+  "mode": "window",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:17:51.214Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "before",
+      "time": "2026-12-07T15:04:59.000Z",
+      "status": "held",
+      "actions": [
+        "cancel"
+      ],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [],
+      "refunds": [],
+      "buyer": "Request submitted",
+      "buyerButtons": [
+        "Cancel order"
+      ]
+    },
+    {
+      "stage": "release",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "maker_pending",
+      "actions": [
+        "cancel"
+      ],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [],
+      "refunds": [],
+      "buyer": "Waiting for the maker",
+      "buyerButtons": [
+        "Cancel order"
+      ],
+      "maker": "New request",
+      "makerButtons": [
+        "Accept",
+        "Decline"
+      ]
+    },
+    {
+      "stage": "last",
+      "time": "2026-12-07T15:34:59.999Z",
+      "status": "maker_pending",
+      "actions": [
+        "cancel"
+      ],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [],
+      "refunds": [],
+      "buyer": "Waiting for the maker",
+      "buyerButtons": [
+        "Cancel order"
+      ],
+      "maker": "New request",
+      "makerButtons": [
+        "Accept",
+        "Decline"
+      ]
+    },
+    {
+      "stage": "expired",
+      "time": "2026-12-07T15:35:00.000Z",
+      "status": "expired",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 0
+      },
+      "attempts": [],
+      "refunds": [],
+      "buyer": "No reply from the maker",
+      "buyerButtons": [],
+      "maker": "No reply from the maker",
+      "makerButtons": []
+    }
+  ],
+  "stage": "expired",
+  "db": "sah_test_29396ce42945",
+  "order": "dd1a1ebc-be7d-4dd1-88da-53ce1cc58d80",
+  "hidden": 404
+}

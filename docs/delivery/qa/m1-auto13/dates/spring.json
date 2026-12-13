@@ -1,0 +1,141 @@
+{
+  "mode": "spring",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:33:54.998Z",
+  "status": "PASS",
+  "stage": "import 2026-03-09",
+  "db": "sah_test_1b49ed6e502d",
+  "sales": [
+    {
+      "id": "bbcbd5c2-2842-4aa8-abb8-d53062d54f57",
+      "at": "2026-03-08T05:00:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_baf22eb6-7462-442a-9858-dea17967b502_3"
+    },
+    {
+      "id": "a0d0c7dd-8f54-404e-93ac-a3b52a7532dd",
+      "at": "2026-03-09T03:59:59.999Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_baf22eb6-7462-442a-9858-dea17967b502_4"
+    },
+    {
+      "id": "58019de9-420b-4680-9621-939509e67e15",
+      "at": "2026-03-09T04:00:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_baf22eb6-7462-442a-9858-dea17967b502_5"
+    }
+  ],
+  "runs": [
+    {
+      "runId": "2c7473e7-6508-4a2d-8118-9ed7c29680bf",
+      "date": "2026-03-08",
+      "rangeFrom": "2026-03-08T05:00:00.000Z",
+      "rangeTo": "2026-03-09T04:00:00.000Z",
+      "importedFrom": "2026-03-08T03:00:00.000Z",
+      "importedTo": "2026-03-09T06:00:00.000Z",
+      "matched": 2,
+      "importedNew": 3,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 3646,
+          "closingMinor": 3646
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 170,
+          "closingMinor": 170
+        }
+      ]
+    },
+    {
+      "runId": "bbfc001e-a8d6-4d9c-abd8-db630823f0c7",
+      "date": "2026-03-08",
+      "rangeFrom": "2026-03-08T05:00:00.000Z",
+      "rangeTo": "2026-03-09T04:00:00.000Z",
+      "importedFrom": "2026-03-08T03:00:00.000Z",
+      "importedTo": "2026-03-09T06:00:00.000Z",
+      "matched": 2,
+      "importedNew": 0,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 3646,
+          "closingMinor": 3646
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 170,
+          "closingMinor": 170
+        }
+      ]
+    },
+    {
+      "runId": "421d43d8-c21f-4232-b1ac-09c71f8e146d",
+      "date": "2026-03-09",
+      "rangeFrom": "2026-03-09T04:00:00.000Z",
+      "rangeTo": "2026-03-10T04:00:00.000Z",
+      "importedFrom": "2026-03-09T02:00:00.000Z",
+      "importedTo": "2026-03-10T06:00:00.000Z",
+      "matched": 1,
+      "importedNew": 0,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 3646,
+          "movementsMinor": 1823,
+          "closingMinor": 5469
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 170,
+          "movementsMinor": 85,
+          "closingMinor": 255
+        }
+      ]
+    },
+    {
+      "runId": "aeb35d9e-188e-4413-b66f-4b266b1d3d3e",
+      "date": "2026-03-09",
+      "rangeFrom": "2026-03-09T04:00:00.000Z",
+      "rangeTo": "2026-03-10T04:00:00.000Z",
+      "importedFrom": "2026-03-09T02:00:00.000Z",
+      "importedTo": "2026-03-10T06:00:00.000Z",
+      "matched": 1,
+      "importedNew": 0,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 3646,
+          "movementsMinor": 1823,
+          "closingMinor": 5469
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 170,
+          "movementsMinor": 85,
+          "closingMinor": 255
+        }
+      ]
+    }
+  ]
+}

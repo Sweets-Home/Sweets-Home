@@ -1,0 +1,43 @@
+{
+  "mode": "parallel",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:22:00.631Z",
+  "browser": "158.0.4370.61",
+  "status": "BLOCKED",
+  "views": [],
+  "stage": "repeat",
+  "db": "sah_test_1a71b700a86a",
+  "posts": [
+    "20d758b3-1579-883a-a92c-6f0e32059666",
+    "1855e28a-026f-8d48-bbf5-90192bdebec3"
+  ],
+  "claimed": {
+    "orders": [
+      {
+        "id": "3d9bafdd-047b-4ea7-a643-1f81a1bfbc9d",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "error": [
+    "TimeoutError",
+    null,
+    "58:91)"
+  ]
+}

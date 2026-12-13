@@ -1,0 +1,90 @@
+{
+  "mode": "uncertain",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:16:10.846Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "challenge",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "accepted",
+      "actions": [
+        "cancel",
+        "complete_payment_action"
+      ],
+      "deadline": "2026-12-07T15:10:00.000Z",
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [
+        {
+          "id": "afd002e3-d7a8-4292-ac2c-f6051b99ec64",
+          "attempt_no": 1,
+          "status": "action_required",
+          "provider_object_id": "pi_fake_2d6fac6b-5b2b-4e71-bf9e-e953123792d6_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Confirm with your bank",
+      "buyerButtons": [
+        "Cancel order",
+        "Confirm with bank"
+      ],
+      "maker": "Waiting for the customer's bank check",
+      "makerButtons": []
+    },
+    {
+      "stage": "pending",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "accepted",
+      "actions": [],
+      "deadline": "2026-12-07T15:10:00.000Z",
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [
+        {
+          "id": "afd002e3-d7a8-4292-ac2c-f6051b99ec64",
+          "attempt_no": 1,
+          "status": "action_required",
+          "provider_object_id": "pi_fake_2d6fac6b-5b2b-4e71-bf9e-e953123792d6_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Cancellation requested",
+      "buyerButtons": [],
+      "maker": "Cancellation requested",
+      "makerButtons": []
+    },
+    {
+      "stage": "released",
+      "time": "2026-12-07T15:10:00.000Z",
+      "status": "canceled",
+      "actions": [],
+      "deadline": "2026-12-07T15:10:00.000Z",
+      "stock": {
+        "on_hand": 1,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "afd002e3-d7a8-4292-ac2c-f6051b99ec64",
+          "attempt_no": 1,
+          "status": "definite_failure",
+          "provider_object_id": "pi_fake_2d6fac6b-5b2b-4e71-bf9e-e953123792d6_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Canceled",
+      "maker": "Canceled",
+      "buyerButtons": [],
+      "makerButtons": []
+    }
+  ],
+  "stage": "released",
+  "db": "sah_test_faacf926dfc3",
+  "order": "335f07cc-d47c-4de2-b887-7210fba337f2"
+}
