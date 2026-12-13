@@ -1,0 +1,299 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build auto12-825fca9b · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total for Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      446,
+      1309,
+      527
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$23.32⁩",
+    "bounds": [
+      131,
+      542,
+      1309,
+      623
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      788,
+      1309,
+      879
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Ghorayeba box",
+    "bounds": [
+      131,
+      915,
+      601,
+      1067
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Decrease Ghorayeba box",
+    "bounds": [
+      631,
+      909,
+      796,
+      1074
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "−",
+    "bounds": [
+      692,
+      941,
+      735,
+      1042
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Increase Ghorayeba box",
+    "bounds": [
+      819,
+      909,
+      984,
+      1074
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "+",
+    "bounds": [
+      880,
+      941,
+      923,
+      1042
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Remove Ghorayeba box",
+    "bounds": [
+      1014,
+      909,
+      1309,
+      1074
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Remove",
+    "bounds": [
+      1059,
+      953,
+      1264,
+      1030
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total for Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      1104,
+      1309,
+      1185
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.90⁩",
+    "bounds": [
+      131,
+      1200,
+      1309,
+      1281
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Card",
+    "bounds": [
+      75,
+      1390,
+      1365,
+      1481
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Sandbox test card registered",
+    "bounds": [
+      75,
+      1519,
+      1365,
+      1600
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Replace test card",
+    "bounds": [
+      75,
+      1630,
+      1365,
+      1818
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Replace test card",
+    "bounds": [
+      142,
+      1683,
+      1297,
+      1764
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      75,
+      1855,
+      1365,
+      2043
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      135,
+      1908,
+      1305,
+      1989
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review your request",
+    "bounds": [
+      75,
+      2124,
+      1365,
+      2264
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "These are the server’s prices. Nothing is sent until you choose Place request.",
+    "bounds": [
+      75,
+      2316,
+      1365,
+      2468
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "We couldn't check for an earlier request.",
+    "bounds": [
+      75,
+      2506,
+      1365,
+      2673
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      2767,
+      1309,
+      2858
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Pickup · Perry Hall, MD",
+    "bounds": [
+      131,
+      2880,
+      1309,
+      2961
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      131,
+      2984,
+      557,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$22.00⁩",
+    "bounds": [
+      1122,
+      2984,
+      1308,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

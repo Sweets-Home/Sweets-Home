@@ -1,0 +1,156 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build auto12-825fca9b · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Your requests",
+    "bounds": [
+      75,
+      491,
+      1365,
+      631
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Card: Sandbox test card registered",
+    "bounds": [
+      75,
+      698,
+      1365,
+      779
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      888,
+      894,
+      974
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Not charged",
+    "bounds": [
+      979,
+      890,
+      1308,
+      971
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Request submitted",
+    "bounds": [
+      131,
+      996,
+      1309,
+      1077
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      1100,
+      267,
+      1181
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$23.32⁩",
+    "bounds": [
+      1122,
+      1100,
+      1308,
+      1181
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order Maker A Sweets (sandbox)",
+    "bounds": [
+      131,
+      1204,
+      1309,
+      1391
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Order Maker A Sweets (sandbox)",
+    "bounds": [
+      198,
+      1257,
+      1242,
+      1338
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total captured before refunds: ⁨$0.00⁩",
+    "bounds": [
+      75,
+      1485,
+      1365,
+      1566
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Done",
+    "bounds": [
+      75,
+      1619,
+      1365,
+      1807
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Done",
+    "bounds": [
+      135,
+      1672,
+      1305,
+      1753
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]
