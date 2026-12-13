@@ -21,7 +21,9 @@ describe('goodwill authority', () => {
     [1501, [['LEAD', 'OWN']]],
     [7500, [['LEAD', 'OWN']]],
     [7501, [['LEAD', 'OWN'], ['FIN']]],
-    [25001, [['LEAD', 'OWN'], ['FIN']]],
+    [25000, [['LEAD', 'OWN'], ['FIN']]],
+    [25001, [['OWN'], ['FIN']]],
+    [Number.MAX_SAFE_INTEGER, [['OWN'], ['FIN']]],
   ])('requires the USD slots for %i minor units', (amount, slots) => {
     expect(goodwillApprovalSlots(amount)).toEqual(slots);
   });
