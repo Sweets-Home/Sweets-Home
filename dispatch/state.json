@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T05:56:25.540Z",
+  "updatedAt": "2026-12-13T09:51:00.070Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,34 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "gw13-01a25dc5",
+      "ownerToken": "gw13-01a25dc5-owner",
+      "ticketId": "M1-GW13",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-GW13",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "packages/domain/src/authority.ts",
+        "packages/domain/test/authority.test.ts",
+        "apps/api/src/modules/operations/",
+        "apps/api/test/approvals.test.ts",
+        "docs/delivery/qa/m1-gw13/",
+        "docs/delivery/handoffs/M1-GW13.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T09:50:58.587Z",
+      "task": "P1 DL-30 F7 goodwill Owner plus distinct FIN above 250 USD, decision supplement, isolated domain and integration checks, independent QA.",
+      "reason": "Money and permissions, xhigh requested. Inherited settings unconfirmed.",
+      "evidence": "Founder approved serial goodwill exception and review, preserve six holds. Named human approval required before merge."
     }
   ],
   "releases": [
@@ -13353,6 +13381,14 @@
       "branch": "codex/M1-FIN13",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "M1-GW13": {
+      "epoch": 1,
+      "reservationId": "gw13-01a25dc5",
+      "ownerToken": "gw13-01a25dc5-owner",
+      "branch": "codex/M1-GW13",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
