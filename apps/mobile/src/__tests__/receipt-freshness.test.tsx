@@ -69,6 +69,21 @@ it('follows the server revision link on cold open before offering allergen terms
   expect(client.checkout).not.toHaveBeenCalled();
 });
 
+it('drops the waiting notice when the other party completes pickup', async () => {
+  const pending: Order = { ...order, status: 'confirmed', cancelReason: null, nextActions: ['confirm_handoff'],
+    payment: { attempts: [], refunds: [] } };
+  const completed: Order = { ...pending, nextActions: [], status: 'completed', completedAt: root.createdAt, version: 3 };
+  let current = pending;
+  const client = fakeClient({ order: async () => current, confirmHandoff: async () => {
+    current = completed;
+    return { status: 'pending_other_party' as const, confirmedBy: ['customer' as const] };
+  } });
+  await renderWithProviders(<OrderDetail orderId={order.id} />, { client, session, market: MARKET });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Confirm handoff' }));
+  expect(await screen.findByText('Picked up')).toBeTruthy();
+  expect(screen.queryByText('Waiting for the other party to confirm.')).toBeNull();
+});
+
 it.each(['en','ar'] as const)('labels canceled pickup proceeds as historical in %s', async locale => {
   await renderWithProviders(<OrderDetail orderId={order.id} viewer="maker" />,
     { client: fakeClient({ order: async () => order }), session, market: MARKET, locale });
