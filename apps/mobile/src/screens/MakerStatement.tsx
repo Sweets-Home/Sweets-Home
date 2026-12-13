@@ -6,9 +6,20 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useApi } from '../api';
 import { useMoneyText } from '../components/CheckoutReview';
 import { ErrorBanner } from '../components/ErrorBanner';
-import { useCopy } from '../copy';
+import { useCopy, type CopyKey } from '../copy';
 import { LocalizedText, useLocale } from '../locale';
 import { screenStyles } from './styles';
+
+function adjustmentLabel(reason: string): CopyKey {
+  switch (reason) {
+    case 'processor_cost':
+    case 'unrecovered_processor_cost': return 'cardFee';
+    case 'processor_cost_correction': return 'feeCorrection';
+    case 'missing_item': return 'missingItemRefund';
+    case 'customer_late_cancel_retained': return 'lateCancelRetained';
+    default: return 'otherAdjustment';
+  }
+}
 
 function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -62,7 +73,7 @@ export function MakerStatement() {
           {data.adjustments.length > 0 && <LocalizedText accessibilityRole="header" style={styles.strong}>{t('statement.adjustments')}</LocalizedText>}
           {data.adjustments.map((adjustment, index) => (
             <View key={index} style={styles.card}>
-              <Row label={adjustment.reason === 'customer_late_cancel_retained' ? (locale === 'ar' ? 'مستحقات محفوظة بعد إلغاء العميل' : 'Retained proceeds after customer cancellation') : adjustment.reason} value={money(adjustment.amountMinor, data.currency)} />
+              <Row label={copy(adjustmentLabel(adjustment.reason))} value={money(adjustment.amountMinor, data.currency)} />
             </View>
           ))}
         </>
