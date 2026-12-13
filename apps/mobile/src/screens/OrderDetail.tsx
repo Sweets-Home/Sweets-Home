@@ -276,7 +276,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
             </View>
             {viewer === 'maker' && order.totals.makerPayableMinor != null && (
               <View style={styles.row}>
-                <LocalizedText style={styles.strong}>{order.status === 'canceled' && order.method === 'delivery' ? (locale === 'ar' ? 'المبلغ الأصلي للطباخ' : 'Original maker amount') : t('statement.you_receive')}</LocalizedText>
+                <LocalizedText style={styles.strong}>{order.status === 'canceled' ? (locale === 'ar' ? 'المبلغ الأصلي للطباخ' : 'Original maker amount') : t('statement.you_receive')}</LocalizedText>
                 <LocalizedText style={styles.strong}>{money(order.totals.makerPayableMinor, order.currency)}</LocalizedText>
               </View>
             )}
