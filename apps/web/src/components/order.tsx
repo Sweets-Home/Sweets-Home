@@ -154,7 +154,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
   const [choice, setChoice] = useState<NextAction | null>(null);
   const [reason, setReason] = useState('');
   const [disposition, setDisposition] = useState<'return_to_stock' | 'waste'>('return_to_stock');
-  const [notice, setNotice] = useState('');
+  const [waitingForHandoff, setWaitingForHandoff] = useState(false);
 
   useEffect(() => {
     if (!status || ['completed', 'declined', 'canceled', 'expired'].includes(status)) return;
@@ -166,7 +166,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
     if (!order || running.current) return;
     const current = order;
     running.current = true;
-    setBusy(true); setError(null); setNotice('');
+    setBusy(true); setError(null); setWaitingForHandoff(false);
     try { await run(current); }
     catch (problem) { setError(problem); }
     finally { await read.reload(); running.current = false; setBusy(false); }
@@ -186,7 +186,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
       if (next === 'show_handoff_code') setCode((await client.handoffCode(id)).code);
       if (next === 'confirm_handoff') {
         const confirmation = await client.confirmHandoff(id);
-        if (confirmation.status === 'pending_other_party') setNotice(t('handoff.pending_other'));
+        if (confirmation.status === 'pending_other_party') setWaitingForHandoff(true);
       }
     });
   }
@@ -230,7 +230,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
   return <div className="narrow">
     <Link className="back" href={href(maker ? '/maker' : '/orders')}>{maker ? ui('makernav') : t('nav.orders')}</Link>
     <ErrorBanner error={error ?? read.error} />
-    {notice && <p className="notice" role="status">{notice}</p>}
+    {waitingForHandoff && status === 'confirmed' && <p className="notice" role="status">{t('handoff.pending_other')}</p>}
     {!order && read.pending && <p role="status">{ui('loading')}</p>}
     {order && <OrderPanel order={order} viewer={maker ? 'maker' : 'customer'} onAction={action} busy={busy}
       real={real} buyerPayments={!maker} code={status === 'confirmed' ? code : null} fetchedAt={read.value?.requestClock.wallTime} zone={market?.timezone} />}

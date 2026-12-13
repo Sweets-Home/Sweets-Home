@@ -1,0 +1,321 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build nfix-cf328da4 · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Earnings",
+    "bounds": [
+      75,
+      491,
+      1365,
+      631
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Awaiting handoff",
+    "bounds": [
+      131,
+      755,
+      589,
+      836
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.00⁩",
+    "bounds": [
+      1156,
+      755,
+      1308,
+      836
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Earned",
+    "bounds": [
+      131,
+      859,
+      317,
+      940
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$16.80⁩",
+    "bounds": [
+      1122,
+      859,
+      1308,
+      940
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Adjustments",
+    "bounds": [
+      131,
+      962,
+      471,
+      1043
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨-$0.98⁩",
+    "bounds": [
+      1139,
+      962,
+      1308,
+      1043
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order reversed",
+    "bounds": [
+      131,
+      1208,
+      1309,
+      1289
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Products",
+    "bounds": [
+      131,
+      1312,
+      372,
+      1393
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$22.00⁩",
+    "bounds": [
+      1122,
+      1312,
+      1308,
+      1393
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Commission",
+    "bounds": [
+      131,
+      1415,
+      469,
+      1496
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$3.52⁩",
+    "bounds": [
+      1156,
+      1415,
+      1308,
+      1496
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "You receive",
+    "bounds": [
+      131,
+      1519,
+      438,
+      1600
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.00⁩",
+    "bounds": [
+      1157,
+      1519,
+      1308,
+      1600
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order reference ⁨8cfd8887-2a7f-4618-9887-7e5a66fec79e⁩",
+    "bounds": [
+      131,
+      1622,
+      1309,
+      1745
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Handoff verified",
+    "bounds": [
+      131,
+      1910,
+      1309,
+      1991
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Products",
+    "bounds": [
+      131,
+      2014,
+      372,
+      2095
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      1122,
+      2014,
+      1308,
+      2095
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Commission",
+    "bounds": [
+      131,
+      2117,
+      469,
+      2198
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$3.20⁩",
+    "bounds": [
+      1156,
+      2117,
+      1308,
+      2198
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "You receive",
+    "bounds": [
+      131,
+      2221,
+      438,
+      2302
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$16.80⁩",
+    "bounds": [
+      1123,
+      2221,
+      1308,
+      2302
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Eligible for payout ⁨10:31 AM⁩",
+    "bounds": [
+      131,
+      2324,
+      1309,
+      2405
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order reference ⁨7b3c11d0-f9bf-43d5-a5b7-5a5bdd7f8f81⁩",
+    "bounds": [
+      131,
+      2427,
+      1309,
+      2550
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Adjustments",
+    "bounds": [
+      75,
+      2658,
+      1365,
+      2739
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "unrecovered_processor_cost",
+    "bounds": [
+      131,
+      2848,
+      896,
+      2929
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨-$0.98⁩",
+    "bounds": [
+      1139,
+      2848,
+      1308,
+      2929
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]
