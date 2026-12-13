@@ -1,0 +1,27 @@
+{
+  "source": "2df4ae116f9756c99e0f74710524b88ebf823fff",
+  "db": "sah_test_58eb079259f4",
+  "id": "074488be-2067-4df5-a642-3feb04b1d488",
+  "at": "2026-12-13T05:15:46.361Z",
+  "payments": [
+    {
+      "id": "77c06698-268a-45b2-a357-f338da804969",
+      "provider_object_id": "pi_fake_5d7f8515-2d9a-4320-988c-012bd0b29fd0_2",
+      "status": "succeeded",
+      "amount_minor": 2120
+    }
+  ],
+  "refunds": [
+    {
+      "id": "c1749542-d074-48e4-b336-471f00faec1e",
+      "provider_object_id": "re_fake_5d7f8515-2d9a-4320-988c-012bd0b29fd0_3",
+      "status": "settled"
+    }
+  ],
+  "adjustments": [
+    {
+      "reason": "unrecovered_processor_cost",
+      "amount_minor": -91
+    }
+  ]
+}
