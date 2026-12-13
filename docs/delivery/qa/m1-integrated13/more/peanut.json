@@ -1,0 +1,74 @@
+{
+  "mode": "peanut",
+  "source": "58e2e14c57ae9892a0ac0e49444be7f766820f13",
+  "at": "2026-12-13T10:35:59.080Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "prepare",
+  "db": "sah_test_807926af2a06",
+  "posts": [
+    {
+      "page": 0,
+      "clientIntentId": "9f712fc2-c0b2-805b-bff9-cdc6ca0f9dd9"
+    },
+    {
+      "page": 0,
+      "clientIntentId": "8a67671d-3b09-89a1-8e11-0216298172cd"
+    }
+  ],
+  "actions": [
+    "My orders",
+    "Review updated offer",
+    "Continue browsing",
+    "Send again",
+    "Refresh"
+  ],
+  "stale": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "final": {
+    "orders": [
+      {
+        "id": "5b0ec8cf-2a6a-4963-854d-b4aaaa14cb82",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "mode": "after",
+  "source": "58e2e14c57ae9892a0ac0e49444be7f766820f13",
+  "at": "2026-12-13T10:28:14.343Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "return",
+  "db": "sah_test_09536fc9576f",
+  "posts": [
+    {
+      "page": 0,
+      "clientIntentId": "ad8f19e0-772d-8743-9562-d95c70971c81"
+    }
+  ],
+  "responses": [
+    201
+  ],
+  "first": {
+    "orders": [
+      {
+        "id": "f5ddf93f-a337-4b2c-96b5-1aab340e44cb",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "actions": [
+    "−",
+    "+",
+    "Remove",
+    "Set up a test card",
+    "Review",
+    "Recover earlier request"
+  ],
+  "detail": 200,
+  "other": 404,
+  "returned": [
+    "My orders",
+    "Order ⁨f5ddf93f⁩",
+    "Continue browsing",
+    "Refresh"
+  ],
+  "recovered": [
+    "My orders",
+    "Order ⁨f5ddf93f⁩",
+    "Continue browsing",
+    "Refresh"
+  ],
+  "last": [
+    "My orders",
+    "Order ⁨f5ddf93f⁩",
+    "Continue browsing",
+    "Refresh"
+  ],
+  "final": {
+    "orders": [
+      {
+        "id": "f5ddf93f-a337-4b2c-96b5-1aab340e44cb",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  }
+}
