@@ -150,3 +150,20 @@ it.each(['en','ar'] as const)('labels canceled pickup proceeds as historical in 
   expect(await screen.findByText(locale === 'ar' ? 'المبلغ الأصلي للطباخ' : 'Original maker amount')).toBeTruthy();
   expect(screen.queryByText('You receive')).toBeNull();
 });
+
+describe.each(['expired', 'declined'] as const)('%s unpaid order', status => {
+  const unpaid: Order = { ...order, status, paymentStatus: 'none', cancelReason: null,
+    payment: { attempts: [], refunds: [] }, confirmedAt: null };
+  it.each(['en', 'ar'] as const)('shows no proceeds to the maker in %s', async locale => {
+    await renderWithProviders(<OrderDetail orderId={order.id} viewer="maker" />,
+      { client: fakeClient({ order: async () => unpaid }), session, market: MARKET, locale });
+    await screen.findByTestId('order-charge');
+    expect(screen.queryByText(locale === 'ar' ? 'صافي مستحقاتك' : 'You receive')).toBeNull();
+    expect(screen.getByText(locale === 'ar' ? 'لم يُخصم أي مبلغ من المشتري.' : 'The buyer was not charged.')).toBeTruthy();
+  });
+  it('keeps buyer copy', async () => {
+    await renderWithProviders(<OrderDetail orderId={order.id} />,
+      { client: fakeClient({ order: async () => unpaid }), session, market: MARKET });
+    expect(await screen.findByText('You were not charged.')).toBeTruthy();
+  });
+});

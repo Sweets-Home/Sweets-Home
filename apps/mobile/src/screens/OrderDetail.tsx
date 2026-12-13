@@ -186,7 +186,10 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   }
 
   const charge = order ? chargeStatus(order) : null;
-  const detail = view ? orderLabel(view.detailKey) : '';
+  const unpaidMaker = viewer === 'maker' && (order?.status === 'expired' || order?.status === 'declined');
+  const detail = unpaidMaker
+    ? (locale === 'ar' ? 'لم يُخصم أي مبلغ من المشتري.' : 'The buyer was not charged.')
+    : view ? orderLabel(view.detailKey) : '';
   const actions = view?.actions.filter((action) => buttonActions[viewer].has(action)) ?? [];
 
   return (
@@ -276,7 +279,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
               <LocalizedText style={styles.strong}>{t('checkout.total')}</LocalizedText>
               <LocalizedText style={styles.strong}>{money(order.totals.totalMinor, order.currency)}</LocalizedText>
             </View>
-            {viewer === 'maker' && order.totals.makerPayableMinor != null && (
+            {viewer === 'maker' && !unpaidMaker && order.totals.makerPayableMinor != null && (
               <View style={styles.row}>
                 <LocalizedText style={styles.strong}>{order.status === 'canceled' ? (locale === 'ar' ? 'المبلغ الأصلي للطباخ' : 'Original maker amount') : t('statement.you_receive')}</LocalizedText>
                 <LocalizedText style={styles.strong}>{money(order.totals.makerPayableMinor, order.currency)}</LocalizedText>
