@@ -1,0 +1,46 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "at": "2026-12-13T05:42:14.659Z",
+  "exit": 1,
+  "passed": 4,
+  "failed": 1,
+  "suites": [
+    {
+      "file": "resilience.test.ts",
+      "cases": [
+        {
+          "name": "resilience with owned PostgreSQL reclaims a signed event after a worker crash and records one capture and payable",
+          "status": "passed"
+        },
+        {
+          "name": "resilience with owned PostgreSQL compares stable numeric totals and identifies a stock-only difference",
+          "status": "passed"
+        },
+        {
+          "name": "resilience with owned PostgreSQL uses the configured fence even when a caller explicitly requests an unfenced job batch",
+          "status": "passed"
+        },
+        {
+          "name": "resilience with owned PostgreSQL reports due queue lag, dead jobs and unresolved attempts only to platform OWN or FIN",
+          "status": "passed"
+        },
+        {
+          "name": "resilience with owned PostgreSQL boots the real API and dedicated worker on restored pending charge, refund and event work without credentials or outbound calls",
+          "status": "failed",
+          "diagnostic": [
+            {
+              "timeout": false,
+              "missing": false,
+              "frames": [
+                "restore-drill.ts:55:11",
+                "restore-drill.ts:282:21",
+                "test.ts:145:28",
+                "chunk-artifact.js:1903:20"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

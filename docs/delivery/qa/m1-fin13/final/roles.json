@@ -1,0 +1,349 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "mode": "roles",
+  "at": "2026-12-13T05:37:11.436Z",
+  "stage": "readback",
+  "status": "PASS",
+  "events": [
+    {
+      "who": "platform",
+      "tag": "run",
+      "http": 200,
+      "imported": true,
+      "matched": 0,
+      "run": "a12b4115-c160-4ed4-8fa4-f68d95ec6fc0"
+    },
+    {
+      "who": "sup",
+      "tag": "run",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "sup",
+      "tag": "queue",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "sup",
+      "tag": "market",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "sup",
+      "tag": "trail",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "sup",
+      "tag": "explain-stray",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "platform",
+      "tag": "run",
+      "http": 200,
+      "imported": true,
+      "matched": 0,
+      "run": "65e088d9-4b43-4975-b705-8694b86e8956"
+    },
+    {
+      "who": "platform",
+      "tag": "queue",
+      "http": 200
+    },
+    {
+      "who": "platform",
+      "tag": "market",
+      "http": 200
+    },
+    {
+      "who": "platform",
+      "tag": "trail",
+      "http": 200,
+      "state": "confirmed"
+    },
+    {
+      "who": "buyer",
+      "tag": "run",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "buyer",
+      "tag": "queue",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "buyer",
+      "tag": "market",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "buyer",
+      "tag": "trail",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "buyer",
+      "tag": "explain-stray",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "maker",
+      "tag": "run",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "maker",
+      "tag": "queue",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "maker",
+      "tag": "market",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "maker",
+      "tag": "trail",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "maker",
+      "tag": "explain-stray",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "lead",
+      "tag": "run",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "lead",
+      "tag": "queue",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "lead",
+      "tag": "market",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "lead",
+      "tag": "trail",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "lead",
+      "tag": "explain-stray",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "fin",
+      "tag": "run",
+      "http": 200,
+      "imported": false,
+      "matched": 0,
+      "run": "00c4153d-2ec4-48f5-858c-41793127aceb"
+    },
+    {
+      "who": "fin",
+      "tag": "queue",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "fin",
+      "tag": "market",
+      "http": 200
+    },
+    {
+      "who": "fin",
+      "tag": "trail",
+      "http": 200,
+      "state": "confirmed"
+    },
+    {
+      "who": "fin",
+      "tag": "explain-stray",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "own",
+      "tag": "run",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "own",
+      "tag": "queue",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "own",
+      "tag": "market",
+      "http": 200
+    },
+    {
+      "who": "own",
+      "tag": "trail",
+      "http": 200,
+      "state": "confirmed"
+    },
+    {
+      "who": "own",
+      "tag": "explain-stray",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "dual",
+      "tag": "run",
+      "http": 200,
+      "imported": false,
+      "matched": 0,
+      "run": "25ddd615-2188-4790-a8d8-42658b29694c"
+    },
+    {
+      "who": "dual",
+      "tag": "queue",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "dual",
+      "tag": "market",
+      "http": 200
+    },
+    {
+      "who": "dual",
+      "tag": "trail",
+      "http": 200,
+      "state": "confirmed"
+    },
+    {
+      "who": "dual",
+      "tag": "explain-stray",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "outside",
+      "tag": "run",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "outside",
+      "tag": "queue",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "outside",
+      "tag": "market",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "outside",
+      "tag": "trail",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "outside",
+      "tag": "explain-stray",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "ops",
+      "tag": "run",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "ops",
+      "tag": "queue",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "ops",
+      "tag": "market",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "ops",
+      "tag": "trail",
+      "http": 200,
+      "state": "confirmed"
+    },
+    {
+      "who": "ops",
+      "tag": "explain-stray",
+      "http": 403,
+      "code": "missing_grant"
+    }
+  ],
+  "db": "sah_test_e0cd58f733a8",
+  "order": "d318ac9a-6b32-4607-b29c-990e688b83c4",
+  "payment": "pi_fake_08997864-5f40-42e7-b3ed-a42edbaaed57_2",
+  "issues": [
+    [
+      "97df7e4e-d958-48c2-ae00-64a0283783cf",
+      "currency_mismatch",
+      "00000000-0000-4000-8000-000000000101",
+      "FIN"
+    ],
+    [
+      "9aeceaec-59d2-417e-8bad-34f9093c6856",
+      "missing_internal",
+      null,
+      "FIN"
+    ]
+  ],
+  "stock": [
+    {
+      "held": 0,
+      "on_hand": 0
+    }
+  ],
+  "refunds": [],
+  "journals": [
+    {
+      "id": "7ac55fc4-f3a7-438b-b958-2f85478fcd7c",
+      "kind": "capture",
+      "balance": "0"
+    },
+    {
+      "id": "a247d37c-826a-40eb-862c-dcff1f9fa113",
+      "kind": "processing_fee",
+      "balance": "0"
+    }
+  ],
+  "decisions": []
+}

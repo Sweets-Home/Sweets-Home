@@ -1,0 +1,89 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "mode": "parallel",
+  "at": "2026-12-13T05:37:31.475Z",
+  "stage": "readback",
+  "status": "PASS",
+  "events": [
+    {
+      "who": "platform",
+      "tag": "run",
+      "http": 200,
+      "imported": true,
+      "matched": 1,
+      "run": "f661287d-3233-4aad-bfe5-7569baa4a085"
+    },
+    {
+      "who": "platform",
+      "tag": "run",
+      "http": 200,
+      "imported": true,
+      "matched": 0,
+      "run": "3f1c8b43-1395-489d-9c41-945d568f4423"
+    },
+    {
+      "who": "platform",
+      "tag": "run",
+      "http": 200,
+      "imported": true,
+      "matched": 0,
+      "run": "6e03b2c9-49bd-42c7-8aac-22c913982860"
+    },
+    {
+      "who": "sup",
+      "tag": "explain",
+      "http": 403,
+      "code": "missing_grant"
+    },
+    {
+      "who": "fin",
+      "tag": "explain",
+      "http": 200,
+      "state": "explained",
+      "replayed": "false"
+    },
+    {
+      "who": "platform",
+      "tag": "explain",
+      "http": 409,
+      "code": "already_explained"
+    },
+    {
+      "who": "platform",
+      "tag": "run",
+      "http": 200,
+      "imported": true,
+      "matched": 1,
+      "run": "91ba4a02-85ca-4231-b574-76c45462a81f"
+    }
+  ],
+  "db": "sah_test_276312a1c168",
+  "order": "d6e503dd-008e-4c3f-8e49-d1ef260fcf8a",
+  "payment": "pi_fake_9d60c7cf-20e2-4d2a-b3f3-1f49b99ed858_2",
+  "issue": "cf906297-f51a-47dc-994c-6465bf20678a",
+  "stock": [
+    {
+      "held": 0,
+      "on_hand": 0
+    }
+  ],
+  "refunds": [],
+  "journals": [
+    {
+      "id": "ad0917a5-3d23-46ff-a938-6ff366c7afb8",
+      "kind": "capture",
+      "balance": "0"
+    },
+    {
+      "id": "c632147b-d78c-4e97-adb2-7c65c75d70d6",
+      "kind": "processing_fee",
+      "balance": "0"
+    },
+    {
+      "id": "cf57bf4e-06af-4907-aa7d-fb06c8a8f9f4",
+      "kind": "reconciliation_correction",
+      "balance": "0"
+    }
+  ],
+  "decisions": []
+}

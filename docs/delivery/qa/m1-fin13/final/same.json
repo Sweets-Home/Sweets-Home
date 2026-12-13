@@ -1,0 +1,125 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "mode": "same",
+  "at": "2026-12-13T05:37:24.232Z",
+  "stage": "readback",
+  "status": "PASS",
+  "events": [
+    {
+      "who": "sup",
+      "tag": "propose-500",
+      "http": 201,
+      "state": "pending",
+      "aggregate": 500,
+      "slots": [
+        [
+          "SUP",
+          "LEAD",
+          "OWN"
+        ]
+      ],
+      "revision": 1,
+      "request": "743deda0-047a-49e1-9055-247c9fb75f74",
+      "replayed": "false"
+    },
+    {
+      "who": "sup",
+      "tag": "propose-500",
+      "http": 201,
+      "state": "pending",
+      "aggregate": 1000,
+      "slots": [
+        [
+          "SUP",
+          "LEAD",
+          "OWN"
+        ]
+      ],
+      "revision": 1,
+      "request": "3aa55f11-3033-466b-a79c-4f7834653480",
+      "replayed": "false"
+    },
+    {
+      "who": "sup",
+      "tag": "decision",
+      "http": 409,
+      "code": "terms_changed",
+      "aggregate": 1000,
+      "slots": [
+        [
+          "SUP",
+          "LEAD",
+          "OWN"
+        ]
+      ],
+      "revision": 2,
+      "replayed": "false"
+    },
+    {
+      "who": "sup",
+      "tag": "decision",
+      "http": 409,
+      "code": "terms_changed",
+      "aggregate": 1000,
+      "slots": [
+        [
+          "SUP",
+          "LEAD",
+          "OWN"
+        ]
+      ],
+      "revision": 2,
+      "replayed": "true"
+    },
+    {
+      "who": "sup",
+      "tag": "decision",
+      "http": 200,
+      "state": "approved",
+      "slots": 1,
+      "revision": 2,
+      "replayed": "false"
+    }
+  ],
+  "db": "sah_test_5cf648b7f040",
+  "order": "0bff935a-cdee-4545-b42a-7136319714e2",
+  "payment": "pi_fake_6448a86c-8e10-4b88-9c97-6802b680c57c_2",
+  "credits": [
+    {
+      "amount_minor": 500
+    }
+  ],
+  "stock": [
+    {
+      "held": 0,
+      "on_hand": 0
+    }
+  ],
+  "refunds": [],
+  "journals": [
+    {
+      "id": "1fcd0594-a6aa-4e8a-bf13-d1136adb34ff",
+      "kind": "capture",
+      "balance": "0"
+    },
+    {
+      "id": "85fdaeea-458b-43c2-9856-a7533eb13c51",
+      "kind": "goodwill_credit",
+      "balance": "0"
+    },
+    {
+      "id": "f20f1ebf-2c14-47e4-94a8-edc9718b57be",
+      "kind": "processing_fee",
+      "balance": "0"
+    }
+  ],
+  "decisions": [
+    {
+      "request_id": "743deda0-047a-49e1-9055-247c9fb75f74",
+      "revision": 2,
+      "slot_index": 0,
+      "role": "SUP",
+      "person_id": "00000000-0000-4000-8000-000000000003"
+    }
+  ]
+}

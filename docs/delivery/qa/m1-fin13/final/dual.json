@@ -1,0 +1,120 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "mode": "dual",
+  "at": "2026-12-13T05:37:27.593Z",
+  "stage": "readback",
+  "status": "PASS",
+  "events": [
+    {
+      "who": "sup",
+      "tag": "propose-7501",
+      "http": 201,
+      "state": "pending",
+      "aggregate": 7501,
+      "slots": [
+        [
+          "LEAD",
+          "OWN"
+        ],
+        [
+          "FIN"
+        ]
+      ],
+      "revision": 1,
+      "request": "692be0c3-da76-4649-afdf-b06eb6944349",
+      "replayed": "false"
+    },
+    {
+      "who": "outside",
+      "tag": "decision",
+      "http": 404,
+      "code": "approval_not_found"
+    },
+    {
+      "who": "sup",
+      "tag": "decision",
+      "http": 403,
+      "code": "no_eligible_approval_slot"
+    },
+    {
+      "who": "dual",
+      "tag": "decision",
+      "http": 200,
+      "state": "pending",
+      "slots": 2,
+      "revision": 1,
+      "replayed": "false"
+    },
+    {
+      "who": "dual",
+      "tag": "decision",
+      "http": 409,
+      "code": "same_person_already_approved"
+    },
+    {
+      "who": "fin",
+      "tag": "decision",
+      "http": 200,
+      "state": "approved",
+      "slots": 2,
+      "revision": 1,
+      "replayed": "false"
+    }
+  ],
+  "db": "sah_test_f68cd6583fb1",
+  "order": "aa3e71b6-968c-4fcb-a2de-c96d7afb80d6",
+  "payment": "pi_fake_b6b28340-22c6-4254-9449-478112e9115e_2",
+  "stock": [
+    {
+      "held": 0,
+      "on_hand": 0
+    }
+  ],
+  "refunds": [
+    {
+      "id": "1de37510-f3bf-4a0f-9bb8-f80e2f64d296",
+      "status": "settled",
+      "provider_object_id": "re_fake_b6b28340-22c6-4254-9449-478112e9115e_3",
+      "reservation_id": "0637b4cd-ceae-4205-a57c-4c695b787737",
+      "amount_minor": 7501
+    }
+  ],
+  "journals": [
+    {
+      "id": "17f9b923-0df3-474a-8ad6-63489e907427",
+      "kind": "processing_fee",
+      "balance": "0"
+    },
+    {
+      "id": "58c11883-d09f-402c-bfc8-e88174bb4ce0",
+      "kind": "platform_funded_remedy",
+      "balance": "0"
+    },
+    {
+      "id": "aaa708d4-81bd-470b-832b-8cb003fed0b5",
+      "kind": "capture",
+      "balance": "0"
+    },
+    {
+      "id": "b7597aa2-44a8-470c-b4b6-d0b7f635fad5",
+      "kind": "refund_settled",
+      "balance": "0"
+    }
+  ],
+  "decisions": [
+    {
+      "request_id": "692be0c3-da76-4649-afdf-b06eb6944349",
+      "revision": 1,
+      "slot_index": 0,
+      "role": "LEAD",
+      "person_id": "73a04a1c-22e5-4940-b9e8-44eea56b5eed"
+    },
+    {
+      "request_id": "692be0c3-da76-4649-afdf-b06eb6944349",
+      "revision": 1,
+      "slot_index": 1,
+      "role": "FIN",
+      "person_id": "a4ae95b9-5277-4f26-a2e7-e41c9e0fc9c0"
+    }
+  ]
+}

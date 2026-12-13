@@ -1,0 +1,119 @@
+{
+  "source": "6d15ab1403c403e06db942eedc9ebbd7e59b632b",
+  "mode": "cash25001",
+  "at": "2026-12-13T05:37:52.702Z",
+  "stage": "readback",
+  "status": "PASS",
+  "events": [
+    {
+      "who": "sup",
+      "tag": "propose-25001",
+      "http": 201,
+      "state": "pending",
+      "aggregate": 25001,
+      "slots": [
+        [
+          "OWN"
+        ],
+        [
+          "FIN"
+        ]
+      ],
+      "revision": 1,
+      "request": "35f61868-1c5b-4189-9669-072395b46e6d",
+      "replayed": "false"
+    },
+    {
+      "who": "outside",
+      "tag": "decision",
+      "http": 404,
+      "code": "approval_not_found"
+    },
+    {
+      "who": "lead",
+      "tag": "decision",
+      "http": 403,
+      "code": "no_eligible_approval_slot"
+    },
+    {
+      "who": "own",
+      "tag": "decision",
+      "http": 200,
+      "state": "pending",
+      "slots": 2,
+      "revision": 1,
+      "replayed": "false"
+    },
+    {
+      "who": "own",
+      "tag": "decision",
+      "http": 409,
+      "code": "same_person_already_approved"
+    },
+    {
+      "who": "fin",
+      "tag": "decision",
+      "http": 200,
+      "state": "approved",
+      "slots": 2,
+      "revision": 1,
+      "replayed": "false"
+    }
+  ],
+  "db": "sah_test_5f0d6d4a6b3f",
+  "order": "dffe0171-7995-4d61-b64c-6bed3d9e11de",
+  "payment": "pi_fake_645427d6-f65e-4d3e-b9cb-5df3b9791c09_2",
+  "stock": [
+    {
+      "held": 0,
+      "on_hand": 0
+    }
+  ],
+  "refunds": [
+    {
+      "id": "625f9a5a-2fec-4ebc-9f43-de50bf72be69",
+      "status": "settled",
+      "provider_object_id": "re_fake_645427d6-f65e-4d3e-b9cb-5df3b9791c09_3",
+      "reservation_id": "cc91be36-2098-4b4c-814d-28e5e9d47ce0",
+      "amount_minor": 25001
+    }
+  ],
+  "journals": [
+    {
+      "id": "07a16abf-312d-4f2a-93a9-8a39d69281b2",
+      "kind": "capture",
+      "balance": "0"
+    },
+    {
+      "id": "2d6954c0-dfaa-4130-a0cf-8d0fdbd438f9",
+      "kind": "refund_settled",
+      "balance": "0"
+    },
+    {
+      "id": "5bdee7cf-b432-4103-b14f-107d796eaa0f",
+      "kind": "platform_funded_remedy",
+      "balance": "0"
+    },
+    {
+      "id": "c70d4e2d-e825-4d29-8826-4463c212a1d9",
+      "kind": "processing_fee",
+      "balance": "0"
+    }
+  ],
+  "decisions": [
+    {
+      "request_id": "35f61868-1c5b-4189-9669-072395b46e6d",
+      "revision": 1,
+      "slot_index": 0,
+      "role": "OWN",
+      "person_id": "86c4b8cf-b758-4033-b937-afcb760ccd15"
+    },
+    {
+      "request_id": "35f61868-1c5b-4189-9669-072395b46e6d",
+      "revision": 1,
+      "slot_index": 1,
+      "role": "FIN",
+      "person_id": "1c8c7d86-7551-498a-a02d-475a203addaf"
+    }
+  ]
+}
