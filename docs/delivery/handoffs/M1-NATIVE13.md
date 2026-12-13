@@ -22,6 +22,8 @@ node --import tsx docs/delivery/qa/m1-native13/worlds.mts failure bank
 # bank 3 canceled (exit 0)
 ```
 
+After review, `python -B docs/delivery/qa/m1-native13/native/test_guard.py` initially failed with `Valid sandbox checkout rejected`. After correcting the checkout guard it printed `5 guard cases PASS`. Updated USB and empty chooser instructions. Main 40423db6 adds #164 with no change in apps, packages or lockfile.
+
 Manual inspection of redacted ADB captures, paired UI dumps where available and fixture records. Original probe used full reload. Final runner uses in-app navigation. Formatted scripts after execution and trimmed unused phone CLI. Stopped owned APIs and containers, returned English chooser and removed only temporary 8083 and 33817 routes.
 
 ## Contract

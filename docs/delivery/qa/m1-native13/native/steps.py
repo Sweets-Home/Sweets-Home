@@ -1,15 +1,21 @@
 from phone import *
 import contextlib
+if not __debug__:
+ raise SystemExit('Run with Python assertions enabled')
+sha = subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip()
+assert re.fullmatch('[0-9a-f]{40}',sha)
+expected = r'API build native13-' + sha[:8] + r'(?:-[a-z0-9-]+)?(?=\s|$)'
 def labels(nodes):
  return ' | '.join(('*' if i.get('clickable')=='true' else '')+clean(i.get('content-desc') or i.get('text')) for i in nodes if (i.get('text') or i.get('content-desc')) and 'EditText' not in i.get('class','') and (i.get('clickable')=='true' or not any(i in list(j) and j.get('clickable')=='true' for j in nodes)))[:1450]
 def read():
  nodes=[i for i in tree().iter('node') if i.get('package')==PACKAGE]
  assert nodes,'Portal not foreground'
  s=labels(nodes)
- if 'API build' in s:assert 'native13-801bbb0a' in s,'Unexpected build'
+ assert 'Sandbox: test data and test payments only' in s and re.search(expected,s),'Expected current sandbox build'
  return nodes
 for name in sys.argv[1:]:
  if name.startswith('@'):
+  read()
   with contextlib.redirect_stdout(io.StringIO()):snapshot(name[1:])
   continue
  nodes=read()
