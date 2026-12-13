@@ -45,7 +45,7 @@ it('reviews the newest rejection after price then peanut revisions on the same m
     useEffect(() => { rememberReceipt(parent); rememberReceipt(child); }, [rememberReceipt]);
     return null;
   }
-  const client = fakeClient({ intent: async () => parent, order: async () => order, checkout: jest.fn() });
+  const client = fakeClient({ intent: async id => id === child.clientIntentId ? child : parent, order: async () => order, checkout: jest.fn() });
   await renderWithProviders(<BasketProvider store={memoryCheckoutStore()}><Seed /><CheckoutResult intent={root.clientIntentId} /></BasketProvider>,
     { client, session, market: MARKET });
   await fireEvent.press(await screen.findByRole('button', { name: 'Review the new offer' }));
@@ -66,6 +66,43 @@ it('follows the server revision link on cold open before offering allergen terms
     { client, session, market: MARKET });
   await fireEvent.press(await screen.findByRole('button', { name: 'Review the new offer' }));
   expect(await screen.findByText(/wheat, milk, peanut/)).toBeTruthy();
+  expect(client.checkout).not.toHaveBeenCalled();
+});
+
+it('checks for newer server terms before reviewing a remembered parent with no child links', async () => {
+  const previous = fixtureMixedPreview().offers[1];
+  const child = { ...fixtureMixed(), marketId: MARKET.id, clientIntentId: '00000000-0000-8000-8000-0000000000b4',
+    sessionId: 's4', orders: [], revises: { clientIntentId: root.clientIntentId, makerId: 'b', offerDigest: previous.digest } };
+  const cached = { ...root, orders: [], rejected: [{ makerId: 'b', code: 'offer_changed', offer: previous }] };
+  const parent = { ...cached, revisedBy: [{ ...child.revises, clientIntentId: child.clientIntentId }] };
+  function Restore() {
+    const { rememberReceipt, history } = useBasket();
+    useEffect(() => { rememberReceipt(cached); }, [rememberReceipt]);
+    return history[root.clientIntentId] ? <CheckoutResult intent={root.clientIntentId} /> : null;
+  }
+  const client = fakeClient({ intent: async id => id === parent.clientIntentId ? parent : child, checkout: jest.fn() });
+  await renderWithProviders(<BasketProvider store={memoryCheckoutStore()}><Restore /></BasketProvider>,
+    { client, session, market: MARKET });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Review the new offer' }));
+  expect(await screen.findByText(/wheat, milk, peanut/)).toBeTruthy();
+  expect(client.checkout).not.toHaveBeenCalled();
+});
+
+it('polls a processing child on the parent screen without another checkout', async () => {
+  const parent = { ...root, orders: [] };
+  const child = fixtureIntent({ marketId: MARKET.id, clientIntentId: '00000000-0000-8000-8000-0000000000b5',
+    sessionId: 's5', status: 'processing', orders: [], pendingMakers: ['a'],
+    revises: { clientIntentId: root.clientIntentId, makerId: 'a', offerDigest: 'a'.repeat(64) } });
+  function Restore() {
+    const { rememberReceipt, history } = useBasket();
+    useEffect(() => { rememberReceipt(parent); rememberReceipt(child); }, [rememberReceipt]);
+    return history[root.clientIntentId] ? <CheckoutResult intent={root.clientIntentId} /> : null;
+  }
+  const client = fakeClient({ checkoutReceipt: async () => ({ ...child, status: 'complete', pendingMakers: [],
+    orders: [{ ...held, currentStatus: 'confirmed', chargedMinor: 2120 }] }), checkout: jest.fn() });
+  await renderWithProviders(<BasketProvider store={memoryCheckoutStore()}><Restore /></BasketProvider>,
+    { client, session, market: MARKET });
+  await waitFor(() => expect(screen.getByTestId('total-charged')).toHaveTextContent(/21\.20/), { timeout: 3000 });
   expect(client.checkout).not.toHaveBeenCalled();
 });
 
