@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T02:14:12.116Z",
+  "updatedAt": "2026-12-13T02:26:45.298Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -242,30 +242,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "m1-nfix-01a25dc5",
-      "ownerToken": "m1-nfix-01a25dc5-owner",
-      "ticketId": "M1-NFIX",
+      "id": "nfqa-01a25dc5",
+      "ownerToken": "nfqa-01a25dc5-owner",
+      "ticketId": "M1-NFIX-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-NFIX",
+      "branch": "codex/M1-NFIX-review",
       "employeeId": "lina",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-NFIX",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "apps/mobile/src/",
-        "apps/mobile/test/",
-        "docs/delivery/handoffs/M1-NFIX.md",
-        "docs/delivery/qa/m1-nfix/"
+        "docs/delivery/qa/m1-nfix/review/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-13T02:13:35.917Z",
-      "task": "P1 CL1 fix native receipt and review freshness N1 N2 N3 in PR161. Test first, validate integrated flows, audit other gaps, separate independent review after submission.",
+      "observedAt": "2026-12-13T02:26:44.757Z",
+      "task": "Independent P1 QA exact head and base, review regression evidence, CI, surrender.",
       "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
-      "evidence": "Founder requests fixes, serial admission preserving six prior reservations. No transactions/config changes. Base f3dc0b2."
+      "evidence": "Serial review PR162 8e70fd3f2f03f4eef5b7a469100c024764b2364e on f3dc0b2cd564bc102a855acdb730ec90ec834dba preserving all six original holds. No merge."
     }
   ],
   "releases": [
@@ -11897,6 +11894,42 @@
       "releasedAt": "2026-12-13T02:07:57.373Z",
       "releaseReason": "Clean surrender after PR161 re-review. Evidence accepted, N1–N3 remain open product failures.",
       "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/161#pullrequestreview-6316916495 at 8557da8598ab3ab9b422670379342fa071307aa9 against main f3dc0b2cd564bc102a855acdb730ec90ec834dba. Push 49054127198 and PR 49054130967 green. Draft remains open. No source edits, device access, reruns, merge, human approval or milestone acceptance. Six earlier reservations preserved."
+    },
+    {
+      "id": "m1-nfix-01a25dc5",
+      "ownerToken": "m1-nfix-01a25dc5-owner",
+      "ticketId": "M1-NFIX",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-NFIX",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-NFIX",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/mobile/src/",
+        "apps/mobile/test/",
+        "docs/delivery/handoffs/M1-NFIX.md",
+        "docs/delivery/qa/m1-nfix/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T02:13:35.917Z",
+      "task": "P1 CL1 fix native receipt and review freshness N1 N2 N3 in PR161. Test first, validate integrated flows, audit other gaps, separate independent review after submission.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Founder requests fixes, serial admission preserving six prior reservations. No transactions/config changes. Base f3dc0b2.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-13T02:26:45.298Z",
+      "releaseReason": "Clean author surrender after submission for independent review.",
+      "releaseEvidence": "Observed PR162 head 8e70fd3f2f03f4eef5b7a469100c024764b2364e on f3dc0b2cd564bc102a855acdb730ec90ec834dba. No further engineering except serial handoff.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-NFIX",
+        "branch": "codex/M1-NFIX",
+        "observedAt": "2026-12-13T02:26:45.298Z",
+        "sourceCommit": "8e70fd3f2f03f4eef5b7a469100c024764b2364e"
+      }
     }
   ],
   "ticketOwners": {
@@ -12642,7 +12675,7 @@
       "ownerToken": "m1-nfix-01a25dc5-owner",
       "branch": "codex/M1-NFIX",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
