@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T10:19:41.730Z",
+  "updatedAt": "2026-12-13T10:44:36.958Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -242,28 +242,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "int13-01a25dc5",
-      "ownerToken": "int13-01a25dc5-owner",
-      "ticketId": "M1-INTEGRATED13",
+      "id": "int13qa-01a25dc5",
+      "ownerToken": "int13qa-01a25dc5-owner",
+      "ticketId": "M1-INTEGRATED13-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-INTEGRATED13",
-      "employeeId": "lina",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:int13",
+      "branch": "codex/M1-INTEGRATED13-review",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-integrated13/",
-        "docs/delivery/handoffs/M1-INTEGRATED13.md"
+        "docs/delivery/qa/m1-integrated13/review/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-13T10:19:20.137Z",
-      "task": "P1 integrated QA on merged #170, remaining runnable checks, update milestone matrix and final verdict, independent review.",
-      "reason": "Financial and permissions acceptance, xhigh requested. Inherited settings unconfirmed.",
-      "evidence": "Founder approved scoped serial Phase 1 QA, goodwill and independent review. Preserve all six earlier reservations. No merge."
+      "observedAt": "2026-12-13T10:44:36.332Z",
+      "task": "Independent P1 QA exact head and base, review regression evidence, CI, surrender.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Serial review PR171 4356ee6ed3d80451e4b6166f4a85b6f8c27b98a4 on 58e2e14c57ae9892a0ac0e49444be7f766820f13 preserving all six original holds. No merge."
     }
   ],
   "releases": [
@@ -12640,6 +12639,40 @@
       "releasedAt": "2026-12-13T10:06:29.700Z",
       "releaseReason": "Clean surrender after PR170 independent QA review.",
       "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/170#pullrequestreview-6319175265 at aba45259264e262c61ecf6657c23b3d3fc8b05c3 against main f8c7541e9e80ff673e161c7bc2efb6477603ec17. Domain 103/103 and both CI runs passed. Rule 6 approval still required. No source changes, merge or human approval. Six earlier holds preserved."
+    },
+    {
+      "id": "int13-01a25dc5",
+      "ownerToken": "int13-01a25dc5-owner",
+      "ticketId": "M1-INTEGRATED13",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-INTEGRATED13",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:int13",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-integrated13/",
+        "docs/delivery/handoffs/M1-INTEGRATED13.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T10:19:20.137Z",
+      "task": "P1 integrated QA on merged #170, remaining runnable checks, update milestone matrix and final verdict, independent review.",
+      "reason": "Financial and permissions acceptance, xhigh requested. Inherited settings unconfirmed.",
+      "evidence": "Founder approved scoped serial Phase 1 QA, goodwill and independent review. Preserve all six earlier reservations. No merge.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-13T10:44:36.958Z",
+      "releaseReason": "Clean author surrender after submission for independent review.",
+      "releaseEvidence": "Observed PR171 head 4356ee6ed3d80451e4b6166f4a85b6f8c27b98a4 on 58e2e14c57ae9892a0ac0e49444be7f766820f13. No further engineering except serial handoff.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:int13",
+        "branch": "codex/M1-INTEGRATED13",
+        "observedAt": "2026-12-13T10:44:36.958Z",
+        "sourceCommit": "4356ee6ed3d80451e4b6166f4a85b6f8c27b98a4"
+      }
     }
   ],
   "ticketOwners": {
@@ -13457,7 +13490,7 @@
       "ownerToken": "int13-01a25dc5-owner",
       "branch": "codex/M1-INTEGRATED13",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
