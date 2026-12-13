@@ -1,6 +1,6 @@
 # Android receipt retest
 
-Source da27f40d348eace59974c3d2bc8413d6f3faf6a1 against f3dc0b2cd564bc102a855acdb730ec90ec834dba. See [the tests](../../../../apps/mobile/src/__tests__/receipt-freshness.test.tsx). No changes to server, payments, storage, prices or authorization. Synthetic personas only.
+Source da27f40d348eace59974c3d2bc8413d6f3faf6a1 plus the held-child correction in this PR against f3dc0b2cd564bc102a855acdb730ec90ec834dba. See [the tests](../../../../apps/mobile/src/__tests__/receipt-freshness.test.tsx). No changes to server, payments, storage, prices or authorization. Synthetic personas only.
 
 | Case | Expected | Automated result |
 |---|---|---|
@@ -9,12 +9,15 @@ Source da27f40d348eace59974c3d2bc8413d6f3faf6a1 against f3dc0b2cd564bc102a855acd
 | N2 cold receipt | Validate the child and display peanut after reading an uncached root. | PASS component |
 | N2 cached receipt | A remembered root with no child links must check the server before requesting consent. | PASS component |
 | Pending revision | A processing child resolves on the original parent screen with no duplicate checkout. | PASS component |
+| Held revision | Review discovers a held order placed elsewhere. That order updates to confirmed and $21.20 without another submission. | PASS component |
 | N3 English and Arabic | Canceled pickup labels the original maker amount as historical, consistent with canceled delivery. | PASS two component tests |
 | Handoff | Authoritative Completed replaces the waiting notice after the other party confirms. | PASS component |
 
 ## Test trail
 
 The two additional cases requested in [review 6317019946](https://github.com/Sweets-Home/Sweets-Home/pull/162#pullrequestreview-6317019946) failed separately on 8e70fd3. A remembered offer still showed wheat and milk alone. A processing child still showed no capture. After correction the mobile TypeScript compiler exited 0 and the full suite passed 222/222 across 22 suites in 50.894 seconds. See the handoff for exact commands.
+
+[Review 6317081147](https://github.com/Sweets-Home/Sweets-Home/pull/162#pullrequestreview-6317081147) confirmed both prior reproductions resolved. A distinct interaction remained when Review discovered a held order. The new test failed on f40935d. After removing the obsolete step guard, TypeScript passed and Jest passed 223/223 tests in 22 suites, 51.441 s.
 
 ## Device provenance
 

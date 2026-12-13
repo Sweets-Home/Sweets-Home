@@ -106,6 +106,29 @@ it('polls a processing child on the parent screen without another checkout', asy
   expect(client.checkout).not.toHaveBeenCalled();
 });
 
+it('keeps refreshing when Review finds a held order already placed elsewhere', async () => {
+  const previous = fixtureMixedPreview().offers[0];
+  const child = fixtureIntent({ marketId: MARKET.id, clientIntentId: '00000000-0000-8000-8000-0000000000b6',
+    sessionId: 's6', revises: { clientIntentId: root.clientIntentId, makerId: 'a', offerDigest: previous.digest } });
+  const cached = { ...root, orders: [], rejected: [{ makerId: 'a', code: 'offer_changed', offer: previous }] };
+  const parent = { ...cached, revisedBy: [{ ...child.revises!, clientIntentId: child.clientIntentId }] };
+  function Restore() {
+    const { rememberReceipt, history } = useBasket();
+    useEffect(() => { rememberReceipt(cached); }, [rememberReceipt]);
+    return history[root.clientIntentId] ? <CheckoutResult intent={root.clientIntentId} /> : null;
+  }
+  let charged = false;
+  const client = fakeClient({ intent: async id => id === parent.clientIntentId ? parent : !charged ? child :
+    { ...child, orders: [{ ...held, currentStatus: 'confirmed', chargedMinor: 2120 }] }, checkout: jest.fn() });
+  await renderWithProviders(<BasketProvider store={memoryCheckoutStore()}><Restore /></BasketProvider>,
+    { client, session, market: MARKET });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Review the new offer' }));
+  expect(await screen.findByText('Request submitted')).toBeTruthy();
+  charged = true;
+  await waitFor(() => expect(screen.getByTestId('total-charged')).toHaveTextContent(/21\.20/), { timeout: 6500 });
+  expect(client.checkout).not.toHaveBeenCalled();
+}, 15000);
+
 it('drops the waiting notice when the other party completes pickup', async () => {
   const pending: Order = { ...order, status: 'confirmed', cancelReason: null, nextActions: ['confirm_handoff'],
     payment: { attempts: [], refunds: [] } };

@@ -143,7 +143,7 @@ function CheckoutReceipt({ intent }: { intent: string }) {
   // Placement can finish before makers decide. Refresh the receipts that own
   // visible, nonterminal orders (including orders created by a revision).
   useEffect(() => {
-    if (!known || known.status !== 'complete' || !personId || busy || step || processing) return;
+    if (!known || known.status !== 'complete' || !personId || busy || processing) return;
     const live = new Set(presentCheckoutHistory(history, intent)?.makers.flatMap(row =>
       row.kind === 'order' && ['held', 'maker_pending', 'accepted', 'confirmed'].includes(row.status)
         ? [row.orderId] : []));
@@ -180,7 +180,7 @@ function CheckoutReceipt({ intent }: { intent: string }) {
     }
     timer = setTimeout(update, 5000);
     return () => { active = false; clearTimeout(timer); };
-  }, [known, history, intent, personId, busy, step, processing, client, marketId, isScopeCurrent, rememberReceipt]);
+  }, [known, history, intent, personId, busy, processing, client, marketId, isScopeCurrent, rememberReceipt]);
 
   async function runAction(task: () => Promise<void>) {
     if (!mounted.current || busyRef.current) return;
@@ -205,7 +205,7 @@ function CheckoutReceipt({ intent }: { intent: string }) {
         remember(next);
         setStep(null);
         if (!next.result.revises || next.disposition !== 'own') router.push(resultPath(next.result.clientIntentId));
-      } else setStep(next);
+      } else setStep(next.step === 'stale' ? null : next);
     });
   }
 

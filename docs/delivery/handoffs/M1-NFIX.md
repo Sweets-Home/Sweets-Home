@@ -1,5 +1,9 @@
 # M1-NFIX
 
+## Held child follow-up
+
+Fresh admission m1-nfix3-01a25dc5, epoch 3. Review-discovered held orders now remain eligible for refresh. The new test failed on f40935d and passed with the correction. Final TypeScript exit 0 and 223/223 tests green, superseding prior counts.
+
 ## Review follow-up
 
 [Updated tests and provenance](../qa/m1-nfix/RETEST.md) cover the two findings from independent review 6317019946. Fresh admission m1-nfix2-01a25dc5, epoch 2. Both new tests failed before correction and the full suite passed 222/222 after da27f40. The earlier 220 count below applies only to the first candidate.
