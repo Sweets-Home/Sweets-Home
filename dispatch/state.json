@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T00:49:25.130Z",
+  "updatedAt": "2026-12-13T00:49:49.603Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "m1-auto12-guide-01a25dc5",
+      "ownerToken": "m1-auto12-guide-01a25dc5-owner",
+      "ticketId": "M1-AUTO-1212",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-AUTO-1212",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-auto-1212/FOUNDERS.md",
+        "docs/delivery/handoffs/M1-AUTO-1212.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T00:49:49.590Z",
+      "task": "P1 correct A08 founder demo guide following PR160 review 6316608970. No product or test result changes. Verify requirements and re-review.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Reconciled PR160 branch at 8e6fa64, prior author submitted, independent reviewer surrendered. Serial exception, no takeover, all six prior holds preserved. Followup separate reviewer."
     }
   ],
   "releases": [
@@ -12351,12 +12375,12 @@
       "status": "released"
     },
     "M1-AUTO-1212": {
-      "epoch": 1,
-      "reservationId": "m1-auto12-01a25dc5",
-      "ownerToken": "m1-auto12-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "m1-auto12-guide-01a25dc5",
+      "ownerToken": "m1-auto12-guide-01a25dc5-owner",
       "branch": "codex/M1-AUTO-1212",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
