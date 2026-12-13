@@ -1,0 +1,266 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build nfix-cf328da4 · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      344
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      75,
+      491,
+      1365,
+      572
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Canceled",
+    "bounds": [
+      135,
+      685,
+      1305,
+      825
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "The payment was refunded in full.",
+    "bounds": [
+      135,
+      855,
+      1305,
+      936
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Receipt",
+    "bounds": [
+      131,
+      1157,
+      1309,
+      1238
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      131,
+      1268,
+      557,
+      1349
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$22.00⁩",
+    "bounds": [
+      1122,
+      1268,
+      1308,
+      1349
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      1401,
+      1309,
+      1482
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, cocoa, butter, eggs, sugar",
+    "bounds": [
+      131,
+      1497,
+      1309,
+      1578
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      131,
+      1616,
+      1309,
+      1697
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, egg, peanut",
+    "bounds": [
+      131,
+      1712,
+      1309,
+      1793
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "May contain (possible cross-contact)",
+    "bounds": [
+      131,
+      1830,
+      1309,
+      1911
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      1926,
+      1309,
+      2007
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Service fee (6%)",
+    "bounds": [
+      131,
+      2068,
+      561,
+      2149
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$1.32⁩",
+    "bounds": [
+      1156,
+      2068,
+      1308,
+      2149
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      2179,
+      265,
+      2260
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$23.32⁩",
+    "bounds": [
+      1123,
+      2179,
+      1308,
+      2260
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Original maker amount",
+    "bounds": [
+      131,
+      2290,
+      739,
+      2371
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$18.48⁩",
+    "bounds": [
+      1123,
+      2290,
+      1308,
+      2371
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Refunded ⁨$23.32⁩",
+    "bounds": [
+      131,
+      2400,
+      1309,
+      2481
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Refunds",
+    "bounds": [
+      131,
+      2511,
+      1309,
+      2592
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Refunded · ⁨$23.32⁩",
+    "bounds": [
+      131,
+      2622,
+      1309,
+      2703
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order reference ⁨8cfd8887-2a7f-4618-9887-7e5a66fec79e⁩",
+    "bounds": [
+      131,
+      2733,
+      1309,
+      2856
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]
