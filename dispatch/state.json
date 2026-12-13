@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T05:09:09.665Z",
+  "updatedAt": "2026-12-13T05:11:19.298Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,29 +240,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "cross13qa-01a25dc5",
-      "ownerToken": "cross13qa-01a25dc5-owner",
-      "ticketId": "M1-CROSS13-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-CROSS13-review",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/m1_auto12_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-cross13/review/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-13T05:08:38.646Z",
-      "task": "Independent P1 QA exact head and base, review regression evidence, CI, surrender.",
-      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
-      "evidence": "Serial review PR167 0174337fa00177229d4f079f4ff4d3553aaad212 on 6d15ab1403c403e06db942eedc9ebbd7e59b632b preserving all six original holds. No merge."
     }
   ],
   "releases": [
@@ -12424,6 +12401,33 @@
         "observedAt": "2026-12-13T05:08:39.213Z",
         "sourceCommit": "0174337fa00177229d4f079f4ff4d3553aaad212"
       }
+    },
+    {
+      "id": "cross13qa-01a25dc5",
+      "ownerToken": "cross13qa-01a25dc5-owner",
+      "ticketId": "M1-CROSS13-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-CROSS13-review",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/m1_auto12_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-cross13/review/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T05:08:38.646Z",
+      "task": "Independent P1 QA exact head and base, review regression evidence, CI, surrender.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Serial review PR167 0174337fa00177229d4f079f4ff4d3553aaad212 on 6d15ab1403c403e06db942eedc9ebbd7e59b632b preserving all six original holds. No merge.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-13T05:11:19.298Z",
+      "releaseReason": "Clean surrender after PR167 independent QA accepted bounded evidence.",
+      "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/167#pullrequestreview-6318061747 at 0174337fa00177229d4f079f4ff4d3553aaad212 against main 6d15ab1403c403e06db942eedc9ebbd7e59b632b. Offline verifier passed, statement label defect open, hosted CI pending separately. No device retest, source changes, merge or human approval. Six earlier holds preserved."
     }
   ],
   "ticketOwners": {
