@@ -1,5 +1,9 @@
 # M1-NFIX
 
+## Review follow-up
+
+[Updated tests and provenance](../qa/m1-nfix/RETEST.md) cover the two findings from independent review 6317019946. Fresh admission m1-nfix2-01a25dc5, epoch 2. Both new tests failed before correction and the full suite passed 222/222 after da27f40. The earlier 220 count below applies only to the first candidate.
+
 ## Done
 
 CL-1 mobile display fixes for [PR 161](https://github.com/Sweets-Home/Sweets-Home/pull/161) N1–N3 and the Android counterpart to F-M1-HANDOFF-NOTICE-01. Source f3dc0b2c → cf328da4 → 11596d57. No money movement, authorization, API, pricing or database changes. Fresh serial reservation m1-nfix-01a25dc5, epoch 1. Requested xhigh for order state and disclosure, runtime settings unconfirmed.
