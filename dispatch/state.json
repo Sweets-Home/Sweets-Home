@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T00:55:42.882Z",
+  "updatedAt": "2026-12-13T01:00:05.280Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,29 +240,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-auto12-evidence-01a25dc5",
-      "ownerToken": "m1-auto12-evidence-01a25dc5-owner",
-      "ticketId": "M1-AUTO-1212-TRAIL-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-AUTO-1212-evidence-review",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/m1_auto12_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-auto-1212/review/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-13T00:55:01.816Z",
-      "task": "Independently assess PR160 exact revision evidence and CI, submit QA verdict, surrender.",
-      "reason": "Independent xhigh financial and recovery evidence review, inherited model, runtime settings unconfirmed.",
-      "evidence": "Fresh independent followup on PR160 ba76dbc3335ee8b8fe4aebc2ec6eaf81a78e65f4 correcting financial evidence guide after review6316623476 and surrender b32b8858. Remain serial and preserve all other reservations."
     }
   ],
   "releases": [
@@ -11745,6 +11722,33 @@
         "observedAt": "2026-12-13T00:55:01.835Z",
         "sourceCommit": "ba76dbc3335ee8b8fe4aebc2ec6eaf81a78e65f4"
       }
+    },
+    {
+      "id": "m1-auto12-evidence-01a25dc5",
+      "ownerToken": "m1-auto12-evidence-01a25dc5-owner",
+      "ticketId": "M1-AUTO-1212-TRAIL-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-AUTO-1212-evidence-review",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/m1_auto12_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-auto-1212/review/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T00:55:01.816Z",
+      "task": "Independently assess PR160 exact revision evidence and CI, submit QA verdict, surrender.",
+      "reason": "Independent xhigh financial and recovery evidence review, inherited model, runtime settings unconfirmed.",
+      "evidence": "Fresh independent followup on PR160 ba76dbc3335ee8b8fe4aebc2ec6eaf81a78e65f4 correcting financial evidence guide after review6316623476 and surrender b32b8858. Remain serial and preserve all other reservations.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-13T01:00:05.280Z",
+      "releaseReason": "Clean surrender after independent QA acceptance of PR160 evidence and guide.",
+      "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/160#pullrequestreview-6316656492 at ba76dbc3335ee8b8fe4aebc2ec6eaf81a78e65f4 against main 825fca9b1bb494671cc684ca8a812bf6a2634998. Both prior findings resolved, push 49048215095 and PR 49048218756 CI green. Draft remains open. No source edits, test reruns, merge, human approval or milestone acceptance. Six earlier reservations preserved."
     }
   ],
   "ticketOwners": {
