@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T00:47:14.678Z",
+  "updatedAt": "2026-12-13T00:49:25.130Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,29 +240,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-auto12-review-01a25dc5",
-      "ownerToken": "m1-auto12-review-01a25dc5-owner",
-      "ticketId": "M1-AUTO-1212-REVIEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-AUTO-1212-review",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/m1_auto12_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-auto-1212/review/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-13T00:45:54.571Z",
-      "task": "Independently assess PR160 exact revision evidence and CI, submit QA verdict, surrender.",
-      "reason": "Independent xhigh financial and recovery evidence review, inherited model, runtime settings unconfirmed.",
-      "evidence": "Founder authorized serial independent reviewer. Author submitted PR160 then surrendered. Prior reviewers not present on current active team. No unrelated agents. Read-only assessment only, no device, DB, credentials or edits. Preserve six earlier reservations including all uncertain holds. No milestone completion claim."
     }
   ],
   "releases": [
@@ -11623,6 +11600,33 @@
         "observedAt": "2026-12-13T00:45:54.594Z",
         "sourceCommit": "8e6fa64816066e036859fcc6a9f722726f3c6a5e"
       }
+    },
+    {
+      "id": "m1-auto12-review-01a25dc5",
+      "ownerToken": "m1-auto12-review-01a25dc5-owner",
+      "ticketId": "M1-AUTO-1212-REVIEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-AUTO-1212-review",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/m1_auto12_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-auto-1212/review/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T00:45:54.571Z",
+      "task": "Independently assess PR160 exact revision evidence and CI, submit QA verdict, surrender.",
+      "reason": "Independent xhigh financial and recovery evidence review, inherited model, runtime settings unconfirmed.",
+      "evidence": "Founder authorized serial independent reviewer. Author submitted PR160 then surrendered. Prior reviewers not present on current active team. No unrelated agents. Read-only assessment only, no device, DB, credentials or edits. Preserve six earlier reservations including all uncertain holds. No milestone completion claim.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-13T00:49:25.130Z",
+      "releaseReason": "Independent QA of PR160 complete. Clean surrender with changes requested for founder instructions.",
+      "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/160#pullrequestreview-6316608970 at 8e6fa64816066e036859fcc6a9f722726f3c6a5e against main 825fca9b1bb494671cc684ca8a812bf6a2634998. Two-tray and pickup instructions require correction and fresh review. CI pending. No source edits, test reruns, merge or milestone acceptance. All earlier reservations preserved."
     }
   ],
   "ticketOwners": {
