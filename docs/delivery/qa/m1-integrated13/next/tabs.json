@@ -1,0 +1,115 @@
+{
+  "mode": "tabs",
+  "source": "58e2e14c57ae9892a0ac0e49444be7f766820f13",
+  "at": "2026-12-13T10:30:35.677Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "submit",
+  "db": "sah_test_23b3621ff52b",
+  "posts": [
+    {
+      "page": 1,
+      "clientIntentId": "1710e677-604d-8dfa-93a8-d6cf73fc0277"
+    }
+  ],
+  "locks": true,
+  "lines": [
+    [
+      [
+        "Brownie tray",
+        "1"
+      ],
+      [
+        "Ghorayeba box",
+        "1"
+      ]
+    ],
+    [
+      [
+        "Brownie tray",
+        "1"
+      ],
+      [
+        "Ghorayeba box",
+        "1"
+      ]
+    ]
+  ],
+  "clientActions": [
+    [
+      "My orders",
+      "Order ⁨a661ba6d⁩",
+      "Order ⁨c3c6990b⁩",
+      "Continue browsing",
+      "Refresh"
+    ],
+    [
+      "My orders",
+      "Order ⁨a661ba6d⁩",
+      "Order ⁨c3c6990b⁩",
+      "Continue browsing",
+      "Refresh"
+    ]
+  ],
+  "claims": {
+    "orders": [
+      {
+        "id": "a661ba6d-d676-4634-9040-2177f5d1b880",
+        "status": "held"
+      },
+      {
+        "id": "c3c6990b-570a-4adc-9203-d714a92ce3c0",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 1
+      }
+    ],
+    "charges": 0
+  },
+  "final": {
+    "orders": [
+      {
+        "id": "a661ba6d-d676-4634-9040-2177f5d1b880",
+        "status": "held"
+      },
+      {
+        "id": "c3c6990b-570a-4adc-9203-d714a92ce3c0",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 1
+      }
+    ],
+    "charges": 0
+  }
+}

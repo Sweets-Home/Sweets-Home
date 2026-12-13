@@ -1,0 +1,49 @@
+{
+  "mode": "cross",
+  "source": "58e2e14c57ae9892a0ac0e49444be7f766820f13",
+  "at": "2026-12-13T10:26:45.791Z",
+  "browser": "158.0.4370.61",
+  "status": "BLOCKED",
+  "views": [],
+  "stage": "prepare",
+  "db": "sah_test_f0f13d403844",
+  "posts": [
+    {
+      "page": 0,
+      "clientIntentId": "706addd1-dc79-89a5-aa17-0c0499b7d84f"
+    }
+  ],
+  "actions": [
+    "−",
+    "+",
+    "Remove",
+    "Set up a test card",
+    "Review"
+  ],
+  "stale": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "error": [
+    "TimeoutError",
+    null,
+    "165:31)"
+  ]
+}

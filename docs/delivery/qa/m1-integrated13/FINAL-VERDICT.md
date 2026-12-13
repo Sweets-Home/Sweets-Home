@@ -1,0 +1,32 @@
+# PARTIAL · December 13, 2026
+
+**Phase 1 exit remains blocked.** The [matrix](ACCEPTANCE-MATRIX.md) lists 25 supported PASS rows and 45 overlapping mandatory rows with gaps, plus downstream P02.10. Independent review controls acceptance. Open mandatory IDs are M00, A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, E03, E05, E10, E11, E12, E13, E14, P01.01, P01.03, P02.03, P02.04, P02.05, P02.06, P02.07, P02.08, D03, D04, D07, D08, D09, D10, D11, D12, D13, D14, D15, D16, D18, D19, D20, D21, D25. Android and web only. iPhone and VoiceOver move to Phase 2.
+
+## Observations
+
+Main 58e2e14c57ae9892a0ac0e49444be7f766820f13 matched the approved #170 tree aba4525. [Main CI](https://github.com/Sweets-Home/Sweets-Home/actions/runs/49096739367) passed. Compared apps and packages from 7ff4c9bb and 825fca9b. Since the latter, production changes affect goodwill authority and approval terms, mobile receipt, order, statement and copy, and web order notice. Carry forward unchanged basket lookup, capture, retry and stock mechanics within original scope. Use the paired and receipt runs for the changed detail paths and the new fee checks below. No blanket translation or accessibility acceptance. Windows Node 24.21, isolated retained PostGIS 16 fixtures, synthetic Maryland clock and fake provider only.
+
+- G PASS. Authority 18/18 and approvals 21/21. $250 allows Lead or Owner with separate Finance. $250.01 requires Owner with separate Finance. Stale unissued approvals reopen. [Decision](../m1-gw13/DECISIONS.md).
+- W PASS. Edge 158.0.4370.61, real Next and Fastify. [Before](web/before.json) intercepted time advance produced 401, zero orders then one on the same intent. [After](web/after.json) lost 201 followed by expiry and sign-in retained f5ddf93f with one POST. One hold and zero attempts in each. [Town](web/town.json) changed before review. [Guest](more/guest.json) showed no private marker. [Tabs](next/tabs.json) and [simulated absent Web Locks](next/nolocks.json) submitted simultaneously with one POST and two maker orders. [Same listing](more/same.json) yielded one order holding two. [Price](more/price.json), [peanut](more/peanut.json) and [cross-contact](next/cross.json) blocked stale terms then created one order on consent. Earlier web/cross selector timed out before Review updated offer. Earlier web/tabs and web/nolocks only checked cart sharing.
+- N installed Samsung SM-S928U1 Android 17, 1440×3120, font 1.0, Metro 8093, shell revision unknown. PNGs mask system area. [First run](native/readback.json) PASS available → sold, one $21.20 charge reversed and stock restored, localized fee −91 cents [EN](native/fee-en.png) and [AR](native/fee-ar.png). [Town](native/town.png) and [terms](native/terms.png) showed relocation at $21.20. Step 6 cross publication after relocation BLOCKED with generic error. No combined revision claimed. The town request survived pause and resumed processing. [Paused](native/paused.png) shows repeated pause information.
+- N [expiry and Arabic revision](fresh/readback.json) PASS for observed results. At expiry sign-in required, zero orders through step 4. One cda62f12 after return. Initial rejected ID unavailable because hook follows authentication. Buyer Two then saw [stale](fresh/ar-stale.png) and [revised](fresh/ar-revised.png) sesame/hazelnut information. No second order until fresh consent, then one additional hold. otherBuyer always probes as Buyer Two, intentStatus as Buyer One, rows sorted by order ID.
+- N [lost reply](after2/readback.json) PASS. Socket closed after 201 and clock advanced past expiry. [History](after2/history.png) and [detail](after2/detail.png) after re-entry matched original d352223f, stock two held one, one POST and no payment. This simulated loss does not establish physical airplane mode.
+- FAIL presentation. Buyer → Brownie tray → add one → basket → review. [English](native/terms.png) and [Arabic](fresh/ar-before.png) show an empty Ingredients heading. Expected populated ingredients on product and receipt, no empty heading in checkout where only warnings exist. Separate Android ticket M1-ING13.
+
+## Repeat
+
+From a clean test checkout with installed dependencies, Docker, cached postgis/postgis:16-3.4 and no private configuration, set PLAYWRIGHT_MODULE to local Playwright index.mjs and CHROMIUM_BIN to Edge. Use new labels. The verifier only checks saved data.
+
+```powershell
+node node_modules/vitest/vitest.mjs run packages/domain/test/authority.test.ts
+pwsh -NoProfile -File docs/delivery/qa/m1-gw13/test.ps1
+node docs/delivery/qa/m1-integrated13/verify.mjs
+node --import tsx docs/delivery/qa/m1-integrated13/browser.mts again town tabs nolocks cross before after same guest peanut price
+node --import tsx docs/delivery/qa/m1-integrated13/phone.mts native-new
+```
+
+Use the installed sandbox development client with dotenv disabled and API http://localhost:33831 on USB, verify integrated build banner. Repeat sequentially with fresh-new and after-new. Recreate each corresponding step-N.txt in numerical order only after the matching phone action. Wait for each readback. First run check Discover before and after sold, maker Earnings after fee, Buyer One basket before town, review before cross, place once before pause, then inspect after resume and release. Fresh run sign in before near, review before expire-session, submit once then inspect before and after sign-in. Switch to Buyer Two after new, review before cross, inspect after stale placement and after revised consent. Last run sign in before near, submit one tray, inspect before and after returning to history. Finish each via stop. Keep test data and restore temporary routes.
+
+## Remaining work
+
+Engineering owns all unverified traces and UI permutations in the matrix. [Ahmed's separate computer procedure](../m1-fin13/FOUNDERS.md#ahmed--independent-setup) remains open. The founders reported the demo walkthrough complete. It supplies no signed Stripe evidence. Keep forwarding stopped pending Stripe resolution. Then follow [joint checks](../m1-fin13/FOUNDERS.md#both-founders--supervised-checks) with Abdulrahman operating the local phone and Ahmed observing remotely or using his own setup. No localhost access from Finland is assumed. Collect redacted references and amounts. Physical D07/D12 need appropriate devices and controlled conditions. D13 follow-up remains paused. Decision review and goodwill selection are complete.
