@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T00:51:49.667Z",
+  "updatedAt": "2026-12-13T00:53:17.358Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,29 +240,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
-    },
-    {
-      "id": "m1-auto12-final-01a25dc5",
-      "ownerToken": "m1-auto12-final-01a25dc5-owner",
-      "ticketId": "M1-AUTO-1212-FINAL",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-AUTO-1212-final",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/m1_auto12_review",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-auto-1212/review/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-13T00:51:09.436Z",
-      "task": "Independently assess PR160 exact revision evidence and CI, submit QA verdict, surrender.",
-      "reason": "Independent xhigh financial and recovery evidence review, inherited model, runtime settings unconfirmed.",
-      "evidence": "Serial re-review 5931520 on PR160. Existing separate reviewer surrendered ecd2fa9. Corrected A08 founder guide. Fresh review only, no product or data access. Six holds preserved."
     }
   ],
   "releases": [
@@ -11684,6 +11661,33 @@
         "observedAt": "2026-12-13T00:51:09.451Z",
         "sourceCommit": "593152065a128e743baf1f268ae185b3cd6ab844"
       }
+    },
+    {
+      "id": "m1-auto12-final-01a25dc5",
+      "ownerToken": "m1-auto12-final-01a25dc5-owner",
+      "ticketId": "M1-AUTO-1212-FINAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-AUTO-1212-final",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/m1_auto12_review",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-auto-1212/review/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T00:51:09.436Z",
+      "task": "Independently assess PR160 exact revision evidence and CI, submit QA verdict, surrender.",
+      "reason": "Independent xhigh financial and recovery evidence review, inherited model, runtime settings unconfirmed.",
+      "evidence": "Serial re-review 5931520 on PR160. Existing separate reviewer surrendered ecd2fa9. Corrected A08 founder guide. Fresh review only, no product or data access. Six holds preserved.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-13T00:53:17.358Z",
+      "releaseReason": "Clean surrender after re-review. Prior blockers resolved, new financial evidence source wording requires correction.",
+      "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/160#pullrequestreview-6316623476 at 593152065a128e743baf1f268ae185b3cd6ab844 against main 825fca9b1bb494671cc684ca8a812bf6a2634998. CI pending on superseded candidate. No source edits, test reruns, merge or milestone acceptance. Six earlier reservations preserved."
     }
   ],
   "ticketOwners": {
