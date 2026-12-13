@@ -1,0 +1,74 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "db": "sah_test_8b5ddeeb88aa",
+  "firstPid": 31232,
+  "secondPid": 22464,
+  "registered": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0,
+    "sessions": 1
+  },
+  "recovered": {
+    "pid": 22464,
+    "intent": "8f407f87-f714-4895-a596-3b20732e380c",
+    "initial": "processing",
+    "pending": [
+      "00000000-0000-4000-8000-000000000501",
+      "00000000-0000-4000-8000-000000000502"
+    ],
+    "status": "complete",
+    "replay": 201,
+    "stable": {
+      "orders": [
+        {
+          "id": "b4226795-53d5-42ad-bfe7-2e4ba26d7523",
+          "status": "held",
+          "maker_id": "00000000-0000-4000-8000-000000000501"
+        },
+        {
+          "id": "bb4ec32d-6833-43c9-b563-ac1fc6f7714f",
+          "status": "held",
+          "maker_id": "00000000-0000-4000-8000-000000000502"
+        }
+      ],
+      "stock": [
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000601",
+          "on_hand": 1,
+          "held": 1
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000602",
+          "on_hand": 5,
+          "held": 0
+        },
+        {
+          "listing_id": "00000000-0000-4000-8000-000000000603",
+          "on_hand": 3,
+          "held": 1
+        }
+      ],
+      "attempts": 0,
+      "sessions": 1
+    }
+  },
+  "at": "2026-12-13T00:35:18.689Z",
+  "status": "PASS"
+}

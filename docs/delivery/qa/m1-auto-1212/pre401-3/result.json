@@ -1,0 +1,89 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "mode": "pre401",
+  "surface": "Windows browser, fake payments, fresh retained PostgreSQL 16",
+  "status": "PASS",
+  "steps": [
+    "signed-out",
+    "receipt"
+  ],
+  "posts": [
+    "f6ecc88d-b521-8139-98da-d6beeadf20e9",
+    "f6ecc88d-b521-8139-98da-d6beeadf20e9"
+  ],
+  "stage": "receipt",
+  "at": "2026-12-13T00:40:04.886Z",
+  "build": "w6-b531ba30-2113-4b73-8367-25e531d58d95",
+  "engine": "159.0.8154.6",
+  "database": "sah_test_eaac87b70064",
+  "before": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "atDenial": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "denied": true,
+  "after": {
+    "orders": [
+      {
+        "id": "d93993ad-f482-4eea-82d6-ddb9539737e5",
+        "status": "held",
+        "maker_id": "00000000-0000-4000-8000-000000000501"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  }
+}

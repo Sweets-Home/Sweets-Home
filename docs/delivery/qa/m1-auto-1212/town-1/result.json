@@ -1,0 +1,57 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "mode": "town",
+  "surface": "Windows browser, fake payments, fresh retained PostgreSQL 16",
+  "status": "PASS",
+  "steps": [
+    "new-town"
+  ],
+  "posts": [],
+  "stage": "review",
+  "at": "2026-12-13T00:31:14.751Z",
+  "build": "w6-0c410b04-053d-4fa8-a2e0-02cf98c02146",
+  "engine": "159.0.8154.6",
+  "database": "sah_test_b2c76ad61a99",
+  "before": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "after": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  }
+}

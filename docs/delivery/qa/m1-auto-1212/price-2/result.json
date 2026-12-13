@@ -1,0 +1,102 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "mode": "price",
+  "surface": "Windows browser, fake payments, fresh retained PostgreSQL 16",
+  "status": "PASS",
+  "steps": [
+    "original",
+    "changed",
+    "revision",
+    "receipt"
+  ],
+  "posts": [
+    "5c34a027-55c8-8cb4-bf50-e8f3e8f798c5",
+    "7d8ad1df-60ef-8854-88cf-bb6e9a0cbcae"
+  ],
+  "stage": "receipt",
+  "at": "2026-12-13T00:35:50.155Z",
+  "build": "w6-7f2c4fd4-2650-447d-a1b8-5db62bcbfcf1",
+  "engine": "159.0.8154.6",
+  "database": "sah_test_8988b4b9b1f2",
+  "before": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "preAssent": {
+    "orders": [
+      {
+        "id": "8aae8851-93d9-44dc-9780-3fa93e86e01c",
+        "status": "held",
+        "maker_id": "00000000-0000-4000-8000-000000000502"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 1
+      }
+    ],
+    "attempts": 0
+  },
+  "sameOriginalCard": true,
+  "after": {
+    "orders": [
+      {
+        "id": "507e1d30-e4bb-457a-aeb2-0628af1415db",
+        "status": "held",
+        "maker_id": "00000000-0000-4000-8000-000000000501"
+      },
+      {
+        "id": "8aae8851-93d9-44dc-9780-3fa93e86e01c",
+        "status": "held",
+        "maker_id": "00000000-0000-4000-8000-000000000502"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 1
+      }
+    ],
+    "attempts": 0
+  }
+}

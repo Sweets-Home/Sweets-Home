@@ -1,0 +1,97 @@
+{
+  "source": "825fca9b1bb494671cc684ca8a812bf6a2634998",
+  "mode": "finance",
+  "surface": "Windows browser, fake payments, fresh retained PostgreSQL 16",
+  "status": "BLOCKED",
+  "steps": [],
+  "posts": [
+    "f2afc1dd-629c-891d-9c4d-012d508f6613"
+  ],
+  "stage": "finance",
+  "at": "2026-12-13T00:34:35.435Z",
+  "build": "w6-46c5118c-5bc2-49da-af9d-c0cc69a7d773",
+  "engine": "159.0.8154.6",
+  "database": "sah_test_61bd7f7c2dcb",
+  "before": {
+    "orders": [],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 0
+  },
+  "confirmed": {
+    "orders": [
+      {
+        "id": "caf4c4d1-f696-4c09-8571-69bd66f63a57",
+        "status": "confirmed",
+        "maker_id": "00000000-0000-4000-8000-000000000501"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 0,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 1
+  },
+  "after": {
+    "orders": [
+      {
+        "id": "caf4c4d1-f696-4c09-8571-69bd66f63a57",
+        "status": "confirmed",
+        "maker_id": "00000000-0000-4000-8000-000000000501"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 0,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "attempts": 1
+  },
+  "detail": "locator.waitFor: Timeout 18000ms exceeded.",
+  "controls": [
+    "Continue browsing",
+    "Refresh"
+  ],
+  "errorType": "TimeoutError",
+  "location": "103:63)"
+}
