@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T22:34:04.954Z",
+  "updatedAt": "2026-12-13T22:41:20.721Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "ahmed-fstatusb-mxmfh6dh",
+      "ownerToken": "ahmed-fstatusb-mxmfh6dh",
+      "ticketId": "Q3-FOUNDER-STATUS-B",
+      "branch": "cl1/Q3-FOUNDER-STATUS-B-1214",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Record founder decisions: generic no-charge rejection wording; day-30 demo reported done with listener [200] but no retained references",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/founder-status-2026-12-14.md",
+        "docs/delivery/handoffs/Q3-FOUNDER-STATUS-B.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T22:41:20.721Z",
+      "evidence": "Founder Ahmed Salah instructed on 2026-12-14"
     }
   ],
   "releases": [
@@ -13608,6 +13631,14 @@
       "branch": "cl1/Q3-FOUNDER-STATUS-1214",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "Q3-FOUNDER-STATUS-B": {
+      "epoch": 1,
+      "reservationId": "ahmed-fstatusb-mxmfh6dh",
+      "ownerToken": "ahmed-fstatusb-mxmfh6dh",
+      "branch": "cl1/Q3-FOUNDER-STATUS-B-1214",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
