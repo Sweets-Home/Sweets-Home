@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as domain from '@sah/domain';
 import { jobHandlers } from '../src/jobs/registry';
 import { handoffCodeFor } from '../src/modules/handoff/code';
 import { signaturesAreCurrent } from '../src/modules/operations/approval-signatures';
@@ -62,6 +63,62 @@ describe('revision-scoped staff approvals', () => {
     await setupPayment(sb, P.buyer1);
   });
   afterEach(async () => { await sb?.app.close(); });
+
+  it('requires Owner and separate Finance when one more cent pushes goodwill above $250', async () => {
+    const order = await completed();
+    await grant(P.buyer2, 'LEAD');
+    await grant(P.support, 'FIN');
+    const first = (await propose(order, 25000, 'goodwill-credits')).body;
+    expect(first.requiredSlots).toEqual([['LEAD', 'OWN'], ['FIN']]);
+    expect((await decide(P.buyer2, first.requestId, first.termsHash)).body.status).toBe('pending');
+    const extra = (await propose(order, 1, 'goodwill-credits')).body;
+    expect(extra).toMatchObject({ aggregateMinor: 25001, requiredSlots: [['OWN'], ['FIN']] });
+    const changed = await decide(P.founderA, first.requestId, first.termsHash);
+    expect(changed).toMatchObject({ status: 409, body: { error: { code: 'terms_changed', revision: 2 } } });
+    const hash = changed.body.error.termsHash;
+    expect((await decide(P.buyer2, first.requestId, hash)).body.error.code).toBe('no_eligible_approval_slot');
+    expect((await decide(P.founderA, first.requestId, hash)).body.status).toBe('pending');
+    expect((await decide(P.founderA, first.requestId, hash)).body.error.code).toBe('same_person_already_approved');
+    await drain(sb);
+    expect(await rows('SELECT id FROM customer_credits')).toEqual([]);
+    expect((await decide(P.support, first.requestId, hash)).body.status).toBe('approved');
+    await drain(sb);
+    await drain(sb);
+    expect(await rows('SELECT amount_minor FROM customer_credits')).toEqual([{ amount_minor: 25000 }]);
+    expect(await rows('SELECT revision, tier FROM approval_terms_revisions WHERE request_id = $1 ORDER BY revision',
+      [first.requestId])).toEqual([{ revision: 1, tier: 3 }, { revision: 2, tier: 4 }]);
+    expect(sb.fake.calls.createRefund).toHaveLength(0);
+  });
+
+  it('reopens unexecuted goodwill signed under the former Lead and Finance rule at unchanged amount', async () => {
+    const order = await completed();
+    await grant(P.buyer2, 'LEAD');
+    // Produce the pre-deployment signatures and queued job through the real decision routes.
+    const old = vi.spyOn(domain, 'goodwillApprovalSlots').mockReturnValue([['LEAD', 'OWN'], ['FIN']]);
+    let id: string;
+    try {
+      const request = (await propose(order, 25001, 'goodwill-credits')).body;
+      id = request.requestId;
+      expect((await decide(P.buyer2, id, request.termsHash)).body.status).toBe('pending');
+      expect((await decide(P.founderA, id, request.termsHash)).body.status).toBe('approved');
+    } finally {
+      old.mockRestore();
+    }
+    await drain(sb);
+    expect(await rows('SELECT id FROM customer_credits')).toEqual([]);
+    const [next] = await rows(`SELECT v.revision, v.tier, v.required_slots, v.terms_hash FROM approval_terms_revisions v
+      JOIN approval_requests r ON r.id = v.request_id AND r.current_revision = v.revision
+      WHERE r.id = $1 AND r.status = 'pending'`, [id]);
+    expect(next).toMatchObject({ revision: 2, tier: 4, required_slots: [['OWN'], ['FIN']] });
+    expect((await decide(P.founderB, id, next.terms_hash)).body.status).toBe('pending');
+    expect((await decide(P.founderA, id, next.terms_hash)).body.status).toBe('approved');
+    await drain(sb);
+    await drain(sb);
+    expect(await rows('SELECT amount_minor FROM customer_credits')).toEqual([{ amount_minor: 25001 }]);
+    expect(await rows('SELECT revision, role FROM approval_decisions WHERE request_id = $1 ORDER BY revision, slot_index',
+      [id])).toEqual([{ revision: 1, role: 'LEAD' }, { revision: 1, role: 'FIN' },
+      { revision: 2, role: 'OWN' }, { revision: 2, role: 'FIN' }]);
+  });
 
   it('needs fresh people and slots after a tier change and only the separate worker can execute', async () => {
     const order = await completed();

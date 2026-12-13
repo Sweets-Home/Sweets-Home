@@ -1,4 +1,5 @@
 import { goodwillApprovalSlots, manualRefundApprovalSlots, type StaffRole } from '@sah/domain';
+import { isDeepStrictEqual } from 'node:util';
 import type { Queryable, Tx } from '../../db/pool';
 import { recordAudit } from '../../platform/audit';
 import { digest } from '../../platform/idempotency';
@@ -59,7 +60,7 @@ export function approvalTerms(order: OrderRow, request: Pick<ApprovalRequest, 'a
     aggregateMinor, currency: order.currency, payeeId: order.customerId, funding: 'platform',
   };
   const requiredSlots = (request.action === 'manual_refund' ? manualRefundApprovalSlots : goodwillApprovalSlots)(aggregateMinor);
-  const tier = request.action === 'manual_refund' && aggregateMinor > 25000 ? 4 : aggregateMinor > 7500 ? 3 : aggregateMinor > 1500 ? 2 : 1;
+  const tier = aggregateMinor > 25000 ? 4 : aggregateMinor > 7500 ? 3 : aggregateMinor > 1500 ? 2 : 1;
   return { revision, terms, termsHash: digest({ revision, ...terms }), aggregateMinor, requiredSlots, tier };
 }
 
@@ -77,7 +78,8 @@ export async function refreshApprovalTerms(
   tx: Tx, order: OrderRow, request: ApprovalRequest, aggregateMinor: number, actorId: string | null, now: Date,
 ): Promise<ApprovalRequest> {
   const current = approvalTerms(order, request, aggregateMinor, request.revision);
-  if (request.termsHash === current.termsHash) return request;
+  // Stored hashes cover the economic terms only. A policy change also requires fresh signatures.
+  if (request.termsHash === current.termsHash && isDeepStrictEqual(request.requiredSlots, current.requiredSlots)) return request;
   return advanceApprovalRevision(tx, order, request, aggregateMinor, actorId, now, 'material_terms_changed');
 }
 
