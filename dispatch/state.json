@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T04:22:22.349Z",
+  "updatedAt": "2026-12-13T04:23:25.852Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -242,28 +242,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "nat13b-01a25dc5",
-      "ownerToken": "nat13b-01a25dc5-owner",
-      "ticketId": "M1-NATIVE13",
+      "id": "nat13qb-01a25dc5",
+      "ownerToken": "nat13qb-01a25dc5-owner",
+      "ticketId": "M1-NATIVE13-REVIEW2",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-NATIVE13",
-      "employeeId": "lina",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:nat13b",
+      "branch": "codex/M1-NATIVE13-review2",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "docs/delivery/handoffs/M1-NATIVE13.md",
-        "docs/delivery/qa/m1-native13/"
+        "docs/delivery/qa/m1-native13/review/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-13T04:22:04.648Z",
-      "task": "Correct replay build guard and USB instructions per QA #165, revalidate and resubmit.",
+      "observedAt": "2026-12-13T04:23:25.076Z",
+      "task": "Independent P1 QA exact head and base, review regression evidence, CI, surrender.",
       "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
-      "evidence": "Founder specifically requests new task on both prior blocked checks and Samsung. Preserve six and leave #164 alone."
+      "evidence": "Serial review PR165 a351525bd90d6f305b59c4f8da8176f3b079b1d6 on 40423db678520ba45aa39c3dfc32a36a6cf5e388 preserving all six original holds. No merge."
     }
   ],
   "releases": [
@@ -12269,6 +12268,40 @@
       "releasedAt": "2026-12-13T04:21:42.697Z",
       "releaseReason": "Clean surrender after PR165 independent QA held replay for correction.",
       "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/165#pullrequestreview-6317606519 at da2233bcac6609ae6c29166ed808d5cb233c9ad1 against current main 40423db678520ba45aa39c3dfc32a36a6cf5e388. PR CI success and push CI success. No app, device, DB or fixture reruns, merge or approval. Six earlier holds preserved."
+    },
+    {
+      "id": "nat13b-01a25dc5",
+      "ownerToken": "nat13b-01a25dc5-owner",
+      "ticketId": "M1-NATIVE13",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-NATIVE13",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:nat13b",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/M1-NATIVE13.md",
+        "docs/delivery/qa/m1-native13/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T04:22:04.648Z",
+      "task": "Correct replay build guard and USB instructions per QA #165, revalidate and resubmit.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Founder specifically requests new task on both prior blocked checks and Samsung. Preserve six and leave #164 alone.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-13T04:23:25.852Z",
+      "releaseReason": "Clean author surrender after submission for independent review.",
+      "releaseEvidence": "Observed PR165 head a351525bd90d6f305b59c4f8da8176f3b079b1d6 on 40423db678520ba45aa39c3dfc32a36a6cf5e388. No further engineering except serial handoff.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:nat13b",
+        "branch": "codex/M1-NATIVE13",
+        "observedAt": "2026-12-13T04:23:25.852Z",
+        "sourceCommit": "a351525bd90d6f305b59c4f8da8176f3b079b1d6"
+      }
     }
   ],
   "ticketOwners": {
@@ -13038,7 +13071,7 @@
       "ownerToken": "nat13b-01a25dc5-owner",
       "branch": "codex/M1-NATIVE13",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
