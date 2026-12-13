@@ -1,0 +1,244 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build native13-801bbb0a-after · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      75,
+      553,
+      1365,
+      634
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Payment being verified",
+    "bounds": [
+      135,
+      747,
+      1305,
+      887
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "We are confirming the result with the payment provider. You will not be charged twice.",
+    "bounds": [
+      135,
+      917,
+      1305,
+      1140
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Cancel order",
+    "bounds": [
+      75,
+      1252,
+      1365,
+      1439
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Cancel order",
+    "bounds": [
+      142,
+      1305,
+      1297,
+      1386
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Receipt",
+    "bounds": [
+      131,
+      1548,
+      1309,
+      1629
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      131,
+      1659,
+      557,
+      1740
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      1122,
+      1659,
+      1308,
+      1740
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      1792,
+      1309,
+      1873
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "flour, cocoa, butter, eggs, sugar",
+    "bounds": [
+      131,
+      1888,
+      1309,
+      1969
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      131,
+      2007,
+      1309,
+      2088
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, egg",
+    "bounds": [
+      131,
+      2103,
+      1309,
+      2184
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "May contain (possible cross-contact)",
+    "bounds": [
+      131,
+      2221,
+      1309,
+      2302
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      2317,
+      1309,
+      2398
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Service fee (6%)",
+    "bounds": [
+      131,
+      2459,
+      561,
+      2540
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$1.20⁩",
+    "bounds": [
+      1156,
+      2459,
+      1308,
+      2540
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      2570,
+      265,
+      2651
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$21.20⁩",
+    "bounds": [
+      1123,
+      2570,
+      1308,
+      2651
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Payment being verified",
+    "bounds": [
+      131,
+      2680,
+      1309,
+      2761
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Order reference ⁨f8546699-ccac-461f-a266-a2306c4c47ec⁩",
+    "bounds": [
+      131,
+      2791,
+      1309,
+      2914
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

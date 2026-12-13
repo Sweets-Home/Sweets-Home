@@ -1,0 +1,244 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build native13-801bbb0a · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Basket",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      817,
+      1309,
+      908
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "1 × Ghorayeba box",
+    "bounds": [
+      131,
+      944,
+      601,
+      1096
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Decrease Ghorayeba box",
+    "bounds": [
+      631,
+      938,
+      796,
+      1103
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "−",
+    "bounds": [
+      692,
+      970,
+      735,
+      1071
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Increase Ghorayeba box",
+    "bounds": [
+      819,
+      938,
+      984,
+      1103
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "+",
+    "bounds": [
+      880,
+      970,
+      923,
+      1071
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Remove Ghorayeba box",
+    "bounds": [
+      1014,
+      938,
+      1309,
+      1103
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Remove",
+    "bounds": [
+      1059,
+      982,
+      1264,
+      1059
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total for Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      1133,
+      1309,
+      1214
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.90⁩",
+    "bounds": [
+      131,
+      1229,
+      1309,
+      1310
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Card",
+    "bounds": [
+      75,
+      1419,
+      1365,
+      1510
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Sandbox test card registered",
+    "bounds": [
+      75,
+      1548,
+      1365,
+      1629
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Replace test card",
+    "bounds": [
+      75,
+      1659,
+      1365,
+      1846
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Replace test card",
+    "bounds": [
+      142,
+      1712,
+      1297,
+      1793
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      75,
+      1884,
+      1365,
+      2071
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Review request",
+    "bounds": [
+      135,
+      1937,
+      1305,
+      2018
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Please sign in again.",
+    "bounds": [
+      75,
+      2123,
+      1365,
+      2290
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Check my request",
+    "bounds": [
+      75,
+      2343,
+      1365,
+      2531
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Check my request",
+    "bounds": [
+      142,
+      2396,
+      1297,
+      2477
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

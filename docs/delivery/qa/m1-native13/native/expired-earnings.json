@@ -1,0 +1,101 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build native13-801bbb0a-window · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Earnings",
+    "bounds": [
+      75,
+      553,
+      1365,
+      693
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Awaiting handoff",
+    "bounds": [
+      131,
+      817,
+      589,
+      898
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.00⁩",
+    "bounds": [
+      1156,
+      817,
+      1308,
+      898
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Earned",
+    "bounds": [
+      131,
+      921,
+      317,
+      1002
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.00⁩",
+    "bounds": [
+      1156,
+      921,
+      1308,
+      1002
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Adjustments",
+    "bounds": [
+      131,
+      1024,
+      471,
+      1105
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.00⁩",
+    "bounds": [
+      1156,
+      1024,
+      1308,
+      1105
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

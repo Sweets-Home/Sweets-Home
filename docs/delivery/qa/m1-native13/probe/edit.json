@@ -1,0 +1,69 @@
+{
+  "mode": "edit",
+  "source": "801bbb0a2d810105f7b3972be3b4e9956041fd7b",
+  "at": "2026-12-13T03:53:04.649Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "ack",
+  "db": "sah_test_2b1fd0f616fa",
+  "posts": [
+    {
+      "page": 0,
+      "clientIntentId": "8e578569-0b2b-88d5-a1a0-b5d88c9b5f45"
+    }
+  ],
+  "initial": [
+    [
+      "Brownie tray",
+      "1"
+    ]
+  ],
+  "http": 201,
+  "held": {
+    "orders": [
+      {
+        "id": "f8f88499-28d1-4545-a012-2e5785a1971d",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "during": [
+    [
+      "Brownie tray",
+      "1"
+    ],
+    [
+      "Ghorayeba box",
+      "1"
+    ]
+  ],
+  "after": [
+    [
+      "Brownie tray",
+      "1"
+    ],
+    [
+      "Ghorayeba box",
+      "1"
+    ]
+  ]
+}

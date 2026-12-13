@@ -1,0 +1,70 @@
+{
+  "source": "801bbb0a2d810105f7b3972be3b4e9956041fd7b",
+  "mode": "window",
+  "history": [
+    {
+      "seq": 15,
+      "command": "start",
+      "at": "2026-12-13T04:10:07.458Z",
+      "time": "2026-12-07T15:04:59.000Z",
+      "status": "held",
+      "dispatched": null,
+      "actions": [
+        "cancel"
+      ],
+      "maker": 404,
+      "otherBuyer": 404,
+      "attempts": [],
+      "refunds": [],
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "charges": 0,
+      "handoffs": []
+    },
+    {
+      "seq": 16,
+      "command": "release",
+      "at": "2026-12-13T04:10:23.419Z",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "maker_pending",
+      "dispatched": null,
+      "actions": [
+        "cancel"
+      ],
+      "maker": 200,
+      "otherBuyer": 404,
+      "attempts": [],
+      "refunds": [],
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "charges": 0,
+      "handoffs": []
+    },
+    {
+      "seq": 17,
+      "command": "expire",
+      "at": "2026-12-13T04:10:37.529Z",
+      "time": "2026-12-07T15:35:00.000Z",
+      "status": "expired",
+      "dispatched": null,
+      "actions": [],
+      "maker": 200,
+      "otherBuyer": 404,
+      "attempts": [],
+      "refunds": [],
+      "stock": {
+        "on_hand": 1,
+        "held": 0
+      },
+      "charges": 0,
+      "handoffs": []
+    }
+  ],
+  "db": "sah_test_37ab66672c13",
+  "order": "70beffc2-7edb-4825-b970-6c5ade7edf97",
+  "intent": "a5d75d75-0bf5-41a8-a290-6c7f3ede8c87"
+}

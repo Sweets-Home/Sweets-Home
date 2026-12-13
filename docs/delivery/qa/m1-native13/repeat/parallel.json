@@ -1,0 +1,124 @@
+{
+  "mode": "parallel",
+  "source": "801bbb0a2d810105f7b3972be3b4e9956041fd7b",
+  "at": "2026-12-13T03:55:24.894Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "fresh draft in same session",
+  "db": "sah_test_753b741b5333",
+  "posts": [
+    {
+      "page": 0,
+      "clientIntentId": "46aaded1-bb4c-8755-854a-20bde931c25e"
+    },
+    {
+      "page": 1,
+      "clientIntentId": "81438f33-e337-8a82-83cb-769574627178"
+    },
+    {
+      "page": 0,
+      "clientIntentId": "b2d287ae-4828-8c5c-b96b-6479aa43148f",
+      "repeatOf": "81438f33-e337-8a82-83cb-769574627178"
+    }
+  ],
+  "claimed": {
+    "orders": [
+      {
+        "id": "62603340-b15e-4d46-a448-cc5e873e2432",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "loser": 0,
+  "saved": [
+    [
+      "Brownie tray",
+      "1"
+    ]
+  ],
+  "fresh": [
+    [
+      "Brownie tray",
+      "1"
+    ]
+  ],
+  "repeat": {
+    "orders": [
+      {
+        "id": "62603340-b15e-4d46-a448-cc5e873e2432",
+        "status": "held"
+      },
+      {
+        "id": "63cae7a3-c386-48ef-be81-da8cf9b5c852",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 2
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "final": {
+    "orders": [
+      {
+        "id": "62603340-b15e-4d46-a448-cc5e873e2432",
+        "status": "confirmed"
+      },
+      {
+        "id": "63cae7a3-c386-48ef-be81-da8cf9b5c852",
+        "status": "confirmed"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 0,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 2
+  }
+}

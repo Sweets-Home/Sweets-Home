@@ -1,0 +1,58 @@
+{
+  "mode": "parallel",
+  "source": "801bbb0a2d810105f7b3972be3b4e9956041fd7b",
+  "at": "2026-12-13T03:53:48.154Z",
+  "browser": "158.0.4370.61",
+  "status": "BLOCKED",
+  "views": [],
+  "stage": "preserved basket",
+  "db": "sah_test_ca8060e406cc",
+  "posts": [
+    {
+      "page": 0,
+      "clientIntentId": "240ee9fd-34cb-81d4-b02a-de8e28026d96"
+    },
+    {
+      "page": 1,
+      "clientIntentId": "a4eb6e54-5468-831b-9930-019caedf4e70"
+    }
+  ],
+  "claimed": {
+    "orders": [
+      {
+        "id": "230ed677-bb00-4eeb-a44b-2f41b3a5d231",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000601",
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000602",
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "listing_id": "00000000-0000-4000-8000-000000000603",
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "loser": 1,
+  "saved": [
+    [
+      "Brownie tray",
+      "1"
+    ]
+  ],
+  "error": [
+    "TimeoutError",
+    null,
+    "143:74)"
+  ]
+}
