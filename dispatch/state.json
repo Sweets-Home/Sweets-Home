@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T02:00:31.296Z",
+  "updatedAt": "2026-12-13T02:01:17.744Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -242,28 +242,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "m1-native12-doc-01a25dc5",
-      "ownerToken": "m1-native12-doc-01a25dc5-owner",
-      "ticketId": "M1-NATIVE-1212",
+      "id": "m1-native12-doc-review-01a25dc5",
+      "ownerToken": "m1-native12-doc-review-01a25dc5-owner",
+      "ticketId": "M1-NATIVE-1212-DOC-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-NATIVE-1212",
+      "branch": "codex/M1-NATIVE-1212-doc-review",
       "employeeId": "lina",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-NATIVE-1212-doc",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-native-1212/",
-        "docs/delivery/handoffs/M1-NATIVE-1212.md"
+        "docs/delivery/qa/m1-native-1212/review/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-13T02:00:07.610Z",
-      "task": "Fix PR161 documentation link and distinguish intermediate observations from retained data, re-review exact head.",
+      "observedAt": "2026-12-13T02:01:17.722Z",
+      "task": "Independent review of PR161 native evidence against current main and CI, record verdict and surrender.",
       "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
-      "evidence": "Review 6316887048. Preserve all six holds. No product change."
+      "evidence": "Serial re-review PR161 8557da8 on f3dc0b2 after review 6316887048. No merge, all 6 holds preserved."
     }
   ],
   "releases": [
@@ -11834,6 +11833,40 @@
       "releasedAt": "2026-12-13T01:59:41.179Z",
       "releaseReason": "Clean surrender after PR161 review. Request correction of broken replay reference and evidence limits.",
       "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/161#pullrequestreview-6316887048 at 33ce1f7a3c7f8d61c2417c2cf7af7ffe468b6048 against main f3dc0b2cd564bc102a855acdb730ec90ec834dba. Native evidence supports N1–N3 failures. CI pending. No source edits, device access, reruns, merge, human approval or milestone acceptance. Six earlier reservations preserved."
+    },
+    {
+      "id": "m1-native12-doc-01a25dc5",
+      "ownerToken": "m1-native12-doc-01a25dc5-owner",
+      "ticketId": "M1-NATIVE-1212",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-NATIVE-1212",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-NATIVE-1212-doc",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-native-1212/",
+        "docs/delivery/handoffs/M1-NATIVE-1212.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T02:00:07.610Z",
+      "task": "Fix PR161 documentation link and distinguish intermediate observations from retained data, re-review exact head.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Review 6316887048. Preserve all six holds. No product change.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-13T02:01:17.744Z",
+      "releaseReason": "Author clean surrender for re-review of documentation.",
+      "releaseEvidence": "PR161 observed 8557da8 on f3dc0b2. Only RESULTS.md changed. No further engineering except serial launch handoff.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-NATIVE-1212-doc",
+        "branch": "codex/M1-NATIVE-1212",
+        "observedAt": "2026-12-13T02:01:17.744Z",
+        "sourceCommit": "8557da8598ab3ab9b422670379342fa071307aa9"
+      }
     }
   ],
   "ticketOwners": {
@@ -12571,7 +12604,7 @@
       "ownerToken": "m1-native12-doc-01a25dc5-owner",
       "branch": "codex/M1-NATIVE-1212",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
