@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T04:41:08.175Z",
+  "updatedAt": "2026-12-13T05:08:39.213Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -242,28 +242,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "cross13-01a25dc5",
-      "ownerToken": "cross13-01a25dc5-owner",
-      "ticketId": "M1-CROSS13",
+      "id": "cross13qa-01a25dc5",
+      "ownerToken": "cross13qa-01a25dc5-owner",
+      "ticketId": "M1-CROSS13-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-CROSS13",
-      "employeeId": "lina",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:cross13",
+      "branch": "codex/M1-CROSS13-review",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-cross13/",
-        "docs/delivery/handoffs/M1-CROSS13.md"
+        "docs/delivery/qa/m1-cross13/review/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-13T04:40:35.102Z",
-      "task": "P1 isolated native and web remaining checkout recovery and device tests, record evidence and gaps for independent review.",
+      "observedAt": "2026-12-13T05:08:38.646Z",
+      "task": "Independent P1 QA exact head and base, review regression evidence, CI, surrender.",
       "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
-      "evidence": "Founder serial QA exception. Current main 40423db6. No modification to #165 #166 or existing data."
+      "evidence": "Serial review PR167 0174337fa00177229d4f079f4ff4d3553aaad212 on 6d15ab1403c403e06db942eedc9ebbd7e59b632b preserving all six original holds. No merge."
     }
   ],
   "releases": [
@@ -12391,6 +12390,40 @@
       "releasedAt": "2026-12-13T04:36:35.280Z",
       "releaseReason": "Clean surrender after PR166 independent QA accepted the mobile maker receipt fix.",
       "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/166#pullrequestreview-6317730150 at e02d638a5447780e1c3dbde6e80b5b6cab6f1f03 against main 40423db678520ba45aa39c3dfc32a36a6cf5e388. 50/50 tests across five suites and both CI runs each on PR165 and PR166 passed. No device retest, source changes, merge or human approval. Six earlier holds preserved."
+    },
+    {
+      "id": "cross13-01a25dc5",
+      "ownerToken": "cross13-01a25dc5-owner",
+      "ticketId": "M1-CROSS13",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-CROSS13",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:cross13",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-cross13/",
+        "docs/delivery/handoffs/M1-CROSS13.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T04:40:35.102Z",
+      "task": "P1 isolated native and web remaining checkout recovery and device tests, record evidence and gaps for independent review.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Founder serial QA exception. Current main 40423db6. No modification to #165 #166 or existing data.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-13T05:08:39.213Z",
+      "releaseReason": "Clean author surrender after submission for independent review.",
+      "releaseEvidence": "Observed PR167 head 0174337fa00177229d4f079f4ff4d3553aaad212 on 6d15ab1403c403e06db942eedc9ebbd7e59b632b. No further engineering except serial handoff.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:cross13",
+        "branch": "codex/M1-CROSS13",
+        "observedAt": "2026-12-13T05:08:39.213Z",
+        "sourceCommit": "0174337fa00177229d4f079f4ff4d3553aaad212"
+      }
     }
   ],
   "ticketOwners": {
@@ -13176,7 +13209,7 @@
       "ownerToken": "cross13-01a25dc5-owner",
       "branch": "codex/M1-CROSS13",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
