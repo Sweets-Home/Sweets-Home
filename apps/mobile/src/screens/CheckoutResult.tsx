@@ -4,7 +4,7 @@ import {
 } from '@sah/contracts';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, ScrollView, StyleSheet, View } from 'react-native';
 import { useApi } from '../api';
 import { canRepeatReceipt, useBasket } from '../basket';
 import { Action, CheckoutReview } from '../components/CheckoutReview';
@@ -102,18 +102,32 @@ function CheckoutReceipt({ intent }: { intent: string }) {
 
   useEffect(() => { if (!known && !tracked) void load(); }, [known, tracked, load]);
 
-  // Poll a checkout that is still being placed until every maker has an outcome.
+  // A submitted revision remains on the parent's route. Poll the linked
+  // processing receipt, preserving its controller binding when available.
+  const processing = result?.status === 'processing' ? result : Object.values(history).find(candidate => {
+    if (candidate.status !== 'processing' || candidate.marketId !== marketId) return false;
+    const seen = new Set<string>();
+    let parent = candidate.revises?.clientIntentId;
+    while (parent && !seen.has(parent)) {
+      if (parent === intent) return true;
+      seen.add(parent);
+      parent = Object.hasOwn(history, parent) ? history[parent].revises?.clientIntentId : undefined;
+    }
+    return false;
+  });
+  const inFlight = processing && Object.hasOwn(outcomes, processing.clientIntentId)
+    ? outcomes[processing.clientIntentId] : undefined;
   useEffect(() => {
-    if (!result || result.status !== 'processing' || (error && !retryable(error))) return;
+    if (!processing || (error && !retryable(error))) return;
     const timer = setTimeout(() => {
       void (async () => {
         try {
-          if (tracked && flow) {
-            const outcome = await flow.pollOutcome(tracked);
+          if (inFlight && flow) {
+            const outcome = await flow.pollOutcome(inFlight);
             if (!mounted.current) return;
             remember(outcome);
           } else {
-            const receipt = await pollCheckoutReceipt(client, result);
+            const receipt = await pollCheckoutReceipt(client, processing);
             if (!mounted.current) return;
             rememberReceipt(receipt);
           }
@@ -124,7 +138,49 @@ function CheckoutReceipt({ intent }: { intent: string }) {
       })();
     }, error ? POLL_MS * 2 : POLL_MS);
     return () => clearTimeout(timer);
-  }, [result, tracked, flow, client, error, remember, rememberReceipt]);
+  }, [processing, inFlight, flow, client, error, remember, rememberReceipt]);
+
+  // Placement can finish before makers decide. Refresh the receipts that own
+  // visible, nonterminal orders (including orders created by a revision).
+  useEffect(() => {
+    if (!known || known.status !== 'complete' || !personId || busy || processing) return;
+    const live = new Set(presentCheckoutHistory(history, intent)?.makers.flatMap(row =>
+      row.kind === 'order' && ['held', 'maker_pending', 'accepted', 'confirmed'].includes(row.status)
+        ? [row.orderId] : []));
+    const receipts = Object.values(history).filter(receipt => receipt.status === 'complete'
+      && receipt.orders.some(order => live.has(order.sellerOrderId)));
+    if (!receipts.length) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function update() {
+      if (!active || !isScopeCurrent()) return;
+      if (AppState.currentState === 'background') {
+        timer = setTimeout(update, 5000);
+        return;
+      }
+      try {
+        const updates = await Promise.all(receipts.map(async previous => {
+          const next = await client.intent(previous.clientIntentId);
+          if (next.clientIntentId !== previous.clientIntentId || next.sessionId !== previous.sessionId
+            || next.marketId !== marketId || next.basketDigest !== previous.basketDigest
+            || next.status !== 'complete' || next.orders.length !== previous.orders.length
+            || !previous.orders.every(o => next.orders.some(n => n.sellerOrderId === o.sellerOrderId
+              && n.makerId === o.makerId && n.totalMinor === o.totalMinor))) {
+            throw new ApiError(409, 'checkout_identity_mismatch');
+          }
+          // Preserve original card, claim and review metadata. Only order state changes here.
+          return { ...previous, orders: next.orders, revisedBy: next.revisedBy ?? previous.revisedBy };
+        }));
+        if (active && isScopeCurrent()) updates.forEach(rememberReceipt);
+      } catch (problem) {
+        if (!active || !isScopeCurrent()) return;
+        if (retryable(problem)) timer = setTimeout(update, 10000);
+        else setError(problem);
+      }
+    }
+    timer = setTimeout(update, 5000);
+    return () => { active = false; clearTimeout(timer); };
+  }, [known, history, intent, personId, busy, processing, client, marketId, isScopeCurrent, rememberReceipt]);
 
   async function runAction(task: () => Promise<void>) {
     if (!mounted.current || busyRef.current) return;
@@ -149,15 +205,65 @@ function CheckoutReceipt({ intent }: { intent: string }) {
         remember(next);
         setStep(null);
         if (!next.result.revises || next.disposition !== 'own') router.push(resultPath(next.result.clientIntentId));
-      } else setStep(next);
+      } else setStep(next.step === 'stale' ? null : next);
     });
   }
 
   async function revise(makerId: string) {
     if (!flow || !cart || !result) return;
-    await run(() => {
-      flow.setSelection(cart, result.paymentMethodRef);
-      return flow.prepareRevision(result, makerId);
+    await run(async () => {
+      // The aggregate row may represent a second rejection. Its offer belongs
+      // to that exact revision, not necessarily to the route's root intent.
+      const row = presentation?.makers.find(entry => entry.kind === 'rejected'
+        && entry.makerId === makerId && entry.offer);
+      let source = row?.kind === 'rejected'
+        ? Object.values(history).find(receipt => receipt.rejected.some(entry =>
+          entry.makerId === makerId && entry.offer === row.offer))
+        : result;
+      if (!source || source.paymentMethodRef !== result.paymentMethodRef) {
+        throw new ApiError(409, 'checkout_identity_mismatch');
+      }
+      // A persisted submission may predate a revision on another device.
+      // Never ask for consent against the cached rejection alone.
+      const latest = await client.intent(source.clientIntentId);
+      if (!mounted.current || !isScopeCurrent()) throw new ApiError(409, 'cart_changed');
+      if (latest.clientIntentId !== source.clientIntentId || latest.sessionId !== source.sessionId
+        || latest.marketId !== marketId || latest.basketDigest !== source.basketDigest
+        || latest.paymentMethodRef !== source.paymentMethodRef
+        || latest.revises?.clientIntentId !== source.revises?.clientIntentId
+        || latest.revises?.makerId !== source.revises?.makerId
+        || latest.revises?.offerDigest !== source.revises?.offerDigest) {
+        throw new ApiError(409, 'checkout_identity_mismatch');
+      }
+      source = latest;
+      rememberReceipt(source);
+      // After a restart only the parent may be cached. Validate both ends
+      // of every server link before allowing the buyer to review a child.
+      const seen = new Set<string>();
+      for (;;) {
+        const link = source.revisedBy?.find(item => item.makerId === makerId);
+        if (!link) break;
+        seen.add(source.clientIntentId);
+        const offer = source.rejected.find(item => item.makerId === makerId)?.offer;
+        if (seen.has(link.clientIntentId) || !offer || offer.digest !== link.offerDigest) {
+          throw new ApiError(409, 'checkout_identity_mismatch');
+        }
+        const child: Receipt = await client.intent(link.clientIntentId);
+        if (!mounted.current || !isScopeCurrent()) throw new ApiError(409, 'cart_changed');
+        if (child.clientIntentId !== link.clientIntentId || child.marketId !== marketId
+          || child.paymentMethodRef !== result.paymentMethodRef || child.claimedBy
+          || child.revises?.clientIntentId !== source.clientIntentId
+          || child.revises.makerId !== makerId || child.revises.offerDigest !== link.offerDigest) {
+          throw new ApiError(409, 'checkout_identity_mismatch');
+        }
+        rememberReceipt(child);
+        source = child;
+      }
+      if (source.status !== 'complete' || !source.rejected.some(entry => entry.makerId === makerId && entry.offer)) {
+        return { step: 'stale' };
+      }
+      flow.setSelection(cart, source.paymentMethodRef);
+      return flow.prepareRevision(source, makerId);
     });
   }
 
@@ -206,7 +312,7 @@ function CheckoutReceipt({ intent }: { intent: string }) {
         <>
           {tracked?.disposition === 'earlier' && <LocalizedText accessibilityRole="alert" style={styles.notice}>{t('result.earlier_request')}</LocalizedText>}
           {(tracked?.disposition === 'claimed' || result.claimedBy) && <LocalizedText accessibilityRole="alert" style={styles.notice}>{t('result.claimed_by_other_device')}</LocalizedText>}
-          {result.status === 'processing' && <LocalizedText accessibilityLiveRegion="polite" style={styles.notice}>{t('result.processing')}</LocalizedText>}
+          {processing && <LocalizedText accessibilityLiveRegion="polite" style={styles.notice}>{t('result.processing')}</LocalizedText>}
           {result.paymentMethodRef && (mode === 'real' || card) && (
             <LocalizedText style={screenStyles.body}>{copy('card')}: {mode === 'real' ? copy('cardRegistered') : copy(card!.key)}</LocalizedText>
           )}

@@ -65,7 +65,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [waitingForHandoff, setWaitingForHandoff] = useState(false);
   const [selected, setSelected] = useState<OrderChoice | null>(null);
   const selectedRef = useRef<OrderChoice | null>(null);
   const [card, setCard] = useState<string | undefined>(undefined);
@@ -127,7 +127,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
     if (!order || busy || !viewCurrent()) return;
     setBusy(true);
     setError(null);
-    setNotice(null);
+    setWaitingForHandoff(false);
     try {
       await task(order);
     } catch (problem) {
@@ -160,7 +160,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
       }
       if (action === 'confirm_handoff') {
         const confirmation = await client.confirmHandoff(orderId);
-        if (confirmation.status === 'pending_other_party' && viewCurrent()) setNotice(t('handoff.pending_other'));
+        if (confirmation.status === 'pending_other_party' && viewCurrent()) setWaitingForHandoff(true);
       }
     });
   }
@@ -203,7 +203,9 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
           {view.countdown && market && (
             <Countdown untilIso={view.countdown.untilIso} labelKey={view.countdown.labelKey} serverNowIso={order.serverNow} fetchedAtMs={read!.fetchedAt} timeZone={market.timezone} />
           )}
-          {notice && <LocalizedText accessibilityRole="alert" style={styles.notice}>{notice}</LocalizedText>}
+          {waitingForHandoff && status === 'confirmed' && (
+            <LocalizedText accessibilityRole="alert" style={styles.notice}>{t('handoff.pending_other')}</LocalizedText>
+          )}
           {code && status === 'confirmed' && (
             <View style={styles.code}>
               <LocalizedText style={screenStyles.body}>{orderLabel('handoff.code_label')}</LocalizedText>
@@ -276,7 +278,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
             </View>
             {viewer === 'maker' && order.totals.makerPayableMinor != null && (
               <View style={styles.row}>
-                <LocalizedText style={styles.strong}>{order.status === 'canceled' && order.method === 'delivery' ? (locale === 'ar' ? 'المبلغ الأصلي للطباخ' : 'Original maker amount') : t('statement.you_receive')}</LocalizedText>
+                <LocalizedText style={styles.strong}>{order.status === 'canceled' ? (locale === 'ar' ? 'المبلغ الأصلي للطباخ' : 'Original maker amount') : t('statement.you_receive')}</LocalizedText>
                 <LocalizedText style={styles.strong}>{money(order.totals.makerPayableMinor, order.currency)}</LocalizedText>
               </View>
             )}
