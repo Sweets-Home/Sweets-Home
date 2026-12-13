@@ -1,0 +1,84 @@
+{
+  "mode": "race",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:34:25.151Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "complete",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "82d6d6a2-7735-44fe-a424-5f4410836b26",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_f3e001d1-1430-462b-9fe4-e3278e85cae7_2"
+        }
+      ],
+      "refunds": [],
+      "maker": "Picked up",
+      "makerButtons": [],
+      "buyer": "Picked up",
+      "buyerButtons": []
+    }
+  ],
+  "stage": "complete",
+  "db": "sah_test_8b0850b8a6d5",
+  "order": "8ca1cec3-dffe-470a-ab0f-dc7f29f06a37",
+  "unrequested": 409,
+  "count": "1",
+  "lock": {
+    "holder": 208,
+    "peers": [
+      {
+        "pid": 205,
+        "blockers": [
+          208
+        ]
+      },
+      {
+        "pid": 210,
+        "blockers": [
+          205
+        ]
+      }
+    ],
+    "at": "2026-12-07T15:05:00.000Z"
+  },
+  "outcomes": [
+    [
+      200,
+      "dual_confirmation"
+    ],
+    [
+      200,
+      null
+    ]
+  ],
+  "handoffs": [
+    {
+      "method": "dual_confirmation",
+      "completed_at": "2026-12-07T15:05:00.000Z"
+    }
+  ],
+  "statement": [
+    "⁨$0.00⁩",
+    "⁨$16.80⁩",
+    "⁨$0.00⁩",
+    "⁨$16.80⁩"
+  ],
+  "totals": {
+    "pendingMinor": 0,
+    "earnedMinor": 1680,
+    "adjustmentsMinor": 0,
+    "ledgerOwedToMakerMinor": 1680
+  }
+}

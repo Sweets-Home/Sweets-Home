@@ -1,0 +1,224 @@
+{
+  "mode": "fee75",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:29:40.237Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "reversed",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "canceled",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "7bbb476f-bffa-4c95-904d-338552c213fd",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_c7c5554e-12dd-4db7-8a82-bb2b0b90a792_2"
+        }
+      ],
+      "refunds": [
+        [
+          2120,
+          "settled"
+        ]
+      ],
+      "maker": "Canceled",
+      "makerButtons": [],
+      "buyer": "Canceled",
+      "buyerButtons": []
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_7399667dc1eb",
+  "order": "678a09ba-8111-4b74-a121-85fd4d024737",
+  "transaction": "txn_fake_pi_fake_c7c5554e-12dd-4db7-8a82-bb2b0b90a792_2",
+  "runs": [
+    {
+      "date": "2026-12-07",
+      "display": [
+        "626da397-e4e8-49d8-8e35-8eaa9d514035",
+        "2026-12-07",
+        "America/New_York",
+        "2026-12-07T05:00:00.000Z → 2026-12-08T05:00:00.000Z24 hours",
+        "2",
+        "0",
+        "Provider reports imported"
+      ],
+      "matched": 2,
+      "exceptions": [],
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": -91,
+          "closingMinor": -91
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 91,
+          "closingMinor": 91
+        },
+        {
+          "account": "liability:refund_obligation",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 0,
+          "closingMinor": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "display": [
+        "3ec0321c-18db-45a1-aa1f-00b3f458d63e",
+        "2026-12-07",
+        "America/New_York",
+        "2026-12-07T05:00:00.000Z → 2026-12-08T05:00:00.000Z24 hours",
+        "1",
+        "1",
+        "Provider reports imported"
+      ],
+      "matched": 1,
+      "exceptions": [
+        [
+          "c43d7b4e-645f-4135-bbd2-147ba9cd5fd3",
+          "net_mismatch"
+        ]
+      ],
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": -91,
+          "closingMinor": -91
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 91,
+          "closingMinor": 91
+        },
+        {
+          "account": "liability:refund_obligation",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 0,
+          "closingMinor": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "display": [
+        "6a5cb688-a733-4fdc-bb5f-373ea9e49e38",
+        "2026-12-07",
+        "America/New_York",
+        "2026-12-07T05:00:00.000Z → 2026-12-08T05:00:00.000Z24 hours",
+        "1",
+        "1",
+        "Provider reports imported"
+      ],
+      "matched": 1,
+      "exceptions": [
+        [
+          "57d53741-f7b2-4e3f-91f1-c9637035c055",
+          "net_mismatch"
+        ]
+      ],
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": -70,
+          "closingMinor": -70
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 70,
+          "closingMinor": 70
+        },
+        {
+          "account": "liability:refund_obligation",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 0,
+          "closingMinor": 0
+        }
+      ]
+    }
+  ],
+  "adjustments": [
+    {
+      "pendingMinor": 0,
+      "earnedMinor": 0,
+      "adjustmentsMinor": -70,
+      "ledgerOwedToMakerMinor": -70
+    },
+    {
+      "pendingMinor": 0,
+      "earnedMinor": 0,
+      "adjustmentsMinor": -75,
+      "ledgerOwedToMakerMinor": -75
+    }
+  ],
+  "statement": [
+    "⁨$0.00⁩",
+    "⁨$0.00⁩",
+    "⁨-$0.75⁩",
+    "⁨$0.00⁩"
+  ],
+  "journals": [
+    [
+      "0e6d7000-5dbd-498f-a04d-3a1099209a59",
+      "maker_processor_cost"
+    ],
+    [
+      "0ec708c6-ad92-4872-b3eb-88d10319cec9",
+      "refund_settled"
+    ],
+    [
+      "12594c32-7ba4-4b28-b1c3-f5c231d5e019",
+      "maker_cancel_reversal"
+    ],
+    [
+      "487bac80-389f-44c7-8ca1-6469e0dba2fb",
+      "maker_processor_cost"
+    ],
+    [
+      "5044ee99-b047-424f-8727-5e337aab8bce",
+      "reconciliation_correction"
+    ],
+    [
+      "655a3564-2162-422b-9ea8-73f0d9133890",
+      "processing_fee"
+    ],
+    [
+      "84e23553-cc19-44d0-bd84-399863223e0a",
+      "reconciliation_correction"
+    ],
+    [
+      "dd394e4f-3b1f-41f3-892e-4893fd8633de",
+      "capture"
+    ],
+    [
+      "eaf50905-8512-46fe-bbd8-af11b4d7ce1f",
+      "maker_processor_cost"
+    ]
+  ],
+  "denied": 403
+}

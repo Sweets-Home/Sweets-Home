@@ -1,0 +1,326 @@
+{
+  "cash1500": {
+    "order": "54caf956-98a8-45b7-b0a7-715127b6e25a",
+    "db": "sah_test_77dc6dec4fbe",
+    "journals": [
+      {
+        "id": "36428b30-a2e2-4ff0-85f0-7af71f886682",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "b452019d-f70b-44fb-b700-afdc9a169362",
+        "kind": "platform_funded_remedy",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "a5ec54fa-de58-4d43-afe6-ca9efdc3099e",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "94ad7bf2-e352-43fe-a196-2771f73c59fe",
+        "kind": "refund_settled",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "cash1501": {
+    "order": "ed246e22-3fdc-44a1-98a8-4a8db370bf2f",
+    "db": "sah_test_9ed076f5897d",
+    "journals": [
+      {
+        "id": "6e07b63f-1867-42de-a9d6-d66db61adbd2",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "7be43df1-7296-4485-8276-8a0efb5c8575",
+        "kind": "platform_funded_remedy",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "4ab5ba40-3f26-49d7-9c85-111e31906c82",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "427e0fe4-68cb-4e1b-9713-a18b63bdb8d5",
+        "kind": "refund_settled",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "cash25000": {
+    "order": "1c82095b-be3e-496b-8103-993a49f47233",
+    "db": "sah_test_aaacb851fd3a",
+    "journals": [
+      {
+        "id": "4fa0ee86-294a-4f17-91b5-510e88b4003d",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "832ad667-3882-4d32-8947-561c71a7fa7f",
+        "kind": "platform_funded_remedy",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "53a56c88-4801-446a-a7a3-d2364ca7837b",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "614b07dc-8a89-4d2b-a32e-348aaab0baf4",
+        "kind": "refund_settled",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "cash25001": {
+    "order": "3420b6ff-6acb-4160-b7fe-98509e054999",
+    "db": "sah_test_c7a7d969d650",
+    "journals": [
+      {
+        "id": "f019739b-d04d-4a97-834b-42410d8fc549",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "026fa8aa-4056-4145-9e21-e347cccd175b",
+        "kind": "platform_funded_remedy",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "f91f9ab4-2ff2-438d-ae96-d86742da916a",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "997a88c8-4cfc-4f58-b19e-0402eacf2107",
+        "kind": "refund_settled",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "cash7500": {
+    "order": "591fc8cd-dd3d-4cb5-9eed-ce46a4fbcb48",
+    "db": "sah_test_5a99e4b62dc4",
+    "journals": [
+      {
+        "id": "51807ac8-8823-4457-be1a-e387fb4f809c",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "c6dd496c-804a-49e2-b70c-e7957da86675",
+        "kind": "platform_funded_remedy",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "c02026ea-9002-45ee-8119-810959ff6332",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "8611b8f7-f897-44db-9206-acdbecad5ed5",
+        "kind": "refund_settled",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "cash7501": {
+    "order": "8af4f6ba-054f-44db-ad85-69a378154d08",
+    "db": "sah_test_3a378f0bb147",
+    "journals": [
+      {
+        "id": "fa6dc7f3-2a09-4960-99eb-ebe28a5761e4",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "ccb60903-7901-4363-8d06-c1b4b3af927f",
+        "kind": "platform_funded_remedy",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "096a6fe5-e208-4e11-9329-07b7d21d7f05",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "98e11b6a-0e73-4e54-9e34-ec03b8c63a98",
+        "kind": "refund_settled",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "events": {
+    "order": "5622985e-040a-4618-acbd-56ceb1665eb8",
+    "db": "sah_test_b5092a3c37b6",
+    "journals": [
+      {
+        "id": "69d04bbb-79c3-4de0-884f-df2683afd53d",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "a5a32192-95d9-42f2-97b6-eae9ed59b894",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "fees": {
+    "order": "dbf1dba0-d1ce-4807-89ca-807a1842bfc1",
+    "db": "sah_test_f395ed5178fc",
+    "journals": [
+      {
+        "id": "45702572-b2d5-42a8-8b1f-ba3873b91ba2",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "6ed33de9-17cf-4751-bc91-ed3a7bc840f7",
+        "kind": "maker_cancel_reversal",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "78617bb5-2c2d-4eae-bdbf-1b64331f731f",
+        "kind": "maker_processor_cost",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "79829b0b-cb8c-4260-a9c5-4b54c1934027",
+        "kind": "maker_processor_cost",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "b001efe8-f33c-4569-84ab-e6dcb8449005",
+        "kind": "maker_processor_cost",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "f666c35e-24fa-4807-a12a-bf5ede95cff3",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "89cbfb85-f2e2-4d27-94f7-84ccad4c5c85",
+        "kind": "reconciliation_correction",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "dec9e02d-5489-4c4c-a846-8eef6a75f8f5",
+        "kind": "reconciliation_correction",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "fc2bcee7-d3ad-48f9-b5ae-bcd580d693f6",
+        "kind": "refund_settled",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "import": {
+    "order": "d4fc4493-7ce1-48a2-9dbb-e4e249be5045",
+    "db": "sah_test_92be2186a965",
+    "journals": [
+      {
+        "id": "c05675a7-fa31-4b52-ad93-72312c18a4cf",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "2177c674-58ff-4dc9-8ed3-d6661e535b2b",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "lock": {
+    "order": "c7decdc7-49f6-4d5c-a1d3-20e1b90122a8",
+    "db": "sah_test_37641b074bf9",
+    "journals": [
+      {
+        "id": "21065a39-c2e4-4cbf-9aff-d6260a7b58b1",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "6eed7d44-e9b2-4e36-8b84-44b33f3e0c4a",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  },
+  "reserve": {
+    "order": "70714aa6-ae43-412d-8d1a-32de70dfe885",
+    "db": "sah_test_e93db6424699",
+    "journals": [
+      {
+        "id": "290726f6-bd79-4d26-8540-55ff797872a8",
+        "kind": "capture",
+        "balance": 0,
+        "lines": 4
+      },
+      {
+        "id": "27275275-a8d9-4579-bf88-c6693b331027",
+        "kind": "platform_funded_remedy",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "1ec0d9d9-fa8d-4a19-bb9d-3cbaf876928e",
+        "kind": "processing_fee",
+        "balance": 0,
+        "lines": 2
+      },
+      {
+        "id": "aacce378-536d-4beb-b4c3-cf3b830c982f",
+        "kind": "refund_settled",
+        "balance": 0,
+        "lines": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "mode": "cutoff",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:17:37.603Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "expired",
+      "time": "2026-12-07T15:10:00.000Z",
+      "status": "canceled",
+      "actions": [],
+      "deadline": "2026-12-07T15:10:00.000Z",
+      "stock": {
+        "on_hand": 1,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "be1dbe51-2a9f-439d-b24b-00c847e02884",
+          "attempt_no": 1,
+          "status": "definite_failure",
+          "provider_object_id": "pi_fake_15d7be60-7c76-45e6-b41a-4c7cc6d2b1d8_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Canceled",
+      "maker": "Canceled",
+      "buyerButtons": [],
+      "makerButtons": []
+    }
+  ],
+  "stage": "expired",
+  "db": "sah_test_8243d6416d84",
+  "order": "22729a66-0c59-4455-907f-3837fa9af804",
+  "barrier": {
+    "holder": 135,
+    "waiter": 133,
+    "time": "2026-12-07T15:09:59.999Z"
+  },
+  "retry": 410
+}

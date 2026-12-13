@@ -1,0 +1,29 @@
+{
+  "mode": "queued",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:16:04.222Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "free",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "canceled",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 0
+      },
+      "attempts": [],
+      "refunds": [],
+      "maker": "Canceled",
+      "makerButtons": [],
+      "buyer": "Canceled",
+      "buyerButtons": []
+    }
+  ],
+  "stage": "free",
+  "db": "sah_test_654cfa7908b2",
+  "order": "66c489dd-9c00-48ca-9a97-b2dc62e229c0"
+}

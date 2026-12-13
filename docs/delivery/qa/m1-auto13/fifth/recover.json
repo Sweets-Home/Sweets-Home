@@ -1,0 +1,48 @@
+{
+  "mode": "recover",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:28:25.740Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "recovered",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "confirmed",
+      "actions": [
+        "show_handoff_code",
+        "confirm_handoff"
+      ],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "f377eda8-a576-41de-9a2c-2df3d1b46aef",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_7d370c2e-bb67-4af9-82e0-2bc213348186_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Confirmed",
+      "maker": "Confirmed: ready for pickup",
+      "buyerButtons": [
+        "Show pickup code",
+        "Confirm handoff"
+      ],
+      "makerButtons": [
+        "Enter pickup code",
+        "Confirm handoff",
+        "Cancel this order"
+      ]
+    }
+  ],
+  "stage": "recovered",
+  "db": "sah_test_9976c2a1d233",
+  "order": "01c464f2-9129-4faa-9488-d5e75cc94e67",
+  "objects": 1,
+  "returnCalls": 0
+}

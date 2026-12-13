@@ -1,0 +1,71 @@
+{
+  "mode": "reject",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:23:19.887Z",
+  "browser": "158.0.4370.61",
+  "status": "BLOCKED",
+  "views": [],
+  "stage": "resolve",
+  "db": "sah_test_fb1fea351bbb",
+  "posts": [],
+  "lock": {
+    "holder": 168,
+    "waiter": 170
+  },
+  "elapsed": 2151,
+  "intent": "e68460c6-c324-4b04-b684-14bccc7e433e",
+  "charged": {
+    "orders": [
+      {
+        "id": "d17c740f-9f72-43f4-9d29-4110114b47a4",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "confirmed"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 1
+  },
+  "rejection": "ops_rejected",
+  "resolved": {
+    "orders": [
+      {
+        "id": "d17c740f-9f72-43f4-9d29-4110114b47a4",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "confirmed"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 1
+  },
+  "error": [
+    "TimeoutError",
+    null,
+    "96:76)"
+  ]
+}

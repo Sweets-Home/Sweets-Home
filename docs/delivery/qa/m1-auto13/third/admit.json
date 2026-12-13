@@ -1,0 +1,106 @@
+{
+  "mode": "admit",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:22:42.155Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "consent",
+  "db": "sah_test_d21ff7178625",
+  "posts": [],
+  "lock": {
+    "holder": 156,
+    "waiter": 155
+  },
+  "elapsed": 2137,
+  "intent": "7ef03617-729d-4a74-9d8c-09758b4fbc3c",
+  "charged": {
+    "orders": [
+      {
+        "id": "08bb19af-fbe1-4f91-9dff-e65a1622d81b",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "confirmed"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 1
+  },
+  "rejection": "offer_expired",
+  "resolved": {
+    "orders": [
+      {
+        "id": "08bb19af-fbe1-4f91-9dff-e65a1622d81b",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "confirmed"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 1
+  },
+  "successors": [
+    "b288b00d-59c9-4979-9f5c-22e7894caa8d",
+    "b288b00d-59c9-4979-9f5c-22e7894caa8d"
+  ],
+  "link": [
+    {
+      "clientIntentId": "ab90829d-7129-4aea-a96b-78bb088d7019",
+      "makerId": "00000000-0000-4000-8000-000000000502",
+      "offerDigest": "9dfde8a7e2fe910f28da67b6c7730940223054f65ecf1284f72b39de6cbbcd03"
+    }
+  ],
+  "end": {
+    "orders": [
+      {
+        "id": "08bb19af-fbe1-4f91-9dff-e65a1622d81b",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "confirmed"
+      },
+      {
+        "id": "edf56b1d-7e63-4063-9285-e69a6b527976",
+        "maker_id": "00000000-0000-4000-8000-000000000502",
+        "status": "confirmed"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 1,
+        "held": 0
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 2,
+        "held": 0
+      }
+    ],
+    "charges": 2
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "mode": "allocate",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:35:58.301Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "failed allocation",
+  "db": "sah_test_5df98959369d",
+  "order": "6eb5b4c4-b20a-465d-9463-af7052a7ceb2",
+  "initial": {
+    "id": "61530952-a5ad-46d7-a122-a83ed846014a",
+    "status": "failed"
+  },
+  "refused": [
+    [
+      1000,
+      920
+    ],
+    [
+      1200,
+      920
+    ]
+  ],
+  "lock": {
+    "pid": 137,
+    "peers": [
+      {
+        "pid": 138,
+        "blockers": [
+          137
+        ]
+      },
+      {
+        "pid": 139,
+        "blockers": [
+          138
+        ]
+      }
+    ]
+  },
+  "outcomes": [
+    "fulfilled",
+    "rejected"
+  ],
+  "reserved": [
+    920,
+    1200
+  ]
+}

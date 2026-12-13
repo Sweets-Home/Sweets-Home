@@ -1,0 +1,47 @@
+{
+  "mode": "duplicate",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:22:30.058Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "cart",
+  "db": "sah_test_81e33dd42d57",
+  "posts": [
+    "e711b8c1-9fd5-8563-92b6-c987e79483dd"
+  ],
+  "end": {
+    "orders": [
+      {
+        "id": "385fc335-079c-41d9-a18f-b71fe087b880",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "held"
+      },
+      {
+        "id": "af3922f8-880a-4703-b7df-b43f1c3ea12f",
+        "maker_id": "00000000-0000-4000-8000-000000000502",
+        "status": "held"
+      },
+      {
+        "id": "f293903f-1dc4-4e1a-95a5-fd6a6d6c301f",
+        "maker_id": "00000000-0000-4000-8000-000000000502",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 2,
+        "held": 1
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 2
+      }
+    ],
+    "charges": 0
+  }
+}

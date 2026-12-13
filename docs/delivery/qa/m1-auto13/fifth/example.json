@@ -1,0 +1,95 @@
+{
+  "mode": "example",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:28:52.876Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "credited",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "19980cbf-1e6c-4488-8414-9b03f7cd9fd6",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_510373db-0122-470e-9e77-5e1968ec5a90_2"
+        }
+      ],
+      "refunds": [
+        [
+          1200,
+          "settled"
+        ]
+      ],
+      "buyer": "Picked up",
+      "buyerButtons": [],
+      "maker": "Picked up",
+      "makerButtons": []
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_82d81d2efb77",
+  "order": "54d6ec60-9d6a-4934-956b-def4d7049b5e",
+  "confirmations": [
+    [
+      "9e6eb9e8-711a-4f6c-a94d-85a590666cc5",
+      false,
+      1200
+    ],
+    [
+      "9e6eb9e8-711a-4f6c-a94d-85a590666cc5",
+      true,
+      1200
+    ]
+  ],
+  "approval": "42bbfa50-ec14-490c-9755-b43dc64ff506",
+  "aggregate": 1700,
+  "credit": -500,
+  "expense": 500,
+  "receipt": [
+    "Refunded · ⁨$12.00⁩"
+  ],
+  "statement": [
+    "⁨$0.00⁩",
+    "⁨$16.80⁩",
+    "⁨-$9.51⁩",
+    "⁨$16.80⁩"
+  ],
+  "totals": {
+    "pendingMinor": 0,
+    "earnedMinor": 1680,
+    "adjustmentsMinor": -951,
+    "ledgerOwedToMakerMinor": 729
+  },
+  "journals": [
+    [
+      "4af493de-401d-4eea-b217-59e07077aa67",
+      "goodwill_credit"
+    ],
+    [
+      "93dc805a-4b8b-4a79-bbda-0bbaf0eff13d",
+      "processing_fee"
+    ],
+    [
+      "a9f7706b-7d98-46b5-a731-3ddb1d74885b",
+      "capture"
+    ],
+    [
+      "ac7bd5b4-adf9-41e3-a4ce-099d8f02436b",
+      "missing_item_refund"
+    ],
+    [
+      "cf3367b7-f2ab-4de2-880a-45e2784b7649",
+      "refund_settled"
+    ]
+  ],
+  "denied": 403
+}

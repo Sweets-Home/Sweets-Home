@@ -1,0 +1,96 @@
+{
+  "mode": "reverse",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:29:06.917Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "credited",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "ca0ac6c1-34bc-49c8-b010-f73a7a0520f0",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_0f133155-a4a4-48b8-b694-d70ed4413cba_2"
+        }
+      ],
+      "refunds": [
+        [
+          1200,
+          "settled"
+        ]
+      ],
+      "buyer": "Picked up",
+      "buyerButtons": [],
+      "maker": "Picked up",
+      "makerButtons": []
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_bef06f5245c1",
+  "order": "2c73c735-a437-4aca-8bec-e8f90fc09d30",
+  "confirmations": [
+    [
+      "099d6a80-eb96-413c-b8be-421276d03a6c",
+      false,
+      1200
+    ],
+    [
+      "099d6a80-eb96-413c-b8be-421276d03a6c",
+      true,
+      1200
+    ]
+  ],
+  "approval": "70ea9a65-84d1-4f32-b782-c3b737416461",
+  "stale": "terms_changed",
+  "aggregate": 1700,
+  "credit": -500,
+  "expense": 500,
+  "receipt": [
+    "Refunded · ⁨$12.00⁩"
+  ],
+  "statement": [
+    "⁨$0.00⁩",
+    "⁨$16.80⁩",
+    "⁨-$9.51⁩",
+    "⁨$16.80⁩"
+  ],
+  "totals": {
+    "pendingMinor": 0,
+    "earnedMinor": 1680,
+    "adjustmentsMinor": -951,
+    "ledgerOwedToMakerMinor": 729
+  },
+  "journals": [
+    [
+      "3b620117-3c12-426d-b8d8-88329d045fbf",
+      "processing_fee"
+    ],
+    [
+      "63461481-da7c-4486-bfde-24c8b8bd72a8",
+      "goodwill_credit"
+    ],
+    [
+      "ab998953-7784-4357-a08e-1980f99c2c90",
+      "missing_item_refund"
+    ],
+    [
+      "bedb35a9-556e-42ba-ba98-05e96ff4be8c",
+      "refund_settled"
+    ],
+    [
+      "e6f64322-ba01-4d3d-93e5-4ef82d53c564",
+      "capture"
+    ]
+  ],
+  "denied": 403
+}

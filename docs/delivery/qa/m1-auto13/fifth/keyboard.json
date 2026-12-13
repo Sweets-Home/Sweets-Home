@@ -1,0 +1,100 @@
+{
+  "mode": "keyboard",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:30:07.567Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "Confirm handoff",
+  "db": "sah_test_88b8d09d931c",
+  "keys": [
+    {
+      "name": "Brownie tray",
+      "tabs": 3,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Add to basket",
+      "tabs": 2,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "/^Basket/",
+      "tabs": 6,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Set up a test card",
+      "tabs": 6,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Review",
+      "tabs": 13,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Place request",
+      "tabs": 1,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "/Brownie tray/",
+      "tabs": 8,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Accept",
+      "tabs": 2,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "/1d365aeb/",
+      "tabs": 9,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Confirm handoff",
+      "tabs": 3,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Confirm handoff",
+      "tabs": 9,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    }
+  ],
+  "order": "1d365aeb-8ed9-4a46-9301-be9fce574ab3",
+  "buyer": {
+    "dir": "rtl",
+    "width": 320,
+    "viewport": 320
+  },
+  "maker": {
+    "dir": "rtl",
+    "width": 320,
+    "viewport": 320
+  }
+}

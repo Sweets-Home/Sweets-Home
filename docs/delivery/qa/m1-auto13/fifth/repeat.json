@@ -1,0 +1,73 @@
+{
+  "mode": "repeat",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:31:45.829Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [],
+  "stage": "sign",
+  "db": "sah_test_608002d3ef39",
+  "posts": [
+    "a6c45e8b-e20d-80b7-82c6-9bf8beb94a04"
+  ],
+  "intent": "f19b70d7-ba53-484a-940d-669f6725d2e2",
+  "repeatOf": "f19b70d7-ba53-484a-940d-669f6725d2e2",
+  "held": {
+    "orders": [
+      {
+        "id": "13dfdf3a-d372-45ff-aef0-4c47678e3097",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "held"
+      },
+      {
+        "id": "12f1d091-6460-4a0d-acd0-c56ad0d36b62",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "held"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 2,
+        "held": 2
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 0
+  },
+  "end": {
+    "orders": [
+      {
+        "id": "12f1d091-6460-4a0d-acd0-c56ad0d36b62",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "confirmed"
+      },
+      {
+        "id": "13dfdf3a-d372-45ff-aef0-4c47678e3097",
+        "maker_id": "00000000-0000-4000-8000-000000000501",
+        "status": "confirmed"
+      }
+    ],
+    "stock": [
+      {
+        "on_hand": 0,
+        "held": 0
+      },
+      {
+        "on_hand": 5,
+        "held": 0
+      },
+      {
+        "on_hand": 3,
+        "held": 0
+      }
+    ],
+    "charges": 2
+  }
+}

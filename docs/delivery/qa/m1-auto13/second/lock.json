@@ -1,0 +1,107 @@
+{
+  "mode": "lock",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:19:35.003Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "locked",
+      "time": "2026-12-07T15:19:59.999Z",
+      "status": "confirmed",
+      "actions": [
+        "show_handoff_code",
+        "confirm_handoff"
+      ],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "99869360-483e-49b2-9b3c-21a2a2fc8583",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_d3c4a4ef-cd41-4fce-9035-deba6c8c2bf3_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Confirmed",
+      "buyerButtons": [
+        "Show pickup code",
+        "Confirm handoff"
+      ],
+      "maker": "Confirmed: ready for pickup",
+      "makerButtons": [
+        "Enter pickup code",
+        "Confirm handoff",
+        "Cancel this order"
+      ]
+    },
+    {
+      "stage": "earned",
+      "time": "2026-12-07T15:20:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "99869360-483e-49b2-9b3c-21a2a2fc8583",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_d3c4a4ef-cd41-4fce-9035-deba6c8c2bf3_2"
+        }
+      ],
+      "refunds": [],
+      "buyer": "Picked up",
+      "buyerButtons": [],
+      "maker": "Picked up",
+      "makerButtons": []
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_37641b074bf9",
+  "order": "c7decdc7-49f6-4d5c-a1d3-20e1b90122a8",
+  "privateReads": [
+    404,
+    404,
+    404
+  ],
+  "errors": [
+    "invalid_code",
+    "invalid_code",
+    "invalid_code",
+    "invalid_code",
+    "invalid_code"
+  ],
+  "locked": 429,
+  "unlocked": 200,
+  "statement": [
+    "⁨$0.00⁩",
+    "⁨$16.80⁩",
+    "⁨$0.00⁩",
+    "⁨$16.80⁩"
+  ],
+  "totals": {
+    "pendingMinor": 0,
+    "earnedMinor": 1680,
+    "adjustmentsMinor": 0,
+    "ledgerOwedToMakerMinor": 1680
+  },
+  "journals": [
+    [
+      null,
+      "capture"
+    ],
+    [
+      null,
+      "processing_fee"
+    ]
+  ],
+  "denied": 403
+}

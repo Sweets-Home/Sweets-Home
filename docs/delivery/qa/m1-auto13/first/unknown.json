@@ -1,0 +1,74 @@
+{
+  "mode": "unknown",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:16:33.752Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "unknown",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "accepted",
+      "actions": [
+        "cancel"
+      ],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [
+        {
+          "id": "3d008047-5fb7-4903-8837-380900974865",
+          "attempt_no": 1,
+          "status": "unknown",
+          "provider_object_id": null
+        }
+      ],
+      "refunds": [],
+      "buyer": "Payment being verified",
+      "buyerButtons": [
+        "Cancel order"
+      ],
+      "maker": "Payment being verified",
+      "makerButtons": []
+    },
+    {
+      "stage": "resolved",
+      "time": "2026-12-07T15:06:00.000Z",
+      "status": "confirmed",
+      "actions": [
+        "show_handoff_code",
+        "confirm_handoff"
+      ],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "3d008047-5fb7-4903-8837-380900974865",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_fff186a3-3b81-4c25-8324-9680ab51db0b_2"
+        }
+      ],
+      "refunds": [],
+      "maker": "Confirmed: ready for pickup",
+      "makerButtons": [
+        "Enter pickup code",
+        "Confirm handoff",
+        "Cancel this order"
+      ],
+      "buyer": "Confirmed",
+      "buyerButtons": [
+        "Show pickup code",
+        "Confirm handoff"
+      ]
+    }
+  ],
+  "stage": "resolved",
+  "db": "sah_test_7cf8c149a7c5",
+  "order": "43a482bb-b3f6-49fc-b4c5-6469e5ce2d6a"
+}

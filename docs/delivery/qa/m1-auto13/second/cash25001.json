@@ -1,0 +1,107 @@
+{
+  "mode": "cash25001",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:21:00.292Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "earned",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "7881ec27-2f8a-4be6-a6d9-ca851327976a",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_e933f21b-ef45-4f6f-b95f-dbc5eb1b74ee_2"
+        }
+      ],
+      "refunds": [
+        [
+          25001,
+          "settled"
+        ]
+      ],
+      "buyer": "Picked up",
+      "buyerButtons": [],
+      "maker": "Picked up",
+      "makerButtons": []
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_c7a7d969d650",
+  "order": "3420b6ff-6acb-4160-b7fe-98509e054999",
+  "request": "89bc722f-5eb2-4582-8bdf-c41ae946189f",
+  "slots": [
+    [
+      "OWN"
+    ],
+    [
+      "FIN"
+    ]
+  ],
+  "revision": 1,
+  "lower": [
+    403,
+    "no_eligible_approval_slot"
+  ],
+  "first": [
+    200,
+    "pending"
+  ],
+  "double": [
+    409,
+    "same_person_already_approved"
+  ],
+  "final": [
+    200,
+    "approved"
+  ],
+  "refunds": [
+    {
+      "reservation_id": "f13e5f63-da2f-4c17-a058-009fbf03ed76",
+      "status": "settled"
+    }
+  ],
+  "receipt": [
+    "Refunded · ⁨$250.01⁩"
+  ],
+  "statement": [
+    "⁨$0.00⁩",
+    "⁨$252.00⁩",
+    "⁨$0.00⁩",
+    "⁨$252.00⁩"
+  ],
+  "totals": {
+    "pendingMinor": 0,
+    "earnedMinor": 25200,
+    "adjustmentsMinor": 0,
+    "ledgerOwedToMakerMinor": 25200
+  },
+  "journals": [
+    [
+      null,
+      "platform_funded_remedy"
+    ],
+    [
+      null,
+      "refund_settled"
+    ],
+    [
+      null,
+      "capture"
+    ],
+    [
+      null,
+      "processing_fee"
+    ]
+  ],
+  "denied": 403
+}

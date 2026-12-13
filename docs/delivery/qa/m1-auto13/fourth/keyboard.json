@@ -1,0 +1,74 @@
+{
+  "mode": "keyboard",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:25:27.344Z",
+  "browser": "158.0.4370.61",
+  "status": "BLOCKED",
+  "views": [],
+  "stage": "/Order [a-f0-9]/i",
+  "db": "sah_test_2b06c37800a1",
+  "keys": [
+    {
+      "name": "Brownie tray",
+      "tabs": 3,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Add to basket",
+      "tabs": 2,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "/^Basket/",
+      "tabs": 6,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Set up a test card",
+      "tabs": 6,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Review",
+      "tabs": 13,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Place request",
+      "tabs": 1,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "/Brownie tray/",
+      "tabs": 8,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    },
+    {
+      "name": "Accept",
+      "tabs": 2,
+      "outline": "rgb(18, 76, 89) solid 3px",
+      "shadow": "none",
+      "inViewport": true
+    }
+  ],
+  "order": "a9f5444f-50f4-495b-86c2-f9fcb146efbc",
+  "error": [
+    "TimeoutError",
+    null,
+    "8:92)"
+  ]
+}

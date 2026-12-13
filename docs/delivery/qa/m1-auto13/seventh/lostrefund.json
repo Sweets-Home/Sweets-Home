@@ -1,0 +1,71 @@
+{
+  "mode": "lostrefund",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:36:18.504Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "refunded",
+      "time": "2026-12-07T15:06:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "44e1382c-a482-4d47-a07c-df858e9d980e",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_748e4817-3b9e-425d-91cb-5e76f2b01077_2"
+        }
+      ],
+      "refunds": [
+        [
+          1200,
+          "settled"
+        ]
+      ],
+      "maker": "Picked up",
+      "makerButtons": [],
+      "buyer": "Picked up",
+      "buyerButtons": []
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_7367d6dd7697",
+  "order": "bcb8da85-e139-4975-b11a-5259e6ddd9c8",
+  "initial": {
+    "id": "b848a557-35b8-4715-9cb3-669f22ba1404",
+    "status": "processing"
+  },
+  "identical": true,
+  "states": [
+    {
+      "status": "settled",
+      "reservation_id": "6566de54-8d31-4d5c-968c-257b16956de8"
+    }
+  ],
+  "journals": [
+    [
+      "6c0a59bf-8692-416c-a4de-98a39517bbae",
+      "capture"
+    ],
+    [
+      "fc52fb7c-5726-4d82-825b-a212130c0a2c",
+      "platform_funded_remedy"
+    ],
+    [
+      "fd78e037-b66f-43bd-9ee9-045a089eaa03",
+      "processing_fee"
+    ],
+    [
+      "c2af2942-fc26-40e8-877d-70b27112bc95",
+      "refund_settled"
+    ]
+  ],
+  "denied": 403
+}

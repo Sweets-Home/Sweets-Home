@@ -1,0 +1,68 @@
+{
+  "mode": "boundary",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:35:40.093Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "pending",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "accepted",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "attempts": [
+        {
+          "id": "b554e39e-a0a5-47d3-a327-80e287dc4d47",
+          "attempt_no": 1,
+          "status": "processing",
+          "provider_object_id": null
+        }
+      ],
+      "refunds": [],
+      "buyer": "Cancellation requested",
+      "maker": "Cancellation requested",
+      "buyerButtons": [],
+      "makerButtons": []
+    },
+    {
+      "stage": "canceled",
+      "time": "2026-12-08T15:05:00.000Z",
+      "status": "canceled",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "b554e39e-a0a5-47d3-a327-80e287dc4d47",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_c6fd3bb7-2934-4fa2-bfb0-898935be29b6_2"
+        }
+      ],
+      "refunds": [
+        [
+          2120,
+          "settled"
+        ]
+      ],
+      "buyer": "Canceled",
+      "buyerButtons": [],
+      "maker": "Canceled",
+      "makerButtons": []
+    }
+  ],
+  "stage": "canceled",
+  "db": "sah_test_3f2b5effa7a4",
+  "order": "f7448fba-d86c-4c4c-a2e3-d64c7861556a",
+  "object": "pi_fake_c6fd3bb7-2934-4fa2-bfb0-898935be29b6_2",
+  "objects": 1,
+  "returnCalls": 1
+}

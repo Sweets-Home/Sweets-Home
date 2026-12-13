@@ -1,0 +1,38 @@
+{
+  "mode": "prepared",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:28:02.551Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "canceled",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "canceled",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 1,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "49d6ad5b-1135-4515-98a6-c40e68292b8b",
+          "attempt_no": 1,
+          "status": "suppressed",
+          "provider_object_id": null
+        }
+      ],
+      "refunds": [],
+      "buyer": "Canceled",
+      "maker": "Canceled",
+      "buyerButtons": [],
+      "makerButtons": []
+    }
+  ],
+  "stage": "canceled",
+  "db": "sah_test_d427b157e85e",
+  "order": "f20137a7-1f0b-4aa4-bc2f-aa786184e10f",
+  "objects": 0,
+  "returnCalls": 0
+}

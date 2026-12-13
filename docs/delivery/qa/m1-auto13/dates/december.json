@@ -1,0 +1,148 @@
+{
+  "mode": "december",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:34:06.320Z",
+  "status": "PASS",
+  "stage": "import 2026-12-08",
+  "db": "sah_test_69a05f7de2f5",
+  "sales": [
+    {
+      "id": "395ebe5a-cac7-4fd5-8505-a7b559728d07",
+      "at": "2026-12-07T23:59:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_c065b602-9e99-4014-bb9e-e5ca94935f24_3"
+    },
+    {
+      "id": "8e414a60-ed01-49d8-94f9-4abaf2988dd5",
+      "at": "2026-12-08T00:01:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_c065b602-9e99-4014-bb9e-e5ca94935f24_4"
+    },
+    {
+      "id": "3ad20bf8-0da9-43c2-9f3a-c3ef4392c232",
+      "at": "2026-12-08T04:59:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_c065b602-9e99-4014-bb9e-e5ca94935f24_5"
+    },
+    {
+      "id": "8384df5f-3d10-40b6-9243-c1dfc3e115b7",
+      "at": "2026-12-08T05:01:00Z",
+      "amount_minor": 1908,
+      "status": "succeeded",
+      "provider_object_id": "pi_fake_c065b602-9e99-4014-bb9e-e5ca94935f24_6"
+    }
+  ],
+  "runs": [
+    {
+      "runId": "18925948-209d-4656-9803-8d2aeb2e687c",
+      "date": "2026-12-07",
+      "rangeFrom": "2026-12-07T05:00:00.000Z",
+      "rangeTo": "2026-12-08T05:00:00.000Z",
+      "importedFrom": "2026-12-07T03:00:00.000Z",
+      "importedTo": "2026-12-08T07:00:00.000Z",
+      "matched": 3,
+      "importedNew": 4,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 5469,
+          "closingMinor": 5469
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 255,
+          "closingMinor": 255
+        }
+      ]
+    },
+    {
+      "runId": "d2c5881f-fcdb-48c3-8e56-f7e54aeab433",
+      "date": "2026-12-07",
+      "rangeFrom": "2026-12-07T05:00:00.000Z",
+      "rangeTo": "2026-12-08T05:00:00.000Z",
+      "importedFrom": "2026-12-07T03:00:00.000Z",
+      "importedTo": "2026-12-08T07:00:00.000Z",
+      "matched": 3,
+      "importedNew": 0,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 5469,
+          "closingMinor": 5469
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 0,
+          "movementsMinor": 255,
+          "closingMinor": 255
+        }
+      ]
+    },
+    {
+      "runId": "02b5f472-41f6-4d94-ba60-ca91bf11fd1c",
+      "date": "2026-12-08",
+      "rangeFrom": "2026-12-08T05:00:00.000Z",
+      "rangeTo": "2026-12-09T05:00:00.000Z",
+      "importedFrom": "2026-12-08T03:00:00.000Z",
+      "importedTo": "2026-12-09T07:00:00.000Z",
+      "matched": 1,
+      "importedNew": 0,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 5469,
+          "movementsMinor": 1823,
+          "closingMinor": 7292
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 255,
+          "movementsMinor": 85,
+          "closingMinor": 340
+        }
+      ]
+    },
+    {
+      "runId": "b00b478c-2d32-4fef-9cc9-56975c47a493",
+      "date": "2026-12-08",
+      "rangeFrom": "2026-12-08T05:00:00.000Z",
+      "rangeTo": "2026-12-09T05:00:00.000Z",
+      "importedFrom": "2026-12-08T03:00:00.000Z",
+      "importedTo": "2026-12-09T07:00:00.000Z",
+      "matched": 1,
+      "importedNew": 0,
+      "open": 0,
+      "ledger": [
+        {
+          "account": "asset:processor_clearing",
+          "currency": "USD",
+          "openingMinor": 5469,
+          "movementsMinor": 1823,
+          "closingMinor": 7292
+        },
+        {
+          "account": "expense:processing",
+          "currency": "USD",
+          "openingMinor": 255,
+          "movementsMinor": 85,
+          "closingMinor": 340
+        }
+      ]
+    }
+  ]
+}

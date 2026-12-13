@@ -1,0 +1,83 @@
+{
+  "mode": "restricted",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:29:23.227Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "scoped",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "confirmed",
+      "actions": [
+        "show_handoff_code",
+        "confirm_handoff"
+      ],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "2d7363bf-6dc4-48d3-8bdf-32a0d66569be",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_b5c1eca5-c0b3-404f-a5de-826fbb3c8fef_2"
+        }
+      ],
+      "refunds": [],
+      "maker": "Confirmed: ready for pickup",
+      "makerButtons": [
+        "Enter pickup code",
+        "Confirm handoff",
+        "Cancel this order"
+      ],
+      "buyer": "Confirmed",
+      "buyerButtons": [
+        "Show pickup code",
+        "Confirm handoff"
+      ]
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_20379781a34c",
+  "order": "1d4f3e3c-2dd0-4ad4-b6d3-10dd326345d9",
+  "run": "65d0bae7-9b5a-4e3f-942c-e8438bed0826",
+  "staff": [
+    "65d0bae7-9b5a-4e3f-942c-e8438bed0826",
+    "2026-12-07",
+    "America/New_York",
+    "2026-12-07T05:00:00.000Z → 2026-12-08T05:00:00.000Z24 hours",
+    "0",
+    "2",
+    "Provider reports imported"
+  ],
+  "exceptions": [
+    [
+      "missing_internal",
+      "FIN"
+    ],
+    [
+      "currency_mismatch",
+      "FIN"
+    ]
+  ],
+  "access": [
+    200,
+    403,
+    403,
+    403
+  ],
+  "journals": [
+    [
+      "51011977-d1b1-427d-9e9e-cf77283a6708",
+      "capture"
+    ],
+    [
+      "746ba281-384f-406a-9d76-4a080f8d5780",
+      "processing_fee"
+    ]
+  ],
+  "denied": 403
+}

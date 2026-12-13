@@ -1,0 +1,97 @@
+{
+  "mode": "owed",
+  "source": "979fe4617f44352d39d94da66112d930fad3afec",
+  "at": "2026-12-13T03:28:32.404Z",
+  "browser": "158.0.4370.61",
+  "status": "PASS",
+  "views": [
+    {
+      "stage": "credited",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "completed",
+      "actions": [],
+      "deadline": null,
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "attempts": [
+        {
+          "id": "4c51da3b-ccf6-4ece-8412-83c969023f42",
+          "attempt_no": 1,
+          "status": "succeeded",
+          "provider_object_id": "pi_fake_9cd99386-3a40-4651-8a67-596e5b4c641c_2"
+        }
+      ],
+      "refunds": [
+        [
+          2120,
+          "settled"
+        ]
+      ],
+      "buyer": "Picked up",
+      "buyerButtons": [],
+      "maker": "Picked up",
+      "makerButtons": []
+    }
+  ],
+  "stage": "staff",
+  "db": "sah_test_c129f4d5872f",
+  "order": "d2a6327d-ea08-4aae-b1bd-cc299802da73",
+  "confirmations": [
+    [
+      "4548548b-6915-428a-a657-2d1bd4b09cf3",
+      false,
+      2120
+    ],
+    [
+      "4548548b-6915-428a-a657-2d1bd4b09cf3",
+      true,
+      2120
+    ]
+  ],
+  "approval": "c67b1b66-1e34-41d2-9497-2d8b750fe30e",
+  "aggregate": 2620,
+  "credit": -500,
+  "expense": 500,
+  "receipt": [
+    "Refunded · ⁨$21.20⁩"
+  ],
+  "statement": [
+    "⁨$0.00⁩",
+    "⁨$31.92⁩",
+    "⁨-$16.80⁩",
+    "⁨$31.92⁩"
+  ],
+  "totals": {
+    "pendingMinor": 0,
+    "earnedMinor": 3192,
+    "adjustmentsMinor": -1680,
+    "ledgerOwedToMakerMinor": 1512
+  },
+  "commission": -288,
+  "service": -108,
+  "journals": [
+    [
+      "090844d8-2da2-4161-af8c-14662ef231e3",
+      "capture"
+    ],
+    [
+      "4254f122-cc1a-4b11-9d7b-5ea884b6e0b3",
+      "refund_settled"
+    ],
+    [
+      "5595607d-7ed6-42f9-bae8-27a15a362f37",
+      "goodwill_credit"
+    ],
+    [
+      "8890b127-7c7a-4565-a67a-eeb651d33f4b",
+      "missing_item_refund"
+    ],
+    [
+      "98de4955-fad3-4659-bd55-4e0a1c4b27b5",
+      "processing_fee"
+    ]
+  ],
+  "denied": 403
+}
