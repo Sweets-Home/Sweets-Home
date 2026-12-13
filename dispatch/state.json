@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T01:27:56.793Z",
+  "updatedAt": "2026-12-13T01:57:09.439Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -242,28 +242,27 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "m1-native12-01a25dc5",
-      "ownerToken": "m1-native12-01a25dc5-owner",
-      "ticketId": "M1-NATIVE-1212",
+      "id": "m1-native12-review-01a25dc5",
+      "ownerToken": "m1-native12-review-01a25dc5-owner",
+      "ticketId": "M1-NATIVE-1212-REVIEW",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/M1-NATIVE-1212",
+      "branch": "codex/M1-NATIVE-1212-review",
       "employeeId": "lina",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-NATIVE-1212",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "docs/delivery/qa/m1-native-1212/",
-        "docs/delivery/handoffs/M1-NATIVE-1212.md"
+        "docs/delivery/qa/m1-native-1212/review/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-13T01:27:32.644Z",
-      "task": "P1 outstanding native Android checks and redacted evidence on 825fca9. Fake owned fixtures only. Preserve settings, user orders, no private configuration. Independent review after surrender.",
+      "observedAt": "2026-12-13T01:57:09.420Z",
+      "task": "Independent review of PR161 native evidence against current main and CI, record verdict and surrender.",
       "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
-      "evidence": "Founder requests connected Samsung checks, previous PR160 separate QA surrendered dd1a14b. Preserve all 6 earlier holds. CL1 QA scope only, no product changes. Verify actual portal and results, record limitations."
+      "evidence": "Separate reviewer after clean author submission. Founder serial scoped QA. PR161 33ce1f7 on f3dc0b2, no product changes, never merge or bypass."
     }
   ],
   "releases": [
@@ -11773,6 +11772,40 @@
       "releasedAt": "2026-12-13T01:00:05.280Z",
       "releaseReason": "Clean surrender after independent QA acceptance of PR160 evidence and guide.",
       "releaseEvidence": "Agent review https://github.com/Sweets-Home/Sweets-Home/pull/160#pullrequestreview-6316656492 at ba76dbc3335ee8b8fe4aebc2ec6eaf81a78e65f4 against main 825fca9b1bb494671cc684ca8a812bf6a2634998. Both prior findings resolved, push 49048215095 and PR 49048218756 CI green. Draft remains open. No source edits, test reruns, merge, human approval or milestone acceptance. Six earlier reservations preserved."
+    },
+    {
+      "id": "m1-native12-01a25dc5",
+      "ownerToken": "m1-native12-01a25dc5-owner",
+      "ticketId": "M1-NATIVE-1212",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/M1-NATIVE-1212",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-NATIVE-1212",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/m1-native-1212/",
+        "docs/delivery/handoffs/M1-NATIVE-1212.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-13T01:27:32.644Z",
+      "task": "P1 outstanding native Android checks and redacted evidence on 825fca9. Fake owned fixtures only. Preserve settings, user orders, no private configuration. Independent review after surrender.",
+      "reason": "Cross-client financial evidence and isolation warrant xhigh. Inherited foreground settings unconfirmed.",
+      "evidence": "Founder requests connected Samsung checks, previous PR160 separate QA surrendered dd1a14b. Preserve all 6 earlier holds. CL1 QA scope only, no product changes. Verify actual portal and results, record limitations.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-13T01:57:09.439Z",
+      "releaseReason": "Author clean surrender to independent review after publishing evidence.",
+      "releaseEvidence": "Observed PR161 exact source 33ce1f7 on f3dc0b2. No additional engineering after submission except reserved launch handoff.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:M1-NATIVE-1212",
+        "branch": "codex/M1-NATIVE-1212",
+        "observedAt": "2026-12-13T01:57:09.439Z",
+        "sourceCommit": "33ce1f7a3c7f8d61c2417c2cf7af7ffe468b6048"
+      }
     }
   ],
   "ticketOwners": {
@@ -12510,7 +12543,7 @@
       "ownerToken": "m1-native12-01a25dc5-owner",
       "branch": "codex/M1-NATIVE-1212",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
