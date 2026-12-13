@@ -1,0 +1,96 @@
+{
+  "source": "801bbb0a2d810105f7b3972be3b4e9956041fd7b",
+  "mode": "bank",
+  "history": [
+    {
+      "seq": 12,
+      "command": "start",
+      "at": "2026-12-13T04:08:57.721Z",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "accepted",
+      "dispatched": null,
+      "actions": [
+        "cancel",
+        "complete_payment_action"
+      ],
+      "maker": 200,
+      "otherBuyer": 404,
+      "attempts": [
+        {
+          "id": "e9c3d638-f39a-4e97-bf82-f89c33bd8579",
+          "provider_object_id": "pi_fake_42786f63-54f9-478e-ad0a-b87d088b007f_2",
+          "status": "action_required",
+          "amount_minor": 2120
+        }
+      ],
+      "refunds": [],
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "charges": 1,
+      "handoffs": []
+    },
+    {
+      "seq": 13,
+      "command": "check",
+      "at": "2026-12-13T04:09:27.537Z",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "accepted",
+      "dispatched": null,
+      "actions": [
+        "cancel",
+        "complete_payment_action"
+      ],
+      "maker": 200,
+      "otherBuyer": 404,
+      "attempts": [
+        {
+          "id": "e9c3d638-f39a-4e97-bf82-f89c33bd8579",
+          "provider_object_id": "pi_fake_42786f63-54f9-478e-ad0a-b87d088b007f_2",
+          "status": "action_required",
+          "amount_minor": 2120
+        }
+      ],
+      "refunds": [],
+      "stock": {
+        "on_hand": 1,
+        "held": 1
+      },
+      "charges": 1,
+      "handoffs": []
+    },
+    {
+      "seq": 14,
+      "command": "check",
+      "at": "2026-12-13T04:09:44.421Z",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "confirmed",
+      "dispatched": null,
+      "actions": [
+        "show_handoff_code",
+        "confirm_handoff"
+      ],
+      "maker": 200,
+      "otherBuyer": 404,
+      "attempts": [
+        {
+          "id": "e9c3d638-f39a-4e97-bf82-f89c33bd8579",
+          "provider_object_id": "pi_fake_42786f63-54f9-478e-ad0a-b87d088b007f_2",
+          "status": "succeeded",
+          "amount_minor": 2120
+        }
+      ],
+      "refunds": [],
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "charges": 1,
+      "handoffs": []
+    }
+  ],
+  "db": "sah_test_6b0f483773cc",
+  "order": "679efbfc-0356-41f2-b2ff-68966c9259ca",
+  "intent": "16fa3b65-e871-4bbb-9e68-909b32030c3c"
+}

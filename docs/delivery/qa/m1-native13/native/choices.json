@@ -1,0 +1,299 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build native13-801bbb0a · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      478,
+      1309,
+      493
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Service fee (6%)",
+    "bounds": [
+      131,
+      546,
+      561,
+      627
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$1.08⁩",
+    "bounds": [
+      1156,
+      546,
+      1308,
+      627
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      650,
+      265,
+      731
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$19.08⁩",
+    "bounds": [
+      1123,
+      650,
+      1308,
+      731
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker B Bakery (sandbox)",
+    "bounds": [
+      131,
+      880,
+      1309,
+      971
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Pickup · Nottingham, MD",
+    "bounds": [
+      131,
+      993,
+      1309,
+      1074
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ghorayeba box × 1",
+    "bounds": [
+      131,
+      1097,
+      625,
+      1178
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.00⁩",
+    "bounds": [
+      1122,
+      1097,
+      1308,
+      1178
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Ingredients",
+    "bounds": [
+      131,
+      1230,
+      1309,
+      1311
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Contains (declared by the maker)",
+    "bounds": [
+      131,
+      1445,
+      1309,
+      1526
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "wheat, milk, tree nuts",
+    "bounds": [
+      131,
+      1541,
+      1309,
+      1622
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "May contain (possible cross-contact)",
+    "bounds": [
+      131,
+      1659,
+      1309,
+      1740
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "sesame",
+    "bounds": [
+      131,
+      1755,
+      1309,
+      1836
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Service fee (6%)",
+    "bounds": [
+      131,
+      1889,
+      561,
+      1970
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$0.90⁩",
+    "bounds": [
+      1156,
+      1889,
+      1308,
+      1970
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Total",
+    "bounds": [
+      131,
+      1993,
+      265,
+      2074
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$15.90⁩",
+    "bounds": [
+      1123,
+      1993,
+      1308,
+      2074
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Estimated total",
+    "bounds": [
+      128,
+      2183,
+      533,
+      2264
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$34.98⁩",
+    "bounds": [
+      1128,
+      2183,
+      1313,
+      2264
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "You can request free cancellation before the order is confirmed. We attempt the full payment only after the maker accepts.",
+    "bounds": [
+      75,
+      2316,
+      1365,
+      2539
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Try again",
+    "bounds": [
+      75,
+      2577,
+      1365,
+      2764
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Try again",
+    "bounds": [
+      142,
+      2630,
+      1297,
+      2711
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Send anyway",
+    "bounds": [
+      75,
+      2802,
+      1365,
+      2989
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Send anyway",
+    "bounds": [
+      135,
+      2855,
+      1305,
+      2936
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

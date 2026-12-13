@@ -1,0 +1,189 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build native13-801bbb0a-deliver · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      75,
+      553,
+      1365,
+      634
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirmed: arrange delivery",
+    "bounds": [
+      135,
+      747,
+      1305,
+      1010
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Enter the customer's delivery code at handoff.",
+    "bounds": [
+      135,
+      1040,
+      1305,
+      1192
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Delivery started at 2026-12-07T15:05:00.000Z",
+    "bounds": [
+      75,
+      1304,
+      1365,
+      1375
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Delivery: 1 Synthetic Street,  Nottingham, MD 21236 · 45 minutes estimated after dispatch",
+    "bounds": [
+      75,
+      1427,
+      1365,
+      1579
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirm delivery handoff",
+    "bounds": [
+      75,
+      1632,
+      1365,
+      1819
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Confirm delivery handoff",
+    "bounds": [
+      135,
+      1685,
+      1305,
+      1766
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Customer delivery code",
+    "bounds": [
+      131,
+      1928,
+      1309,
+      2009
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Complete delivery",
+    "bounds": [
+      131,
+      2288,
+      1309,
+      2475
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Complete delivery",
+    "bounds": [
+      191,
+      2341,
+      1249,
+      2422
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Cancel this order",
+    "bounds": [
+      75,
+      2584,
+      1365,
+      2771
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Cancel this order",
+    "bounds": [
+      142,
+      2637,
+      1297,
+      2718
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Receipt",
+    "bounds": [
+      131,
+      2880,
+      1309,
+      2961
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Brownie tray × 1",
+    "bounds": [
+      131,
+      2991,
+      557,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "⁨$20.00⁩",
+    "bounds": [
+      1122,
+      2991,
+      1308,
+      3064
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

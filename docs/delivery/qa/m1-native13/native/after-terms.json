@@ -1,0 +1,211 @@
+[
+  {
+    "text": "Sandbox: test data and test payments only",
+    "bounds": [
+      75,
+      174,
+      1365,
+      251
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "API build native13-801bbb0a-after · Maryland pilot (sandbox)",
+    "bounds": [
+      75,
+      273,
+      1365,
+      406
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Maker A Sweets (sandbox) · Perry Hall, MD",
+    "bounds": [
+      75,
+      553,
+      1365,
+      634
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirmed",
+    "bounds": [
+      135,
+      747,
+      1305,
+      887
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Show this code to the maker when your delivery arrives.",
+    "bounds": [
+      135,
+      917,
+      1305,
+      1069
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Delivery started at 2026-12-07T15:05:00.000Z",
+    "bounds": [
+      75,
+      1181,
+      1365,
+      1252
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Delivery: 1 Synthetic Street,  Nottingham, MD 21236 · 45 minutes estimated after dispatch",
+    "bounds": [
+      75,
+      1304,
+      1365,
+      1456
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Show delivery code",
+    "bounds": [
+      75,
+      1509,
+      1365,
+      1696
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Show delivery code",
+    "bounds": [
+      135,
+      1562,
+      1305,
+      1643
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirm delivery handoff",
+    "bounds": [
+      75,
+      1734,
+      1365,
+      1921
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Confirm delivery handoff",
+    "bounds": [
+      135,
+      1787,
+      1305,
+      1868
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Cancel order",
+    "bounds": [
+      75,
+      1959,
+      1365,
+      2146
+    ],
+    "enabled": "false",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Cancel order",
+    "bounds": [
+      142,
+      2012,
+      1297,
+      2093
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Cancel order",
+    "bounds": [
+      131,
+      2255,
+      1309,
+      2336
+    ],
+    "enabled": "true",
+    "class": "android.view.View"
+  },
+  {
+    "text": "Products and their service fee will not be refunded. Delivery refund: ⁨$0.00⁩",
+    "bounds": [
+      131,
+      2366,
+      1309,
+      2499
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Confirm cancellation with these terms",
+    "bounds": [
+      131,
+      2529,
+      1309,
+      2717
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Confirm cancellation with these terms",
+    "bounds": [
+      191,
+      2582,
+      1249,
+      2663
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Close",
+    "bounds": [
+      131,
+      2747,
+      1309,
+      2934
+    ],
+    "enabled": "true",
+    "class": "android.widget.Button"
+  },
+  {
+    "text": "Close",
+    "bounds": [
+      198,
+      2800,
+      1242,
+      2881
+    ],
+    "enabled": "true",
+    "class": "android.widget.TextView"
+  }
+]

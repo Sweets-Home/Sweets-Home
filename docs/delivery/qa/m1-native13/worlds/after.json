@@ -1,0 +1,67 @@
+{
+  "source": "801bbb0a2d810105f7b3972be3b4e9956041fd7b",
+  "mode": "after",
+  "history": [
+    {
+      "seq": 6,
+      "command": "start",
+      "at": "2026-12-13T04:06:14.581Z",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "confirmed",
+      "dispatched": "2026-12-07T15:05:00.000Z",
+      "actions": [
+        "show_handoff_code",
+        "confirm_handoff",
+        "cancel"
+      ],
+      "maker": 200,
+      "otherBuyer": 404,
+      "attempts": [
+        {
+          "id": "db4a3e11-7149-447f-8502-badcea2ba78e",
+          "provider_object_id": "pi_fake_46f14ec0-0270-4046-88eb-a4270479b56e_2",
+          "status": "succeeded",
+          "amount_minor": 2570
+        }
+      ],
+      "refunds": [],
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "charges": 1,
+      "handoffs": []
+    },
+    {
+      "seq": 7,
+      "command": "check",
+      "at": "2026-12-13T04:07:01.535Z",
+      "time": "2026-12-07T15:05:00.000Z",
+      "status": "canceled",
+      "dispatched": "2026-12-07T15:05:00.000Z",
+      "actions": [],
+      "maker": 200,
+      "otherBuyer": 404,
+      "attempts": [
+        {
+          "id": "db4a3e11-7149-447f-8502-badcea2ba78e",
+          "provider_object_id": "pi_fake_46f14ec0-0270-4046-88eb-a4270479b56e_2",
+          "status": "succeeded",
+          "amount_minor": 2570
+        }
+      ],
+      "refunds": [],
+      "stock": {
+        "on_hand": 0,
+        "held": 0
+      },
+      "charges": 1,
+      "handoffs": []
+    }
+  ],
+  "db": "sah_test_1d8c864d4b64",
+  "outside": "delivery_unavailable",
+  "fee": 450,
+  "order": "287067c1-f867-4941-ad46-ef817c9c1ac1",
+  "intent": "ae9ac0e2-abfc-4b1d-bae7-66a7ce8faaa4"
+}
