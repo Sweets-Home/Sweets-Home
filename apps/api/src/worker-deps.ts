@@ -1,25 +1,35 @@
 import { channel } from 'node:diagnostics_channel';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { isSandboxEnvironment, type Config } from './config';
+import { caseRefundDeployment, isSandboxEnvironment, type Config } from './config';
 import { createPool } from './db/pool';
 import { jobHandlers } from './jobs/registry';
+import type { assertCaseRefundDispatch } from './modules/operations/cases/execution';
 import type { PaymentProvider } from './modules/payments/provider';
 import { FencedPaymentProvider } from './ops/fenced-provider';
 import { systemClock, type Clock } from './platform/clock';
 import type { Deps } from './platform/deps';
 import { runDueJobs } from './platform/jobs';
 
-export type AppDeps = Deps<PaymentProvider>;
+export type AppDeps = Deps<PaymentProvider> & { caseRefundGuard?: typeof assertCaseRefundDispatch };
 
 const restorePoll = channel('sah.restore.worker_poll');
 
 /** Choose the fence before importing the provider factory, including its transitive provider modules. */
 export async function createWorkerDeps(config: Config, clock: Clock = systemClock): Promise<AppDeps> {
   if (!isSandboxEnvironment(config.APP_ENV)) throw new Error('Only sandbox and test payment environments are supported');
+  const guarded = caseRefundDeployment(config);
   const payments = config.RESTORE_FENCE === '1'
     ? new FencedPaymentProvider()
     : await (await import('./platform/payment-factory')).createPaymentProvider(config, clock);
-  return { config, clock, payments, pool: createPool(config.DATABASE_URL) };
+  const cases = guarded ? await import('./modules/operations/cases/execution') : undefined;
+  const deps: AppDeps = {
+    config, clock, payments, pool: createPool(config.DATABASE_URL),
+    caseRefundGuard: cases?.assertCaseRefundDispatch,
+    canClaimCaseRefunds() {
+      return !!cases && this.config.SANDBOX_CASE_REFUNDS === 'guard-v1' && cases.caseExecutionEnabled(this);
+    },
+  };
+  return deps;
 }
 
 export async function runJobWorker(deps: AppDeps, signal: AbortSignal): Promise<void> {

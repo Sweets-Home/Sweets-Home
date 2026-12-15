@@ -31,7 +31,11 @@ export const Order = z.object({
   deadlines: z.object({ bufferEndsAt: iso, responseDeadlineAt: iso.nullable(), retryDeadlineAt: iso.nullable() }),
   payment: z.object({
     attempts: z.array(z.object({ attemptNo: z.number().int(), status: z.string(), failureCode: z.string().nullable(), providerRef: z.string().nullable(), amountMinor: minor })),
-    refunds: z.array(z.object({ amountMinor: minor, status: z.enum(['due', 'processing', 'settled', 'failed']), reason: z.string(), settledAt: iso.nullable() })),
+    refunds: z.array(z.object({
+      amountMinor: minor, status: z.enum(['due', 'processing', 'settled', 'failed']), reason: z.string(), settledAt: iso.nullable(),
+      cardMinor: minor.nonnegative().optional(), creditMinor: minor.positive().optional(),
+    }).refine(r => r.creditMinor === undefined ? r.cardMinor === undefined
+      : r.cardMinor !== undefined && r.amountMinor === r.cardMinor + r.creditMinor)),
   }),
   pickup: z.object({ instructions: z.string().nullable() }).nullable(),
   version: z.number().int(), createdAt: iso, confirmedAt: iso.nullable(), completedAt: iso.nullable(),
@@ -168,7 +172,12 @@ const MakerAdjustment = z.object({ amountMinor: minor, reason: z.string(), creat
 export const MoneyTrail = z.object({
   orderId: z.string(), marketId: z.string().optional(), status: OrderStatus, totalMinor: minor,
   charges: z.array(z.object({ providerObjectId: z.string().nullable(), amountMinor: minor, status: z.string() }).passthrough()),
-  refunds: z.array(z.object({ providerRefundId: z.string().nullable(), amountMinor: minor, status: z.string() }).passthrough()),
+  refunds: z.array(z.object({
+    providerRefundId: z.string().nullable(), amountMinor: minor, status: z.string(),
+    creditMinor: minor.positive().optional(), obligationMinor: minor.positive().optional(),
+  }).passthrough().refine(r => r.creditMinor === undefined ? r.obligationMinor === undefined
+    : r.amountMinor >= 0 && r.obligationMinor === r.amountMinor + r.creditMinor &&
+      (r.amountMinor > 0 || r.providerRefundId === null))),
   providerTransactions: z.array(z.object({ transactionId: z.string(), kind: z.string(), amountMinor: minor, feeMinor: minor, netMinor: minor, currency: z.string().optional() }).passthrough()),
   journals: z.array(JournalLine).optional(),
   makerPayable: MakerPayable.nullable().optional(),
