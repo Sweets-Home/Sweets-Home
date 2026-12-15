@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T13:01:46.080Z",
+  "updatedAt": "2026-12-15T13:02:32.608Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -57,29 +57,6 @@
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
-      "id": "tenderqa15-01a25dc5",
-      "ownerToken": "tenderqa15-01a25dc5-owner",
-      "ticketId": "P04-WEBMONEY-TENDERQA15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-WEBMONEY-tenderqa15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/uiqa15",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/tenderqa15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T12:56:51.312Z",
-      "task": "Independent P1 maker privacy & money preflight web dc93016d6e151aef96bcb298d0a846d7947cf55d mobile 1ae487b3cd3579edc9898be4c72ef077220905fa on 0265bc1 with #196 b594762 contracts. No publication.",
-      "reason": "Shared authority integrity. xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    },
-    {
       "id": "opsqa15-01a25dc5",
       "ownerToken": "opsqa15-01a25dc5-owner",
       "ticketId": "P04-OPSMONEY-OPSQA15",
@@ -101,6 +78,31 @@
       "task": "Independent P1 Finance preflight 038402a60d6e6183d3446643d34beeb261978bb4 on 0265bc1 with #196 b594762 contracts. No publication.",
       "reason": "Shared authority integrity. xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "makerreplay15-01a25dc5",
+      "ownerToken": "makerreplay15-01a25dc5-owner",
+      "ticketId": "P04-MAKERREPLAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-MAKERREPLAY",
+      "employeeId": "omar",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/test/maker-queue.test.ts",
+        "docs/delivery/handoffs/P04-MAKERREPLAY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T13:02:26.927Z",
+      "task": "P1 Maker order response privacy on historical idempotent command replays. No data rewrites or authority changes. Test first, independent QA.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
   ],
   "releases": [
@@ -16698,6 +16700,33 @@
         "observedAt": "2026-12-15T13:00:36.869Z",
         "sourceCommit": "038402a60d6e6183d3446643d34beeb261978bb4"
       }
+    },
+    {
+      "id": "tenderqa15-01a25dc5",
+      "ownerToken": "tenderqa15-01a25dc5-owner",
+      "ticketId": "P04-WEBMONEY-TENDERQA15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WEBMONEY-tenderqa15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/uiqa15",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/tenderqa15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:56:51.312Z",
+      "task": "Independent P1 maker privacy & money preflight web dc93016d6e151aef96bcb298d0a846d7947cf55d mobile 1ae487b3cd3579edc9898be4c72ef077220905fa on 0265bc1 with #196 b594762 contracts. No publication.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T13:02:32.608Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/uiqa15 surrender clean stage web dc93016 mobile 1ae487b, server projection separate."
     }
   ],
   "ticketOwners": {
@@ -17826,6 +17855,14 @@
       "reservationId": "privpay15-01a25dc5",
       "ownerToken": "privpay15-01a25dc5-owner",
       "branch": "codex/P04-PRIVPAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P04-MAKERREPLAY": {
+      "epoch": 1,
+      "reservationId": "makerreplay15-01a25dc5",
+      "ownerToken": "makerreplay15-01a25dc5-owner",
+      "branch": "codex/P04-MAKERREPLAY",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
