@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T11:02:57.785Z",
+  "updatedAt": "2026-12-15T11:05:53.802Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -58,53 +58,27 @@
       "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
-      "id": "fence15-01a25dc5",
-      "ownerToken": "fence15-01a25dc5-owner",
-      "ticketId": "P04-FENCE",
+      "id": "startupreview15-01a25dc5",
+      "ownerToken": "startupreview15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-STARTUPREVIEW15",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-FENCE",
-      "employeeId": "maya",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
+      "branch": "codex/P04-BATCH-startupreview15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p04-final15-01a25dc5",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/routes.ts",
-        "apps/api/test/payments/fenced-startup/",
-        "docs/delivery/handoffs/P04-FENCE.md"
+        "docs/delivery/qa/startupreview15/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-15T10:58:00.428Z",
-      "task": "P1 Restore-fenced API startup must avoid Stripe route-module import. Defer loading without changing adapter availability. Reproduce original sandbox-controls.node.ts and verify routes.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
-    },
-    {
-      "id": "winprobe15-01a25dc5",
-      "ownerToken": "winprobe15-01a25dc5-owner",
-      "ticketId": "P04-WINPROBE",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-WINPROBE",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/guardcorr",
-      "parentReservationId": "atlas-p04-final15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/test/platform/resilience.node.ts",
-        "docs/delivery/handoffs/P04-WINPROBE.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T11:01:30.228Z",
-      "task": "P1 Fix Windows dynamic module URL path in restore worker startup test. Test unchanged behavior, preserve assertions and isolated setup.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
+      "observedAt": "2026-12-15T11:05:47.500Z",
+      "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #203 403e31daafbc9915a69fbb7d3202290eaa6245dc, #204 00fe6ff0f89b0ec40bf405d2beb3d6b91be28d1d. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
@@ -15864,6 +15838,75 @@
       "releasedAt": "2026-12-15T11:01:37.271Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/desk15 surrender #199 ACCEPT 6349597434."
+    },
+    {
+      "id": "winprobe15-01a25dc5",
+      "ownerToken": "winprobe15-01a25dc5-owner",
+      "ticketId": "P04-WINPROBE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WINPROBE",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/guardcorr",
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/platform/resilience.node.ts",
+        "docs/delivery/handoffs/P04-WINPROBE.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T11:01:30.228Z",
+      "task": "P1 Fix Windows dynamic module URL path in restore worker startup test. Test unchanged behavior, preserve assertions and isolated setup.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T11:05:53.802Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/guardcorr author surrender at 403e31daafbc9915a69fbb7d3202290eaa6245dc",
+      "submission": {
+        "sessionId": "/root/guardcorr",
+        "branch": "codex/P04-WINPROBE",
+        "observedAt": "2026-12-15T11:05:53.802Z",
+        "sourceCommit": "403e31daafbc9915a69fbb7d3202290eaa6245dc"
+      }
+    },
+    {
+      "id": "fence15-01a25dc5",
+      "ownerToken": "fence15-01a25dc5-owner",
+      "ticketId": "P04-FENCE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-FENCE",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/test/payments/fenced-startup/",
+        "docs/delivery/handoffs/P04-FENCE.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:58:00.428Z",
+      "task": "P1 Restore-fenced API startup must avoid Stripe route-module import. Defer loading without changing adapter availability. Reproduce original sandbox-controls.node.ts and verify routes.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T11:05:53.802Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/cases author surrender at 00fe6ff0f89b0ec40bf405d2beb3d6b91be28d1d",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-FENCE",
+        "observedAt": "2026-12-15T11:05:53.802Z",
+        "sourceCommit": "00fe6ff0f89b0ec40bf405d2beb3d6b91be28d1d"
+      }
     }
   ],
   "ticketOwners": {
@@ -16921,7 +16964,7 @@
       "ownerToken": "fence15-01a25dc5-owner",
       "branch": "codex/P04-FENCE",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-WINPROBE": {
       "epoch": 1,
@@ -16929,7 +16972,7 @@
       "ownerToken": "winprobe15-01a25dc5-owner",
       "branch": "codex/P04-WINPROBE",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
