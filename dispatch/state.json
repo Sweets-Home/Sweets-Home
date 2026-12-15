@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T10:59:15.750Z",
+  "updatedAt": "2026-12-15T11:01:37.271Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -58,29 +58,6 @@
       "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
-      "id": "corrreview15-01a25dc5",
-      "ownerToken": "corrreview15-01a25dc5-owner",
-      "ticketId": "P04-BATCH-CORRREVIEW15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-corrreview15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/desk15",
-      "parentReservationId": "atlas-p04-final15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/corrreview15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T10:56:04.889Z",
-      "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #199 8942c5000b4b3c8dfe0d18752ebcb915c2c5a37a. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    },
-    {
       "id": "fence15-01a25dc5",
       "ownerToken": "fence15-01a25dc5-owner",
       "ticketId": "P04-FENCE",
@@ -102,6 +79,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T10:58:00.428Z",
       "task": "P1 Restore-fenced API startup must avoid Stripe route-module import. Defer loading without changing adapter availability. Reproduce original sandbox-controls.node.ts and verify routes.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "winprobe15-01a25dc5",
+      "ownerToken": "winprobe15-01a25dc5-owner",
+      "ticketId": "P04-WINPROBE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WINPROBE",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/platform/resilience.node.ts",
+        "docs/delivery/handoffs/P04-WINPROBE.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T11:01:30.228Z",
+      "task": "P1 Fix Windows dynamic module URL path in restore worker startup test. Test unchanged behavior, preserve assertions and isolated setup.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
@@ -15836,6 +15837,33 @@
       "releasedAt": "2026-12-15T10:58:06.476Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/uiqa15 ACCEPT 6349529600 and handler ACCEPT 6349537630, #201 required first."
+    },
+    {
+      "id": "corrreview15-01a25dc5",
+      "ownerToken": "corrreview15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-CORRREVIEW15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-corrreview15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/desk15",
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/corrreview15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:56:04.889Z",
+      "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #199 8942c5000b4b3c8dfe0d18752ebcb915c2c5a37a. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T11:01:37.271Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/desk15 surrender #199 ACCEPT 6349597434."
     }
   ],
   "ticketOwners": {
@@ -16892,6 +16920,14 @@
       "reservationId": "fence15-01a25dc5",
       "ownerToken": "fence15-01a25dc5-owner",
       "branch": "codex/P04-FENCE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P04-WINPROBE": {
+      "epoch": 1,
+      "reservationId": "winprobe15-01a25dc5",
+      "ownerToken": "winprobe15-01a25dc5-owner",
+      "branch": "codex/P04-WINPROBE",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
