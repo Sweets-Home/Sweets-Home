@@ -4,6 +4,8 @@
 
 Rami (CX-4), P1, branch `codex/P04-OPSMONEY`, reservation `opsmoney15-01a25dc5` epoch 1, binding `bb99c7f0af225e85a1dde3c3cb13ddb0834a7485`. Requested gpt-6.3-astra with xhigh reasoning. Runtime confirmation unavailable.
 
+Epoch 2 correction under `opsexp15-01a25dc5`, binding `136e5b53c453c5b2282d2fe974b2c717a7f29470`. Independent QA found that expiry of a Support grant could leave a private staff statement on screen while a Finance grant remained active. The console now uses the active market and global grants to determine when to close the prior view, even when the visible panels stay the same. Reopening fetches the current audience's record. Pending Finance checks also compare the clock to the original grant deadline before dispatching or displaying a result.
+
 - Added English and Arabic Finance controls for a current FIN grant covering the selected USD market. Private panels clear on scope changes and grant expiry. Fixture mode does not offer these actions.
 - A Finance operator reviews one missing-item maker debit awaiting execution, confirms independence and supplies a reason. The receipt records a refund obligation still awaiting verification. The form excludes visible participants and party views.
 - A separate Finance lookup reviews an existing buyer election, its order, reservation, credit amount, card portion and any restoration. The only credit write applies that exact reservation. A changed reservation needs new review.
@@ -48,7 +50,14 @@ node ../../node_modules/typescript/bin/tsc --noEmit --incremental false -p tscon
 
 - First focused run failed as expected before implementation, 10 failed and 2 passed. Initial implementation passed 12/12.
 - Added four checks. The focused run had 2 failed and 14 passed. Reopening could bind a new case reason to an old key and a restored credit could appear applied. Added the digest check and required review on restoration.
-- Final focused run passed 16/16 in 5.65 s. Full web run passed 297/297 across 22 files in 67.99 s. Final typecheck exited 0 without diagnostics.
+- Epoch 1 focused run passed 16/16 in 5.65 s. Full web run passed 297/297 across 22 files in 67.99 s. Typecheck exited 0 without diagnostics.
+
+For the expiry correction, repeated the archive procedure from local commit `038402a60d6e6183d3446643d34beeb261978bb4` with the same #196 overlay. Copied QA's unmodified `opsqa15.test.tsx` into the disposable Finance test directory only (SHA-256 `59cd7fc2692dad1874203ae067568739baf6dc23a93bdb68584c3bd66437cd9c`).
+
+- `node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money/opsqa15.test.tsx -t "opsqa15 must"` reproduced the retained statement twice, returning `[true,true]` where QA expected `[false,false]`.
+- Added five repository regressions before the correction. `node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money/finance.test.tsx` reported 5 failed and 16 passed. Coverage includes market Support, global Lead, market Owner, a late global Support response and a preflight check spanning expiry with a delayed timer.
+- After the correction, the focused command above passed 27/27 in 10.37 s, including all six QA probes. Moved the temporary probe outside the archive's web source before typecheck and the full suite.
+- The typecheck above exited 0 without diagnostics. The full web suite passed 302/302 across 22 files in 65.86 s.
 
 ## Contract
 

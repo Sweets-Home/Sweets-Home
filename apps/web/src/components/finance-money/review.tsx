@@ -14,18 +14,26 @@ export function financeAccess({ person, marketId, market, mode, restoring }: Ses
     market.currency === 'USD' && market.currencyExponent === 2 && hasStaffRole(person.grants, ['FIN'], marketId);
 }
 
-// Remove private panels on expiry even when the console would otherwise be idle.
-export function useFinanceExpiry() {
-  const { person, marketId } = useApi();
+function opsGrantSnapshot({ person, market }: Session) {
+  const now = Date.now();
+  const grants = person?.grants.filter(g => (g.marketId === null || g.marketId === market?.id) &&
+    (g.expiresAt === null || Date.parse(g.expiresAt) > now)) ?? [];
+  const expiresAt = grants.reduce((next, g) => g.expiresAt ? Math.min(next, Date.parse(g.expiresAt)) : next, Infinity);
+  return { now, grants, expiresAt };
+}
+
+// A staff case may become Finance-only without changing any of the panel permissions.
+// Key the console on the active grants and wake it at the first expiry, even when idle.
+export function useOpsGrants(api: Session) {
+  const snapshot = opsGrantSnapshot(api);
+  const { expiresAt } = snapshot;
   const [revision, refresh] = useState(0);
   useEffect(() => {
-    const now = Date.now();
-    const expiries = person?.grants.flatMap(g => g.role === 'FIN' && (!g.marketId || g.marketId === marketId)
-      && g.expiresAt && Date.parse(g.expiresAt) > now ? [Date.parse(g.expiresAt)] : []) ?? [];
-    if (!expiries.length) return;
-    const timer = setTimeout(() => refresh(n => n + 1), Math.min(Math.min(...expiries) - now, 2_147_483_647));
+    if (!Number.isFinite(expiresAt)) return;
+    const timer = setTimeout(() => refresh(n => n + 1), Math.min(expiresAt - Date.now(), 2_147_483_647));
     return () => clearTimeout(timer);
-  }, [person, marketId, revision]);
+  }, [expiresAt, revision]);
+  return snapshot;
 }
 
 type Check = 'ready' | 'changed' | 'recorded';
@@ -45,6 +53,8 @@ async function fingerprint(key: string, details: string) {
 export function useReviewedCommand<T>(subject: string, check: () => Promise<Check>, done: (receipt: T) => void,
   onDenied?: () => void) {
   const api = useApi();
+  // A throttled timer must not let an earlier audience finish a pending check or write.
+  const [expiresAt] = useState(() => opsGrantSnapshot(api).expiresAt);
   const { label, say } = useWords();
   const active = useRef(false);
   const busy = useRef(false);
@@ -56,7 +66,7 @@ export function useReviewedCommand<T>(subject: string, check: () => Promise<Chec
     active.current = true;
     return () => { active.current = false; };
   }, [api.client, slot]);
-  const current = () => active.current && api.isSessionCurrent() && financeAccess(api);
+  const current = () => active.current && Date.now() < expiresAt && api.isSessionCurrent() && financeAccess(api);
   function deny() { setStage('denied'); onDenied?.(); }
 
   async function submit(details: string, send: Send<T>, previous?: string) {

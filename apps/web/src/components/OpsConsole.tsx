@@ -14,7 +14,7 @@ import { sandboxMakerNames } from '../lib/sandbox-config';
 import { hasStaffRole, staffRoles } from '../lib/staff-access';
 import { ErrorBanner } from './common';
 import { FinanceMoney } from './finance-money/FinanceMoney';
-import { useFinanceExpiry } from './finance-money/review';
+import { useOpsGrants } from './finance-money/review';
 import { StaffMoneyTrail, StaffTimeline } from './OpsEvidence';
 import { StaffCases } from './resolution/Cases';
 import { FounderDesk } from './resolution/Governance';
@@ -58,8 +58,9 @@ function useStaffCommand<T>(client: ApiClient) {
 }
 
 export function OpsConsole() {
-  const { person, market, client, restoring, mode } = useApi();
-  useFinanceExpiry();
+  const api = useApi();
+  const { person, market, client, restoring, mode } = api;
+  const { now, grants } = useOpsGrants(api);
   const { t, ui, href } = useLocale();
   const [clientScope, setClientScope] = useState({ client, revision: 0 });
   const clientChanged = client !== clientScope.client;
@@ -70,9 +71,8 @@ export function OpsConsole() {
     <p>{t('errors.unauthenticated')}</p><Link className="button" href={href('/sign-in')}>{ui('signIn')}</Link>
   </section>;
   if (!market) return <p role="status">{ui('loading')}</p>;
-  const now = Date.now();
   const permits = (roles: Parameters<typeof hasStaffRole>[1], marketId: string | null = market.id) =>
-    hasStaffRole(person.grants, roles, marketId, now);
+    hasStaffRole(grants, roles, marketId, now);
   const access = {
     marketControls: permits(staffRoles.marketControls),
     checkoutAttention: permits(staffRoles.checkoutAttention),
@@ -83,8 +83,8 @@ export function OpsConsole() {
     platformJobs: permits(staffRoles.platformJobs, null),
   };
   const paymentView = permits(staffRoles.financeReview) ? 'finance' : access.checkoutAttention ? 'checkout' : null;
-  const grants = person.grants.map(({ role, marketId, expiresAt }) => JSON.stringify([role, marketId, expiresAt])).sort();
-  const scope = JSON.stringify([mode, person.personId, market.id, clientRevision, paymentView, access, grants]);
+  const active = grants.map(({ role, marketId, expiresAt }) => JSON.stringify([role, marketId, expiresAt])).sort();
+  const scope = JSON.stringify([mode, person.personId, market.id, clientRevision, paymentView, access, active]);
   return <>
     <div className="page-heading"><h1>{t('nav.ops')}</h1><p>{market.name}</p></div>
     {access.timeline ? <div className="ops-grid" key={scope}>

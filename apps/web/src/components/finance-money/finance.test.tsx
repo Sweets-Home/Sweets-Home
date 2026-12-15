@@ -256,6 +256,73 @@ it('expires Finance controls while the operator is still looking at the record',
   } finally { vi.useRealTimers(); }
 });
 
+const staffCase = { ...refund.finance, events: refund.staff.events.slice(0, 3) };
+async function selectTimedCase() {
+  await act(async () => { click('View queue'); });
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Missing item/ })); });
+}
+
+it.each([['SUP', marketId], ['LEAD', null], ['OWN', marketId]])(
+  'ends the private case view when %s expires and reopens as Finance', async (role, scope) => {
+    vi.useFakeTimers();
+    try {
+      const grant = { role, marketId: scope, expiresAt: new Date(Date.now() + 500).toISOString() };
+      const { caseDetails, caseAction } = setup({ person: { personId: actor, grants: [grant, fin] } });
+      caseDetails.mockResolvedValueOnce(staffCase);
+      await selectTimedCase();
+      expect(screen.getByText('One tray was missing.')).toBeTruthy();
+      enter('Execution reason', refund.execute.reason);
+      fireEvent.click(screen.getByLabelText(/I did not propose/));
+      await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+      expect(screen.getByText('Review credit')).toBeTruthy();
+      expect(screen.queryByText('One tray was missing.')).toBeNull();
+      expect(screen.queryByText('Record refund obligation')).toBeNull();
+      await selectTimedCase();
+      expect(caseDetails.mock.calls.map(call => call[1])).toEqual(['staff', 'finance']);
+      expect(screen.queryByText('One tray was missing.')).toBeNull();
+      expect(screen.queryByDisplayValue(refund.execute.reason)).toBeNull();
+      expect(caseAction).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  },
+);
+
+it('discards a late staff response after global Support expires', async () => {
+  vi.useFakeTimers();
+  try {
+    const grant = { role: 'SUP', marketId: null, expiresAt: new Date(Date.now() + 500).toISOString() };
+    const { caseDetails } = setup({ person: { personId: actor, grants: [grant, fin] } });
+    let deliver!: () => void;
+    caseDetails.mockReturnValueOnce(new Promise(resolve => { deliver = () => resolve(staffCase); }));
+    await selectTimedCase();
+    expect(caseDetails).toHaveBeenCalledWith(refund.finance.caseId, 'staff');
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    await act(async () => { deliver(); });
+    expect(screen.queryByText('One tray was missing.')).toBeNull();
+    expect(screen.queryByText('Record refund obligation')).toBeNull();
+    expect(screen.getByText('Review credit')).toBeTruthy();
+  } finally { vi.useRealTimers(); }
+});
+
+it('stops an in-flight case check at audience expiry even if the timer is delayed', async () => {
+  vi.useFakeTimers();
+  try {
+    const until = Date.now() + 500;
+    const grant = { role: 'SUP', marketId, expiresAt: new Date(until).toISOString() };
+    const { caseDetails, caseAction } = setup({ person: { personId: actor, grants: [grant, fin] } });
+    caseDetails.mockResolvedValueOnce(staffCase);
+    await selectTimedCase();
+    caseDetails.mockImplementationOnce(async () => { vi.setSystemTime(until); return staffCase; });
+    const digest = vi.fn().mockResolvedValue(new Uint8Array(32).buffer);
+    vi.stubGlobal('crypto', { randomUUID: () => actor, subtle: { digest } });
+    enter('Execution reason', refund.execute.reason);
+    fireEvent.click(screen.getByLabelText(/I did not propose/));
+    await act(async () => { click('Record refund obligation'); });
+    expect(caseDetails).toHaveBeenCalledTimes(2);
+    expect(caseAction).not.toHaveBeenCalled();
+    expect(digest).not.toHaveBeenCalled();
+  } finally { vi.useRealTimers(); }
+});
+
 it('requires fresh confirmation and keeps accounting actions separate in Arabic', async () => {
   const { ops, caseAction } = setup({}, 'ar');
   click('عرض الحالات');
