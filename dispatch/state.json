@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-13T22:42:47.929Z",
+  "updatedAt": "2026-12-15T00:07:55.458Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "rel614-01a25dc5",
+      "ownerToken": "rel614-01a25dc5-owner",
+      "ticketId": "REL6",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/REL6",
+      "employeeId": "atlas",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "tools/dispatch-checks/dispatch_state.py",
+        "tools/dispatch-checks/test_dispatch_state.py",
+        "docs/delivery/dispatch-admission.md",
+        "docs/delivery/handoffs/REL6.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T00:07:53.150Z",
+      "task": "P0 Plan 04 admission prerequisite. Implement and validate founder-directed administrative retirement for the six exact pre-existing reservations only. Independent review before activation.",
+      "reason": "Capacity and authority integrity, inherited runtime settings unconfirmed.",
+      "evidence": "Founder directed free all six reserved agents on Dec 14 for Plan 04 capacity. Preserve history, no execution termination inference."
     }
   ],
   "releases": [
@@ -13649,6 +13675,14 @@
       "branch": "cl1/Q3-FOUNDER-STATUS-B-1214",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "REL6": {
+      "epoch": 1,
+      "reservationId": "rel614-01a25dc5",
+      "ownerToken": "rel614-01a25dc5-owner",
+      "branch": "codex/REL6",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
