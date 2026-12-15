@@ -382,3 +382,130 @@ it('keeps objections available during review until the maker responds', async ()
   expect(screen.queryByRole('button', { name: 'Accept decision' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Appeal decision' })).toBeNull();
 });
+
+describe('missing-item corrections after a definitive refusal', () => {
+  const route = 'POST ' + orders + '/missing-items';
+  const second = { ...order.items[0], lineId: fixtureMissingItem().partial.lineId, title: 'Cookie box', quantity: 1 };
+  async function openRefund() {
+    await press('Order support');
+    await press('Confirm missing items');
+  }
+  async function confirm(quantity: string, title = /Brownie tray/) {
+    await choose('radio', title);
+    await type('Missing quantity', quantity);
+    await press('Review refund');
+    await press('Confirm refund owed');
+  }
+
+  it('allows a lower quantity with a fresh key and event after exceeds_refundable and remount', async () => {
+    const { show, routes, writes } = setup('maker');
+    routes[route] = () => writes.length === 1
+      ? json({ error: { code: 'exceeds_refundable', refundableMinor: 1200 } }, 409) : json(receipt);
+    await show();
+    await openRefund();
+    await confirm('2');
+    await screen.unmount();
+    await show();
+    await openRefund();
+    await confirm('1');
+    expect(await screen.findByText(/refund owed.*11\.20/i)).toBeTruthy();
+    expect(writes).toHaveLength(2);
+    expect(writes[1].key).not.toBe(writes[0].key);
+    expect(writes[1].body).toEqual({ lineId: intake.lineIds[0], quantity: 1, eventId: expect.any(String) });
+    expect(writes[1].body).not.toMatchObject({ eventId: (writes[0].body as { eventId: string }).eventId });
+  });
+
+  it('permits a whole line on another item after partial_refund_fake_only', async () => {
+    const { show, routes, writes } = setup('maker');
+    routes[orders] = () => json({ ...order, items: [...order.items, second] });
+    routes[route] = () => writes.length === 1
+      ? json({ error: { code: 'partial_refund_fake_only' } }, 409) : json(fixtureMissingItem().wholeReceipt);
+    await show();
+    await openRefund();
+    await confirm('2');
+    expect(await screen.findByText(/Partial refunds are unavailable/)).toBeTruthy();
+    await confirm('1', /Cookie box/);
+    expect(await screen.findByText(/refund owed.*44\.80/i)).toBeTruthy();
+    expect(writes[1].body).toEqual({ lineId: second.lineId });
+    expect(writes[1].key).not.toBe(writes[0].key);
+  });
+
+  it('preserves the previous receipt after a lost reply, remount and definitive refusal of a second event', async () => {
+    const { show, routes, writes } = setup('maker');
+    routes[route] = () => {
+      if (writes.length === 1) return json(receipt);
+      if (writes.length === 2) throw new Error('lost');
+      return json({ error: { code: 'exceeds_refundable' } }, 409);
+    };
+    await show();
+    await openRefund();
+    await confirm('1');
+    await press('Confirm another missing item');
+    await confirm('2');
+    expect(await button('Retry same request')).toBeTruthy();
+    await screen.unmount();
+    await show();
+    await openRefund();
+    await press('Retry same request');
+    expect(await screen.findByText(new RegExp(receipt.refundId))).toBeTruthy();
+    expect(await button('Confirm another missing item')).toBeTruthy();
+    expect(writes[2]).toEqual(writes[1]);
+  });
+
+  it.each([401, 403, 503])('keeps a lost response bound to the original key and event after a %s retry', async status => {
+    const { show, routes, writes } = setup('maker');
+    routes[route] = () => {
+      if (writes.length === 1) throw new Error('lost accepted reply');
+      if (writes.length === 2) return json({ error: { code: status === 401 ? 'unauthenticated' : 'exceeds_refundable' } }, status);
+      return json(receipt);
+    };
+    await show();
+    await openRefund();
+    await confirm('1');
+    await press('Retry same request');
+    await screen.unmount();
+    await show();
+    await openRefund();
+    await press('Retry same request');
+    expect(await screen.findByText(/refund owed.*11\.20/i)).toBeTruthy();
+    expect(writes).toEqual([writes[0], writes[0], writes[0]]);
+  });
+
+  it('refreshes a remount after an in-flight refusal without automatically repeating the request', async () => {
+    const { show, routes, writes } = setup('maker');
+    const result = deferred<Response>();
+    routes[route] = () => result.promise;
+    await show();
+    await openRefund();
+    await confirm('2');
+    await waitFor(() => expect(writes).toHaveLength(1));
+    await screen.unmount();
+    await show();
+    await openRefund();
+    await act(async () => result.resolve(json({ error: { code: 'exceeds_refundable' } }, 409)));
+    expect(await screen.findByRole('radio', { name: /Brownie tray/ })).toBeTruthy();
+    expect(writes).toHaveLength(1);
+  });
+});
+
+it.each([200, 409])('does not overwrite a newer saved claim after a late HTTP %s response', async status => {
+  const { show, routes, writes } = setup('maker');
+  const result = deferred<Response>();
+  routes['POST ' + orders + '/missing-items'] = () => result.promise;
+  await show();
+  await press('Order support');
+  await press('Confirm missing items');
+  await choose('radio', /Brownie tray/);
+  await type('Missing quantity', '1');
+  await press('Review refund');
+  await press('Confirm refund owed');
+  await waitFor(() => expect(writes).toHaveLength(1));
+  const scope = (await AsyncStorage.getAllKeys()).find(key => key.includes('sah.missing.v1'))!;
+  const replacement = JSON.stringify({ scope, key: '00000000-0000-4000-8000-000000000981',
+    claim: { lineId: intake.lineIds[0], quantity: 2, eventId: '00000000-0000-4000-8000-000000000982' } });
+  await AsyncStorage.setItem(scope, replacement);
+  await act(async () => result.resolve(status === 200 ? json(receipt) : json({ error: { code: 'exceeds_refundable' } }, 409)));
+  expect(await screen.findByText(/Another screen updated/)).toBeTruthy();
+  expect(await AsyncStorage.getItem(scope)).toBe(replacement);
+  expect(writes).toHaveLength(1);
+});

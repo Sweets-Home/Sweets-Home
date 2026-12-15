@@ -13,13 +13,24 @@ import { LocalizedText } from '../locale';
 import { Choice, Field, Heading, LoadState, styles, useSupportText } from './shared';
 
 type MissingEvent = { scope: string; key: string; claim: MissingItemClaim; receipt?: MissingItemReceipt };
-type Snapshot = { raw: string | null; record: MissingEvent | null };
-const sending = new Set<string>();
+type Snapshot = { raw: string | null; record: MissingEvent | null; previous?: MissingEvent };
+type Problem = 'declined' | 'amount' | 'partial' | 'unknown' | 'changed';
+const sending = new Map<string, Promise<void>>();
 
-async function read(scope: string, order: Order): Promise<Snapshot> {
-  const raw = await AsyncStorage.getItem(scope);
-  if (raw === null) return { raw, record: null };
-  const value = JSON.parse(raw);
+// A failed authorization or transport may hide an earlier success. Only release the
+// saved event for explicit business rejections at their documented status.
+function refusal(error: unknown): Problem | null {
+  if (!(error instanceof ApiError)) return null;
+  if (error.status === 409) {
+    if (error.code === 'exceeds_refundable') return 'amount';
+    if (error.code === 'partial_refund_fake_only') return 'partial';
+    if (error.code === 'exceeds_remaining_quantity') return 'declined';
+  }
+  if (error.code === 'invalid_request' && [400, 422].includes(error.status)) return 'declined';
+  return null;
+}
+
+function parseEvent(value: Partial<MissingEvent>, scope: string, order: Order): MissingEvent {
   const claim = MissingItemClaim.parse(value.claim);
   const item = order.items.find(item => item.lineId === claim.lineId);
   const receipt = MissingItemReceipt.optional().parse(value.receipt);
@@ -29,7 +40,20 @@ async function read(scope: string, order: Order): Promise<Snapshot> {
       (receipt && receipt.allocation?.quantity !== ('quantity' in claim ? claim.quantity : undefined))) {
     throw new Error('invalid_missing_item_record');
   }
-  return { raw, record: { scope, key: value.key, claim, receipt } };
+  return { scope, key: value.key, claim, receipt };
+}
+
+async function read(scope: string, order: Order): Promise<Snapshot> {
+  // A screen reopened while another is submitting must observe its final write.
+  await sending.get(scope);
+  const raw = await AsyncStorage.getItem(scope);
+  if (raw === null) return { raw, record: null };
+  const value = JSON.parse(raw);
+  const record = parseEvent(value, scope, order);
+  if (value.previous === undefined) return { raw, record };
+  const previous = parseEvent(value.previous, scope, order);
+  if (record.receipt || !previous.receipt || record.key === previous.key) throw new Error('invalid_previous_receipt');
+  return { raw, record, previous };
 }
 
 /** One saved event per order. A new claim requires an explicit review after the previous receipt. */
@@ -43,7 +67,7 @@ export function MissingItems({ order, onRefreshOrder }: { order: Order; onRefres
   const [review, setReview] = useState(false);
   const [another, setAnother] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<'declined' | 'unknown' | 'changed' | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const mounted = useRef(false);
   useLayoutEffect(() => {
     mounted.current = true;
@@ -61,7 +85,8 @@ export function MissingItems({ order, onRefreshOrder }: { order: Order; onRefres
   async function send(lineId: string, count: number) {
     if (!data || !current() || sending.has(data.scope)) return;
     const { scope, raw, record } = data;
-    sending.add(scope);
+    let finish!: () => void;
+    sending.set(scope, new Promise<void>(resolve => { finish = resolve; }));
     setBusy(true);
     setProblem(null);
     try {
@@ -75,19 +100,31 @@ export function MissingItems({ order, onRefreshOrder }: { order: Order; onRefres
         scope, key: randomId(), claim: MissingItemClaim.parse(count === item?.quantity
           ? { lineId } : { lineId, quantity: count, eventId: randomId() }),
       };
-      if (pending !== record) await AsyncStorage.setItem(scope, JSON.stringify(pending));
+      // Keep a single prior receipt alongside a new pending claim, even across
+      // restarts. A definitive refusal restores that receipt without replaying it.
+      const previous = record?.receipt ? record : data.previous;
+      const saved = pending === record ? raw : JSON.stringify({ ...pending, previous });
+      if (saved === null) throw new Error('missing_pending_event');
+      if (pending !== record) await AsyncStorage.setItem(scope, saved);
       if (!current()) return;
       let receipt: MissingItemReceipt;
       try {
         receipt = await client.confirmMissingItem(order.id, pending.claim, { idempotencyKey: pending.key });
       } catch (error) {
-        if (error instanceof ApiError && ['exceeds_remaining_quantity', 'invalid_request'].includes(error.code)) {
-          if (raw && record?.receipt) await AsyncStorage.setItem(scope, raw);
-          else await AsyncStorage.removeItem(scope);
-          if (current()) setProblem('declined');
+        const reason = refusal(error);
+        if (!reason) throw error;
+        if (await AsyncStorage.getItem(scope) !== saved) {
+          if (current()) setProblem('changed');
           return;
         }
-        throw error;
+        if (previous) await AsyncStorage.setItem(scope, JSON.stringify(previous));
+        else await AsyncStorage.removeItem(scope);
+        if (current()) setProblem(reason);
+        return;
+      }
+      if (await AsyncStorage.getItem(scope) !== saved) {
+        if (current()) setProblem('changed');
+        return;
       }
       await AsyncStorage.setItem(scope, JSON.stringify({ ...pending, receipt }));
       if (current()) onRefreshOrder();
@@ -95,6 +132,7 @@ export function MissingItems({ order, onRefreshOrder }: { order: Order; onRefres
       if (current()) setProblem('unknown');
     } finally {
       sending.delete(scope);
+      finish();
       if (current()) {
         setAnother(false);
         setReview(false);
@@ -111,6 +149,10 @@ export function MissingItems({ order, onRefreshOrder }: { order: Order; onRefres
   const count = pending ? ('quantity' in pending && typeof pending.quantity === 'number' ? pending.quantity : item?.quantity) : Number(quantity);
   const valid = !!item && !!count && Number.isInteger(count) && count > 0 && count <= item.quantity;
   const messages = {
+    amount: text('This exceeds the refundable balance. Check the quantity or choose another item.',
+      'تتجاوز القيمة الرصيد المتاح للاسترداد. تحقّق من الكمية أو اختر صنفًا آخر.'),
+    partial: text('Partial refunds are unavailable for this payment. Check the affected items before continuing.',
+      'الاسترداد الجزئي غير متاح لهذه الدفعة. تحقّق من الأصناف المتأثرة قبل المتابعة.'),
     declined: text('Check the remaining quantity before trying again.', 'تحقّق من الكمية المتبقية قبل المحاولة مجددًا.'),
     changed: text('Another screen updated this order. Review the latest record.', 'حدّثت شاشة أخرى الطلب. راجع أحدث سجل.'),
     unknown: text('Could not verify the result. Check the saved request before continuing.', 'تعذّر تأكيد النتيجة. تحقّق من الطلب المحفوظ قبل المتابعة.'),

@@ -123,6 +123,62 @@ Android source markers present
 
 Metro warned about the requested debug bytecode setting and resolved `@noble/hashes/crypto.js` through its file fallback. No dependency changes were made.
 
+### Epoch 2 · Independent review 6346385942
+
+Noor, `/root/mobile15`, reservation `mobfix15-01a25dc5`, on head `79ee08261bc6c96a33de3a9f8dbefdd407220177`. The [PR 190 review](https://github.com/Sweets-Home/Sweets-Home/pull/190#pullrequestreview-6346385942) identified a refused two-unit refund that blocked a later one-unit correction. The client now distinguishes specific HTTP 409 business refusals from ambiguous or access-denied attempts. It retains the previous receipt alongside a fresh pending command until the result is known. Remount waits for an in-flight write to finish. A changed saved claim prevents a late result from clearing or replacing it.
+
+Nine additional tests cover corrected quantities, a different line, the previous receipt, lost replies followed by HTTP 401, 403 or 503, a remount during a refusal and late success or rejection after a stored claim changes. No original assertions changed. Both Expo flags above remained set. Node 24.22.1 from the same bundled runtime, from `apps/mobile`
+
+```powershell
+node ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath __tests__/support.test.tsx --verbose --no-color
+node ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath __tests__/support.test.tsx --verbose --no-color -t "newer saved claim"
+node ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath __tests__/support.test.tsx --verbose --no-color
+Set-Location ../..
+node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/mobile/tsconfig.json
+```
+
+```text
+Tests:       4 failed, 22 passed, 26 total
+Tests:       2 failed, 26 skipped, 28 total
+Test Suites: 1 passed, 1 total
+Tests:       28 passed, 28 total
+Snapshots:   0 total
+Time:        7.049 s, estimated 8 s
+Focused Jest 0, TypeScript 0
+```
+
+The second red command selected the two late-response tests. For the final export I copied the updated `MissingItems.tsx` to the same isolated workspace and ran the reviewer's unmodified synthetic test there. Commands from repository root
+
+```powershell
+$stage=Join-Path $env:TEMP 'ocp-p04-mobile15-01a25dc5'
+Copy-Item -LiteralPath 'apps/mobile/src/support/MissingItems.tsx' -Destination "$stage/apps/mobile/src/support/MissingItems.tsx" -Force
+Copy-Item -LiteralPath "$env:TEMP/ocp-uiqa15-01a25dc5/mobile/apps/mobile/__tests__/support.uiqa15.test.tsx" -Destination "$stage/apps/mobile/__tests__/support.uiqa15.test.tsx" -Force
+Set-Location "$stage/apps/mobile"
+node -p "require.resolve('@sah/contracts')"
+$env:CI='1'
+$env:EXPO_NO_TELEMETRY='1'
+$env:NODE_OPTIONS='--max-old-space-size=1024'
+node ../../node_modules/expo/bin/cli export --dev --no-bytecode --platform android --max-workers 1
+if ($LASTEXITCODE -ne 0) {throw 'Android export failed'}
+$bundle=Get-ChildItem dist -Recurse -Filter *.js | Sort-Object Length -Descending | Select-Object -First 1
+$js=Get-Content -LiteralPath $bundle.FullName -Raw
+@("Partial refunds are unavailable","exceeds the refundable balance","confirmMissingItem") | ForEach-Object {if(-not $js.Contains($_)){ throw "Missing $_ marker"}}
+Write-Host 'Android correction markers present'
+$env:PATH="$env:USERPROFILE/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin;$env:PATH"; node -v; $env:NODE_OPTIONS='--max-old-space-size=1024'; node ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath __tests__/support.uiqa15.test.tsx --verbose --no-color
+```
+
+```text
+Android Bundled 7112ms node_modules\expo-router\entry.js (1593 modules)
+Exported: dist
+Android correction markers present
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        3.239 s, estimated 47 s
+```
+
+The first cold-start reviewer run timed out on the first test and could not find the button on the second. The output above is the unchanged warm rerun. The Android export retained the same debug and package-resolution warnings. These focused checks cover the correction. The earlier broader suite results are for epoch 1. Fresh independent review, required checks and named signoff still apply.
+
 ## Contract
 
 Consumed #186 through the authenticated `@sah/contracts` API, using opaque references and explicit unique command keys. The expected party projection is customer or maker only. All examples are synthetic. IDs in paths denote server-issued UUIDs.
