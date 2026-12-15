@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T08:49:08.467Z",
+  "updatedAt": "2026-12-15T08:58:26.642Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -33,33 +33,6 @@
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
     },
     {
-      "id": "deskfix15-01a25dc5",
-      "ownerToken": "deskfix15-01a25dc5-owner",
-      "ticketId": "P04-DESK",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-DESK",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/desk15",
-      "parentReservationId": "atlas-p04-15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/routes.ts",
-        "apps/api/src/modules/ledger/desk/",
-        "apps/api/src/db/migrations/026_finance_desk.sql",
-        "apps/api/test/payments/desk/",
-        "docs/delivery/handoffs/P04-DESK.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T08:47:37.978Z",
-      "task": "P1 CX3 scoped payout history and schedule controls. Expose authorized role-specific maker and finance statements and actions on existing verified services, estimate vs bank confirmation; scoped holds require evidence and independent review. No real funding or dispatch. Resolve independent review findings and retest.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
-    },
-    {
       "id": "rfix15-01a25dc5",
       "ownerToken": "rfix15-01a25dc5-owner",
       "ticketId": "P04-RCLIENT",
@@ -82,6 +55,29 @@
       "task": "P1 CX4 typed case execution and payout desk contract integration with #193 and #194, maker and scoped Finance projections including recognized mixed payment fields on #191. Use published server examples; preserve strict legacy and party privacy. No client financial activation. Resolve independent review findings and retest.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Founder requests Plan 04. #191 merged at a22affd. P04-REMEDY and P04-DESK handoffs available. Keep HTTP controls fake only, TDD. Independent QA, CI and human approval required."
+    },
+    {
+      "id": "deskcheck15-01a25dc5",
+      "ownerToken": "deskcheck15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-DESKCHECK15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-deskcheck15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/deskcheck15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T08:58:19.967Z",
+      "task": "Independent P1 financial QA main a22affde26dded98e7accd0b74a57489d31f1700 #194 9c235a67e3d598a42adc48a4342d35367165948d. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
@@ -15238,6 +15234,43 @@
       "releasedAt": "2026-12-15T08:48:37.904Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/uiqa15 clean surrender on #196 HOLD review 6347363144."
+    },
+    {
+      "id": "deskfix15-01a25dc5",
+      "ownerToken": "deskfix15-01a25dc5-owner",
+      "ticketId": "P04-DESK",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-DESK",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/desk15",
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/routes.ts",
+        "apps/api/src/modules/ledger/desk/",
+        "apps/api/src/db/migrations/026_finance_desk.sql",
+        "apps/api/test/payments/desk/",
+        "docs/delivery/handoffs/P04-DESK.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T08:47:37.978Z",
+      "task": "P1 CX3 scoped payout history and schedule controls. Expose authorized role-specific maker and finance statements and actions on existing verified services, estimate vs bank confirmation; scoped holds require evidence and independent review. No real funding or dispatch. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T08:58:26.642Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender after corrections on PR194 head 9c235a67e3d598a42adc48a4342d35367165948d",
+      "submission": {
+        "sessionId": "/root/desk15",
+        "branch": "codex/P04-DESK",
+        "observedAt": "2026-12-15T08:58:26.642Z",
+        "sourceCommit": "9c235a67e3d598a42adc48a4342d35367165948d"
+      }
     }
   ],
   "ticketOwners": {
@@ -16223,7 +16256,7 @@
       "ownerToken": "deskfix15-01a25dc5-owner",
       "branch": "codex/P04-DESK",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-RCLIENT": {
       "epoch": 2,
