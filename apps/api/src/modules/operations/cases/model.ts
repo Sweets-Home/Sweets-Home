@@ -31,6 +31,7 @@ export const action = z.union([
   z.strictObject({ ...reason, type: z.literal('finance_review') }),
   z.strictObject({ ...reason, type: z.literal('withdraw') }),
   z.strictObject({ ...reason, type: z.literal('release') }),
+  z.strictObject({ ...reason, type: z.literal('execute') }),
   z.strictObject({ ...version, type: z.literal('accept') }),
   z.strictObject({ ...reason, type: z.literal('object') }),
   z.strictObject({ ...reason, type: z.literal('appeal') }),
@@ -45,12 +46,18 @@ export type CaseRole = StaffRole | 'customer' | 'maker';
 export type Status = 'open' | 'escalated' | 'assessed' | 'awaiting_finance' | 'awaiting_maker'
   | 'awaiting_execution' | 'under_review' | 'reversed' | 'decided' | 'verifying' | 'closed';
 
-export interface Signer { personId: string; grantId: string; founder: boolean; role: StaffRole; at: string }
+export interface Signer {
+  personId: string; grantId: string; founder: boolean; role: StaffRole; at: string;
+  marketId?: string | null; expiresAt?: string | null;
+}
 export interface Decision {
   outcome: 'no_remedy' | 'maker_debit' | 'owed';
   amountMinor: number;
   signers: Signer[];
   release?: Signer;
+  executor?: Signer;
+  retryApprovedFor?: string;
+  termsHash?: string;
   aggregateMinor?: number;
   owedRemedyId?: string;
   objectionDeadline?: string;
@@ -61,7 +68,10 @@ export interface Decision {
 
 // A release is a separate authorization. It never fills a slot in the approval matrix.
 export function decisionAuthorities(decision: Decision) {
-  return decision.release ? [...decision.signers, decision.release] : decision.signers;
+  const authorities = [...decision.signers];
+  if (decision.release) authorities.push(decision.release);
+  if (decision.executor) authorities.push(decision.executor);
+  return authorities;
 }
 
 // Additional platform Owners are not members of the sandbox's founding pair.
@@ -84,6 +94,7 @@ export interface State {
   review?: {
     mode: 'independent' | 'joint_reconsideration';
     dueAt: string;
+    failedAttemptId?: string;
     votes: (Signer & { outcome: 'reverse' | 'uphold' })[];
   };
 }
