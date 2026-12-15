@@ -10,7 +10,6 @@ import { chargeMismatch } from './attempts';
 import { recordProviderEvent } from './events';
 import type { PaymentActionRead, ProviderEvent } from './provider';
 import { nudgePaymentAction, paymentActionFor } from './retry';
-import { recheckStripeBuyer, stripeSetupRoutes } from './stripe-routes';
 
 const complete = z.strictObject({ setupId: z.string().min(3).max(200) });
 
@@ -80,7 +79,10 @@ const fakeSetupRoutes: RouteModule = (app, deps) => {
 export const paymentRoutes: RouteModule = async (app, deps) => {
   if (!isSandboxEnvironment(deps.config.APP_ENV) || deps.config.PAYMENT_PROVIDER !== deps.payments.name
     || deps.payments.environment !== 'test') return;
-  if (deps.payments.name === 'stripe') await stripeSetupRoutes(app, deps);
+  // Restored and fake processes must not resolve any Stripe module at startup.
+  if (deps.payments.name === 'stripe' && deps.config.RESTORE_FENCE === '1') return;
+  const stripe = deps.payments.name === 'stripe' ? await import('./stripe-routes') : undefined;
+  if (stripe) await stripe.stripeSetupRoutes(app, deps);
   else await fakeSetupRoutes(app, deps);
 
   app.get<{ Params: { orderId: string } }>('/v1/orders/:orderId/payment-action', async (req, reply) => {
@@ -110,7 +112,8 @@ export const paymentRoutes: RouteModule = async (app, deps) => {
       throw err.conflict('payment_action_unavailable');
     }
     if (action) {
-      await recheckStripeBuyer(req, deps, personId);
+      if (!stripe) throw err.conflict('payment_action_unavailable');
+      await stripe.recheckStripeBuyer(req, deps, personId);
       if (!(deps.clock.now() < after.until)) throw err.conflict('payment_action_unavailable');
     }
     return { provider: deps.payments.name, clientSecret: snapshot.clientSecret,
