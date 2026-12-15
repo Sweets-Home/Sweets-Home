@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T12:25:37.388Z",
+  "updatedAt": "2026-12-15T12:27:42.561Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -32,64 +32,6 @@
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
     },
     {
-      "id": "casebind15-01a25dc5",
-      "ownerToken": "casebind15-01a25dc5-owner",
-      "ticketId": "P04-CASEBIND",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-CASEBIND",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/guardcorr",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/worker-deps.ts",
-        "apps/api/src/config.ts",
-        "apps/api/src/platform/jobs.ts",
-        "apps/api/src/platform/deps.ts",
-        "apps/api/src/main-api.ts",
-        "apps/api/src/main-worker.ts",
-        "apps/api/test/platform/case-wire/",
-        "docs/runbooks/plan04-worker.md",
-        "docs/delivery/handoffs/P04-CASEBIND.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T12:02:58.631Z",
-      "task": "P1 P1 P1 #199 real guard binding in both API and worker, fake-only opt-in, exclude incompatible workers, process tests. No real activation.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
-    },
-    {
-      "id": "payoutref15-01a25dc5",
-      "ownerToken": "payoutref15-01a25dc5-owner",
-      "ticketId": "P04-PAYOUTREF",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-PAYOUTREF",
-      "employeeId": "maya",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/desk15",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/desk/batches.ts",
-        "apps/api/src/modules/ledger/execution/fake.ts",
-        "apps/api/src/modules/ledger/execution/reference.ts",
-        "apps/api/test/payments/payout-ref/",
-        "docs/delivery/handoffs/P04-PAYOUTREF.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T12:13:49.495Z",
-      "task": "P1 Remove static Finance desk import of the fake provider by isolating reference formatting, preserve fakeRef export and test #202 fence regression with real API startup.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
-    },
-    {
       "id": "webmoney15-01a25dc5",
       "ownerToken": "webmoney15-01a25dc5-owner",
       "ticketId": "P04-WEBMONEY",
@@ -111,6 +53,56 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T12:20:34.711Z",
       "task": "P1 EN/AR buyer order credit, maker payout statements via accepted #196 candidate and #195/#194. Privacy, accuracy and recovery, no activation without merged dependencies.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "bothapi15-01a25dc5",
+      "ownerToken": "bothapi15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-BOTHAPI15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-bothapi15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/bothapi15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:27:37.133Z",
+      "task": "Independent P1 financial QA main 0265bc156fce75079fe67326ef0e330361ff35a1 #208 b041efcdfbad9327fe895c55872c43d83106494e, #209 2ccbc66dd4658757031741b6ca26eb7a02b86c23. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "nativefin15-01a25dc5",
+      "ownerToken": "nativefin15-01a25dc5-owner",
+      "ticketId": "P04-NATIVEFIN",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-NATIVEFIN",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/screens/OrderDetail.tsx",
+        "apps/mobile/src/screens/MakerStatement.tsx",
+        "apps/mobile/src/order-money/",
+        "apps/mobile/__tests__/order-money.test.tsx",
+        "docs/delivery/handoffs/P04-NATIVEFIN.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:27:37.131Z",
+      "task": "P1 Bilingual mobile buyer credit/recovery and maker payout statements from #196. Explicit sandbox only, preserve accessibility, ensure no private leakage.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
@@ -16365,6 +16357,84 @@
       "releasedAt": "2026-12-15T12:20:44.651Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/uiqa15 surrender #196 refreshed ACCEPT 6350894806."
+    },
+    {
+      "id": "payoutref15-01a25dc5",
+      "ownerToken": "payoutref15-01a25dc5-owner",
+      "ticketId": "P04-PAYOUTREF",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PAYOUTREF",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/desk15",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/desk/batches.ts",
+        "apps/api/src/modules/ledger/execution/fake.ts",
+        "apps/api/src/modules/ledger/execution/reference.ts",
+        "apps/api/test/payments/payout-ref/",
+        "docs/delivery/handoffs/P04-PAYOUTREF.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:13:49.495Z",
+      "task": "P1 Remove static Finance desk import of the fake provider by isolating reference formatting, preserve fakeRef export and test #202 fence regression with real API startup.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T12:27:42.561Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/desk15 author surrender at b041efcdfbad9327fe895c55872c43d83106494e",
+      "submission": {
+        "sessionId": "/root/desk15",
+        "branch": "codex/P04-PAYOUTREF",
+        "observedAt": "2026-12-15T12:27:42.561Z",
+        "sourceCommit": "b041efcdfbad9327fe895c55872c43d83106494e"
+      }
+    },
+    {
+      "id": "casebind15-01a25dc5",
+      "ownerToken": "casebind15-01a25dc5-owner",
+      "ticketId": "P04-CASEBIND",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-CASEBIND",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/guardcorr",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/worker-deps.ts",
+        "apps/api/src/config.ts",
+        "apps/api/src/platform/jobs.ts",
+        "apps/api/src/platform/deps.ts",
+        "apps/api/src/main-api.ts",
+        "apps/api/src/main-worker.ts",
+        "apps/api/test/platform/case-wire/",
+        "docs/runbooks/plan04-worker.md",
+        "docs/delivery/handoffs/P04-CASEBIND.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:02:58.631Z",
+      "task": "P1 P1 P1 #199 real guard binding in both API and worker, fake-only opt-in, exclude incompatible workers, process tests. No real activation.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T12:27:42.561Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/guardcorr author surrender at 2ccbc66dd4658757031741b6ca26eb7a02b86c23",
+      "submission": {
+        "sessionId": "/root/guardcorr",
+        "branch": "codex/P04-CASEBIND",
+        "observedAt": "2026-12-15T12:27:42.561Z",
+        "sourceCommit": "2ccbc66dd4658757031741b6ca26eb7a02b86c23"
+      }
     }
   ],
   "ticketOwners": {
@@ -17454,7 +17524,7 @@
       "ownerToken": "casebind15-01a25dc5-owner",
       "branch": "codex/P04-CASEBIND",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-PAYOUTREF": {
       "epoch": 1,
@@ -17462,13 +17532,21 @@
       "ownerToken": "payoutref15-01a25dc5-owner",
       "branch": "codex/P04-PAYOUTREF",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-WEBMONEY": {
       "epoch": 1,
       "reservationId": "webmoney15-01a25dc5",
       "ownerToken": "webmoney15-01a25dc5-owner",
       "branch": "codex/P04-WEBMONEY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P04-NATIVEFIN": {
+      "epoch": 1,
+      "reservationId": "nativefin15-01a25dc5",
+      "ownerToken": "nativefin15-01a25dc5-owner",
+      "branch": "codex/P04-NATIVEFIN",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
