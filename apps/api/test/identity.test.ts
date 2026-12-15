@@ -140,6 +140,21 @@ describe('identity and command PostgreSQL', () => {
     expect((await api(sb, people.buyer1, 'POST', `/v1/ops/markets/${markets.london}/pause`, { reason: 'wrong scope' })).status).toBe(403);
   });
 
+  it('requires the two-founder flow to grant or revoke Finance and Owner permissions', async () => {
+    for (const role of ['FIN', 'OWN']) {
+      expect((await api(sb, people.founderA, 'POST', grantPath, {
+        personId: people.support, role, marketId: null, expiresAt: null,
+      })).status).toBe(403);
+      const { rows: [grant] } = await sb.deps.pool.query(
+        'SELECT id FROM role_grants WHERE person_id=$1 AND role=$2', [people.founderA, role],
+      );
+      expect((await api(sb, people.founderB, 'POST', `${grantPath}/${grant.id}/revoke`, { reason: 'single signer' })).status)
+        .toBe(403);
+      expect((await sb.deps.pool.query('SELECT revoked_at FROM role_grants WHERE id=$1', [grant.id])).rows)
+        .toEqual([{ revoked_at: null }]);
+    }
+  });
+
   it('expires authority at the deadline and stops honouring a revoked grant immediately', async () => {
     const at = '2026-12-07T16:00:00.000Z';
     const role = { personId: people.support, role: 'OPS', marketId: markets.pilot, expiresAt: at };

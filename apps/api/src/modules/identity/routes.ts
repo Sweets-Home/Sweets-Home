@@ -7,6 +7,7 @@ import { err } from '../../platform/errors';
 import { listNotifications } from '../../platform/notifications';
 import type { RouteModule } from '../../routes';
 import { SANDBOX_IDS } from '../../sandbox/seed';
+import { governanceRoutes } from './governance/routes';
 import { grantRole, revokeGrant } from './grants';
 
 const uuid = z.uuid().transform((id) => id.toLowerCase());
@@ -22,6 +23,7 @@ const reasonSchema = z.strictObject({ reason: z.string().trim().min(1).max(500) 
 
 export const identityRoutes: RouteModule = (app, deps) => {
   if (isSandboxEnvironment(deps.config.APP_ENV)) {
+    if (deps.config.PAYMENT_PROVIDER === 'fake') governanceRoutes(app, deps);
     app.post('/v1/dev/sessions', async (req, reply) => {
       const { personId } = z.strictObject({ personId: uuid }).parse(req.body);
       if (!PERSONAS.includes(personId)) throw err.notFound('persona_not_found');
