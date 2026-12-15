@@ -4,6 +4,8 @@ import * as S from './schemas';
 import * as Cases from './cases';
 import * as Governance from './governance';
 import * as Missing from './missing-items';
+import * as Payouts from './payouts';
+import * as Credit from './mixed-credit';
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, readonly details: Record<string, unknown> = {}) {
@@ -60,6 +62,7 @@ function caseActionResult(action: Cases.CaseAction, status: Cases.CaseReceipt['s
   switch (action.type) {
     case 'statement': return status !== 'closed';
     case 'assess_safety': return status === 'assessed';
+    case 'execute': return status === 'verifying';
     case 'decide':
       if (action.outcome === 'maker_debit') return status === 'awaiting_finance' || status === 'awaiting_maker';
       return status === (action.outcome === 'owed' ? 'verifying' : 'decided');
@@ -126,6 +129,24 @@ export function createApiClient(opts: ClientOptions) {
       throw new ApiError(422, 'idempotency_key_required');
     }
     return request('POST', path, schema, body, { idempotencyKey: key }, true);
+  }
+  const creditQuery = (scope: Credit.CreditScope) => '?marketId=' + scope.marketId + '&currency=' + scope.currency;
+  async function selectCredit(kind: 'release' | 'apply', orderId: string, body: Credit.CreditSelection, call: CommandOptions) {
+    const selection = validated(Credit.CreditSelection, body);
+    const path = (kind === 'apply' ? '/v1/ops/orders/' : '/v1/orders/') + pathId(orderId) + '/credit/' + kind;
+    const receipt = await command(path, Credit.CreditReceipt, selection, call);
+    return bound(receipt, receipt.kind === kind && receipt.reservationId === selection.reservationId);
+  }
+  const desk = (target: Payouts.PayoutTarget) => {
+    const { marketId, makerId } = validated(Payouts.PayoutTarget, target);
+    return '/v1/ops/markets/' + marketId + '/makers/' + makerId + '/payouts';
+  };
+  async function payoutStatement<T extends Payouts.PayoutTarget>(
+    target: Payouts.PayoutTarget, path: string, schema: z.ZodType<T>,
+  ) {
+    const { marketId, makerId } = validated(Payouts.PayoutTarget, target);
+    const result = await read(path, schema);
+    return bound(result, result.marketId === marketId && result.makerId === makerId);
   }
   async function caseDetails<A extends Cases.CaseAudience>(caseId: string, audience: A): Promise<Cases.CaseDetail<A>> {
     const id = pathId(caseId);
@@ -198,6 +219,22 @@ export function createApiClient(opts: ClientOptions) {
     decline: (id: string, expectedVersion: number, reason: string) => request('POST', `/v1/orders/${q(id)}/decline`, S.Order, { expectedVersion, reason }),
     submitCode: (id: string, code: string) => request('POST', `/v1/orders/${q(id)}/handoffs/code`, S.HandoffCodeResult, { code }),
     statement: () => request('GET', '/v1/maker/statement', S.Statement),
+    creditBalance: async (scope: Credit.CreditScope) =>
+      read('/v1/credit/balance' + creditQuery(validated(Credit.CreditScope, scope)), Credit.CreditBalance),
+    orderCredit: async (orderId: string, scope: Credit.CreditScope) => {
+      const id = pathId(orderId);
+      const target = validated(Credit.CreditScope, scope);
+      const result = await read('/v1/orders/' + id + '/credit' + creditQuery(target), Credit.OrderCredit);
+      return bound(result, result.orderId === id && result.marketId === target.marketId);
+    },
+    reserveCredit: async (orderId: string, body: Credit.CreditReserve, call: CommandOptions) => {
+      const reserve = validated(Credit.CreditReserve, body);
+      const receipt = await command('/v1/orders/' + pathId(orderId) + '/credit/reserve', Credit.CreditReceipt, reserve, call);
+      return bound(receipt, receipt.kind === 'reserve' && receipt.amountMinor === reserve.amountMinor);
+    },
+    releaseCredit: (orderId: string, body: Credit.CreditSelection, call: CommandOptions) =>
+      selectCredit('release', orderId, body, call),
+    makerPayouts: (target: Payouts.PayoutTarget) => payoutStatement(target, '/v1/maker/payouts', Payouts.MakerPayouts),
     confirmMissingItem: async (orderId: string, body: Missing.MissingItemClaim, call: CommandOptions) => {
       const claim = validated(Missing.MissingItemClaim, body);
       const result = await command(`/v1/orders/${pathId(orderId)}/missing-items`, Missing.MissingItemReceipt, claim, call);
@@ -231,6 +268,27 @@ export function createApiClient(opts: ClientOptions) {
     appealSuspension: (requestId: string, body: Governance.SuspensionStatement, call: CommandOptions) =>
       makerStatement(requestId, 'appeal', body, call),
     ops: {
+      applyCredit: (orderId: string, body: Credit.CreditSelection, call: CommandOptions) =>
+        selectCredit('apply', orderId, body, call),
+      payouts: async (target: Payouts.PayoutTarget) => payoutStatement(target, desk(target), Payouts.FinancePayouts),
+      setPayoutCycle: async (target: Payouts.PayoutTarget, body: Payouts.PayoutCycle, call: CommandOptions) => {
+        const cycle = validated(Payouts.PayoutCycle, body);
+        const result = await command(desk(target) + '/cycles', Payouts.PayoutCycleReceipt, cycle, call);
+        return bound(result, result.version === cycle.version);
+      },
+      holdPayout: async (target: Payouts.PayoutTarget, body: Payouts.PayoutSafeguard, call: CommandOptions) =>
+        command(desk(target) + '/safeguards', Payouts.PayoutHoldReceipt, validated(Payouts.PayoutSafeguard, body), call),
+      payoutSafeguard: async (target: Payouts.PayoutTarget, holdId: string) => {
+        const id = pathId(holdId);
+        const result = await read(desk(target) + '/safeguards/' + id, Payouts.PayoutHold);
+        return bound(result, result.holdId === id);
+      },
+      releasePayout: async (target: Payouts.PayoutTarget, holdId: string, body: Payouts.PayoutRelease, call: CommandOptions) => {
+        const id = pathId(holdId);
+        const result = await command(desk(target) + '/safeguards/' + id + '/release', Payouts.PayoutReleaseReceipt,
+          validated(Payouts.PayoutRelease, body), call);
+        return bound(result, result.holdId === id);
+      },
       cases: async (marketId: string) => read(`/v1/ops/cases?marketId=${pathId(marketId)}`, Cases.CaseList),
       proposeGovernance: async (body: Governance.GovernanceProposal, call: CommandOptions) => {
         const result = await command('/v1/ops/governance', Governance.GovernanceReceipt,

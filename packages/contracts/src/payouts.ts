@@ -1,0 +1,192 @@
+import { localTimeWithOffset } from '@sah/domain';
+import { z } from 'zod';
+
+const id = z.uuid().toLowerCase();
+const instant = z.iso.datetime();
+const requestTime = z.iso.datetime({ offset: true, precision: 3 }).transform(value => new Date(value).toISOString());
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const version = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/);
+const reason = z.string().trim().min(3).max(500).refine(s => !s.includes('\0'));
+const reference = z.string().min(1).max(200).refine(s => s.trim() === s);
+const zone = z.string().min(1).refine(value => {
+  try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; } catch { return false; }
+});
+const minimum = z.int().positive();
+const minor = z.int().nonnegative();
+const unique = (values: string[]) => new Set(values).size === values.length;
+const cadenceDays = (cadence: 'weekly' | 'fortnightly') => cadence === 'weekly' ? 7 : 14;
+const cycle = z.strictObject({
+  version, effectiveAt: requestTime, anchor: z.iso.date(), plan: z.enum(['basic','premium']),
+  cadence: z.enum(['weekly','fortnightly']), cutoffDaysBefore: z.int().min(0).max(13),
+  cutoffTime: time, runTime: time, minimumMinor: minimum,
+});
+const validCycle = (v: z.infer<typeof cycle>) => v.cutoffDaysBefore < cadenceDays(v.cadence) &&
+  (v.cutoffDaysBefore > 0 || v.cutoffTime < v.runTime);
+const recordedCycle = cycle.extend({ timezone: zone, effectiveAt: instant }).refine(validCycle);
+export const PayoutTarget = z.strictObject({ marketId: id, makerId: id });
+export type PayoutTarget = z.infer<typeof PayoutTarget>;
+export const PayoutCycle = cycle.refine(validCycle);
+export type PayoutCycle = z.infer<typeof PayoutCycle>;
+export const PayoutSafeguard = z.strictObject({
+  payableId: id, risk: z.literal('imminent_financial_risk'), evidenceRef: id, reason, reviewAt: requestTime,
+});
+export type PayoutSafeguard = z.infer<typeof PayoutSafeguard>;
+export const PayoutRelease = z.strictObject({ reason });
+export type PayoutRelease = z.infer<typeof PayoutRelease>;
+export const PayoutCycleReceipt = z.strictObject({ actionId: id, version });
+export type PayoutCycleReceipt = z.infer<typeof PayoutCycleReceipt>;
+const receipt = z.strictObject({ actionId: id, holdId: id });
+export const PayoutHoldReceipt = receipt.refine(r => r.actionId === r.holdId);
+export type PayoutHoldReceipt = z.infer<typeof PayoutHoldReceipt>;
+export const PayoutReleaseReceipt = receipt.refine(r => r.actionId !== r.holdId);
+export type PayoutReleaseReceipt = z.infer<typeof PayoutReleaseReceipt>;
+export const PayoutHold = PayoutSafeguard.extend({
+  holdId: id, raisedBy: id, createdAt: instant, reviewAt: instant, releasedAt: instant.nullable(),
+  reviewedBy: id.nullable(), reviewReason: reason.nullable(),
+}).refine(h => Date.parse(h.reviewAt) > Date.parse(h.createdAt) && (h.releasedAt === null
+  ? h.reviewedBy === null && h.reviewReason === null
+  : h.reviewedBy !== null && h.reviewedBy !== h.raisedBy && h.reviewReason !== null &&
+    Date.parse(h.releasedAt) >= Date.parse(h.createdAt)));
+export type PayoutHold = z.infer<typeof PayoutHold>;
+
+// Neither a run nor processor confirmation is evidence of the seller's bank arrival.
+const arrival = { expectedBankArrivalAt: z.null(), actualBankArrivalAt: z.null() };
+const provider = { ...arrival, providerRef: reference.nullable() };
+const window = z.strictObject({ runDate: z.iso.date(), cutoffAt: instant, runAt: instant });
+const attempt = z.strictObject({
+  status: z.enum(['sent','failed','paid']), attemptId: id, replaces: id.nullable(),
+  providerRef: reference, balanceReturned: z.boolean(),
+});
+const financeAttempt = attempt.extend({ returnRef: reference.nullable() })
+  .refine(a => a.balanceReturned === (a.returnRef !== null));
+const item = z.strictObject({
+  orderId: id, payableId: id.nullable(), adjustmentId: id.nullable(), amountMinor: z.int(),
+}).refine(i => (i.payableId !== null) !== (i.adjustmentId !== null) && (!i.payableId || i.amountMinor > 0));
+const batch = window.extend({
+  ...provider, batchId: id, version, scheduledAt: instant, netMinor: minimum, offsetMinor: minor,
+  items: z.array(item).min(1), attempts: z.array(attempt),
+  state: z.enum(['scheduled','held','sent','failed','paid']),
+  reason: z.enum(['financial_hold','awaiting_confirmation','provider_failed']).nullable(),
+  nextAction: z.enum(['await_run','review_hold','verify_provider_status','verify_return','verify_destination','finance_review']).nullable(),
+});
+type Batch = z.infer<typeof batch>;
+function validBatch(b: Batch) {
+  if (Date.parse(b.cutoffAt) > Date.parse(b.scheduledAt) || Date.parse(b.scheduledAt) > Date.parse(b.runAt) ||
+      Date.parse(b.cutoffAt) >= Date.parse(b.runAt) || !b.items.some(i => i.payableId) ||
+      b.items.reduce((sum, i) => sum + BigInt(i.amountMinor), 0n) !== BigInt(b.netMinor) + BigInt(b.offsetMinor)) return false;
+  if (!b.attempts.every((a, index) => {
+    const prior = b.attempts[index - 1];
+    return a.providerRef === 'fake_payout:' + a.attemptId && (!a.balanceReturned || a.status === 'failed') &&
+      a.replaces === (prior?.attemptId ?? null) && (!prior || prior.balanceReturned);
+  })) return false;
+  const last = b.attempts.at(-1);
+  if (b.providerRef !== (last?.providerRef ?? null) || (last && b.state !== last.status)) return false;
+  if (!last) return b.state === 'scheduled' ? b.reason === null && b.nextAction === 'await_run' :
+    b.state === 'held' && b.reason === 'financial_hold' && b.nextAction === 'review_hold';
+  if (last.status === 'paid') return b.reason === null && b.nextAction === null;
+  if (last.status === 'sent') return b.reason === 'awaiting_confirmation' && b.nextAction === 'verify_provider_status';
+  return b.reason === 'provider_failed' && (last.balanceReturned
+    ? ['review_hold','finance_review','verify_destination'].includes(b.nextAction ?? '') : b.nextAction === 'verify_return');
+}
+const line = z.strictObject({
+  ...provider, payableId: id, orderId: id, amountMinor: minor, eligibleAt: instant.nullable(), reviewAt: instant.nullable(),
+  batchId: id.nullable(), state: z.enum(['pending','held','available','reversed','scheduled','sent','failed','paid']),
+  reason: z.enum(['not_earned','eligibility_window','provider_unavailable','cycle_transition','cycle_review','cycle_required',
+    'reconciliation','destination_unverified','no_proceeds','adjustment_review','order_reversed','financial_hold',
+    'provider_failed','awaiting_confirmation']).nullable(),
+  nextAction: z.enum(['await_eligibility','await_run','review_hold','finance_review','verify_return','verify_destination',
+    'verify_provider_status']).nullable(),
+});
+const adjustment = z.strictObject({
+  adjustmentId: id, orderId: id.nullable(), amountMinor: z.int(), reason: reference, batchId: id.nullable(),
+}).refine(a => a.reason !== 'missing_item' || (a.amountMinor <= 0 && !!a.orderId));
+const statement = PayoutTarget.extend({
+  currency: z.string().regex(/^[A-Z]{3}$/), timezone: zone, availableMinor: minor,
+  cycle: recordedCycle.nullable(), nextCycle: recordedCycle.nullable(), nextRun: window.nullable(),
+  scheduleReason: z.enum(['cycle_required','cycle_review','cycle_transition','finance_review','below_minimum']).nullable(),
+  lines: z.array(line), adjustments: z.array(adjustment), batches: z.array(batch.refine(validBatch)),
+});
+type Statement = z.infer<typeof statement>;
+
+function validSchedule(s: Statement) {
+  const { cycle: current, nextCycle, nextRun, scheduleReason } = s;
+  if (!current) return !nextRun && scheduleReason === 'cycle_required';
+  if (nextCycle && (nextCycle.version === current.version ||
+    Date.parse(nextCycle.effectiveAt) <= Date.parse(current.effectiveAt))) return false;
+  if (!nextRun) return scheduleReason === 'cycle_review' || (!!nextCycle && scheduleReason === 'cycle_transition');
+  if (current.timezone !== s.timezone || Date.parse(nextRun.runAt) <= Date.parse(nextRun.cutoffAt) ||
+    (nextCycle && Date.parse(nextCycle.effectiveAt) <= Date.parse(nextRun.runAt)) ||
+    Date.parse(current.effectiveAt) > Date.parse(nextRun.cutoffAt)) return false;
+  const days = (Date.parse(nextRun.runDate) - Date.parse(current.anchor)) / 86400000;
+  const cutoffDay = new Date(Date.parse(nextRun.runDate) - current.cutoffDaysBefore * 86400000).toISOString().slice(0, 10);
+  if (days < 0 || days % cadenceDays(current.cadence) !== 0 ||
+      localTimeWithOffset(new Date(nextRun.cutoffAt), s.timezone).slice(0, 16) !== cutoffDay + 'T' + current.cutoffTime ||
+      localTimeWithOffset(new Date(nextRun.runAt), s.timezone).slice(0, 16) !== nextRun.runDate + 'T' + current.runTime) return false;
+  return scheduleReason === 'finance_review' || scheduleReason === (s.availableMinor < current.minimumMinor ? 'below_minimum' : null);
+}
+
+function unallocated(l: z.infer<typeof line>, s: Statement) {
+  if (l.state === 'paid') return !!l.providerRef && !l.nextAction && !l.reason;
+  if (l.providerRef) return false;
+  switch (l.state) {
+    case 'available': return l.amountMinor > 0 && !!s.nextRun && !!l.eligibleAt &&
+      Date.parse(l.eligibleAt) < Date.parse(s.nextRun.cutoffAt) && !l.reviewAt && !l.reason && l.nextAction === 'await_run';
+    case 'reversed': return l.amountMinor === 0 && !l.nextAction && l.reason === 'order_reversed';
+    case 'held': return l.reason === 'financial_hold' ? l.nextAction === 'review_hold'
+      : ['reconciliation','destination_unverified','no_proceeds','adjustment_review'].includes(l.reason ?? '') &&
+        l.nextAction === 'finance_review';
+    case 'pending': return s.nextRun ? ['not_earned','eligibility_window','provider_unavailable'].includes(l.reason ?? '') &&
+      l.nextAction === 'await_eligibility' : l.reason === s.scheduleReason && l.nextAction === 'finance_review';
+    default: return false;
+  }
+}
+
+// Reconcile each source to its batch exactly once. An unallocated paid import has its own provider reference.
+function validStatement(s: Statement) {
+  try { if (!validSchedule(s)) return false; } catch { return false; }
+  const lines = new Map(s.lines.map(l => [l.payableId, l]));
+  const adjustments = new Map(s.adjustments.map(a => [a.adjustmentId, a]));
+  if (lines.size !== s.lines.length || adjustments.size !== s.adjustments.length || !unique(s.lines.map(l => l.orderId)) ||
+      !unique(s.batches.map(b => b.batchId)) || !unique(s.batches.flatMap(b => b.attempts.map(a => a.attemptId)))) return false;
+  const assigned = new Set<string>();
+  for (const b of s.batches) {
+    for (const i of b.items) {
+      const key = i.payableId ?? i.adjustmentId!;
+      if (assigned.has(key)) return false;
+      assigned.add(key);
+      const source = i.payableId ? lines.get(i.payableId) : adjustments.get(key);
+      if (!source || source.orderId !== i.orderId || source.amountMinor !== i.amountMinor || source.batchId !== b.batchId) return false;
+      if ('state' in source && (source.state !== b.state || source.nextAction !== b.nextAction ||
+        source.reason !== b.reason || source.providerRef !== b.providerRef)) return false;
+    }
+  }
+  const available = new Map<string, bigint>();
+  for (const l of s.lines) {
+    if (!!l.batchId !== assigned.has(l.payableId) || (!l.batchId && !unallocated(l, s))) return false;
+    if (l.state === 'available') available.set(l.orderId, BigInt(l.amountMinor));
+  }
+  for (const a of s.adjustments) {
+    if (!!a.batchId !== assigned.has(a.adjustmentId)) return false;
+    if (!a.batchId && a.orderId && a.reason === 'missing_item' && available.has(a.orderId)) {
+      available.set(a.orderId, available.get(a.orderId)! + BigInt(a.amountMinor));
+    }
+  }
+  if (s.scheduleReason === 'finance_review') return s.availableMinor === 0;
+  const proceeds = [...available.values()];
+  return proceeds.every(v => v > 0n) && proceeds.reduce((a, b) => a + b, 0n) === BigInt(s.availableMinor);
+}
+
+export const MakerPayouts = statement.refine(validStatement);
+export type MakerPayouts = z.infer<typeof MakerPayouts>;
+const financeBatch = batch.extend({ attempts: z.array(financeAttempt) }).refine(validBatch);
+export const FinancePayouts = statement.extend({
+  batches: z.array(financeBatch), safeguards: z.array(PayoutHold),
+}).refine(validStatement).refine(s => {
+  const payables = new Map(s.lines.map(l => [l.payableId, l]));
+  const returns = s.batches.flatMap(b => b.attempts.flatMap(a => a.returnRef ? [a.returnRef] : []));
+  return unique(returns) && unique(s.safeguards.map(h => h.holdId)) && s.safeguards.every(h => {
+    const l = payables.get(h.payableId);
+    return !!l && (!!h.releasedAt || (l.state === 'held' && !!l.reviewAt && Date.parse(l.reviewAt) <= Date.parse(h.reviewAt)));
+  });
+});
+export type FinancePayouts = z.infer<typeof FinancePayouts>;

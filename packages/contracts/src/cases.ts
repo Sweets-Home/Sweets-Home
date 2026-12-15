@@ -31,7 +31,7 @@ const actions = z.union([
   z.strictObject({ ...decision, outcome: z.literal('owed'), owedRemedyId: id }),
   z.strictObject({ ...decision, outcome: z.literal('maker_debit'), amountMinor: positive,
     corroboration: z.strictObject({ kind: z.literal('record'), reference }) }),
-  z.strictObject({ ...reason, type: z.enum(['finance_review','withdraw','release','object','appeal','close']) }),
+  z.strictObject({ ...reason, type: z.enum(['finance_review','withdraw','release','object','appeal','close','execute']) }),
   z.strictObject({ ...version, type: z.literal('accept') }),
   z.strictObject({ ...reason, type: z.literal('review'), outcome: z.enum(['reverse', 'uphold']) }),
   z.strictObject({ ...reason, type: z.literal('reopen'), evidence: evidence.min(1).optional() }),
@@ -64,7 +64,7 @@ const event = z.strictObject({
   version: positive, at,
   role: z.enum(['customer','maker','SUP','LEAD','OWN','COMP','FIN']),
   action: z.enum(['open','statement','assess_safety','decide','finance_review','withdraw','release',
-    'accept','object','appeal','review','close','reopen']),
+    'accept','object','appeal','review','close','reopen','execute']),
   outcome: z.enum(['no_remedy','maker_debit','owed','reverse','uphold']).optional(),
 });
 const privateEvent = event.extend({ details: eventDetails.optional() });
@@ -88,7 +88,10 @@ function consistent(detail: CaseSummary & {
     if ('issue' in d) return e.action !== 'open' || detail.issue !== d.issue || d.lineIds.join() !== detail.lineIds.join();
     return d.type !== e.action || d.expectedVersion !== index || ('outcome' in d ? d.outcome : undefined) !== e.outcome;
   })) return false;
-  if (pendingMinor !== (decision?.outcome === 'maker_debit' && !decision.reversed ? decision.amountMinor : 0)) return false;
+  const executions = events.filter(e => e.action === 'execute');
+  if (executions.length > 1 || (executions.length && decision?.outcome !== 'maker_debit')) return false;
+  if (pendingMinor !== (decision?.outcome === 'maker_debit' && !decision.reversed && decision.settlement !== 'settled'
+    ? decision.amountMinor : 0)) return false;
   if ((status === 'awaiting_maker') !== !!deadlines.objection) return false;
   if (status === 'awaiting_maker' && (!decision?.objectionDeadline || deadlines.objection !== decision.objectionDeadline)) return false;
   // A withdrawal cancels that proposal. Reviews and reversals retain the latest original ruling.
@@ -101,12 +104,39 @@ function consistent(detail: CaseSummary & {
     if (terms.outcome === 'maker_debit' && terms.amountMinor !== decision.amountMinor) return false;
     if (terms.outcome === 'owed' && terms.owedRemedyId !== decision.owedRemedyId) return false;
   }
-  if (status === 'verifying' && decision.outcome !== 'owed') return false;
+  const execution = executions[0];
+  if (decision.outcome === 'maker_debit') {
+    if ('reason' in decision && (!('aggregateMinor' in decision) ||
+        typeof decision.aggregateMinor !== 'number' || decision.aggregateMinor < decision.amountMinor)) return false;
+    if (execution || status === 'awaiting_execution') {
+      if (!decision.objectionDeadline) return false;
+      const end = execution ? execution.version - 1 : events.length;
+      const history = events.slice(latest.version, end);
+      const responses = history.filter(e => ['accept', 'object', 'release'].includes(e.action));
+      if (responses.length !== 1) return false;
+      const [response] = responses;
+      if ((response.action === 'release' ? response.role !== 'FIN' || decision.makerResponse !== undefined
+        : response.role !== 'maker' || decision.makerResponse !== (response.action === 'accept' ? 'accepted' : 'objected'))) return false;
+      if (response.action === 'object' && !history.some(e =>
+        e.version > response.version && e.action === 'review' && e.role === 'OWN' && e.outcome === 'uphold')) return false;
+      if (status === 'awaiting_execution' && decision.reversed) return false;
+    }
+    if (execution) {
+      if (execution.role !== 'FIN' || execution.outcome || detail.issue !== 'missing_item' || detail.lineIds.length !== 1 ||
+          !['verifying','under_review','reversed','closed'].includes(status) || decision.settlement === 'superseded' ||
+          (status === 'verifying' && decision.reversed) || (status === 'closed' && decision.settlement !== 'settled')) return false;
+      if ('actorId' in execution && events.some(e =>
+        'actorId' in e && e.actorId === execution.actorId && (e.role === 'customer' || e.role === 'maker' ||
+          (e.version >= latest.version && e.version < execution.version && ['decide','finance_review','release','review'].includes(e.action))))) return false;
+    }
+  }
+  if (status === 'verifying' && decision.outcome !== 'owed' && !execution) return false;
   if (status === 'decided' && decision.outcome !== 'no_remedy') return false;
   if (status.startsWith('awaiting_') && decision.outcome !== 'maker_debit') return false;
   if (status === 'reversed' && !decision.reversed) return false;
   if (['open','escalated','assessed'].includes(status)) return false;
-  if ((decision.outcome === 'owed') !== !!decision.owedRemedyId || !!decision.owedRemedyId !== !!decision.settlement) return false;
+  if ((decision.outcome === 'owed' || !!execution) !== !!decision.owedRemedyId ||
+      !!decision.owedRemedyId !== !!decision.settlement) return false;
   if (decision.outcome !== 'maker_debit' && (decision.objectionDeadline || decision.makerResponse)) return false;
   return (decision.outcome === 'no_remedy') === (decision.amountMinor === 0);
 }
@@ -123,7 +153,7 @@ export const CaseDetails = {
   customer: partyDetail('customer'),
   maker: partyDetail('maker'),
   finance: detail.extend({ decision: reviewedDecision, events: ownEvents('FIN') }).refine(consistent)
-    .refine(d => d.decision.outcome === 'maker_debit' && ['awaiting_finance', 'awaiting_maker'].includes(d.status)),
+    .refine(d => d.decision.outcome === 'maker_debit' && ['awaiting_finance', 'awaiting_maker','awaiting_execution'].includes(d.status)),
   staff: detail.extend({ decision: reviewedDecision.nullable(), events: z.array(staffEvent) }).refine(consistent),
 };
 export type CaseAudience = keyof typeof CaseDetails;
