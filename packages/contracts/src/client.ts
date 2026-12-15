@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import * as Runs from './payout-run';
 import { randomId } from './ids';
 import * as S from './schemas';
 import * as Cases from './cases';
@@ -84,7 +85,7 @@ export function createApiClient(opts: ClientOptions) {
   const baseUrl = opts.baseUrl.replace(/\/+$/, '');
 
   async function request<T>(method: 'GET' | 'POST' | 'PUT', path: string, schema: z.ZodType<T>, body?: unknown,
-    call: WriteOptions = {}, authenticated = false): Promise<T> {
+    call: WriteOptions = {}, authenticated = false, expectedStatus?: number): Promise<T> {
     const headers: Record<string, string> = { accept: 'application/json' };
     const token = opts.getToken();
     if (authenticated && !token) throw new ApiError(401, 'unauthenticated');
@@ -110,6 +111,7 @@ export function createApiClient(opts: ClientOptions) {
       if (!parsed.success) throw new ApiError(response.status, 'internal_error');
       throw new ApiError(response.status, parsed.data.error.code, parsed.data.error);
     }
+    if (expectedStatus !== undefined && response.status !== expectedStatus) throw new ApiError(0, 'invalid_response');
     if (!authenticated) return schema.parse(json);
     const parsed = schema.safeParse(json);
     if (!parsed.success) throw new ApiError(0, 'invalid_response');
@@ -119,13 +121,13 @@ export function createApiClient(opts: ClientOptions) {
   const intentPath = (clientIntentId: string) => `/v1/checkout-intents/${q(clientIntentId)}`;
 
   const read = <T>(path: string, schema: z.ZodType<T>) => request('GET', path, schema, undefined, {}, true);
-  function command<T>(path: string, schema: z.ZodType<T>, body: unknown, call: CommandOptions) {
+  function command<T>(path: string, schema: z.ZodType<T>, body: unknown, call: CommandOptions, expectedStatus?: number) {
     const key = call?.idempotencyKey;
     // Preserve the exact caller key. Reject characters a transport could trim, fold or combine.
     if (typeof key !== 'string' || !/^[\x20-\x2b\x2d-\x7e]{8,200}$/.test(key) || key.trim() !== key) {
       throw new ApiError(422, 'idempotency_key_required');
     }
-    return request('POST', path, schema, body, { idempotencyKey: key }, true);
+    return request('POST', path, schema, body, { idempotencyKey: key }, true, expectedStatus);
   }
   async function caseDetails<A extends Cases.CaseAudience>(caseId: string, audience: A): Promise<Cases.CaseDetail<A>> {
     const id = pathId(caseId);
@@ -139,6 +141,19 @@ export function createApiClient(opts: ClientOptions) {
     const result = await command(`/v1/makers/me/suspensions/${id}/${kind}s`, Governance.SuspensionReceipt,
       validated(Governance.SuspensionStatement, body), call);
     return bound(result, result.requestId === id && result.recorded === kind);
+  }
+
+  async function payoutRun<T extends Runs.ScheduledPayoutRun | Runs.QueuedPayoutRun>(
+    action: 'schedule' | 'start', target: Runs.PayoutRunStartTarget, schema: z.ZodType<T>, call: CommandOptions,
+  ) {
+    // The server derives scope and amount. A mismatch can follow a committed command.
+    const { makerId, runDate } = target;
+    const receipt = await command('/v1/ops/payout-runs', schema, { makerId, runDate, action },
+      call, action === 'schedule' ? 200 : 202);
+    return bound(receipt, receipt.makerId === makerId && receipt.marketId === target.marketId &&
+      receipt.runDate === runDate && receipt.netMinor === target.netMinor &&
+      receipt.cutoffAt === target.cutoffAt && receipt.runAt === target.runAt &&
+      (!('batchId' in target) || (receipt.batchId === target.batchId && receipt.scheduledAt === target.scheduledAt)));
   }
 
   async function resolveCheckoutAttention(childId: string, action: 'admit' | 'reject',
@@ -252,6 +267,10 @@ export function createApiClient(opts: ClientOptions) {
       },
       pause: (marketId: string, reason: string) => request('POST', `/v1/ops/markets/${q(marketId)}/pause`, S.Market, { reason }),
       resume: (marketId: string, reason: string) => request('POST', `/v1/ops/markets/${q(marketId)}/resume`, S.Market, { reason }),
+      schedulePayoutRun: async (target: Runs.PayoutRunTarget, call: CommandOptions) =>
+        payoutRun('schedule', validated(Runs.PayoutRunTarget, target), Runs.ScheduledPayoutRun, call),
+      startPayoutRun: async (target: Runs.PayoutRunStartTarget, call: CommandOptions) =>
+        payoutRun('start', validated(Runs.PayoutRunStartTarget, target), Runs.QueuedPayoutRun, call),
       paymentReview: async (marketId: string, options?: { view: 'finance' }) => {
         const suffix = options?.view === 'finance' ? '&view=finance' : '';
         const inbox = await request('GET', `/v1/ops/payment-review?marketId=${q(marketId)}${suffix}`, S.PaymentReview);

@@ -9,6 +9,11 @@
 - Maker missing-item commands accept the original whole-line form and an explicit quantity with a stable event ID. Partial receipts include allocated tax and commission. A receipt records an obligation. Read settlement separately.
 - These new writes require an explicit `{ idempotencyKey }` retained across retries. Existing methods and their key behavior are unchanged. Synthetic examples are available from `fixtureCase()`, `fixtureGovernance()` and `fixtureMissingItem()`.
 
+## Unreleased · P04-RUNCLIENT Finance payout commands
+
+- `ops.schedulePayoutRun(target, call)` expects a scheduled receipt. `ops.startPayoutRun(target, call)` expects the initial queued attempt. Neither is evidence of payment. Each operation requires its own explicit idempotency key. Retain the same key, actor and target when recovering that operation.
+- Only `makerId`, `runDate` and the selected action go to the server. The client checks the returned scope, USD amount and timing against the reviewed target. For a previously scheduled run, pass `{ ...scheduledReceipt, timezone }` to start and verify its batch ID and schedule time too. A receipt mismatch can follow a committed operation. Reconcile the original command before further action.
+
 ## Unreleased · W8-A07-PICKUP first-review pickup comparison
 
 - New pickup basket lines save the listing's public pickup locality as optional `CartLine.pickupLocality`. Both client stores preserve it through edits and reload. An older line without a snapshot still shows the current server pickup place.
