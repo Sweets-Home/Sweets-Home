@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T08:04:32.386Z",
+  "updatedAt": "2026-12-15T08:05:01.696Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -60,29 +60,6 @@
       "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
     },
     {
-      "id": "remqa15-01a25dc5",
-      "ownerToken": "remqa15-01a25dc5-owner",
-      "ticketId": "P04-BATCH-REMQA15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-remqa15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/verifyqa15",
-      "parentReservationId": "atlas-p04-15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/remqa15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T07:59:49.781Z",
-      "task": "Independent P1 financial QA main 16913afa81a4941d7e2077ca2363ba8e4f22e331 #193 f93dfb7567313ad7da09322a1eeb9a1096dae8a0. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    },
-    {
       "id": "bridgegrant15-01a25dc5",
       "ownerToken": "bridgegrant15-01a25dc5-owner",
       "ticketId": "P04-BRIDGE",
@@ -107,6 +84,34 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T08:02:59.958Z",
       "task": "P1 CX3 R20 real LockBatch port, eligibility, authorized offset reservation and paid settlement integration between PAY, EXEC, REC. Verify races, holds, and journals on actual isolated database. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
+    },
+    {
+      "id": "remfix15-01a25dc5",
+      "ownerToken": "remfix15-01a25dc5-owner",
+      "ticketId": "P04-REMEDY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-REMEDY",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/cases/",
+        "apps/api/src/modules/operations/approval-terms.ts",
+        "apps/api/src/modules/operations/remedies.ts",
+        "apps/api/src/db/migrations/024_case_execution.sql",
+        "apps/api/test/payments/case-execution/",
+        "docs/delivery/handoffs/P04-REMEDY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T08:05:00.100Z",
+      "task": "P1 CX3 R22.01 execute approved maker debit in fake-only mode. Enforce objection timing and review release, separate executor, authorizations, aggregate caps, failure and verified outcome. No automatic execution. Use existing allocateRemedyCash with manual_refund, keep tender-owned cash module unchanged. Block unsupported tax/offset and mixed paths unless settled source proved. Require later CX4 contract. Resolve independent review findings and retest.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
     }
@@ -14855,6 +14860,33 @@
       "releasedAt": "2026-12-15T08:03:01.799Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit clean surrender /root/finqa15 after 6346762505 confirms prior four cases resolved and new HOLD before send."
+    },
+    {
+      "id": "remqa15-01a25dc5",
+      "ownerToken": "remqa15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-REMQA15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-remqa15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/verifyqa15",
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/remqa15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:59:49.781Z",
+      "task": "Independent P1 financial QA main 16913afa81a4941d7e2077ca2363ba8e4f22e331 #193 f93dfb7567313ad7da09322a1eeb9a1096dae8a0. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T08:05:01.696Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit clean surrender /root/verifyqa15 after #193 HOLD review 6346787749."
     }
   ],
   "ticketOwners": {
@@ -15827,12 +15859,12 @@
       "status": "released"
     },
     "P04-REMEDY": {
-      "epoch": 1,
-      "reservationId": "remedy15-01a25dc5",
-      "ownerToken": "remedy15-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "remfix15-01a25dc5",
+      "ownerToken": "remfix15-01a25dc5-owner",
       "branch": "codex/P04-REMEDY",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-DESK": {
       "epoch": 1,
