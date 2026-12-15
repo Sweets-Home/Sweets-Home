@@ -1,6 +1,6 @@
 import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
-import { fakeRef } from '../execution/fake';
+import { fakeRef } from '../execution/reference';
 import { replayPayout, type PayoutEvent } from '../payout-retry';
 import { scopeArgs, type PayoutScope } from '../payouts/inputs';
 
