@@ -1,0 +1,99 @@
+import { randomUUID } from 'node:crypto';
+import { expect, it } from 'vitest';
+import { basketDigest } from '@sah/domain';
+import { freshWorld } from './helpers/sandbox';
+import { CATALOG_IDS as C, SANDBOX_IDS } from '../src/sandbox/seed';
+import { getAvailability } from '../src/modules/inventory/stock';
+import { getOrderAs, api, setupPayment, accept, releaseToMaker, drain } from '../src/sandbox/driver';
+import { ACCOUNTS, accountBalance } from '../src/modules/ledger/journals';
+
+it.each(['F1', 'F3-before', 'F3-confirmed', 'F3-dispatched', 'F4'])('%s delivery ledger and payment outcome', async scenario => {
+  const { sb } = await freshWorld();
+  try {
+    const { people: P, markets: { pilot: marketId } } = SANDBOX_IDS;
+    const pool = sb.deps.pool;
+    const balance = (name: string) => accountBalance(pool, name, undefined, 'USD');
+    sb.fake.feeBps = 0;
+    sb.fake.feeFixedMinor = 150;
+    const paymentMethodRef = await setupPayment(sb, P.buyer1);
+    const address = { line1: '1 Synthetic Street', city: 'Nottingham', region: 'MD', postalCode: '21236' };
+    expect((await api(sb, P.makerA, 'PUT', '/v1/maker/fulfillment', {
+      enabled: true, listingIds: [C.listings.brownies], postalCodes: [address.postalCode], feeMinor: 800, etaMinutes: 45,
+    })).status).toBe(200);
+    expect((await api(sb, P.makerA, 'POST', '/v1/listings/' + C.listings.brownies + '/stock',
+      { quantity: 1, reason: 'Plan 04 synthetic stock' })).status).toBe(200);
+    const mixed = scenario === 'F1';
+    const versionB = randomUUID();
+    if (mixed) {
+      await pool.query(`INSERT INTO listing_versions (id, listing_id, version, title, description, price_minor, currency, portion, ingredients,
+        allergens_declared, cross_contact, allergen_info_complete, storage, created_by, created_at)
+        SELECT $1, listing_id, 2, title, description, 2000, currency, portion, ingredients, allergens_declared, cross_contact,
+        allergen_info_complete, storage, created_by, created_at FROM listing_versions WHERE id=$2`, [versionB, C.versions.ghorayeba]);
+      await pool.query('UPDATE listings SET current_version=2,published_version=2 WHERE id=$1', [C.listings.ghorayeba]);
+    }
+    const quote = await api(sb, P.buyer1, 'POST', '/v1/checkout/preview', { marketId, sellers: [{
+      makerId: C.makers.a, fulfillment: { method: 'delivery', address },
+      lines: [{ listingVersionId: C.versions.brownies, quantity: 2 }],
+    }, ...(mixed ? [{ makerId: C.makers.b, fulfillment: { method: 'pickup' },
+      lines: [{ listingVersionId: versionB, quantity: 1 }] }] : [])] });
+    expect(quote.status).toBe(200);
+    const [offer] = quote.body.offers;
+    expect(offer.totalMinor).toBe(5040);
+    const placed = await api(sb, P.buyer1, 'POST', '/v1/checkouts', {
+      marketId, clientIntentId: randomUUID(), paymentMethodRef, basketDigest: basketDigest(quote.body.offers),
+      offers: quote.body.offers.map(({ offerId, digest }: { offerId: string; digest: string }) => ({ offerId, digest })),
+    });
+    expect(placed.status).toBe(201);
+    const orderId = placed.body.orders[0].sellerOrderId;
+    const get = async () => (await getOrderAs(sb, P.buyer1, orderId)).body;
+    if (scenario !== 'F3-before') {
+      await releaseToMaker(sb);
+      expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
+      await drain(sb);
+      expect((await get()).status).toBe('confirmed');
+    }
+    if (mixed) {
+      expect(quote.body.offers[1].totalMinor).toBe(2120);
+      const b = placed.body.orders[1].sellerOrderId;
+      sb.fake.scriptCharges('fail');
+      expect((await accept(sb, P.makerB, b)).status).toBe(202);
+      await drain(sb);
+      const failed = (await getOrderAs(sb, P.buyer1, b)).body;
+      expect(failed.paymentStatus).toBe('definite_failure');
+      expect(failed.nextActions).toContain('retry_payment');
+      expect((await getAvailability(pool, C.listings.ghorayeba)).held).toBe(1);
+      expect((await getAvailability(pool, C.listings.brownies)).held).toBe(0);
+      sb.clock.advance(301000);
+      await drain(sb);
+      expect((await getAvailability(pool, C.listings.ghorayeba)).held).toBe(0);
+      expect((await pool.query('SELECT 1 FROM payables WHERE seller_order_id=$1', [b])).rowCount).toBe(0);
+      expect((await get()).status).toBe('confirmed');
+      console.log(JSON.stringify({ scenario, orderId, b }));
+    } else {
+      const maker = scenario === 'F4';
+      if (scenario === 'F3-dispatched') {
+        expect((await api(sb, P.makerA, 'POST', '/v1/orders/' + orderId + '/start-delivery', { expectedVersion: (await get()).version })).status).toBe(200);
+      }
+      const response = await api(sb, maker ? P.makerA : P.buyer1, 'POST',
+        '/v1/orders/' + orderId + (maker ? '/maker-cancel' : '/cancel'),
+        { expectedVersion: (await get()).version, ...(maker ? { reason: 'Fixture oven outage', disposition: 'waste' } : {}) });
+      expect(response.status).toBe(200);
+      await drain(sb);
+      expect((await get()).status).toBe('canceled');
+      const refunds = (await pool.query(`SELECT amount_minor FROM refund_reservations rr
+        JOIN refunds r ON r.reservation_id=rr.id WHERE rr.seller_order_id=$1 AND r.status='settled'`, [orderId])).rows;
+      expect(refunds.map(r => r.amount_minor)).toEqual(maker ? [5040] : scenario === 'F3-confirmed' ? [800] : []);
+      console.log(JSON.stringify({ scenario, orderId, refunds }));
+    }
+    // The fake counts provider objects including declines. Verify actual balance entries separately.
+    expect(sb.fake.chargeCount()).toBe(mixed ? 2 : scenario === 'F3-before' ? 0 : 1);
+    const entries = await sb.fake.listTransactions({ from: new Date('2026-12-07T00:00:00Z'), to: new Date('2026-12-08T00:00:00Z') });
+    if (mixed) expect(entries.map(entry => entry.amountMinor)).toEqual([5040]);
+    expect(await balance(ACCOUNTS.makerPayable)).toBe(
+      scenario === 'F3-before' ? 0 : scenario === 'F4' ? 150 : scenario === 'F3-confirmed' ? -3360 : -4160);
+    expect(0 - await balance(ACCOUNTS.commissionRevenue) - await balance(ACCOUNTS.serviceFeeRevenue))
+      .toBe(['F3-before','F4'].includes(scenario) ? 0 : 880);
+  } finally {
+    await sb.app.close();
+  }
+});

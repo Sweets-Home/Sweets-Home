@@ -1,5 +1,27 @@
 # Delivery board
 
+## Plan 04 · December 14, 2026
+
+[REL6](https://github.com/Sweets-Home/Sweets-Home/pull/175) integrated at 47b989efe12af13976df9df9c4b2917621d45ca4. Founder approval and separate GitHub approval applied to 9953fb7. After checking the mobile handle again, the isolated ledger transition 7522fa9c89a1b36bd6745f1418cd855b7510642b retired exactly six administrative reservations. No claim of process termination. The new coordinator and three implementation workers were bound separately at four total.
+
+[Implementation plan and F7](https://github.com/Sweets-Home/Sweets-Home/pull/176) integrated at 691e3b80f85cade8851ce04056e3ca020cd51c64 after independent review and Abdulrahman Ibrahim's approval of efd6e42. [Scheduling](https://github.com/Sweets-Home/Sweets-Home/pull/177), [cases](https://github.com/Sweets-Home/Sweets-Home/pull/178) and [recovery](https://github.com/Sweets-Home/Sweets-Home/pull/179) have [candidate evidence](qa/plan04/RESULTS.md). Each row needs independent review on the current base, CI and the applicable rule 6 approval. Keep [founder sandbox decisions](qa/plan04/decisions.md) separate from implementation approvals.
+
+| Ticket | Assigned scope | Completion evidence |
+|---|---|---|
+| P04-F7 | Finance, failed payout replay | Two attempts, one actual net settlement, confirmed return and verified destination |
+| P04-REC | Finance, new 015_payout_recovery.sql and ledger/recovery | F5 and F6 linked corrections, evidence, concurrent recovery cap and dispute reconciliation |
+| P04-CASE | Operations, new 016_support_cases.sql and operations/cases | Timed intake, safety escalation, scoped statements, objections and independent appeal |
+| P04-PAY | Finance, new 017_payout_batches.sql and ledger/payouts | #177 integrated at 6ece6cc78d409244bb94a9bc4efd32e824b8979f. Scheduling only. Independent review 6342847012 |
+| P04-TAX | Finance, 018_partial_refunds.sql and operations/partial-refunds | R14.02, R15.02 quantity and fee shares, synthetic taxable and exempt snapshots, balanced tax reversal, F2 replay |
+| P04-GOV | Platform, 019_governance.sql and identity/governance | R23 independent approvals and suspension controls, no action on disagreement |
+| P04-CREDIT | Finance, 020_credit.sql and operations/credit | R21 aggregate remedy calculation, separate platform-funded redemption and no double spend |
+| P04-EXEC | Finance, 021_payout_execution.sql and ledger/execution | Durable attempt linkage, independent holds, idempotent sandbox dispatch and ambiguous outcome recovery |
+| P04-BANK | Finance, 022_bank_matching.sql and reconciliation/bank | Journal to provider to bank matching, retained exceptions and verified corrections |
+| P04-CLIENT | CX-4, packages/contracts | Validated case, partial refund and governance requests, role-specific responses and compatibility fixtures |
+| P04-ATLAS | Coordinator, board and isolated verification | Review references and reproducible combined test evidence |
+
+Integration work follows the corresponding reviewed services. Register routes and jobs, bind approved limits and offset settlement, prove aggregate remedies and mixed tender, implement scoped client contracts and verify both languages on web and installed Android. Independent QA owns acceptance. No production activation.
+
 ## M4 master closeout · 9 December 2026
 
 W7 PR115 merged `ec44b38e`; M4 PR116 is independently accepted and merged `73c3ee76e323ff2fbc5cb804c151ad71e6171c76`, with exact accepted tree `34bee716058986000af707d62d8da8631269f165`. Independent whole-PR review6256497627 closes all four earlier findings; current-head PR48259313287 and push48259305082 passed every hosted step, including fresh install/audit, workspace types/build/tests, PostgreSQL16, overlap/helpers and owned A01 recovery. Merge verification is workflow48261182749 (in progress at this documentation snapshot; consult its live result). Principal source integration is **33/34 (97.1% by ticket count)**; Q3/formal launch acceptance is not complete.

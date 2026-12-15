@@ -1,0 +1,95 @@
+{
+  "checked": 720,
+  "valid": [
+    "SFRVNP",
+    "SRFVNP"
+  ],
+  "replays": 42,
+  "conflicts": 42,
+  "trace": [
+    {
+      "allocationId": "F04-A",
+      "currency": "USD",
+      "amountMinor": 4160,
+      "attemptId": "F04-1",
+      "id": "S",
+      "actor": "worker",
+      "kind": "sent",
+      "replaces": null,
+      "destination": "A",
+      "availableMinor": 0,
+      "netOutflowMinor": 4160,
+      "retryAllowed": false,
+      "settledBy": null
+    },
+    {
+      "allocationId": "F04-A",
+      "currency": "USD",
+      "amountMinor": 4160,
+      "attemptId": "F04-1",
+      "id": "F",
+      "actor": "provider",
+      "kind": "failed",
+      "availableMinor": 0,
+      "netOutflowMinor": 4160,
+      "retryAllowed": false,
+      "settledBy": null
+    },
+    {
+      "allocationId": "F04-A",
+      "currency": "USD",
+      "amountMinor": 4160,
+      "attemptId": "F04-1",
+      "id": "R",
+      "actor": "provider",
+      "kind": "returned",
+      "balanceRef": "R1",
+      "availableMinor": 4160,
+      "netOutflowMinor": 0,
+      "retryAllowed": false,
+      "settledBy": null
+    },
+    {
+      "allocationId": "F04-A",
+      "currency": "USD",
+      "amountMinor": 4160,
+      "attemptId": "F04-1",
+      "id": "V",
+      "actor": "provider",
+      "kind": "destinationVerified",
+      "destination": "B",
+      "availableMinor": 4160,
+      "netOutflowMinor": 0,
+      "retryAllowed": true,
+      "settledBy": null
+    },
+    {
+      "allocationId": "F04-A",
+      "currency": "USD",
+      "amountMinor": 4160,
+      "attemptId": "F04-2",
+      "id": "N",
+      "actor": "worker",
+      "kind": "sent",
+      "replaces": "F04-1",
+      "destination": "B",
+      "availableMinor": 0,
+      "netOutflowMinor": 4160,
+      "retryAllowed": false,
+      "settledBy": null
+    },
+    {
+      "allocationId": "F04-A",
+      "currency": "USD",
+      "amountMinor": 4160,
+      "attemptId": "F04-2",
+      "id": "P",
+      "actor": "provider",
+      "kind": "paid",
+      "availableMinor": 0,
+      "netOutflowMinor": 4160,
+      "retryAllowed": false,
+      "settledBy": "F04-2"
+    }
+  ]
+}
