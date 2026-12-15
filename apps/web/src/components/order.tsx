@@ -12,6 +12,10 @@ import { Allergens, AuthGate, ErrorBanner, isMaker } from './common';
 import { BankVerification, cardConfigurationError, TestCardSetup } from './test-payments';
 import { OrderSupport } from './resolution/Cases';
 import { MakerNotice } from './resolution/Governance';
+import { useWords } from './resolution/copy';
+import { BuyerCredit } from './order-money/credit';
+import { PayoutHistory } from './order-money/payouts';
+import { MoneyRow } from './order-money/shared';
 
 const cardNames = ['checkout.pay_test_card', 'checkout.pay_test_declined', 'bank'] as const;
 
@@ -51,8 +55,17 @@ function Countdown({ untilIso, labelKey, serverNow, fetchedAt, zone }: {
 
 export function OrderCharge({ order }: { order: Order }) {
   const { t, money } = useLocale();
+  const { say } = useWords();
   const charge = chargeStatus(order);
-  const { capturedMinor, settledRefundMinor } = chargeAmounts(order);
+  const { capturedMinor, settledRefundMinor, hasCapture } = chargeAmounts(order);
+  if (hasCapture && order.payment.refunds.some(item => item.cardMinor !== undefined)) {
+    const cardReturned = order.payment.refunds.reduce((sum, item) =>
+      sum + (item.status === 'settled' ? item.cardMinor ?? item.amountMinor : 0), 0);
+    return <div>
+      <MoneyRow label={say('Original card charge', 'المبلغ الأصلي على البطاقة')} amount={capturedMinor} currency={order.currency}/>
+      <MoneyRow label={say('Net card charge', 'صافي المبلغ على البطاقة')} amount={capturedMinor - cardReturned} currency={order.currency}/>
+    </div>;
+  }
   const showCapture = capturedMinor > 0 && settledRefundMinor > 0;
   const label = showCapture && charge.key === 'charge.charged' ? 'charge.net' : charge.key;
   return <div>
@@ -66,15 +79,21 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
   busy?: boolean; code?: string | null; fetchedAt?: number; zone?: string; real?: boolean; buyerPayments?: boolean;
 }) {
   const { t, ui, money } = useLocale();
+  const { say } = useWords();
   const presented = presentOrder(order, viewer);
-  const details = t(presented.detailKey);
+  // Mixed refunds are gross, while the legacy cancellation presenter compares them to the card capture.
+  const mixedOutstanding = presented.detailKey === 'order.detail.cancel_refunded' &&
+    order.payment.refunds.some(item => item.creditMinor !== undefined) &&
+    chargeAmounts(order).settledRefundMinor < order.totals.totalMinor;
+  const detailKey = mixedOutstanding ? 'order.detail.cancel_refund_pending' : presented.detailKey;
+  const details = t(detailKey);
   const actions = real ? presented.actions.filter((action) =>
     realOrderActions.has(action) || (buyerPayments && viewer === 'customer' && buyerPaymentActions.has(action))) : presented.actions;
   return <article className="panel order-panel">
     <p className="eyebrow">{order.maker.publicName} · {order.maker.locality}</p>
     <div role="status" aria-live="polite" aria-atomic="true">
       <h1>{t(presented.titleKey)}</h1>
-      <p>{details === presented.detailKey ? t('order.cancel_reason.unknown') : details}</p>
+      <p>{details === detailKey ? t('order.cancel_reason.unknown') : details}</p>
     </div>
     {presented.countdown && <Countdown {...presented.countdown} serverNow={order.serverNow} fetchedAt={fetchedAt} zone={zone} />}
     {code && <div className="notice handoff"><span>{t('handoff.code_label')}</span><strong>{isolate(code)}</strong></div>}
@@ -91,7 +110,13 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
       <div className="between total"><span>{t('checkout.total')}</span><strong>{money(order.totals.totalMinor, order.currency)}</strong></div>
       <OrderCharge order={order} />
       {order.payment.refunds.length > 0 && <div><h3>{t('receipt.refunds')}</h3>{order.payment.refunds.map((item, index) =>
-        <p key={index}>{t(`refund.status.${item.status}`)} · {money(item.amountMinor, order.currency)}</p>)}</div>}
+        <div key={index}>
+          <p>{t(`refund.status.${item.status}`)} · {money(item.amountMinor, order.currency)}</p>
+          {viewer === 'customer' && item.creditMinor !== undefined && item.cardMinor !== undefined && <>
+            <MoneyRow label={say('Card portion', 'حصة البطاقة')} amount={item.cardMinor} currency={order.currency}/>
+            <MoneyRow label={say('Credit portion', 'حصة الرصيد')} amount={item.creditMinor} currency={order.currency}/>
+          </>}
+        </div>)}</div>}
       <p className="muted ref">{ui('order')} {isolate(order.id)}</p>
     </div>
   </article>;
@@ -270,6 +295,7 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
         <button className="secondary" disabled={busy} onClick={() => setChoice(null)}>{ui('close')}</button>
       </div>
     </section>}
+    {real && !maker && order && !read.error && <BuyerCredit order={order} busy={busy} onRefresh={() => void read.reload()}/>}
     {real && order && <OrderSupport order={order} viewer={maker ? 'maker' : 'customer'}
       onRefresh={() => void read.reload()}/>}
   </div>;
@@ -319,8 +345,9 @@ function MakerQueue() {
 }
 
 export function StatementPage() {
-  const { person } = useApi();
-  return <AuthGate maker>{person && <MakerStatement key={person.personId} />}</AuthGate>;
+  const { person, storage, marketId, ownedMaker } = useApi();
+  const key = JSON.stringify([storage?.scope, marketId, person?.personId, ownedMaker?.id]);
+  return <AuthGate maker>{person && <MakerStatement key={key} />}</AuthGate>;
 }
 
 function MakerStatement() {
@@ -339,6 +366,7 @@ function MakerStatement() {
         <div className="panel"><p>{t('statement.earned')}</p><strong>{money(statement.totals.earnedMinor, statement.currency)}</strong></div>
         <div className="panel"><p>{t('statement.adjustments')}</p><strong>{money(statement.totals.adjustmentsMinor, statement.currency)}</strong></div>
       </div>
+      <PayoutHistory/>
       <div className="stack">{statement.lines.map((line) => <article className="panel" key={line.sellerOrderId}>
         <div className="between"><Link href={href(`/orders/${line.sellerOrderId}`)}>{ui('order')} {isolate(line.sellerOrderId)}</Link>
           <strong>{money(line.payableMinor, statement.currency)}</strong></div>
