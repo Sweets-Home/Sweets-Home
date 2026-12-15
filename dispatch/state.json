@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T07:30:51.718Z",
+  "updatedAt": "2026-12-15T07:35:22.195Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -31,48 +31,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "splitb15-01a25dc5",
-      "ownerToken": "splitb15-01a25dc5-owner",
-      "ticketId": "P04-TENDER",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-TENDER",
-      "employeeId": "maya",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/tender15",
-      "parentReservationId": "atlas-p04-15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/operations/credit/",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/modules/payments/fees.ts",
-        "apps/api/src/modules/payments/jobs.ts",
-        "apps/api/src/modules/payments/refunds.ts",
-        "apps/api/src/modules/payments/failure.ts",
-        "apps/api/src/modules/payments/retry.ts",
-        "apps/api/src/modules/payments/summary.ts",
-        "apps/api/src/modules/payments/routes.ts",
-        "apps/api/src/modules/ledger/postings.ts",
-        "apps/api/src/db/migrations/025_credit_tender.sql",
-        "apps/api/test/payments/tender/",
-        "docs/delivery/handoffs/P04-TENDER.md",
-        "apps/api/src/modules/operations/remedy-cash.ts",
-        "apps/api/src/modules/payments/tender/",
-        "apps/api/src/modules/orders/maker-cancel.ts",
-        "apps/api/src/modules/orders/lifecycle.ts",
-        "apps/api/src/modules/reconciliation/reconcile.ts",
-        "apps/api/src/modules/reconciliation/bank/evidence.ts",
-        "apps/api/src/modules/reconciliation/money-trail.ts"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T07:14:09.185Z",
-      "task": "P1 CX3 platform credit net tender settlement. Coordinate purchase, refunds and journals, exact cash limit, account ownership, cancellation unwind, isolated PG concurrency and recovery. No real payment provider changes. Founder approved mixed sandbox refunds card first then restore goodwill, no cash withdrawal, no expiry, platform only. Fail closed outside authorized split paths. Include CX3 cancellation hooks, card reconciliation, money trail and bank evidence. CX2 lifecycle review required.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
     },
     {
       "id": "webfix15-01a25dc5",
@@ -122,6 +80,29 @@
       "task": "P1 CL1 implement English and Arabic native customer and maker case workflow using #186, including visibility of relevant appeals, response and decision status. TDD and Android bundle proof, preserve checkout and mobile contract. Resolve independent review findings and retest.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
+    },
+    {
+      "id": "finqa15-01a25dc5",
+      "ownerToken": "finqa15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-FINQA15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-finqa15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/finqa15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:35:14.852Z",
+      "task": "Independent P1 financial QA main 3f877ef28033008fb67755f908a078c27e63bf27 #188 a01ed5439312871ba40042ca3d00d93d274e84f1, #191 43884f74c98a9c13ec5ecdc9fc391d45cd003be8. Review actual diff and validations, COMMENT each exact head/base separately, no merge. CX2 independent order lifecycle, cancellations and finance QA. Reproduce both bridge review fixes.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
@@ -14529,6 +14510,58 @@
       "releasedAt": "2026-12-15T07:30:17.369Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/uiqa15 clean surrender after reviews 6346391467 and 6346385942, both HOLD."
+    },
+    {
+      "id": "splitb15-01a25dc5",
+      "ownerToken": "splitb15-01a25dc5-owner",
+      "ticketId": "P04-TENDER",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-TENDER",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/tender15",
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/credit/",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/payments/fees.ts",
+        "apps/api/src/modules/payments/jobs.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/modules/payments/failure.ts",
+        "apps/api/src/modules/payments/retry.ts",
+        "apps/api/src/modules/payments/summary.ts",
+        "apps/api/src/modules/payments/routes.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/db/migrations/025_credit_tender.sql",
+        "apps/api/test/payments/tender/",
+        "docs/delivery/handoffs/P04-TENDER.md",
+        "apps/api/src/modules/operations/remedy-cash.ts",
+        "apps/api/src/modules/payments/tender/",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/reconciliation/reconcile.ts",
+        "apps/api/src/modules/reconciliation/bank/evidence.ts",
+        "apps/api/src/modules/reconciliation/money-trail.ts"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:14:09.185Z",
+      "task": "P1 CX3 platform credit net tender settlement. Coordinate purchase, refunds and journals, exact cash limit, account ownership, cancellation unwind, isolated PG concurrency and recovery. No real payment provider changes. Founder approved mixed sandbox refunds card first then restore goodwill, no cash withdrawal, no expiry, platform only. Fail closed outside authorized split paths. Include CX3 cancellation hooks, card reconciliation, money trail and bank evidence. CX2 lifecycle review required.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T07:35:22.195Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/tender15 author surrender at 43884f74c98a9c13ec5ecdc9fc391d45cd003be8",
+      "submission": {
+        "sessionId": "/root/tender15",
+        "branch": "codex/P04-TENDER",
+        "observedAt": "2026-12-15T07:35:22.195Z",
+        "sourceCommit": "43884f74c98a9c13ec5ecdc9fc391d45cd003be8"
+      }
     }
   ],
   "ticketOwners": {
@@ -15498,7 +15531,7 @@
       "ownerToken": "splitb15-01a25dc5-owner",
       "branch": "codex/P04-TENDER",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
