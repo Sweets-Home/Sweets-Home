@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T11:07:36.636Z",
+  "updatedAt": "2026-12-15T11:07:51.797Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -53,6 +53,34 @@
       "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #203 403e31daafbc9915a69fbb7d3202290eaa6245dc, #204 00fe6ff0f89b0ec40bf405d2beb3d6b91be28d1d. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
       "reason": "Independent money and permission review, xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "runpinb15-01a25dc5",
+      "ownerToken": "runpinb15-01a25dc5-owner",
+      "ticketId": "P04-PAYRUN",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PAYRUN",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/run/",
+        "apps/api/src/routes.ts",
+        "apps/api/test/payments/run/",
+        "docs/delivery/handoffs/P04-PAYRUN.md",
+        "apps/api/src/modules/ledger/execution/bridge.ts",
+        "apps/api/src/modules/ledger/execution/index.ts"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T11:07:50.047Z",
+      "task": "P1 Explicit Finance starts eligible due run per founder. Fake-only scoped schedule then queue using #188, duplicate and uncertain recovery tests. No automatic run, alternate reissue, fabricated evidence or live provider. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
   ],
   "releases": [
@@ -16961,12 +16989,12 @@
       "status": "released"
     },
     "P04-PAYRUN": {
-      "epoch": 1,
-      "reservationId": "payrun15-01a25dc5",
-      "ownerToken": "payrun15-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "runpinb15-01a25dc5",
+      "ownerToken": "runpinb15-01a25dc5-owner",
       "branch": "codex/P04-PAYRUN",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-FENCE": {
       "epoch": 1,
