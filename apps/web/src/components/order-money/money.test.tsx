@@ -3,7 +3,8 @@ import { ApiError, fixtureMixedCredit, fixturePayoutDesk, type Order } from '@sa
 import { formatMoney, isolate } from '@sah/i18n';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../../lib/locale';
-import { OrderPage, OrderPanel, StatementPage } from '../order';
+import { MakerQueuePage, OrderCharge, OrderPage, OrderPanel, StatementPage } from '../order';
+import { MyOrdersPage } from '../purchase';
 import { BuyerCredit } from './credit';
 
 const api = vi.hoisted(() => ({ value: {} }));
@@ -36,6 +37,7 @@ function session(maker = false, who = maker ? 'maker' : 'buyer') {
     releaseCredit: vi.fn().mockResolvedValue(c.released),
     statement: vi.fn().mockResolvedValue({ currency: 'USD', totals: { pendingMinor: 0, earnedMinor: 1680, adjustmentsMinor: 0 }, lines: [] }),
     makerPayouts: vi.fn().mockResolvedValue(desk.maker),
+    makerQueue: vi.fn().mockResolvedValue({ orders: [] }),
   };
   api.value = { client, person: { personId: who, grants: [] }, mode: 'real', marketId: market.id, market,
     build: { status: 'ok', environment: 'test' }, storage: { scope: 'synthetic' }, isSessionCurrent: current,
@@ -318,6 +320,69 @@ it('shows the review date and next step for a held zero line without claiming a 
   expect(screen.getByText('Financial hold')).toBeTruthy();
   expect(document.querySelector('time[datetime="' + now + '"]')).toBeTruthy();
   expect(screen.queryByText('Processor confirmed payment')).toBeNull();
+});
+
+const mixed: Order = { ...order, status: 'completed', paymentStatus: 'succeeded', payment: {
+  attempts: [{ attemptNo: 1, status: 'succeeded', amountMinor: 1620, failureCode: null, providerRef: null }],
+  refunds: [{ amountMinor: 1740, cardMinor: 1620, creditMinor: 120, status: 'settled', reason: 'partial', settledAt: now }],
+} };
+
+it.each(['en', 'ar'] as const)('hides buyer tender on maker order links, both before and after a refund in %s', async locale => {
+  const seller = session(true);
+  const amount = (n: number) => isolate(formatMoney(locale, n, 'USD', 2));
+  const payment = locale === 'en' ? 'Payment received' : 'تم استلام الدفع';
+  for (const refunds of [[], mixed.payment.refunds]) {
+    seller.order.mockResolvedValue({ ...mixed, payment: { ...mixed.payment, refunds } });
+    const view = render(page(locale));
+    await screen.findByText(/Maker A/);
+    const receipt = view.container.querySelector('.receipt')!.textContent;
+    expect(receipt).toContain(amount(2120));
+    expect(receipt).not.toContain(amount(1620));
+    expect(receipt).not.toContain(amount(500));
+    expect(receipt).not.toContain(amount(120));
+    expect(receipt).not.toContain(amount(0));
+    expect(receipt).not.toMatch(/card|credit|بطاقة|رصيد/i);
+    expect(receipt).toContain(payment);
+    if (refunds.length) expect(receipt).toContain(amount(1740));
+    expect(screen.queryByRole('button', { name: locale === 'en' ? 'Order credit' : 'رصيد الطلب' })).toBeNull();
+    expect(seller.creditBalance).not.toHaveBeenCalled();
+    expect(seller.orderCredit).not.toHaveBeenCalled();
+    view.unmount();
+  }
+});
+
+it('keeps the shared charge view status-only after switching to a maker and blocks buyer order history', async () => {
+  session();
+  const row = (value: Order) => <LocaleProvider locale="en"><OrderCharge order={value}/></LocaleProvider>;
+  const view = render(row(mixed));
+  expect(screen.getByText(/Original card charge/).textContent).toContain('$16.20');
+  const seller = session(true);
+  view.rerender(row(mixed));
+  expect(view.container.textContent).not.toContain('$');
+  expect(screen.getByText('Payment received')).toBeTruthy();
+  view.rerender(row({ ...mixed, payment: { ...mixed.payment, refunds: [] } }));
+  expect(view.container.textContent).not.toContain('$');
+  view.rerender(<LocaleProvider locale="en"><MyOrdersPage/></LocaleProvider>);
+  expect(seller.intents).not.toHaveBeenCalled();
+  expect(view.container.textContent).not.toContain('$');
+  seller.makerQueue.mockResolvedValue({ orders: [mixed] });
+  view.rerender(<LocaleProvider locale="en"><MakerQueuePage/></LocaleProvider>);
+  await screen.findByText(/\$21\.20/);
+  expect(view.container.textContent).not.toContain('$16.20');
+  expect(seller.creditBalance).not.toHaveBeenCalled();
+});
+
+it('keeps a canceled maker order pending on gross returns after a full card refund', () => {
+  const canceled: Order = { ...mixed, status: 'canceled', payment: { ...mixed.payment, refunds: [
+    ...mixed.payment.refunds, { amountMinor: 380, cardMinor: 0, creditMinor: 380, status: 'due', reason: 'cancel', settledAt: null },
+  ] } };
+  const view = render(<LocaleProvider locale="en"><OrderPanel order={canceled} viewer="maker" real onAction={() => {}}/></LocaleProvider>);
+  expect(screen.getByText('Cancellation requested')).toBeTruthy();
+  expect(screen.getByText(/refund has not fully settled/)).toBeTruthy();
+  expect(view.container.textContent).not.toContain('$16.20');
+  expect(view.container.textContent).not.toMatch(/card|credit/i);
+  expect(view.container.textContent).toContain('$17.40');
+  expect(view.container.textContent).toContain('$3.80');
 });
 
 it('presents a maker-only payout history, current eligibility and replacement references without claiming bank arrival', async () => {

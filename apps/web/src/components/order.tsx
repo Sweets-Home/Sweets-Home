@@ -53,7 +53,32 @@ function Countdown({ untilIso, labelKey, serverNow, fetchedAt, zone }: {
   </div>;
 }
 
+// Presentation only. Older responses may still contain a buyer's tender allocation.
+// Compare gross returns to the gross sale for makers, including canceled orders.
+function makerReceipt(order: Order): Order {
+  return { ...order, payment: {
+    attempts: order.payment.attempts.map(attempt => ({ ...attempt, amountMinor: order.totals.totalMinor })),
+    refunds: order.payment.refunds.map(({ amountMinor, status, reason, settledAt }) => ({ amountMinor, status, reason, settledAt })),
+  } };
+}
+
+function MakerPaymentStatus({ order }: { order: Order }) {
+  const { say } = useWords();
+  const { t } = useLocale();
+  const { key } = chargeStatus(order);
+  if (key === 'charge.charged') return <p>{say('Payment received', 'تم استلام الدفع')}</p>;
+  if (key === 'charge.refunded') return <p>{t('order.detail.cancel_refunded')}</p>;
+  return <p>{t(key)}</p>;
+}
+
+// The shared order-list row can outlive an account switch. Recheck its audience on each render.
 export function OrderCharge({ order }: { order: Order }) {
+  const api = useApi();
+  if (!api.person || api.restoring) return null;
+  return isMaker(api) ? <MakerPaymentStatus order={makerReceipt(order)}/> : <ReceiptCharge order={order}/>;
+}
+
+function ReceiptCharge({ order }: { order: Order }) {
   const { t, money } = useLocale();
   const { say } = useWords();
   const charge = chargeStatus(order);
@@ -80,11 +105,12 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
 }) {
   const { t, ui, money } = useLocale();
   const { say } = useWords();
-  const presented = presentOrder(order, viewer);
+  const receipt = viewer === 'maker' ? makerReceipt(order) : order;
+  const presented = presentOrder(receipt, viewer);
   // Mixed refunds are gross, while the legacy cancellation presenter compares them to the card capture.
   const mixedOutstanding = presented.detailKey === 'order.detail.cancel_refunded' &&
-    order.payment.refunds.some(item => item.creditMinor !== undefined) &&
-    chargeAmounts(order).settledRefundMinor < order.totals.totalMinor;
+    receipt.payment.refunds.some(item => item.creditMinor !== undefined) &&
+    chargeAmounts(receipt).settledRefundMinor < receipt.totals.totalMinor;
   const detailKey = mixedOutstanding ? 'order.detail.cancel_refund_pending' : presented.detailKey;
   const details = t(detailKey);
   const actions = real ? presented.actions.filter((action) =>
@@ -108,8 +134,8 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
         <Allergens declared={item.allergensDeclared} crossContact={item.crossContact} />
       </div>)}
       <div className="between total"><span>{t('checkout.total')}</span><strong>{money(order.totals.totalMinor, order.currency)}</strong></div>
-      <OrderCharge order={order} />
-      {order.payment.refunds.length > 0 && <div><h3>{t('receipt.refunds')}</h3>{order.payment.refunds.map((item, index) =>
+      {viewer === 'maker' && real ? <MakerPaymentStatus order={receipt}/> : <ReceiptCharge order={receipt}/>}
+      {receipt.payment.refunds.length > 0 && <div><h3>{t('receipt.refunds')}</h3>{receipt.payment.refunds.map((item, index) =>
         <div key={index}>
           <p>{t(`refund.status.${item.status}`)} · {money(item.amountMinor, order.currency)}</p>
           {viewer === 'customer' && item.creditMinor !== undefined && item.cardMinor !== undefined && <>

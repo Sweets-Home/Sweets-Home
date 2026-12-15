@@ -138,3 +138,58 @@ Evidence here covers React and jsdom with typed synthetic responses and TypeScri
 ## Next ticket can start
 
 No publication or integration before #196 lands. The coordinator can prepare independent validation using the isolated combined tree.
+
+## Epoch 2 · Maker receipt privacy
+
+### Done
+
+Atlas rebound Rami at epoch 2 on `7c3b18dd8739f24329f9e8524bd1bd340f702651` after independent QA found the buyer's payment amount in a maker receipt. The maker presentation now uses gross order and refund amounts even if an older API returns the buyer's card attempt or split. Real sandbox maker details and the shared order-list charge row show payment status alone. The maker queue still shows the gross sale. Each refund keeps its gross amount and settlement state. Canceled orders compare gross amounts before declaring the refund complete. The local fixture's existing capture and remainder messages use gross amounts only.
+
+### Tests run (commands and results)
+
+The same isolated archive setup above used the new branch head as its baseline. The only changed setup lines were
+
+```powershell
+$archive=Join-Path $env:TEMP ('ocp-webpriv15-'+[guid]::NewGuid().ToString('N'))
+git archive --format=tar --output=$bundle 7c3b18d apps/web packages/domain packages/i18n tsconfig.base.json package.json
+```
+
+Archive output was `C:\Users\abdul\AppData\Local\Temp\ocp-webpriv15-eb7e69a3c3cd4967857d8b37f8967d5d`. The contract archive stayed at #196 `b594762`. Each subsequent command reused the copy block above with this archive name. jsdom used the same Node storage flag. Tests adapted the independent QA reproduction to assert privacy in both languages before and after any refund, on account switch, queue, direct buyer-history access and canceled orders.
+
+The exact test and typecheck command blocks were the same as **Final focused run**, **Final full suite** and **Final web typecheck** above. The focused block first ran with the four new tests before the source change.
+
+```text
+AssertionError: expected 'ReceiptTotal\u2068$21.20\u2069Charged…' not to contain '\u2068$16.20\u2069'
+Test Files  1 failed (1)
+Tests  4 failed | 22 passed (26)
+Start at  07:53:52
+Duration  6.19s (transform 1.36s, setup 507ms, import 1.87s, tests 1.95s, environment 1.52s)
+
+Test Files  1 passed (1)
+Tests  26 passed (26)
+Start at  07:54:39
+Duration  7.73s (transform 1.79s, setup 390ms, import 2.34s, tests 2.47s, environment 2.13s)
+
+Test Files  22 passed (22)
+Tests  307 passed (307)
+Start at  07:55:03
+Duration  37.09s (transform 3.09s, setup 5.92s, import 12.38s, tests 16.93s, environment 30.65s)
+```
+
+Typecheck exited 0 without diagnostics. No original test was deleted or weakened.
+
+### Contract
+
+No wire change. The synthetic $21.20 order fixture contains a $16.20 payment attempt and a $17.40 gross settled refund. The maker sees a payment status, $21.20 gross total and $17.40 gross refund. The private funding allocation stays on the buyer side.
+
+### Requests to other lanes
+
+Server-side filtering remains necessary. Verify gross-only maker attempts and gross-only refund rows at the API and retest with this client against the integrated head. The coordinator separately reported a successful Chromium 159 buyer reserve and Arabic release flow with distinct listings. This worker did not run that browser check.
+
+### Known gaps
+
+These are presentation tests on the archived dependency. They cannot establish wire privacy for a server still returning tender details.
+
+### Next ticket can start
+
+Independent review can proceed. Keep the original #196 landing condition and publication controls.
