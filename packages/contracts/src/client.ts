@@ -56,6 +56,29 @@ function bound<T>(value: T, matches: boolean) {
   return value;
 }
 
+function caseActionResult(action: Cases.CaseAction, status: Cases.CaseReceipt['status']) {
+  switch (action.type) {
+    case 'statement': return status !== 'closed';
+    case 'assess_safety': return status === 'assessed';
+    case 'decide':
+      if (action.outcome === 'maker_debit') return status === 'awaiting_finance' || status === 'awaiting_maker';
+      return status === (action.outcome === 'owed' ? 'verifying' : 'decided');
+    case 'finance_review': return status === 'awaiting_maker';
+    case 'withdraw': return status === 'open';
+    case 'release':
+    case 'accept': return status === 'awaiting_execution';
+    case 'object':
+    case 'appeal':
+    case 'reopen': return status === 'under_review';
+    case 'review':
+      // A joint vote may still need the other founder or agreement.
+      if (status === 'under_review') return true;
+      return action.outcome === 'reverse' ? status === 'reversed'
+        : ['decided','verifying','awaiting_maker','awaiting_execution'].includes(status);
+    case 'close': return status === 'closed';
+  }
+}
+
 export function createApiClient(opts: ClientOptions) {
   const doFetch = opts.fetchImpl ?? fetch;
   const baseUrl = opts.baseUrl.replace(/\/+$/, '');
@@ -195,7 +218,8 @@ export function createApiClient(opts: ClientOptions) {
       const id = pathId(caseId);
       const action = validated(Cases.CaseAction, body);
       const result = await command(`/v1/cases/${id}/actions`, Cases.CaseReceipt, action, call);
-      return bound(result, result.caseId === id && result.version === action.expectedVersion + 1);
+      return bound(result, result.caseId === id && result.version === action.expectedVersion + 1
+        && caseActionResult(action, result.status));
     },
     suspension: async (requestId: string) => {
       const id = pathId(requestId);

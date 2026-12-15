@@ -91,7 +91,16 @@ function consistent(detail: CaseSummary & {
   if (pendingMinor !== (decision?.outcome === 'maker_debit' && !decision.reversed ? decision.amountMinor : 0)) return false;
   if ((status === 'awaiting_maker') !== !!deadlines.objection) return false;
   if (status === 'awaiting_maker' && (!decision?.objectionDeadline || deadlines.objection !== decision.objectionDeadline)) return false;
-  if (!decision) return ['open', 'escalated', 'assessed'].includes(status);
+  // A withdrawal cancels that proposal. Reviews and reversals retain the latest original ruling.
+  const latest = events.findLast(e => e.action === 'decide' || e.action === 'withdraw');
+  if (!decision) return latest?.action !== 'decide' && ['open', 'escalated', 'assessed'].includes(status);
+  if (latest?.action !== 'decide' || latest.outcome !== decision.outcome) return false;
+  const terms = latest.details;
+  if (terms && 'type' in terms && terms.type === 'decide') {
+    if ('reason' in decision && decision.reason !== terms.reason) return false;
+    if (terms.outcome === 'maker_debit' && terms.amountMinor !== decision.amountMinor) return false;
+    if (terms.outcome === 'owed' && terms.owedRemedyId !== decision.owedRemedyId) return false;
+  }
   if (status === 'verifying' && decision.outcome !== 'owed') return false;
   if (status === 'decided' && decision.outcome !== 'no_remedy') return false;
   if (status.startsWith('awaiting_') && decision.outcome !== 'maker_debit') return false;

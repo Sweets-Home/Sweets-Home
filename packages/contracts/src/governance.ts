@@ -60,6 +60,16 @@ function subject(t: GovernanceProposal) {
   }
 }
 
+function appliedSetting(terms: GovernanceProposal, outcome: Result['status']) {
+  switch (terms.action) {
+    case 'grant': return outcome === 'granted';
+    case 'revoke': return outcome === 'revoked';
+    case 'refund_limit':
+    case 'platform_bank': return outcome === 'recorded';
+    case 'suspend': return ['suspended','lifted','upheld'].includes(outcome);
+  }
+}
+
 export const GovernanceReview = result.extend({
   subjectKey: z.string(), proposedBy: id, previousRequestId: id.nullable(), subjectPersonId: id.nullable(),
   marketId: id.nullable(), terms: GovernanceProposal, history: z.array(historyEvent), votes: z.array(ballot).max(2),
@@ -68,6 +78,23 @@ export const GovernanceReview = result.extend({
 }).refine(validResult).refine(review => {
   const { terms, current, votes, history, phase, subjectKey } = review;
   if (subject(terms) !== subjectKey || (current && subject(current.terms) !== subjectKey)) return false;
+  // A later request may have replaced this setting, e.g. a revoke after a grant.
+  if (current && !appliedSetting(current.terms, current.status)) return false;
+  const executions = history.filter(e => e.kind === 'execution');
+  if (new Set(executions.map(e => e.phase)).size !== executions.length) return false;
+  for (const e of executions) {
+    const { payload } = e;
+    if (e.phase === 'joint_reconsideration') {
+      if (phase !== e.phase || terms.action !== 'suspend' || !['lifted','upheld'].includes(payload.status)) return false;
+    } else if (payload.status !== 'rejected') {
+      if (!appliedSetting(terms, payload.status) || ['lifted','upheld'].includes(payload.status)) return false;
+      if (payload.status === 'suspended' && payload.appealBy !== review.appealBy) return false;
+      if (terms.action === 'revoke' && (payload.status !== 'revoked' || payload.grantId !== terms.grantId)) return false;
+    }
+  }
+  if (phase === 'joint_reconsideration' && !executions.some(e => e.payload.status === 'suspended')) return false;
+  if (current?.requestId === review.requestId &&
+    (current.status !== executions.at(-1)?.payload.status || JSON.stringify(current.terms) !== JSON.stringify(terms))) return false;
   if (review.marketId !== ('marketId' in terms ? terms.marketId : null)) return false;
   if ('personId' in terms && review.subjectPersonId !== terms.personId) return false;
   if ((review.appeal !== null) !== (phase === 'joint_reconsideration')) return false;

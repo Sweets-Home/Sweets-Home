@@ -55,6 +55,50 @@ node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/mobile
 node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/api/tsconfig.json
 ```
 
+### Epoch 2 · Review 6343225747 on PR 186
+
+The follow-up on `66ec58ddd019ab6d4730a017af371d14dceacf28` reproduces the three inconsistent successes in the [independent review](https://github.com/Sweets-Home/Sweets-Home/pull/186#pullrequestreview-6343225747).
+
+- Case details compare the current decision with the last decision or withdrawal. A withdrawal removes that decision. A replacement supplies new terms. The client verifies visible outcomes in all views and verifies the debit, reason and owed remedy reference where the signed event exposes them. Staff can still read events from multiple roles. Finance receives its own event details without support audit identities.
+- Founder history checks execution results against the proposal and phase, including the initial suspension during a joint review. The current setting follows its own terms. An approved grant can legitimately be followed by a separate revocation.
+- Case action receipts must report a possible status for the submitted action. An objection requires `under_review`. A joint vote may leave the case under review. A completed ruling can uphold or reverse the original decision.
+
+Initial regression command and output
+
+```powershell
+node node_modules/vitest/vitest.mjs run packages/contracts/test/plan04.test.ts
+```
+
+```text
+Test Files  1 failed (1)
+Tests  4 failed | 11 passed (15)
+Start at  21:24:19
+Duration  1.48s (transform 545ms, setup 0ms, import 918ms, tests 171ms, environment 0ms)
+```
+
+The same command after the fix exited 0 with 15/15 passed. Additional valid projection, receipt and lifted suspension checks were included in the final run.
+
+```powershell
+node node_modules/vitest/vitest.mjs run packages/contracts/test
+```
+
+```text
+Test Files  14 passed (14)
+Tests  236 passed (236)
+Start at  21:25:33
+Duration  2.59s (transform 2.77s, setup 0ms, import 9.84s, tests 1.97s, environment 2ms)
+```
+
+All five checks below exited 0 with no diagnostics. These are local contract tests with synthetic responses. The independent staged Fastify exercise for the prior revision needs a fresh run against the submitted revision.
+
+```powershell
+node node_modules/typescript/bin/tsc -p packages/contracts/tsconfig.json
+node node_modules/typescript/bin/tsc --noEmit --incremental false -p packages/contracts/tsconfig.json
+node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/web/tsconfig.json
+node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/mobile/tsconfig.json
+node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/api/tsconfig.json
+```
+
 ## Contract
 
 All exports are available at `@sah/contracts`. The table uses `call` for `CommandOptions` with a mandatory `idempotencyKey`. Supply 8–200 printable ASCII characters without commas or surrounding whitespace. Keep the same key and request body on retry. Use a separate key for each new command and each signer's decision.
