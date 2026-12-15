@@ -471,6 +471,30 @@ describe('missing-item corrections after a definitive refusal', () => {
     expect(writes).toEqual([writes[0], writes[0], writes[0]]);
   });
 
+  it.each([400, 422])('preserves the refund event after a lost reply and invalid_request HTTP %i before lookup', async status => {
+    const { show, routes, writes } = setup('maker');
+    routes[route] = () => {
+      if (writes.length === 1) throw new Error('lost accepted reply');
+      if (writes.length === 2) return json({ error: { code: 'invalid_request' } }, status);
+      return json(receipt);
+    };
+    await show();
+    await openRefund();
+    await confirm('1');
+    await press('Retry same request');
+    await waitFor(() => expect(writes).toHaveLength(2));
+    await screen.unmount();
+    await show();
+    await openRefund();
+    expect(await button('Retry same request')).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: /Brownie tray/ })).toBeNull();
+    await press('Retry same request');
+    expect(await screen.findByText(new RegExp(receipt.refundId))).toBeTruthy();
+    expect(writes[0].key).toEqual(expect.any(String));
+    expect(writes[0].body).toEqual({ lineId: intake.lineIds[0], quantity: 1, eventId: expect.any(String) });
+    expect(writes).toEqual([writes[0], writes[0], writes[0]]);
+  });
+
   it('refreshes a remount after an in-flight refusal without automatically repeating the request', async () => {
     const { show, routes, writes } = setup('maker');
     const result = deferred<Response>();

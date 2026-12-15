@@ -26,7 +26,7 @@ function refusal(error: unknown): Problem | null {
     if (error.code === 'partial_refund_fake_only') return 'partial';
     if (error.code === 'exceeds_remaining_quantity') return 'declined';
   }
-  if (error.code === 'invalid_request' && [400, 422].includes(error.status)) return 'declined';
+  // Generic validation can fail before receipt lookup, even if an earlier attempt succeeded.
   return null;
 }
 

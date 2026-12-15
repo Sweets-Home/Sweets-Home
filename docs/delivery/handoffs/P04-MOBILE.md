@@ -179,6 +179,74 @@ Time:        3.239 s, estimated 47 s
 
 The first cold-start reviewer run timed out on the first test and could not find the button on the second. The output above is the unchanged warm rerun. The Android export retained the same debug and package-resolution warnings. These focused checks cover the correction. The earlier broader suite results are for epoch 1. Fresh independent review, required checks and named signoff still apply.
 
+### Epoch 3 · Independent review 6346546978
+
+Noor, `/root/mobile15`, reservation `mobvalidation15-01a25dc5`, source `93bf03c989da1bd95d9ec87588f8be538915ed25`. The [follow-up review](https://github.com/Sweets-Home/Sweets-Home/pull/190#pullrequestreview-6346546978) confirmed the earlier 409 correction and exposed a separate P0. Generic HTTP 400 and 422 validation errors can occur before the server checks an earlier receipt. The client now keeps the original key and event across those replies and remounts. Only `exceeds_refundable`, `partial_refund_fake_only` and `exceeds_remaining_quantity` with HTTP 409 release a refused claim for correction. Success still records the returned receipt.
+
+Two new synthetic tests send a one-unit claim, lose the reply, receive `invalid_request` on retry, remount and recover the original receipt. They verify the same path, key and body on all three writes and no new quantity form on remount. Existing tests and timeouts are unchanged.
+
+From the repository root on Node 24.22.1 with the same local package junctions as above
+
+```powershell
+$env:EXPO_NO_DOTENV='1'
+$env:EXPO_OFFLINE='1'
+$env:PATH="$env:USERPROFILE/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin;$env:PATH"
+$env:NODE_OPTIONS='--max-old-space-size=1024'
+Set-Location apps/mobile
+node ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath __tests__/support.test.tsx --verbose --no-color
+Set-Location ../..
+node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/mobile/tsconfig.json
+```
+
+Before and after the fix
+
+```text
+FAIL __tests__/support.test.tsx (14.764 s)
+invalid_request HTTP 400 before lookup
+    Unable to find an element with role: button, name: Retry same request
+invalid_request HTTP 422 before lookup
+    Unable to find an element with role: button, name: Retry same request
+Tests:       2 failed, 28 passed, 30 total
+
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        11.063 s, estimated 15 s
+Focused Jest 0, TypeScript 0
+```
+
+Unmodified reviewer reproductions in a separate temporary archive with the revised source
+
+```powershell
+$stage=Join-Path $env:TEMP 'ocp-mobvalidation15-01a25dc5'
+New-Item -ItemType Directory -Path $stage | Out-Null
+git archive HEAD --format=tar -o "$stage/base.tar" -- package.json apps/mobile packages/contracts packages/domain packages/i18n
+tar -xf "$stage/base.tar" -C $stage
+if ($LASTEXITCODE -ne 0) {throw 'archive failed'}
+New-Item -ItemType Junction -Path "$stage/node_modules" -Target (Get-Item node_modules).Target | Out-Null
+New-Item -ItemType Directory -Path "$stage/apps/mobile/node_modules/@sah" | Out-Null
+foreach ($package in @("contracts","domain","i18n")) {
+  New-Item -ItemType Junction -Path "$stage/apps/mobile/node_modules/@sah/$package" -Target "$stage/packages/$package" | Out-Null
+}
+Copy-Item -LiteralPath apps/mobile/src/support/MissingItems.tsx -Destination "$stage/apps/mobile/src/support/MissingItems.tsx" -Force
+Copy-Item -LiteralPath apps/mobile/__tests__/support.test.tsx -Destination "$stage/apps/mobile/__tests__/support.test.tsx" -Force
+foreach ($probe in @('uiqa15','uicheck15')) {
+  Copy-Item -LiteralPath "$env:TEMP/ocp-$probe-01a25dc5/mobile/apps/mobile/__tests__/support.$probe.test.tsx" -Destination "$stage/apps/mobile/__tests__/"
+}
+Set-Location "$stage/apps/mobile"
+node -p "require.resolve('@sah/contracts')"
+node ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath __tests__/support.uiqa15.test.tsx __tests__/support.uicheck15.test.tsx --verbose --no-color
+```
+
+```text
+Test Suites: 2 passed, 2 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        4.193 s, estimated 25 s
+```
+
+The cold start timed out in the earlier UIQA15 probe, leaving 2/4 passing. Both new UICHECK15 tests passed on that run. The unchanged rerun above passed all four. These are targeted synthetic tests. The earlier Android staging folder was left intact for the previous device evidence. Fresh review, CI and named human approval remain required.
+
 ## Contract
 
 Consumed #186 through the authenticated `@sah/contracts` API, using opaque references and explicit unique command keys. The expected party projection is customer or maker only. All examples are synthetic. IDs in paths denote server-issued UUIDs.
