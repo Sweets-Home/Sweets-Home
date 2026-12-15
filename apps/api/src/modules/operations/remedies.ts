@@ -1,3 +1,4 @@
+import type { Config } from '../../config';
 import type { Tx } from '../../db/pool';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
@@ -6,29 +7,50 @@ import { ACCOUNTS, postJournal } from '../ledger/journals';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { lockOrder } from '../orders/repo';
 import { refreshRelatedApprovals, relatedRemediesMinor } from './approval-terms';
+import { allocateMissing, type Allocation, type Claim } from './partial-refunds/allocation';
 import { allocateRemedyCash, lockRemedyCapture } from './remedy-cash';
 
-export async function confirmMissingItem(tx: Tx, personId: string, clock: () => Date, input: { orderId: string; lineId: string }) {
+function responseAllocation(allocation: Allocation) {
+  const { quantity, productMinor, discountMinor, serviceFeeMinor, commissionMinor, productTaxMinor, feeTaxMinor } = allocation;
+  return { quantity, productMinor, discountMinor, serviceFeeMinor, commissionMinor, taxMinor: productTaxMinor + feeTaxMinor };
+}
+
+export async function confirmMissingItem(tx: Tx, personId: string, clock: () => Date, input: Claim, config: Config) {
   const order = await lockOrder(tx, input.orderId);
   await requireMakerOrderAccess(tx, personId, order, 'share');
   if (order.status !== 'completed') throw err.conflict('missing_item_requires_completed_order', { status: order.status });
-  if (order.taxMinor !== 0) throw err.invalid('missing_item_tax_share_not_supported');
-  const { rows: [line] } = await tx.query<{ netMinor: number; serviceFeeMinor: number; commissionMinor: number }>(
-    `SELECT net_minor AS "netMinor", service_fee_minor AS "serviceFeeMinor", commission_minor AS "commissionMinor"
-     FROM item_snapshots WHERE id = $1 AND seller_order_id = $2`, [input.lineId, order.id],
-  );
-  if (!line) throw err.notFound('line_not_found');
-  const { rows: [existing] } = await tx.query<{ owedRemedyId: string; amountMinor: number; refundId: string }>(
-    `SELECT id AS "owedRemedyId", amount_minor AS "amountMinor", refund_id AS "refundId"
-     FROM owed_remedies WHERE seller_order_id = $1 AND line_id = $2`, [order.id, input.lineId],
-  );
-  if (existing) return { ...existing, alreadyConfirmed: true };
+  if (!!input.eventId !== (input.quantity !== undefined)) throw err.invalid('quantity_event_required');
+  if (input.eventId) {
+    // A new HTTP key must never reinterpret an existing economic event, even across orders.
+    await tx.query("SELECT pg_advisory_xact_lock(hashtextextended('missing-event:' || $1, 0))", [input.eventId]);
+  }
+  const { rows: [existing] } = await tx.query<Allocation & {
+    owedRemedyId: string; amountMinor: number; refundId: string; orderId: string; lineId: string; confirmedBy: string;
+  }>(
+    `SELECT id AS "owedRemedyId", amount_minor AS "amountMinor", refund_id AS "refundId",
+       seller_order_id AS "orderId", line_id AS "lineId", confirmed_by AS "confirmedBy", quantity,
+       product_minor AS "productMinor", discount_minor AS "discountMinor", service_fee_minor AS "serviceFeeMinor",
+       commission_minor AS "commissionMinor", product_tax_minor AS "productTaxMinor", fee_tax_minor AS "feeTaxMinor"
+     FROM owed_remedies WHERE event_id=$3 OR ($3::uuid IS NULL AND event_id IS NULL AND seller_order_id=$1 AND line_id=$2)`,
+    [order.id, input.lineId, input.eventId]);
+  if (existing) {
+    const { owedRemedyId, amountMinor, refundId } = existing;
+    if (input.eventId && (existing.quantity !== input.quantity || existing.orderId !== order.id
+      || existing.lineId !== input.lineId || existing.confirmedBy !== personId)) throw err.conflict('missing_event_changed');
+    return { owedRemedyId, amountMinor, refundId, alreadyConfirmed: true,
+      ...(input.eventId ? { allocation: responseAllocation(existing) } : {}) };
+  }
 
+  const line = await allocateMissing(tx, config, order, input);
   const capture = await lockRemedyCapture(tx, order);
+  if ((input.eventId || order.taxMinor) && (config.PAYMENT_PROVIDER !== 'fake' || !(await tx.query(
+    "SELECT 1 FROM payment_attempts WHERE id=$1 AND provider='fake' AND environment='test'", [capture.id],
+  )).rowCount)) throw err.conflict('partial_refund_fake_only');
   const now = clock();
-  const amountMinor = line.netMinor + line.serviceFeeMinor;
-  const makerShare = line.netMinor - line.commissionMinor;
-  const remedyKey = `missing-item:${order.id}:${input.lineId}`;
+  const taxMinor = line.productTaxMinor + line.feeTaxMinor;
+  const amountMinor = line.productMinor + line.serviceFeeMinor + taxMinor;
+  const makerShare = line.productMinor - line.commissionMinor;
+  const remedyKey = input.eventId ? `missing-unit:${input.eventId}` : `missing-item:${order.id}:${input.lineId}`;
   const { refundId } = await allocateRemedyCash(tx, order, capture, { remedyKey, reason: 'missing_item', amountMinor, now });
   const { rows: [{ reservationId }] } = await tx.query<{ reservationId: string }>(
     'SELECT reservation_id AS "reservationId" FROM refunds WHERE id = $1', [refundId],
@@ -39,6 +61,7 @@ export async function confirmMissingItem(tx: Tx, personId: string, clock: () => 
       { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: makerShare },
       { account: ACCOUNTS.commissionRevenue, amountMinor: line.commissionMinor },
       { account: ACCOUNTS.serviceFeeRevenue, amountMinor: line.serviceFeeMinor },
+      { account: ACCOUNTS.taxPayable, amountMinor: taxMinor },
       { account: ACCOUNTS.refundObligation, amountMinor: -amountMinor },
     ],
   });
@@ -48,14 +71,19 @@ export async function confirmMissingItem(tx: Tx, personId: string, clock: () => 
     [remedyKey, order.makerId, order.id, order.currency, -makerShare, journalId, now],
   );
   const { rows: [{ id: owedRemedyId }] } = await tx.query<{ id: string }>(
-    `INSERT INTO owed_remedies (remedy_key, seller_order_id, line_id, kind, amount_minor, confirmed_by, reservation_id, refund_id, created_at)
-     VALUES ($1, $2, $3, 'missing_item', $4, $5, $6, $7, $8) RETURNING id`,
-    [remedyKey, order.id, input.lineId, amountMinor, personId, reservationId, refundId, now],
+    `INSERT INTO owed_remedies (remedy_key, seller_order_id, line_id, kind, amount_minor, confirmed_by, reservation_id,
+       refund_id, created_at, event_id, quantity, product_minor, discount_minor, service_fee_minor, product_tax_minor,
+       fee_tax_minor, commission_minor)
+     VALUES ($1,$2,$3,'missing_item',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id`,
+    [remedyKey, order.id, input.lineId, amountMinor, personId, reservationId, refundId, now, input.eventId, line.quantity,
+      line.productMinor, line.discountMinor, line.serviceFeeMinor, line.productTaxMinor, line.feeTaxMinor, line.commissionMinor],
   );
   await refreshRelatedApprovals(tx, order, await relatedRemediesMinor(tx, order.id), personId, now);
   await recordAudit(tx, { actorId: personId, action: 'remedy.missing_item_confirmed', subjectType: 'seller_order',
-    subjectId: order.id, marketId: order.marketId, after: { lineId: input.lineId, amountMinor }, at: now });
+    subjectId: order.id, marketId: order.marketId,
+    after: { lineId: input.lineId, eventId: input.eventId, owedRemedyId, amountMinor, allocation: line }, at: now });
   await notify(tx, { recipientId: order.customerId, eventKey: `refund.missing_item:${remedyKey}`, kind: 'refund.missing_item',
     payload: { orderId: order.id, amountMinor }, now });
-  return { owedRemedyId, amountMinor, refundId, alreadyConfirmed: false };
+  return { owedRemedyId, amountMinor, refundId, alreadyConfirmed: false,
+    ...(input.eventId ? { allocation: responseAllocation(line) } : {}) };
 }
