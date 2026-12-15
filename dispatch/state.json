@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T02:05:46.150Z",
+  "updatedAt": "2026-12-15T02:05:59.316Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,6 +78,32 @@
       "task": "Independent P1 financial QA main 6ece6cc78d409244bb94a9bc4efd32e824b8979f #179 6422b36b32e779b015e25ca72b53ef81b6885304, #180 9cf3e4854a93e4a9e7c4177b29e32aa3fcb3fd3e, #184 198993b02a25aff5f65c49eab50f983762264e5f, #178 c5fcf018ae2b04a07a49d27ef1d612bbcfdae468, #181 67c79833cb6b60cf6886888f6775fc44a7d60c6e, #182 78382e7920391d58645c562d7751aafc377ed10d. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
       "reason": "Independent money and permission review, xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "exfix-01a25dc5",
+      "ownerToken": "exfix-01a25dc5-owner",
+      "ticketId": "P04-EXEC",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-EXEC",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/execution/",
+        "apps/api/src/db/migrations/021_payout_execution.sql",
+        "apps/api/test/payments/execution/",
+        "docs/delivery/handoffs/P04-EXEC.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T02:05:57.979Z",
+      "task": "P1 R20.03 durable allocation store and fenced fake dispatch on integrated #176. Authenticated scoped immutable evidence, cross-allocation unique returns/attempts, ambiguity lookup, no real provider. Independent two-session tests under isolated PG; later binding to #177 necessary. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions."
     }
   ],
   "releases": [
@@ -14754,12 +14780,12 @@
       "status": "released"
     },
     "P04-EXEC": {
-      "epoch": 1,
-      "reservationId": "exec14-01a25dc5",
-      "ownerToken": "exec14-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "exfix-01a25dc5",
+      "ownerToken": "exfix-01a25dc5-owner",
       "branch": "codex/P04-EXEC",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-CLIENT": {
       "epoch": 1,
