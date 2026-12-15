@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T12:51:28.377Z",
+  "updatedAt": "2026-12-15T12:53:58.544Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -30,33 +30,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "nativefin15-01a25dc5",
-      "ownerToken": "nativefin15-01a25dc5-owner",
-      "ticketId": "P04-NATIVEFIN",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-NATIVEFIN",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/guardcorr",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/mobile/src/screens/OrderDetail.tsx",
-        "apps/mobile/src/screens/MakerStatement.tsx",
-        "apps/mobile/src/order-money/",
-        "apps/mobile/__tests__/order-money.test.tsx",
-        "docs/delivery/handoffs/P04-NATIVEFIN.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T12:27:37.131Z",
-      "task": "P1 Bilingual mobile buyer credit/recovery and maker payout statements from #196. Explicit sandbox only, preserve accessibility, ensure no private leakage.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
       "id": "opsmoney15-01a25dc5",
@@ -108,6 +81,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T12:50:54.060Z",
       "task": "P1 EN/AR buyer order credit, maker payout statements via accepted #196 candidate and #195/#194. Privacy, accuracy and recovery, no activation without merged dependencies. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "privpay15-01a25dc5",
+      "ownerToken": "privpay15-01a25dc5-owner",
+      "ticketId": "P04-PRIVPAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PRIVPAY",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/summary.ts",
+        "apps/api/test/payments/maker-privacy/",
+        "docs/delivery/handoffs/P04-PRIVPAY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:53:51.131Z",
+      "task": "P1 P0 Maker receipt privacy. Gross order-level amounts for maker projection only, no buyer card or credit splits. Preserve customer contract and non-mixed behavior. Isolated regression, independent QA required.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
@@ -16597,6 +16595,43 @@
       "releasedAt": "2026-12-15T12:50:55.697Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/uiqa15 surrender. Hold maker must not see buyer tender breakdown."
+    },
+    {
+      "id": "nativefin15-01a25dc5",
+      "ownerToken": "nativefin15-01a25dc5-owner",
+      "ticketId": "P04-NATIVEFIN",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-NATIVEFIN",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/guardcorr",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/screens/OrderDetail.tsx",
+        "apps/mobile/src/screens/MakerStatement.tsx",
+        "apps/mobile/src/order-money/",
+        "apps/mobile/__tests__/order-money.test.tsx",
+        "docs/delivery/handoffs/P04-NATIVEFIN.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:27:37.131Z",
+      "task": "P1 Bilingual mobile buyer credit/recovery and maker payout statements from #196. Explicit sandbox only, preserve accessibility, ensure no private leakage.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T12:53:58.544Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/guardcorr surrender local staged native screens, 95 tests plus TS green, separate cold Stripe timeout, wait for #196.",
+      "submission": {
+        "sessionId": "/root/guardcorr",
+        "branch": "codex/P04-NATIVEFIN",
+        "observedAt": "2026-12-15T12:53:58.544Z",
+        "sourceCommit": "1ae487b3cd3579edc9898be4c72ef077220905fa"
+      }
     }
   ],
   "ticketOwners": {
@@ -17710,13 +17745,21 @@
       "ownerToken": "nativefin15-01a25dc5-owner",
       "branch": "codex/P04-NATIVEFIN",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-OPSMONEY": {
       "epoch": 1,
       "reservationId": "opsmoney15-01a25dc5",
       "ownerToken": "opsmoney15-01a25dc5-owner",
       "branch": "codex/P04-OPSMONEY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P04-PRIVPAY": {
+      "epoch": 1,
+      "reservationId": "privpay15-01a25dc5",
+      "ownerToken": "privpay15-01a25dc5-owner",
+      "branch": "codex/P04-PRIVPAY",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
