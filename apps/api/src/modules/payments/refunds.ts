@@ -10,6 +10,7 @@ import { appendOutbox } from '../../platform/outbox';
 import type { AppDeps } from '../../worker-deps';
 import { requireAnyRole, type Actor } from '../identity/actor';
 import { postRefundSettlement } from '../ledger/postings';
+import { assertCaseRefundDispatch } from '../operations/cases/execution';
 import { requireSandbox } from '../operations/credit/scope';
 import { lockOrder } from '../orders/repo';
 import { chargeRecoveryMode, getAttempt, providerMatches, recordPaymentException, type AttemptRow } from './attempts';
@@ -157,21 +158,28 @@ export async function requestRefund(tx: Tx, input: {
 
 export async function resendRefund(tx: Tx, input: { refundId: string; now: Date }): Promise<{ refundId: string; created: boolean }> {
   const first = await refundById(tx, input.refundId);
+  // This legacy entry point has no Finance actor. Only the authorized retry
+  // command below may replace a case attempt, even after maker confirmation.
+  if (first.remedyKey.startsWith('case-debit:')) throw err.conflict('case_execution_blocked');
+  return replaceFailedRefund(tx, first, input.now);
+}
+
+async function replaceFailedRefund(tx: Tx, first: RefundRow, now: Date) {
   const capture = await getAttempt(tx, first.attemptId, true);
   const current = await refundById(tx, first.id, true);
   const { rows: [successor] } = await tx.query<{ id: string }>('SELECT id FROM refunds WHERE retry_of = $1', [current.id]);
   if (successor) return { refundId: successor.id, created: false };
   if (current.status !== 'failed' || current.reservationSettledAt || !current.amountMinor) throw err.conflict('refund_resend_not_available');
-  await tx.query("UPDATE refunds SET status = 'superseded', updated_at = $2 WHERE id = $1", [current.id, input.now]);
-  return newRefundAttempt(tx, current.reservationId, capture, current.attemptNo + 1, current.id, input.now);
+  await tx.query("UPDATE refunds SET status = 'superseded', updated_at = $2 WHERE id = $1", [current.id, now]);
+  return newRefundAttempt(tx, current.reservationId, capture, current.attemptNo + 1, current.id, now);
 }
 
-
 /** Finance retries a verified failed send against the same reserved cash obligation. */
-export async function retryFailedRefund(tx: Tx, actor: Actor, input: { refundId: string; reason: string; now: Date }) {
+export async function retryFailedRefund(tx: Tx, deps: AppDeps, actor: Actor, input: { refundId: string; reason: string; now: Date }) {
   requireAnyRole(actor, ['FIN'], null);
   const existing = await refundById(tx, input.refundId);
-  const { refundId, created } = await resendRefund(tx, input);
+  await assertCaseRefundDispatch(tx, deps, existing, actor.personId);
+  const { refundId, created } = await replaceFailedRefund(tx, existing, input.now);
   if (!created) throw err.conflict('refund_already_retried');
   const { rows: [order] } = await tx.query<{ marketId: string }>(
     'SELECT market_id AS "marketId" FROM seller_orders WHERE id = $1', [existing.orderId],
@@ -226,6 +234,9 @@ interface PreparedRefund {
 async function assertRefundDispatch(deps: AppDeps, job: Job, lease: JobLease, prepared: PreparedRefund) {
   const { refund, capture, chargeObjectId, firstDispatch } = prepared;
   const { active, expiry } = await lease.withLease(async (tx) => {
+    // Case decisions can change during provider preflight. Lock the order
+    // before its capture on both initial sends and original-key replays.
+    await assertCaseRefundDispatch(tx, deps, refund);
     const currentCapture = await getAttempt(tx, capture.id, true);
     const current = await refundById(tx, refund.id, true);
     const { rows: [claim] } = await tx.query<{ expiry: Date }>(

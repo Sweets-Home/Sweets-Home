@@ -94,6 +94,6 @@ export const reconciliationRoutes: RouteModule = (app, deps) => {
   app.post('/v1/ops/refunds/:refundId/retry', financeCommand(
     deps, 'refund.retry', 'refundId', z.strictObject({ reason: reasons(500) }),
     async () => null, async ({ tx, actor, now }, refundId, body) =>
-      created(await retryFailedRefund(tx, actor, { refundId, ...body, now })),
+      created(await retryFailedRefund(tx, deps, actor, { refundId, ...body, now })),
   ));
 };
