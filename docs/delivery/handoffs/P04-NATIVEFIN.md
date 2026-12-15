@@ -4,6 +4,8 @@
 
 Noor, CL-1, P1, `/root/guardcorr`, epoch 1 on `codex/P04-NATIVEFIN`. Atlas bound `nativefin15-01a25dc5-owner` at `318c00b3e42ff714912d2a72db3fcecb15a417ad`. Requested `gpt-6.3-astra` with `xhigh` reasoning for payment identity and recovery. Runtime confirmation was unavailable.
 
+Atlas bound the same implementer and branch for epoch 2 under `trionative-01a25dc5-owner` at `54a3d64c341326297f2b944d9278e3ae736d00e9`. The requested model and reasoning were unchanged and unconfirmed. Merge `2bada0c6a51c27490fa828cbc316ad1180cae6b4` integrates main after #196. The mobile source and tests are unchanged from the original local commit.
+
 English and Arabic buyer order details offer an optional local sandbox credit panel. The buyer enters a partial USD amount, reviews the remaining card amount and explicitly requests a reservation or releases a held reservation. A release can resume the full card payment. No credit is applied by the app. Requests persist before dispatch under the sandbox origin, buyer, market, maker and order. An ambiguous response leaves the original key and body available for an explicit retry, including after reopening. A changed account or order invalidates the old screen. Maker projections suppress buyer controls even through a buyer deep link.
 
 The buyer receipt retains refund status and amount alongside each card and credit allocation. Only settled card amounts reduce the displayed card charge. A full card return with outstanding credit still shows the order refund as pending. Maker receipts show customer payment status and aggregate refunds. The original or remaining card amount would disclose buyer credit by subtraction and is omitted on maker views and maker projections.
@@ -11,6 +13,42 @@ The buyer receipt retains refund status and amount alongside each card and credi
 The maker statement retains existing earnings and case navigation. A separate read checks maker ownership before fetching the typed payout statement. It shows eligibility, payout schedule, hold reasons and next steps, adjustments, batches, failed attempts, returned balances and linked replacements. Provider status and bank arrival have separate labels. Neither arrival estimate nor actual arrival is supplied by this contract.
 
 ## Tests run (commands and results)
+
+### Epoch 2 integration
+
+I checked the pinned branch, clean worktree and both merge parents, then compared the integrated source with the exact candidate Atlas tested. The mobile app, all three local packages, root manifest, lockfile and base TypeScript configuration match byte for byte. The earlier focused tests and typecheck used these same mobile and package files.
+
+```powershell
+git merge --no-ff --no-edit origin/main
+git show -s --format="%H %P %T" HEAD
+git diff --exit-code fca1eebd7367633d0c01bb25871410314c6f7b2b HEAD -- apps/mobile packages/contracts packages/domain packages/i18n package.json package-lock.json tsconfig.base.json
+git diff --exit-code b59476272f01e2b32d4939d20d9887f854afdcdc HEAD -- packages/contracts packages/domain packages/i18n package.json package-lock.json tsconfig.base.json
+git diff --exit-code 1ae487b3cd3579edc9898be4c72ef077220905fa HEAD -- apps/mobile
+git diff --check bb5bb67d8d80a999a541e225cb8e302acc882242 HEAD
+```
+
+```text
+Merge made by the 'ort' strategy.
+2bada0c6a51c27490fa828cbc316ad1180cae6b4 1ae487b3cd3579edc9898be4c72ef077220905fa bb5bb67d8d80a999a541e225cb8e302acc882242 658e6c0bb4d007f60b16ed957ab26f1c633741ae
+All four diff checks exited 0 with no output.
+```
+
+Atlas reported the following cold Windows Jest run in a separate archive of candidate tree `fca1eebd7367633d0c01bb25871410314c6f7b2b`, from `apps/mobile`. I verified the inputs above and reused that run for this integration.
+
+```powershell
+$env:EXPO_NO_DOTENV='1'
+$env:EXPO_OFFLINE='1'
+$env:EXPO_NO_TELEMETRY='1'
+node ../../node_modules/jest/bin/jest.js --runInBand --no-cache --no-color
+```
+
+```text
+Test Suites: 26 passed, 26 total
+Tests:       295 passed, 295 total
+Time:        88.198 s
+```
+
+### Epoch 1 implementation
 
 Windows, Node 24.22.1, one offline Jest process at a time, synthetic HTTP responses through the actual contract client and mocked native services. Used a temporary archive of approved #196 `b59476272f01e2b32d4939d20d9887f854afdcdc` based on `0265bc156fce75079fe67326ef0e330361ff35a1`. Mobile source matches that base before overlay. Only the two screens, new source folder and test were overlaid. Local package junctions resolved the archived contracts, domain and i18n. Existing dependencies stayed unchanged.
 
@@ -144,14 +182,14 @@ POST /v1/orders/:orderId/credit/release
 
 ## Requests to other lanes
 
-Atlas should integrate the approved client dependency before reviewing the combined mobile head, arrange independent QA and apply the human signoff gate for financial actions. CX-4 should check other consumers of the shared charge helpers when split refunds occur. A settled 700-cent refund split into 500 card and 200 credit leaves 1120 cents of a 1620-cent card charge, where the shared helper on the unmodified order returned 920.
+Atlas should arrange independent QA of the current head and base and apply the human signoff gate for financial actions. CX-4 should check other consumers of the shared charge helpers when split refunds occur. A settled 700-cent refund split into 500 card and 200 credit leaves 1120 cents of a 1620-cent card charge, where the shared helper on the unmodified order returned 920.
 
 ## Known gaps
 
-Both combined full cold runs remain red on Windows. The delayed test at `apps/mobile/__tests__/stripe.test.tsx:222` is the first OrderDetail render in that suite. A cold lazy React Native transform under memory pressure is plausible, as in P04-COLD. The isolated Stripe suite passed on both versions, so these runs do not establish the cause. Please investigate in a separate scope with an unchanged baseline full-suite comparison. This ticket does not own the Stripe test.
+The two earlier Windows runs timed out at the first OrderDetail render in `apps/mobile/__tests__/stripe.test.tsx:222`. The isolated Stripe suites and Atlas's later full cold run passed. The earlier timing issue remains unexplained. No Stripe test or timeout changed.
 
-This branch depends on #196 and does not contain its source. No device, installed build, database, network service, payment provider, accessibility reader or live money was used. Bilingual approval, integrated QA, installed mobile evidence and any acceptance case decisions remain pending.
+This branch now includes #196 through main. No device, installed build, database, network service, payment provider, accessibility reader or live money was used for the mobile checks. Bilingual approval, integrated QA, installed mobile evidence and any acceptance case decisions remain pending.
 
 ## Next ticket can start
 
-Yes for independent review with the approved dependency. Merge and integrated acceptance require the dependency, current checks and required approvals.
+Yes for independent review. Current checks and required approvals remain necessary before merge.
