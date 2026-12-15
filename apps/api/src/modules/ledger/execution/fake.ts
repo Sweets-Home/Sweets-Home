@@ -1,5 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { fakeRef } from './reference';
+
+export { fakeRef };
 
 export const reference = z.string().min(1).max(200).refine(v => v.trim() === v);
 const id = z.uuid().refine(v => v.toLowerCase() === v);
@@ -27,7 +30,6 @@ export const reportSchema = z.discriminatedUnion('kind', [
 ]);
 type Report = z.infer<typeof reportSchema>;
 type Snapshot = { instruction: Instruction; payoutRef: string; reports: Report[] };
-export const fakeRef = (attemptId: string) => 'fake_payout:' + attemptId;
 
 /** Separate test double, like FakePaymentProvider. Never bind report() to request data. */
 export class FakePayoutProvider {

@@ -1,5 +1,14 @@
 # Contracts changelog
 
+## Unreleased · P04-RCLIENT guarded refunds, payouts and mixed credit
+
+- Existing `caseAction` accepts `execute` with the expected version and reason. The guarded Finance projection accepts `awaiting_execution`. An executed maker debit keeps its original ruling and links one refund obligation. A settled debit has no pending amount. Consumers with exhaustive event labels must add `execute`.
+- The client checks objection deadlines, the latest review votes and the requested Finance money-trail order. A canceled payable may retain a safeguard at zero proceeds. An unsupported reversal cost requires Finance review before a new run. Historical batches retain their recorded net.
+- Order refunds retain optional `cardMinor` and `creditMinor` alongside the gross amount. Finance refunds retain optional `creditMinor` and `obligationMinor` alongside the processor amount. Card-only wire shapes stay unchanged.
+- New authenticated calls are `creditBalance`, `orderCredit`, `reserveCredit`, `releaseCredit` and `ops.applyCredit`. USD mixed reservations require a positive card portion. Order credit shows restoration separately from cash.
+- Added `makerPayouts`, `ops.payouts`, `ops.setPayoutCycle`, `ops.holdPayout`, `ops.payoutSafeguard` and `ops.releasePayout`. Maker and Finance reads use separate schemas. Both require explicit maker and market IDs. Neither supplies a bank arrival date without evidence.
+- Synthetic examples are available from `fixtureCaseExecution()`, `fixturePayoutDesk()` and `fixtureMixedCredit()`. The client confers no server authority or provider activation.
+
 ## Unreleased · P04-CLIENT cases, governance and missing items
 
 - Case details now check the latest decision after withdrawals, including any disclosed debit or remedy reference. An objection must return an active review. Joint votes can stay under review. Founder history checks the outcome against the action and phase, and evaluates a later current setting against its own proposal.

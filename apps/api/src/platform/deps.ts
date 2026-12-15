@@ -8,4 +8,6 @@ export interface Deps<TPayments = unknown> {
   clock: Clock;
   config: Config;
   payments: TPayments;
+  /** Runtime admission policy for case refunds, evaluated for each poll. */
+  canClaimCaseRefunds?(): boolean;
 }

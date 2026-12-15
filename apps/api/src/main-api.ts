@@ -31,7 +31,9 @@ process.once('SIGINT', stop);
 process.once('SIGTERM', stop);
 
 try {
-  const address = await app.listen({ port: Number(process.env.PORT ?? 3000), host: process.env.HOST ?? (embeddedDemo ? '127.0.0.1' : '0.0.0.0') });
+  const host = deps.caseRefundGuard ? process.env.HOST || '127.0.0.1'
+    : process.env.HOST ?? (embeddedDemo ? '127.0.0.1' : '0.0.0.0');
+  const address = await app.listen({ port: Number(process.env.PORT ?? 3000), host });
   if (config.RESTORE_FENCE === '1') channel('sah.restore.http_listening').publish(address);
   if (embeddedWorker) {
     worker = runJobWorker(deps, controller.signal).catch((error: unknown) => {
