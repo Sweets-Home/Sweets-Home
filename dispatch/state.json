@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T10:32:38.488Z",
+  "updatedAt": "2026-12-15T10:37:23.368Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -30,29 +30,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "deskweb15-01a25dc5",
-      "ownerToken": "deskweb15-01a25dc5-owner",
-      "ticketId": "P04-BATCH-DESKWEB15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-deskweb15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/uiqa15",
-      "parentReservationId": "atlas-p04-final15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/deskweb15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T10:25:57.940Z",
-      "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #194 ff527772442c801a9aa6b0cbd97be6f069aba439, #197 ba782ea3e6709f5c3130e947f3635e367d0382ee. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     },
     {
       "id": "paywork15-01a25dc5",
@@ -103,6 +80,31 @@
       "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #199 f1d7a7ec3621a4c8ef8e029edb42ed9f68dc2432, #198 30e2c6b1981a696a95553048730c4e52c57852f9. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
       "reason": "Independent money and permission review, xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "payclaim15-01a25dc5",
+      "ownerToken": "payclaim15-01a25dc5-owner",
+      "ticketId": "P04-PAYCLAIM",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PAYCLAIM",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/platform/jobs.ts",
+        "apps/api/test/platform/payout-claim/",
+        "docs/delivery/handoffs/P04-PAYCLAIM.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:37:13.012Z",
+      "task": "P1 Leave payout.send untouched by Stripe-configured or non-sandbox workers without blocking ordinary jobs. Test database claim and restoration.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
   ],
   "releases": [
@@ -15617,6 +15619,33 @@
         "observedAt": "2026-12-15T10:31:16.647Z",
         "sourceCommit": "30e2c6b1981a696a95553048730c4e52c57852f9"
       }
+    },
+    {
+      "id": "deskweb15-01a25dc5",
+      "ownerToken": "deskweb15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-DESKWEB15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-deskweb15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/uiqa15",
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/deskweb15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:25:57.940Z",
+      "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #194 ff527772442c801a9aa6b0cbd97be6f069aba439, #197 ba782ea3e6709f5c3130e947f3635e367d0382ee. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T10:37:23.368Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/uiqa15 surrender ACCEPT 6349180521, 6349189965."
     }
   ],
   "ticketOwners": {
@@ -16649,6 +16678,14 @@
       "reservationId": "paywork15-01a25dc5",
       "ownerToken": "paywork15-01a25dc5-owner",
       "branch": "codex/P04-PAYWORK",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P04-PAYCLAIM": {
+      "epoch": 1,
+      "reservationId": "payclaim15-01a25dc5",
+      "ownerToken": "payclaim15-01a25dc5-owner",
+      "branch": "codex/P04-PAYCLAIM",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
