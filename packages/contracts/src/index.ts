@@ -13,3 +13,7 @@ export * from './present';
 export * from './checkout-storage';
 export * from './checkout-flow';
 export * from './checkout-history';
+export * from './cases';
+export * from './governance';
+export * from './missing-items';
+export * from './plan04-fixtures';

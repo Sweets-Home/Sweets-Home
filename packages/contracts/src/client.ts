@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { randomId } from './ids';
 import * as S from './schemas';
+import * as Cases from './cases';
+import * as Governance from './governance';
+import * as Missing from './missing-items';
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, readonly details: Record<string, unknown> = {}) {
@@ -40,14 +43,28 @@ const errorEnvelope = z.object({ error: z.object({ code: z.string() }).passthrou
 const checkoutIntentId = z.string().uuid();
 type WriteOptions = { idempotencyKey?: string };
 type CheckoutAttentionOptions = { idempotencyKey: string };
+export interface CommandOptions { idempotencyKey: string }
+
+function validated<T>(schema: z.ZodType<T>, input: unknown) {
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) throw new ApiError(422, 'invalid_request');
+  return parsed.data;
+}
+const pathId = (id: string) => validated(z.uuid().toLowerCase(), id);
+function bound<T>(value: T, matches: boolean) {
+  if (!matches) throw new ApiError(0, 'response_identity_mismatch');
+  return value;
+}
 
 export function createApiClient(opts: ClientOptions) {
   const doFetch = opts.fetchImpl ?? fetch;
   const baseUrl = opts.baseUrl.replace(/\/+$/, '');
 
-  async function request<T>(method: 'GET' | 'POST' | 'PUT', path: string, schema: z.ZodType<T>, body?: unknown, call: WriteOptions = {}): Promise<T> {
+  async function request<T>(method: 'GET' | 'POST' | 'PUT', path: string, schema: z.ZodType<T>, body?: unknown,
+    call: WriteOptions = {}, authenticated = false): Promise<T> {
     const headers: Record<string, string> = { accept: 'application/json' };
     const token = opts.getToken();
+    if (authenticated && !token) throw new ApiError(401, 'unauthenticated');
     if (token) headers.authorization = `Bearer ${token}`;
     const init: RequestInit = { method, headers };
     if (method !== 'GET') {
@@ -70,10 +87,36 @@ export function createApiClient(opts: ClientOptions) {
       if (!parsed.success) throw new ApiError(response.status, 'internal_error');
       throw new ApiError(response.status, parsed.data.error.code, parsed.data.error);
     }
-    return schema.parse(json);
+    if (!authenticated) return schema.parse(json);
+    const parsed = schema.safeParse(json);
+    if (!parsed.success) throw new ApiError(0, 'invalid_response');
+    return parsed.data;
   }
   const q = encodeURIComponent;
   const intentPath = (clientIntentId: string) => `/v1/checkout-intents/${q(clientIntentId)}`;
+
+  const read = <T>(path: string, schema: z.ZodType<T>) => request('GET', path, schema, undefined, {}, true);
+  function command<T>(path: string, schema: z.ZodType<T>, body: unknown, call: CommandOptions) {
+    const key = call?.idempotencyKey;
+    // Preserve the exact caller key. Reject characters a transport could trim, fold or combine.
+    if (typeof key !== 'string' || !/^[\x20-\x2b\x2d-\x7e]{8,200}$/.test(key) || key.trim() !== key) {
+      throw new ApiError(422, 'idempotency_key_required');
+    }
+    return request('POST', path, schema, body, { idempotencyKey: key }, true);
+  }
+  async function caseDetails<A extends Cases.CaseAudience>(caseId: string, audience: A): Promise<Cases.CaseDetail<A>> {
+    const id = pathId(caseId);
+    if (!Object.hasOwn(Cases.CaseDetails, audience)) throw new ApiError(422, 'invalid_request');
+    const result = await read<Cases.CaseDetail>(`/v1/cases/${id}`, Cases.CaseDetails[audience]);
+    return bound(result, result.caseId === id) as Cases.CaseDetail<A>;
+  }
+  async function makerStatement(requestId: string, kind: 'response' | 'appeal',
+    body: Governance.SuspensionStatement, call: CommandOptions) {
+    const id = pathId(requestId);
+    const result = await command(`/v1/makers/me/suspensions/${id}/${kind}s`, Governance.SuspensionReceipt,
+      validated(Governance.SuspensionStatement, body), call);
+    return bound(result, result.requestId === id && result.recorded === kind);
+  }
 
   async function resolveCheckoutAttention(childId: string, action: 'admit' | 'reject',
     body: { marketId: string; reason?: string }, call: CheckoutAttentionOptions) {
@@ -132,7 +175,57 @@ export function createApiClient(opts: ClientOptions) {
     decline: (id: string, expectedVersion: number, reason: string) => request('POST', `/v1/orders/${q(id)}/decline`, S.Order, { expectedVersion, reason }),
     submitCode: (id: string, code: string) => request('POST', `/v1/orders/${q(id)}/handoffs/code`, S.HandoffCodeResult, { code }),
     statement: () => request('GET', '/v1/maker/statement', S.Statement),
+    confirmMissingItem: async (orderId: string, body: Missing.MissingItemClaim, call: CommandOptions) => {
+      const claim = validated(Missing.MissingItemClaim, body);
+      const result = await command(`/v1/orders/${pathId(orderId)}/missing-items`, Missing.MissingItemReceipt, claim, call);
+      return bound(result, 'quantity' in claim ? result.allocation?.quantity === claim.quantity : !result.allocation);
+    },
+    openCase: async (orderId: string, body: Cases.CaseIntake, call: CommandOptions) => {
+      const intake = validated(Cases.CaseIntake, body);
+      const result = await command(`/v1/orders/${pathId(orderId)}/cases`, Cases.CaseReceipt, intake, call);
+      return bound(result, result.version === 1 && result.status === (intake.issue === 'safety' ? 'escalated' : 'open'));
+    },
+    orderCases: async (orderId: string) => {
+      const id = pathId(orderId);
+      const result = await read(`/v1/orders/${id}/cases`, Cases.CaseList);
+      return bound(result, result.cases.every(c => c.orderId === id));
+    },
+    caseDetails,
+    caseAction: async (caseId: string, body: Cases.CaseAction, call: CommandOptions) => {
+      const id = pathId(caseId);
+      const action = validated(Cases.CaseAction, body);
+      const result = await command(`/v1/cases/${id}/actions`, Cases.CaseReceipt, action, call);
+      return bound(result, result.caseId === id && result.version === action.expectedVersion + 1);
+    },
+    suspension: async (requestId: string) => {
+      const id = pathId(requestId);
+      const result = await read(`/v1/makers/me/suspensions/${id}`, Governance.SuspensionNotice);
+      return bound(result, result.requestId === id);
+    },
+    respondToSuspension: (requestId: string, body: Governance.SuspensionStatement, call: CommandOptions) =>
+      makerStatement(requestId, 'response', body, call),
+    appealSuspension: (requestId: string, body: Governance.SuspensionStatement, call: CommandOptions) =>
+      makerStatement(requestId, 'appeal', body, call),
     ops: {
+      cases: async (marketId: string) => read(`/v1/ops/cases?marketId=${pathId(marketId)}`, Cases.CaseList),
+      proposeGovernance: async (body: Governance.GovernanceProposal, call: CommandOptions) => {
+        const result = await command('/v1/ops/governance', Governance.GovernanceReceipt,
+          validated(Governance.GovernanceProposal, body), call);
+        return bound(result, result.phase === 'initial' && result.status === 'pending' && !result.disagreement);
+      },
+      governance: async (requestId: string) => {
+        const id = pathId(requestId);
+        const result = await read(`/v1/ops/governance/${id}`, Governance.GovernanceReview);
+        return bound(result, result.requestId === id);
+      },
+      decideGovernance: async (requestId: string, body: Governance.GovernanceDecision, call: CommandOptions) => {
+        const id = pathId(requestId);
+        const decision = validated(Governance.GovernanceDecision, body);
+        const result = await command(`/v1/ops/governance/${id}/decisions`, Governance.GovernanceReceipt, decision, call);
+        const joint = decision.decision === 'lift' || decision.decision === 'uphold';
+        return bound(result, result.requestId === id && result.termsHash === decision.termsHash
+          && (result.phase === 'joint_reconsideration') === joint && Governance.matchesVote(decision.decision, result.status));
+      },
       pause: (marketId: string, reason: string) => request('POST', `/v1/ops/markets/${q(marketId)}/pause`, S.Market, { reason }),
       resume: (marketId: string, reason: string) => request('POST', `/v1/ops/markets/${q(marketId)}/resume`, S.Market, { reason }),
       paymentReview: async (marketId: string, options?: { view: 'finance' }) => {

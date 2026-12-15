@@ -1,5 +1,12 @@
 # Contracts changelog
 
+## Unreleased · P04-CLIENT cases, governance and missing items
+
+- Customer and maker order history gains case summaries and separate event views. The staff inbox uses the market-scoped case list. Finance can read proposal terms without the support audit history. Use `caseDetails(caseId, audience)` with the expected customer, maker, finance or staff projection.
+- Founder reviews and votes use the current governance terms hash. Maker suspension notices, responses and appeals use a separate schema and canonical maker paths. No client method assigns itself a role.
+- Maker missing-item commands accept the original whole-line form and an explicit quantity with a stable event ID. Partial receipts include allocated tax and commission. A receipt records an obligation. Read settlement separately.
+- These new writes require an explicit `{ idempotencyKey }` retained across retries. Existing methods and their key behavior are unchanged. Synthetic examples are available from `fixtureCase()`, `fixtureGovernance()` and `fixtureMissingItem()`.
+
 ## Unreleased · W8-A07-PICKUP first-review pickup comparison
 
 - New pickup basket lines save the listing's public pickup locality as optional `CartLine.pickupLocality`. Both client stores preserve it through edits and reload. An older line without a snapshot still shows the current server pickup place.
