@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T01:09:56.012Z",
+  "updatedAt": "2026-12-15T01:10:23.189Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -31,29 +31,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "f7new-01a25dc5",
-      "ownerToken": "f7new-01a25dc5-owner",
-      "ticketId": "P04-F7-F7NEW",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-F7-f7new",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/rel614qa",
-      "parentReservationId": "atlas-p04-14-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/f7new/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T01:04:54.669Z",
-      "task": "Independent P1 review PR176 exact head efd6e4210cd576cca493d68dd576dce4a3364f30 main 47b989efe12af13976df9df9c4b2917621d45ca4, source review and validation, CI and COMMENT with verdict. No merge.",
-      "reason": "Shared authority integrity. xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     },
     {
       "id": "qapay-01a25dc5",
@@ -98,6 +75,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T01:09:16.785Z",
       "task": "Independent P1 review PR178 exact head 32b97147b601bc363c9923f8781b1b3645c93d61 main 47b989efe12af13976df9df9c4b2917621d45ca4, source review and validation, CI and COMMENT with verdict. No merge.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "qarec-01a25dc5",
+      "ownerToken": "qarec-01a25dc5-owner",
+      "ticketId": "P04-REC-QAREC",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-REC-qarec",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qarec/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T01:10:18.662Z",
+      "task": "Independent P1 review PR179 exact head 63b02155b5e1756837974fd18a42fb795cf72c4a main 47b989efe12af13976df9df9c4b2917621d45ca4, source review and validation, CI and COMMENT with verdict. No merge.",
       "reason": "Shared authority integrity. xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
@@ -13248,6 +13248,33 @@
         "observedAt": "2026-12-15T01:09:21.861Z",
         "sourceCommit": "63b02155b5e1756837974fd18a42fb795cf72c4a"
       }
+    },
+    {
+      "id": "f7new-01a25dc5",
+      "ownerToken": "f7new-01a25dc5-owner",
+      "ticketId": "P04-F7-F7NEW",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-F7-f7new",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/rel614qa",
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/f7new/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T01:04:54.669Z",
+      "task": "Independent P1 review PR176 exact head efd6e4210cd576cca493d68dd576dce4a3364f30 main 47b989efe12af13976df9df9c4b2917621d45ca4, source review and validation, CI and COMMENT with verdict. No merge.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T01:10:23.189Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/rel614qa surrender after review 6342572642 #176 against 47b989e."
     }
   ],
   "ticketOwners": {
