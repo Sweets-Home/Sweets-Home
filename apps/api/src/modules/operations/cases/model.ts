@@ -49,6 +49,7 @@ export interface Decision {
   outcome: 'no_remedy' | 'maker_debit' | 'owed';
   amountMinor: number;
   signers: Signer[];
+  release?: Signer;
   aggregateMinor?: number;
   owedRemedyId?: string;
   objectionDeadline?: string;
@@ -56,6 +57,18 @@ export interface Decision {
   priorReviewers?: string[];
   reversed?: boolean;
 }
+
+// A release is a separate authorization. It never fills a slot in the approval matrix.
+export function decisionAuthorities(decision: Decision) {
+  return decision.release ? [...decision.signers, decision.release] : decision.signers;
+}
+
+export function decisionParticipants(decision: Decision, foundersOnly = false) {
+  const original = decisionAuthorities(decision).filter(s => !foundersOnly || s.founder);
+  // Prior review votes are restricted to current OWN grants at the time of review.
+  return new Set([...original.map(s => s.personId), ...(decision.priorReviewers ?? [])]);
+}
+
 export interface State {
   status: Status;
   makerReplied?: boolean;

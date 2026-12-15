@@ -6,7 +6,7 @@ import type { OrderRow } from '../../orders/repo';
 import { selectSigningGrant } from '../approval-signatures';
 import { relatedRemediesMinor } from '../approval-terms';
 import { lockRemedyCapture, remainingCash } from '../remedy-cash';
-import { hour, type Action, type CaseRow, type Decision, type Signer } from './model';
+import { decisionAuthorities, hour, type Action, type CaseRow, type Decision, type Signer } from './model';
 import { caseSelect, type Access } from './records';
 
 export function signer(actor: Actor, grant: Grant, now: Date): Signer {
@@ -64,7 +64,7 @@ export async function revalidateDebit(tx: Tx, order: OrderRow, row: CaseRow, dec
   const terms = await debitTerms(tx, order, row, decision.amountMinor);
   if (terms.aggregateMinor !== decision.aggregateMinor
     || decision.signers.some((s, i) => !terms.roles[i]?.includes(s.role))) throw err.conflict('case_terms_changed');
-  await requireSigners(tx, order, decision.signers, clock);
+  await requireSigners(tx, order, decisionAuthorities(decision), clock);
 }
 
 function notice(row: CaseRow, decision: Decision, now: Date) {

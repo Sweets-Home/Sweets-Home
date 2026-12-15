@@ -5,7 +5,7 @@ import type { Actor } from '../../identity/actor';
 import type { OrderRow } from '../../orders/repo';
 import { reviewDue } from './deadlines';
 import { decide, existingRemedy, requireSigners, revalidateDebit, signer } from './decisions';
-import { hour, type Action, type CaseRow, type Decision } from './model';
+import { decisionParticipants, hour, type Action, type CaseRow, type Decision } from './model';
 import type { Access } from './records';
 
 async function assess(tx: Tx, order: OrderRow, row: CaseRow, action: Extract<Action, { type: 'assess_safety' }>) {
@@ -29,7 +29,7 @@ async function assess(tx: Tx, order: OrderRow, row: CaseRow, action: Extract<Act
 }
 
 async function challenge(tx: Tx, order: OrderRow, row: CaseRow, decision: Decision, now: Date) {
-  const founders = new Set([...decision.signers.filter(s => s.founder).map(s => s.personId), ...decision.priorReviewers ?? []]);
+  const founders = decisionParticipants(decision, true);
   const dueAt = row.issue === 'safety' ? addMs(now, 24 * hour) : await reviewDue(tx, order.marketId, now);
   row.state.review = {
     mode: founders.size > 1 ? 'joint_reconsideration' : 'independent', dueAt: dueAt.toISOString(), votes: [],
@@ -43,23 +43,24 @@ async function review(tx: Tx, order: OrderRow, row: CaseRow, actor: Actor, acces
   const pending = state.review;
   if (state.status !== 'under_review' || !pending) throw err.conflict('case_not_under_review');
   const joint = pending.mode === 'joint_reconsideration';
-  const previous = decision.priorReviewers?.includes(actor.personId);
-  const original = decision.signers.some(s => s.personId === actor.personId && (!joint || s.founder));
-  if (joint !== Boolean(original || previous)) throw err.forbidden('case_independent_review_required');
+  const participated = decisionParticipants(decision, joint).has(actor.personId);
+  if (joint !== participated) throw err.forbidden('case_independent_review_required');
   const own = pending.votes.find(v => v.personId === actor.personId);
   if (own?.outcome === action.outcome && own.grantId === access.grant?.id) throw err.conflict('duplicate_case_vote');
   pending.votes = pending.votes.filter(v => v.personId !== actor.personId);
   pending.votes.push({ ...signer(actor, access.grant!, clock()), outcome: action.outcome });
   if (joint && (pending.votes.length !== 2 || pending.votes.some(v => v.outcome !== action.outcome))) return;
   await requireSigners(tx, order, pending.votes, clock);
-  decision.priorReviewers = [...new Set([...decision.priorReviewers ?? [], ...pending.votes.map(v => v.personId)])];
-  if (action.outcome === 'reverse') {
+  decision.priorReviewers = [...new Set([...(decision.priorReviewers ?? []), ...pending.votes.map(v => v.personId)])];
+  // Each review refers to the original ruling. Keep a reversal in effect until a complete
+  // review upholds that ruling. The earlier revisions and the original obligation survive.
+  decision.reversed = action.outcome === 'reverse';
+  if (decision.reversed) {
     // Supersede the finding only. Never undo a paid refund or create a replacement on an appeal.
-    decision.reversed = true;
     state.status = 'reversed';
   } else if (decision.outcome === 'maker_debit') {
     await revalidateDebit(tx, order, row, decision, clock);
-    state.status = decision.makerResponse ? 'awaiting_execution' : 'awaiting_maker';
+    state.status = decision.makerResponse || decision.release ? 'awaiting_execution' : 'awaiting_maker';
   } else {
     state.status = decision.outcome === 'owed' ? 'verifying' : 'decided';
   }
@@ -100,11 +101,12 @@ export async function applyAction(tx: Tx, order: OrderRow, row: CaseRow, actor: 
   } else if (action.type === 'release') {
     if (state.status !== 'awaiting_maker' || !decision.objectionDeadline || decision.makerResponse
       || isOpen(clock(), new Date(decision.objectionDeadline))) throw err.conflict('case_release_blocked');
-    if (decision.signers.some(s => s.personId === actor.personId) || decision.priorReviewers?.includes(actor.personId)) {
+    if (decisionParticipants(decision).has(actor.personId)) {
       throw err.forbidden('case_self_review');
     }
     // This records readiness only. No execution authority, reservation or ledger entry is created.
     await revalidateDebit(tx, order, row, decision, clock);
+    decision.release = signer(actor, access.grant!, clock());
     state.status = 'awaiting_execution';
   } else if (action.type === 'object' || action.type === 'accept') {
     const mayObject = action.type === 'object' && state.status === 'under_review';
@@ -122,7 +124,7 @@ export async function applyAction(tx: Tx, order: OrderRow, row: CaseRow, actor: 
       state.status = 'awaiting_execution';
     }
   } else if (action.type === 'reopen' || action.type === 'appeal') {
-    if (decision.reversed || ['awaiting_finance', 'under_review'].includes(state.status)) throw err.conflict('case_not_appealable');
+    if (['awaiting_finance', 'under_review'].includes(state.status)) throw err.conflict('case_not_appealable');
     if (action.type === 'reopen') await reopen(tx, row, decision, action);
     await challenge(tx, order, row, decision, clock());
   } else if (action.type === 'review') {

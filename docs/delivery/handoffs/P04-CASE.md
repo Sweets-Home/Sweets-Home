@@ -52,6 +52,53 @@ kept sah_test_40e02c055910 for inspection
 
 The 42 include 17 new case tests plus the retained approvals, remedies and operations suites. No A-case acceptance is claimed.
 
+### Correction after [review 6342602381](https://github.com/Sweets-Home/Sweets-Home/pull/178#pullrequestreview-6342602381)
+
+- On epoch 2, merged `origin/main` at `691e3b80f85cade8851ce04056e3ca020cd51c64` with `git merge --no-edit origin/main` in `bd5a7d8afdb52dfe4813c974d7fa1918019ad773`. The original head was `32b97147b601bc363c9923f8781b1b3645c93d61`.
+- Preserve the Finance release person, founder participation, signing grant, role and time separately from the initial approval matrix. Independent review and notifications exclude all decision participants. Both founders must participate in reconsideration after a decision by one founder and release by the other. Restoration checks the original authority and current aggregate again. It does not require a second release or permit dispatch.
+- A party may appeal a reversal. Staff may reopen the same case on fresh evidence or a verified failed refund, including after closure. Every review addresses the original ruling. The previous reversal remains effective while review is pending. An agreed `uphold` restores the original ruling only after the applicable checks. The one original reservation, reversal entry and later reviews are retained.
+
+The same isolated PostGIS harness ran the new tests before implementation.
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-casefix-').Replace('test/approvals.test.ts test/remedies.test.ts', 'test/payments/cases -t "review continuity"')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+ Test Files  1 failed (1)
+      Tests  7 failed | 1 passed | 17 skipped (25)
+   Start at  20:16:38
+   Duration  22.27s (transform 1.30s, setup 135ms, import 2.02s, tests 17.80s, environment 0ms)
+
+kept sah_test_306de341fda4 for inspection
+```
+
+The filter selected only the eight new scenarios. Release self-review returned 200. Joint participation was missing, a revoked release still returned 200, and the four reversal paths failed to reach review. The existing aggregate-change guard passed.
+
+The complete rerun used the following commands.
+
+```powershell
+node node_modules/typescript/bin/tsc -p apps/api/tsconfig.json
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-casefix-').Replace('test/approvals.test.ts test/remedies.test.ts', 'test/payments/cases test/approvals.test.ts test/remedies.test.ts test/operations.test.ts')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+TypeScript exited 0 with no diagnostics. Vitest exited 0 with all 25 case tests and 25 existing regression tests passing.
+
+```text
+ Test Files  4 passed (4)
+      Tests  50 passed (50)
+   Start at  20:18:00
+   Duration  129.93s (transform 1.93s, setup 695ms, import 5.86s, tests 119.57s, environment 1ms)
+
+kept sah_test_4fcb5bd3eec6 for inspection
+```
+
+The correction still requires independent review of the new head and base. No approval or activation is inferred.
+
 ## Contract
 
 All five routes use authenticated individual identities. Every POST requires an `Idempotency-Key` of 8–200 characters. All timestamps are UTC instants. All line references are immutable item snapshot IDs of the selected order. A late marker reports intake timing only. Re-read the current version before a new action. Exact replay returns the original receipt. A stale version returns 409.

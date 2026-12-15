@@ -3,7 +3,7 @@ import type { Tx } from '../../../db/pool';
 import { enqueueJob, type JobHandler } from '../../../platform/jobs';
 import { notify } from '../../../platform/notifications';
 import { lockOrder, type OrderRow } from '../../orders/repo';
-import type { CaseRow } from './model';
+import { decisionParticipants, type CaseRow } from './model';
 import { caseById, makerOf, supportRoles } from './records';
 
 // Proposed service targets count weekdays at the market's local wall time, even across DST.
@@ -52,7 +52,7 @@ async function notifyCoverage(tx: Tx, row: CaseRow, order: OrderRow, maker: stri
   const roles: StaffRole[] = review ? ['OWN'] : row.issue === 'safety' ? ['COMP'] : finance ? ['FIN'] : supportRoles;
   const decision = row.state.decision;
   const exclude = (review && row.state.review?.mode === 'independent' || finance) && decision
-    ? [...decision.signers.map(s => s.personId), ...decision.priorReviewers ?? []] : [];
+    ? [...decisionParticipants(decision)] : [];
   const recipients = await staff(tx, order, maker, roles, now, exclude);
   if (recipients.length) await send(tx, row.caseId, event, kind, recipients, now);
   else await send(tx, row.caseId, event, 'coverage_required', await staff(tx, order, maker, ['OWN'], now), now);

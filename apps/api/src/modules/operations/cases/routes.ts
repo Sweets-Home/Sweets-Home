@@ -10,7 +10,7 @@ import { uuid } from '../../orders/validation';
 import { staffCommand } from '../scoped-command';
 import { alertCase } from './deadlines';
 import { requireSigners } from './decisions';
-import { action, intake, type Action, type CaseRow, type Intake } from './model';
+import { action, decisionAuthorities, intake, type Action, type CaseRow, type Intake } from './model';
 import { access, appendEvent, caseById, makerOf, openCase, receipt, viewer } from './records';
 import { detail, forOrder, inbox, inboxScope } from './views';
 import { applyAction } from './workflow';
@@ -46,7 +46,7 @@ export const caseRoutes: RouteModule = (app, deps) => {
     await alertCase(tx, row, order, maker, now);
     if (row.state.decision && (type === 'decide' || type === 'finance_review' || type === 'accept' || type === 'release'
       || (type === 'review' && row.state.status === 'awaiting_execution'))) {
-      await requireSigners(tx, order, row.state.decision.signers, clock);
+      await requireSigners(tx, order, decisionAuthorities(row.state.decision), clock);
     }
     if (type === 'review' && row.state.review) await requireSigners(tx, order, row.state.review.votes, clock);
     return receipt(row);

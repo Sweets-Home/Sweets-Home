@@ -266,6 +266,112 @@ describe('Plan 04 casework', () => {
     expect((await read(id)).body).toMatchObject({ status: 'awaiting_finance', pendingMinor: 1200 });
   });
 
+  describe('review continuity', () => {
+    const uphold = { type: 'review', outcome: 'uphold', reason };
+    const reverse = { type: 'review', outcome: 'reverse', reason };
+    const appeal = { type: 'appeal', reason };
+    const reopen = { type: 'reopen', reason, evidence: [{ kind: 'record', reference: 'new-inspection' }] };
+
+    async function appealAfterRelease(proposer: string = P.support) {
+      await handoff();
+      const id = (await open()).body.caseId;
+      expect((await act(id, proposer, 1, decision)).body.status).toBe('awaiting_maker');
+      sb.clock.advance(24 * hour);
+      expect((await act(id, P.founderA, 2, { type: 'release', reason })).body.status).toBe('awaiting_execution');
+      expect((await act(id, P.buyer1, 3, appeal)).body.status).toBe('under_review');
+      return id;
+    }
+
+    it('bars the Finance releaser from independent review and restores the verified release after appeal', async () => {
+      const id = await appealAfterRelease();
+      expect((await act(id, P.founderA, 4, uphold)).status).toBe(403);
+      expect(await rows("SELECT recipient_id FROM notifications WHERE kind = 'case.under_review'")).toEqual([
+        { recipient_id: P.founderB },
+      ]);
+      expect((await act(id, P.founderB, 4, uphold)).body.status).toBe('awaiting_execution');
+      expect((await act(id, P.founderA, 5, { type: 'release', reason })).status).toBe(409);
+      expect((await read(id)).body.pendingMinor).toBe(1200);
+      expect(await rows("SELECT role, actor_id FROM support_case_events WHERE action='release'")).toEqual([
+        { role: 'FIN', actor_id: P.founderA },
+      ]);
+      expect(await rows('SELECT id FROM refunds')).toHaveLength(0);
+    });
+
+    it('counts a founder release alongside the other founder decision for joint reconsideration', async () => {
+      const id = await appealAfterRelease(P.founderB);
+      expect((await read(id)).body.reviewMode).toBe('joint_reconsideration');
+      expect((await act(id, P.founderA, 4, uphold)).body.status).toBe('under_review');
+      expect((await act(id, P.founderB, 5, uphold)).body.status).toBe('awaiting_execution');
+    });
+
+    it('rejects reinstatement after the original Finance grant is revoked', async () => {
+      const id = await appealAfterRelease();
+      await rows("UPDATE role_grants SET revoked_at=$1, revoked_by=$2, revoke_reason='Rotation' WHERE role='FIN'",
+        [sb.clock.now(), P.founderB]);
+      expect(await act(id, P.founderB, 4, uphold)).toMatchObject({ status: 409, body: { error: { code: 'case_authority_changed' } } });
+      expect((await read(id)).body.status).toBe('under_review');
+      expect((await act(id, P.founderB, 4, reverse)).body.status).toBe('reversed');
+    });
+
+    it('rechecks the aggregate for a previously released decision before reinstatement', async () => {
+      const id = await appealAfterRelease();
+      expect((await api(sb, P.support, 'POST', '/v1/ops/approvals/goodwill-credits',
+        { orderId: order, amountMinor: 500, reason })).status).toBe(201);
+      expect(await act(id, P.founderB, 4, uphold)).toMatchObject({ status: 409, body: { error: { code: 'case_terms_changed' } } });
+      expect((await read(id)).body.status).toBe('under_review');
+    });
+
+    it.each([false, true])('reopens an overturned decision on new evidence, closed=%s', async closed => {
+      await handoff();
+      const id = (await open()).body.caseId;
+      await act(id, P.founderB, 1, { type: 'decide', outcome: 'no_remedy', reason });
+      await act(id, P.buyer1, 2, appeal);
+      expect((await act(id, P.founderA, 3, reverse)).body.status).toBe('reversed');
+      if (closed) expect((await act(id, P.support, 4, { type: 'close', reason })).body.status).toBe('closed');
+      const version = closed ? 5 : 4;
+      expect((await act(id, P.support, version, { ...reopen, evidence })).status).toBe(409);
+      expect((await act(id, P.support, version, reopen)).body.status).toBe('under_review');
+      expect((await read(id)).body).toMatchObject({ reviewMode: 'joint_reconsideration', decision: { reversed: true } });
+      expect((await act(id, P.founderA, version + 1, uphold)).body.status).toBe('under_review');
+      expect((await act(id, P.founderB, version + 2, uphold)).body.status).toBe('decided');
+      const detail = (await read(id)).body;
+      expect(detail.decision).toMatchObject({ outcome: 'no_remedy', reversed: false });
+      expect(detail.events[3]).toMatchObject({ action: 'review', outcome: 'reverse' });
+      expect(detail.events.filter((e: { action: string }) => e.action === 'decide')).toHaveLength(1);
+      expect((await act(id, P.support, version + 3, reopen)).status).toBe(409);
+      expect(await rows('SELECT id FROM refunds')).toHaveLength(0);
+    });
+
+    it('permits an appeal of a reversal while preserving the original debit and its release history', async () => {
+      const id = await appealAfterRelease();
+      expect((await act(id, P.founderB, 4, reverse)).body.status).toBe('reversed');
+      expect((await act(id, P.buyer1, 5, appeal)).body.status).toBe('under_review');
+      expect((await read(id)).body.pendingMinor).toBe(0);
+      expect((await act(id, P.founderA, 6, uphold)).body.status).toBe('under_review');
+      expect((await act(id, P.founderB, 7, uphold)).body.status).toBe('awaiting_execution');
+      expect((await read(id)).body).toMatchObject({ pendingMinor: 1200, decision: { reversed: false } });
+      expect(await rows('SELECT id FROM refund_reservations')).toHaveLength(0);
+    });
+
+    it('reopens on a failed payment after reversal and retains the one existing obligation', async () => {
+      await handoff();
+      const id = (await open()).body.caseId;
+      sb.fake.scriptRefunds('fail');
+      const owedRemedyId = (await missing()).body.owedRemedyId;
+      await act(id, P.founderB, 1, { type: 'decide', outcome: 'owed', owedRemedyId, reason });
+      await act(id, P.buyer1, 2, appeal);
+      expect((await act(id, P.founderA, 3, reverse)).body.status).toBe('reversed');
+      await drain(sb);
+      expect((await act(id, P.support, 4, { type: 'reopen', reason })).body.status).toBe('under_review');
+      expect((await read(id)).body.decision).toMatchObject({ owedRemedyId, settlement: 'failed', reversed: true });
+      expect((await act(id, P.founderA, 5, uphold)).body.status).toBe('under_review');
+      expect((await act(id, P.founderB, 6, uphold)).body.status).toBe('verifying');
+      expect((await act(id, P.support, 7, { type: 'close', reason })).status).toBe(409);
+      expect(await rows('SELECT id FROM refund_reservations')).toHaveLength(1);
+      expect(await rows('SELECT status FROM refunds')).toEqual([{ status: 'failed' }]);
+    });
+  });
+
   it('verifies an existing scoped remedy before closure, then reopens on new evidence without another remedy', async () => {
     await handoff();
     const id = (await open()).body.caseId;
