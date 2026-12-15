@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T10:17:59.396Z",
+  "updatedAt": "2026-12-15T10:22:01.222Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -59,30 +59,6 @@
       "evidence": "Plan04 latest main 44d6a97726d23a7c398563da5801bc88887050f9 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
-      "id": "wlab15-01a25dc5",
-      "ownerToken": "wlab15-01a25dc5-owner",
-      "ticketId": "P04-WLAB",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-WLAB",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-final15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/resolution/",
-        "docs/delivery/handoffs/P04-WLAB.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T10:14:58.377Z",
-      "task": "P1 Web bilingual execute label after #189 for #196 with tests",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main 44d6a97726d23a7c398563da5801bc88887050f9 synthetic only. Test first, independent QA, rule 6 when applicable."
-    },
-    {
       "id": "deskfinal15-01a25dc5",
       "ownerToken": "deskfinal15-01a25dc5-owner",
       "ticketId": "P04-DESK",
@@ -108,6 +84,31 @@
       "task": "P1 CX3 scoped payout history and schedule controls. Expose authorized role-specific maker and finance statements and actions on existing verified services, estimate vs bank confirmation; scoped holds require evidence and independent review. No real funding or dispatch. Resolve independent review findings and retest.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
+    },
+    {
+      "id": "mlab15-01a25dc5",
+      "ownerToken": "mlab15-01a25dc5-owner",
+      "ticketId": "P04-MLAB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-MLAB",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/support/",
+        "apps/mobile/__tests__/support.test.tsx",
+        "docs/delivery/handoffs/P04-MLAB.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:21:52.823Z",
+      "task": "P1 Native execute label EN/AR and tests for #196",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
   ],
   "releases": [
@@ -15479,6 +15480,40 @@
       "releasedAt": "2026-12-15T09:20:21.475Z",
       "releaseReason": "Explicit coordinator surrender at human review gate. No more engineering actions under this reservation.",
       "releaseEvidence": "Atlas explicitly surrenders at protected human review gate on a22affde26dded98e7accd0b74a57489d31f1700. Abdulrahman Ibrahim explicitly approved #193 ecdc88d40c167591cfdb24a4833d3f19e6b1e69e and #195 3e866c6a719665a8c50945faeaf417ff34890b00 under rule 6. Earlier signed #189 7a523d1a640214930057fe5961f612dc6e57c627 #190 d17321c79c8684aaf134f0fdd253e0a315fdff38 #188 40f81d57555596f54d02b808851d768da0952e73. Order 189 190 188 192 (dated partial c9ac3ba88ba071470076619c37fea86db8160735) 193 195 with fresh review each base. Combined 56/56. #194 HOLD 6347590917 apply preview after 188. #196 source ACCEPT 6347753080 pending preview, labels, guard, human approvals. No further actions until fresh admission."
+    },
+    {
+      "id": "wlab15-01a25dc5",
+      "ownerToken": "wlab15-01a25dc5-owner",
+      "ticketId": "P04-WLAB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WLAB",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/resolution/",
+        "docs/delivery/handoffs/P04-WLAB.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:14:58.377Z",
+      "task": "P1 Web bilingual execute label after #189 for #196 with tests",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 44d6a97726d23a7c398563da5801bc88887050f9 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T10:22:01.222Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/cases author surrender at ba782ea3e6709f5c3130e947f3635e367d0382ee",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-WLAB",
+        "observedAt": "2026-12-15T10:22:01.222Z",
+        "sourceCommit": "ba782ea3e6709f5c3130e947f3635e367d0382ee"
+      }
     }
   ],
   "ticketOwners": {
@@ -16495,6 +16530,14 @@
       "reservationId": "wlab15-01a25dc5",
       "ownerToken": "wlab15-01a25dc5-owner",
       "branch": "codex/P04-WLAB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released"
+    },
+    "P04-MLAB": {
+      "epoch": 1,
+      "reservationId": "mlab15-01a25dc5",
+      "ownerToken": "mlab15-01a25dc5-owner",
+      "branch": "codex/P04-MLAB",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
