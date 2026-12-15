@@ -1,0 +1,77 @@
+{
+  "base": "691e3b80f85cade8851ce04056e3ca020cd51c64",
+  "heads": [
+    "8c452f07f52a9a7f845f1c883fec46214830d94c",
+    "c5fcf018ae2b04a07a49d27ef1d612bbcfdae468",
+    "6422b36b32e779b015e25ca72b53ef81b6885304",
+    "9cf3e4854a93e4a9e7c4177b29e32aa3fcb3fd3e",
+    "67c79833cb6b60cf6886888f6775fc44a7d60c6e",
+    "78382e7920391d58645c562d7751aafc377ed10d",
+    "a8670476a2b7205a7615e9bef0b558d298d1d05c",
+    "198993b02a25aff5f65c49eab50f983762264e5f"
+  ],
+  "tree": "6482e6fd15f571084b840aaa253bf821accf39b4",
+  "database": "sah_test_68256f5aff96",
+  "tests": 209,
+  "files": 21,
+  "synthetic": [
+    {
+      "allocation": {
+        "allocationId": "5f78745d-8f04-492d-a790-a6d7534a253c",
+        "currency": "USD",
+        "amountMinor": 840
+      },
+      "first": {
+        "allocationId": "5f78745d-8f04-492d-a790-a6d7534a253c",
+        "attemptId": "0374a423-600a-4a23-bacf-1a7aa3275948",
+        "replaces": null
+      },
+      "replacement": {
+        "allocationId": "5f78745d-8f04-492d-a790-a6d7534a253c",
+        "attemptId": "9f16eada-4692-4ff5-bf2e-9f5a0b7b37d1",
+        "replaces": "0374a423-600a-4a23-bacf-1a7aa3275948"
+      },
+      "settledBy": "9f16eada-4692-4ff5-bf2e-9f5a0b7b37d1"
+    },
+    {
+      "scenario": "F1",
+      "orderId": "455335d9-d517-4385-8525-5a22d6f704d3",
+      "b": "664c3e80-29ff-48b1-bf35-6fe4eab1ec52"
+    },
+    {
+      "scenario": "F3-before",
+      "orderId": "2e3f968a-c3a5-4cc0-a020-f097f4f56181",
+      "refunds": []
+    },
+    {
+      "scenario": "F3-confirmed",
+      "orderId": "57f1c33a-968d-4c51-93d0-818cc79a3c27",
+      "refunds": [
+        {
+          "amount_minor": 800
+        }
+      ]
+    },
+    {
+      "scenario": "F3-dispatched",
+      "orderId": "f783a576-48e6-4ba7-a608-f48dbc32e499",
+      "refunds": []
+    },
+    {
+      "scenario": "F4",
+      "orderId": "f6f49f2d-e3e4-4326-b03e-ecfe73893428",
+      "refunds": [
+        {
+          "amount_minor": 5040
+        }
+      ]
+    },
+    {
+      "orderId": "20956371-efc4-494b-b98c-8b5dddd6ab77",
+      "transactionId": "txn_fake_pi_fake_79283d8d-24cf-4874-b209-5ffc9e0d6ffa_2",
+      "correction": "d588adc2-4225-46af-a58d-c76b2406a02f",
+      "expense": 180,
+      "contribution": 700
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+import { randomUUID } from 'node:crypto';
+import { expect, it } from 'vitest';
+import { basketDigest } from '@sah/domain';
+import { freshWorld } from './helpers/sandbox';
+import { CATALOG_IDS as C, SANDBOX_IDS } from '../src/sandbox/seed';
+import { api, setupPayment, accept, releaseToMaker, drain } from '../src/sandbox/driver';
+import { ACCOUNTS, accountBalance } from '../src/modules/ledger/journals';
+
+it('F8 reconciles a real fake-provider $50.40 delivery charge without shifting a fee correction to the maker', async () => {
+  const { sb } = await freshWorld();
+  try {
+    const { people: P, markets: { pilot: marketId } } = SANDBOX_IDS;
+    const pool = sb.deps.pool;
+    const balance = (name: string) => accountBalance(pool, name, undefined, 'USD');
+    const run = () => api(sb, P.founderA, 'POST', '/v1/ops/reconciliation/runs', { marketId, localDate: '2026-12-07' });
+    sb.fake.feeBps = 0;
+    sb.fake.feeFixedMinor = 150;
+    const paymentMethodRef = await setupPayment(sb, P.buyer1);
+    const address = { line1: '1 Synthetic Street', city: 'Nottingham', region: 'MD', postalCode: '21236' };
+    expect((await api(sb, P.makerA, 'PUT', '/v1/maker/fulfillment', {
+      enabled: true, listingIds: [C.listings.brownies], postalCodes: [address.postalCode], feeMinor: 800, etaMinutes: 45,
+    })).status).toBe(200);
+    expect((await api(sb, P.makerA, 'POST', '/v1/listings/' + C.listings.brownies + '/stock',
+      { quantity: 1, reason: 'F8 synthetic stock' })).status).toBe(200);
+    const quote = await api(sb, P.buyer1, 'POST', '/v1/checkout/preview', { marketId, sellers: [{
+      makerId: C.makers.a, fulfillment: { method: 'delivery', address },
+      lines: [{ listingVersionId: C.versions.brownies, quantity: 2 }],
+    }] });
+    expect(quote.status).toBe(200);
+    const [offer] = quote.body.offers;
+    expect(offer.totalMinor).toBe(5040);
+    const placed = await api(sb, P.buyer1, 'POST', '/v1/checkouts', {
+      marketId, clientIntentId: randomUUID(), paymentMethodRef, basketDigest: basketDigest(quote.body.offers),
+      offers: [{ offerId: offer.offerId, digest: offer.digest }],
+    });
+    expect(placed.status).toBe(201);
+    const orderId = placed.body.orders[0].sellerOrderId;
+    await releaseToMaker(sb);
+    expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
+    await drain(sb);
+    const charges = await sb.fake.listTransactions({ from: new Date('2026-12-07T00:00:00Z'), to: new Date('2026-12-08T00:00:00Z') });
+    expect(charges).toHaveLength(1);
+    const [charge] = charges;
+    expect(charge).toMatchObject({ amountMinor: 5040, feeMinor: 150, netMinor: 4890 });
+    expect(await balance(ACCOUNTS.makerPayable)).toBe(-4160);
+    sb.fake.setFee(charge.transactionId, 180);
+    const diff = (await run()).body.openExceptions;
+    expect(diff).toEqual([expect.objectContaining({ kind: 'net_mismatch', expectedMinor: 4890, actualMinor: 4860 })]);
+    const correct = (amount: number) => api(sb, P.founderA, 'POST', '/v1/ops/reconciliation/exceptions/' + diff[0].id + '/explain',
+      { explanation: 'Checked updated provider balance', feeCorrectionMinor: amount });
+    expect((await correct(29)).status).toBe(422);
+    expect(await balance(ACCOUNTS.processingExpense)).toBe(150);
+    expect((await correct(30)).status).toBe(200);
+    expect((await correct(30)).status).toBe(409);
+    for (let i = 0; i < 2; i++) expect((await run()).body.openExceptions).toEqual([]);
+    const expense = await balance(ACCOUNTS.processingExpense);
+    const contribution = -await balance(ACCOUNTS.commissionRevenue) - await balance(ACCOUNTS.serviceFeeRevenue) - expense;
+    expect(expense).toBe(180);
+    expect(contribution).toBe(700);
+    expect(await balance(ACCOUNTS.makerPayable)).toBe(-4160);
+    const proof = await pool.query("SELECT id FROM journals WHERE seller_order_id=$1 AND kind='reconciliation_correction'", [orderId]);
+    expect(proof.rowCount).toBe(1);
+    console.log(JSON.stringify({ orderId, transactionId: charge.transactionId, correction: proof.rows[0].id, expense, contribution }));
+  } finally {
+    await sb.app.close();
+  }
+});

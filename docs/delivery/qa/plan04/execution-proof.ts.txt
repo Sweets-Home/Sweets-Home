@@ -1,0 +1,106 @@
+import { it, expect } from 'vitest';
+import { freshWorld } from './helpers/sandbox';
+import { sale, finance } from './payments/recovery/fixture';
+import { withTx } from '../src/db/pool';
+import { applyRecovery, readRecovery, reserveOffset } from '../src/modules/ledger/recovery';
+import { schedulePayout, recordPayoutCycle, recordPayoutSignal } from '../src/modules/ledger/payouts';
+import { randomUUID, createHash } from 'node:crypto';
+import { sandboxPayouts, FakePayoutProvider } from '../src/modules/ledger/execution';
+import { runDueJobs } from '../src/platform/jobs';
+import { api, placeConfirmedOrder, setupPayment } from '../src/sandbox/driver';
+import { CATALOG_IDS as C, SANDBOX_IDS } from '../src/sandbox/seed';
+import { accountBalance } from '../src/modules/ledger/journals';
+
+it('reopens the persisted 840 batch after a lost response and releases one offset after verified collection', async () => {
+  const { sb } = await freshWorld();
+  try {
+    const actor = finance;
+    const pool = sb.deps.pool;
+    const { scope, payableId, refundId, settle } = await sale(sb);
+    const payout = { marketId: scope.marketId, makerId: scope.makerId, currency: scope.currency };
+    const paid = { id: 'paid', actor, kind: 'paid' as const, payableId, amountMinor: 4160, payoutMinor: 4160,
+      paidAt: '2026-12-03T15:00:00Z', payoutRef: 'po_1', allocationRef: 'alloc_1' };
+    await withTx(pool, tx => applyRecovery(tx, scope, paid));
+    await settle();
+    const offset = { id: 'qa-offset', actor, refundId, authorizationRef: 'qa-consent', amountMinor: 840 };
+    await withTx(pool, async tx => {
+      await applyRecovery(tx, scope, { id: 'open', actor, kind: 'receivable', refundId });
+      await applyRecovery(tx, scope, { ...offset, id: 'auth', kind: 'authorized', method: 'offset' });
+    });
+    const P = SANDBOX_IDS.people;
+    await setupPayment(sb, P.buyer2);
+    const id = await placeConfirmedOrder(sb, P.buyer2, { makerId: scope.makerId,
+      makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 });
+    for (const person of [P.buyer2, P.makerA]) {
+      const response = await api(sb, person, 'POST', '/v1/orders/' + id + '/handoffs/confirm', {});
+      expect(response.status).toBe(200);
+    }
+    const currentId = (await pool.query('SELECT id FROM payables WHERE seller_order_id=$1', [id])).rows[0].id;
+    const run = '2026-12-16';
+    const clock = () => new Date('2026-12-16T06:00Z');
+    await withTx(pool, async tx => {
+      await recordPayoutCycle(tx, payout, { version: 'basic-v1', plan: 'basic', cadence: 'fortnightly',
+        effectiveAt: new Date('2026-12-01T05:00Z'), anchor: run, cutoffDaysBefore: 0,
+        cutoffTime: '00:00', runTime: '09:00', minimumMinor: 1 });
+      await recordPayoutSignal(tx, payout, { kind: 'available', reference: 'new-funds', payableId: currentId,
+        amountMinor: 1680, observedAt: new Date('2026-12-14T15:00Z') });
+    });
+    const schedule = () => withTx(pool, tx => schedulePayout(tx, payout, run, clock,
+      (client, batch) => reserveOffset(client, scope, offset, batch)));
+    const [a,b] = await Promise.all([schedule(), schedule()]);
+    expect(a).toMatchObject({ netMinor: 840, offsetMinor: 840, offsetRef: offset.id });
+    expect(a).toEqual(b);
+    expect((await pool.query('SELECT payable_id FROM payout_items')).rows).toEqual([{ payable_id: currentId }]);
+    const allocation = { allocationId: a!.batchId, currency: scope.currency, amountMinor: a!.netMinor };
+    // Test port only. The fixture supplies current approval, hold and destination observations.
+    const provider = new FakePayoutProvider(sb.fake.account);
+    let destination = 'fake_destination_a';
+    const service = () => sandboxPayouts(sb.deps, async (tx, batchId) => {
+      const { rows: [row] } = await tx.query('SELECT * FROM payout_batches WHERE id=$1 FOR UPDATE', [batchId]);
+      if (!row) return;
+      const items = (await tx.query('SELECT * FROM payout_items WHERE batch_id=$1 ORDER BY position', [batchId])).rows;
+      expect(items.map(i => i.payable_id)).toEqual([currentId]);
+      expect(row.offset_ref).toBe(offset.id);
+      expect(Number(row.net_minor)).toBe(840);
+      return { allocationId: row.id, currency: row.currency, amountMinor: Number(row.net_minor),
+        makerId: row.maker_id, marketId: row.market_id, runAt: row.run_at,
+        itemsDigest: createHash('sha256').update(JSON.stringify([row.offset_ref, row.offset_minor, items])).digest('hex'),
+        eligible: true, held: false, destination, destinationVerified: true };
+    }, provider);
+    const first = { allocationId: allocation.allocationId, attemptId: randomUUID(), replaces: null };
+    const replacement = { ...first, attemptId: randomUUID(), replaces: first.attemptId };
+    const key = 'payout.send:' + first.attemptId;
+    const tick = async () => {
+      sb.clock.advance(300001);
+      await runDueJobs(sb.deps, service().handlers);
+    };
+    sb.clock.advance(new Date('2026-12-16T14:01:00Z').getTime() - sb.clock.now().getTime());
+    provider.loseNextResponse = true;
+    await Promise.all([service().queue(actor, first), service().queue(actor, first)]);
+    await tick();
+    expect((await service().read(actor, first.allocationId)).attempts).toMatchObject([{ status: 'sent' }]);
+    await expect(service().queue(actor, replacement)).rejects.toThrow();
+    provider.report(key, { id: 'return', kind: 'returned', currency: 'USD', amountMinor: 840, balanceRef: 'return1' });
+    provider.report(key, { id: 'failure', kind: 'failed' });
+    provider.report(key, { id: 'review', kind: 'destinationVerified', destination: 'fake_destination_b' });
+    await service().reconcile(actor, first.attemptId);
+    destination = 'fake_destination_b';
+    await service().queue(actor, replacement);
+    await tick();
+    provider.report('payout.send:' + replacement.attemptId, { id: 'final', kind: 'paid' });
+    await tick();
+    const paidBatch = await service().read(actor, first.allocationId);
+    expect(paidBatch).toMatchObject({ settledBy: replacement.attemptId, netOutflowMinor: 840, retryAllowed: false });
+    expect(paidBatch.attempts).toHaveLength(2);
+    console.log(JSON.stringify({ allocation, first, replacement, settledBy: paidBatch.settledBy }));
+    expect(await accountBalance(pool, 'asset:maker_receivable')).toBe(840);
+    const receipt = { id: 'receipt', actor, kind: 'collected' as const, claimId: offset.id, amountMinor: 840, balanceRef: 'balance2' };
+    for (let i = 0; i < 2; i++) await withTx(pool, tx => applyRecovery(tx, scope, receipt));
+    expect(await accountBalance(pool, 'asset:maker_receivable')).toBe(0);
+    const report = await withTx(pool, tx => readRecovery(tx, scope, actor));
+    expect(report.debts).toMatchObject([{ remainingMinor: 0, reservedMinor: 0, collectedMinor: 840 }]);
+    expect(await schedule()).toEqual(a);
+  } finally {
+    await sb.app.close();
+  }
+});
