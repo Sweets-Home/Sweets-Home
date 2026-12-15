@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T07:45:02.907Z",
+  "updatedAt": "2026-12-15T07:46:12.501Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -31,29 +31,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "uicheck15-01a25dc5",
-      "ownerToken": "uicheck15-01a25dc5-owner",
-      "ticketId": "P04-BATCH-UICHECK15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-uicheck15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/uiqa15",
-      "parentReservationId": "atlas-p04-15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/uicheck15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T07:37:13.774Z",
-      "task": "Independent P1 financial QA main 16913afa81a4941d7e2077ca2363ba8e4f22e331 #189 7a523d1a640214930057fe5961f612dc6e57c627, #190 93bf03c989da1bd95d9ec87588f8be538915ed25. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     },
     {
       "id": "remedy15-01a25dc5",
@@ -108,6 +85,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T07:44:13.620Z",
       "task": "P1 CX3 R20 real LockBatch port, eligibility, authorized offset reservation and paid settlement integration between PAY, EXEC, REC. Verify races, holds, and journals on actual isolated database. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
+    },
+    {
+      "id": "mobvalidation15-01a25dc5",
+      "ownerToken": "mobvalidation15-01a25dc5-owner",
+      "ticketId": "P04-MOBILE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-MOBILE",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/P04-MOBILE.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:46:10.718Z",
+      "task": "P1 CL1 implement English and Arabic native customer and maker case workflow using #186, including visibility of relevant appeals, response and decision status. TDD and Android bundle proof, preserve checkout and mobile contract. Resolve independent review findings and retest.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
     }
@@ -14665,6 +14666,33 @@
       "releasedAt": "2026-12-15T07:44:15.116Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit clean surrender /root/finqa15 after 6346544188 HOLD #188, 6346544571 ACCEPT #191 incl CX2."
+    },
+    {
+      "id": "uicheck15-01a25dc5",
+      "ownerToken": "uicheck15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-UICHECK15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-uicheck15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/uiqa15",
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/uicheck15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:37:13.774Z",
+      "task": "Independent P1 financial QA main 16913afa81a4941d7e2077ca2363ba8e4f22e331 #189 7a523d1a640214930057fe5961f612dc6e57c627, #190 93bf03c989da1bd95d9ec87588f8be538915ed25. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T07:46:12.501Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/uiqa15 clean surrender after 6346570453 ACCEPT #189 and 6346546978 HOLD #190."
     }
   ],
   "ticketOwners": {
@@ -15621,12 +15649,12 @@
       "status": "released"
     },
     "P04-MOBILE": {
-      "epoch": 2,
-      "reservationId": "mobfix15-01a25dc5",
-      "ownerToken": "mobfix15-01a25dc5-owner",
+      "epoch": 3,
+      "reservationId": "mobvalidation15-01a25dc5",
+      "ownerToken": "mobvalidation15-01a25dc5-owner",
       "branch": "codex/P04-MOBILE",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-TENDER": {
       "epoch": 2,
