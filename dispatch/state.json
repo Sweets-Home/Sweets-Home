@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T13:14:02.938Z",
+  "updatedAt": "2026-12-15T13:15:12.907Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -32,31 +32,6 @@
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
     },
     {
-      "id": "makerreplay15-01a25dc5",
-      "ownerToken": "makerreplay15-01a25dc5-owner",
-      "ticketId": "P04-MAKERREPLAY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-MAKERREPLAY",
-      "employeeId": "omar",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/replay15",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/test/maker-queue.test.ts",
-        "docs/delivery/handoffs/P04-MAKERREPLAY.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T13:02:26.927Z",
-      "task": "P1 Maker order response privacy on historical idempotent command replays. No data rewrites or authority changes. Test first, independent QA.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
-    },
-    {
       "id": "fincheck15-01a25dc5",
       "ownerToken": "fincheck15-01a25dc5-owner",
       "ticketId": "P04-OPSMONEY-FINCHECK15",
@@ -77,6 +52,29 @@
       "observedAt": "2026-12-15T13:13:13.320Z",
       "task": "Independent P1 corrected Finance preflight 1f38f8ad98af1438552818c6b5efc4ee399fdb39 with #196 b594762. No publication.",
       "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "repqa15-01a25dc5",
+      "ownerToken": "repqa15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-REPQA15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-repqa15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/repqa15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T13:15:06.546Z",
+      "task": "Independent P1 financial QA main 0265bc156fce75079fe67326ef0e330361ff35a1 #211 ea4f4c9549a2c69206feef9726d7169aeac5f40a. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
@@ -16829,6 +16827,41 @@
       "releasedAt": "2026-12-15T13:13:18.874Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/guardcorr surrender #210 ACCEPT 6351727102."
+    },
+    {
+      "id": "makerreplay15-01a25dc5",
+      "ownerToken": "makerreplay15-01a25dc5-owner",
+      "ticketId": "P04-MAKERREPLAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-MAKERREPLAY",
+      "employeeId": "omar",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/replay15",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/test/maker-queue.test.ts",
+        "docs/delivery/handoffs/P04-MAKERREPLAY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T13:02:26.927Z",
+      "task": "P1 Maker order response privacy on historical idempotent command replays. No data rewrites or authority changes. Test first, independent QA.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T13:15:12.907Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/replay15 author surrender at ea4f4c9549a2c69206feef9726d7169aeac5f40a",
+      "submission": {
+        "sessionId": "/root/replay15",
+        "branch": "codex/P04-MAKERREPLAY",
+        "observedAt": "2026-12-15T13:15:12.907Z",
+        "sourceCommit": "ea4f4c9549a2c69206feef9726d7169aeac5f40a"
+      }
     }
   ],
   "ticketOwners": {
@@ -17966,7 +17999,7 @@
       "ownerToken": "makerreplay15-01a25dc5-owner",
       "branch": "codex/P04-MAKERREPLAY",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
