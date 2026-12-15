@@ -81,7 +81,7 @@ describe('explicit Finance sandbox payout runs', () => {
     const key = randomUUID();
     expect((await post(start, key)).status).toBe(202); // caller loses the response body
     const [command] = await rows('SELECT attempt_id, person_id, replaces FROM payout_execution_commands');
-    expect(command).toEqual({ attempt_id: expect.any(String), person_id: P.founderA, replaces: null });
+    expect(command).toEqual({ attempt_id: sealed.batchId, person_id: P.founderA, replaces: null });
     sb.clock.advance(300_000);
     const [again, otherKey] = await Promise.all([post(start, key), post(start)]);
     expect(again.headers['idempotent-replayed']).toBe('true');
@@ -204,7 +204,8 @@ describe('explicit Finance sandbox payout runs', () => {
     await grant(M.london);
     expect((await post(schedule, randomUUID(), P.buyer2)).status).toBe(404);
     for (const extra of [{ marketId: M.pilot }, { currency: 'USD' }, { netMinor: 1 }, { offset: {} }, { replaces: null },
-      { attemptId: randomUUID() }, { report: 'paid' }, { actorId: P.founderA }, { destination: 'other' }, { runDate: '2026-02-30' }]) {
+      { attemptId: randomUUID() }, { report: 'paid' }, { actorId: P.founderA }, { grantId: randomUUID() },
+      { expiresAt: null }, { destination: 'other' }, { runDate: '2026-02-30' }]) {
       expect((await post({ ...start, ...extra })).status).toBe(422);
     }
     expect((await post(schedule, 'short')).status).toBe(422);
@@ -244,7 +245,7 @@ describe('explicit Finance sandbox payout runs', () => {
     expect((await request!).status).toBe(404);
   });
 
-  it.each(['revoked', 'expired'])('blocks grant rotation while queue waits when the original grant is %s', async change => {
+  it.each(['revoked', 'expired', 'extended'])('blocks grant rotation while queue waits when the original grant is %s', async change => {
     await eligible();
     expect((await post(schedule)).status).toBe(200);
     sb.clock.set(runAt);
@@ -260,9 +261,14 @@ describe('explicit Finance sandbox payout runs', () => {
           expect(await rows(`SELECT pid FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))
             AND query LIKE '%FROM seller_orders WHERE id=ANY%FOR UPDATE%'`, [pid])).toHaveLength(1);
         }, { timeout: 5000 });
-        if (change === 'revoked') expect(await revoke()).toEqual([{ id: grantRow.id }]);
-        else sb.clock.advance(1000);
-        await grant(M.pilot);
+        if (change === 'extended') {
+          await rows('UPDATE role_grants SET expires_at=NULL WHERE id=$1', [grantRow.id]);
+          sb.clock.advance(1000);
+        } else {
+          if (change === 'revoked') expect(await revoke()).toEqual([{ id: grantRow.id }]);
+          else sb.clock.advance(1000);
+          await grant(M.pilot);
+        }
       });
     } finally { await request; }
     expect(await jobs()).toEqual([]);
