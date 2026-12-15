@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T01:57:41.506Z",
+  "updatedAt": "2026-12-15T01:58:10.835Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -59,34 +59,6 @@
       "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions."
     },
     {
-      "id": "txfix-01a25dc5",
-      "ownerToken": "txfix-01a25dc5-owner",
-      "ticketId": "P04-TAX",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-TAX",
-      "employeeId": "maya",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-14-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/operations/partial-refunds/",
-        "apps/api/src/modules/operations/remedies.ts",
-        "apps/api/src/modules/operations/routes.ts",
-        "apps/api/src/db/migrations/018_partial_refunds.sql",
-        "apps/api/test/payments/partial-refunds/",
-        "docs/delivery/handoffs/P04-TAX.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T01:52:46.230Z",
-      "task": "P1 R14.02 R15.02 F2 nonzero tax snapshots, safe immutable partial quantities, remedy reversal and fee/commission reconciliation. Test replay and concurrency. Resolve independent review findings and retest.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions. Founder approved sandbox two-founder rules and platform-only nonwithdrawable credit without expiry."
-    },
-    {
       "id": "intqb14-01a25dc5",
       "ownerToken": "intqb14-01a25dc5-owner",
       "ticketId": "P04-BATCH-INTQB14",
@@ -108,6 +80,30 @@
       "task": "Independent P1 financial QA main 691e3b80f85cade8851ce04056e3ca020cd51c64 #180 9cf3e4854a93e4a9e7c4177b29e32aa3fcb3fd3e, #183 a8670476a2b7205a7615e9bef0b558d298d1d05c, #184 198993b02a25aff5f65c49eab50f983762264e5f. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
       "reason": "Independent money and permission review, xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "client14-01a25dc5",
+      "ownerToken": "client14-01a25dc5-owner",
+      "ticketId": "P04-CLIENT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-CLIENT",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "docs/delivery/handoffs/P04-CLIENT.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T01:58:06.159Z",
+      "task": "P1 CX4 typed schemas, fixtures and client for case, partial refund and governance endpoints from #178 #180 #181. Validate actual response shapes and role redaction via fixtures, no API registration or activation.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions."
     }
   ],
   "releases": [
@@ -13767,6 +13763,44 @@
         "observedAt": "2026-12-15T01:56:37.282Z",
         "sourceCommit": "78382e7920391d58645c562d7751aafc377ed10d"
       }
+    },
+    {
+      "id": "txfix-01a25dc5",
+      "ownerToken": "txfix-01a25dc5-owner",
+      "ticketId": "P04-TAX",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-TAX",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/partial-refunds/",
+        "apps/api/src/modules/operations/remedies.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/src/db/migrations/018_partial_refunds.sql",
+        "apps/api/test/payments/partial-refunds/",
+        "docs/delivery/handoffs/P04-TAX.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T01:52:46.230Z",
+      "task": "P1 R14.02 R15.02 F2 nonzero tax snapshots, safe immutable partial quantities, remedy reversal and fee/commission reconciliation. Test replay and concurrency. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions. Founder approved sandbox two-founder rules and platform-only nonwithdrawable credit without expiry.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T01:58:10.835Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender after corrections on PR181 head 67c79833cb6b60cf6886888f6775fc44a7d60c6e",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-TAX",
+        "observedAt": "2026-12-15T01:58:10.835Z",
+        "sourceCommit": "67c79833cb6b60cf6886888f6775fc44a7d60c6e"
+      }
     }
   ],
   "ticketOwners": {
@@ -14664,7 +14698,7 @@
       "ownerToken": "txfix-01a25dc5-owner",
       "branch": "codex/P04-TAX",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-CREDIT": {
       "epoch": 2,
@@ -14689,6 +14723,14 @@
       "branch": "codex/P04-EXEC",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P04-CLIENT": {
+      "epoch": 1,
+      "reservationId": "client14-01a25dc5",
+      "ownerToken": "client14-01a25dc5-owner",
+      "branch": "codex/P04-CLIENT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
