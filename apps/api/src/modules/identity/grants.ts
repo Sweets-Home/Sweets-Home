@@ -11,11 +11,12 @@ const GRANT_MANAGERS = ['ADM', 'OWN'] as const;
 function requireGrantAuthority(actor: Actor, role: StaffRole, marketId: string | null): void {
   requireAnyRole(actor, GRANT_MANAGERS, marketId);
   if (role === 'OWN') throw err.forbidden('owner_grant_requires_approval');
-  if (role === 'ADM' || role === 'FIN') requireAnyRole(actor, ['OWN'], null);
+  if (role === 'FIN') throw err.forbidden('finance_grant_requires_approval');
+  if (role === 'ADM') requireAnyRole(actor, ['OWN'], null);
 }
 
 /** Serialize grant mutations so reciprocal revocations cannot acquire each other's grant locks. */
-async function lockGrantAdministration(tx: Tx): Promise<void> {
+export async function lockGrantAdministration(tx: Tx): Promise<void> {
   await tx.query("SELECT pg_advisory_xact_lock(hashtextextended('role-grants:administration', 0))");
 }
 
