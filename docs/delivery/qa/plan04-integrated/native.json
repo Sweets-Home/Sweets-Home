@@ -1,0 +1,15 @@
+{
+  "mode": "native",
+  "tree": "c35a8e5b687875b05f22e752e2301ea92fee5720",
+  "db": "sah_test_e10edf080d1a",
+  "registration": {
+    "cases": true,
+    "timer": true,
+    "fenced": true
+  },
+  "orderId": "b941374d-2d9a-440b-8954-75d346f4a917",
+  "initialStatus": 200,
+  "caseIds": [
+    "027d94b1-c030-4617-9ae6-d944fbb02af3"
+  ]
+}

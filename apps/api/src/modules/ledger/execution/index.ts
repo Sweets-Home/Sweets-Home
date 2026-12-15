@@ -25,8 +25,15 @@ const holdInput = z.strictObject({ id: reference, kind: z.enum(['held', 'release
 const payload = command.pick({ attemptId: true });
 const operation = (id: string) => 'payout.send:' + id;
 
+/** Acquire scheduler locks before the execution row. Complete in that same
+ * transaction after replay accepts the paid event. Never call a provider here. */
+export type PrepareSettlement = (tx: Tx, instruction: Instruction) =>
+  Promise<((actorId: string) => Promise<void>) | undefined>;
+
 /** Internal fake-only composition. No global job registration or HTTP entry point. */
-export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: FakePayoutProvider) {
+export function sandboxPayouts(
+  deps: AppDeps, lockBatch: LockBatch, provider: FakePayoutProvider, prepareSettlement?: PrepareSettlement,
+) {
   const now = () => deps.clock.now();
   function guard(scope?: Scope) {
     const account = deps.payments.account;
@@ -38,11 +45,12 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
   }
 
   async function source(tx: Tx, allocationId: string) {
-    const { eligible, held, destinationVerified, destination, ...base } = batch.parse(await lockBatch(tx, allocationId));
+    const { eligible, held, destinationVerified, destination, schedulerExpiresAt, ...base } =
+      batch.parse(await lockBatch(tx, allocationId));
     requirePayout(base.allocationId === allocationId && eligible && !held && destinationVerified && base.runAt <= now(),
       'Payout source unavailable');
     const scope: Scope = { ...base, provider: 'fake', environment: 'test', account: guard() };
-    return { scope, destination };
+    return { scope, destination, schedulerExpiresAt };
   }
 
   async function finance(tx: Tx, personId: string, scope: Scope, grantId?: string) {
@@ -53,16 +61,26 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
     return { personId, grantId: grant.id, expiresAt: grant.expiresAt };
   }
 
+  function deadline(scheduler: Date | null | undefined, command: Date | null) {
+    return scheduler && (!command || scheduler < command) ? scheduler : command;
+  }
+
+  function requireCurrent(until: Date | null) {
+    requirePayout(!until || now() < until, 'Payout authority expired');
+  }
+
   async function queue(personId: string, input: PayoutCommand) {
     const request = command.parse(input);
     guard();
     return withTx(deps.pool, async tx => {
-      const { scope, destination } = await source(tx, request.allocationId);
+      const { scope, destination, schedulerExpiresAt } = await source(tx, request.allocationId);
       await bind(tx, scope);
       const execution = await locked(tx, request.allocationId);
       requirePayout(isDeepStrictEqual(scope, execution.scope), 'Payout batch changed');
       const prior = await reservation(tx, request.attemptId);
-      const { grantId } = await finance(tx, personId, scope, prior?.grantId);
+      const { grantId, expiresAt } = await finance(tx, personId, scope, prior?.grantId);
+      const until = deadline(schedulerExpiresAt, expiresAt);
+      requireCurrent(until);
       const operationKey = operation(request.attemptId);
       const record = { ...request, destination, operationKey, personId, grantId };
       if (prior) {
@@ -76,6 +94,7 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
       requirePayout(await enqueueJob(tx, { kind: 'payout.send', operationKey,
         payload: { attemptId: request.attemptId }, now: at, dueAt: at }), 'Payout job identity conflict');
       await finance(tx, personId, scope, grantId);
+      requireCurrent(until);
       return operationKey;
     });
   }
@@ -151,18 +170,31 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
       await authorize(tx, attempt.instruction);
       return attempt;
     }
-    const { instruction } = await withAuthority(check);
+    const initial = await withAuthority(check);
+    const { instruction } = initial;
     const { facts, unchanged } = evidence(instruction);
+    const paid = facts.some(f => f.kind === 'paid');
+    const checkPrior = paid && prepareSettlement
+      ? verifyPriorReceipts(initial.scope, initial.state().history.filter(e => 'attemptId' in e && e.attemptId !== attemptId))
+      : () => true;
     return withAuthority(async tx => {
+      const complete = paid && prepareSettlement ? await prepareSettlement(tx, instruction) : undefined;
       const execution = await check(tx);
       for (const fact of facts) await execution.append(fact, now());
+      if (complete) {
+        requirePayout(execution.state().settledBy === attemptId, 'Missing verified provider payment');
+        const { personId, grantId } = execution.record;
+        if ('job' in auth) await finance(tx, personId, execution.scope, grantId);
+        await complete('personId' in auth ? auth.personId : personId);
+        if ('job' in auth) await finance(tx, personId, execution.scope, grantId);
+      }
       await authorize(tx, execution.instruction);
-      requirePayout(unchanged(), 'Payout evidence changed');
+      requirePayout(unchanged() && checkPrior(), 'Payout evidence changed');
       return execution.state().attempts.find(a => a.attemptId === attemptId)!;
     });
   }
 
-  async function assertJob(tx: Tx, job: Job, input: Instruction, expiresAt?: Date | null) {
+  async function assertJob(tx: Tx, job: Job, input: Instruction) {
     const { rows: [claim] } = await tx.query<{ expiry: Date }>(
       `SELECT lease_expires_at AS expiry FROM jobs WHERE id=$1 AND kind='payout.send'
         AND status='leased' AND lease_token=$2 AND operation_key=$3 AND payload=$4 FOR UPDATE`,
@@ -171,8 +203,7 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
     const at = now();
     if (!claim || !(at < claim.expiry)) throw new LeaseLost();
     guard(input);
-    requirePayout(job.kind === 'payout.send' && input.operationKey === job.operationKey &&
-      (!expiresAt || at < expiresAt), 'Payout authority expired');
+    requirePayout(job.kind === 'payout.send' && input.operationKey === job.operationKey, 'Payout authority expired');
   }
 
   const handler: JobHandler = async (job, runtime, lease) => {
@@ -189,6 +220,7 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
       const unchanged = verifyPriorReceipts(scope, history);
       // The fake invokes this guard after its preflight. The durable send marker
       // commits before any possible acceptance. Never wait for a provider in SQL.
+      let until: Date | null = null;
       await provider.dispatch(instruction, () => lease.withLease(async tx => {
         const fresh = await source(tx, instruction.allocationId);
         const execution = await loadAttempt(tx, attemptId);
@@ -198,11 +230,18 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
         'Payout changed during dispatch');
         const { record, scope } = execution;
         const approval = await finance(tx, record.personId, scope, record.grantId);
+        until = deadline(fresh.schedulerExpiresAt, approval.expiresAt);
+        requireCurrent(until);
         await execution.append(sent(record, scope), now());
-        // Re-sample after all lock waits, including the event insert.
-        await assertJob(tx, job, instruction, approval.expiresAt);
+        await assertJob(tx, job, instruction);
         requirePayout(unchanged(), 'Prior payout evidence changed during dispatch');
-      }), unchanged);
+        // After the last SQL wait either expired grant rolls back the marker.
+        requireCurrent(until);
+      }), () => {
+        // The fake also checks synchronously after COMMIT, before acceptance.
+        requireCurrent(until);
+        return unchanged();
+      });
     }
     const attempt = await reconcileAttempt(attemptId, { job, lease });
     if (attempt.status === 'sent' || (attempt.status === 'failed' && !attempt.returnRef)) {

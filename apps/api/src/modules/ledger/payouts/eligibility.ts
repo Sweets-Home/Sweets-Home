@@ -25,7 +25,40 @@ interface Adjustment {
   reason: string;
   journalKind: string | null;
   backed: boolean;
+  settledMissingItem: boolean;
   createdAt: Date;
+}
+
+export function isSaleAdjustment(a: Adjustment, now: Date) {
+  return a.backed && a.amountMinor < 0 && a.reason === 'missing_item' &&
+    a.journalKind === 'missing_item_refund' && a.createdAt <= now;
+}
+
+interface Capture {
+  orderId: string; paymentAttemptId: string; chargeRef: string; blocked: boolean;
+}
+
+/** Use the same capture and liability checks before sealing and before send.
+ * The standalone scheduler carries journaled adjustments while refunds are
+ * pending. Scheduling for a provider account and sending require settlement. */
+export async function payoutCaptures(tx: Tx, scope: PayoutScope, orderIds: string[], account: string | null) {
+  const { rows: captures } = await tx.query<Capture>(
+    `SELECT o.id AS "orderId", a.id AS "paymentAttemptId", a.provider_object_id AS "chargeRef",
+       (manual_refund_disputed(a.id) OR EXISTS (
+          SELECT 1 FROM support_cases c JOIN LATERAL (
+            SELECT state FROM support_case_events WHERE case_id=c.id ORDER BY version DESC LIMIT 1
+          ) e ON true WHERE c.seller_order_id=o.id AND (e.state->'decision'->>'outcome'='maker_debit'
+            AND NOT coalesce((e.state->'decision'->>'reversed')::boolean,false)))
+        OR ($2::text IS NOT NULL AND EXISTS (
+          SELECT 1 FROM refund_reservations r WHERE r.payment_attempt_id=a.id AND r.settled_at IS NULL))) AS blocked
+     FROM seller_orders o JOIN payment_attempts a ON a.seller_order_id=o.id
+     JOIN payment_customers c ON c.person_id=o.customer_id AND c.provider='fake' AND c.customer_ref=a.customer_ref
+     JOIN journals j ON j.economic_event_key='capture:' || a.id::text AND j.kind='capture'
+       AND j.provider_ref=a.provider_object_id AND j.currency=o.currency AND j.seller_order_id=o.id
+     WHERE o.id=ANY($1::uuid[]) AND a.status='succeeded' AND a.provider='fake' AND a.environment='test'
+       AND ($2::text IS NULL OR a.provider_account=$2) AND a.amount_minor=o.total_minor AND a.currency=o.currency
+       AND (o.maker_id,o.market_id,o.currency)=($3,$4,$5)`, [orderIds, account, ...scopeArgs(scope)]);
+  return captures;
 }
 
 async function unpaidOrders(tx: Tx, scope: PayoutScope) {
@@ -37,6 +70,8 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope) {
        AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)
      ORDER BY o.id FOR UPDATE OF o`, scopeArgs(scope),
   );
+  await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
+    [rows.map(o => o.id)]);
   // A paid import can commit while the first SELECT waits for the sale lock.
   // Exclude the whole order (including subsequent receivable adjustments).
   const { rows: unpaid } = await tx.query<{ orderId: string }>(
@@ -48,7 +83,9 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope) {
   return unpaid.map(p => p.orderId);
 }
 
-async function sources(tx: Tx, scope: PayoutScope, orderIds: string[], now: Date, cutoffAt: Date) {
+export async function sources(
+  tx: Tx, scope: PayoutScope, orderIds: string[], now: Date, cutoffAt: Date, batchId: string | null = null,
+) {
   const args = scopeArgs(scope);
   const { rows: payables } = await tx.query<Payable>(
     `SELECT p.id AS "payableId", p.seller_order_id AS "orderId", p.status,
@@ -87,17 +124,22 @@ async function sources(tx: Tx, scope: PayoutScope, orderIds: string[], now: Date
        a.reason, a.created_at AS "createdAt", j.kind AS "journalKind",
        EXISTS (SELECT 1 FROM postings p WHERE p.journal_id=j.id AND p.owner_id=a.maker_id
          AND p.account='liability:maker_payable' AND p.amount_minor=-a.amount_minor::bigint
-         AND j.economic_event_key=a.adjustment_key) AS backed
+         AND j.economic_event_key=a.adjustment_key) AS backed,
+       EXISTS (SELECT 1 FROM owed_remedies m
+         JOIN refund_reservations r ON r.id=m.reservation_id AND r.seller_order_id=m.seller_order_id
+         WHERE m.remedy_key=a.adjustment_key AND a.seller_order_id=m.seller_order_id AND m.kind='missing_item'
+           AND m.product_minor-m.commission_minor=-a.amount_minor::bigint AND r.amount_minor=m.amount_minor
+           AND r.settled_at IS NOT NULL AND r.reason='missing_item') AS "settledMissingItem"
      FROM maker_adjustments a LEFT JOIN journals j ON j.id=a.journal_id
      WHERE a.maker_id=$1 AND a.currency=$2 AND a.amount_minor<>0
        AND (a.seller_order_id IS NULL OR a.seller_order_id=ANY($3::uuid[]))
-       AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.adjustment_id=a.id)
-     ORDER BY a.id`, [scope.makerId, scope.currency, orderIds],
+       AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.adjustment_id=a.id AND i.batch_id IS DISTINCT FROM $4)
+     ORDER BY a.id`, [scope.makerId, scope.currency, orderIds, batchId],
   );
   return { payables, holds, adjustments };
 }
 
-function classify(p: Payable, held: boolean, enabled: boolean, cutoffAt: Date, now: Date) {
+export function classify(p: Payable, held: boolean, enabled: boolean, cutoffAt: Date, now: Date) {
   if (p.status !== 'earned' || !p.eligibleAt || !p.amountMinor) return { state: 'pending', reason: 'not_earned' };
   if (held) return { state: 'held', reason: 'financial_hold' };
   if (!enabled) return { state: 'held', reason: 'destination_unverified' };
@@ -108,12 +150,15 @@ function classify(p: Payable, held: boolean, enabled: boolean, cutoffAt: Date, n
   return { state: 'available', reason: null };
 }
 
-export async function inspectPayout(tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date) {
-  return inspectLockedPayout(tx, scope, runDate, clock, await lockPayoutScope(tx, scope));
+export async function inspectPayout(
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null = null,
+) {
+  return inspectLockedPayout(tx, scope, runDate, clock, await lockPayoutScope(tx, scope), account);
 }
 
 export async function inspectLockedPayout(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
+  account: string | null = null,
 ) {
   const ids = await unpaidOrders(tx, scope);
   const now = clock();
@@ -127,32 +172,53 @@ export async function inspectLockedPayout(
   if (!cycle || cycle.timezone !== market.timezone) throw err.conflict('payout_cycle_required');
   const window = payoutWindow(cycle.timezone, cycle, runDate);
   const { payables, holds, adjustments } = await sources(tx, scope, ids, now, window.cutoffAt);
+  const captures = await payoutCaptures(tx, scope, ids, account);
   const lines = payables.map(p => {
+    const matches = captures.filter(c => c.orderId === p.orderId);
+    const blocked = matches.some(c => c.blocked) || (account !== null && matches.length !== 1);
     const relevant = holds.filter(h => !h.payableId || h.payableId === p.payableId)
       .map(({ reference, reason, reviewAt }) => ({ reference, reason, reviewAt }));
-    return { ...p, holds: relevant, ...classify(p, relevant.length > 0, market.enabled, window.cutoffAt, now) };
+    const source = { ...p, exception: p.exception || blocked };
+    return { ...source, holds: relevant, ...classify(source, relevant.length > 0, market.enabled, window.cutoffAt, now) };
   });
-  const available = lines.filter(line => line.state === 'available');
   const byOrder = new Map(lines.map(line => [line.orderId, line]));
-  let requiresReview = false;
-  const included = adjustments.filter(a => {
+  const reviewAdjustments: Adjustment[] = [];
+  const candidates = adjustments.filter(a => {
     const line = a.orderId && byOrder.get(a.orderId);
-    // Paid allocations are excluded at source. Subsequent debt requires a separate,
-    // explicitly authorized recovery reservation, never a second blanket deduction.
-    if (line && a.backed && a.createdAt <= now) {
-      if (line.status === 'earned' && a.journalKind === 'missing_item_refund' &&
-          a.reason === 'missing_item' && a.amountMinor < 0) return line.state === 'available';
-      if (line.status === 'reversed' && a.journalKind === 'maker_processor_cost' &&
-          ['unrecovered_processor_cost', 'processor_cost_correction'].includes(a.reason)) {
-        return !line.holds.length && !line.exception && (a.amountMinor < 0 || a.createdAt < window.cutoffAt);
-      }
+    if (line && line.status === 'earned' && isSaleAdjustment(a, now)) {
+      if (line.state !== 'available') return false;
+      if (account === null || a.settledMissingItem) return true;
     }
-    // Never infer a new payable from positive late-cancellation or unlinked credits.
-    if (a.amountMinor < 0) requiresReview = true;
+    // Only the standalone scheduler carries cancellation costs across sales.
+    // The provider bridge requires an earned payable for each correction.
+    if (account === null && line && line.status === 'reversed' && a.backed && a.createdAt <= now &&
+        a.journalKind === 'maker_processor_cost' &&
+        ['unrecovered_processor_cost', 'processor_cost_correction'].includes(a.reason)) {
+      return !line.holds.length && !line.exception && (a.amountMinor < 0 || a.createdAt < window.cutoffAt);
+    }
+    // Never silently omit a debit or seal an allocation with unmatched evidence.
+    if (a.amountMinor < 0 || (account !== null && (!line || line.state === 'available'))) reviewAdjustments.push(a);
     return false;
   });
+
+  if (account !== null) {
+    for (const line of lines) {
+      if (line.state !== 'available') continue;
+      const corrections = candidates.filter(a => a.orderId === line.orderId);
+      const proceeds = corrections.reduce((sum, a) => sum + BigInt(a.amountMinor), BigInt(line.amountMinor));
+      if (proceeds > 0n) continue;
+      // A fully reversed sale and its corrections stay together outside any
+      // send. An excess debit needs Finance review before reserving offsets.
+      line.state = 'held';
+      line.reason = proceeds === 0n ? 'no_proceeds' : 'adjustment_review';
+      if (proceeds < 0n) reviewAdjustments.push(...corrections);
+    }
+  }
+  const available = lines.filter(line => line.state === 'available');
+  const included = account === null ? candidates :
+    candidates.filter(a => a.orderId && byOrder.get(a.orderId)?.state === 'available');
   const total = [...available, ...included].reduce((sum, item) => sum + BigInt(item.amountMinor), 0n);
   const backed = available.reduce((sum, p) => sum + BigInt(p.fundsMinor!), 0n);
-  if (total > backed) requiresReview = true;
-  return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total), requiresReview };
+  return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total),
+    reviewAdjustments, requiresReview: reviewAdjustments.length > 0 || total > backed };
 }

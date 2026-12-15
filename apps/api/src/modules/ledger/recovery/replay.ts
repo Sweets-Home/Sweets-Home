@@ -37,6 +37,7 @@ export interface RefundProof {
   refundId: string; reservationId: string; refundRef: string; amountMinor: number; settlementJournalId: string;
 }
 export interface Proof {
+  settlement?: { batchId: string; offsetMinor: number };
   refundProof?: RefundProof[];
   correction?: RefundProof & { principalMinor: number; adjustmentJournalId: string };
 }

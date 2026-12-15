@@ -1,8 +1,10 @@
 import { addMs, isOpen } from '@sah/domain';
 import type { Tx } from '../../../db/pool';
+import type { AppDeps } from '../../../worker-deps';
 import { err } from '../../../platform/errors';
 import type { Actor } from '../../identity/actor';
 import type { OrderRow } from '../../orders/repo';
+import { executeDebit } from './execution';
 import { reviewDue } from './deadlines';
 import { decide, existingRemedy, requireSigners, revalidateDebit, signer } from './decisions';
 import { decisionParticipants, hour, type Action, type CaseRow, type Decision } from './model';
@@ -62,6 +64,14 @@ async function review(tx: Tx, order: OrderRow, row: CaseRow, actor: Actor, acces
   if (decision.reversed) {
     // Supersede the finding only. Never undo a paid refund or create a replacement on an appeal.
     state.status = 'reversed';
+  } else if (decision.outcome === 'maker_debit' && decision.owedRemedyId) {
+    // Review can restore a finding. The adjudicated obligation is already
+    // reserved, so it never returns to awaiting_execution.
+    const linked = await existingRemedy(tx, row, decision.owedRemedyId);
+    if (linked.settlement === 'failed' && linked.refundId === pending.failedAttemptId) {
+      decision.retryApprovedFor = linked.refundId;
+    }
+    state.status = 'verifying';
   } else if (decision.outcome === 'maker_debit') {
     await revalidateDebit(tx, order, row, decision, clock);
     state.status = decision.makerResponse || decision.release ? 'awaiting_execution' : 'awaiting_maker';
@@ -75,13 +85,13 @@ async function reopen(tx: Tx, row: CaseRow, decision: Decision, action: Extract<
     `SELECT a->>'reference' AS ref FROM support_case_events e,
        jsonb_array_elements(e.details->'evidence') a WHERE e.case_id = $1`, [row.caseId]);
   const fresh = action.evidence?.some(e => !previous.rows.some(p => p.ref === e.reference));
-  if (!fresh && (!decision.owedRemedyId || (await existingRemedy(tx, row, decision.owedRemedyId)).settlement !== 'failed')) {
-    throw err.conflict('new_evidence_or_payment_failure_required');
-  }
+  const linked = decision.owedRemedyId && await existingRemedy(tx, row, decision.owedRemedyId);
+  if (linked && linked.settlement === 'failed') return linked.refundId;
+  if (!fresh) throw err.conflict('new_evidence_or_payment_failure_required');
 }
 
 export async function applyAction(tx: Tx, order: OrderRow, row: CaseRow, actor: Actor, access: Access,
-  action: Action, clock: () => Date): Promise<object> {
+  action: Action, clock: () => Date, deps: AppDeps): Promise<object> {
   if (row.version !== action.expectedVersion) throw err.conflict('stale_case', { version: row.version });
   const { state } = row;
   const decision = state.decision;
@@ -97,6 +107,8 @@ export async function applyAction(tx: Tx, order: OrderRow, row: CaseRow, actor: 
     await decide(tx, order, row, actor, access, action, clock);
   } else if (!decision) {
     throw err.conflict('case_decision_required');
+  } else if (action.type === 'execute') {
+    await executeDebit(tx, deps, order, row, actor, access);
   } else if (action.type === 'withdraw') {
     // Withdrawal is limited to incomplete proposals. Once the maker is notified the review path is mandatory.
     if (state.status !== 'awaiting_finance') throw err.conflict('case_proposal_not_pending');
@@ -129,8 +141,9 @@ export async function applyAction(tx: Tx, order: OrderRow, row: CaseRow, actor: 
     }
   } else if (action.type === 'reopen' || action.type === 'appeal') {
     if (['awaiting_finance', 'under_review'].includes(state.status)) throw err.conflict('case_not_appealable');
-    if (action.type === 'reopen') await reopen(tx, row, decision, action);
+    const failedAttemptId = action.type === 'reopen' ? await reopen(tx, row, decision, action) : undefined;
     await challenge(tx, order, row, decision, clock());
+    if (failedAttemptId) state.review!.failedAttemptId = failedAttemptId;
   } else if (action.type === 'review') {
     await review(tx, order, row, actor, access, decision, action, clock);
   } else if (action.type === 'close') {

@@ -1,3 +1,4 @@
+import { isSandboxEnvironment } from '../config';
 import { withTx, type Pool, type Queryable, type Tx } from '../db/pool';
 import type { Deps } from './deps';
 
@@ -125,10 +126,13 @@ export async function renewLease(db: Queryable, job: Pick<Job, 'id' | 'leaseToke
 }
 
 export async function runDueJobs(deps: Deps, handlers: Record<string, JobHandler>, opts: { limit?: number; fenced?: boolean } = {}): Promise<number> {
+  // Only fake sandbox workers can dispatch payouts. Filter before LIMIT and lease acquisition
+  // so other workers neither spend a payout attempt nor crowd out unrelated jobs.
+  const canClaimPayout = deps.config.PAYMENT_PROVIDER === 'fake' && isSandboxEnvironment(deps.config.APP_ENV);
   const jobs = await claimJobs(deps.pool, {
     now: deps.clock.now(),
     limit: opts.limit ?? 20,
-    excludeKinds: opts.fenced ? EXTERNAL_EFFECT_JOB_KINDS : [],
+    excludeKinds: opts.fenced ? EXTERNAL_EFFECT_JOB_KINDS : canClaimPayout ? [] : ['payout.send'],
     includeKinds: deps.config.RESTORE_FENCE === '1' ? RESTORE_LOCAL_JOB_KINDS : undefined,
   });
   for (const job of jobs) {

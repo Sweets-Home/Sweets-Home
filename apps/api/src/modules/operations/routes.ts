@@ -17,6 +17,7 @@ import { jobAdminRoles, requeueDeadJob } from './jobs-admin';
 import { confirmMissingItem } from './remedies';
 import { staffCommand } from './scoped-command';
 import { orderTimeline, timelineRoles } from './timeline';
+import { creditRoutes } from './credit/http/routes';
 
 const marketQuery = z.strictObject({ marketId: uuid, view: z.literal('finance').optional() });
 const missingItem = z.union([
@@ -141,4 +142,6 @@ export const operationsRoutes: RouteModule = (app, deps) => {
       return granted;
     },
     async (tx, authorize, { params, body }) => ok(await requeueDeadJob(tx, authorize, { jobId: uuid.parse(params.jobId), ...body }))));
+
+  return creditRoutes(app, deps);
 };

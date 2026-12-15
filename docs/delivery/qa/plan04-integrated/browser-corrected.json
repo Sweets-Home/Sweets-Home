@@ -1,0 +1,20 @@
+{
+  "mode": "browser",
+  "tree": "b7845bb6f4a0f98e6566b9f6a2a6c5439be3065a",
+  "db": "sah_test_2390fd91e5b2",
+  "registration": {
+    "cases": true,
+    "timer": true,
+    "fenced": true
+  },
+  "orderId": "41021ec5-9657-45d6-acd7-d314d988d911",
+  "initialStatus": 200,
+  "browser": "159.0.8154.6",
+  "caseId": "cb3a296e-fcdf-4f1d-bd6f-76644612f9c4",
+  "checks": [
+    "buyer created one report",
+    "maker received a scoped projection",
+    "en buyer detail at 390px",
+    "ar buyer detail at 390px"
+  ]
+}

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { selectPostgisContainer } from '../../scripts/restore-drill';
 import { loadConfig } from '../../src/config';
 import type { PaymentProvider } from '../../src/modules/payments/provider';
@@ -69,7 +68,7 @@ test('control totals diff ignores map insertion order and identifies changed agg
 });
 
 test('outbound probe counts and blocks fetch, HTTPS and raw TCP before a provider loads', () => {
-  const probe = fileURLToPath(new URL('../../scripts/restore-drill.ts', import.meta.url));
+  const probe = new URL('../../scripts/restore-drill.ts', import.meta.url).href;
   const program = `
     import assert from 'node:assert/strict';
     import { get } from 'node:https';
@@ -96,8 +95,8 @@ test('outbound probe counts and blocks fetch, HTTPS and raw TCP before a provide
 });
 
 test('fenced dependency construction does not import the provider factory or adapter', () => {
-  const depsModule = fileURLToPath(new URL('../../src/worker-deps.ts', import.meta.url));
-  const configModule = fileURLToPath(new URL('../../src/config.ts', import.meta.url));
+  const depsModule = new URL('../../src/worker-deps.ts', import.meta.url).href;
+  const configModule = new URL('../../src/config.ts', import.meta.url).href;
   const program = `
     import assert from 'node:assert/strict';
     import { registerHooks } from 'node:module';

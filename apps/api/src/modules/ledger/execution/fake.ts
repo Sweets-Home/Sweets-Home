@@ -10,9 +10,11 @@ export const batch = z.strictObject({
   allocationId: id, makerId: id, marketId: id, itemsDigest: z.string().regex(/^[0-9a-f]{64}$/),
   amountMinor: z.int().positive(), currency: z.string().regex(/^[A-Z]{3}$/), runAt: z.date(),
   destination: reference, eligible: z.boolean(), held: z.boolean(), destinationVerified: z.boolean(),
+  // Transaction-local authority only. Never persist this as part of a provider instruction.
+  schedulerExpiresAt: z.date().nullish(),
 });
 export type ExecutionBatch = z.infer<typeof batch>;
-export type Scope = Omit<ExecutionBatch, 'destination' | 'eligible' | 'held' | 'destinationVerified'> &
+export type Scope = Omit<ExecutionBatch, 'destination' | 'eligible' | 'held' | 'destinationVerified' | 'schedulerExpiresAt'> &
   { provider: 'fake'; environment: 'test'; account: string };
 export type Instruction = Scope & PayoutCommand & { operationKey: string; destination: string };
 

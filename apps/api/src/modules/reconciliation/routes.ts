@@ -18,10 +18,13 @@ const exceptionQuery = z.strictObject({
   marketId: uuid.optional(), queue: z.enum(['unattributed']).optional(), status: z.enum(['open', 'explained', 'resolved']).default('open'),
 });
 
+type CommitCheck = (now: Date) => void;
+
 function financeCommand<S extends z.ZodTypeAny>(
   deps: AppDeps, verb: string, param: string, schema: S,
   marketFor: (tx: Tx, id: string) => Promise<string | null>,
-  handler: (ctx: { tx: Tx; actor: Actor; now: Date }, id: string, body: z.infer<S>) => Promise<CommandResult>,
+  handler: (ctx: { tx: Tx; actor: Actor; now: Date; beforeCommit: (check: CommitCheck) => void },
+    id: string, body: z.infer<S>) => Promise<CommandResult>,
 ) {
   return async (req: FastifyRequest, reply: FastifyReply) => {
     reply.header('cache-control', 'no-store');
@@ -37,14 +40,16 @@ function financeCommand<S extends z.ZodTypeAny>(
         requireAnyRole(permission.actor, ['FIN'], marketId);
         return { tx, ...permission };
       };
+      const checks: CommitCheck[] = [];
       const result = await runIdempotent(tx, { actorId: personId, verb, key, body: { id, body }, now: deps.clock.now() },
-        async () => handler(await authorize(), id, body)).catch(async (error: unknown) => {
+        async () => handler({ ...await authorize(), beforeCommit: check => checks.push(check) }, id, body)).catch(async (error: unknown) => {
         // A business error can expose state read after a lock wait.
         if (error instanceof DomainError) await authorize();
         throw error;
       });
       // A replay bypasses the handler. Check authority after all waits, including locks acquired by a fresh command.
-      await authorize();
+      const { now } = await authorize();
+      for (const check of checks) check(now);
       return result;
     });
     return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed)).send(result.body);
@@ -93,7 +98,7 @@ export const reconciliationRoutes: RouteModule = (app, deps) => {
 
   app.post('/v1/ops/refunds/:refundId/retry', financeCommand(
     deps, 'refund.retry', 'refundId', z.strictObject({ reason: reasons(500) }),
-    async () => null, async ({ tx, actor, now }, refundId, body) =>
-      created(await retryFailedRefund(tx, actor, { refundId, ...body, now })),
+    async () => null, async ({ tx, actor, now, beforeCommit }, refundId, body) =>
+      created(await retryFailedRefund(tx, deps, actor, { refundId, ...body, now }, beforeCommit)),
   ));
 };

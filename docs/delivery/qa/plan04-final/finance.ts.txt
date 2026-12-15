@@ -1,0 +1,81 @@
+// Run as test/f04-rehearsal.test.ts in a clean archive via replay.ps1.
+import { randomUUID } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { withTx } from '../src/db/pool';
+import { ACCOUNTS, accountBalance } from '../src/modules/ledger/journals';
+import { applyRecovery, readRecovery, reserveOffset, type RecoveryEvent } from '../src/modules/ledger/recovery';
+import { requestRefund } from '../src/modules/payments/refunds';
+import { freshWorld } from './helpers/sandbox';
+import { finance as actor, sale } from './payments/recovery/fixture';
+
+it('F04 keeps one paid sale and one debt through a contested charge and competing collections', async () => {
+  expect(process.env.PAYMENT_PROVIDER).toBe('fake');
+  const { sb } = await freshWorld();
+  try {
+    const { scope, payableId, refundId, settle } = await sale(sb);
+    const pool = sb.deps.pool;
+    const events: string[] = [];
+    const apply = async (event: RecoveryEvent) => {
+      await withTx(pool, tx => applyRecovery(tx, scope, event));
+      events.push(event.id);
+    };
+    const read = () => withTx(pool, tx => readRecovery(tx, scope, actor));
+    const clearing = () => accountBalance(pool, ACCOUNTS.processorClearing);
+    await apply({ id: 'paid', actor, kind: 'paid', payableId, amountMinor: 4160, payoutMinor: 4160,
+      paidAt: '2026-12-03T15:00:00Z', payoutRef: 'po_1', allocationRef: 'alloc_1' });
+    await settle();
+    await apply({ id: 'debt', kind: 'receivable', refundId, actor });
+    const before = await clearing();
+    const disputeRef = 'dp_1';
+    await apply({ id: 'dispute', kind: 'dispute', actor, disputeRef, amountMinor: 5040,
+      deadline: '2026-12-12T00:00:00Z', reason: 'not_received', evidenceRef: 'ev_1' });
+    const movement = (type: 'credit'|'debit'|'fee'|'fee_credit', amountMinor: number) =>
+      apply({ kind: 'balance', actor, type, id: 'report-' + type, balanceRef: 'txn-' + type, amountMinor, disputeRef });
+    await movement('debit', 5040);
+    await movement('debit', 5040);
+    await movement('fee', 150);
+    expect(await clearing()).toBe(before - 5190);
+    const open = await read();
+    expect(open).toMatchObject({ priorNetMinor: 3980, disputes: [{ overlapMinor: 1060, feeMinor: 150,
+      debitMinor: 5040, refundProof: [{ refundId, amountMinor: 1060 }] }] });
+    await apply({ kind: 'decision', actor, id: 'loss', outcome: 'lost', replaces: null, disputeRef, evidenceRef: 'result-lost' });
+    await apply({ kind: 'decision', actor, id: 'win', outcome: 'won', replaces: 'loss', disputeRef, evidenceRef: 'result-won' });
+    expect((await read()).disputes[0].unreconciledMinor).toBe(5040);
+    await expect(withTx(pool, tx => requestRefund(tx, { remedyKey: 'duplicate', sellerOrderId: scope.sellerOrderId,
+      attemptId: scope.paymentAttemptId, amountMinor: 1060, currency: 'USD', reason: 'manual_refund',
+      now: sb.clock.now() }))).rejects.toThrow(/dispute/);
+    await movement('credit', 5040);
+    await movement('fee_credit', 150);
+    expect(await clearing()).toBe(before);
+    await apply({ id: 'allow', kind: 'authorized', method: 'offset', actor, refundId,
+      authorizationRef: 'terms-offset', amountMinor: 840 });
+    const batch = { ...scope, batchId: randomUUID(), availableMinor: 2000 };
+    const reserve = (id: string) => withTx(pool, tx => reserveOffset(tx, scope,
+      { id, actor, refundId, authorizationRef: 'terms-offset', amountMinor: 840 }, batch));
+    const race = await Promise.allSettled([reserve('claim-a'), reserve('claim-b')]);
+    const winners = race.filter(x => x.status === 'fulfilled');
+    expect(winners).toHaveLength(1);
+    const claim = winners[0].value;
+    const receipt = { id: 'receipt', kind: 'collected' as const, actor, claimId: claim.reference,
+      balanceRef: 'offset_receipt', amountMinor: claim.amountMinor };
+    await apply(receipt);
+    await apply(receipt);
+    const result = await read();
+    expect(result).toMatchObject({ paidMinor: 4160, correctedProceedsMinor: 3320, platformReversalMinor: 220,
+      debts: [{ refundId, collectedMinor: 840, reservedMinor: 0, remainingMinor: 0 }],
+      disputes: [{ outcome: 'won', unreconciledMinor: 0, feeMinor: 0 }] });
+    expect(batch.availableMinor - claim.amountMinor).toBe(1160);
+    expect(await accountBalance(pool, 'asset:maker_receivable')).toBe(0);
+    const record = { tree: process.env.QA_TREE, provider: 'fake', sellerOrderId: scope.sellerOrderId,
+      paymentAttemptId: scope.paymentAttemptId, payableId, refundId, disputeRef, events, batchId: batch.batchId,
+      claim: claim.reference, accepted: winners.length, overlap: open.disputes[0].overlapMinor,
+      paid: result.paidMinor, corrected: result.correctedProceedsMinor, collected: result.debts[0].collectedMinor,
+      remaining: result.debts[0].remainingMinor, unreconciled: result.disputes[0].unreconciledMinor,
+      nextNet: batch.availableMinor - claim.amountMinor };
+    await writeFile(join(process.env.QA_OUTPUT!, 'finance.json'), JSON.stringify(record) + '\n');
+  } finally {
+    await sb.app.close();
+  }
+});

@@ -1,5 +1,30 @@
 # Delivery board
 
+## Plan 04 integration · December 15, 2026
+
+PRs #177 through #186 are on main at `3f877ef28033008fb67755f908a078c27e63bf27`. The merged tree matches the reviewed candidate tree `1a19f18ffb8fc447712dd9c94236e9088396aab5`. See [the prior rehearsal](qa/plan04/RESULTS.md) and [the corrected 222-test record](https://github.com/Sweets-Home/Sweets-Home/pull/185#issuecomment-7721295095). Integration alone does not establish acceptance.
+
+| Ticket | Owner and exclusive scope | Done when |
+|---|---|---|
+| P04-WIRE | CX-1, shared route and job registration, job fencing, platform tests | Registered cases and deadline handlers run without test-only hooks. Fenced workers skip payout dispatch. |
+| P04-BRIDGE | CX-3, ledger payout, execution and recovery modules, migration 023 and bridge tests | Lock current eligibility and authority, reconcile payment and offsets once, isolate held balances. |
+| P04-WEB | CX-4, web app and web tests | Use typed case, refund and governance flows in English and Arabic with scoped actions. |
+| P04-MOBILE | CL-1, mobile app and mobile tests | Reach customer and maker cases, decision status, evidence and appeals in English and Arabic. |
+| P04-TENDER | CX-3, credits, payments and ledger postings with dedicated migration and payment tests | Account for platform credit alongside cash, cap refunds at the original tender and prove concurrency and recovery. |
+| P04-REMEDY | CX-3, cases and targeted safeguards with dedicated tests | Enforce decision, objection, appeal, separate execution and verified settlement. Preserve unrelated payments and orders. |
+| P04-DESK | CX-3, ledger routes, finance desk module, migration 026 and desk tests | Expose scoped scheduling, payout status and reference views with verified roles. No real transfers or bank changes. |
+| P04-VERIFY | Atlas, board and plan04-integrated evidence | Reproduce the combined flows on isolated data, document versioned evidence, gaps and independent review. |
+
+Each assignment requires fresh admission. Keep real account settings and live money outside the rehearsal.
+
+### Plan 04 dependencies and acceptance
+
+- P04-WIRE supplies registered case routes to WEB and MOBILE. Test both languages with a real local API. Capture installed app evidence separately.
+- P04-BRIDGE may settle only verified synthetic payments. Check dispute isolation before sealing and authority changes after send. P04-DESK owns scoped history and scheduling controls. Its command wiring depends on the accepted bridge. Authorize each action against current roles. Distinguish estimated arrival from a bank-confirmed date.
+- P04-TENDER includes cancellation, ledger and reconciliation. The December 15 sandbox decision returns card funds first, then restores platform credit. Require CX-2 review of lifecycle hooks. Coordinate P04-REMEDY on shared refund code before admission.
+- After the API is reviewed, CX-4 owns the payout and credit schemas, typed client and web consumers. CL-1 consumes the same contract. Keep business decisions on automated awards, provider recovery, actual tax fixtures and live readiness separate.
+- P04-VERIFY records candidate checks. Independent QA owns acceptance of integrated evidence. A successful payment or a clean CI run alone cannot close F04.
+
 ## Plan 04 · December 14, 2026
 
 [REL6](https://github.com/Sweets-Home/Sweets-Home/pull/175) integrated at 47b989efe12af13976df9df9c4b2917621d45ca4. Founder approval and separate GitHub approval applied to 9953fb7. After checking the mobile handle again, the isolated ledger transition 7522fa9c89a1b36bd6745f1418cd855b7510642b retired exactly six administrative reservations. No claim of process termination. The new coordinator and three implementation workers were bound separately at four total.

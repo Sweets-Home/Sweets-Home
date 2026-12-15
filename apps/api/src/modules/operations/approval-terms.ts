@@ -1,6 +1,7 @@
 import { goodwillApprovalSlots, manualRefundApprovalSlots, type StaffRole } from '@sah/domain';
 import { isDeepStrictEqual } from 'node:util';
 import type { Queryable, Tx } from '../../db/pool';
+import { err } from '../../platform/errors';
 import { recordAudit } from '../../platform/audit';
 import { digest } from '../../platform/idempotency';
 import { caseContext } from './credit/cases';
@@ -54,7 +55,15 @@ export async function relatedRemediesMinor(db: Queryable, orderId: string): Prom
       + COALESCE((SELECT sum(amount_minor) FROM approval_requests WHERE subject_id = $1 AND status IN ('pending', 'approved')), 0))::text AS total`,
     [orderId],
   );
-  return safeMinor(total);
+  // Once executed, the same missing line appears in both owed_remedies and
+  // caseContext. Deduct that overlap only while the finding is active. A
+  // later reversal cannot remove a reserved or paid customer obligation.
+  const { rows: [{ overlap }] } = await db.query<{ overlap: string }>(
+    `SELECT coalesce(sum((e.state->'decision'->>'amountMinor')::bigint),0)::text AS overlap
+     FROM support_cases c JOIN support_case_executions x ON x.case_id=c.id
+     JOIN LATERAL (SELECT state FROM support_case_events WHERE case_id=c.id ORDER BY version DESC LIMIT 1) e ON true
+     WHERE c.seller_order_id=$1 AND NOT coalesce((e.state->'decision'->>'reversed')::boolean,false)`, [orderId]);
+  return safeMinor(BigInt(total) - BigInt(overlap));
 }
 
 // Automation already has a case snapshot for the active-issue check.
@@ -81,6 +90,14 @@ export function approvalTerms(order: OrderRow, request: Pick<ApprovalRequest, 'a
 }
 
 export async function insertTerms(tx: Tx, requestId: string, terms: ReturnType<typeof approvalTerms>, now: Date) {
+  // Platform refunds have no line scope. The order lock serializes this
+  // check with case execution. Goodwill is separately funded and unaffected.
+  if (terms.revision === 1 && terms.terms.action === 'manual_refund' && (await tx.query(
+    `SELECT 1 FROM support_cases c
+     JOIN LATERAL (SELECT state FROM support_case_events WHERE case_id=c.id ORDER BY version DESC LIMIT 1) e ON true
+     WHERE c.seller_order_id=$1 AND e.state->'decision'->>'outcome'='maker_debit'
+       AND (e.state->'decision' ? 'owedRemedyId' OR NOT coalesce((e.state->'decision'->>'reversed')::boolean,false))`,
+    [terms.terms.orderId])).rowCount) throw err.conflict('case_refund_overlap');
   await tx.query(
     `INSERT INTO approval_terms_revisions (request_id, revision, terms_hash, aggregate_minor, tier, required_slots, terms, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,

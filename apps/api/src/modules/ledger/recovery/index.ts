@@ -9,6 +9,7 @@ type Command = Exclude<RecoveryEvent, { kind: 'offset' }>;
 export type { Command as RecoveryEvent };
 
 const receivable = 'asset:maker_receivable';
+const offsetClearing = 'liability:payout_offset';
 const suspense = 'asset:disputed_funds';
 const loss = 'expense:dispute_loss';
 
@@ -22,11 +23,14 @@ async function post(tx: Tx, scope: RecoveryScope, e: RecoveryEvent, proof: Proof
   };
   const ownerId = scope.makerId;
   switch (e.kind) {
-    case 'paid':
+    case 'paid': {
+      const offset = proof.settlement?.offsetMinor ?? 0;
       return journal('payout-paid:' + e.payableId, 'payout_paid', e.payoutRef, [
         { account: ACCOUNTS.makerPayable, ownerId, amountMinor: e.amountMinor },
-        { account: ACCOUNTS.processorClearing, amountMinor: -e.amountMinor },
+        { account: offsetClearing, ownerId, amountMinor: -offset },
+        { account: ACCOUNTS.processorClearing, amountMinor: offset - e.amountMinor },
       ]);
+    }
     case 'receivable': {
       // F7 already reversed both platform revenues and debited the payable.
       // Reclassify that debit. Never post another refund or maker adjustment.
@@ -40,7 +44,7 @@ async function post(tx: Tx, scope: RecoveryScope, e: RecoveryEvent, proof: Proof
       const claim = before.pendingClaims.find(c => c.id === e.claimId)!;
       const method = claim.kind === 'offset' ? 'offset' : claim.method;
       const recovered = method === 'offset'
-        ? { account: ACCOUNTS.makerPayable, ownerId, amountMinor: e.amountMinor }
+        ? { account: proof.settlement ? offsetClearing : ACCOUNTS.makerPayable, ownerId, amountMinor: e.amountMinor }
         : { account: ACCOUNTS.processorClearing, amountMinor: e.amountMinor };
       return journal('recovered:' + e.claimId, 'recovery_' + method, e.balanceRef, [
         recovered, { account: receivable, ownerId, amountMinor: -e.amountMinor },
@@ -74,10 +78,10 @@ async function post(tx: Tx, scope: RecoveryScope, e: RecoveryEvent, proof: Proof
  * The caller authenticates the actor and verifies external references, including
  * recourse terms, paid bank reports and conclusive collection evidence. Run in
  * withTx and abort the whole transaction on any rejection. */
-async function append(tx: Tx, input: RecoveryScope, command: RecoveryEvent) {
+async function append(tx: Tx, input: RecoveryScope, command: RecoveryEvent, clock?: () => Date) {
   const scope = scopeSchema.parse(input);
   const event = eventSchema.parse(command);
-  const sale = await lockSale(tx, scope, event.actor);
+  const sale = await lockSale(tx, scope, event.actor, clock);
   const prior = sale.history.find(h => h.event.id === event.id);
   if (prior) {
     check(isDeepStrictEqual(prior.event, event), 'Event identity conflict');
@@ -96,14 +100,14 @@ async function append(tx: Tx, input: RecoveryScope, command: RecoveryEvent) {
   return { created: true, journalId };
 }
 
-export async function applyRecovery(tx: Tx, scope: RecoveryScope, event: Command) {
+export async function applyRecovery(tx: Tx, scope: RecoveryScope, event: Command, clock?: () => Date) {
   check((event as RecoveryEvent).kind !== 'offset', 'Offset requires a locked eligible batch');
-  return append(tx, scope, event);
+  return append(tx, scope, event, clock);
 }
 
-export async function readRecovery(tx: Tx, input: RecoveryScope, actor: string) {
+export async function readRecovery(tx: Tx, input: RecoveryScope, actor: string, clock?: () => Date) {
   const scope = scopeSchema.parse(input);
-  const { history, order, refunds } = await lockSale(tx, scope, actor);
+  const { history, order, refunds } = await lockSale(tx, scope, actor, clock);
   return { scope, history, refunds, ...replay(history, order.totalMinor, refunds) };
 }
 
@@ -112,9 +116,9 @@ export async function readRecovery(tx: Tx, input: RecoveryScope, actor: string) 
  * before an independent collected event identifies this claim. */
 export async function reserveOffset(tx: Tx, scope: RecoveryScope,
   command: Omit<Extract<RecoveryEvent, { kind: 'offset' }>, 'kind' | 'batchId' | 'availableMinor'>,
-  batch: { batchId: string; makerId: string; marketId: string; currency: string; availableMinor: number }) {
+  batch: { batchId: string; makerId: string; marketId: string; currency: string; availableMinor: number }, clock?: () => Date) {
   check(batch.makerId === scope.makerId && batch.marketId === scope.marketId && batch.currency === scope.currency,
     'Offset batch scope mismatch');
-  await append(tx, scope, { ...command, kind: 'offset', batchId: batch.batchId, availableMinor: batch.availableMinor });
+  await append(tx, scope, { ...command, kind: 'offset', batchId: batch.batchId, availableMinor: batch.availableMinor }, clock);
   return { reference: command.id, amountMinor: command.amountMinor };
 }
