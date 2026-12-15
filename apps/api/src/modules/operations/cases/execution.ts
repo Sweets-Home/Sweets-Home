@@ -43,6 +43,7 @@ export async function requireExecutionAuthority(tx: Tx, order: OrderRow, row: Ca
   const required = [...authorities, ...voters];
   if (required.some(s => s.personId === maker || s.personId === order.customerId)) throw err.conflict('case_authority_changed');
   await requireSigners(tx, order, required, clock);
+  return required;
 }
 
 async function checkCapture(tx: Tx, deps: AppDeps, order: OrderRow, id: string) {
@@ -105,12 +106,15 @@ export async function executeDebit(tx: Tx, deps: GuardedDeps, order: OrderRow, r
   row.state.status = 'verifying';
 }
 
+export type CaseAuthorityCheck = (now: Date) => void;
+
 /** Call inside the lease transaction before capture locks on every new
  * send and original-key replay. A known object is always retrievable.
- * Check the failed attempt again before replacing it on a Finance retry. */
+ * Check the failed attempt again before replacing it on a Finance retry.
+ * Register the time check for the last clock sample after any further waits. */
 export async function assertCaseRefundDispatch(tx: Tx, deps: AppDeps, refund: {
   remedyKey: string; id: string; orderId: string;
-}, retryActorId?: string) {
+}, retryActorId?: string, registerCheck?: (check: CaseAuthorityCheck) => void) {
   if (!refund.remedyKey.startsWith('case-debit:')) return;
   requireGuard(deps);
   const order = await lockOrder(tx, refund.orderId);
@@ -144,6 +148,7 @@ export async function assertCaseRefundDispatch(tx: Tx, deps: AppDeps, refund: {
       if (retryActorId === maker || retryActorId === order.customerId) throw err.forbidden('case_role_required');
       requireAnyRole((await lockActorAuthority(tx, retryActorId, clock)).actor, ['FIN'], null);
     }
+    registerCheck?.(() => requireGuard(deps));
     return;
   }
   if (row.state.status !== 'verifying' || (retryActorId !== undefined && retryActorId !== d.executor.personId)) {
@@ -154,5 +159,18 @@ export async function assertCaseRefundDispatch(tx: Tx, deps: AppDeps, refund: {
   const failure = retryActorId === undefined ? current.retryOf : current.refundId;
   if (failure && d.retryApprovedFor !== failure) throw err.conflict('case_failure_review_required');
   await revalidateDebit(tx, order, row, d, clock);
-  await requireExecutionAuthority(tx, order, row, d, clock);
+  const required = await requireExecutionAuthority(tx, order, row, d, clock);
+  if (!registerCheck) return;
+  // requireSigners holds each exact grant FOR SHARE. Neither revocation nor
+  // mutation can pass that lock, but the clock can cross either expiry.
+  const { rows: [grants] } = await tx.query<{ expiry: Date | null }>(
+    'SELECT min(expires_at) AS expiry FROM role_grants WHERE id = ANY($1::uuid[])',
+    [required.map(s => s.grantId)]);
+  const firstExpiry = Math.min(grants.expiry?.getTime() ?? Infinity,
+    ...required.map(s => s.expiresAt ? Date.parse(s.expiresAt) : Infinity));
+  const lastSignature = Math.max(...required.map(s => Date.parse(s.at)));
+  registerCheck(now => {
+    requireGuard(deps);
+    if (!(lastSignature <= now.getTime() && now.getTime() < firstExpiry)) throw err.conflict('case_authority_changed');
+  });
 }
