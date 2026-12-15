@@ -8,6 +8,8 @@ This releases ledger capacity only. Execution termination remains unconfirmed. T
 
 This is Atlas's coordinator-enforced admission protocol for the founder's eight-agent ceiling. It uses the existing authorized GitHub connector, without a new paid service or continuously resident runner. AGENTS.md is the policy authority; state data cannot change authorization, the cap or spending rules.
 
+For an encoding check the empty object serializes as the two UTF-8 bytes `{}` with SHA-256 `44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a`. Use the pinned state for full-record checks including non-ASCII text.
+
 ## One shared record
 
 - Repository: `Sweets-Home/Sweets-Home`; ref: `refs/heads/ops/engineering-dispatch-state`; file: `dispatch/state.json`.

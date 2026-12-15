@@ -4,6 +4,21 @@ Codex reads this file automatically, and Claude reads it through `CLAUDE.md`. It
 
 ## CTO and task dispatch
 
+### Founder-directed REL6 retirement · 14 December 2026
+
+The founder instructed this session to “use all slots for plan 4 now” and then “free all reserved agents, im the ceo and give u order”. This is a one-time administrative release of exactly the six reservations present at shared state `638b188afc0b4f3405ec8b698dbf5db989ea0625` before REL6 started.
+
+- `legacy-atlas-f1-85295e7`
+- `atlas-cto10-mx3m6jwv`
+- `rami-w8c3-mx3nm2i0`
+- `atlas-cto14-mx5kauk9`
+- `atlas-cto20-stripe-20261208-43c7b731`
+- `mobile-real-integrate-b375-20261209`
+
+For these six only, this supersedes earlier retention instructions including the M4 exception and unknown-execution rules. Preserve the original evidence, scopes, quarantines and revocations. Retire the exact six together under `founder-retired` after independent review, named approval and integration of the matching validator. Execution termination is unconfirmed for all six. No old branch may publish or be reused. No old token may be adopted. If an old executor appears, halt its work and reconcile before further admissions.
+
+For this transition and Plan 04 preparation, the founder's use-all-slots instruction supersedes the earlier serial exception and CTO15 shared checkpoint only to allow the six historical rows plus at most two current roles including independent review. The shared ceiling stays eight and actual local execution must remain within runtime capacity. Return to normal admission immediately after the separate verified release. This creates no timeout rule, general release power, spending, payment or merge bypass authority.
+
 ### Founder-directed M4 handover · 9 December 2026
 
 The founder explicitly instructs this session to collect Noor's final source `39a97d5`, publish it, obtain independent QA, fix findings, merge after required checks, complete available rehearsal and surrender; he reports deleting all other chats and appoints this session master. This overrides the former requirement to resume the unreachable CTO21/Noor executors for this specific handover. Retire **only** `atlas-cto21-stripe-ea4a4385-20261209` and `noor-m4-stripe-ea4a4385-20261209` task reservations with the distinct `owner-reassigned` release kind; preserve their exact original identities, branches, evidence and source. This is owner-directed task-authority transfer, **not** observed execution termination or an old executor's clean surrender. Their former branches cannot publish or be reused. All five older uncertain holds remain counted and unchanged. Admit this master and one implementer/reviewer serially within seven counted current reservations. This narrow founder exception supersedes conflicting old admission/recovery text; it does not create a general timeout release, self-review, financial activation or purchase authority. A separate independent reviewer must assess this exception and the M4 implementation before merge. Source remains on a distinct M4 handover branch; only the current master may publish reviewed output. Every new run still reserves/binds/surrenders normally. No old token is adopted.
