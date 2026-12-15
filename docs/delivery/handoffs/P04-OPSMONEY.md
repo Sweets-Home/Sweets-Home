@@ -8,6 +8,8 @@ Epoch 2 correction under `opsexp15-01a25dc5`, binding `136e5b53c453c5b2282d2fe97
 
 Epoch 3 correction under `opsread15-01a25dc5`, binding `95d6ae485e40a0844c6cb1cc71700480a8f52b4d`. Independent QA also identified responses that arrived after expiry while the browser delayed the timer. Each staff queue, case detail, credit and payout read now checks the session, market and original grant deadline as the response renders. An expired view clears without showing the returned evidence. Buyer and maker order views retain their separate access flow.
 
+Epoch 4 integration under `trioops-01a25dc5`, binding `ae7071d42e04c426d7951b6e09927cfece9ffb1b`. After #196 merged, `git merge --no-edit origin/main` brought `bb5bb67d8d80a999a541e225cb8e302acc882242` into the reviewed local revision `db0599eda7d43ecaf46701ef31149017fcdd31af`. The merge completed without conflicts at `914de8980f061ad2dc35e0716686092d7919ef11`. The web app is unchanged from the reviewed stage and now uses the integrated contracts directly.
+
 - Added English and Arabic Finance controls for a current FIN grant covering the selected USD market. Private panels clear on scope changes and grant expiry. Fixture mode does not offer these actions.
 - A Finance operator reviews one missing-item maker debit awaiting execution, confirms independence and supplies a reason. The receipt records a refund obligation still awaiting verification. The form excludes visible participants and party views.
 - A separate Finance lookup reviews an existing buyer election, its order, reservation, credit amount, card portion and any restoration. The only credit write applies that exact reservation. A changed reservation needs new review.
@@ -16,39 +18,41 @@ Epoch 3 correction under `opsread15-01a25dc5`, binding `95d6ae485e40a0844c6cb1cc
 
 ## Tests run (commands and results)
 
-PowerShell, Node v24.22.1. Used a disposable archive based on `0265bc156fce75079fe67326ef0e330361ff35a1` with only the contracts from #196 `b59476272f01e2b32d4939d20d9887f854afdcdc`. The checkout and shared dependencies retained their original packages. Reproduction from this ticket's checkout uses a fresh temporary directory and the existing installed dependencies.
+Epoch 4 uses one isolated archive from the merge commit. All web code, contracts and local libraries come from the same revision. Reproduce in PowerShell with Node v24.22.1 and the installed dependencies.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $env:TEMP ('ocp-opsmoney-' + [guid]::NewGuid())
-$base = '0265bc156fce75079fe67326ef0e330361ff35a1'
+$merge = '914de8980f061ad2dc35e0716686092d7919ef11'
+$base = 'db0599eda7d43ecaf46701ef31149017fcdd31af'
 $client = 'b59476272f01e2b32d4939d20d9887f854afdcdc'
+git diff --exit-code $base $merge -- apps/web packages/domain packages/i18n package.json package-lock.json tsconfig.base.json
+git diff --exit-code $client $merge -- packages/contracts
+git rev-parse "${merge}:apps/web" "${merge}:packages/contracts"
 $env:PATH = "$env:USERPROFILE/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin;$env:PATH"
 $env:NODE_OPTIONS = '--max-old-space-size=1024'
 $env:NEXT_TELEMETRY_DISABLED = '1'
 if(Test-Path $root){throw 'archive exists'}
 New-Item -ItemType Directory -Path $root|Out-Null
-git archive -o "$root/source.tar" $base -- apps/web packages/domain packages/i18n package.json tsconfig.base.json
+git archive -o "$root/source.tar" $merge -- apps/web packages/contracts packages/domain packages/i18n package.json tsconfig.base.json
 if($LASTEXITCODE){throw 'archive'}
 tar -xf "$root/source.tar" -C $root
 if($LASTEXITCODE){throw 'unpack'}
-git archive -o "$root/contract.tar" $client -- packages/contracts
-if($LASTEXITCODE){throw 'contract'}
-tar -xf "$root/contract.tar" -C $root
-if($LASTEXITCODE){throw 'unpack contract'}
 New-Item -ItemType Junction -Path "$root/node_modules" -Target (Get-Item -LiteralPath node_modules).Target | Out-Null
 $mods=Join-Path $root 'apps/web/node_modules/@sah'
 New-Item -ItemType Directory -Path $mods | Out-Null
 foreach ($p in 'domain','i18n','contracts'){New-Item -ItemType Junction -Path "$mods/$p" -Target "$root/packages/$p" | Out-Null}
 New-Item -ItemType Junction -Path "$root/packages/node_modules" -Target "$root/apps/web/node_modules" | Out-Null
-$folder='apps/web/src/components'
-Copy-Item -LiteralPath "$folder/finance-money" -Destination "$root/$folder" -Recurse -Force
-foreach($f in 'OpsConsole.tsx','resolution/CaseForms.tsx','resolution/Cases.tsx','resolution/copy.ts'){Copy-Item -LiteralPath "$folder/$f" -Destination "$root/$folder/$f" -Force}
 Set-Location "$root/apps/web"
-node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money
-node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1
-node ../../node_modules/typescript/bin/tsc --noEmit --incremental false -p tsconfig.json
+node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money src/components/OpsConsole.test.tsx src/components/resolution/resolution.test.tsx
 ```
+
+Both Git comparisons exited 0. The matching tree IDs are `87e3524a9c5ecba9075a70e9137273fa3667dab3` for the web app and `9d4865af15c0842d0199b2a05d308d0c0e7a160b` for contracts.
+
+The merged Finance, OpsConsole and resolution tests passed 89/89 across 3 files in 44.01 s. Node resolved all three local libraries inside the single archive. With only 952 MiB free before the run, the coordinator authorized reuse of Epoch 3's successful TypeScript check on the identical web, contract, domain, i18n, package, lockfile and TypeScript inputs. Epoch 4 did not rerun TypeScript or the full web suite.
+
+Earlier test-first work used disposable archives of the web source and the pending #196 contracts. Epoch 1 began from `0265bc156fce75079fe67326ef0e330361ff35a1`. The earlier focused command was `node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money`. The full web command was `node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1`.
+The typecheck command was `node ../../node_modules/typescript/bin/tsc --noEmit --incremental false -p tsconfig.json`.
 
 - First focused run failed as expected before implementation, 10 failed and 2 passed. Initial implementation passed 12/12.
 - Added four checks. The focused run had 2 failed and 14 passed. Reopening could bind a new case reason to an old key and a restored credit could appear applied. Added the digest check and required review on restoration.
@@ -82,7 +86,7 @@ Consumes #196 through `@sah/contracts`. Both POSTs use caller-generated idempote
 
 ## Requests to other lanes
 
-Atlas should keep this dependent on #196. Revalidate against the integrated contracts and current base, obtain independent QA on that pair and route for rule 6 sign-off before merge. Exercise actor separation, lost replies and both languages with synthetic data during integrated testing.
+Atlas should obtain independent QA on the final head and current base and route for rule 6 sign-off before merge. Exercise actor separation, lost replies and both languages with synthetic data during integrated testing.
 
 ## Known gaps
 
@@ -92,4 +96,4 @@ Tests used synthetic clients in the web test environment. No browser, hosted CI,
 
 ## Next ticket can start
 
-Yes for independent review of this candidate with #196. Integration and activation remain gated separately. This branch alone requires the pending contract exports.
+Yes for independent review of the merged candidate. The #196 contract dependency is satisfied. This work authorizes no activation or payout runs.
