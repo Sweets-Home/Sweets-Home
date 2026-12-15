@@ -93,6 +93,48 @@ def target(*, head_repository=REPO, head_branch=NEW, reservation_id="new",
     return locals()
 
 
+class FounderRetirementTest(unittest.TestCase):
+    def setUp(self):
+        import hashlib
+        from unittest.mock import patch
+        self.original = reservation("fixture", status="running", role="coordinator", branch=ORDINARY)
+        self.retired = {
+            **release(self.original, "founder-retired"),
+            "releaseReason": "Founder-directed capacity release on 2026-12-14. Execution termination unconfirmed.",
+            "releaseEvidence": "REL6 founder instruction to free all six reservations observed at 638b188afc0b4f3405ec8b698dbf5db989ea0625. Original branches remain closed to publication and reuse.",
+        }
+        digest = hashlib.sha256(json.dumps(self.original, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        patcher = patch("dispatch_state.REL6", {"fixture": ("running", digest)}, create=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_retirement_preserves_history_without_publication_or_reuse(self):
+        after = state(releases=[self.retired])
+        validate_state(after, state(self.original))
+        with self.assertRaises(ValidationError):
+            validate_publication(after, head_repository=REPO, head_branch=ORDINARY,
+                                 reservation_id="fixture", owner_token="token-fixture")
+        with self.assertRaises(ValidationError):
+            validate_state(state(reservation("next", branch=ORDINARY), releases=[self.retired]), after)
+
+    def test_no_other_assignment_or_changed_record_can_retire(self):
+        for field in ("id", "task", "branch", "sessionId", "releaseReason", "releaseEvidence"):
+            with self.subTest(field=field), self.assertRaises(ValidationError):
+                validate_state(state(releases=[{**self.retired, field: "changed"}]))
+
+    def test_partial_retirement_is_invalid_even_without_previous_snapshot(self):
+        from unittest.mock import patch
+        import dispatch_state
+        with patch.dict(dispatch_state.REL6, {"second": ("unknown", "0" * 64)}):
+            with self.assertRaises(ValidationError):
+                validate_state(state(releases=[self.retired]))
+
+    def test_retirement_cannot_admit_or_change_another_assignment(self):
+        for old in (state(self.original), state(self.original, reservation("other"))):
+            with self.assertRaises(ValidationError):
+                validate_state(state(reservation("new"), releases=[self.retired]), old)
+
+
 class FounderM4HandoverTest(unittest.TestCase):
     def setUp(self):
         self.old = reservation(

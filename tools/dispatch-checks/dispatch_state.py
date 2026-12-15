@@ -1,6 +1,7 @@
 """Validate dispatch snapshots and coordinator publication targets without network access."""
 
 import argparse
+import hashlib
 from datetime import datetime
 import json
 import re
@@ -12,7 +13,17 @@ REPOSITORY = "Sweets-Home/Sweets-Home"
 CAP = 8
 ACTIVE = {"reserved", "launching", "running", "unknown"}
 ROLES = {"coordinator", "implementer", "policy_editor", "reviewer"}
-RELEASE_KINDS = {"submitted", "terminal", "surrendered", "no-start", "owner-reassigned"}
+RELEASE_KINDS = {"submitted", "terminal", "surrendered", "no-start", "owner-reassigned", "founder-retired"}
+# Exact pre-release rows from the founder-designated 638b188 snapshot, including
+# unknown session IDs, quarantine, revocation evidence and all historical scope.
+REL6 = {
+    "legacy-atlas-f1-85295e7": ("unknown", "54a7e71a3522f9e9432ad1160dede9b9b55529a9b676736931e0cee2cf5f3d5d"),
+    "atlas-cto10-mx3m6jwv": ("unknown", "ccc1c6218b0ad08156cc6faf369a7a8fb9805b0c5f559a89932df417195950e9"),
+    "rami-w8c3-mx3nm2i0": ("unknown", "8e78d4506ad572c900e9ce389987f2875d6fb5169e63a938c763ed1e654e818b"),
+    "atlas-cto14-mx5kauk9": ("unknown", "126d4075b1df12e3c8418c0b93a67023222f4c100f276ca892564ded067c2493"),
+    "atlas-cto20-stripe-20261208-43c7b731": ("unknown", "fd38ecc9232de89fac4f0b3a1129b727edaf5e3c88dbad82519531a056af01dc"),
+    "mobile-real-integrate-b375-20261209": ("running", "2312f56db523210c08fb5dae457a02178c07140975c1c608d370bdceebc0f961"),
+}
 # One finite founder-directed handover, not a general timeout/cancellation rule.
 # Its administrative retirement does not attest termination of the old executors.
 FOUNDER_M4_HANDOVERS = {
@@ -134,6 +145,18 @@ def release_check(row, where):
         return  # Legacy evidence can be read but grants no publication authority.
     kind = row["releaseKind"]
     require(isinstance(kind, str) and kind in RELEASE_KINDS, f"{where}.releaseKind is invalid")
+    if kind == "founder-retired":
+        require(row["id"] in REL6, f"{where}: outside the founder retirement list")
+        status, digest = REL6[row["id"]]
+        original = {k: v for k, v in row.items() if k not in RELEASE_FIELDS}
+        original["status"] = status
+        encoded = json.dumps(original, sort_keys=True, separators=(",", ":")).encode()
+        require(hashlib.sha256(encoded).hexdigest() == digest
+                and row["releaseReason"] == "Founder-directed capacity release on 2026-12-14. Execution termination unconfirmed."
+                and row["releaseEvidence"] == (
+                    "REL6 founder instruction to free all six reservations observed at "
+                    "638b188afc0b4f3405ec8b698dbf5db989ea0625. Original branches remain closed to publication and reuse."),
+                f"{where}: incorrect founder retirement evidence or assignment")
     if kind == "owner-reassigned":
         require(FOUNDER_M4_HANDOVERS.get(row["id"])
                 == (row["role"], row.get("branch"), row.get("sessionId"))
@@ -192,7 +215,7 @@ def check_revocation(row, where):
                 and epoch_number(marker["ticketEpoch"])
                 and (row["status"] == "released" or row.get("sessionId") is None),
                 f"{where} requires a mapped implementation launch with unknown session and a prior epoch")
-    if row["status"] == "released":
+    if row["status"] == "released" and row.get("releaseKind") != "founder-retired":
         require(row.get("releaseKind") in ("terminal", "surrendered") and nonempty(row.get("sessionId")),
                 f"{where} permits only a positively observed terminal or surrender release")
 
@@ -310,6 +333,8 @@ def check_snapshot(snapshot):
                 authoritative.append(row)
                 if row["exclusiveWritePaths"]:
                     scopes.append([p.removesuffix("/") for p in row["exclusiveWritePaths"]])
+    retired = {key for key, row in reservations.items() if row.get("releaseKind") == "founder-retired"}
+    require(not retired or retired == set(REL6), "partial founder retirement is invalid")
     coordinators = [row for row in authoritative if row["role"] == "coordinator"]
     require(len(coordinators) <= 1, "more than one active dispatch coordinator")
     if coordinators and any(row["role"] == "coordinator" and "authorityRevocation" in row
@@ -425,6 +450,13 @@ def check_transition(current, previous, *, previous_head=None):
         if ticket not in old_owners:
             require(owner["reservationId"] not in old_rows and owner["status"] == "active",
                     "a first ticket owner requires a new reservation")
+    retiring = {key for key, row in rows.items() if row.get("releaseKind") == "founder-retired"
+                and old_rows.get(key, {}).get("status") != "released"}
+    if retiring:
+        require(retiring == set(REL6) and rows.keys() == old_rows.keys()
+                and owners == old_owners and quarantines == old_quarantines
+                and all(rows[k] == old_rows[k] for k in rows.keys() - retiring),
+                "REL6 requires one isolated retirement of the six named reservations")
     newly_revoked = False
     for identity, old in old_rows.items():
         row = rows.get(identity)
@@ -435,7 +467,9 @@ def check_transition(current, previous, *, previous_head=None):
                         and {k: v for k, v in row.items() if k not in {"releaseKind", "submission"}} == old)
             require(row == old or enriched, "release history is immutable")
             continue
-        if row.get("releaseKind") == "owner-reassigned":
+        if identity in retiring:
+            require(old["status"] == REL6[identity][0], "unexpected pre-retirement status")
+        if row.get("releaseKind") in {"owner-reassigned", "founder-retired"}:
             retained = {k: v for k, v in row.items() if k not in RELEASE_FIELDS}
             retained["status"] = old["status"]
             require(retained == old, "owner reassignment must preserve the exact original record")
@@ -555,6 +589,7 @@ def check_target_branch(current, head_repository, head_branch):
     require(same_repo and branch_name(head_branch), "actual PR head repository or branch is invalid")
     require(head_branch not in quarantines, "actual PR head branch is quarantined")
     row = branches.get(head_branch)
+    require(row is None or row.get("releaseKind") != "founder-retired", "retired branch cannot publish")
     require(row is None or "authorityRevocation" not in row, "actual PR head branch has revoked authority")
     return row
 
