@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T10:23:12.254Z",
+  "updatedAt": "2026-12-15T10:26:07.412Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -59,33 +59,6 @@
       "evidence": "Plan04 latest main 44d6a97726d23a7c398563da5801bc88887050f9 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
-      "id": "deskfinal15-01a25dc5",
-      "ownerToken": "deskfinal15-01a25dc5-owner",
-      "ticketId": "P04-DESK",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-DESK",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/desk15",
-      "parentReservationId": "atlas-p04-final15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/routes.ts",
-        "apps/api/src/modules/ledger/desk/",
-        "apps/api/src/db/migrations/026_finance_desk.sql",
-        "apps/api/test/payments/desk/",
-        "docs/delivery/handoffs/P04-DESK.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T10:17:29.408Z",
-      "task": "P1 CX3 scoped payout history and schedule controls. Expose authorized role-specific maker and finance statements and actions on existing verified services, estimate vs bank confirmation; scoped holds require evidence and independent review. No real funding or dispatch. Resolve independent review findings and retest.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
-    },
-    {
       "id": "mlab15-01a25dc5",
       "ownerToken": "mlab15-01a25dc5-owner",
       "ticketId": "P04-MLAB",
@@ -109,6 +82,29 @@
       "task": "P1 Native execute label EN/AR and tests for #196",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "deskweb15-01a25dc5",
+      "ownerToken": "deskweb15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-DESKWEB15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-deskweb15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/deskweb15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:25:57.940Z",
+      "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #194 ff527772442c801a9aa6b0cbd97be6f069aba439, #197 ba782ea3e6709f5c3130e947f3635e367d0382ee. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
@@ -15514,6 +15510,43 @@
         "observedAt": "2026-12-15T10:22:01.222Z",
         "sourceCommit": "ba782ea3e6709f5c3130e947f3635e367d0382ee"
       }
+    },
+    {
+      "id": "deskfinal15-01a25dc5",
+      "ownerToken": "deskfinal15-01a25dc5-owner",
+      "ticketId": "P04-DESK",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-DESK",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/desk15",
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/routes.ts",
+        "apps/api/src/modules/ledger/desk/",
+        "apps/api/src/db/migrations/026_finance_desk.sql",
+        "apps/api/test/payments/desk/",
+        "docs/delivery/handoffs/P04-DESK.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:17:29.408Z",
+      "task": "P1 CX3 scoped payout history and schedule controls. Expose authorized role-specific maker and finance statements and actions on existing verified services, estimate vs bank confirmation; scoped holds require evidence and independent review. No real funding or dispatch. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T10:26:07.412Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender after corrections on PR194 head ff527772442c801a9aa6b0cbd97be6f069aba439",
+      "submission": {
+        "sessionId": "/root/desk15",
+        "branch": "codex/P04-DESK",
+        "observedAt": "2026-12-15T10:26:07.412Z",
+        "sourceCommit": "ff527772442c801a9aa6b0cbd97be6f069aba439"
+      }
     }
   ],
   "ticketOwners": {
@@ -16499,7 +16532,7 @@
       "ownerToken": "deskfinal15-01a25dc5-owner",
       "branch": "codex/P04-DESK",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-RCLIENT": {
       "epoch": 3,
