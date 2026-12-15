@@ -48,7 +48,9 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope) {
   return unpaid.map(p => p.orderId);
 }
 
-async function sources(tx: Tx, scope: PayoutScope, orderIds: string[], now: Date, cutoffAt: Date) {
+export async function sources(
+  tx: Tx, scope: PayoutScope, orderIds: string[], now: Date, cutoffAt: Date, batchId: string | null = null,
+) {
   const args = scopeArgs(scope);
   const { rows: payables } = await tx.query<Payable>(
     `SELECT p.id AS "payableId", p.seller_order_id AS "orderId", p.status,
@@ -91,13 +93,13 @@ async function sources(tx: Tx, scope: PayoutScope, orderIds: string[], now: Date
      FROM maker_adjustments a LEFT JOIN journals j ON j.id=a.journal_id
      WHERE a.maker_id=$1 AND a.currency=$2 AND a.amount_minor<>0
        AND (a.seller_order_id IS NULL OR a.seller_order_id=ANY($3::uuid[]))
-       AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.adjustment_id=a.id)
-     ORDER BY a.id`, [scope.makerId, scope.currency, orderIds],
+       AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.adjustment_id=a.id AND i.batch_id IS DISTINCT FROM $4)
+     ORDER BY a.id`, [scope.makerId, scope.currency, orderIds, batchId],
   );
   return { payables, holds, adjustments };
 }
 
-function classify(p: Payable, held: boolean, enabled: boolean, cutoffAt: Date, now: Date) {
+export function classify(p: Payable, held: boolean, enabled: boolean, cutoffAt: Date, now: Date) {
   if (p.status !== 'earned' || !p.eligibleAt || !p.amountMinor) return { state: 'pending', reason: 'not_earned' };
   if (held) return { state: 'held', reason: 'financial_hold' };
   if (!enabled) return { state: 'held', reason: 'destination_unverified' };

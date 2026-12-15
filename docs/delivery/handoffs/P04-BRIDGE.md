@@ -1,0 +1,117 @@
+# P04-BRIDGE · Scheduled payout execution and settlement
+
+## Done
+
+Implemented the internal R20 sandbox integration on `3f877ef28033008fb67755f908a078c27e63bf27`. Migration 023 adds immutable fake destination observations, scheduler bindings, settlement groups and per-payable lines. No backfill, worker registration, route, role change or live activation.
+
+* At scheduling, the service checks current Finance authority and atomically reserves the exact authorized recovery claim if requested. A bound reservation cannot be collected or released by a separate import ahead of verified payment. A low-level standalone batch binds on first use through this adapter.
+* At queue and dispatch, the adapter locks the scheduler scope, sale orders, captures and payables before rechecking the sealed items, maker and currency, capture proof, verified handoff, eligibility window, continuous provider funding, current destination, holds, reconciliation exceptions, disputes, outstanding claims and original adjustments. The execution scope includes a digest of ordered items, linked captures, amounts and offset. Changes block sending.
+* Both worker and manual reconciliation check current original receipts and replay the paid report under the execution lock. The provider payment, canonical REC journals, recovery claim receipt and settlement rows commit together. A deferred database check verifies a complete batch, references, currency, net amount and offset. New holds or destination changes after sending do not hide an actual payment.
+* One shared fake provider reference covers the batch. Each original payable has a distinct allocation reference and exactly one `payout-paid:<payable UUID>` key. Proceeds include the original missing-item journal once. The authorized recovery offset is assigned in sealed payable order, using `liability:payout_offset` for the in-transaction deduction and collection. Only the net cash portion credits processor clearing. The existing `recovered:<claim ID>` journal clears that liability and the older receivable. The group's amount is provider cash. REC proof and the settlement lines retain offset shares separately.
+
+## Tests run (commands and results)
+
+PowerShell from the repository root. Each invocation adapts the existing test harness in memory. Fresh loopback-only PostGIS 16, fake payments, synthetic accounts, `KEEP_TEST_DB=1`, no sweep. Each harness stops only its own container.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/bridge/').Replace('ocp-gw-', 'ocp-bridge-')
+& ([scriptblock]::Create($script))
+```
+
+First run before implementation, exit 1.
+
+```text
+Error: Cannot find module '../../../src/modules/ledger/execution/bridge' imported from C:/Users/abdul/.codex/worktrees/p04-bridge15/Sweets-Home/apps/api/test/payments/bridge/settlement.test.ts
+ Test Files  1 failed (1)
+      Tests  no tests
+kept sah_test_e18846e31113 for inspection
+```
+
+Same command after the initial implementation, exit 0.
+
+```text
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:52:21
+   Duration  25.00s (transform 2.03s, setup 168ms, import 3.13s, tests 18.34s, environment 0ms)
+kept sah_test_a89651236451 for inspection
+```
+
+Additional regression before binding the claim at schedule time, exit 1.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/bridge/ -t "F5 locks|canonical journal|actual payment evidence|adjusted sale"').Replace('ocp-gw-', 'ocp-bridge-')
+& ([scriptblock]::Create($script))
+```
+
+```text
+AssertionError: promise resolved "{ created: true, …(1) }" instead of rejecting
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed | 5 skipped (9)
+kept sah_test_002f3e968685 for inspection
+```
+
+The early collection succeeded before queueing. Moving the binding into the scheduler transaction closed this gap.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/bridge/ test/payments/execution/ test/payments/payouts/ test/payments/recovery/ test/payments/payout-retry.test.ts test/payments/partial-refunds/ test/ledger.test.ts').Replace('ocp-gw-', 'ocp-bridge-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 0 after binding at schedule time.
+
+```text
+ Test Files  9 passed (9)
+      Tests  97 passed (97)
+   Start at  01:55:14
+   Duration  267.19s (transform 3.15s, setup 1.30s, import 12.08s, tests 245.31s, environment 1ms)
+kept sah_test_49774a3fd074 for inspection
+```
+
+The broader run started before the additional test of a bridge-paid original sale followed by a later refund. Final focused run with that additional case follows.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/bridge/').Replace('ocp-gw-', 'ocp-bridge-final-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 0.
+
+```text
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  01:56:15
+   Duration  47.28s (transform 2.86s, setup 209ms, import 4.39s, tests 37.20s, environment 0ms)
+kept sah_test_629ead4dcf2b for inspection
+```
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api/tsconfig.json
+git diff --cached --check
+```
+
+Both exited 0. The real PostgreSQL contention test observes `pg_blocking_pids` while another session holds the maker's scheduler lock. Concurrent queue and settlement calls exercise the same reservation and one group payment. F2 pays $33.20 on the adjusted sale with $1.80 tax still payable, sharing one $53.20 group with a second $20 sale. F5 sends $11.60 from $20 and collects $8.40 once. F7 retains the failed $41.60 attempt and pays only the replacement.
+
+## Contract
+
+Internal TypeScript in `modules/ledger/execution/bridge`. No HTTP contract. A trusted fake-provider observer calls `recordPayoutDestination(tx, scope, { provider: 'fake', environment: 'test', account, reference, destination, verified, observedAt })`. The reference is stable and the destination is an opaque test identifier. Never bind this API or the fake's report method to client input.
+
+* Compose `sandboxBatchPayouts(deps, fake)` with the worker's sandbox dependencies and an account-matched `FakePayoutProvider`. Supply the authenticated Finance person separately. The service and REC share the server-owned clock.
+* `schedule(personId, { makerId, marketId, currency }, runDate, offset?)` returns the existing schedule result or null. An offset includes a REC capture scope, claim ID, refund ID, authorization reference and amount. The original REC authorization must already exist. Repeating a reservation with different terms fails.
+* `queue(personId, { allocationId: batchId, attemptId, replaces: null })` returns the original operation key. Replacements name the prior UUID. The existing `hold`, `read`, `reconcile` and `handlers` APIs remain available. Use the composed service consistently for both dispatch and reconciliation. A ready job, send marker or known return alone posts no payment.
+
+## Requests to other lanes
+
+Atlas should obtain fresh independent QA and required CI. Keep `needs-human-signoff` and require named engineering approval. CX-1 must add `payout.send` to the optional fenced worker exclusion list before global registration. Finance and client owners should distinguish allocated sale proceeds, authorized offset, provider payment and independently matched bank arrival. The recorded time is the fake provider report observation time.
+
+## Known gaps
+
+Only earned positive sale proceeds with supported journal-backed, settled pre-payout missing-item adjustments can flow. Standalone cancellation costs, unmatched or unsupported corrections, zero or negative sale proceeds, incomplete evidence, inconsistent captures and post-send source conflicts require Finance review. The existing downstream receivable calculation supports its original whole-line corrections. The synthetic adapter does not decide real recourse, subscription policy, eligibility exceptions, stale-command recovery, first payout or provider capabilities. Bank matching and live readiness remain separate. No F04 or A-case acceptance claim.
+
+## Next ticket can start
+
+Yes for independent validation and separately admitted integration. Keep live activation and global job registration disabled.

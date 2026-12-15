@@ -25,8 +25,15 @@ const holdInput = z.strictObject({ id: reference, kind: z.enum(['held', 'release
 const payload = command.pick({ attemptId: true });
 const operation = (id: string) => 'payout.send:' + id;
 
+/** Acquire scheduler locks before the execution row. Complete in that same
+ * transaction after replay accepts the paid event. Never call a provider here. */
+export type PrepareSettlement = (tx: Tx, instruction: Instruction) =>
+  Promise<((actorId: string) => Promise<void>) | undefined>;
+
 /** Internal fake-only composition. No global job registration or HTTP entry point. */
-export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: FakePayoutProvider) {
+export function sandboxPayouts(
+  deps: AppDeps, lockBatch: LockBatch, provider: FakePayoutProvider, prepareSettlement?: PrepareSettlement,
+) {
   const now = () => deps.clock.now();
   function guard(scope?: Scope) {
     const account = deps.payments.account;
@@ -151,13 +158,26 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
       await authorize(tx, attempt.instruction);
       return attempt;
     }
-    const { instruction } = await withAuthority(check);
+    const initial = await withAuthority(check);
+    const { instruction } = initial;
     const { facts, unchanged } = evidence(instruction);
+    const paid = facts.some(f => f.kind === 'paid');
+    const checkPrior = paid && prepareSettlement
+      ? verifyPriorReceipts(initial.scope, initial.state().history.filter(e => 'attemptId' in e && e.attemptId !== attemptId))
+      : () => true;
     return withAuthority(async tx => {
+      const complete = paid && prepareSettlement ? await prepareSettlement(tx, instruction) : undefined;
       const execution = await check(tx);
       for (const fact of facts) await execution.append(fact, now());
+      if (complete) {
+        requirePayout(execution.state().settledBy === attemptId, 'Missing verified provider payment');
+        const { personId, grantId } = execution.record;
+        if ('job' in auth) await finance(tx, personId, execution.scope, grantId);
+        await complete('personId' in auth ? auth.personId : personId);
+        if ('job' in auth) await finance(tx, personId, execution.scope, grantId);
+      }
       await authorize(tx, execution.instruction);
-      requirePayout(unchanged(), 'Payout evidence changed');
+      requirePayout(unchanged() && checkPrior(), 'Payout evidence changed');
       return execution.state().attempts.find(a => a.attemptId === attemptId)!;
     });
   }
