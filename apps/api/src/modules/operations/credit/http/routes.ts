@@ -94,15 +94,19 @@ export const creditRoutes: RouteModule = (app, deps) => {
     mode: 'initial' | 'write' | 'receipt', result?: CommandResult) => {
     requireSandbox(deps);
     const initial = mode === 'initial';
+    const finance = action === 'apply';
+    const now = clock();
+    const preflight = initial ? { actor: await loadActor(tx, personId, now), now } : undefined;
+    // Unprivileged callers receive the same denial for every order ID.
+    if (finance && preflight) requireAnyRole(preflight.actor, ['FIN'], body.marketId);
     const order = await (initial ? getOrder : lockOrder)(tx, uuid.parse(params.orderId));
     checkScope(order, body);
-    const finance = action === 'apply';
     if (finance ? personId === order.customerId || personId === await makerOf(tx, order, !initial)
       : personId !== order.customerId) throw err.notFound('order_not_found');
-    if (!initial) await requireMarket(tx, order.marketId, action !== 'release');
+    if (preflight) return preflight;
+    await requireMarket(tx, order.marketId, action !== 'release');
     const grantId = result && await originalGrant(tx, result, order, personId, action, deps.payments.account);
-    const now = clock();
-    const access = initial ? { actor: await loadActor(tx, personId, now), now } : await current(tx, personId);
+    const access = await current(tx, personId);
     if (finance) {
       requireAnyRole(access.actor, ['FIN'], order.marketId);
       if (result && !access.actor.grants.some(g => g.id === grantId && g.role === 'FIN'

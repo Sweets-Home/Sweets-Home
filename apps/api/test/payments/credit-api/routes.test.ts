@@ -242,6 +242,15 @@ describe('sandbox credit over HTTP', () => {
     expect(sb.fake.calls.createCharge.map(c => c.amountMinor)).toEqual([3816, 1620]);
   });
 
+  it('checks the supplied market Finance scope before looking up any order', async () => {
+    await checkout();
+    for (const target of [orderId, randomUUID()]) {
+      const result = await api(sb, P.support, 'POST', '/v1/ops/orders/' + target + '/credit/apply',
+        { ...market, reservationId: randomUUID() });
+      expect(result).toMatchObject({ status: 403, body: { error: { code: 'missing_grant' } } });
+    }
+  });
+
   it('fences new work, lookups and cached receipts when the sandbox or provider scope changes', async () => {
     await fundedOrder();
     const key = randomUUID();
