@@ -4,7 +4,7 @@ import { digest } from '../../../platform/idempotency';
 import { safeMinor } from '../journals';
 import { readRecovery, type RecoveryScope } from '../recovery';
 import { check } from '../recovery/replay';
-import { classify, payoutCaptures, sources } from './eligibility';
+import { classify, isSaleAdjustment, payoutCaptures, sources } from './eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from './inputs';
 
 const ref = z.string().regex(/^[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,199}$/);
@@ -89,14 +89,8 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   check(corrections.length === adjustments.length, 'Payout adjustments changed');
   for (const item of corrections) {
     const a = adjustments.find(a => a.adjustmentId === item.adjustmentId);
-    check(a && a.orderId === item.orderId && a.backed && a.amountMinor === item.amountMinor && a.amountMinor < 0 &&
-      a.reason === 'missing_item' && a.journalKind === 'missing_item_refund' && a.createdAt <= now &&
-      (await tx.query(
-        `SELECT 1 FROM maker_adjustments a JOIN owed_remedies m ON m.remedy_key=a.adjustment_key
-         JOIN refund_reservations r ON r.id=m.reservation_id AND r.seller_order_id=m.seller_order_id
-         WHERE a.id=$1 AND a.seller_order_id=m.seller_order_id AND m.kind='missing_item'
-           AND m.product_minor-m.commission_minor=-a.amount_minor AND r.amount_minor=m.amount_minor
-           AND r.settled_at IS NOT NULL AND r.reason='missing_item'`, [a.adjustmentId])).rowCount,
+    check(a && a.orderId === item.orderId && a.amountMinor === item.amountMinor &&
+      isSaleAdjustment(a, now) && a.settledMissingItem,
     'Unsupported or unsettled payout adjustment');
   }
   const lines = payableItems.map(item => {

@@ -160,11 +160,65 @@ git diff --cached --check
 
 Both exited 0 with no output. The combined runs used the fake provider and a fresh loopback-only PostgreSQL database with `KEEP_TEST_DB=1`. No global handler or live provider was enabled.
 
+### Review 6346544188 on #188
+
+Both supplied tests failed on `a01ed5439312871ba40042ca3d00d93d274e84f1` before source changes. I appended the two test bodies to the existing bridge fixture and ran them separately.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','--no-cache --no-file-parallelism test/payments/bridge/ -t "QA net-zero|QA unsupported"').Replace('ocp-gw-', 'ocp-bridgeadj-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 1 with the following output excerpts.
+
+```text
+QA-netzero 2000 [
+  { amount_minor: -840 },
+  { amount_minor: 840 },
+  { amount_minor: 2000 }
+]
+QA-cancel 1909 [ { amount_minor: -91 }, { amount_minor: 2000 } ]
+Error: No positive payable after adjustments
+Error: Unsupported payout adjustment
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 skipped (16)
+   Start at  02:46:37
+   Duration  14.45s (transform 2.81s, setup 157ms, import 3.91s, tests 7.16s, environment 0ms)
+kept sah_test_48e4436b6bf3 for inspection
+```
+
+The account-bound preview checks the same journal, remedy and settled reservation as dispatch. It computes net proceeds per sale before checking the minimum, reserving an offset or writing any immutable membership. A settled $8.40 missing-item reversal and the $8.40 payable remain linked by order outside the payment group. The unrelated $20 sale dispatches and settles once. A 91-cent cancellation debit remains on the ledger and appears in `reviewAdjustments` with `requiresReview: true`. The bridge returns null with no schedule, binding or recovery reservation. The standalone preview still computes $19.09.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','--no-cache --no-file-parallelism test/payments/bridge/ test/payments/payouts/batches.test.ts').Replace('ocp-gw-', 'ocp-bridgeadj-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 0 in one isolated PostgreSQL instance with fake payments and `KEEP_TEST_DB=1`.
+
+```text
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Start at  02:49:21
+   Duration  121.30s (transform 3.10s, setup 434ms, import 5.33s, tests 111.39s, environment 0ms)
+kept sah_test_67beb29b5b29 for inspection
+```
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api/tsconfig.json
+git diff --cached --check
+```
+
+Both exited 0 without output. This run used the local PR branch. Current main `16913afa81a4941d7e2077ca2363ba8e4f22e331` includes separate wiring that needs independent integration validation.
+
 ## Contract
 
 Internal TypeScript in `modules/ledger/execution/bridge`. No HTTP contract. A trusted fake-provider observer calls `recordPayoutDestination(tx, scope, { provider: 'fake', environment: 'test', account, reference, destination, verified, observedAt })`. The reference is stable and the destination is an opaque test identifier. Never bind this API or the fake's report method to client input.
 
 * Compose `sandboxBatchPayouts(deps, fake)` with the worker's sandbox dependencies and an account-matched `FakePayoutProvider`. Supply the authenticated Finance person separately. The service and REC share the server-owned clock.
+* Trusted Finance callers can pass the server's provider account to `inspectPayout(tx, scope, runDate, clock, account)` inside the same locking transaction. Check `requiresReview` before interpreting any available total. The `reviewAdjustments` list includes the source IDs and signed amounts. A fully reversed sale has reason `no_proceeds`. Omitting the account preserves the standalone scheduler's preview.
 * `schedule(personId, { makerId, marketId, currency }, runDate, offset?)` returns the existing schedule result or null. An offset includes a REC capture scope, claim ID, refund ID, authorization reference and amount. The original REC authorization must already exist. Repeating a reservation with different terms fails.
 * `queue(personId, { allocationId: batchId, attemptId, replaces: null })` returns the original operation key. Replacements name the prior UUID. The existing `hold`, `read`, `reconcile` and `handlers` APIs remain available. Use the composed service consistently for both dispatch and reconciliation. A ready job, send marker or known return alone posts no payment.
 
@@ -174,7 +228,7 @@ Atlas should obtain fresh independent QA and required CI. Keep `needs-human-sign
 
 ## Known gaps
 
-Only earned positive sale proceeds with supported journal-backed, settled pre-payout missing-item adjustments can flow. Standalone cancellation costs, unmatched or unsupported corrections, zero or negative sale proceeds, incomplete evidence, inconsistent captures and post-send source conflicts require Finance review. The existing downstream receivable calculation supports its original whole-line corrections. The synthetic adapter does not decide real recourse, subscription policy, eligibility exceptions, stale-command recovery, first payout or provider capabilities. Bank matching and live readiness remain separate. No F04 or A-case acceptance claim.
+Only earned positive sale proceeds with supported journal-backed, settled pre-payout missing-item adjustments can flow. A verified full reversal needs no send. Standalone cancellation costs, unmatched or unsupported corrections, negative sale proceeds, incomplete evidence, inconsistent captures and post-send source conflicts require Finance review. The existing downstream receivable calculation supports its original whole-line corrections. The synthetic adapter does not decide real recourse, subscription policy, eligibility exceptions, stale-command recovery, first payout or provider capabilities. Bank matching and live readiness remain separate. No F04 or A-case acceptance claim.
 
 ## Next ticket can start
 

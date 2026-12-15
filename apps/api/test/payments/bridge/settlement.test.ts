@@ -7,7 +7,7 @@ import { ACCOUNTS, accountBalance } from '../../../src/modules/ledger/journals';
 import { inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout, type PayoutSignal } from '../../../src/modules/ledger/payouts';
 import { applyRecovery, readRecovery } from '../../../src/modules/ledger/recovery';
 import { runDueJobs } from '../../../src/platform/jobs';
-import { api, drain, type Sandbox } from '../../../src/sandbox/driver';
+import { accept, api, drain, getOrderAs, type Sandbox } from '../../../src/sandbox/driver';
 import { SANDBOX_IDS as S, CATALOG_IDS as C } from '../../../src/sandbox/seed';
 import { freshWorld } from '../../helpers/sandbox';
 import { prepare } from '../partial-refunds/fixture';
@@ -385,4 +385,69 @@ it('allows a new authorized manual reconciler after the original worker grant ex
   await service().reconcile(fin, order.attemptId);
   expect(await rows('SELECT 1 FROM payout_settlements')).toHaveLength(1);
   expect(await balance('asset:maker_receivable')).toBe(0);
+});
+
+it('QA net-zero missing item leaves the $20 unrelated payment sendable', async () => {
+  const a = await earn(1000, 0);
+  const reply = await api(sb, S.people.makerA, 'POST', '/v1/orders/' + a.orderId + '/missing-items', { lineId: a.lineId });
+  expect(reply.status).toBe(200);
+  await drain(sb);
+  const other = await earn(2000, 320);
+  const b = await schedule();
+  expect(await rows('SELECT payable_id, amount_minor FROM payout_items'))
+    .toEqual([{ payable_id: other.payableId, amount_minor: 2000 }]);
+  expect(b.netMinor).toBe(2000);
+  const order = cmd(b.batchId);
+  await service().queue(fin, order);
+  await tick();
+  expect(fake.lookup(key(order.attemptId))?.instruction.amountMinor).toBe(2000);
+  fake.report(key(order.attemptId), { kind: 'paid', id: 'unrelated' });
+  await tick();
+  expect(await rows("SELECT seller_order_id FROM journals WHERE kind='payout_paid'"))
+    .toEqual([{ seller_order_id: other.orderId }]);
+  expect(await rows('SELECT amount_minor FROM maker_adjustments WHERE seller_order_id=$1', [a.orderId]))
+    .toEqual([{ amount_minor: -840 }]);
+  expect(await balance(ACCOUNTS.makerPayable)).toBe(0);
+});
+
+async function makerCancellation() {
+  const a = await prepare(sb, [{ unitPriceMinor: 2000, quantity: 1 }], 0, 0, 0);
+  const maker = S.people.makerA;
+  expect((await accept(sb, maker, a.orderId)).status).toBe(202);
+  await drain(sb);
+  const { body } = await getOrderAs(sb, maker, a.orderId);
+  const reply = await api(sb, maker, 'POST', '/v1/orders/' + a.orderId + '/maker-cancel',
+    { expectedVersion: body.version, reason: 'test cancellation', disposition: 'waste' });
+  expect(reply.status).toBe(200);
+  await drain(sb);
+  return a.orderId;
+}
+
+it('QA unsupported cost cannot consume the unrelated sale in a permanently unqueueable batch', async () => {
+  const cancelled = await makerCancellation();
+  await earn(2000, 320);
+  const b = await schedule();
+  expect(b).toBeNull();
+  expect(await rows('SELECT * FROM payout_items')).toHaveLength(0);
+  expect(await rows('SELECT * FROM payout_batches')).toHaveLength(0);
+  const preview = await tx(c => inspectPayout(c, scope, runDate, () => sb.clock.now(), sb.fake.account));
+  expect(preview).toMatchObject({
+    requiresReview: true,
+    reviewAdjustments: [{ orderId: cancelled, amountMinor: -91, journalKind: 'maker_processor_cost' }],
+  });
+  expect(await balance(ACCOUNTS.makerPayable)).toBe(-1909);
+  const standalone = await tx(c => inspectPayout(c, scope, runDate, () => sb.clock.now()));
+  expect(standalone).toMatchObject({ availableMinor: 1909, requiresReview: false });
+});
+
+it('leaves recovery capacity unreserved while Finance reviews a cancellation cost', async () => {
+  const old = await debt();
+  await makerCancellation();
+  await earn(2000, 320);
+  sb.clock.set(cutoff);
+  expect(await service().schedule(fin, scope, runDate, old.offset)).toBeNull();
+  expect(await rows('SELECT 1 FROM payout_batch_bindings')).toHaveLength(0);
+  expect(await tx(c => readRecovery(c, old.scope, fin))).toMatchObject({
+    pendingClaims: [], debts: [{ remainingMinor: 840, reservedMinor: 0 }],
+  });
 });

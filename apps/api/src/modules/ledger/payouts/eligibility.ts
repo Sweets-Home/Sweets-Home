@@ -25,7 +25,13 @@ interface Adjustment {
   reason: string;
   journalKind: string | null;
   backed: boolean;
+  settledMissingItem: boolean;
   createdAt: Date;
+}
+
+export function isSaleAdjustment(a: Adjustment, now: Date) {
+  return a.backed && a.amountMinor < 0 && a.reason === 'missing_item' &&
+    a.journalKind === 'missing_item_refund' && a.createdAt <= now;
 }
 
 interface Capture {
@@ -118,7 +124,12 @@ export async function sources(
        a.reason, a.created_at AS "createdAt", j.kind AS "journalKind",
        EXISTS (SELECT 1 FROM postings p WHERE p.journal_id=j.id AND p.owner_id=a.maker_id
          AND p.account='liability:maker_payable' AND p.amount_minor=-a.amount_minor::bigint
-         AND j.economic_event_key=a.adjustment_key) AS backed
+         AND j.economic_event_key=a.adjustment_key) AS backed,
+       EXISTS (SELECT 1 FROM owed_remedies m
+         JOIN refund_reservations r ON r.id=m.reservation_id AND r.seller_order_id=m.seller_order_id
+         WHERE m.remedy_key=a.adjustment_key AND a.seller_order_id=m.seller_order_id AND m.kind='missing_item'
+           AND m.product_minor-m.commission_minor=-a.amount_minor::bigint AND r.amount_minor=m.amount_minor
+           AND r.settled_at IS NOT NULL AND r.reason='missing_item') AS "settledMissingItem"
      FROM maker_adjustments a LEFT JOIN journals j ON j.id=a.journal_id
      WHERE a.maker_id=$1 AND a.currency=$2 AND a.amount_minor<>0
        AND (a.seller_order_id IS NULL OR a.seller_order_id=ANY($3::uuid[]))
@@ -139,8 +150,10 @@ export function classify(p: Payable, held: boolean, enabled: boolean, cutoffAt: 
   return { state: 'available', reason: null };
 }
 
-export async function inspectPayout(tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date) {
-  return inspectLockedPayout(tx, scope, runDate, clock, await lockPayoutScope(tx, scope));
+export async function inspectPayout(
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null = null,
+) {
+  return inspectLockedPayout(tx, scope, runDate, clock, await lockPayoutScope(tx, scope), account);
 }
 
 export async function inspectLockedPayout(
@@ -168,27 +181,44 @@ export async function inspectLockedPayout(
     const source = { ...p, exception: p.exception || blocked };
     return { ...source, holds: relevant, ...classify(source, relevant.length > 0, market.enabled, window.cutoffAt, now) };
   });
-  const available = lines.filter(line => line.state === 'available');
   const byOrder = new Map(lines.map(line => [line.orderId, line]));
-  let requiresReview = false;
-  const included = adjustments.filter(a => {
+  const reviewAdjustments: Adjustment[] = [];
+  const candidates = adjustments.filter(a => {
     const line = a.orderId && byOrder.get(a.orderId);
-    // Paid allocations are excluded at source. Subsequent debt requires a separate,
-    // explicitly authorized recovery reservation, never a second blanket deduction.
-    if (line && a.backed && a.createdAt <= now) {
-      if (line.status === 'earned' && a.journalKind === 'missing_item_refund' &&
-          a.reason === 'missing_item' && a.amountMinor < 0) return line.state === 'available';
-      if (line.status === 'reversed' && a.journalKind === 'maker_processor_cost' &&
-          ['unrecovered_processor_cost', 'processor_cost_correction'].includes(a.reason)) {
-        return !line.holds.length && !line.exception && (a.amountMinor < 0 || a.createdAt < window.cutoffAt);
-      }
+    if (line && line.status === 'earned' && isSaleAdjustment(a, now)) {
+      if (line.state !== 'available') return false;
+      if (account === null || a.settledMissingItem) return true;
     }
-    // Never infer a new payable from positive late-cancellation or unlinked credits.
-    if (a.amountMinor < 0) requiresReview = true;
+    // Only the standalone scheduler carries cancellation costs across sales.
+    // The provider bridge requires an earned payable for each correction.
+    if (account === null && line && line.status === 'reversed' && a.backed && a.createdAt <= now &&
+        a.journalKind === 'maker_processor_cost' &&
+        ['unrecovered_processor_cost', 'processor_cost_correction'].includes(a.reason)) {
+      return !line.holds.length && !line.exception && (a.amountMinor < 0 || a.createdAt < window.cutoffAt);
+    }
+    // Never silently omit a debit or seal an allocation with unmatched evidence.
+    if (a.amountMinor < 0 || (account !== null && (!line || line.state === 'available'))) reviewAdjustments.push(a);
     return false;
   });
+
+  if (account !== null) {
+    for (const line of lines) {
+      if (line.state !== 'available') continue;
+      const corrections = candidates.filter(a => a.orderId === line.orderId);
+      const proceeds = corrections.reduce((sum, a) => sum + BigInt(a.amountMinor), BigInt(line.amountMinor));
+      if (proceeds > 0n) continue;
+      // A fully reversed sale and its corrections stay together outside any
+      // send. An excess debit needs Finance review before reserving offsets.
+      line.state = 'held';
+      line.reason = proceeds === 0n ? 'no_proceeds' : 'adjustment_review';
+      if (proceeds < 0n) reviewAdjustments.push(...corrections);
+    }
+  }
+  const available = lines.filter(line => line.state === 'available');
+  const included = account === null ? candidates :
+    candidates.filter(a => a.orderId && byOrder.get(a.orderId)?.state === 'available');
   const total = [...available, ...included].reduce((sum, item) => sum + BigInt(item.amountMinor), 0n);
   const backed = available.reduce((sum, p) => sum + BigInt(p.fundsMinor!), 0n);
-  if (total > backed) requiresReview = true;
-  return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total), requiresReview };
+  return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total),
+    reviewAdjustments, requiresReview: reviewAdjustments.length > 0 || total > backed };
 }
