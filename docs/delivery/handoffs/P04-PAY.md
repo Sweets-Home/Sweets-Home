@@ -7,6 +7,15 @@ P04-PAY implements the scheduling portion of R20.01–03 on base `47b989efe12af1
 - Migration 017 adds immutable cycles, scoped observations, scheduled batches and ordered items. Each claimed payable, availability reference, adjustment and offset reference is unique. Item positions and a deferred balance check seal the batch at commit. Repeating the same run returns its original reservation.
 - Original missing-item debits follow their sale into the batch. Journal-backed maker-cancellation costs and corrections carry forward. A negative balance or an amount below the configured minimum remains unclaimed. Unsupported orderless debits require review. Prior allocations are excluded from subsequent adjustment selection. A separate recovery service can reserve an authorized offset within the same transaction.
 
+### First correction after review 6342597416
+
+Epoch 2, reservation `payfix-01a25dc5`, same session and paths. Merged integrated F7 base `691e3b80f85cade8851ce04056e3ca020cd51c64` locally at `35b061cea7f61283ad0d568650a2d948fea63a36`. The prior source remains on hold pending independent review of this revision.
+
+- The scheduler checks both open payment-event mismatches and open balance-import exceptions by seller order. A second order remains eligible while Finance resolves the first.
+- The last pre-cutoff balance reference stays attached to the item. Any loss of coverage at or after cutoff defers that payable until a later run. A refresh that maintains coverage preserves eligibility.
+- The scheduler rereads the clock after the optional offset reservation. Crossing the run time aborts both writes. A committed reservation still replays with its original timestamp.
+- A fresh statement after the order lock excludes each payable whose `payout-paid:<payable UUID>` journal was imported, together with the sale's original adjustments. A two-session synthetic test uses the existing journal writer for its fixture. The scheduler remains read-only on the ledger and has no dependency on REC tables.
+
 ## Tests run
 
 Used the PowerShell harness in `docs/delivery/qa/m1-gw13/test.ps1` in memory with container prefix `ocp-pay14-` and the test arguments below. Every invocation started a fresh loopback-only local PostGIS 16 container with `--pull=never`, `APP_ENV=test`, `PAYMENT_PROVIDER=fake`, `KEEP_TEST_DB=1` and stopped its own container in `finally`. No database sweep.
@@ -39,6 +48,32 @@ exit 0
 ```
 
 The two-client race produced one batch and one offset reservation. A second race observed a real PostgreSQL lock wait, then withheld the claimed sale when the independent hold committed. Synthetic loss-of-eligibility, DST, cutoff equality, provider revocation, partial funds, plan changes, rollback, unapplied debt and replay all have focused coverage.
+
+### First correction on integrated F7
+
+Used the same harness with prefix `ocp-payfix-`. The name filter selected the five new cases. The combined run had no filter.
+
+```text
+# From apps/api in the harness
+node ../../node_modules/vitest/vitest.mjs run test/payments/payouts/batches.test.ts -t 'payment mismatch|availability refresh|post-cutoff revocation|delayed offset|paid imports'
+Test Files  1 failed (1)
+Tests  4 failed | 1 passed | 14 skipped (19)
+
+# After correction
+node ../../node_modules/vitest/vitest.mjs run test/payments/payouts/batches.test.ts -t 'payment mismatch|availability refresh|post-cutoff revocation|delayed offset|paid imports'
+Test Files  1 passed (1)
+Tests  5 passed | 14 skipped (19)
+
+node ../../node_modules/vitest/vitest.mjs run test/payments/payouts test/payments/payout-retry.test.ts test/ledger.test.ts test/payments-confirm.test.ts
+Test Files  5 passed (5)
+Tests  66 passed (66)
+
+# From repository root
+node node_modules/typescript/bin/tsc --noEmit -p apps/api
+exit 0
+git diff --cached --check
+exit 0
+```
 
 ## Contract
 

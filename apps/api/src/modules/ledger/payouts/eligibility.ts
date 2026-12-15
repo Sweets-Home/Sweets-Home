@@ -37,12 +37,18 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope) {
        AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)
      ORDER BY o.id FOR UPDATE OF o`, scopeArgs(scope),
   );
-  const ids = rows.map(o => o.id);
-  await tx.query('SELECT id FROM payables WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [ids]);
-  return ids;
+  // A paid import can commit while the first SELECT waits for the sale lock.
+  // Exclude the whole order (including subsequent receivable adjustments).
+  const { rows: unpaid } = await tx.query<{ orderId: string }>(
+    `SELECT p.seller_order_id AS "orderId" FROM payables p
+     WHERE p.seller_order_id=ANY($1::uuid[])
+       AND NOT EXISTS (SELECT 1 FROM journals j WHERE j.economic_event_key='payout-paid:' || p.id::text)
+     ORDER BY p.id FOR UPDATE OF p`, [rows.map(o => o.id)],
+  );
+  return unpaid.map(p => p.orderId);
 }
 
-async function sources(tx: Tx, scope: PayoutScope, orderIds: string[], now: Date) {
+async function sources(tx: Tx, scope: PayoutScope, orderIds: string[], now: Date, cutoffAt: Date) {
   const args = scopeArgs(scope);
   const { rows: payables } = await tx.query<Payable>(
     `SELECT p.id AS "payableId", p.seller_order_id AS "orderId", p.status,
@@ -53,13 +59,22 @@ async function sources(tx: Tx, scope: PayoutScope, orderIds: string[], now: Date
        EXISTS (SELECT 1 FROM handoffs h JOIN seller_orders o ON o.id=h.seller_order_id
          WHERE h.seller_order_id=p.seller_order_id AND h.completed_at=p.earned_at AND o.completed_at=h.completed_at
            AND o.status='completed' AND o.payment_status='succeeded') AS handoff,
-       EXISTS (SELECT 1 FROM reconciliation_exceptions e WHERE e.seller_order_id=p.seller_order_id AND e.status='open') AS exception,
+       (EXISTS (SELECT 1 FROM reconciliation_exceptions e WHERE e.seller_order_id=p.seller_order_id AND e.status='open')
+        OR EXISTS (SELECT 1 FROM payment_reconciliation_exceptions e
+          WHERE e.seller_order_id=p.seller_order_id AND e.status='open')) AS exception,
        CASE WHEN s.kind='available' THEN s.reference END AS "availabilityRef",
-       s.amount_minor AS "fundsMinor", s.observed_at AS "fundsAt"
+       LEAST(s.amount_minor, later.floor_minor) AS "fundsMinor", s.observed_at AS "fundsAt"
      FROM payables p LEFT JOIN LATERAL (
        SELECT * FROM payout_signals s WHERE s.payable_id=p.id AND s.kind IN ('available','unavailable')
-         AND s.maker_id=$1 AND s.market_id=$2 AND s.currency=$3 ORDER BY observed_at DESC LIMIT 1
-     ) s ON true WHERE p.seller_order_id=ANY($4::uuid[]) ORDER BY p.id`, [...args, orderIds],
+         AND s.maker_id=$1 AND s.market_id=$2 AND s.currency=$3 AND s.observed_at<$5
+       ORDER BY observed_at DESC LIMIT 1
+     ) s ON true LEFT JOIN LATERAL (
+       -- Keep the last pre-cutoff reference. Later observations can reduce its
+       -- backing but cannot introduce new funds or restore interrupted coverage.
+       SELECT min(CASE WHEN r.kind='available' THEN r.amount_minor ELSE 0 END) AS floor_minor
+       FROM payout_signals r WHERE r.payable_id=p.id AND r.kind IN ('available','unavailable')
+         AND r.maker_id=$1 AND r.market_id=$2 AND r.currency=$3 AND r.observed_at>=$5
+     ) later ON true WHERE p.seller_order_id=ANY($4::uuid[]) ORDER BY p.id`, [...args, orderIds, cutoffAt],
   );
   const { rows: holds } = await tx.query<Hold & { payableId: string | null }>(
     `SELECT h.payable_id AS "payableId", h.reference, h.reason, h.review_at AS "reviewAt" FROM payout_signals h
@@ -111,7 +126,7 @@ export async function inspectLockedPayout(
   );
   if (!cycle || cycle.timezone !== market.timezone) throw err.conflict('payout_cycle_required');
   const window = payoutWindow(cycle.timezone, cycle, runDate);
-  const { payables, holds, adjustments } = await sources(tx, scope, ids, now);
+  const { payables, holds, adjustments } = await sources(tx, scope, ids, now, window.cutoffAt);
   const lines = payables.map(p => {
     const relevant = holds.filter(h => !h.payableId || h.payableId === p.payableId)
       .map(({ reference, reason, reviewAt }) => ({ reference, reason, reviewAt }));

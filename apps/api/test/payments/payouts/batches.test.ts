@@ -2,6 +2,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Tx } from '../../../src/db/pool';
 import { addStock } from '../../../src/modules/inventory/stock';
+import { ACCOUNTS, postJournal } from '../../../src/modules/ledger/journals';
+import { applyChargeSnapshot } from '../../../src/modules/payments/attempts';
 import { handoffCodeFor } from '../../../src/modules/handoff/code';
 import {
   inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout, type PayoutSignal, type ReserveOffset,
@@ -49,6 +51,124 @@ describe('earned payable allocation in PostgreSQL', () => {
     await tx(client => recordPayoutCycle(client, scope, cycle));
   });
   afterEach(async () => { await sb?.app.close(); });
+
+
+  it('holds only the sale with an unresolved payment mismatch and releases it for a later run', async () => {
+    const a = await prepare();
+    const b = await prepare(P.buyer2);
+    await signal(available(a.id));
+    await signal(available(b.id, 'unaffected'));
+    const [attempt] = await query(
+      "SELECT id, provider_object_id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'", [a.orderId],
+    );
+    const snapshot = await sb.fake.retrievePayment(attempt.provider_object_id);
+    expect(await tx(client => applyChargeSnapshot(client, sb.deps, {
+      attemptId: attempt.id, snapshot: { ...snapshot, amountMinor: snapshot.amountMinor + 1 },
+    }))).toBe('mismatch');
+    expect(await query("SELECT reason FROM payment_reconciliation_exceptions WHERE seller_order_id=$1 AND status='open'", [a.orderId]))
+      .toEqual([{ reason: 'charge_amount_mismatch' }]);
+    expect((await preview()).lines).toContainEqual(expect.objectContaining({
+      payableId: a.id, state: 'held', reason: 'reconciliation', exception: true,
+    }));
+    expect(await allocate()).toMatchObject({ netMinor: 1680 });
+    expect(await query('SELECT payable_id FROM payout_items')).toEqual([{ payable_id: b.id }]);
+    await query("UPDATE payment_reconciliation_exceptions SET status='resolved' WHERE seller_order_id=$1", [a.orderId]);
+    const next = await tx(client => schedulePayout(client, scope, '2026-12-30', () => new Date('2026-12-30T05:00Z')));
+    expect(next).toMatchObject({ netMinor: 1680 });
+    expect(await query('SELECT payable_id FROM payout_items WHERE batch_id=$1', [next!.batchId])).toEqual([{ payable_id: a.id }]);
+  });
+
+  it('preserves pre-cutoff evidence through an unchanged availability refresh', async () => {
+    const a = await prepare();
+    await signal(available(a.id));
+    expect((await preview()).availableMinor).toBe(1680);
+    await signal({ ...available(a.id, 'refresh'), observedAt: new Date('2026-12-16T05:30Z') });
+    expect((await preview()).availableMinor).toBe(1680);
+    expect(await allocate()).toMatchObject({ netMinor: 1680 });
+    expect(await query('SELECT availability_ref FROM payout_items')).toEqual([{ availability_ref: 'fake-availability' }]);
+  });
+
+  it('waits for another run after a post-cutoff revocation or insufficient balance, even if restored', async () => {
+    const a = await prepare();
+    const b = await prepare(P.buyer2);
+    await signal(available(a.id));
+    await signal(available(b.id, 'other'));
+    const cutoff = new Date('2026-12-16T05:00Z');
+    await signal({ ...available(a.id, 'withdrawn'), kind: 'unavailable', observedAt: cutoff });
+    await signal({ ...available(b.id, 'partial'), amountMinor: 1679, observedAt: cutoff });
+    expect(await allocate()).toBeNull();
+    await signal({ ...available(a.id, 'restored-a'), observedAt: clock() });
+    await signal({ ...available(b.id, 'restored-b'), observedAt: clock() });
+    expect(await allocate()).toBeNull();
+    expect(await tx(client => schedulePayout(client, scope, '2026-12-30', () => new Date('2026-12-30T05:00Z'))))
+      .toMatchObject({ netMinor: 3360 });
+  });
+
+  it('rolls back a delayed offset when the run closes, timestamps in-window decisions and replays history', async () => {
+    const a = await prepare();
+    await signal(available(a.id));
+    await query('CREATE TABLE IF NOT EXISTS payout_window_probe (id uuid DEFAULT gen_random_uuid())');
+    let now = clock();
+    const run = (reserve: ReserveOffset) => tx(client => schedulePayout(client, scope, cycle.anchor, () => now, reserve));
+    const late = new Date('2026-12-16T15:00Z');
+    const offset = { reference: 'delayed-offset', amountMinor: 840 };
+    for (const result of [null, offset]) {
+      now = clock();
+      await expect(run(async client => {
+        await client.query('INSERT INTO payout_window_probe DEFAULT VALUES');
+        now = late;
+        return result;
+      })).rejects.toThrow(/window/);
+      expect(await query('SELECT * FROM payout_window_probe')).toEqual([]);
+      expect(await query('SELECT * FROM payout_batches')).toEqual([]);
+    }
+    now = clock();
+    const decision = new Date('2026-12-16T13:59Z');
+    const first = await run(async () => { now = decision; return offset; });
+    expect(first).toMatchObject({ scheduledAt: decision, netMinor: 840, offsetMinor: 840 });
+    now = late;
+    expect(await run(async () => { throw new Error('unexpected repeat reservation'); })).toEqual(first);
+  });
+
+
+  it('excludes paid imports and their original adjustments after an order lock wait', async () => {
+    const a = await prepare();
+    const b = await prepare(P.buyer2);
+    await signal(available(a.id));
+    await signal(available(b.id, 'unpaid'));
+    sb.clock.set('2026-12-15T10:00:00Z');
+    const [{ id: lineId }] = await query('SELECT id FROM item_snapshots WHERE seller_order_id=$1', [a.orderId]);
+    expect((await api(sb, P.makerA, 'POST', `/v1/orders/${a.orderId}/missing-items`, { lineId })).status).toBe(200);
+
+    // A prior bank payment is being imported under REC's existing sale lock.
+    const holder = await sb.deps.pool.connect();
+    let pending: ReturnType<typeof allocate> | undefined;
+    try {
+      await holder.query('BEGIN');
+      const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() AS pid');
+      await holder.query('SELECT id FROM seller_orders WHERE id=$1 FOR UPDATE', [a.orderId]);
+      await postJournal(holder, {
+        economicEventKey: 'payout-paid:' + a.id, kind: 'payout_paid', providerRef: 'fake-paid',
+        sellerOrderId: a.orderId, currency: 'USD', now: observedAt, postings: [
+          { account: ACCOUNTS.makerPayable, ownerId: scope.makerId, amountMinor: 1680 },
+          { account: ACCOUNTS.processorClearing, amountMinor: -1680 },
+        ],
+      });
+      pending = allocate();
+      void pending.catch(() => undefined);
+      await vi.waitFor(async () => {
+        const waiting = await query('SELECT pid FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid]);
+        expect(waiting.length).toBeGreaterThan(0);
+      }, { timeout: 5000 });
+      await holder.query('COMMIT');
+      expect(await pending).toMatchObject({ netMinor: 1680 });
+    } finally {
+      holder.release(true);
+      await pending;
+    }
+    expect(await query('SELECT payable_id FROM payout_items')).toEqual([{ payable_id: b.id }]);
+    expect((await preview()).lines).toEqual([]);
+  });
 
   it('requires earned funds, provider availability before cutoff and an enabled destination', async () => {
     const a = await prepare();

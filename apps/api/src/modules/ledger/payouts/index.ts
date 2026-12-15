@@ -64,10 +64,14 @@ export async function schedulePayout(
     ...available.map(p => ({ payableId: p.payableId, availability: p.availabilityRef, adjustmentId: null, amount: p.amountMinor })),
     ...adjustments.map(a => ({ payableId: null, availability: null, adjustmentId: a.adjustmentId, amount: a.amountMinor })),
   ];
+  // The offset transaction may have waited on a recovery lock. Recheck the
+  // decision time before writing so failure rolls back both reservations.
+  const scheduledAt = clock();
+  if (scheduledAt < cutoffAt || scheduledAt > runAt) throw err.conflict('outside_payout_window');
   await tx.query(
     `INSERT INTO payout_batches (id,maker_id,market_id,currency,version,run_date,cutoff_at,scheduled_at,run_at,
        item_count,offset_ref,offset_minor,net_minor) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-    [batchId, ...scopeArgs(scope), cycle.version, runDate, cutoffAt, now, runAt,
+    [batchId, ...scopeArgs(scope), cycle.version, runDate, cutoffAt, scheduledAt, runAt,
       items.length, offset?.reference ?? null, offsetMinor, availableMinor - offsetMinor],
   );
   await tx.query(
