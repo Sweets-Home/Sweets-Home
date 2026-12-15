@@ -308,3 +308,115 @@ it('keeps the maker suspension notice separate from founder votes and accepts an
   await waitFor(() => expect(appealSuspension).toHaveBeenCalledWith(g.notice.requestId,
     { statement: 'ظهرت معلومات جديدة' }, key));
 });
+
+it.each([
+  [401, 'unauthenticated'], [403, 'forbidden'], [404, 'order_not_found'],
+  [409, 'missing_event_changed'], [422, 'invalid_request'], [429, 'rate_limited'],
+] as const)('preserves the refund identity through a lost receipt, HTTP %i retry, and same-maker return', async (status, code) => {
+  const { createSandboxTransport } = await import('../../lib/sandbox-backend');
+  const writes: { key: string | null; body: object }[] = [];
+  const origin = 'http://localhost:3000';
+  const transport = createSandboxTransport({ kind: 'real', origin, marketId: market.id }, {
+    pageOrigin: 'http://localhost:3200',
+    fetchImpl: async (url, init) => {
+      const path = new URL(String(url)).pathname;
+      if (path === '/health') return Response.json({ status: 'ok', build: 'synthetic', environment: 'test' });
+      if (path.endsWith('/cases')) return Response.json({ cases: [] });
+      if (path.endsWith('/missing-items')) {
+        writes.push({ key: new Headers(init?.headers).get('idempotency-key'), body: JSON.parse(String(init?.body)) });
+        if (writes.length === 1) throw new Error('Response lost after server accepted one unit');
+        if (writes.length === 2) return Response.json({ error: { code } }, { status });
+        return Response.json(f.receipt);
+      }
+      throw new Error('unexpected route');
+    },
+  });
+  const onDenied = vi.fn(() => { current.mockReturnValue(false); });
+  const open = () => {
+    current.mockReturnValue(true);
+    session(transport.client(() => 'synthetic', { isCurrent: current, onDenied }), [], '00000000-0000-4000-8000-000000000011');
+    show(maker);
+    click('Get order help');
+    click('Report missing items');
+    if (screen.queryByRole('button', { name: 'Retry same request' })) click('Retry same request');
+    else {
+      fireEvent.click(screen.getByLabelText(/I confirm/));
+      click('Request refund');
+    }
+  };
+  open();
+  await screen.findByRole('button', { name: 'Retry same request' });
+  click('Retry same request');
+  if (status === 401 || status === 403) await waitFor(() => expect(onDenied).toHaveBeenCalledOnce());
+  else await screen.findByRole('alert');
+  expect(writes[1]).toEqual(writes[0]);
+  cleanup();
+  open();
+  await waitFor(() => expect(writes).toHaveLength(3));
+  expect(writes[2]).toEqual(writes[0]);
+  await screen.findByText(/Refund recorded/);
+  expect(sessionStorage.length).toBe(0);
+});
+
+function requestPartial(quantity = '1') {
+  show(maker);
+  click('Get order help');
+  click('Report missing items');
+  enter('Missing quantity', quantity);
+  fireEvent.click(screen.getByLabelText(/I confirm/));
+  click('Request refund');
+}
+
+it('keeps a stale response from erasing the first maker claim or crossing accounts', async () => {
+  const confirmMissingItem = vi.fn().mockRejectedValueOnce(new ApiError(0, 'network_error'))
+    .mockImplementationOnce(async () => {
+      current.mockReturnValue(false);
+      throw new ApiError(409, 'exceeds_remaining_quantity');
+    }).mockResolvedValue(f.receipt);
+  const client = { confirmMissingItem, orderCases };
+  session(client, [], g.review.subjectPersonId);
+  requestPartial();
+  await screen.findByRole('button', { name: 'Retry same request' });
+  await act(async () => click('Retry same request'));
+  expect(current()).toBe(false);
+  cleanup();
+
+  current.mockReturnValue(true);
+  session(client, [], g.review.proposedBy);
+  requestPartial();
+  await screen.findByText(/Refund recorded/);
+  const first = confirmMissingItem.mock.calls[0];
+  expect(confirmMissingItem.mock.calls[2][1].eventId).not.toBe(first[1].eventId);
+  expect(confirmMissingItem.mock.calls[2][2]).not.toEqual(first[2]);
+  cleanup();
+
+  session(client, [], g.review.subjectPersonId);
+  requestPartial();
+  await screen.findByText(/Refund recorded/);
+  expect(confirmMissingItem.mock.calls[3]).toEqual(first);
+  expect(sessionStorage.length).toBe(0);
+});
+
+it('allows a correction after a local quantity error and a definitive remaining-quantity refusal', async () => {
+  const confirmMissingItem = vi.fn().mockRejectedValueOnce(new ApiError(409, 'exceeds_remaining_quantity'))
+    .mockResolvedValue(f.receipt);
+  session({ orderCases, confirmMissingItem });
+  requestPartial('5');
+  await screen.findByRole('alert');
+  expect(confirmMissingItem).not.toHaveBeenCalled();
+  expect(sessionStorage.length).toBe(0);
+  enter('Missing quantity', '3');
+  fireEvent.click(screen.getByLabelText(/I confirm/));
+  click('Request refund');
+  await screen.findByText(/exceeds the remaining units/);
+  expect(sessionStorage.length).toBe(0);
+  enter('Missing quantity', '1');
+  fireEvent.click(screen.getByLabelText(/I confirm/));
+  click('Request refund');
+  await screen.findByText(/Refund recorded/);
+  const [refused, corrected] = confirmMissingItem.mock.calls;
+  expect(refused[1].quantity).toBe(3);
+  expect(corrected[1].quantity).toBe(1);
+  expect(corrected[1].eventId).not.toBe(refused[1].eventId);
+  expect(corrected[2]).not.toEqual(refused[2]);
+});

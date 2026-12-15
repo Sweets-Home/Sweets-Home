@@ -98,6 +98,64 @@ $env:NEXT_TELEMETRY_DISABLED='1'; Push-Location apps/web; try { node ../../node_
 
 Exit 0.
 
+### PR #189 independent review follow-up
+
+Epoch 2 starts from `8c72be557f8476a0db289ccebbf303164142ac21`. The original error path removed the refund key on most HTTP client errors before checking whether the session still owned the request. A lost success followed by a denied retry could create a second event on return.
+
+The current maker's verified receipt releases the saved key. A recognized allocation refusal after the server's event lookup also allows correction, as does a local validation failure before a fresh request leaves the browser. A denial, stale session, inaccessible order, conflicting event or unknown response preserves the original claim identity, event ID and idempotency key. Storage remains scoped to the account, market, API, order and browser tab. A different maker has a separate claim. This change adds no API, storage fields or permission.
+
+Adapted the independent UIQA15 reproduction in the existing resolution suite with synthetic fetch responses through the sandbox transport. The first request loses its reply. The second encounters HTTP 401, 403, 404, 409 (event mismatch), 422 (generic invalid request) or 429. A same-maker return must retain the original request body and header. Additional probes check a stale refusal during an account switch, a distinct actor's independent key, local invalid quantity, and changing quantity after an authoritative `exceeds_remaining_quantity` refusal.
+
+```powershell
+Push-Location apps/web; try { node ../../node_modules/vitest/vitest.mjs run src/components/resolution; $code=$LASTEXITCODE } finally { Pop-Location }; exit $code
+```
+
+On the original code the returned request had a different event ID and idempotency key in seven cases. The corrected result follows.
+
+```text
+Test Files  1 failed (1)
+Tests  7 failed | 15 passed (22)
+Start at  02:30:26
+Duration  6.41s (transform 812ms, setup 453ms, import 1.07s, tests 2.24s, environment 2.13s)
+
+Test Files  1 passed (1)
+Tests  22 passed (22)
+Start at  02:30:52
+Duration  8.02s (transform 1.48s, setup 623ms, import 1.86s, tests 3.39s, environment 1.77s)
+```
+
+```powershell
+$env:NODE_OPTIONS='--no-experimental-webstorage'; Push-Location apps/web; try { node ../../node_modules/vitest/vitest.mjs run; $code=$LASTEXITCODE } finally { Pop-Location }; exit $code
+```
+
+```text
+Test Files  21 passed (21)
+Tests  279 passed (279)
+Start at  02:31:19
+Duration  18.65s (transform 28.04s, setup 12.20s, import 59.50s, tests 38.69s, environment 62.68s)
+```
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/web/tsconfig.json
+```
+
+Exit 0, no diagnostics.
+
+```powershell
+$env:NEXT_TELEMETRY_DISABLED='1'; Push-Location apps/web; try { node ../../node_modules/next/dist/bin/next build --webpack; $code=$LASTEXITCODE } finally { Pop-Location }; exit $code
+```
+
+```text
+▲ Next.js 16.4.6 (webpack)
+✓ Compiled successfully in 7.0s
+  Finished TypeScript in 6.0s ...
+✓ Generating static pages using 11 workers (18/18) in 1882ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+```
+
+Exit 0. Existing screenshot evidence above comes from epoch 1. This follow-up exercised the web transport with synthetic response loss and denials. Independent review must check the new commit.
+
 ## Contract
 
 No server or shared contract changes. All commands use the existing #186 client and a new UUID idempotency key per logical operation. The examples below use synthetic fixture identifiers.

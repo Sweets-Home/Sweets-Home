@@ -83,6 +83,18 @@ export function resetConfirmation(event: SyntheticEvent<HTMLFormElement>) {
   if (checkbox instanceof HTMLInputElement && checkbox !== event.target) checkbox.checked = false;
 }
 
+// These errors come from allocation after the server has checked for a prior event.
+// A denial, missing resource, or unrecognized response says nothing about an earlier success.
+function refundRefused(error: unknown) {
+  if (!(error instanceof ApiError)) return false;
+  if (error.status === 409) return [
+    'exceeds_remaining_quantity', 'exceeds_refundable', 'invalid_refund_basis', 'commission_review_required',
+    'partial_refund_fake_only', 'remedy_capture_unavailable',
+  ].includes(error.code);
+  return error.status === 422 &&
+    ['missing_item_tax_share_not_supported', 'tax_allocation_mismatch', 'tax_line_invalid'].includes(error.code);
+}
+
 // One operation at a time. An unclear response retains its exact payload and key, never an edited retry.
 type Dispatch<T> = (call: CommandOptions) => Promise<T>;
 export function useWrite<T>(after?: (value: T) => void, refundScope?: string) {
@@ -101,6 +113,7 @@ export function useWrite<T>(after?: (value: T) => void, refundScope?: string) {
   function send(dispatch: Dispatch<T>, identity?: string) {
     if (busy.current || retry || stale || !current()) return;
     let idempotencyKey: string;
+    let freshClaim = false;
     try {
       idempotencyKey = newIdempotencyKey();
       // Only opaque claim identity and key survive a reload. Never persist statements, grants or evidence.
@@ -110,7 +123,10 @@ export function useWrite<T>(after?: (value: T) => void, refundScope?: string) {
           const prior = z.strictObject({ key: z.uuid(), identity: z.string() }).parse(JSON.parse(stored));
           if (identity !== prior.identity) throw new ApiError(0, 'retry_conflict');
           idempotencyKey = prior.key;
-        } else sessionStorage.setItem(slot, JSON.stringify({ key: idempotencyKey, identity }));
+        } else {
+          sessionStorage.setItem(slot, JSON.stringify({ key: idempotencyKey, identity }));
+          freshClaim = true;
+        }
       }
     } catch (e) { setError(e); return; }
     function clearClaim() {
@@ -126,18 +142,24 @@ export function useWrite<T>(after?: (value: T) => void, refundScope?: string) {
       busy.current = true;
       setPending(true); setError(null); setRetry(null);
       try {
-        const value = await dispatch({ idempotencyKey });
+        // MissingItemClaim.parse runs synchronously, before the transport can start.
+        const request = dispatch({ idempotencyKey });
+        freshClaim = false;
+        const value = await request;
         if (!current()) return;
         // A closed panel never showed this success. Preserve its key for a same-claim replay.
         clearClaim();
         setResult(value);
         after?.(value);
       } catch (problem) {
-        const uncertain = problem instanceof ApiError ? (problem.status === 0 || problem.status >= 500 || problem.status === 408)
-          : !(problem instanceof z.ZodError);
-        if (!uncertain) clearClaim();
         if (!current()) return;
-        if (uncertain) setRetry(() => perform);
+        if (slot) {
+          if ((freshClaim && problem instanceof z.ZodError) || refundRefused(problem)) clearClaim();
+          else setRetry(() => perform);
+        } else if (problem instanceof ApiError ? problem.status === 0 || problem.status >= 500 || problem.status === 408
+          : !(problem instanceof z.ZodError)) {
+          setRetry(() => perform);
+        }
         setError(problem);
       } finally {
         busy.current = false;
