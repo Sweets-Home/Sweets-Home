@@ -13,6 +13,8 @@ import { useRead } from '../lib/read';
 import { sandboxMakerNames } from '../lib/sandbox-config';
 import { hasStaffRole, staffRoles } from '../lib/staff-access';
 import { ErrorBanner } from './common';
+import { FinanceMoney } from './finance-money/FinanceMoney';
+import { useFinanceExpiry } from './finance-money/review';
 import { StaffMoneyTrail, StaffTimeline } from './OpsEvidence';
 import { StaffCases } from './resolution/Cases';
 import { FounderDesk } from './resolution/Governance';
@@ -57,6 +59,7 @@ function useStaffCommand<T>(client: ApiClient) {
 
 export function OpsConsole() {
   const { person, market, client, restoring, mode } = useApi();
+  useFinanceExpiry();
   const { t, ui, href } = useLocale();
   const [clientScope, setClientScope] = useState({ client, revision: 0 });
   const clientChanged = client !== clientScope.client;
@@ -86,6 +89,7 @@ export function OpsConsole() {
     <div className="page-heading"><h1>{t('nav.ops')}</h1><p>{market.name}</p></div>
     {access.timeline ? <div className="ops-grid" key={scope}>
       {mode === 'real' && <><StaffCases/><FounderDesk/></>}
+      {mode === 'real' && access.reconciliation && <FinanceMoney/>}
       {access.marketControls && <MarketControls client={client} market={market} />}
       {paymentView && <PaymentReviewPanel client={client} market={market} view={paymentView}
         canResolveCheckout={access.checkoutAttention} canReviewReconciliation={access.reconciliation}

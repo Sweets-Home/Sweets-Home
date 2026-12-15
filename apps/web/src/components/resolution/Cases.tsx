@@ -6,6 +6,7 @@ import { useApi } from '../../lib/api';
 import { useLocale } from '../../lib/locale';
 import { useRead } from '../../lib/read';
 import { hasStaffRole } from '../../lib/staff-access';
+import { Execution } from '../finance-money/Execution';
 import { Actions, Intake, MissingItems, type HelpOrder } from './CaseForms';
 import { useWords } from './copy';
 import { Instant, Problem, Ref } from './shared';
@@ -48,22 +49,30 @@ function CaseRecord({ summary, audience, onUpdated, back }: {
   const { label, say } = useWords();
   const { money } = useLocale();
   const [saved, setSaved] = useState<CaseReceipt | null>(null);
+  const [execution, setExecution] = useState<CaseReceipt | null>(null);
+  const [denied, setDenied] = useState(false);
   const load = useCallback(async () => {
     const result = await client.caseDetails(summary.caseId, audience);
-    if (result.orderId !== summary.orderId || result.version < (saved?.version ?? summary.version)
+    if (result.caseId !== summary.caseId || result.orderId !== summary.orderId || result.version < (saved?.version ?? summary.version)
       || result.issue !== summary.issue || result.lineIds.join() !== summary.lineIds.join()) {
       throw new ApiError(0, 'response_identity_mismatch');
     }
     return result;
   }, [client, summary, saved, audience]);
-  const read = useRead(load);
+  // A Finance-only viewer loses case access when execution moves it to verification.
+  const read = useRead(execution || denied ? null : load);
   const d = !read.error && read.value;
   return <article className="resolution-detail">
     <div className="between">
       <button type="button" className="flat" onClick={back}>{say('Back to cases', 'العودة إلى الحالات')}</button>
-      <button type="button" className="secondary" disabled={read.pending} onClick={() => void read.reload()}>{label('refresh')}</button>
+      {!execution && !denied && <button type="button" className="secondary" disabled={read.pending} onClick={() => void read.reload()}>{label('refresh')}</button>}
     </div>
-    {saved && <p className="notice" role="status">{say('Response recorded', 'تم تسجيل الرد')} · {label(saved.status)}</p>}
+    {denied && <p role="alert">{say('Case unavailable. Ask Finance to verify the original request.',
+      'الحالة غير متاحة. اطلب من المالية التحقق من الطلب الأصلي.')}</p>}
+    {execution ? <div className="resolution-result">
+      <p role="status">{label('execute')} · {label(execution.status)}</p>
+      <Ref label={label('caseId')} value={execution.caseId}/>
+    </div> : saved && <p className="notice" role="status">{say('Response recorded', 'تم تسجيل الرد')} · {label(saved.status)}</p>}
     {read.pending && <p role="status">{label('loading')}</p>}
     <Problem error={read.error}/>
     {d && <>
@@ -94,6 +103,9 @@ function CaseRecord({ summary, audience, onUpdated, back }: {
           <dd><Instant value={due}/>{d.overdue.some(item => item === name) && <strong> · {say('Overdue', 'متأخر')}</strong>}</dd></div>)}</dl>
       <p className="muted">{label('note')}</p>
       <History detail={d}/>
+      <Execution key={'execute-' + d.version} detail={d} audience={audience} stale={read.pending}
+        onDenied={() => setDenied(true)}
+        onDone={receipt => { setExecution(receipt); onUpdated(); }}/>
       <Actions key={d.version} detail={d} audience={audience} stale={read.pending}
         onDone={receipt => { setSaved(receipt); onUpdated(); }}/>
     </>}
