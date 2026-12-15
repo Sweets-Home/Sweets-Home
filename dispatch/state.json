@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T00:34:45.238Z",
+  "updatedAt": "2026-12-15T00:47:24.158Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -240,6 +240,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-09T11:56:56.608068+00:00",
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
+    },
+    {
+      "id": "rel6apply-01a25dc5",
+      "ownerToken": "rel6apply-01a25dc5-owner",
+      "ticketId": "REL6-APPLY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/REL6-APPLY",
+      "employeeId": "atlas",
+      "role": "policy_editor",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/REL6-APPLY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T00:47:22.810Z",
+      "task": "P0 scoped integration of approved PR175 and isolated REL6 retirement only. No unrelated dispatch.",
+      "reason": "Capacity and authority integrity, inherited runtime settings unconfirmed.",
+      "evidence": "Abdulrahman signed exact 9953fb7. Independent review and Ahmed GitHub approval verified. Preserve all history."
     }
   ],
   "releases": [
