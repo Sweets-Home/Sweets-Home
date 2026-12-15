@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T01:50:07.774Z",
+  "updatedAt": "2026-12-15T01:50:31.074Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,8 +92,8 @@
       "branch": "codex/P04-CASE",
       "employeeId": "lina",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/pay",
       "parentReservationId": "atlas-p04-14-01a25dc5",
       "exclusiveWritePaths": [
         "apps/api/src/modules/operations/cases/",
