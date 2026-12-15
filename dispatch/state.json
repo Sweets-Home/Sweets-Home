@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T20:32:15.723Z",
+  "updatedAt": "2026-12-15T20:35:17.969Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -57,26 +57,26 @@
       "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA."
     },
     {
-      "id": "trionverify-01a25dc5",
-      "ownerToken": "trionverify-01a25dc5-owner",
-      "ticketId": "P04-BATCH-TRIONVERIFY",
+      "id": "triosched-01a25dc5",
+      "ownerToken": "triosched-01a25dc5-owner",
+      "ticketId": "P04-RUNWEB-TRIOSCHED",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-trionverify",
+      "branch": "codex/P04-RUNWEB-triosched",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/desk15",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p04-trio15-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/trionverify/"
+        "docs/delivery/qa/triosched/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-15T20:31:38.265Z",
-      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #214 9403712db9caaa6b97251756320362bda95ee6f8, #215 eb337853ea3375e18155893f21fd3ae97bbd957c. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
+      "observedAt": "2026-12-15T20:35:12.079Z",
+      "task": "Independent P1 local preflight of Finance schedule/start cfc1ce0fc46d0f16fd8be5568f8aedce85e62566 on reviewed combined 571295db94dd417cf9848b4b164aa85024aed2f6. No publication.",
+      "reason": "Shared authority integrity. xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
@@ -17274,6 +17274,33 @@
         "observedAt": "2026-12-15T20:31:43.736Z",
         "sourceCommit": "9403712db9caaa6b97251756320362bda95ee6f8"
       }
+    },
+    {
+      "id": "trionverify-01a25dc5",
+      "ownerToken": "trionverify-01a25dc5-owner",
+      "ticketId": "P04-BATCH-TRIONVERIFY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-trionverify",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/desk15",
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/trionverify/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:31:38.265Z",
+      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #214 9403712db9caaa6b97251756320362bda95ee6f8, #215 eb337853ea3375e18155893f21fd3ae97bbd957c. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T20:35:17.969Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/desk15 clean surrender. ACCEPT #214 6359672858 and #215 6359677687 against bb5bb67."
     }
   ],
   "ticketOwners": {
