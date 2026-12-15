@@ -107,16 +107,27 @@ describe('registered case refund worker and Finance retry', () => {
     await expectSettledOnce();
   });
 
+  async function waitForBlock(pid: number, query: string) {
+    await vi.waitFor(async () => {
+      expect(await rows(`SELECT pid FROM pg_stat_activity WHERE datname=current_database()
+        AND $1 = ANY(pg_blocking_pids(pid)) AND query LIKE $2`, [pid, query])).toHaveLength(1);
+    }, { timeout: 5000, interval: 25 });
+  }
+
+  async function expireAfterSecond(person: string, role: string) {
+    const end = new Date(+sb.clock.now() + 1000);
+    expect(await rows(`UPDATE role_grants SET expires_at=$3 WHERE person_id=$1 AND role=$2
+      AND revoked_at IS NULL RETURNING id`, [person, role, end])).toHaveLength(1);
+    return end.toISOString();
+  }
+
   async function duringOrderWait<T>(orderId: string, run: () => Promise<T>, whenBlocked: () => Promise<void>) {
     let pending: Promise<T> | undefined;
     try {
       await withTx(sb.deps.pool, async tx => {
         const { rows: [{ pid }] } = await tx.query('SELECT pg_backend_pid() AS pid FROM seller_orders WHERE id=$1 FOR UPDATE', [orderId]);
         pending = run();
-        await vi.waitFor(async () => {
-          expect(await rows(`SELECT pid FROM pg_stat_activity WHERE datname=current_database()
-            AND $1 = ANY(pg_blocking_pids(pid)) AND query LIKE '%AS "sessionId"%'`, [pid])).toHaveLength(1);
-        }, { timeout: 5000, interval: 25 });
+        await waitForBlock(pid, '%AS "sessionId"%');
         expect((await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=$1 FOR UPDATE NOWAIT', [orderId])).rowCount).toBe(1);
         await whenBlocked();
       });
@@ -134,6 +145,32 @@ describe('registered case refund worker and Finance retry', () => {
       expect(await revoke(P.support, 'SUP')).toHaveLength(1);
     });
     expect(sb.fake.calls.createRefund).toHaveLength(0);
+    expect(await rows("SELECT last_error FROM jobs WHERE kind='refund.send'")).toEqual([{ last_error: 'case_authority_changed' }]);
+  });
+
+  it('blocks dispatch when the signer expires during the final refund lock wait', async () => {
+    const { id } = await execute();
+    const end = await expireAfterSecond(P.support, 'SUP');
+    const lookup = sb.fake.retrievePayment.bind(sb.fake);
+    let pending: Promise<number> | undefined;
+    try {
+      await withTx(sb.deps.pool, async tx => {
+        const { rows: [{ pid }] } = await tx.query('SELECT pg_backend_pid() AS pid');
+        vi.spyOn(sb.fake, 'retrievePayment').mockImplementationOnce(async payment => {
+          const snapshot = await lookup(payment);
+          await tx.query('SELECT id FROM refunds WHERE id=$1 FOR UPDATE', [id]);
+          return snapshot;
+        });
+        pending = drain(sb);
+        await waitForBlock(pid, '%FOR UPDATE OF r, rr%');
+        expect(sb.fake.calls.createRefund).toHaveLength(0);
+        sb.clock.set(end);
+      });
+    } finally {
+      await pending;
+    }
+    expect(sb.fake.calls.createRefund).toHaveLength(0);
+    expect(await rows("SELECT id FROM journals WHERE kind='refund_settled'")).toHaveLength(0);
     expect(await rows("SELECT last_error FROM jobs WHERE kind='refund.send'")).toEqual([{ last_error: 'case_authority_changed' }]);
   });
 
@@ -239,6 +276,30 @@ describe('registered case refund worker and Finance retry', () => {
     });
     expect(response).toMatchObject({ status: 409, body: { error: { code: 'case_authority_changed' } } });
     expect(await rows('SELECT status FROM refunds')).toEqual([{ status: 'failed' }]);
+  });
+
+  it('rolls back the retry when the reviewer expires during the command receipt wait', async () => {
+    const { id, reviewFailure } = await failSend();
+    await reviewFailure();
+    const end = await expireAfterSecond(P.founderB, 'OWN');
+    const key = randomUUID();
+    let pending: ReturnType<typeof retry> | undefined;
+    try {
+      await withTx(sb.deps.pool, async tx => {
+        await tx.query('LOCK TABLE commands IN SHARE MODE');
+        const { rows: [{ pid }] } = await tx.query('SELECT pg_backend_pid() AS pid');
+        pending = retry(id, key);
+        await waitForBlock(pid, '%INSERT INTO commands%');
+        sb.clock.set(end);
+      });
+    } finally {
+      await pending;
+    }
+    expect(await pending).toMatchObject({ status: 409, body: { error: { code: 'case_authority_changed' } } });
+    expect(await rows('SELECT id, status FROM refunds')).toEqual([{ id, status: 'failed' }]);
+    expect(await rows("SELECT id FROM jobs WHERE kind='refund.send'")).toHaveLength(1);
+    expect(await rows("SELECT id FROM audit_events WHERE action='refund.retried'")).toHaveLength(0);
+    expect(await rows('SELECT 1 FROM commands WHERE idempotency_key=$1', [key])).toHaveLength(0);
   });
 
   it('allows ordinary refunds and Finance retry without case execution enabled', async () => {

@@ -10,7 +10,7 @@ import { appendOutbox } from '../../platform/outbox';
 import type { AppDeps } from '../../worker-deps';
 import { requireAnyRole, type Actor } from '../identity/actor';
 import { postRefundSettlement } from '../ledger/postings';
-import { assertCaseRefundDispatch } from '../operations/cases/execution';
+import { assertCaseRefundDispatch, type CaseAuthorityCheck } from '../operations/cases/execution';
 import { requireSandbox } from '../operations/credit/scope';
 import { lockOrder } from '../orders/repo';
 import { chargeRecoveryMode, getAttempt, providerMatches, recordPaymentException, type AttemptRow } from './attempts';
@@ -175,10 +175,11 @@ async function replaceFailedRefund(tx: Tx, first: RefundRow, now: Date) {
 }
 
 /** Finance retries a verified failed send against the same reserved cash obligation. */
-export async function retryFailedRefund(tx: Tx, deps: AppDeps, actor: Actor, input: { refundId: string; reason: string; now: Date }) {
+export async function retryFailedRefund(tx: Tx, deps: AppDeps, actor: Actor, input: { refundId: string; reason: string; now: Date },
+  beforeCommit: (check: CaseAuthorityCheck) => void) {
   requireAnyRole(actor, ['FIN'], null);
   const existing = await refundById(tx, input.refundId);
-  await assertCaseRefundDispatch(tx, deps, existing, actor.personId);
+  await assertCaseRefundDispatch(tx, deps, existing, actor.personId, beforeCommit);
   const { refundId, created } = await replaceFailedRefund(tx, existing, input.now);
   if (!created) throw err.conflict('refund_already_retried');
   const { rows: [order] } = await tx.query<{ marketId: string }>(
@@ -233,10 +234,11 @@ interface PreparedRefund {
 
 async function assertRefundDispatch(deps: AppDeps, job: Job, lease: JobLease, prepared: PreparedRefund) {
   const { refund, capture, chargeObjectId, firstDispatch } = prepared;
+  let checkCaseAuthority: CaseAuthorityCheck | undefined;
   const { active, expiry } = await lease.withLease(async (tx) => {
     // Case decisions can change during provider preflight. Lock the order
     // before its capture on both initial sends and original-key replays.
-    await assertCaseRefundDispatch(tx, deps, refund);
+    await assertCaseRefundDispatch(tx, deps, refund, undefined, check => { checkCaseAuthority = check; });
     const currentCapture = await getAttempt(tx, capture.id, true);
     const current = await refundById(tx, refund.id, true);
     const { rows: [claim] } = await tx.query<{ expiry: Date }>(
@@ -266,6 +268,7 @@ async function assertRefundDispatch(deps: AppDeps, job: Job, lease: JobLease, pr
   });
   const now = deps.clock.now();
   if (!(now < expiry)) throw new LeaseLost();
+  checkCaseAuthority?.(now);
   const originalTime = active.dispatchedAt instanceof Date ? active.dispatchedAt : null;
   const preparedTime = refund.dispatchedAt instanceof Date ? refund.dispatchedAt.getTime() : null;
   const advertisedWindow = deps.payments.createReplayWindowMs;
