@@ -172,6 +172,66 @@ describe('R21 platform-only goodwill', () => {
   const assess = (tx: Tx, amountMinor: number, terms = rule) => automationEligibility(tx, sb.deps,
     P.support, { rule: terms, orderId: source, amountMinor });
 
+  const addOwner = async () => {
+    const { rows: [grant] } = await sb.deps.pool.query<{ id: string }>(
+      "INSERT INTO role_grants (person_id,role,granted_at) VALUES ($1,'OWN',$2) RETURNING id",
+      [P.buyer2, sb.clock.now()]);
+    return grant.id;
+  };
+
+  it('refuses an additional Owner approval or revocation while a named founder pair can qualify for assessment', async () => {
+    await addOwner();
+    await review(P.founderA);
+    await expect(review(P.buyer2)).rejects.toThrow(/founder_required/);
+    await expect(review(P.buyer2, 'revoke')).rejects.toThrow(/founder_required/);
+    await run(async tx => {
+      await installCaseFeed(tx);
+      expect(await assess(tx, 100)).toEqual({ eligible: false, executionEnabled: false });
+    });
+    await review(P.founderB);
+    await run(async tx => {
+      await installCaseFeed(tx);
+      expect(await assess(tx, 100)).toEqual({ eligible: true, executionEnabled: false, aggregateMinor: 100 });
+    });
+    await expect(review(P.buyer2, 'revoke')).rejects.toThrow(/founder_required/);
+    expect((await sb.deps.pool.query('SELECT person_id FROM sandbox_rule_reviews ORDER BY person_id')).rows)
+      .toEqual([{ person_id: P.founderA }, { person_id: P.founderB }]);
+  });
+
+  it('rejects historical additional Owner votes on exact terms, including replay with the original grant', async () => {
+    const grantId = await addOwner();
+    await review(P.founderA);
+    // Simulate evidence accepted before the named-founder restriction.
+    await sb.deps.pool.query(
+      `INSERT INTO sandbox_rule_reviews
+        (rule_id,revision,market_id,terms_hash,terms,person_id,grant_id,decision,recorded_at)
+       SELECT rule_id,revision,market_id,terms_hash,terms,$1,$2,decision,recorded_at
+       FROM sandbox_rule_reviews WHERE person_id=$3`, [P.buyer2, grantId, P.founderA]);
+    await run(async tx => {
+      await installCaseFeed(tx);
+      expect(await assess(tx, 100)).toEqual({ eligible: false, executionEnabled: false });
+    });
+    await expect(review(P.buyer2)).rejects.toThrow(/founder_required/);
+  });
+
+  it('requires the original active platform grant for each named founder at assessment and revocation', async () => {
+    const expiry = new Date(+sb.clock.now() + 1000);
+    await sb.deps.pool.query("UPDATE role_grants SET expires_at=$1 WHERE person_id=$2 AND role='OWN'",
+      [expiry, P.founderB]);
+    await review(P.founderA);
+    await review(P.founderB);
+    sb.clock.advance(1000);
+    await expect(review(P.founderB, 'revoke')).rejects.toThrow();
+    await sb.deps.pool.query("INSERT INTO role_grants (person_id,role,granted_at) VALUES ($1,'OWN',$2)",
+      [P.founderB, sb.clock.now()]);
+    await run(async tx => {
+      await installCaseFeed(tx);
+      expect(await assess(tx, 100)).toEqual({ eligible: false, executionEnabled: false });
+    });
+    await expect(review(P.founderB)).rejects.toThrow(/missing_grant/);
+    await review(P.founderA, 'revoke');
+  });
+
   it('requires two current founders on exact terms, all issue feeds and a distinct reviewer, without executing', async () => {
     await expect(review(P.support)).rejects.toThrow();
     await review(P.founderA);

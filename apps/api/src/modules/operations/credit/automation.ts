@@ -3,15 +3,19 @@ import type { Tx } from '../../../db/pool';
 import { recordAudit } from '../../../platform/audit';
 import { err } from '../../../platform/errors';
 import { digest } from '../../../platform/idempotency';
+import { SANDBOX_IDS } from '../../../sandbox/seed';
 import type { AppDeps } from '../../../worker-deps';
 import { lockActorAuthority, requireAnyRole } from '../../identity/actor';
 import { lockOrder, makerPersonId } from '../../orders/repo';
 import { hexDigest, uuid } from '../../orders/validation';
 import { nonCaseRemediesMinor } from '../approval-terms';
-import { selectSigningGrant } from '../approval-signatures';
 import { lockRemedyCapture } from '../remedy-cash';
 import { caseContext } from './cases';
 import { marketFields, requireMarket, requireSandbox } from './scope';
+
+// Match governance's two sandbox signers. Appointing another platform
+// Owner does not expand authority to approve or revoke goodwill rules.
+const founders: readonly string[] = [SANDBOX_IDS.people.founderA, SANDBOX_IDS.people.founderB];
 
 const ruleSchema = z.strictObject({
   ...marketFields, id: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/), revision: z.int().positive().max(2147483647),
@@ -42,7 +46,8 @@ export async function reviewAutomation(tx: Tx, deps: AppDeps, personId: string, 
   z.enum(['approve','revoke']).parse(decision);
   const prior = await votes(tx, rule);
   const { actor, now } = await lockActorAuthority(tx, uuid.parse(personId), () => deps.clock.now());
-  const grant = selectSigningGrant(actor, ['OWN'], rule.marketId);
+  const grant = actor.grants.find(g => g.role === 'OWN' && g.marketId === null);
+  if (!grant || !founders.includes(actor.personId)) throw err.forbidden('founder_required');
   const hash = digest(rule);
   if (prior.some(v => v.revision !== rule.revision || v.termsHash !== hash)) throw err.conflict('rule_terms_changed');
   const own = prior.find(v => v.personId === actor.personId && v.decision === decision);
@@ -79,8 +84,8 @@ export async function automationEligibility(tx: Tx, deps: AppDeps, personId: str
   if (prior.some(v => v.personId === staffId)) throw err.forbidden('rule_self_review');
   const deny = { eligible: false, executionEnabled: false } as const;
   if (order.status !== 'completed' || order.paymentStatus !== 'succeeded' || amountMinor > rule.maxMinor
-    || new Set(prior.map(v => v.personId)).size < 2
-    || prior.some(v => v.decision !== 'approve' || v.termsHash !== digest(rule))) return deny;
+    || prior.length !== founders.length || !founders.every(id => prior.some(v => v.personId === id))
+    || prior.some(v => v.revision !== rule.revision || v.decision !== 'approve' || v.termsHash !== digest(rule))) return deny;
 
   const capture = await lockRemedyCapture(tx, order);
   const cases = await caseContext(tx, order.id);

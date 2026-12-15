@@ -96,13 +96,58 @@ git diff --cached --check
 
 Both checks exited 0. The existing inclusive assertions now exercise `allRelatedRemediesMinor` with their original values. Additional tests cover pending sibling and current decisions, reversal, partial awards, repeated refreshes and a rejection reducing the F7 aggregate from $16 to $14. The isolated tests use transaction-local projections. The coordinator owns the new combined rehearsal.
 
+### Named founder correction
+
+[Independent review 6343140716](https://github.com/Sweets-Home/Sweets-Home/pull/182#pullrequestreview-6343140716) found that an additional platform Owner could substitute for a founder. Merged `origin/main` at `6ece6cc78d409244bb94a9bc4efd32e824b8979f` with `git merge --no-edit origin/main`, producing `6c3df64b29edd617f72ebbeeb20cbb9b20659164`. The isolated tests model the resulting platform OWN grant directly in synthetic PostgreSQL and use a copied review row to represent historical votes. The governance routes are outside this branch.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/credit/ -t "additional Owner|named founder"').Replace('ocp-gw-', 'ocp-cr3-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 1 before correction. The extra Owner's vote succeeded and a separate support assessment with the historical vote returned `eligible: true` for 100 cents with execution disabled.
+
+```text
+AssertionError: promise resolved "undefined" instead of rejecting
+AssertionError: expected { eligible: true, …(2) } to deeply equal { eligible: false, …(1) }
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 7 skipped (10)
+kept sah_test_72af88abce6d for inspection
+```
+
+Only the two named `SANDBOX_IDS.people` founders with current platform OWN grants can approve, replay or revoke reviews. Historical eligibility requires the exact pair on the same revision and revalidates each original grant. A grant replacement cannot renew a previous signature. Revisions with unexpected votes fail closed without rewriting evidence. A separate eligible assessor can still evaluate a rule approved by both founders. Execution stays disabled.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/credit/ test/approvals.test.ts test/remedies.test.ts').Replace('ocp-gw-', 'ocp-cr3-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 0 after correction.
+
+```text
+ Test Files  3 passed (3)
+      Tests  36 passed (36)
+   Start at  21:15:22
+   Duration  90.23s (transform 2.68s, setup 430ms, import 5.42s, tests 80.39s, environment 0ms)
+kept sah_test_4c8e4ea023ac for inspection
+```
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api/tsconfig.json
+git diff --cached --check
+```
+
+Both exited 0.
+
 ## Contract
 
 Internal TypeScript from `modules/operations/credit`. Call inside `withTx` with server-owned dependencies, authenticated person ID, and rollback on rejection. No public endpoint.
 
 * `creditBalance(tx, deps, personId, {marketId, currency: 'USD'})` returns issued, available, held and spent amounts for that principal.
 * `moveCredit(tx, deps, personId, command)` takes a globally stable UUID `id`, `orderId`, `marketId`, `currency`, and `kind`. The buyer's `reserve` takes `amountMinor`. The buyer's `release`, Finance's `apply` and Finance's `refund` reference the original `reservationId`. Exact replays return the prior movement. Buyer credit and the journaled purchase allocation move in opposite directions on application and restoration.
-* `reviewAutomation(tx, deps, personId, rule, decision)` records an OWN vote on exact sandbox terms. A revocation prevents use of the revision. `automationEligibility(tx, deps, personId, {rule, orderId, amountMinor})` returns `eligible` and `executionEnabled: false`. A rule names an ID, revision, market, USD currency, goodwill action, criteria digest and cap. This checks prerequisites only.
+* `reviewAutomation(tx, deps, personId, rule, decision)` records a platform OWN vote from a named founder on exact sandbox terms. A revocation prevents use of the revision. `automationEligibility(tx, deps, personId, {rule, orderId, amountMinor})` returns `eligible` and `executionEnabled: false`. A rule names an ID, revision, market, USD currency, goodwill action, criteria digest and cap. This checks prerequisites only.
 
 ## Requests to other lanes
 
