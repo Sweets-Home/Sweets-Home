@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T06:43:14.789Z",
+  "updatedAt": "2026-12-15T06:54:47.680Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -31,33 +31,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "wire15-01a25dc5",
-      "ownerToken": "wire15-01a25dc5-owner",
-      "ticketId": "P04-WIRE",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-WIRE",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/pay",
-      "parentReservationId": "atlas-p04-15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/routes.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/src/platform/jobs.ts",
-        "apps/api/test/platform/plan04/",
-        "docs/delivery/handoffs/P04-WIRE.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T06:41:18.889Z",
-      "task": "P1 CX1 register case routes and deadline worker, payout worker fencing. Real registered routes and role-scoped client regression tests. No payout activation.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
     },
     {
       "id": "bridge15-01a25dc5",
@@ -109,6 +82,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T06:41:18.889Z",
       "task": "P1 CX4 English and Arabic buyer and maker case intake, review, appeals, staff case queue, governance and partial refund flows on integrated contracts. Browser proofs and typecheck.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
+    },
+    {
+      "id": "mobile15-01a25dc5",
+      "ownerToken": "mobile15-01a25dc5-owner",
+      "ticketId": "P04-MOBILE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-MOBILE",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/P04-MOBILE.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T06:54:40.267Z",
+      "task": "P1 CL1 implement English and Arabic native customer and maker case workflow using #186, including visibility of relevant appeals, response and decision status. TDD and Android bundle proof, preserve checkout and mobile contract.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
     }
@@ -14241,6 +14238,43 @@
       "releasedAt": "2026-12-15T02:36:57.002Z",
       "releaseReason": "Explicit coordinator surrender at human review gate. No more engineering actions under this reservation.",
       "releaseEvidence": "Atlas explicitly surrenders after publishing #185 f931584f4218b375486345cfd8dc65af641fd3db and rehearsal evidence 7721295095. #176 and #177 integrated. #178-186 independently accepted against 6ece6cc78d409244bb94a9bc4efd32e824b8979f, two hosted test runs green each, waiting for eligible GitHub approvals. Founder signoff confirmed for current #178 #179 #180 #181 #184; confirm #182 #183 #186 before merge. Fresh admission and exact head/base checks required. No worker left active under this coordinator. No activation."
+    },
+    {
+      "id": "wire15-01a25dc5",
+      "ownerToken": "wire15-01a25dc5-owner",
+      "ticketId": "P04-WIRE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WIRE",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/pay",
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/platform/jobs.ts",
+        "apps/api/test/platform/plan04/",
+        "docs/delivery/handoffs/P04-WIRE.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T06:41:18.889Z",
+      "task": "P1 CX1 register case routes and deadline worker, payout worker fencing. Real registered routes and role-scoped client regression tests. No payout activation.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T06:54:47.680Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/pay author surrender at 4f4f5b92c1264903033b7aae1ae1bbde7fc4e46c",
+      "submission": {
+        "sessionId": "/root/pay",
+        "branch": "codex/P04-WIRE",
+        "observedAt": "2026-12-15T06:54:47.680Z",
+        "sourceCommit": "4f4f5b92c1264903033b7aae1ae1bbde7fc4e46c"
+      }
     }
   ],
   "ticketOwners": {
@@ -15178,7 +15212,7 @@
       "ownerToken": "wire15-01a25dc5-owner",
       "branch": "codex/P04-WIRE",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-BRIDGE": {
       "epoch": 1,
@@ -15193,6 +15227,14 @@
       "reservationId": "web15-01a25dc5",
       "ownerToken": "web15-01a25dc5-owner",
       "branch": "codex/P04-WEB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P04-MOBILE": {
+      "epoch": 1,
+      "reservationId": "mobile15-01a25dc5",
+      "ownerToken": "mobile15-01a25dc5-owner",
+      "branch": "codex/P04-MOBILE",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
