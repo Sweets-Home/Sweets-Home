@@ -1,10 +1,12 @@
 import { deliveryText } from '../delivery-copy';
 import type { Statement } from '@sah/contracts';
-import { formatInstant, isolate } from '@sah/i18n';
+import { useRouter } from 'expo-router';
+import { isolate } from '@sah/i18n';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useApi } from '../api';
-import { useMoneyText } from '../components/CheckoutReview';
+import { useSupportText } from '../support/shared';
+import { Action, useMoneyText } from '../components/CheckoutReview';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { useCopy, type CopyKey } from '../copy';
 import { LocalizedText, useLocale } from '../locale';
@@ -32,18 +34,21 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 
 /** What each order earns the maker after commission, whether it is awaiting pickup or earned, and adjustments. */
 export function MakerStatement() {
-  const { client, market, mode } = useApi();
+  const { client, market, mode, scope } = useApi();
+  const router = useRouter();
+  const { text, when } = useSupportText();
   const { t, locale } = useLocale();
   const copy = useCopy();
   const money = useMoneyText();
-  const [data, setData] = useState<Statement | null>(null);
-  const [error, setError] = useState<unknown>(null);
+  const [result, setResult] = useState<{ scope: symbol; data?: Statement; error?: unknown }>();
+  const { data, error } = result?.scope === scope ? result : {};
 
   useEffect(() => {
     let live = true;
-    client.statement().then((statement) => { if (live) setData(statement); }, (problem: unknown) => { if (live) setError(problem); });
+    client.statement().then(data => { if (live) setResult({ scope, data }); },
+      (error: unknown) => { if (live) setResult({ scope, error }); });
     return () => { live = false; };
-  }, [client]);
+  }, [client, scope]);
 
   return (
     <ScrollView style={screenStyles.canvas} contentContainerStyle={screenStyles.page}>
@@ -65,9 +70,19 @@ export function MakerStatement() {
               {line.deliveryMinor !== 0 && <Row label={line.payableStatus === 'reversed' ? (locale === 'ar' ? 'رسوم التوصيل الأصلية' : 'Original delivery fee') : (locale === 'ar' ? 'رسوم التوصيل للطباخ' : 'Delivery fee passed to maker')} value={money(line.deliveryMinor, data.currency)} />}
               <Row label={t('statement.you_receive')} value={money(line.payableMinor, data.currency)} strong />
               {line.eligibleAt && market && (
-                <LocalizedText style={screenStyles.body}>{t('statement.eligible_on', { time: isolate(formatInstant(locale, line.eligibleAt, market.timezone)) })}</LocalizedText>
+                <LocalizedText style={screenStyles.body}>{t('statement.eligible_on', { time: when(line.eligibleAt) })}</LocalizedText>
               )}
               <LocalizedText style={styles.muted}>{copy('orderRef')} {isolate(line.sellerOrderId)}</LocalizedText>
+              {mode === 'real' && <>
+                {line.providerRef && <LocalizedText selectable style={styles.muted}>
+                  {text('Payment reference', 'مرجع الدفع')} · {isolate(line.providerRef)}
+                </LocalizedText>}
+                {line.eligibleAt && <LocalizedText style={styles.muted}>
+                  {text('Eligibility does not confirm bank arrival. No arrival date is available.', 'لا تؤكد الأهلية وصول المبلغ إلى البنك. لا يتوفر تاريخ وصول.')}
+                </LocalizedText>}
+                <Action label={text('View order and cases', 'عرض الطلب والحالات')}
+                  onPress={() => router.push({ pathname: '/maker/orders/[id]', params: { id: line.sellerOrderId } })} />
+              </>}
             </View>
           ))}
           {data.adjustments.length > 0 && <LocalizedText accessibilityRole="header" style={styles.strong}>{t('statement.adjustments')}</LocalizedText>}

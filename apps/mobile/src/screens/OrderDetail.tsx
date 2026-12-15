@@ -15,6 +15,7 @@ import { ErrorBanner } from '../components/ErrorBanner';
 import { useAnnounce } from '../hooks';
 import { useCopy } from '../copy';
 import { LocalizedText, useLocale } from '../locale';
+import { OrderSupport } from '../support/OrderSupport';
 import { screenStyles } from './styles';
 
 const terminal = new Set(['completed', 'declined', 'canceled', 'expired']);
@@ -52,7 +53,7 @@ export function OrderDetail(props: OrderDetailProps) {
 }
 
 function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
-  const { client, market, isScopeCurrent, paymentClient } = useApi();
+  const { client, market, isScopeCurrent, paymentClient, mode, session } = useApi();
   const { t, locale } = useLocale();
   const orderLabel = (key: string) => {
     if (order?.method === 'delivery' && order.status === 'confirmed' && !order.dispatchedAt && key === 'order.detail.show_code_at_pickup') return locale === 'ar' ? 'لم يبدأ الطباخ التوصيل بعد.' : 'The maker has not started delivery yet.';
@@ -193,7 +194,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
   const actions = view?.actions.filter((action) => buttonActions[viewer].has(action)) ?? [];
 
   return (
-    <ScrollView style={screenStyles.canvas} contentContainerStyle={screenStyles.page}>
+    <ScrollView keyboardShouldPersistTaps="handled" style={screenStyles.canvas} contentContainerStyle={screenStyles.page}>
       <ErrorBanner error={error ?? (order ? null : loadError)} />
       {!order && !loadError && <LocalizedText style={screenStyles.body}>{copy('loading')}</LocalizedText>}
       {order && view && charge && (
@@ -259,6 +260,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
           )}
           {viewer === 'maker' && order.nextActions.includes('enter_handoff_code') && <CodeEntry orderId={order.id} delivery={order.method === 'delivery'} onDone={() => void load()} />}
           {viewer === 'maker' && <MakerCancelConfirm order={order} onDone={() => void load()} />}
+          {mode === 'real' && session && market && <OrderSupport order={order} viewer={viewer} onRefreshOrder={() => void load()} />}
           <View style={styles.panel}>
             <LocalizedText accessibilityRole="header" style={styles.strong}>{t('receipt.title')}</LocalizedText>
             {order.items.map((item) => (
