@@ -43,13 +43,14 @@ async function existingBatch(tx: Tx, scope: PayoutScope, runDate: string) {
  */
 export async function schedulePayout(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, reserveOffset?: ReserveOffset,
+  account: string | null = null,
 ): Promise<ScheduledBatch | null> {
   const market = await lockPayoutScope(tx, scope);
   const prior = await existingBatch(tx, scope, runDate);
   if (prior) return prior;
 
   const { cycle, now, cutoffAt, runAt, availableMinor, available, adjustments, requiresReview } =
-    await inspectLockedPayout(tx, scope, runDate, clock, market);
+    await inspectLockedPayout(tx, scope, runDate, clock, market, account);
   if (now < cutoffAt || now > runAt) throw err.conflict('outside_payout_window');
   if (requiresReview || !available.length || availableMinor < cycle.minimumMinor) return null;
 

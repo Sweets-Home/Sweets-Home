@@ -28,6 +28,33 @@ interface Adjustment {
   createdAt: Date;
 }
 
+interface Capture {
+  orderId: string; paymentAttemptId: string; chargeRef: string; blocked: boolean;
+}
+
+/** Use the same capture and liability checks before sealing and before send.
+ * The standalone scheduler carries journaled adjustments while refunds are
+ * pending. Scheduling for a provider account and sending require settlement. */
+export async function payoutCaptures(tx: Tx, scope: PayoutScope, orderIds: string[], account: string | null) {
+  const { rows: captures } = await tx.query<Capture>(
+    `SELECT o.id AS "orderId", a.id AS "paymentAttemptId", a.provider_object_id AS "chargeRef",
+       (manual_refund_disputed(a.id) OR EXISTS (
+          SELECT 1 FROM support_cases c JOIN LATERAL (
+            SELECT state FROM support_case_events WHERE case_id=c.id ORDER BY version DESC LIMIT 1
+          ) e ON true WHERE c.seller_order_id=o.id AND (e.state->'decision'->>'outcome'='maker_debit'
+            AND NOT coalesce((e.state->'decision'->>'reversed')::boolean,false)))
+        OR ($2::text IS NOT NULL AND EXISTS (
+          SELECT 1 FROM refund_reservations r WHERE r.payment_attempt_id=a.id AND r.settled_at IS NULL))) AS blocked
+     FROM seller_orders o JOIN payment_attempts a ON a.seller_order_id=o.id
+     JOIN payment_customers c ON c.person_id=o.customer_id AND c.provider='fake' AND c.customer_ref=a.customer_ref
+     JOIN journals j ON j.economic_event_key='capture:' || a.id::text AND j.kind='capture'
+       AND j.provider_ref=a.provider_object_id AND j.currency=o.currency AND j.seller_order_id=o.id
+     WHERE o.id=ANY($1::uuid[]) AND a.status='succeeded' AND a.provider='fake' AND a.environment='test'
+       AND ($2::text IS NULL OR a.provider_account=$2) AND a.amount_minor=o.total_minor AND a.currency=o.currency
+       AND (o.maker_id,o.market_id,o.currency)=($3,$4,$5)`, [orderIds, account, ...scopeArgs(scope)]);
+  return captures;
+}
+
 async function unpaidOrders(tx: Tx, scope: PayoutScope) {
   // Existing handoff, remedies and cancellation lock the order first. Read evidence
   // in a fresh statement after waits. Only examine sources whose orders we locked.
@@ -37,6 +64,8 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope) {
        AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)
      ORDER BY o.id FOR UPDATE OF o`, scopeArgs(scope),
   );
+  await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
+    [rows.map(o => o.id)]);
   // A paid import can commit while the first SELECT waits for the sale lock.
   // Exclude the whole order (including subsequent receivable adjustments).
   const { rows: unpaid } = await tx.query<{ orderId: string }>(
@@ -116,6 +145,7 @@ export async function inspectPayout(tx: Tx, scope: PayoutScope, runDate: string,
 
 export async function inspectLockedPayout(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
+  account: string | null = null,
 ) {
   const ids = await unpaidOrders(tx, scope);
   const now = clock();
@@ -129,10 +159,14 @@ export async function inspectLockedPayout(
   if (!cycle || cycle.timezone !== market.timezone) throw err.conflict('payout_cycle_required');
   const window = payoutWindow(cycle.timezone, cycle, runDate);
   const { payables, holds, adjustments } = await sources(tx, scope, ids, now, window.cutoffAt);
+  const captures = await payoutCaptures(tx, scope, ids, account);
   const lines = payables.map(p => {
+    const matches = captures.filter(c => c.orderId === p.orderId);
+    const blocked = matches.some(c => c.blocked) || (account !== null && matches.length !== 1);
     const relevant = holds.filter(h => !h.payableId || h.payableId === p.payableId)
       .map(({ reference, reason, reviewAt }) => ({ reference, reason, reviewAt }));
-    return { ...p, holds: relevant, ...classify(p, relevant.length > 0, market.enabled, window.cutoffAt, now) };
+    const source = { ...p, exception: p.exception || blocked };
+    return { ...source, holds: relevant, ...classify(source, relevant.length > 0, market.enabled, window.cutoffAt, now) };
   });
   const available = lines.filter(line => line.state === 'available');
   const byOrder = new Map(lines.map(line => [line.orderId, line]));

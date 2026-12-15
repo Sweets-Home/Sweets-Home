@@ -96,6 +96,70 @@ git diff --cached --check
 
 Both exited 0. The real PostgreSQL contention test observes `pg_blocking_pids` while another session holds the maker's scheduler lock. Concurrent queue and settlement calls exercise the same reservation and one group payment. F2 pays $33.20 on the adjusted sale with $1.80 tax still payable, sharing one $53.20 group with a second $20 sale. F5 sends $11.60 from $20 and collects $8.40 once. F7 retains the failed $41.60 attempt and pays only the replacement.
 
+### Review 6346197740 on #188
+
+Both reviewer cases failed against `d9a61d2a504cce276131f0cb1c611f14a8cc3f84` with only the two supplied tests appended. The first left a paid $11.60 payout unresolved when the original offset scheduler's Finance grant expired. The second sealed a disputed $41.60 sale alongside an eligible $20 sale.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','--no-cache test/payments/bridge/ -t QA').Replace('ocp-gw-', 'ocp-bridgefix-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 1 with the following output excerpts.
+
+```text
+QA worker result [ { status: 'ready', last_error: 'missing_grant' } ] [ { count: 0 } ]
+QA disputed batch 6160 [ { count: 2 } ]
+Error: missing_grant
+Error: Payout source held or unavailable
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 skipped (12)
+   Start at  02:17:16
+   Duration  23.29s (transform 2.13s, setup 194ms, import 3.25s, tests 11.90s, environment 0ms)
+kept sah_test_c494867889c5 for inspection
+```
+
+The composed scheduler locks capture rows after the sale locks and checks each sale against the provider account, journal, dispute, maker debit and unsettled refund evidence also checked before dispatch. A preexisting dispute now leaves its sale unallocated and held. Standalone scheduling retains its existing pending missing-item adjustment behavior. Dispatch still requires the original offset scheduler to be authorized and the debt to be available. After verified payment the settlement transaction uses the current reconciler’s authority. Recovery replays the reserved claim and matches the amount, batch and payment evidence before collecting once.
+
+The review probes now assert the job result, journal counts, held sale and residual liability. Additional cases cover expiry before dispatch and a newly authorized manual reconciler after the worker's original grant expires.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','--no-file-parallelism --no-cache test/payments/bridge/ test/payments/payouts/batches.test.ts').Replace('ocp-gw-', 'ocp-bridgefix-')
+& ([scriptblock]::Create($script))
+```
+
+The first combined run exited 1. The review cases and all bridge tests passed, but the standalone preview lost its 91-cent journaled cancellation cost while the associated refund was pending.
+
+```text
+ FAIL  test/payments/payouts/batches.test.ts > earned payable allocation in PostgreSQL > carries signed maker cancellation costs until an eligible batch clears the configured minimum
+-   "availableMinor": -91,
++   "availableMinor": 0,
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+   Start at  02:22:01
+   Duration  128.86s (transform 3.19s, setup 358ms, import 5.80s, tests 118.33s, environment 0ms)
+kept sah_test_a01f66da0423 for inspection
+```
+
+The standalone preview now retains journaled adjustment behavior for pending refunds. The account-bound scheduler and dispatch still block every unsettled refund. Repeating the same combined command exited 0.
+
+```text
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+   Start at  02:24:47
+   Duration  109.89s (transform 2.29s, setup 342ms, import 4.48s, tests 99.33s, environment 0ms)
+kept sah_test_7d3ca9fb0347 for inspection
+```
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api/tsconfig.json
+git diff --cached --check
+```
+
+Both exited 0 with no output. The combined runs used the fake provider and a fresh loopback-only PostgreSQL database with `KEEP_TEST_DB=1`. No global handler or live provider was enabled.
+
 ## Contract
 
 Internal TypeScript in `modules/ledger/execution/bridge`. No HTTP contract. A trusted fake-provider observer calls `recordPayoutDestination(tx, scope, { provider: 'fake', environment: 'test', account, reference, destination, verified, observedAt })`. The reference is stable and the destination is an opaque test identifier. Never bind this API or the fake's report method to client input.

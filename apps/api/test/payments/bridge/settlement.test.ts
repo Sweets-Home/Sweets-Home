@@ -4,7 +4,7 @@ import { withTx, type Tx } from '../../../src/db/pool';
 import { FakePayoutProvider } from '../../../src/modules/ledger/execution';
 import { sandboxBatchPayouts, recordPayoutDestination } from '../../../src/modules/ledger/execution/bridge';
 import { ACCOUNTS, accountBalance } from '../../../src/modules/ledger/journals';
-import { recordPayoutCycle, recordPayoutSignal, schedulePayout, type PayoutSignal } from '../../../src/modules/ledger/payouts';
+import { inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout, type PayoutSignal } from '../../../src/modules/ledger/payouts';
 import { applyRecovery, readRecovery } from '../../../src/modules/ledger/recovery';
 import { runDueJobs } from '../../../src/platform/jobs';
 import { api, drain, type Sandbox } from '../../../src/sandbox/driver';
@@ -296,4 +296,93 @@ it('rejects a scheduled offset that never reserved any recovery capacity', async
     async () => ({ reference: 'orphan', amountMinor: 100 })));
   sb.clock.set(run);
   await expect(service().queue(fin, cmd(b!.batchId))).rejects.toThrow();
+});
+
+it('QA records a proved payment with an authorized alternate Finance actor after offset scheduler expires', async () => {
+  const old = await debt();
+  await earn(2000, 320);
+  sb.clock.set(cutoff);
+  const actor = S.people.buyer2;
+  await rows("INSERT INTO role_grants (person_id,role,market_id,granted_at,expires_at) VALUES ($1,'FIN',$2,$3,$4)",
+    [actor, scope.marketId, sb.clock.now(), new Date('2026-12-16T14:06Z')]);
+  const b = await service().schedule(actor, scope, runDate, old.offset);
+  sb.clock.set(run);
+  const order = cmd(b!.batchId);
+  await service().queue(fin, order);
+  await tick();
+  expect(fake.lookup(key(order.attemptId))?.instruction.amountMinor).toBe(1160);
+  sb.clock.advance(120000);
+  fake.report(key(order.attemptId), { kind: 'paid', id: 'paid' });
+  await tick();
+  expect(await rows("SELECT status FROM jobs WHERE kind='payout.send'")).toEqual([{ status: 'done' }]);
+  expect(await rows('SELECT 1 FROM payout_settlements')).toHaveLength(1);
+  await service().reconcile(fin, order.attemptId);
+  expect(await balance('asset:maker_receivable')).toBe(0);
+  expect(await rows('SELECT 1 FROM payout_settlements')).toHaveLength(1);
+  expect(await rows("SELECT 1 FROM journals WHERE kind='recovery_offset'")).toHaveLength(1);
+  expect(await rows("SELECT 1 FROM journals WHERE kind='payout_paid' AND provider_ref=$1",
+    ['fake_payout:' + order.attemptId])).toHaveLength(1);
+});
+
+it('QA verifies that a disputed sale does not prevent another eligible sale from reaching dispatch', async () => {
+  const first = await earn();
+  await earn(2000, 320);
+  const [capture] = await rows("SELECT * FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'", [first.orderId]);
+  const original = { ...scope, sellerOrderId: first.orderId, paymentAttemptId: capture.id,
+    account: capture.provider_account, chargeRef: capture.provider_object_id };
+  await tx(c => applyRecovery(c, original, { actor: fin, id: 'issue', kind: 'dispute', amountMinor: 1000,
+      deadline: '2026-12-31T13:00:00Z', reason: 'review', disputeRef: 'hold_pay1', evidenceRef: 'receipt' }, () => sb.clock.now()));
+  const b = await schedule();
+  expect(b.netMinor).toBe(2000);
+  expect(await rows('SELECT 1 FROM payout_items')).toHaveLength(1);
+  expect(await rows('SELECT 1 FROM payout_items WHERE payable_id=$1', [first.payableId])).toHaveLength(0);
+  const preview = await tx(c => inspectPayout(c, scope, runDate, () => sb.clock.now()));
+  expect(preview.lines).toContainEqual(expect.objectContaining({ payableId: first.payableId, state: 'held' }));
+  const order = cmd(b.batchId);
+  await service().queue(fin, order);
+  await tick();
+  expect(fake.lookup(key(order.attemptId))?.instruction.amountMinor).toBe(2000);
+  fake.report(key(order.attemptId), { kind: 'paid', id: 'undisputed' });
+  await tick();
+  expect(await balance(ACCOUNTS.makerPayable)).toBe(-4160);
+});
+
+it('still requires the offset scheduler to be authorized through dispatch', async () => {
+  const old = await debt();
+  await earn(2000, 320);
+  sb.clock.set(cutoff);
+  const actor = S.people.buyer2;
+  await rows("INSERT INTO role_grants (person_id,role,market_id,granted_at,expires_at) VALUES ($1,'FIN',$2,$3,$4)",
+    [actor, scope.marketId, sb.clock.now(), new Date('2026-12-16T14:04Z')]);
+  const batch = await service().schedule(actor, scope, runDate, old.offset);
+  sb.clock.set(run);
+  const order = cmd(batch!.batchId);
+  await service().queue(fin, order);
+  await tick();
+  expect(fake.lookup(key(order.attemptId))).toBeUndefined();
+  expect(await balance('asset:maker_receivable')).toBe(840);
+});
+
+it('allows a new authorized manual reconciler after the original worker grant expires', async () => {
+  const old = await debt();
+  await earn(2000, 320);
+  sb.clock.set(cutoff);
+  const actor = S.people.buyer2;
+  await rows("INSERT INTO role_grants (person_id,role,market_id,granted_at,expires_at) VALUES ($1,'FIN',$2,$3,$4)",
+    [actor, scope.marketId, sb.clock.now(), new Date('2026-12-16T14:06Z')]);
+  const batch = await service().schedule(actor, scope, runDate, old.offset);
+  sb.clock.set(run);
+  const order = cmd(batch!.batchId);
+  await service().queue(actor, order);
+  await tick();
+  expect(fake.lookup(key(order.attemptId))?.instruction.amountMinor).toBe(1160);
+  sb.clock.advance(120000);
+  fake.report(key(order.attemptId), { kind: 'paid', id: 'manual' });
+  await tick();
+  await expect(service().reconcile(actor, order.attemptId)).rejects.toThrow();
+  expect(await rows('SELECT 1 FROM payout_settlements')).toHaveLength(0);
+  expect(await balance('asset:maker_receivable')).toBe(840);
+  await service().reconcile(fin, order.attemptId);
+  expect(await rows('SELECT 1 FROM payout_settlements')).toHaveLength(1);
+  expect(await balance('asset:maker_receivable')).toBe(0);
 });

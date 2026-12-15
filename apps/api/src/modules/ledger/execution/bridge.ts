@@ -103,7 +103,7 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
         requirePayout(offset.scope.account === account, 'Wrong offset account');
         const { id, authorizationRef, amountMinor, refundId } = offset;
         return reserveOffset(c, offset.scope, { id, authorizationRef, amountMinor, refundId, actor: personId }, input, clock);
-      } : undefined);
+      } : undefined, account);
       if (batch) {
         const stored = await offsetSource(tx, { ...scope, ...batch }, account);
         const expected = stored && { scope: stored.scope, id: batch.offsetRef, authorizationRef: stored.authorizationRef,

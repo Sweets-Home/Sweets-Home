@@ -4,7 +4,7 @@ import { digest } from '../../../platform/idempotency';
 import { safeMinor } from '../journals';
 import { readRecovery, type RecoveryScope } from '../recovery';
 import { check } from '../recovery/replay';
-import { classify, sources } from './eligibility';
+import { classify, payoutCaptures, sources } from './eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from './inputs';
 
 const ref = z.string().regex(/^[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,199}$/);
@@ -36,9 +36,6 @@ interface Batch extends PayoutScope {
 interface Item {
   position: number; payableId: string | null; availabilityRef: string | null;
   adjustmentId: string | null; orderId: string; amountMinor: number;
-}
-interface Capture {
-  orderId: string; paymentAttemptId: string; chargeRef: string; blocked: boolean;
 }
 
 export async function offsetSource(
@@ -85,21 +82,7 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
   await tx.query('SELECT id FROM payables WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
 
-  const { rows: captures } = await tx.query<Capture>(
-    `SELECT o.id AS "orderId", a.id AS "paymentAttemptId", a.provider_object_id AS "chargeRef",
-       (manual_refund_disputed(a.id) OR EXISTS (
-          SELECT 1 FROM support_cases c JOIN LATERAL (
-            SELECT state FROM support_case_events WHERE case_id=c.id ORDER BY version DESC LIMIT 1
-          ) e ON true WHERE c.seller_order_id=o.id AND (e.state->'decision'->>'outcome'='maker_debit'
-            AND NOT coalesce((e.state->'decision'->>'reversed')::boolean,false)))
-        OR EXISTS (SELECT 1 FROM refund_reservations r WHERE r.payment_attempt_id=a.id AND r.settled_at IS NULL)) AS blocked
-     FROM seller_orders o JOIN payment_attempts a ON a.seller_order_id=o.id
-     JOIN payment_customers c ON c.person_id=o.customer_id AND c.provider='fake' AND c.customer_ref=a.customer_ref
-     JOIN journals j ON j.economic_event_key='capture:' || a.id::text AND j.kind='capture'
-       AND j.provider_ref=a.provider_object_id AND j.currency=o.currency AND j.seller_order_id=o.id
-     WHERE o.id=ANY($1::uuid[]) AND a.status='succeeded' AND a.provider='fake' AND a.environment='test'
-       AND a.provider_account=$2 AND a.amount_minor=o.total_minor AND a.currency=o.currency
-       AND (o.maker_id,o.market_id,o.currency)=($3,$4,$5)`, [orderIds, account, ...scopeArgs(b)]);
+  const captures = await payoutCaptures(tx, b, orderIds, account);
   const now = clock();
   const { payables, holds, adjustments } = await sources(tx, b, orderIds, now, b.cutoffAt, batchId);
   const corrections = items.filter(i => i.adjustmentId);
@@ -137,11 +120,14 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   });
   check(lines.reduce((sum, l) => sum + BigInt(l.proceedsMinor), 0n) === BigInt(b.netMinor + b.offsetMinor),
     'Payout items do not match reserved total');
-  if (offset) {
+  // Before sending, retain the original reservation authority and hold checks.
+  // Once paid, the current reconciler closes the exact immutable claim through
+  // applyRecovery, which checks that actor and replays the still-pending debt.
+  if (offset && sending) {
     const preview = await readRecovery(tx, offset.scope, offset.actor, clock);
     const debt = preview.debts.find(d => d.refundId === offset.refundId);
     check(preview.pendingClaims.some(c => c.id === b.offsetRef && c.kind === 'offset') && debt &&
-      (!sending || (!debt.holds.length && !preview.disputes.some(d => d.outcome !== 'won' || d.unreconciledMinor))),
+      !debt.holds.length && !preview.disputes.some(d => d.outcome !== 'won' || d.unreconciledMinor),
     'Offset is held or resolved');
   }
   const itemsDigest = digest({ items, lines, version: b.version, cutoff: b.cutoffAt.toISOString(),
