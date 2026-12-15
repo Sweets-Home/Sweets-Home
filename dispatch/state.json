@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T12:28:51.636Z",
+  "updatedAt": "2026-12-15T12:33:20.113Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -57,29 +57,6 @@
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
-      "id": "bothapi15-01a25dc5",
-      "ownerToken": "bothapi15-01a25dc5-owner",
-      "ticketId": "P04-BATCH-BOTHAPI15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-bothapi15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/uiqa15",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/bothapi15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T12:27:37.133Z",
-      "task": "Independent P1 financial QA main 0265bc156fce75079fe67326ef0e330361ff35a1 #208 b041efcdfbad9327fe895c55872c43d83106494e, #209 2ccbc66dd4658757031741b6ca26eb7a02b86c23. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    },
-    {
       "id": "nativefin15-01a25dc5",
       "ownerToken": "nativefin15-01a25dc5-owner",
       "ticketId": "P04-NATIVEFIN",
@@ -103,6 +80,37 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T12:27:37.131Z",
       "task": "P1 Bilingual mobile buyer credit/recovery and maker payout statements from #196. Explicit sandbox only, preserve accessibility, ensure no private leakage.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "casepath15-01a25dc5",
+      "ownerToken": "casepath15-01a25dc5-owner",
+      "ticketId": "P04-CASEBIND",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-CASEBIND",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/worker-deps.ts",
+        "apps/api/src/config.ts",
+        "apps/api/src/platform/jobs.ts",
+        "apps/api/src/platform/deps.ts",
+        "apps/api/src/main-api.ts",
+        "apps/api/src/main-worker.ts",
+        "apps/api/test/platform/case-wire/",
+        "docs/runbooks/plan04-worker.md",
+        "docs/delivery/handoffs/P04-CASEBIND.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:33:18.537Z",
+      "task": "P1 P1 P1 #199 real guard binding in both API and worker, fake-only opt-in, exclude incompatible workers, process tests. No real activation. Resolve independent review findings and retest.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
@@ -16435,6 +16443,33 @@
         "observedAt": "2026-12-15T12:27:42.561Z",
         "sourceCommit": "2ccbc66dd4658757031741b6ca26eb7a02b86c23"
       }
+    },
+    {
+      "id": "bothapi15-01a25dc5",
+      "ownerToken": "bothapi15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-BOTHAPI15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-bothapi15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/uiqa15",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/bothapi15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:27:37.133Z",
+      "task": "Independent P1 financial QA main 0265bc156fce75079fe67326ef0e330361ff35a1 #208 b041efcdfbad9327fe895c55872c43d83106494e, #209 2ccbc66dd4658757031741b6ca26eb7a02b86c23. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T12:33:20.113Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/uiqa15 surrender #208 ACCEPT 6351088865 #209 HOLD 6351095005."
     }
   ],
   "ticketOwners": {
@@ -17519,12 +17554,12 @@
       "status": "released"
     },
     "P04-CASEBIND": {
-      "epoch": 1,
-      "reservationId": "casebind15-01a25dc5",
-      "ownerToken": "casebind15-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "casepath15-01a25dc5",
+      "ownerToken": "casepath15-01a25dc5-owner",
       "branch": "codex/P04-CASEBIND",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-PAYOUTREF": {
       "epoch": 1,
