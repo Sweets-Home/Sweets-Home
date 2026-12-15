@@ -6,6 +6,8 @@ Rami (CX-4), P1, branch `codex/P04-OPSMONEY`, reservation `opsmoney15-01a25dc5` 
 
 Epoch 2 correction under `opsexp15-01a25dc5`, binding `136e5b53c453c5b2282d2fe974b2c717a7f29470`. Independent QA found that expiry of a Support grant could leave a private staff statement on screen while a Finance grant remained active. The console now uses the active market and global grants to determine when to close the prior view, even when the visible panels stay the same. Reopening fetches the current audience's record. Pending Finance checks also compare the clock to the original grant deadline before dispatching or displaying a result.
 
+Epoch 3 correction under `opsread15-01a25dc5`, binding `95d6ae485e40a0844c6cb1cc71700480a8f52b4d`. Independent QA also identified responses that arrived after expiry while the browser delayed the timer. Each staff queue, case detail, credit and payout read now checks the session, market and original grant deadline as the response renders. An expired view clears without showing the returned evidence. Buyer and maker order views retain their separate access flow.
+
 - Added English and Arabic Finance controls for a current FIN grant covering the selected USD market. Private panels clear on scope changes and grant expiry. Fixture mode does not offer these actions.
 - A Finance operator reviews one missing-item maker debit awaiting execution, confirms independence and supplies a reason. The receipt records a refund obligation still awaiting verification. The form excludes visible participants and party views.
 - A separate Finance lookup reviews an existing buyer election, its order, reservation, credit amount, card portion and any restoration. The only credit write applies that exact reservation. A changed reservation needs new review.
@@ -58,6 +60,13 @@ For the expiry correction, repeated the archive procedure from local commit `038
 - Added five repository regressions before the correction. `node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money/finance.test.tsx` reported 5 failed and 16 passed. Coverage includes market Support, global Lead, market Owner, a late global Support response and a preflight check spanning expiry with a delayed timer.
 - After the correction, the focused command above passed 27/27 in 10.37 s, including all six QA probes. Moved the temporary probe outside the archive's web source before typecheck and the full suite.
 - The typecheck above exited 0 without diagnostics. The full web suite passed 302/302 across 22 files in 65.86 s.
+
+For delayed responses, repeated the archive procedure from `1f38f8ad98af1438552818c6b5efc4ee399fdb39` with the same #196 overlay and two independent probes in the disposable Finance test directory. The additional unmodified `fincheck15.test.tsx` had SHA-256 `696b5b0a1a8aeec39d15464acf2d498969ada468d6464489c1e346029d7f2dec`.
+
+- `node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money/fincheck15.test.tsx` initially reproduced 3 failures and 3 passes. The staff statement, credit reservation and payout evidence were visible after the deadline.
+- The repository Finance test command above reproduced five failures and 21 passes before the fix. The added tests cover the queue, staff and Finance case projections, credit and payout with the clock advanced independently of the timer.
+- After the fix the focused directory command passed 38/38 in 12.53 s, including all twelve independent probes. Moved both temporary probes outside the web source before typecheck and the full suite.
+- The typecheck above exited 0 without diagnostics. The full web suite passed 307/307 across 22 files in 61.28 s.
 
 ## Contract
 

@@ -36,6 +36,14 @@ export function useOpsGrants(api: Session) {
   return snapshot;
 }
 
+// A read can re-render its own panel before the console's expiry timer runs.
+// Keep the original audience deadline for both delivered records and commands.
+export function useOpsAudience(api: Session) {
+  const [expiresAt] = useState(() => opsGrantSnapshot(api).expiresAt);
+  return () => Date.now() < expiresAt && api.mode === 'real' && !api.restoring && !!api.person &&
+    api.market?.id === api.marketId && api.isSessionCurrent();
+}
+
 type Check = 'ready' | 'changed' | 'recorded';
 type Stage = 'idle' | 'checking' | 'uncertain' | 'changed' | 'recorded' | 'denied' | 'disabled' | 'failed' | 'conflict';
 type Send<T> = (options: CommandOptions) => Promise<T>;
@@ -53,8 +61,7 @@ async function fingerprint(key: string, details: string) {
 export function useReviewedCommand<T>(subject: string, check: () => Promise<Check>, done: (receipt: T) => void,
   onDenied?: () => void) {
   const api = useApi();
-  // A throttled timer must not let an earlier audience finish a pending check or write.
-  const [expiresAt] = useState(() => opsGrantSnapshot(api).expiresAt);
+  const audienceCurrent = useOpsAudience(api);
   const { label, say } = useWords();
   const active = useRef(false);
   const busy = useRef(false);
@@ -66,7 +73,7 @@ export function useReviewedCommand<T>(subject: string, check: () => Promise<Chec
     active.current = true;
     return () => { active.current = false; };
   }, [api.client, slot]);
-  const current = () => active.current && Date.now() < expiresAt && api.isSessionCurrent() && financeAccess(api);
+  const current = () => active.current && audienceCurrent() && financeAccess(api);
   function deny() { setStage('denied'); onDenied?.(); }
 
   async function submit(details: string, send: Send<T>, previous?: string) {

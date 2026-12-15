@@ -9,10 +9,11 @@ import { useRead } from '../../lib/read';
 import { useWords } from '../resolution/copy';
 import { Confirm, Problem, Ref } from '../resolution/shared';
 import { PayoutReview } from './PayoutReview';
-import { financeAccess, useReviewedCommand } from './review';
+import { financeAccess, useOpsAudience, useReviewedCommand } from './review';
 
 function CreditReview({ order, reload }: { order: OrderCredit; reload: () => Promise<OrderCredit> }) {
-  const { client } = useApi();
+  const api = useApi();
+  const { client } = api;
   const { money } = useLocale();
   const { say, label } = useWords();
   const [receipt, setReceipt] = useState<CreditReceipt | null>(null);
@@ -24,6 +25,7 @@ function CreditReview({ order, reload }: { order: OrderCredit; reload: () => Pro
     if (current.status === 'applied') return 'recorded';
     return current.status === 'reserved' ? 'ready' : 'changed';
   }, setReceipt);
+  if (!financeAccess(api) || !api.isSessionCurrent()) return null;
   if (!r) return <p role="status">{say('No active credit reservation.', 'لا يوجد حجز رصيد نشط.')}</p>;
   if (write.stage === 'denied') return write.feedback;
   const applied = write.stage === 'recorded';
@@ -87,15 +89,18 @@ function RecordLookup({ kind }: { kind: 'credit' | 'payout' }) {
     }
     return value;
   }, [selection, client, isSessionCurrent, marketId, ownedMaker?.id]);
-  const election = useRead(credit && selection ? order : null);
-  const statement = useRead(!credit && selection ? payouts : null);
+  const audienceCurrent = useOpsAudience(api);
+  const permitted = audienceCurrent() && financeAccess(api);
+  const election = useRead(permitted && credit && selection ? order : null);
+  const statement = useRead(permitted && !credit && selection ? payouts : null);
+  if (!permitted) return null;
   const read = credit ? election : statement;
   const title = credit ? say('Reserved buyer credit', 'رصيد المشتري المحجوز') : say('Maker payouts', 'مستحقات الصانع');
   return <section className="panel resolution" aria-label={title}>
     <h2>{title}</h2>
     <form className="resolution-lookup" onSubmit={event => {
       event.preventDefault();
-      if (!isSessionCurrent() || !financeAccess(api)) return;
+      if (!audienceCurrent() || !financeAccess(api)) return;
       const id = z.uuid().toLowerCase().safeParse(input.trim());
       const usable = id.success && (credit || id.data !== ownedMaker?.id);
       setInvalid(!usable);

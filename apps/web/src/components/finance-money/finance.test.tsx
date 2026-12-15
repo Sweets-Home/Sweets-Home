@@ -303,6 +303,47 @@ it('discards a late staff response after global Support expires', async () => {
   } finally { vi.useRealTimers(); }
 });
 
+it.each(['queue', 'staff case', 'finance case', 'credit', 'payout'])(
+  'withholds a delayed %s read when the audience expires before its timer runs', async target => {
+    vi.useFakeTimers();
+    try {
+      const until = Date.now() + 500;
+      const staff = target === 'queue' || target === 'staff case';
+      const expiring = { role: staff ? 'SUP' : 'FIN', marketId: null, expiresAt: new Date(until).toISOString() };
+      const retained = staff ? fin : { ...fin, role: 'COMP' };
+      const { ops, caseDetails, orderCredit, caseAction } = setup({ person: { personId: actor, grants: [expiring, retained] } });
+      let deliver!: () => void;
+      function delayed(value: unknown) {
+        return new Promise(resolve => { deliver = () => resolve(value); });
+      }
+      if (target === 'queue') {
+        ops.cases.mockImplementationOnce(() => delayed({ cases: [staffCase] }));
+        await act(async () => { click('View queue'); });
+      } else if (target === 'credit') {
+        orderCredit.mockImplementationOnce(() => delayed(credit.order));
+        enter('Credit order ID', credit.orderId);
+        await act(async () => { click('Review credit'); });
+      } else if (target === 'payout') {
+        ops.payouts.mockImplementationOnce(() => delayed(desk.finance));
+        enter('Payout maker ID', makerId);
+        await act(async () => { click('Review payouts'); });
+      } else {
+        caseDetails.mockImplementationOnce(() => delayed(staff ? staffCase : refund.finance));
+        await selectTimedCase();
+      }
+      vi.setSystemTime(until);
+      await act(async () => { deliver(); });
+      expect(screen.queryByRole('button', { name: /Missing item/ })).toBeNull();
+      expect(screen.queryByText('One tray was missing.')).toBeNull();
+      expect(screen.queryAllByText(refund.finance.decision.reason)).toHaveLength(0);
+      expect(screen.queryByText(credit.selection.reservationId)).toBeNull();
+      expect(screen.queryByText('synthetic-balance')).toBeNull();
+      expect(ops.applyCredit).not.toHaveBeenCalled();
+      expect(caseAction).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  },
+);
+
 it('stops an in-flight case check at audience expiry even if the timer is delayed', async () => {
   vi.useFakeTimers();
   try {

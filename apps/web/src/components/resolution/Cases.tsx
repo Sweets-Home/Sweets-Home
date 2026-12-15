@@ -7,6 +7,7 @@ import { useLocale } from '../../lib/locale';
 import { useRead } from '../../lib/read';
 import { hasStaffRole } from '../../lib/staff-access';
 import { Execution } from '../finance-money/Execution';
+import { useOpsAudience } from '../finance-money/review';
 import { Actions, Intake, MissingItems, type HelpOrder } from './CaseForms';
 import { useWords } from './copy';
 import { Instant, Problem, Ref } from './shared';
@@ -42,8 +43,8 @@ function History({ detail }: { detail: CaseDetail }) {
   </details>;
 }
 
-function CaseRecord({ summary, audience, onUpdated, back }: {
-  summary: CaseSummary; audience: CaseAudience; onUpdated: () => void; back: () => void;
+function CaseRecord({ summary, audience, canView, onUpdated, back }: {
+  summary: CaseSummary; audience: CaseAudience; canView: () => boolean; onUpdated: () => void; back: () => void;
 }) {
   const { client } = useApi();
   const { label, say } = useWords();
@@ -60,7 +61,9 @@ function CaseRecord({ summary, audience, onUpdated, back }: {
     return result;
   }, [client, summary, saved, audience]);
   // A Finance-only viewer loses case access when execution moves it to verification.
-  const read = useRead(execution || denied ? null : load);
+  const permitted = canView();
+  const read = useRead(!permitted || execution || denied ? null : load);
+  if (!permitted) return null;
   const d = !read.error && read.value;
   return <article className="resolution-detail">
     <div className="between">
@@ -115,20 +118,26 @@ function CaseRecord({ summary, audience, onUpdated, back }: {
 function CaseBrowser({ order, viewer, onRefresh }: {
   order?: HelpOrder; viewer?: 'customer' | 'maker'; onRefresh?: () => void;
 }) {
-  const { client, person, marketId } = useApi();
+  const api = useApi();
+  const { client, person, marketId } = api;
+  const audienceCurrent = useOpsAudience(api);
+  const canView = () => !!viewer || audienceCurrent();
   const { say, label } = useWords();
   const [display, setDisplay] = useState<'list' | 'intake' | 'missing'>('list');
   const [selected, setSelected] = useState<CaseSummary | null>(null);
   const [saved, setSaved] = useState<CaseReceipt | null>(null);
   const orderId = order?.id;
   const load = useCallback(() => orderId ? client.orderCases(orderId) : client.ops.cases(marketId), [client, marketId, orderId]);
-  const list = useRead(load);
+  const permitted = canView();
+  const list = useRead(permitted ? load : null);
+  if (!permitted) return null;
   const refresh = () => { void list.reload(); onRefresh?.(); };
   const select = (next: typeof display) => { setDisplay(next); setSaved(null); };
   if (selected && person) {
     const audience = viewer ?? (selected.issue === 'safety' || hasStaffRole(person.grants, ['SUP','OWN','LEAD'], marketId)
       ? 'staff' : 'finance');
-    return <CaseRecord summary={selected} audience={audience} onUpdated={refresh} back={() => { setSelected(null); refresh(); }}/>;
+    return <CaseRecord summary={selected} audience={audience} canView={canView} onUpdated={refresh}
+      back={() => { setSelected(null); refresh(); }}/>;
   }
   return <div className="resolution-browser">
     {order && <div className="actions">
