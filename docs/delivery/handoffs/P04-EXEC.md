@@ -116,6 +116,53 @@ git diff --cached --check
 
 Both exited 0.
 
+### Manual reconciliation authority
+
+[Independent review 6343192257](https://github.com/Sweets-Home/Sweets-Home/pull/183#pullrequestreview-6343192257) confirmed the previous fixes and identified a separate R23.01 expiry race in manual reconciliation. The following command reproduced it on `6d12d555c8f6d0980b6ffd196e5365a0666569cf`.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/execution/ -t "manual reconciliation|queue grant"').Replace('ocp-gw-', 'ocp-ex3-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 1. A second PostgreSQL session held a SHARE lock on the evidence table. The test observed blocking with `pg_blocking_pids`, advanced the clock to the reviewer's exact grant expiry and released the lock. The paid event committed. A separate test also returned paid when a successor grant became active during the fake receipt lookup. The independent enqueue expiry regression passed.
+
+```text
+AssertionError: expected 'committed' to be 'rejected' // Object.is equality
+AssertionError: promise resolved "{ …(5) }" instead of rejecting
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 16 skipped (19)
+kept sah_test_4cb6c0291635 for inspection
+```
+
+Manual reconciliation now retains the initial FIN grant ID and expiry across both transactions. It checks the same authority again after all inserts, before returning a financial result. The tests assert that the failed write leaves only the original sent event, a fresh authorized call can reconcile the same receipt, and the leased job can reconcile independently without another send.
+
+The other manual writes already lock and recheck the exact grant after their final writes. The new queue test blocks the jobs table and verifies both the command and job roll back at exact expiry. The hold and release path uses one shared append and grant check, covered by the earlier two-session release regression. A read or duplicate queue command makes no intervening write after its final authority check.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/execution/ test/payments/payout-retry.test.ts test/payments/payouts/ test/ledger.test.ts').Replace('ocp-gw-', 'ocp-ex3-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 0 after the correction. All 19 execution tests passed along with F7, scheduler and ledger coverage.
+
+```text
+ Test Files  5 passed (5)
+      Tests  58 passed (58)
+   Start at  21:20:54
+   Duration  172.06s (transform 4.86s, setup 781ms, import 9.51s, tests 157.37s, environment 1ms)
+kept sah_test_3af71be78d5c for inspection
+```
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api/tsconfig.json
+git diff --cached --check
+```
+
+Both exited 0.
+
 ## Contract
 
 No HTTP or global worker registration. Internal `sandboxPayouts(deps, lockBatch, fake)` requires an explicit `FakePayoutProvider` matching the test payment account. The application supplies the authenticated FIN person to `queue`, `hold`, `read` and `reconcile`. Call `queue(personId, { allocationId, attemptId, replaces: null })` with canonical UUIDs for an initial attempt. It returns `payout.send:<attemptId>`. Replacement commands specify the failed attempt UUID in `replaces`. An identical command returns its existing key. Provider events come only from an exact fake receipt lookup. The fake's `report` method is fixture setup and must never accept request data.

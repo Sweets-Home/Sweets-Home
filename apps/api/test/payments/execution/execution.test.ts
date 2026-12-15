@@ -230,6 +230,79 @@ it('rolls back when the exact release grant expires while inserting the event', 
   }
 });
 
+// The replacement becomes active exactly as the first grant expires. A fresh
+// request may use it, but an in-flight request must retain its original grant.
+async function expiringReviewer() {
+  const person = S.people.founderB;
+  const at = sb.clock.now();
+  await sb.deps.pool.query(
+    `INSERT INTO role_grants (person_id,role,market_id,granted_at,expires_at)
+     VALUES ($1,'FIN',$2,$3,$4), ($1,'FIN',$2,$4,NULL)`,
+    [person, batch.marketId, at, new Date(+at + 1000)]);
+  return person;
+}
+
+async function expireDuringInsert(table: 'jobs' | 'payout_execution_events', write: () => Promise<unknown>) {
+  const holder = await sb.deps.pool.connect();
+  try {
+    await holder.query('BEGIN');
+    await holder.query(`LOCK TABLE ${table} IN SHARE MODE`);
+    const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() pid');
+    const pending = write().then(() => 'committed', () => 'rejected');
+    await vi.waitFor(async () => expect((await sb.deps.pool.query(
+      'SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).rowCount).toBeGreaterThan(0));
+    sb.clock.advance(1000);
+    await holder.query('COMMIT');
+    expect(await pending).toBe('rejected');
+  } finally {
+    await holder.query('ROLLBACK');
+    holder.release();
+  }
+}
+
+it('rolls back manual reconciliation after the acting grant expires during a paid event insert', async () => {
+  await queue();
+  await tick();
+  provider.report(key(first), { id: 'receipt', kind: 'paid' });
+  const person = await expiringReviewer();
+  const manual = () => service().reconcile(person, first.attemptId);
+  await expireDuringInsert('payout_execution_events', manual);
+  expect((await read()).settledBy).toBeNull();
+  expect((await read()).history).toHaveLength(1);
+  expect(await manual()).toMatchObject({ status: 'paid' });
+  expect((await read()).settledBy).toBe(first.attemptId);
+  await tick();
+  expect((await read()).history).toHaveLength(2);
+});
+
+it('pins manual reconciliation to its first grant across lookup and preserves leased processing', async () => {
+  await queue();
+  await tick();
+  provider.report(key(first), { id: 'receipt', kind: 'paid' });
+  const person = await expiringReviewer();
+  const lookup = provider.lookup.bind(provider);
+  vi.spyOn(provider, 'lookup').mockImplementationOnce(operationKey => {
+    sb.clock.advance(1000);
+    return lookup(operationKey);
+  });
+  await expect(service().reconcile(person, first.attemptId)).rejects.toThrow();
+  expect((await read()).settledBy).toBeNull();
+  await tick();
+  expect((await read()).settledBy).toBe(first.attemptId);
+  expect((await read()).attempts).toHaveLength(1);
+});
+
+it('rolls back the command and job when the queue grant expires during enqueue', async () => {
+  const person = await expiringReviewer();
+  const submit = () => service().queue(person, first);
+  await expireDuringInsert('jobs', submit);
+  expect((await sb.deps.pool.query('SELECT 1 FROM payout_execution_commands')).rowCount).toBe(0);
+  expect((await sb.deps.pool.query('SELECT 1 FROM jobs WHERE operation_key=$1', [key(first)])).rowCount).toBe(0);
+  expect(await submit()).toBe(key(first));
+  await tick();
+  expect((await read()).attempts).toHaveLength(1);
+});
+
 async function queuedReplacement() {
   await queue();
   await tick();

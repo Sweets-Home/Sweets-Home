@@ -136,12 +136,19 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
     guard();
     const withAuthority = async <T>(fn: (tx: Tx) => Promise<T>) =>
       'lease' in auth ? auth.lease.withLease(fn) : withTx(deps.pool, fn);
+    // The provider lookup separates two transactions. Keep the manual
+    // reviewer's original grant and deadline across both and any insert waits.
+    let original: Awaited<ReturnType<typeof finance>> | undefined;
+    async function authorize(tx: Tx, instruction: Instruction) {
+      if ('job' in auth) return assertJob(tx, auth.job, instruction);
+      const current = await finance(tx, auth.personId, instruction, original?.grantId);
+      original ??= current;
+      requirePayout(!original.expiresAt || now() < original.expiresAt, 'Payout authority expired');
+    }
     async function check(tx: Tx) {
       const attempt = await loadAttempt(tx, attemptId);
       requirePayout(attempt.dispatched, 'Payout not yet dispatched');
-      guard(attempt.scope);
-      if ('personId' in auth) await finance(tx, auth.personId, attempt.scope);
-      else await assertJob(tx, auth.job, attempt.instruction);
+      await authorize(tx, attempt.instruction);
       return attempt;
     }
     const { instruction } = await withAuthority(check);
@@ -149,7 +156,7 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
     return withAuthority(async tx => {
       const execution = await check(tx);
       for (const fact of facts) await execution.append(fact, now());
-      if ('job' in auth) await assertJob(tx, auth.job, instruction);
+      await authorize(tx, execution.instruction);
       requirePayout(unchanged(), 'Payout evidence changed');
       return execution.state().attempts.find(a => a.attemptId === attemptId)!;
     });
