@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T01:07:10.759Z",
+  "updatedAt": "2026-12-15T01:08:08.640Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -59,32 +59,6 @@
       "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions."
     },
     {
-      "id": "case14-01a25dc5",
-      "ownerToken": "case14-01a25dc5-owner",
-      "ticketId": "P04-CASE",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-CASE",
-      "employeeId": "lina",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-14-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/operations/cases/",
-        "apps/api/src/db/migrations/016_support_cases.sql",
-        "apps/api/test/payments/cases/",
-        "docs/delivery/handoffs/P04-CASE.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T00:50:12.644Z",
-      "task": "P1 R21 R22 intake, evidence, timed escalation, objections and appeals with persisted workflow and scoped tests",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions."
-    },
-    {
       "id": "f7new-01a25dc5",
       "ownerToken": "f7new-01a25dc5-owner",
       "ticketId": "P04-F7-F7NEW",
@@ -104,6 +78,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T01:04:54.669Z",
       "task": "Independent P1 review PR176 exact head efd6e4210cd576cca493d68dd576dce4a3364f30 main 47b989efe12af13976df9df9c4b2917621d45ca4, source review and validation, CI and COMMENT with verdict. No merge.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "qapay-01a25dc5",
+      "ownerToken": "qapay-01a25dc5-owner",
+      "ticketId": "P04-PAY-QAPAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PAY-qapay",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qapay/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T01:08:03.952Z",
+      "task": "Independent P1 review PR177 exact head e523e37d62cade7ba14cf5003b41879adcb6b2a9 main 47b989efe12af13976df9df9c4b2917621d45ca4, source review and validation, CI and COMMENT with verdict. No merge.",
       "reason": "Shared authority integrity. xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
@@ -13182,6 +13179,42 @@
         "observedAt": "2026-12-15T01:06:37.497Z",
         "sourceCommit": "e523e37d62cade7ba14cf5003b41879adcb6b2a9"
       }
+    },
+    {
+      "id": "case14-01a25dc5",
+      "ownerToken": "case14-01a25dc5-owner",
+      "ticketId": "P04-CASE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-CASE",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/cases/",
+        "apps/api/src/db/migrations/016_support_cases.sql",
+        "apps/api/test/payments/cases/",
+        "docs/delivery/handoffs/P04-CASE.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T00:50:12.644Z",
+      "task": "P1 R21 R22 intake, evidence, timed escalation, objections and appeals with persisted workflow and scoped tests",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T01:08:08.640Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender /root/cases at 32b97147b601bc363c9923f8781b1b3645c93d61 PR178",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-CASE",
+        "observedAt": "2026-12-15T01:08:08.640Z",
+        "sourceCommit": "32b97147b601bc363c9923f8781b1b3645c93d61"
+      }
     }
   ],
   "ticketOwners": {
@@ -14055,7 +14088,7 @@
       "ownerToken": "case14-01a25dc5-owner",
       "branch": "codex/P04-CASE",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-PAY": {
       "epoch": 1,
