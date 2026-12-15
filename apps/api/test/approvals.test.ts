@@ -3,8 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as domain from '@sah/domain';
 import { withTx } from '../src/db/pool';
 import { lockActorAuthority } from '../src/modules/identity/actor';
-import { decideApproval } from '../src/modules/operations/approvals';
-import { nonCaseRemediesMinor, relatedRemediesMinor } from '../src/modules/operations/approval-terms';
+import { lockOrder } from '../src/modules/orders/repo';
+import { decideApproval, proposeApproval } from '../src/modules/operations/approvals';
+import {
+  allRelatedRemediesMinor, approvalById, nonCaseRemediesMinor, refreshRelatedApprovals, relatedRemediesMinor,
+} from '../src/modules/operations/approval-terms';
 import { addCaseState, installCaseFeed } from './payments/credit/feeds';
 import { jobHandlers } from '../src/jobs/registry';
 import { handoffCodeFor } from '../src/modules/handoff/code';
@@ -69,6 +72,71 @@ describe('revision-scoped staff approvals', () => {
   });
   afterEach(async () => { await sb?.app.close(); });
 
+  it('keeps the legacy CASE aggregate stable when revalidating the current debit and pending siblings', async () => {
+    const order = await completed();
+    await propose(order, 500, 'goodwill-credits');
+    await withTx(sb.deps.pool, async tx => {
+      await lockOrder(tx, order);
+      await installCaseFeed(tx);
+      await tx.query('CREATE TEMP TABLE owed_remedies (seller_order_id uuid, amount_minor int) ON COMMIT DROP');
+      await tx.query('INSERT INTO owed_remedies VALUES ($1,100),($1,200)', [order]);
+      const debit = (amountMinor: number) => ({ status: 'awaiting_maker', decision: { outcome: 'maker_debit', amountMinor } });
+      expect(await relatedRemediesMinor(tx, order)).toBe(800);
+      const sibling = await addCaseState(tx, order, debit(300));
+      // CASE explicitly adds sibling debits and the proposal, excluding the decision it is reviewing.
+      const proposed = await relatedRemediesMinor(tx, order) + 300 + 400;
+      await addCaseState(tx, order, debit(400));
+      expect(proposed).toBe(1500);
+      expect(await relatedRemediesMinor(tx, order) + 300 + 400).toBe(proposed);
+      await addCaseState(tx, order, { status: 'reversed', decision: { ...debit(300).decision, reversed: true } }, sibling);
+      expect(await relatedRemediesMinor(tx, order) + 400).toBe(1200);
+    });
+  });
+
+  it('adds the current maker debit once on the legacy owed remedy refresh and removes a reversal', async () => {
+    const order = await completed();
+    const proposal = (await propose(order, 500, 'goodwill-credits')).body;
+    await withTx(sb.deps.pool, async tx => {
+      const row = await lockOrder(tx, order);
+      await installCaseFeed(tx);
+      await tx.query('CREATE TEMP TABLE owed_remedies (seller_order_id uuid, amount_minor int) ON COMMIT DROP');
+      await tx.query('INSERT INTO owed_remedies VALUES ($1,100),($1,200)', [order]);
+      const decision = { outcome: 'maker_debit', amountMinor: 900 };
+      const id = await addCaseState(tx, order, { status: 'awaiting_maker', decision });
+      const refresh = async () => {
+        const base = await relatedRemediesMinor(tx, order);
+        expect(base).toBe(800);
+        await refreshRelatedApprovals(tx, row, base, P.support, sb.clock.now());
+        return approvalById(tx, proposal.requestId);
+      };
+      expect(await refresh()).toMatchObject({ aggregateMinor: 1700, revision: 2, requiredSlots: [['LEAD', 'OWN']] });
+      expect(await refresh()).toMatchObject({ aggregateMinor: 1700, revision: 2 });
+      await addCaseState(tx, order, { status: 'reversed', decision: { ...decision, reversed: true } }, id);
+      expect(await refresh()).toMatchObject({ aggregateMinor: 800, revision: 3 });
+    });
+  });
+
+  it('does not add pending case amounts twice during F7 proposal and rejection refreshes', async () => {
+    const order = await completed();
+    const original = (await propose(order, 500, 'goodwill-credits')).body;
+    await withTx(sb.deps.pool, async tx => {
+      await lockOrder(tx, order);
+      await installCaseFeed(tx);
+      await addCaseState(tx, order, { status: 'awaiting_maker', decision: { outcome: 'maker_debit', amountMinor: 900 } });
+      const auth = (id: string) => () => lockActorAuthority(tx, id, () => sb.clock.now());
+      const { body } = await proposeApproval(tx, auth(P.support),
+        { orderId: order, action: 'goodwill_credit', amountMinor: 200, reason: 'Synthetic test' });
+      const next = body as { requestId: string; termsHash: string };
+      expect(next).toMatchObject({ aggregateMinor: 1600, revision: 1 });
+      expect(await approvalById(tx, next.requestId)).toMatchObject({ aggregateMinor: 1600, revision: 1 });
+      expect(await approvalById(tx, original.requestId)).toMatchObject({ aggregateMinor: 1600, revision: 2 });
+      const result = await decideApproval(tx, auth(P.founderB),
+        { requestId: next.requestId, termsHash: next.termsHash, decision: 'reject' });
+      expect(result).toMatchObject({ statusCode: 200, body: { status: 'rejected' } });
+      expect(await approvalById(tx, original.requestId)).toMatchObject({ aggregateMinor: 1400, revision: 3 });
+    });
+  });
+
   it('includes each outstanding maker debit once and excludes reversed, withdrawn and owed case links', async () => {
     const order = await completed();
     await withTx(sb.deps.pool, async tx => {
@@ -77,13 +145,13 @@ describe('revision-scoped staff approvals', () => {
       const id = await addCaseState(tx, order, stage(1200));
       await addCaseState(tx, order, { ...stage(1200), status: 'under_review' }, id);
       await addCaseState(tx, order, { status: 'verifying', decision: { outcome: 'owed', amountMinor: 500 } });
-      expect(await relatedRemediesMinor(tx, order)).toBe(1200);
-      expect(domain.goodwillApprovalSlots(await relatedRemediesMinor(tx, order) + 500)).toEqual([['LEAD', 'OWN']]);
+      expect(await allRelatedRemediesMinor(tx, order)).toBe(1200);
+      expect(domain.goodwillApprovalSlots(await allRelatedRemediesMinor(tx, order) + 500)).toEqual([['LEAD', 'OWN']]);
       await addCaseState(tx, order, { status: 'reversed', decision: { ...stage(1200).decision, reversed: true } }, id);
       const pending = await addCaseState(tx, order, { ...stage(7600), status: 'awaiting_finance' });
-      expect(await relatedRemediesMinor(tx, order)).toBe(7600);
+      expect(await allRelatedRemediesMinor(tx, order)).toBe(7600);
       await addCaseState(tx, order, { status: 'open' }, pending);
-      expect(await relatedRemediesMinor(tx, order)).toBe(0);
+      expect(await allRelatedRemediesMinor(tx, order)).toBe(0);
     });
   });
 
@@ -97,7 +165,7 @@ describe('revision-scoped staff approvals', () => {
       const decision = { outcome: 'maker_debit', amountMinor: 900 };
       await addCaseState(tx, order, { status: 'awaiting_maker', decision });
       expect(await nonCaseRemediesMinor(tx, order)).toBe(800);
-      expect(await relatedRemediesMinor(tx, order)).toBe(1700);
+      expect(await allRelatedRemediesMinor(tx, order)).toBe(1700);
       const result = await decideApproval(tx, () => lockActorAuthority(tx, P.support, () => sb.clock.now()),
         { requestId: proposal.requestId, termsHash: proposal.termsHash, decision: 'approve' });
       expect(result).toMatchObject({ statusCode: 409, body: { error: { code: 'terms_changed',

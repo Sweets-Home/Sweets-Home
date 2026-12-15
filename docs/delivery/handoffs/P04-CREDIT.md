@@ -53,6 +53,49 @@ $script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/p
 
 Broader regression reported `Test Files 6 passed (6)` and `Tests 95 passed (95)` in 235.42s. This run began before the final grant replay check and additional approval coverage. The focused runs above cover those additions.
 
+### CASE aggregate correction
+
+Coordinator rehearsal `61c80ee5240403755d34ed3352602c50027a33bd` exposed eight CASE decision failures. The credit branch had extended the shared base helper while CASE already added the sibling debits and the decision being reviewed. On `45ae5cc653858a4a3e5fbf543b4f63388986155e` the smaller isolated regression reproduced the incorrect $18 total at the $15 threshold and a $17 base where $8 was expected.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/approvals.test.ts -t "CASE aggregate|remedy refresh|proposal and rejection"').Replace('ocp-gw-', 'ocp-crfix-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 1 before correction.
+
+```text
+AssertionError: expected 1800 to be 1500 // Object.is equality
+AssertionError: expected 1700 to be 800 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 19 skipped (22)
+kept sah_test_c2734dd9257a for inspection
+```
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/approvals.test.ts test/remedies.test.ts test/payments/credit/').Replace('ocp-gw-', 'ocp-crfix-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 0 after correction.
+
+```text
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Start at  20:54:05
+   Duration  77.23s (transform 1.33s, setup 331ms, import 3.55s, tests 70.33s, environment 0ms)
+kept sah_test_cde2e6573af7 for inspection
+```
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api/tsconfig.json
+git diff --cached --check
+```
+
+Both checks exited 0. The existing inclusive assertions now exercise `allRelatedRemediesMinor` with their original values. Additional tests cover pending sibling and current decisions, reversal, partial awards, repeated refreshes and a rejection reducing the F7 aggregate from $16 to $14. The isolated tests use transaction-local projections. The coordinator owns the new combined rehearsal.
+
 ## Contract
 
 Internal TypeScript from `modules/operations/credit`. Call inside `withTx` with server-owned dependencies, authenticated person ID, and rollback on rejection. No public endpoint.
@@ -63,7 +106,7 @@ Internal TypeScript from `modules/operations/credit`. Call inside `withTx` with 
 
 ## Requests to other lanes
 
-* **Required before wiring CASE** — in `cases/decisions.ts`, import `nonCaseRemediesMinor as relatedRemediesMinor` from `../approval-terms` or call the base function directly. That module already adds sibling and proposed maker debits, excluding the decision being reviewed. Calling the inclusive F7 helper there would double-count. F7 callers must keep `relatedRemediesMinor`. Rehearse new, appealed, withdrawn and reversed decisions in both directions with the actual CASE and TAX migrations before activation.
+* CASE retains its existing `relatedRemediesMinor` import for owed remedies and F7 proposals. It adds sibling debits and the proposed amount, excluding the decision being reviewed. F7 callers use `allRelatedRemediesMinor` and `refreshApprovalsAtAggregate` for inclusive terms. The existing owed-remedy path passes the base to `refreshRelatedApprovals`, which adds current case debits once. Rehearse new, appealed, withdrawn and reversed decisions in both directions with the actual CASE and TAX migrations before activation.
 * Checkout and payments must implement joint tender authorization, net charge and split settlement journals before enabling redemption through a client. Ensure abandonment releases the hold and cancellation restores any applied credit. Keep the charge guard until the replacement checks are independently reviewed.
 * Atlas owns publication, `needs-human-signoff`, exact-head independent QA, CI and named approval. CX-4 and CL-1 own customer-visible contract and clients.
 

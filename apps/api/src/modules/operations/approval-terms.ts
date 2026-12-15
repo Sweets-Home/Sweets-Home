@@ -46,22 +46,28 @@ export async function approvalById(tx: Tx, requestId: string) {
   return (await tx.query<ApprovalRequest>(`${approvalSelect} WHERE r.id = $1 FOR UPDATE OF r`, [requestId])).rows[0];
 }
 
-/** F7 discretionary authority includes pending case decisions on the same order. */
+/** Base shared with CASE. Each whole or partial owed award is one row.
+ * CASE adds sibling decisions and the current proposal itself. */
 export async function relatedRemediesMinor(db: Queryable, orderId: string): Promise<number> {
-  const base = await nonCaseRemediesMinor(db, orderId);
-  const { debitMinor } = await caseContext(db, orderId);
-  return safeMinor(BigInt(base) + BigInt(debitMinor));
-}
-
-/** CASE adds its own proposed amount and sibling decisions after excluding
- * the decision being revised. Each whole or partial owed award is one row. */
-export async function nonCaseRemediesMinor(db: Queryable, orderId: string): Promise<number> {
   const { rows: [{ total }] } = await db.query<{ total: string }>(
     `SELECT (COALESCE((SELECT sum(amount_minor) FROM owed_remedies WHERE seller_order_id = $1), 0)
       + COALESCE((SELECT sum(amount_minor) FROM approval_requests WHERE subject_id = $1 AND status IN ('pending', 'approved')), 0))::text AS total`,
     [orderId],
   );
   return safeMinor(total);
+}
+
+// Automation already has a case snapshot for the active-issue check.
+export const nonCaseRemediesMinor = relatedRemediesMinor;
+
+async function withCaseDebits(db: Queryable, orderId: string, base: number) {
+  const { debitMinor } = await caseContext(db, orderId);
+  return safeMinor(BigInt(base) + BigInt(debitMinor));
+}
+
+/** F7 proposal, decision and execution authority includes current case debits. */
+export async function allRelatedRemediesMinor(db: Queryable, orderId: string) {
+  return withCaseDebits(db, orderId, await relatedRemediesMinor(db, orderId));
 }
 
 export function approvalTerms(order: OrderRow, request: Pick<ApprovalRequest, 'action' | 'amountMinor' | 'reason'>, aggregateMinor: number, revision: number) {
@@ -109,7 +115,14 @@ export async function advanceApprovalRevision(
     requiredSlots: next.requiredSlots, terms: next.terms, status: 'pending' };
 }
 
-export async function refreshRelatedApprovals(tx: Tx, order: OrderRow, aggregateMinor: number, actorId: string | null, now: Date) {
+/** The owed-remedy path supplies the base from relatedRemediesMinor. */
+export async function refreshRelatedApprovals(tx: Tx, order: OrderRow, baseMinor: number, actorId: string | null, now: Date) {
+  const aggregateMinor = await withCaseDebits(tx, order.id, baseMinor);
+  await refreshApprovalsAtAggregate(tx, order, aggregateMinor, actorId, now);
+}
+
+/** F7 callers pass an aggregate that already includes active case debits. */
+export async function refreshApprovalsAtAggregate(tx: Tx, order: OrderRow, aggregateMinor: number, actorId: string | null, now: Date) {
   const { rows } = await tx.query<ApprovalRequest>(
     `${approvalSelect} WHERE r.subject_id = $1 AND r.executed_at IS NULL AND r.status IN ('pending', 'approved')
      ORDER BY r.id FOR UPDATE OF r`, [order.id],
