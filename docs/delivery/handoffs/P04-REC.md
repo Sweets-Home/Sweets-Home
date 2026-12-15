@@ -30,6 +30,28 @@ node node_modules/typescript/bin/tsc -p apps/api/tsconfig.json
 git diff --cached --check
 ```
 
+### Correction after independent review 6342622068
+
+Merged `origin/main` at `691e3b80f85cade8851ce04056e3ca020cd51c64` locally before amending #179. The initial timestamp precedes the charge lookup. A dispute could arrive during that lookup or before a later attempt without a provider object ID. Migration 015 now shares the same predicate with the final provider dispatch guard. The worker checks the original capture under the job lease after preflight, including retries. A conflict leaves the processing attempt, original timestamp and key intact. Confirmed provider objects still use retrieval and verified events can settle an ambiguous send. Existing retry limits and retention checks remain in force. Finance must reconcile unresolved attempts when those limits are reached. A report arriving after the final check may concern money already in flight.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/recovery/dispatch.test.ts').Replace('ocp-gw-', 'ocp-recfix-')
+& ([scriptblock]::Create($script))
+```
+
+Initial red reported `Tests 4 failed | 2 passed (6)`. A manual request reached the fake provider during the initial charge lookup, between attempts and during the retry lookup. A lost reply produced an extra request. A first broader run stopped on a malformed SQL function delimiter before test execution. After correcting that delimiter the focused run reported `Test Files 1 passed (1)`, `Tests 6 passed (6)` in 22.13s. The checks include resolution on a verified win, retaining an unknown attempt until a verified event, retrieving a known refund, and settling an independently owed refund.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','test/payments/recovery/ test/payments/refund-retention.test.ts test/payments-confirm.test.ts test/payments/payout-retry.test.ts').Replace('ocp-gw-', 'ocp-recfix-')
+& ([scriptblock]::Create($script))
+node node_modules/typescript/bin/tsc --noEmit -p apps/api/tsconfig.json
+git diff --cached --check
+```
+
+The broader run reported `Test Files 5 passed (5)` and `Tests 57 passed (57)` in 123.68s. The API typecheck and staged whitespace check exited 0. This includes offline refund retention, payment confirmation, payout retry and both recovery files. No external provider was contacted.
+
 ## Contract
 
 Internal TypeScript only. No endpoint, permission grant, provider call or contract change. Import from `modules/ledger/recovery` and pass a single `withTx` transaction. Any rejection must abort the transaction. Supply the authenticated Finance person's UUID. The caller is responsible for authenticating provider reports and verifying the referenced terms, available batch and conclusive outcomes.

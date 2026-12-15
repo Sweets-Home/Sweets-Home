@@ -56,6 +56,25 @@ CREATE TRIGGER payout_recovery_groups_append_only BEFORE UPDATE OR DELETE ON pay
 -- attempts. Never suppress mandatory owed remedies, retrieval or settlement
 -- of previously dispatched attempts. A win still requires any recorded
 -- principal debit to have been returned. Actual fees are a separate obligation.
+-- Both the trigger and the provider dispatch guard evaluate this in a fresh
+-- statement after locking the original payment attempt.
+CREATE FUNCTION manual_refund_disputed(capture uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM payout_recovery_events d
+    WHERE d.payment_attempt_id = capture AND d.event->>'kind' = 'dispute'
+      AND ((SELECT x.event->>'outcome' FROM payout_recovery_events x
+           WHERE x.payment_attempt_id = capture AND x.event->>'kind' = 'decision'
+             AND x.event->>'disputeRef' = d.event->>'disputeRef'
+           ORDER BY x.sequence DESC LIMIT 1) IS DISTINCT FROM 'won'
+        OR (SELECT COALESCE(sum(CASE x.event->>'type'
+               WHEN 'debit' THEN (x.event->>'amountMinor')::numeric
+               WHEN 'credit' THEN -(x.event->>'amountMinor')::numeric ELSE 0 END), 0)
+            FROM payout_recovery_events x
+            WHERE x.payment_attempt_id = capture AND x.event->>'kind' = 'balance'
+              AND x.event->>'disputeRef' = d.event->>'disputeRef') <> 0)
+  )
+$$;
+
 CREATE FUNCTION guard_disputed_manual_refund() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   capture uuid;
@@ -70,20 +89,7 @@ BEGIN
   END IF;
 
   PERFORM 1 FROM payment_attempts WHERE id = capture FOR UPDATE;
-  IF EXISTS (
-    SELECT 1 FROM payout_recovery_events d
-    WHERE d.payment_attempt_id = capture AND d.event->>'kind' = 'dispute'
-      AND ((SELECT x.event->>'outcome' FROM payout_recovery_events x
-           WHERE x.payment_attempt_id = capture AND x.event->>'kind' = 'decision'
-             AND x.event->>'disputeRef' = d.event->>'disputeRef'
-           ORDER BY x.sequence DESC LIMIT 1) IS DISTINCT FROM 'won'
-        OR (SELECT COALESCE(sum(CASE x.event->>'type'
-               WHEN 'debit' THEN (x.event->>'amountMinor')::numeric
-               WHEN 'credit' THEN -(x.event->>'amountMinor')::numeric ELSE 0 END), 0)
-            FROM payout_recovery_events x
-            WHERE x.payment_attempt_id = capture AND x.event->>'kind' = 'balance'
-              AND x.event->>'disputeRef' = d.event->>'disputeRef') <> 0)
-  ) THEN
+  IF manual_refund_disputed(capture) THEN
     RAISE EXCEPTION 'manual refund requires dispute reconciliation';
   END IF;
   RETURN NEW;
