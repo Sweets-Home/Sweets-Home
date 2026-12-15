@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T08:18:40.924Z",
+  "updatedAt": "2026-12-15T08:21:18.177Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -31,29 +31,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "payoutqa15-01a25dc5",
-      "ownerToken": "payoutqa15-01a25dc5-owner",
-      "ticketId": "P04-BATCH-PAYOUTQA15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-payoutqa15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/finqa15",
-      "parentReservationId": "atlas-p04-15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/payoutqa15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T08:12:27.502Z",
-      "task": "Independent P1 financial QA main a22affde26dded98e7accd0b74a57489d31f1700 #188 40f81d57555596f54d02b808851d768da0952e73, #194 4a314cb8e01d405c426a26cb3cef0eb113b8e902. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     },
     {
       "id": "remrepeat15-01a25dc5",
@@ -101,6 +78,32 @@
       "task": "P1 CX4 typed case execution and payout desk contract integration with #193 and #194, maker and scoped Finance projections including recognized mixed payment fields on #191. Use published server examples; preserve strict legacy and party privacy. No client financial activation.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Founder requests Plan 04. #191 merged at a22affd. P04-REMEDY and P04-DESK handoffs available. Keep HTTP controls fake only, TDD. Independent QA, CI and human approval required."
+    },
+    {
+      "id": "creditapi15-01a25dc5",
+      "ownerToken": "creditapi15-01a25dc5-owner",
+      "ticketId": "P04-CREDITAPI",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-CREDITAPI",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/credit/http/",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/payments/credit-api/",
+        "docs/delivery/handoffs/P04-CREDITAPI.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T08:21:11.230Z",
+      "task": "P1 P1 CX3 expose authenticated fake sandbox credit balance and mixed order election/release and distinct FIN application under #191. Use existing moveCredit, current authority and idempotent command replay. No new credit rules or automation. Dedicated typed handoff.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder directed completion of Plan04. #191 on a22affde. Rule 6 approval and QA before integration. No money outside synthetic sandbox."
     }
   ],
   "releases": [
@@ -15014,6 +15017,33 @@
       "releasedAt": "2026-12-15T08:17:03.645Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/uiqa15 clean surrender after #189 #190 #192 fresh acceptance comments 6346918223 6346928005 6346933781."
+    },
+    {
+      "id": "payoutqa15-01a25dc5",
+      "ownerToken": "payoutqa15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-PAYOUTQA15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-payoutqa15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/finqa15",
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/payoutqa15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T08:12:27.502Z",
+      "task": "Independent P1 financial QA main a22affde26dded98e7accd0b74a57489d31f1700 #188 40f81d57555596f54d02b808851d768da0952e73, #194 4a314cb8e01d405c426a26cb3cef0eb113b8e902. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T08:21:18.177Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/finqa15 clean surrender after 6346990864 ACCEPT #188 and 6346976172 HOLD #194."
     }
   ],
   "ticketOwners": {
@@ -16006,6 +16036,14 @@
       "reservationId": "rclient15-01a25dc5",
       "ownerToken": "rclient15-01a25dc5-owner",
       "branch": "codex/P04-RCLIENT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P04-CREDITAPI": {
+      "epoch": 1,
+      "reservationId": "creditapi15-01a25dc5",
+      "ownerToken": "creditapi15-01a25dc5-owner",
+      "branch": "codex/P04-CREDITAPI",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
