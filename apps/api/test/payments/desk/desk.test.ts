@@ -6,7 +6,7 @@ import { addStock } from '../../../src/modules/inventory/stock';
 import { ACCOUNTS, postJournal } from '../../../src/modules/ledger/journals';
 import { bind, identity, locked, reserve, sent } from '../../../src/modules/ledger/execution/store';
 import { recordPayoutSignal, schedulePayout } from '../../../src/modules/ledger/payouts';
-import { api, placeConfirmedOrder, setupPayment, type Sandbox } from '../../../src/sandbox/driver';
+import { api, getOrderAs, placeConfirmedOrder, setupPayment, type Sandbox } from '../../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../../src/sandbox/seed';
 import { freshWorld } from '../../helpers/sandbox';
 
@@ -314,4 +314,44 @@ it('pauses a sealed, unsent payable and leaves independent holds and private evi
   expect((await read()).body.batches).toMatchObject([{ state: 'held' }]);
   expect((await post('/safeguards', data)).status).toBe(409);
   expect(await sql("SELECT * FROM payout_signals WHERE hold_ref='independent'")).toEqual([]);
+});
+
+it('closes an outstanding safeguard after a maker cancellation without reopening the reversed payable', async () => {
+  await setupPayment(sb, P.buyer2);
+  const orderId = await placeConfirmedOrder(sb, P.buyer2, {
+    makerId: scope.makerId, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120,
+  });
+  const [{ id: payableId }] = await sql('SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
+  const first = await post('/safeguards', risk(payableId));
+  const other = await post('/safeguards', risk(payableId));
+  expect([first.status, other.status]).toEqual([201, 201]);
+  const { body } = await getOrderAs(sb, P.makerA, orderId);
+  expect((await api(sb, P.makerA, 'POST', '/v1/orders/' + orderId + '/maker-cancel', {
+    expectedVersion: body.version, reason: 'Synthetic cancellation', disposition: 'waste',
+  })).status).toBe(200);
+  const path = '/safeguards/' + first.body.holdId + '/release';
+  const reversed = { orderId, payableId, state: 'reversed', amountMinor: 0, reason: 'order_reversed', providerRef: null };
+  expect((await read()).body.lines).toMatchObject([{ ...reversed, reviewAt }]);
+  expect((await post('/safeguards', risk(payableId))).status).toBe(409);
+  expect((await post(path, approval, fin)).status).toBe(403);
+  expect((await post(path, approval, P.support)).status).toBe(403);
+  const key = randomUUID();
+  const closed = await post(path, approval, P.founderB, key);
+  expect(closed.status).toBe(200);
+  expect((await post(path, approval, P.founderB, key)).body).toEqual(closed.body);
+  expect((await post(path, approval, P.founderB)).status).toBe(409);
+  const finance = await api(sb, fin, 'GET', desk);
+  expect(finance.body.safeguards).toEqual(expect.arrayContaining([
+    expect.objectContaining({ holdId: first.body.holdId, reviewedBy: P.founderB, releasedAt: sb.clock.now().toISOString() }),
+    expect.objectContaining({ holdId: other.body.holdId, reviewedBy: null, releasedAt: null }),
+  ]));
+  expect(finance.body.lines).toMatchObject([{ ...reversed, reviewAt }]);
+  expect(await sql("SELECT actor_id FROM audit_events WHERE action='payout.release' AND subject_id=$1", [payableId]))
+    .toEqual([{ actor_id: P.founderB }]);
+  expect((await post('/safeguards/' + other.body.holdId + '/release', approval, P.founderB)).status).toBe(200);
+  expect((await read()).body).toMatchObject({ availableMinor: 0, lines: [{ ...reversed, reviewAt: null }], batches: [] });
+  expect((await post('/safeguards', risk(payableId))).status).toBe(409);
+  expect(await sql("SELECT * FROM payout_signals WHERE kind='hold'")).toHaveLength(2);
+  expect(await sql("SELECT * FROM payout_signals WHERE kind='release'")).toHaveLength(2);
+  expect(await sql("SELECT * FROM journals WHERE kind='payout_paid'")).toEqual([]);
 });

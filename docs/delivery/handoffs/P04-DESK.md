@@ -8,6 +8,12 @@ P04-DESK, CX-3, R20.01–03 and R22.02 on `16913afa81a4941d7e2077ca2363ba8e4f22e
 - Finance can document imminent financial risk against one unsent payable. Migration 026 links each immutable staff action to its grant and scheduler version or signal. Recheck the order, payable, execution and paid evidence after acquiring their locks. An independent named founder with active platform OWN can inspect and release exactly that hold. The maker, buyer and original actor cannot release it. The review deadline never auto-releases money.
 - Commands use scoped idempotency and recheck the signing grant after receipt writes and on replay. Protected staff reads verify the same authority after waits. In-app notices keep private risk evidence separate from maker updates.
 
+### Review correction on #191
+
+Epoch 2, reservation `deskfix15-01a25dc5`, same session and paths. Normal `git merge --no-edit a22affde26dded98e7accd0b74a57489d31f1700` advanced the base to #191 at local merge `1f6b45cf6a8982b6df227d169b9ba9ab50f550fd`. The maker-cancellation regression exercises two holds on the same sale, the original Finance actor, unauthorized staff, the independent founder, a replay, a fresh duplicate and the immutable release audit. Reversing a payable no longer strands its earlier safeguard. It still rejects new holds on reversed payables and blocks changes after a recorded send or paid import. Closing a hold cannot restore the payable.
+
+The reviewer also found an account-dependent preview discrepancy. This revision keeps #188 separate. See the evidence and integration hold below.
+
 ## Tests run (commands and results)
 
 PowerShell from the ticket worktree root. The local root dependency junction points to an older worktree. The two ignored workspace links below select this worktree's packages without editing shared dependencies. Omit this setup on a normal installation.
@@ -65,6 +71,71 @@ git diff --cached --check
 
 Both exited 0.
 
+### Review correction tests
+
+The same local harness ran from each respective root. The command below shows the source regression before the correction. Substitute the exact argument strings listed below for the remaining runs.
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-deskfix15-').Replace('test/approvals.test.ts test/remedies.test.ts', 'test/payments/desk -t "closes an outstanding safeguard"')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+test/payments/desk -t "closes an outstanding safeguard"
+AssertionError: expected 409 to be 200
+Tests  1 failed | 8 skipped (9)
+kept sah_test_2d7b8cbe18e7 for inspection
+
+test/payments/desk test/ledger.test.ts
+Test Files  2 passed (2)
+Tests  21 passed (21)
+kept sah_test_a2220366747b for inspection
+
+node node_modules/typescript/bin/tsc --noEmit -p apps/api
+exit 0
+```
+
+### Separate candidate against #188
+
+[Independent review 6346976172](https://github.com/Sweets-Home/Sweets-Home/pull/194#pullrequestreview-6346976172) requires matching the provider account and settlement evidence. The unmerged bridge supplies the sixth parameter of `inspectLockedPayout`. The isolated patch passes the configured fake account to that function and consumes its lines, available amount and review gate. No duplicate calculation of payable and adjustment totals. An unsupported cancellation cost sends the schedule to Finance review. Both views then show zero available for that schedule, retaining the other earned line and its review action.
+
+Created a temporary archive of the merge above with the changed API files from `40f81d57555596f54d02b808851d768da0952e73`. The following commands describe the overlay in a new empty directory. The four independent probes came unchanged from the reviewer archive. Package links selected the archived domain and contracts. The initial archive typecheck found a missing web-client dependency. Including `apps/web/src` in the archive supplied that dependency without changing any project code.
+
+```powershell
+$bridge='40f81d57555596f54d02b808851d768da0952e73'
+git archive --format=tar --output="$work/current.tar" 1f6b45c apps/api apps/web/src packages/domain packages/contracts docs/delivery/qa/m1-gw13/test.ps1 tsconfig.base.json package.json
+tar -xf "$work/current.tar" -C $work
+$changes=git diff --name-only "a22affd...$bridge" -- apps/api
+git archive --format=tar --output="$work/bridge.tar" $bridge -- $changes
+tar -xf "$work/bridge.tar" -C $work
+Copy-Item -Path "$env:TEMP/ocp-payoutqa15-01a25dc5/both/apps/api/test/payments/desk/*-qa.test.ts" -Destination "$work/apps/api/test/payments/desk"
+```
+
+```text
+test/payments/desk/bridge-qa.test.ts test/payments/desk/case-qa.test.ts test/payments/desk/mixed-qa.test.ts test/payments/desk/zero-qa.test.ts
+Test Files  2 failed | 2 passed (4)
+Tests  2 failed | 2 passed (4)
+QA mixed 1680 1680
+QA zero 0 available await_run
+kept sah_test_8e188a589f1c for inspection
+```
+
+The final archive adds the corrected desk source and its cancellation test, plus the account-aware candidate and three new regressions. The reviewer probes exercise a held fake send and release, a private maker-debit case, mixed tender and fully refunded proceeds. The candidate tests check both viewers before and after refund settlement, unsupported cancellation costs and a real synthetic mixed purchase.
+
+```text
+test/payments/desk
+Test Files  5 passed (5)
+Tests  16 passed (16)
+kept sah_test_cec358c28d2b for inspection
+node node_modules/typescript/bin/tsc --noEmit -p apps/api
+exit 0
+git apply --check "$work/desk-account-preview.patch"
+exit 0
+```
+
+Verified that applying the patch to fresh copies of the corrected source reproduces both tested files after normalizing Windows line endings.
+
 ## Contract
 
 All endpoints require authentication. All POST requests require an Idempotency-Key header, use strict request bodies and return a receipt. Repeating the same request under the same key and active signer returns its receipt. Reusing that key for another payload conflicts. A fresh key cannot reuse an existing cycle version, the same evidence on that payable or a released hold.
@@ -121,8 +192,10 @@ Atlas should request independent exact-head/current-base QA, protected CI and na
 
 ## Known gaps
 
+**Integration hold for #194.** This branch does not contain the account-aware preview patch. Until #188 and the paired correction are integrated, the standalone preview can overstate mixed tender, pending refunds, fully reversed proceeds and unsupported cancellation adjustments. Keep #194 out of the merge queue. Atlas has the separate patch and tests in the temporary `ocp-deskfix15-01a25dc5/desk-account-preview.patch` archive, SHA-256 `3670683d17f8221a7cf275439f20c9870f72e62cd6f78ae4f5939e057add2e30`. The tested bridge API is absent from #191. Apply under fresh authorization only after the approved bridge lands, then rerun the combined suite and independent review against the actual head and current base.
+
 Synthetic scope only. No client bank changes, scheduling job, dispatch, retry, provider calls from the desk, bank authentication, or live activation. A reviewer assesses the referenced risk evidence outside this API. No automated investigation, deadline escalation job or new authority. An existing sealed batch cannot be split by this desk. A targeted hold can pause that indivisible batch while separate batches and unclaimed unrelated payables continue. Bridge integration, actual seller bank evidence, market terms, funding, recourse, first-run and minimum approvals remain separate. No F04 or A-case acceptance claimed.
 
 ## Next ticket can start
 
-Yes for independent QA and separate client preparation. No payout activation. Atlas owns publication and integration.
+Yes for independent QA of the standalone correction and separate client preparation. The account-aware correction still depends on #188. No merge or payout activation. Atlas owns publication and integration.

@@ -94,7 +94,7 @@ export async function setCycle(tx: Tx, scope: Target, body: z.infer<typeof cycle
 
 // The scheduler lock precedes the order, payable and execution. A separate statement
 // sees any send marker or paid import committed while those locks were pending.
-async function lockUnsent(tx: Tx, scope: Target, payableId: string, actorId: string) {
+async function lockUnsent(tx: Tx, scope: Target, payableId: string, actorId: string, kind: 'hold' | 'release') {
   const { rows: [order] } = await tx.query<{ customerId: string }>(
     `SELECT o.customer_id AS "customerId" FROM seller_orders o JOIN payables p ON p.seller_order_id=o.id
      WHERE o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3 AND p.id=$4 AND p.maker_id=$1 AND p.currency=$3
@@ -103,7 +103,8 @@ async function lockUnsent(tx: Tx, scope: Target, payableId: string, actorId: str
   if (order.customerId === actorId) throw err.forbidden('independent_review_required');
   const { rows: [payable] } = await tx.query<{ status: string; amount: number }>(
     'SELECT status, amount_minor AS amount FROM payables WHERE id=$1 FOR UPDATE', [payableId]);
-  if (payable.status === 'reversed' || !payable.amount) throw err.conflict('payable_inactive');
+  // Cancellation ends the payable, but an existing hold still needs a recorded review.
+  if ((kind === 'hold' && payable.status === 'reversed') || !payable.amount) throw err.conflict('payable_inactive');
   await tx.query(
     `SELECT e.allocation_id FROM payout_items i JOIN payout_executions e ON i.batch_id=e.allocation_id
      WHERE i.payable_id=$1 FOR UPDATE OF e`, [payableId]);
@@ -124,7 +125,8 @@ export async function changeHold(
   if (hold?.releasedAt) throw err.conflict('payout_hold_not_active');
   const risk = 'risk' in body ? body : null;
   const payableId = risk?.payableId ?? hold!.payableId;
-  const buyerId = await lockUnsent(tx, scope, payableId, actorId);
+  const kind = risk ? 'hold' : 'release';
+  const buyerId = await lockUnsent(tx, scope, payableId, actorId, kind);
   if (risk && (await tx.query(
     `SELECT 1 FROM finance_desk_actions WHERE payable_id=$1 AND evidence_ref=$2`,
     [payableId, risk.evidenceRef])).rowCount) throw err.conflict('duplicate_payout_evidence');
@@ -132,7 +134,6 @@ export async function changeHold(
   if (risk && risk.reviewAt <= now) throw err.invalid('payout_review_time_required');
   const id = randomUUID();
   const reference = 'desk:' + id;
-  const kind = risk ? 'hold' : 'release';
   await recordPayoutSignal(tx, scope, risk
     ? { kind: 'hold', reference, payableId, reason: 'financial_hold', reviewAt: risk.reviewAt, observedAt: now }
     : { kind: 'release', reference, holdRef: 'desk:' + hold!.holdId, reason: 'independent_review', observedAt: now });
