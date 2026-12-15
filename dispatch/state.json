@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T10:27:13.327Z",
+  "updatedAt": "2026-12-15T10:31:16.647Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -32,58 +32,6 @@
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
     },
     {
-      "id": "guard15-01a25dc5",
-      "ownerToken": "guard15-01a25dc5-owner",
-      "ticketId": "P04-GUARD",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-GUARD",
-      "employeeId": "maya",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/guardf",
-      "parentReservationId": "atlas-p04-final15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/",
-        "apps/api/src/modules/operations/jobs-admin.ts",
-        "apps/api/src/modules/reconciliation/",
-        "apps/api/test/payments/guard/",
-        "docs/delivery/handoffs/P04-GUARD.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T10:14:58.377Z",
-      "task": "P1 Implement #193 case refund worker and Finance retry checks with real guard at dispatch, fake-only and fenced. Leave composition roots to CX1. Verify races and regression.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main 44d6a97726d23a7c398563da5801bc88887050f9 synthetic only. Test first, independent QA, rule 6 when applicable."
-    },
-    {
-      "id": "mlab15-01a25dc5",
-      "ownerToken": "mlab15-01a25dc5-owner",
-      "ticketId": "P04-MLAB",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-MLAB",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-final15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/mobile/src/support/",
-        "apps/mobile/__tests__/support.test.tsx",
-        "docs/delivery/handoffs/P04-MLAB.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T10:21:52.823Z",
-      "task": "P1 Native execute label EN/AR and tests for #196",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
-    },
-    {
       "id": "deskweb15-01a25dc5",
       "ownerToken": "deskweb15-01a25dc5-owner",
       "ticketId": "P04-BATCH-DESKWEB15",
@@ -103,6 +51,56 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T10:25:57.940Z",
       "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #194 ff527772442c801a9aa6b0cbd97be6f069aba439, #197 ba782ea3e6709f5c3130e947f3635e367d0382ee. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "paywork15-01a25dc5",
+      "ownerToken": "paywork15-01a25dc5-owner",
+      "ticketId": "P04-PAYWORK",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PAYWORK",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/worker-deps.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/platform/payout-worker.ts",
+        "apps/api/test/platform/payout-worker/",
+        "docs/delivery/handoffs/P04-PAYWORK.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:31:04.230Z",
+      "task": "P1 Compose sandbox fake-only payout worker for #188 using approved fenced handler and account, no live or automatic payments, test lease retry restart and exclusion.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "guardlab15-01a25dc5",
+      "ownerToken": "guardlab15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-GUARDLAB15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-guardlab15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/guardlab15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:31:04.242Z",
+      "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #199 f1d7a7ec3621a4c8ef8e029edb42ed9f68dc2432, #198 30e2c6b1981a696a95553048730c4e52c57852f9. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
       "reason": "Independent money and permission review, xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
@@ -15547,6 +15545,78 @@
         "observedAt": "2026-12-15T10:26:07.412Z",
         "sourceCommit": "ff527772442c801a9aa6b0cbd97be6f069aba439"
       }
+    },
+    {
+      "id": "guard15-01a25dc5",
+      "ownerToken": "guard15-01a25dc5-owner",
+      "ticketId": "P04-GUARD",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-GUARD",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/guardf",
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/",
+        "apps/api/src/modules/operations/jobs-admin.ts",
+        "apps/api/src/modules/reconciliation/",
+        "apps/api/test/payments/guard/",
+        "docs/delivery/handoffs/P04-GUARD.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:14:58.377Z",
+      "task": "P1 Implement #193 case refund worker and Finance retry checks with real guard at dispatch, fake-only and fenced. Leave composition roots to CX1. Verify races and regression.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 44d6a97726d23a7c398563da5801bc88887050f9 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T10:31:16.647Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/guardf author surrender at f1d7a7ec3621a4c8ef8e029edb42ed9f68dc2432",
+      "submission": {
+        "sessionId": "/root/guardf",
+        "branch": "codex/P04-GUARD",
+        "observedAt": "2026-12-15T10:31:16.647Z",
+        "sourceCommit": "f1d7a7ec3621a4c8ef8e029edb42ed9f68dc2432"
+      }
+    },
+    {
+      "id": "mlab15-01a25dc5",
+      "ownerToken": "mlab15-01a25dc5-owner",
+      "ticketId": "P04-MLAB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-MLAB",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/support/",
+        "apps/mobile/__tests__/support.test.tsx",
+        "docs/delivery/handoffs/P04-MLAB.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:21:52.823Z",
+      "task": "P1 Native execute label EN/AR and tests for #196",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T10:31:16.647Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/cases author surrender at 30e2c6b1981a696a95553048730c4e52c57852f9",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-MLAB",
+        "observedAt": "2026-12-15T10:31:16.647Z",
+        "sourceCommit": "30e2c6b1981a696a95553048730c4e52c57852f9"
+      }
     }
   ],
   "ticketOwners": {
@@ -16556,7 +16626,7 @@
       "ownerToken": "guard15-01a25dc5-owner",
       "branch": "codex/P04-GUARD",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-WLAB": {
       "epoch": 1,
@@ -16571,6 +16641,14 @@
       "reservationId": "mlab15-01a25dc5",
       "ownerToken": "mlab15-01a25dc5-owner",
       "branch": "codex/P04-MLAB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released"
+    },
+    "P04-PAYWORK": {
+      "epoch": 1,
+      "reservationId": "paywork15-01a25dc5",
+      "ownerToken": "paywork15-01a25dc5-owner",
+      "branch": "codex/P04-PAYWORK",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
