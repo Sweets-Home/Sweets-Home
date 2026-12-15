@@ -12,7 +12,9 @@ P04-DESK, CX-3, R20.01–03 and R22.02 on `16913afa81a4941d7e2077ca2363ba8e4f22e
 
 Epoch 2, reservation `deskfix15-01a25dc5`, same session and paths. Normal `git merge --no-edit a22affde26dded98e7accd0b74a57489d31f1700` advanced the base to #191 at local merge `1f6b45cf6a8982b6df227d169b9ba9ab50f550fd`. The maker-cancellation regression exercises two holds on the same sale, the original Finance actor, unauthorized staff, the independent founder, a replay, a fresh duplicate and the immutable release audit. Reversing a payable no longer strands its earlier safeguard. It still rejects new holds on reversed payables and blocks changes after a recorded send or paid import. Closing a hold cannot restore the payable.
 
-The reviewer also found an account-dependent preview discrepancy. This revision keeps #188 separate. See the evidence and integration hold below.
+### Account-aware statements on the integrated bridge
+
+Epoch 3, reservation `deskfinal15-01a25dc5`, same session and paths. The normal merge `git merge --no-edit fb76183a5c4cb873c742fe45f6dd49371c7ea565` at `bc755800ec35c898cb0becbef1e381fb4be4984f` includes #188, #193 and #195. It supplies the reviewed scheduler interface. The desk now passes the active fake provider account into `inspectLockedPayout` and uses the scheduler's available amount and review decision. It no longer calculates its own adjustments or advertises unsupported sales. The implementation matches the isolated candidate below. A fourth regression opens a second synthetic account against the same sale and checks both viewers.
 
 ## Tests run (commands and results)
 
@@ -96,7 +98,7 @@ node node_modules/typescript/bin/tsc --noEmit -p apps/api
 exit 0
 ```
 
-### Separate candidate against #188
+### Prior isolated candidate against #188
 
 [Independent review 6346976172](https://github.com/Sweets-Home/Sweets-Home/pull/194#pullrequestreview-6346976172) requires matching the provider account and settlement evidence. The unmerged bridge supplies the sixth parameter of `inspectLockedPayout`. The isolated patch passes the configured fake account to that function and consumes its lines, available amount and review gate. No duplicate calculation of payable and adjustment totals. An unsupported cancellation cost sends the schedule to Finance review. Both views then show zero available for that schedule, retaining the other earned line and its review action.
 
@@ -136,13 +138,64 @@ exit 0
 
 Verified that applying the patch to fresh copies of the corrected source reproduces both tested files after normalizing Windows line endings.
 
+### Current source on integrated main
+
+Verified the candidate SHA-256 `3670683d17f8221a7cf275439f20c9870f72e62cd6f78ae4f5939e057add2e30`. Applied the test file first, then added the second-account regression. Each database run used the same local harness, with this invocation for the first three tests.
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-deskfinal15-').Replace('test/approvals.test.ts test/remedies.test.ts', 'test/payments/desk -t "keeps unresolved|unsupported cancellation|excludes a mixed"')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+test/payments/desk -t "keeps unresolved|unsupported cancellation|excludes a mixed"
+Tests  3 failed | 9 skipped (12)
+kept sah_test_d9dd8ce29e50 for inspection
+
+test/payments/desk -t "uses the active provider account"
+Tests  1 failed | 12 skipped (13)
+kept sah_test_279e4b51fa88 for inspection
+```
+
+The pending refund showed an available line. An unsupported cancellation cost showed 1589 available. Mixed tender and a mismatched provider account each showed 1680. All four should require review. Only the two reproduction commands used name filters.
+
+Applied the implementation and compared it to the archived candidate after normalizing line endings. To repeat the combined check, extract the current source into a fresh directory and copy the four independent probes alongside its tests. The tested archive used the merge above plus byte-checked copies of the corrected statement and desk test. The same local workspace links selected its packages.
+
+```powershell
+git archive --format=tar --output="$final/current.tar" HEAD apps/api apps/web/src packages/domain packages/contracts docs/delivery/qa/m1-gw13/test.ps1 tsconfig.base.json package.json
+tar -xf "$final/current.tar" -C $final
+Copy-Item -Path "$env:TEMP/ocp-payoutqa15-01a25dc5/both/apps/api/test/payments/desk/*-qa.test.ts" -Destination "$final/apps/api/test/payments/desk"
+Set-Location -LiteralPath $final
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-deskfinal15-').Replace('test/approvals.test.ts test/remedies.test.ts', 'test/payments/desk')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+Test Files  5 passed (5)
+Tests  17 passed (17)
+Duration  144.57s (transform 2.91s, setup 643ms, import 7.34s, tests 127.11s, environment 1ms)
+kept sah_test_ca4b61a187b8 for inspection
+exit 0
+```
+
+All 13 tracked desk cases and four unchanged reviewer probes passed. The probes covered mixed tender, net-zero proceeds, private case isolation and an independently reviewed hold blocking a queued fake payment until release. To run only the tracked cases, run the same harness from the worktree root with `test/payments/desk`. Typecheck and staged whitespace checks ran directly from that root.
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api
+git diff --cached --check
+```
+
+Both exited 0. Protected CI and independent review of the published revision remain separate.
+
 ## Contract
 
 All endpoints require authentication. All POST requests require an Idempotency-Key header, use strict request bodies and return a receipt. Repeating the same request under the same key and active signer returns its receipt. Reusing that key for another payload conflicts. A fresh key cannot reuse an existing cycle version, the same evidence on that payable or a released hold.
 
 - `GET /v1/maker/payouts` uses the authenticated maker.
 - The staff base is `/v1/ops/markets/:marketId/makers/:makerId/payouts`. GET on that base requires current FIN for the named market or a global FIN grant. The server derives currency and timezone. A scoped founder review does not give general Finance access.
-- The following example shows part of a maker response. Fields for estimated and confirmed bank arrival are explicitly nullable. A line amount is the order payable. Use the batch net only once across all its items, adjustments and offsets. The statement's availableMinor covers unclaimed scheduler sources. Returned money stays attached to the failed batch for Finance review.
+- The following example shows part of a maker response. Fields for estimated and confirmed bank arrival are explicitly nullable. A line amount is the order payable. Use the batch net only once across all its items, adjustments and offsets. The statement's availableMinor follows the authenticated provider account and unclaimed scheduler sources. When the schedule requires Finance review, this amount is zero and eligible lines retain their individual state with nextAction set to finance_review. Returned money stays attached to the failed batch for Finance review.
 
 ```json
 {
@@ -188,14 +241,12 @@ HTTP 201 returns `{"actionId":"00000000-0000-4000-8000-000000000905","holdId":"0
 
 ## Requests to other lanes
 
-Atlas should request independent exact-head/current-base QA, protected CI and named rule 6 approval under `needs-human-signoff`. Retest holds and history against the accepted P04-BRIDGE adapter before wiring any commands to it. CX-4 owns typed contracts and clients. Finance should investigate ambiguous statuses and unresolved returns, validate private evidence and route overdue or unstaffed founder reviews.
+Atlas should request independent exact-head/current-base QA, protected CI and named rule 6 approval under `needs-human-signoff`. Independent QA should repeat the current-account, refund and mixed-tender checks, plus the held fake send and release through the integrated bridge. CX-4 owns typed contracts and clients. Finance should investigate ambiguous statuses and unresolved returns, validate private evidence and route overdue or unstaffed founder reviews.
 
 ## Known gaps
 
-**Integration hold for #194.** This branch does not contain the account-aware preview patch. Until #188 and the paired correction are integrated, the standalone preview can overstate mixed tender, pending refunds, fully reversed proceeds and unsupported cancellation adjustments. Keep #194 out of the merge queue. Atlas has the separate patch and tests in the temporary `ocp-deskfix15-01a25dc5/desk-account-preview.patch` archive, SHA-256 `3670683d17f8221a7cf275439f20c9870f72e62cd6f78ae4f5939e057add2e30`. The tested bridge API is absent from #191. Apply under fresh authorization only after the approved bridge lands, then rerun the combined suite and independent review against the actual head and current base.
-
-Synthetic scope only. No client bank changes, scheduling job, dispatch, retry, provider calls from the desk, bank authentication, or live activation. A reviewer assesses the referenced risk evidence outside this API. No automated investigation, deadline escalation job or new authority. An existing sealed batch cannot be split by this desk. A targeted hold can pause that indivisible batch while separate batches and unclaimed unrelated payables continue. Bridge integration, actual seller bank evidence, market terms, funding, recourse, first-run and minimum approvals remain separate. No F04 or A-case acceptance claimed.
+Synthetic scope only. No client bank changes, scheduling job, dispatch, retry, provider calls from the desk, bank authentication, or live activation. A reviewer assesses the referenced risk evidence outside this API. No automated investigation, deadline escalation job or new authority. An existing sealed batch cannot be split by this desk. A targeted hold can pause that indivisible batch while separate batches and unclaimed unrelated payables continue. Actual seller bank evidence, market terms, funding, recourse, first-run and minimum approvals remain separate. No F04 or A-case acceptance claimed.
 
 ## Next ticket can start
 
-Yes for independent QA of the standalone correction and separate client preparation. The account-aware correction still depends on #188. No merge or payout activation. Atlas owns publication and integration.
+Yes for independent review against the current base and separate client work. No payout activation. Atlas owns publication and integration.

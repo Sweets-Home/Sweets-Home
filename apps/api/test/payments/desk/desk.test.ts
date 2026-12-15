@@ -5,8 +5,12 @@ import { handoffCodeFor } from '../../../src/modules/handoff/code';
 import { addStock } from '../../../src/modules/inventory/stock';
 import { ACCOUNTS, postJournal } from '../../../src/modules/ledger/journals';
 import { bind, identity, locked, reserve, sent } from '../../../src/modules/ledger/execution/store';
-import { recordPayoutSignal, schedulePayout } from '../../../src/modules/ledger/payouts';
-import { api, getOrderAs, placeConfirmedOrder, setupPayment, type Sandbox } from '../../../src/sandbox/driver';
+import { FakePaymentProvider } from '../../../src/modules/payments/fake-provider';
+import { moveCredit } from '../../../src/modules/operations/credit';
+import { inspectPayout, recordPayoutSignal, schedulePayout } from '../../../src/modules/ledger/payouts';
+import {
+  accept, api, checkoutOne, createSandbox, drain, getOrderAs, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox,
+} from '../../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../../src/sandbox/seed';
 import { freshWorld } from '../../helpers/sandbox';
 
@@ -354,4 +358,117 @@ it('closes an outstanding safeguard after a maker cancellation without reopening
   expect(await sql("SELECT * FROM payout_signals WHERE kind='hold'")).toHaveLength(2);
   expect(await sql("SELECT * FROM payout_signals WHERE kind='release'")).toHaveLength(2);
   expect(await sql("SELECT * FROM journals WHERE kind='payout_paid'")).toEqual([]);
+});
+
+it('keeps unresolved and net-zero refunded sales out of both account previews', async () => {
+  await configure();
+  const sale = await earn();
+  const [{ id: lineId }] = await sql('SELECT id FROM item_snapshots WHERE seller_order_id=$1', [sale.orderId]);
+  expect((await api(sb, P.makerA, 'POST', '/v1/orders/' + sale.orderId + '/missing-items', { lineId })).status).toBe(200);
+  sb.clock.set('2026-12-16T06:00:00Z');
+  for (const reason of ['reconciliation', 'no_proceeds']) {
+    const expected = await tx(client => inspectPayout(client, scope, cycle.anchor, () => sb.clock.now(), sb.fake.account));
+    expect(expected.lines).toMatchObject([{ ...sale, state: 'held', reason }]);
+    for (const response of [await read(), await api(sb, fin, 'GET', desk)]) {
+      expect(response.body).toMatchObject({ availableMinor: 0, lines: [
+        { ...sale, state: 'held', reason, nextAction: 'finance_review' },
+      ] });
+    }
+    if (reason === 'reconciliation') await drain(sb);
+  }
+});
+
+it('shows Finance review for an unsupported cancellation cost without changing the other earned line', async () => {
+  await configure();
+  await tx(client => addStock(client, { personId: P.makerA, grants: [] }, {
+    listingId: C.listings.brownies, quantity: 2, now: sb.clock.now(), reason: 'second synthetic order',
+  }));
+  const other = await earn();
+  await setupPayment(sb, P.buyer2);
+  const orderId = await placeConfirmedOrder(sb, P.buyer2, {
+    makerId: scope.makerId, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120,
+  });
+  const { body } = await getOrderAs(sb, P.makerA, orderId);
+  expect((await api(sb, P.makerA, 'POST', '/v1/orders/' + orderId + '/maker-cancel', {
+    expectedVersion: body.version, reason: 'Synthetic cancellation', disposition: 'waste',
+  })).status).toBe(200);
+  sb.clock.set('2026-12-16T06:00:00Z');
+  for (const response of [await read(), await api(sb, fin, 'GET', desk)]) {
+    expect(response.body).toMatchObject({ availableMinor: 0, scheduleReason: 'finance_review' });
+    expect(response.body.adjustments).toMatchObject([{ orderId, amountMinor: -91 }]);
+    expect(response.body.lines).toContainEqual(expect.objectContaining({
+      ...other, amountMinor: 1680, state: 'available', nextAction: 'finance_review',
+    }));
+  }
+});
+
+it('excludes a mixed tender when the provider account cannot back the full capture', async () => {
+  await configure();
+  await setupPayment(sb, P.buyer1);
+  const source = await placeConfirmedOrder(sb, P.buyer1, { makerId: scope.makerId, makerPersonId: P.makerA,
+    listingVersionId: C.versions.maamoul, quantity: 2, expectedTotalMinor: 3816 });
+  const complete = async (id: string) => {
+    const code = handoffCodeFor(sb.deps.config.HANDOFF_CODE_SECRET, id);
+    expect((await api(sb, P.makerA, 'POST', '/v1/orders/' + id + '/handoffs/code', { code })).status).toBe(200);
+  };
+  await complete(source);
+  const proposal = await api(sb, P.support, 'POST', '/v1/ops/approvals/goodwill-credits',
+    { orderId: source, amountMinor: 2300, reason: 'Synthetic allowance' });
+  expect(proposal.status).toBe(201);
+  const { requestId, termsHash } = proposal.body;
+  const decision = await api(sb, P.founderB, 'POST', '/v1/ops/approvals/' + requestId + '/decisions',
+    { termsHash, decision: 'approve' });
+  expect(decision.body.status).toBe('approved');
+  await drain(sb);
+  const checkout = await checkoutOne(sb, P.buyer1,
+    { makerId: scope.makerId, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 });
+  expect(checkout.status).toBe(201);
+  const orderId = checkout.body.orders[0].sellerOrderId;
+  const market = { marketId: scope.marketId, currency: 'USD' as const };
+  const reservationId = randomUUID();
+  await tx(client => moveCredit(client, sb.deps, P.buyer1, {
+    ...market, orderId, kind: 'reserve', amountMinor: 500, id: reservationId, tender: 'mixed',
+  }));
+  await releaseToMaker(sb);
+  expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
+  const applied = await tx(client => moveCredit(client, sb.deps, fin, {
+    ...market, orderId, kind: 'apply', id: randomUUID(), reservationId,
+  }));
+  expect(applied.cashDueMinor).toBe(1620);
+  await drain(sb);
+  await complete(orderId);
+  const [{ id: payableId }] = await sql('SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
+  await tx(client => recordPayoutSignal(client, scope, {
+    kind: 'available', payableId, reference: randomUUID(), observedAt: new Date('2026-12-14T15:00:00Z'), amountMinor: 1680,
+  }));
+  sb.clock.set('2026-12-16T06:00:00Z');
+  for (const response of [await read(), await api(sb, fin, 'GET', desk)]) {
+    expect(response.body.availableMinor).toBe(0);
+    expect(response.body.lines).toContainEqual(expect.objectContaining({
+      payableId, orderId, state: 'held', reason: 'reconciliation', nextAction: 'finance_review',
+    }));
+  }
+});
+
+it('uses the active provider account for maker and Finance previews of the same sale', async () => {
+  await configure();
+  const sale = await earn();
+  sb.clock.set('2026-12-16T06:00:00Z');
+  const other = await createSandbox({
+    pool: sb.deps.pool, clock: sb.clock,
+    fake: new FakePaymentProvider({ account: 'acct_fake_other', now: () => sb.clock.now() }),
+  });
+  try {
+    for (const [personId, url] of [[P.makerA, own], [fin, desk]]) {
+      expect((await api(sb, personId, 'GET', url)).body).toMatchObject({
+        availableMinor: 1680, lines: [{ ...sale, state: 'available', nextAction: 'await_run' }],
+      });
+      expect((await api(other, personId, 'GET', url)).body).toMatchObject({
+        availableMinor: 0, lines: [{ ...sale, state: 'held', reason: 'reconciliation', nextAction: 'finance_review' }],
+      });
+    }
+    expect(await sql('SELECT * FROM payout_batches')).toEqual([]);
+  } finally {
+    await other.app.close();
+  }
 });

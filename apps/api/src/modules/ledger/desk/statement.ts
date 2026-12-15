@@ -1,5 +1,4 @@
 import type { Tx } from '../../../db/pool';
-import { safeMinor } from '../journals';
 import { nextPayoutWindow, payoutWindow, type CycleVersion, type PayoutScope } from '../payouts';
 import { inspectLockedPayout } from '../payouts/eligibility';
 import { scopeArgs } from '../payouts/inputs';
@@ -49,7 +48,7 @@ function openWindow(zone: string, cycle: CycleVersion, now: Date) {
   return now <= prior.runAt ? prior : next;
 }
 
-async function schedule(tx: Tx, scope: PayoutScope, market: Market, now: Date) {
+async function schedule(tx: Tx, scope: PayoutScope, market: Market, now: Date, account: string) {
   const { rows } = await tx.query<CycleVersion & { timezone: string }>(
     `SELECT DISTINCT ON (effective_at<=$4) version, plan, cadence, effective_at AS "effectiveAt", timezone, anchor::text,
        cutoff_days_before AS "cutoffDaysBefore", cutoff_time AS "cutoffTime", run_time AS "runTime",
@@ -77,14 +76,14 @@ async function schedule(tx: Tx, scope: PayoutScope, market: Market, now: Date) {
   if (nextCycle && nextCycle.effectiveAt <= window.runAt) {
     return { ...plan, preview: null, reason: 'cycle_transition' };
   }
-  const preview = await inspectLockedPayout(tx, scope, window.runDate, () => now, market);
+  const preview = await inspectLockedPayout(tx, scope, window.runDate, () => now, market, account);
   return { ...plan, preview, reason: null };
 }
 
 export async function statement(
   tx: Tx, scope: PayoutScope, market: Market, now: Date, account: string, finance: boolean,
 ) {
-  const { cycle, nextCycle, preview, reason } = await schedule(tx, scope, market, now);
+  const { cycle, nextCycle, preview, reason } = await schedule(tx, scope, market, now, account);
   const sources = await payables(tx, scope, account, now);
   const held = new Set(sources.filter(p => p.held || p.dispute).map(p => p.payableId));
   const history = await batches(tx, scope, account, finance, held);
@@ -104,15 +103,12 @@ export async function statement(
     if (p.held) return { ...common, state: 'held', reason: 'financial_hold', nextAction: 'review_hold' };
     const check = eligibility.get(p.payableId);
     const state = check?.state ?? 'pending';
-    const nextAction = state === 'available' ? 'await_run' : state === 'held' || !check ? 'finance_review' : 'await_eligibility';
+    const nextAction = state === 'available' && !preview?.requiresReview ? 'await_run'
+      : state === 'pending' && check ? 'await_eligibility' : 'finance_review';
     return { ...common, state, reason: check?.reason ?? reason, nextAction };
   });
-  const available = lines.filter(line => line.state === 'available');
-  const eligibleOrders = new Set(available.map(line => line.orderId));
-  const excluded = new Set(sources.filter(p => p.dispute).map(p => p.orderId));
-  const included = (preview?.adjustments ?? []).filter(a => a.orderId && !excluded.has(a.orderId) &&
-    (a.reason !== 'missing_item' || eligibleOrders.has(a.orderId)));
-  const total = safeMinor([...available, ...included].reduce((sum, line) => sum + BigInt(line.amountMinor), 0n));
+  // Use the same account, sale corrections and review gate as the provider scheduler.
+  const total = preview?.availableMinor ?? 0;
   const adjustments = (await tx.query(
     `SELECT a.id AS "adjustmentId", a.seller_order_id AS "orderId", a.amount_minor AS "amountMinor", a.reason,
        i.batch_id AS "batchId" FROM maker_adjustments a LEFT JOIN payout_items i ON i.adjustment_id=a.id
