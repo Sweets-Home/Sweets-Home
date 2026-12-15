@@ -74,6 +74,7 @@ export async function enqueueJob(db: Queryable, input: {
 
 export async function claimJobs(pool: Pool, input: {
   now: Date; limit?: number; leaseMs?: number; excludeKinds?: readonly string[]; includeKinds?: readonly string[];
+  allowCaseRefunds?: boolean;
 }): Promise<Job[]> {
   const leaseUntil = new Date(input.now.getTime() + (input.leaseMs ?? 60_000));
   const r = await pool.query<Job>(
@@ -83,11 +84,17 @@ export async function claimJobs(pool: Pool, input: {
        WHERE ((status = 'ready' AND due_at <= $1) OR (status = 'leased' AND lease_expires_at <= $1))
          AND NOT (kind = ANY($4::text[]))
          AND ($5::text[] IS NULL OR kind = ANY($5::text[]))
+         AND ($6::boolean OR kind <> 'refund.send' OR NOT EXISTS (
+           SELECT 1 FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id
+           WHERE r.operation_key IN (jobs.operation_key, 'refund.send:' || (jobs.payload->>'refundId'))
+             AND rr.remedy_key LIKE 'case-debit:%'
+         ))
        ORDER BY due_at, id
        LIMIT $3
        FOR UPDATE SKIP LOCKED)
      RETURNING ${JOB_COLUMNS}`,
-    [input.now, leaseUntil, input.limit ?? 10, input.excludeKinds ?? [], input.includeKinds ?? null],
+    [input.now, leaseUntil, input.limit ?? 10, input.excludeKinds ?? [], input.includeKinds ?? null,
+      input.allowCaseRefunds ?? false],
   );
   return r.rows.sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
 }
@@ -126,14 +133,25 @@ export async function renewLease(db: Queryable, job: Pick<Job, 'id' | 'leaseToke
 }
 
 export async function runDueJobs(deps: Deps, handlers: Record<string, JobHandler>, opts: { limit?: number; fenced?: boolean } = {}): Promise<number> {
+  return runBatch(deps, handlers, opts, false);
+}
+
+async function runBatch(deps: Deps, handlers: Record<string, JobHandler>,
+  opts: { limit?: number; fenced?: boolean }, drain: boolean): Promise<number> {
   // Only fake sandbox workers can dispatch payouts. Filter before LIMIT and lease acquisition
   // so other workers neither spend a payout attempt nor crowd out unrelated jobs.
-  const canClaimPayout = deps.config.PAYMENT_PROVIDER === 'fake' && isSandboxEnvironment(deps.config.APP_ENV);
+  const fakeSandbox = deps.config.PAYMENT_PROVIDER === 'fake' && isSandboxEnvironment(deps.config.APP_ENV);
+  // Only an isolated, hand-built test driver drains without a worker policy.
+  // This exercises missing-guard rejection in the handler. Every runtime
+  // (including HTTP drains) supplies a policy, even with the feature off.
+  const driver = drain && deps.config.APP_ENV === 'test' && deps.config.SANDBOX_CASE_REFUNDS === undefined
+    && !('canClaimCaseRefunds' in deps);
   const jobs = await claimJobs(deps.pool, {
     now: deps.clock.now(),
     limit: opts.limit ?? 20,
-    excludeKinds: opts.fenced ? EXTERNAL_EFFECT_JOB_KINDS : canClaimPayout ? [] : ['payout.send'],
+    excludeKinds: opts.fenced ? EXTERNAL_EFFECT_JOB_KINDS : fakeSandbox ? [] : ['payout.send'],
     includeKinds: deps.config.RESTORE_FENCE === '1' ? RESTORE_LOCAL_JOB_KINDS : undefined,
+    allowCaseRefunds: fakeSandbox && (deps.canClaimCaseRefunds?.() ?? driver),
   });
   for (const job of jobs) {
     // A11: a batch can outlive a lease. Confirm this worker still owns the job before doing anything with it.
@@ -155,7 +173,7 @@ export async function runDueJobs(deps: Deps, handlers: Record<string, JobHandler
 export async function drainJobs(deps: Deps, handlers: Record<string, JobHandler>, opts: { maxRounds?: number; fenced?: boolean } = {}): Promise<number> {
   let total = 0;
   for (let round = 0; round < (opts.maxRounds ?? 25); round += 1) {
-    const processed = await runDueJobs(deps, handlers, { fenced: opts.fenced });
+    const processed = await runBatch(deps, handlers, { fenced: opts.fenced }, true);
     total += processed;
     if (processed === 0) break;
   }
