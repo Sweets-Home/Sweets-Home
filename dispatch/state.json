@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T01:16:15.187Z",
+  "updatedAt": "2026-12-15T01:20:24.822Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -31,32 +31,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "payfix-01a25dc5",
-      "ownerToken": "payfix-01a25dc5-owner",
-      "ticketId": "P04-PAY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-PAY",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/pay",
-      "parentReservationId": "atlas-p04-14-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/",
-        "apps/api/src/db/migrations/017_payout_batches.sql",
-        "apps/api/test/payments/payouts/",
-        "docs/delivery/handoffs/P04-PAY.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T01:13:14.719Z",
-      "task": "P1 R20.01–03 payout eligibility schedule, durable allocation, scoped holds, idempotent settlement and test coverage Resolve independent review findings and retest.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions."
     },
     {
       "id": "casefix-01a25dc5",
@@ -110,6 +84,36 @@
       "task": "P1 R20.03 F5/F6 linked debt, refund and dispute overlap, auditable durable PG transactions and tests Resolve independent review findings and retest.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions."
+    },
+    {
+      "id": "gov14-01a25dc5",
+      "ownerToken": "gov14-01a25dc5-owner",
+      "ticketId": "P04-GOV",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-GOV",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/identity/governance/",
+        "apps/api/src/modules/identity/grants.ts",
+        "apps/api/src/modules/identity/actor.ts",
+        "apps/api/src/modules/identity/routes.ts",
+        "apps/api/src/db/migrations/019_governance.sql",
+        "apps/api/test/platform/governance/",
+        "docs/delivery/handoffs/P04-GOV.md",
+        "apps/api/test/identity.test.ts"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T01:20:20.067Z",
+      "task": "P1 R23 scoped dual-founder grants, suspension lifecycle, audit and refusal on self approval, expiration and revoked roles. Integrate existing permission checks.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions. Founder approved sandbox two-founder rules and platform-only nonwithdrawable credit without expiry."
     }
   ],
   "releases": [
@@ -13366,6 +13370,42 @@
       "releasedAt": "2026-12-15T01:15:48.500Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/rel614qa surrender PR179 HOLD 6342622068."
+    },
+    {
+      "id": "payfix-01a25dc5",
+      "ownerToken": "payfix-01a25dc5-owner",
+      "ticketId": "P04-PAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PAY",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/pay",
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/",
+        "apps/api/src/db/migrations/017_payout_batches.sql",
+        "apps/api/test/payments/payouts/",
+        "docs/delivery/handoffs/P04-PAY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T01:13:14.719Z",
+      "task": "P1 R20.01–03 payout eligibility schedule, durable allocation, scoped holds, idempotent settlement and test coverage Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T01:20:24.822Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender after corrections on PR177 head 8c452f07f52a9a7f845f1c883fec46214830d94c",
+      "submission": {
+        "sessionId": "/root/pay",
+        "branch": "codex/P04-PAY",
+        "observedAt": "2026-12-15T01:20:24.822Z",
+        "sourceCommit": "8c452f07f52a9a7f845f1c883fec46214830d94c"
+      }
     }
   ],
   "ticketOwners": {
@@ -14246,6 +14286,14 @@
       "reservationId": "payfix-01a25dc5",
       "ownerToken": "payfix-01a25dc5-owner",
       "branch": "codex/P04-PAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released"
+    },
+    "P04-GOV": {
+      "epoch": 1,
+      "reservationId": "gov14-01a25dc5",
+      "ownerToken": "gov14-01a25dc5-owner",
+      "branch": "codex/P04-GOV",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
