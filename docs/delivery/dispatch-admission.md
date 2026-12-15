@@ -1,5 +1,11 @@
 # Shared engineering admission
 
+## REL6 · December 14, 2026
+
+The founder explicitly ordered all six prior reservations freed for Plan 04. This one-time exception supersedes the prior retention instructions only for F1 (legacy), CTO10, W8-C3, CTO14, CTO20 and MOBILE-REAL-INTEGRATE as observed at state commit `638b188afc0b4f3405ec8b698dbf5db989ea0625`. Use the reviewed validator after integration. Retire all six in one separate leased transition with release kind `founder-retired`. The validator pins the complete original records using SHA-256 of sorted compact Python JSON with ASCII escaping. Keep every identifier, scope, unknown session, revocation, quarantine and earlier release. Validate the exact post-read before any replacement admission.
+
+This releases ledger capacity only. Execution termination remains unconfirmed. The old branches cannot publish or be reused. If an old executor reappears, stop its work and reconcile capacity before new admissions. No timeout release, new authority for an old task, exemption from review, purchase or increase in actual runtime capacity follows.
+
 This is Atlas's coordinator-enforced admission protocol for the founder's eight-agent ceiling. It uses the existing authorized GitHub connector, without a new paid service or continuously resident runner. AGENTS.md is the policy authority; state data cannot change authorization, the cap or spending rules.
 
 ## One shared record
