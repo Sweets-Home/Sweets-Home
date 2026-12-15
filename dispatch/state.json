@@ -4,31 +4,33 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T00:48:33.126Z",
+  "updatedAt": "2026-12-15T00:49:01.158Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
-      "id": "rel6apply-01a25dc5",
-      "ownerToken": "rel6apply-01a25dc5-owner",
-      "ticketId": "REL6-APPLY",
+      "id": "atlas-p04-14-01a25dc5",
+      "ownerToken": "atlas-p04-14-01a25dc5-owner",
+      "ticketId": "P04-ATLAS",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/REL6-APPLY",
+      "branch": "codex/P04-ATLAS",
       "employeeId": "atlas",
-      "role": "policy_editor",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:REL6-APPLY",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "docs/delivery/handoffs/REL6-APPLY.md"
+        "docs/delivery/board.md",
+        "docs/delivery/handoffs/P04-ATLAS.md",
+        "docs/delivery/qa/plan04/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-15T00:47:22.810Z",
-      "task": "P0 scoped integration of approved PR175 and isolated REL6 retirement only. No unrelated dispatch.",
-      "reason": "Capacity and authority integrity, inherited runtime settings unconfirmed.",
-      "evidence": "Abdulrahman signed exact 9953fb7. Independent review and Ahmed GitHub approval verified. Preserve all history."
+      "observedAt": "2026-12-15T00:48:59.511Z",
+      "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
     }
   ],
   "releases": [
@@ -13042,6 +13044,33 @@
       "releasedAt": "2026-12-15T00:48:33.126Z",
       "releaseReason": "Founder-directed capacity release on 2026-12-14. Execution termination unconfirmed.",
       "releaseEvidence": "REL6 founder instruction to free all six reservations observed at 638b188afc0b4f3405ec8b698dbf5db989ea0625. Original branches remain closed to publication and reuse."
+    },
+    {
+      "id": "rel6apply-01a25dc5",
+      "ownerToken": "rel6apply-01a25dc5-owner",
+      "ticketId": "REL6-APPLY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/REL6-APPLY",
+      "employeeId": "atlas",
+      "role": "policy_editor",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:REL6-APPLY",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/handoffs/REL6-APPLY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T00:47:22.810Z",
+      "task": "P0 scoped integration of approved PR175 and isolated REL6 retirement only. No unrelated dispatch.",
+      "reason": "Capacity and authority integrity, inherited runtime settings unconfirmed.",
+      "evidence": "Abdulrahman signed exact 9953fb7. Independent review and Ahmed GitHub approval verified. Preserve all history.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T00:49:01.158Z",
+      "releaseReason": "Clean policy editor surrender after verified retirement.",
+      "releaseEvidence": "Explicit policy editor surrender, integrated PR175 at 47b989e, isolated six-record retirement verified 7522fa9. No remaining work under this identity."
     }
   ],
   "ticketOwners": {
