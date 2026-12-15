@@ -24,9 +24,11 @@ export async function cancelByMaker(ctx: TxContext, input: {
   // Late captures that were returned never funded fulfillment or the existing maker payable.
   const { rows: captures } = await tx.query<{ id: string; feeMinor: number | null }>(
     `SELECT a.id, a.fee_minor AS "feeMinor" FROM payment_attempts a
+     LEFT JOIN mixed_order_credit m ON m.id=a.credit_reservation_id AND m.seller_order_id=a.seller_order_id
+       AND m.mixed_account=a.provider_account AND a.provider='fake' AND a.environment='test'
      JOIN journals j ON j.economic_event_key = 'capture:' || a.id::text AND j.seller_order_id = a.seller_order_id
      WHERE a.seller_order_id = $1 AND a.status = 'succeeded' AND j.kind = 'capture'
-       AND a.amount_minor = $2 AND a.currency = $3 AND a.provider_object_id IS NOT NULL
+       AND a.amount_minor+coalesce(m.amount_minor,0) = $2 AND a.currency = $3 AND a.provider_object_id IS NOT NULL
      FOR UPDATE OF a`, [order.id, order.totalMinor, order.currency],
   );
   if (captures.length !== 1) throw err.conflict('maker_cancel_capture_unavailable');
