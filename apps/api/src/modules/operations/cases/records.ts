@@ -40,11 +40,16 @@ export function party(order: OrderRow, maker: string, actorId: string) {
   }
 }
 
-export function viewer(order: OrderRow, maker: string, actor: Actor, row: CaseRow): CaseRole {
+// The active Finance contract covers proposal review and release only.
+export function financeStatuses(executionEnabled: boolean) {
+  return executionEnabled ? ['awaiting_finance', 'awaiting_maker', 'awaiting_execution'] : ['awaiting_finance', 'awaiting_maker'];
+}
+
+export function viewer(order: OrderRow, maker: string, actor: Actor, row: CaseRow, executionEnabled = false): CaseRole {
   const side = party(order, maker, actor.personId);
   if (side) return side;
   for (const role of viewRoles(row.issue)) {
-    if (role === 'FIN' && !['awaiting_finance', 'awaiting_maker'].includes(row.state.status)) continue;
+    if (role === 'FIN' && !financeStatuses(executionEnabled).includes(row.state.status)) continue;
     if (actor.grants.some(g => g.role === role && (!g.marketId || g.marketId === order.marketId))) return role;
   }
   throw err.notFound('case_not_found');
@@ -73,7 +78,7 @@ export function access(order: OrderRow, maker: string, actor: Actor, issue: Inta
     const grant = founderGrant(actor);
     if (!grant) throw err.forbidden('case_founder_required');
     return { role: grant.role, grant };
-  } else if (type === 'finance_review' || type === 'release') roles = ['FIN'];
+  } else if (type === 'finance_review' || type === 'release' || type === 'execute') roles = ['FIN'];
   else if (type === 'withdraw') roles = ['LEAD', 'OWN'];
   else if (type === 'assess_safety' || issue === 'safety') roles = ['COMP'];
   const grant = selectSigningGrant(actor, roles, order.marketId);

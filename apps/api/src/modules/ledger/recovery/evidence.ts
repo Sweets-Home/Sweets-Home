@@ -11,7 +11,7 @@ export interface HistoryEntry extends Fact {
 
 /** Use the same order → capture lock order as F3. All evidence and totals
  * are read in new statements after any competing transaction commits. */
-export async function lockSale(tx: Tx, scope: RecoveryScope, actorId: string) {
+export async function lockSale(tx: Tx, scope: RecoveryScope, actorId: string, clock = () => new Date()) {
   const order = await lockOrder(tx, scope.sellerOrderId);
   const capture = await getAttempt(tx, scope.paymentAttemptId, true);
   check(order.status === 'completed' && order.paymentStatus === 'succeeded'
@@ -20,7 +20,7 @@ export async function lockSale(tx: Tx, scope: RecoveryScope, actorId: string) {
     && capture.account === scope.account && capture.providerObjectId === scope.chargeRef
     && capture.sellerOrderId === order.id && capture.amountMinor === order.totalMinor && capture.currency === order.currency,
   'Recovery scope must match the completed fake sale');
-  const { actor, now } = await lockActorAuthority(tx, actorId, () => new Date());
+  const { actor, now } = await lockActorAuthority(tx, actorId, clock);
   requireAnyRole(actor, ['FIN'], scope.marketId);
   const original = await tx.query(
     `SELECT 1 FROM journals j JOIN payment_customers c ON c.person_id=$1 AND c.provider='fake'
@@ -45,7 +45,7 @@ export async function lockSale(tx: Tx, scope: RecoveryScope, actorId: string) {
   check(refunds.every(r => r.refundRef && r.settlementJournalId), 'Incomplete refund settlement evidence');
   // The grant locks prevent revocation, but not expiry during a later lock wait.
   const requireCurrentFinance = () => {
-    const at = new Date();
+    const at = clock();
     const grants = actor.grants.filter(g => !g.expiresAt || at < g.expiresAt);
     requireAnyRole({ ...actor, grants }, ['FIN'], scope.marketId);
   };
@@ -57,12 +57,22 @@ type Sale = Awaited<ReturnType<typeof lockSale>>;
 
 async function verifyPaid(tx: Tx, scope: RecoveryScope, sale: Sale, e: Extract<RecoveryEvent, {kind: 'paid'}>) {
   const paidAt = new Date(e.paidAt);
+  // Only a line of the exact verified scheduler settlement may discharge an
+  // adjusted payable or share its provider group with an offset.
+  const { rows: [settlement] } = await tx.query<{ batchId: string; offsetMinor: number }>(
+    `SELECT s.batch_id AS "batchId",l.offset_minor AS "offsetMinor"
+     FROM payout_settlements s JOIN payout_settlement_lines l USING(batch_id)
+     JOIN payout_batches b ON b.id=s.batch_id
+     WHERE l.event_id=$1 AND l.payable_id=$2 AND s.payout_ref=$3 AND s.observed_at=$4
+       AND b.net_minor=$5 AND l.proceeds_minor=$6`, [e.id, e.payableId, e.payoutRef, paidAt, e.payoutMinor, e.amountMinor]);
   const eligible = await tx.query(
-    `SELECT 1 FROM payables WHERE id=$1 AND seller_order_id=$2 AND maker_id=$3 AND currency=$4
+    `SELECT 1 FROM payables p WHERE id=$1 AND seller_order_id=$2 AND maker_id=$3 AND currency=$4
        AND status='earned' AND eligible_at <= $5 AND amount_minor=$6
-       AND NOT EXISTS (SELECT 1 FROM maker_adjustments WHERE seller_order_id=$2 AND created_at <= $5)
-     FOR UPDATE`, [e.payableId, scope.sellerOrderId, scope.makerId, scope.currency, paidAt, e.amountMinor]);
-  check(eligible.rowCount === 1 && e.amountMinor === sale.order.makerPayableMinor && paidAt <= sale.now,
+       AND ($7::boolean OR (NOT EXISTS (SELECT 1 FROM maker_adjustments WHERE seller_order_id=$2 AND created_at <= $5)
+         AND NOT EXISTS (SELECT 1 FROM payout_items i JOIN payout_batch_bindings x USING(batch_id) WHERE i.payable_id=p.id)))
+     FOR UPDATE`, [e.payableId, scope.sellerOrderId, scope.makerId, scope.currency, paidAt,
+      sale.order.makerPayableMinor, !!settlement]);
+  check(eligible.rowCount === 1 && (settlement || e.amountMinor === sale.order.makerPayableMinor) && paidAt <= sale.now,
     'Payout does not match an eligible unadjusted payable');
 
   const group = [e.payoutRef, scope.makerId, scope.marketId, scope.currency, scope.account, paidAt, e.payoutMinor];
@@ -74,13 +84,27 @@ async function verifyPaid(tx: Tx, scope: RecoveryScope, sale: Sale, e: Extract<R
        AND currency=$4 AND account=$5 AND paid_at=$6 AND amount_minor=$7 FOR UPDATE`, group);
   check(locked.rowCount === 1, 'Payout group mismatch');
   const { rows: [prior] } = await tx.query(
-    `SELECT COALESCE(sum((event->>'amountMinor')::bigint),0)::text AS total
+    `SELECT COALESCE(sum((event->>'amountMinor')::bigint -
+       coalesce((proof->'settlement'->>'offsetMinor')::bigint,0)),0)::text AS total
      FROM payout_recovery_events WHERE event->>'payoutRef'=$1`, [e.payoutRef]);
-  check(BigInt(prior.total) + BigInt(e.amountMinor) <= BigInt(e.payoutMinor), 'Payout overallocated');
+  const cash = e.amountMinor - (settlement?.offsetMinor ?? 0);
+  check(BigInt(prior.total) + BigInt(cash) <= BigInt(e.payoutMinor), 'Payout overallocated');
+  return settlement ? { settlement } : {};
 }
 
 export async function verifyEvidence(tx: Tx, scope: RecoveryScope, sale: Sale, e: RecoveryEvent): Promise<Proof> {
-  if (e.kind === 'paid') await verifyPaid(tx, scope, sale, e);
+  if (e.kind === 'paid') return verifyPaid(tx, scope, sale, e);
+  if (e.kind === 'collected' || e.kind === 'failed') {
+    const { rows: [binding] } = await tx.query<{ batchId: string; payoutRef: string | null }>(
+      `SELECT b.id AS "batchId", s.payout_ref AS "payoutRef"
+       FROM payout_batches b JOIN payout_batch_bindings x ON x.batch_id=b.id
+       LEFT JOIN payout_settlements s ON s.batch_id=b.id WHERE b.offset_ref=$1`, [e.claimId]);
+    if (binding) {
+      check(e.kind === 'collected' && binding.payoutRef && e.balanceRef === 'offset:' + binding.payoutRef,
+        'Bound offset requires verified payout settlement');
+      return { settlement: { batchId: binding.batchId, offsetMinor: e.amountMinor } };
+    }
+  }
   if (e.kind === 'dispute') return { refundProof: sale.refunds };
   if (e.kind !== 'receivable') return {};
 

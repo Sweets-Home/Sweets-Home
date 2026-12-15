@@ -1,0 +1,12 @@
+{
+  "mode": "baseline",
+  "tree": "1a19f18ffb8fc447712dd9c94236e9088396aab5",
+  "db": "sah_test_f99eab785128",
+  "registration": {
+    "cases": false,
+    "timer": false,
+    "fenced": false
+  },
+  "orderId": "ba67bd33-bfd3-4ea9-b748-7fd7a4d139f1",
+  "initialStatus": 404
+}

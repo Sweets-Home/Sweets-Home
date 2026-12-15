@@ -7,6 +7,8 @@ import type { RouteModule } from '../../../routes';
 import { loadActor, lockActorAuthority, type Actor } from '../../identity/actor';
 import { getOrder, lockOrder, type OrderRow } from '../../orders/repo';
 import { uuid } from '../../orders/validation';
+import { allRelatedRemediesMinor, refreshApprovalsAtAggregate } from '../approval-terms';
+import { caseExecutionEnabled, requireExecutionAuthority } from './execution';
 import { staffCommand } from '../scoped-command';
 import { alertCase } from './deadlines';
 import { requireSigners } from './decisions';
@@ -43,7 +45,11 @@ export const caseRoutes: RouteModule = (app, deps) => {
   async function commit(tx: Tx, row: CaseRow, order: OrderRow, maker: string, actor: Actor,
     authorization: ReturnType<typeof access>, type: Action['type'] | 'open', details: object, now: Date) {
     await appendEvent(tx, row, order, actor, authorization, type, details, now);
-    await alertCase(tx, row, order, maker, now);
+    if (type === 'decide' || type === 'withdraw' || type === 'review' || type === 'execute') {
+      await refreshApprovalsAtAggregate(tx, order, await allRelatedRemediesMinor(tx, order.id), actor.personId, now);
+    }
+    await alertCase(tx, row, order, maker, now, caseExecutionEnabled(deps));
+    if (type === 'execute') await requireExecutionAuthority(tx, order, row, row.state.decision!, clock);
     if (row.state.decision && (type === 'decide' || type === 'finance_review' || type === 'accept' || type === 'release'
       || (type === 'review' && row.state.status === 'awaiting_execution'))) {
       await requireSigners(tx, order, decisionAuthorities(row.state.decision), clock);
@@ -76,7 +82,7 @@ export const caseRoutes: RouteModule = (app, deps) => {
       const order = await getOrder(tx, row.orderId);
       const maker = await makerOf(tx, order);
       const authorization = access(order, maker, actor, row.issue, body.type);
-      const details = await applyAction(tx, order, row, actor, authorization, body, clock);
+      const details = await applyAction(tx, order, row, actor, authorization, body, clock, deps);
       row.version++;
       return ok(await commit(tx, row, order, maker, actor, authorization, body.type, details, clock()));
     }));
@@ -90,16 +96,16 @@ export const caseRoutes: RouteModule = (app, deps) => {
     const row = await caseById(tx, uuid.parse(params.caseId));
     const order = await getOrder(tx, row.orderId);
     const maker = await makerOf(tx, order, true);
-    const role = viewer(order, maker, actor, row);
+    const role = viewer(order, maker, actor, row, caseExecutionEnabled(deps));
     const body = await detail(tx, row, order, role, actor.personId, clock());
-    if (viewer(order, maker, (await current(tx, actor.personId)).actor, row) !== role) throw err.notFound('case_not_found');
+    if (viewer(order, maker, (await current(tx, actor.personId)).actor, row, caseExecutionEnabled(deps)) !== role) throw err.notFound('case_not_found');
     return body;
   }));
 
   app.get('/v1/ops/cases', query(deps, async ({ tx, actor }, { query: filters }) => {
     const { marketId } = z.strictObject({ marketId: uuid }).parse(filters);
     const initial = inboxScope(actor, marketId);
-    const body = await inbox(tx, actor, marketId, clock());
+    const body = await inbox(tx, actor, marketId, clock(), caseExecutionEnabled(deps));
     const after = inboxScope((await current(tx, actor.personId)).actor, marketId);
     if (initial.safety && !after.safety || initial.finance && !after.finance || initial.ordinary && !after.ordinary) {
       throw err.forbidden('case_authority_changed');

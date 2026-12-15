@@ -10,6 +10,8 @@ import { useRead } from '../lib/read';
 import { sandboxCards } from '../lib/sandbox-config';
 import { Allergens, AuthGate, ErrorBanner, isMaker } from './common';
 import { BankVerification, cardConfigurationError, TestCardSetup } from './test-payments';
+import { OrderSupport } from './resolution/Cases';
+import { MakerNotice } from './resolution/Governance';
 
 const cardNames = ['checkout.pay_test_card', 'checkout.pay_test_declined', 'bank'] as const;
 
@@ -268,6 +270,8 @@ function ActiveOrder({ id, maker }: { id: string; maker: boolean }) {
         <button className="secondary" disabled={busy} onClick={() => setChoice(null)}>{ui('close')}</button>
       </div>
     </section>}
+    {real && order && <OrderSupport order={order} viewer={maker ? 'maker' : 'customer'}
+      onRefresh={() => void read.reload()}/>}
   </div>;
 }
 
@@ -297,6 +301,7 @@ function MakerQueue() {
   return <>
     <div className="page-heading between"><div><p className="eyebrow">{ui('makernav')}</p><h1>{t('nav.queue')}</h1></div>
       <Link className="button secondary" href={href('/maker/statement')}>{t('statement.title')}</Link></div>
+    {mode === 'real' && <MakerNotice/>}
     <ErrorBanner error={error ?? read.error} />
     {!read.value && read.pending && <p role="status">{ui('loading')}</p>}
     {read.value && !read.value.orders.length && <p className="empty">{ui('queueEmpty')}</p>}
