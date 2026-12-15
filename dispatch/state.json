@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T20:05:02.935Z",
+  "updatedAt": "2026-12-15T20:08:55.276Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -55,27 +55,30 @@
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     },
     {
-      "id": "trioweb-01a25dc5",
-      "ownerToken": "trioweb-01a25dc5-owner",
-      "ticketId": "P04-WEBMONEY",
+      "id": "trioops-01a25dc5",
+      "ownerToken": "trioops-01a25dc5-owner",
+      "ticketId": "P04-OPSMONEY",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-WEBMONEY",
+      "branch": "codex/P04-OPSMONEY",
       "employeeId": "rami",
       "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p04-trio15-01a25dc5",
       "exclusiveWritePaths": [
-        "apps/web/src/components/order.tsx",
-        "apps/web/src/components/order-money/",
-        "docs/delivery/handoffs/P04-WEBMONEY.md"
+        "apps/web/src/components/OpsConsole.tsx",
+        "apps/web/src/components/finance-money/",
+        "apps/web/src/components/resolution/CaseForms.tsx",
+        "apps/web/src/components/resolution/copy.ts",
+        "apps/web/src/components/resolution/Cases.tsx",
+        "docs/delivery/handoffs/P04-OPSMONEY.md"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-15T20:04:10.050Z",
-      "task": "P1 EN/AR buyer order credit, maker payout statements via accepted #196 candidate and #195/#194. Privacy, accuracy and recovery, no activation without merged dependencies. Integrate new main after #196, verify and hand off.",
+      "observedAt": "2026-12-15T20:08:46.765Z",
+      "task": "P1 Web bilingual scoped Finance case execution, credit application and Finance payout review controls via #196 candidate only. No schedule/start, no activation. Test first. Independent QA. Integrate new main after #196, verify and hand off.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA."
     }
@@ -17011,6 +17014,41 @@
       "releasedAt": "2026-12-15T13:25:47.323Z",
       "releaseReason": "Explicit coordinator surrender at required human gate.",
       "releaseEvidence": "Atlas explicitly surrenders at protected review gate. Main 0265bc156fce75079fe67326ef0e330361ff35a1 verified, #199 included. Abdulrahman Ibrahim approved #196 b59476272f01e2b32d4939d20d9887f854afdcdc and #209 39b3bdbb9964d82383d913feee953b31e03aedb7. #196 first; #208 then #202 then #205 then #206 with fresh QA after base changes. #210 and #211 QA accepted, CI green, exact owner signoff requested separately. Staged #196-dependent WEBMONEY dc93016, NATIVEFIN 1ae487b, OPSMONEY db0599e await new epochs after integration. Candidate a412db435dae97698c86b2be33101910f45a701b 333 web tests and Chromium PASS, 295 cold mobile tests with #196, no device. Two focused API runs 50 each including F04 and guarded dispatch. No further actions under this authority."
+    },
+    {
+      "id": "trioweb-01a25dc5",
+      "ownerToken": "trioweb-01a25dc5-owner",
+      "ticketId": "P04-WEBMONEY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WEBMONEY",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/order.tsx",
+        "apps/web/src/components/order-money/",
+        "docs/delivery/handoffs/P04-WEBMONEY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:04:10.050Z",
+      "task": "P1 EN/AR buyer order credit, maker payout statements via accepted #196 candidate and #195/#194. Privacy, accuracy and recovery, no activation without merged dependencies. Integrate new main after #196, verify and hand off.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T20:08:55.276Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/cases author surrender at 935ea12e3cbbbe7370c565e2fb3d62c92aeabe6b",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-WEBMONEY",
+        "observedAt": "2026-12-15T20:08:55.276Z",
+        "sourceCommit": "935ea12e3cbbbe7370c565e2fb3d62c92aeabe6b"
+      }
     }
   ],
   "ticketOwners": {
@@ -18116,7 +18154,7 @@
       "ownerToken": "trioweb-01a25dc5-owner",
       "branch": "codex/P04-WEBMONEY",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-NATIVEFIN": {
       "epoch": 1,
@@ -18127,12 +18165,12 @@
       "status": "released"
     },
     "P04-OPSMONEY": {
-      "epoch": 3,
-      "reservationId": "opsread15-01a25dc5",
-      "ownerToken": "opsread15-01a25dc5-owner",
+      "epoch": 4,
+      "reservationId": "trioops-01a25dc5",
+      "ownerToken": "trioops-01a25dc5-owner",
       "branch": "codex/P04-OPSMONEY",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-PRIVPAY": {
       "epoch": 1,
