@@ -9,6 +9,7 @@ import { settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
 import { releaseReservations } from '../inventory/stock';
 import { queuePaymentReconciliation } from '../payments/attempts';
+import { unwindOrderCredit } from '../payments/tender';
 import { cancelConfirmedDelivery } from './delivery';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
 
@@ -34,6 +35,7 @@ export const handleReleaseBuffer: JobHandler = async (job, deps, lease) => {
 export async function releaseAndClose(ctx: Pick<TxContext, 'tx' | 'now'>, order: OrderRow, input: { status: 'canceled' | 'declined' | 'expired'; reason: string; actorId: string | null }): Promise<OrderRow> {
   await releaseReservations(ctx.tx, { sellerOrderId: order.id, reason: input.reason, now: ctx.now });
   const updated = await updateOrder(ctx.tx, order.id, { status: input.status, cancel_reason: input.reason, terminal_at: ctx.now });
+  await unwindOrderCredit(ctx.tx, updated, ctx.now);
   await appendOutbox(ctx.tx, { eventType: `order.${input.status}`, aggregateType: 'seller_order', aggregateId: order.id, aggregateVersion: updated.version, marketId: order.marketId, payload: { reason: input.reason }, occurredAt: ctx.now });
   await recordAudit(ctx.tx, { actorId: input.actorId, action: `order.${input.status}`, subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId, reason: input.reason, at: ctx.now });
   return updated;

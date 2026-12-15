@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { recordAudit } from '../../../platform/audit';
 import { err } from '../../../platform/errors';
+import { enqueueJob } from '../../../platform/jobs';
 import type { AppDeps } from '../../../worker-deps';
 import { lockActorAuthority } from '../../identity/actor';
 import { ACCOUNTS, postJournal, safeMinor } from '../../ledger/journals';
@@ -14,7 +15,8 @@ export { automationEligibility, reviewAutomation, type Rule } from './automation
 
 const base = { ...marketFields, id: uuid, orderId: uuid };
 const commandSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ ...base, kind: z.literal('reserve'), amountMinor: z.int().positive().max(2147483647) }),
+  z.strictObject({ ...base, kind: z.literal('reserve'), amountMinor: z.int().positive().max(2147483647),
+    tender: z.literal('mixed').optional() }),
   z.strictObject({ ...base, kind: z.enum(['apply', 'release', 'refund']), reservationId: uuid }),
 ]);
 export type CreditCommand = z.infer<typeof commandSchema>;
@@ -43,10 +45,15 @@ async function totals(tx: Tx, customerId: string, marketId: string) {
         WHERE c.customer_id=$1 AND c.market_id=$2 AND c.currency='USD'
           AND EXISTS (SELECT 1 FROM postings p WHERE p.journal_id=j.id AND p.owner_id=c.customer_id
             AND p.account=$3 AND p.amount_minor=-c.amount_minor)) AS issued,
-      COALESCE(sum(CASE kind WHEN 'reserve' THEN amount_minor WHEN 'release' THEN -amount_minor
-        WHEN 'apply' THEN -amount_minor ELSE 0 END),0)::text AS held,
-      COALESCE(sum(CASE kind WHEN 'apply' THEN amount_minor WHEN 'refund' THEN -amount_minor ELSE 0 END),0)::text AS spent
-     FROM credit_movements WHERE customer_id=$1 AND market_id=$2 AND currency='USD'`,
+      (COALESCE(sum(CASE kind WHEN 'reserve' THEN amount_minor WHEN 'release' THEN -amount_minor
+        WHEN 'apply' THEN -amount_minor ELSE 0 END),0) - COALESCE(sum(returns.released),0))::text AS held,
+      (COALESCE(sum(CASE kind WHEN 'apply' THEN amount_minor WHEN 'refund' THEN -amount_minor ELSE 0 END),0)
+        - COALESCE(sum(returns.restored),0))::text AS spent
+     FROM credit_movements c LEFT JOIN LATERAL (
+       SELECT sum(t.amount_minor) FILTER (WHERE t.kind='release') AS released,
+              sum(t.amount_minor) FILTER (WHERE t.kind<>'release') AS restored
+       FROM credit_tender_returns t WHERE t.reservation_id=c.id
+     ) returns ON true WHERE customer_id=$1 AND market_id=$2 AND currency='USD'`,
     [customerId, marketId, ACCOUNTS.customerCredit]);
   const issuedMinor = safeMinor(row.issued);
   const heldMinor = safeMinor(row.held);
@@ -70,7 +77,8 @@ const columns = `id,kind,reservation_id AS "reservationId",actor_id AS "actorId"
 
 /** Internal checkout integration. Execute in withTx and roll back every
  * rejection. Only the buyer reserves/releases. A separate market FIN records
- * application or restores the full credit on a verified pre-charge cancellation.
+ * application or restores legacy holds on verified pre-charge cancellation.
+ * Explicit mixed purchases unwind through order closure and refund settlement.
  */
 export async function moveCredit(tx: Tx, deps: AppDeps, personId: string, input: CreditCommand): Promise<Movement> {
   requireSandbox(deps);
@@ -90,20 +98,26 @@ export async function moveCredit(tx: Tx, deps: AppDeps, personId: string, input:
   const clock = () => deps.clock.now();
   const { actor, now } = await lockActorAuthority(tx, actorId, clock);
   const grant = finance ? selectSigningGrant(actor, ['FIN'], order.marketId) : null;
-  const { rows } = await tx.query<Movement>(`SELECT ${columns} FROM credit_movements
+  const { rows } = await tx.query<Movement & { mixedAccount: string | null; returned: boolean }>(
+    `SELECT ${columns}, mixed_account AS "mixedAccount",
+      EXISTS (SELECT 1 FROM credit_tender_returns t WHERE t.reservation_id=m.id) AS returned FROM credit_movements m
     WHERE seller_order_id=$1 AND customer_id=$2 AND market_id=$3 AND currency=$4`,
     [order.id, buyer, order.marketId, order.currency]);
 
+  const account = cmd.kind === 'reserve' && cmd.tender === 'mixed' ? deps.payments.account : null;
   const prior = rows.find(m => m.id === cmd.id);
   if (prior) {
+    const { mixedAccount, returned: _, ...receipt } = prior;
     if (prior.actorId !== actorId || prior.financeGrantId !== (grant?.id ?? null) || prior.kind !== cmd.kind
+      || mixedAccount !== account
+      || rows.some(m => m.id === prior.reservationId && m.mixedAccount && m.mixedAccount !== deps.payments.account)
       || (cmd.kind === 'reserve' ? cmd.amountMinor !== prior.amountMinor : cmd.reservationId !== prior.reservationId)) {
       throw err.conflict('credit_event_conflict');
     }
     if (grant?.expiresAt && clock() >= grant.expiresAt) throw err.forbidden('missing_grant');
-    return prior;
+    return receipt;
   }
-  const active = rows.find(m => m.kind === 'reserve'
+  const active = rows.find(m => m.kind === 'reserve' && !m.returned
     && !rows.some(x => x.reservationId === m.id && (x.kind === 'release' || x.kind === 'refund')));
   const applied = rows.some(m => m.kind === 'apply' && m.reservationId === active?.id);
   const attempts = await tx.query('SELECT 1 FROM payment_attempts WHERE seller_order_id=$1 LIMIT 1', [order.id]);
@@ -111,11 +125,15 @@ export async function moveCredit(tx: Tx, deps: AppDeps, personId: string, input:
   let amountMinor: number;
   if (cmd.kind === 'reserve') {
     if (active || !['held','maker_pending'].includes(order.status) || order.paymentStatus !== 'none'
-      || order.cancelRequestedAt || cmd.amountMinor > order.totalMinor) throw err.conflict('credit_not_reservable');
+      || order.cancelRequestedAt || cmd.amountMinor > order.totalMinor
+      || (cmd.tender && (!account || cmd.amountMinor === order.totalMinor))) throw err.conflict('credit_not_reservable');
     if (cmd.amountMinor > (await totals(tx, buyer, order.marketId)).availableMinor) throw err.conflict('insufficient_credit');
     amountMinor = cmd.amountMinor;
   } else {
     if (!active || active.id !== cmd.reservationId || applied !== (cmd.kind === 'refund')) {
+      throw err.conflict('credit_reservation_unavailable');
+    }
+    if (active.mixedAccount && (active.mixedAccount !== deps.payments.account || cmd.kind === 'refund')) {
       throw err.conflict('credit_reservation_unavailable');
     }
     if (cmd.kind === 'apply' && (order.status !== 'accepted' || order.paymentStatus !== 'processing'
@@ -138,13 +156,20 @@ export async function moveCredit(tx: Tx, deps: AppDeps, personId: string, input:
     if (!journal.created) throw err.conflict('credit_journal_conflict');
     journalId = journal.journalId;
   }
+  // Acceptance may already have run its first worker. Resolve a mixed
+  // election under the order lock, and designate exactly one dispatch job.
+  const resume = active?.mixedAccount && order.status === 'accepted' && !order.cancelRequestedAt
+    ? order.paymentOperationId : null;
   const { rows: [movement] } = await tx.query<Movement>(
     `INSERT INTO credit_movements (id,kind,reservation_id,customer_id,seller_order_id,market_id,currency,
-       amount_minor,cash_due_minor,actor_id,finance_grant_id,journal_id,recorded_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING ${columns}`,
+       amount_minor,cash_due_minor,actor_id,finance_grant_id,journal_id,recorded_at,mixed_account,resume_operation_id)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING ${columns}`,
     [cmd.id, cmd.kind, cmd.kind === 'reserve' ? null : cmd.reservationId, buyer, order.id, order.marketId,
       order.currency, amountMinor, order.status === 'canceled' ? 0 : order.totalMinor - (cmd.kind === 'release' ? 0 : amountMinor),
-      actorId, grant?.id, journalId, now]);
+      actorId, grant?.id, journalId, now, account, resume]);
+  if (resume && !await enqueueJob(tx, { kind: 'payment.start', operationKey: `payment.start:${order.id}:1:${cmd.id}`,
+    payload: { orderId: order.id, attemptNo: 1, predecessorId: null, operationId: resume, resolutionId: cmd.id },
+    dueAt: now, now })) throw err.conflict('credit_resume_conflict');
   await recordAudit(tx, { actorId, action: 'credit.' + cmd.kind, subjectType: 'seller_order', subjectId: order.id,
     marketId: order.marketId, after: { id: movement.id, amountMinor, journalId }, at: now });
   if (grant?.expiresAt && clock() >= grant.expiresAt) throw err.forbidden('missing_grant');

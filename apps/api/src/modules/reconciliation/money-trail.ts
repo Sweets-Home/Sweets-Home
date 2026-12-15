@@ -21,7 +21,8 @@ export async function moneyTrail(db: Queryable, actor: Actor, orderId: string) {
   const refunds = (await db.query(
     `SELECT r.id AS "refundId", rr.id AS "reservationId", rr.payment_attempt_id AS "chargeAttemptId", r.retry_of AS "retryOf",
        r.attempt_no AS "attemptNo", r.provider, r.provider_account AS account, r.environment, r.provider_object_id AS "providerRefundId",
-       rr.amount_minor AS "amountMinor", rr.currency, r.status, rr.reason
+       rr.amount_minor-rr.credit_minor AS "amountMinor", rr.credit_minor AS "creditMinor",
+       rr.amount_minor AS "obligationMinor", rr.currency, r.status, rr.reason
      FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id
      WHERE rr.seller_order_id = $1 ORDER BY rr.created_at, rr.id, r.attempt_no`, [orderId],
   )).rows;
@@ -69,6 +70,8 @@ export async function moneyTrail(db: Queryable, actor: Actor, orderId: string) {
   )).rows;
   return {
     orderId, marketId: order.marketId, status: order.status, totalMinor: order.totalMinor,
-    charges, refunds, providerTransactions, journals, makerPayable, adjustments, reconciliationRuns, openExceptions,
+    charges, refunds: refunds.map(({ creditMinor, obligationMinor, ...row }) =>
+      creditMinor ? { ...row, creditMinor, obligationMinor } : row),
+    providerTransactions, journals, makerPayable, adjustments, reconciliationRuns, openExceptions,
   };
 }

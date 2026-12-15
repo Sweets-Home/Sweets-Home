@@ -8,7 +8,7 @@ export interface Item {
   orderId: string; kind: 'charge' | 'refund'; objectId: string; transactionId: string; createdAt: string;
 }
 
-interface Attempt { id: string; journalKey: string; gross: number; originalFee: number | null }
+interface Attempt { id: string; journalKey: string; gross: number; originalFee: number | null; credit: number }
 interface Posting { account: string; amount: number; owner: string | null }
 interface Journal {
   id: string; key: string; kind: string; providerRef: string | null; postings: Posting[]; reviewed: boolean;
@@ -17,10 +17,13 @@ interface Journal {
 async function lookupAttempt(tx: Tx, account: string, item: Item, order: OrderRow) {
   // A settled refund journal is keyed by reservation, while its balance movement is keyed by refund attempt.
   const { rows: [attempt] } = await tx.query<Attempt>(item.kind === 'charge'
-    ? `SELECT id, 'capture:' || id AS "journalKey", amount_minor AS gross, fee_minor AS "originalFee"
-       FROM payment_attempts WHERE seller_order_id=$1 AND provider_object_id=$2 AND currency=$3
+    ? `SELECT a.id, 'capture:' || a.id AS "journalKey", a.amount_minor AS gross, fee_minor AS "originalFee",
+         COALESCE(m.amount_minor,0) AS credit
+       FROM payment_attempts a LEFT JOIN mixed_order_credit m ON m.id=a.credit_reservation_id
+         AND m.seller_order_id=a.seller_order_id AND m.mixed_account=a.provider_account
+       WHERE a.seller_order_id=$1 AND provider_object_id=$2 AND currency=$3
        AND provider='fake' AND provider_account=$4 AND environment='test' AND status='succeeded'`
-    : `SELECT r.id, 'refund:' || rr.id AS "journalKey", -rr.amount_minor AS gross, 0 AS "originalFee"
+    : `SELECT r.id, 'refund:' || rr.id AS "journalKey", rr.credit_minor-rr.amount_minor AS gross, 0 AS "originalFee", 0 AS credit
        FROM refunds r JOIN refund_reservations rr ON rr.id=r.reservation_id
        WHERE rr.seller_order_id=$1 AND r.provider_object_id=$2 AND rr.currency=$3 AND r.provider='fake'
        AND r.provider_account=$4 AND r.environment='test' AND r.status='settled' AND rr.settled_at IS NOT NULL`,
@@ -29,11 +32,12 @@ async function lookupAttempt(tx: Tx, account: string, item: Item, order: OrderRo
   return attempt;
 }
 
-function exact(journal: Journal | undefined, amounts: Record<string, number>, makerId?: string) {
+function exact(journal: Journal | undefined, amounts: Record<string, number>, makerId?: string, buyerId?: string) {
   const expected = Object.entries(amounts).filter(([, amount]) => amount !== 0);
   return journal?.postings.length === expected.length && expected.every(([account, amount]) =>
     journal.postings.some((p) => p.account === account && p.amount === amount
-      && p.owner === (account === ACCOUNTS.makerPayable ? makerId : null)));
+      && p.owner === (account === ACCOUNTS.makerPayable ? makerId
+        : account === 'liability:platform_purchase_credit' ? buyerId : null)));
 }
 
 async function ledger(tx: Tx, item: Item, order: OrderRow, attempt: Attempt, issues: string[]) {
@@ -50,13 +54,14 @@ async function ledger(tx: Tx, item: Item, order: OrderRow, attempt: Attempt, iss
   const principal = journals.find((j) => j.key === attempt.journalKey);
   const payableCapture = charge && principal?.kind === 'capture';
   const accounts: Record<string, number> = payableCapture ? {
-    [ACCOUNTS.processorClearing]: order.totalMinor, [ACCOUNTS.makerPayable]: -order.makerPayableMinor,
+    [ACCOUNTS.processorClearing]: attempt.gross, [ACCOUNTS.makerPayable]: -order.makerPayableMinor,
+    'liability:platform_purchase_credit': attempt.credit,
     [ACCOUNTS.commissionRevenue]: -order.commissionMinor, [ACCOUNTS.serviceFeeRevenue]: -order.serviceFeeMinor,
     [ACCOUNTS.taxPayable]: -order.taxMinor,
   } : { [ACCOUNTS.processorClearing]: attempt.gross, [ACCOUNTS.refundObligation]: -attempt.gross };
-  if (principal?.providerRef !== item.objectId || (payableCapture && attempt.gross !== order.totalMinor)
+  if (principal?.providerRef !== item.objectId || (payableCapture && attempt.gross + attempt.credit !== order.totalMinor)
     || (!payableCapture && principal.kind !== (charge ? 'capture_to_return' : 'refund_settled'))
-    || !exact(principal, accounts, order.makerId)) issues.push('journal_mismatch');
+    || !exact(principal, accounts, order.makerId, order.customerId)) issues.push('journal_mismatch');
 
   const { rows: [payable] } = await tx.query<{ id: string; amount: number }>(
     `SELECT id, amount_minor AS amount FROM payables WHERE seller_order_id=$1 AND currency=$2 AND maker_id=$3`,
