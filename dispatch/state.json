@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T13:03:29.838Z",
+  "updatedAt": "2026-12-15T13:06:17.353Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -30,31 +30,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "privpay15-01a25dc5",
-      "ownerToken": "privpay15-01a25dc5-owner",
-      "ticketId": "P04-PRIVPAY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-PRIVPAY",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/privpay",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/summary.ts",
-        "apps/api/test/payments/maker-privacy/",
-        "docs/delivery/handoffs/P04-PRIVPAY.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T12:53:51.131Z",
-      "task": "P1 P0 Maker receipt privacy. Gross order-level amounts for maker projection only, no buyer card or credit splits. Preserve customer contract and non-mixed behavior. Isolated regression, independent QA required.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
       "id": "opsqa15-01a25dc5",
@@ -103,6 +78,29 @@
       "task": "P1 Maker order response privacy on historical idempotent command replays. No data rewrites or authority changes. Test first, independent QA.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "privqa15-01a25dc5",
+      "ownerToken": "privqa15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-PRIVQA15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-privqa15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/privqa15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T13:06:10.878Z",
+      "task": "Independent P1 financial QA main 0265bc156fce75079fe67326ef0e330361ff35a1 #210 ccaa34848a9810867c99e29932adc29ebb50b9d4. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
@@ -16727,6 +16725,41 @@
       "releasedAt": "2026-12-15T13:02:32.608Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/uiqa15 surrender clean stage web dc93016 mobile 1ae487b, server projection separate."
+    },
+    {
+      "id": "privpay15-01a25dc5",
+      "ownerToken": "privpay15-01a25dc5-owner",
+      "ticketId": "P04-PRIVPAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PRIVPAY",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/privpay",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/summary.ts",
+        "apps/api/test/payments/maker-privacy/",
+        "docs/delivery/handoffs/P04-PRIVPAY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:53:51.131Z",
+      "task": "P1 P0 Maker receipt privacy. Gross order-level amounts for maker projection only, no buyer card or credit splits. Preserve customer contract and non-mixed behavior. Isolated regression, independent QA required.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T13:06:17.353Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/privpay author surrender at ccaa34848a9810867c99e29932adc29ebb50b9d4",
+      "submission": {
+        "sessionId": "/root/privpay",
+        "branch": "codex/P04-PRIVPAY",
+        "observedAt": "2026-12-15T13:06:17.353Z",
+        "sourceCommit": "ccaa34848a9810867c99e29932adc29ebb50b9d4"
+      }
     }
   ],
   "ticketOwners": {
@@ -17856,7 +17889,7 @@
       "ownerToken": "privpay15-01a25dc5-owner",
       "branch": "codex/P04-PRIVPAY",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-MAKERREPLAY": {
       "epoch": 1,
