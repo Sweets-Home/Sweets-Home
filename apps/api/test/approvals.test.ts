@@ -1,6 +1,11 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as domain from '@sah/domain';
+import { withTx } from '../src/db/pool';
+import { lockActorAuthority } from '../src/modules/identity/actor';
+import { decideApproval } from '../src/modules/operations/approvals';
+import { nonCaseRemediesMinor, relatedRemediesMinor } from '../src/modules/operations/approval-terms';
+import { addCaseState, installCaseFeed } from './payments/credit/feeds';
 import { jobHandlers } from '../src/jobs/registry';
 import { handoffCodeFor } from '../src/modules/handoff/code';
 import { signaturesAreCurrent } from '../src/modules/operations/approval-signatures';
@@ -63,6 +68,43 @@ describe('revision-scoped staff approvals', () => {
     await setupPayment(sb, P.buyer1);
   });
   afterEach(async () => { await sb?.app.close(); });
+
+  it('includes each outstanding maker debit once and excludes reversed, withdrawn and owed case links', async () => {
+    const order = await completed();
+    await withTx(sb.deps.pool, async tx => {
+      await installCaseFeed(tx);
+      const stage = (amountMinor: number) => ({ status: 'awaiting_maker', decision: { outcome: 'maker_debit', amountMinor } });
+      const id = await addCaseState(tx, order, stage(1200));
+      await addCaseState(tx, order, { ...stage(1200), status: 'under_review' }, id);
+      await addCaseState(tx, order, { status: 'verifying', decision: { outcome: 'owed', amountMinor: 500 } });
+      expect(await relatedRemediesMinor(tx, order)).toBe(1200);
+      expect(domain.goodwillApprovalSlots(await relatedRemediesMinor(tx, order) + 500)).toEqual([['LEAD', 'OWN']]);
+      await addCaseState(tx, order, { status: 'reversed', decision: { ...stage(1200).decision, reversed: true } }, id);
+      const pending = await addCaseState(tx, order, { ...stage(7600), status: 'awaiting_finance' });
+      expect(await relatedRemediesMinor(tx, order)).toBe(7600);
+      await addCaseState(tx, order, { status: 'open' }, pending);
+      expect(await relatedRemediesMinor(tx, order)).toBe(0);
+    });
+  });
+
+  it('revises actual F7 terms for a newly linked maker debit, with separate partial owed rows counted once', async () => {
+    const order = await completed();
+    const proposal = (await propose(order, 500, 'goodwill-credits')).body;
+    await withTx(sb.deps.pool, async tx => {
+      await installCaseFeed(tx);
+      await tx.query('CREATE TEMP TABLE owed_remedies (seller_order_id uuid, amount_minor int) ON COMMIT DROP');
+      await tx.query('INSERT INTO owed_remedies VALUES ($1,200),($1,100)', [order]);
+      const decision = { outcome: 'maker_debit', amountMinor: 900 };
+      await addCaseState(tx, order, { status: 'awaiting_maker', decision });
+      expect(await nonCaseRemediesMinor(tx, order)).toBe(800);
+      expect(await relatedRemediesMinor(tx, order)).toBe(1700);
+      const result = await decideApproval(tx, () => lockActorAuthority(tx, P.support, () => sb.clock.now()),
+        { requestId: proposal.requestId, termsHash: proposal.termsHash, decision: 'approve' });
+      expect(result).toMatchObject({ statusCode: 409, body: { error: { code: 'terms_changed',
+        aggregateMinor: 1700, revision: 2, requiredSlots: [['LEAD', 'OWN']] } } });
+    });
+    expect(await rows('SELECT person_id FROM approval_decisions WHERE request_id=$1', [proposal.requestId])).toEqual([]);
+  });
 
   it('requires Owner and separate Finance when one more cent pushes goodwill above $250', async () => {
     const order = await completed();

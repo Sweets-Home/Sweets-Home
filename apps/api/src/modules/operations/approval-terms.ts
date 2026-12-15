@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { Queryable, Tx } from '../../db/pool';
 import { recordAudit } from '../../platform/audit';
 import { digest } from '../../platform/idempotency';
+import { caseContext } from './credit/cases';
 import { safeMinor } from '../ledger/journals';
 import type { OrderRow } from '../orders/repo';
 
@@ -45,7 +46,16 @@ export async function approvalById(tx: Tx, requestId: string) {
   return (await tx.query<ApprovalRequest>(`${approvalSelect} WHERE r.id = $1 FOR UPDATE OF r`, [requestId])).rows[0];
 }
 
+/** F7 discretionary authority includes pending case decisions on the same order. */
 export async function relatedRemediesMinor(db: Queryable, orderId: string): Promise<number> {
+  const base = await nonCaseRemediesMinor(db, orderId);
+  const { debitMinor } = await caseContext(db, orderId);
+  return safeMinor(BigInt(base) + BigInt(debitMinor));
+}
+
+/** CASE adds its own proposed amount and sibling decisions after excluding
+ * the decision being revised. Each whole or partial owed award is one row. */
+export async function nonCaseRemediesMinor(db: Queryable, orderId: string): Promise<number> {
   const { rows: [{ total }] } = await db.query<{ total: string }>(
     `SELECT (COALESCE((SELECT sum(amount_minor) FROM owed_remedies WHERE seller_order_id = $1), 0)
       + COALESCE((SELECT sum(amount_minor) FROM approval_requests WHERE subject_id = $1 AND status IN ('pending', 'approved')), 0))::text AS total`,
