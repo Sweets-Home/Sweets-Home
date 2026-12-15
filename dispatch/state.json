@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T00:23:09.266Z",
+  "updatedAt": "2026-12-15T00:24:11.403Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -265,6 +265,29 @@
       "task": "P0 REL6 address policy reviewer findings on #175 as scoped policy editor. Preserve original validator pins. Independent review.",
       "reason": "Capacity and authority integrity, inherited runtime settings unconfirmed.",
       "evidence": "Founder directed free all six reserved agents on Dec 14 for Plan 04 capacity. Preserve history, no execution termination inference."
+    },
+    {
+      "id": "relbqa-01a25dc5",
+      "ownerToken": "relbqa-01a25dc5-owner",
+      "ticketId": "REL6-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/REL6-review2",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/relbqa/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T00:24:09.812Z",
+      "task": "Independent review PR175 exact head 9953fb74d7870691a2253ebf2f64642f9a1375fd base 23844e2a2f90088f44b4eaf53658172779a7fcb6, run tests, review CI, post COMMENT verdict and surrender. No merge.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
