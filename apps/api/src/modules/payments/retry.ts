@@ -7,10 +7,12 @@ import type { Clock } from '../../platform/clock';
 import { err } from '../../platform/errors';
 import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { createOperation } from '../../platform/operations';
+import { requireSandbox } from '../operations/credit/scope';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
 import { getActionAttempt, ownedPaymentMethod, providerMatches, type AttemptRow } from './attempts';
 import { expirePaymentWindow, paymentWindowEnded } from './failure';
 import type { PaymentProvider } from './provider';
+import { matchesTender } from './tender';
 
 export async function retryPayment(ctx: TxContext, input: { orderId: string; paymentMethodRef?: string }): Promise<{ order: OrderRow; operationId: string }> {
   const { tx, actor, deps } = ctx;
@@ -23,11 +25,17 @@ export async function retryPayment(ctx: TxContext, input: { orderId: string; pay
   if (['processing', 'unknown', 'action_required'].includes(order.paymentStatus)) throw err.conflict('attempt_in_progress');
   if (order.paymentStatus !== 'definite_failure' || !order.retryDeadlineAt) throw unavailable();
 
-  const { rows: [last] } = await tx.query<Pick<AttemptRow, 'id' | 'attemptNo' | 'operationId' | 'status' | 'paymentMethodRef'>>(
-    `SELECT id, attempt_no AS "attemptNo", operation_id AS "operationId", status, payment_method_ref AS "paymentMethodRef"
+  const { rows: [last] } = await tx.query<Pick<AttemptRow,
+    'id' | 'attemptNo' | 'operationId' | 'status' | 'paymentMethodRef' | 'creditReservationId' | 'account'>>(
+    `SELECT id, attempt_no AS "attemptNo", operation_id AS "operationId", status, payment_method_ref AS "paymentMethodRef",
+       credit_reservation_id AS "creditReservationId", provider_account AS account
      FROM payment_attempts WHERE seller_order_id = $1 ORDER BY attempt_no DESC LIMIT 1 FOR UPDATE`, [order.id],
   );
   if (!last || last.status !== 'definite_failure' || last.operationId !== order.paymentOperationId) throw unavailable();
+  if (last.creditReservationId) {
+    requireSandbox(deps);
+    if (last.account !== deps.payments.account) throw unavailable();
+  }
   if (last.attemptNo > PAYMENT_POLICY.maxRetries) throw err.conflict('retry_limit_reached');
   const method = await ownedPaymentMethod(tx, order, deps.payments.name, input.paymentMethodRef ?? last.paymentMethodRef);
   if (!method) throw err.invalid('payment_method_not_owned');
@@ -69,7 +77,7 @@ export async function paymentActionFor(
       || !order.retryDeadlineAt || !order.paymentOperationId) throw err.conflict('payment_action_unavailable');
   const attempt = await getActionAttempt(tx, order.id, order.paymentOperationId);
   if (!attempt?.providerObjectId || !providerMatches(attempt, input.provider)
-      || attempt.amountMinor !== order.totalMinor || attempt.currency !== order.currency || paymentWindowEnded(order, input.clock.now())) {
+      || !await matchesTender(tx, order, attempt) || paymentWindowEnded(order, input.clock.now())) {
     throw err.conflict('payment_action_unavailable');
   }
   return { attempt: { ...attempt, providerObjectId: attempt.providerObjectId }, until: order.retryDeadlineAt };

@@ -8,7 +8,7 @@ import { uuid } from '../../orders/validation';
 export const marketFields = { marketId: uuid, currency: z.literal('USD') };
 export const marketScope = z.strictObject(marketFields);
 
-export function requireSandbox(deps: AppDeps) {
+export function requireSandbox(deps: Pick<AppDeps, 'config' | 'payments'>) {
   if (!isSandboxEnvironment(deps.config.APP_ENV) || deps.config.PAYMENT_PROVIDER !== 'fake'
     || deps.payments.name !== 'fake' || deps.payments.environment !== 'test'
     || deps.config.RESTORE_FENCE === '1') throw err.unavailable('credit_unavailable');
