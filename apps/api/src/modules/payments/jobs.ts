@@ -5,14 +5,15 @@ import type { AppDeps } from '../../worker-deps';
 import { getAttempt, markAttemptUnknown, prepareAttempt, transmitAndApply } from './attempts';
 
 const startPayload = z.strictObject({
-  orderId: z.uuid(), attemptNo: z.number().int().positive(), operationId: z.uuid(),
+  orderId: z.uuid(), attemptNo: z.number().int().positive(), operationId: z.uuid(), resolutionId: z.uuid().optional(),
   predecessorId: z.uuid().nullable(), paymentMethodRef: z.string().trim().min(1).max(255).nullish(),
 });
 
 export const handlePaymentStart: JobHandler = async (job, jobDeps, lease) => {
   const deps = jobDeps as AppDeps;
   const input = startPayload.parse(job.payload);
-  if (job.operationKey !== `payment.start:${input.orderId}:${input.attemptNo}`) throw new Error('payment job identity does not match its order');
+  const suffix = input.resolutionId ? ':' + input.resolutionId : '';
+  if (job.operationKey !== `payment.start:${input.orderId}:${input.attemptNo}${suffix}`) throw new Error('payment job identity does not match its order');
   const attempt = await lease.withLease(tx => prepareAttempt(tx, { ...input, now: deps.clock.now() }, deps));
   if (!attempt) return;
   const result = await transmitAndApply(deps, attempt, lease);
