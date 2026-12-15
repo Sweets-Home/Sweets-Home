@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T01:11:01.114Z",
+  "updatedAt": "2026-12-15T01:13:16.255Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -31,29 +31,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "qapay-01a25dc5",
-      "ownerToken": "qapay-01a25dc5-owner",
-      "ticketId": "P04-PAY-QAPAY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-PAY-qapay",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-14-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qapay/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T01:08:03.952Z",
-      "task": "Independent P1 review PR177 exact head e523e37d62cade7ba14cf5003b41879adcb6b2a9 main 47b989efe12af13976df9df9c4b2917621d45ca4, source review and validation, CI and COMMENT with verdict. No merge.",
-      "reason": "Shared authority integrity. xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     },
     {
       "id": "qacase-01a25dc5",
@@ -100,6 +77,32 @@
       "task": "Independent P1 review PR179 exact head 63b02155b5e1756837974fd18a42fb795cf72c4a main 47b989efe12af13976df9df9c4b2917621d45ca4, source review and validation, CI and COMMENT with verdict. No merge.",
       "reason": "Shared authority integrity. xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "payfix-01a25dc5",
+      "ownerToken": "payfix-01a25dc5-owner",
+      "ticketId": "P04-PAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PAY",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/",
+        "apps/api/src/db/migrations/017_payout_batches.sql",
+        "apps/api/test/payments/payouts/",
+        "docs/delivery/handoffs/P04-PAY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T01:13:14.719Z",
+      "task": "P1 R20.01–03 payout eligibility schedule, durable allocation, scoped holds, idempotent settlement and test coverage Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. Dependencies T12/T14 integrated. No live activity. Test first, verified CI and named signoff for money or permissions."
     }
   ],
   "releases": [
@@ -13275,6 +13278,33 @@
       "releasedAt": "2026-12-15T01:10:23.189Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/rel614qa surrender after review 6342572642 #176 against 47b989e."
+    },
+    {
+      "id": "qapay-01a25dc5",
+      "ownerToken": "qapay-01a25dc5-owner",
+      "ticketId": "P04-PAY-QAPAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PAY-qapay",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-14-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qapay/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T01:08:03.952Z",
+      "task": "Independent P1 review PR177 exact head e523e37d62cade7ba14cf5003b41879adcb6b2a9 main 47b989efe12af13976df9df9c4b2917621d45ca4, source review and validation, CI and COMMENT with verdict. No merge.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T01:13:16.255Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/cases surrender. #177 HOLD 6342597416."
     }
   ],
   "ticketOwners": {
@@ -14151,12 +14181,12 @@
       "status": "released"
     },
     "P04-PAY": {
-      "epoch": 1,
-      "reservationId": "pay14-01a25dc5",
-      "ownerToken": "pay14-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "payfix-01a25dc5",
+      "ownerToken": "payfix-01a25dc5-owner",
       "branch": "codex/P04-PAY",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
