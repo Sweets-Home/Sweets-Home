@@ -8,8 +8,8 @@ import { ACCOUNTS, postJournal } from '../ledger/journals';
 import { lockOrder, type OrderRow } from '../orders/repo';
 import { uuid } from '../orders/validation';
 import {
-  advanceApprovalRevision, approvalById, approvalTerms, insertTerms, refreshApprovalTerms, refreshRelatedApprovals,
-  relatedRemediesMinor, type ApprovalRequest, type RemedyAction,
+  advanceApprovalRevision, approvalById, approvalTerms, insertTerms, refreshApprovalTerms, refreshApprovalsAtAggregate,
+  allRelatedRemediesMinor, type ApprovalRequest, type RemedyAction,
 } from './approval-terms';
 import { lockSigningGrants, selectSigningGrant, signaturesAreCurrent, signaturesAt } from './approval-signatures';
 import { allocateRemedyCash, lockRemedyCapture, remainingCash } from './remedy-cash';
@@ -79,7 +79,7 @@ export async function proposeApproval(tx: Tx, authorize: AuthorizeStaff, input: 
     const refundableMinor = await remainingCash(tx, order, capture, 'all');
     if (input.amountMinor > refundableMinor) throw err.invalid('exceeds_refundable', { refundableMinor });
   }
-  const aggregateMinor = (await relatedRemediesMinor(tx, order.id)) + input.amountMinor;
+  const aggregateMinor = (await allRelatedRemediesMinor(tx, order.id)) + input.amountMinor;
   const terms = approvalTerms(order, input, aggregateMinor, 1);
   const { now } = await authorize();
   const { rows: [{ id }] } = await tx.query<{ id: string }>(
@@ -88,7 +88,7 @@ export async function proposeApproval(tx: Tx, authorize: AuthorizeStaff, input: 
     [input.action, order.marketId, order.id, input.amountMinor, order.currency, input.reason, actor.personId, now],
   );
   await insertTerms(tx, id, terms, now);
-  await refreshRelatedApprovals(tx, order, aggregateMinor, actor.personId, now);
+  await refreshApprovalsAtAggregate(tx, order, aggregateMinor, actor.personId, now);
   await recordAudit(tx, { actorId: actor.personId, action: 'approval.proposed', subjectType: 'seller_order',
     subjectId: order.id, marketId: order.marketId, reason: input.reason,
     after: { requestId: id, action: input.action, amountMinor: input.amountMinor, aggregateMinor }, at: now });
@@ -106,7 +106,7 @@ export async function decideApproval(tx: Tx, authorize: AuthorizeStaff, input: {
   const request = await approvalById(tx, input.requestId);
   requireCompletedUsd(order, request.action);
   if (request.status === 'rejected' || request.executedAt) throw err.conflict('approval_closed', { status: request.status });
-  const aggregateMinor = await relatedRemediesMinor(tx, order.id);
+  const aggregateMinor = await allRelatedRemediesMinor(tx, order.id);
   const { actor, now } = await authorize();
   const current = await refreshApprovalTerms(tx, order, request, aggregateMinor, actor.personId, now);
   const signatures = await signaturesAt(tx, current.id, current.revision);
@@ -158,7 +158,7 @@ export async function decideApproval(tx: Tx, authorize: AuthorizeStaff, input: {
     if (!queued) throw err.conflict('approval_execution_already_queued');
   }
   if (status === 'rejected') {
-    await refreshRelatedApprovals(tx, order, aggregateMinor - current.amountMinor, actor.personId, permission.now);
+    await refreshApprovalsAtAggregate(tx, order, aggregateMinor - current.amountMinor, actor.personId, permission.now);
   }
   return ok({ status, revision: current.revision, filledSlots, requiredSlots: current.requiredSlots.length });
 }
@@ -175,7 +175,7 @@ export const handleApprovalExecution: JobHandler = async (job, deps, lease) => {
     if (request.executedAt || request.status !== 'approved' || request.revision !== revision) return;
     if (request.marketId !== order.marketId) throw err.conflict('approval_market_changed');
     requireCompletedUsd(order, request.action);
-    const current = await refreshApprovalTerms(tx, order, request, await relatedRemediesMinor(tx, order.id), null, deps.clock.now());
+    const current = await refreshApprovalTerms(tx, order, request, await allRelatedRemediesMinor(tx, order.id), null, deps.clock.now());
     if (current.revision !== revision) return;
     const signatures = await signaturesAt(tx, requestId, revision);
     if (signatures.length !== current.requiredSlots.length || signatures.some(({ slot, role, decision }) =>
