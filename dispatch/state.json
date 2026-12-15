@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T12:01:22.270Z",
+  "updatedAt": "2026-12-15T12:01:35.441Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -15,8 +15,8 @@
       "branch": "codex/P04-CHECK",
       "employeeId": "atlas",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P04-CHECK",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/plan04-wire/",
