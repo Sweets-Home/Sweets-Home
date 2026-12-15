@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T20:09:28.294Z",
+  "updatedAt": "2026-12-15T20:12:33.199Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -32,29 +32,6 @@
       "evidence": "Founder goal Plan 04. Three total including coordinator. No live payments."
     },
     {
-      "id": "triopay-01a25dc5",
-      "ownerToken": "triopay-01a25dc5-owner",
-      "ticketId": "P04-BATCH-TRIOPAY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-triopay",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/guardcorr",
-      "parentReservationId": "atlas-p04-trio15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/triopay/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T20:04:10.050Z",
-      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #202 2f7fad24627b2ebe259f91e3ee3c89e811b8ec7f, #205 6354e84608217173fecf5f72c612ecd1e8814aba, #206 352c193a21054004a9f52500f959f75b8c0d5409. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    },
-    {
       "id": "trioops-01a25dc5",
       "ownerToken": "trioops-01a25dc5-owner",
       "ticketId": "P04-OPSMONEY",
@@ -79,6 +56,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T20:08:46.765Z",
       "task": "P1 Web bilingual scoped Finance case execution, credit application and Finance payout review controls via #196 candidate only. No schedule/start, no activation. Test first. Independent QA. Integrate new main after #196, verify and hand off.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA."
+    },
+    {
+      "id": "trionative-01a25dc5",
+      "ownerToken": "trionative-01a25dc5-owner",
+      "ticketId": "P04-NATIVEFIN",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-NATIVEFIN",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/screens/OrderDetail.tsx",
+        "apps/mobile/src/screens/MakerStatement.tsx",
+        "apps/mobile/src/order-money/",
+        "apps/mobile/__tests__/order-money.test.tsx",
+        "docs/delivery/handoffs/P04-NATIVEFIN.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:12:27.928Z",
+      "task": "P1 Bilingual mobile buyer credit/recovery and maker payout statements from #196. Explicit sandbox only, preserve accessibility, ensure no private leakage. Integrate new main after #196, verify and hand off.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA."
     }
@@ -17049,6 +17053,33 @@
         "observedAt": "2026-12-15T20:08:55.276Z",
         "sourceCommit": "935ea12e3cbbbe7370c565e2fb3d62c92aeabe6b"
       }
+    },
+    {
+      "id": "triopay-01a25dc5",
+      "ownerToken": "triopay-01a25dc5-owner",
+      "ticketId": "P04-BATCH-TRIOPAY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-triopay",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/guardcorr",
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/triopay/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:04:10.050Z",
+      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #202 2f7fad24627b2ebe259f91e3ee3c89e811b8ec7f, #205 6354e84608217173fecf5f72c612ecd1e8814aba, #206 352c193a21054004a9f52500f959f75b8c0d5409. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T20:12:33.199Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/guardcorr clean surrender. ACCEPT #202 #205 #206 6359286701 6359301540 6359305293 bb5bb67. Dependencies sequential."
     }
   ],
   "ticketOwners": {
@@ -18157,12 +18188,12 @@
       "status": "released"
     },
     "P04-NATIVEFIN": {
-      "epoch": 1,
-      "reservationId": "nativefin15-01a25dc5",
-      "ownerToken": "nativefin15-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "trionative-01a25dc5",
+      "ownerToken": "trionative-01a25dc5-owner",
       "branch": "codex/P04-NATIVEFIN",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-OPSMONEY": {
       "epoch": 4,
