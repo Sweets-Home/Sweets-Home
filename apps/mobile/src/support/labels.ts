@@ -49,6 +49,7 @@ export function useCaseLabels() {
       assess_safety: text('Safety assessment', 'تقييم السلامة'), decide: text('Decision', 'قرار'),
       finance_review: text('Finance review', 'مراجعة مالية'), withdraw: text('Proposal withdrawn', 'سحب المقترح'),
       release: text('Released for processing', 'إحالة للتنفيذ'), accept: text('Acceptance', 'قبول'),
+      execute: text('Refund obligation recorded', 'تم تسجيل التزام الاسترداد'),
       object: text('Objection', 'اعتراض'), appeal: text('Appeal', 'استئناف'),
       review: text('Review', 'مراجعة'), close: text('Closure', 'إغلاق'), reopen: text('Reopened', 'إعادة فتح'),
     },

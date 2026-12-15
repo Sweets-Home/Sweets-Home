@@ -8,7 +8,8 @@ import { useApi } from '../src/api';
 import { Home } from '../src/screens/Home';
 import { MakerStatement } from '../src/screens/MakerStatement';
 import { OrderDetail } from '../src/screens/OrderDetail';
-import { deferred, MARKET, renderWithProviders } from './helpers';
+import { CaseRecord } from '../src/support/CaseRecord';
+import { deferred, fakeClient, MARKET, renderWithProviders } from './helpers';
 
 const buyer = { personId: 'buyer', token: 'buyer-test', displayName: 'Buyer' };
 const maker = { personId: '00000000-0000-4000-8000-000000000011', token: 'maker-test', displayName: 'Maker' };
@@ -65,6 +66,30 @@ function setup(viewer: 'customer' | 'maker' = 'customer', locale: 'en' | 'ar' = 
   });
   return { show, writes, routes };
 }
+
+it.each([
+  { locale: 'en', viewer: 'customer', event: 'Refund obligation recorded · Staff', pending: 'Refund queued' },
+  { locale: 'ar', viewer: 'maker', event: 'تم تسجيل التزام الاسترداد · الفريق', pending: 'الاسترداد في قائمة الانتظار' },
+] as const)('labels the recorded obligation separately from settlement in $locale case history',
+  async ({ locale, viewer, event, pending }) => {
+    const view = views[viewer];
+    const accepted = { version: 3, at: '2026-12-07T15:20:00.000Z', role: 'maker', action: 'accept' };
+    const detail = { ...view, version: 4, status: 'verifying', deadlines: { ...summary.deadlines, objection: null },
+      decision: { ...view.decision, makerResponse: 'accepted', settlement: 'due',
+        owedRemedyId: '00000000-0000-4000-8000-000000000441' },
+      events: [...view.events,
+        viewer === 'maker' ? { ...accepted, details: { type: 'accept', expectedVersion: 2 } } : accepted,
+        { version: 4, at: '2026-12-07T15:25:00.000Z', role: 'FIN', action: 'execute' }],
+    };
+    const client = fakeClient({ caseDetails: jest.fn().mockResolvedValue(detail) });
+    await renderWithProviders(<CaseRecord order={order} viewer={viewer} caseId={summary.caseId}
+      minVersion={4} onRefreshOrder={jest.fn()} />, {
+      client, locale, session: viewer === 'customer' ? buyer : maker, mode: 'real', market: MARKET,
+    });
+    expect(await screen.findByText(pending)).toBeTruthy();
+    expect(screen.getByText(event).props.accessibilityLanguage).toBe(locale);
+    expect(screen.queryByText(/Refund settlement verified|تم التحقق من تسوية الاسترداد/)).toBeNull();
+  });
 
 it('does not show maker tools through a deep link to another maker', async () => {
   const { show, routes } = setup('maker');
