@@ -32,6 +32,29 @@ const maker = <OrderSupport order={order} viewer="maker" onRefresh={refresh}/>;
 const orderCases = vi.fn(async () => ({ cases: [c.summary] }));
 beforeEach(() => { sessionStorage.clear(); vi.clearAllMocks(); current.mockReturnValue(true); });
 
+it.each([
+  ['en', 'Get order help', /Missing item/, 'Finance · Refund obligation recorded', 'Refund status · Due'],
+  ['ar', 'مساعدة في الطلب', /منتج مفقود/, 'المالية · تم تسجيل التزام الاسترداد', 'حالة الاسترداد · مستحق'],
+] as const)('labels the recorded obligation separately from settlement in %s case history',
+  async (locale, help, issue, event, settlement) => {
+    const summary = { ...c.summary, version: 4, status: 'verifying', deadlines: { ...c.summary.deadlines, objection: null } };
+    const detail = { ...c.views.customer, ...summary,
+      decision: { ...c.views.customer.decision, makerResponse: 'accepted', settlement: 'due',
+        owedRemedyId: '00000000-0000-4000-8000-000000000441' },
+      events: [...c.views.customer.events,
+        { version: 3, at: '2026-12-07T15:20:00.000Z', role: 'maker', action: 'accept' },
+        { version: 4, at: '2026-12-07T15:25:00.000Z', role: 'FIN', action: 'execute' }],
+    };
+    session({ orderCases: async () => ({ cases: [summary] }), caseDetails: async () => detail });
+    show(buyer, locale);
+    click(help);
+    fireEvent.click(await screen.findByRole('button', { name: issue }));
+    expect(await screen.findByText(settlement)).toBeTruthy();
+    fireEvent.click(screen.getByText(/^(Case history|سجل الحالة) · 4$/));
+    expect(screen.getByText(event).closest('li')).toBeTruthy();
+    expect(screen.queryByRole('option', { name: /Refund obligation recorded|تم تسجيل التزام الاسترداد/ })).toBeNull();
+  });
+
 it('opens a customer safety report using selected receipt lines and opaque evidence', async () => {
   const openCase = vi.fn().mockResolvedValue({ ...c.opened, status: 'escalated', late: true });
   session({ openCase, orderCases, caseDetails: vi.fn().mockResolvedValue(c.views.customer) });
