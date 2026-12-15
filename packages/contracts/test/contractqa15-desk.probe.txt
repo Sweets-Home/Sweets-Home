@@ -1,0 +1,65 @@
+
+import { getOrderAs } from '../../../src/sandbox/driver';
+import { FinancePayouts, MakerPayouts } from '@sah/contracts';
+async function cancellation(hold: boolean) {
+  await setupPayment(sb, P.buyer2);
+  const orderId = await placeConfirmedOrder(sb, P.buyer2, {
+    makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120,
+  });
+  const [{ id }] = await sql('SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
+  if (hold) {
+    const result = await post('/safeguards',risk(id));
+    expect(result.status).toBe(201);
+    expect(FinancePayouts.safeParse((await api(sb, fin, 'GET', desk)).body).success).toBe(true);
+  }
+  const { body } = await getOrderAs(sb, P.makerA, orderId);
+  expect((await api(sb, P.makerA, 'POST', '/v1/orders/' + orderId + '/maker-cancel', {
+    expectedVersion: body.version, reason: 'test cancellation', disposition: 'waste',
+  })).status).toBe(200);
+}
+it('contractqa15 retains a reversed payable and its earlier safeguard for Finance', async () => {
+  await cancellation(true);
+  const reply = await api(sb, fin, 'GET', desk);
+  expect(reply.status).toBe(200);
+  expect(reply.body.lines[0]).toMatchObject({ state:'reversed',amountMinor:0,reason:'order_reversed' });
+  expect(reply.body.safeguards[0]).toMatchObject({ releasedAt:null, payableId:reply.body.lines[0].payableId });
+  expect(FinancePayouts.safeParse(reply.body).success).toBe(true);
+  expect(MakerPayouts.safeParse((await read()).body).success).toBe(true);
+  const holdId = reply.body.safeguards[0].holdId;
+  expect((await post('/safeguards/' + holdId + '/release', approval, P.founderB)).status).toBe(200);
+  const after = (await api(sb, fin, 'GET', desk)).body;
+  expect(after.lines[0]).toMatchObject({ state: 'reversed', amountMinor: 0, reviewAt: null });
+  expect(after.safeguards[0].releasedAt).toBeTruthy();
+  expect(FinancePayouts.safeParse(after).success).toBe(true);
+});
+it('contractqa15 reads a cancellation adjustment in current preview, future Finance review and scheduled history', async () => {
+  await configure();
+  await tx(client => addStock(client, { personId: P.makerA, grants: [] }, {
+    listingId: C.listings.brownies, quantity: 2, now: sb.clock.now(), reason: 'second synthetic order',
+  }));
+  await earn();
+  await cancellation(false);
+  sb.clock.set('2026-12-16T06:00:00Z');
+  const finance = await api(sb, fin, 'GET', desk);
+  const maker = await read();
+  expect(maker.status).toBe(200);
+  expect(finance.status).toBe(200);
+  // The account-aware preview must not combine an unsupported cancellation cost with another sale.
+  for (const data of [maker.body, finance.body]) {
+    expect(data).toMatchObject({ availableMinor: 0, scheduleReason: 'finance_review' });
+    expect(data.lines).toContainEqual(expect.objectContaining({ amountMinor: 1680, state: 'available', nextAction: 'finance_review' }));
+    expect(data.adjustments).toContainEqual(expect.objectContaining({ amountMinor: -91 }));
+  }
+  expect(MakerPayouts.safeParse(maker.body).success).toBe(true);
+  expect(FinancePayouts.safeParse(finance.body).success).toBe(true);
+  // A pre-existing batch from the separate standalone scheduler remains visible at its original net.
+  expect(await allocate()).toMatchObject({netMinor:1589});
+  const history = await read();
+  const historyFin = await api(sb, fin, 'GET', desk);
+  expect(history.body.batches[0].netMinor).toBe(1589);
+  expect(historyFin.body.batches[0].netMinor).toBe(1589);
+  expect(FinancePayouts.safeParse(historyFin.body).success).toBe(true);
+  expect(MakerPayouts.safeParse(history.body).success).toBe(true);
+  expect(MakerPayouts.safeParse(maker.body).success).toBe(true);
+  expect(FinancePayouts.safeParse(finance.body).success).toBe(true);
+});
