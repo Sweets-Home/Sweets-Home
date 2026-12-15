@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T12:15:07.494Z",
+  "updatedAt": "2026-12-15T12:15:46.167Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -30,29 +30,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "paymain15-01a25dc5",
-      "ownerToken": "paymain15-01a25dc5-owner",
-      "ticketId": "P04-BATCH-PAYMAIN15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-paymain15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/uiqa15",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/paymain15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T12:02:58.632Z",
-      "task": "Independent P1 financial QA main 0265bc156fce75079fe67326ef0e330361ff35a1 #202 2f7fad24627b2ebe259f91e3ee3c89e811b8ec7f. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     },
     {
       "id": "casebind15-01a25dc5",
@@ -111,6 +88,30 @@
       "task": "P1 Remove static Finance desk import of the fake provider by isolating reference formatting, preserve fakeRef export and test #202 fence regression with real API startup.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "rcbase15-01a25dc5",
+      "ownerToken": "rcbase15-01a25dc5-owner",
+      "ticketId": "P04-RCLIENT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-RCLIENT",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "docs/delivery/handoffs/P04-RCLIENT.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:15:42.477Z",
+      "task": "Refresh stale #196 hosted CI with current main merge only. Verify reviewed source unchanged. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder requests Plan 04. #191 merged at a22affd. P04-REMEDY and P04-DESK handoffs available. Keep HTTP controls fake only, TDD. Independent QA, CI and human approval required."
     }
   ],
   "releases": [
@@ -16275,6 +16276,33 @@
       "releasedAt": "2026-12-15T12:13:57.534Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/desk15 surrender #196 current merge QA 6350786893."
+    },
+    {
+      "id": "paymain15-01a25dc5",
+      "ownerToken": "paymain15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-PAYMAIN15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-paymain15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/uiqa15",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/paymain15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:02:58.632Z",
+      "task": "Independent P1 financial QA main 0265bc156fce75079fe67326ef0e330361ff35a1 #202 2f7fad24627b2ebe259f91e3ee3c89e811b8ec7f. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T12:15:46.167Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/uiqa15 surrender #202 HOLD 6350787496."
     }
   ],
   "ticketOwners": {
@@ -17263,12 +17291,12 @@
       "status": "released"
     },
     "P04-RCLIENT": {
-      "epoch": 3,
-      "reservationId": "rvote15-01a25dc5",
-      "ownerToken": "rvote15-01a25dc5-owner",
+      "epoch": 4,
+      "reservationId": "rcbase15-01a25dc5",
+      "ownerToken": "rcbase15-01a25dc5-owner",
       "branch": "codex/P04-RCLIENT",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-CREDITAPI": {
       "epoch": 1,
