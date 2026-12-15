@@ -243,6 +243,116 @@ exit $code
 
 </details>
 
+### PR #196 review 6347363144 · epoch 2
+
+Corrections on `d05e547fad49665ac269c4cf00945c38bb1c541d` retain QA's four contract scenarios in `packages/contracts/test/contractqa15.test.ts` and extend them with maker deadlines, additional evidence, vote replacement, reversal, linked safeguards, current previews and sealed history. The old positive release fixture reused the maker acceptance timestamp before the deadline. The positive test now sets release exactly at the deadline and the regression rejects the original early release. No existing assertion was removed.
+
+- Maker acceptance or objection must precede the deadline. Finance release must meet or follow it. The latest relevant challenge needs a completed uphold before execution. An earlier uphold cannot dispose of a newer appeal. Staff projections require distinct disclosed joint votes, with replacements counted once. Later challenges to an existing obligation retain its original execution history.
+- `ops.moneyTrail` uses the authenticated read helper and rejects a different order with `response_identity_mismatch`, including legacy opaque IDs.
+- A linked active Finance safeguard can remain on a zero reversed line pending independent release. The preview requires zero available and `finance_review` for an unsupported debit on a separate reversed sale. The available sale also directs the viewer to Finance review. Closed batches retain exact item, adjustment, reference and net checks.
+
+Run each command separately from the checkout root.
+
+```powershell
+Push-Location packages/contracts; try { node ../../node_modules/vitest/vitest.mjs run test/contractqa15.test.ts test/remedy-client.test.ts test/payout-client.test.ts; $code=$LASTEXITCODE } finally { Pop-Location }; exit $code
+Push-Location packages/contracts; try { node ../../node_modules/vitest/vitest.mjs run; $code=$LASTEXITCODE } finally { Pop-Location }; exit $code
+node node_modules/typescript/bin/tsc -p packages/contracts/tsconfig.json
+```
+
+```text
+Focused red before implementation
+Test Files  1 failed | 2 passed (3)
+Tests  8 failed | 10 passed (18)
+Focused additional red for changing a completed joint reversal without a new challenge
+Test Files  1 failed | 2 passed (3)
+Tests  1 failed | 17 passed (18)
+Focused green
+Test Files  3 passed (3)
+Tests  18 passed (18)
+Duration  1.23s (transform 1.31s, setup 0ms, import 2.31s, tests 363ms, environment 0ms)
+Full contracts
+Test Files  18 passed (18)
+Tests  258 passed (258)
+Duration  3.79s (transform 6.14s, setup 0ms, import 17.92s, tests 4.05s, environment 5ms)
+tsc exit 0, no diagnostics
+```
+
+For the red desk reproduction I ran the original two QA probes on #194 `4a314cb`. For the green desk run I used #194 `1f6b45cf6a8982b6df227d169b9ba9ab50f550fd`, the API files from #188 `40f81d5` and the two staged candidate desk files from the desk owner. Both use the common API archive block above through the line that assigns `$probe`, omitting the non-API branch. Use these exact inputs and tails in separate sessions.
+
+```powershell
+$app='api'
+$ref='4a314cb'
+$suite='desk/desk.test.ts'
+# Run the common archive setup through $probe, then
+$extra=Get-Content -LiteralPath "$env:TEMP/ocp-contractqa15-01a25dc5/desk/probe.txt" -Raw
+Add-Content -LiteralPath $probe -Value ([Environment]::NewLine + $extra)
+$test=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-','ocp-rclient15-').Replace('test/approvals.test.ts test/remedies.test.ts',"--no-cache test/payments/$suite -t contractqa15")
+Write-Output $archive
+Push-Location $archive
+try { & ([scriptblock]::Create($test)); $code=$LASTEXITCODE } finally { Pop-Location }
+exit $code
+```
+
+```text
+10 tests | 2 failed | 8 skipped
+QA15 {"status":200,"line":"reversed","reviewAt":"2026-12-16T10:00:00.000Z","active":true,"finance":false,"noHolds":true,"maker":true}
+QA15 {"available":1589,"adjustments":[-91],"financePreview":false,"makerPreview":false,"history":true,"historyFin":true}
+```
+
+```powershell
+$app='api'
+$ref='1f6b45c'
+$suite='desk/desk.test.ts'
+# Run the common archive setup through $probe, then
+$bridgeTar=Join-Path $archive bridge.tar
+$overlay=git diff --name-only a22affd...40f81d5 -- apps/api
+git archive --format=tar --output=$bridgeTar 40f81d5 -- $overlay
+if ($LASTEXITCODE) { throw 'bridge archive failed' }
+tar -xf $bridgeTar -C $archive
+if ($LASTEXITCODE) { throw 'bridge extract failed' }
+$desk='apps/api/src/modules/ledger/desk'
+foreach($file in 'actions.ts','statement.ts'){
+  $source=Join-Path "$env:TEMP/ocp-deskfix15-01a25dc5" "$desk/$file"
+  Get-FileHash -LiteralPath $source | ForEach-Object { $_.Hash }
+  Copy-Item -LiteralPath $source -Destination (Join-Path $archive "$desk/$file")
+}
+$extra=Get-Content -LiteralPath 'packages/contracts/test/contractqa15-desk.probe.txt' -Raw
+Add-Content -LiteralPath $probe -Value ([Environment]::NewLine + $extra)
+$test=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-','ocp-rclient15-').Replace('test/approvals.test.ts test/remedies.test.ts',"--no-cache test/payments/$suite")
+Write-Output $archive
+Push-Location $archive
+try { & ([scriptblock]::Create($test)); $code=$LASTEXITCODE } finally { Pop-Location }
+exit $code
+```
+
+```text
+FF8A74F838C5ADACFE19FD6A6F2D9FF4C0408312E63C6711A8C7FC2F749609C7
+A2CA9935910866C9C9CFBEB835ABACCFDCD0C802E8FDC6C34865C03E065CDB45
+Test Files  1 passed (1)
+Tests  10 passed (10)
+Duration  40.82s (transform 3.29s, setup 174ms, import 4.24s, tests 31.04s, environment 0ms)
+```
+
+All eight stock tests and both additional probes ran in the green suite. The retained desk probe checks the authorized independent release after cancellation. It checks zero available for the corrected account-aware preview with a 1680 sale and a separate −91 adjustment. It also uses the separate standalone allocation fixture to reconstruct an older sealed batch at 1589 and validates that historical net for both audiences. The 1589 preview from the old desk remains invalid.
+
+The #193 candidate used the full common API archive block above, once per input. Only temporary test files in the isolated archives received the HTTP response checks.
+
+```powershell
+$ref='ecdc88d'; $app='api'; $suite='case-execution/execution.test.ts'
+$ref='ecdc88d'; $app='api'; $suite='case-execution/mixed.test.ts'
+```
+
+```text
+execution.test.ts
+Test Files  1 passed (1)
+Tests  23 passed (23)
+Duration  78.89s (transform 2.46s, setup 145ms, import 3.17s, tests 69.40s, environment 0ms)
+mixed.test.ts
+Test Files  1 passed (1)
+Tests  8 passed (8)
+Duration  47.47s (transform 2.51s, setup 140ms, import 3.27s, tests 37.96s, environment 0ms)
+```
+
 ## Contract
 
 See `fixtureCaseExecution()`, `fixturePayoutDesk()`, and `fixtureMixedCredit()` in `packages/contracts/src/plan04-fixtures.ts` for complete synthetic requests, receipts and role-specific examples. Each write receives `{ idempotencyKey }` separately. No automatic key replacement occurs.
@@ -267,12 +377,15 @@ In buyer order refunds the gross amount equals `cardMinor + creditMinor`. In a F
 ## Requests to other lanes
 
 - **Hold integration** until #189 and #190 and both follow-up UI labels land. The mobile `event` map in `apps/mobile/src/support/labels.ts` and web `apps/web/src/components/resolution/copy.ts` need `execute`. Both disposable consumer checks used “Refund obligation recorded” and “تم تسجيل التزام الاسترداد”. CL-1 and CX-4 should verify those labels in the actual apps and confirm the updated clients compile.
+- **Hold integration** on #188 and #194 until the account-aware preview is integrated and rechecked on the reviewed heads. The staged overlay demonstrates compatibility only for the two recorded desk file hashes.
 - Atlas to arrange independent exact-head/current-base QA, required CI and named rule 6 review for exposed financial commands. Coordinate server availability and worker guard integration before any UI activation.
 
 ## Known gaps
 
 These checks cover the listed synthetic API revisions and contract fixtures. The #194 account-aware correction and subsequent #193 integration require validation on their final heads. No real payment, live bank arrival, grant, installed-device run or F04 acceptance was performed. The local client validates echoed values. A receipt that omits a market, person, grant or order cannot independently establish it. The server owns that binding and authorization.
 
+Party and Finance projections omit founder identities. The client checks the disclosed vote count and outcome there. The server remains responsible for distinct eligible signers and determining when an undisclosed actor replaces a vote.
+
 ## Next ticket can start
 
-Yes for both UI labels and independent review. No for integration until both application dependencies and required review gates are satisfied.
+Yes for both UI labels and independent review. No for integration until both application dependencies, account-aware payout preview and required review gates are satisfied.

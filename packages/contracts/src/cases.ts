@@ -77,6 +77,49 @@ const visible = {
 const partyDecision = z.strictObject(visible);
 const reviewedDecision = partyDecision.extend({ reason: note, aggregateMinor: minor.optional() });
 
+type AuditEvent = z.infer<typeof privateEvent> & { actorId?: string };
+const challenge = (e: AuditEvent) => e.action === 'appeal' || e.action === 'reopen' || e.action === 'object';
+
+// Review mode on the wire belongs to the most recent challenge. A later appeal of an already
+// executed obligation must not retroactively change the quorum for its original execution.
+function reviewComplete(history: AuditEvent[], currentMode: CaseSummary['reviewMode'], laterChallenge: boolean) {
+  const last = history.findLastIndex(challenge);
+  if (last === -1) return !history.some(e => e.action === 'review') && (laterChallenge || currentMode === null);
+  if (!currentMode) return false;
+  const reviews = history.slice(last + 1);
+  const joint = laterChallenge ? reviews.filter(e => e.action === 'review').length > 1 : currentMode === 'joint_reconsideration';
+  const votes = new Map<string, string>();
+  let anonymousUpholds = 0;
+  let complete = false;
+  for (const e of reviews) {
+    if (e.action === 'statement' && !complete) {
+      // Additional evidence invalidates incomplete votes on the server.
+      votes.clear();
+      anonymousUpholds = 0;
+    }
+    if (e.action !== 'review') continue;
+    if (complete || e.role !== 'OWN' || (e.outcome !== 'uphold' && e.outcome !== 'reverse')) return false;
+    if (!joint) {
+      if (e.outcome !== 'uphold') return false;
+      complete = true;
+    } else if (e.actorId) {
+      votes.set(e.actorId, e.outcome);
+      if (votes.size > 2) return false;
+      if (votes.size === 2 && new Set(votes.values()).size === 1) {
+        // A completed reversal needs a fresh challenge before it can be reconsidered.
+        if (e.outcome === 'reverse') return false;
+        complete = true;
+      }
+    } else {
+      // Party and Finance projections intentionally omit actor IDs. Check only the disclosed
+      // votes. The server verifies distinct founder identities and any replacement votes.
+      if (e.outcome === 'uphold') anonymousUpholds++;
+      complete = e.outcome === 'uphold' && anonymousUpholds >= 2;
+    }
+  }
+  return complete;
+}
+
 function consistent(detail: CaseSummary & {
   events: z.infer<typeof privateEvent>[]; decision: z.infer<typeof partyDecision> | null;
 }) {
@@ -115,10 +158,13 @@ function consistent(detail: CaseSummary & {
       const responses = history.filter(e => ['accept', 'object', 'release'].includes(e.action));
       if (responses.length !== 1) return false;
       const [response] = responses;
-      if ((response.action === 'release' ? response.role !== 'FIN' || decision.makerResponse !== undefined
-        : response.role !== 'maker' || decision.makerResponse !== (response.action === 'accept' ? 'accepted' : 'objected'))) return false;
-      if (response.action === 'object' && !history.some(e =>
-        e.version > response.version && e.action === 'review' && e.role === 'OWN' && e.outcome === 'uphold')) return false;
+      const beforeDeadline = Date.parse(response.at) < Date.parse(decision.objectionDeadline);
+      if (response.action === 'release') {
+        if (beforeDeadline || response.role !== 'FIN' || decision.makerResponse !== undefined) return false;
+      } else if (!beforeDeadline || response.role !== 'maker' ||
+          decision.makerResponse !== (response.action === 'accept' ? 'accepted' : 'objected')) return false;
+      const laterChallenge = !!execution && events.slice(execution.version).some(challenge);
+      if (!reviewComplete(history, detail.reviewMode, laterChallenge)) return false;
       if (status === 'awaiting_execution' && decision.reversed) return false;
     }
     if (execution) {

@@ -61,7 +61,8 @@ it('preserves the guarded Finance view and validates a single independent execut
 it('requires a single release or maker response and the upheld review on a contested debit', () => {
   const { finance, staff } = fixtureCaseExecution();
   const released = { ...finance, decision: { ...finance.decision, makerResponse: undefined },
-    events: [...finance.events.slice(0, 2), { ...finance.events[2], action: 'release', role: 'FIN' }] };
+    events: [...finance.events.slice(0, 2), { ...finance.events[2], action: 'release', role: 'FIN',
+      at: finance.decision.objectionDeadline }] };
   expect(CaseDetails.finance.parse(released)).toEqual(released);
   expect(CaseDetails.finance.safeParse({ ...released, decision: { ...released.decision, aggregateMinor: undefined } }).success).toBe(false);
   const contested = { ...finance, decision: { ...finance.decision, makerResponse: 'objected' },

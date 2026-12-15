@@ -326,7 +326,10 @@ export function createApiClient(opts: ClientOptions) {
         return resolveCheckoutAttention(childId, 'reject', { marketId, reason: cleaned }, call);
       },
       timeline: (orderId: string) => request('GET', `/v1/ops/orders/${q(orderId)}/timeline`, S.Timeline),
-      moneyTrail: (orderId: string) => request('GET', `/v1/ops/orders/${q(orderId)}/money-trail`, S.MoneyTrail),
+      moneyTrail: async (orderId: string) => {
+        const trail = await read(`/v1/ops/orders/${q(orderId)}/money-trail`, S.MoneyTrail);
+        return bound(trail, trail.orderId === orderId);
+      },
       /** One market-local business day; the server resolves it to UTC in the market's zone (A12). */
       reconcile: (marketId: string, localDate: string) => request('POST', '/v1/ops/reconciliation/runs', S.ReconciliationRun, { marketId, localDate }),
     },

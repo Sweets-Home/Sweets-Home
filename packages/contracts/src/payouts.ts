@@ -130,7 +130,8 @@ function unallocated(l: z.infer<typeof line>, s: Statement) {
   if (l.providerRef) return false;
   switch (l.state) {
     case 'available': return l.amountMinor > 0 && !!s.nextRun && !!l.eligibleAt &&
-      Date.parse(l.eligibleAt) < Date.parse(s.nextRun.cutoffAt) && !l.reviewAt && !l.reason && l.nextAction === 'await_run';
+      Date.parse(l.eligibleAt) < Date.parse(s.nextRun.cutoffAt) && !l.reviewAt && !l.reason &&
+      l.nextAction === (s.scheduleReason === 'finance_review' ? 'finance_review' : 'await_run');
     case 'reversed': return l.amountMinor === 0 && !l.nextAction && l.reason === 'order_reversed';
     case 'held': return l.reason === 'financial_hold' ? l.nextAction === 'review_hold'
       : ['reconciliation','destination_unverified','no_proceeds','adjustment_review'].includes(l.reason ?? '') &&
@@ -161,12 +162,18 @@ function validStatement(s: Statement) {
     }
   }
   const available = new Map<string, bigint>();
+  const reversed = new Set<string>();
   for (const l of s.lines) {
     if (!!l.batchId !== assigned.has(l.payableId) || (!l.batchId && !unallocated(l, s))) return false;
     if (l.state === 'available') available.set(l.orderId, BigInt(l.amountMinor));
+    if (l.state === 'reversed') reversed.add(l.orderId);
   }
   for (const a of s.adjustments) {
     if (!!a.batchId !== assigned.has(a.adjustmentId)) return false;
+    // The account-aware scheduler cannot apply a separate reversed sale's debit to another
+    // payable. Historical batch items remain subject to their original exact net calculation.
+    if (s.nextRun && !a.batchId && a.orderId && reversed.has(a.orderId) && a.amountMinor < 0 &&
+        s.scheduleReason !== 'finance_review') return false;
     if (!a.batchId && a.orderId && a.reason === 'missing_item' && available.has(a.orderId)) {
       available.set(a.orderId, available.get(a.orderId)! + BigInt(a.amountMinor));
     }
@@ -186,7 +193,10 @@ export const FinancePayouts = statement.extend({
   const returns = s.batches.flatMap(b => b.attempts.flatMap(a => a.returnRef ? [a.returnRef] : []));
   return unique(returns) && unique(s.safeguards.map(h => h.holdId)) && s.safeguards.every(h => {
     const l = payables.get(h.payableId);
-    return !!l && (!!h.releasedAt || (l.state === 'held' && !!l.reviewAt && Date.parse(l.reviewAt) <= Date.parse(h.reviewAt)));
+    if (!l) return false;
+    if (h.releasedAt) return true;
+    const canceled = l.state === 'reversed' && l.amountMinor === 0;
+    return (l.state === 'held' || canceled) && !!l.reviewAt && Date.parse(l.reviewAt) <= Date.parse(h.reviewAt);
   });
 });
 export type FinancePayouts = z.infer<typeof FinancePayouts>;
