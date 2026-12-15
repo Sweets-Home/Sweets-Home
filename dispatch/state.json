@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T20:30:46.817Z",
+  "updatedAt": "2026-12-15T20:31:43.736Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -32,33 +32,6 @@
       "evidence": "Founder goal Plan 04. Three total including coordinator. No live payments."
     },
     {
-      "id": "trionfix-01a25dc5",
-      "ownerToken": "trionfix-01a25dc5-owner",
-      "ticketId": "P04-NATIVEFIN",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-NATIVEFIN",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/guardcorr",
-      "parentReservationId": "atlas-p04-trio15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/mobile/src/screens/OrderDetail.tsx",
-        "apps/mobile/src/screens/MakerStatement.tsx",
-        "apps/mobile/src/order-money/",
-        "apps/mobile/__tests__/order-money.test.tsx",
-        "docs/delivery/handoffs/P04-NATIVEFIN.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T20:22:42.529Z",
-      "task": "P1 Bilingual mobile buyer credit/recovery and maker payout statements from #196. Explicit sandbox only, preserve accessibility, ensure no private leakage. Fix #214 6359478015 delivery-only retained total accurately in English/Arabic both roles.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA."
-    },
-    {
       "id": "triowfix-01a25dc5",
       "ownerToken": "triowfix-01a25dc5-owner",
       "ticketId": "P04-WEBMONEY",
@@ -82,6 +55,29 @@
       "task": "P1 EN/AR buyer order credit, maker payout statements via accepted #196 candidate and #195/#194. Privacy, accuracy and recovery, no activation without merged dependencies. Correct #212 HOLD 6359473124 partial delivery refunds, explicit card vs gross EN/AR.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA."
+    },
+    {
+      "id": "trionverify-01a25dc5",
+      "ownerToken": "trionverify-01a25dc5-owner",
+      "ticketId": "P04-BATCH-TRIONVERIFY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-trionverify",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/trionverify/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:31:38.265Z",
+      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #214 9403712db9caaa6b97251756320362bda95ee6f8, #215 eb337853ea3375e18155893f21fd3ae97bbd957c. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
@@ -17241,6 +17237,43 @@
         "observedAt": "2026-12-15T20:30:15.672Z",
         "sourceCommit": "cfc1ce0fc46d0f16fd8be5568f8aedce85e62566"
       }
+    },
+    {
+      "id": "trionfix-01a25dc5",
+      "ownerToken": "trionfix-01a25dc5-owner",
+      "ticketId": "P04-NATIVEFIN",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-NATIVEFIN",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/guardcorr",
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/screens/OrderDetail.tsx",
+        "apps/mobile/src/screens/MakerStatement.tsx",
+        "apps/mobile/src/order-money/",
+        "apps/mobile/__tests__/order-money.test.tsx",
+        "docs/delivery/handoffs/P04-NATIVEFIN.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:22:42.529Z",
+      "task": "P1 Bilingual mobile buyer credit/recovery and maker payout statements from #196. Explicit sandbox only, preserve accessibility, ensure no private leakage. Fix #214 6359478015 delivery-only retained total accurately in English/Arabic both roles.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T20:31:43.736Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender after corrections on PR214 head 9403712db9caaa6b97251756320362bda95ee6f8",
+      "submission": {
+        "sessionId": "/root/guardcorr",
+        "branch": "codex/P04-NATIVEFIN",
+        "observedAt": "2026-12-15T20:31:43.736Z",
+        "sourceCommit": "9403712db9caaa6b97251756320362bda95ee6f8"
+      }
     }
   ],
   "ticketOwners": {
@@ -18354,7 +18387,7 @@
       "ownerToken": "trionfix-01a25dc5-owner",
       "branch": "codex/P04-NATIVEFIN",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-OPSMONEY": {
       "epoch": 4,
