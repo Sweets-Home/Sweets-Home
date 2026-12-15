@@ -21,6 +21,46 @@ describe('partial quantity and allocated tax reversals', () => {
   beforeEach(async () => { ({ sb } = await freshWorld()); });
   afterEach(async () => { await sb?.app.close(); });
 
+  it('preserves the recovery fixture four-argument whole-line call and replay on a zero-tax sale', async () => {
+    const { orderId: sellerOrderId, lineId, complete } = await prepare(sb, [
+      { unitPriceMinor: 1000, quantity: 1 }, { unitPriceMinor: 3000, quantity: 1 },
+    ]);
+    await complete();
+    const now = sb.clock.now();
+    const legacy = () => withTx(sb.deps.pool, tx =>
+      confirmMissingItem(tx, P.makerA, () => now, { orderId: sellerOrderId, lineId }));
+    const first = await legacy();
+    expect(first).toMatchObject({ amountMinor: 1060, alreadyConfirmed: false });
+    expect(await legacy()).toEqual({ ...first, alreadyConfirmed: true });
+    await drain(sb);
+    expect(await rows('SELECT amount_minor FROM maker_adjustments')).toEqual([{ amount_minor: -840 }]);
+    expect(await rows('SELECT id, status FROM refunds')).toEqual([{ id: first.refundId, status: 'settled' }]);
+  });
+
+  it('requires explicit configuration before a zero-tax partial claim or its replay', async () => {
+    const { orderId, lineId, complete } = await prepare(sb, [{ unitPriceMinor: 1000, quantity: 2 }]);
+    await complete();
+    const claim = { orderId, ...part(lineId) };
+    const unconfigured = () => withTx(sb.deps.pool, tx => confirmMissingItem(tx, P.makerA, () => sb.clock.now(), claim));
+    await expect(unconfigured()).rejects.toMatchObject({ code: 'missing_refund_configuration', httpStatus: 403 });
+    expect(await rows('SELECT id FROM refunds')).toHaveLength(0);
+    expect((await issue(orderId, { lineId, quantity: claim.quantity, eventId: claim.eventId })).status).toBe(200);
+    await expect(unconfigured()).rejects.toMatchObject({ code: 'missing_refund_configuration', httpStatus: 403 });
+    expect(await rows('SELECT amount_minor FROM owed_remedies')).toEqual([{ amount_minor: 1060 }]);
+  });
+
+  it('requires explicit configuration before a taxable whole-line claim or its replay even with a valid binding', async () => {
+    const { orderId, lineId, complete } = await prepare(sb);
+    await complete();
+    const unconfigured = () => withTx(sb.deps.pool, tx =>
+      confirmMissingItem(tx, P.makerA, () => sb.clock.now(), { orderId, lineId }));
+    await expect(unconfigured()).rejects.toMatchObject({ code: 'missing_refund_configuration', httpStatus: 403 });
+    expect(await rows('SELECT id FROM refunds')).toHaveLength(0);
+    expect((await issue(orderId, { lineId })).status).toBe(200);
+    await expect(unconfigured()).rejects.toMatchObject({ code: 'missing_refund_configuration', httpStatus: 403 });
+    expect(await rows('SELECT amount_minor FROM owed_remedies')).toEqual([{ amount_minor: 4480 }]);
+  });
+
   it('settles F2 once and preserves the captured receipt, earned delivery, tax liability and processing cost', async () => {
     const { orderId, lineId, complete } = await prepare(sb);
     await complete();

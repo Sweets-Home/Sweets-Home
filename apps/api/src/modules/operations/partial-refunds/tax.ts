@@ -15,8 +15,8 @@ const binding = z.strictObject({
 });
 type Binding = z.infer<typeof binding>;
 
-function testOnly(config: Environment) {
-  if (config.APP_ENV !== 'test' || config.PAYMENT_PROVIDER !== 'fake') throw err.forbidden('synthetic_tax_test_only');
+function testOnly(config: Environment | undefined) {
+  if (config?.APP_ENV !== 'test' || config.PAYMENT_PROVIDER !== 'fake') throw err.forbidden('synthetic_tax_test_only');
 }
 
 async function validate(tx: Tx, order: OrderRow, taxes: Binding) {
@@ -72,7 +72,7 @@ export async function bindSyntheticTax(tx: Tx, config: Environment, input: Bindi
   }
 }
 
-export async function refundTax(tx: Tx, config: Environment, order: OrderRow, lineId: string) {
+export async function refundTax(tx: Tx, config: Environment | undefined, order: OrderRow, lineId: string) {
   if (order.taxMinor === 0) return { productTaxMinor: 0, feeTaxMinor: 0 };
   testOnly(config);
   const taxes = await stored(tx, order.id);

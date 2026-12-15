@@ -15,10 +15,14 @@ function responseAllocation(allocation: Allocation) {
   return { quantity, productMinor, discountMinor, serviceFeeMinor, commissionMinor, taxMinor: productTaxMinor + feeTaxMinor };
 }
 
-export async function confirmMissingItem(tx: Tx, personId: string, clock: () => Date, input: Claim, config: Config) {
+export async function confirmMissingItem(tx: Tx, personId: string, clock: () => Date, input: Claim, config?: Config) {
   const order = await lockOrder(tx, input.orderId);
   await requireMakerOrderAccess(tx, personId, order, 'share');
   if (order.status !== 'completed') throw err.conflict('missing_item_requires_completed_order', { status: order.status });
+  // Legacy recovery callers can only confirm an entire untaxed line, including on receipt replay.
+  if (!config && (order.taxMinor !== 0 || input.eventId !== undefined || input.quantity !== undefined)) {
+    throw err.forbidden('missing_refund_configuration');
+  }
   if (!!input.eventId !== (input.quantity !== undefined)) throw err.invalid('quantity_event_required');
   if (input.eventId) {
     // A new HTTP key must never reinterpret an existing economic event, even across orders.
@@ -43,7 +47,7 @@ export async function confirmMissingItem(tx: Tx, personId: string, clock: () => 
 
   const line = await allocateMissing(tx, config, order, input);
   const capture = await lockRemedyCapture(tx, order);
-  if ((input.eventId || order.taxMinor) && (config.PAYMENT_PROVIDER !== 'fake' || !(await tx.query(
+  if ((input.eventId || order.taxMinor) && (config?.PAYMENT_PROVIDER !== 'fake' || !(await tx.query(
     "SELECT 1 FROM payment_attempts WHERE id=$1 AND provider='fake' AND environment='test'", [capture.id],
   )).rowCount)) throw err.conflict('partial_refund_fake_only');
   const now = clock();

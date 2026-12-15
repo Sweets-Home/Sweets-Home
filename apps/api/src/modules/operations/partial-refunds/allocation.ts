@@ -38,7 +38,7 @@ function cumulative(line: Line, count: number, productTax: number, feeTax: numbe
 }
 
 /** Call with the order locked. Existing whole-line rows predate component columns. */
-export async function allocateMissing(tx: Tx, config: Config, order: OrderRow, claim: Claim): Promise<Allocation> {
+export async function allocateMissing(tx: Tx, config: Config | undefined, order: OrderRow, claim: Claim): Promise<Allocation> {
   const { rows: [line] } = await tx.query<Line>(
     `SELECT quantity, unit_price_minor AS unit, gross_minor AS gross, discount_minor AS discount,
        net_minor AS net, service_fee_minor AS fee FROM item_snapshots WHERE id=$1 AND seller_order_id=$2`,

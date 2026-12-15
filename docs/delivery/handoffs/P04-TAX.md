@@ -10,6 +10,8 @@ P1, CX-3, `tax14-01a25dc5`, `/root/cases`, branch `codex/P04-TAX`, base `691e3b8
 - Equal units receive residual discount cents in unit order. Cumulative integer shares of the original line fee and applicable product/fee tax determine each incremental reversal. The service recalculates commission from the captured rate and the remaining discounted product subtotal. Delivery, its tax and actual processing expense remain on the earned sale. Ledger corrections and maker adjustments link to the same obligation. The existing refund worker and verified Finance retry settle against that reservation.
 - F2 exercised 5,280 captured, 1,120 settled once, 4,160 buyer net, 3,320 maker, 660 platform and 180 tax payable in USD cents. The original receipt and payable survived. F10 covered original discount and service fee shares on 3,667 net product cents.
 
+Epoch 2 (`txfix-01a25dc5`) restores the internal four-argument `confirmMissingItem(tx, personId, clock, {orderId, lineId})` call on completed zero-tax orders for whole lines. The order lock and maker authorization still apply. A nonzero order tax or either partial claim field requires explicit configuration before allocation or receipt replay. Missing configuration returns 403 `missing_refund_configuration`. Neither the payment provider nor environment gains a default. The configured HTTP route is unchanged.
+
 ### Migration compatibility
 
 Migration 018 adds nullable columns to append-only `owed_remedies`. No prior row is rewritten. Original whole-line rows have null component fields and count as the full snapshot quantity. The unconditional order/line uniqueness constraint is replaced in the same transaction by whole-line uniqueness, unique event IDs and a cumulative quantity guard. Existing reservation/refund uniqueness remains. An upgrade test loads a whole-line record under the actual 012 schema, applies 018, replays the same IDs and rejects additional units.
@@ -52,6 +54,77 @@ The API typecheck exited 0 without diagnostics. Vitest exited 0 including all el
    Duration  153.73s (transform 2.27s, setup 960ms, import 9.07s, tests 138.55s, environment 1ms)
 
 kept sah_test_04665f039ca6 for inspection
+```
+
+### Epoch 2 compatibility check
+
+The integration build `8adac4b01d14d3f45ce0b44cbd5656af3932378a` included the four-argument recovery call in `apps/api/test/payments/recovery/fixture.ts`. The regression tests added that exact call and two unconfigured attempts before the implementation changed. The targeted run used the same isolated fake harness described above.
+
+```powershell
+node node_modules/typescript/bin/tsc -p apps/api/tsconfig.json; exit $LASTEXITCODE
+```
+
+```text
+apps/api/test/payments/partial-refunds/refunds.test.ts(31,7): error TS2554: Expected 5 arguments, but got 4.
+apps/api/test/payments/partial-refunds/refunds.test.ts(44,59): error TS2554: Expected 5 arguments, but got 4.
+apps/api/test/payments/partial-refunds/refunds.test.ts(56,7): error TS2554: Expected 5 arguments, but got 4.
+```
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-txfix-').Replace('test/approvals.test.ts test/remedies.test.ts', 'test/payments/partial-refunds -t "four-argument|requires explicit configuration"')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+Cannot read properties of undefined (reading 'PAYMENT_PROVIDER')
+Cannot read properties of undefined (reading 'APP_ENV')
+Test Files  1 failed (1)
+Tests  2 failed | 1 passed | 11 skipped (14)
+```
+
+After the fix the same typecheck exited 0 without diagnostics. The unfiltered partial refund, remedy and approval suites exercised a 1060-cent legacy refund, one 840-cent maker adjustment, settlement and repeat calls. Both unconfigured claim types returned 403 before any write and again after a configured claim had created a receipt.
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-txfix-').Replace('test/approvals.test.ts test/remedies.test.ts', 'test/payments/partial-refunds test/remedies.test.ts test/approvals.test.ts')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+Test Files  3 passed (3)
+Tests  35 passed (35)
+Start at  20:55:20
+Duration  75.33s (transform 1.57s, setup 476ms, import 4.28s, tests 66.50s, environment 1ms)
+kept sah_test_0e5ca3181bed for inspection
+```
+
+Compiled the original recovery fixture in memory against this branch as an additional TypeScript root. Rebuild the entire combined head during integration.
+
+```powershell
+@'
+const ts = require('typescript')
+const path = require('node:path')
+const file = 'apps/api/test/payments/recovery/fixture.ts'
+const source = require('node:child_process').execFileSync('git',
+  ['show', '8adac4b01d14d3f45ce0b44cbd5656af3932378a:' + file], {encoding: 'utf8'})
+const parsed = ts.getParsedCommandLineOfConfigFile('apps/api/tsconfig.json', {}, {
+  ...ts.sys, onUnRecoverableConfigFileDiagnostic(error) { throw new Error(error.messageText) }
+})
+const host = ts.createCompilerHost(parsed.options)
+const read = host.readFile
+host.readFile = name => path.resolve(name) === path.resolve(file) ? source : read(name)
+const program = ts.createProgram([...parsed.fileNames, path.resolve(file)], parsed.options, host)
+if (program.getSourceFile(path.resolve(file))?.text !== source) throw new Error('fixture missing')
+const errors = [...parsed.errors, ...ts.getPreEmitDiagnostics(program)]
+if (errors.length) throw new Error(ts.formatDiagnostics(errors, host))
+console.log('API plus recovery fixture: 0 diagnostics')
+'@ | node
+exit $LASTEXITCODE
+```
+
+```text
+API plus recovery fixture: 0 diagnostics
 ```
 
 ## Contract
