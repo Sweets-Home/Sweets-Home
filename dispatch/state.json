@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T00:18:12.394Z",
+  "updatedAt": "2026-12-15T00:18:35.614Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -242,30 +242,30 @@
       "evidence": "Current authenticated founder says I approve it in direct response to exact reviewed/green PR118 financial/auth merge request. Source3 positively submitted32a01c4 and surrendered2fbbb40. Fresh normal coordinator admission; preserve five revoked unknown holds and external Q3. Only seven counted. No source modifications, provider calls, credentials, live activation or purchases. Recheck exacthead/base/QA/CI before SHA-guarded merge."
     },
     {
-      "id": "rel614-01a25dc5",
-      "ownerToken": "rel614-01a25dc5-owner",
-      "ticketId": "REL6",
+      "id": "p04f7-01a25dc5",
+      "ownerToken": "p04f7-01a25dc5-owner",
+      "ticketId": "P04-F7",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/REL6",
-      "employeeId": "atlas",
+      "branch": "codex/P04-F7",
+      "employeeId": "maya",
       "role": "implementer",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:rel614",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
-        "tools/dispatch-checks/dispatch_state.py",
-        "tools/dispatch-checks/test_dispatch_state.py",
-        "docs/delivery/dispatch-admission.md",
-        "docs/delivery/handoffs/REL6.md"
+        "apps/api/src/modules/ledger/payout-retry.ts",
+        "apps/api/test/payments/payout-retry.test.ts",
+        "docs/superpowers/plans/2026-12-14-04-finance-and-governance.md",
+        "docs/delivery/handoffs/P04-F7.md"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-15T00:07:53.150Z",
-      "task": "P0 Plan 04 admission prerequisite. Implement and validate founder-directed administrative retirement for the six exact pre-existing reservations only. Independent review before activation.",
-      "reason": "Capacity and authority integrity, inherited runtime settings unconfirmed.",
-      "evidence": "Founder directed free all six reserved agents on Dec 14 for Plan 04 capacity. Preserve history, no execution termination inference."
+      "observedAt": "2026-12-15T00:18:31.616Z",
+      "task": "Plan 04 P1 R20.03 and F04. Failed payout recovery and one-settlement replay. Write implementation plan, isolated ledger module, tests, QA.",
+      "reason": "Financial recovery integrity. xhigh requested. Inherited settings unconfirmed.",
+      "evidence": "Founder requested Plan 04, all available shared slots. Independent QA, no activation or merge without human review."
     }
   ],
   "releases": [
@@ -12860,6 +12860,42 @@
       "releasedAt": "2026-12-15T00:18:12.394Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit final surrender /root/rel614qa independent verdict PR175 review 6342066034 on 760e4fb base 23844e2 after CI."
+    },
+    {
+      "id": "rel614-01a25dc5",
+      "ownerToken": "rel614-01a25dc5-owner",
+      "ticketId": "REL6",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/REL6",
+      "employeeId": "atlas",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:rel614",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "tools/dispatch-checks/dispatch_state.py",
+        "tools/dispatch-checks/test_dispatch_state.py",
+        "docs/delivery/dispatch-admission.md",
+        "docs/delivery/handoffs/REL6.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T00:07:53.150Z",
+      "task": "P0 Plan 04 admission prerequisite. Implement and validate founder-directed administrative retirement for the six exact pre-existing reservations only. Independent review before activation.",
+      "reason": "Capacity and authority integrity, inherited runtime settings unconfirmed.",
+      "evidence": "Founder directed free all six reserved agents on Dec 14 for Plan 04 capacity. Preserve history, no execution termination inference.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T00:18:35.614Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "REL6 PR175 reviewed by /root/rel614qa on 760e4fb, CI passed. Awaiting write approval and separate post-merge admin transition.",
+      "submission": {
+        "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:rel614",
+        "branch": "codex/REL6",
+        "observedAt": "2026-12-15T00:18:35.614Z",
+        "sourceCommit": "760e4fb6ee848cffaa00f7fb0550ec6cb2df8ff3"
+      }
     }
   ],
   "ticketOwners": {
@@ -13708,6 +13744,14 @@
       "reservationId": "rel614-01a25dc5",
       "ownerToken": "rel614-01a25dc5-owner",
       "branch": "codex/REL6",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "released"
+    },
+    "P04-F7": {
+      "epoch": 1,
+      "reservationId": "p04f7-01a25dc5",
+      "ownerToken": "p04f7-01a25dc5-owner",
+      "branch": "codex/P04-F7",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
