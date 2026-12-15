@@ -193,3 +193,79 @@ These are presentation tests on the archived dependency. They cannot establish w
 ### Next ticket can start
 
 Independent review can proceed. Keep the original #196 landing condition and publication controls.
+
+## Epoch 3 · Integrated contracts
+
+### Done
+
+Atlas rebound Rami under `trioweb-01a25dc5` after #196 landed. The previously staged web commit `dc93016d6e151aef96bcb298d0a846d7947cf55d` merged pinned main `bb5bb67d8d80a999a541e225cb8e302acc882242` without conflicts or amendments. Local merge `9b57420be8ead282cfc41f160733041e63f70b8e` has exactly those parents in that order and tree `8e0aefb46b9ea56e86c9751fec054d4d20d63c41`, matching Git's predicted tree. The follow-up commit changes this handoff only.
+
+The web, domain and i18n source trees match the epoch 2 candidate byte for byte. The contracts tree is `9d4865af15c0842d0199b2a05d308d0c0e7a160b`, exactly the tree from `b594762`. Relative to the older virtual combination of `dc93016` and `b594762`, the new merge additionally carries main's API, API tests, two handoffs and worker runbook changes. Relative to the pinned main, only `order.tsx`, the five `order-money` files and this handoff differ.
+
+### Tests run (commands and results)
+
+```powershell
+git merge-tree --write-tree HEAD origin/main
+git merge --no-ff --no-edit origin/main
+git log -1 --format="%H %P %T"
+git diff --exit-code dc93016d6e151aef96bcb298d0a846d7947cf55d HEAD -- apps/web packages/domain packages/i18n
+git diff --exit-code b594762 HEAD -- packages/contracts
+git diff --name-only bb5bb67d8d80a999a541e225cb8e302acc882242 HEAD
+git diff --check bb5bb67d8d80a999a541e225cb8e302acc882242 HEAD
+```
+
+The first command returned `8e0aefb46b9ea56e86c9751fec054d4d20d63c41`. Merge used the ort strategy. Both tree comparisons and the whitespace check exited 0 without diagnostics. The seven changed files are the scoped paths described above.
+
+A fresh archive of the exact merge used no additional source overlay.
+
+```powershell
+$ErrorActionPreference='Stop'
+$work=Join-Path $env:TEMP 'ocp-trioweb-01a25dc5'
+if (Test-Path $work) { throw 'temp path occupied' }
+New-Item -ItemType Directory -Path $work | Out-Null
+git archive --format=tar --output=$work/source.tar 9b57420be8ead282cfc41f160733041e63f70b8e apps/web packages/domain packages/i18n packages/contracts tsconfig.base.json package.json
+if ($LASTEXITCODE) { throw 'source archive' }
+tar -xf $work/source.tar -C $work
+if ($LASTEXITCODE) { throw 'source unpack' }
+New-Item -ItemType Junction -Path "$work/node_modules" -Target (Resolve-Path node_modules).Path | Out-Null
+foreach($directory in 'apps/web','packages'){
+  $mods=Join-Path $work "$directory/node_modules/@sah"
+  New-Item -ItemType Directory -Path $mods -Force | Out-Null
+  foreach($p in 'domain','i18n','contracts'){
+    New-Item -ItemType Junction -Path "$mods/$p" -Target "$work/packages/$p" | Out-Null
+  }
+}
+$env:NODE_OPTIONS='--no-experimental-webstorage'
+Push-Location "$work/apps/web"
+try {
+  node ../../node_modules/vitest/vitest.mjs run --no-cache src/components/order-money
+  if ($LASTEXITCODE) {throw 'focused tests failed'}
+  node ../../node_modules/typescript/bin/tsc --noEmit --incremental false -p tsconfig.json
+  if ($LASTEXITCODE) {throw 'typecheck failed'}
+  Write-Output 'tsc exit 0'
+} finally { Pop-Location }
+```
+
+```text
+Test Files  1 passed (1)
+Tests  26 passed (26)
+Start at  15:06:18
+Duration  69.68s (transform 13.67s, setup 7.71s, import 21.54s, tests 7.81s, environment 29.97s)
+tsc exit 0
+```
+
+### Contract
+
+Unchanged. This branch now includes the integrated #196 typed client and its dependencies.
+
+### Requests to other lanes
+
+Atlas should obtain independent QA against the current head and base and preserve any required sign-off. Check server-side maker privacy during integration.
+
+### Known gaps
+
+Epoch 3 repeated the focused web suite and typecheck only. Full web evidence above used the matching web and contracts sources before merging main. No browser or backend run was performed by this worker in epoch 3.
+
+### Next ticket can start
+
+Yes for independent review. The #196 prerequisite is satisfied. Publication and integration remain with the coordinator.
