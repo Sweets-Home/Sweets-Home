@@ -32,6 +32,7 @@ interface RefundRow extends ProviderScope {
   attemptId: string;
   attemptNo: number;
   remedyKey: string;
+  reason: string;
   amountMinor: number;
   currency: string;
   operationKey: string;
@@ -44,7 +45,7 @@ interface RefundRow extends ProviderScope {
 const reservationColumns = `id, remedy_key AS "remedyKey", seller_order_id AS "sellerOrderId",
   payment_attempt_id AS "attemptId", amount_minor AS "amountMinor", currency, reason, settled_at AS "settledAt"`;
 const refundSelect = `SELECT r.id, r.reservation_id AS "reservationId", rr.seller_order_id AS "orderId",
-  rr.payment_attempt_id AS "attemptId", rr.remedy_key AS "remedyKey", rr.amount_minor AS "amountMinor", rr.currency,
+  rr.payment_attempt_id AS "attemptId", rr.remedy_key AS "remedyKey", rr.reason, rr.amount_minor AS "amountMinor", rr.currency,
   r.attempt_no AS "attemptNo", r.operation_key AS "operationKey", r.provider, r.provider_account AS account,
   r.environment, r.provider_object_id AS "providerObjectId", r.status, r.dispatched_at AS "dispatchedAt",
   rr.settled_at AS "reservationSettledAt"
@@ -203,6 +204,14 @@ async function assertRefundDispatch(deps: AppDeps, job: Job, lease: JobLease, pr
       || !providerMatches(current, deps.payments) || !providerMatches(currentCapture, deps.payments)) {
       // A newly recorded object ID goes through the next pass's retrieve path.
       throw new RetryLater('refund dispatch state changed', PAYMENT_POLICY.reconcileFirstDelayMs);
+    }
+    // dispatched_at precedes provider preflight. A dispute can arrive during
+    // that lookup or before an unknown result replays its original key. Check
+    // after the capture lock without changing the attempt or its first timestamp.
+    if (current.reason === 'manual_refund') {
+      const { rows: [risk] } = await tx.query<{ disputed: boolean }>(
+        'SELECT manual_refund_disputed($1) AS disputed', [currentCapture.id]);
+      if (risk.disputed) throw new RetryLater('manual refund requires dispute reconciliation', PAYMENT_POLICY.reconcileFirstDelayMs);
     }
     return { active: current, expiry: claim.expiry };
   });
