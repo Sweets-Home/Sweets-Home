@@ -191,6 +191,115 @@ it('fences stale leases, restore, wrong account and revoked FIN authority, inclu
   expect((await sb.deps.pool.query('SELECT * FROM payout_execution_events')).rowCount).toBe(0);
 });
 
+it('rolls back when the exact release grant expires while inserting the event', async () => {
+  const reviewer = S.people.founderB;
+  const at = sb.clock.now();
+  await sb.deps.pool.query(
+    `INSERT INTO role_grants (person_id,role,market_id,granted_at,expires_at)
+     VALUES ($1,'FIN',$2,$3,$4)`, [reviewer, batch.marketId, at, new Date(+at + 1000)]);
+  await queue();
+  await service().hold(fin, batch.allocationId, { id: 'freeze', kind: 'held', holdId: 'risk' });
+  const holder = await sb.deps.pool.connect();
+  try {
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE payout_execution_events IN SHARE MODE');
+    const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() pid');
+    const release = service().hold(reviewer, batch.allocationId,
+      { id: 'thaw', kind: 'released', holdId: 'risk' }).then(() => 'committed', () => 'rejected');
+    await vi.waitFor(async () => expect((await sb.deps.pool.query(
+      'SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).rowCount).toBeGreaterThan(0));
+    sb.clock.advance(1000);
+    // A different valid grant must not replace the original authority after the wait.
+    await sb.deps.pool.query(
+      "INSERT INTO role_grants (person_id,role,market_id,granted_at) VALUES ($1,'FIN',$2,$3)",
+      [reviewer, batch.marketId, sb.clock.now()]);
+    await holder.query('COMMIT');
+    const result = await release;
+    await tick();
+    expect(result).toBe('rejected');
+    expect((await read()).activeHolds).toEqual(['risk']);
+    expect((await read()).history).toHaveLength(1);
+    expect(provider.lookup(key(first))).toBeUndefined();
+    await service().hold(reviewer, batch.allocationId, { id: 'thaw', kind: 'released', holdId: 'risk' });
+    await tick();
+    expect((await read()).activeHolds).toEqual([]);
+    expect(provider.lookup(key(first))).toBeDefined();
+  } finally {
+    await holder.query('ROLLBACK');
+    holder.release();
+  }
+});
+
+async function queuedReplacement() {
+  await queue();
+  await tick();
+  provider.report(key(first), { id: 'return', kind: 'returned', amountMinor: 4160, currency: 'USD', balanceRef: 'bal' });
+  provider.report(key(first), { id: 'failed', kind: 'failed' });
+  provider.report(key(first), { id: 'review', kind: 'destinationVerified', destination: batch.destination });
+  await tick(); // finish the original worker with failure, exact return and destination review
+  expect((await read()).retryAllowed).toBe(true);
+  const replacement = command(batch, first.attemptId);
+  await queue(replacement);
+  return replacement;
+}
+
+it.each(['conflict', 'missing', 'partial', 'preflight'] as const)(
+  'checks replacement evidence again at dispatch and isolates a %s receipt', async mode => {
+    const replacement = await queuedReplacement();
+    const original = provider.lookup(key(first))!;
+    if (mode === 'conflict') {
+      provider.report(key(first), { id: 'late', kind: 'paid' });
+      await expect(reconcile()).rejects.toThrow();
+    } else if (mode === 'missing') {
+      provider = new FakePayoutProvider(sb.fake.account);
+    } else if (mode === 'partial') {
+      const lookup = provider.lookup.bind(provider);
+      vi.spyOn(provider, 'lookup').mockImplementation(k => k === key(first)
+        ? { ...original, reports: original.reports.slice(0, 2) } : lookup(k));
+    } else {
+      provider.beforeDispatch = async input => {
+        if (input.attemptId === replacement.attemptId) provider.report(key(first), { id: 'late', kind: 'paid' });
+      };
+    }
+    await queue(second);
+    await tick();
+    expect(provider.lookup(key(replacement))).toBeUndefined();
+    expect((await read()).attempts).toHaveLength(1);
+    expect((await read(second)).attempts).toHaveLength(1);
+    expect(provider.lookup(key(second))).toBeDefined();
+  },
+);
+
+it('detects changed replacement evidence even while the send marker waits for a database lock', async () => {
+  const replacement = await queuedReplacement();
+  const holder = await sb.deps.pool.connect();
+  try {
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE payout_execution_events IN SHARE MODE');
+    const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() pid');
+    const worker = tick();
+    await vi.waitFor(async () => expect((await sb.deps.pool.query(
+      'SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).rowCount).toBeGreaterThan(0));
+    provider.report(key(first), { id: 'late', kind: 'paid' });
+    await holder.query('COMMIT');
+    await worker;
+    expect((await read()).attempts).toHaveLength(1);
+    expect(provider.lookup(key(replacement))).toBeUndefined();
+  } finally {
+    await holder.query('ROLLBACK');
+    holder.release();
+  }
+});
+
+it('allows exact duplicate replacement evidence and preserves a single replacement receipt', async () => {
+  const replacement = await queuedReplacement();
+  provider.report(key(first), { id: 'failed', kind: 'failed' });
+  await tick();
+  await tick();
+  expect(provider.lookup(key(replacement))).toBeDefined();
+  expect((await read()).attempts).toHaveLength(2);
+});
+
 it('never credits a partial balance return against a full allocation', async () => {
   await queue();
   await tick();

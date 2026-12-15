@@ -34,9 +34,13 @@ export class FakePayoutProvider {
   loseNextResponse = false;
   constructor(readonly account: string) {}
 
-  async dispatch(input: Instruction, authorize: () => Promise<void>) {
+  async dispatch(input: Instruction, authorize: () => Promise<void>, unchanged: () => boolean) {
     await this.beforeDispatch?.(structuredClone(input));
+    if (!unchanged()) throw new Error('Payout evidence changed');
     await authorize();
+    // Cover reports that arrived during COMMIT. A committed marker with no
+    // receipt remains uncertain and follows the normal lookup-only path.
+    if (!unchanged()) throw new Error('Payout evidence changed');
     const prior = this.receipts.get(input.operationKey);
     if (prior && !isDeepStrictEqual(prior.instruction, input)) throw new Error('Payout key conflict');
     if (!prior) this.receipts.set(input.operationKey, {
@@ -52,6 +56,14 @@ export class FakePayoutProvider {
     const receipt = this.receipts.get(key);
     if (!receipt) throw new Error('Unknown fake payout');
     receipt.reports.push(reportSchema.parse(fact));
+  }
+
+  /** A local, synchronous check over the append-only fake receipt. No provider
+   * operations are needed inside a transaction while checking for later reports. */
+  observe(key: string) {
+    const snapshot = this.lookup(key);
+    const receipt = this.receipts.get(key);
+    return { snapshot, unchanged: () => !!receipt && isDeepStrictEqual(receipt, snapshot) };
   }
 
   lookup(key: string) {

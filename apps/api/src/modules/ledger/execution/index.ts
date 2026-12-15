@@ -6,7 +6,7 @@ import { enqueueJob, LeaseLost, RetryLater, type Job, type JobHandler, type JobL
 import type { AppDeps } from '../../../worker-deps';
 import { lockActorAuthority } from '../../identity/actor';
 import { selectSigningGrant } from '../../operations/approval-signatures';
-import { replayPayout } from '../payout-retry';
+import { replayPayout, type PayoutEvent } from '../payout-retry';
 import {
   batch, command, FakePayoutProvider, fakeRef, reference, reportSchema,
   type ExecutionBatch, type Instruction, type PayoutCommand, type Scope,
@@ -75,6 +75,7 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
       await reserve(tx, record, at);
       requirePayout(await enqueueJob(tx, { kind: 'payout.send', operationKey,
         payload: { attemptId: request.attemptId }, now: at, dueAt: at }), 'Payout job identity conflict');
+      await finance(tx, personId, scope, grantId);
       return operationKey;
     });
   }
@@ -85,6 +86,8 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
       const execution = await locked(tx, allocationId);
       const approval = await finance(tx, personId, execution.scope);
       await execution.append({ ...identity(execution.scope), id: 'hold:' + id, kind, holdId, actor: audit(approval) }, now());
+      // Inserting the event can wait beyond the original grant's deadline.
+      await finance(tx, personId, execution.scope, approval.grantId);
     });
   }
 
@@ -94,6 +97,37 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
       await finance(tx, personId, execution.scope);
       return execution.state();
     });
+  }
+
+  function evidence(instruction: Instruction) {
+    const { snapshot, unchanged } = provider.observe(instruction.operationKey);
+    if (!snapshot) throw new RetryLater('Payout requires reconciliation');
+    const { attemptId, account } = instruction;
+    requirePayout(isDeepStrictEqual(snapshot.instruction, instruction) && snapshot.payoutRef === fakeRef(attemptId),
+      'Payout evidence identity mismatch');
+    const facts = new Map<string, PayoutEvent>();
+    for (const raw of snapshot.reports) {
+      const { id, ...fact } = reportSchema.parse(raw);
+      const event = { ...identity(instruction), ...fact, id: 'provider:' + id, attemptId, actor: 'fake:test:' + account };
+      requirePayout(!facts.has(id) || isDeepStrictEqual(facts.get(id), event), 'Payout evidence conflict');
+      facts.set(id, event);
+    }
+    return { facts: [...facts.values()], unchanged };
+  }
+
+  // A rolled-back reconciliation leaves valid older facts on disk. Require the
+  // full receipt chain to agree with those facts before risking another send.
+  function verifyPriorReceipts(scope: Scope, history: PayoutEvent[]) {
+    const checks: Array<() => boolean> = [];
+    for (const event of history) {
+      if (event.kind !== 'sent') continue;
+      const { attemptId, destination, replaces } = event;
+      const { facts, unchanged } = evidence({ ...scope, attemptId, destination, replaces, operationKey: operation(attemptId) });
+      const recorded = history.filter(e => 'attemptId' in e && e.attemptId === attemptId && e.kind !== 'sent');
+      requirePayout(isDeepStrictEqual(facts, recorded), 'Prior payout requires reconciliation');
+      checks.push(unchanged);
+    }
+    return () => checks.every(current => current());
   }
 
   // Read-only provider lookup, always using the original durable operation key. No
@@ -111,18 +145,12 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
       return attempt;
     }
     const { instruction } = await withAuthority(check);
-    const snapshot = provider.lookup(instruction.operationKey);
-    if (!snapshot) throw new RetryLater('Payout requires reconciliation');
-    requirePayout(isDeepStrictEqual(snapshot.instruction, instruction) && snapshot.payoutRef === fakeRef(attemptId),
-      'Payout evidence identity mismatch');
+    const { facts, unchanged } = evidence(instruction);
     return withAuthority(async tx => {
       const execution = await check(tx);
-      const actor = 'fake:test:' + instruction.account;
-      for (const raw of snapshot.reports) {
-        const { id, ...fact } = reportSchema.parse(raw);
-        await execution.append({ ...identity(instruction), ...fact, id: 'provider:' + id, attemptId, actor }, now());
-      }
+      for (const fact of facts) await execution.append(fact, now());
       if ('job' in auth) await assertJob(tx, auth.job, instruction);
+      requirePayout(unchanged(), 'Payout evidence changed');
       return execution.state().attempts.find(a => a.attemptId === attemptId)!;
     });
   }
@@ -144,26 +172,30 @@ export function sandboxPayouts(deps: AppDeps, lockBatch: LockBatch, provider: Fa
     requirePayout(runtime === deps, 'Mismatched payout worker');
     guard();
     const { attemptId } = payload.parse(job.payload);
-    const { instruction, dispatched } = await lease.withLease(async tx => {
+    const { instruction, dispatched, scope, history } = await lease.withLease(async tx => {
       const attempt = await loadAttempt(tx, attemptId);
       await assertJob(tx, job, attempt.instruction);
-      return attempt;
+      return { instruction: attempt.instruction, dispatched: attempt.dispatched,
+        scope: attempt.scope, history: attempt.state().history };
     });
     if (!dispatched) {
+      const unchanged = verifyPriorReceipts(scope, history);
       // The fake invokes this guard after its preflight. The durable send marker
       // commits before any possible acceptance. Never wait for a provider in SQL.
       await provider.dispatch(instruction, () => lease.withLease(async tx => {
         const fresh = await source(tx, instruction.allocationId);
         const execution = await loadAttempt(tx, attemptId);
         requirePayout(!execution.dispatched && isDeepStrictEqual(execution.instruction, instruction) &&
-          isDeepStrictEqual(execution.scope, fresh.scope) && fresh.destination === instruction.destination,
+          isDeepStrictEqual(execution.state().history, history) && isDeepStrictEqual(execution.scope, fresh.scope) &&
+          fresh.destination === instruction.destination,
         'Payout changed during dispatch');
         const { record, scope } = execution;
         const approval = await finance(tx, record.personId, scope, record.grantId);
         await execution.append(sent(record, scope), now());
         // Re-sample after all lock waits, including the event insert.
         await assertJob(tx, job, instruction, approval.expiresAt);
-      }));
+        requirePayout(unchanged(), 'Prior payout evidence changed during dispatch');
+      }), unchanged);
     }
     const attempt = await reconcileAttempt(attemptId, { job, lease });
     if (attempt.status === 'sent' || (attempt.status === 'failed' && !attempt.returnRef)) {
