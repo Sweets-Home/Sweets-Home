@@ -54,7 +54,7 @@ const internalMovementSelect = `SELECT 'charge' AS kind, a.provider_object_id AS
   FROM payment_attempts a JOIN seller_orders o ON o.id = a.seller_order_id
   WHERE a.status = 'succeeded' AND a.provider_object_id IS NOT NULL AND a.provider = $1 AND a.provider_account = $2 AND a.environment = $3
   UNION ALL
-  SELECT 'refund', r.provider_object_id, NULL::uuid, r.id, o.id, o.market_id, rr.currency, -rr.amount_minor, r.settled_at
+  SELECT 'refund', r.provider_object_id, NULL::uuid, r.id, o.id, o.market_id, rr.currency, rr.credit_minor-rr.amount_minor, r.settled_at
   FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id JOIN seller_orders o ON o.id = rr.seller_order_id
   WHERE r.status = 'settled' AND r.provider_object_id IS NOT NULL AND r.provider = $1 AND r.provider_account = $2 AND r.environment = $3`;
 

@@ -10,9 +10,11 @@ import { appendOutbox } from '../../platform/outbox';
 import type { AppDeps } from '../../worker-deps';
 import { requireAnyRole, type Actor } from '../identity/actor';
 import { postRefundSettlement } from '../ledger/postings';
+import { requireSandbox } from '../operations/credit/scope';
 import { lockOrder } from '../orders/repo';
 import { chargeRecoveryMode, getAttempt, providerMatches, recordPaymentException, type AttemptRow } from './attempts';
 import { ProviderReplayUnavailableError, ProviderUnavailableError, type ProviderScope, type RefundSnapshot } from './provider';
+import { matchesTender, restoreSettledCredit } from './tender';
 
 interface Reservation {
   id: string;
@@ -26,6 +28,7 @@ interface Reservation {
 }
 
 interface RefundRow extends ProviderScope {
+  creditMinor: number;
   id: string;
   reservationId: string;
   orderId: string;
@@ -45,7 +48,8 @@ interface RefundRow extends ProviderScope {
 const reservationColumns = `id, remedy_key AS "remedyKey", seller_order_id AS "sellerOrderId",
   payment_attempt_id AS "attemptId", amount_minor AS "amountMinor", currency, reason, settled_at AS "settledAt"`;
 const refundSelect = `SELECT r.id, r.reservation_id AS "reservationId", rr.seller_order_id AS "orderId",
-  rr.payment_attempt_id AS "attemptId", rr.remedy_key AS "remedyKey", rr.reason, rr.amount_minor AS "amountMinor", rr.currency,
+  rr.payment_attempt_id AS "attemptId", rr.remedy_key AS "remedyKey", rr.reason,
+  rr.amount_minor-rr.credit_minor AS "amountMinor", rr.credit_minor AS "creditMinor", rr.currency,
   r.attempt_no AS "attemptNo", r.operation_key AS "operationKey", r.provider, r.provider_account AS account,
   r.environment, r.provider_object_id AS "providerObjectId", r.status, r.dispatched_at AS "dispatchedAt",
   rr.settled_at AS "reservationSettledAt"
@@ -77,6 +81,10 @@ export async function requestRefund(tx: Tx, input: {
 
   // Lock the captured amount before reading the separate sum. An aggregate in the lock statement
   // would retain the pre-wait Read Committed snapshot and could allocate the same cash twice.
+  // A credit-only tail can settle locally and post against the order here.
+  // Take the order first, as the refund worker and cancellation do.
+  const candidate = await getAttempt(tx, input.attemptId);
+  const sale = candidate.creditReservationId ? await lockOrder(tx, candidate.sellerOrderId) : null;
   const capture = await getAttempt(tx, input.attemptId, true);
   if (capture.sellerOrderId !== input.sellerOrderId || capture.status !== 'succeeded'
     || capture.currency !== input.currency || !capture.providerObjectId) throw err.invalid('refund_capture_mismatch');
@@ -104,13 +112,43 @@ export async function requestRefund(tx: Tx, input: {
   const { rows: [balance] } = await tx.query<{ reserved: string }>(
     'SELECT COALESCE(sum(amount_minor), 0)::text AS reserved FROM refund_reservations WHERE payment_attempt_id = $1', [capture.id],
   );
-  if (BigInt(balance.reserved) + BigInt(input.amountMinor) > BigInt(capture.amountMinor)) throw err.conflict('refund_exceeds_capture');
+  let limit = capture.amountMinor;
+  if (sale) {
+    if (!await matchesTender(tx, sale, capture)) throw err.invalid('refund_capture_mismatch');
+    const { rows: [journal] } = await tx.query<{ kind: string }>(
+      'SELECT kind FROM journals WHERE economic_event_key=$1 AND seller_order_id=$2 AND currency=$3 AND provider_ref=$4',
+      ['capture:' + capture.id, sale.id, sale.currency, capture.providerObjectId]);
+    if (journal?.kind === 'capture') {
+      if (!['missing_item', 'manual_refund', 'maker_canceled', 'customer_delivery_canceled_before_dispatch'].includes(input.reason)) {
+        throw err.conflict('credit_refund_unsupported');
+      }
+      limit = sale.totalMinor;
+    } else if (journal?.kind !== 'capture_to_return' || input.remedyKey !== 'return-capture:' + capture.id) {
+      throw err.invalid('refund_capture_mismatch');
+    }
+  }
+  if (BigInt(balance.reserved) + BigInt(input.amountMinor) > BigInt(limit)) throw err.conflict('refund_exceeds_capture');
+  // All reservations consume their original allocation, including failed
+  // and uncertain sends. A replacement attempt never allocates again.
+  const cardRemaining = Math.max(0, capture.amountMinor - Number(balance.reserved));
+  const creditMinor = Math.max(0, input.amountMinor - cardRemaining);
 
   const { rows: [reservation] } = await tx.query<{ id: string }>(
-    `INSERT INTO refund_reservations (remedy_key, seller_order_id, payment_attempt_id, amount_minor, currency, reason, created_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (remedy_key) DO NOTHING RETURNING id`,
-    [input.remedyKey, capture.sellerOrderId, capture.id, input.amountMinor, capture.currency, input.reason, input.now],
+    `INSERT INTO refund_reservations (remedy_key, seller_order_id, payment_attempt_id, amount_minor, currency, reason, created_at, credit_minor)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (remedy_key) DO NOTHING RETURNING id`,
+    [input.remedyKey, capture.sellerOrderId, capture.id, input.amountMinor, capture.currency, input.reason, input.now, creditMinor],
   );
+  if (sale && reservation && creditMinor === input.amountMinor) {
+    // Preserve the existing one-obligation/one-receipt contract. This local
+    // receipt has no dispatch job, no processor object and no cash journal.
+    const refundId = randomUUID();
+    await tx.query(
+      `INSERT INTO refunds (id,reservation_id,attempt_no,operation_key,provider,provider_account,environment,status,created_at,updated_at)
+       VALUES ($1,$2,1,$3,'credit',$4,'test','due',$5,$5)`,
+      [refundId, reservation.id, 'credit.return:' + reservation.id, capture.account, input.now]);
+    await restoreSettledCredit(tx, sale, capture, input.now);
+    return { refundId, created: true };
+  }
   if (reservation) return newRefundAttempt(tx, reservation.id, capture, 1, null, input.now);
   const concurrent = await existing();
   if (!concurrent) throw new Error('conflicting refund reservation could not be read');
@@ -123,7 +161,7 @@ export async function resendRefund(tx: Tx, input: { refundId: string; now: Date 
   const current = await refundById(tx, first.id, true);
   const { rows: [successor] } = await tx.query<{ id: string }>('SELECT id FROM refunds WHERE retry_of = $1', [current.id]);
   if (successor) return { refundId: successor.id, created: false };
-  if (current.status !== 'failed' || current.reservationSettledAt) throw err.conflict('refund_resend_not_available');
+  if (current.status !== 'failed' || current.reservationSettledAt || !current.amountMinor) throw err.conflict('refund_resend_not_available');
   await tx.query("UPDATE refunds SET status = 'superseded', updated_at = $2 WHERE id = $1", [current.id, input.now]);
   return newRefundAttempt(tx, current.reservationId, capture, current.attemptNo + 1, current.id, input.now);
 }
@@ -258,12 +296,14 @@ async function applyRefundToAttempt(
   await appendOutbox(tx, { eventType: `refund.${status}`, aggregateType: 'refund', aggregateId: refund.id,
     aggregateVersion: 1, marketId: order.marketId, payload: { orderId: order.id }, occurredAt: now });
   if (status === 'failed') return status;
-  const settled = await tx.query('UPDATE refund_reservations SET settled_at = $2 WHERE id = $1 AND settled_at IS NULL',
-    [refund.reservationId, now]);
-  if (!settled.rowCount) throw new Error('refund reservation has already settled');
+  if (refund.reservationSettledAt) throw new Error('refund reservation has already settled');
+  if (!refund.creditMinor) {
+    await tx.query('UPDATE refund_reservations SET settled_at = $2 WHERE id = $1', [refund.reservationId, now]);
+  }
   // The accounting identity belongs to the obligation, even when a later send is the one that settles it.
   await postRefundSettlement(tx, { refundId: refund.reservationId, sellerOrderId: refund.orderId,
     currency: refund.currency, amountMinor: refund.amountMinor, providerRef: snapshot.objectId, now });
+  await restoreSettledCredit(tx, order, capture, now);
   await notify(tx, { recipientId: order.customerId, eventKey: `refund.settled:${refund.reservationId}`,
     kind: 'refund.settled', payload: { orderId: order.id, amountMinor: refund.amountMinor }, now });
   return status;
@@ -277,6 +317,8 @@ export const handleRefundSend: JobHandler = async (job, jobDeps, lease) => {
     const capture = await getAttempt(tx, candidate.attemptId, true);
     const refund = await refundById(tx, refundId, true);
     if (refund.status !== 'due' && refund.status !== 'processing') return null;
+    if (capture.creditReservationId) requireSandbox(deps);
+    if (!refund.amountMinor) throw err.conflict('credit_return_has_no_dispatch');
     if (job.operationKey !== refund.operationKey || refund.reservationSettledAt || capture.status !== 'succeeded' || !capture.providerObjectId
       || capture.currency !== refund.currency || capture.sellerOrderId !== refund.orderId
       || !providerMatches(capture, deps.payments) || !providerMatches(refund, deps.payments)) {

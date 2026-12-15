@@ -11,12 +11,16 @@ interface CaptureContext {
 }
 
 /** Post the split for a verified capture on an order the maker can fulfill. */
-export function postCaptureJournal(tx: Tx, { order, attemptId, providerRef, now }: CaptureContext) {
+export function postCaptureJournal(tx: Tx, { order, attemptId, providerRef, now, cardMinor = order.totalMinor }:
+  CaptureContext & { cardMinor?: number }) {
+  assertMinor(cardMinor, 'card amount');
+  if (cardMinor <= 0 || cardMinor > order.totalMinor) throw new RangeError('invalid card contribution');
   return postJournal(tx, {
     economicEventKey: `capture:${attemptId}`, kind: 'capture', sellerOrderId: order.id,
     currency: order.currency, providerRef, now,
     postings: [
-      { account: ACCOUNTS.processorClearing, amountMinor: order.totalMinor },
+      { account: ACCOUNTS.processorClearing, amountMinor: cardMinor },
+      { account: 'liability:platform_purchase_credit', ownerId: order.customerId, amountMinor: order.totalMinor - cardMinor },
       { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: -order.makerPayableMinor },
       { account: ACCOUNTS.commissionRevenue, amountMinor: -order.commissionMinor },
       { account: ACCOUNTS.serviceFeeRevenue, amountMinor: -order.serviceFeeMinor },
