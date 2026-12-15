@@ -269,3 +269,110 @@ Epoch 3 repeated the focused web suite and typecheck only. Full web evidence abo
 ### Next ticket can start
 
 Yes for independent review. The #196 prerequisite is satisfied. Publication and integration remain with the coordinator.
+
+## Epoch 4 · Delivery-only returns
+
+### Done
+
+Atlas rebound Rami under `triowfix-01a25dc5` to address #212 review `6359473124` at `935ea12e3cbbbe7370c565e2fb3d62c92aeabe6b`. Compared the confirmed delivery policy in `apps/api/src/modules/orders/delivery.ts` with mobile revision `9403712`. No API or mobile changes.
+
+A customer canceling before dispatch receives the delivery fee back. The web detail and list rows now check the gross settled returns and any unsettled obligation. Pending cases show the amount after settled refunds. Once the fee is returned the receipt explains the retained products and service fee and shows the amount retained. A full reversal remains distinct.
+
+The buyer's original and net card amounts stay separately labeled when the successful capture is smaller than the order total, even when the response omits split fields. Maker views show gross results. A maker projection on a buyer-facing row cannot display tender details. A mismatched buyer deep link stops before any credit lookup. English and Arabic tests cover both audiences, direct links, order lists and the maker queue.
+
+### Tests run (commands and results)
+
+PowerShell from this ticket checkout, disposable archive of `935ea12`. Used the epoch 3 archive procedure with these paths and the unmodified reviewer probe. SHA-256 was `14FD4E9FC61621B9389C408AB9F8029BA255DA5327D672F1DD5182DB35B737B9`.
+
+```powershell
+$proof = "$env:TEMP/ocp-trioclient-01a25dc5/web/apps/web/src/components/order-money/trioclient.test.tsx"
+$work=Join-Path $env:TEMP 'ocp-triowfix-01a25dc5'
+$folder='apps/web/src/components'
+$dest=Join-Path $work "$folder/order-money"
+$env:NODE_OPTIONS='--no-experimental-webstorage'
+$env:DEBUG_PRINT_LIMIT='350'
+$ErrorActionPreference='Stop'
+if(Test-Path $work){ throw 'occupied temp path' }
+New-Item -ItemType Directory -Path $work | Out-Null
+git archive --format=tar --output=$work/web.tar 935ea12e3cbbbe7370c565e2fb3d62c92aeabe6b apps/web packages/domain packages/i18n packages/contracts tsconfig.base.json package.json
+if ($LASTEXITCODE) { throw 'web archive' }
+tar -xf $work/web.tar -C $work
+if ($LASTEXITCODE) { throw 'web unpack' }
+New-Item -ItemType Junction -Path "$work/node_modules" -Target (Resolve-Path node_modules).Path | Out-Null
+foreach($directory in 'apps/web','packages'){
+  $mods=Join-Path $work "$directory/node_modules/@sah"
+  New-Item -ItemType Directory -Path $mods -Force | Out-Null
+  foreach($p in 'domain','i18n','contracts'){
+    New-Item -ItemType Junction -Path "$mods/$p" -Target "$work/packages/$p" | Out-Null
+  }
+}
+Copy-Item -LiteralPath $proof -Destination $dest
+Get-FileHash -LiteralPath $proof | Select-Object -ExpandProperty Hash
+Push-Location "$work/apps/web"
+try {
+  node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/order-money/trioclient.test.tsx
+  $code=$LASTEXITCODE
+} finally { Pop-Location }
+exit $code
+```
+
+Before the correction both buyer checks failed and both maker checks passed. The $5 card case claimed a full payment refund. The $3 card case claimed the refund was still pending. With the new regression matrix and original proof the first combined run reported 36 failed and 32 passed. The correction passed all 68. Two further projection and deep-link checks brought the focused total to 70.
+
+For the following checks, repeated the variable assignments above in fresh shells. The review probe was included in the focused run only. Each rerun copied current scoped files into the temporary archive.
+
+```powershell
+Copy-Item -Path "$folder/order-money/*" -Destination $dest
+Copy-Item -LiteralPath "$folder/order.tsx" -Destination (Join-Path $work "$folder/order.tsx")
+Push-Location "$work/apps/web"
+try {
+  node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/order-money
+  $code=$LASTEXITCODE
+} finally { Pop-Location }
+exit $code
+```
+
+```text
+Test Files  2 passed (2)
+Tests  70 passed (70)
+Start at  15:35:38
+Duration  6.59s (transform 1.13s, setup 462ms, import 1.91s, tests 1.74s, environment 2.04s)
+```
+
+```powershell
+Move-Item -LiteralPath (Join-Path $dest 'trioclient.test.tsx') -Destination (Join-Path $work 'trioclient-final.test.tsx')
+Copy-Item -Path "$folder/order-money/*" -Destination $dest
+Copy-Item -LiteralPath "$folder/order.tsx" -Destination (Join-Path $work "$folder/order.tsx")
+Push-Location "$work/apps/web"
+try {
+  node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=2
+  if ($LASTEXITCODE) {throw 'web suite failed'}
+  node ../../node_modules/typescript/bin/tsc --noEmit --incremental false -p tsconfig.json
+  $code=$LASTEXITCODE
+  Write-Output "tsc exit $code"
+} finally { Pop-Location }
+exit $code
+```
+
+```text
+Test Files  22 passed (22)
+Tests  347 passed (347)
+Start at  15:35:52
+Duration  32.56s (transform 2.84s, setup 5.41s, import 11.73s, tests 15.67s, environment 25.77s)
+tsc exit 0
+```
+
+### Contract
+
+No transport change. The synthetic canceled order has 2,000 product cents, 120 service cents and 500 delivery cents. With cancellation reason `customer_delivery_cancel_before_dispatch`, a settled 500-cent delivery refund leaves 2,120 gross cents. Successful card captures of 300, 500 and 800 cents leave card nets of 0, 0 and 300 cents respectively. For a 300-cent settled card return and 200-cent outstanding credit return, the gross remaining amount is still 2,320 cents.
+
+### Requests to other lanes
+
+Atlas should obtain a fresh independent verdict against the submitted head and current main, preserving rule 6 and CI checks. Verify the integrated maker projection and delivery workflow separately.
+
+### Known gaps
+
+This correction used typed synthetic data and jsdom. No browser, database, provider, deployment or integrated acceptance run was performed here. The generic order title in the buyer list remains owned by the shared checkout presenter. Its adjacent payment row supplies the fee settlement and retained amount.
+
+### Next ticket can start
+
+Yes for independent review. Publication remains with Atlas.

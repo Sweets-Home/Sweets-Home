@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { ApiError, fixtureMixedCredit, fixturePayoutDesk, type Order } from '@sah/contracts';
+import { ApiError, fixtureIntent, fixtureMixedCredit, fixturePayoutDesk, type Order } from '@sah/contracts';
 import { formatMoney, isolate } from '@sah/i18n';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../../lib/locale';
@@ -29,6 +29,7 @@ const key = { idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/) };
 function session(maker = false, who = maker ? 'maker' : 'buyer') {
   const client = {
     order: vi.fn().mockResolvedValue(order),
+    orders: vi.fn().mockResolvedValue({ orders: [] }),
     intents: vi.fn().mockResolvedValue({ intents: [{ marketId: market.id, sessionId: order.sessionId,
       orders: [{ makerId: order.maker.id, sellerOrderId: order.id }] }] }),
     creditBalance: vi.fn().mockResolvedValue(c.balance),
@@ -384,6 +385,105 @@ it('keeps a canceled maker order pending on gross returns after a full card refu
   expect(view.container.textContent).toContain('$17.40');
   expect(view.container.textContent).toContain('$3.80');
 });
+
+type DeliveryState = 'pending' | 'partial' | 'settled' | 'full';
+function delivery(card: number, state: DeliveryState, projection = false): Order {
+  const full = state === 'full';
+  const reason = full ? 'maker_canceled' : 'customer_delivery_canceled_before_dispatch';
+  const refund = (amountMinor: number, cash: number, status: 'settled' | 'processing') => ({
+    status, reason, amountMinor, settledAt: status === 'settled' ? now : null,
+    ...(cash < amountMinor ? { cardMinor: cash, creditMinor: amountMinor - cash } : {}),
+  });
+  return { ...order, status: 'canceled', method: 'delivery', confirmedAt: now, paymentStatus: 'succeeded',
+    cancelReason: full ? 'maker_canceled' : 'customer_delivery_cancel_before_dispatch',
+    totals: { ...order.totals, deliveryMinor: 500, totalMinor: 2620, ...(projection && { makerPayableMinor: 2180 }) },
+    payment: { attempts: [{ ...mixed.payment.attempts[0], amountMinor: card }],
+      refunds: state === 'partial' ? [refund(300, card, 'settled'), refund(200, card - 300, 'processing')]
+        : [refund(full ? 2620 : 500, card, state === 'pending' ? 'processing' : 'settled')] } };
+}
+
+for (const locale of ['en', 'ar'] as const) {
+  const ar = locale === 'ar';
+  const amount = (n: number) => isolate(formatMoney(locale, n, 'USD', 2));
+  const retained = ar ? 'المبلغ المحتفظ به' : 'Amount retained';
+  const remaining = ar ? 'المبلغ بعد الاستردادات المكتملة' : 'Amount after settled refunds';
+  const due = ar ? 'خُصم مبلغ الدفع. لم يكتمل الاسترداد بعد.' : 'The payment was charged. The refund has not fully settled.';
+  const full = ar ? 'استُرد مبلغ الدفع بالكامل.' : 'The payment was refunded in full.';
+  const settled = ar ? 'تم الاسترداد' : 'Refunded';
+  const net = ar ? 'صافي المبلغ على البطاقة' : 'Net card charge';
+  const noTender = (text: string | null) => expect(text).not.toMatch(/card|credit|بطاقة|رصيد/i);
+  for (const viewer of ['buyer', 'maker', 'maker projection'] as const) {
+    const buyer = viewer === 'buyer';
+    const panel = (card: number, state: DeliveryState) => <LocaleProvider locale={locale}>
+      <OrderPanel real viewer={viewer === 'maker' ? 'maker' : 'customer'}
+        order={delivery(card, state, viewer === 'maker projection')} onAction={() => {}}/>
+    </LocaleProvider>;
+    it.each([300, 500, 800])(`shows a settled fee and gross amount retained to the ${viewer} in ${locale} for %i card cents`, card => {
+      const view = render(panel(card, 'settled'));
+      expect(screen.queryByText(full)).toBeNull();
+      expect(screen.queryByText(due)).toBeNull();
+      expect(screen.getByText(retained).textContent).toContain(amount(2120));
+      expect(view.container.textContent).toContain(settled + ' · ' + amount(500));
+      expect(screen.getByText(ar ? /تُحتفظ بقيمة المنتجات/ : /Products and their service fee are retained/)).toBeTruthy();
+      if (buyer) expect(screen.getByText(net).textContent).toContain(amount(Math.max(card - 500, 0)));
+      else noTender(view.container.textContent);
+    });
+    it.each(['pending', 'partial'] as const)(`shows outstanding fee settlements to the ${viewer} in ${locale} for %s`, state => {
+      const view = render(panel(300, state));
+      expect(screen.getByText(due)).toBeTruthy();
+      expect(screen.queryByText(full)).toBeNull();
+      expect(screen.queryByText(retained)).toBeNull();
+      expect(screen.getByText(remaining).textContent).toContain(amount(state === 'pending' ? 2620 : 2320));
+      if (buyer) expect(screen.getByText(net).textContent).toContain(amount(state === 'pending' ? 300 : 0));
+      else noTender(view.container.textContent);
+    });
+    it(`keeps a full delivery reversal distinct for the ${viewer} in ${locale}`, () => {
+      const view = render(panel(300, 'full'));
+      expect(screen.getByRole('status').textContent).toContain(full);
+      expect(screen.queryByText(retained)).toBeNull();
+      expect(screen.queryByText(remaining)).toBeNull();
+      if (!buyer) noTender(view.container.textContent);
+    });
+  }
+  it(`shows the delivery fee settlement and retained balance on buyer and maker links and lists in ${locale}`, async () => {
+    const client = session();
+    const sample = delivery(800, 'settled');
+    client.order.mockResolvedValue(sample);
+    client.orders.mockResolvedValue({ orders: [sample] });
+    client.intents.mockResolvedValue({ intents: [fixtureIntent({ marketId: market.id, sessionId: order.sessionId,
+      orders: [{ ...fixtureIntent().orders[0], sellerOrderId: order.id, makerId: order.maker.id }] })] });
+    const view = render(page(locale));
+    expect((await screen.findByText(retained)).textContent).toContain(amount(2120));
+    expect(screen.getByText(net).textContent).toContain(amount(300));
+    view.rerender(<LocaleProvider locale={locale}><MyOrdersPage/></LocaleProvider>);
+    expect((await screen.findByText(retained)).textContent).toContain(amount(2120));
+    expect(screen.getByText(net).textContent).toContain(amount(300));
+    const maker = session(true);
+    maker.order.mockResolvedValue(sample);
+    maker.makerQueue.mockResolvedValue({ orders: [sample] });
+    view.rerender(page(locale));
+    expect((await screen.findByText(retained)).textContent).toContain(amount(2120));
+    noTender(view.container.textContent);
+    view.rerender(<LocaleProvider locale={locale}><MakerQueuePage/></LocaleProvider>);
+    expect((await screen.findByText(retained)).textContent).toContain(amount(2120));
+    noTender(view.container.textContent);
+  });
+
+  it(`withholds buyer tender from a maker-projected list row and a mismatched deep link in ${locale}`, async () => {
+    const client = session();
+    const projected = delivery(300, 'partial', true);
+    client.order.mockResolvedValue(projected);
+    const view = render(<LocaleProvider locale={locale}><OrderCharge order={projected}/></LocaleProvider>);
+    expect(screen.getByText(remaining).textContent).toContain(amount(2320));
+    noTender(view.container.textContent);
+    view.rerender(page(locale));
+    await screen.findByRole('alert');
+    expect(screen.queryByText(ar ? 'رصيد الطلب' : 'Order credit')).toBeNull();
+    expect(client.creditBalance).not.toHaveBeenCalled();
+    expect(client.orderCredit).not.toHaveBeenCalled();
+    noTender(view.container.textContent);
+  });
+}
 
 it('presents a maker-only payout history, current eligibility and replacement references without claiming bank arrival', async () => {
   const client = session(true);

@@ -62,6 +62,35 @@ function makerReceipt(order: Order): Order {
   } };
 }
 
+function makerProjection(order: Order) {
+  return order.totals.makerPayableMinor != null || order.totals.commissionMinor != null;
+}
+
+// Before dispatch the customer is owed the delivery fee. The card may reach
+// zero before that obligation settles or still have a balance afterwards.
+function deliveryReturn(order: Order) {
+  if (order.status !== 'canceled' || order.method !== 'delivery' ||
+      order.cancelReason !== 'customer_delivery_cancel_before_dispatch' || !order.totals.deliveryMinor) return null;
+  const { hasCapture, settledRefundMinor } = chargeAmounts(order);
+  if (!hasCapture || settledRefundMinor >= order.totals.totalMinor) return null;
+  const pending = settledRefundMinor < order.totals.deliveryMinor ||
+    order.payment.refunds.some(refund => refund.status !== 'settled');
+  return { pending, remainingMinor: order.totals.totalMinor - settledRefundMinor };
+}
+
+function DeliveryBalance({ order }: { order: Order }) {
+  const { say } = useWords();
+  const balance = deliveryReturn(order);
+  if (!balance) return null;
+  return <div>
+    <p>{balance.pending ? say('Delivery refund pending', 'استرداد رسوم التوصيل قيد الانتظار') :
+      say('Delivery fee refunded. Products and their service fee are retained.',
+        'أُعيدت رسوم التوصيل. تُحتفظ بقيمة المنتجات ورسوم خدمتها.')}</p>
+    <MoneyRow label={balance.pending ? say('Amount after settled refunds', 'المبلغ بعد الاستردادات المكتملة') :
+      say('Amount retained', 'المبلغ المحتفظ به')} amount={balance.remainingMinor} currency={order.currency}/>
+  </div>;
+}
+
 function MakerPaymentStatus({ order }: { order: Order }) {
   const { say } = useWords();
   const { t } = useLocale();
@@ -75,7 +104,10 @@ function MakerPaymentStatus({ order }: { order: Order }) {
 export function OrderCharge({ order }: { order: Order }) {
   const api = useApi();
   if (!api.person || api.restoring) return null;
-  return isMaker(api) ? <MakerPaymentStatus order={makerReceipt(order)}/> : <ReceiptCharge order={order}/>;
+  return <div>
+    <DeliveryBalance order={order}/>
+    {isMaker(api) || makerProjection(order) ? <MakerPaymentStatus order={makerReceipt(order)}/> : <ReceiptCharge order={order}/>}
+  </div>;
 }
 
 function ReceiptCharge({ order }: { order: Order }) {
@@ -83,7 +115,7 @@ function ReceiptCharge({ order }: { order: Order }) {
   const { say } = useWords();
   const charge = chargeStatus(order);
   const { capturedMinor, settledRefundMinor, hasCapture } = chargeAmounts(order);
-  if (hasCapture && order.payment.refunds.some(item => item.cardMinor !== undefined)) {
+  if (hasCapture && (capturedMinor < order.totals.totalMinor || order.payment.refunds.some(item => item.cardMinor !== undefined))) {
     const cardReturned = order.payment.refunds.reduce((sum, item) =>
       sum + (item.status === 'settled' ? item.cardMinor ?? item.amountMinor : 0), 0);
     return <div>
@@ -105,20 +137,24 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
 }) {
   const { t, ui, money } = useLocale();
   const { say } = useWords();
-  const receipt = viewer === 'maker' ? makerReceipt(order) : order;
+  const maker = viewer === 'maker' || makerProjection(order);
+  const receipt = maker ? makerReceipt(order) : order;
   const presented = presentOrder(receipt, viewer);
+  const delivery = deliveryReturn(receipt);
   // Mixed refunds are gross, while the legacy cancellation presenter compares them to the card capture.
   const mixedOutstanding = presented.detailKey === 'order.detail.cancel_refunded' &&
     receipt.payment.refunds.some(item => item.creditMinor !== undefined) &&
     chargeAmounts(receipt).settledRefundMinor < receipt.totals.totalMinor;
-  const detailKey = mixedOutstanding ? 'order.detail.cancel_refund_pending' : presented.detailKey;
+  const detailKey = delivery ? delivery.pending ? 'order.detail.cancel_refund_pending' : 'order.detail.cancel_payment_captured'
+    : mixedOutstanding ? 'order.detail.cancel_refund_pending' : presented.detailKey;
+  const titleKey = delivery ? delivery.pending ? 'order.title.cancel_requested' : 'order.title.canceled' : presented.titleKey;
   const details = t(detailKey);
-  const actions = real ? presented.actions.filter((action) =>
+  const actions = maker && viewer === 'customer' ? [] : real ? presented.actions.filter((action) =>
     realOrderActions.has(action) || (buyerPayments && viewer === 'customer' && buyerPaymentActions.has(action))) : presented.actions;
   return <article className="panel order-panel">
     <p className="eyebrow">{order.maker.publicName} · {order.maker.locality}</p>
     <div role="status" aria-live="polite" aria-atomic="true">
-      <h1>{t(presented.titleKey)}</h1>
+      <h1>{t(titleKey)}</h1>
       <p>{details === detailKey ? t('order.cancel_reason.unknown') : details}</p>
     </div>
     {presented.countdown && <Countdown {...presented.countdown} serverNow={order.serverNow} fetchedAt={fetchedAt} zone={zone} />}
@@ -134,11 +170,12 @@ export function OrderPanel({ order, viewer, onAction, busy, code, fetchedAt = Da
         <Allergens declared={item.allergensDeclared} crossContact={item.crossContact} />
       </div>)}
       <div className="between total"><span>{t('checkout.total')}</span><strong>{money(order.totals.totalMinor, order.currency)}</strong></div>
-      {viewer === 'maker' && real ? <MakerPaymentStatus order={receipt}/> : <ReceiptCharge order={receipt}/>}
+      <DeliveryBalance order={receipt}/>
+      {maker && (real || viewer === 'customer') ? <MakerPaymentStatus order={receipt}/> : <ReceiptCharge order={receipt}/>}
       {receipt.payment.refunds.length > 0 && <div><h3>{t('receipt.refunds')}</h3>{receipt.payment.refunds.map((item, index) =>
         <div key={index}>
           <p>{t(`refund.status.${item.status}`)} · {money(item.amountMinor, order.currency)}</p>
-          {viewer === 'customer' && item.creditMinor !== undefined && item.cardMinor !== undefined && <>
+          {!maker && item.creditMinor !== undefined && item.cardMinor !== undefined && <>
             <MoneyRow label={say('Card portion', 'حصة البطاقة')} amount={item.cardMinor} currency={order.currency}/>
             <MoneyRow label={say('Credit portion', 'حصة الرصيد')} amount={item.creditMinor} currency={order.currency}/>
           </>}
@@ -161,6 +198,7 @@ async function readScopedOrder(client: ApiClient, id: string, marketId: string, 
     if (order.maker.id === ownedMakerId) return order;
     throw new ApiError(404, 'order_not_found');
   }
+  if (makerProjection(order)) throw new ApiError(404, 'order_not_found');
   // The current order response omits marketId. Bind a buyer's detail to its own checkout receipt.
   let cursor: string | undefined;
   const cursors = new Set<string>();
@@ -360,7 +398,8 @@ function MakerQueue() {
     <div className="stack">{read.value?.orders.map((order) => <article className="panel queue-item between" key={order.id}>
       <div><p className="eyebrow">{t(presentOrder(order, 'maker').titleKey)}</p>
         <h2><Link href={href(`/orders/${order.id}`)}>{order.items.map((item) => item.title).join(', ')}</Link></h2>
-        <p className="muted">{isolate(order.id)}</p></div><strong>{money(order.totals.totalMinor, order.currency)}</strong>
+        <p className="muted">{isolate(order.id)}</p><DeliveryBalance order={order}/></div>
+      <strong>{money(order.totals.totalMinor, order.currency)}</strong>
     </article>)}</div>
     {mode === 'real' ? <button className="secondary" onClick={() => void read.reload()}>{ui('refresh')}</button>
       : <details className="panel form-panel"><summary>{ui('testControls')}</summary>
