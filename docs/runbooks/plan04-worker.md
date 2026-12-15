@@ -19,8 +19,10 @@ Set these values only for the approved rehearsal processes. Use the same release
 | `PAYMENT_PROVIDER` | `fake` |
 | `SANDBOX_CASE_REFUNDS` | `guard-v1` |
 | `HOST` | Loopback, preferably `127.0.0.1` |
-| `DATABASE_URL` | Local loopback PostgreSQL URL with an explicit sandbox database, no query or fragment |
+| `DATABASE_URL` | Local loopback PostgreSQL URL naming the isolated sandbox database, with no query or fragment |
 | `RESTORE_FENCE` | Unset or `0` on a fresh sandbox. Never remove a restore fence from a restored copy. |
+
+Guarded startup rejects a missing database path, a lone `/` or a name containing only whitespace after URL decoding. Include the database name explicitly so the PostgreSQL client cannot select a local default. No name prefix is required.
 
 The API and worker resolve the same server-side guard. A missing setting or `off` leaves new case debits unavailable. Unknown versions fail startup. Either restore fence, including legacy `WORKER_FENCED=true`, overrides the opt-in. A Stripe configuration cannot enable guarded case refunds. The version setting identifies the supported change in the current build. Older executables can ignore new settings and SQL filters. The stop and isolation steps above remain necessary.
 

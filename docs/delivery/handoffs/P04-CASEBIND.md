@@ -8,6 +8,12 @@ Zain, CX-1, `/root/guardcorr`, epoch 1 on `codex/P04-CASEBIND`. Base `0265bc156f
 - Worker admission checks the runtime binding and provider on each batch. Before ordering, limiting or leasing, SQL excludes case refund sends from an incompatible worker's ready jobs and expired leases. The reservation determines whether a send belongs to a case. The existing handler still makes the final decision after locks. Ordinary maker refund sends remain available when case execution is off.
 - The [worker runbook](../../runbooks/plan04-worker.md) covers isolation, stopping older binaries before opt-in, one provider owner, verification and rollback. No existing environment settings changed.
 
+### Correction after review 6351095005
+
+Zain, CX-1, `/root/desk15`, epoch 2 on the surrendered head `2ccbc66dd4658757031741b6ca26eb7a02b86c23`. Atlas bound `casepath15-01a25dc5-owner` at `5d1ecfadae2a6f236f8973f9102a03ea4d68dc42`. Requested `gpt-6.3-astra` with `xhigh` reasoning. Runtime confirmation unavailable.
+
+[Review 6351095005](https://github.com/Sweets-Home/Sweets-Home/pull/209#pullrequestreview-6351095005) showed that a loopback host alone could leave the PostgreSQL client free to select its default database. The shared guard now requires a nonblank decoded name after the initial slash. This check runs both during configuration loading and when constructing worker dependencies directly. Disabled and restore modes still return before the guarded checks. Existing explicit database names need no prefix. The runbook describes the requirement.
+
 ## Tests run (commands and results)
 
 Windows PowerShell. Each Vitest run used one worker and its own new loopback PostGIS 16-3.4 container with synthetic data, fake payments and `KEEP_TEST_DB=1`. The harness stopped only the container it created. The worktree uses ignored local junctions for the current workspace packages.
@@ -68,6 +74,77 @@ git diff --check
 ```
 
 The first typecheck exposed a contextual `PromiseLike` type for the method receiver. An explicit `AppDeps` annotation fixed it. Final typecheck and diff check exited 0. The startup and kernel probes passed all 16 tests.
+
+### Epoch 2 validation
+
+I first ran the reviewer's synthetic configuration probe with `node --import tsx apps/api/qa-config.mts` in an isolated archive of the original head. The 14 prior assertions passed but both `postgres://127.0.0.1:1` and `postgres://localhost/` enabled the guard. The focused regression also caught a literal blank path, an encoded space with tab and an encoded nonbreaking space.
+
+Node 24.22.1, PowerShell, local package links, one fresh loopback-only PostGIS 16-3.4 container per run, `KEEP_TEST_DB=1`, synthetic fixtures, fake payments and no sweep. Both containers stopped. The archive setup below runs from this checkout and initially overlays only the tests.
+
+```powershell
+$ErrorActionPreference='Stop'
+$root=Join-Path $env:TEMP ('ocp-casepath15-'+[guid]::NewGuid().ToString('N'))
+$old='2ccbc66dd4658757031741b6ca26eb7a02b86c23'
+$env:PATH="$env:USERPROFILE/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin;$env:PATH"
+$env:NODE_OPTIONS='--max-old-space-size=1024'
+if(Test-Path $root){throw 'archive exists'}
+New-Item -ItemType Directory -Path $root|Out-Null
+git archive -o "$root/source.tar" $old -- apps/api apps/web/src/lib/sandbox-backend.ts apps/web/src/lib/sandbox-config.ts packages package.json tsconfig.base.json docs/delivery/qa/m1-gw13/test.ps1
+if($LASTEXITCODE){throw 'archive'}
+tar -xf "$root/source.tar" -C $root
+if($LASTEXITCODE){throw 'unpack'}
+New-Item -ItemType Junction -Path "$root/node_modules" -Target (Get-Item -LiteralPath node_modules).Target | Out-Null
+$mods=Join-Path $root 'apps/api/node_modules/@sah'
+New-Item -ItemType Directory -Path $mods | Out-Null
+foreach ($p in 'domain','i18n','contracts'){New-Item -ItemType Junction -Path "$mods/$p" -Target "$root/packages/$p" | Out-Null}
+New-Item -ItemType Junction -Path "$root/apps/web/node_modules" -Target "$root/apps/api/node_modules" | Out-Null
+$test='apps/api/test/platform/case-wire/binding.test.ts'
+Copy-Item -LiteralPath $test -Destination "$root/$test" -Force
+```
+
+Run each block in a separate PowerShell session with the same archive and runtime settings. The first run uses the original configuration.
+
+```powershell
+$selection='--no-cache --maxWorkers=1 test/platform/case-wire -t "explicit database|explicitly named local"'
+Set-Location $root
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-casepath15-').Replace('test/approvals.test.ts test/remedies.test.ts', $selection)
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+Start the second run from the checkout and copy only the configuration change.
+
+```powershell
+Copy-Item -LiteralPath apps/api/src/config.ts -Destination "$root/apps/api/src/config.ts" -Force
+$selection='--no-cache --maxWorkers=1 --reporter=verbose test/platform/case-wire'
+Set-Location $root
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-casepath15-').Replace('test/approvals.test.ts test/remedies.test.ts', $selection)
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+Before correction
+Tests  5 failed | 1 passed | 5 skipped (11)
+kept sah_test_10c1837c299f for inspection
+
+After correction
+Test Files  1 passed (1)
+Tests  11 passed (11)
+Duration  34.34s
+kept sah_test_7f92f3b9a4f2 for inspection
+```
+
+The initial name filter excluded five existing tests. The unfiltered run passed all eleven, including both registered processes, disabled and restore modes, direct construction with missing database names and valid `a` and `QA%20run-7` names. I also reran the original 14 configuration assertions and changed the two diagnostic prints in a temporary copy into assertions. Both URLs gave `null` for the database in `pg-connection-string` and both were rejected. The named control retained `synthetic_case_test`.
+
+```powershell
+node --import tsx --test --test-concurrency=1 apps/api/test/platform/resilience.node.ts apps/api/test/platform/sandbox-controls.node.ts apps/api/test/platform/kernel.node.ts
+if($LASTEXITCODE){throw 'startup checks'}
+node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/api
+exit $LASTEXITCODE
+```
+
+All 16 startup and kernel tests passed. API typechecking exited 0. These correction checks used the PR head plus this patch. Any subsequent combined release needs its own verification.
 
 ## Contract
 

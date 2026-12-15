@@ -3,7 +3,7 @@ import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { expect, it, vi } from 'vitest';
-import { loadConfig } from '../../../src/config';
+import { caseRefundDeployment, loadConfig } from '../../../src/config';
 import { jobHandlers } from '../../../src/jobs/registry';
 import { handoffCodeFor } from '../../../src/modules/handoff/code';
 import { assertCaseRefundDispatch, caseExecutionEnabled } from '../../../src/modules/operations/cases/execution';
@@ -23,6 +23,25 @@ const env = () => ({
   APP_ENV: 'test', PAYMENT_PROVIDER: 'fake', SANDBOX_CASE_REFUNDS: 'guard-v1',
   DATABASE_URL: process.env.DATABASE_URL_TEST!, DEV_TOKEN_SECRET: process.env.DEV_TOKEN_SECRET!,
   HANDOFF_CODE_SECRET: process.env.HANDOFF_CODE_SECRET!,
+});
+
+it.each([
+  'postgres://127.0.0.1:1', 'postgres://localhost/', 'postgres://localhost/   ',
+  'postgresql://[::1]:1/%20%09', 'postgres://localhost/%C2%A0',
+])('requires an explicit database for guarded refunds at %s', async DATABASE_URL => {
+  const guarded = loadConfig(env());
+  expect(() => loadConfig({ ...env(), DATABASE_URL })).toThrow('Guarded case refunds');
+  await expect(createWorkerDeps({ ...guarded, DATABASE_URL })).rejects.toThrow('Guarded case refunds');
+  for (const mode of [{ SANDBOX_CASE_REFUNDS: undefined }, { SANDBOX_CASE_REFUNDS: 'off' },
+    { RESTORE_FENCE: '1' }, { WORKER_FENCED: 'true' }]) {
+    expect(caseRefundDeployment(loadConfig({ ...env(), DATABASE_URL, ...mode }))).toBe(false);
+  }
+});
+
+it('allows explicitly named local databases without requiring a prefix', () => {
+  for (const DATABASE_URL of ['postgres://localhost/a', 'postgresql://[::1]:1/QA%20run-7']) {
+    expect(caseRefundDeployment(loadConfig({ ...env(), DATABASE_URL }))).toBe(true);
+  }
 });
 
 it('requires an explicit local fake deployment version and keeps both restore fences closed', async () => {

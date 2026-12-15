@@ -31,6 +31,10 @@ export function caseRefundDeployment(config: Config): boolean {
     || !['localhost', '127.0.0.1', '[::1]'].includes(local.hostname) || local.search || local.hash) {
     throw new Error('Guarded case refunds require a local fake sandbox');
   }
+  // pg reads the decoded path after the leading slash and can default a missing name.
+  if (!decodeURI(local.pathname.slice(1)).trim()) {
+    throw new Error('Guarded case refunds require an explicit local database name');
+  }
   return true;
 }
 
