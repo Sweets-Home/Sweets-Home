@@ -1,0 +1,128 @@
+## Done
+
+P04-DESK, CX-3, R20.01–03 and R22.02 on `16913afa81a4941d7e2077ca2363ba8e4f22e331`. Zain, branch `codex/P04-DESK`, reservation `desk15-01a25dc5`, epoch 1, session `/root/desk15`. P1 financial integrity. Requested gpt-6.3-astra / xhigh. Runtime confirmation unavailable.
+
+- The maker sees only their own payout statement. Market Finance can inspect the same statement with private safeguard history and balance return references. The existing earnings endpoint remains unchanged. The new routes run only against the unfenced synthetic provider.
+- The statement reads scheduler evidence, replays immutable execution events and retains order, item, adjustment, batch, attempt and replacement links. An unsent reservation has no provider reference. A paid import needs matching evidence, group, account and journal. A journal alone blocks a new hold and flags reconciliation. No bank arrival is inferred from a provider status.
+- Finance records explicit versioned terms per maker, market and currency through the existing scheduler. A future transition suppresses a superseded run projection. No defaults or live policy choices.
+- Finance can document imminent financial risk against one unsent payable. Migration 026 links each immutable staff action to its grant and scheduler version or signal. Recheck the order, payable, execution and paid evidence after acquiring their locks. An independent named founder with active platform OWN can inspect and release exactly that hold. The maker, buyer and original actor cannot release it. The review deadline never auto-releases money.
+- Commands use scoped idempotency and recheck the signing grant after receipt writes and on replay. Protected staff reads verify the same authority after waits. In-app notices keep private risk evidence separate from maker updates.
+
+## Tests run (commands and results)
+
+PowerShell from the ticket worktree root. The local root dependency junction points to an older worktree. The two ignored workspace links below select this worktree's packages without editing shared dependencies. Omit this setup on a normal installation.
+
+```powershell
+New-Item -ItemType Directory apps/api/node_modules/@sah
+foreach ($pkg in 'domain','contracts') {
+  New-Item -ItemType Junction -Path "apps/api/node_modules/@sah/$pkg" -Target (Resolve-Path "packages/$pkg")
+}
+```
+
+Each database invocation used the checked-in harness in memory. The harness starts its own cached PostGIS 16 container with `--pull=never`, a dynamic loopback port, `APP_ENV=test`, `PAYMENT_PROVIDER=fake` and `KEEP_TEST_DB=1`. It stops that container in `finally`. No sweep. The desk's execution test only writes synthetic evidence through the store. The retained execution regression suite uses its existing in-process fake.
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-desk15-').Replace('test/approvals.test.ts test/remedies.test.ts', 'test/payments/desk')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+Before routes
+Tests  2 failed (2)
+Tests  4 failed (4)
+Expected 404 to be 401. Expected a 201 cycle receipt, received 404. No command wait observed.
+
+After initial implementation
+Test Files  1 passed (1)
+Tests  4 passed (4)
+
+After adding four regressions
+Test Files  1 failed (1)
+Tests  2 failed | 6 passed (8)
+```
+
+The read revocation and concurrent paid-import tests passed. The remaining two exposed a projected run after a planned transition and a hold ID in the maker notification key. The statement now returns the next version, suppressing a superseded projection. The notice now uses a digest. The final command had no test-name filters.
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-desk15-').Replace('test/approvals.test.ts test/remedies.test.ts', 'test/payments/desk test/payments/payouts test/payments/payout-retry.test.ts test/payments/execution test/ledger.test.ts')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+Test Files  6 passed (6)
+Tests  66 passed (66)
+Duration  166.39s (transform 2.42s, setup 659ms, import 5.52s, tests 154.53s, environment 1ms)
+kept sah_test_89c40b9ebda1 for inspection
+exit 0
+```
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api
+git diff --cached --check
+```
+
+Both exited 0.
+
+## Contract
+
+All endpoints require authentication. All POST requests require an Idempotency-Key header, use strict request bodies and return a receipt. Repeating the same request under the same key and active signer returns its receipt. Reusing that key for another payload conflicts. A fresh key cannot reuse an existing cycle version, the same evidence on that payable or a released hold.
+
+- `GET /v1/maker/payouts` uses the authenticated maker.
+- The staff base is `/v1/ops/markets/:marketId/makers/:makerId/payouts`. GET on that base requires current FIN for the named market or a global FIN grant. The server derives currency and timezone. A scoped founder review does not give general Finance access.
+- The following example shows part of a maker response. Fields for estimated and confirmed bank arrival are explicitly nullable. A line amount is the order payable. Use the batch net only once across all its items, adjustments and offsets. The statement's availableMinor covers unclaimed scheduler sources. Returned money stays attached to the failed batch for Finance review.
+
+```json
+{
+  "currency": "USD",
+  "availableMinor": 0,
+  "nextRun": null,
+  "lines": [{
+    "payableId": "00000000-0000-4000-8000-000000000901",
+    "orderId": "00000000-0000-4000-8000-000000000902",
+    "amountMinor": 1680,
+    "state": "held",
+    "reason": "financial_hold",
+    "nextAction": "review_hold",
+    "reviewAt": "2026-12-16T10:00:00.000Z",
+    "eligibleAt": "2026-12-09T15:10:00.000Z",
+    "providerRef": null,
+    "batchId": null,
+    "expectedBankArrivalAt": null,
+    "actualBankArrivalAt": null
+  }],
+  "batches": [],
+  "adjustments": []
+}
+```
+
+The full response includes maker and market IDs, timezone, current and next cycle, schedule reason and run window when known. Batches include run date, cutoff, scheduled and run instants, version, net and offset minor units, ordered items, provider reference, status, reason, next action and attempts. Each attempt identifies its predecessor and whether the balance returned. Only Finance gets the return reference and the safeguards list. Failed payments awaiting confirmed return show `verify_return`. Confirmed returns without a verified destination show `verify_destination`.
+
+FIN can POST to `/cycles` beneath the staff base. Use a future effective timestamp no later than the first cutoff. Example request for a fresh synthetic world follows.
+
+```json
+{"version":"basic-v1","plan":"basic","cadence":"fortnightly","effectiveAt":"2026-12-08T05:00:00.000Z","anchor":"2026-12-16","cutoffDaysBefore":0,"cutoffTime":"00:00","runTime":"09:00","minimumMinor":1}
+```
+
+HTTP 201 returns `{"actionId":"00000000-0000-4000-8000-000000000903","version":"basic-v1"}`.
+
+FIN can POST to `/safeguards` beneath the same base. Supply an external evidence reference and a private reason. Never enter credentials.
+
+```json
+{"payableId":"00000000-0000-4000-8000-000000000901","risk":"imminent_financial_risk","evidenceRef":"00000000-0000-4000-8000-000000000904","reason":"Synthetic account discrepancy","reviewAt":"2026-12-16T10:00:00.000Z"}
+```
+
+HTTP 201 returns `{"actionId":"00000000-0000-4000-8000-000000000905","holdId":"00000000-0000-4000-8000-000000000905"}`. An eligible independent named founder can GET `/safeguards/:holdId` to see the documented risk, payable, actor, review time and any release. POST `{"reason":"Independent verification completed"}` to `/safeguards/:holdId/release` as that reviewer. HTTP 200 returns `{"actionId":"00000000-0000-4000-8000-000000000906","holdId":"00000000-0000-4000-8000-000000000905"}`.
+
+## Requests to other lanes
+
+Atlas should request independent exact-head/current-base QA, protected CI and named rule 6 approval under `needs-human-signoff`. Retest holds and history against the accepted P04-BRIDGE adapter before wiring any commands to it. CX-4 owns typed contracts and clients. Finance should investigate ambiguous statuses and unresolved returns, validate private evidence and route overdue or unstaffed founder reviews.
+
+## Known gaps
+
+Synthetic scope only. No client bank changes, scheduling job, dispatch, retry, provider calls from the desk, bank authentication, or live activation. A reviewer assesses the referenced risk evidence outside this API. No automated investigation, deadline escalation job or new authority. An existing sealed batch cannot be split by this desk. A targeted hold can pause that indivisible batch while separate batches and unclaimed unrelated payables continue. Bridge integration, actual seller bank evidence, market terms, funding, recourse, first-run and minimum approvals remain separate. No F04 or A-case acceptance claimed.
+
+## Next ticket can start
+
+Yes for independent QA and separate client preparation. No payout activation. Atlas owns publication and integration.
