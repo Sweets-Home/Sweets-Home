@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T13:23:35.823Z",
+  "updatedAt": "2026-12-15T13:24:55.070Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -30,29 +30,6 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
-    },
-    {
-      "id": "finread15-01a25dc5",
-      "ownerToken": "finread15-01a25dc5-owner",
-      "ticketId": "P04-OPSMONEY-FINREAD15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-OPSMONEY-finread15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/finread15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T13:22:26.670Z",
-      "task": "Independent P1 review of corrected Finance displays db0599eda7d43ecaf46701ef31149017fcdd31af with #196 b594762. No publication.",
-      "reason": "Shared authority integrity. xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
@@ -16931,6 +16908,33 @@
       "releasedAt": "2026-12-15T13:22:34.694Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/guardcorr surrender #211 ACCEPT 6351877858."
+    },
+    {
+      "id": "finread15-01a25dc5",
+      "ownerToken": "finread15-01a25dc5-owner",
+      "ticketId": "P04-OPSMONEY-FINREAD15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-OPSMONEY-finread15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/finread15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T13:22:26.670Z",
+      "task": "Independent P1 review of corrected Finance displays db0599eda7d43ecaf46701ef31149017fcdd31af with #196 b594762. No publication.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T13:24:55.070Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/cases surrender PASS local db0599e retest 6/6 including three delayed responses. No integrated acceptance."
     }
   ],
   "ticketOwners": {
