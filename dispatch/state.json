@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T12:16:37.920Z",
+  "updatedAt": "2026-12-15T12:17:53.660Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -90,28 +90,27 @@
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
-      "id": "rcbase15-01a25dc5",
-      "ownerToken": "rcbase15-01a25dc5-owner",
-      "ticketId": "P04-RCLIENT",
+      "id": "rerci15-01a25dc5",
+      "ownerToken": "rerci15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-RERCI15",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-RCLIENT",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
+      "branch": "codex/P04-BATCH-rerci15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p04-wire15-01a25dc5",
       "exclusiveWritePaths": [
-        "packages/contracts/",
-        "docs/delivery/handoffs/P04-RCLIENT.md"
+        "docs/delivery/qa/rerci15/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-15T12:15:42.477Z",
-      "task": "Refresh stale #196 hosted CI with current main merge only. Verify reviewed source unchanged. Resolve independent review findings and retest.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder requests Plan 04. #191 merged at a22affd. P04-REMEDY and P04-DESK handoffs available. Keep HTTP controls fake only, TDD. Independent QA, CI and human approval required."
+      "observedAt": "2026-12-15T12:17:47.348Z",
+      "task": "Independent P1 financial QA main 0265bc156fce75079fe67326ef0e330361ff35a1 #196 b59476272f01e2b32d4939d20d9887f854afdcdc. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
@@ -16303,6 +16302,40 @@
       "releasedAt": "2026-12-15T12:15:46.167Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/uiqa15 surrender #202 HOLD 6350787496."
+    },
+    {
+      "id": "rcbase15-01a25dc5",
+      "ownerToken": "rcbase15-01a25dc5-owner",
+      "ticketId": "P04-RCLIENT",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-RCLIENT",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "packages/contracts/",
+        "docs/delivery/handoffs/P04-RCLIENT.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:15:42.477Z",
+      "task": "Refresh stale #196 hosted CI with current main merge only. Verify reviewed source unchanged. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder requests Plan 04. #191 merged at a22affd. P04-REMEDY and P04-DESK handoffs available. Keep HTTP controls fake only, TDD. Independent QA, CI and human approval required.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T12:17:53.660Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender after corrections on PR196 head b59476272f01e2b32d4939d20d9887f854afdcdc",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-RCLIENT",
+        "observedAt": "2026-12-15T12:17:53.660Z",
+        "sourceCommit": "b59476272f01e2b32d4939d20d9887f854afdcdc"
+      }
     }
   ],
   "ticketOwners": {
@@ -17296,7 +17329,7 @@
       "ownerToken": "rcbase15-01a25dc5-owner",
       "branch": "codex/P04-RCLIENT",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-CREDITAPI": {
       "epoch": 1,
