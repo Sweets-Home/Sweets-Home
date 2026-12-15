@@ -7,9 +7,10 @@ import { existingRemedy } from './decisions';
 import type { CaseRole, CaseRow } from './model';
 import { caseSelect, party, receipt, supportRoles } from './records';
 
-function summary(row: CaseRow, now: Date) {
+function summary(row: CaseRow, now: Date, settlement?: string) {
   const decision = row.state.decision;
-  const pendingMinor = decision?.outcome === 'maker_debit' && !decision.reversed ? decision.amountMinor : 0;
+  const pendingMinor = decision?.outcome === 'maker_debit' && !decision.reversed && settlement !== 'settled'
+    ? decision.amountMinor : 0;
   return { ...receipt(row), orderId: row.orderId, lineIds: row.lineIds, issue: row.issue, policyVersion: row.policyVersion,
     openedAt: row.openedAt, handoffAt: row.handoffAt, deadlines: deadlines(row), overdue: overdue(row, now),
     reviewMode: row.state.review?.mode ?? null, pendingMinor, automationAllowed: false };
@@ -37,14 +38,25 @@ export async function detail(tx: Tx, row: CaseRow, order: OrderRow, role: CaseRo
       // Finance reviews the terms of the proposal without access to unrelated statements.
       reason: rows.findLast(e => e.action === 'decide')?.details.reason } : {}),
   } : null;
-  return { ...summary(row, now), currency: order.currency, decision: visibleDecision, events };
+  return { ...summary(row, now, remedy?.settlement), currency: order.currency, decision: visibleDecision, events };
+}
+
+async function summaries(tx: Tx, rows: CaseRow[], now: Date) {
+  const cases = [];
+  for (const row of rows) {
+    const decision = row.state.decision;
+    const result = decision?.outcome === 'maker_debit' && decision.owedRemedyId
+      ? await existingRemedy(tx, row, decision.owedRemedyId) : null;
+    cases.push(summary(row, now, result?.settlement));
+  }
+  return { cases };
 }
 
 export async function forOrder(tx: Tx, order: OrderRow, maker: string, actor: Actor, now: Date) {
   if (!party(order, maker, actor.personId)) throw err.notFound('order_not_found');
   const { rows } = await tx.query<CaseRow>(
     `${caseSelect} WHERE c.seller_order_id = $1 ORDER BY c.opened_at DESC, c.id`, [order.id]);
-  return { cases: rows.map(row => summary(row, now)) };
+  return summaries(tx, rows, now);
 }
 
 export function inboxScope(actor: Actor, marketId: string) {
@@ -63,8 +75,8 @@ export async function inbox(tx: Tx, actor: Actor, marketId: string, now: Date) {
      JOIN seller_orders o ON o.id = c.seller_order_id
      JOIN makers m ON m.id = o.maker_id AND m.market_id = o.market_id
      WHERE o.market_id = $1 AND o.customer_id <> $2 AND m.person_id <> $2 AND e.state->>'status' <> 'closed'
-       AND (CASE WHEN c.issue = 'safety' THEN $3::boolean ELSE $4 OR ($5 AND e.state->>'status' IN ('awaiting_finance','awaiting_maker')) END)
+       AND (CASE WHEN c.issue = 'safety' THEN $3::boolean ELSE $4 OR ($5 AND e.state->>'status' IN ('awaiting_finance','awaiting_maker','awaiting_execution')) END)
      ORDER BY (c.issue = 'safety') DESC, c.opened_at, c.id`,
     [marketId, actor.personId, safety, ordinary, finance]);
-  return { cases: rows.map(row => summary(row, now)) };
+  return summaries(tx, rows, now);
 }

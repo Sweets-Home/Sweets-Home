@@ -5,7 +5,7 @@ import { err } from '../../platform/errors';
 import { notify } from '../../platform/notifications';
 import { ACCOUNTS, postJournal } from '../ledger/journals';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
-import { lockOrder } from '../orders/repo';
+import { lockOrder, type OrderRow } from '../orders/repo';
 import { refreshRelatedApprovals, relatedRemediesMinor } from './approval-terms';
 import { allocateMissing, type Allocation, type Claim } from './partial-refunds/allocation';
 import { allocateRemedyCash, lockRemedyCapture } from './remedy-cash';
@@ -51,11 +51,30 @@ export async function confirmMissingItem(tx: Tx, personId: string, clock: () => 
     "SELECT 1 FROM payment_attempts WHERE id=$1 AND provider='fake' AND environment='test'", [capture.id],
   )).rowCount)) throw err.conflict('partial_refund_fake_only');
   const now = clock();
+  const result = await postMissingObligation(tx, order, capture, input, personId, line, now);
+  const { owedRemedyId, amountMinor, refundId, remedyKey } = result;
+  await refreshRelatedApprovals(tx, order, await relatedRemediesMinor(tx, order.id), personId, now);
+  await recordAudit(tx, { actorId: personId, action: 'remedy.missing_item_confirmed', subjectType: 'seller_order',
+    subjectId: order.id, marketId: order.marketId,
+    after: { lineId: input.lineId, eventId: input.eventId, owedRemedyId, amountMinor, allocation: line }, at: now });
+  await notify(tx, { recipientId: order.customerId, eventKey: `refund.missing_item:${remedyKey}`, kind: 'refund.missing_item',
+    payload: { orderId: order.id, amountMinor }, now });
+  return { owedRemedyId, amountMinor, refundId, alreadyConfirmed: false,
+    ...(input.eventId ? { allocation: responseAllocation(line) } : {}) };
+}
+
+/** Call after authorization, order/capture locks and allocateMissing. Both sources use the
+ * same line balance, commission calculation and maker adjustment. Only CASE is discretionary. */
+export async function postMissingObligation(tx: Tx, order: OrderRow, capture: Awaited<ReturnType<typeof lockRemedyCapture>>,
+  input: Claim, personId: string, line: Allocation, now: Date, caseId?: string) {
   const taxMinor = line.productTaxMinor + line.feeTaxMinor;
   const amountMinor = line.productMinor + line.serviceFeeMinor + taxMinor;
   const makerShare = line.productMinor - line.commissionMinor;
-  const remedyKey = input.eventId ? `missing-unit:${input.eventId}` : `missing-item:${order.id}:${input.lineId}`;
-  const { refundId } = await allocateRemedyCash(tx, order, capture, { remedyKey, reason: 'missing_item', amountMinor, now });
+  const remedyKey = caseId ? `case-debit:${caseId}` :
+    input.eventId ? `missing-unit:${input.eventId}` : `missing-item:${order.id}:${input.lineId}`;
+  const reason = caseId ? 'manual_refund' : 'missing_item';
+  const { refundId, created } = await allocateRemedyCash(tx, order, capture, { remedyKey, reason, amountMinor, now });
+  if (caseId && !created) throw err.conflict('case_remedy_already_pending');
   const { rows: [{ reservationId }] } = await tx.query<{ reservationId: string }>(
     'SELECT reservation_id AS "reservationId" FROM refunds WHERE id = $1', [refundId],
   );
@@ -82,12 +101,5 @@ export async function confirmMissingItem(tx: Tx, personId: string, clock: () => 
     [remedyKey, order.id, input.lineId, amountMinor, personId, reservationId, refundId, now, input.eventId, line.quantity,
       line.productMinor, line.discountMinor, line.serviceFeeMinor, line.productTaxMinor, line.feeTaxMinor, line.commissionMinor],
   );
-  await refreshRelatedApprovals(tx, order, await relatedRemediesMinor(tx, order.id), personId, now);
-  await recordAudit(tx, { actorId: personId, action: 'remedy.missing_item_confirmed', subjectType: 'seller_order',
-    subjectId: order.id, marketId: order.marketId,
-    after: { lineId: input.lineId, eventId: input.eventId, owedRemedyId, amountMinor, allocation: line }, at: now });
-  await notify(tx, { recipientId: order.customerId, eventKey: `refund.missing_item:${remedyKey}`, kind: 'refund.missing_item',
-    payload: { orderId: order.id, amountMinor }, now });
-  return { owedRemedyId, amountMinor, refundId, alreadyConfirmed: false,
-    ...(input.eventId ? { allocation: responseAllocation(line) } : {}) };
+  return { owedRemedyId, amountMinor, refundId, remedyKey, journalId };
 }

@@ -7,6 +7,8 @@ import type { RouteModule } from '../../../routes';
 import { loadActor, lockActorAuthority, type Actor } from '../../identity/actor';
 import { getOrder, lockOrder, type OrderRow } from '../../orders/repo';
 import { uuid } from '../../orders/validation';
+import { allRelatedRemediesMinor, refreshApprovalsAtAggregate } from '../approval-terms';
+import { requireExecutionAuthority } from './execution';
 import { staffCommand } from '../scoped-command';
 import { alertCase } from './deadlines';
 import { requireSigners } from './decisions';
@@ -43,7 +45,11 @@ export const caseRoutes: RouteModule = (app, deps) => {
   async function commit(tx: Tx, row: CaseRow, order: OrderRow, maker: string, actor: Actor,
     authorization: ReturnType<typeof access>, type: Action['type'] | 'open', details: object, now: Date) {
     await appendEvent(tx, row, order, actor, authorization, type, details, now);
+    if (type === 'decide' || type === 'withdraw' || type === 'review' || type === 'execute') {
+      await refreshApprovalsAtAggregate(tx, order, await allRelatedRemediesMinor(tx, order.id), actor.personId, now);
+    }
     await alertCase(tx, row, order, maker, now);
+    if (type === 'execute') await requireExecutionAuthority(tx, order, row, row.state.decision!, clock);
     if (row.state.decision && (type === 'decide' || type === 'finance_review' || type === 'accept' || type === 'release'
       || (type === 'review' && row.state.status === 'awaiting_execution'))) {
       await requireSigners(tx, order, decisionAuthorities(row.state.decision), clock);
@@ -76,7 +82,7 @@ export const caseRoutes: RouteModule = (app, deps) => {
       const order = await getOrder(tx, row.orderId);
       const maker = await makerOf(tx, order);
       const authorization = access(order, maker, actor, row.issue, body.type);
-      const details = await applyAction(tx, order, row, actor, authorization, body, clock);
+      const details = await applyAction(tx, order, row, actor, authorization, body, clock, deps);
       row.version++;
       return ok(await commit(tx, row, order, maker, actor, authorization, body.type, details, clock()));
     }));

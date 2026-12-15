@@ -57,7 +57,7 @@ async function notifyCoverage(tx: Tx, row: CaseRow, order: OrderRow, maker: stri
     if (eligible.length < (joint ? 2 : 1)) return send(tx, row.caseId, event, 'coverage_required', founders, now);
     return send(tx, row.caseId, event, kind, eligible, now);
   }
-  const finance = status === 'awaiting_finance' || kind === 'objection_due';
+  const finance = status === 'awaiting_finance' || status === 'awaiting_execution' || kind === 'objection_due';
   const roles: StaffRole[] = row.issue === 'safety' ? ['COMP'] : finance ? ['FIN'] : supportRoles;
   const exclude = finance && decision ? [...decisionParticipants(decision)] : [];
   const recipients = await staff(tx, order, maker, roles, now, exclude);
