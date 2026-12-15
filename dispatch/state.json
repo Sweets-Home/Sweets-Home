@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T12:54:56.491Z",
+  "updatedAt": "2026-12-15T12:56:57.906Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -60,31 +60,6 @@
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
-      "id": "webpriv15-01a25dc5",
-      "ownerToken": "webpriv15-01a25dc5-owner",
-      "ticketId": "P04-WEBMONEY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-WEBMONEY",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-wire15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/order.tsx",
-        "apps/web/src/components/order-money/",
-        "docs/delivery/handoffs/P04-WEBMONEY.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T12:50:54.060Z",
-      "task": "P1 EN/AR buyer order credit, maker payout statements via accepted #196 candidate and #195/#194. Privacy, accuracy and recovery, no activation without merged dependencies. Resolve independent review findings and retest.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
-    },
-    {
       "id": "privpay15-01a25dc5",
       "ownerToken": "privpay15-01a25dc5-owner",
       "ticketId": "P04-PRIVPAY",
@@ -108,6 +83,29 @@
       "task": "P1 P0 Maker receipt privacy. Gross order-level amounts for maker projection only, no buyer card or credit splits. Preserve customer contract and non-mixed behavior. Isolated regression, independent QA required.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "tenderqa15-01a25dc5",
+      "ownerToken": "tenderqa15-01a25dc5-owner",
+      "ticketId": "P04-WEBMONEY-TENDERQA15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WEBMONEY-tenderqa15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/tenderqa15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:56:51.312Z",
+      "task": "Independent P1 maker privacy & money preflight web dc93016d6e151aef96bcb298d0a846d7947cf55d mobile 1ae487b3cd3579edc9898be4c72ef077220905fa on 0265bc1 with #196 b594762 contracts. No publication.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
   "releases": [
@@ -16632,6 +16630,41 @@
         "observedAt": "2026-12-15T12:53:58.544Z",
         "sourceCommit": "1ae487b3cd3579edc9898be4c72ef077220905fa"
       }
+    },
+    {
+      "id": "webpriv15-01a25dc5",
+      "ownerToken": "webpriv15-01a25dc5-owner",
+      "ticketId": "P04-WEBMONEY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WEBMONEY",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-wire15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/order.tsx",
+        "apps/web/src/components/order-money/",
+        "docs/delivery/handoffs/P04-WEBMONEY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T12:50:54.060Z",
+      "task": "P1 EN/AR buyer order credit, maker payout statements via accepted #196 candidate and #195/#194. Privacy, accuracy and recovery, no activation without merged dependencies. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 0265bc156fce75079fe67326ef0e330361ff35a1 synthetic only. Test first, independent QA, rule 6 when applicable.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T12:56:57.906Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit /root/cases surrender epoch 2. Corrected local staged 307 web tests green, wait #196.",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-WEBMONEY",
+        "observedAt": "2026-12-15T12:56:57.906Z",
+        "sourceCommit": "dc93016d6e151aef96bcb298d0a846d7947cf55d"
+      }
     }
   ],
   "ticketOwners": {
@@ -17737,7 +17770,7 @@
       "ownerToken": "webpriv15-01a25dc5-owner",
       "branch": "codex/P04-WEBMONEY",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-NATIVEFIN": {
       "epoch": 1,
