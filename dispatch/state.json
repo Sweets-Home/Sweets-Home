@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T20:16:22.099Z",
+  "updatedAt": "2026-12-15T20:19:19.168Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -32,29 +32,6 @@
       "evidence": "Founder goal Plan 04. Three total including coordinator. No live payments."
     },
     {
-      "id": "trioread-01a25dc5",
-      "ownerToken": "trioread-01a25dc5-owner",
-      "ticketId": "P04-BATCH-TRIOREAD",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-trioread",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-trio15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/trioread/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T20:13:37.482Z",
-      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #210 ccaa34848a9810867c99e29932adc29ebb50b9d4, #211 ea4f4c9549a2c69206feef9726d7169aeac5f40a, #213 015497ba65e8d9a5752086d9d05923c43fce1d85. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    },
-    {
       "id": "trioclient-01a25dc5",
       "ownerToken": "trioclient-01a25dc5-owner",
       "ticketId": "P04-BATCH-TRIOCLIENT",
@@ -76,6 +53,31 @@
       "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #212 935ea12e3cbbbe7370c565e2fb3d62c92aeabe6b, #214 bc2782876bf71133a99965b3d96f23906bb94bf8. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
       "reason": "Independent money and permission review, xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "runweb15-01a25dc5",
+      "ownerToken": "runweb15-01a25dc5-owner",
+      "ticketId": "P04-RUNWEB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-RUNWEB",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/finance-money/PayoutReview.tsx",
+        "apps/web/src/components/finance-money/run/",
+        "docs/delivery/handoffs/P04-RUNWEB.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:19:11.974Z",
+      "task": "P1 Sandbox Finance schedule and explicit start only on reviewed eligible payout via #206 and #213. Typed strict receipts, owner decision, EN/AR, stale and lost receipt handling. Local pre-integration only until actual dependencies. Test first, independent QA.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main bb5bb67d8d80a999a541e225cb8e302acc882242 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
   ],
   "releases": [
@@ -17146,6 +17148,33 @@
         "observedAt": "2026-12-15T20:15:45.068Z",
         "sourceCommit": "bc2782876bf71133a99965b3d96f23906bb94bf8"
       }
+    },
+    {
+      "id": "trioread-01a25dc5",
+      "ownerToken": "trioread-01a25dc5-owner",
+      "ticketId": "P04-BATCH-TRIOREAD",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-trioread",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/trioread/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:13:37.482Z",
+      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #210 ccaa34848a9810867c99e29932adc29ebb50b9d4, #211 ea4f4c9549a2c69206feef9726d7169aeac5f40a, #213 015497ba65e8d9a5752086d9d05923c43fce1d85. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T20:19:19.168Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/cases clean surrender. ACCEPT #210 #211 #213 6359405636 6359409935 6359413940 bb5bb67."
     }
   ],
   "ticketOwners": {
@@ -18284,6 +18313,14 @@
       "branch": "codex/P04-MAKERREPLAY",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P04-RUNWEB": {
+      "epoch": 1,
+      "reservationId": "runweb15-01a25dc5",
+      "ownerToken": "runweb15-01a25dc5-owner",
+      "branch": "codex/P04-RUNWEB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
