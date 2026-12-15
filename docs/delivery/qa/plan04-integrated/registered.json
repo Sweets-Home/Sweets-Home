@@ -1,0 +1,16 @@
+{
+  "mode": "registered",
+  "tree": "c35a8e5b687875b05f22e752e2301ea92fee5720",
+  "db": "sah_test_00ff57a2b529",
+  "registration": {
+    "cases": true,
+    "timer": true,
+    "fenced": true
+  },
+  "orderId": "f5d846ef-c62f-4b2b-b3c7-ffc50bbaefb6",
+  "initialStatus": 200,
+  "caseId": "217b5f43-eb6b-47ac-a71b-661fafcdc008",
+  "status": "open",
+  "completedTimers": 2,
+  "refunds": 0
+}

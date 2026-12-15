@@ -1,0 +1,20 @@
+{
+  "tree": "99d3c2773683c7dec2ead6a203c70f90cbcb64a2",
+  "provider": "fake",
+  "orderId": "bb4178f2-ab47-4d6c-8550-54f7c7a8b292",
+  "payable": "19eedd1a-8a95-40c7-9f03-4b75cc320d8d",
+  "allocationId": "0cc7339b-0644-47d2-9d41-c62213c5ffca",
+  "first": "7b8977bb-0b51-42ad-8662-32fc5132f1a2",
+  "returnRef": "f04_return",
+  "competingRequests": 2,
+  "acceptedRequests": 1,
+  "settledBy": "286b11df-673e-4ac8-a4be-a0b2377c4c8f",
+  "journals": [
+    {
+      "provider_ref": "fake_payout:286b11df-673e-4ac8-a4be-a0b2377c4c8f"
+    }
+  ],
+  "netOutflowMinor": 4160,
+  "outstanding": 0,
+  "retryAllowed": false
+}

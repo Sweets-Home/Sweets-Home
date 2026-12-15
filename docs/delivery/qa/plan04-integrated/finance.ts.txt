@@ -1,0 +1,91 @@
+import { randomUUID as id } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { withTx } from '../src/db/pool';
+import { FakePayoutProvider } from '../src/modules/ledger/execution';
+import { recordPayoutDestination, sandboxBatchPayouts } from '../src/modules/ledger/execution/bridge';
+import { recordPayoutCycle, recordPayoutSignal } from '../src/modules/ledger/payouts';
+import { ACCOUNTS, accountBalance } from '../src/modules/ledger/journals';
+import { runDueJobs } from '../src/platform/jobs';
+import { CATALOG_IDS as C, SANDBOX_IDS as S } from '../src/sandbox/seed';
+import { freshWorld } from './helpers/sandbox';
+import { prepare } from './payments/partial-refunds/fixture';
+
+it('F04 follows a returned payout through two independent holds and competing replacements', async () => {
+  const { sb } = await freshWorld();
+  const { pool } = sb.deps;
+  try {
+    const fake = new FakePayoutProvider(sb.fake.account);
+    const service = () => sandboxBatchPayouts(sb.deps, fake);
+    const scope = { makerId: C.makers.a, marketId: S.markets.pilot, currency: 'USD' };
+    const fin = S.people.founderA;
+    const date = '2026-12-16';
+    const destination = (value: string) => withTx(pool, tx => recordPayoutDestination(tx, scope, {
+      provider: 'fake', environment: 'test', account: sb.fake.account, destination: value, reference: id(),
+      observedAt: sb.clock.now(), verified: true,
+    }));
+    await destination('fake_a');
+    await withTx(pool, tx => recordPayoutCycle(tx, scope, {
+      version: 'v1', plan: 'basic', cadence: 'fortnightly', effectiveAt: new Date('2026-12-01T05:00Z'),
+      anchor: date, cutoffDaysBefore: 0, cutoffTime: '00:00', runTime: '09:00', minimumMinor: 1,
+    }));
+    const sale = await prepare(sb, [{ unitPriceMinor: 4000, quantity: 1 }], 0, 0, 800);
+    await sale.complete();
+    const { rows: [line] } = await pool.query('SELECT id, amount_minor FROM payables WHERE seller_order_id=$1', [sale.orderId]);
+    expect(line.amount_minor).toBe(4160);
+    await withTx(pool, tx => recordPayoutSignal(tx, scope, {
+      kind: 'available', reference: id(), observedAt: new Date('2026-12-14T15:00Z'),
+      payableId: line.id, amountMinor: line.amount_minor,
+    }));
+    sb.clock.set('2026-12-16T06:00Z');
+    await expect(service().schedule(S.people.buyer1, scope, date)).rejects.toThrow();
+    const batch = await service().schedule(fin, scope, date);
+    expect(batch?.netMinor).toBe(4160);
+    const allocationId = batch!.batchId;
+    sb.clock.set('2026-12-16T14:00Z');
+    const tick = async () => {
+      sb.clock.advance(300001);
+      await runDueJobs(sb.deps, service().handlers);
+    };
+    const first = { allocationId, attemptId: id(), replaces: null };
+    const retry = () => service().queue(fin, { allocationId, attemptId: id(), replaces: first.attemptId });
+    const job = await service().queue(fin, first);
+    fake.loseNextResponse = true;
+    await tick();
+    await expect(retry()).rejects.toThrow();
+    fake.report(job, { id: 'reject', kind: 'failed' });
+    await tick();
+    await expect(retry()).rejects.toThrow();
+    const hold = (kind: 'held' | 'released', holdId: string) => service().hold(fin, allocationId, { id: id(), kind, holdId });
+    await hold('held', 'one');
+    await hold('held', 'two');
+    fake.report(job, { id: 'return', kind: 'returned', currency: 'USD', amountMinor: 4160, balanceRef: 'f04_return' });
+    fake.report(job, { id: 'review', kind: 'destinationVerified', destination: 'fake_b' });
+    await tick();
+    await destination('fake_b');
+    await hold('released', 'one');
+    await expect(retry()).rejects.toThrow();
+    await hold('released', 'two');
+    const concurrent = await Promise.allSettled([retry(), retry()]);
+    const won = concurrent.filter(r => r.status === 'fulfilled');
+    expect(won).toHaveLength(1);
+    await tick();
+    fake.report(won[0].value, { id: 'paid', kind: 'paid' });
+    await tick();
+    const state = await service().read(fin, allocationId);
+    expect(state.attempts).toHaveLength(2);
+    expect(state).toMatchObject({ settledBy: state.attempts[1].attemptId, netOutflowMinor: 4160, retryAllowed: false });
+    expect(state.attempts[1]).toMatchObject({ replaces: first.attemptId, destination: 'fake_b' });
+    await expect(retry()).rejects.toThrow();
+    const journals = (await pool.query("SELECT provider_ref FROM journals WHERE kind='payout_paid'")).rows;
+    expect(journals).toEqual([{ provider_ref: 'fake_payout:' + state.settledBy }]);
+    const outstanding = await accountBalance(pool, ACCOUNTS.makerPayable);
+    expect(outstanding).toBe(0);
+    const proof = { tree: process.env.QA_TREE, provider: 'fake', orderId: sale.orderId, payable: line.id,
+      allocationId, first: first.attemptId, returnRef: 'f04_return', competingRequests: concurrent.length,
+      acceptedRequests: won.length, settledBy: state.settledBy, journals, netOutflowMinor: state.netOutflowMinor,
+      outstanding, retryAllowed: state.retryAllowed };
+    await writeFile(join(process.env.QA_OUTPUT!, 'finance.json'), JSON.stringify(proof) + '\n');
+  } finally { await sb.app.close(); }
+}, 30000);
