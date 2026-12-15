@@ -14,6 +14,8 @@ import { sandboxMakerNames } from '../lib/sandbox-config';
 import { hasStaffRole, staffRoles } from '../lib/staff-access';
 import { ErrorBanner } from './common';
 import { StaffMoneyTrail, StaffTimeline } from './OpsEvidence';
+import { StaffCases } from './resolution/Cases';
+import { FounderDesk } from './resolution/Governance';
 
 type CommandState<T> = { scope: object; value: T | null; error: unknown; pending: boolean };
 
@@ -83,6 +85,7 @@ export function OpsConsole() {
   return <>
     <div className="page-heading"><h1>{t('nav.ops')}</h1><p>{market.name}</p></div>
     {access.timeline ? <div className="ops-grid" key={scope}>
+      {mode === 'real' && <><StaffCases/><FounderDesk/></>}
       {access.marketControls && <MarketControls client={client} market={market} />}
       {paymentView && <PaymentReviewPanel client={client} market={market} view={paymentView}
         canResolveCheckout={access.checkoutAttention} canReviewReconciliation={access.reconciliation}
