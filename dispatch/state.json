@@ -4,80 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T20:38:53.602Z",
+  "updatedAt": "2026-12-15T20:39:43.854Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "atlas-p04-trio15-01a25dc5",
-      "ownerToken": "atlas-p04-trio15-01a25dc5-owner",
-      "ticketId": "P04-TRIO",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-TRIO",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P04-TRIO",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/plan04-trio/",
-        "docs/delivery/handoffs/P04-TRIO.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T20:02:53.054Z",
-      "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Founder goal Plan 04. Three total including coordinator. No live payments."
-    },
-    {
-      "id": "triosched-01a25dc5",
-      "ownerToken": "triosched-01a25dc5-owner",
-      "ticketId": "P04-RUNWEB-TRIOSCHED",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-RUNWEB-triosched",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/guardcorr",
-      "parentReservationId": "atlas-p04-trio15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/triosched/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T20:35:12.079Z",
-      "task": "Independent P1 local preflight of Finance schedule/start cfc1ce0fc46d0f16fd8be5568f8aedce85e62566 on reviewed combined 571295db94dd417cf9848b4b164aa85024aed2f6. No publication.",
-      "reason": "Shared authority integrity. xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    },
-    {
-      "id": "triowverify-01a25dc5",
-      "ownerToken": "triowverify-01a25dc5-owner",
-      "ticketId": "P04-BATCH-TRIOWVERIFY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-triowverify",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/desk15",
-      "parentReservationId": "atlas-p04-trio15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/triowverify/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T20:38:09.464Z",
-      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #212 edc97d413d2bc889a888214cde51f3e735b03942. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -17334,6 +17263,88 @@
         "observedAt": "2026-12-15T20:38:17.085Z",
         "sourceCommit": "edc97d413d2bc889a888214cde51f3e735b03942"
       }
+    },
+    {
+      "id": "triowverify-01a25dc5",
+      "ownerToken": "triowverify-01a25dc5-owner",
+      "ticketId": "P04-BATCH-TRIOWVERIFY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-triowverify",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/desk15",
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/triowverify/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:38:09.464Z",
+      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #212 edc97d413d2bc889a888214cde51f3e735b03942. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T20:39:43.854Z",
+      "releaseReason": "Explicit surrender on founder pause.",
+      "releaseEvidence": "Explicit clean surrender desk15 after goal pause. Review pending #212 edc97d4."
+    },
+    {
+      "id": "triosched-01a25dc5",
+      "ownerToken": "triosched-01a25dc5-owner",
+      "ticketId": "P04-RUNWEB-TRIOSCHED",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-RUNWEB-triosched",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/guardcorr",
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/triosched/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:35:12.079Z",
+      "task": "Independent P1 local preflight of Finance schedule/start cfc1ce0fc46d0f16fd8be5568f8aedce85e62566 on reviewed combined 571295db94dd417cf9848b4b164aa85024aed2f6. No publication.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T20:39:43.854Z",
+      "releaseReason": "Explicit surrender on founder pause.",
+      "releaseEvidence": "Explicit clean surrender guardcorr after goal pause. HOLD local cfc1ce0 initial outside_payout_window blocks new requests."
+    },
+    {
+      "id": "atlas-p04-trio15-01a25dc5",
+      "ownerToken": "atlas-p04-trio15-01a25dc5-owner",
+      "ticketId": "P04-TRIO",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-TRIO",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P04-TRIO",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/plan04-trio/",
+        "docs/delivery/handoffs/P04-TRIO.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:02:53.054Z",
+      "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Founder goal Plan 04. Three total including coordinator. No live payments.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T20:39:43.854Z",
+      "releaseReason": "Explicit surrender on founder pause.",
+      "releaseEvidence": "Explicit clean surrender root after goal pause. Founder paused. Abdulrahman Ibrahim approved #210 ccaa34848a9810867c99e29932adc29ebb50b9d4 #211 ea4f4c9549a2c69206feef9726d7169aeac5f40a #213 015497ba65e8d9a5752086d9d05923c43fce1d85. Samsung later. Next #202,205,206,210,211,212,213,214,215. #214 timeout cold 330/331. #212 review pending. No more work."
     }
   ],
   "ticketOwners": {
