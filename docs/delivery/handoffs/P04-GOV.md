@@ -8,6 +8,15 @@ P04-GOV implements the R23 sandbox controls on `691e3b80f85cade8851ce04056e3ca02
 - A suspension requires a scoped active maker, evidence reference, reason and a future response deadline. Review waits until the maker responds or the deadline passes. Silence alone changes nothing. Two approvals restrict new orders. The maker can appeal within seven days from in-account notice. A timely appeal opens a distinct joint reconsideration with new terms. Only matching lift decisions release this request's restriction.
 - The existing checkout admission locks and rechecks maker status. PostgreSQL tests verified old offers and new quotes are refused while suspended. A previously confirmed sale still supported handoff, an earned payable and a settled synthetic missing-item refund.
 
+### First correction after review 6342870004
+
+Epoch 2, `gvfix-01a25dc5`, same session and branch, original head `a273be616205ea22c70b360e2e9cab538dc2ca8e`. The reviewed proposal and appeal waits reproduced on isolated PostgreSQL. A lock on command receipt storage also consumed both windows.
+
+- The suspension workflow takes the normal notification and audit write locks and protects the recipient references before sampling notice time. For a deciding vote, it acquires the command write lock before the deadline calculation too.
+- A new proposal checks the response deadline again after saving its command receipt, before returning from the transaction. If the window closed, the request, audit, notifications and command roll back together. An exact historical replay retains the committed result.
+- The seven-day clock uses the in-account notification timestamp sampled after the maker update. The execution record and receipt use that same timestamp. Failure to insert the maker notice aborts execution. The exclusive deadline and both original signing-grant checks remain.
+- Notice means an in-account record, independent of when a maker opens the client. No device delivery, email or external action is inferred.
+
 ## Tests run
 
 Used the repository PowerShell harness `docs/delivery/qa/m1-gw13/test.ps1` in memory with the container prefix `ocp-gov14-` and the arguments below. Each invocation started a separate loopback-only local PostGIS 16 container with `--pull=never`, `APP_ENV=test`, `PAYMENT_PROVIDER=fake`, `KEEP_TEST_DB=1` and stopped its container in `finally`. Sweeping stayed off.
@@ -42,6 +51,31 @@ exit 0
 git diff --cached --check
 exit 0
 ```
+
+### First correction tests
+
+The same isolated harness used prefix `ocp-gvfix-`. A second client held a PostgreSQL SHARE lock on notifications, command receipts or audit events. Each case confirmed the actual wait via `pg_blocking_pids` before advancing the fake clock.
+
+```text
+# From apps/api in the harness, before the correction
+node ../../node_modules/vitest/vitest.mjs run --no-cache test/platform/governance -t 'consumes its response window|seven days from notice availability|during the audit wait'
+Test Files  1 failed (1)
+Tests  4 failed | 1 passed | 10 skipped (15)
+# The filter selected the five new cases. The audit expiry control already passed.
+
+# After correction, no filter
+node ../../node_modules/vitest/vitest.mjs run --no-cache test/platform/governance test/identity.test.ts
+Test Files  2 passed (2)
+Tests  29 passed (29)
+
+# From the repository root
+node node_modules/typescript/bin/tsc --noEmit -p apps/api
+exit 0
+git diff --cached --check
+exit 0
+```
+
+The tested one-second delay now rejects an expired proposal with 422 and leaves no records. A simulated minute of delay still leaves seven full days to appeal. The maker successfully appealed 30 seconds before that deadline. Exact replay after the deadline and after appeal retained the original responses. First-signer expiry during the decisive audit wait rolled back the second vote and left the store active.
 
 ## Contract
 

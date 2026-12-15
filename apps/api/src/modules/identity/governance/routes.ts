@@ -5,7 +5,7 @@ import type { RouteModule } from '../../../routes';
 import { staffCommand } from '../../operations/scoped-command';
 import { loadActor, lockActorAuthority } from '../actor';
 import { currentSetting, decision, proposal, readRequest, statement, uuid } from './records';
-import { decide, makerStatement, propose, signingGrant, verifyVotes } from './service';
+import { decide, makerStatement, propose, requireResponseWindow, signingGrant, verifyVotes } from './service';
 import { makerNotice } from './targets';
 
 export const governanceRoutes: RouteModule = (app, deps) => {
@@ -29,7 +29,15 @@ export const governanceRoutes: RouteModule = (app, deps) => {
     return permission(tx, personId, mode === 'initial');
   };
 
-  app.post('/v1/ops/governance', staffCommand(deps, 'governance.propose', proposal, founder,
+  app.post('/v1/ops/governance', staffCommand(deps, 'governance.propose', proposal,
+    async (tx, personId, { body }, mode, receipt) => {
+      const access = await founder(tx, personId, null, mode);
+      // A command receipt can wait after the notification insert. The maker still
+      // needs time to respond at commit. Historical receipts keep their original result.
+      const replayed = receipt && 'replayed' in receipt && receipt.replayed === true;
+      if (mode === 'receipt' && !replayed) requireResponseWindow(body, access.now);
+      return access;
+    },
     (tx, authorize, { body }) => propose(tx, authorize, body)));
   app.post('/v1/ops/governance/:id/decisions', staffCommand(deps, 'governance.decide', decision,
     (tx, personId, { params, body }, mode) => {

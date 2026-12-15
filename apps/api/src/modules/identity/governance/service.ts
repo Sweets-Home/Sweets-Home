@@ -30,15 +30,29 @@ async function notifyReviewers(tx: Tx, review: Review, kind: string, now: Date) 
   }
 }
 
+export function requireResponseWindow(terms: Terms, now: Date) {
+  if (terms.action === 'suspend' && new Date(terms.responseDueAt) <= now) throw err.invalid('response_opportunity_required');
+}
+
+/** Acquire the normal INSERT locks before dating the in-account notice. They remain
+ * compatible with other writers. Also cover FK waits on the named recipients. */
+async function lockNoticeDelivery(tx: Tx, recipientId: string, proposing: boolean) {
+  await tx.query('LOCK TABLE notifications, audit_events IN ROW EXCLUSIVE MODE');
+  if (!proposing) await tx.query('LOCK TABLE commands IN ROW EXCLUSIVE MODE');
+  const recipients = proposing ? [...founders, recipientId] : [recipientId];
+  await tx.query('SELECT id FROM persons WHERE id=ANY($1::uuid[]) ORDER BY id FOR KEY SHARE', [recipients]);
+}
+
 export async function propose(tx: Tx, authorize: AuthorizeStaff, terms: Terms) {
   await lockGrantAdministration(tx);
   const { marketId, subjectPersonId } = await lockTarget(tx, terms);
   const key = subjectKey(terms);
   const previous = await currentSetting(tx, key);
+  if (terms.action === 'suspend') await lockNoticeDelivery(tx, subjectPersonId!, true);
   const { actor, now } = await authorize();
   const grant = signingGrant(actor);
   if (actor.personId === subjectPersonId) throw err.forbidden('self_governance_forbidden');
-  if (terms.action === 'suspend' && new Date(terms.responseDueAt) <= now) throw err.invalid('response_opportunity_required');
+  requireResponseWindow(terms, now);
   await validateAccess(tx, terms, now);
   const { rows: [{ id }] } = await tx.query<{ id: string }>(
     `INSERT INTO governance_requests(subject_key,proposed_by,grant_id,market_id,subject_person_id,previous_request_id,terms,proposed_at)
@@ -117,12 +131,19 @@ export async function decide(tx: Tx, authorize: AuthorizeStaff, id: string, vote
   await validateAccess(tx, terms, now);
   await append(tx, review, 'vote', actor.personId, now, { decision: vote.decision, reason: vote.reason }, grant);
   if (prior && prior.payload.decision === vote.decision) {
+    if (terms.action === 'suspend') await lockNoticeDelivery(tx, review.subjectPersonId!, false);
     const { now: decisionAt } = await verifyVotes(tx, id, review.termsHash, authorize);
     await validateAccess(tx, terms, decisionAt);
     const outcome = vote.decision === 'reject' ? { status: 'rejected' } :
       vote.decision === 'uphold' ? { status: 'upheld' } : await applyChange(tx, review, decisionAt);
-    await append(tx, review, 'execution', null, decisionAt, outcome);
-    if (terms.action === 'suspend') await notifyMaker(tx, review, outcome.status, decisionAt);
+    // A maker update can itself wait. Start the appeal period at in-account notice,
+    // after that wait, and roll back the decision if the notification cannot be placed.
+    const noticeAt = terms.action === 'suspend' ? (await authorize()).now : decisionAt;
+    if (terms.action === 'suspend') await notifyMaker(tx, review, outcome.status, noticeAt);
+    const result = outcome.status === 'suspended'
+      ? { ...outcome, appealBy: new Date(+noticeAt + 7 * 24 * 60 * 60 * 1000).toISOString() }
+      : outcome;
+    await append(tx, review, 'execution', null, noticeAt, result);
   }
   return ok(receipt(await readRequest(tx, id)));
 }

@@ -218,6 +218,80 @@ describe('sandbox founder governance', () => {
     expect(await rows('SELECT status FROM makers WHERE id=$1', [C.makers.a])).toEqual([{ status: 'restricted' }]);
   });
 
+  async function delayedWrite(
+    relation: 'notifications' | 'audit_events' | 'commands', elapsed: number, send: () => ReturnType<typeof post>,
+  ) {
+    const blocker = await sb.deps.pool.connect();
+    let pending: ReturnType<typeof post> | undefined;
+    try {
+      await blocker.query('BEGIN');
+      const { rows: [{ pid }] } = await blocker.query('SELECT pg_backend_pid() AS pid');
+      await blocker.query(`LOCK TABLE ${relation} IN SHARE MODE`);
+      pending = send();
+      await vi.waitFor(async () => {
+        const waiting = await rows('SELECT pid FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid]);
+        expect(waiting.length).toBeGreaterThan(0);
+      }, { timeout: 5000 });
+      sb.clock.advance(elapsed);
+      await blocker.query('COMMIT');
+      return await pending;
+    } finally {
+      blocker.release(true);
+      await pending;
+    }
+  }
+
+  it.each(['notifications', 'commands'] as const)('rolls back a proposal when the %s wait consumes its response window', async table => {
+    const key = randomUUID();
+    const terms = { ...suspend, responseDueAt: new Date(+sb.clock.now() + 1000).toISOString() };
+    const result = await delayedWrite(table, 1000, () => post(A, staff, terms, key));
+    expect(result).toMatchObject({ status: 422, body: { error: { code: 'response_opportunity_required' } } });
+    expect(await rows('SELECT id FROM governance_requests')).toEqual([]);
+    expect(await rows("SELECT id FROM notifications WHERE kind LIKE 'governance.%'")).toEqual([]);
+    expect(await rows("SELECT id FROM audit_events WHERE action LIKE 'governance.%'")).toEqual([]);
+    expect(await rows('SELECT actor_id FROM commands WHERE idempotency_key=$1', [key])).toEqual([]);
+    const fresh = await post(A, staff, suspend, key);
+    expect(fresh.status).toBe(201);
+    sb.clock.set(suspend.responseDueAt);
+    const replay = await post(A, staff, suspend, key);
+    expect(replay.headers['idempotent-replayed']).toBe('true');
+    expect(replay.body).toEqual(fresh.body);
+  });
+
+  it.each(['notifications', 'commands'] as const)('gives seven days from notice availability after the %s wait', async table => {
+    const request = await submit(suspend);
+    sb.clock.set(suspend.responseDueAt);
+    expect((await vote(A, request)).status).toBe(200);
+    const key = randomUUID();
+    const result = await delayedWrite(table, 60_000, () => vote(B, request, 'approve', key));
+    const noticeAt = sb.clock.now();
+    const deadline = new Date(+noticeAt + 7 * 86400000);
+    expect(result).toMatchObject({ status: 200, body: { status: 'suspended', appealBy: deadline.toISOString() } });
+    const path = maker + '/' + request.requestId;
+    expect((await api(sb, P.makerA, 'GET', path)).body.appealBy).toBe(deadline.toISOString());
+    expect(await rows("SELECT created_at FROM notifications WHERE recipient_id=$1 AND kind='governance.suspended'", [P.makerA]))
+      .toEqual([{ created_at: noticeAt }]);
+    sb.clock.set(new Date(+deadline - 30_000).toISOString());
+    expect((await post(P.makerA, path + '/appeals', { statement: 'Within seven days.' })).status).toBe(200);
+    const replay = await vote(B, request, 'approve', key);
+    expect(replay.headers['idempotent-replayed']).toBe('true');
+    expect(replay.body).toEqual(result.body);
+    expect(await rows("SELECT id FROM notifications WHERE kind='governance.suspended'")).toHaveLength(1);
+  });
+
+  it('aborts the deciding vote on signer expiry during the audit wait', async () => {
+    const request = await submit(suspend);
+    sb.clock.set(suspend.responseDueAt);
+    const expiry = new Date(+sb.clock.now() + 1000);
+    await rows("UPDATE role_grants SET expires_at=$2 WHERE person_id=$1 AND role='OWN'", [A, expiry]);
+    expect((await vote(A, request)).status).toBe(200);
+    const result = await delayedWrite('audit_events', 1000, () => vote(B, request));
+    expect(result).toMatchObject({ status: 409, body: { error: { code: 'founder_signature_invalid' } } });
+    expect(await rows('SELECT status FROM makers WHERE id=$1', [C.makers.a])).toEqual([{ status: 'active' }]);
+    expect(await rows("SELECT id FROM notifications WHERE kind='governance.suspended'")).toEqual([]);
+    expect(await rows('SELECT kind FROM governance_events WHERE request_id=$1', [request.requestId])).toEqual([{ kind: 'vote' }]);
+  });
+
   it('makes no automatic decision on nonresponse and closes appeals exactly seven days from notice', async () => {
     const request = await submit(suspend);
     sb.clock.set(suspend.responseDueAt);

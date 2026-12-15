@@ -4,8 +4,6 @@ import { err } from '../../../platform/errors';
 import { notify } from '../../../platform/notifications';
 import type { Review, Terms } from './records';
 
-const appealPeriod = 7 * 24 * 60 * 60 * 1000;
-
 export function suspensionPath(requestId: string) {
   return '/v1/makers/me/suspensions/' + requestId;
 }
@@ -86,17 +84,18 @@ export async function applyChange(tx: Tx, review: Review, now: Date) {
       [terms.makerId, lifting ? 'active' : 'restricted', lifting ? null : requestId, lifting ? requestId : null],
     );
     if (!changed.rowCount) throw err.conflict('maker_restriction_changed');
-    return lifting ? { status: 'lifted' } : { status: 'suspended', appealBy: new Date(+now + appealPeriod).toISOString() };
+    return { status: lifting ? 'lifted' : 'suspended' };
   }
   // Store the jointly accepted policy revision. Neither provider nor payment execution is activated here.
   return { status: 'recorded' };
 }
 
 export async function notifyMaker(tx: Tx, review: Review, kind: string, now: Date) {
-  await notify(tx, {
+  const inserted = await notify(tx, {
     recipientId: review.subjectPersonId!, eventKey: 'governance.' + kind + ':' + review.requestId,
     kind: 'governance.' + kind, now, payload: { requestId: review.requestId, path: suspensionPath(review.requestId) },
   });
+  if (!inserted) throw err.conflict('maker_notice_conflict');
 }
 
 export function makerNotice(review: Review) {
