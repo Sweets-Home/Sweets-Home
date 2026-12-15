@@ -3,10 +3,9 @@ import { isSandboxEnvironment } from '../../../config';
 import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
 import type { AppDeps } from '../../../worker-deps';
-import type { Actor } from '../../identity/actor';
+import { lockActorAuthority, requireAnyRole, type Actor } from '../../identity/actor';
 import { lockOrder, type OrderRow } from '../../orders/repo';
 import { getAttempt, providerMatches } from '../../payments/attempts';
-import { allRelatedRemediesMinor } from '../approval-terms';
 import { allocateMissing } from '../partial-refunds/allocation';
 import { postMissingObligation } from '../remedies';
 import { lockRemedyCapture } from '../remedy-cash';
@@ -17,12 +16,13 @@ import { caseById, makerOf, type Access } from './records';
 // Only an installation with the actual dispatch check may create an obligation.
 // Registration is server-side. Neither the HTTP command nor an environment flag can opt in.
 type GuardedDeps = AppDeps & { caseRefundGuard?: typeof assertCaseRefundDispatch };
+export function caseExecutionEnabled(deps: GuardedDeps) {
+  return deps.caseRefundGuard === assertCaseRefundDispatch && isSandboxEnvironment(deps.config.APP_ENV)
+    && deps.config.RESTORE_FENCE !== '1' && deps.config.PAYMENT_PROVIDER === 'fake'
+    && deps.payments.name === 'fake' && deps.payments.environment === 'test';
+}
 function requireGuard(deps: GuardedDeps) {
-  if (deps.caseRefundGuard !== assertCaseRefundDispatch || !isSandboxEnvironment(deps.config.APP_ENV)
-    || deps.config.RESTORE_FENCE === '1' || deps.config.PAYMENT_PROVIDER !== 'fake'
-    || deps.payments.name !== 'fake' || deps.payments.environment !== 'test') {
-    throw err.unavailable('case_execution_unavailable');
-  }
+  if (!caseExecutionEnabled(deps)) throw err.unavailable('case_execution_unavailable');
 }
 
 export async function requireExecutionAuthority(tx: Tx, order: OrderRow, row: CaseRow, decision: Decision, clock: () => Date) {
@@ -117,26 +117,42 @@ export async function assertCaseRefundDispatch(tx: Tx, deps: AppDeps, refund: {
   const capture = await lockRemedyCapture(tx, order);
   const row = await caseById(tx, refund.remedyKey.slice('case-debit:'.length));
   const d = row.state.decision;
-  if (row.orderId !== order.id || row.state.status !== 'verifying' || d?.outcome !== 'maker_debit'
-    || !d.owedRemedyId || d.executor?.role !== 'FIN' || d.aggregateMinor !== await allRelatedRemediesMinor(tx, order.id)) {
+  if (row.orderId !== order.id || d?.outcome !== 'maker_debit' || !d.owedRemedyId || d.executor?.role !== 'FIN') {
     throw err.conflict('case_execution_blocked');
   }
   const current = await existingRemedy(tx, row, d.owedRemedyId);
+  const { rows: [link] } = await tx.query<{ confirmedBy: string | null }>(
+    `SELECT c.confirmed_by AS "confirmedBy" FROM support_case_executions x
+     JOIN owed_remedies m ON m.id=x.owed_remedy_id
+     JOIN refund_reservations rr ON rr.id=m.reservation_id JOIN refunds r ON r.reservation_id=rr.id
+     LEFT JOIN case_maker_confirmations c ON c.owed_remedy_id=m.id
+     WHERE x.case_id=$1 AND rr.payment_attempt_id=$2 AND rr.remedy_key=$3 AND r.id=$4
+       AND rr.settled_at IS NULL AND rr.reason='manual_refund' AND m.id=$5`,
+    [row.caseId, capture.id, refund.remedyKey, refund.id, d.owedRemedyId]);
+  if (!link || current.refundId !== refund.id || current.amountMinor !== d.amountMinor
+    || current.settlement !== (retryActorId === undefined ? 'processing' : 'failed')) {
+    throw err.conflict('case_remedy_unverified');
+  }
+  await checkCapture(tx, deps, order, capture.id);
+  const clock = () => deps.clock.now();
+  if (link.confirmedBy) {
+    // The same reserved line is now objectively owed. A separate dispute
+    // still blocks this manual reservation, but an appeal cannot withhold it.
+    const maker = await makerOf(tx, order, true);
+    if (maker !== link.confirmedBy || maker === order.customerId) throw err.conflict('case_authority_changed');
+    if (retryActorId !== undefined) {
+      if (retryActorId === maker || retryActorId === order.customerId) throw err.forbidden('case_role_required');
+      requireAnyRole((await lockActorAuthority(tx, retryActorId, clock)).actor, ['FIN'], null);
+    }
+    return;
+  }
+  if (row.state.status !== 'verifying' || (retryActorId !== undefined && retryActorId !== d.executor.personId)) {
+    throw err.conflict('case_execution_blocked');
+  }
   // A reviewed failure authorizes only its direct successor. A second
   // failure needs a new review even though the reservation is unchanged.
   const failure = retryActorId === undefined ? current.retryOf : current.refundId;
   if (failure && d.retryApprovedFor !== failure) throw err.conflict('case_failure_review_required');
-  if (current.refundId !== refund.id || current.amountMinor !== d.amountMinor
-    || (retryActorId === undefined && current.settlement !== 'processing')
-    || (retryActorId !== undefined && (current.settlement !== 'failed' || retryActorId !== d.executor.personId))
-    || !(await tx.query(
-      `SELECT 1 FROM support_case_executions x JOIN owed_remedies m ON m.id=x.owed_remedy_id
-       JOIN refund_reservations rr ON rr.id=m.reservation_id JOIN refunds r ON r.reservation_id=rr.id
-       WHERE x.case_id=$1 AND rr.payment_attempt_id=$2 AND rr.remedy_key=$3 AND r.id=$4
-       AND rr.settled_at IS NULL AND rr.reason='manual_refund' AND m.id=$5`,
-      [row.caseId, capture.id, refund.remedyKey, refund.id, d.owedRemedyId])).rowCount) {
-    throw err.conflict('case_remedy_unverified');
-  }
-  await checkCapture(tx, deps, order, capture.id);
-  await requireExecutionAuthority(tx, order, row, d, () => deps.clock.now());
+  await revalidateDebit(tx, order, row, d, clock);
+  await requireExecutionAuthority(tx, order, row, d, clock);
 }

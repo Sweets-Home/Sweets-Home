@@ -6,8 +6,8 @@ CX-3, Lina, `/root/remedy15`, owner `remedy15-01a25dc5-owner`, epoch 1. The assi
 
 - A distinct market-authorized FIN executor may act after maker acceptance, an independent Finance release after the 24-hour objection period, or an upheld objection. Decision, release, review and execution participation survive later appeals. The executor cannot be either party or a previous decision participant. The service locks the order and capture, rechecks grant IDs, original scope, deadlines, current approval slots, linked terms and corroborated case state. Old decisions without a signed calculation are ineligible.
 - The only executable allocation is the exact missing line including its allocated buyer fee, with zero tax, a full fake USD card capture and a matching earned, unpaid, unbatched payable. The existing allocator computes the incremental commission on the remaining products. The posting reduces the maker payable by product less returned commission, reverses commission and service revenue, leaves earned delivery unchanged and creates the one refund obligation. The payment reservation uses `manual_refund` to retain dispute checks. The payout scheduler sees the ordinary missing-item accounting adjustment.
-- The immutable execution receipt links the FIN event, journal and adjudicated missing-line obligation. That obligation consumes the same quantity as a maker confirmation. A later whole-line confirmation returns the existing receipt. Other owed claims remain independently available. A current maker-debit finding and its linked cash obligation count once for authority. A reversal never removes reserved cash from the aggregate. Unscoped platform refunds cannot overlap this case on the same sale. Goodwill remains separate and existing approvals refresh when the aggregate changes.
-- Only the latest matched provider attempt and balanced reservation settlement journal permit closure. A failed attempt can be reopened and reviewed. The dispatch guard binds retry permission to that exact failed attempt. An appeal after execution can supersede the finding without replacing the obligation. Provider retrieval and verified settlement of already-sent funds must continue during review.
+- The immutable execution receipt links the FIN event, journal and adjudicated missing-line obligation. That obligation consumes the same quantity as a maker confirmation. A later whole-line confirmation records independent maker evidence once and returns the existing receipt. Other owed claims remain independently available. A current maker-debit finding and its linked cash obligation count once for authority. A reversal never removes reserved cash from the aggregate. Unscoped platform refunds cannot overlap this case on the same sale. Goodwill remains separate and existing approvals refresh when the aggregate changes.
+- Only the latest matched provider attempt and balanced reservation settlement journal permit closure. A failed attempt can be reopened and reviewed. The dispatch guard binds discretionary retry permission to that exact failed attempt. An appeal after execution can supersede the finding without replacing the obligation. Provider retrieval and verified settlement of already-sent funds must continue during review.
 
 ## Tests run (commands and results)
 
@@ -75,6 +75,71 @@ kept sah_test_956a4102d528 for inspection
 
 All 18 execution tests passed with 93 existing case, approval, remedy, partial-refund, recovery and credit tests. The synthetic $50.40 sale settled a single $10.60 refund. The payable balance changed from $41.60 to $33.20. The retained platform amounts were $4.80 commission and $1.80 service fee. A separate refund of the other line left the earned $8.00 delivery. The provider mismatch test changed only the in-memory test provider setting to verify rejection before dispatch.
 
+### Epoch 2 correction for [QA hold 6346787749](https://github.com/Sweets-Home/Sweets-Home/pull/193#pullrequestreview-6346787749)
+
+Lina, `/root/remedy15`, owner `remfix15-01a25dc5-owner`, epoch 2 bound at `011053b7bfae60bc6d7c1fb014276597706b12cb`. The correction starts at reviewed head `f93dfb7567313ad7da09322a1eeb9a1096dae8a0` against base `16913afa81a4941d7e2077ca2363ba8e4f22e331`. The requested model and effort match epoch 1. Runtime confirmation was unavailable.
+
+- While execution is disabled, FIN-only accounts retain the original detail and inbox statuses. The ordinary case queue continues receiving notices when an accepted case awaits execution. The guarded test fixture alone exercises expanded Finance visibility.
+- A case signs each related approval ID, current revision and terms hash after the proposal's own aggregate refresh. Dispatch, replay and failed-send retry reconstruct those same terms while excluding only that case's verified obligation from the signed links and remaining-line calculation. An equal replacement proposal or revision change needs fresh review.
+- A maker's authorized whole-line command can independently confirm an already reserved case item. Migration 024 records one append-only receipt against the original obligation. A database trigger checks the maker, actor, completed order, amount and full quantity. The command records a single audit event. Provider, disputed-capture, actor and settlement checks still apply. The discretionary appeal stays open while the same objectively owed refund settles once. A failed partial request or a different party cannot confirm it.
+
+The three independent reproductions ran first in the same isolated PostGIS 16 harness.
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-remfix15-').Replace('test/approvals.test.ts test/remedies.test.ts', '--no-cache test/payments/case-execution -t "QA "')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+Test Files  1 failed (1)
+     Tests  3 failed | 18 skipped (21)
+kept sah_test_011806c091ec for inspection
+```
+
+The FIN-only response failed its schema, the appealed maker-confirmed item had zero settlements, and a swapped approval still led to one refund call. Two further tests covered a revision change on a failed-send retry and invalid maker confirmations.
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-remfix15-').Replace('test/approvals.test.ts test/remedies.test.ts', '--no-cache test/payments/case-execution -t "QA checks|QA does not"')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+```text
+Test Files  1 failed (1)
+     Tests  2 failed | 21 skipped (23)
+kept sah_test_f0e6c50e008b for inspection
+```
+
+The retry was allowed after the original approval changed revision and there was no independent maker-confirmation record. The first filter above then ran all five QA scenarios after the correction.
+
+```text
+Test Files  1 passed (1)
+     Tests  5 passed | 18 skipped (23)
+kept sah_test_edfa0d3af3d9 for inspection
+```
+
+Final epoch 2 validation used these commands with the full execution, original case and remedy suites.
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-remfix15-').Replace('test/approvals.test.ts test/remedies.test.ts', '--no-cache test/payments/case-execution test/payments/cases test/remedies.test.ts')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+TypeScript exited 0 with no diagnostics. All 23 execution tests and 32 existing case and remedy tests passed.
+
+```text
+Test Files  3 passed (3)
+     Tests  55 passed (55)
+  Start at  03:11:46
+  Duration  156.86s (transform 3.71s, setup 365ms, import 6.18s, tests 146.62s, environment 0ms)
+
+kept sah_test_ecb2c01c53fd for inspection
+```
+
+The correction requires fresh independent QA, CI and named sign-off on the new head. Execution remains disabled by default.
 
 ## Contract
 
@@ -90,7 +155,7 @@ A guarded execution returns HTTP 200 with the existing receipt shape.
 {"caseId":"00000000-0000-4000-8000-000000000211","version":4,"status":"verifying","late":false}
 ```
 
-`GET /v1/cases/:caseId` retains the original `maker_debit` outcome. The decision gains an `owedRemedyId` and a `settlement` of `due`, `processing`, `failed` or `settled`. The event action is `execute` and role is `FIN`. Summary and detail show zero pending after verified settlement. Finance may view `awaiting_execution` cases in detail and in the inbox. No provider object ID, grant ID or unrelated statement is exposed to a party.
+`GET /v1/cases/:caseId` retains the original `maker_debit` outcome. The decision gains an `owedRemedyId` and a `settlement` of `due`, `processing`, `failed` or `settled`. The event action is `execute` and role is `FIN`. Summary and detail show zero pending after verified settlement. Only the test fixture with the explicit guard expands Finance visibility to `awaiting_execution`. The default FIN-only projection covers `awaiting_finance` and `awaiting_maker`. No provider object ID, grant ID or unrelated statement is exposed to a party.
 
 ## Requests to other lanes
 
@@ -102,7 +167,7 @@ A guarded execution returns HTTP 200 with the existing receipt shape.
 
 ## Known gaps
 
-The worker dependency is deliberately absent from the application until the separate integration above. The tests install it locally and invoke the guard at the fake provider boundary, with a direct transaction check for retry eligibility. They do not establish cross-process wiring or live provider readiness. No arbitrary amount allocation, partial contested unit, tax, mixed tender, paid recovery, automated award, production permission or external funds movement is authorized. Those cases need separate policy or an appropriate existing workflow. A disputed, reversed or stale obligation remains available for Finance investigation. There is no automatic clawback, replacement grant, or release of reserved money.
+The worker dependency is deliberately absent from the application until the separate integration above. The tests install it locally and invoke the guard at the fake provider boundary, with a direct transaction check for retry eligibility. They do not establish cross-process wiring or live provider readiness. No arbitrary amount allocation, partial contested unit, tax, mixed tender, paid recovery, automated award, production permission or external funds movement is authorized. Those cases need separate policy or an appropriate existing workflow. A disputed, reversed or stale obligation remains available for Finance investigation. Even independently confirmed items keep the original manual reservation's processor dispute checks. Migration 024 is still a draft. Use a fresh isolated test database when moving from epoch 1 to the corrected migration. There is no automatic clawback, replacement grant, or release of reserved money.
 
 ## Next ticket can start
 

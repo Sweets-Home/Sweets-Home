@@ -74,6 +74,106 @@ describe('case execution', () => {
     "UPDATE role_grants SET revoked_at=$3,revoked_by=$4,revoke_reason='Rotation' WHERE person_id=$1 AND role=$2",
     [person, role, sb.clock.now(), P.founderA]);
 
+  it('QA preserves the active FIN case contract when execution is disabled by default', async () => {
+    Reflect.deleteProperty(sb.deps, 'caseRefundGuard');
+    const { CaseDetails } = await import('../../../../../packages/contracts/src/cases');
+    const { decide, accept, act, read, caseId } = await sale();
+    await grantFinance();
+    await decide();
+    const before = await read(P.buyer2);
+    expect(CaseDetails.finance.safeParse(before).success).toBe(true);
+    expect((await accept()).body.status).toBe('awaiting_execution');
+    expect((await act(P.buyer2, 3, execute)).status).toBe(503);
+    const after = await read(P.buyer2);
+    expect(!after.status || CaseDetails.finance.safeParse(after).success).toBe(true);
+    expect((await api(sb, P.buyer2, 'GET', `/v1/cases/${caseId}`)).status).toBe(404);
+    expect((await api(sb, P.buyer2, 'GET', `/v1/ops/cases?marketId=${M.pilot}`)).body.cases).toEqual([]);
+    expect(await rows("SELECT id FROM notifications WHERE recipient_id=$1 AND kind='case.awaiting_execution'", [P.buyer2])).toEqual([]);
+  });
+
+  it('QA keeps a maker confirmation payable if the discretionary case is appealed before dispatch', async () => {
+    const { decide, accept, act, missing, read, orderId, itemsSold } = await sale();
+    await decide();
+    await accept();
+    expect((await act(P.founderA, 3, execute)).status).toBe(200);
+    expect((await act(P.buyer1, 4, { type: 'appeal', reason })).body.status).toBe('under_review');
+    const wrongMaker = await api(sb, P.makerB, 'POST', `/v1/orders/${orderId}/missing-items`, { lineId: itemsSold[0].lineId });
+    expect(wrongMaker.status).toBe(404);
+    expect((await missing(undefined, { eventId: randomUUID(), quantity: 1 })).status).toBe(409);
+    const [confirmed, repeated] = await Promise.all([missing(), missing()]);
+    expect(repeated.body).toEqual(confirmed.body);
+    expect(confirmed.status).toBe(200);
+    expect(await rows('SELECT id FROM refund_reservations')).toHaveLength(1);
+    await drain(sb);
+    expect(await rows("SELECT id FROM refunds WHERE status='settled'")).toHaveLength(1);
+    expect(await read()).toMatchObject({ status: 'under_review', pendingMinor: 0, decision: { settlement: 'settled' } });
+    expect(sb.fake.calls.createRefund).toHaveLength(1);
+    expect(await rows('SELECT confirmed_by FROM case_maker_confirmations')).toEqual([{ confirmed_by: P.makerA }]);
+    expect(await rows("SELECT id FROM journals WHERE kind='missing_item_refund'")).toHaveLength(1);
+    expect(await rows("SELECT id FROM journals WHERE kind='refund_settled'")).toHaveLength(1);
+    expect(await rows('SELECT id FROM maker_adjustments')).toHaveLength(1);
+    expect(await rows("SELECT actor_id FROM audit_events WHERE action='remedy.case_line_confirmed'"))
+      .toEqual([{ actor_id: P.makerA }]);
+    expect(await allRelatedRemediesMinor(sb.deps.pool, orderId)).toBe(1060);
+  });
+
+  it('QA requires the same linked approvals before dispatch even if their aggregate is unchanged', async () => {
+    const { decide, accept, act, propose, orderId } = await sale();
+    const proposal = await propose('goodwill-credits', 100);
+    expect(proposal.status).toBe(201);
+    expect((await decide()).status).toBe(200);
+    expect((await accept()).status).toBe(200);
+    expect((await act(P.founderA, 3, execute)).status).toBe(200);
+    const id = proposal.body.requestId;
+    const [cur] = await rows(
+      'SELECT terms_hash FROM approval_terms_revisions WHERE request_id=$1 ORDER BY revision DESC LIMIT 1', [id]);
+    const rejected = await api(sb, P.founderB, 'POST', `/v1/ops/approvals/${id}/decisions`,
+      { termsHash: cur.terms_hash, decision: 'reject' });
+    expect(rejected.status).toBe(200);
+    const changed = await propose('goodwill-credits', 100);
+    expect(changed.status).toBe(201);
+    expect(changed.body.requestId).not.toBe(id);
+    expect(await allRelatedRemediesMinor(sb.deps.pool, orderId)).toBe(1160);
+    await drain(sb);
+    expect(sb.fake.calls.createRefund).toHaveLength(0);
+  });
+
+  it('QA checks the linked revision on a Finance retry even after the aggregate returns to its signed value', async () => {
+    const { decide, accept, act, propose, orderId } = await sale();
+    const original = (await propose('goodwill-credits', 100)).body.requestId;
+    await decide();
+    await accept();
+    sb.fake.scriptRefunds('fail');
+    expect((await act(P.founderA, 3, execute)).status).toBe(200);
+    await drain(sb);
+    const [refund] = await rows(`SELECT r.id, rr.remedy_key AS "remedyKey", rr.seller_order_id AS "orderId"
+      FROM refunds r JOIN refund_reservations rr ON rr.id=r.reservation_id WHERE r.status='failed'`);
+    expect(refund).toBeDefined();
+    await act(P.support, 4, { type: 'reopen', reason });
+    expect((await act(P.founderB, 5, uphold)).body.status).toBe('verifying');
+    const check = () => withTx(sb.deps.pool, tx => assertCaseRefundDispatch(tx, sb.deps, refund, P.founderA));
+    await expect(check()).resolves.toBeUndefined();
+    const extra = (await propose('goodwill-credits', 100)).body;
+    expect((await api(sb, P.founderB, 'POST', `/v1/ops/approvals/${extra.requestId}/decisions`,
+      { termsHash: extra.termsHash, decision: 'reject' })).status).toBe(200);
+    expect(await rows('SELECT current_revision FROM approval_requests WHERE id=$1', [original])).toEqual([{ current_revision: 4 }]);
+    expect(await allRelatedRemediesMinor(sb.deps.pool, orderId)).toBe(1160);
+    await expect(check()).rejects.toThrow('case_terms_changed');
+  });
+
+  it('QA does not infer maker confirmation from a failed partial or unauthorized request', async () => {
+    const { decide, accept, act, missing, orderId, itemsSold } = await sale();
+    await decide();
+    await accept();
+    await act(P.founderA, 3, execute);
+    await act(P.buyer1, 4, { type: 'appeal', reason });
+    expect((await api(sb, P.buyer1, 'POST', `/v1/orders/${orderId}/missing-items`, { lineId: itemsSold[0].lineId })).status).toBe(404);
+    expect((await missing(undefined, { eventId: randomUUID(), quantity: 1 })).status).toBe(409);
+    await drain(sb);
+    expect(sb.fake.calls.createRefund).toHaveLength(0);
+    expect(await rows('SELECT confirmed_by FROM case_maker_confirmations')).toEqual([]);
+  });
+
   it('blocks execution without the worker dispatch guard', async () => {
     Reflect.deleteProperty(sb.deps, 'caseRefundGuard');
     const { decide, accept, act } = await sale();

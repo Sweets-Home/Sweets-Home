@@ -46,7 +46,7 @@ async function staff(tx: Tx, order: OrderRow, maker: string, roles: StaffRole[],
   return rows.map(r => r.id);
 }
 
-async function notifyCoverage(tx: Tx, row: CaseRow, order: OrderRow, maker: string, event: string, kind: string, now: Date) {
+async function notifyCoverage(tx: Tx, row: CaseRow, order: OrderRow, maker: string, event: string, kind: string, now: Date, executionEnabled = false) {
   const { status, decision, review } = row.state;
   if (status === 'under_review' && decision && review) {
     // Migration 003 constrains OWN to the platform. Keep coverage notices separate from review invitations.
@@ -57,7 +57,7 @@ async function notifyCoverage(tx: Tx, row: CaseRow, order: OrderRow, maker: stri
     if (eligible.length < (joint ? 2 : 1)) return send(tx, row.caseId, event, 'coverage_required', founders, now);
     return send(tx, row.caseId, event, kind, eligible, now);
   }
-  const finance = status === 'awaiting_finance' || status === 'awaiting_execution' || kind === 'objection_due';
+  const finance = status === 'awaiting_finance' || (executionEnabled && status === 'awaiting_execution') || kind === 'objection_due';
   const roles: StaffRole[] = row.issue === 'safety' ? ['COMP'] : finance ? ['FIN'] : supportRoles;
   const exclude = finance && decision ? [...decisionParticipants(decision)] : [];
   const recipients = await staff(tx, order, maker, roles, now, exclude);
@@ -65,10 +65,10 @@ async function notifyCoverage(tx: Tx, row: CaseRow, order: OrderRow, maker: stri
   else await send(tx, row.caseId, event, 'coverage_required', await staff(tx, order, maker, ['OWN'], now), now);
 }
 
-export async function alertCase(tx: Tx, row: CaseRow, order: OrderRow, maker: string, now: Date) {
+export async function alertCase(tx: Tx, row: CaseRow, order: OrderRow, maker: string, now: Date, executionEnabled = false) {
   const event = String(row.version);
   const kind = row.issue === 'safety' && row.version === 1 ? 'safety' : row.state.status;
-  if (row.state.status !== 'closed') await notifyCoverage(tx, row, order, maker, event, kind, now);
+  if (row.state.status !== 'closed') await notifyCoverage(tx, row, order, maker, event, kind, now, executionEnabled);
   const parties = [order.customerId];
   if (order.responseDeadlineAt && order.status !== 'held') parties.push(maker);
   await send(tx, row.caseId, event, 'updated', parties, now);

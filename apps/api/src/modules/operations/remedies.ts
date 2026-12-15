@@ -29,9 +29,9 @@ export async function confirmMissingItem(tx: Tx, personId: string, clock: () => 
     await tx.query("SELECT pg_advisory_xact_lock(hashtextextended('missing-event:' || $1, 0))", [input.eventId]);
   }
   const { rows: [existing] } = await tx.query<Allocation & {
-    owedRemedyId: string; amountMinor: number; refundId: string; orderId: string; lineId: string; confirmedBy: string;
+    owedRemedyId: string; remedyKey: string; amountMinor: number; refundId: string; orderId: string; lineId: string; confirmedBy: string;
   }>(
-    `SELECT id AS "owedRemedyId", amount_minor AS "amountMinor", refund_id AS "refundId",
+    `SELECT id AS "owedRemedyId", remedy_key AS "remedyKey", amount_minor AS "amountMinor", refund_id AS "refundId",
        seller_order_id AS "orderId", line_id AS "lineId", confirmed_by AS "confirmedBy", quantity,
        product_minor AS "productMinor", discount_minor AS "discountMinor", service_fee_minor AS "serviceFeeMinor",
        commission_minor AS "commissionMinor", product_tax_minor AS "productTaxMinor", fee_tax_minor AS "feeTaxMinor"
@@ -41,6 +41,18 @@ export async function confirmMissingItem(tx: Tx, personId: string, clock: () => 
     const { owedRemedyId, amountMinor, refundId } = existing;
     if (input.eventId && (existing.quantity !== input.quantity || existing.orderId !== order.id
       || existing.lineId !== input.lineId || existing.confirmedBy !== personId)) throw err.conflict('missing_event_changed');
+    // A case decision alone is never maker confirmation. Only the locked
+    // maker's whole-line command may attach this independent evidence.
+    if (!input.eventId && existing.remedyKey.startsWith('case-debit:')) {
+      const now = clock();
+      const receipt = await tx.query(
+        `INSERT INTO case_maker_confirmations (owed_remedy_id,confirmed_by,confirmed_at)
+         VALUES ($1,$2,$3) ON CONFLICT (owed_remedy_id) DO NOTHING`, [owedRemedyId, personId, now]);
+      if (receipt.rowCount) {
+        await recordAudit(tx, { actorId: personId, action: 'remedy.case_line_confirmed', subjectType: 'seller_order',
+          subjectId: order.id, marketId: order.marketId, at: now, after: { owedRemedyId, lineId: input.lineId, amountMinor } });
+      }
+    }
     return { owedRemedyId, amountMinor, refundId, alreadyConfirmed: true,
       ...(input.eventId ? { allocation: responseAllocation(existing) } : {}) };
   }

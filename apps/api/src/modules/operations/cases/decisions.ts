@@ -5,7 +5,7 @@ import { digest } from '../../../platform/idempotency';
 import type { Actor, Grant } from '../../identity/actor';
 import type { OrderRow } from '../../orders/repo';
 import { selectSigningGrant } from '../approval-signatures';
-import { relatedRemediesMinor } from '../approval-terms';
+import { refreshApprovalsAtAggregate, relatedRemediesMinor } from '../approval-terms';
 import { lockRemedyCapture, remainingCash } from '../remedy-cash';
 import { decisionAuthorities, hour, type Action, type CaseRow, type Decision, type Signer } from './model';
 import { caseSelect, founderGrant, type Access } from './records';
@@ -56,7 +56,8 @@ export async function existingRemedy(tx: Tx, row: CaseRow, remedyId: string) {
 
 // Under the seller-order lock, pending case decisions also count against each other. The existing
 // platform approval path cannot dispatch a maker debit. This module never reserves or sends cash.
-async function debitTerms(tx: Tx, order: OrderRow, row: CaseRow, amountMinor: number) {
+async function debitTerms(tx: Tx, order: OrderRow, row: CaseRow, amountMinor: number,
+  proposal?: { actorId: string; now: Date }) {
   if (order.status !== 'completed' || order.currency !== 'USD') throw err.conflict('case_debit_unavailable');
   const capture = await lockRemedyCapture(tx, order);
   const { rows: other } = await tx.query<CaseRow>(
@@ -69,24 +70,34 @@ async function debitTerms(tx: Tx, order: OrderRow, row: CaseRow, amountMinor: nu
     relatedMinor += decision.amountMinor;
     if (!decision.owedRemedyId) pendingMinor += decision.amountMinor;
   }
+  // At dispatch the verified case obligation already consumes its own
+  // line and cash. Reconstruct the signed context without that one claim.
+  const own = row.state.decision?.owedRemedyId;
   const { rows: [{ lineTotal }] } = await tx.query<{ lineTotal: number }>(
     `SELECT coalesce(sum(i.net_minor + i.service_fee_minor),0) AS "lineTotal" FROM item_snapshots i
      WHERE i.seller_order_id = $1 AND i.id = ANY($2::uuid[])
-       AND NOT EXISTS (SELECT 1 FROM owed_remedies m WHERE m.line_id = i.id)`, [order.id, row.lineIds]);
-  const cash = await remainingCash(tx, order, capture, 'all');
+       AND NOT EXISTS (SELECT 1 FROM owed_remedies m WHERE m.line_id = i.id AND m.id IS DISTINCT FROM $3::uuid)`,
+    [order.id, row.lineIds, own]);
+  const cash = await remainingCash(tx, order, capture, 'all') + (own ? amountMinor : 0);
   if (amountMinor > Math.min(lineTotal, cash - pendingMinor)) throw err.conflict('exceeds_refundable');
   const aggregateMinor = await relatedRemediesMinor(tx, order.id) + relatedMinor + amountMinor;
   const roles = manualRefundApprovalSlots(aggregateMinor);
+  // A proposal itself can advance a linked approval revision. Sign those
+  // resulting versions under the same order lock. Rechecks never refresh them.
+  if (proposal) await refreshApprovalsAtAggregate(tx, order, aggregateMinor, proposal.actorId, proposal.now);
   const { rows: linked } = await tx.query(
-    `SELECT id, action FROM approval_requests WHERE subject_id=$1 AND status<>'rejected'
-     UNION ALL SELECT id,kind FROM owed_remedies WHERE seller_order_id=$1 ORDER BY id`, [order.id]);
+    `SELECT a.id, a.action, v.revision, v.terms_hash FROM approval_requests a
+     JOIN approval_terms_revisions v ON v.request_id=a.id AND v.revision=a.current_revision
+     WHERE a.subject_id=$1 AND a.status<>'rejected'
+     UNION ALL SELECT id,kind,NULL,NULL FROM owed_remedies WHERE seller_order_id=$1 AND id IS DISTINCT FROM $2::uuid
+     ORDER BY id`, [order.id, own]);
   if (linked.some(r => r.action === 'manual_refund')) throw err.conflict('case_refund_overlap');
   const termsHash = digest({
     aggregateMinor, roles, linked, amountMinor, capture, currency: order.currency, maker: order.makerId,
     customer: order.customerId, market: order.marketId, order: order.id, case: row.caseId, policy: row.policyVersion,
     lines: row.lineIds, lineTotal, net: order.netProductMinor, rate: order.commissionBps, commission: order.commissionMinor,
     siblings: other.filter(r => r.state.decision?.outcome === 'maker_debit' && !r.state.decision.reversed)
-      .map(r => r.caseId).sort(),
+      .map(r => [r.caseId, r.state.decision!.termsHash]).sort(),
   });
   return { aggregateMinor, roles, termsHash, capture };
 }
@@ -121,7 +132,8 @@ export async function decide(tx: Tx, order: OrderRow, row: CaseRow, actor: Actor
   const decision: Decision = { outcome: action.outcome, amountMinor: 0, signers: [] };
   if (action.outcome === 'maker_debit') {
     if (row.issue === 'taste' || row.issue === 'safety') throw err.conflict('case_debit_unavailable');
-    const { roles, aggregateMinor, termsHash } = await debitTerms(tx, order, row, action.amountMinor);
+    const { roles, aggregateMinor, termsHash } = await debitTerms(tx, order, row, action.amountMinor,
+      { actorId: actor.personId, now: clock() });
     access.grant = selectSigningGrant(actor, roles[0], order.marketId);
     access.role = access.grant.role;
     decision.amountMinor = action.amountMinor;

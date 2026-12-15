@@ -5,7 +5,7 @@ import type { OrderRow } from '../../orders/repo';
 import { deadlines, overdue } from './deadlines';
 import { existingRemedy } from './decisions';
 import type { CaseRole, CaseRow } from './model';
-import { caseSelect, party, receipt, supportRoles } from './records';
+import { caseSelect, financeStatuses, party, receipt, supportRoles } from './records';
 
 function summary(row: CaseRow, now: Date, settlement?: string) {
   const decision = row.state.decision;
@@ -68,15 +68,15 @@ export function inboxScope(actor: Actor, marketId: string) {
   };
 }
 
-export async function inbox(tx: Tx, actor: Actor, marketId: string, now: Date) {
+export async function inbox(tx: Tx, actor: Actor, marketId: string, now: Date, executionEnabled = false) {
   const { ordinary, finance, safety } = inboxScope(actor, marketId);
   const { rows } = await tx.query<CaseRow>(
     `${caseSelect}
      JOIN seller_orders o ON o.id = c.seller_order_id
      JOIN makers m ON m.id = o.maker_id AND m.market_id = o.market_id
      WHERE o.market_id = $1 AND o.customer_id <> $2 AND m.person_id <> $2 AND e.state->>'status' <> 'closed'
-       AND (CASE WHEN c.issue = 'safety' THEN $3::boolean ELSE $4 OR ($5 AND e.state->>'status' IN ('awaiting_finance','awaiting_maker','awaiting_execution')) END)
+       AND (CASE WHEN c.issue = 'safety' THEN $3::boolean ELSE $4 OR ($5 AND e.state->>'status' = ANY($6::text[])) END)
      ORDER BY (c.issue = 'safety') DESC, c.opened_at, c.id`,
-    [marketId, actor.personId, safety, ordinary, finance]);
+    [marketId, actor.personId, safety, ordinary, finance, financeStatuses(executionEnabled)]);
   return summaries(tx, rows, now);
 }

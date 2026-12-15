@@ -44,3 +44,30 @@ BEGIN
 END $$;
 CREATE CONSTRAINT TRIGGER support_case_execution_scope AFTER INSERT ON support_case_executions
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION verify_case_execution();
+
+-- A maker can independently attest to the exact whole line already charged
+-- by a case. Keep the original reservation, finding and executor unchanged.
+CREATE TABLE case_maker_confirmations (
+  owed_remedy_id uuid PRIMARY KEY REFERENCES support_case_executions(owed_remedy_id),
+  confirmed_by uuid NOT NULL REFERENCES persons(id),
+  confirmed_at timestamptz NOT NULL
+);
+CREATE TRIGGER case_maker_confirmations_append_only BEFORE UPDATE OR DELETE ON case_maker_confirmations
+  FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+CREATE FUNCTION verify_case_maker_confirmation() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM owed_remedies m
+    JOIN seller_orders o ON o.id=m.seller_order_id AND o.status='completed'
+    JOIN makers k ON k.id=o.maker_id AND k.market_id=o.market_id AND k.person_id=NEW.confirmed_by
+    JOIN item_snapshots i ON i.seller_order_id=o.id AND i.id=m.line_id
+    WHERE m.id=NEW.owed_remedy_id AND m.kind='missing_item' AND m.event_id IS NULL
+      AND m.quantity=i.quantity AND m.product_minor=i.net_minor AND m.service_fee_minor=i.service_fee_minor
+      AND m.amount_minor=i.net_minor+i.service_fee_minor AND m.created_at<=NEW.confirmed_at
+      AND o.tax_minor=0 AND o.customer_id<>NEW.confirmed_by AND m.confirmed_by<>NEW.confirmed_by
+  ) THEN RAISE EXCEPTION 'invalid maker confirmation for case obligation'; END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER case_maker_confirmation_scope BEFORE INSERT ON case_maker_confirmations
+  FOR EACH ROW EXECUTE FUNCTION verify_case_maker_confirmation();
