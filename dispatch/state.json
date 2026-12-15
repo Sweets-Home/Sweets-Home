@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T10:39:06.268Z",
+  "updatedAt": "2026-12-15T10:42:35.969Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -59,29 +59,6 @@
       "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
     },
     {
-      "id": "guardlab15-01a25dc5",
-      "ownerToken": "guardlab15-01a25dc5-owner",
-      "ticketId": "P04-BATCH-GUARDLAB15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-guardlab15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/desk15",
-      "parentReservationId": "atlas-p04-final15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/guardlab15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T10:31:04.242Z",
-      "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #199 f1d7a7ec3621a4c8ef8e029edb42ed9f68dc2432, #198 30e2c6b1981a696a95553048730c4e52c57852f9. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    },
-    {
       "id": "payclaim15-01a25dc5",
       "ownerToken": "payclaim15-01a25dc5-owner",
       "ticketId": "P04-PAYCLAIM",
@@ -105,6 +82,34 @@
       "task": "P1 Leave payout.send untouched by Stripe-configured or non-sandbox workers without blocking ordinary jobs. Test database claim and restoration.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan04 latest main fb76183a5c4cb873c742fe45f6dd49371c7ea565 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "guardcorr15-01a25dc5",
+      "ownerToken": "guardcorr15-01a25dc5-owner",
+      "ticketId": "P04-GUARD",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-GUARD",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/",
+        "apps/api/src/modules/operations/jobs-admin.ts",
+        "apps/api/src/modules/reconciliation/",
+        "apps/api/test/payments/guard/",
+        "docs/delivery/handoffs/P04-GUARD.md",
+        "apps/api/src/modules/operations/cases/execution.ts"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:42:32.508Z",
+      "task": "P1 Implement #193 case refund worker and Finance retry checks with real guard at dispatch, fake-only and fenced. Leave composition roots to CX1. Verify races and regression. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 44d6a97726d23a7c398563da5801bc88887050f9 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
   ],
   "releases": [
@@ -15646,6 +15651,33 @@
       "releasedAt": "2026-12-15T10:37:23.368Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/uiqa15 surrender ACCEPT 6349180521, 6349189965."
+    },
+    {
+      "id": "guardlab15-01a25dc5",
+      "ownerToken": "guardlab15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-GUARDLAB15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-guardlab15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/desk15",
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/guardlab15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:31:04.242Z",
+      "task": "Independent P1 financial QA main fb76183a5c4cb873c742fe45f6dd49371c7ea565 #199 f1d7a7ec3621a4c8ef8e029edb42ed9f68dc2432, #198 30e2c6b1981a696a95553048730c4e52c57852f9. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T10:42:35.969Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit /root/desk15 surrender #198 ACCEPT 6349204055 #199 changes required 6349260314."
     }
   ],
   "ticketOwners": {
@@ -16650,12 +16682,12 @@
       "status": "released"
     },
     "P04-GUARD": {
-      "epoch": 1,
-      "reservationId": "guard15-01a25dc5",
-      "ownerToken": "guard15-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "guardcorr15-01a25dc5",
+      "ownerToken": "guardcorr15-01a25dc5-owner",
       "branch": "codex/P04-GUARD",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-WLAB": {
       "epoch": 1,
