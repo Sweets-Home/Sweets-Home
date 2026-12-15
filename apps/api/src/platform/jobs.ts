@@ -53,7 +53,7 @@ export class RetryLater extends Error {
 }
 
 /** Jobs that call providers, including webhook processing, which re-reads payment state from the provider. A fenced worker (restore drill) never claims them. */
-export const EXTERNAL_EFFECT_JOB_KINDS = ['payment.start', 'payment.reconcile', 'refund.send', 'provider_event.process'] as const;
+export const EXTERNAL_EFFECT_JOB_KINDS = ['payment.start', 'payment.reconcile', 'refund.send', 'provider_event.process', 'payout.send'] as const;
 
 // Only audited local database jobs are eligible on a restored copy. Future job kinds are held by default.
 const RESTORE_LOCAL_JOB_KINDS = ['order.release_buffer', 'checkout.admit', 'order.response_expiry', 'order.retry_expiry'] as const;
