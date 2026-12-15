@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T20:35:52.085Z",
+  "updatedAt": "2026-12-15T20:38:17.085Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -32,31 +32,6 @@
       "evidence": "Founder goal Plan 04. Three total including coordinator. No live payments."
     },
     {
-      "id": "triowfix-01a25dc5",
-      "ownerToken": "triowfix-01a25dc5-owner",
-      "ticketId": "P04-WEBMONEY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-WEBMONEY",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-trio15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/order.tsx",
-        "apps/web/src/components/order-money/",
-        "docs/delivery/handoffs/P04-WEBMONEY.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T20:30:09.268Z",
-      "task": "P1 EN/AR buyer order credit, maker payout statements via accepted #196 candidate and #195/#194. Privacy, accuracy and recovery, no activation without merged dependencies. Correct #212 HOLD 6359473124 partial delivery refunds, explicit card vs gross EN/AR.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA."
-    },
-    {
       "id": "triosched-01a25dc5",
       "ownerToken": "triosched-01a25dc5-owner",
       "ticketId": "P04-RUNWEB-TRIOSCHED",
@@ -77,6 +52,29 @@
       "observedAt": "2026-12-15T20:35:12.079Z",
       "task": "Independent P1 local preflight of Finance schedule/start cfc1ce0fc46d0f16fd8be5568f8aedce85e62566 on reviewed combined 571295db94dd417cf9848b4b164aa85024aed2f6. No publication.",
       "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "triowverify-01a25dc5",
+      "ownerToken": "triowverify-01a25dc5-owner",
+      "ticketId": "P04-BATCH-TRIOWVERIFY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-triowverify",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/triowverify/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:38:09.464Z",
+      "task": "Independent P1 financial QA main bb5bb67d8d80a999a541e225cb8e302acc882242 #212 edc97d413d2bc889a888214cde51f3e735b03942. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
     }
   ],
@@ -17301,6 +17299,41 @@
       "releasedAt": "2026-12-15T20:35:17.969Z",
       "releaseReason": "Explicit clean surrender following independent review.",
       "releaseEvidence": "Explicit /root/desk15 clean surrender. ACCEPT #214 6359672858 and #215 6359677687 against bb5bb67."
+    },
+    {
+      "id": "triowfix-01a25dc5",
+      "ownerToken": "triowfix-01a25dc5-owner",
+      "ticketId": "P04-WEBMONEY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WEBMONEY",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-trio15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/order.tsx",
+        "apps/web/src/components/order-money/",
+        "docs/delivery/handoffs/P04-WEBMONEY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T20:30:09.268Z",
+      "task": "P1 EN/AR buyer order credit, maker payout statements via accepted #196 candidate and #195/#194. Privacy, accuracy and recovery, no activation without merged dependencies. Correct #212 HOLD 6359473124 partial delivery refunds, explicit card vs gross EN/AR.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "User three total. Main bb5bb67d8d80a999a541e225cb8e302acc882242. Synthetic only, independent QA.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T20:38:17.085Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender after corrections on PR212 head edc97d413d2bc889a888214cde51f3e735b03942",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-WEBMONEY",
+        "observedAt": "2026-12-15T20:38:17.085Z",
+        "sourceCommit": "edc97d413d2bc889a888214cde51f3e735b03942"
+      }
     }
   ],
   "ticketOwners": {
@@ -18406,7 +18439,7 @@
       "ownerToken": "triowfix-01a25dc5-owner",
       "branch": "codex/P04-WEBMONEY",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-NATIVEFIN": {
       "epoch": 3,
