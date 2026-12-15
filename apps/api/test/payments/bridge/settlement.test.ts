@@ -451,3 +451,64 @@ it('leaves recovery capacity unreserved while Finance reviews a cancellation cos
     pendingClaims: [], debts: [{ remainingMinor: 840, reservedMinor: 0 }],
   });
 });
+
+async function holdPayoutInsert(table: 'payout_execution_events' | 'jobs', work: () => Promise<unknown>) {
+  const holder = await sb.deps.pool.connect();
+  try {
+    await holder.query('BEGIN');
+    await holder.query(`LOCK TABLE ${table} IN SHARE MODE`);
+    const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() pid');
+    const pending = work().then(() => null, error => error);
+    await vi.waitFor(async () => expect(await rows(
+      'SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)) AND query ILIKE $2',
+      [pid, '%INSERT INTO ' + table + '%'])).toHaveLength(1), { timeout: 5000 });
+    sb.clock.advance(1000);
+    await holder.query('COMMIT');
+    return await pending;
+  } finally {
+    await holder.query('ROLLBACK');
+    holder.release();
+  }
+}
+
+async function temporaryFinance(actor: string, deadline: string) {
+  await rows("INSERT INTO role_grants (person_id,role,market_id,granted_at,expires_at) VALUES ($1,'FIN',$2,$3,$4)",
+    [actor, scope.marketId, sb.clock.now(), new Date(deadline)]);
+}
+
+it.each(['scheduler', 'command'] as const)(
+  'QA retains offset scheduler authority until the send decision commits after a real wait (%s expires first)', async first => {
+    const old = await debt();
+    await earn(2000, 320);
+    sb.clock.set(cutoff);
+    const scheduler = S.people.buyer2;
+    const actor = first === 'scheduler' ? fin : S.people.founderB;
+    await temporaryFinance(scheduler, first === 'scheduler' ? '2026-12-16T14:05:01Z' : '2026-12-16T14:10Z');
+    if (first === 'command') await temporaryFinance(actor, '2026-12-16T14:05:01Z');
+    const b = await service().schedule(scheduler, scope, runDate, old.offset);
+    sb.clock.set(run);
+    const order = cmd(b!.batchId);
+    await service().queue(actor, order);
+    expect(await holdPayoutInsert('payout_execution_events', tick)).toBeNull();
+    expect(fake.lookup(key(order.attemptId))).toBeUndefined();
+    expect(await rows("SELECT 1 FROM payout_execution_events WHERE event->>'kind'='sent'")).toHaveLength(0);
+    expect(await rows('SELECT last_error FROM jobs WHERE operation_key=$1', [key(order.attemptId)]))
+      .toEqual([{ last_error: 'Payout authority expired' }]);
+    expect(await balance('asset:maker_receivable')).toBe(840);
+  });
+
+it('rolls back an enqueued job if the offset scheduler grant expires during the insert', async () => {
+  const old = await debt();
+  await earn(2000, 320);
+  sb.clock.set(cutoff);
+  const scheduler = S.people.buyer2;
+  await temporaryFinance(scheduler, '2026-12-16T14:00:01Z');
+  const batch = await service().schedule(scheduler, scope, runDate, old.offset);
+  sb.clock.set(run);
+  const order = cmd(batch!.batchId);
+  const failure = await holdPayoutInsert('jobs', () => service().queue(fin, order));
+  expect(failure).toMatchObject({ message: 'Payout authority expired' });
+  expect(await rows('SELECT 1 FROM payout_execution_commands')).toHaveLength(0);
+  expect(await rows('SELECT 1 FROM jobs WHERE operation_key=$1', [key(order.attemptId)])).toHaveLength(0);
+  expect(fake.lookup(key(order.attemptId))).toBeUndefined();
+});

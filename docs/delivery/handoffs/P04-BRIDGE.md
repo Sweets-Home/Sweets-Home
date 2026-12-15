@@ -213,6 +213,76 @@ git diff --cached --check
 
 Both exited 0 without output. This run used the local PR branch. Current main `16913afa81a4941d7e2077ca2363ba8e4f22e331` includes separate wiring that needs independent integration validation.
 
+### Review 6346762505 on #188
+
+The supplied two-session test failed on `a89da536ff4166238084450a6d78192e21aa8afe` with just the new test appended. The transaction held a valid queue grant while the offset scheduler's market FIN grant expired during the blocked event insert.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','--no-cache --no-file-parallelism test/payments/bridge/ -t "QA retains offset"').Replace('ocp-gw-', 'ocp-bridgegrant-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 1 with the following output excerpts.
+
+```text
+QA before wait 2026-12-16T14:05:00.001Z
+QA after wait 2026-12-16T14:05:01.001Z 1160 [ { kind: 'sent', recorded_at: 2026-12-16T14:05:00.001Z } ]
+AssertionError: expected { instruction: { …(14) }, …(2) } to be undefined
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  03:05:42
+   Duration  11.68s (transform 4.22s, setup 145ms, import 5.29s, tests 3.17s, environment 0ms)
+kept sah_test_c84fbd416392 for inspection
+```
+
+Before changing the source I also tested expiry during job insertion and ran the event-insert case with the command grant expiring first.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','--no-cache --no-file-parallelism test/payments/bridge/ -t "QA retains offset|rolls back an enqueued job"').Replace('ocp-gw-', 'ocp-bridgegrant-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 1. The original command grant protection passed. The offset scheduler cases failed.
+
+```text
+AssertionError: expected { instruction: { …(14) }, …(2) } to be undefined
+AssertionError: expected null to match object { message: 'Payout authority expired' }
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 17 skipped (20)
+   Start at  03:07:45
+   Duration  16.24s (transform 2.53s, setup 167ms, import 3.63s, tests 8.08s, environment 0ms)
+kept sah_test_aedb4461758a for inspection
+```
+
+Each queue or pre-send transaction locks and selects the offset scheduler's current Finance grant before reading further evidence. Only its expiry travels with the in-memory batch. The provider instruction, immutable scope and replay identity stay unchanged. The earlier deadline of the scheduler and command grants applies through the destination, binding, execution and grant locks. Queue checks it on replay and after the final grant check following enqueue. Dispatch checks it after the marker insert and final lease query. Expiry during either blocked insert rolls back the transaction.
+
+The fake checks the deadline again immediately after commit before acceptance. If expiry occurs during commit itself, a committed marker without a receipt remains uncertain and follows the existing lookup-only path. Verified post-send receipts still use the authorized reconciler. These checks do not enable a live transfer.
+
+```powershell
+$script = Get-Content docs/delivery/qa/m1-gw13/test.ps1 -Raw
+$script = $script.Replace('test/approvals.test.ts test/remedies.test.ts','--no-cache --no-file-parallelism test/payments/bridge/ test/payments/execution/').Replace('ocp-gw-', 'ocp-bridgegrant-')
+& ([scriptblock]::Create($script))
+```
+
+Exit 0 using one loopback-only PostgreSQL instance, the fake provider and `KEEP_TEST_DB=1`.
+
+```text
+ Test Files  2 passed (2)
+      Tests  39 passed (39)
+   Start at  03:09:02
+   Duration  119.73s (transform 1.73s, setup 208ms, import 2.99s, tests 110.56s, environment 0ms)
+kept sah_test_234cf75d1eeb for inspection
+```
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api/tsconfig.json
+git diff --cached --check
+```
+
+Both exited 0 with no output. This focused run was on the local PR branch. Fresh independent review must use the actual current main and PR head.
+
 ## Contract
 
 Internal TypeScript in `modules/ledger/execution/bridge`. No HTTP contract. A trusted fake-provider observer calls `recordPayoutDestination(tx, scope, { provider: 'fake', environment: 'test', account, reference, destination, verified, observedAt })`. The reference is stable and the destination is an opaque test identifier. Never bind this API or the fake's report method to client input.

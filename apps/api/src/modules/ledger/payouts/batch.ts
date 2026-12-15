@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { digest } from '../../../platform/idempotency';
+import { lockActorAuthority } from '../../identity/actor';
+import { selectSigningGrant } from '../../operations/approval-signatures';
 import { safeMinor } from '../journals';
 import { readRecovery, type RecoveryScope } from '../recovery';
 import { check } from '../recovery/replay';
@@ -117,7 +119,12 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   // Before sending, retain the original reservation authority and hold checks.
   // Once paid, the current reconciler closes the exact immutable claim through
   // applyRecovery, which checks that actor and replays the still-pending debt.
+  let schedulerExpiresAt: Date | null = null;
   if (offset && sending) {
+    // Pin one grant before any further evidence reads. Its row lock protects
+    // against revocation, while the deadline must survive later lock waits.
+    const { actor } = await lockActorAuthority(tx, offset.actor, clock);
+    schedulerExpiresAt = selectSigningGrant(actor, ['FIN'], b.marketId).expiresAt;
     const preview = await readRecovery(tx, offset.scope, offset.actor, clock);
     const debt = preview.debts.find(d => d.refundId === offset.refundId);
     check(preview.pendingClaims.some(c => c.id === b.offsetRef && c.kind === 'offset') && debt &&
@@ -126,7 +133,7 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   }
   const itemsDigest = digest({ items, lines, version: b.version, cutoff: b.cutoffAt.toISOString(),
     offsetRef: b.offsetRef, offsetMinor: b.offsetMinor });
-  return { b, lines, itemsDigest, offset };
+  return { b, lines, itemsDigest, offset, schedulerExpiresAt };
 }
 
 export async function bindBatch(tx: Tx, batchId: string) {
@@ -134,7 +141,7 @@ export async function bindBatch(tx: Tx, batchId: string) {
 }
 
 export async function dispatchBatch(tx: Tx, batchId: string, account: string, clock: () => Date) {
-  const { b, lines, itemsDigest } = await lockSources(tx, batchId, account, clock, true);
+  const { b, lines, itemsDigest, schedulerExpiresAt } = await lockSources(tx, batchId, account, clock, true);
   const { rows: [dest] } = await tx.query<{ destination: string; verified: boolean; account: string; at: Date }>(
     `SELECT destination,verified,account,observed_at AS at FROM payout_destinations
      WHERE maker_id=$1 AND market_id=$2 AND currency=$3 ORDER BY observed_at DESC LIMIT 1`, scopeArgs(b));
@@ -145,5 +152,5 @@ export async function dispatchBatch(tx: Tx, batchId: string, account: string, cl
   await bindBatch(tx, batchId);
   return { allocationId: b.batchId, makerId: b.makerId, marketId: b.marketId, currency: b.currency,
     amountMinor: b.netMinor, runAt: b.runAt, itemsDigest, destination: dest.destination, destinationVerified: true,
-    eligible: true, held: false };
+    eligible: true, held: false, schedulerExpiresAt };
 }
