@@ -29,26 +29,59 @@ export async function requireSigners(tx: Tx, order: OrderRow, signers: Signer[],
 }
 
 export async function existingRemedy(tx: Tx, row: CaseRow, remedyId: string) {
-  // Select the latest attempt *before* checking proof. A mismatched successor
-  // must never make an old failure appear current.
+  // Check the latest attempt and both legs in one snapshot. A settled card
+  // can wait on an earlier card refund before the credit is restored.
   const { rows: [result] } = await tx.query<{ amountMinor: number; settlement: string; refundId: string; retryOf: string | null }>(
-    `SELECT m.amount_minor AS "amountMinor", r.status AS settlement, r.id AS "refundId",
-       r.retry_of AS "retryOf" FROM owed_remedies m
+    `SELECT m.amount_minor AS "amountMinor", r.id AS "refundId", r.retry_of AS "retryOf",
+       CASE WHEN r.status='settled' AND rr.settled_at IS NULL THEN 'processing' ELSE r.status END AS settlement
+     FROM owed_remedies m
      JOIN refund_reservations rr ON rr.id=m.reservation_id AND rr.seller_order_id=m.seller_order_id
        AND rr.amount_minor=m.amount_minor AND rr.remedy_key=m.remedy_key
+     CROSS JOIN LATERAL (SELECT rr.amount_minor-rr.credit_minor AS card_minor) split
      JOIN payment_attempts p ON p.id=rr.payment_attempt_id AND p.status='succeeded'
+       AND p.seller_order_id=rr.seller_order_id AND p.currency=rr.currency
+     JOIN journals capture ON capture.economic_event_key='capture:'||p.id AND capture.kind='capture'
+       AND capture.seller_order_id=p.seller_order_id AND capture.currency=p.currency AND capture.provider_ref=p.provider_object_id
+     LEFT JOIN mixed_order_credit a ON a.id=p.credit_reservation_id AND a.seller_order_id=p.seller_order_id
+       AND a.cash_due_minor=p.amount_minor AND a.mixed_account=p.provider_account AND p.provider='fake' AND p.environment='test'
+     JOIN refunds first_send ON first_send.id=m.refund_id AND first_send.reservation_id=rr.id AND first_send.attempt_no=1
      JOIN LATERAL (SELECT * FROM refunds WHERE reservation_id=rr.id ORDER BY attempt_no DESC LIMIT 1) r ON true
+     LEFT JOIN credit_tender_returns t ON t.refund_reservation_id=rr.id
      WHERE m.id=$1 AND m.seller_order_id=$2 AND m.line_id=ANY($3::uuid[])
-       AND (r.provider,r.provider_account,r.environment)=(p.provider,p.provider_account,p.environment)
-       AND (r.status NOT IN ('settled','failed') OR (r.provider_object_id IS NOT NULL AND r.dispatched_at IS NOT NULL))
-       AND ((r.status <> 'settled' AND rr.settled_at IS NULL) OR
-         (r.status='settled' AND rr.settled_at=r.settled_at AND EXISTS (
-           SELECT 1 FROM journals j JOIN postings t ON t.journal_id=j.id
-           JOIN postings c ON c.journal_id=j.id
-           WHERE j.economic_event_key='refund:'||rr.id::text AND j.kind='refund_settled'
+       AND ((p.credit_reservation_id IS NULL AND rr.credit_minor=0) OR a.amount_minor>=rr.credit_minor)
+       AND (r.provider_account,r.environment)=(p.provider_account,p.environment)
+
+       -- Local returns have no processor attempt. A card leg must prove its
+       -- own dispatch and the exact net card journal, even while credit waits.
+       AND CASE WHEN split.card_minor=0 THEN
+         r.provider='credit' AND r.operation_key='credit.return:'||rr.id AND r.id=m.refund_id
+         AND r.provider_object_id IS NULL AND r.dispatched_at IS NULL AND r.status IN ('due','settled')
+         AND r.settled_at IS NOT DISTINCT FROM rr.settled_at
+       ELSE
+         r.provider=p.provider AND r.operation_key='refund.send:'||r.id AND split.card_minor<=p.amount_minor
+         AND (r.status NOT IN ('settled','failed') OR (r.provider_object_id<>'' AND r.dispatched_at IS NOT NULL))
+         AND (r.status<>'settled' OR EXISTS (
+           SELECT 1 FROM journals j JOIN postings d ON d.journal_id=j.id JOIN postings c ON c.journal_id=j.id
+           WHERE j.economic_event_key='refund:'||rr.id AND j.kind='refund_settled' AND j.posted_at=r.settled_at
              AND j.seller_order_id=m.seller_order_id AND j.currency=rr.currency AND j.provider_ref=r.provider_object_id
-             AND j.posting_count=2 AND t.account='liability:refund_obligation' AND t.amount_minor=m.amount_minor
-             AND c.account='asset:processor_clearing' AND c.amount_minor=-m.amount_minor)))`,
+             AND j.posting_count=2 AND d.currency=j.currency AND c.currency=j.currency
+             AND d.account='liability:refund_obligation' AND d.amount_minor=split.card_minor AND d.owner_id IS NULL
+             AND c.account='asset:processor_clearing' AND c.amount_minor=-split.card_minor AND c.owner_id IS NULL))
+       END
+
+       -- Only the reservation proves completion of the entire obligation.
+       AND CASE WHEN rr.credit_minor=0 THEN t.id IS NULL AND rr.settled_at IS NOT DISTINCT FROM r.settled_at
+         WHEN rr.settled_at IS NULL THEN t.id IS NULL
+         ELSE r.status='settled' AND r.settled_at<=rr.settled_at
+           AND t.kind='refund' AND t.reservation_id=a.id AND t.amount_minor=rr.credit_minor AND t.recorded_at=rr.settled_at
+           AND EXISTS (
+             SELECT 1 FROM journals j JOIN postings d ON d.journal_id=j.id JOIN postings c ON c.journal_id=j.id
+             WHERE j.id=t.journal_id AND j.economic_event_key='credit-return:'||rr.id AND j.kind='credit_tender_return'
+               AND j.seller_order_id=m.seller_order_id AND j.currency=rr.currency AND j.provider_ref IS NULL
+               AND j.posted_at=t.recorded_at AND j.posting_count=2 AND d.currency=j.currency AND c.currency=j.currency
+               AND d.account='liability:refund_obligation' AND d.amount_minor=t.amount_minor AND d.owner_id IS NULL
+               AND c.account='liability:customer_credit' AND c.amount_minor=-t.amount_minor AND c.owner_id=a.customer_id)
+       END`,
     [remedyId, row.orderId, row.lineIds]);
   if (!result) throw err.conflict('case_remedy_unverified');
   return result;
