@@ -19,6 +19,10 @@ import { staffCommand } from './scoped-command';
 import { orderTimeline, timelineRoles } from './timeline';
 
 const marketQuery = z.strictObject({ marketId: uuid, view: z.literal('finance').optional() });
+const missingItem = z.union([
+  z.strictObject({ lineId: uuid }),
+  z.strictObject({ lineId: uuid, eventId: uuid, quantity: z.number().int().positive().max(2_147_483_647) }),
+]);
 const reason = z.string().trim().min(1).max(500);
 const admit = z.strictObject({ marketId: uuid, reason: reason.optional() });
 const reject = z.strictObject({ marketId: uuid, reason });
@@ -116,7 +120,7 @@ export const operationsRoutes: RouteModule = (app, deps) => {
     },
     (tx, authorize, { params, body }) => decideApproval(tx, authorize, { requestId: uuid.parse(params.requestId), ...body })));
 
-  app.post('/v1/orders/:orderId/missing-items', staffCommand(deps, 'remedy.missing_item', z.strictObject({ lineId: uuid }),
+  app.post('/v1/orders/:orderId/missing-items', staffCommand(deps, 'remedy.missing_item', missingItem,
     async (tx, personId, { params }, mode) => {
       const orderId = uuid.parse(params.orderId);
       const order = await (mode === 'initial' ? getOrder(tx, orderId) : lockOrder(tx, orderId));
@@ -126,7 +130,7 @@ export const operationsRoutes: RouteModule = (app, deps) => {
     async (tx, authorize, { params, body }) => {
       const orderId = uuid.parse(params.orderId);
       const { actor } = await authorize();
-      return ok(await confirmMissingItem(tx, actor.personId, () => deps.clock.now(), { orderId, ...body }));
+      return ok(await confirmMissingItem(tx, actor.personId, () => deps.clock.now(), { orderId, ...body }, deps.config));
     }));
 
   app.post('/v1/ops/jobs/:jobId/requeue', staffCommand(deps, 'job.requeue', z.strictObject({ reason: staffReason }),
