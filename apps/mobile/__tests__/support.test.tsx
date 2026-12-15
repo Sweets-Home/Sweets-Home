@@ -3,7 +3,7 @@ import {
   createApiClient, fixtureCase, fixtureGovernance, fixtureMissingItem, type CaseDetail, type Order,
 } from '@sah/contracts';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Pressable } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import { useApi } from '../src/api';
 import { Home } from '../src/screens/Home';
 import { MakerStatement } from '../src/screens/MakerStatement';
@@ -33,6 +33,11 @@ const press = async (name: string | RegExp) => fireEvent.press(await button(name
 const type = async (name: string, value: string) => fireEvent.changeText(await (screen.queryByLabelText(name) ?? screen.findByLabelText(name)), value);
 const choose = async (role: 'checkbox' | 'radio', name: string | RegExp) =>
   fireEvent.press(screen.queryByRole(role, { name }) ?? await screen.findByRole(role, { name }));
+// React Native exposes ScrollView through a lazy getter. Resolve its Jest
+// preset dependencies during suite setup so the first OrderDetail render
+// doesn't spend its interaction timeout transforming them on a cold cache.
+void ScrollView;
+
 const previous = process.env.EXPO_PUBLIC_API_URL;
 beforeEach(() => { process.env.EXPO_PUBLIC_API_URL = 'http://localhost:3000'; jest.clearAllMocks(); });
 afterEach(() => {
