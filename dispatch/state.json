@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T10:14:06.187Z",
+  "updatedAt": "2026-12-15T10:15:05.864Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -30,6 +30,57 @@
       "task": "P1 coordinate Plan 04, track board and closeout, validate integrated build and independent reviews",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
+    },
+    {
+      "id": "guard15-01a25dc5",
+      "ownerToken": "guard15-01a25dc5-owner",
+      "ticketId": "P04-GUARD",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-GUARD",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/",
+        "apps/api/src/modules/operations/jobs-admin.ts",
+        "apps/api/src/modules/reconciliation/",
+        "apps/api/test/payments/guard/",
+        "docs/delivery/handoffs/P04-GUARD.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:14:58.377Z",
+      "task": "P1 Implement #193 case refund worker and Finance retry checks with real guard at dispatch, fake-only and fenced. Leave composition roots to CX1. Verify races and regression.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 44d6a97726d23a7c398563da5801bc88887050f9 synthetic only. Test first, independent QA, rule 6 when applicable."
+    },
+    {
+      "id": "wlab15-01a25dc5",
+      "ownerToken": "wlab15-01a25dc5-owner",
+      "ticketId": "P04-WLAB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WLAB",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/resolution/",
+        "docs/delivery/handoffs/P04-WLAB.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T10:14:58.377Z",
+      "task": "P1 Web bilingual execute label after #189 for #196 with tests",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan04 latest main 44d6a97726d23a7c398563da5801bc88887050f9 synthetic only. Test first, independent QA, rule 6 when applicable."
     }
   ],
   "releases": [
@@ -16403,6 +16454,22 @@
       "branch": "codex/P04-CREDITAPI",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P04-GUARD": {
+      "epoch": 1,
+      "reservationId": "guard15-01a25dc5",
+      "ownerToken": "guard15-01a25dc5-owner",
+      "branch": "codex/P04-GUARD",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P04-WLAB": {
+      "epoch": 1,
+      "reservationId": "wlab15-01a25dc5",
+      "ownerToken": "wlab15-01a25dc5-owner",
+      "branch": "codex/P04-WLAB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
