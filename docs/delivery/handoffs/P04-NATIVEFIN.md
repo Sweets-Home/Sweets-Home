@@ -6,6 +6,8 @@ Noor, CL-1, P1, `/root/guardcorr`, epoch 1 on `codex/P04-NATIVEFIN`. Atlas bound
 
 Atlas bound the same implementer and branch for epoch 2 under `trionative-01a25dc5-owner` at `54a3d64c341326297f2b944d9278e3ae736d00e9`. The requested model and reasoning were unchanged and unconfirmed. Merge `2bada0c6a51c27490fa828cbc316ad1180cae6b4` integrates main after #196. The mobile source and tests are unchanged from the original local commit.
 
+For epoch 3 Atlas bound the same implementer and branch under `trionfix-01a25dc5-owner` at `976be98b515f3d08673e5484a0085dc84e222b5a`, with the same requested model and reasoning and no runtime confirmation. This correction addresses #214 review 6359478015. A customer cancellation before departure now compares the settled return to the delivery fee. When the full $5 fee settles on a $26.20 order, the buyer and maker see $21.20 retained regardless of the card contribution. During settlement both see the amount after completed refunds. Buyers can distinguish a full return to the card from a full order refund. Maker receipts and maker projections opened through buyer links omit the funding details.
+
 English and Arabic buyer order details offer an optional local sandbox credit panel. The buyer enters a partial USD amount, reviews the remaining card amount and explicitly requests a reservation or releases a held reservation. A release can resume the full card payment. No credit is applied by the app. Requests persist before dispatch under the sandbox origin, buyer, market, maker and order. An ambiguous response leaves the original key and body available for an explicit retry, including after reopening. A changed account or order invalidates the old screen. Maker projections suppress buyer controls even through a buyer deep link.
 
 The buyer receipt retains refund status and amount alongside each card and credit allocation. Only settled card amounts reduce the displayed card charge. A full card return with outstanding credit still shows the order refund as pending. Maker receipts show customer payment status and aggregate refunds. The original or remaining card amount would disclose buyer credit by subtraction and is omitted on maker views and maker projections.
@@ -13,6 +15,39 @@ The buyer receipt retains refund status and amount alongside each card and credi
 The maker statement retains existing earnings and case navigation. A separate read checks maker ownership before fetching the typed payout statement. It shows eligibility, payout schedule, hold reasons and next steps, adjustments, batches, failed attempts, returned balances and linked replacements. Provider status and bank arrival have separate labels. Neither arrival estimate nor actual arrival is supplied by this contract.
 
 ## Tests run (commands and results)
+
+### Epoch 3 delivery cancellation
+
+Windows, Node 24.22.1, synthetic responses, offline. I used the epoch 1 archive and package junction layout with #214 head `bc2782876bf71133a99965b3d96f23906bb94bf8`. I added 36 bilingual regressions for customers, makers and maker projections on buyer links. These cover $3, $5 and $8 contributions with a settled $5 delivery refund, a pending fee, a partially settled fee and a genuine full return after maker cancellation. The four independent QA cases in `trioclient.test.tsx` ran from an unchanged temporary copy outside the repository. The copy and original had SHA-256 `C69EC8EFA13081B92776B865F46746512BDE6FCAB80106EF7BCD8E69371ECB04`.
+
+I ran the first Jest command in the archive's `apps/mobile` directory with only the new tests overlaid. I added the corrected `OrderDetail.tsx` before the second Jest command and typecheck.
+
+```powershell
+$env:NODE_OPTIONS='--max-old-space-size=1024'
+$env:EXPO_OFFLINE='1'
+$env:EXPO_NO_TELEMETRY='1'
+$env:EXPO_NO_DOTENV='1'
+node ../../node_modules/jest/bin/jest.js --runInBand --no-cache --no-color --runTestsByPath __tests__/order-money.test.tsx __tests__/trioclient.test.tsx
+node ../../node_modules/jest/bin/jest.js --runInBand --no-cache --no-color --runTestsByPath __tests__/order-money.test.tsx __tests__/trioclient.test.tsx __tests__/delivery-copy.test.tsx __tests__/refund-polling.test.tsx __tests__/maker.test.tsx __tests__/orders.test.tsx __tests__/support.test.tsx
+node ../../node_modules/typescript/bin/tsc --noEmit --incremental false -p tsconfig.json
+```
+
+```text
+Before the correction, exit 1 including all four independent QA failures
+Test Suites: 2 failed, 2 total
+Tests:       34 failed, 34 passed, 68 total
+Time:        20.087 s
+
+After the correction, exit 0
+Test Suites: 7 passed, 7 total
+Tests:       135 passed, 135 total
+Snapshots:   0 total
+Time:        26.002 s
+
+TypeScript exit 0, no diagnostics
+```
+
+The full cold run below predates this change. I ran only the seven affected suites for epoch 3.
 
 ### Epoch 2 integration
 

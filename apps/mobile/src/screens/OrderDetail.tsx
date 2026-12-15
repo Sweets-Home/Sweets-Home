@@ -132,10 +132,24 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
     })) },
   } : order;
   const presented = cardOrder ? presentOrder(cardOrder, viewer) : null;
-  // A complete card return may still leave some of the platform credit outstanding.
-  const view = order && split && presented?.detailKey === 'order.detail.cancel_refunded'
-    && chargeAmounts(order).settledRefundMinor < order.totals.totalMinor
-    ? { ...presented, detailKey: 'order.detail.cancel_refund_pending' } : presented;
+  const amounts = order ? chargeAmounts(order) : null;
+  // Before departure the delivery fee is due back. The card balance can reach
+  // zero before that fee settles, or still be positive after it settles.
+  const deliveryReturn = order?.status === 'canceled' && order.method === 'delivery'
+    && order.cancelReason === 'customer_delivery_cancel_before_dispatch'
+    && amounts?.hasCapture && amounts.settledRefundMinor < order.totals.totalMinor
+    ? {
+      pending: amounts.settledRefundMinor < order.totals.deliveryMinor
+        || order.payment.refunds.some(refund => refund.status !== 'settled'),
+      remainingMinor: order.totals.totalMinor - amounts.settledRefundMinor,
+      mixed: amounts.capturedMinor < order.totals.totalMinor,
+    } : null;
+  const awaitingReturn = deliveryReturn?.pending ?? (order && amounts && split
+    && presented?.detailKey === 'order.detail.cancel_refunded' && amounts.settledRefundMinor < order.totals.totalMinor);
+  const view = !presented ? null : awaitingReturn ? {
+    ...presented, titleKey: 'order.title.cancel_requested', announceKey: 'order.title.cancel_requested',
+    detailKey: 'order.detail.cancel_refund_pending', tone: 'waiting' as const,
+  } : deliveryReturn ? { ...presented, detailKey: 'order.detail.cancel_payment_captured' } : presented;
   // The same endpoint returns a maker projection when a maker opens a buyer deep link.
   const makerReceipt = viewer === 'maker' || order?.totals.makerPayableMinor != null || order?.totals.commissionMinor != null;
   const buyerMoney = !makerReceipt && order?.currency === 'USD' && market?.currencyExponent === 2
@@ -206,8 +220,8 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
 
   const charge = cardOrder ? chargeStatus(cardOrder) : null;
   // Even without a split label, the card amount would reveal the buyer's credit by subtraction.
-  const makerPayment = makerReceipt && order && charge?.amountMinor != null
-    ? chargeAmounts(order).settledRefundMinor >= order.totals.totalMinor
+  const makerPayment = makerReceipt && order && amounts && charge?.amountMinor != null
+    ? amounts.settledRefundMinor >= order.totals.totalMinor
       ? (locale === 'ar' ? 'تم رد دفعة المشتري' : 'Customer payment refunded')
       : (locale === 'ar' ? 'تم تحصيل دفعة المشتري' : 'Customer payment captured')
     : null;
@@ -312,8 +326,15 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
                 <LocalizedText style={styles.strong}>{money(order.totals.makerPayableMinor, order.currency)}</LocalizedText>
               </View>
             )}
+            {deliveryReturn && (
+              <LocalizedText style={styles.strong}>
+                {deliveryReturn.pending
+                  ? (locale === 'ar' ? 'المبلغ بعد الاستردادات المكتملة' : 'Amount after settled refunds')
+                  : (locale === 'ar' ? 'المبلغ المحتفظ به' : 'Amount retained')} · {money(deliveryReturn.remainingMinor, order.currency)}
+              </LocalizedText>
+            )}
             <LocalizedText testID="order-charge" style={styles.strong}>
-              {buyerMoney && split && (locale === 'ar' ? 'البطاقة · ' : 'Card · ')}
+              {buyerMoney && (split || deliveryReturn?.mixed) && (locale === 'ar' ? 'البطاقة · ' : 'Card · ')}
               {makerPayment ?? (charge.amountMinor != null ? t(charge.key, { amount: money(charge.amountMinor, order.currency) }) : t(charge.key))}
             </LocalizedText>
             {order.payment.refunds.length > 0 && (

@@ -228,6 +228,87 @@ const paid: Order = {
   },
 };
 
+function canceledDelivery(card: number, state: 'settled' | 'pending' | 'partial' | 'full', makerProjection: boolean): Order {
+  const gross = 2620;
+  const full = state === 'full';
+  const reason = full ? 'maker_canceled' : 'customer_delivery_canceled_before_dispatch';
+  const part = (amountMinor: number, remainingCard: number, status: 'processing' | 'settled') => ({
+    amountMinor, reason, status, settledAt: status === 'settled' ? timestamp : null,
+    ...(remainingCard < amountMinor ? { cardMinor: remainingCard, creditMinor: amountMinor - remainingCard } : {}),
+  });
+  return {
+    ...order, method: 'delivery', status: 'canceled', confirmedAt: timestamp, dispatchedAt: null, paymentStatus: 'succeeded',
+    cancelReason: full ? 'maker_canceled' : 'customer_delivery_cancel_before_dispatch',
+    totals: { ...order.totals, deliveryMinor: 500, totalMinor: gross, ...(makerProjection ? { makerPayableMinor: 2180 } : {}) },
+    payment: {
+      attempts: [{ ...paid.payment.attempts[0], amountMinor: card }],
+      refunds: state === 'partial'
+        ? [part(300, card, 'settled'), part(200, card - 300, 'processing')]
+        : [part(full ? gross : 500, card, state === 'pending' ? 'processing' : 'settled')],
+    },
+  };
+}
+
+for (const locale of ['en', 'ar'] as const) {
+  const ar = locale === 'ar';
+  const money = (minor: number) => isolate(formatMoney(locale, minor, 'USD', 2));
+  const pending = ar ? 'خُصم مبلغ الدفع. لم يكتمل الاسترداد بعد.' : 'The payment was charged. The refund has not fully settled.';
+  const full = ar ? 'استُرد مبلغ الدفع بالكامل.' : 'The payment was refunded in full.';
+  const retained = ar ? 'المبلغ المحتفظ به' : 'Amount retained';
+  const net = ar ? 'المبلغ بعد الاستردادات المكتملة' : 'Amount after settled refunds';
+  const captured = ar ? 'تم تحصيل دفعة المشتري' : 'Customer payment captured';
+  const cardLabel = ar ? 'البطاقة · ' : 'Card · ';
+
+  for (const role of ['buyer', 'maker', 'maker link'] as const) {
+    const buyerView = role === 'buyer';
+    const display = async (receipt: Order) => {
+      const { show, routes } = sandbox(locale, buyerView ? buyer : maker);
+      routes[path] = () => json(receipt);
+      await show(<OrderDetail orderId={receipt.id} viewer={role === 'maker' ? 'maker' : 'customer'} />);
+      return screen.findByTestId('order-charge');
+    };
+
+    it.each([300, 500, 800])('shows a settled delivery-only return for ' + role + ' in ' + locale + ' with %i card cents', async card => {
+      const charge = await display(canceledDelivery(card, 'settled', !buyerView));
+      expect(screen.queryByText(pending)).toBeNull();
+      expect(screen.queryByText(full)).toBeNull();
+      expect(screen.getByText(ar ? /تُحتفظ بقيمة المنتجات/ : /Products and their service fee are retained/)).toBeOnTheScreen();
+      expect(screen.getByText(retained + ' · ' + money(2120))).toBeOnTheScreen();
+      expect(screen.getByText((ar ? 'تم الاسترداد' : 'Refunded') + ' · ' + money(500))).toBeOnTheScreen();
+      if (buyerView) {
+        const cardResult = card > 500 ? (ar ? 'تم خصم ' : 'Charged ') + money(card - 500)
+          : (ar ? 'تم استرداد ' : 'Refunded ') + money(card);
+        expect(charge).toHaveTextContent(cardLabel + cardResult);
+        if (card < 500) expect(screen.getByText((ar ? 'إلى رصيد المنصة' : 'To platform credit') + ' · ' + money(200))).toBeOnTheScreen();
+      } else {
+        expect(charge).toHaveTextContent(captured);
+        expect(screen.queryByText(/To platform credit|To card|إلى رصيد المنصة|إلى البطاقة/)).toBeNull();
+        for (const amount of [200, 300, 800]) expect(screen.queryByText(money(amount), { exact: false })).toBeNull();
+      }
+    });
+
+    it.each(['pending', 'partial'] as const)('preserves a %s delivery-only return for ' + role + ' in ' + locale, async state => {
+      const charge = await display(canceledDelivery(300, state, !buyerView));
+      expect(screen.getByText(pending)).toBeOnTheScreen();
+      expect(screen.queryByText(full)).toBeNull();
+      expect(screen.queryByText(new RegExp(retained))).toBeNull();
+      expect(screen.getByText(net + ' · ' + money(state === 'pending' ? 2620 : 2320))).toBeOnTheScreen();
+      expect(screen.getByText((ar ? 'الاسترداد قيد التنفيذ' : 'Refund in progress') + ' · ' + money(state === 'pending' ? 500 : 200))).toBeOnTheScreen();
+      const cardState = state === 'pending' ? (ar ? 'تم خصم ' : 'Charged ') : (ar ? 'تم استرداد ' : 'Refunded ');
+      expect(charge).toHaveTextContent(buyerView ? cardLabel + cardState + money(300) : captured);
+    });
+
+    it('preserves a fully refunded maker cancellation for ' + role + ' in ' + locale, async () => {
+      const charge = await display(canceledDelivery(300, 'full', !buyerView));
+      expect(screen.getByText(full)).toBeOnTheScreen();
+      expect(screen.queryByText(pending)).toBeNull();
+      expect(screen.queryByText(new RegExp(retained))).toBeNull();
+      expect(charge).toHaveTextContent(buyerView ? cardLabel + (ar ? 'تم استرداد ' : 'Refunded ') + money(300)
+        : (ar ? 'تم رد دفعة المشتري' : 'Customer payment refunded'));
+    });
+  }
+}
+
 it.each([1250, 1620])('keeps a canceled mixed return pending with %i card cents settled', async cardMinor => {
   const { show, routes } = sandbox();
   routes[path] = () => json({ ...paid, status: 'canceled', completedAt: null,
