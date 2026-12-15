@@ -3,7 +3,7 @@ import type { Tx } from '../../../db/pool';
 import { enqueueJob, type JobHandler } from '../../../platform/jobs';
 import { notify } from '../../../platform/notifications';
 import { lockOrder, type OrderRow } from '../../orders/repo';
-import { decisionParticipants, type CaseRow } from './model';
+import { decisionParticipants, isNamedFounder, type CaseRow } from './model';
 import { caseById, makerOf, supportRoles } from './records';
 
 // Proposed service targets count weekdays at the market's local wall time, even across DST.
@@ -47,12 +47,19 @@ async function staff(tx: Tx, order: OrderRow, maker: string, roles: StaffRole[],
 }
 
 async function notifyCoverage(tx: Tx, row: CaseRow, order: OrderRow, maker: string, event: string, kind: string, now: Date) {
-  const review = row.state.status === 'under_review';
-  const finance = row.state.status === 'awaiting_finance' || kind === 'objection_due';
-  const roles: StaffRole[] = review ? ['OWN'] : row.issue === 'safety' ? ['COMP'] : finance ? ['FIN'] : supportRoles;
-  const decision = row.state.decision;
-  const exclude = (review && row.state.review?.mode === 'independent' || finance) && decision
-    ? [...decisionParticipants(decision)] : [];
+  const { status, decision, review } = row.state;
+  if (status === 'under_review' && decision && review) {
+    // Migration 003 constrains OWN to the platform. Keep coverage notices separate from review invitations.
+    const founders = (await staff(tx, order, maker, ['OWN'], now)).filter(isNamedFounder);
+    const joint = review.mode === 'joint_reconsideration';
+    const involved = decisionParticipants(decision, joint);
+    const eligible = founders.filter(id => involved.has(id) === joint);
+    if (eligible.length < (joint ? 2 : 1)) return send(tx, row.caseId, event, 'coverage_required', founders, now);
+    return send(tx, row.caseId, event, kind, eligible, now);
+  }
+  const finance = status === 'awaiting_finance' || kind === 'objection_due';
+  const roles: StaffRole[] = row.issue === 'safety' ? ['COMP'] : finance ? ['FIN'] : supportRoles;
+  const exclude = finance && decision ? [...decisionParticipants(decision)] : [];
   const recipients = await staff(tx, order, maker, roles, now, exclude);
   if (recipients.length) await send(tx, row.caseId, event, kind, recipients, now);
   else await send(tx, row.caseId, event, 'coverage_required', await staff(tx, order, maker, ['OWN'], now), now);

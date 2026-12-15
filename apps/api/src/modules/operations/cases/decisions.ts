@@ -1,17 +1,18 @@
 import { addMs, manualRefundApprovalSlots } from '@sah/domain';
 import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
-import { hasRole, type Actor, type Grant } from '../../identity/actor';
+import type { Actor, Grant } from '../../identity/actor';
 import type { OrderRow } from '../../orders/repo';
 import { selectSigningGrant } from '../approval-signatures';
 import { relatedRemediesMinor } from '../approval-terms';
 import { lockRemedyCapture, remainingCash } from '../remedy-cash';
 import { decisionAuthorities, hour, type Action, type CaseRow, type Decision, type Signer } from './model';
-import { caseSelect, type Access } from './records';
+import { caseSelect, founderGrant, type Access } from './records';
 
 export function signer(actor: Actor, grant: Grant, now: Date): Signer {
+  const owner = founderGrant(actor);
   return { personId: actor.personId, grantId: grant.id, role: grant.role,
-    founder: hasRole(actor, 'OWN', null), at: now.toISOString() };
+    founder: !!owner && (!owner.expiresAt || now < owner.expiresAt), at: now.toISOString() };
 }
 
 export async function requireSigners(tx: Tx, order: OrderRow, signers: Signer[], clock: () => Date) {

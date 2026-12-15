@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { StaffRole } from '@sah/domain';
+import { SANDBOX_IDS } from '../../../sandbox/seed';
 import { uuid } from '../../orders/validation';
 
 const note = z.string().trim().min(3).max(2000).refine(s => !s.includes('\0'));
@@ -63,10 +64,16 @@ export function decisionAuthorities(decision: Decision) {
   return decision.release ? [...decision.signers, decision.release] : decision.signers;
 }
 
+// Additional platform Owners are not members of the sandbox's founding pair.
+export function isNamedFounder(personId: string) {
+  return personId === SANDBOX_IDS.people.founderA || personId === SANDBOX_IDS.people.founderB;
+}
+
 export function decisionParticipants(decision: Decision, foundersOnly = false) {
   const original = decisionAuthorities(decision).filter(s => !foundersOnly || s.founder);
-  // Prior review votes are restricted to current OWN grants at the time of review.
-  return new Set([...original.map(s => s.personId), ...(decision.priorReviewers ?? [])]);
+  const participants = [...original.map(s => s.personId), ...(decision.priorReviewers ?? [])];
+  // Earlier events may have counted any Owner as a founder, including in prior reviews.
+  return new Set(foundersOnly ? participants.filter(isNamedFounder) : participants);
 }
 
 export interface State {

@@ -5,7 +5,7 @@ import { err } from '../../../platform/errors';
 import type { Actor, Grant } from '../../identity/actor';
 import type { OrderRow } from '../../orders/repo';
 import { selectSigningGrant } from '../approval-signatures';
-import { hour, type Action, type CaseHeader, type CaseRole, type CaseRow, type Intake, type State } from './model';
+import { hour, isNamedFounder, type Action, type CaseHeader, type CaseRole, type CaseRow, type Intake, type State } from './model';
 
 export const caseSelect = `SELECT c.id AS "caseId", c.seller_order_id AS "orderId", c.issue, c.line_ids AS "lineIds",
   c.policy_version AS "policyVersion", c.opened_at AS "openedAt", c.handoff_at AS "handoffAt",
@@ -52,6 +52,10 @@ export function viewer(order: OrderRow, maker: string, actor: Actor, row: CaseRo
 
 export interface Access { role: CaseRole; grant?: Grant }
 
+export function founderGrant(actor: Actor) {
+  if (isNamedFounder(actor.personId)) return actor.grants.find(g => g.role === 'OWN' && g.marketId === null);
+}
+
 export function access(order: OrderRow, maker: string, actor: Actor, issue: Intake['issue'], type: Action['type'] | 'open'): Access {
   const side = party(order, maker, actor.personId);
   if (side) {
@@ -65,8 +69,11 @@ export function access(order: OrderRow, maker: string, actor: Actor, issue: Inta
   if (type === 'open') {
     if (issue !== 'safety') throw err.forbidden('case_party_required');
     roles = ['COMP', ...supportRoles];
-  } else if (type === 'review') roles = ['OWN'];
-  else if (type === 'finance_review' || type === 'release') roles = ['FIN'];
+  } else if (type === 'review') {
+    const grant = founderGrant(actor);
+    if (!grant) throw err.forbidden('case_founder_required');
+    return { role: grant.role, grant };
+  } else if (type === 'finance_review' || type === 'release') roles = ['FIN'];
   else if (type === 'withdraw') roles = ['LEAD', 'OWN'];
   else if (type === 'assess_safety' || issue === 'safety') roles = ['COMP'];
   const grant = selectSigningGrant(actor, roles, order.marketId);

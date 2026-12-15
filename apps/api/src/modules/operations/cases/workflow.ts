@@ -43,8 +43,12 @@ async function review(tx: Tx, order: OrderRow, row: CaseRow, actor: Actor, acces
   const pending = state.review;
   if (state.status !== 'under_review' || !pending) throw err.conflict('case_not_under_review');
   const joint = pending.mode === 'joint_reconsideration';
-  const participated = decisionParticipants(decision, joint).has(actor.personId);
-  if (joint !== participated) throw err.forbidden('case_independent_review_required');
+  const involved = decisionParticipants(decision, joint);
+  if (joint !== involved.has(actor.personId)) throw err.forbidden('case_independent_review_required');
+  // An old vote by an additional Owner cannot complete a joint review.
+  if (joint && pending.votes.some(v => !involved.has(v.personId) || v.role !== 'OWN')) {
+    throw err.conflict('case_authority_changed');
+  }
   const own = pending.votes.find(v => v.personId === actor.personId);
   if (own?.outcome === action.outcome && own.grantId === access.grant?.id) throw err.conflict('duplicate_case_vote');
   pending.votes = pending.votes.filter(v => v.personId !== actor.personId);

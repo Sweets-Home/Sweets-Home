@@ -7,7 +7,7 @@
 - Scope assessment records the COMP reason, communication and affected open and historical orders. Existing stock rows combine batches. A batch report therefore carries an explicit batch reference and the investigator's list of orders, validated against the market, maker and affected listings. It makes no claim of a verified batch allocation. Alerts contain a case pointer. Only authorized staff and the author can read a private statement or its evidence.
 - Maker-debit proposals use the sandbox USD manual approval matrix, existing capture checks and related order total, plus pending case decisions. A corroborating record reference and staff reasoning are required. Taste-only and safety reports do not establish a maker debit. Distinct Finance review applies when required by the aggregate. LEAD/OWN may withdraw an incomplete proposal and request new approval, preserving its history.
 - The maker's 24-hour objection window starts with the issued decision and in-app notice. Acceptance or an independent Finance release after expiry only records readiness. A timely objection keeps the disputed amount pending until a review. No unattended approval or financial execution is enabled. The existing objective path may still settle. Closing a linked owed remedy checks its own reservation and latest refund attempt. Material evidence or payment failure reopens that same decision.
-- An independent OWN reviewer is required. Both previously participating founders must agree when the record says joint reconsideration. Disagreement, missing authority or an exhausted pool leaves review open. There is no customer appeal cutoff. The proposed first-review target counts two local weekdays at the same wall time, excluding weekends without guessing market holidays. Urgent safety review targets 24 hours. Leased reminders re-read current state and never mutate decisions.
+- Independent review requires a named founder holding a current platform OWN grant. Both previously participating founders must agree when the record says joint reconsideration. Disagreement, missing authority or an exhausted pool leaves review open. There is no customer appeal cutoff. The proposed first-review target counts two local weekdays at the same wall time, excluding weekends without guessing market holidays. Urgent safety review targets 24 hours. Leased reminders re-read current state and never mutate decisions.
 
 ## Tests run (commands and results)
 
@@ -99,6 +99,66 @@ kept sah_test_4fcb5bd3eec6 for inspection
 
 The correction still requires independent review of the new head and base. No approval or activation is inferred.
 
+### Correction after [review 6342857629](https://github.com/Sweets-Home/Sweets-Home/pull/178#pullrequestreview-6342857629)
+
+Lina, P04-CASE epoch 3, began on `8125d05873219b829eb7aed3f2941d046949f0c0` against base `691e3b80f85cade8851ce04056e3ca020cd51c64`.
+
+- Case reviews and receipt replay require one of the two named sandbox founders with a current platform OWN grant. Founding status for a decision or Finance release is recorded at signing. Additional Owners keep their ordinary staff access. Neither their signatures nor their historical votes count towards joint reconsideration.
+- Independent notices and deadline reminders go only to eligible founders outside the decision history. Joint reconsideration requires both founders. If coverage is insufficient, the available founders receive only `case.coverage_required` and no substitute can decide. With both founder grants absent the case remains pending with no founder recipient. No timeout grants authority.
+- Three Fastify regressions exercise an additional platform Owner, the original and independent founders, review replay after revocation, exhausted coverage, the deadline job, Finance release, reconsideration and a revoked pending vote.
+
+Focused red and green used this same command with a separate loopback PostGIS 16-3.4 container for each run, `KEEP_TEST_DB=1`, fake payments and no sweep.
+
+```powershell
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-cf3-').Replace('test/approvals.test.ts test/remedies.test.ts', '--no-cache test/payments/cases -t "named founder review"')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+The initial run exited 1. The additional Owner received HTTP 200 instead of 403 and received a review invitation when independent coverage was exhausted. A decision by that Owner followed by a founder's Finance release incorrectly triggered joint reconsideration.
+
+```text
+ Test Files  1 failed (1)
+      Tests  3 failed | 25 skipped (28)
+   Start at  20:53:26
+   Duration  11.42s (transform 2.07s, setup 153ms, import 3.79s, tests 4.91s, environment 0ms)
+
+kept sah_test_82786a5082b7 for inspection
+```
+
+After the change the same filter exited 0.
+
+```text
+ Test Files  1 passed (1)
+      Tests  3 passed | 25 skipped (28)
+   Start at  20:54:51
+   Duration  11.59s (transform 1.36s, setup 153ms, import 2.13s, tests 6.68s, environment 0ms)
+
+kept sah_test_ea3acc9fc128 for inspection
+```
+
+The full rerun used the following commands.
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p apps/api
+$script=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-', 'ocp-cf3-').Replace('test/approvals.test.ts test/remedies.test.ts', '--no-cache test/payments/cases test/approvals.test.ts test/remedies.test.ts test/operations.test.ts')
+& ([scriptblock]::Create($script))
+exit $LASTEXITCODE
+```
+
+TypeScript exited 0 with no diagnostics. Vitest exited 0 with all 28 case tests and 25 approvals, remedies and operations tests passing.
+
+```text
+ Test Files  4 passed (4)
+      Tests  53 passed (53)
+   Start at  20:55:18
+   Duration  125.69s (transform 1.68s, setup 480ms, import 5.12s, tests 115.39s, environment 1ms)
+
+kept sah_test_1ec9158428ca for inspection
+```
+
+This correction leaves the seeded sandbox identity list as the source of founder identities. It preserves immutable earlier events and requires fresh independent review and named signoff before merge. Route and job registration and financial execution remain separate.
+
 ## Contract
 
 All five routes use authenticated individual identities. Every POST requires an `Idempotency-Key` of 8–200 characters. All timestamps are UTC instants. All line references are immutable item snapshot IDs of the selected order. A late marker reports intake timing only. Re-read the current version before a new action. Exact replay returns the original receipt. A stale version returns 409.
@@ -125,7 +185,7 @@ Example 201 response
 | decide | reason, outcome (no_remedy, owed, maker_debit). Owed requires owedRemedyId. Maker debit requires amountMinor and corroboration of kind record with a reference |
 | finance_review, withdraw, release, object, appeal, close | reason |
 | accept | None |
-| review | reason, outcome (uphold, reverse) |
+| review | reason, outcome (uphold, reverse). Only a named founder with current platform OWN may review. An additional Owner receives 403 `case_founder_required` |
 | reopen | reason and fresh evidence unless the linked refund has failed |
 
 ## Requests to other lanes

@@ -282,6 +282,74 @@ describe('Plan 04 casework', () => {
       return id;
     }
 
+    describe('named founder review', () => {
+      beforeEach(async () => {
+        await rows("INSERT INTO role_grants (person_id, role, granted_at) VALUES ($1, 'OWN', $2)", [P.support, sb.clock.now()]);
+      });
+
+      const revokeOwner = (id: string) => rows(
+        "UPDATE role_grants SET revoked_at=$1, revoked_by=$2, revoke_reason='Rotation' WHERE person_id=$3 AND role='OWN'",
+        [sb.clock.now(), P.founderB, id]);
+      const recipients = (kind: string) => rows('SELECT recipient_id FROM notifications WHERE kind=$1', ['case.' + kind]);
+
+      async function founderDecision() {
+        await handoff();
+        const id = (await open()).body.caseId;
+        expect((await act(id, P.founderB, 1, { type: 'decide', outcome: 'no_remedy', reason })).status).toBe(200);
+        return id;
+      }
+
+      it('denies an added Owner, directs the appeal to the other founder and rechecks replay authority', async () => {
+        const id = await founderDecision();
+        expect((await act(id, P.buyer1, 2, appeal)).body.status).toBe('under_review');
+        expect((await act(id, P.support, 3, uphold)).status).toBe(403);
+        expect((await act(id, P.founderB, 3, uphold)).status).toBe(403);
+        expect(await recipients('under_review')).toEqual([{ recipient_id: P.founderA }]);
+        sb.clock.set((await read(id)).body.deadlines.appeal);
+        await drain(sb);
+        expect(await recipients('appeal_due')).toEqual([{ recipient_id: P.founderA }]);
+        const key = randomUUID();
+        expect((await act(id, P.founderA, 3, uphold, key)).body.status).toBe('decided');
+        await revokeOwner(P.founderA);
+        expect((await act(id, P.founderA, 3, uphold, key)).status).toBe(403);
+        expect(await rows("SELECT actor_id FROM support_case_events WHERE action='review'")).toEqual([{ actor_id: P.founderA }]);
+      });
+
+      it('keeps coverage exhausted after revocation even with another active Owner', async () => {
+        const id = await founderDecision();
+        await revokeOwner(P.founderA);
+        expect((await act(id, P.buyer1, 2, appeal)).body.status).toBe('under_review');
+        expect(await recipients('under_review')).toEqual([]);
+        expect(await recipients('coverage_required')).toEqual([{ recipient_id: P.founderB }]);
+        expect((await act(id, P.founderA, 3, uphold)).status).toBe(403);
+        expect((await act(id, P.founderB, 3, uphold)).status).toBe(403);
+        await revokeOwner(P.founderB);
+        sb.clock.set((await read(id)).body.deadlines.appeal);
+        await drain(sb);
+        expect(await recipients('appeal_due')).toEqual([]);
+        expect(await recipients('coverage_required')).toEqual([{ recipient_id: P.founderB }]);
+        expect((await read(id)).body).toMatchObject({ status: 'under_review', version: 3, overdue: ['appeal'] });
+      });
+
+      it('counts only the two founders for reconsideration and requires both votes to remain current', async () => {
+        const id = await appealAfterRelease(P.support);
+        expect((await read(id)).body.reviewMode).toBe('independent');
+        const [{ state }] = await rows('SELECT state FROM support_case_events WHERE case_id=$1 AND version=4', [id]);
+        expect(state.decision).toMatchObject({ signers: [{ personId: P.support, founder: false }],
+          release: { personId: P.founderA, founder: true } });
+        expect(await recipients('under_review')).toEqual([{ recipient_id: P.founderB }]);
+        expect((await act(id, P.founderB, 4, uphold)).body.status).toBe('awaiting_execution');
+        expect((await act(id, P.buyer1, 5, appeal)).body.status).toBe('under_review');
+        expect((await read(id)).body.reviewMode).toBe('joint_reconsideration');
+        expect(await recipients('under_review')).not.toContainEqual({ recipient_id: P.support });
+        expect((await act(id, P.support, 6, reverse)).status).toBe(403);
+        expect((await act(id, P.founderA, 6, reverse)).body.status).toBe('under_review');
+        await revokeOwner(P.founderA);
+        expect(await act(id, P.founderB, 7, reverse)).toMatchObject({ status: 409, body: { error: { code: 'case_authority_changed' } } });
+        expect((await read(id)).body).toMatchObject({ status: 'under_review', version: 7, pendingMinor: 1200 });
+      });
+    });
+
     it('bars the Finance releaser from independent review and restores the verified release after appeal', async () => {
       const id = await appealAfterRelease();
       expect((await act(id, P.founderA, 4, uphold)).status).toBe(403);
