@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T07:36:14.643Z",
+  "updatedAt": "2026-12-15T07:37:19.550Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -33,55 +33,6 @@
       "evidence": "Founder explicitly requested full Plan 04 using all available runtime slots. Four total. Rule 6 applies."
     },
     {
-      "id": "webfix15-01a25dc5",
-      "ownerToken": "webfix15-01a25dc5-owner",
-      "ticketId": "P04-WEB",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-WEB",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/cases",
-      "parentReservationId": "atlas-p04-15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/web/",
-        "docs/delivery/qa/plan04-web/",
-        "docs/delivery/handoffs/P04-WEB.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T07:28:19.004Z",
-      "task": "P1 CX4 English and Arabic buyer and maker case intake, review, appeals, staff case queue, governance and partial refund flows on integrated contracts. Browser proofs and typecheck. Resolve independent review findings and retest.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
-    },
-    {
-      "id": "mobfix15-01a25dc5",
-      "ownerToken": "mobfix15-01a25dc5-owner",
-      "ticketId": "P04-MOBILE",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-MOBILE",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/mobile15",
-      "parentReservationId": "atlas-p04-15-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/mobile/",
-        "docs/delivery/handoffs/P04-MOBILE.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T07:30:14.675Z",
-      "task": "P1 CL1 implement English and Arabic native customer and maker case workflow using #186, including visibility of relevant appeals, response and decision status. TDD and Android bundle proof, preserve checkout and mobile contract. Resolve independent review findings and retest.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
-      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
-    },
-    {
       "id": "finqa15-01a25dc5",
       "ownerToken": "finqa15-01a25dc5-owner",
       "ticketId": "P04-BATCH-FINQA15",
@@ -103,6 +54,57 @@
       "task": "Independent P1 financial QA main 3f877ef28033008fb67755f908a078c27e63bf27 #188 a01ed5439312871ba40042ca3d00d93d274e84f1, #191 43884f74c98a9c13ec5ecdc9fc391d45cd003be8. Review actual diff and validations, COMMENT each exact head/base separately, no merge. CX2 independent order lifecycle, cancellations and finance QA. Reproduce both bridge review fixes.",
       "reason": "Independent money and permission review, xhigh requested.",
       "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "uicheck15-01a25dc5",
+      "ownerToken": "uicheck15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-UICHECK15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-uicheck15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/uicheck15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:37:13.774Z",
+      "task": "Independent P1 financial QA main 16913afa81a4941d7e2077ca2363ba8e4f22e331 #189 7a523d1a640214930057fe5961f612dc6e57c627, #190 93bf03c989da1bd95d9ec87588f8be538915ed25. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
+    },
+    {
+      "id": "remedy15-01a25dc5",
+      "ownerToken": "remedy15-01a25dc5-owner",
+      "ticketId": "P04-REMEDY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-REMEDY",
+      "employeeId": "lina",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/cases/",
+        "apps/api/src/modules/operations/approval-terms.ts",
+        "apps/api/src/modules/operations/remedies.ts",
+        "apps/api/src/db/migrations/024_case_execution.sql",
+        "apps/api/test/payments/case-execution/",
+        "docs/delivery/handoffs/P04-REMEDY.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:37:13.774Z",
+      "task": "P1 CX3 R22.01 execute approved maker debit in fake-only mode. Enforce objection timing and review release, separate executor, authorizations, aggregate caps, failure and verified outcome. No automatic execution. Use existing allocateRemedyCash with manual_refund, keep tender-owned cash module unchanged. Block unsupported tax/offset and mixed paths unless settled source proved. Require later CX4 contract.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
     }
   ],
   "releases": [
@@ -14562,6 +14564,75 @@
         "observedAt": "2026-12-15T07:35:22.195Z",
         "sourceCommit": "43884f74c98a9c13ec5ecdc9fc391d45cd003be8"
       }
+    },
+    {
+      "id": "webfix15-01a25dc5",
+      "ownerToken": "webfix15-01a25dc5-owner",
+      "ticketId": "P04-WEB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-WEB",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/cases",
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/",
+        "docs/delivery/qa/plan04-web/",
+        "docs/delivery/handoffs/P04-WEB.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:28:19.004Z",
+      "task": "P1 CX4 English and Arabic buyer and maker case intake, review, appeals, staff case queue, governance and partial refund flows on integrated contracts. Browser proofs and typecheck. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T07:37:19.550Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender after corrections on PR189 head 7a523d1a640214930057fe5961f612dc6e57c627",
+      "submission": {
+        "sessionId": "/root/cases",
+        "branch": "codex/P04-WEB",
+        "observedAt": "2026-12-15T07:37:19.550Z",
+        "sourceCommit": "7a523d1a640214930057fe5961f612dc6e57c627"
+      }
+    },
+    {
+      "id": "mobfix15-01a25dc5",
+      "ownerToken": "mobfix15-01a25dc5-owner",
+      "ticketId": "P04-MOBILE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-MOBILE",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/mobile15",
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/",
+        "docs/delivery/handoffs/P04-MOBILE.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:30:14.675Z",
+      "task": "P1 CL1 implement English and Arabic native customer and maker case workflow using #186, including visibility of relevant appeals, response and decision status. TDD and Android bundle proof, preserve checkout and mobile contract. Resolve independent review findings and retest.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-15T07:37:19.550Z",
+      "releaseReason": "Author submitted for separate review.",
+      "releaseEvidence": "Explicit clean surrender after corrections on PR190 head 93bf03c989da1bd95d9ec87588f8be538915ed25",
+      "submission": {
+        "sessionId": "/root/mobile15",
+        "branch": "codex/P04-MOBILE",
+        "observedAt": "2026-12-15T07:37:19.550Z",
+        "sourceCommit": "93bf03c989da1bd95d9ec87588f8be538915ed25"
+      }
     }
   ],
   "ticketOwners": {
@@ -15515,7 +15586,7 @@
       "ownerToken": "webfix15-01a25dc5-owner",
       "branch": "codex/P04-WEB",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-MOBILE": {
       "epoch": 2,
@@ -15523,7 +15594,7 @@
       "ownerToken": "mobfix15-01a25dc5-owner",
       "branch": "codex/P04-MOBILE",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P04-TENDER": {
       "epoch": 2,
@@ -15532,6 +15603,14 @@
       "branch": "codex/P04-TENDER",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P04-REMEDY": {
+      "epoch": 1,
+      "reservationId": "remedy15-01a25dc5",
+      "ownerToken": "remedy15-01a25dc5-owner",
+      "branch": "codex/P04-REMEDY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
