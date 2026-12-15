@@ -353,6 +353,73 @@ Tests  8 passed (8)
 Duration  47.47s (transform 2.51s, setup 140ms, import 3.27s, tests 37.96s, environment 0ms)
 ```
 
+### PR #196 review 6347660197 · epoch 3
+
+On `5f01d945b8fcdcbbc14cc908a8ff6ecd473af8d3` the customer, maker and Finance schemas treated two anonymous uphold events as final even if one founder was revising a vote. They now check that the final vote is an uphold with at least one earlier uphold in the same review after the latest evidence reset. An independent review still permits only a single uphold. Staff keep the distinct founder checks against the current vote per disclosed actor. The server still owns signer identity and eligibility. No additional fields are disclosed.
+
+The retained QA HTTP regression in `packages/contracts/test/rcheck15-case.probe.txt` exercises a first appeal followed by joint reconsideration. Founder A votes uphold, reverse, uphold. Founder B then upholds. The isolated API returns HTTP 200 and version 10 for all four readers. The contract suite also covers a split vote resolved by replacement, fresh evidence before completion, statements after completion, a final reversal, insufficient votes and the existing negative cases.
+
+```powershell
+Push-Location packages/contracts; try { node ../../node_modules/vitest/vitest.mjs run test/contractqa15.test.ts test/remedy-client.test.ts test/payout-client.test.ts; $code=$LASTEXITCODE } finally { Pop-Location }; exit $code
+Push-Location packages/contracts; try { node ../../node_modules/vitest/vitest.mjs run; $code=$LASTEXITCODE } finally { Pop-Location }; exit $code
+node node_modules/typescript/bin/tsc -p packages/contracts/tsconfig.json
+```
+
+```text
+Focused red on customer, maker and Finance projections
+Test Files  1 failed | 2 passed (3)
+Tests  3 failed | 18 passed (21)
+Duration  1.01s (transform 1.05s, setup 0ms, import 1.85s, tests 343ms, environment 0ms)
+Focused green
+Test Files  3 passed (3)
+Tests  21 passed (21)
+Duration  1.04s (transform 1.13s, setup 0ms, import 1.93s, tests 373ms, environment 1ms)
+Full contracts
+Test Files  18 passed (18)
+Tests  261 passed (261)
+Duration  2.72s (transform 5.12s, setup 0ms, import 12.79s, tests 2.70s, environment 4ms)
+tsc exit 0, no diagnostics
+```
+
+For #193 `ecdc88d40c167591cfdb24a4833d3f19e6b1e69e` both runs used the common archive setup above through assignment of `$probe` with the following arguments. In each temporary archive I inserted the QA test before the first execution test. The copied repository probe matched the original SHA-256 `3FF93188108E4E0837AD269FC2B0DC3A49D5374CBCD9738F9DEB8B869C025067` before any checkout line-ending conversion. To replay outside the original QA workspace, read the retained probe instead.
+
+```powershell
+$app='api'
+$ref='ecdc88d'
+$suite='case-execution/execution.test.ts'
+# Run the common archive setup through $probe, then
+$extra=Get-Content -LiteralPath "$env:TEMP/ocp-rcheck15-01a25dc5/cases/rcheck15.txt" -Raw
+$code=Get-Content -LiteralPath $probe -Raw
+$first=$code.IndexOf("  it(")
+if ($first -lt 0) { throw 'first test missing' }
+Set-Content -LiteralPath $probe -Value $code.Insert($first, $extra + [Environment]::NewLine)
+```
+
+The focused red run used this tail. The green run resumed the full common archive script from the `$extra` here-string through its end, including HTTP response instrumentation and all original tests. Both runs used the fake provider and isolated loopback PostGIS with `KEEP_TEST_DB=1`.
+
+```powershell
+$test=(Get-Content -Raw docs/delivery/qa/m1-gw13/test.ps1).Replace('ocp-gw-','ocp-rclient15-').Replace('test/approvals.test.ts test/remedies.test.ts',"--no-cache test/payments/$suite -t rcheck15 --reporter=verbose")
+Write-Output $archive
+Push-Location $archive
+try { & ([scriptblock]::Create($test)); $code=$LASTEXITCODE } finally { Pop-Location }
+exit $code
+```
+
+```text
+rcheck15 customer 200 awaiting_execution [ 'uphold', 'reverse', 'uphold', 'uphold' ] false
+rcheck15 maker 200 awaiting_execution [ 'uphold', 'reverse', 'uphold', 'uphold' ] false
+rcheck15 staff 200 awaiting_execution [ 'uphold', 'reverse', 'uphold', 'uphold' ] true
+rcheck15 finance 200 awaiting_execution [ 'uphold', 'reverse', 'uphold', 'uphold' ] false
+Test Files  1 failed (1)
+Tests  1 failed | 23 skipped (24)
+Duration  9.46s (transform 2.20s, setup 136ms, import 2.45s, tests 4.26s, environment 0ms)
+
+Full instrumented suite with the original QA probe and its four required true results
+Test Files  1 passed (1)
+Tests  24 passed (24)
+Duration  60.14s (transform 2.50s, setup 99ms, import 3.27s, tests 54.44s, environment 0ms)
+```
+
 ## Contract
 
 See `fixtureCaseExecution()`, `fixturePayoutDesk()`, and `fixtureMixedCredit()` in `packages/contracts/src/plan04-fixtures.ts` for complete synthetic requests, receipts and role-specific examples. Each write receives `{ idempotencyKey }` separately. No automatic key replacement occurs.

@@ -116,7 +116,38 @@ it('requires current matching joint votes by distinct disclosed founders and res
     expect(CaseDetails.staff.safeParse(record(votes)).success).toBe(false);
   }
   for (const votes of [[vote(4, 1), vote(5, 2)], [vote(4, 1), vote(5, 2, 'reverse'), vote(6, 2)],
+    [vote(4, 1), vote(5, 1, 'reverse'), vote(6, 1), vote(7, 2)],
     [vote(4, 1), evidence, vote(6, 2), vote(7, 1)]]) {
     expect(CaseDetails.staff.parse(record(votes))).toEqual(record(votes));
   }
+});
+
+// rcheck15. A previous independent uphold causes the next appeal to require both founders.
+const anonymousReview = (actions: ('uphold' | 'reverse' | 'statement')[]) => {
+  const at = '2026-12-07T15:21:00.000Z';
+  const appeal = { action: 'appeal', role: 'customer', version: 4, at };
+  const uphold = { action: 'review', role: 'OWN', version: 5, at, outcome: 'uphold' };
+  const events = [...finance.events, appeal, uphold, { ...appeal, version: 6 },
+    ...actions.map((outcome, i) => outcome === 'statement'
+      ? { action: 'statement', role: 'maker', version: 7 + i, at }
+      : { ...uphold, outcome, version: 7 + i })];
+  const base = { ...finance, version: events.length, events, reviewMode: 'joint_reconsideration' };
+  const { reason, aggregateMinor, ...decision } = finance.decision;
+  return { finance: base, maker: { ...base, decision }, customer: { ...base, decision } };
+};
+
+it.each(['customer', 'maker', 'finance'] as const)('preserves replacement votes in the anonymous %s view', audience => {
+  const schema = CaseDetails[audience];
+  const replaced = anonymousReview(['uphold', 'reverse', 'uphold', 'uphold'])[audience];
+  expect(schema.parse(replaced)).toEqual(replaced);
+  // A split vote can also end when the dissenting founder changes their vote.
+  const reconciled = anonymousReview(['uphold', 'reverse', 'uphold', 'statement'])[audience];
+  expect(schema.parse(reconciled)).toEqual(reconciled);
+  const fresh = anonymousReview(['uphold', 'reverse', 'uphold', 'statement', 'uphold', 'uphold'])[audience];
+  expect(schema.parse(fresh)).toEqual(fresh);
+  for (const incomplete of [
+    anonymousReview([]), anonymousReview(['uphold']), anonymousReview(['reverse', 'uphold']),
+    anonymousReview(['uphold', 'reverse', 'uphold', 'reverse']),
+    anonymousReview(['uphold', 'reverse', 'uphold', 'statement', 'uphold']),
+  ]) expect(schema.safeParse(incomplete[audience]).success).toBe(false);
 });

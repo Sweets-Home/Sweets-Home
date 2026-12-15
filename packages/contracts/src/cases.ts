@@ -87,6 +87,7 @@ function reviewComplete(history: AuditEvent[], currentMode: CaseSummary['reviewM
   if (last === -1) return !history.some(e => e.action === 'review') && (laterChallenge || currentMode === null);
   if (!currentMode) return false;
   const reviews = history.slice(last + 1);
+  const finalVote = reviews.findLast(e => e.action === 'review');
   const joint = laterChallenge ? reviews.filter(e => e.action === 'review').length > 1 : currentMode === 'joint_reconsideration';
   const votes = new Map<string, string>();
   let anonymousUpholds = 0;
@@ -111,10 +112,11 @@ function reviewComplete(history: AuditEvent[], currentMode: CaseSummary['reviewM
         complete = true;
       }
     } else {
-      // Party and Finance projections intentionally omit actor IDs. Check only the disclosed
-      // votes. The server verifies distinct founder identities and any replacement votes.
+      // Without IDs, earlier upholds can be replacements by one founder. Only the last
+      // vote can finish the review. Both upholds must survive the last evidence reset,
+      // and the server verifies who cast them.
       if (e.outcome === 'uphold') anonymousUpholds++;
-      complete = e.outcome === 'uphold' && anonymousUpholds >= 2;
+      complete = e === finalVote && e.outcome === 'uphold' && anonymousUpholds >= 2;
     }
   }
   return complete;

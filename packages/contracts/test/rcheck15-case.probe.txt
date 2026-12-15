@@ -1,0 +1,25 @@
+  it('rcheck15 preserves legitimate anonymous joint vote replacements on all permitted projections', async () => {
+    const { CaseDetails } = await import('@sah/contracts');
+    const { decide,accept,act,caseId } = await sale();
+    await grantFinance();
+    expect((await decide(P.founderA)).body.status).toBe('awaiting_maker');
+    expect((await accept()).body.status).toBe('awaiting_execution');
+    const appeal = { type:'appeal', reason };
+    expect((await act(P.buyer1,3,appeal)).body.status).toBe('under_review');
+    expect((await act(P.founderB,4,uphold)).body.status).toBe('awaiting_execution');
+    expect((await act(P.buyer1,5,appeal)).body.status).toBe('under_review');
+    expect((await act(P.founderA,6,uphold)).body.status).toBe('under_review');
+    expect((await act(P.founderA,7,reverse)).body.status).toBe('under_review');
+    expect((await act(P.founderA,8,uphold)).body.status).toBe('under_review');
+    expect((await act(P.founderB,9,uphold)).body.status).toBe('awaiting_execution');
+    const results:Record<string,boolean> = {};
+    for (const [actor,audience] of [[P.buyer1,'customer'],[P.makerA,'maker'],[P.support,'staff'],[P.buyer2,'finance']] as const) {
+      const view = await api(sb,actor,'GET','/v1/cases/'+caseId);
+      expect(view.status).toBe(200);
+      expect(view.body).toMatchObject({status:'awaiting_execution',version:10,reviewMode:'joint_reconsideration'});
+      const parsed = CaseDetails[audience].safeParse(view.body);
+      results[audience] = parsed.success;
+      console.log('rcheck15',audience,view.status,view.body.status,view.body.events.slice(-4).map((e:any)=>e.outcome),parsed.success);
+    }
+    expect(results).toEqual({staff:true,customer:true,maker:true,finance:true});
+  });
