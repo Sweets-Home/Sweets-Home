@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-15T07:14:53.089Z",
+  "updatedAt": "2026-12-15T07:15:14.791Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -57,29 +57,6 @@
       "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
     },
     {
-      "id": "verifyqa15-01a25dc5",
-      "ownerToken": "verifyqa15-01a25dc5-owner",
-      "ticketId": "P04-BATCH-VERIFYQA15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-BATCH-verifyqa15",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/verifyqa15",
-      "parentReservationId": "atlas-p04-15-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/verifyqa15/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-15T07:00:55.958Z",
-      "task": "Independent P1 financial QA main 3f877ef28033008fb67755f908a078c27e63bf27 #187 4f4f5b92c1264903033b7aae1ae1bbde7fc4e46c, #188 d9a61d2a504cce276131f0cb1c611f14a8cc3f84. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
-      "reason": "Independent money and permission review, xhigh requested.",
-      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity."
-    },
-    {
       "id": "splitb15-01a25dc5",
       "ownerToken": "splitb15-01a25dc5-owner",
       "ticketId": "P04-TENDER",
@@ -118,6 +95,34 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-15T07:14:09.185Z",
       "task": "P1 CX3 platform credit net tender settlement. Coordinate purchase, refunds and journals, exact cash limit, account ownership, cancellation unwind, isolated PG concurrency and recovery. No real payment provider changes. Founder approved mixed sandbox refunds card first then restore goodwill, no cash withdrawal, no expiry, platform only. Fail closed outside authorized split paths. Include CX3 cancellation hooks, card reconciliation, money trail and bank evidence. CX2 lifecycle review required.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
+    },
+    {
+      "id": "bridgefix15-01a25dc5",
+      "ownerToken": "bridgefix15-01a25dc5-owner",
+      "ticketId": "P04-BRIDGE",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BRIDGE",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/",
+        "apps/api/src/modules/ledger/execution/",
+        "apps/api/src/modules/ledger/recovery/",
+        "apps/api/src/db/migrations/023_payout_settlement.sql",
+        "apps/api/test/payments/bridge/",
+        "docs/delivery/handoffs/P04-BRIDGE.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:15:12.308Z",
+      "task": "P1 CX3 R20 real LockBatch port, eligibility, authorized offset reservation and paid settlement integration between PAY, EXEC, REC. Verify races, holds, and journals on actual isolated database. Resolve independent review findings and retest.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Founder instructed use available slots for Plan04. PRs 177–186 merged on 3f877ef. No live activity. Test first, verified CI and named signoff for money or permissions."
     }
@@ -14401,6 +14406,33 @@
       "releasedAt": "2026-12-15T07:13:50.077Z",
       "releaseReason": "Explicit clean surrender for same ticket reassignment with additional exclusive paths.",
       "releaseEvidence": "Explicit /root/tender15 surrender at clean original 3f877ef branch. No edits or submission."
+    },
+    {
+      "id": "verifyqa15-01a25dc5",
+      "ownerToken": "verifyqa15-01a25dc5-owner",
+      "ticketId": "P04-BATCH-VERIFYQA15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-BATCH-verifyqa15",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/verifyqa15",
+      "parentReservationId": "atlas-p04-15-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/verifyqa15/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-15T07:00:55.958Z",
+      "task": "Independent P1 financial QA main 3f877ef28033008fb67755f908a078c27e63bf27 #187 4f4f5b92c1264903033b7aae1ae1bbde7fc4e46c, #188 d9a61d2a504cce276131f0cb1c611f14a8cc3f84. Review actual diff and validations, COMMENT each exact head/base separately, no merge.",
+      "reason": "Independent money and permission review, xhigh requested.",
+      "evidence": "Founder use all available Plan04 slots including independent review. No live or production activity.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-15T07:15:14.791Z",
+      "releaseReason": "Explicit clean surrender following independent review.",
+      "releaseEvidence": "Explicit clean surrender /root/verifyqa15 after reviews 6346215127 ACCEPT #187 and 6346197740 HOLD #188."
     }
   ],
   "ticketOwners": {
@@ -15341,12 +15373,12 @@
       "status": "released"
     },
     "P04-BRIDGE": {
-      "epoch": 1,
-      "reservationId": "bridge15-01a25dc5",
-      "ownerToken": "bridge15-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "bridgefix15-01a25dc5",
+      "ownerToken": "bridgefix15-01a25dc5-owner",
       "branch": "codex/P04-BRIDGE",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P04-WEB": {
       "epoch": 1,
