@@ -1,5 +1,5 @@
 import { deliveryText } from '../delivery-copy';
-import { ApiError, chargeStatus, presentOrder, type NextAction, type Order } from '@sah/contracts';
+import { ApiError, chargeAmounts, chargeStatus, presentOrder, type NextAction, type Order } from '@sah/contracts';
 import { isolate } from '@sah/i18n';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -15,6 +15,8 @@ import { ErrorBanner } from '../components/ErrorBanner';
 import { useAnnounce } from '../hooks';
 import { useCopy } from '../copy';
 import { LocalizedText, useLocale } from '../locale';
+import { OrderCredit } from '../order-money/OrderCredit';
+import { localMoneyView } from '../order-money/scope';
 import { OrderSupport } from '../support/OrderSupport';
 import { screenStyles } from './styles';
 
@@ -121,7 +123,23 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
     return () => clearInterval(timer);
   }, [status, pendingRefund, load]);
 
-  const view = order ? presentOrder(order, viewer) : null;
+  // Attempts contain the card contribution only. Crediting the other leg
+  // against that charge would also mislabel a partially refunded cancellation.
+  const split = order?.payment.refunds.some(refund => refund.creditMinor != null);
+  const cardOrder = order && split ? {
+    ...order, payment: { ...order.payment, refunds: order.payment.refunds.map(({ creditMinor, cardMinor, ...refund }) => ({
+      ...refund, amountMinor: cardMinor ?? refund.amountMinor,
+    })) },
+  } : order;
+  const presented = cardOrder ? presentOrder(cardOrder, viewer) : null;
+  // A complete card return may still leave some of the platform credit outstanding.
+  const view = order && split && presented?.detailKey === 'order.detail.cancel_refunded'
+    && chargeAmounts(order).settledRefundMinor < order.totals.totalMinor
+    ? { ...presented, detailKey: 'order.detail.cancel_refund_pending' } : presented;
+  // The same endpoint returns a maker projection when a maker opens a buyer deep link.
+  const makerReceipt = viewer === 'maker' || order?.totals.makerPayableMinor != null || order?.totals.commissionMinor != null;
+  const buyerMoney = !makerReceipt && order?.currency === 'USD' && market?.currencyExponent === 2
+    && localMoneyView(mode, session, market, order.currency);
   useAnnounce(view ? orderLabel(view.titleKey) : null, view?.announceKey ?? null);
 
   async function execute(task: (current: Order) => Promise<void>) {
@@ -186,7 +204,13 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
     });
   }
 
-  const charge = order ? chargeStatus(order) : null;
+  const charge = cardOrder ? chargeStatus(cardOrder) : null;
+  // Even without a split label, the card amount would reveal the buyer's credit by subtraction.
+  const makerPayment = makerReceipt && order && charge?.amountMinor != null
+    ? chargeAmounts(order).settledRefundMinor >= order.totals.totalMinor
+      ? (locale === 'ar' ? 'تم رد دفعة المشتري' : 'Customer payment refunded')
+      : (locale === 'ar' ? 'تم تحصيل دفعة المشتري' : 'Customer payment captured')
+    : null;
   const unpaidMaker = viewer === 'maker' && (order?.status === 'expired' || order?.status === 'declined');
   const detail = unpaidMaker
     ? (locale === 'ar' ? 'لم يُخصم أي مبلغ من المشتري.' : 'The buyer was not charged.')
@@ -260,6 +284,7 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
           )}
           {viewer === 'maker' && order.nextActions.includes('enter_handoff_code') && <CodeEntry orderId={order.id} delivery={order.method === 'delivery'} onDone={() => void load()} />}
           {viewer === 'maker' && <MakerCancelConfirm order={order} onDone={() => void load()} />}
+          {buyerMoney && <OrderCredit order={order} onRefreshOrder={() => void load()} />}
           {mode === 'real' && session && market && <OrderSupport order={order} viewer={viewer} onRefreshOrder={() => void load()} />}
           <View style={styles.panel}>
             <LocalizedText accessibilityRole="header" style={styles.strong}>{t('receipt.title')}</LocalizedText>
@@ -288,13 +313,20 @@ function OrderDetailView({ orderId, viewer = 'customer' }: OrderDetailProps) {
               </View>
             )}
             <LocalizedText testID="order-charge" style={styles.strong}>
-              {charge.amountMinor != null ? t(charge.key, { amount: money(charge.amountMinor, order.currency) }) : t(charge.key)}
+              {buyerMoney && split && (locale === 'ar' ? 'البطاقة · ' : 'Card · ')}
+              {makerPayment ?? (charge.amountMinor != null ? t(charge.key, { amount: money(charge.amountMinor, order.currency) }) : t(charge.key))}
             </LocalizedText>
             {order.payment.refunds.length > 0 && (
               <>
                 <LocalizedText style={styles.strong}>{t('receipt.refunds')}</LocalizedText>
                 {order.payment.refunds.map((refund, index) => (
-                  <LocalizedText key={index} style={screenStyles.body}>{t(`refund.status.${refund.status}`)} · {money(refund.amountMinor, order.currency)}</LocalizedText>
+                  <View key={index}>
+                    <LocalizedText style={screenStyles.body}>{t(`refund.status.${refund.status}`)} · {money(refund.amountMinor, order.currency)}</LocalizedText>
+                    {buyerMoney && refund.creditMinor != null && refund.cardMinor != null && <>
+                      <LocalizedText style={styles.muted}>{locale === 'ar' ? 'إلى البطاقة' : 'To card'} · {money(refund.cardMinor, order.currency)}</LocalizedText>
+                      <LocalizedText style={styles.muted}>{locale === 'ar' ? 'إلى رصيد المنصة' : 'To platform credit'} · {money(refund.creditMinor, order.currency)}</LocalizedText>
+                    </>}
+                  </View>
                 ))}
               </>
             )}
