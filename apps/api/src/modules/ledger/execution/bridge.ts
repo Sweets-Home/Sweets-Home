@@ -9,7 +9,7 @@ import { bindBatch, dispatchBatch, lockSources, offsetSource } from '../payouts/
 import { lockPayoutScope } from '../payouts/inputs';
 import { applyRecovery, reserveOffset, type RecoveryScope } from '../recovery';
 import { fakeRef, FakePayoutProvider } from './fake';
-import { sandboxPayouts, type PrepareSettlement } from './index';
+import { sandboxPayouts, type BoundPayoutGrant, type PrepareSettlement } from './index';
 import { requirePayout } from './store';
 
 export { recordPayoutDestination } from '../payouts/batch';
@@ -85,20 +85,22 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
   const operations = sandboxPayouts(deps, (tx, id) => dispatchBatch(tx, id, account, clock),
     provider, settlement(clock));
 
-  async function authorize(tx: Tx, personId: string, marketId: string, grantId?: string) {
+  async function authorize(tx: Tx, personId: string, marketId: string, original?: BoundPayoutGrant) {
     requirePayout(isSandboxEnvironment(deps.config.APP_ENV) && deps.config.RESTORE_FENCE !== '1' &&
       deps.config.PAYMENT_PROVIDER === 'fake' && deps.payments.name === 'fake' && deps.payments.environment === 'test' &&
       provider instanceof FakePayoutProvider && provider.account === account && deps.payments.account === account,
     'Payout scheduling fenced');
-    const { actor } = await lockActorAuthority(tx, personId, clock);
-    return selectSigningGrant(grantId ? { ...actor, grants: actor.grants.filter(g => g.id === grantId) } : actor,
+    const { actor, now } = await lockActorAuthority(tx, personId, clock);
+    requirePayout(!original?.expiresAt || now < original.expiresAt, 'Payout authority expired');
+    return selectSigningGrant(original ? { ...actor, grants: actor.grants.filter(g => g.id === original.grantId) } : actor,
       ['FIN'], marketId);
   }
 
-  async function schedule(personId: string, scope: PayoutScope, runDate: string, offset?: ScheduledOffset) {
+  async function schedule(personId: string, scope: PayoutScope, runDate: string, offset?: ScheduledOffset,
+    original?: BoundPayoutGrant) {
     return withTx(deps.pool, async tx => {
       await lockPayoutScope(tx, scope);
-      const grant = await authorize(tx, personId, scope.marketId);
+      const grant = await authorize(tx, personId, scope.marketId, original);
       const batch = await schedulePayout(tx, scope, runDate, clock, offset ? async (c, input) => {
         requirePayout(offset.scope.account === account, 'Wrong offset account');
         const { id, authorizationRef, amountMinor, refundId } = offset;
@@ -112,7 +114,7 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
           'Changed payout offset reservation');
         await bindBatch(tx, batch.batchId);
       }
-      await authorize(tx, personId, scope.marketId, grant.id);
+      await authorize(tx, personId, scope.marketId, original ?? { grantId: grant.id, expiresAt: grant.expiresAt });
       return batch;
     });
   }
