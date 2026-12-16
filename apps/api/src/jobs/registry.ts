@@ -8,6 +8,7 @@ import { handleRefundSend } from '../modules/payments/refunds';
 import { handleRetryExpiry } from '../modules/payments/retry';
 import { handleApprovalExecution } from '../modules/operations/approvals';
 import { handleCaseDeadline } from '../modules/operations/cases/deadlines';
+import { handlePayoutSend } from '../platform/payout-worker';
 
 /** Job kind -> handler. Each module task adds its entries here. */
 export const jobHandlers: Record<string, JobHandler> = {
@@ -21,4 +22,5 @@ export const jobHandlers: Record<string, JobHandler> = {
   'order.retry_expiry': handleRetryExpiry,
   'approval.execute': handleApprovalExecution,
   'case.deadline': handleCaseDeadline,
+  'payout.send': handlePayoutSend,
 };
