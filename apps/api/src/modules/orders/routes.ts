@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { withTx } from '../../db/pool';
+import { withTx, type Tx } from '../../db/pool';
 import { accepted, command, executeCommand, ok, query, requirePerson, type TxContext } from '../../http/command';
 import { ORDER_POLICY } from '../../policy';
 import type { RouteModule } from '../../routes';
@@ -38,6 +38,52 @@ function submissionReply(view: IntentView, flags: Pick<RegisteredCheckout, 'clai
   return { status: flags.equivalent || !view.orders.length ? 200 : 201, body: result };
 }
 
+// Historical receipts predate the maker payment projection. Allow only public
+// payment fields, keeping the original command's state and timestamps.
+const savedMakerOrder = z.looseObject({
+  id: uuid,
+  totals: z.looseObject({ totalMinor: z.int() }),
+  payment: z.object({
+    attempts: z.array(z.object({ attemptNo: z.int(), status: z.string(), failureCode: z.string().nullable() })),
+    refunds: z.array(z.object({
+      amountMinor: z.int(), status: z.string(), reason: z.string(), settledAt: z.string().nullable(),
+    })),
+  }),
+});
+const savedAcceptance = z.object({ operationId: z.string(), operationUrl: z.string(), order: savedMakerOrder });
+
+async function makerReplay(tx: Tx, orderId: string, verb: string, body: unknown) {
+  const envelope = verb === 'order.accept' ? savedAcceptance.parse(body) : null;
+  const order = envelope?.order ?? savedMakerOrder.parse(body);
+  if (order.id !== orderId) throw err.notFound('order_not_found');
+
+  // Resolve only immutable return links for attempts already successful in the
+  // snapshot. A subsequent late success cannot erase a saved failure.
+  const { attempts, refunds } = order.payment;
+  const successes = attempts.filter(a => a.status === 'succeeded').map(a => a.attemptNo);
+  const returns = successes.length ? (await tx.query<{ attemptNo: number; reason: string; amountMinor: number }>(
+    `SELECT a.attempt_no AS "attemptNo", r.reason, r.amount_minor AS "amountMinor"
+     FROM payment_attempts a JOIN refund_reservations r
+       ON r.payment_attempt_id = a.id AND r.seller_order_id = a.seller_order_id
+       AND r.remedy_key = 'return-capture:' || a.id::text
+     WHERE a.seller_order_id = $1 AND a.attempt_no = ANY($2::int[])`, [orderId, successes],
+  )).rows : [];
+  // Return-only reasons are distinct from funded refunds. Consume no more
+  // than one saved refund per link, even when several have the same amount.
+  const visibleRefunds = [...refunds];
+  for (const pair of returns) {
+    const index = visibleRefunds.findIndex(f => f.reason === pair.reason && f.amountMinor === pair.amountMinor);
+    if (index >= 0) visibleRefunds.splice(index, 1);
+  }
+  const payment = {
+    attempts: attempts.filter(a => !returns.some(r => r.attemptNo === a.attemptNo))
+      .map(a => ({ ...a, providerRef: null, amountMinor: order.totals.totalMinor })),
+    refunds: visibleRefunds,
+  };
+  const receipt = { ...order, payment };
+  return envelope ? { ...envelope, order: receipt } : receipt;
+}
+
 function makerCommand<S extends z.ZodTypeAny>(
   deps: AppDeps, verb: string, schema: S,
   act: (ctx: TxContext, orderId: string, body: z.infer<S>) => Promise<CommandResult>,
@@ -45,16 +91,18 @@ function makerCommand<S extends z.ZodTypeAny>(
   return async (req: FastifyRequest, reply: FastifyReply) => {
     const result = await executeCommand(deps, req, verb, schema, (ctx, { params, body }) =>
       act(ctx, uuid.parse(params.orderId), body));
+    let response = result.body;
     if (result.replayed) {
       // The idempotent command can replay without invoking the action's authority check.
       const orderId = uuid.parse((req.params as { orderId: string }).orderId);
       const personId = requirePerson(req);
-      await withTx(deps.pool, async (tx) => {
+      response = await withTx(deps.pool, async (tx) => {
         await requireMakerOrderAccess(tx, personId, await lockOrder(tx, orderId), 'share');
+        return makerReplay(tx, orderId, verb, result.body);
       });
     }
     return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed))
-      .header('cache-control', 'no-store').send(result.body);
+      .header('cache-control', 'no-store').send(response);
   };
 }
 

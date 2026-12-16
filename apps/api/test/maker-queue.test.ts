@@ -1,10 +1,12 @@
 import Fastify from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withTx } from '../src/db/pool';
 import { jobHandlers } from '../src/jobs/registry';
 import { getAvailability } from '../src/modules/inventory/stock';
 import { orderRoutes } from '../src/modules/orders/routes';
+import { applyChargeSnapshot } from '../src/modules/payments/attempts';
 import { claimJobs, runDueJobs } from '../src/platform/jobs';
-import { accept, api, checkout, checkoutOne, drain, getOrderAs, releaseToMaker, setupPayment, type Sandbox } from '../src/sandbox/driver';
+import { accept, api, checkout, checkoutOne, deliverEvent, drain, getOrderAs, releaseToMaker, setupPayment, type Sandbox } from '../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../src/sandbox/seed';
 import type { AppDeps } from '../src/worker-deps';
 import { freshWorld } from './helpers/sandbox';
@@ -207,6 +209,83 @@ describe('maker queue with owned PostgreSQL', () => {
     expect((await replyTo('accept', id, P.makerA, 2, key)).status).toBe(404);
     expect((await api(sb, P.makerA, 'GET', operationUrl)).status).toBe(404);
     expect((await api(sb, P.buyer1, 'GET', operationUrl)).status).toBe(200);
+  });
+
+  it('replays the saved acceptance envelope without adding later payment events', async () => {
+    const id = await pendingBrownies();
+    const key = 'original-acceptance';
+    const first = await replyTo('accept', id, P.makerA, 2, key);
+    expect(first.body.order.payment).toEqual({ attempts: [], refunds: [] });
+    await drain(sb);
+    expect((await getOrderAs(sb, P.buyer1, id)).body.payment.attempts).toHaveLength(1);
+    const replay = await replyTo('accept', id, P.makerA, 2, key);
+    expect(replay.body).toEqual(first.body);
+    expect(replay).toMatchObject({ status: 202, headers: { 'idempotent-replayed': 'true', 'cache-control': 'no-store' } });
+  });
+
+  it.each(['before', 'after'])('protects a legacy maker receipt when a late capture arrives %s cancellation', async timing => {
+    const id = await pendingBrownies();
+    sb.fake.scriptCharges('processing', 'succeed');
+    expect((await replyTo('accept', id)).status).toBe(202);
+    await drain(sb);
+
+    // The first attempt reports failure, then succeeds late after a retry funded the order.
+    const { rows: [attempt] } = await sb.deps.pool.query(
+      'SELECT id, provider_object_id FROM payment_attempts WHERE seller_order_id = $1', [id]);
+    const initial = await sb.fake.retrieveCharge(attempt.provider_object_id);
+    await withTx(sb.deps.pool, tx => applyChargeSnapshot(tx, sb.deps, {
+      attemptId: attempt.id, snapshot: { ...initial, status: 'failed', failureCode: 'card_declined' },
+    }));
+    expect((await api(sb, P.buyer1, 'POST', `/v1/orders/${id}/payment-retry`, {})).status).toBe(202);
+    await drain(sb);
+    const lateCapture = async () => {
+      sb.fake.settleCharge(initial.objectId, 'succeeded');
+      await deliverEvent(sb, 'charge.updated', initial.objectId);
+      await drain(sb);
+    };
+    if (timing === 'before') await lateCapture();
+
+    const { version } = (await getOrderAs(sb, P.makerA, id)).body;
+    const request = (idempotencyKey: string, expectedVersion = version) =>
+      api(sb, P.makerA, 'POST', `/v1/orders/${id}/maker-cancel`,
+        { expectedVersion, reason: 'Oven unavailable', disposition: 'waste' }, { idempotencyKey });
+    const first = await request('original-cancellation');
+    expect(first.status).toBe(200);
+
+    // Seed a separate historical command with the old card-only amounts and split refund fields.
+    const { payment } = (await getOrderAs(sb, P.buyer1, id)).body;
+    const legacy = { ...first.body, payment: {
+      attempts: payment.attempts.map((row: object) => ({ ...row, amountMinor: 1620 })),
+      refunds: payment.refunds.map((row: { reason: string }) => row.reason === 'maker_canceled'
+        ? { ...row, cardMinor: 1620, creditMinor: 500 } : row),
+    } };
+    const key = 'historical-cancellation';
+    await sb.deps.pool.query(
+      `INSERT INTO commands (actor_id, verb, idempotency_key, body_digest, status_code, response, created_at)
+       SELECT actor_id, verb, $2, body_digest, status_code, $3, created_at FROM commands
+       WHERE actor_id = $1 AND verb = 'order.maker_cancel' AND idempotency_key = 'original-cancellation'`,
+      [P.makerA, key, legacy]);
+    sb.clock.advance(1_000);
+    if (timing === 'after') await lateCapture();
+    await drain(sb);
+    const current = (await getOrderAs(sb, P.buyer1, id)).body;
+    expect(current.payment.refunds).toHaveLength(2);
+    expect(current.payment.refunds.every((row: { status: string }) => row.status === 'settled')).toBe(true);
+
+    const replay = await request(key);
+    expect(replay).toMatchObject({ status: 200, headers: { 'idempotent-replayed': 'true', 'cache-control': 'no-store' } });
+    const funded = { attemptNo: 2, status: 'succeeded', failureCode: null, providerRef: null, amountMinor: 2120 };
+    const failed = { ...funded, attemptNo: 1, status: 'definite_failure', failureCode: 'card_declined' };
+    expect(replay.body).toEqual({ ...first.body, payment: {
+      attempts: timing === 'before' ? [funded] : [failed, funded],
+      refunds: [{ amountMinor: 2120, reason: 'maker_canceled', status: 'due', settledAt: null }],
+    } });
+    expect((await request(key, version + 1)).body.error.code).toBe('idempotency_key_reused');
+    expect((await sb.deps.pool.query('SELECT response FROM commands WHERE actor_id = $1 AND idempotency_key = $2',
+      [P.makerA, key])).rows[0].response).toEqual(legacy);
+    expect(sb.fake.calls.createRefund).toHaveLength(2);
+    await reassignToTestMaker(id);
+    expect((await request(key)).status).toBe(404);
   });
 
   it('accepts at the last open millisecond and ignores subsequent response expiry', async () => {
