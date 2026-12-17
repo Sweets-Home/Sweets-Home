@@ -4,9 +4,33 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T04:25:09.624Z",
+  "updatedAt": "2026-12-17T06:00:24.740Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "ahmed-p03dec-mxr5hdfb",
+      "ownerToken": "ahmed-p03dec-mxr5hdfb",
+      "ticketId": "P03-DECISIONS",
+      "branch": "cl1/P03-DECISIONS-founder-policy",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Record Ahmed Salah's Plan 03 founder policy decisions for Abdulrahman Ibrahim to confirm; documentation only",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-founder-decisions-2026-12-17.md",
+        "docs/delivery/handoffs/P03-DECISIONS.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T06:00:24.740Z",
+      "evidence": "Founder Ahmed Salah decided and asked for the record on 2026-12-17"
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -19043,6 +19067,14 @@
       "ownerToken": "arrival16-01a25dc5-owner",
       "branch": "codex/P04-ARRIVAL",
       "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P03-DECISIONS": {
+      "epoch": 1,
+      "reservationId": "ahmed-p03dec-mxr5hdfb",
+      "ownerToken": "ahmed-p03dec-mxr5hdfb",
+      "branch": "cl1/P03-DECISIONS-founder-policy",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
