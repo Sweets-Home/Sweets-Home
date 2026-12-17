@@ -4,57 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T04:22:00.772Z",
+  "updatedAt": "2026-12-17T04:25:09.624Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "atlas-p03-detail16-01a25dc5",
-      "ownerToken": "atlas-p03-detail16-01a25dc5-owner",
-      "ticketId": "P03-DETAIL",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P03-DETAIL",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P03-DETAIL",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/superpowers/plans/2026-12-16-03-orders-and-fulfillment.md",
-        "docs/delivery/handoffs/P03-DETAIL.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T04:17:20.466Z",
-      "task": "P1 documentation only expansion of PR 220. Atlas, high requested, runtime unavailable. Verify traceability, independent QA premerge.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Plan 03 three total including Atlas. Synthetic only."
-    },
-    {
-      "id": "p03-detailqa16-01a25dc5",
-      "ownerToken": "p03-detailqa16-01a25dc5-owner",
-      "ticketId": "P03-DETAILQA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P03-DETAILQA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/planreview",
-      "parentReservationId": "atlas-p03-detail16-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-detail16/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T04:21:42.096Z",
-      "task": "P1 review proposed Plan03 documentation only against specification, scope, integration and testability. Read only. Inherited high requested, runtime unavailable.",
-      "reason": "Shared authority integrity. xhigh requested.",
-      "evidence": "Plan 03 three total including Atlas. Synthetic only."
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -17866,6 +17818,61 @@
       "releasedAt": "2026-12-17T04:15:09.984Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit clean surrender. Documentation draft PR #220 10268109e93d4e4d69a83ff4ce673ae4094de781. Independent premerge review pending."
+    },
+    {
+      "id": "p03-detailqa16-01a25dc5",
+      "ownerToken": "p03-detailqa16-01a25dc5-owner",
+      "ticketId": "P03-DETAILQA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P03-DETAILQA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/planreview",
+      "parentReservationId": "atlas-p03-detail16-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-detail16/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T04:21:42.096Z",
+      "task": "P1 review proposed Plan03 documentation only against specification, scope, integration and testability. Read only. Inherited high requested, runtime unavailable.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Plan 03 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-17T04:25:09.624Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit independent surrender /root/planreview. Accepted planning docs only #221 6f99d9807696cf6c8cf30658faa23437b2acd538 base 0ee83faac41098b834e30f6f26bb78940884d487 review 6385092319."
+    },
+    {
+      "id": "atlas-p03-detail16-01a25dc5",
+      "ownerToken": "atlas-p03-detail16-01a25dc5-owner",
+      "ticketId": "P03-DETAIL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P03-DETAIL",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P03-DETAIL",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/superpowers/plans/2026-12-16-03-orders-and-fulfillment.md",
+        "docs/delivery/handoffs/P03-DETAIL.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T04:17:20.466Z",
+      "task": "P1 documentation only expansion of PR 220. Atlas, high requested, runtime unavailable. Verify traceability, independent QA premerge.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Plan 03 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-17T04:25:09.624Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit clean coordinator surrender. Draft #221 6f99d9807696cf6c8cf30658faa23437b2acd538 replaces #220. Documentation only, no implementation authorized. Hosted checks separate."
     }
   ],
   "ticketOwners": {
