@@ -1,0 +1,42 @@
+[
+  {
+    "scenario": "F1",
+    "orderId": "bb1b8ece-db9c-47d3-b85b-e8c610bd116c",
+    "b": "51aed022-a0c6-490f-9e60-e23ddf7dc83a"
+  },
+  {
+    "scenario": "F3-before",
+    "orderId": "ce38f40f-ca5b-4671-ba0b-549b502c83f6",
+    "refunds": []
+  },
+  {
+    "scenario": "F3-confirmed",
+    "orderId": "df161268-e2f6-4ab2-984d-e09b04c36419",
+    "refunds": [
+      {
+        "amount_minor": 800
+      }
+    ]
+  },
+  {
+    "scenario": "F3-dispatched",
+    "orderId": "2fd0be7d-b100-42f6-8761-5bfaa0691591",
+    "refunds": []
+  },
+  {
+    "scenario": "F4",
+    "orderId": "05f76eb6-934b-4842-b68c-c8cd5c31744d",
+    "refunds": [
+      {
+        "amount_minor": 5040
+      }
+    ]
+  },
+  {
+    "orderId": "a11ada9a-0882-4ed5-822a-d2d9ea976603",
+    "transactionId": "txn_fake_pi_fake_e3ebd416-35a1-40a7-accd-954b7b3ad446_2",
+    "correction": "1ad200a4-86fe-448c-8786-7a79b22ac954",
+    "expense": 180,
+    "contribution": 700
+  }
+]
