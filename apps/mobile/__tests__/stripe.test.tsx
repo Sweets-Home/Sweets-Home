@@ -3,11 +3,16 @@ import { type ApiClient, type Order } from '@sah/contracts';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { fetch as expoFetch } from 'expo/fetch';
 import { useState, type ReactNode } from 'react';
+import { ScrollView } from 'react-native';
 import { ApiProvider, useApi, type Session } from '../src/api';
 import { CardPicker } from '../src/components/CardPicker';
 import { LocalizedText, LocaleProvider } from '../src/locale';
 import { OrderDetail } from '../src/screens/OrderDetail';
 import { deferred, fakeClient, MARKET } from './helpers';
+
+// Resolve the preset's lazy ScrollView dependencies before the first
+// OrderDetail interaction spends its timeout on a cold Jest transform.
+void ScrollView;
 
 jest.mock('@stripe/stripe-react-native', () => ({
   initStripe: jest.fn(),
