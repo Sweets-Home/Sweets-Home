@@ -20,18 +20,22 @@ CREATE TABLE delivery_zones (
   diameter_unit text CHECK (diameter_unit IN ('mi', 'km')),
   boundary_policy text NOT NULL CHECK (btrim(boundary_policy) <> ''),
   superseded_at timestamptz,
+  erased_at timestamptz, -- the private dispatch point was purged
   actor_id uuid NOT NULL REFERENCES persons(id),
   created_at timestamptz NOT NULL,
+  CONSTRAINT delivery_zones_erasure CHECK (erased_at IS NULL
+    OR (superseded_at IS NOT NULL AND dispatch_latitude IS NULL AND dispatch_longitude IS NULL)),
   CONSTRAINT delivery_zones_point CHECK ((dispatch_latitude IS NULL) = (dispatch_longitude IS NULL)),
   CONSTRAINT delivery_zones_circle_unit CHECK ((diameter IS NULL) = (diameter_unit IS NULL)),
-  CONSTRAINT delivery_zones_circle_needs_point CHECK (diameter IS NULL OR dispatch_latitude IS NOT NULL),
+  CONSTRAINT delivery_zones_circle_needs_point
+    CHECK (diameter IS NULL OR dispatch_latitude IS NOT NULL OR erased_at IS NOT NULL),
   CONSTRAINT delivery_zones_revision UNIQUE (maker_id, revision),
   CONSTRAINT delivery_zones_zip_policy FOREIGN KEY (maker_id) REFERENCES maker_delivery_settings (maker_id),
   CONSTRAINT delivery_zones_maker_scope FOREIGN KEY (maker_id, market_id) REFERENCES makers (id, market_id)
 );
 CREATE UNIQUE INDEX delivery_zones_one_current ON delivery_zones (maker_id) WHERE superseded_at IS NULL;
 CREATE TRIGGER delivery_zones_identity BEFORE UPDATE ON delivery_zones
-  FOR EACH ROW EXECUTE FUNCTION plan03_guard_columns('{}', '{superseded_at}');
+  FOR EACH ROW EXECUTE FUNCTION plan03_guard_columns('{}', '{superseded_at,erased_at}', '{dispatch_latitude,dispatch_longitude}');
 CREATE TRIGGER delivery_zones_retain BEFORE DELETE ON delivery_zones FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
 CREATE TABLE delivery_terms (
@@ -42,7 +46,7 @@ CREATE TABLE delivery_terms (
   customer_id uuid NOT NULL,
   version int NOT NULL CHECK (version > 0),
   zone_revision int,
-  address jsonb NOT NULL CHECK (jsonb_typeof(address) = 'object'),
+  address jsonb CHECK (jsonb_typeof(address) = 'object'), -- erasable; the digest of what was agreed stays
   address_digest text NOT NULL CHECK (address_digest ~ '^[0-9a-f]{64}$'),
   road_seconds int CHECK (road_seconds >= 0), -- NULL when routing inputs are missing
   road_meters int CHECK (road_meters >= 0),
@@ -52,8 +56,10 @@ CREATE TABLE delivery_terms (
   eta_starts_at timestamptz NOT NULL,
   eta_ends_at timestamptz NOT NULL,
   policy_version text NOT NULL CHECK (btrim(policy_version) <> ''),
+  erased_at timestamptz,
   actor_id uuid NOT NULL REFERENCES persons(id),
   created_at timestamptz NOT NULL,
+  CONSTRAINT delivery_terms_erasure CHECK ((address IS NULL) = (erased_at IS NOT NULL)),
   CONSTRAINT delivery_terms_eta_range CHECK (eta_ends_at > eta_starts_at),
   CONSTRAINT delivery_terms_number UNIQUE (seller_order_id, version),
   CONSTRAINT delivery_terms_maker_scope FOREIGN KEY (seller_order_id, maker_id, market_id)
@@ -62,8 +68,9 @@ CREATE TABLE delivery_terms (
   CONSTRAINT delivery_terms_order_currency FOREIGN KEY (seller_order_id, currency) REFERENCES seller_orders (id, currency),
   CONSTRAINT delivery_terms_zone FOREIGN KEY (maker_id, zone_revision) REFERENCES delivery_zones (maker_id, revision)
 );
-CREATE TRIGGER delivery_terms_append_only BEFORE UPDATE OR DELETE ON delivery_terms
-  FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+CREATE TRIGGER delivery_terms_identity BEFORE UPDATE ON delivery_terms
+  FOR EACH ROW EXECUTE FUNCTION plan03_guard_columns('{}', '{erased_at}', '{address}');
+CREATE TRIGGER delivery_terms_retain BEFORE DELETE ON delivery_terms FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
 -- History per attempt. seller_orders.dispatched_at stays the authoritative first departure.
 CREATE TABLE delivery_departures (
@@ -150,6 +157,7 @@ CREATE TABLE window_responses (
   created_at timestamptz NOT NULL,
   CONSTRAINT window_responses_buyer_acts CHECK (actor_id = customer_id),
   CONSTRAINT window_responses_order_key UNIQUE (id, seller_order_id),
+  CONSTRAINT window_responses_decision_key UNIQUE (proposal_id, decision),
   CONSTRAINT window_responses_proposal FOREIGN KEY (proposal_id, seller_order_id) REFERENCES window_proposals (id, seller_order_id),
   CONSTRAINT window_responses_market FOREIGN KEY (proposal_id, market_id) REFERENCES window_proposals (id, market_id),
   CONSTRAINT window_responses_customer_scope FOREIGN KEY (seller_order_id, customer_id) REFERENCES seller_orders (id, customer_id)
@@ -160,10 +168,14 @@ CREATE TRIGGER window_responses_append_only BEFORE UPDATE OR DELETE ON window_re
 -- The window in force (NULL means the original terms). The first refusal and the rule that governs it never change.
 ALTER TABLE order_agreements
   ADD COLUMN current_window_id uuid,
+  ADD COLUMN current_window_decision text GENERATED ALWAYS AS (CASE WHEN current_window_id IS NOT NULL THEN 'accept' END) STORED,
   ADD CONSTRAINT order_agreements_current_window FOREIGN KEY (current_window_id, seller_order_id)
-    REFERENCES window_proposals (id, seller_order_id);
+    REFERENCES window_proposals (id, seller_order_id),
+  ADD CONSTRAINT order_agreements_accepted_window FOREIGN KEY (current_window_id, current_window_decision)
+    REFERENCES window_responses (proposal_id, decision);
 CREATE TRIGGER order_agreements_identity BEFORE UPDATE ON order_agreements FOR EACH ROW EXECUTE FUNCTION
-  plan03_guard_columns('{active_invoice_version,current_window_id,version,updated_at}', '{first_refusal_at,reschedule_rule_version}');
+  plan03_guard_columns('{active_invoice_version,current_window_id,current_window_decision,version,updated_at}',
+    '{first_refusal_at,reschedule_rule_version}');
 CREATE TRIGGER order_agreements_retain BEFORE DELETE ON order_agreements FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
 CREATE TABLE cancel_decisions (
@@ -225,6 +237,31 @@ CREATE TABLE cancel_decision_refunds (
 );
 CREATE TRIGGER cancel_decision_refunds_append_only BEFORE UPDATE OR DELETE ON cancel_decision_refunds
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+-- One refund reservation has one owner among settlement links, compensations and cancellations, so it is never counted twice.
+CREATE FUNCTION assert_refund_one_owner() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.refund_reservation_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  -- The lock makes two concurrent claims see each other.
+  PERFORM 1 FROM refund_reservations WHERE id = NEW.refund_reservation_id FOR NO KEY UPDATE;
+  IF (TG_TABLE_NAME <> 'revision_settlement_links'
+        AND EXISTS (SELECT 1 FROM revision_settlement_links WHERE refund_reservation_id = NEW.refund_reservation_id))
+     OR (TG_TABLE_NAME <> 'revision_settlement_compensations'
+        AND EXISTS (SELECT 1 FROM revision_settlement_compensations WHERE refund_reservation_id = NEW.refund_reservation_id))
+     OR (TG_TABLE_NAME <> 'cancel_decision_refunds'
+        AND EXISTS (SELECT 1 FROM cancel_decision_refunds WHERE refund_reservation_id = NEW.refund_reservation_id)) THEN
+    RAISE EXCEPTION 'refund reservation % is already claimed', NEW.refund_reservation_id;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER revision_settlement_links_one_owner BEFORE INSERT ON revision_settlement_links
+  FOR EACH ROW EXECUTE FUNCTION assert_refund_one_owner();
+CREATE TRIGGER revision_settlement_compensations_one_owner BEFORE INSERT ON revision_settlement_compensations
+  FOR EACH ROW EXECUTE FUNCTION assert_refund_one_owner();
+CREATE TRIGGER cancel_decision_refunds_one_owner BEFORE INSERT ON cancel_decision_refunds
+  FOR EACH ROW EXECUTE FUNCTION assert_refund_one_owner();
 
 CREATE TABLE door_permissions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -294,10 +331,24 @@ CREATE TABLE handoff_attempts (
     REFERENCES stock_movements (id, seller_order_id)
 );
 CREATE INDEX handoff_attempts_due ON handoff_attempts (eligible_at) WHERE result IS NULL;
+CREATE UNIQUE INDEX handoff_attempts_one_open ON handoff_attempts (seller_order_id) WHERE result IS NULL;
 CREATE TRIGGER handoff_attempts_identity BEFORE UPDATE ON handoff_attempts FOR EACH ROW EXECUTE FUNCTION plan03_guard_columns(
   '{window_proposal_id,agreed_starts_at,agreed_ends_at,door_permission_id,site_verified,site_note,reason,eligible_at,disposition,updated_at}',
   '{departure_id,arrived_at,notified_at,contacted_at,result,resolved_at,support_case_id,stock_movement_id}');
 CREATE TRIGGER handoff_attempts_retain BEFORE DELETE ON handoff_attempts FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+-- After the result, only the follow-up (case, stock movement, disposition) is added. The site note may still be blanked.
+CREATE FUNCTION preserve_resolved_attempt() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE follow_up text[] := ARRAY['updated_at', 'disposition', 'support_case_id', 'stock_movement_id', 'site_note'];
+BEGIN
+  IF OLD.result IS NOT NULL AND (to_jsonb(OLD) - follow_up IS DISTINCT FROM to_jsonb(NEW) - follow_up
+      OR (NEW.site_note IS DISTINCT FROM OLD.site_note AND NEW.site_note IS NOT NULL)) THEN
+    RAISE EXCEPTION 'a resolved attempt keeps its facts';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER handoff_attempts_resolved BEFORE UPDATE ON handoff_attempts
+  FOR EACH ROW EXECUTE FUNCTION preserve_resolved_attempt();
 
 CREATE TABLE handoff_proofs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

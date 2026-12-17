@@ -23,7 +23,7 @@ const TABLES = [
   'delivery_zones', 'delivery_terms', 'delivery_departures', 'departure_locations', 'window_proposals', 'window_responses',
   'cancel_decisions', 'cancel_decision_refunds', 'door_permissions', 'handoff_attempts', 'handoff_proofs', 'attempt_events',
   'redelivery_terms', 'redelivery_votes',
-  'order_threads', 'thread_messages', 'thread_support_reads', 'store_copy', 'store_publications', 'allergy_preferences',
+  'revision_settlement_compensations', 'order_threads', 'thread_messages', 'thread_support_reads', 'store_copy', 'store_publications', 'allergy_preferences',
   'allergy_shares', 'disclosure_reads',
 ];
 
@@ -105,11 +105,23 @@ async function placeDeliveryOrder(sb: Sandbox): Promise<string> {
   return orderId;
 }
 
-/** Every row of every table that existed before the upgrade, in a stable order. */
-async function allRows(pool: Pool, tables: string[]) {
-  const snapshot: Record<string, string[]> = {};
+async function columnsOf(pool: Pool, tables: string[]) {
+  const columns: Record<string, string[]> = {};
   for (const table of tables) {
-    const { rows } = await pool.query<{ row: string }>(`SELECT to_jsonb(t)::text AS row FROM ${table} t ORDER BY 1`);
+    const { rows } = await pool.query<{ c: string }>(
+      `SELECT column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1 ORDER BY 1`, [table]);
+    columns[table] = rows.map((r) => r.c);
+  }
+  return columns;
+}
+
+/** Every row of every table that existed before the upgrade, limited to the columns it had then, in a stable order. */
+async function allRows(pool: Pool, columns: Record<string, string[]>) {
+  const snapshot: Record<string, string[]> = {};
+  for (const [table, names] of Object.entries(columns)) {
+    const { rows } = await pool.query<{ row: string }>(
+      `SELECT (SELECT jsonb_object_agg(key, value) FROM jsonb_each(to_jsonb(t)) WHERE key = ANY($1::text[]))::text AS row
+       FROM ${table} t ORDER BY 1`, [names]);
     snapshot[table] = rows.map((r) => r.row);
   }
   return snapshot;
@@ -177,8 +189,8 @@ describe('P03-01 upgrade', () => {
         const { rows } = await pool.query<{ t: string }>(
           `SELECT tablename AS t FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('schema_migrations', 'spatial_ref_sys') ORDER BY 1`,
         );
-        const legacyTables = rows.map((r) => r.t);
-        const rowsBefore = await allRows(pool, legacyTables);
+        const legacyColumns = await columnsOf(pool, rows.map((r) => r.t));
+        const rowsBefore = await allRows(pool, legacyColumns);
         for (const table of ['handoffs', 'stock_movements', 'maker_delivery_settings', 'item_snapshots']) {
           expect(rowsBefore[table].length, table).toBeGreaterThan(0);
         }
@@ -187,7 +199,8 @@ describe('P03-01 upgrade', () => {
         expect(await migrate(pool)).toEqual(PLAN03);
         expect(await migrate(pool)).toEqual([]);
 
-        expect(await allRows(pool, legacyTables)).toEqual(rowsBefore);
+        expect(await allRows(pool, legacyColumns)).toEqual(rowsBefore);
+        expect((await pool.query('SELECT count(*)::int AS n FROM stock_movements WHERE revision_id IS NOT NULL')).rows[0].n).toBe(0);
         expect(await legacyReads(sb, orders)).toStrictEqual(readsBefore);
         // Historical orders get no invented associations.
         for (const table of TABLES) {
@@ -255,15 +268,19 @@ describe('P03-01 constraints', () => {
   let db: Pool;
   let orderA: Row; // maker A, buyer one, confirmed
   let orderB: Row; // maker B, buyer two, confirmed
+  let orderC: Row; // maker A, buyer two, confirmed; used by the money and stock cases
+  let soldOption: Row; // a maamoul variant published before anyone bought that version
 
   beforeAll(async () => {
     ({ sb } = await freshWorld());
     db = sb.deps.pool;
     await setupPayment(sb, P.buyer1);
     await setupPayment(sb, P.buyer2);
+    soldOption = await option({ listing_id: C.listings.maamoul, listing_version_id: C.versions.maamoul, option_key: 'large' });
     const load = async (id: string) => (await db.query('SELECT * FROM seller_orders WHERE id = $1', [id])).rows[0];
     orderA = await load(await placeConfirmedOrder(sb, P.buyer1, maamoul));
     orderB = await load(await placeConfirmedOrder(sb, P.buyer2, ghorayeba));
+    orderC = await load(await placeConfirmedOrder(sb, P.buyer2, maamoul));
   }, 120_000);
 
   afterAll(async () => {
@@ -288,7 +305,7 @@ describe('P03-01 constraints', () => {
   });
 
   const option = (over: Row = {}) => insert(db, 'listing_options', {
-    listing_id: C.listings.maamoul, listing_version_id: C.versions.maamoul, ...makerA(), option_key: `size-${randomUUID()}`,
+    listing_id: C.listings.brownies, listing_version_id: C.versions.brownies, ...makerA(), option_key: `size-${randomUUID()}`,
     label: 'Large', price_minor: 2200, currency: 'USD', disclosure_version: 1, work_units: 1, methods: ['pickup'],
     order_types: ['preorder'], ...by(P.makerA), ...over,
   });
@@ -363,10 +380,11 @@ describe('P03-01 constraints', () => {
   it('keeps options, holds and order snapshots inside one maker and currency', async () => {
     const own = await option({ option_key: 'large' });
     await refused(option({ option_key: 'large' }), 'listing_options_key');
+    await refused(option({ listing_id: C.listings.maamoul, listing_version_id: C.versions.maamoul }), 'already sold');
     await refused(option({ price_minor: -1 }), 'listing_options_price_minor_check');
     await refused(option({ currency: 'GBP' }), 'listing_options_currency');
     await refused(option({ ...makerB() }), 'listing_options_listing_scope');
-    await refused(option({ listing_version_id: C.versions.ghorayeba }), 'listing_options_');
+    await refused(option({ listing_id: C.listings.maamoul }), 'listing_options_version_listing');
     await refused(db.query('UPDATE listing_options SET price_minor = 1 WHERE id = $1', [own.id]), 'append-only');
 
     const { rows: [held] } = await db.query('SELECT id FROM reservations WHERE seller_order_id = $1', [orderA.id]);
@@ -399,7 +417,7 @@ describe('P03-01 constraints', () => {
 
     const { rows: [line] } = await db.query('SELECT id FROM item_snapshots WHERE seller_order_id = $1', [orderA.id]);
     const pick = (over: Row = {}) => insert(db, 'order_line_options', {
-      seller_order_id: orderA.id, line_id: line.id, listing_version_id: C.versions.maamoul, option_id: own.id, ...makerA(),
+      seller_order_id: orderA.id, line_id: line.id, listing_version_id: C.versions.maamoul, option_id: soldOption.id, ...makerA(),
       option_key: 'large', quantity: 1, unit_price_minor: 2200, currency: 'USD', work_units: 1, snapshot: { label: 'Large' },
       ...by(P.buyer1), ...over,
     });
@@ -436,7 +454,12 @@ describe('P03-01 constraints', () => {
     const published = await quote(row);
     await refused(quote(row), 'quote_versions_number');
     await refused(insert(db, 'quote_lines', lineValues(published, { line_no: 2 })), 'line count');
-    await refused(db.query('UPDATE quote_versions SET product_minor = 1, total_minor = 621 WHERE id = $1', [published.id]), 'append-only');
+    await refused(db.query('UPDATE quote_versions SET product_minor = 1, total_minor = 621 WHERE id = $1', [published.id]), 'immutable');
+    await refused(db.query('DELETE FROM quote_versions WHERE id = $1', [published.id]), 'append-only');
+    await refused(db.query('UPDATE quote_versions SET allergy_snapshot = NULL WHERE id = $1', [published.id]), 'erased');
+    const erase = 'UPDATE quote_versions SET allergy_snapshot = NULL, erased_at = $2 WHERE id = $1';
+    await db.query(erase, [published.id, at(2)]);
+    await refused(db.query(`UPDATE quote_versions SET allergy_snapshot = '{}', erased_at = NULL WHERE id = $1`, [published.id]), 'once');
     await refused(db.query('UPDATE inquiries SET current_quote_version = 9 WHERE id = $1', [row.id]), 'inquiries_current_quote');
     await db.query('UPDATE inquiries SET current_quote_version = 1, first_reply_at = $2 WHERE id = $1', [row.id, at(1)]);
     await refused(db.query('UPDATE inquiries SET first_reply_at = $2 WHERE id = $1', [row.id, at(2)]), 'once');
@@ -506,7 +529,7 @@ describe('P03-01 constraints', () => {
     await refused(settlement(first, { operation_key: 'another' }), 'revision_settlements_one_per_revision');
     await refused(settlement(second, { operation_key: settled.operation_key }), 'revision_settlements_operation_key');
     await refused(settlement(second, { provider: 'fake', provider_account: 'acct', environment: 'test', provider_ref: 'pi_synthetic' }), 'revision_settlements_provider_ref');
-    await refused(db.query(`UPDATE revision_settlements SET provider_ref = 'pi_other' WHERE id = $1`, [settled.id]), 'once');
+    await db.query(`UPDATE revision_settlements SET provider_ref = 'pi_retried' WHERE id = $1`, [settled.id]);
 
     const { rows: [attempt] } = await db.query('SELECT id FROM payment_attempts WHERE seller_order_id = $1', [orderA.id]);
     const link = (over: Row) => insert(db, 'revision_settlement_links', {
@@ -519,14 +542,14 @@ describe('P03-01 constraints', () => {
     const newAttempt = (no: number, over: Row = {}) => insert(db, 'payment_attempts', {
       seller_order_id: orderA.id, attempt_no: no, operation_key: `topup:${first.id}:${no}`, provider: 'fake', provider_account: 'acct',
       environment: 'test', customer_ref: 'cus_synthetic', payment_method_ref: 'pm_synthetic', amount_minor: 300, currency: 'USD',
-      status: 'definite_failure', created_at: at(1), updated_at: at(1), ...over,
+      status: 'succeeded', created_at: at(1), updated_at: at(1), ...over,
     });
     // Sharing the order's own payment operation marks the original charge, even within the same instant.
     const original = await newAttempt(2, { operation_id: order.payment_operation_id });
     await refused(link({ payment_attempt_id: original.id }), 'original capture');
     const foreign = await newAttempt(2, { seller_order_id: orderB.id, operation_key: `other:${first.id}` });
     await refused(link({ payment_attempt_id: foreign.id }), 'revision_settlement_links_attempt_scope');
-    const topUp = await newAttempt(3);
+    const topUp = await newAttempt(3, { amount_minor: 150 }); // half, so a second link is refused for reuse, not amount
     await link({ payment_attempt_id: topUp.id });
     await refused(link({ payment_attempt_id: topUp.id }), 'revision_settlement_links_attempt');
 
@@ -563,6 +586,7 @@ describe('P03-01 constraints', () => {
     await refused(insert(db, 'order_invoices', next()), 'order_invoices_settlement'); // no settlement identity yet
     await settlement(change);
     await refused(insert(db, 'order_invoices', next({ previous_invoice_id: null })), 'order_invoices_chain');
+    await refused(insert(db, 'order_invoices', next({ revision_id: null })), 'order_invoices_chain');
     await refused(insert(db, 'order_invoices', next({ version: 3 })), 'order_invoices_previous');
     await refused(insert(db, 'order_invoices', next({ old_total_minor: orderB.total_minor - 1, total_minor: orderB.total_minor + 299, net_product_minor: orderB.net_product_minor + 299 })), 'order_invoices_previous_total');
     await refused(insert(db, 'order_invoices', next({ delta_minor: 200, total_minor: orderB.total_minor + 200, net_product_minor: orderB.net_product_minor + 200 })), 'order_invoices_revision');
@@ -572,6 +596,7 @@ describe('P03-01 constraints', () => {
     await refused(insert(db, 'order_agreements', { ...partyOf(orderB), active_invoice_version: 9, created_at: AT, updated_at: AT }), 'order_agreements_active_invoice');
     await insert(db, 'order_agreements', { ...partyOf(orderB), active_invoice_version: 2, created_at: AT, updated_at: AT });
     await refused(insert(db, 'order_agreements', { ...partyOf(orderB), active_invoice_version: 1, created_at: AT, updated_at: AT }), 'order_agreements_one_per_order');
+    await refused(db.query('UPDATE order_agreements SET active_invoice_version = 1 WHERE seller_order_id = $1', [orderB.id]), 'cannot go back');
   });
 
   it('keeps coverage, windows, departures and cancellation decisions versioned and owned', async () => {
@@ -590,6 +615,14 @@ describe('P03-01 constraints', () => {
     await refused(zone({ revision: 2 }), 'delivery_zones_one_current');
     await db.query('UPDATE delivery_zones SET superseded_at = $2 WHERE maker_id = $1', [C.makers.a, AT]);
     await zone({ revision: 2, diameter: null, diameter_unit: null, dispatch_latitude: null, dispatch_longitude: null });
+    const erasePoint = (revision: number) => db.query(
+      `UPDATE delivery_zones SET dispatch_latitude = NULL, dispatch_longitude = NULL, erased_at = $3 WHERE maker_id = $1 AND revision = $2`,
+      [C.makers.a, revision, at(2)]);
+    await refused(erasePoint(2), 'delivery_zones_erasure'); // the current zone is still in use
+    await refused(db.query('UPDATE delivery_zones SET dispatch_latitude = NULL, dispatch_longitude = NULL WHERE maker_id = $1 AND revision = 1', [C.makers.a]), 'erased');
+    await refused(db.query('UPDATE delivery_zones SET diameter = 99 WHERE maker_id = $1 AND revision = 1', [C.makers.a]), 'immutable');
+    await erasePoint(1);
+    await refused(db.query('UPDATE delivery_zones SET dispatch_latitude = 1, dispatch_longitude = 1 WHERE maker_id = $1 AND revision = 1', [C.makers.a]), 'erased');
 
     const terms = (over: Row = {}) => insert(db, 'delivery_terms', {
       ...partyOf(orderA), version: 1, zone_revision: 1, address, address_digest: DIGEST, currency: 'USD', fee_minor: 800,
@@ -599,8 +632,12 @@ describe('P03-01 constraints', () => {
     await refused(terms({ fee_minor: -1 }), 'delivery_terms_fee_minor_check');
     await refused(terms({ currency: 'GBP' }), 'delivery_terms_order_currency');
     await refused(terms({ zone_revision: 7 }), 'delivery_terms_zone');
-    await terms();
+    const kept = await terms();
     await refused(terms(), 'delivery_terms_number');
+    await refused(db.query('UPDATE delivery_terms SET fee_minor = 1 WHERE id = $1', [kept.id]), 'immutable');
+    await refused(db.query('DELETE FROM delivery_terms WHERE id = $1', [kept.id]), 'append-only');
+    await refused(db.query('UPDATE delivery_terms SET address = NULL WHERE id = $1', [kept.id]), 'erased');
+    await db.query('UPDATE delivery_terms SET address = NULL, erased_at = $2 WHERE id = $1', [kept.id, at(2)]);
 
     const departure = (over: Row = {}) => insert(db, 'delivery_departures', {
       seller_order_id: orderA.id, ...makerA(), attempt: 1, departed_at: AT, ...by(P.makerA), ...over,
@@ -640,8 +677,13 @@ describe('P03-01 constraints', () => {
     await insert(db, 'order_agreements', { ...partyOf(orderA), active_invoice_version: 1, created_at: AT, updated_at: AT });
     const agreement = (assignments: string, values: unknown[]) =>
       db.query(`UPDATE order_agreements SET ${assignments} WHERE seller_order_id = $1`, [orderA.id, ...values]);
-    await refused(agreement('current_window_id = $2', [randomUUID()]), 'order_agreements_current_window');
-    await agreement(`current_window_id = $2, first_refusal_at = $3, reschedule_rule_version = 'fixture-v1'`, [window.id, AT]);
+    await refused(agreement('current_window_id = $2', [randomUUID()]), 'order_agreements_');
+    await refused(agreement('current_window_id = $2', [window.id]), 'order_agreements_accepted_window'); // it was rejected
+    const unanswered = await proposal({ sequence: 2 });
+    await refused(agreement('current_window_id = $2', [unanswered.id]), 'order_agreements_accepted_window');
+    const accepted = await proposal({ sequence: 3 });
+    await respond({ proposal_id: accepted.id, decision: 'accept' });
+    await agreement(`current_window_id = $2, first_refusal_at = $3, reschedule_rule_version = 'fixture-v1'`, [accepted.id, AT]);
     await refused(agreement('first_refusal_at = $2', [at(1)]), 'once');
     await refused(agreement('first_refusal_at = NULL', []), 'once');
     await refused(agreement(`reschedule_rule_version = 'fixture-v2'`, []), 'once');
@@ -674,11 +716,22 @@ describe('P03-01 constraints', () => {
       seller_order_id: orderB.id, ...makerB(), sequence: 1, created_at: AT, updated_at: AT, ...over,
     });
     const one = await attempt({ door_permission_id: permission.id });
+    await refused(attempt({ sequence: 2 }), 'handoff_attempts_one_open');
+    await db.query(`UPDATE handoff_attempts SET result = 'failed', resolved_at = $2, site_note = 'side door' WHERE id = $1`, [one.id, AT]);
+    const rewrite = (assignment: string, values: unknown[] = []) =>
+      db.query(`UPDATE handoff_attempts SET ${assignment} WHERE id = $1`, [one.id, ...values]);
+    await refused(rewrite('door_permission_id = NULL'), 'resolved attempt');
+    await refused(rewrite('site_verified = false'), 'resolved attempt');
+    await refused(rewrite(`reason = 'rewritten'`), 'resolved attempt');
+    await refused(rewrite('eligible_at = $2', [at(3)]), 'resolved attempt');
+    await refused(rewrite('agreed_starts_at = $2, agreed_ends_at = $3', [at(1), at(2)]), 'resolved attempt');
+    await refused(rewrite(`site_note = 'rewritten'`), 'resolved attempt');
+    await rewrite(`site_note = NULL, disposition = 'retained', updated_at = $2`, [at(1)]);
     await refused(attempt(), 'handoff_attempts_sequence');
     await refused(attempt({ sequence: 2, door_permission_id: permission.id }), 'handoff_attempts_permission_once');
     await refused(attempt({ sequence: 2, agreed_starts_at: at(1), agreed_ends_at: at(1) }), 'handoff_attempts_window_range');
     const two = await attempt({ sequence: 2 });
-    await refused(db.query(`UPDATE handoff_attempts SET result = 'delivered', resolved_at = $2 WHERE id = $1`, [one.id, AT]), 'handoff_attempts_result_check');
+    await refused(db.query(`UPDATE handoff_attempts SET result = 'delivered', resolved_at = $2 WHERE id = $1`, [two.id, AT]), 'handoff_attempts_result_check');
 
     const media = randomUUID();
     const proof = (target: Row, over: Row = {}) => insert(db, 'handoff_proofs', {
@@ -720,6 +773,275 @@ describe('P03-01 constraints', () => {
     await refused(complete('teleport'), 'handoffs_method_check');
     await complete('door_photo');
     await refused(complete('code'), 'handoffs_pkey');
+  });
+
+  /** A proposed change on orderC with its settlement identity, and helpers for the money that may serve it. */
+  async function change(delta: number) {
+    const { rows: [{ next }] } = await db.query('SELECT COALESCE(max(version), 1) + 1 AS next FROM order_revisions WHERE seller_order_id = $1', [orderC.id]);
+    const rev = await revision(orderC, { version: next, delta_minor: delta });
+    return { rev, settlement: await settlement(rev) };
+  }
+
+  const capture = async () => (await db.query('SELECT * FROM payment_attempts WHERE seller_order_id = $1 AND attempt_no = 1', [orderC.id])).rows[0];
+
+  async function charge(over: Row = {}): Promise<Row> {
+    const { rows: [{ next }] } = await db.query('SELECT max(attempt_no) + 1 AS next FROM payment_attempts WHERE seller_order_id = $1', [orderC.id]);
+    return insert(db, 'payment_attempts', {
+      seller_order_id: orderC.id, attempt_no: next, operation_key: randomUUID(), provider: 'fake', provider_account: 'acct',
+      environment: 'test', provider_object_id: `pi_${randomUUID()}`, customer_ref: 'cus_synthetic', payment_method_ref: 'pm_synthetic',
+      amount_minor: 300, currency: 'USD', status: 'succeeded', created_at: at(1), updated_at: at(1), ...over,
+    });
+  }
+
+  async function reservation(amount: number, attemptId?: string): Promise<Row> {
+    return insert(db, 'refund_reservations', {
+      remedy_key: randomUUID(), seller_order_id: orderC.id, payment_attempt_id: attemptId ?? (await capture()).id,
+      amount_minor: amount, currency: 'USD', reason: 'synthetic', created_at: at(1),
+    });
+  }
+
+  const link = (target: Row, over: Row) => insert(db, 'revision_settlement_links', {
+    settlement_id: target.id, seller_order_id: orderC.id, market_id: MARKET, currency: 'USD', created_at: at(1), ...over,
+  });
+
+  const succeed = (target: Row, over: Row = {}) => {
+    const values: Row = { state: 'succeeded', settled_at: at(2), ...over };
+    const keys = Object.keys(values);
+    return db.query(`UPDATE revision_settlements SET ${keys.map((key, i) => `${key} = $${i + 2}`).join(', ')} WHERE id = $1`,
+      [target.id, ...keys.map((key) => values[key])]);
+  };
+
+  const providerOf = (attempt: Row) => ({
+    provider: attempt.provider, provider_account: attempt.provider_account, environment: attempt.environment,
+    provider_ref: attempt.provider_object_id,
+  });
+
+  it('lets a settlement succeed only on evidence that belongs to its revision', async () => {
+    const original = await capture();
+    const { rows: [sale] } = await db.query(`SELECT id FROM journals WHERE seller_order_id = $1 AND kind = 'capture'`, [orderC.id]);
+    const up = await change(300);
+    await refused(succeed(up.settlement, { journal_id: sale.id }), 'no evidence');
+    await refused(succeed(up.settlement, providerOf(original)), 'no evidence');
+    const { rows: [{ next }] } = await db.query('SELECT max(version) + 1 AS next FROM order_revisions WHERE seller_order_id = $1', [orderC.id]);
+    const other = await revision(orderC, { version: next });
+    await refused(settlement(other, { state: 'succeeded', settled_at: at(2), ...providerOf(original) }), 'no evidence');
+
+    const topUp = await charge({ status: 'processing' });
+    await link(up.settlement, { payment_attempt_id: topUp.id });
+    await refused(succeed(up.settlement), 'no evidence'); // the money has not arrived
+    await db.query(`UPDATE payment_attempts SET status = 'succeeded' WHERE id = $1`, [topUp.id]);
+    await refused(succeed(up.settlement, providerOf(original)), 'does not belong');
+    await refused(succeed(up.settlement, { journal_id: sale.id }), 'does not belong');
+    await succeed(up.settlement, providerOf(topUp));
+    await refused(db.query(`UPDATE revision_settlements SET provider_ref = 'pi_other' WHERE id = $1`, [up.settlement.id]), 'succeeded settlement');
+    await refused(db.query(`UPDATE revision_settlements SET state = 'failed', settled_at = NULL WHERE id = $1`, [up.settlement.id]), 'succeeded settlement');
+    await db.query(`UPDATE revision_settlements SET evidence = '{"note":"late"}' WHERE id = $1`, [up.settlement.id]);
+    const late = await charge({ amount_minor: 1 });
+    await refused(link(up.settlement, { payment_attempt_id: late.id }), 'already succeeded');
+
+    const zero = await change(0);
+    await refused(db.query(`UPDATE revision_settlements SET provider = 'fake' WHERE id = $1`, [zero.settlement.id]), 'zero_has_no_provider');
+    await succeed(zero.settlement);
+
+    const down = await change(-300);
+    const reserved = await reservation(300);
+    await link(down.settlement, { refund_reservation_id: reserved.id });
+    await refused(succeed(down.settlement), 'no evidence'); // the refund has not settled
+    await db.query('UPDATE refund_reservations SET settled_at = $2 WHERE id = $1', [reserved.id, at(2)]);
+    await succeed(down.settlement);
+  });
+
+  it('keeps linked money within the settlement and each refund with one owner', async () => {
+    const up = await change(300);
+    const failed = await charge({ status: 'definite_failure' });
+    await refused(link(up.settlement, { payment_attempt_id: failed.id }), 'failed attempt');
+    const large = await charge({ amount_minor: 99999 });
+    await refused(link(up.settlement, { payment_attempt_id: large.id }), 'exceeds');
+
+    const down = await change(-300);
+    await link(down.settlement, { refund_reservation_id: (await reservation(200)).id });
+    await link(down.settlement, { refund_reservation_id: (await reservation(100)).id }); // card and credit can be two
+    await refused(link(down.settlement, { refund_reservation_id: (await reservation(1)).id }), 'exceeds');
+
+    const decision = (trigger = randomUUID()) => insert(db, 'cancel_decisions', {
+      ...partyOf(orderC), trigger_event_id: trigger, trigger_kind: 'missing_item', decided_at: AT, policy_version: 'sandbox-fixture-v1',
+      currency: 'USD', product_minor: 50, service_fee_minor: 0, delivery_minor: 0, tax_minor: 0, refund_total_minor: 50, created_at: AT,
+    });
+    const claim = (owner: Row, refund: Row) => insert(db, 'cancel_decision_refunds', {
+      decision_id: owner.id, seller_order_id: orderC.id, market_id: MARKET, currency: 'USD', refund_reservation_id: refund.id, created_at: AT,
+    });
+    const other = await change(-300);
+    const cancelled = await reservation(50);
+    const first = await decision();
+    await claim(first, cancelled);
+    await refused(claim(await decision(), cancelled), 'cancel_decision_refunds_reservation');
+    await refused(link(other.settlement, { refund_reservation_id: cancelled.id }), 'already claimed');
+    const linked = await reservation(50);
+    await link(other.settlement, { refund_reservation_id: linked.id });
+    await refused(claim(first, linked), 'already claimed');
+  });
+
+  it('records compensation for a captured top-up even when the change never took effect', async () => {
+    const up = await change(300);
+    const topUp = await charge({ status: 'processing' });
+    await link(up.settlement, { payment_attempt_id: topUp.id });
+    const compensate = async (over: Row = {}) => insert(db, 'revision_settlement_compensations', {
+      settlement_id: up.settlement.id, seller_order_id: orderC.id, market_id: MARKET, currency: 'USD',
+      payment_attempt_id: topUp.id, created_at: at(2),
+      refund_reservation_id: over.refund_reservation_id ?? (await reservation(300, topUp.id)).id, ...over,
+    });
+    await refused(compensate(), 'captured top-up');
+    await db.query(`UPDATE payment_attempts SET status = 'succeeded' WHERE id = $1`, [topUp.id]);
+    await db.query(`UPDATE revision_settlements SET state = 'unknown' WHERE id = $1`, [up.settlement.id]);
+    const original = await capture();
+    await refused(compensate({ payment_attempt_id: original.id, refund_reservation_id: (await reservation(10)).id }),
+      'revision_settlement_compensations_topup');
+    await refused(compensate({ refund_reservation_id: (await reservation(10)).id }), 'revision_settlement_compensations_refund');
+    await refused(compensate({ refund_reservation_id: (await reservation(301, topUp.id)).id }), 'more than the top-up');
+    const returned = await reservation(300, topUp.id);
+    await compensate({ refund_reservation_id: returned.id });
+    await refused(compensate(), 'revision_settlement_compensations_once');
+    const other = await change(-300);
+    await refused(link(other.settlement, { refund_reservation_id: returned.id }), 'already claimed');
+  });
+
+  it('records stock movements for a change without touching the sale and disposition rows', async () => {
+    const { rows: [sold] } = await db.query(
+      `SELECT stock_item_id, quantity FROM stock_movements WHERE seller_order_id = $1 AND kind = 'sale_commit'`, [orderC.id]);
+    const first = await change(300);
+    const second = await change(300);
+    const move = (kind: string, over: Row = {}) => insert(db, 'stock_movements', {
+      stock_item_id: sold.stock_item_id, kind, quantity: 1, reason: 'change to the order', seller_order_id: orderC.id,
+      revision_id: first.rev.id, at: AT, ...over,
+    });
+    await refused(move('revision_sale_commit', { revision_id: null }), 'stock_movements_revision_link');
+    await refused(move('correction_add'), 'stock_movements_revision_link');
+    await refused(move('revision_sale_commit', { seller_order_id: orderA.id }), 'stock_movements_revision_order');
+    await refused(move('revision_sale_commit', { stock_item_id: STOCK_IDS.ghorayeba }), 'another maker');
+    await move('revision_sale_commit');
+    await refused(move('revision_sale_commit'), 'stock_movements_one_revision_sale');
+    await move('revision_sale_commit', { revision_id: second.rev.id });
+    await move('revision_return_to_stock');
+    await refused(move('revision_waste'), 'stock_movements_one_revision_disposition');
+    await move('revision_waste', { revision_id: second.rev.id });
+    // The units the order still holds are disposed of through the existing row, with its existing conflict target.
+    const dispose = () => db.query(
+      `INSERT INTO stock_movements (stock_item_id, kind, quantity, reason, seller_order_id, at) VALUES ($1, 'waste', $2, 'failed handoff', $3, $4)
+       ON CONFLICT (seller_order_id, stock_item_id) WHERE kind IN ('return_to_stock', 'waste') DO NOTHING`,
+      [sold.stock_item_id, sold.quantity, orderC.id, AT]);
+    expect((await dispose()).rowCount).toBe(1);
+    expect((await dispose()).rowCount).toBe(0);
+  });
+
+  it('keeps a slot with live holds where it is', async () => {
+    const target = await slot();
+    const held = await reserve('slot_holds', {
+      slot_id: target.id, seller_order_id: orderC.id, ...makerA(), units: 1, state: 'held', ...by(P.buyer2),
+    });
+    const change = (assignment: string, values: unknown[] = []) =>
+      db.query(`UPDATE capacity_slots SET ${assignment} WHERE id = $1`, [target.id, ...values]);
+    await refused(change(`resource = 'elsewhere'`), 'live holds');
+    await refused(change('starts_at = $2, ends_at = $3', [at(48), at(50)]), 'live holds');
+    await refused(change('ends_at = $2', [at(3)]), 'live holds');
+    await refused(change('maker_id = $2', [C.makers.b]), 'live holds');
+    await change('limit_units = 1, version = version + 1'); // lowering within what is free still works
+    await withTx(db, async (tx) => {
+      await tx.query(`UPDATE slot_holds SET state = 'released', resolved_at = $2 WHERE id = $1`, [held.id, AT]);
+      await tx.query('UPDATE capacity_slots SET held = held - 1 WHERE id = $1', [target.id]);
+    });
+    await change('starts_at = $2, ends_at = $3', [at(48), at(50)]);
+  });
+
+  it('keeps slot counters right when two connections race', async () => {
+    const first = await db.connect();
+    const second = await db.connect();
+    const holdOn = (client: typeof first, slotId: string, order: Row) => client.query(
+      `INSERT INTO slot_holds (slot_id, seller_order_id, maker_id, market_id, units, state, actor_id, created_at)
+       VALUES ($1, $2, $3, $4, 1, 'held', $5, $6) RETURNING id`, [slotId, order.id, C.makers.a, MARKET, order.customer_id, AT]);
+    const count = (client: typeof first, slotId: string, delta: number) =>
+      client.query('UPDATE capacity_slots SET held = held + $2 WHERE id = $1', [slotId, delta]);
+    const race = async (limit: number) => {
+      const target = await slot({ limit_units: limit });
+      await first.query('BEGIN');
+      await second.query('BEGIN');
+      await holdOn(first, target.id, orderA);
+      await holdOn(second, target.id, orderC);
+      await count(first, target.id, 1);
+      const waiting = count(second, target.id, 1).then(() => second.query('COMMIT')).then(() => 'committed', async (e) => {
+        await second.query('ROLLBACK');
+        return e.constraint as string;
+      });
+      await first.query('COMMIT');
+      const outcome = await waiting;
+      const { rows: [after] } = await db.query('SELECT held FROM capacity_slots WHERE id = $1', [target.id]);
+      return { target, outcome, held: after.held };
+    };
+    try {
+      expect(await race(1)).toMatchObject({ outcome: 'capacity_slots_not_overcommitted', held: 1 });
+      const both = await race(2);
+      expect(both).toMatchObject({ outcome: 'committed', held: 2 });
+      // Releasing one hold twice at once would take two units off the counter.
+      const { rows: [one] } = await db.query('SELECT id FROM slot_holds WHERE slot_id = $1 AND seller_order_id = $2', [both.target.id, orderA.id]);
+      const release = (client: typeof first) =>
+        client.query(`UPDATE slot_holds SET state = 'released', resolved_at = $2 WHERE id = $1`, [one.id, AT]);
+      await first.query('BEGIN');
+      await second.query('BEGIN');
+      await release(first);
+      await count(first, both.target.id, -1);
+      const again = release(second).then(() => count(second, both.target.id, -1)).then(() => second.query('COMMIT'))
+        .then(() => 'committed', async (e) => {
+          await second.query('ROLLBACK');
+          return e.message as string;
+        });
+      await first.query('COMMIT');
+      expect(await again).toContain('do not match its holds');
+      expect((await db.query('SELECT held FROM capacity_slots WHERE id = $1', [both.target.id])).rows[0].held).toBe(1);
+    } finally {
+      first.release();
+      second.release();
+    }
+  });
+
+  it('keeps one-time links one-time and finished states finished', async () => {
+    const mine = await inquiry({ customer_id: orderB.customer_id, actor_id: orderB.customer_id, ...makerB() });
+    const another = await inquiry({ customer_id: orderB.customer_id, actor_id: orderB.customer_id, ...makerB() });
+    const convert = (row: Row) => db.query('UPDATE inquiries SET seller_order_id = $2 WHERE id = $1', [row.id, orderB.id]);
+    await convert(mine);
+    await refused(convert(another), 'inquiries_one_per_order');
+
+    const orderThread = () => insert(db, 'order_threads', { ...partyOf(orderC), actor_id: orderC.customer_id, created_at: AT });
+    const thread = await orderThread();
+    await refused(orderThread(), 'order_threads_order');
+
+    const caseOn = async (order: Row) => {
+      const { rows: [line] } = await db.query('SELECT id FROM item_snapshots WHERE seller_order_id = $1', [order.id]);
+      return insert(db, 'support_cases', {
+        seller_order_id: order.id, issue: 'safety', line_ids: [line.id], policy_version: 'sandbox-fixture-v1', opened_at: AT, support_due_at: at(1),
+      });
+    };
+    const { rows: [grant] } = await db.query(`SELECT id FROM role_grants WHERE person_id = $1 AND role = 'SUP'`, [P.support]);
+    const look = async (order: Row) => insert(db, 'thread_support_reads', {
+      thread_id: thread.id, market_id: MARKET, grant_id: grant.id, support_case_id: (await caseOn(order)).id, purpose: 'synthetic',
+      read_at: AT, ...by(P.support),
+    });
+    await refused(look(orderB), 'another order');
+    await look(orderC);
+
+    const done = await change(100);
+    const move = (state: string) => db.query('UPDATE order_revisions SET state = $2 WHERE id = $1', [done.rev.id, state]);
+    await move('activated');
+    await refused(move('settling'), 'final');
+    await refused(move('proposed'), 'final');
+
+    const departure = await insert(db, 'delivery_departures', {
+      seller_order_id: orderC.id, ...makerA(), attempt: 1, departed_at: AT, ...by(P.makerA),
+    });
+    const attempt = (sequence: number) => insert(db, 'handoff_attempts', {
+      seller_order_id: orderC.id, ...makerA(), sequence, departure_id: departure.id, result: 'failed', resolved_at: AT,
+      created_at: AT, updated_at: AT,
+    });
+    await attempt(1);
+    await refused(attempt(2), 'handoff_attempts_departure_once');
   });
 
   it('scopes threads, store copy, allergy sharing and disclosure reads to their parties', async () => {

@@ -71,6 +71,19 @@ CREATE TABLE thread_support_reads (
   CONSTRAINT thread_support_reads_grant FOREIGN KEY (grant_id, actor_id) REFERENCES role_grants (id, person_id)
 );
 CREATE INDEX thread_support_reads_thread ON thread_support_reads (thread_id, read_at);
+CREATE FUNCTION assert_support_read_case() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.support_case_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM order_threads t LEFT JOIN inquiries i ON i.id = t.inquiry_id
+    JOIN support_cases c ON c.seller_order_id = COALESCE(t.seller_order_id, i.seller_order_id)
+    WHERE t.id = NEW.thread_id AND c.id = NEW.support_case_id
+  ) THEN
+    RAISE EXCEPTION 'support case belongs to another order than the thread';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER thread_support_reads_case BEFORE INSERT ON thread_support_reads
+  FOR EACH ROW EXECUTE FUNCTION assert_support_read_case();
 CREATE TRIGGER thread_support_reads_append_only BEFORE UPDATE OR DELETE ON thread_support_reads
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 

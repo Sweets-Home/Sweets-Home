@@ -54,7 +54,7 @@ CREATE TABLE quote_versions (
   line_count int NOT NULL CHECK (line_count > 0), -- seals the lines, as posting_count does for journals
   portions int CHECK (portions > 0),
   reference_media uuid[] NOT NULL DEFAULT '{}',
-  allergy_snapshot jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(allergy_snapshot) = 'object'),
+  allergy_snapshot jsonb DEFAULT '{}' CHECK (jsonb_typeof(allergy_snapshot) = 'object'), -- health data: erasable
   handoff text NOT NULL CHECK (handoff IN ('pickup', 'delivery')),
   currency char(3) NOT NULL,
   product_minor int NOT NULL CHECK (product_minor >= 0),
@@ -66,8 +66,10 @@ CREATE TABLE quote_versions (
   policy_version text NOT NULL CHECK (btrim(policy_version) <> ''),
   deadline_at timestamptz NOT NULL, -- latest time preparation can start
   expires_at timestamptz NOT NULL,
+  erased_at timestamptz,
   actor_id uuid NOT NULL REFERENCES persons(id),
   created_at timestamptz NOT NULL,
+  CONSTRAINT quote_versions_erasure CHECK ((allergy_snapshot IS NULL) = (erased_at IS NOT NULL)),
   CONSTRAINT quote_versions_total CHECK (total_minor = product_minor::bigint + service_fee_minor + delivery_minor + tax_minor),
   CONSTRAINT quote_versions_expiry CHECK (expires_at > created_at),
   CONSTRAINT quote_versions_deadline CHECK (deadline_at > created_at),
@@ -82,8 +84,9 @@ CREATE TABLE quote_versions (
   CONSTRAINT quote_versions_slot_scope FOREIGN KEY (slot_id, maker_id) REFERENCES capacity_slots (id, maker_id)
 );
 CREATE INDEX quote_versions_due ON quote_versions (expires_at);
-CREATE TRIGGER quote_versions_append_only BEFORE UPDATE OR DELETE ON quote_versions
-  FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+CREATE TRIGGER quote_versions_identity BEFORE UPDATE ON quote_versions
+  FOR EACH ROW EXECUTE FUNCTION plan03_guard_columns('{}', '{erased_at}', '{allergy_snapshot}');
+CREATE TRIGGER quote_versions_retain BEFORE DELETE ON quote_versions FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 CREATE FUNCTION assert_quote_publisher() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM makers WHERE id = NEW.maker_id AND person_id = NEW.actor_id) THEN
@@ -222,6 +225,16 @@ CREATE TRIGGER order_revisions_identity BEFORE UPDATE ON order_revisions
   FOR EACH ROW EXECUTE FUNCTION plan03_guard_columns('{state,resolved_at}', '{}');
 CREATE TRIGGER order_revisions_retain BEFORE DELETE ON order_revisions FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
+-- 'expired' and 'failed' are left to their owning services, which may still learn of a late or retried payment.
+CREATE FUNCTION assert_revision_final() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.state IN ('activated', 'rejected', 'superseded', 'canceled') AND NEW.state <> OLD.state THEN
+    RAISE EXCEPTION 'a % revision is final', OLD.state;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER order_revisions_final BEFORE UPDATE ON order_revisions FOR EACH ROW EXECUTE FUNCTION assert_revision_final();
+
 -- A vote is bound to the exact terms digest it saw.
 CREATE TABLE revision_votes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -306,6 +319,20 @@ CREATE CONSTRAINT TRIGGER slot_holds_counters AFTER INSERT OR UPDATE ON slot_hol
 CREATE CONSTRAINT TRIGGER revision_holds_counters AFTER INSERT OR UPDATE ON revision_holds
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION assert_slot_counters();
 
+CREATE FUNCTION assert_slot_unmoved() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF (OLD.maker_id, OLD.market_id, OLD.resource, OLD.starts_at, OLD.ends_at)
+       IS DISTINCT FROM (NEW.maker_id, NEW.market_id, NEW.resource, NEW.starts_at, NEW.ends_at)
+     AND (OLD.held > 0 OR OLD.committed > 0
+       OR EXISTS (SELECT 1 FROM slot_holds WHERE slot_id = OLD.id AND state <> 'released')
+       OR EXISTS (SELECT 1 FROM revision_holds WHERE slot_id = OLD.id AND state <> 'released')) THEN
+    RAISE EXCEPTION 'capacity slot % has live holds and cannot be moved or renamed', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER capacity_slots_unmoved BEFORE UPDATE ON capacity_slots
+  FOR EACH ROW EXECUTE FUNCTION assert_slot_unmoved();
+
 -- One settlement identity per revision. Its amount and currency are the revision's.
 CREATE TABLE revision_settlements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -330,7 +357,8 @@ CREATE TABLE revision_settlements (
   CONSTRAINT revision_settlements_settled_at CHECK ((state = 'succeeded') = (settled_at IS NOT NULL)),
   CONSTRAINT revision_settlements_provider_scope
     CHECK (provider_ref IS NULL OR num_nonnulls(provider, provider_account, environment) = 3),
-  CONSTRAINT revision_settlements_zero_has_no_provider CHECK (amount_minor <> 0 OR provider_ref IS NULL),
+  CONSTRAINT revision_settlements_zero_has_no_provider
+    CHECK (amount_minor <> 0 OR num_nonnulls(provider, provider_account, environment, provider_ref, journal_id) = 0),
   CONSTRAINT revision_settlements_provider_ref UNIQUE (provider, provider_account, environment, provider_ref),
   CONSTRAINT revision_settlements_link_key UNIQUE (id, seller_order_id, market_id, currency),
   CONSTRAINT revision_settlements_revision_amount FOREIGN KEY (revision_id, seller_order_id, currency, amount_minor)
@@ -340,9 +368,20 @@ CREATE TABLE revision_settlements (
     REFERENCES journals (id, seller_order_id, currency)
 );
 CREATE INDEX revision_settlements_due ON revision_settlements (state, updated_at);
+-- Provider and journal references may be corrected until success is verified. After that only evidence is added.
 CREATE TRIGGER revision_settlements_identity BEFORE UPDATE ON revision_settlements FOR EACH ROW EXECUTE FUNCTION
-  plan03_guard_columns('{state,evidence,updated_at}',
-    '{operation_id,provider,provider_account,environment,provider_ref,journal_id,settled_at}');
+  plan03_guard_columns('{state,evidence,updated_at,provider,provider_account,environment,provider_ref,journal_id}',
+    '{operation_id,settled_at}');
+CREATE FUNCTION preserve_settled_settlement() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.state = 'succeeded' AND to_jsonb(OLD) - ARRAY['evidence', 'updated_at']
+       IS DISTINCT FROM to_jsonb(NEW) - ARRAY['evidence', 'updated_at'] THEN
+    RAISE EXCEPTION 'a succeeded settlement is final';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER revision_settlements_final BEFORE UPDATE ON revision_settlements
+  FOR EACH ROW EXECUTE FUNCTION preserve_settled_settlement();
 CREATE TRIGGER revision_settlements_retain BEFORE DELETE ON revision_settlements
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
@@ -357,6 +396,7 @@ CREATE TABLE revision_settlement_links (
   refund_reservation_id uuid CONSTRAINT revision_settlement_links_refund UNIQUE,
   actor_id uuid REFERENCES persons(id),
   created_at timestamptz NOT NULL,
+  CONSTRAINT revision_settlement_links_topup_key UNIQUE (settlement_id, payment_attempt_id),
   CONSTRAINT revision_settlement_links_one_target CHECK (num_nonnulls(payment_attempt_id, refund_reservation_id) = 1),
   CONSTRAINT revision_settlement_links_settlement FOREIGN KEY (settlement_id, seller_order_id, market_id, currency)
     REFERENCES revision_settlements (id, seller_order_id, market_id, currency),
@@ -366,17 +406,22 @@ CREATE TABLE revision_settlement_links (
     REFERENCES refund_reservations (id, seller_order_id, currency)
 );
 
--- A link must move money the right way, and only money raised or reserved for this revision. The original capture and
--- earlier remedies are refused.
+-- A link must move money the right way, and only money raised or reserved for this revision: no original capture, earlier
+-- remedy or failed attempt, never more in total than the settlement, and nothing after success.
 CREATE FUNCTION assert_settlement_link() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   settlement record;
 BEGIN
-  SELECT s.amount_minor, r.created_at AS proposed_at, o.payment_operation_id INTO STRICT settlement
+  -- The lock makes concurrent links for one settlement count each other.
+  SELECT s.amount_minor, s.state, r.created_at AS proposed_at, o.payment_operation_id INTO STRICT settlement
   FROM revision_settlements s
   JOIN order_revisions r ON r.id = s.revision_id
   JOIN seller_orders o ON o.id = s.seller_order_id
-  WHERE s.id = NEW.settlement_id;
+  WHERE s.id = NEW.settlement_id
+  FOR NO KEY UPDATE OF s;
+  IF settlement.state = 'succeeded' THEN
+    RAISE EXCEPTION 'settlement has already succeeded';
+  END IF;
   IF (NEW.payment_attempt_id IS NOT NULL AND settlement.amount_minor <= 0)
      OR (NEW.refund_reservation_id IS NOT NULL AND settlement.amount_minor >= 0) THEN
     RAISE EXCEPTION 'settlement link does not match the sign of its amount';
@@ -392,11 +437,110 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'an older remedy cannot settle a revision';
   END IF;
+  IF EXISTS (SELECT 1 FROM payment_attempts WHERE id = NEW.payment_attempt_id AND status IN ('definite_failure', 'suppressed')) THEN
+    RAISE EXCEPTION 'a failed attempt is not settlement evidence';
+  END IF;
+  IF COALESCE((
+       SELECT sum(COALESCE(a.amount_minor, f.amount_minor))
+       FROM revision_settlement_links l
+       LEFT JOIN payment_attempts a ON a.id = l.payment_attempt_id
+       LEFT JOIN refund_reservations f ON f.id = l.refund_reservation_id
+       WHERE l.settlement_id = NEW.settlement_id AND COALESCE(a.status, '') NOT IN ('definite_failure', 'suppressed')
+     ), 0)
+     + COALESCE((SELECT amount_minor FROM payment_attempts WHERE id = NEW.payment_attempt_id), 0)
+     + COALESCE((SELECT amount_minor FROM refund_reservations WHERE id = NEW.refund_reservation_id), 0)
+     > abs(settlement.amount_minor) THEN
+    RAISE EXCEPTION 'linked money exceeds the settlement amount';
+  END IF;
   RETURN NEW;
 END $$;
 CREATE TRIGGER revision_settlement_links_check BEFORE INSERT ON revision_settlement_links
   FOR EACH ROW EXECUTE FUNCTION assert_settlement_link();
 CREATE TRIGGER revision_settlement_links_append_only BEFORE UPDATE OR DELETE ON revision_settlement_links
+  FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+-- Success needs the whole amount in linked money that has actually moved. A provider reference must be one of that money's,
+-- and a journal must name the revision or a linked movement in its event key ('capture:<attempt>', 'refund:<reservation>',
+-- 'revision:<revision>'). A zero change needs none of these.
+CREATE FUNCTION assert_settlement_evidence() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  s revision_settlements%ROWTYPE;
+  moved bigint;
+BEGIN
+  SELECT * INTO STRICT s FROM revision_settlements WHERE id = NEW.id;
+  IF s.state <> 'succeeded' OR s.amount_minor = 0 THEN
+    RETURN NULL;
+  END IF;
+  SELECT COALESCE(sum(COALESCE(a.amount_minor, f.amount_minor)), 0) INTO moved
+  FROM revision_settlement_links l
+  LEFT JOIN payment_attempts a ON a.id = l.payment_attempt_id AND a.status = 'succeeded'
+  LEFT JOIN refund_reservations f ON f.id = l.refund_reservation_id AND f.settled_at IS NOT NULL
+  WHERE l.settlement_id = s.id;
+  IF moved <> abs(s.amount_minor) THEN
+    RAISE EXCEPTION 'settlement % has no evidence for its full amount', s.id;
+  END IF;
+  IF s.provider_ref IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM revision_settlement_links l JOIN payment_attempts a ON a.id = l.payment_attempt_id
+    WHERE l.settlement_id = s.id AND a.status = 'succeeded'
+      AND (a.provider, a.provider_account, a.environment, a.provider_object_id)
+        = (s.provider, s.provider_account, s.environment, s.provider_ref)
+    UNION ALL
+    SELECT 1 FROM revision_settlement_links l JOIN refunds f ON f.reservation_id = l.refund_reservation_id
+    WHERE l.settlement_id = s.id AND f.status = 'settled'
+      AND (f.provider, f.provider_account, f.environment, f.provider_object_id)
+        = (s.provider, s.provider_account, s.environment, s.provider_ref)
+  ) THEN
+    RAISE EXCEPTION 'provider reference does not belong to settlement %', s.id;
+  END IF;
+  IF s.journal_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM journals j WHERE j.id = s.journal_id AND (
+      split_part(j.economic_event_key, ':', 2) = s.revision_id::text
+      OR EXISTS (SELECT 1 FROM revision_settlement_links l WHERE l.settlement_id = s.id
+        AND split_part(j.economic_event_key, ':', 2) IN (l.payment_attempt_id::text, l.refund_reservation_id::text)))
+  ) THEN
+    RAISE EXCEPTION 'journal does not belong to settlement %', s.id;
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER revision_settlements_evidence AFTER INSERT OR UPDATE ON revision_settlements
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION assert_settlement_evidence();
+
+-- A captured top-up that must be returned, whether or not its change ever took effect. It is apart from the settlement's
+-- own links, so it never counts as settlement money.
+ALTER TABLE refund_reservations ADD CONSTRAINT refund_reservations_attempt_scope UNIQUE (id, payment_attempt_id);
+CREATE TABLE revision_settlement_compensations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  settlement_id uuid NOT NULL,
+  seller_order_id uuid NOT NULL,
+  market_id uuid NOT NULL,
+  currency char(3) NOT NULL,
+  payment_attempt_id uuid NOT NULL CONSTRAINT revision_settlement_compensations_once UNIQUE,
+  refund_reservation_id uuid NOT NULL CONSTRAINT revision_settlement_compensations_refund_used UNIQUE,
+  actor_id uuid REFERENCES persons(id),
+  created_at timestamptz NOT NULL,
+  CONSTRAINT revision_settlement_compensations_settlement FOREIGN KEY (settlement_id, seller_order_id, market_id, currency)
+    REFERENCES revision_settlements (id, seller_order_id, market_id, currency),
+  CONSTRAINT revision_settlement_compensations_topup FOREIGN KEY (settlement_id, payment_attempt_id)
+    REFERENCES revision_settlement_links (settlement_id, payment_attempt_id),
+  CONSTRAINT revision_settlement_compensations_refund FOREIGN KEY (refund_reservation_id, payment_attempt_id)
+    REFERENCES refund_reservations (id, payment_attempt_id),
+  CONSTRAINT revision_settlement_compensations_refund_scope FOREIGN KEY (refund_reservation_id, seller_order_id, currency)
+    REFERENCES refund_reservations (id, seller_order_id, currency)
+);
+CREATE FUNCTION assert_captured_topup() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM payment_attempts WHERE id = NEW.payment_attempt_id AND status = 'succeeded') THEN
+    RAISE EXCEPTION 'only a captured top-up is compensated';
+  END IF;
+  IF (SELECT amount_minor FROM refund_reservations WHERE id = NEW.refund_reservation_id)
+       > (SELECT amount_minor FROM payment_attempts WHERE id = NEW.payment_attempt_id) THEN
+    RAISE EXCEPTION 'a compensation cannot return more than the top-up';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER revision_settlement_compensations_captured BEFORE INSERT ON revision_settlement_compensations
+  FOR EACH ROW EXECUTE FUNCTION assert_captured_topup();
+CREATE TRIGGER revision_settlement_compensations_append_only BEFORE UPDATE OR DELETE ON revision_settlement_compensations
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
 -- Immutable invoice chain. Version 1 is the confirmed agreement; later versions link back to it.
@@ -431,7 +575,7 @@ CREATE TABLE order_invoices (
   CONSTRAINT order_invoices_chain CHECK (
     (version = 1 AND revision_id IS NULL AND previous_invoice_id IS NULL AND original_invoice_id IS NULL
       AND old_total_minor IS NULL AND delta_minor = 0)
-    OR (version > 1 AND num_nonnulls(previous_invoice_id, original_invoice_id, old_total_minor) = 3
+    OR (version > 1 AND num_nonnulls(revision_id, previous_invoice_id, original_invoice_id, old_total_minor) = 4
       AND delta_minor = total_minor - old_total_minor)
   ),
   CONSTRAINT order_invoices_number UNIQUE (seller_order_id, version),
@@ -476,3 +620,42 @@ CREATE TABLE order_agreements (
   CONSTRAINT order_agreements_active_invoice FOREIGN KEY (seller_order_id, active_invoice_version)
     REFERENCES order_invoices (seller_order_id, version) DEFERRABLE INITIALLY DEFERRED
 );
+CREATE FUNCTION assert_agreement_forward() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.active_invoice_version < OLD.active_invoice_version THEN
+    RAISE EXCEPTION 'the invoice in force cannot go back';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER order_agreements_forward BEFORE UPDATE ON order_agreements
+  FOR EACH ROW EXECUTE FUNCTION assert_agreement_forward();
+
+-- Stock moved by a change to a paid order has its own kinds and keys, so the one sale and one disposition per order and item
+-- (and the conflict target inventory relies on) stay exactly as they were.
+ALTER TABLE stock_movements DROP CONSTRAINT stock_movements_kind_check;
+ALTER TABLE stock_movements ADD CONSTRAINT stock_movements_kind_check CHECK (kind IN (
+  'batch_add', 'correction_add', 'correction_remove', 'sale_commit', 'return_to_stock', 'waste',
+  'revision_sale_commit', 'revision_return_to_stock', 'revision_waste'));
+ALTER TABLE stock_movements
+  ADD COLUMN revision_id uuid,
+  ADD CONSTRAINT stock_movements_revision_link CHECK (
+    (kind IN ('revision_sale_commit', 'revision_return_to_stock', 'revision_waste')) = (revision_id IS NOT NULL)
+    AND (revision_id IS NULL OR seller_order_id IS NOT NULL)),
+  ADD CONSTRAINT stock_movements_revision_order FOREIGN KEY (revision_id, seller_order_id)
+    REFERENCES order_revisions (id, seller_order_id);
+CREATE UNIQUE INDEX stock_movements_one_revision_sale ON stock_movements (revision_id, stock_item_id)
+  WHERE kind = 'revision_sale_commit';
+CREATE UNIQUE INDEX stock_movements_one_revision_disposition ON stock_movements (revision_id, stock_item_id)
+  WHERE kind IN ('revision_return_to_stock', 'revision_waste');
+CREATE FUNCTION assert_revision_stock_maker() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.revision_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM stock_items s JOIN order_revisions r ON r.maker_id = s.maker_id
+    WHERE s.id = NEW.stock_item_id AND r.id = NEW.revision_id
+  ) THEN
+    RAISE EXCEPTION 'stock item belongs to another maker';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER stock_movements_revision_maker BEFORE INSERT ON stock_movements
+  FOR EACH ROW EXECUTE FUNCTION assert_revision_stock_maker();

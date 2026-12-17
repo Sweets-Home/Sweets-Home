@@ -3,21 +3,30 @@
 CREATE EXTENSION IF NOT EXISTS btree_gist; -- lets exclusion constraints compare ids and text
 
 -- Shared guards for the Plan 03 tables. The first argument lists columns that may always change; the second lists columns
--- that may be filled once and then never change. Every other column is history.
+-- that may be filled once and then never change. An optional third lists sensitive columns that may only be blanked, and only
+-- on a row that records erased_at, so a later retention rule can purge them. Every other column is history.
 CREATE FUNCTION plan03_guard_columns() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   open_columns text[] := TG_ARGV[0]::text[];
   once_columns text[] := TG_ARGV[1]::text[];
+  erasable_columns text[] := COALESCE(TG_ARGV[2], '{}')::text[];
   before_row jsonb := to_jsonb(OLD);
   after_row jsonb := to_jsonb(NEW);
   name text;
 BEGIN
-  IF before_row - (open_columns || once_columns) IS DISTINCT FROM after_row - (open_columns || once_columns) THEN
+  IF before_row - (open_columns || once_columns || erasable_columns)
+     IS DISTINCT FROM after_row - (open_columns || once_columns || erasable_columns) THEN
     RAISE EXCEPTION 'immutable history in %', TG_TABLE_NAME;
   END IF;
   FOREACH name IN ARRAY once_columns LOOP
     IF before_row -> name <> 'null'::jsonb AND before_row -> name IS DISTINCT FROM after_row -> name THEN
       RAISE EXCEPTION '% of % can be set only once', name, TG_TABLE_NAME;
+    END IF;
+  END LOOP;
+  FOREACH name IN ARRAY erasable_columns LOOP
+    IF before_row -> name IS DISTINCT FROM after_row -> name
+       AND (after_row -> name <> 'null'::jsonb OR after_row ->> 'erased_at' IS NULL) THEN
+      RAISE EXCEPTION '% of % can only be erased', name, TG_TABLE_NAME;
     END IF;
   END LOOP;
   RETURN NEW;
@@ -110,6 +119,16 @@ CREATE TABLE listing_options (
 );
 CREATE TRIGGER listing_options_append_only BEFORE UPDATE OR DELETE ON listing_options
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+CREATE FUNCTION assert_listing_version_unsold() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM item_snapshots WHERE listing_version_id = NEW.listing_version_id) THEN
+    RAISE EXCEPTION 'listing version % has already sold; publish a new version to add variants', NEW.listing_version_id;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER listing_options_unsold BEFORE INSERT ON listing_options
+  FOR EACH ROW EXECUTE FUNCTION assert_listing_version_unsold();
 
 -- One dated bucket of shared work. Buckets of one resource never overlap, so capacity cannot be counted twice.
 CREATE TABLE capacity_slots (
