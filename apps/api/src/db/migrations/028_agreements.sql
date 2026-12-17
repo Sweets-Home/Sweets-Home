@@ -274,6 +274,38 @@ CREATE TRIGGER revision_holds_identity BEFORE UPDATE ON revision_holds
   FOR EACH ROW EXECUTE FUNCTION plan03_guard_columns('{state,expires_at,resolved_at}', '{}');
 CREATE TRIGGER revision_holds_retain BEFORE DELETE ON revision_holds FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
+CREATE INDEX revision_holds_slot ON revision_holds (slot_id, state) WHERE slot_id IS NOT NULL;
+
+-- A slot's counters are exactly its live holds, from orders and from proposed changes. Checked at commit, so a writer may
+-- change the hold and the counter in either order inside one transaction.
+CREATE FUNCTION assert_slot_counters() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  slot_key uuid := (to_jsonb(NEW) ->> CASE WHEN TG_TABLE_NAME = 'capacity_slots' THEN 'id' ELSE 'slot_id' END)::uuid;
+BEGIN
+  IF slot_key IS NOT NULL AND EXISTS (
+    SELECT 1 FROM capacity_slots c
+    CROSS JOIN LATERAL (
+      SELECT COALESCE(sum(units) FILTER (WHERE state = 'held'), 0) AS held,
+             COALESCE(sum(units) FILTER (WHERE state = 'committed'), 0) AS committed
+      FROM (
+        SELECT units, state FROM slot_holds WHERE slot_id = c.id
+        UNION ALL
+        SELECT units, state FROM revision_holds WHERE slot_id = c.id
+      ) AS holds
+    ) AS live
+    WHERE c.id = slot_key AND (c.held <> live.held OR c.committed <> live.committed)
+  ) THEN
+    RAISE EXCEPTION 'capacity slot % counters do not match its holds', slot_key;
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER capacity_slots_counters AFTER INSERT OR UPDATE ON capacity_slots
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION assert_slot_counters();
+CREATE CONSTRAINT TRIGGER slot_holds_counters AFTER INSERT OR UPDATE ON slot_holds
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION assert_slot_counters();
+CREATE CONSTRAINT TRIGGER revision_holds_counters AFTER INSERT OR UPDATE ON revision_holds
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION assert_slot_counters();
+
 -- One settlement identity per revision. Its amount and currency are the revision's.
 CREATE TABLE revision_settlements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -334,17 +366,36 @@ CREATE TABLE revision_settlement_links (
     REFERENCES refund_reservations (id, seller_order_id, currency)
 );
 
-CREATE FUNCTION assert_settlement_link_direction() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE amount int;
+-- A link must move money the right way, and only money raised or reserved for this revision. The original capture and
+-- earlier remedies are refused.
+CREATE FUNCTION assert_settlement_link() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  settlement record;
 BEGIN
-  SELECT amount_minor INTO amount FROM revision_settlements WHERE id = NEW.settlement_id;
-  IF (NEW.payment_attempt_id IS NOT NULL AND amount <= 0) OR (NEW.refund_reservation_id IS NOT NULL AND amount >= 0) THEN
+  SELECT s.amount_minor, r.created_at AS proposed_at, o.payment_operation_id INTO STRICT settlement
+  FROM revision_settlements s
+  JOIN order_revisions r ON r.id = s.revision_id
+  JOIN seller_orders o ON o.id = s.seller_order_id
+  WHERE s.id = NEW.settlement_id;
+  IF (NEW.payment_attempt_id IS NOT NULL AND settlement.amount_minor <= 0)
+     OR (NEW.refund_reservation_id IS NOT NULL AND settlement.amount_minor >= 0) THEN
     RAISE EXCEPTION 'settlement link does not match the sign of its amount';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM payment_attempts a WHERE a.id = NEW.payment_attempt_id
+      AND (a.created_at < settlement.proposed_at OR a.operation_id = settlement.payment_operation_id)
+  ) THEN
+    RAISE EXCEPTION 'an original capture cannot settle a revision';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM refund_reservations f WHERE f.id = NEW.refund_reservation_id AND f.created_at < settlement.proposed_at
+  ) THEN
+    RAISE EXCEPTION 'an older remedy cannot settle a revision';
   END IF;
   RETURN NEW;
 END $$;
-CREATE TRIGGER revision_settlement_links_direction BEFORE INSERT ON revision_settlement_links
-  FOR EACH ROW EXECUTE FUNCTION assert_settlement_link_direction();
+CREATE TRIGGER revision_settlement_links_check BEFORE INSERT ON revision_settlement_links
+  FOR EACH ROW EXECUTE FUNCTION assert_settlement_link();
 CREATE TRIGGER revision_settlement_links_append_only BEFORE UPDATE OR DELETE ON revision_settlement_links
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 

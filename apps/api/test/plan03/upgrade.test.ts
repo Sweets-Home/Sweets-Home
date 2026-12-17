@@ -279,6 +279,14 @@ describe('P03-01 constraints', () => {
     created_at: AT, updated_at: AT, ...over,
   });
 
+  /** A writer moves the hold and the slot counter in one transaction. */
+  const reserve = (table: 'slot_holds' | 'revision_holds', values: Row): Promise<Row> => withTx(db, async (tx) => {
+    const client = tx as unknown as Pool;
+    const hold = await insert(client, table, values);
+    await client.query('UPDATE capacity_slots SET held = held + $2 WHERE id = $1', [hold.slot_id, hold.units]);
+    return hold;
+  });
+
   const option = (over: Row = {}) => insert(db, 'listing_options', {
     listing_id: C.listings.maamoul, listing_version_id: C.versions.maamoul, ...makerA(), option_key: `size-${randomUUID()}`,
     label: 'Large', price_minor: 2200, currency: 'USD', disclosure_version: 1, work_units: 1, methods: ['pickup'],
@@ -341,8 +349,10 @@ describe('P03-01 constraints', () => {
     await refused(slot({ held: -1 }), 'capacity_slots_held_check');
     await refused(slot({ committed: -1 }), 'capacity_slots_committed_check');
     await refused(slot({ held: 3, committed: 2 }), 'capacity_slots_not_overcommitted');
-    const kept = await slot({ resource: 'oven', held: 2, committed: 2 });
-    await refused(db.query('UPDATE capacity_slots SET limit_units = 3 WHERE id = $1', [kept.id]), 'capacity_slots_not_overcommitted');
+    await refused(slot({ held: 1 }), 'do not match its holds');
+    const kept = await slot({ resource: 'oven' });
+    await refused(db.query('UPDATE capacity_slots SET held = 5 WHERE id = $1', [kept.id]), 'capacity_slots_not_overcommitted');
+    await refused(db.query('UPDATE capacity_slots SET committed = 1 WHERE id = $1', [kept.id]), 'do not match its holds');
     await refused(slot({ resource: 'oven', ends_at: at(3) }), 'capacity_slots_');
     await refused(slot({ resource: 'oven', starts_at: at(1), ends_at: at(3) }), 'capacity_slots_no_overlap');
     await slot({ resource: 'oven', starts_at: at(2), ends_at: at(4) }); // adjacent is allowed
@@ -362,7 +372,7 @@ describe('P03-01 constraints', () => {
     const { rows: [held] } = await db.query('SELECT id FROM reservations WHERE seller_order_id = $1', [orderA.id]);
     const slotA = await slot();
     const slotB = await slot(makerB());
-    const hold = (over: Row = {}) => insert(db, 'slot_holds', {
+    const hold = (over: Row = {}) => reserve('slot_holds', {
       slot_id: slotA.id, seller_order_id: orderA.id, ...makerA(), reservation_id: held.id, units: 1, state: 'held',
       expires_at: at(1), ...by(P.buyer1), ...over,
     });
@@ -371,11 +381,20 @@ describe('P03-01 constraints', () => {
     await refused(hold({ seller_order_id: orderB.id, reservation_id: null }), 'slot_holds_order_scope');
     const { rows: [foreign] } = await db.query('SELECT id FROM reservations WHERE seller_order_id = $1', [orderB.id]);
     await refused(hold({ reservation_id: foreign.id }), 'slot_holds_reservation_scope');
+    await refused(insert(db, 'slot_holds', {
+      slot_id: slotA.id, seller_order_id: orderA.id, ...makerA(), units: 1, state: 'held', ...by(P.buyer1),
+    }), 'do not match its holds');
     const first = await hold();
+    await refused(db.query('UPDATE capacity_slots SET limit_units = 0 WHERE id = $1', [slotA.id]), 'capacity_slots_not_overcommitted');
     await refused(hold(), 'slot_holds_');
     await refused(db.query('UPDATE slot_holds SET units = 2 WHERE id = $1', [first.id]), 'immutable');
     await refused(db.query('DELETE FROM slot_holds WHERE id = $1', [first.id]), 'append-only');
-    await db.query(`UPDATE slot_holds SET state = 'released', resolved_at = $2 WHERE id = $1`, [first.id, AT]);
+    const release = (client: Pool) => client.query(`UPDATE slot_holds SET state = 'released', resolved_at = $2 WHERE id = $1`, [first.id, AT]);
+    await refused(release(db), 'do not match its holds');
+    await withTx(db, async (tx) => {
+      await release(tx as unknown as Pool);
+      await tx.query('UPDATE capacity_slots SET held = held - 1 WHERE id = $1', [slotA.id]);
+    });
     await hold(); // a released hold does not block a later one, for example after a reschedule back
 
     const { rows: [line] } = await db.query('SELECT id FROM item_snapshots WHERE seller_order_id = $1', [orderA.id]);
@@ -469,6 +488,12 @@ describe('P03-01 constraints', () => {
     await refused(hold({ stock_item_id: null }), 'revision_holds_one_target');
     await hold();
     await refused(hold(), 'revision_holds_resource');
+    const extra = await slot();
+    const onSlot = { resource: `slot:${extra.id}`, stock_item_id: null, slot_id: extra.id };
+    await refused(hold(onSlot), 'do not match its holds');
+    await reserve('revision_holds', {
+      revision_id: first.id, seller_order_id: orderA.id, ...makerA(), units: 2, state: 'held', ...by(P.buyer1), ...onSlot,
+    });
 
     const second = await revision(orderA, { version: 3 });
     await db.query(`UPDATE order_revisions SET state = 'settling' WHERE id = $1`, [first.id]);
@@ -484,14 +509,39 @@ describe('P03-01 constraints', () => {
     await refused(db.query(`UPDATE revision_settlements SET provider_ref = 'pi_other' WHERE id = $1`, [settled.id]), 'once');
 
     const { rows: [attempt] } = await db.query('SELECT id FROM payment_attempts WHERE seller_order_id = $1', [orderA.id]);
-    const { rows: [foreign] } = await db.query('SELECT id FROM payment_attempts WHERE seller_order_id = $1', [orderB.id]);
     const link = (over: Row) => insert(db, 'revision_settlement_links', {
       settlement_id: settled.id, seller_order_id: orderA.id, market_id: MARKET, currency: 'USD', created_at: AT, ...over,
     });
     await refused(link({}), 'revision_settlement_links_one_target');
+    await refused(link({ payment_attempt_id: attempt.id }), 'original capture'); // taken before the revision existed
+
+    const { rows: [order] } = await db.query('SELECT payment_operation_id FROM seller_orders WHERE id = $1', [orderA.id]);
+    const newAttempt = (no: number, over: Row = {}) => insert(db, 'payment_attempts', {
+      seller_order_id: orderA.id, attempt_no: no, operation_key: `topup:${first.id}:${no}`, provider: 'fake', provider_account: 'acct',
+      environment: 'test', customer_ref: 'cus_synthetic', payment_method_ref: 'pm_synthetic', amount_minor: 300, currency: 'USD',
+      status: 'definite_failure', created_at: at(1), updated_at: at(1), ...over,
+    });
+    // Sharing the order's own payment operation marks the original charge, even within the same instant.
+    const original = await newAttempt(2, { operation_id: order.payment_operation_id });
+    await refused(link({ payment_attempt_id: original.id }), 'original capture');
+    const foreign = await newAttempt(2, { seller_order_id: orderB.id, operation_key: `other:${first.id}` });
     await refused(link({ payment_attempt_id: foreign.id }), 'revision_settlement_links_attempt_scope');
-    await link({ payment_attempt_id: attempt.id });
-    await refused(link({ payment_attempt_id: attempt.id }), 'revision_settlement_links_attempt');
+    const topUp = await newAttempt(3);
+    await link({ payment_attempt_id: topUp.id });
+    await refused(link({ payment_attempt_id: topUp.id }), 'revision_settlement_links_attempt');
+
+    // A reduction is settled by a refund reserved for it, not by an earlier remedy.
+    const reduction = await revision(orderA, { version: 4, delta_minor: -100 });
+    const lowered = await settlement(reduction);
+    const reserved = (key: string, createdAt: string) => insert(db, 'refund_reservations', {
+      remedy_key: key, seller_order_id: orderA.id, payment_attempt_id: attempt.id, amount_minor: 100, currency: 'USD',
+      reason: 'synthetic reduction', created_at: createdAt,
+    });
+    const earlier = await reserved(`earlier:${reduction.id}`, at(-10_000));
+    const current = await reserved(`revision:${reduction.id}`, at(1));
+    const refund = (reservation: Row) => link({ settlement_id: lowered.id, refund_reservation_id: reservation.id });
+    await refused(refund(earlier), 'older remedy');
+    await refund(current);
   });
 
   it('keeps invoices immutable, chained and consistent with their revision and order', async () => {
