@@ -2,6 +2,12 @@
 
 ## Done
 
+### Epoch 2 correction
+
+Atlas assigned Rami `runfix16-01a25dc5` at `b1d01ceddd12f24e784cd0e5915117fd61f02557` for the P1 schedule refusal. Requested xhigh, inherited model and effort unconfirmed. Merged main `e96c106e8429081604690c79ef442d6abf783ec8`, including #206, into the staged branch. #213 and its mount remain pending. Earlier epoch 1 evidence below is historical.
+
+A first schedule refusal with HTTP 409 and `outside_payout_window` now restores the previous storage snapshot and explains the scheduling window in English and Arabic. Finance must review again and consent, even for a new date or changed proceeds. A refusal on a retry preserves the original uncertain request. No API change.
+
 Rami, CX-4, P1. Atlas assigned `runweb15-01a25dc5`, epoch 1, bound at `36297b8ec9c84494411f306cd13a33982152c7e5`. Requested gpt-6.3-astra xhigh for financial authority, uncertain outcomes and duplicate prevention. Runtime settings were inherited and unconfirmed. Local branch `codex/P04-RUNWEB` starts at `bb5bb67d8d80a999a541e225cb8e302acc882242`.
 
 **Staged only.** The branch contains new files under `apps/web/src/components/finance-money/run/` plus this handoff. The tests exercised the reviewed candidate tree `cab0fa425d7e8c381d6b97418a08c58249d6b831` with the two-line mount below. The branch does not include the still-pending parent view, client dependencies or mount. Nothing was activated.

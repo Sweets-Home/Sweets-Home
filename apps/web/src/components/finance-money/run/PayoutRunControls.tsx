@@ -12,7 +12,7 @@ import {
   type Choice, type Receipt,
 } from './review';
 
-type Stage = 'idle' | 'checking' | 'changed' | 'denied' | 'early' | 'verify' | 'storage';
+type Stage = 'idle' | 'checking' | 'changed' | 'denied' | 'window' | 'early' | 'verify' | 'storage';
 const denied = (error: unknown) => error instanceof ApiError && [401, 403, 404].includes(error.status);
 
 export function PayoutRunControls({ statement }: { statement: FinancePayouts }) {
@@ -85,11 +85,12 @@ function RunReview({ statement, slot }: { statement: FinancePayouts; slot: strin
       } catch (error) {
         if (!current()) return;
         if (denied(error)) return setStage('denied');
-        // Only an initial, explicit not-due response establishes that no start was attempted.
-        // A denial or mismatched reply may follow a commit. Never rotate its original key.
-        if (!pending && action === 'start' && error instanceof ApiError && error.status === 409 && error.code === 'payout_not_due') {
+        // A first timing refusal proves no commit. A retry cannot rule out an earlier commit.
+        if (!pending && error instanceof ApiError && error.status === 409 &&
+            ((action === 'schedule' && error.code === 'outside_payout_window') ||
+             (action === 'start' && error.code === 'payout_not_due'))) {
           replace(slot, saved, memory);
-          return setStage('early');
+          return setStage(action === 'schedule' ? 'window' : 'early');
         }
         try {
           const latest = await client.ops.payouts(target);
@@ -127,6 +128,8 @@ function RunReview({ statement, slot }: { statement: FinancePayouts; slot: strin
       'لم يتم تأكيد النتيجة. طابق بيانات الدورة الأصلية قبل المتابعة.'),
     denied: say('Access unavailable. Ask Finance to verify the original request.',
       'تعذّر الوصول. اطلب من المالية التحقق من الطلب الأصلي.'),
+    window: say('Outside the scheduling window. Review eligible payouts again between the cutoff and the run time.',
+      'خارج فترة الجدولة. راجع المستحقات المؤهلة مجددًا بين موعد الإقفال وموعد التنفيذ.'),
     early: say('The run is not due yet. Review payouts again at the scheduled time.',
       'لم يحِن موعد الدفعة بعد. راجع المستحقات مجددًا في الموعد المحدد.'),
   };

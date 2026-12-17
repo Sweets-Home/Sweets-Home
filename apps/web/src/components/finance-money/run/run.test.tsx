@@ -338,3 +338,35 @@ it('never treats a changed allocation after a lost reply as confirmation or perm
   expect(api.schedulePayoutRun).toHaveBeenCalledOnce();
   expect(api.startPayoutRun).not.toHaveBeenCalled();
 });
+
+it.each(['en', 'ar'] as const)('requires a fresh review after an initial schedule outside the window (%s)', async locale => {
+  const ar = locale === 'ar';
+  const button = ar ? 'جدولة الدفعة' : scheduleButton;
+  const api = setup(eligible);
+  api.schedulePayoutRun.mockRejectedValueOnce(new ApiError(409, 'outside_payout_window'));
+  render(page(locale)); await review(ar); request(button);
+  const message = await screen.findByRole('alert');
+  expect(message.textContent).toContain(ar ? 'خارج فترة الجدولة' : 'Outside the scheduling window');
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  api.payouts.mockResolvedValue(FinancePayouts.parse(ar ? { ...eligible, nextRun: original.nextRun } : {
+    ...eligible, availableMinor: netMinor + 300, lines: [ready, { ...ready, orderId: makerId, payableId: batchId, amountMinor: 300 }],
+  }));
+  await review(ar);
+  expect(screen.getByRole('button', { name: button }).hasAttribute('disabled')).toBe(true);
+  expect(api.schedulePayoutRun).toHaveBeenCalledTimes(1);
+  expect(api.startPayoutRun).not.toHaveBeenCalled();
+});
+
+it('retains an uncertain schedule identity even after an outside-window retry', async () => {
+  const api = setup(eligible);
+  api.schedulePayoutRun.mockRejectedValueOnce(new ApiError(0, 'network_error'))
+    .mockRejectedValueOnce(new ApiError(409, 'outside_payout_window'));
+  render(page()); await review(); request(scheduleButton);
+  for (let i = 0; i < 2; ++i) {
+    await screen.findByText(retryButton);
+    request(retryButton);
+  }
+  await screen.findByText('Payout scheduled');
+  expect(api.schedulePayoutRun.mock.calls).toEqual(Array(3).fill(api.schedulePayoutRun.mock.calls[0]));
+  expect(api.startPayoutRun).not.toHaveBeenCalled();
+});
