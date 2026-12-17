@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T10:55:48.549Z",
+  "updatedAt": "2026-12-17T11:08:43.237Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -33,6 +33,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-17T06:16:46.110Z",
       "evidence": "Founder Ahmed Salah instructed on 2026-12-17 to start building Plan 03 in a separate Claude session; plan approved and merged in PR #221"
+    },
+    {
+      "id": "lina-p03-01-qa3-mxrghvaf",
+      "ownerToken": "lina-p03-01-qa3-mxrghvaf",
+      "ticketId": "P03-01-QA3",
+      "branch": "cl1/P03-01-QA3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent re-check of P03-01 at head 1e7699b against base 3f6df35; read-only, probes outside the repository",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-01-review/"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T11:08:43.237Z",
+      "evidence": "Re-check after the author closed the second review's should-fix findings"
     }
   ],
   "releases": [
