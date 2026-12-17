@@ -15,6 +15,9 @@ import { audit, bind, identity, loadAttempt, locked, requirePayout, reservation,
 
 export { FakePayoutProvider, type ExecutionBatch, type PayoutCommand } from './fake';
 
+/** A prior server-side authorization can only narrow the current FIN grant. */
+export type BoundPayoutGrant = { grantId: string; expiresAt: Date | null };
+
 /**
  * Trusted scheduler adapter. Acquire the scheduler's source locks in this transaction
  * before reading sealed membership, net amount, eligibility, active holds, availability
@@ -69,7 +72,7 @@ export function sandboxPayouts(
     requirePayout(!until || now() < until, 'Payout authority expired');
   }
 
-  async function queue(personId: string, input: PayoutCommand) {
+  async function queue(personId: string, input: PayoutCommand, original?: BoundPayoutGrant) {
     const request = command.parse(input);
     guard();
     return withTx(deps.pool, async tx => {
@@ -78,8 +81,9 @@ export function sandboxPayouts(
       const execution = await locked(tx, request.allocationId);
       requirePayout(isDeepStrictEqual(scope, execution.scope), 'Payout batch changed');
       const prior = await reservation(tx, request.attemptId);
-      const { grantId, expiresAt } = await finance(tx, personId, scope, prior?.grantId);
-      const until = deadline(schedulerExpiresAt, expiresAt);
+      requirePayout(!prior || !original || prior.grantId === original.grantId, 'Payout command identity conflict');
+      const { grantId, expiresAt } = await finance(tx, personId, scope, prior?.grantId ?? original?.grantId);
+      const until = deadline(original?.expiresAt, deadline(schedulerExpiresAt, expiresAt));
       requireCurrent(until);
       const operationKey = operation(request.attemptId);
       const record = { ...request, destination, operationKey, personId, grantId };
