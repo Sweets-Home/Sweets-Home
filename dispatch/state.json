@@ -4,9 +4,34 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T01:35:26.253Z",
+  "updatedAt": "2026-12-17T01:38:04.978Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "atlas-p04-phone16-01a25dc5",
+      "ownerToken": "atlas-p04-phone16-01a25dc5-owner",
+      "ticketId": "P04-PHONE16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-PHONE16",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/plan04-phone16/",
+        "docs/delivery/handoffs/P04-PHONE16.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T01:38:04.978Z",
+      "task": "P1 Plan 04 integrated native device QA and independent review. Abdulrahman Ibrahim confirms #214 retrospective 9403712d and approves #216 5e9944ab.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only."
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
