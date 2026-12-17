@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { basketDigest } from '@sah/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../../src/db/migrate';
-import { createPool, withTx, type Pool } from '../../src/db/pool';
+import { createPool, withTx, type Pool, type Tx } from '../../src/db/pool';
 import { api, createSandbox, drain, placeConfirmedOrder, releaseToMaker, setupPayment, checkoutOne, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS, seedWorld, STOCK_IDS } from '../../src/sandbox/seed';
 import { FakeClock } from '../../src/platform/clock';
@@ -903,6 +903,169 @@ describe('P03-01 constraints', () => {
     await refused(compensate(), 'revision_settlement_compensations_once');
     const other = await change(-300);
     await refused(link(other.settlement, { refund_reservation_id: returned.id }), 'already claimed');
+  });
+
+  const compensation = async (target: Row, topUp: Row, refund?: Row) => insert(db, 'revision_settlement_compensations', {
+    settlement_id: target.id, seller_order_id: orderC.id, market_id: MARKET, currency: 'USD', payment_attempt_id: topUp.id,
+    refund_reservation_id: (refund ?? await reservation(topUp.amount_minor, topUp.id)).id, created_at: at(2),
+  });
+  const setStatus = (attempt: Row, status: string) =>
+    db.query('UPDATE payment_attempts SET status = $2 WHERE id = $1', [attempt.id, status]);
+
+  /** Try one fails, try two replaces it and is captured, then try one turns out captured as well. */
+  async function doubleCapture(target: Row) {
+    const first = await charge({ status: 'processing' });
+    await link(target, { payment_attempt_id: first.id });
+    await setStatus(first, 'definite_failure');
+    const second = await charge({ status: 'processing' });
+    await link(target, { payment_attempt_id: second.id });
+    await setStatus(second, 'succeeded');
+    return { first, second };
+  }
+
+  it('does not count a compensated top-up as settlement evidence', async () => {
+    const up = await change(300);
+    const topUp = await charge();
+    await link(up.settlement, { payment_attempt_id: topUp.id });
+    await compensation(up.settlement, topUp);
+    await refused(succeed(up.settlement), 'no evidence');
+  });
+
+  it('judges a settlement once, so a late duplicate capture cannot block it', async () => {
+    const after = await change(300);
+    const settled = await doubleCapture(after.settlement);
+    await succeed(after.settlement, providerOf(settled.second));
+    await setStatus(settled.first, 'succeeded');
+    await db.query(`UPDATE revision_settlements SET evidence = '{"note":"late capture"}' WHERE id = $1`, [after.settlement.id]);
+    await refused(db.query('UPDATE revision_settlements SET provider_ref = $2 WHERE id = $1',
+      [after.settlement.id, settled.first.provider_object_id]), 'succeeded settlement');
+    await refused(db.query('UPDATE revision_settlements SET journal_id = $2 WHERE id = $1', [after.settlement.id, randomUUID()]),
+      'succeeded settlement');
+
+    const before = await change(300);
+    const pair = await doubleCapture(before.settlement);
+    await setStatus(pair.first, 'succeeded');
+    await refused(succeed(before.settlement, providerOf(pair.second)), 'no evidence'); // twice the amount is captured
+    await compensation(before.settlement, pair.first);
+    await refused(succeed(before.settlement, providerOf(pair.first)), 'does not belong'); // returned money
+    await succeed(before.settlement, providerOf(pair.second));
+  });
+
+  it('keeps a refund owned by a missing-item remedy out of settlements and cancellations, and the reverse', async () => {
+    const { rows: [line] } = await db.query('SELECT id FROM item_snapshots WHERE seller_order_id = $1', [orderC.id]);
+    const owe = async (refund: Row) => {
+      const sent = await insert(db, 'refunds', {
+        id: randomUUID(), reservation_id: refund.id, attempt_no: 1, operation_key: randomUUID(), provider: 'fake',
+        provider_account: 'acct', environment: 'test', status: 'due', created_at: at(1), updated_at: at(1),
+      });
+      return insert(db, 'owed_remedies', {
+        remedy_key: randomUUID(), seller_order_id: orderC.id, line_id: line.id, kind: 'missing_item', amount_minor: refund.amount_minor,
+        confirmed_by: P.makerA, reservation_id: refund.id, refund_id: sent.id, created_at: at(1),
+      });
+    };
+    const cancel = async (refund: Row) => {
+      const decision = await insert(db, 'cancel_decisions', {
+        ...partyOf(orderC), trigger_event_id: randomUUID(), trigger_kind: 'missing_item', decided_at: AT,
+        policy_version: 'sandbox-fixture-v1', currency: 'USD', product_minor: refund.amount_minor, service_fee_minor: 0,
+        delivery_minor: 0, tax_minor: 0, refund_total_minor: refund.amount_minor, created_at: AT,
+      });
+      return insert(db, 'cancel_decision_refunds', {
+        decision_id: decision.id, seller_order_id: orderC.id, market_id: MARKET, currency: 'USD',
+        refund_reservation_id: refund.id, created_at: AT,
+      });
+    };
+
+    // Claimed first by a settlement or a cancellation: a remedy cannot take it.
+    const down = await change(-300);
+    const linked = await reservation(100);
+    await link(down.settlement, { refund_reservation_id: linked.id });
+    await refused(owe(linked), 'already claimed');
+    const cancelled = await reservation(100);
+    await cancel(cancelled);
+    await refused(owe(cancelled), 'already claimed');
+
+    // Owned by a remedy: nothing else can take it.
+    const up = await change(300);
+    const topUp = await charge();
+    await link(up.settlement, { payment_attempt_id: topUp.id });
+    const owed = await reservation(100, topUp.id);
+    await owe(owed);
+    await refused(link(down.settlement, { refund_reservation_id: owed.id }), 'already claimed');
+    await refused(cancel(owed), 'already claimed');
+    await refused(compensation(up.settlement, topUp, owed), 'already claimed');
+  });
+
+  /**
+   * Runs `attempt` inside the second connection's open transaction, commits the first only once the second is really waiting
+   * on it, and reports how the second ended.
+   */
+  async function blockedThenCommit(first: Tx, second: Tx, attempt: () => Promise<unknown>): Promise<string> {
+    let done = false;
+    const outcome = attempt().then(() => second.query('COMMIT')).then(() => 'committed', async (e: Error) => {
+      await second.query('ROLLBACK');
+      return e.message;
+    }).finally(() => { done = true; });
+    for (let i = 0; i < 200 && !done; i++) {
+      const { rows: [state] } = await db.query('SELECT wait_event_type FROM pg_stat_activity WHERE pid = $1',
+        [(second as unknown as { processID: number }).processID]);
+      if (state?.wait_event_type === 'Lock') break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    await first.query('COMMIT');
+    return outcome;
+  }
+
+  it('does not let success and a compensation of the same top-up pass each other', async () => {
+    const up = await change(300);
+    const topUp = await charge();
+    await link(up.settlement, { payment_attempt_id: topUp.id });
+    const refund = await reservation(300, topUp.id);
+    const first = await db.connect();
+    const second = await db.connect();
+    try {
+      await first.query('BEGIN');
+      await second.query('BEGIN');
+      await first.query(
+        `INSERT INTO revision_settlement_compensations (settlement_id, seller_order_id, market_id, currency, payment_attempt_id,
+           refund_reservation_id, created_at) VALUES ($1, $2, $3, 'USD', $4, $5, $6)`,
+        [up.settlement.id, orderC.id, MARKET, topUp.id, refund.id, at(2)]);
+      const outcome = await blockedThenCommit(first, second, () => second.query(
+        `UPDATE revision_settlements SET state = 'succeeded', settled_at = $2 WHERE id = $1`, [up.settlement.id, at(2)]));
+      expect(outcome).toContain('no evidence');
+    } finally {
+      first.release();
+      second.release();
+    }
+  });
+
+  it('gives a refund to one owner when a settlement and a cancellation claim it at once', async () => {
+    const down = await change(-300);
+    const decision = await insert(db, 'cancel_decisions', {
+      ...partyOf(orderC), trigger_event_id: randomUUID(), trigger_kind: 'missing_item', decided_at: AT,
+      policy_version: 'sandbox-fixture-v1', currency: 'USD', product_minor: 10, service_fee_minor: 0, delivery_minor: 0,
+      tax_minor: 0, refund_total_minor: 10, created_at: AT,
+    });
+    const first = await db.connect();
+    const second = await db.connect();
+    const settle = (client: typeof first, refund: Row) => client.query(
+      `INSERT INTO revision_settlement_links (settlement_id, seller_order_id, market_id, currency, refund_reservation_id, created_at)
+       VALUES ($1, $2, $3, 'USD', $4, $5)`, [down.settlement.id, orderC.id, MARKET, refund.id, at(1)]);
+    const cancel = (client: typeof first, refund: Row) => client.query(
+      `INSERT INTO cancel_decision_refunds (decision_id, seller_order_id, market_id, currency, refund_reservation_id, created_at)
+       VALUES ($1, $2, $3, 'USD', $4, $5)`, [decision.id, orderC.id, MARKET, refund.id, AT]);
+    try {
+      for (const [winner, loser] of [[settle, cancel], [cancel, settle]]) {
+        const refund = await reservation(10);
+        await first.query('BEGIN');
+        await second.query('BEGIN');
+        await winner(first, refund);
+        const outcome = await blockedThenCommit(first, second, () => loser(second, refund));
+        expect(outcome).toContain('already claimed');
+      }
+    } finally {
+      first.release();
+      second.release();
+    }
   });
 
   it('records stock movements for a change without touching the sale and disposition rows', async () => {

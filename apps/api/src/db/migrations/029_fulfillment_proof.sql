@@ -238,21 +238,26 @@ CREATE TABLE cancel_decision_refunds (
 CREATE TRIGGER cancel_decision_refunds_append_only BEFORE UPDATE OR DELETE ON cancel_decision_refunds
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
--- One refund reservation has one owner among settlement links, compensations and cancellations, so it is never counted twice.
+-- One refund reservation has one owner among settlement links, compensations, cancellations and the existing missing-item
+-- remedies (which name it reservation_id), so it is never counted twice.
 CREATE FUNCTION assert_refund_one_owner() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  claim uuid := COALESCE(to_jsonb(NEW) ->> 'refund_reservation_id', to_jsonb(NEW) ->> 'reservation_id')::uuid;
 BEGIN
-  IF NEW.refund_reservation_id IS NULL THEN
+  IF claim IS NULL THEN
     RETURN NEW;
   END IF;
   -- The lock makes two concurrent claims see each other.
-  PERFORM 1 FROM refund_reservations WHERE id = NEW.refund_reservation_id FOR NO KEY UPDATE;
+  PERFORM 1 FROM refund_reservations WHERE id = claim FOR NO KEY UPDATE;
   IF (TG_TABLE_NAME <> 'revision_settlement_links'
-        AND EXISTS (SELECT 1 FROM revision_settlement_links WHERE refund_reservation_id = NEW.refund_reservation_id))
+        AND EXISTS (SELECT 1 FROM revision_settlement_links WHERE refund_reservation_id = claim))
      OR (TG_TABLE_NAME <> 'revision_settlement_compensations'
-        AND EXISTS (SELECT 1 FROM revision_settlement_compensations WHERE refund_reservation_id = NEW.refund_reservation_id))
+        AND EXISTS (SELECT 1 FROM revision_settlement_compensations WHERE refund_reservation_id = claim))
      OR (TG_TABLE_NAME <> 'cancel_decision_refunds'
-        AND EXISTS (SELECT 1 FROM cancel_decision_refunds WHERE refund_reservation_id = NEW.refund_reservation_id)) THEN
-    RAISE EXCEPTION 'refund reservation % is already claimed', NEW.refund_reservation_id;
+        AND EXISTS (SELECT 1 FROM cancel_decision_refunds WHERE refund_reservation_id = claim))
+     OR (TG_TABLE_NAME <> 'owed_remedies'
+        AND EXISTS (SELECT 1 FROM owed_remedies WHERE reservation_id = claim)) THEN
+    RAISE EXCEPTION 'refund reservation % is already claimed', claim;
   END IF;
   RETURN NEW;
 END $$;
@@ -261,6 +266,10 @@ CREATE TRIGGER revision_settlement_links_one_owner BEFORE INSERT ON revision_set
 CREATE TRIGGER revision_settlement_compensations_one_owner BEFORE INSERT ON revision_settlement_compensations
   FOR EACH ROW EXECUTE FUNCTION assert_refund_one_owner();
 CREATE TRIGGER cancel_decision_refunds_one_owner BEFORE INSERT ON cancel_decision_refunds
+  FOR EACH ROW EXECUTE FUNCTION assert_refund_one_owner();
+-- Named to run after owed_remedies_quantity, which locks the order first. Existing remedies reserve their own refund in the
+-- same transaction, so this cannot refuse them.
+CREATE TRIGGER owed_remedies_single_owner BEFORE INSERT ON owed_remedies
   FOR EACH ROW EXECUTE FUNCTION assert_refund_one_owner();
 
 CREATE TABLE door_permissions (

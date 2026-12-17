@@ -459,14 +459,20 @@ CREATE TRIGGER revision_settlement_links_check BEFORE INSERT ON revision_settlem
 CREATE TRIGGER revision_settlement_links_append_only BEFORE UPDATE OR DELETE ON revision_settlement_links
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
--- Success needs the whole amount in linked money that has actually moved. A provider reference must be one of that money's,
--- and a journal must name the revision or a linked movement in its event key ('capture:<attempt>', 'refund:<reservation>',
--- 'revision:<revision>'). A zero change needs none of these.
+-- Success needs the whole amount in linked money that has actually moved and has not been compensated. A provider reference
+-- must be one of that money's, and a journal must name the revision or such a movement in its event key ('capture:<attempt>',
+-- 'refund:<reservation>', 'revision:<revision>'). A zero change needs none of these. This is judged once, on the change to
+-- succeeded: a capture that surfaces later must not block evidence about a settlement that is already final.
 CREATE FUNCTION assert_settlement_evidence() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   s revision_settlements%ROWTYPE;
   moved bigint;
 BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.state = 'succeeded' THEN
+      RETURN NULL;
+    END IF;
+  END IF;
   SELECT * INTO STRICT s FROM revision_settlements WHERE id = NEW.id;
   IF s.state <> 'succeeded' OR s.amount_minor = 0 THEN
     RETURN NULL;
@@ -475,13 +481,15 @@ BEGIN
   FROM revision_settlement_links l
   LEFT JOIN payment_attempts a ON a.id = l.payment_attempt_id AND a.status = 'succeeded'
   LEFT JOIN refund_reservations f ON f.id = l.refund_reservation_id AND f.settled_at IS NOT NULL
-  WHERE l.settlement_id = s.id;
+  WHERE l.settlement_id = s.id
+    AND NOT EXISTS (SELECT 1 FROM revision_settlement_compensations c WHERE c.payment_attempt_id = l.payment_attempt_id);
   IF moved <> abs(s.amount_minor) THEN
     RAISE EXCEPTION 'settlement % has no evidence for its full amount', s.id;
   END IF;
   IF s.provider_ref IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM revision_settlement_links l JOIN payment_attempts a ON a.id = l.payment_attempt_id
     WHERE l.settlement_id = s.id AND a.status = 'succeeded'
+      AND NOT EXISTS (SELECT 1 FROM revision_settlement_compensations c WHERE c.payment_attempt_id = a.id)
       AND (a.provider, a.provider_account, a.environment, a.provider_object_id)
         = (s.provider, s.provider_account, s.environment, s.provider_ref)
     UNION ALL
@@ -496,7 +504,8 @@ BEGIN
     SELECT 1 FROM journals j WHERE j.id = s.journal_id AND (
       split_part(j.economic_event_key, ':', 2) = s.revision_id::text
       OR EXISTS (SELECT 1 FROM revision_settlement_links l WHERE l.settlement_id = s.id
-        AND split_part(j.economic_event_key, ':', 2) IN (l.payment_attempt_id::text, l.refund_reservation_id::text)))
+        AND split_part(j.economic_event_key, ':', 2) IN (l.payment_attempt_id::text, l.refund_reservation_id::text)
+        AND NOT EXISTS (SELECT 1 FROM revision_settlement_compensations c WHERE c.payment_attempt_id = l.payment_attempt_id)))
   ) THEN
     RAISE EXCEPTION 'journal does not belong to settlement %', s.id;
   END IF;
@@ -529,6 +538,8 @@ CREATE TABLE revision_settlement_compensations (
 );
 CREATE FUNCTION assert_captured_topup() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  -- A settlement turning succeeded at the same moment waits here, and then sees this compensation.
+  PERFORM 1 FROM revision_settlements WHERE id = NEW.settlement_id FOR NO KEY UPDATE;
   IF NOT EXISTS (SELECT 1 FROM payment_attempts WHERE id = NEW.payment_attempt_id AND status = 'succeeded') THEN
     RAISE EXCEPTION 'only a captured top-up is compensated';
   END IF;
