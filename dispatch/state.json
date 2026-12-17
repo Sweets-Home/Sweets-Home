@@ -4,34 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T04:11:08.676Z",
+  "updatedAt": "2026-12-17T04:15:09.984Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "atlas-p03-plan16-01a25dc5",
-      "ownerToken": "atlas-p03-plan16-01a25dc5-owner",
-      "ticketId": "P03-PLAN",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P03-PLAN",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P03-PLAN",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/superpowers/plans/2026-12-16-03-orders-and-fulfillment.md",
-        "docs/delivery/handoffs/P03-PLAN.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T04:10:58.658Z",
-      "task": "P1 original Plan 03 task breakdown. Atlas, high requested, runtime unavailable. Verify traceability, independent QA premerge.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Plan 03 three total including Atlas. Synthetic only."
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -17815,6 +17790,34 @@
       "releasedAt": "2026-12-17T03:31:49.940Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit clean coordinator surrender. Verified #218 main b6a54b3d56a082b9580188ae055cb72448248dcf. #219 0adaa8ace976360875d772c457e289e3a5a72fd3 ready, both CI successful, QA 6384530764 accepted. Eligible GitHub approval and protected merge outstanding."
+    },
+    {
+      "id": "atlas-p03-plan16-01a25dc5",
+      "ownerToken": "atlas-p03-plan16-01a25dc5-owner",
+      "ticketId": "P03-PLAN",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P03-PLAN",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P03-PLAN",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/superpowers/plans/2026-12-16-03-orders-and-fulfillment.md",
+        "docs/delivery/handoffs/P03-PLAN.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T04:10:58.658Z",
+      "task": "P1 original Plan 03 task breakdown. Atlas, high requested, runtime unavailable. Verify traceability, independent QA premerge.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Plan 03 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-17T04:15:09.984Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit clean surrender. Documentation draft PR #220 10268109e93d4e4d69a83ff4ce673ae4094de781. Independent premerge review pending."
     }
   ],
   "ticketOwners": {
