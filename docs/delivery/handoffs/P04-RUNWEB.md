@@ -4,9 +4,11 @@
 
 ### Epoch 2 correction
 
-Atlas assigned Rami `runfix16-01a25dc5` at `b1d01ceddd12f24e784cd0e5915117fd61f02557` for the P1 schedule refusal. Requested xhigh, inherited model and effort unconfirmed. Merged main `e96c106e8429081604690c79ef442d6abf783ec8`, including #206, into the staged branch. #213 and its mount remain pending. Earlier epoch 1 evidence below is historical.
+Atlas assigned Rami `runfix16-01a25dc5` at `b1d01ceddd12f24e784cd0e5915117fd61f02557` for the P1 schedule refusal. Requested xhigh, inherited model and effort unconfirmed. Merged main `e96c106e8429081604690c79ef442d6abf783ec8`, including #206, into the staged branch. Then merged main `9e052661e6c3d3ab91c80b18b1983a7fb5eaf4ab` including #213–215 and mounted the controls in PayoutReview. Earlier epoch 1 evidence below is historical.
 
 A first schedule refusal with HTTP 409 and `outside_payout_window` now restores the previous storage snapshot and explains the scheduling window in English and Arabic. Finance must review again and consent, even for a new date or changed proceeds. A refusal on a retry preserves the original uncertain request. No API change.
+
+### Epoch 1 (historical)
 
 Rami, CX-4, P1. Atlas assigned `runweb15-01a25dc5`, epoch 1, bound at `36297b8ec9c84494411f306cd13a33982152c7e5`. Requested gpt-6.3-astra xhigh for financial authority, uncertain outcomes and duplicate prevention. Runtime settings were inherited and unconfirmed. Local branch `codex/P04-RUNWEB` starts at `bb5bb67d8d80a999a541e225cb8e302acc882242`.
 
@@ -21,104 +23,14 @@ Rami, CX-4, P1. Atlas assigned `runweb15-01a25dc5`, epoch 1, bound at `36297b8ec
 
 ## Tests run (commands and results)
 
-From the ticket checkout, PowerShell, synthetic fixtures only. Existing dependencies linked into the disposable tree without package changes. The first run copied only the then-existing test file and had no mount. The later runs copied all three files and used the same archive with the integration patch below applied only to that archive.
+Run from apps/web on the ticket head with synthetic fixtures.
 
 ```powershell
-$work=Join-Path $env:TEMP 'ocp-runweb15-01a25dc5'
-$finance='apps/web/src/components/finance-money'
-$run=Join-Path $work "$finance/run"
-$env:NODE_OPTIONS='--no-experimental-webstorage'
-$env:DEBUG_PRINT_LIMIT='420'
-$ErrorActionPreference='Stop'
-if (Test-Path $work) { throw 'temp path occupied' }
-New-Item -ItemType Directory -Path $work | Out-Null
-git archive --format=tar --output=$work/web.tar cab0fa425d7e8c381d6b97418a08c58249d6b831 apps/web packages/domain packages/i18n packages/contracts tsconfig.base.json package.json
-if ($LASTEXITCODE) { throw 'web archive' }
-tar -xf $work/web.tar -C $work
-if ($LASTEXITCODE) { throw 'web unpack' }
-New-Item -ItemType Junction -Path "$work/node_modules" -Target (Resolve-Path node_modules).Path | Out-Null
-foreach($directory in 'apps/web','packages'){
-  $mods=Join-Path $work "$directory/node_modules/@sah"
-  New-Item -ItemType Directory -Path $mods -Force | Out-Null
-  foreach($p in 'domain','i18n','contracts'){New-Item -ItemType Junction -Path "$mods/$p" -Target "$work/packages/$p" | Out-Null}
-}
-New-Item -ItemType Directory -Path $run | Out-Null
-Copy-Item -Path "$finance/run/*" -Destination $run
-Push-Location "$work/apps/web"
-try{
-  node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money/run
-  $code=$LASTEXITCODE
-} finally { Pop-Location }
-exit $code
+node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money/run/run.test.tsx
+node ../../node_modules/typescript/bin/tsc --noEmit --incremental false -p tsconfig.json
 ```
 
-Initial test-first output excerpt
-
-```text
-Test Files  1 failed (1)
-Tests  19 failed | 2 passed (21)
-Start at  15:24:04
-Duration  4.57s (transform 941ms, setup 295ms, import 1.41s, tests 1.56s, environment 1.08s)
-```
-
-The unavailable actions failed as expected. After writing the implementation, the first mounted run used this temporary edit between the copy and test commands above.
-
-```powershell
-$file=Join-Path $work "$finance/PayoutReview.tsx"
-$source=[System.IO.File]::ReadAllText($file)
-$source=$source.Replace("import { Instant, Ref } from '../resolution/shared';", "import { Instant, Ref } from '../resolution/shared';`nimport { PayoutRunControls } from './run/PayoutRunControls';")
-$source=$source.Replace("    <h3>{say('Order proceeds',", "    <PayoutRunControls statement={s}/>`n    <h3>{say('Order proceeds',")
-[System.IO.File]::WriteAllText($file, $source, [System.Text.UTF8Encoding]::new($false))
-```
-
-That run had 20 passed and 1 failed. The scheduled receipt and a later statement serialized batch fields in different property orders. Canonical comparison now uses the exact batch ID and schedule time as a tuple. All 21 then passed. Added six tests covering typed HTTP status and body checks, batch replacement, a later refusal after an ambiguous result, storage denial, grant expiry during a write and a changed allocation after a lost response.
-
-Final focused rerun reused the same archive. Each command below followed the `$work`, `$finance`, `$run`, environment and copy lines above in its own PowerShell invocation.
-
-```powershell
-Push-Location "$work/apps/web"
-try{
-  node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 src/components/finance-money/run
-  $code=$LASTEXITCODE
-} finally { Pop-Location }
-exit $code
-```
-
-```text
-Test Files  1 passed (1)
-Tests  27 passed (27)
-Start at  15:27:28
-Duration  5.36s (transform 782ms, setup 254ms, import 1.11s, tests 2.73s, environment 1.05s)
-```
-
-```powershell
-Push-Location "$work/apps/web"
-try{
-  node ../../node_modules/typescript/bin/tsc --noEmit --incremental false -p tsconfig.json
-  $code=$LASTEXITCODE
-} finally { Pop-Location }
-exit $code
-```
-
-TypeScript exited 0 with no diagnostics.
-
-```powershell
-Push-Location "$work/apps/web"
-try{
-  node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=2
-  $code=$LASTEXITCODE
-} finally { Pop-Location }
-exit $code
-```
-
-```text
-Test Files  24 passed (24)
-Tests  360 passed (360)
-Start at  15:28:04
-Duration  31.49s (transform 2.34s, setup 4.84s, import 10.93s, tests 18.13s, environment 22.10s)
-```
-
-I also tested the patch below against a second pristine copy of the candidate's parent file. From that disposable directory, `git apply --check "$work/mount.diff"`, `git apply "$work/mount.diff"` and `git diff --no-index --exit-code -- "$finance/PayoutReview.tsx" "$work/$finance/PayoutReview.tsx"` exited 0. `git hash-object "$finance/PayoutReview.tsx"` returned `450835c657ba61ad698a4f89d902c5ee9333487f`.
+Before the component correction, the EN and AR timing tests failed with the previous-request warning and 28 passed. Afterward all 30 passed and all three unchanged independent triosched probes passed (33/33), including date rollover, changed proceeds and a refused retry. Typecheck exited 0. Tests used a disposable archive with local workspace packages linked. The corrected mounted candidate tree `ce6c9e39464ac8c109fe1d5e8bc20173498c63a8` and the ticket head have identical web and package files. After merging #213–215 and mounting in the ticket, the tracked suite alone passed 30/30 again on those same inputs.
 
 ## Contract
 
@@ -140,35 +52,12 @@ The server derives market, amount and batch. The client compares those fields du
 
 ## Requests to other lanes
 
-Atlas should wait for the #206 typed methods, #213 Finance view and their guarded API and worker dependencies. Apply this exact patch only after their integration. Recheck all tests on the eventual head and base and obtain independent QA, required CI and applicable rule 6 approval.
-
-```diff
-diff --git a/apps/web/src/components/finance-money/PayoutReview.tsx b/apps/web/src/components/finance-money/PayoutReview.tsx
-index 7a62336..450835c 100644
---- a/apps/web/src/components/finance-money/PayoutReview.tsx
-+++ b/apps/web/src/components/finance-money/PayoutReview.tsx
-@@ -4,6 +4,7 @@ import type { FinancePayouts } from '@sah/contracts';
- import { useLocale } from '../../lib/locale';
- import { useWords } from '../resolution/copy';
- import { Instant, Ref } from '../resolution/shared';
-+import { PayoutRunControls } from './run/PayoutRunControls';
-
- const terms = {
-   scheduled: ['Scheduled', 'مجدولة'], sent: ['Sent to provider', 'أُرسلت للمزوّد'],
-@@ -47,6 +48,7 @@ export function PayoutReview({ statement: s }: { statement: FinancePayouts }) {
-       </>}
-       <p className="muted">{say('Bank arrival unconfirmed', 'لم يتأكد وصول المبلغ إلى البنك')}</p>
-     </div>
-+    <PayoutRunControls statement={s}/>
-     <h3>{say('Order proceeds', 'عائدات الطلبات')} · {s.lines.length}</h3>
-     {s.lines.map(line => <details key={line.payableId} className="resolution-history">
-       <summary>{term(line.state)} · {amount(line.amountMinor)} · <bdi>{line.orderId.slice(-8)}</bdi></summary>
-```
+Atlas should obtain independent QA, required CI, and rule 6 approval for the final head.
 
 ## Known gaps
 
-The staged branch alone cannot typecheck or activate this view until its dependencies and the mount are present. The UI intentionally omits the API's single-instant combined operation. The payout statement provides no authenticated server clock. Timing is enforced by the sandbox API, which also owns fake-provider eligibility and final authorization. Durable recovery in the browser is limited to the same tab's session storage. If the source can no longer be matched, Finance must reconcile the prior command. Tests used synthetic clients and jsdom. No browser, database, provider, worker or integrated acceptance run is claimed.
+The UI intentionally omits the API's single-instant combined operation. The payout statement provides no authenticated server clock. Timing is enforced by the sandbox API, which also owns fake-provider eligibility and final authorization. Durable recovery in the browser is limited to the same tab's session storage. If the source can no longer be matched, Finance must reconcile the prior command. Tests used synthetic clients and jsdom. No browser, database, provider, worker or integrated acceptance run is claimed.
 
 ## Next ticket can start
 
-Yes for independent staged review using the candidate above. No publication, activation or integration until the dependencies and scoped mount are in place.
+Yes for independent review and integrated testing. No live dispatch or real payments.

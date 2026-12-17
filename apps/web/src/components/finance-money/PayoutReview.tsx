@@ -4,6 +4,7 @@ import type { FinancePayouts } from '@sah/contracts';
 import { useLocale } from '../../lib/locale';
 import { useWords } from '../resolution/copy';
 import { Instant, Ref } from '../resolution/shared';
+import { PayoutRunControls } from './run/PayoutRunControls';
 
 const terms = {
   scheduled: ['Scheduled', 'مجدولة'], sent: ['Sent to provider', 'أُرسلت للمزوّد'],
@@ -47,6 +48,7 @@ export function PayoutReview({ statement: s }: { statement: FinancePayouts }) {
       </>}
       <p className="muted">{say('Bank arrival unconfirmed', 'لم يتأكد وصول المبلغ إلى البنك')}</p>
     </div>
+    <PayoutRunControls statement={s}/>
     <h3>{say('Order proceeds', 'عائدات الطلبات')} · {s.lines.length}</h3>
     {s.lines.map(line => <details key={line.payableId} className="resolution-history">
       <summary>{term(line.state)} · {amount(line.amountMinor)} · <bdi>{line.orderId.slice(-8)}</bdi></summary>
