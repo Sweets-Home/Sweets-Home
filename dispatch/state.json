@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T00:40:59.199Z",
+  "updatedAt": "2026-12-17T00:46:44.462Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -32,50 +32,49 @@
       "evidence": "Plan 04 three total including Atlas. Synthetic only."
     },
     {
-      "id": "closeqa16-01a25dc5",
-      "ownerToken": "closeqa16-01a25dc5-owner",
-      "ticketId": "P04-CLOSEQA",
+      "id": "reviewrun16-01a25dc5",
+      "ownerToken": "reviewrun16-01a25dc5-owner",
+      "ticketId": "P04-REVIEWRUN",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-CLOSEQA",
+      "branch": "codex/P04-REVIEWRUN",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/closeqa16",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p04-close16-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/closeqa16/"
+        "docs/delivery/qa/reviewrun16/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-17T00:40:36.786Z",
-      "task": "P1 independent QA #212 merged, #213-215 current main. Verify regression repros, exact revisions and hold gaps. Read only.",
+      "observedAt": "2026-12-17T00:46:44.462Z",
+      "task": "P1 independent #216 current main payout schedule, retry, worker and integrated evidence, followup test-only mobile QA.",
       "reason": "Shared authority integrity. xhigh requested.",
       "evidence": "Plan 04 three total including Atlas. Synthetic only."
     },
     {
-      "id": "runfix16-01a25dc5",
-      "ownerToken": "runfix16-01a25dc5-owner",
-      "ticketId": "P04-RUNWEB",
+      "id": "stripecold16-01a25dc5",
+      "ownerToken": "stripecold16-01a25dc5-owner",
+      "ticketId": "P04-STRIPECOLD",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-RUNWEB",
-      "employeeId": "rami",
+      "branch": "codex/P04-STRIPECOLD",
+      "employeeId": "noor",
       "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/runfix16",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p04-close16-01a25dc5",
       "exclusiveWritePaths": [
-        "apps/web/src/components/finance-money/PayoutReview.tsx",
-        "apps/web/src/components/finance-money/run/",
-        "docs/delivery/handoffs/P04-RUNWEB.md"
+        "apps/mobile/__tests__/stripe.test.tsx",
+        "docs/delivery/handoffs/P04-STRIPECOLD.md"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-17T00:40:36.786Z",
-      "task": "P1 correct definitive payout window refusal preserving uncertain retry. Tests first, English Arabic. #213 dependency, local only independent review.",
+      "observedAt": "2026-12-17T00:46:44.462Z",
+      "task": "P1 fix reproducible cold Stripe test timeout, retain all tests, checks, runtime behavior and timeout, independent QA.",
       "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan 04 three total including Atlas. Synthetic only."
     }
@@ -17418,6 +17417,68 @@
       "releasedAt": "2026-12-15T20:39:43.854Z",
       "releaseReason": "Explicit surrender on founder pause.",
       "releaseEvidence": "Explicit clean surrender root after goal pause. Founder paused. Abdulrahman Ibrahim approved #210 ccaa34848a9810867c99e29932adc29ebb50b9d4 #211 ea4f4c9549a2c69206feef9726d7169aeac5f40a #213 015497ba65e8d9a5752086d9d05923c43fce1d85. Samsung later. Next #202,205,206,210,211,212,213,214,215. #214 timeout cold 330/331. #212 review pending. No more work."
+    },
+    {
+      "id": "closeqa16-01a25dc5",
+      "ownerToken": "closeqa16-01a25dc5-owner",
+      "ticketId": "P04-CLOSEQA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-CLOSEQA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/closeqa16",
+      "parentReservationId": "atlas-p04-close16-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/closeqa16/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T00:40:36.786Z",
+      "task": "P1 independent QA #212 merged, #213-215 current main. Verify regression repros, exact revisions and hold gaps. Read only.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-17T00:46:44.462Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender /root/closeqa16 ACCEPT #212 70/70 #213 56/56 #214 68/68 #215 identical evidence. Retrospective where merged. Abdulrahman Ibrahim retrospective signoff #212 edc97d413d2bc889a888214cde51f3e735b03942"
+    },
+    {
+      "id": "runfix16-01a25dc5",
+      "ownerToken": "runfix16-01a25dc5-owner",
+      "ticketId": "P04-RUNWEB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-RUNWEB",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/runfix16",
+      "parentReservationId": "atlas-p04-close16-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/finance-money/PayoutReview.tsx",
+        "apps/web/src/components/finance-money/run/",
+        "docs/delivery/handoffs/P04-RUNWEB.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T00:40:36.786Z",
+      "task": "P1 correct definitive payout window refusal preserving uncertain retry. Tests first, English Arabic. #213 dependency, local only independent review.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-17T00:46:44.462Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender /root/runfix16 #216 30 tracked 3 retained typecheck passed",
+      "submission": {
+        "sessionId": "/root/runfix16",
+        "branch": "codex/P04-RUNWEB",
+        "sourceCommit": "5e9944ab3a41b975cf569793a1dc6b8a0d5de105",
+        "observedAt": "2026-12-17T00:46:44.462Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -18563,7 +18624,15 @@
       "ownerToken": "runfix16-01a25dc5-owner",
       "branch": "codex/P04-RUNWEB",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
+    },
+    "P04-STRIPECOLD": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "stripecold16-01a25dc5",
+      "ownerToken": "stripecold16-01a25dc5-owner",
+      "branch": "codex/P04-STRIPECOLD",
+      "repository": "Sweets-Home/Sweets-Home"
     }
   },
   "quarantinedBranches": [
