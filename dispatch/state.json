@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T06:15:27.451Z",
+  "updatedAt": "2026-12-17T06:16:46.110Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -16,8 +16,8 @@
       "employeeId": "zain",
       "task": "P03-01 Schema and upgrade: additive migrations 027-030 and the upgrade test for Plan 03",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-desktop:local_bfbb7f89-8625-4308-8f59-250b288d492a",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/api/src/db/migrations/027_dated.sql",
@@ -29,9 +29,9 @@
       ],
       "requestedModel": "claude-sonnet-5-5",
       "requestedReasoning": "high",
-      "confirmedModel": null,
+      "confirmedModel": "claude-sonnet-5-5",
       "confirmedReasoning": null,
-      "observedAt": "2026-12-17T06:15:27.451Z",
+      "observedAt": "2026-12-17T06:16:46.110Z",
       "evidence": "Founder Ahmed Salah instructed on 2026-12-17 to start building Plan 03 in a separate Claude session; plan approved and merged in PR #221"
     }
   ],
