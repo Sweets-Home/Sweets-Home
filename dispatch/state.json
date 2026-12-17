@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T10:34:10.180Z",
+  "updatedAt": "2026-12-17T10:34:16.029Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -43,7 +43,7 @@
       "employeeId": "lina",
       "task": "Independent re-review of P03-01 at head 554d5b4 against base 3f6df35; read-only, probes outside the repository",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -53,7 +53,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-17T10:34:10.180Z",
+      "observedAt": "2026-12-17T10:34:16.029Z",
       "evidence": "Second review after the author handled the first review's 11 findings"
     }
   ],
