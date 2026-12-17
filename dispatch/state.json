@@ -4,34 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T01:02:12.318Z",
+  "updatedAt": "2026-12-17T01:02:56.374Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "atlas-p04-audit16-01a25dc5",
-      "ownerToken": "atlas-p04-audit16-01a25dc5-owner",
-      "ticketId": "P04-AUDIT16",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-AUDIT16",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P04-AUDIT16",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/plan04-audit16/",
-        "docs/delivery/handoffs/P04-AUDIT16.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T01:02:02.954Z",
-      "task": "P1 verify Plan 04 release gates, blockers and readiness for human review",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Plan 04 three total including Atlas. Synthetic only."
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -17521,6 +17496,34 @@
       "releasedAt": "2026-12-17T01:01:27.530Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender at human gates. Main 9e052661 #212-215 integrated review https://github.com/Sweets-Home/Sweets-Home/pull/215#issuecomment-7791078285. Owner confirmed #212 retrospectively. #214 signoff outstanding. #216 5e9944ab and #217 620f3c15 independent QA and CI passed, drafts pending #216 rule 6 then current-base GitHub reviews and merges. Samsung later. Native fixtures prepared TEMP p04nativeprep-2f1ce938-0f89-431f-aa5a-963649fb40c8. No native pass or plan closure."
+    },
+    {
+      "id": "atlas-p04-audit16-01a25dc5",
+      "ownerToken": "atlas-p04-audit16-01a25dc5-owner",
+      "ticketId": "P04-AUDIT16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-AUDIT16",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P04-AUDIT16",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/plan04-audit16/",
+        "docs/delivery/handoffs/P04-AUDIT16.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T01:02:02.954Z",
+      "task": "P1 verify Plan 04 release gates, blockers and readiness for human review",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-17T01:02:56.374Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit coordinator surrender after #216 5e9944ab promotion for human review. No merge. #214 retrospective and #216 owner approvals outstanding, GitHub approval required. #217 held for new main. No Samsung on ADB. Main 9e052661."
     }
   ],
   "ticketOwners": {
