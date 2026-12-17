@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T03:06:04.558Z",
+  "updatedAt": "2026-12-17T03:22:45.554Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -29,58 +29,6 @@
       "observedAt": "2026-12-17T03:02:02.006Z",
       "task": "P1 Plan 04 final verification and closure on merged #218.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Plan 04 three total including Atlas. Synthetic only."
-    },
-    {
-      "id": "finalqa16-01a25dc5",
-      "ownerToken": "finalqa16-01a25dc5-owner",
-      "ticketId": "P04-FINALQA16",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-FINALQA16",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/exitqa",
-      "parentReservationId": "atlas-p04-final16-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/finalqa16/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T03:02:33.699Z",
-      "task": "P1 independent Plan 04 exit review against #218 integrated head b6a54b3d. All eight plan items, F1-8, F04, role evidence and limits. Read only, no live actions.",
-      "reason": "Shared authority integrity. xhigh requested.",
-      "evidence": "Plan 04 three total including Atlas. Synthetic only."
-    },
-    {
-      "id": "arrival16-01a25dc5",
-      "ownerToken": "arrival16-01a25dc5-owner",
-      "ticketId": "P04-ARRIVAL",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-ARRIVAL",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/arrival",
-      "parentReservationId": "atlas-p04-final16-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/finance-money/PayoutReview.tsx",
-        "apps/web/src/components/finance-money/finance.test.tsx",
-        "apps/web/src/components/order-money/payouts.tsx",
-        "apps/web/src/components/order-money/money.test.tsx",
-        "docs/delivery/handoffs/P04-ARRIVAL.md",
-        "docs/delivery/board.md",
-        "docs/delivery/qa/plan04-exit/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T03:05:00.398Z",
-      "task": "P1 item 8 explicit bilingual estimated vs actual arrival unavailable web, no changes to permissions, data or payments. Verify UI and record exit boundaries. Coordinator retains board editing, independent exitqa review.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan 04 three total including Atlas. Synthetic only."
     }
   ],
@@ -17773,6 +17721,72 @@
       "releasedAt": "2026-12-17T02:16:15.153Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit coordinator surrender. Samsung native checks completed on 6b3d1987925024c97917b779cb9580f36deadecb. Independent review 6383820745 and CI 49956279123 + 49956249139 accepted #218 head 3dc6e4381bc5fb8247d54a62a80134260a5eac5a ready for eligible GitHub approval. No payment activation. Temporary links removed. All QA services stopped. #214 retrospective owner confirmation and #216 approval from Abdulrahman Ibrahim recorded."
+    },
+    {
+      "id": "arrival16-01a25dc5",
+      "ownerToken": "arrival16-01a25dc5-owner",
+      "ticketId": "P04-ARRIVAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-ARRIVAL",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/arrival",
+      "parentReservationId": "atlas-p04-final16-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/finance-money/PayoutReview.tsx",
+        "apps/web/src/components/finance-money/finance.test.tsx",
+        "apps/web/src/components/order-money/payouts.tsx",
+        "apps/web/src/components/order-money/money.test.tsx",
+        "docs/delivery/handoffs/P04-ARRIVAL.md",
+        "docs/delivery/board.md",
+        "docs/delivery/qa/plan04-exit/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T03:05:00.398Z",
+      "task": "P1 item 8 explicit bilingual estimated vs actual arrival unavailable web, no changes to permissions, data or payments. Verify UI and record exit boundaries. Coordinator retains board editing, independent exitqa review.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-17T03:22:45.554Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/arrival surrender and submission PR #219 on 0adaa8ace976360875d772c457e289e3a5a72fd3",
+      "submission": {
+        "sessionId": "/root/arrival",
+        "branch": "codex/P04-ARRIVAL",
+        "sourceCommit": "0adaa8ace976360875d772c457e289e3a5a72fd3",
+        "observedAt": "2026-12-17T03:22:45.554Z"
+      }
+    },
+    {
+      "id": "finalqa16-01a25dc5",
+      "ownerToken": "finalqa16-01a25dc5-owner",
+      "ticketId": "P04-FINALQA16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-FINALQA16",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/exitqa",
+      "parentReservationId": "atlas-p04-final16-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/finalqa16/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T03:02:33.699Z",
+      "task": "P1 independent Plan 04 exit review against #218 integrated head b6a54b3d. All eight plan items, F1-8, F04, role evidence and limits. Read only, no live actions.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-17T03:22:45.554Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/exitqa surrender ACCEPT #219 base b6a54b3d56a082b9580188ae055cb72448248dcf final HEAD 0adaa8ace976360875d772c457e289e3a5a72fd3 review 6384530764. All eight sandbox items supported, protected gates separate."
     }
   ],
   "ticketOwners": {
@@ -18938,7 +18952,7 @@
     },
     "P04-ARRIVAL": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "arrival16-01a25dc5",
       "ownerToken": "arrival16-01a25dc5-owner",
       "branch": "codex/P04-ARRIVAL",
