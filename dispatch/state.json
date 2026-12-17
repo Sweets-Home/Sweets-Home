@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T00:48:08.844Z",
+  "updatedAt": "2026-12-17T00:52:53.453Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -29,53 +29,6 @@
       "observedAt": "2026-12-17T00:39:43.231Z",
       "task": "P1 Plan 04 integrated QA, board and review coordination",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Plan 04 three total including Atlas. Synthetic only."
-    },
-    {
-      "id": "reviewrun16-01a25dc5",
-      "ownerToken": "reviewrun16-01a25dc5-owner",
-      "ticketId": "P04-REVIEWRUN",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-REVIEWRUN",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/closeqa16",
-      "parentReservationId": "atlas-p04-close16-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/reviewrun16/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T00:46:44.462Z",
-      "task": "P1 independent #216 current main payout schedule, retry, worker and integrated evidence, followup test-only mobile QA.",
-      "reason": "Shared authority integrity. xhigh requested.",
-      "evidence": "Plan 04 three total including Atlas. Synthetic only."
-    },
-    {
-      "id": "stripecold16-01a25dc5",
-      "ownerToken": "stripecold16-01a25dc5-owner",
-      "ticketId": "P04-STRIPECOLD",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-STRIPECOLD",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/runfix16",
-      "parentReservationId": "atlas-p04-close16-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/mobile/__tests__/stripe.test.tsx",
-        "docs/delivery/handoffs/P04-STRIPECOLD.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T00:46:44.462Z",
-      "task": "P1 fix reproducible cold Stripe test timeout, retain all tests, checks, runtime behavior and timeout, independent QA.",
-      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan 04 three total including Atlas. Synthetic only."
     }
   ],
@@ -17479,6 +17432,67 @@
         "sourceCommit": "5e9944ab3a41b975cf569793a1dc6b8a0d5de105",
         "observedAt": "2026-12-17T00:46:44.462Z"
       }
+    },
+    {
+      "id": "reviewrun16-01a25dc5",
+      "ownerToken": "reviewrun16-01a25dc5-owner",
+      "ticketId": "P04-REVIEWRUN",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-REVIEWRUN",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/closeqa16",
+      "parentReservationId": "atlas-p04-close16-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/reviewrun16/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T00:46:44.462Z",
+      "task": "P1 independent #216 current main payout schedule, retry, worker and integrated evidence, followup test-only mobile QA.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-17T00:52:53.453Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender /root/closeqa16 ACCEPT #216 59/59 + bilingual browser, #217 331/331 on 9e052661e6c3d3ab91c80b18b1983a7fb5eaf4ab. F04 inputs verified."
+    },
+    {
+      "id": "stripecold16-01a25dc5",
+      "ownerToken": "stripecold16-01a25dc5-owner",
+      "ticketId": "P04-STRIPECOLD",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-STRIPECOLD",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/runfix16",
+      "parentReservationId": "atlas-p04-close16-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/__tests__/stripe.test.tsx",
+        "docs/delivery/handoffs/P04-STRIPECOLD.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T00:46:44.462Z",
+      "task": "P1 fix reproducible cold Stripe test timeout, retain all tests, checks, runtime behavior and timeout, independent QA.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-17T00:52:53.453Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender /root/runfix16 #217 64/64 targeted and full cold 331/331",
+      "submission": {
+        "sessionId": "/root/runfix16",
+        "branch": "codex/P04-STRIPECOLD",
+        "sourceCommit": "620f3c15d5add86382d778610bd1ca3fe79f4a30",
+        "observedAt": "2026-12-17T00:52:53.453Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -18628,7 +18642,7 @@
     },
     "P04-STRIPECOLD": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "stripecold16-01a25dc5",
       "ownerToken": "stripecold16-01a25dc5-owner",
       "branch": "codex/P04-STRIPECOLD",
