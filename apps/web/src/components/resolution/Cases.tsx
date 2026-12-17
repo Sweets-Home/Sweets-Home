@@ -6,6 +6,8 @@ import { useApi } from '../../lib/api';
 import { useLocale } from '../../lib/locale';
 import { useRead } from '../../lib/read';
 import { hasStaffRole } from '../../lib/staff-access';
+import { Execution } from '../finance-money/Execution';
+import { useOpsAudience } from '../finance-money/review';
 import { Actions, Intake, MissingItems, type HelpOrder } from './CaseForms';
 import { useWords } from './copy';
 import { Instant, Problem, Ref } from './shared';
@@ -41,29 +43,39 @@ function History({ detail }: { detail: CaseDetail }) {
   </details>;
 }
 
-function CaseRecord({ summary, audience, onUpdated, back }: {
-  summary: CaseSummary; audience: CaseAudience; onUpdated: () => void; back: () => void;
+function CaseRecord({ summary, audience, canView, onUpdated, back }: {
+  summary: CaseSummary; audience: CaseAudience; canView: () => boolean; onUpdated: () => void; back: () => void;
 }) {
   const { client } = useApi();
   const { label, say } = useWords();
   const { money } = useLocale();
   const [saved, setSaved] = useState<CaseReceipt | null>(null);
+  const [execution, setExecution] = useState<CaseReceipt | null>(null);
+  const [denied, setDenied] = useState(false);
   const load = useCallback(async () => {
     const result = await client.caseDetails(summary.caseId, audience);
-    if (result.orderId !== summary.orderId || result.version < (saved?.version ?? summary.version)
+    if (result.caseId !== summary.caseId || result.orderId !== summary.orderId || result.version < (saved?.version ?? summary.version)
       || result.issue !== summary.issue || result.lineIds.join() !== summary.lineIds.join()) {
       throw new ApiError(0, 'response_identity_mismatch');
     }
     return result;
   }, [client, summary, saved, audience]);
-  const read = useRead(load);
+  // A Finance-only viewer loses case access when execution moves it to verification.
+  const permitted = canView();
+  const read = useRead(!permitted || execution || denied ? null : load);
+  if (!permitted) return null;
   const d = !read.error && read.value;
   return <article className="resolution-detail">
     <div className="between">
       <button type="button" className="flat" onClick={back}>{say('Back to cases', 'العودة إلى الحالات')}</button>
-      <button type="button" className="secondary" disabled={read.pending} onClick={() => void read.reload()}>{label('refresh')}</button>
+      {!execution && !denied && <button type="button" className="secondary" disabled={read.pending} onClick={() => void read.reload()}>{label('refresh')}</button>}
     </div>
-    {saved && <p className="notice" role="status">{say('Response recorded', 'تم تسجيل الرد')} · {label(saved.status)}</p>}
+    {denied && <p role="alert">{say('Case unavailable. Ask Finance to verify the original request.',
+      'الحالة غير متاحة. اطلب من المالية التحقق من الطلب الأصلي.')}</p>}
+    {execution ? <div className="resolution-result">
+      <p role="status">{label('execute')} · {label(execution.status)}</p>
+      <Ref label={label('caseId')} value={execution.caseId}/>
+    </div> : saved && <p className="notice" role="status">{say('Response recorded', 'تم تسجيل الرد')} · {label(saved.status)}</p>}
     {read.pending && <p role="status">{label('loading')}</p>}
     <Problem error={read.error}/>
     {d && <>
@@ -94,6 +106,9 @@ function CaseRecord({ summary, audience, onUpdated, back }: {
           <dd><Instant value={due}/>{d.overdue.some(item => item === name) && <strong> · {say('Overdue', 'متأخر')}</strong>}</dd></div>)}</dl>
       <p className="muted">{label('note')}</p>
       <History detail={d}/>
+      <Execution key={'execute-' + d.version} detail={d} audience={audience} stale={read.pending}
+        onDenied={() => setDenied(true)}
+        onDone={receipt => { setExecution(receipt); onUpdated(); }}/>
       <Actions key={d.version} detail={d} audience={audience} stale={read.pending}
         onDone={receipt => { setSaved(receipt); onUpdated(); }}/>
     </>}
@@ -103,20 +118,26 @@ function CaseRecord({ summary, audience, onUpdated, back }: {
 function CaseBrowser({ order, viewer, onRefresh }: {
   order?: HelpOrder; viewer?: 'customer' | 'maker'; onRefresh?: () => void;
 }) {
-  const { client, person, marketId } = useApi();
+  const api = useApi();
+  const { client, person, marketId } = api;
+  const audienceCurrent = useOpsAudience(api);
+  const canView = () => !!viewer || audienceCurrent();
   const { say, label } = useWords();
   const [display, setDisplay] = useState<'list' | 'intake' | 'missing'>('list');
   const [selected, setSelected] = useState<CaseSummary | null>(null);
   const [saved, setSaved] = useState<CaseReceipt | null>(null);
   const orderId = order?.id;
   const load = useCallback(() => orderId ? client.orderCases(orderId) : client.ops.cases(marketId), [client, marketId, orderId]);
-  const list = useRead(load);
+  const permitted = canView();
+  const list = useRead(permitted ? load : null);
+  if (!permitted) return null;
   const refresh = () => { void list.reload(); onRefresh?.(); };
   const select = (next: typeof display) => { setDisplay(next); setSaved(null); };
   if (selected && person) {
     const audience = viewer ?? (selected.issue === 'safety' || hasStaffRole(person.grants, ['SUP','OWN','LEAD'], marketId)
       ? 'staff' : 'finance');
-    return <CaseRecord summary={selected} audience={audience} onUpdated={refresh} back={() => { setSelected(null); refresh(); }}/>;
+    return <CaseRecord summary={selected} audience={audience} canView={canView} onUpdated={refresh}
+      back={() => { setSelected(null); refresh(); }}/>;
   }
   return <div className="resolution-browser">
     {order && <div className="actions">

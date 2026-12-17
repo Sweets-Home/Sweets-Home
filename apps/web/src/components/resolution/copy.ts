@@ -24,6 +24,8 @@ const labels = {
   decide: ['Record a decision', 'تسجيل قرار'], finance_review: ['Confirm Finance review', 'تأكيد المراجعة المالية'],
   withdraw: ['Withdraw proposal', 'سحب المقترح'], release: ['Review for release', 'مراجعة طلب التنفيذ'],
   execute: ['Refund obligation recorded', 'تم تسجيل التزام الاسترداد'],
+  reserved: ['Credit reserved', 'الرصيد محجوز'], applied: ['Credit applied', 'تم تطبيق الرصيد'],
+  partially_restored: ['Credit partially restored', 'أُعيد جزء من الرصيد'], restored: ['Credit restored', 'أُعيد الرصيد'],
   accept: ['Accept proposed debit', 'قبول الخصم المقترح'], object: ['Object to debit', 'الاعتراض على الخصم'],
   appeal: ['Appeal decision', 'الاعتراض على القرار'], review: ['Review appeal', 'مراجعة الاعتراض'],
   close: ['Close case', 'إغلاق الحالة'], reopen: ['Reopen case', 'إعادة فتح الحالة'],

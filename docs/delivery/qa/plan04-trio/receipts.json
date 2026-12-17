@@ -1,0 +1,23 @@
+{
+  "tree": "cab0fa425d7e8c381d6b97418a08c58249d6b831",
+  "receipts": [
+    {
+      "orderId": "cd761826-b103-4989-a5bb-77e312f65d7b",
+      "card": 300,
+      "returned": 500,
+      "retained": 2120
+    },
+    {
+      "orderId": "eaddddd8-1b92-47d8-a4db-4280b2db92a7",
+      "card": 500,
+      "returned": 500,
+      "retained": 2120
+    },
+    {
+      "orderId": "c79c09fc-fc17-4b9e-b846-fae51b659027",
+      "card": 800,
+      "returned": 500,
+      "retained": 2120
+    }
+  ]
+}

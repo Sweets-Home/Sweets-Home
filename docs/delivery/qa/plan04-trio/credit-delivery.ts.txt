@@ -1,0 +1,89 @@
+import { randomUUID } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { afterAll, expect, it } from 'vitest';
+import { basketDigest } from '@sah/domain';
+import { freshWorld } from './helpers/sandbox';
+import { CATALOG_IDS as C, SANDBOX_IDS } from '../src/sandbox/seed';
+import { placeConfirmedOrder, getOrderAs, api, setupPayment, accept, releaseToMaker, drain } from '../src/sandbox/driver';
+
+const receipts: { orderId: string; card: number; returned: number; retained: number }[] = [];
+
+afterAll(async () => {
+  await writeFile(join(process.env.QA_OUTPUT!, 'finance.json'),
+    JSON.stringify({ tree: process.env.QA_TREE, receipts }, null, 2) + '\n');
+});
+
+it.each([300, 500, 800])('delivery return after %i card cents', async card => {
+  const { sb } = await freshWorld();
+  try {
+    const { people: P, markets: { pilot: marketId } } = SANDBOX_IDS;
+    sb.fake.feeBps = 0;
+    sb.fake.feeFixedMinor = 150;
+    const paymentMethodRef = await setupPayment(sb, P.buyer1);
+    const address = { line1: '1 Synthetic Street', city: 'Nottingham', region: 'MD', postalCode: '21236' };
+    expect((await api(sb, P.makerA, 'PUT', '/v1/maker/fulfillment', {
+      enabled: true, listingIds: [C.listings.brownies], postalCodes: [address.postalCode], feeMinor: 500, etaMinutes: 45,
+    })).status).toBe(200);
+    const source = await placeConfirmedOrder(sb, P.buyer1, {
+      makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.maamoul,
+      quantity: 2, expectedTotalMinor: 3816,
+    });
+    for (const actor of [P.buyer1, P.makerA]) {
+      expect((await api(sb, actor, 'POST', '/v1/orders/' + source + '/handoffs/confirm', {})).status).toBe(200);
+    }
+    const proposal = await api(sb, P.support, 'POST', '/v1/ops/approvals/goodwill-credits',
+      { orderId: source, amountMinor: 2400, reason: 'Synthetic delivery exercise' });
+    expect(proposal.status).toBe(201);
+    const { requestId, termsHash } = proposal.body;
+    const decision = await api(sb, P.founderB, 'POST', '/v1/ops/approvals/' + requestId + '/decisions',
+      { termsHash, decision: 'approve' });
+    expect(decision.body.status).toBe('approved');
+    await drain(sb);
+    const quote = await api(sb, P.buyer1, 'POST', '/v1/checkout/preview', { marketId, sellers: [{
+      makerId: C.makers.a, fulfillment: { method: 'delivery', address },
+      lines: [{ listingVersionId: C.versions.brownies, quantity: 1 }],
+    }] });
+    expect(quote.status).toBe(200);
+    const [offer] = quote.body.offers;
+    expect(offer.totalMinor).toBe(2620);
+    const placed = await api(sb, P.buyer1, 'POST', '/v1/checkouts', {
+      marketId, clientIntentId: randomUUID(), paymentMethodRef, basketDigest: basketDigest(quote.body.offers),
+      offers: quote.body.offers.map(({ offerId, digest }: { offerId: string; digest: string }) => ({ offerId, digest })),
+    });
+    expect(placed.status).toBe(201);
+    const orderId = placed.body.orders[0].sellerOrderId;
+    const get = async () => (await getOrderAs(sb, P.buyer1, orderId)).body;
+    const scope = { marketId, currency: 'USD' };
+    const path = '/v1/orders/' + orderId;
+    const held = await api(sb, P.buyer1, 'POST', path + '/credit/reserve',
+      { ...scope, tender: 'mixed', amountMinor: 2620 - card });
+    expect(held.body.cashDueMinor).toBe(card);
+    await releaseToMaker(sb);
+    expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
+    const applied = await api(sb, P.founderA, 'POST', '/v1/ops/orders/' + orderId + '/credit/apply',
+      { ...scope, reservationId: held.body.reservationId });
+    expect(applied.body.cashDueMinor).toBe(card);
+    await drain(sb);
+    const confirmed = await get();
+    expect(confirmed.status).toBe('confirmed');
+    const cancel = await api(sb, P.buyer1, 'POST', path + '/cancel', { expectedVersion: confirmed.version });
+    expect(cancel.status).toBe(200);
+    await drain(sb);
+    const receipt = await get();
+    expect(receipt.cancelReason).toBe('customer_delivery_cancel_before_dispatch');
+    expect(receipt.payment.refunds).toHaveLength(1);
+    const [refund] = receipt.payment.refunds;
+    expect(refund).toMatchObject({ amountMinor: 500, status: 'settled', reason: 'customer_delivery_canceled_before_dispatch' });
+    expect(refund.cardMinor ?? refund.amountMinor).toBe(Math.min(card, 500));
+    expect(refund.creditMinor ?? 0).toBe(Math.max(500 - card, 0));
+    expect(receipt.totals.totalMinor - refund.amountMinor).toBe(2120);
+    const maker = (await getOrderAs(sb, P.makerA, orderId)).body;
+    expect(maker.payment.attempts[0].amountMinor).toBe(2620);
+    expect(maker.payment.refunds[0]).not.toHaveProperty('creditMinor');
+    expect(maker.payment.refunds[0]).not.toHaveProperty('cardMinor');
+    receipts.push({ orderId, card, returned: refund.amountMinor, retained: receipt.totals.totalMinor - refund.amountMinor });
+  } finally {
+    await sb.app.close();
+  }
+});

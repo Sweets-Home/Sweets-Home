@@ -10,6 +10,8 @@ import { Action, useMoneyText } from '../components/CheckoutReview';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { useCopy, type CopyKey } from '../copy';
 import { LocalizedText, useLocale } from '../locale';
+import { MakerPayouts } from '../order-money/MakerPayouts';
+import { localMoneyView } from '../order-money/scope';
 import { screenStyles } from './styles';
 
 function adjustmentLabel(reason: string): CopyKey {
@@ -34,7 +36,7 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 
 /** What each order earns the maker after commission, whether it is awaiting pickup or earned, and adjustments. */
 export function MakerStatement() {
-  const { client, market, mode, scope } = useApi();
+  const { client, market, mode, scope, session } = useApi();
   const router = useRouter();
   const { text, when } = useSupportText();
   const { t, locale } = useLocale();
@@ -62,6 +64,7 @@ export function MakerStatement() {
             <Row label={t('statement.earned')} value={money(data.totals.earnedMinor, data.currency)} />
             <Row label={t('statement.adjustments')} value={money(data.totals.adjustmentsMinor, data.currency)} />
           </View>
+          {localMoneyView(mode, session, market, data.currency) && <MakerPayouts />}
           {data.lines.map((line) => (
             <View key={line.sellerOrderId} style={styles.card}>
               <LocalizedText style={styles.strong}>{deliveryText(mode === 'real', `statement.earning_reason.${line.earningReason}`, locale, t(`statement.earning_reason.${line.earningReason}`))}</LocalizedText>
