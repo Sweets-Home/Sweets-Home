@@ -1,6 +1,6 @@
 # Plan 03 founder policy decisions · 17 December 2026
 
-Lane CL-1, contributed by Ahmed Salah. Shared admissions `ahmed-p03dec-mxr5hdfb` and, for the follow-up, `ahmed-p03decb-mxr5pr9f`.
+Lane CL-1, contributed by Ahmed Salah. Shared admissions `ahmed-p03dec-mxr5hdfb` and, for the follow-ups, `ahmed-p03decb-mxr5pr9f` and `ahmed-p03decc-mxr5so4z`.
 
 **Status: decided by Ahmed Salah, not yet confirmed by Abdulrahman Ibrahim.** These rows answer "Policy decisions to keep explicit" in [Plan 03](../../superpowers/plans/2026-12-16-03-orders-and-fulfillment.md). Until both founders agree, the affected features stay gated. The decisions cover the sandbox only. Nothing here approves live use, and the live-readiness reviews on page 26 of the specification still apply.
 
@@ -66,6 +66,7 @@ The numbers follow the 11-item list Ahmed was sent on 17 December. Items 12 to 1
 2. **The second location record is required (7).** The app takes it automatically 5 minutes after the tap. If it can't, it sends a notification telling the maker to open the app.
 3. **Location records are kept 180 days (7),** the same as photos, subject to the privacy review.
 4. **A delivery that fails at or after closing time (13)** expires the item at once. This is intended.
+5. **If the second location never arrives (7),** it does not count against the maker by itself. The record is marked missing, and support decides from all the evidence.
 
 ### Technical check for answer 2
 
@@ -77,7 +78,6 @@ The numbers follow the 11-item list Ahmed was sent on 17 December. Items 12 to 1
 
 ## Still open
 
-1. **No second record.** What it means if the maker never opens the app. Suggested: the tap still counts, the record is marked missing, and it weighs against the maker if the customer disputes.
-2. **Permission given but no signal.** Suggested: allow Start Delivery and mark the location as unavailable.
-3. **The reminder and driving.** The maker may be driving 5 minutes after leaving. Suggested: the notification says to open the app only when safely stopped, and any time before handoff is accepted.
-4. **For Abdulrahman Ibrahim:** specification page 12 and R12.03 (Agreed) enable Start Delivery right after confirmation. Requiring location adds a condition to an agreed rule, so both founders need to accept it.
+1. **Permission given but no signal.** Suggested: allow Start Delivery and mark the location as unavailable.
+2. **The reminder and driving.** The maker may be driving 5 minutes after leaving. Suggested: the notification says to open the app only when safely stopped, and any time before handoff is accepted.
+3. **For Abdulrahman Ibrahim:** specification page 12 and R12.03 (Agreed) enable Start Delivery right after confirmation. Requiring location adds a condition to an agreed rule, so both founders need to accept it.
