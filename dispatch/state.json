@@ -4,34 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T01:33:42.929Z",
+  "updatedAt": "2026-12-17T01:35:26.253Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "atlas-p04-device16-01a25dc5",
-      "ownerToken": "atlas-p04-device16-01a25dc5-owner",
-      "ticketId": "P04-DEVICE16",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P04-DEVICE16",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P04-DEVICE16",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/plan04-device16/",
-        "docs/delivery/handoffs/P04-DEVICE16.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T01:28:53.053Z",
-      "task": "P1 Plan 04 integrated native device QA and independent review. Abdulrahman Ibrahim confirms #214 retrospective 9403712d and approves #216 5e9944ab.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Plan 04 three total including Atlas. Synthetic only."
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -17604,6 +17579,34 @@
       "releasedAt": "2026-12-17T01:33:42.929Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender /root/closeqa16 after independent ACCEPT of #217 620f3c15d5add86382d778610bd1ca3fe79f4a30 on #216 merge 4569d1d07df504459216ba6f11ed53f1a1bcb62d at 6b3d1987925024c97917b779cb9580f36deadecb. 331/331 transferable, 184 mobile files matched. API rehearsal accepted only. Native pending."
+    },
+    {
+      "id": "atlas-p04-device16-01a25dc5",
+      "ownerToken": "atlas-p04-device16-01a25dc5-owner",
+      "ticketId": "P04-DEVICE16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-DEVICE16",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P04-DEVICE16",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/plan04-device16/",
+        "docs/delivery/handoffs/P04-DEVICE16.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T01:28:53.053Z",
+      "task": "P1 Plan 04 integrated native device QA and independent review. Abdulrahman Ibrahim confirms #214 retrospective 9403712d and approves #216 5e9944ab.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-17T01:35:26.253Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender after no USB device at Windows or ADB on 100s observation. Abdulrahman Ibrahim retrospective confirmation #214 9403712db9caaa6b97251756320362bda95ee6f8 and approval #216 5e9944ab3a41b975cf569793a1dc6b8a0d5de105. Already merged on inspection. Independent merged QA and synthetic fixture passed at 6b3d1987. Device still pending. TEMP device16-3342349a-12a4-4879-8c10-8fc11e765f92 includes journey and start-android.ps1. No changes to phone."
     }
   ],
   "ticketOwners": {
