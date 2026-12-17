@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T03:02:58.521Z",
+  "updatedAt": "2026-12-17T03:05:00.398Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -52,6 +52,35 @@
       "observedAt": "2026-12-17T03:02:33.699Z",
       "task": "P1 independent Plan 04 exit review against #218 integrated head b6a54b3d. All eight plan items, F1-8, F04, role evidence and limits. Read only, no live actions.",
       "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only."
+    },
+    {
+      "id": "arrival16-01a25dc5",
+      "ownerToken": "arrival16-01a25dc5-owner",
+      "ticketId": "P04-ARRIVAL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-ARRIVAL",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-final16-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/finance-money/PayoutReview.tsx",
+        "apps/web/src/components/finance-money/finance.test.tsx",
+        "apps/web/src/components/order-money/payouts.tsx",
+        "apps/web/src/components/order-money/money.test.tsx",
+        "docs/delivery/handoffs/P04-ARRIVAL.md",
+        "docs/delivery/board.md",
+        "docs/delivery/qa/plan04-exit/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T03:05:00.398Z",
+      "task": "P1 item 8 explicit bilingual estimated vs actual arrival unavailable web, no changes to permissions, data or payments. Verify UI and record exit boundaries. Coordinator retains board editing, independent exitqa review.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan 04 three total including Atlas. Synthetic only."
     }
   ],
@@ -18905,6 +18934,14 @@
       "reservationId": "natproof16-01a25dc5",
       "ownerToken": "natproof16-01a25dc5-owner",
       "branch": "codex/P04-NATIVEQA",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P04-ARRIVAL": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "arrival16-01a25dc5",
+      "ownerToken": "arrival16-01a25dc5-owner",
+      "branch": "codex/P04-ARRIVAL",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
