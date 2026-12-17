@@ -1,0 +1,48 @@
+{
+  "refunds": [
+    {
+      "id": "cb0a65b0-a61d-4798-b8ff-f4666e8993e8",
+      "orderId": "b6323080-fbde-4443-9500-cc87407ef332",
+      "amountMinor": 1908,
+      "currency": "USD",
+      "settled": false
+    },
+    {
+      "id": "87b84601-c439-4cb9-a6b1-4104d82e5f06",
+      "orderId": "b6323080-fbde-4443-9500-cc87407ef332",
+      "amountMinor": 1908,
+      "currency": "USD",
+      "settled": false
+    }
+  ],
+  "notice": "7430f699-e844-41bd-a774-56ded5cca2db",
+  "events": [
+    {
+      "sequence": 1,
+      "phase": "initial",
+      "kind": "response"
+    },
+    {
+      "sequence": 2,
+      "phase": "initial",
+      "kind": "vote"
+    },
+    {
+      "sequence": 3,
+      "phase": "initial",
+      "kind": "vote"
+    },
+    {
+      "sequence": 4,
+      "phase": "initial",
+      "kind": "execution"
+    },
+    {
+      "sequence": 5,
+      "phase": "joint_reconsideration",
+      "kind": "appeal"
+    }
+  ],
+  "differentVoters": 2,
+  "restricted": true
+}
