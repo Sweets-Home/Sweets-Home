@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T04:17:29.890Z",
+  "updatedAt": "2026-12-17T04:21:42.096Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -29,6 +29,29 @@
       "observedAt": "2026-12-17T04:17:20.466Z",
       "task": "P1 documentation only expansion of PR 220. Atlas, high requested, runtime unavailable. Verify traceability, independent QA premerge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Plan 03 three total including Atlas. Synthetic only."
+    },
+    {
+      "id": "p03-detailqa16-01a25dc5",
+      "ownerToken": "p03-detailqa16-01a25dc5-owner",
+      "ticketId": "P03-DETAILQA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P03-DETAILQA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p03-detail16-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-detail16/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T04:21:42.096Z",
+      "task": "P1 review proposed Plan03 documentation only against specification, scope, integration and testability. Read only. Inherited high requested, runtime unavailable.",
+      "reason": "Shared authority integrity. xhigh requested.",
       "evidence": "Plan 03 three total including Atlas. Synthetic only."
     }
   ],
