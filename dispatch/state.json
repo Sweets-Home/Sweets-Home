@@ -4,37 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T11:24:47.895Z",
+  "updatedAt": "2026-12-17T12:47:18.433Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "zain-p03-01-mxr60kml",
-      "ownerToken": "zain-p03-01-mxr60kml",
-      "ticketId": "P03-01",
-      "branch": "cx1/P03-01-schema",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "zain",
-      "task": "P03-01 Schema and upgrade: additive migrations 027-030 and the upgrade test for Plan 03",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_bfbb7f89-8625-4308-8f59-250b288d492a",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/027_dated.sql",
-        "apps/api/src/db/migrations/028_agreements.sql",
-        "apps/api/src/db/migrations/029_fulfillment_proof.sql",
-        "apps/api/src/db/migrations/030_communication.sql",
-        "apps/api/test/plan03/upgrade.test.ts",
-        "docs/delivery/handoffs/P03-01.md"
-      ],
-      "requestedModel": "claude-sonnet-5-5",
-      "requestedReasoning": "high",
-      "confirmedModel": "claude-sonnet-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T06:16:46.110Z",
-      "evidence": "Founder Ahmed Salah instructed on 2026-12-17 to start building Plan 03 in a separate Claude session; plan approved and merged in PR #221"
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -18078,6 +18050,43 @@
       "releasedAt": "2026-12-17T11:24:47.895Z",
       "releaseReason": "Independent re-check finished: ACCEPT at this exact head",
       "releaseEvidence": "PR none (branch not pushed) head 1e7699bc0f8091f380603cc59172ba34ebdbbeab: Final report received by the parent session; 0 blocking, 1 should-fix note for P03-12, 4 minor; focused 23/23, existing suites 85/85"
+    },
+    {
+      "id": "zain-p03-01-mxr60kml",
+      "ownerToken": "zain-p03-01-mxr60kml",
+      "ticketId": "P03-01",
+      "branch": "cx1/P03-01-schema",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P03-01 Schema and upgrade: additive migrations 027-030 and the upgrade test for Plan 03",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_bfbb7f89-8625-4308-8f59-250b288d492a",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/027_dated.sql",
+        "apps/api/src/db/migrations/028_agreements.sql",
+        "apps/api/src/db/migrations/029_fulfillment_proof.sql",
+        "apps/api/src/db/migrations/030_communication.sql",
+        "apps/api/test/plan03/upgrade.test.ts",
+        "docs/delivery/handoffs/P03-01.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": "claude-sonnet-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T06:16:46.110Z",
+      "evidence": "Founder Ahmed Salah instructed on 2026-12-17 to start building Plan 03 in a separate Claude session; plan approved and merged in PR #221",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-17T12:47:18.433Z",
+      "releaseReason": "Implementation submitted for CI and human sign-off",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/223 head 1e7699bc0f8091f380603cc59172ba34ebdbbeab: PR 223 opened at the independently accepted head 1e7699b; author session idle with a clean worktree",
+      "submission": {
+        "sessionId": "claude-desktop:local_bfbb7f89-8625-4308-8f59-250b288d492a",
+        "sourceCommit": "1e7699bc0f8091f380603cc59172ba34ebdbbeab",
+        "observedAt": "2026-12-17T12:47:18.433Z",
+        "branch": "cx1/P03-01-schema"
+      }
     }
   ],
   "ticketOwners": {
@@ -19263,7 +19272,7 @@
       "ownerToken": "zain-p03-01-mxr60kml",
       "branch": "cx1/P03-01-schema",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
