@@ -4,9 +4,33 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T06:02:24.010Z",
+  "updatedAt": "2026-12-17T06:06:55.677Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "ahmed-p03decb-mxr5pr9f",
+      "ownerToken": "ahmed-p03decb-mxr5pr9f",
+      "ticketId": "P03-DECISIONS",
+      "branch": "cl1/P03-DECISIONS-founder-policy",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "mobile",
+      "task": "Add Ahmed Salah's answers to the open questions in the Plan 03 decision record; documentation only",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-founder-decisions-2026-12-17.md",
+        "docs/delivery/handoffs/P03-DECISIONS.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T06:06:55.677Z",
+      "evidence": "Founder Ahmed Salah answered on 2026-12-17; correction to submitted PR #222"
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -19078,12 +19102,12 @@
       "repository": "Sweets-Home/Sweets-Home"
     },
     "P03-DECISIONS": {
-      "epoch": 1,
-      "reservationId": "ahmed-p03dec-mxr5hdfb",
-      "ownerToken": "ahmed-p03dec-mxr5hdfb",
+      "epoch": 2,
+      "reservationId": "ahmed-p03decb-mxr5pr9f",
+      "ownerToken": "ahmed-p03decb-mxr5pr9f",
       "branch": "cl1/P03-DECISIONS-founder-policy",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
