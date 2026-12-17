@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T00:39:52.856Z",
+  "updatedAt": "2026-12-17T00:40:36.786Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -29,6 +29,54 @@
       "observedAt": "2026-12-17T00:39:43.231Z",
       "task": "P1 Plan 04 integrated QA, board and review coordination",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only."
+    },
+    {
+      "id": "closeqa16-01a25dc5",
+      "ownerToken": "closeqa16-01a25dc5-owner",
+      "ticketId": "P04-CLOSEQA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-CLOSEQA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-close16-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/closeqa16/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T00:40:36.786Z",
+      "task": "P1 independent QA #212 merged, #213-215 current main. Verify regression repros, exact revisions and hold gaps. Read only.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Plan 04 three total including Atlas. Synthetic only."
+    },
+    {
+      "id": "runfix16-01a25dc5",
+      "ownerToken": "runfix16-01a25dc5-owner",
+      "ticketId": "P04-RUNWEB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P04-RUNWEB",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p04-close16-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/finance-money/PayoutReview.tsx",
+        "apps/web/src/components/finance-money/run/",
+        "docs/delivery/handoffs/P04-RUNWEB.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T00:40:36.786Z",
+      "task": "P1 correct definitive payout window refusal preserving uncertain retry. Tests first, English Arabic. #213 dependency, local only independent review.",
+      "reason": "Financial integrity or governance. xhigh requested. Independent peer review before integration.",
       "evidence": "Plan 04 three total including Atlas. Synthetic only."
     }
   ],
@@ -18510,12 +18558,12 @@
       "status": "released"
     },
     "P04-RUNWEB": {
-      "epoch": 1,
-      "reservationId": "runweb15-01a25dc5",
-      "ownerToken": "runweb15-01a25dc5-owner",
+      "epoch": 2,
+      "reservationId": "runfix16-01a25dc5",
+      "ownerToken": "runfix16-01a25dc5-owner",
       "branch": "codex/P04-RUNWEB",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
