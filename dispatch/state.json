@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T06:09:18.548Z",
+  "updatedAt": "2026-12-17T06:09:25.213Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -16,8 +16,8 @@
       "employeeId": "mobile",
       "task": "Record Ahmed Salah's answer on a missing second location record; documentation only",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-founder-decisions-2026-12-17.md",
@@ -25,9 +25,9 @@
       ],
       "requestedModel": "claude-opus-5-5",
       "requestedReasoning": null,
-      "confirmedModel": null,
+      "confirmedModel": "claude-opus-5-5",
       "confirmedReasoning": null,
-      "observedAt": "2026-12-17T06:09:18.548Z",
+      "observedAt": "2026-12-17T06:09:25.213Z",
       "evidence": "Founder Ahmed Salah answered on 2026-12-17; correction to submitted PR #222"
     }
   ],
