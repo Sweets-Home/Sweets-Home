@@ -492,6 +492,8 @@ it('presents a maker-only payout history, current eligibility and replacement re
   expect(await screen.findByText('Below the payout minimum')).toBeTruthy();
   expect(client.makerPayouts).toHaveBeenCalledWith(desk.target);
   expect(screen.getByText('Bank arrival has not been confirmed.')).toBeTruthy();
+  expect(screen.getByText('Estimated bank arrival unavailable')).toBeTruthy();
+  expect(screen.getByText('Actual bank arrival unavailable')).toBeTruthy();
   expect(screen.getByText('Balance returned')).toBeTruthy();
   for (const attempt of desk.maker.batches[0].attempts) expect(screen.getAllByText(attempt.providerRef).length).toBeGreaterThan(0);
   expect(screen.getByText('Replacement for')).toBeTruthy();
@@ -508,6 +510,8 @@ it('labels an Arabic Finance review without offering the available line for sche
   await press('الدفعات');
   expect((await screen.findAllByText('مراجعة الفريق المالي مطلوبة')).length).toBeGreaterThan(0);
   expect(screen.getByText('لم يتم تأكيد وصول الدفعة إلى البنك.')).toBeTruthy();
+  expect(screen.getByText('تاريخ الوصول المتوقع إلى البنك غير متاح')).toBeTruthy();
+  expect(screen.getByText('تاريخ الوصول الفعلي إلى البنك غير متاح')).toBeTruthy();
   expect(screen.queryByText('finance_review')).toBeNull();
 });
 

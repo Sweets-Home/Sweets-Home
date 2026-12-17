@@ -165,6 +165,8 @@ it.each([
   enter(input, makerId);
   click(action);
   expect(await screen.findByText(bank)).toBeTruthy();
+  expect(screen.getByText(lang === 'en' ? 'Estimated bank arrival unavailable' : 'تاريخ الوصول المتوقع إلى البنك غير متاح')).toBeTruthy();
+  expect(screen.getByText(lang === 'en' ? 'Actual bank arrival unavailable' : 'تاريخ الوصول الفعلي إلى البنك غير متاح')).toBeTruthy();
   expect(ops.payouts).toHaveBeenCalledExactlyOnceWith(desk.target);
   for (const attempt of desk.finance.batches[0].attempts) {
     expect(screen.getAllByText(attempt.providerRef).length).toBeGreaterThan(0);

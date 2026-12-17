@@ -1,5 +1,9 @@
 # Delivery board
 
+## Plan 04 · Sandbox exit · December 16, 2026
+
+P04-ARRIVAL closes the remaining web display gap identified after #218. The [exit record](qa/plan04-exit/RESULTS.md) maps all eight items to the integrated drills and separate browser and Samsung evidence. Sandbox engineering closure takes effect on protected merge of the independently accepted correction with passing checks. Finance retains ownership of ambiguous returns and disputes. Live activation requires a separate decision.
+
 ## Plan 04 integration · December 15, 2026
 
 PRs #177 through #186 are on main at `3f877ef28033008fb67755f908a078c27e63bf27`. The merged tree matches the reviewed candidate tree `1a19f18ffb8fc447712dd9c94236e9088396aab5`. See [the prior rehearsal](qa/plan04/RESULTS.md) and [the corrected 222-test record](https://github.com/Sweets-Home/Sweets-Home/pull/185#issuecomment-7721295095). Integration alone does not establish acceptance.

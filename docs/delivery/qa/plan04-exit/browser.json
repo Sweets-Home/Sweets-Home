@@ -1,0 +1,39 @@
+{
+  "mode": "browser",
+  "tree": "0ea05df9da44e35249eb570abf8c76e62617a437",
+  "db": "sah_test_d3180b348515",
+  "registration": {
+    "cases": true,
+    "timer": true,
+    "fenced": true
+  },
+  "orderId": "b9b79396-62be-4089-9daa-3ea2a33a54f3",
+  "initialStatus": 200,
+  "browser": "159.0.8154.6",
+  "result": [
+    {
+      "name": "maker-en",
+      "dir": "ltr",
+      "estimated": "Estimated bank arrival unavailable",
+      "actual": "Actual bank arrival unavailable"
+    },
+    {
+      "name": "maker-ar",
+      "dir": "rtl",
+      "estimated": "تاريخ الوصول المتوقع إلى البنك غير متاح",
+      "actual": "تاريخ الوصول الفعلي إلى البنك غير متاح"
+    },
+    {
+      "name": "finance-en",
+      "dir": "ltr",
+      "estimated": "Estimated bank arrival unavailable",
+      "actual": "Actual bank arrival unavailable"
+    },
+    {
+      "name": "finance-ar",
+      "dir": "rtl",
+      "estimated": "تاريخ الوصول المتوقع إلى البنك غير متاح",
+      "actual": "تاريخ الوصول الفعلي إلى البنك غير متاح"
+    }
+  ]
+}
