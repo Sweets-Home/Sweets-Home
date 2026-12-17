@@ -90,6 +90,8 @@ function PayoutDetails({ marketId, makerId, timezone, currency }: PayoutTarget &
         {data.nextCycle && <Cycle cycle={data.nextCycle} currency={currency} future/>}
       </div>
       <p className="notice">{say('Bank arrival has not been confirmed.', 'لم يتم تأكيد وصول الدفعة إلى البنك.')}</p>
+      <p className="muted">{say('Estimated bank arrival unavailable', 'تاريخ الوصول المتوقع إلى البنك غير متاح')}</p>
+      <p className="muted">{say('Actual bank arrival unavailable', 'تاريخ الوصول الفعلي إلى البنك غير متاح')}</p>
       <h3>{say('Order eligibility', 'أهلية الطلبات')}</h3>
       {!data.lines.length && <p className="muted">{say('No earnings yet.', 'لا توجد أرباح حتى الآن.')}</p>}
       {data.lines.map(line => <div className="line" key={line.payableId}>

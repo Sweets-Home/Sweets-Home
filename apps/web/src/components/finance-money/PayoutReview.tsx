@@ -47,6 +47,8 @@ export function PayoutReview({ statement: s }: { statement: FinancePayouts }) {
         <p>{say('Next run', 'الدفعة التالية')} · <Instant value={s.nextRun.runAt}/></p>
       </>}
       <p className="muted">{say('Bank arrival unconfirmed', 'لم يتأكد وصول المبلغ إلى البنك')}</p>
+      <p className="muted">{say('Estimated bank arrival unavailable', 'تاريخ الوصول المتوقع إلى البنك غير متاح')}</p>
+      <p className="muted">{say('Actual bank arrival unavailable', 'تاريخ الوصول الفعلي إلى البنك غير متاح')}</p>
     </div>
     <PayoutRunControls statement={s}/>
     <h3>{say('Order proceeds', 'عائدات الطلبات')} · {s.lines.length}</h3>
