@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-17T09:54:43.463Z",
+  "updatedAt": "2026-12-17T10:05:48.016Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -33,28 +33,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-17T06:16:46.110Z",
       "evidence": "Founder Ahmed Salah instructed on 2026-12-17 to start building Plan 03 in a separate Claude session; plan approved and merged in PR #221"
-    },
-    {
-      "id": "lina-p03-01-qa-mxrdtq3e",
-      "ownerToken": "lina-p03-01-qa-mxrdtq3e",
-      "ticketId": "P03-01-QA",
-      "branch": "cl1/P03-01-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent review of P03-01 at head 4c59c6e against base 3f6df35; read-only, probes outside the repository",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6/agent-a83303826ba9441cf",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-01-review/"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-17T09:54:43.463Z",
-      "evidence": "Founder Ahmed Salah asked to start the review on 2026-12-17"
     }
   ],
   "releases": [
@@ -18022,6 +18000,32 @@
         "observedAt": "2026-12-17T06:09:37.583Z",
         "branch": "cl1/P03-DECISIONS-founder-policy"
       }
+    },
+    {
+      "id": "lina-p03-01-qa-mxrdtq3e",
+      "ownerToken": "lina-p03-01-qa-mxrdtq3e",
+      "ticketId": "P03-01-QA",
+      "branch": "cl1/P03-01-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent review of P03-01 at head 4c59c6e against base 3f6df35; read-only, probes outside the repository",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6/agent-a83303826ba9441cf",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-01-review/"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-17T09:54:43.463Z",
+      "evidence": "Founder Ahmed Salah asked to start the review on 2026-12-17",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-17T10:05:48.016Z",
+      "releaseReason": "Independent review finished: CHANGES REQUIRED",
+      "releaseEvidence": "PR none (branch not pushed) head 4c59c6e4f77242012b198c22de4a414b49c27b08: Final report received by the parent session; 2 blocking, 6 should-fix and 3 minor findings at head 4c59c6e against 3f6df35"
     }
   ],
   "ticketOwners": {
