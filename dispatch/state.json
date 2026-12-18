@@ -4,38 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T08:59:22.710Z",
+  "updatedAt": "2026-12-18T08:59:26.281Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "zain-p05-03-93fbe8cd",
-      "ownerToken": "zain-p05-03-93fbe8cd",
-      "ticketId": "P05-03",
-      "branch": "cx1/P05-03-maker-links",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "zain",
-      "task": "P05-03 Verified maker link and QR",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/identity/referral-links.ts",
-        "apps/api/src/modules/identity/referral-routes.ts",
-        "apps/api/src/routes.ts",
-        "apps/api/src/config.ts",
-        ".env.example",
-        "apps/api/test/plan05/links.test.ts",
-        "docs/delivery/handoffs/P05-03.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "evidence": "Founder Abdulrahman Ibrahim said to continue with P05-03 on 2026-12-18",
-      "observedAt": "2026-12-18T08:25:14.965Z"
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -18469,6 +18440,44 @@
       "releaseReason": "Re-review finished: ACCEPTED at head 8677915",
       "releaseEvidence": "Subagent returned its final report; PR 228 head 867791555bf9c03dc9f0030671d460e1bd61497e, base c2bdcf03324b00822adc8dd96bde3d90ed4542b9; no blocking findings",
       "releasedAt": "2026-12-18T08:59:22.710Z"
+    },
+    {
+      "id": "zain-p05-03-93fbe8cd",
+      "ownerToken": "zain-p05-03-93fbe8cd",
+      "ticketId": "P05-03",
+      "branch": "cx1/P05-03-maker-links",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P05-03 Verified maker link and QR",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/identity/referral-links.ts",
+        "apps/api/src/modules/identity/referral-routes.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/config.ts",
+        ".env.example",
+        "apps/api/test/plan05/links.test.ts",
+        "docs/delivery/handoffs/P05-03.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "evidence": "Founder Abdulrahman Ibrahim said to continue with P05-03 on 2026-12-18",
+      "observedAt": "2026-12-18T08:25:14.965Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Implementation submitted for human sign-off",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/228 head 867791555bf9c03dc9f0030671d460e1bd61497e, independently accepted",
+      "submission": {
+        "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
+        "sourceCommit": "867791555bf9c03dc9f0030671d460e1bd61497e",
+        "observedAt": "2026-12-18T08:59:26.281Z",
+        "branch": "cx1/P05-03-maker-links"
+      },
+      "releasedAt": "2026-12-18T08:59:26.281Z"
     }
   ],
   "ticketOwners": {
@@ -19678,7 +19687,7 @@
       "ownerToken": "zain-p05-03-93fbe8cd",
       "branch": "cx1/P05-03-maker-links",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
