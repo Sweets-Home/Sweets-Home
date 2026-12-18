@@ -207,6 +207,51 @@ describe('P05-02 scoped threshold policies', () => {
     expect((await notices()).slice(before).map((n) => n.maker_id)).toEqual([c.id]);
   });
 
+  it('states the counts in force before the start when several changes share one Monday', async () => {
+    const region = { scope: 'region', scopeId: 'US-MD', thresholds: [4, 7] };
+    const local = { scope: 'local_area', scopeId: PILOT, thresholds: [6, 9] };
+    const told = async () => (await notices()).filter((n) => n.maker_id === C.makers.a).map((n) => [n.payload.previousThresholds, n.payload.thresholds]);
+    const reset = async () => { await sb.app.close(); ({ sb } = await freshWorld({ clockIso: NOW })); await withTx(sb.deps.pool, seedTierPolicies); };
+    for (const [first, second] of [[region, local], [local, region]]) {
+      await publish(P.founderA, first);
+      const r = await publish(P.founderA, second);
+      if (second === local) expect(r.body.markets[0].previous).toEqual([3, 5]);
+      await drain(sb);
+      expect(await told()).toEqual([[[3, 5], [6, 9]]]); // only the change that reaches the maker
+      await reset();
+    }
+    await publish(P.founderA, region);
+    await drain(sb);
+    clock().advance(1000);
+    await publish(P.founderA, local);
+    await drain(sb);
+    expect(await told()).toEqual([[[3, 5], [4, 7]], [[3, 5], [6, 9]]]);
+  });
+
+  it('corrects an announced change even when the counts end up the same', async () => {
+    await publish(P.founderA);
+    await drain(sb);
+    clock().advance(1000);
+    await publish(P.founderA, { scope: 'local_area', scopeId: PILOT, thresholds: [3, 5] });
+    await drain(sb);
+    expect((await notices()).at(-1)!.payload).toMatchObject({ scope: 'local_area', previousThresholds: [3, 5], thresholds: [3, 5] });
+  });
+
+  it('accepts only the one worldwide scope', async () => {
+    for (const scopeId of ['GLOBAL', 'world', 'US']) {
+      expect((await publish(P.founderA, { scope: 'global', scopeId })).body.error?.code).toBe('tier_scope_not_found');
+      expect((await api(sb, P.founderA, 'GET', `/v1/ops/tier-policies?scope=global&scopeId=${scopeId}`)).status).toBe(404);
+    }
+  });
+
+  it('refuses a second version for the same Monday after the scope gains another time zone', async () => {
+    expect((await publish(P.founderA, { scope: 'country', scopeId: 'US' })).status).toBe(201);
+    await sb.deps.pool.query(
+      `INSERT INTO markets (code, name, country, region, currency, currency_exponent, timezone, distance_unit, languages, state)
+       VALUES ('US-CA-TEST', 'California (sandbox)', 'US', 'CA', 'USD', 2, 'America/Los_Angeles', 'mi', '{en}', 'preparing')`);
+    expect((await publish(P.founderA, { scope: 'country', scopeId: 'US', expectedVersion: 1 })).body.error.code).toBe('tier_policy_time_taken');
+  });
+
   it('retries a failed notice without publishing the policy again', async () => {
     await publish(P.founderA);
     await sb.deps.pool.query(`CREATE FUNCTION fail_notice() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic outage'; END $$`);

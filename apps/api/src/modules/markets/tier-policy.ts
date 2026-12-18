@@ -21,7 +21,7 @@ const ADMINISTRATORS = ['ADM', 'OWN'] as const;
 const NOTICE_BATCH = 200;
 
 // Which markets a scope covers. A local area is one market. A region is written with its country, for example US-MD.
-const COVERS = `(CASE p.scope_type WHEN 'global' THEN true WHEN 'country' THEN p.scope_id = m.country
+const COVERS = `(CASE p.scope_type WHEN 'global' THEN p.scope_id = 'global' WHEN 'country' THEN p.scope_id = m.country
   WHEN 'region' THEN p.scope_id = m.country || '-' || m.region ELSE p.scope_id = m.id::text END)`;
 // A scheduled change starts at each market's own Monday midnight. An immediate exception is one instant everywhere.
 const STARTS = `(CASE WHEN p.immediate_exception THEN p.effective_at
@@ -53,11 +53,11 @@ export async function governingPolicy(db: Queryable, marketId: string, at: Date)
   return pick(await marketPolicies(db, marketId), at);
 }
 
-/** The policy and what it replaces where it starts, or null where a narrower scope keeps its own counts. */
+/** The policy and the counts in force just before it starts (not those of another change starting then), or null where a narrower scope keeps its own counts. */
 function changeFrom(policies: AppliedPolicy[], policyId: string): { policy: AppliedPolicy; previous: Thresholds | null } | null {
   const policy = policies.find((p) => p.policyId === policyId);
   if (!policy || pick(policies, policy.effectiveAt)?.policyId !== policyId) return null;
-  return { policy, previous: pick(policies.filter((p) => p.policyId !== policyId), policy.effectiveAt)?.thresholds ?? null };
+  return { policy, previous: pick(policies.filter((p) => p.effectiveAt < policy.effectiveAt), policy.effectiveAt)?.thresholds ?? null };
 }
 
 interface ScopeMarket { marketId: string; name: string; timezone: string }
@@ -117,8 +117,11 @@ export async function publishTierPolicy(tx: Tx, caller: Actor, input: PublishInp
   if (currentVersion !== input.expectedVersion) throw err.conflict('tier_policy_changed', { currentVersion });
 
   const { effectiveAt, timezone } = await startOf(tx, markets, input, now);
-  const taken = await tx.query('SELECT 1 FROM tier_policies WHERE scope_type = $1 AND scope_id = $2 AND effective_at = $3',
-    [input.scope, input.scopeId, effectiveAt]);
+  // The label's zone can change as markets join a scope, so scheduled starts are compared by local date.
+  const taken = await tx.query(
+    `SELECT 1 FROM tier_policies WHERE scope_type = $1 AND scope_id = $2 AND (effective_at = $3::timestamptz
+       OR (NOT immediate_exception AND NOT $5 AND effective_at AT TIME ZONE timezone = $3::timestamptz AT TIME ZONE $4))`,
+    [input.scope, input.scopeId, effectiveAt, timezone, input.immediateException]);
   if (taken.rowCount) throw err.conflict('tier_policy_time_taken', { currentVersion });
 
   const marketId = input.scope === 'local_area' ? input.scopeId : null;
