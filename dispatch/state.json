@@ -4,9 +4,36 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T03:22:42.226Z",
+  "updatedAt": "2026-12-18T05:01:45.764Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "zain-p05-01-93fbe8cd",
+      "ownerToken": "zain-p05-01-93fbe8cd",
+      "ticketId": "P05-01",
+      "branch": "cx1/P05-01-schema",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P05-01 Foundation and upgrade: additive migrations 031-033 and the upgrade test for Plan 05",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/031_acquisition_policy.sql",
+        "apps/api/src/db/migrations/032_commission_history.sql",
+        "apps/api/src/db/migrations/033_reviews_trust.sql",
+        "apps/api/test/plan05/upgrade.test.ts",
+        "docs/delivery/handoffs/P05-01.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "evidence": "Founder Abdulrahman Ibrahim instructed on 2026-12-17 (America/New_York) to implement Plan 05 across the necessary lanes; plan merged in PR #224 at a623c5df",
+      "observedAt": "2026-12-18T05:01:45.764Z"
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -19384,6 +19411,14 @@
       "branch": "cx1/P03-01-schema",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P05-01": {
+      "epoch": 1,
+      "reservationId": "zain-p05-01-93fbe8cd",
+      "ownerToken": "zain-p05-01-93fbe8cd",
+      "branch": "cx1/P05-01-schema",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
