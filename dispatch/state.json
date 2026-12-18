@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T08:25:11.617Z",
+  "updatedAt": "2026-12-18T08:25:14.965Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -16,8 +16,8 @@
       "employeeId": "zain",
       "task": "P05-03 Verified maker link and QR",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/api/src/modules/identity/referral-links.ts",
@@ -30,10 +30,10 @@
       ],
       "requestedModel": "claude-opus-5-5",
       "requestedReasoning": null,
-      "confirmedModel": null,
+      "confirmedModel": "claude-opus-5-5",
       "confirmedReasoning": null,
       "evidence": "Founder Abdulrahman Ibrahim said to continue with P05-03 on 2026-12-18",
-      "observedAt": "2026-12-18T08:25:11.617Z"
+      "observedAt": "2026-12-18T08:25:14.965Z"
     }
   ],
   "releases": [
