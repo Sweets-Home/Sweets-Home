@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T05:01:45.764Z",
+  "updatedAt": "2026-12-18T05:01:51.587Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -16,7 +16,7 @@
       "employeeId": "zain",
       "task": "P05-01 Foundation and upgrade: additive migrations 031-033 and the upgrade test for Plan 05",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -31,7 +31,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "evidence": "Founder Abdulrahman Ibrahim instructed on 2026-12-17 (America/New_York) to implement Plan 05 across the necessary lanes; plan merged in PR #224 at a623c5df",
-      "observedAt": "2026-12-18T05:01:45.764Z"
+      "observedAt": "2026-12-18T05:01:51.587Z"
     }
   ],
   "releases": [
