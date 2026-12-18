@@ -6,7 +6,7 @@ P1 · 17 December 2026 · Planning only · Baseline `3f6df3582a69e0937871e87a667
 
 ## Authority and boundaries
 
-Use the [original specification](../../../Online-Cook-Portal-Implementation-Specification-2.pdf) pp. 15–19 and 26, the [roadmap](2026-11-19-00-roadmap.md) Plan 05 and page index, the [backlog](../../../requirements-and-backlog.md) E7 and the [decision log](../../decision-log.md). This plan describes future work. Paths, schemas, wire examples and ticket assignments below are proposals. No migration, policy, payment, assignment or product acceptance takes effect here.
+Use the [original specification](../../../Online-Cook-Portal-Implementation-Specification-2.pdf) pp. 15–19 and 26, the [roadmap](2026-11-19-00-roadmap.md) Plan 05 and page index, the [backlog](../../../requirements-and-backlog.md) E7 and the [decision log](../../decision-log.md). This plan describes future work. Paths, schemas, wire examples and ticket assignments below are proposals. The approved product rules below govern planning. No implementation, payment activation or release is authorized.
 
 - Start from [Plan 04](../../delivery/qa/plan04-exit/RESULTS.md). Retain its holds, role boundaries, disputes, tax, partial refunds, payout allocations and reconciliation. No live movement of money. Use isolated synthetic histories.
 - [Plan 03](2026-12-16-03-orders-and-fulfillment.md) supplies storefronts, agreed window history, amendments and handoff exceptions as those features land. Use typed fixtures where unavailable. Keep the corresponding real integrations pending until verified. A revised invoice belongs to the original order.
@@ -14,30 +14,40 @@ Use the [original specification](../../../Online-Cook-Portal-Implementation-Spec
 
 ## Rules to preserve
 
-| Requirement | Binding behavior or proposal | Tickets |
+| Requirement | Approved behavior | Tickets |
 |---|---|---|
 | R16.01 | Verified maker link or QR at genuinely new signup creates a durable acquiring pair. Subsequent entry channel cannot change it. | 03, 04, 17–19 |
-| R16.02 | Marketplace 16%, 14%, 12%. Acquiring pair 8% in year one, then Basic 10% or Premium 8%. Buyer service remains 6%. Referral orders count but never take marketplace tiers. | 02, 05–11 |
-| R16.03 | Proposed clock and snapshot timing, link conflicts, identity changes, expiry and corrections require decisions. | 03–06, 12 |
+| R16.02 | Basic marketplace 16%, 15%, 14%. Premium marketplace 16%, 14%, 12%. Acquiring pair 8% in year one, then Basic 10% or Premium 8%. Buyer service remains 6%. Referral orders count but never take marketplace tiers. | 02, 05–11 |
+| R16.03 | Apply D1 and D2 for first valid attribution and the confirmed rate. | 03–07, 12 |
 | R17.01 | Initial counts 0–2, 3–4, 5+. Count paid, genuinely completed seller orders once, applying the exclusions in 07. | 07–09 |
 | R17.02 | Basic benefits next week. Premium benefits the whole qualifying week. Authorized threshold changes require scope, version, notice and agreement terms. | 02, 08–10, 12, 18 |
 | R17.03 | Correct the original qualifying week using its historical policy and the actual beneficiary sales. Carry settled differences to the next applicable payout. | 09–12 |
-| R17.04 | Monday local boundary, completion clock, precedence and midweek behavior are proposals. | 02, 05, 08 |
+| R17.04 | Apply D3 for time, precedence, moves and midweek policy changes. | 02, 05, 08 |
 | R19.01 | One verified purchaser review per completed seller order, 1–5 stars and optional comments. Taste never triggers a remedy or performance change by itself. | 13, 16–19 |
 | R19.02 | One decided eligible order per score. Proven partial fulfillment is partial success. Record reasons, exclusions and appeal corrections. Both plans have equal badge eligibility. | 14–16 |
-| R19.03 | Numerical scoring, badge cutoffs, observation dates and unresolved fault categories are pilot settings. | 14–16, 20 |
+| R19.03 | Numerical scoring, badge cutoffs, observation dates and unresolved fault categories follow D5. | 14–16, 20 |
 
-### Decisions reserved for the founders
+### Founder decisions · 17 December 2026
 
-Keep candidate values in versioned synthetic fixtures. Record the chosen behavior, author, scope, effective time, notice obligations and example before enabling the affected rule. Where no fixture resolves a case, return a review state with the relevant references. Preserve undisputed amounts and existing obligations. Never infer permission to collect a debt or publish a badge.
+Abdulrahman Ibrahim approved D1–D5 for Plan 05 sandbox and pilot planning. See DL-45–DL-49 in the [decision log](../../decision-log.md). This revision supersedes the original shared marketplace ladder in R16.02 and pp. 16–17 for **Basic only**. Each Basic tier reduces commission by one percentage point, each Premium tier by two. The thresholds are unchanged. Apply the best qualifying rate once, on discounted products only. No change to the buyer fee, referral rates, tax or delivery.
 
-| Decision | Exercise in sandbox | Still needs a decision |
-|---|---|---|
-| D1 · source | One acquisition per new platform customer. Concurrency test accepts either single winner. | Competing links, lifetime and invalidation of links, login before signup, account merge, re-creation, abuse evidence and correction authority. |
-| D2 · time | First eligible paid completion with the acquiring maker starts year one. Snapshot at confirmation. Use 8% before the clock starts for the qualifying pair in this fixture. | Anniversary anchor, zone, leap-day rule, first-order full refund and late reversal, pricing between confirmation and completion. |
-| D3 · week | Monday 00:00 in market zone, completion counts in a half-open local week. Local area overrides region, country, global. Keep confirmed terms in the fixture. | Week start, date basis, overlap, changes midweek, moves between markets and treatment of orders spanning a change. |
-| D4 · entitlement | Simulate last-day activation and a separate Basic carry-over. Never stack benefits. | Which single benefit wins on overlap, expiration midweek, grants, renewal gaps, downgrade corrections and cadence handoff to Plan 06. |
-| D5 · trust | Full 1, partial 0.75, attributable failure 0. Rolling 90 days, 20 counted orders, 10 verified reviews, at least 95% and 4.8/5, active unrestricted store. | Multiple missing lines, material lateness, replacement, mixed responsibility, rolling-window anchor and appeal date, rating inclusion, moderation, edit and submission deadlines. |
+| Qualifying orders | Basic · following week | Premium · same week |
+|---|---:|---:|
+| 0–2 | 16% | 16% |
+| 3–4 | 15% | 14% |
+| 5+ | 14% | 12% |
+
+**D1 · Acquisition.** The first valid maker link starts a 30-day attribution window. Later links cannot displace it within that window. The public link and QR remain valid until revoked or replaced. Verify eligibility again at signup. An existing login discards pending attribution. A genuinely new account gets one durable acquiring pair. Re-creation by the same verified identity earns no second acquisition. On merge keep the earliest verified attribution. Only an authorized correction with evidence and permanent audit history can change the record.
+
+**D2 · Anniversary.** Start year one at the first paid, completed order with the acquiring maker. Use the original market timezone and one calendar year, mapping February 29 to February 28 in a non-leap year. Apply 8% to the first qualifying order and throughout year one. Thereafter apply Basic 10% or Premium 8%. Snapshot at confirmation. A later full refund preserves the anniversary except for established fraud or erroneous completion. Canceled or unfulfilled first orders never start it. Plan changes apply to future confirmations.
+
+**D3 · Weekly policy.** Count verified completions from Monday 00:00 local to the next Monday, end exclusive. Resolve local area before region, country and global. A market move applies next week. Default threshold changes to next Monday. An exceptional immediate change applies prospectively to new confirmations. Preserve confirmed terms. Record the selected rule, location, effective time, author and notice. Recompute corrections under the historical policy.
+
+**D4 · Plan benefits.** Basic earns next-week marketplace rates of 16%, 15%, 14% for 0–2, 3–4, 5+ qualifying orders. Premium earns 16%, 14%, 12% in the same week, including earlier eligible sales when activated even on the last day. Apply the lower eligible commission once on overlap. Keep the Premium volume benefit through Sunday on midweek expiry, then use Basic timing. Referral rates follow entitlement at confirmation. Grants receive the same active benefits. Premium continues during the three-day renewal grace period. Unpaid expiry returns to Basic. Preserve earned discounts and scheduled allocations. Apply changed payout cadence to future allocations only. Corrections follow the original benefit and plan history.
+
+**D5 · Trust.** Score complete on-time fulfillment or an agreed replacement fulfilled correctly on time at 1, one proven missing item with the rest delivered at 0.75, multiple missing items with meaningful fulfillment or material maker-caused lateness with usable delivery at 0.50, and complete maker-attributable failure at 0. Apply one outcome per order. Exclude verified no-shows and customer-caused cancellations. Keep unresolved or mixed responsibility pending review. Use the latest agreed window and original measurement date for appeal corrections. Recommended requires an active unrestricted store, 20 decided eligible orders, 10 verified reviews, at least 95% success and 4.8/5 over rolling 90 days, equally for both plans. Recalculate on relevant events and daily. Show insufficient history separately. Submit within 14 days of completion, edit within 48 hours of submission and target moderation within 48 hours of reporting. Keep legitimate negative reviews. Removal requires a documented policy violation and audit history.
+
+Version the approved schedules separately from configurable thresholds. Keep the original facts for historic corrections. If evidence is incomplete, route the affected decision to review and preserve unaffected amounts. Approval of this plan confers no collection, deployment or live-payment authority.
 
 ## Delivery order and conventions
 
@@ -83,7 +93,7 @@ npm --prefix apps/api test -- test/plan05/upgrade.test.ts
 
 - [ ] Start in `apps/api/test/plan05/policies.test.ts`. Thresholds must be increasing positive integers. Deny unscoped staff, stale simultaneous edits and grants revoked during a wait. Two deliveries of one event produce one notice per affected maker.
 - [ ] Resolve market and current scoped authority under lock. Allow explicit changes globally, by country, region or local area. Never grant staff the ability to set fees through this endpoint.
-- [ ] Publish immutable versions including effective time, affected hierarchy and author. Evaluate D3 at the recorded instant. Unknown precedence or ambiguous overlaps require review.
+- [ ] Publish immutable versions including effective time, affected hierarchy and author. Apply D3. Reject conflicting versions for the same scope and instant. Keep threshold controls separate from the plan-specific commission schedules.
 - [ ] Record platform change rights in maker agreement text and version linkage. Deliver old and new counts, local effective time and scope to affected makers only. Retry notice failures without republishing policy.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-02.md`.
 
@@ -97,14 +107,14 @@ npm --prefix apps/api test -- test/plan05/policies.test.ts
 
 **Files.** Create modules/identity/referral-links.ts and modules/identity/referral-routes.ts. Register through routes.ts. Integrate the Plan 03 storefront when available.
 
-**Records.** maker_links stores maker, issuance ID, token digest, issue/expiry times, status and key version. Unique digest. Append revocation events. Bind a short-lived opaque referral context to the signup session. Record provenance without storing raw secrets in logs.
+**Records.** maker_links stores maker, issuance ID, token digest, issue and revocation times, status and key version. Unique digest. Append revocation events. Bind a 30-day opaque referral context to the signup session. Record provenance without storing raw secrets in logs.
 
 **Interface.** POST /maker/referral-links {purpose:"storefront"} → {linkId:L,shareUrl:U}. POST /referrals/resolve {linkToken:X} → {contextId:H,makerId:M}. QR encodes the identical verified URL.
 
 - [ ] Start in `apps/api/test/plan05/links.test.ts`. Reject forged, expired, revoked and wrong-maker contexts. A scan alone changes neither acquisition nor the rate clock. Direct visits to a public store remain possible after an invalid link.
 - [ ] Issue a server-verifiable public link only for the authorized maker. Resolve eligibility and validity using server time. Keep token material out of analytics, screenshots and redirects.
 - [ ] Carry the context through guest browsing and the signup return path. Prevent one browser account from inheriting another account’s context. Revalidate on consumption.
-- [ ] Document D1 competing-link fixtures. Check QR and ordinary link yield the same maker. Returning authenticated users retain their existing source or marketplace status.
+- [ ] Test A then B within 30 days and verify A wins. After expiry a fresh valid referral can start a new window. Recheck revocation at signup. Keep public QR lifetime independent from the signup context.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-03.md`.
 
 ```powershell
@@ -121,10 +131,10 @@ npm --prefix apps/api test -- test/plan05/links.test.ts
 
 **Interface.** POST /auth/signup adds optional {referralContextId:H} to existing fields. Existing session response remains valid. An internal source read for (C,M) returns {source:"acquired",acquisitionId:A}. Never disclose another customer’s history.
 
-- [ ] Start in `apps/api/test/plan05/signup.test.ts`. Race competing links for the same identity. At most one acquisition survives. Login, later clicks, a first purchase by an existing customer and account recovery never attach a new maker.
+- [ ] Start in `apps/api/test/plan05/signup.test.ts`. Race competing links for the same identity. The earliest valid claim by server-recorded order wins. At most one acquisition survives. Login, later clicks, a first purchase by an existing customer and account recovery never attach a new maker.
 - [ ] Within the existing signup transaction establish that the platform identity is genuinely new. Lock and revalidate the context before committing the pair. Roll back together on signup failure.
 - [ ] On a lost response recover the account using existing authentication. Never replay attribution on login. Resolve a repeat purchase by the same pair across search, favorites, direct entry and history.
-- [ ] Route unresolved merge or re-creation evidence to restricted review. Record duplicate, invalid and declined claims without silently choosing a new source. Test buyer C with makers A and B in one basket.
+- [ ] Discard pending claims on existing login. Refuse a second acquisition for a re-created verified identity. Preserve the earliest verified pair on merge. Escalate disputed identities for authorized evidence-backed correction and retain immutable audit history.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-04.md`.
 
 ```powershell
@@ -141,9 +151,9 @@ npm --prefix apps/api test -- test/plan05/signup.test.ts
 
 **Interface.** Internal rateFor({pair:true,year:2,plan:"basic",productMinor:4000}) → {source:"acquired",bps:1000,commissionMinor:400}. A marketplace input uses its eligible marketplace bps.
 
-- [ ] Start in `apps/api/test/plan05/rates.test.ts`. Test 800, 1000, 1200, 1400, 1600 bps, identical buyer totals and mixed maker sources. Test one instant before, at and after anniversary, a leap-day fixture and absent plan data.
+- [ ] Start in `apps/api/test/plan05/rates.test.ts`. Test 800, 1000, 1200, 1400, 1500, 1600 bps, identical buyer totals and mixed maker sources. Test one instant before, at and after anniversary, a leap-day fixture and absent plan data.
 - [ ] Calculate commission on discounted products using the existing integer rounding helper. Keep delivery, tax, customer service and processing separate. Never multiply the referral and tier discounts.
-- [ ] Resolve D2 from the acquiring pair’s qualifying history. On the pilot boundary use a calendar year in a specified zone. Retain the exact selected instant and fact version.
+- [ ] Resolve D2 from the acquiring pair’s qualifying history. Use the original market zone. Test February 29 → February 28 and a later full refund that removes volume but leaves the anniversary unchanged. Retain the exact selected instant and fact version.
 - [ ] Expose a read-only dated entitlement adapter. A gap or contradiction requires review before a financial decision. Support explicit synthetic transitions without adding billing, plan selection or automatic downgrade.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-05.md`.
 
@@ -185,7 +195,7 @@ npm --prefix apps/api test -- test/plan05/capture.test.ts
 
 - [ ] Start in `apps/api/test/plan05/qualification.test.ts`. Include genuine friends and family, marketplace and referral. Exclude canceled, unfulfilled, verified no-show, record-only, proven fake and proven artificial split. Verify paid with no completion and completion without payment both fail.
 - [ ] Project committed order facts. Keep count on pending dispute, delivery-only refund or partial product refund leaving value. Remove on executed full product refund or qualifying reversal. Neither a suspicion nor an open case proves fabrication.
-- [ ] Lock the acquisition for concurrent qualifying completions. Under D2 choose the earliest eligible verified completion using stable event ordering. A canceled first order never starts the clock. Reconcile late arrivals and route ambiguous full reversals to D2 review.
+- [ ] Lock the acquisition for concurrent qualifying completions. Under D2 choose the earliest eligible verified completion using stable event ordering. A canceled first order never starts the clock. Reconcile late arrivals and retain the anniversary on a later full refund unless fraud or erroneous completion is established.
 - [ ] Emit the before/after eligibility difference once. A correction retains its original week. Keep an amendment and its underlying order on the same identity. Test out-of-order completion and refund against an ordered replay.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-07.md`.
 
@@ -201,10 +211,10 @@ npm --prefix apps/api test -- test/plan05/qualification.test.ts
 
 **Records.** maker_weeks keyed by maker, market, currency, local start and version stores UTC bounds, zone, effective threshold reference, count, earned bps and close watermark. week_members unique qualifying week version/order with eligibility event reference. Preserve prior versions.
 
-**Interface.** Internal summarize(M,W) → {marketplace:3,acquired:2,count:5,bps:1200,policyId:P}. Counts 0, 1, 2, 3, 4, 5, 6 map to 1600, 1600, 1600, 1400, 1400, 1200, 1200 in the initial fixture.
+**Interface.** Internal summarize(M,W) → {marketplace:3,acquired:2,count:5,basicBps:1400,premiumBps:1200,policyId:P}. Counts 0, 1, 2, 3, 4, 5, 6 map to Basic 1600, 1600, 1600, 1500, 1500, 1400, 1400 and Premium 1600, 1600, 1600, 1400, 1400, 1200, 1200 bps. Preserve both candidates and the selected benefit.
 
 - [ ] Start in `apps/api/test/plan05/weeks.test.ts`. Assign completion exactly at cutoff to the new week. Test spring and fall DST weeks of 167 and 169 hours, UTC control, market move, country and local conflict, and a policy becoming effective midweek.
-- [ ] Build each boundary from local calendar dates. Keep week identity distinct from payout cadence. Store the D3 policy selection and location history. Demonstrate two competing midweek fixtures without selecting a live default.
+- [ ] Build each boundary from local calendar dates. Keep week identity distinct from payout cadence. Store the D3 policy selection and location history. Test next-Monday activation and a prospective immediate exception. Use the historical market until the next week on moves.
 - [ ] Lock a week, process eligible committed events through the watermark, persist the membership proof and close version once. Distinguish current projection from earned final result.
 - [ ] Race two close workers and a late qualifying event. Fence stale workers. Reopen through a new calculation version only. Replaying identical facts creates no financial difference.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-08.md`.
@@ -221,11 +231,11 @@ npm --prefix apps/api test -- test/plan05/weeks.test.ts
 
 **Records.** tier_benefits links qualifying week version to benefit interval, entitlement evidence and effective policy. benefit_applications links actual marketplace order and retained basis to one selected benefit per calculation revision. Unique order/application version with prior application reference.
 
-**Interface.** Internal allocate(M,W) → {qualifyingWeek:W,benefitWeek:W1,bps:1200,source:"basic"}. Premium uses W for both. Store a reason for each excluded candidate.
+**Interface.** Internal allocate(M,W) → {qualifyingWeek:W,benefitWeek:W1,bps:1400,source:"basic"}. Premium uses W for both. Store a reason for each excluded candidate.
 
-- [ ] Start in `apps/api/test/plan05/benefits.test.ts`. With three marketplace sales and two referrals, Basic earns 12% on eligible next-week marketplace sales. Premium joining even on the final day earns 12% on earlier eligible marketplace sales that week. Both referrals keep their own rates.
+- [ ] Start in `apps/api/test/plan05/benefits.test.ts`. With three marketplace sales and two referrals, Basic earns 14% on eligible next-week marketplace sales. Premium joining even on the final day earns 12% on earlier eligible marketplace sales that week. Both referrals keep their own rates.
 - [ ] Generate candidates from actual eligible sales and historical entitlement. Re-evaluate earlier marketplace sales when the threshold is crossed. Leave referral commission unchanged regardless of marketplace volume.
-- [ ] Bind a single chosen benefit per basis. At overlapping Basic carry-over and Premium, compare explicit D4 variants. With no decision preserve current postings, report the conflict and prevent double application.
+- [ ] Select the lowest eligible rate once. With a 15% Basic carry-over and Premium candidates of 16%, 14% and 12%, expect 15%, 14% and 12% respectively. If 14% ties 14%, post one benefit and retain both eligibility references. Re-evaluate both on correction.
 - [ ] Cover activation Thursday and final day, expiry, lapse, downgrade and a later correction affecting a previously settled beneficiary. Replay identical entitlement events without duplicate savings.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-09.md`.
 
@@ -241,7 +251,7 @@ npm --prefix apps/api test -- test/plan05/benefits.test.ts
 
 **Records.** tier_recalculations unique historical week, trigger event and input version. correction_lines unique calculation/beneficiary reference original and replacement rule IDs, retained basis, old and target commission, prior adjustments, signed difference and reason.
 
-**Interface.** Internal reprice(W,trigger) → {beforeCount:5,afterCount:4,retainedMarketplaceMinor:10000,deltaCommissionMinor:200,makerDeltaMinor:-200}.
+**Interface.** Internal reprice(W,trigger) → {plan:"basic",beforeCount:5,afterCount:4,retainedMarketplaceMinor:10000,deltaCommissionMinor:100,makerDeltaMinor:-100}. The Premium case returns 200 and −200 respectively. These examples assume no better overlapping benefit.
 
 - [ ] Start in `apps/api/test/plan05/recompute.test.ts`. Verify 5→4, 4→5, partial product refund, full reversal and no-op replay. Simulate a newer policy and a maker move before recomputation. Use the old policy and actual beneficiaries.
 - [ ] Use this same calculation for the initial benefit with zero prior tier adjustments. Post the earned difference through 11 once. For corrections take the historical qualifying week, amend membership and recompute its earned rate. Follow beneficiary links into the correct Basic or Premium interval. Do not recalculate unrelated weeks or current market rates.
@@ -261,7 +271,7 @@ npm --prefix apps/api test -- test/plan05/recompute.test.ts
 
 **Records.** Link each nonzero correction to one journals economic key, its balanced postings, one maker_adjustments.adjustment_key and the eventual payout item. Preserve original journal, payable and paid batch. Unique correction line and application key. Index unallocated adjustments by scope.
 
-**Interface.** Internal apply(line) → {journalId:J,adjustmentId:A,makerDeltaMinor:-200,state:"awaiting_next_payout"}. Existing GET /maker/payouts must distinguish scheduled, held, paid and unconfirmed bank arrival.
+**Interface.** Internal apply(line) → {journalId:J,adjustmentId:A,plan:"premium",makerDeltaMinor:-200,state:"awaiting_next_payout"}. Existing GET /maker/payouts must distinguish scheduled, held, paid and unconfirmed bank arrival.
 
 - [ ] Start in `apps/api/test/plan05/postings.test.ts`. Test before allocation, frozen batch, paid, failed, negative balance, independent holds and duplicate workers. A 200-cent increase in platform commission reduces the maker by exactly 200 cents. No separate provider call.
 - [ ] Lock the correction and compare its input version. Post the difference once. For increased commission debit maker payable and credit commission revenue within authorized limits. Reverse the direction for a maker credit. Skip zero. Roll back both records if either insert fails.
@@ -281,7 +291,7 @@ npm --prefix apps/api test -- test/plan05/postings.test.ts
 
 **Records.** Read snapshots, week membership, beneficiaries, journals and allocations by stable IDs. economics_reviews unique issue/reference/version holds reason, assigned scope, status, evidence pointer, action and decision time. Append audit history. Never expose customer identities in public projections.
 
-**Interface.** GET /maker/economics?week=W → {qualified:4,thresholds:[3,5],earnedBps:1400,benefitWeek:W1,policyId:P,adjustments:[-200]}. GET /ops/economics/orders/:id returns the authorized evidence chain. POST /ops/economics/reviews/:id/recheck {expectedVersion:V,reason:"source corrected"} queues replay only.
+**Interface.** GET /maker/economics?week=W → {qualified:4,thresholds:[3,5],plan:"basic",earnedBps:1500,benefitWeek:W1,policyId:P,adjustments:[-100]}. GET /ops/economics/orders/:id returns the authorized evidence chain. POST /ops/economics/reviews/:id/recheck {expectedVersion:V,reason:"source corrected"} queues replay only.
 
 - [ ] Start in `apps/api/test/plan05/trace.test.ts`. Compare entries on the maker statement, Finance view and journal totals. Reject maker B and out-of-market staff. Expire a grant between opening the screen and requesting replay. Test a missing journal and a duplicate recheck.
 - [ ] Return original and corrected commission, source category, plan, retained basis, week boundaries, thresholds, current progress, next benefit, policy author reference and notice time according to role. Preserve initial price and invoice views.
@@ -305,7 +315,7 @@ npm --prefix apps/api test -- test/plan05/trace.test.ts
 
 - [ ] Start in `apps/api/test/plan05/reviews.test.ts`. Two devices submit simultaneously. One review persists. Reject a nonbuyer, maker impersonation, uncompleted order, duplicate different payload, star 0, star 6 and fractional stars. Low taste leaves money and fulfillment unchanged.
 - [ ] Lock the seller order and verify the authenticated purchaser and completion. Validate bounded plain text with safe rendering and privacy checks. Reject client-supplied verification or maker identity. Include a verified marker derived from the order.
-- [ ] Keep editing gated under D5. If enabled append a version under the same review ID. Recheck authority for hide and reinstate. Rebuild public aggregates using one permitted version per order.
+- [ ] Accept the buyer’s review within 14 days of completion. Allow edits within 48 hours of the original submission. Keep versions under the same review ID. Target moderation within 48 hours of reporting. Preserve legitimate criticism. Require a documented violation and authorized audit entry for removal. Rebuild aggregates from one permitted version per order.
 - [ ] Test hidden text cannot leak through lists, caches or notifications. An unrelated staff user cannot view private history. A moderation change refreshes rating eligibility only. Never create a refund or score penalty from a comment.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-13.md`.
 
@@ -325,8 +335,8 @@ npm --prefix apps/api test -- test/plan05/reviews.test.ts
 
 - [ ] Start in `apps/api/test/plan05/score.test.ts`. Verify 19 full and one partial yield 98.75%. Exclude unresolved cases, buyer-caused cancellations and verified no-shows. A genuine proven missing item with the rest delivered counts once as partial. A one-star taste opinion never changes points.
 - [ ] Use the latest mutually accepted window at fulfillment. Retain original deadline and refusal history. A refused reschedule counts against the maker only with evidence the original agreement could not be met. Unknown attribution goes to review.
-- [ ] Apply explicit D5 reason mappings. Count each decided eligible order once. Keep multiple missing lines, material lateness, replacement and mixed responsibility pending unless a rule resolves them. Do not assume every refund means failure.
-- [ ] Append the successful appeal as a superseding decision. Replace the prior contribution once, including denominator changes. Replay duplicate and out-of-order decisions. Test both original-event and appeal-time window fixtures. Expose numerator, denominator, exclusions and effective reason.
+- [ ] Apply D5 once per eligible order. Use 10000, 7500, 5000 or 0 point units. Test multiple missing items, usable late delivery and an on-time agreed replacement. Escalate mixed fault for review. Never combine several deductions on one order.
+- [ ] Append the successful appeal as a superseding decision. Replace the prior contribution once, including denominator changes. Replay duplicate and out-of-order decisions. Keep the original measurement date. An appeal cannot move an expired outcome back into the rolling window. Expose numerator, denominator, exclusions and effective reason.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-14.md`.
 
 ```powershell
@@ -345,7 +355,7 @@ npm --prefix apps/api test -- test/plan05/score.test.ts
 
 - [ ] Start in `apps/api/test/plan05/badge.test.ts`. Exactly 19/20 points and 48/50 stars from ten reviews pass the pilot. Repeat with 19 orders, nine reviews, 47/50 stars, one unit below 95%, inactive store, restriction and empty history. Basic and Premium give identical results.
 - [ ] Compute review average from the eligible verified review cohort separately from fulfillment outcomes. Compare exact integer products before rounding. For pilot cutoffs require points ≥ 9500 × orders and 10 × star sum ≥ 48 × reviews. Do not round 4.79 up to qualify.
-- [ ] Apply D5 observation interval and record its exact bounds. Refresh on completion, appeal, moderation, rule change, restriction and natural age-out even without new orders. Reject stale jobs by input revision.
+- [ ] Apply D5 observation interval and record its exact bounds. Refresh on completion, appeal, moderation, rule change, restriction and daily age-out even without new orders. Reject stale jobs by input revision.
 - [ ] Recheck current store eligibility on read. Hide stale or restricted badges immediately. Explain short sample, low result and restriction separately. Test refund and dispute effects independently of tier eligibility.
 - [ ] Record the result and remaining gaps in `docs/delivery/handoffs/P05-15.md`.
 
@@ -463,7 +473,7 @@ Use market-local dates with time zone, ISO currency and locale-aware minor-unit 
 | Buyer landing and signup | Create account / إنشاء حساب · Sign in / تسجيل الدخول | Show store identity. Offer ordinary login. Never promise the buyer a lower service fee. Preserve context through one signup and clear it on account change. |
 | Buyer completed order | Review this order / قيّم هذا الطلب · Verified purchase / شراء موثّق | Select 1–5 stars with accessible labels and optional comments. Show the saved review after a lost reply. An issue report remains a separate action. |
 | Store and search | Recommended / موصى به · No reviews yet / لا توجد تقييمات بعد | Distinguish verified review count from fulfillment history. Announce the badge as text. Show relevant available alternatives if the maker is unavailable. |
-| Maker statement | Commission / العمولة · Weekly progress / التقدم الأسبوعي | Show source category, original rate, current count, units to next tier, qualifying dates, benefit dates and whether provisional. At the highest tier show that it has been reached. |
+| Maker statement | Commission / العمولة · Weekly progress / التقدم الأسبوعي | Show source category, plan, original rate, best applicable rate, current count, units to next tier, qualifying dates, benefit dates and whether provisional. At the highest tier show that it has been reached. |
 | Maker correction detail | Adjustment / تسوية · Next payout / الدفعة القادمة | Show the signed maker difference, original sale, triggering week, policy version, reason and pending or allocated state. A pending debit is never styled as received money. |
 | Maker trust | Cook Success Rate / نسبة نجاح الطاهي · Insufficient history / سجل غير كافٍ | Explain counted and excluded outcomes, time bounds, weighted points, rating sample and unmet criteria. Keep no sample distinct from an actual 0%. |
 | Web policy administrator | Change thresholds / تغيير الحدود · Effective from / يسري اعتبارًا من | Preview before and after counts, area, notice recipients and local effective time. On conflict reload the current version and require renewed confirmation. |
@@ -476,15 +486,17 @@ All values below are expected results for future synthetic runs. The original fi
 ### E1 · Attribution and checkout
 
 1. Issue A's link. Compare the QR and direct route. Register new C through it. Register D directly and have D open A's link. Also test an existing acquired customer opening B's link.
-2. For C order from A and B together. Verify two independently priced seller orders. A uses the acquiring rate and B uses marketplace. A later search for A keeps the acquisition. D pays the same buyer fee and both D orders carry marketplace commission. Replay signup and checkout across web and installed app. Check no duplicate pair or charge.
+2. For C order from A and B together. Verify two independently priced seller orders. A uses the acquiring rate and B uses marketplace. A later search for A keeps the acquisition. D pays the same buyer fee and both D orders carry marketplace commission. Replay signup and checkout across web and installed app. Check no duplicate pair or charge. Test first valid link A followed by B before expiry, A at day 29, an expired context after 30 days, a fresh scan from a still-valid QR, revocation and re-creation.
 3. Cancel an initial C/A order before a qualifying completion in a separate history. Confirm the D2 clock is unset. Complete one qualifying order and capture the starting reference. Cross the anniversary with Basic and Premium fixtures. Retry the completion event after switching plans. Keep the original order's facts.
-4. Reproduce the following splits with $40 discounted product, $8 delivery, $2.40 buyer fee and no tax. For the two tier rows compare the final allocation after any earned adjustment. Each maker amount plus platform gross must equal the same buyer charge.
+4. Reproduce the following splits with $40 discounted product, $8 delivery, $2.40 buyer fee and no tax. For the four tier rows compare the final allocation after any earned adjustment. Each maker amount plus platform gross must equal the same buyer charge.
 
 | Source | Rate | Commission | Buyer charge | Maker payable | Platform gross |
 |---|---:|---:|---:|---:|---:|
 | Standard marketplace | 16% | $6.40 | $50.40 | $41.60 | $8.80 |
-| First marketplace tier | 14% | $5.60 | $50.40 | $42.40 | $8.00 |
-| Second marketplace tier | 12% | $4.80 | $50.40 | $43.20 | $7.20 |
+| Basic first tier | 15% | $6.00 | $50.40 | $42.00 | $8.40 |
+| Basic second tier | 14% | $5.60 | $50.40 | $42.40 | $8.00 |
+| Premium first tier | 14% | $5.60 | $50.40 | $42.40 | $8.00 |
+| Premium second tier | 12% | $4.80 | $50.40 | $43.20 | $7.20 |
 | Acquired first year or later Premium | 8% | $3.20 | $50.40 | $44.80 | $5.60 |
 | Acquired later Basic | 10% | $4.00 | $50.40 | $44.00 | $6.40 |
 
@@ -493,23 +505,23 @@ All values below are expected results for future synthetic runs. The original fi
 1. In one market create three completed marketplace orders and two genuine referrals. Include one friend or relative. Five qualify. Check the referral rate stays independent. In alternate histories add a verified no-show, a proven fabricated order, a record-only entry and a proven artificial split. Each adds zero.
 2. As Basic check eligible marketplace sales in the following week. Repeat with Premium activating Thursday and then on the final day. Earlier marketplace sales in that week receive the earned adjustment. Replaying the activation cannot add a second discount.
 3. Use an America/New_York fixture for the weeks starting 2 March 2026 and 26 October 2026. Verify 167 and 169 hours respectively. Put completions one millisecond before and exactly at the closing boundary. Check the two orders land in different weeks. Repeat in UTC.
-4. Publish a regional change from 3/5 to 4/7 while an area override exists. Verify notice delivery to affected makers, agreement version and effective time. Evaluate a confirmed order before and after the change. In one D3 fixture freeze the opening thresholds for the week. In a second, group beneficiaries by their confirmed policy version and evaluate the same qualifying count. Show the differing outcomes without rewriting the earlier statement.
-5. Move a maker between scopes and change plan midweek. Simulate overlap, lapse and a late correction after downgrade. Retain historical scope and one benefit per sale. Where the proposed rules conflict, verify an explicit review state and no additional deduction.
+4. Publish a regional change from 3/5 to 4/7 with an area override. Check effective scope, notices and agreement version. Verify default activation next Monday. In an immediate exception confirm orders on both sides of the change. Group by their historical policy versions. At five orders the original schedule earns Basic 14% or Premium 12%. New terms earn Basic 15% or Premium 14%.
+5. Move the maker midweek and verify the old market applies through Sunday. Simulate a free grant, lapse, three-day grace and unpaid expiry. Preserve this week’s Premium volume benefit through Sunday. Apply Basic referral pricing at the next post-expiry confirmation after year one. Preserve scheduled payouts and update only future allocations.
 
 ### E3 · Corrections, refunds and payout integrity
 
-1. Start with a closed five-order week containing four genuine referrals and a single $100 marketplace beneficiary for Premium. For Basic use five qualifying sales in the original week and one $100 marketplace beneficiary in the next week. Remove one qualifying referral through an executed full product refund. Keep $100 of actual marketplace beneficiary product value unchanged. Re-evaluate the original 3/5 thresholds even after a new version is published. The original $12 commission becomes $14. Platform gains $2 and maker receives a −$2 adjustment. Repeat for both timing models. Record the same-week Premium and following-week Basic beneficiary IDs separately.
-2. Replay the refund and the closing job concurrently. Check one adjustment, one balanced journal and one eventual allocation. Reverse the disqualification with independently verified evidence in a separate fixture and verify a compensating +$2 maker entry, preserving both prior records. A pending dispute alone never removes volume.
+1. In separate histories remove one qualifying referral by executed full product refund from a five-order week. For Premium use four genuine referrals and a $100 marketplace beneficiary in the same week. For Basic use five qualifying sales and a single $100 marketplace beneficiary in the following week. With no overlap and the original thresholds, Premium changes from 12% to 14%, increasing commission from $12 to $14 and reducing the maker by $2. Basic changes from 14% to 15%, increasing commission from $14 to $15 and reducing the maker by $1. Record both historical policy IDs and beneficiary orders.
+2. Replay the refund and the closing job concurrently. Check one adjustment, one balanced journal and one eventual allocation. Reverse the disqualification with independently verified evidence in a separate fixture and verify a compensating +$1 Basic or +$2 Premium maker entry, preserving both prior records. A pending dispute alone never removes volume.
 3. At the standard rate remove $10 product from the $40 example. Refund $10.60 before tax. Commission goes from $6.40 to $4.80. Buyer net $39.80 equals maker $33.20 and platform $6.60. One qualifying order remains. Repeat the [Plan 04 F2 tax example](../../delivery/qa/plan04-exit/RESULTS.md) with $11.20 returned and $1.80 tax left. A delivery-only refund changes no product commission or count.
-4. Test a sale initially at 16% with an earned 12% rate. On $40 the maker credit is $1.60. After a $10 product refund the base commission on $30 is $4.80 and the target is $3.60. The remaining credit is $1.20. Adjust the previous credit down by $0.40 once if the original-rate refund was already posted. Reverse the operation order and compare final balances.
+4. Test a sale initially at 16% with an earned Premium 12% rate. On $40 the maker credit is $1.60. After a $10 product refund the base commission on $30 is $4.80 and the target is $3.60. The remaining credit is $1.20. Adjust the previous credit down by $0.40 once if the original-rate refund was already posted. Reverse the operation order and compare final balances. For Basic at 14%, the $0.80 credit becomes $0.60 on $30 retained, a −$0.20 maker adjustment.
 5. Exercise the backlog F10 discount fixture. $25 and $15 less $3.33 allocate discounts of $2.08 and $1.25 under the proposed rounding rule. $36.67 net yields $2.20 buyer fee and $5.87 at 16%. Reconcile cents per order. Never multiply a rounded aggregate average by the number of orders.
 6. Stop the worker after durable posting but before acknowledgment. Restart, reconcile the same key, simulate a paid batch and a new hold. Assert no automatic bank send, no second settlement, no offset against an unrelated market, no change to provider fees and no unauthorized debt collection. Finance owns unresolved amounts.
 
 ### E4 · Reviews, outcomes and the badge
 
-1. Have the purchaser rate one completed on-time order one star for taste. Attempt a second review and a different buyer's review. Only one verified review survives. Check the on-time success point, ledger and tier count remain unchanged. Review a moderated and reinstated comment through the authorized history.
+1. Have the purchaser rate one completed on-time order one star for taste. Attempt a second review and a different buyer's review. Only one verified review survives. Check the on-time success point, ledger and tier count remain unchanged. Review a moderated and reinstated comment through the authorized history. Verify acceptance at day 13 and rejection at day 15, an edit at 47 hours and refusal at 49 hours. Measure moderation turnaround from report time.
 2. Use 19 complete successes and one proven partial at 0.75. Expect 19.75/20 = 98.75%. Add unresolved, buyer-caused and verified no-show cases. The denominator stays 20. Resolve the partial by a successful appeal. A full-success replacement yields 20/20 once. Repeat with a correction that removes an order from eligibility.
-3. Compare maker failure after an evidenced missed original window, a refusal without evidence and a mutually accepted new window met on time. Check the reason and governing dates. Where Plan 03 is absent record fixture coverage separately.
+3. Compare maker failure after an evidenced missed original window, a refusal without evidence and a mutually accepted new window met on time. Check the reason and governing dates. Where Plan 03 is absent record fixture coverage separately. Verify one 0.50 contribution for multiple missing items or usable late fulfillment, 1 for an agreed replacement delivered correctly on time and pending review for mixed responsibility.
 4. For a distinct threshold cohort take 19 full successes and one maker failure, plus eight five-star and two four-star reviews. Expect 95% and 4.8. Evaluate identical Basic and Premium stores. Then vary one condition at a time. Test 19 orders, nine reviews, one lower star, a restriction, a stale snapshot, natural expiry and no history. At 0/20 show a measured zero. At 0/0 show insufficient history.
 5. Verify recommendations can improve ordering only among relevant, available results. Compare public, maker and unrelated staff reads after account changes. Record the reason behind any eligibility change without leaking the underlying private evidence.
 
