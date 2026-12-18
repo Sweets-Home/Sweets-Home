@@ -18,7 +18,7 @@ const migrationsDir = fileURLToPath(new URL('../../src/db/migrations/', import.m
 const PLAN05 = ['031_acquisition_policy.sql', '032_commission_history.sql', '033_reviews_trust.sql'];
 const TABLES = [
   'tier_policies', 'policy_notices', 'maker_links', 'maker_link_events', 'referral_contexts', 'customer_acquisitions',
-  'acquisition_events', 'entitlement_facts',
+  'acquisition_events', 'acquisition_accounts', 'entitlement_facts',
   'qualification_events', 'qualification_current', 'acquisition_milestones', 'commission_snapshots', 'commission_snapshot_lines',
   'maker_weeks', 'week_rates', 'week_members', 'tier_benefits', 'benefit_applications', 'tier_recalculations', 'correction_lines',
   'correction_postings', 'economics_reviews',
@@ -254,6 +254,7 @@ describe('P05-01 constraints', () => {
       });
       if (contextState !== 'open') await consume(client, c.id, contextState);
       await insert(client, 'acquisition_events', { acquisition_id: row.id, version: 1, kind: 'acquired', maker_id: row.maker_id, customer_id: customer, at: AT });
+      await insert(client, 'acquisition_accounts', { acquisition_id: row.id, customer_id: customer, added_version: 1 });
       return row;
     });
   }
@@ -362,9 +363,16 @@ describe('P05-01 constraints', () => {
       acquisition_id: acquisitionId, version: 2, kind: 'merged', maker_id: C.makers.a, customer_id: P.support, actor_id: P.founderA,
       reason: 'same verified person', evidence_ref: 'case-2', at: at(1), ...over,
     });
-    await merge(pair.id); // the surviving account had no pair of its own
+    await refused(merge(pair.id), 'acquisition_events_account'); // the new holder is not on record as an account of this pair
+    await tx(async (client) => { // the surviving account had no pair of its own
+      await insert(client, 'acquisition_events', { acquisition_id: pair.id, version: 2, kind: 'merged', maker_id: C.makers.a, customer_id: P.support, actor_id: P.founderA, reason: 'same verified person', evidence_ref: 'case-2', at: at(1) });
+      await insert(client, 'acquisition_accounts', { acquisition_id: pair.id, customer_id: P.support, added_version: 2 });
+    });
     const later = await acquisition(P.makerB);
-    await refused(merge(later.id), 'already has a current maker');
+    await refused(tx(async (client) => {
+      await insert(client, 'acquisition_events', { acquisition_id: later.id, version: 2, kind: 'merged', maker_id: C.makers.a, customer_id: P.support, actor_id: P.founderA, reason: 'same verified person', evidence_ref: 'case-2', at: at(1) });
+      await insert(client, 'acquisition_accounts', { acquisition_id: later.id, customer_id: P.support, added_version: 2 });
+    }), 'already has a current maker');
     await merge(later.id, { kind: 'voided', maker_id: null, customer_id: P.makerB });
     expect((await db.query('SELECT customer_id FROM customer_acquisitions WHERE id = $1', [pair.id])).rows[0].customer_id).toBe(P.founderB);
   });
@@ -398,6 +406,35 @@ describe('P05-01 constraints', () => {
     await refused(insert(db, 'commission_snapshot_lines', { snapshot_id: s.id, line_id: foreign.id, basis_minor: 0, commission_minor: 0 }), 'another order');
   });
 
+  it('records the acquired rate for an order in progress while its account is merged', async () => {
+    const merged = async (own: boolean) => {
+      // Either the buyer's own pair moves to the surviving account, or the survivor's earlier pair takes in the buyer.
+      const pair = own ? (await db.query('SELECT * FROM customer_acquisitions WHERE customer_id = $1', [P.buyer2])).rows[0] ?? await acquisition(P.buyer2) : await acquisition(P.founderA);
+      await tx(async (client) => {
+        await insert(client, 'acquisition_events', { acquisition_id: pair.id, version: 2, kind: 'merged', maker_id: C.makers.a, customer_id: own ? P.makerA : P.founderA, actor_id: P.founderB, reason: 'same verified person', evidence_ref: 'case-3', at: at(1) });
+        await insert(client, 'acquisition_accounts', { acquisition_id: pair.id, customer_id: own ? P.makerA : P.buyer2, added_version: 2 });
+      });
+      return { source: 'acquired', acquisition_id: pair.id, acquisition_version: 2, decided_at: at(2) };
+    };
+    const undo = new Error('roll back so both shapes can use one order');
+    const accepts = async (over: Row) => {
+      await refused(commission(open, { ...over, acquisition_version: 1 }), 'superseded');
+      await expect(withTx(db, async (client) => {
+        const { rows: lines } = await client.query('SELECT * FROM item_snapshots WHERE seller_order_id = $1', [open.id]);
+        const s = await insert(client as unknown as Pool, 'commission_snapshots', { ...orderScope(open), customer_id: open.customer_id, rate_schedule_version: 'p05-d4-v1', applied_bps: open.commission_bps,
+          basis_minor: open.net_product_minor, commission_minor: open.commission_minor, delivery_minor: open.delivery_minor, maker_payable_minor: open.maker_payable_minor, estimate_bps: 1600, estimate_commission_minor: open.commission_minor, recorded_at: at(2), ...over });
+        for (const l of lines) await insert(client as unknown as Pool, 'commission_snapshot_lines', { snapshot_id: s.id, line_id: l.id, basis_minor: l.net_minor, commission_minor: l.commission_minor });
+        await client.query('SET CONSTRAINTS ALL IMMEDIATE');
+        throw undo;
+      })).rejects.toBe(undo);
+    };
+    await accepts(await merged(true));
+    await accepts(await merged(false));
+    const stranger = await acquisition(P.founderB).catch(async () => (await db.query('SELECT * FROM customer_acquisitions WHERE customer_id = $1', [P.founderB])).rows[0]);
+    const { rows: [latest] } = await db.query('SELECT max(version) AS v FROM acquisition_events WHERE acquisition_id = $1', [stranger.id]);
+    await refused(commission(open, { source: 'acquired', acquisition_id: stranger.id, acquisition_version: latest.v, decided_at: at(3) }), 'commission_snapshots_account');
+  });
+
   it('counts a seller order once, from one producer event', async () => {
     const q = await qualification(orderA);
     await refused(qualification(orderA, { producer_event_id: q.producer_event_id }), 'qualification_events_source');
@@ -415,7 +452,7 @@ describe('P05-01 constraints', () => {
   it('starts the anniversary from the acquired customer’s own order', async () => {
     const own = (await db.query('SELECT * FROM customer_acquisitions WHERE customer_id = $1', [P.buyer1])).rows[0] ?? await acquisition(P.buyer1);
     const milestone = async (o: Row, over: Row = {}) => insert(db, 'acquisition_milestones', {
-      acquisition_id: own.id, version: 1, acquisition_version: 1, holder_version: 1, seller_order_id: o.id, maker_id: o.maker_id, market_id: o.market_id, customer_id: o.customer_id,
+      acquisition_id: own.id, version: 1, acquisition_version: 1, seller_order_id: o.id, maker_id: o.maker_id, market_id: o.market_id, customer_id: o.customer_id,
       qualification_event_id: (await qualification(o)).id, anchor_at: AT, timezone: 'America/New_York', anniversary_at: '2028-03-01T12:00:00Z', state: 'effective', recorded_at: AT, ...over,
     });
     await refused(milestone(orderB), 'acquisition_milestones_');
@@ -423,6 +460,7 @@ describe('P05-01 constraints', () => {
     await refused(milestone(orderA, { anniversary_at: '2077-03-01T12:00:00Z' }), 'acquisition_milestones_year');
     await refused(milestone(orderA, { anchor_at: '2028-02-29T12:00:00Z', anniversary_at: '2029-03-01T12:00:00Z' }), 'acquisition_milestones_year');
     await refused(milestone(orderA, { version: 2 }), 'acquisition_milestones_chain');
+    await refused(milestone(orderA, { anchor_at: '2027-02-01T12:00:00Z', anniversary_at: '2028-02-01T12:00:00Z' }), 'acquisition_milestones_event');
     await milestone(orderA);
     await refused(milestone(orderA), 'acquisition_milestones_version');
   });
@@ -497,9 +535,15 @@ describe('P05-01 constraints', () => {
     await refused(line({ target_bps: 1400, target_commission_minor: 252, commission_delta_minor: -36, maker_delta_minor: 36 }), 'correction_lines_replacement');
     await refused(line({ seller_order_id: orderB.id }), 'does not match its order');
     const l = await line();
-    await refused(line(), 'correction_lines_');
+    await refused(line(), 'earlier corrections');
+    const settled = { prior_adjustment_minor: -18, commission_delta_minor: 0, maker_delta_minor: 0 };
+    await refused(line(settled), 'correction_lines_once');
     const other = await recalc({ trigger_event: 'late_replay' });
-    await refused(line({ recalculation_id: other.id }), 'correction_lines_application_once');
+    await refused(line({ ...settled, recalculation_id: other.id }), 'correction_lines_application_once');
+    const again = await apply({ version: 2 });
+    const stale = { recalculation_id: other.id, replacement_application_id: again.id, original_application_id: applied.id, previous_bps: 1500 };
+    await refused(line(stale), 'earlier corrections'); // a newer application cannot credit the same sale again
+    await line({ ...stale, ...settled });
 
     const post = (makerCredit: number, adjustmentMinor: number) => tx(async (client) => {
       const key = `synthetic:${randomUUID()}`;

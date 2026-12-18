@@ -20,6 +20,7 @@ CREATE TABLE qualification_events (
   recorded_at timestamptz NOT NULL,
   CONSTRAINT qualification_events_source UNIQUE (producer, producer_event_id),
   CONSTRAINT qualification_events_verdict UNIQUE (id, seller_order_id, counts),
+  CONSTRAINT qualification_events_completion UNIQUE (id, seller_order_id, counts, completed_at),
   CONSTRAINT qualification_events_countable CHECK (NOT counts OR (completed_at IS NOT NULL AND retained_product_minor > 0))
 );
 CREATE INDEX qualification_events_order ON qualification_events (seller_order_id, occurred_at, id);
@@ -40,14 +41,13 @@ CREATE TABLE qualification_current (
 );
 
 -- D2: the first paid, completed order with the acquiring maker. The highest version is in force. The order may belong to any
--- account that has held the pair, so the original anniversary survives a merge.
+-- account of the pair, so the original anniversary survives a merge.
 CREATE TABLE acquisition_milestones (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   acquisition_id uuid NOT NULL,
   version int NOT NULL CHECK (version > 0),
   previous_version int GENERATED ALWAYS AS (NULLIF(version - 1, 0)) STORED,
   acquisition_version int NOT NULL,
-  holder_version int NOT NULL,
   customer_id uuid NOT NULL,
   maker_id uuid NOT NULL,
   market_id uuid NOT NULL,
@@ -63,12 +63,12 @@ CREATE TABLE acquisition_milestones (
   CONSTRAINT acquisition_milestones_version UNIQUE (acquisition_id, version),
   CONSTRAINT acquisition_milestones_chain FOREIGN KEY (acquisition_id, previous_version)
     REFERENCES acquisition_milestones (acquisition_id, version),
-  CONSTRAINT acquisition_milestones_customer FOREIGN KEY (acquisition_id, holder_version, customer_id)
-    REFERENCES acquisition_events (acquisition_id, version, customer_id),
+  CONSTRAINT acquisition_milestones_customer FOREIGN KEY (acquisition_id, customer_id)
+    REFERENCES acquisition_accounts (acquisition_id, customer_id),
   CONSTRAINT acquisition_milestones_maker FOREIGN KEY (acquisition_id, acquisition_version, maker_id)
     REFERENCES acquisition_events (acquisition_id, version, maker_id),
-  CONSTRAINT acquisition_milestones_event FOREIGN KEY (qualification_event_id, seller_order_id, qualified)
-    REFERENCES qualification_events (id, seller_order_id, counts),
+  CONSTRAINT acquisition_milestones_event FOREIGN KEY (qualification_event_id, seller_order_id, qualified, anchor_at)
+    REFERENCES qualification_events (id, seller_order_id, counts, completed_at),
   CONSTRAINT acquisition_milestones_scope UNIQUE (id, acquisition_id),
   CONSTRAINT acquisition_milestones_year CHECK ( -- one local calendar year; February 29 becomes February 28
     anniversary_at = ((anchor_at AT TIME ZONE timezone) + INTERVAL '1 year') AT TIME ZONE timezone),
@@ -111,8 +111,10 @@ CREATE TABLE commission_snapshots (
     (source = 'acquired' AND num_nonnulls(acquisition_id, acquisition_version) = 2)
     OR (source = 'marketplace' AND num_nonnulls(acquisition_id, acquisition_version, milestone_id) = 0)),
   CONSTRAINT commission_snapshots_plan CHECK ((plan IS NULL) = (entitlement_id IS NULL)),
-  CONSTRAINT commission_snapshots_pair FOREIGN KEY (acquisition_id, acquisition_version, maker_id, customer_id)
-    REFERENCES acquisition_events (acquisition_id, version, maker_id, customer_id),
+  CONSTRAINT commission_snapshots_pair FOREIGN KEY (acquisition_id, acquisition_version, maker_id)
+    REFERENCES acquisition_events (acquisition_id, version, maker_id),
+  CONSTRAINT commission_snapshots_account FOREIGN KEY (acquisition_id, customer_id)
+    REFERENCES acquisition_accounts (acquisition_id, customer_id),
   CONSTRAINT commission_snapshots_milestone FOREIGN KEY (milestone_id, acquisition_id)
     REFERENCES acquisition_milestones (id, acquisition_id),
   CONSTRAINT commission_snapshots_entitlement FOREIGN KEY (entitlement_id, maker_id, plan)
@@ -368,8 +370,8 @@ CREATE TABLE tier_recalculations (
 CREATE TRIGGER tier_recalculations_append_only BEFORE UPDATE OR DELETE ON tier_recalculations
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
--- recognized_commission is what the ledger holds after refunds; prior_adjustment is the signed commission change already
--- posted by earlier corrections. A higher commission lowers the maker by exactly the same amount.
+-- recognized_commission is what the ledger holds after refunds, without tier corrections. prior_adjustment is the signed
+-- commission change of every earlier correction line for the sale, so a stale or repeated calculation cannot pay twice. A higher commission lowers the maker by exactly the same amount.
 CREATE TABLE correction_lines (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   recalculation_id uuid NOT NULL,
@@ -407,6 +409,17 @@ CREATE TABLE correction_lines (
 CREATE INDEX correction_lines_order ON correction_lines (seller_order_id, created_at);
 CREATE TRIGGER correction_lines_scope BEFORE INSERT ON correction_lines
   FOR EACH ROW EXECUTE FUNCTION plan05_order_scope();
+CREATE FUNCTION plan05_prior_corrections() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM 1 FROM seller_orders WHERE id = NEW.seller_order_id FOR NO KEY UPDATE; -- serialize corrections of one sale
+  IF NEW.prior_adjustment_minor <> (SELECT COALESCE(sum(l.commission_delta_minor), 0) FROM correction_lines l
+    WHERE l.seller_order_id = NEW.seller_order_id) THEN
+    RAISE EXCEPTION 'prior adjustment does not equal the earlier corrections of this sale';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER correction_lines_prior BEFORE INSERT ON correction_lines
+  FOR EACH ROW EXECUTE FUNCTION plan05_prior_corrections();
 CREATE TRIGGER correction_lines_append_only BEFORE UPDATE OR DELETE ON correction_lines
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 

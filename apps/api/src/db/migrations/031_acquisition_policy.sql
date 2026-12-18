@@ -186,8 +186,6 @@ CREATE TABLE acquisition_events (
   at timestamptz NOT NULL,
   CONSTRAINT acquisition_events_version UNIQUE (acquisition_id, version),
   CONSTRAINT acquisition_events_maker UNIQUE (acquisition_id, version, maker_id),
-  CONSTRAINT acquisition_events_holder UNIQUE (acquisition_id, version, customer_id),
-  CONSTRAINT acquisition_events_pair UNIQUE (acquisition_id, version, maker_id, customer_id),
   CONSTRAINT acquisition_events_chain FOREIGN KEY (acquisition_id, previous_version)
     REFERENCES acquisition_events (acquisition_id, version),
   CONSTRAINT acquisition_events_opening CHECK ((version = 1) = (kind = 'acquired')),
@@ -197,6 +195,30 @@ CREATE TABLE acquisition_events (
 CREATE INDEX acquisition_events_customer ON acquisition_events (customer_id);
 CREATE TRIGGER acquisition_events_append_only BEFORE UPDATE OR DELETE ON acquisition_events
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+-- Every account whose orders belong to the pair: the original one and any joined by a merge. An order keeps the account that
+-- placed it, so an order in progress during a merge still finds its pair, and so does the first order's anniversary.
+CREATE TABLE acquisition_accounts (
+  acquisition_id uuid NOT NULL,
+  customer_id uuid NOT NULL REFERENCES persons(id),
+  added_version int NOT NULL,
+  PRIMARY KEY (acquisition_id, customer_id),
+  CONSTRAINT acquisition_accounts_event FOREIGN KEY (acquisition_id, added_version) REFERENCES acquisition_events (acquisition_id, version)
+);
+CREATE FUNCTION plan05_account_added() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM acquisition_events e WHERE e.acquisition_id = NEW.acquisition_id AND e.version = NEW.added_version
+    AND (e.kind = 'merged' OR (e.kind = 'acquired' AND e.customer_id = NEW.customer_id))) THEN
+    RAISE EXCEPTION 'an account joins a pair only at signup or by a merge';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER acquisition_accounts_added BEFORE INSERT ON acquisition_accounts
+  FOR EACH ROW EXECUTE FUNCTION plan05_account_added();
+CREATE TRIGGER acquisition_accounts_append_only BEFORE UPDATE OR DELETE ON acquisition_accounts
+  FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+ALTER TABLE acquisition_events ADD CONSTRAINT acquisition_events_account FOREIGN KEY (acquisition_id, customer_id)
+  REFERENCES acquisition_accounts (acquisition_id, customer_id) DEFERRABLE INITIALLY DEFERRED;
 
 CREATE FUNCTION plan05_acquisition_opened() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
