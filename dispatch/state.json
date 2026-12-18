@@ -4,38 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T07:33:09.471Z",
+  "updatedAt": "2026-12-18T07:33:13.008Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "zain-p05-02-93fbe8cd",
-      "ownerToken": "zain-p05-02-93fbe8cd",
-      "ticketId": "P05-02",
-      "branch": "cx1/P05-02-tier-policies",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "zain",
-      "task": "P05-02 Scoped threshold policies and notices",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/markets/",
-        "apps/api/src/platform/notifications.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/src/sandbox/seed.ts",
-        "apps/api/src/sandbox/seed-cli.ts",
-        "apps/api/test/plan05/policies.test.ts",
-        "docs/delivery/handoffs/P05-02.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "evidence": "Founder Abdulrahman Ibrahim instructed on 2026-12-17 to implement Plan 05 in order without routine confirmation; P05-01 merged by him as c2bdcf0 (PR 226)",
-      "observedAt": "2026-12-18T06:57:13.189Z"
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -18383,6 +18354,44 @@
       "releaseReason": "Re-review finished: ACCEPTED at head d7f7b26",
       "releaseEvidence": "Subagent returned its final report; PR 227 head d7f7b26fee521a04e0ef8ffd1a1f1db78f13a35e, base c2bdcf03324b00822adc8dd96bde3d90ed4542b9; no blocking findings",
       "releasedAt": "2026-12-18T07:33:09.471Z"
+    },
+    {
+      "id": "zain-p05-02-93fbe8cd",
+      "ownerToken": "zain-p05-02-93fbe8cd",
+      "ticketId": "P05-02",
+      "branch": "cx1/P05-02-tier-policies",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P05-02 Scoped threshold policies and notices",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/markets/",
+        "apps/api/src/platform/notifications.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/sandbox/seed.ts",
+        "apps/api/src/sandbox/seed-cli.ts",
+        "apps/api/test/plan05/policies.test.ts",
+        "docs/delivery/handoffs/P05-02.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "evidence": "Founder Abdulrahman Ibrahim instructed on 2026-12-17 to implement Plan 05 in order without routine confirmation; P05-01 merged by him as c2bdcf0 (PR 226)",
+      "observedAt": "2026-12-18T06:57:13.189Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Implementation submitted for human sign-off",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/227 head d7f7b26fee521a04e0ef8ffd1a1f1db78f13a35e, independently accepted",
+      "submission": {
+        "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
+        "sourceCommit": "d7f7b26fee521a04e0ef8ffd1a1f1db78f13a35e",
+        "observedAt": "2026-12-18T07:33:13.008Z",
+        "branch": "cx1/P05-02-tier-policies"
+      },
+      "releasedAt": "2026-12-18T07:33:13.008Z"
     }
   ],
   "ticketOwners": {
@@ -19584,7 +19593,7 @@
       "ownerToken": "zain-p05-02-93fbe8cd",
       "branch": "cx1/P05-02-tier-policies",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
