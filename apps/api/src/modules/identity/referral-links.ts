@@ -96,7 +96,7 @@ async function findContext(db: Queryable, by: 'token_digest' | 'session_digest' 
 /** Derived like the link token, so every tab of one browser can be handed the same window while only a digest is stored. */
 const contextToken = (secret: string, id: string) => `sah_ref_${createHmac('sha256', secret).update(`referral-context:${id}`).digest('hex')}`;
 
-/** Links that may still bring a customer. Always locked before any context row, in ID order. A revocation waits for these locks. */
+/** Links that may still bring a customer. Locked before any context row, in ID order. A revocation waits for these locks. */
 async function liveLinks(tx: Tx, ids: (string | undefined)[], now: Date): Promise<Set<string>> {
   const { rows } = await tx.query<{ id: string }>(
     `SELECT id FROM maker_links WHERE id = ANY($1::uuid[]) AND status = 'active' AND issued_at <= $2 ORDER BY id FOR SHARE`,
@@ -115,22 +115,22 @@ export interface ResolvedReferral { contextId: string | null; makerId: string; e
 
 /**
  * Opens a verified link. A guest browser keeps its first valid maker for 30 days; sending its current context back is what
- * stops a later link from displacing it. Nothing here acquires a customer or affects a rate.
+ * stops a later link from displacing it. Nothing here acquires a customer or affects a rate. Null means the link is not valid.
  */
 export async function resolveReferral(tx: Tx, secret: string, input: {
   linkToken: string; contextId?: string; signedIn: boolean; now: Date;
-}): Promise<ResolvedReferral> {
+}): Promise<ResolvedReferral | null> {
   const { now } = input;
   const { rows: [scanned] } = await tx.query<{ id: string; makerId: string }>(
     'SELECT id, maker_id AS "makerId" FROM maker_links WHERE token_digest = $1', [sha256(input.linkToken)]);
-  if (!scanned) throw err.notFound('referral_link_invalid');
   const sent = input.contextId ? await findContext(tx, 'token_digest', sha256(input.contextId)) : undefined;
 
   if (input.signedIn) { // D1: an existing account earns no attribution, whoever used this browser before
-    if (!(await liveLinks(tx, [scanned.id], now)).has(scanned.id)) throw err.notFound('referral_link_invalid');
-    if (sent) await closeContext(tx, sent.id, 'discarded', now);
-    return { contextId: null, makerId: scanned.makerId, expiresAt: null };
+    const valid = scanned && (await liveLinks(tx, [scanned.id], now)).has(scanned.id);
+    if (sent) await closeContext(tx, sent.id, 'discarded', now); // also when the link itself is dead
+    return valid ? { contextId: null, makerId: scanned.makerId, expiresAt: null } : null;
   }
+  if (!scanned) return null;
 
   // A context that ran out continues its browser session, so tabs that open links together share one new window. A used or
   // discarded one belongs to an earlier person, and the next guest starts from nothing.
@@ -138,7 +138,7 @@ export async function resolveReferral(tx: Tx, secret: string, input: {
   if (session) await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`referral-session:${session}`]);
   const found = session ? await findContext(tx, 'session_digest', session, { open: true }) : undefined;
   const live = await liveLinks(tx, [scanned.id, found?.linkId], now);
-  if (!live.has(scanned.id)) throw err.notFound('referral_link_invalid');
+  if (!live.has(scanned.id)) return null;
 
   const held = found && await findContext(tx, 'id', found.id, { lock: true });
   if (held?.state === 'open') {
@@ -171,6 +171,9 @@ export async function consumeReferral(tx: Tx, token: string, now: Date): Promise
   if (!CONTEXT.test(token)) return null;
   const found = await findContext(tx, 'token_digest', sha256(token));
   if (found?.state !== 'open') return null;
+  // Maker, then link, then context: the order in which a maker turns a link off. Signup's own rows lock the maker later, so
+  // taking it here first is what keeps the two from deadlocking. SHARE also holds off a restriction until signup ends.
+  await tx.query('SELECT 1 FROM makers WHERE id = $1 FOR SHARE', [found.makerId]);
   const live = await liveLinks(tx, [found.linkId], now);
   const held = await findContext(tx, 'id', found.id, { lock: true });
   if (held?.state !== 'open' || !(now < held.expiresAt) || !live.has(held.linkId)) return null;

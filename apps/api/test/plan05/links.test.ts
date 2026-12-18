@@ -1,7 +1,7 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../../src/config';
-import { withTx } from '../../src/db/pool';
+import { withTx, type Tx } from '../../src/db/pool';
 import { consumeReferral, discardReferral } from '../../src/modules/identity/referral-links';
 import { FakeClock } from '../../src/platform/clock';
 import { api, type Sandbox } from '../../src/sandbox/driver';
@@ -173,6 +173,62 @@ describe('P05-03 verified maker links', () => {
     } finally { holder.release(); }
   });
 
+  // What P05-04 will do inside signup: the acquisition's foreign keys lock the maker and link rows too.
+  const signUp = async (tx: Tx, contextId: string, pause: () => Promise<unknown> = async () => undefined) => {
+    const now = clock().now();
+    const id = randomUUID();
+    await tx.query('INSERT INTO persons (id, display_name, email) VALUES ($1, $2, $3)', [id, 'New Buyer (sandbox)', `${id}@example.test`]);
+    const used = await consumeReferral(tx, contextId, now);
+    await pause();
+    if (!used) return null;
+    const { rows: [row] } = await tx.query(
+      `INSERT INTO customer_acquisitions (customer_id, maker_id, link_id, context_id, identity_digest, signup_ref, created_at)
+       VALUES ($1, $2, $3, $4, $5, 'synthetic', $6) RETURNING id`, [id, used.makerId, used.linkId, used.contextId, createHash('sha256').update(id).digest('hex'), now]);
+    await tx.query(`INSERT INTO acquisition_events (acquisition_id, version, kind, maker_id, customer_id, at) VALUES ($1, 1, 'acquired', $2, $3, $4)`, [row.id, used.makerId, id, now]);
+    await tx.query('INSERT INTO acquisition_accounts (acquisition_id, customer_id, added_version) VALUES ($1, $2, 1)', [row.id, id]);
+    return used;
+  };
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  it.each(['revoke', 'replace'])('lets a signup and a simultaneous %s both succeed', async (action) => {
+    const a = await linkFor(P.makerA);
+    const { contextId } = (await resolve(a.token)).body;
+    const signup = withTx(sb.deps.pool, (tx) => signUp(tx, contextId, () => wait(300)));
+    await wait(100);
+    const ended = await revoke(P.makerA, a.id, action);
+    expect(await signup).not.toBeNull();
+    expect(ended.status, JSON.stringify(ended.body)).toBe(action === 'revoke' ? 200 : 201);
+    expect(await count('customer_acquisitions')).toBe(1);
+  });
+
+  it('waits for a revocation that has already begun, then signs up without attribution', async () => {
+    const a = await linkFor(P.makerA);
+    const { contextId } = (await resolve(a.token)).body;
+    const maker = await sb.deps.pool.connect();
+    try {
+      await maker.query('BEGIN');
+      await maker.query('SELECT 1 FROM makers WHERE id = $1 FOR UPDATE', [C.makers.a]);
+      const signup = withTx(sb.deps.pool, (tx) => signUp(tx, contextId));
+      await wait(150);
+      await maker.query(`UPDATE maker_links SET status = 'revoked', revoked_at = $2 WHERE id = $1`, [a.id, clock().now()]);
+      await maker.query('COMMIT');
+      expect(await signup).toBeNull();
+    } finally { maker.release(); }
+  });
+
+  it('releases the context when a signup rolls back', async () => {
+    const { contextId } = (await resolve((await linkFor(P.makerA)).token)).body;
+    await expect(withTx(sb.deps.pool, async (tx) => { await signUp(tx, contextId); throw new Error('synthetic failure'); })).rejects.toThrow('synthetic failure');
+    expect(await count('customer_acquisitions')).toBe(0);
+    expect(await withTx(sb.deps.pool, (tx) => signUp(tx, contextId))).not.toBeNull();
+  });
+
+  it('drops a signed-in person’s held context even when the link they open is dead', async () => {
+    const { contextId } = (await resolve((await linkFor(P.makerA)).token)).body;
+    expect((await resolve('A'.repeat(43), contextId, P.buyer1)).status).toBe(404);
+    expect(await consume(contextId)).toBeNull();
+  });
+
   it('never gives a signed-in person a context, and drops the one their browser held', async () => {
     const [a, b] = [await linkFor(P.makerA), await linkFor(P.makerB)];
     const guest = (await resolve(a.token)).body;
@@ -186,6 +242,11 @@ describe('P05-03 verified maker links', () => {
     await withTx(sb.deps.pool, (tx) => discardReferral(tx, later.contextId, clock().now()));
     expect(await consume(later.contextId)).toBeNull();
     await untouched();
+  });
+
+  it('refuses a reason the database cannot store', async () => {
+    const link = await linkFor(P.makerA);
+    expect((await api(sb, P.makerA, 'POST', `/v1/maker/referral-links/${link.id}/revoke`, { reason: 'a\u0000b' })).status).toBe(422);
   });
 
   it('replaces a link so that only the new address works', async () => {
@@ -215,7 +276,7 @@ describe('P05-03 verified maker links', () => {
     const base = { APP_ENV: 'test', DATABASE_URL: 'x', DEV_TOKEN_SECRET: 'x'.repeat(32), HANDOFF_CODE_SECRET: 'x'.repeat(16), PAYMENT_PROVIDER: 'fake' };
     expect(loadConfig(base).WEB_ORIGIN).toBeUndefined(); // links then use the local website
     expect(loadConfig({ ...base, WEB_ORIGIN: 'https://shop.example.test' }).WEB_ORIGIN).toBe('https://shop.example.test');
-    for (const WEB_ORIGIN of ['shop.example.test', 'javascript:alert(1)', 'https://shop.example.test/path', 'https://user:pw@shop.example.test']) {
+    for (const WEB_ORIGIN of ['shop.example.test', 'javascript:alert(1)', 'https://shop.example.test/path', 'https://user:pw@shop.example.test', 'http://shop.example.test', 'https://*.example.test']) {
       expect(() => loadConfig({ ...base, WEB_ORIGIN }), WEB_ORIGIN).toThrow();
     }
   });

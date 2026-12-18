@@ -2,11 +2,12 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { withTx } from '../../db/pool';
 import { created, executeCommand, ok, query } from '../../http/command';
+import { err } from '../../platform/errors';
 import type { RouteModule } from '../../routes';
 import { endLink, getLink, issueLink, limitResolves, listLinks, resolveReferral, shareUrl } from './referral-links';
 
 const issueBody = z.strictObject({ purpose: z.literal('storefront') });
-const endBody = z.strictObject({ reason: z.string().trim().min(1).max(500) });
+const endBody = z.strictObject({ reason: z.string().trim().min(1).max(500).regex(/^[^\u0000]*$/) });
 const resolveBody = z.strictObject({
   linkToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   contextId: z.string().regex(/^sah_ref_[a-f0-9]{64}$/).optional(),
@@ -57,6 +58,8 @@ export const referralRoutes: RouteModule = (app, deps) => {
     reply.header('cache-control', 'no-store');
     const body = resolveBody.parse(req.body);
     await limitResolves(deps.pool, secret, req.ip, deps.clock.now());
-    return withTx(deps.pool, (tx) => resolveReferral(tx, secret, { ...body, signedIn: req.personId !== null, now: deps.clock.now() }));
+    const resolved = await withTx(deps.pool, (tx) => resolveReferral(tx, secret, { ...body, signedIn: req.personId !== null, now: deps.clock.now() }));
+    if (!resolved) throw err.notFound('referral_link_invalid');
+    return resolved;
   });
 };
