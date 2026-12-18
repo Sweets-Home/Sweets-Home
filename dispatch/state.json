@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T08:59:18.481Z",
+  "updatedAt": "2026-12-18T08:59:22.710Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -34,26 +34,6 @@
       "confirmedReasoning": null,
       "evidence": "Founder Abdulrahman Ibrahim said to continue with P05-03 on 2026-12-18",
       "observedAt": "2026-12-18T08:25:14.965Z"
-    },
-    {
-      "id": "lina-p05-03-qa2-93fbe8cd",
-      "ownerToken": "lina-p05-03-qa2-93fbe8cd",
-      "ticketId": "P05-03-QA2",
-      "branch": "cl1/P05-03-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent re-review of P05-03 at head 8677915 against base c2bdcf0; read-only, probes outside the repository",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-cloud:93fbe8cd/agent-aaa59782553b1a1bd",
-      "parentReservationId": "zain-p05-03-93fbe8cd",
-      "exclusiveWritePaths": [],
-      "requestedModel": "inherit agent definition",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "evidence": "Founder instruction of 2026-12-17 requires independent review of Plan 05 work",
-      "observedAt": "2026-12-18T08:59:18.481Z"
     }
   ],
   "releases": [
@@ -18465,6 +18445,30 @@
       "releaseReason": "Review finished: CHANGES REQUIRED at head d0b6954",
       "releaseEvidence": "Subagent returned its final report; PR 228 head d0b6954ce150d8e253fd689bc9e8a619146f28e4, base c2bdcf0; one blocking finding, a signup and revoke deadlock",
       "releasedAt": "2026-12-18T08:40:14.541Z"
+    },
+    {
+      "id": "lina-p05-03-qa2-93fbe8cd",
+      "ownerToken": "lina-p05-03-qa2-93fbe8cd",
+      "ticketId": "P05-03-QA2",
+      "branch": "cl1/P05-03-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent re-review of P05-03 at head 8677915 against base c2bdcf0; read-only, probes outside the repository",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-cloud:93fbe8cd/agent-aaa59782553b1a1bd",
+      "parentReservationId": "zain-p05-03-93fbe8cd",
+      "exclusiveWritePaths": [],
+      "requestedModel": "inherit agent definition",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "evidence": "Founder instruction of 2026-12-17 requires independent review of Plan 05 work",
+      "observedAt": "2026-12-18T08:59:18.481Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Re-review finished: ACCEPTED at head 8677915",
+      "releaseEvidence": "Subagent returned its final report; PR 228 head 867791555bf9c03dc9f0030671d460e1bd61497e, base c2bdcf03324b00822adc8dd96bde3d90ed4542b9; no blocking findings",
+      "releasedAt": "2026-12-18T08:59:22.710Z"
     }
   ],
   "ticketOwners": {
