@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T06:57:03.628Z",
+  "updatedAt": "2026-12-18T06:57:09.847Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -16,7 +16,7 @@
       "employeeId": "zain",
       "task": "P05-02 Scoped threshold policies and notices",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -33,7 +33,7 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "evidence": "Founder Abdulrahman Ibrahim instructed on 2026-12-17 to implement Plan 05 in order without routine confirmation; P05-01 merged by him as c2bdcf0 (PR 226)",
-      "observedAt": "2026-12-18T06:57:03.628Z"
+      "observedAt": "2026-12-18T06:57:09.847Z"
     }
   ],
   "releases": [
