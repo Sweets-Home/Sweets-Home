@@ -4,9 +4,38 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T07:33:13.008Z",
+  "updatedAt": "2026-12-18T08:25:05.088Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "zain-p05-03-93fbe8cd",
+      "ownerToken": "zain-p05-03-93fbe8cd",
+      "ticketId": "P05-03",
+      "branch": "cx1/P05-03-maker-links",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P05-03 Verified maker link and QR",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/identity/referral-links.ts",
+        "apps/api/src/modules/identity/referral-routes.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/config.ts",
+        ".env.example",
+        "apps/api/test/plan05/links.test.ts",
+        "docs/delivery/handoffs/P05-03.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "evidence": "Founder Abdulrahman Ibrahim said to continue with P05-03 on 2026-12-18",
+      "observedAt": "2026-12-18T08:25:05.088Z"
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -19594,6 +19623,14 @@
       "branch": "cx1/P05-02-tier-policies",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P05-03": {
+      "epoch": 1,
+      "reservationId": "zain-p05-03-93fbe8cd",
+      "ownerToken": "zain-p05-03-93fbe8cd",
+      "branch": "cx1/P05-03-maker-links",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
