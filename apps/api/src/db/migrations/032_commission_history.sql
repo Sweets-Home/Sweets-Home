@@ -39,13 +39,15 @@ CREATE TABLE qualification_current (
     REFERENCES qualification_events (id, seller_order_id, counts)
 );
 
--- D2: the first paid, completed order with the acquiring maker. The highest version is in force.
+-- D2: the first paid, completed order with the acquiring maker. The highest version is in force. The order may belong to any
+-- account that has held the pair, so the original anniversary survives a merge.
 CREATE TABLE acquisition_milestones (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   acquisition_id uuid NOT NULL,
   version int NOT NULL CHECK (version > 0),
   previous_version int GENERATED ALWAYS AS (NULLIF(version - 1, 0)) STORED,
   acquisition_version int NOT NULL,
+  holder_version int NOT NULL,
   customer_id uuid NOT NULL,
   maker_id uuid NOT NULL,
   market_id uuid NOT NULL,
@@ -61,14 +63,15 @@ CREATE TABLE acquisition_milestones (
   CONSTRAINT acquisition_milestones_version UNIQUE (acquisition_id, version),
   CONSTRAINT acquisition_milestones_chain FOREIGN KEY (acquisition_id, previous_version)
     REFERENCES acquisition_milestones (acquisition_id, version),
-  CONSTRAINT acquisition_milestones_customer FOREIGN KEY (acquisition_id, customer_id)
-    REFERENCES customer_acquisitions (id, customer_id),
+  CONSTRAINT acquisition_milestones_customer FOREIGN KEY (acquisition_id, holder_version, customer_id)
+    REFERENCES acquisition_events (acquisition_id, version, customer_id),
   CONSTRAINT acquisition_milestones_maker FOREIGN KEY (acquisition_id, acquisition_version, maker_id)
     REFERENCES acquisition_events (acquisition_id, version, maker_id),
   CONSTRAINT acquisition_milestones_event FOREIGN KEY (qualification_event_id, seller_order_id, qualified)
     REFERENCES qualification_events (id, seller_order_id, counts),
   CONSTRAINT acquisition_milestones_scope UNIQUE (id, acquisition_id),
-  CONSTRAINT acquisition_milestones_year CHECK (anniversary_at > anchor_at),
+  CONSTRAINT acquisition_milestones_year CHECK ( -- one local calendar year; February 29 becomes February 28
+    anniversary_at = ((anchor_at AT TIME ZONE timezone) + INTERVAL '1 year') AT TIME ZONE timezone),
   CONSTRAINT acquisition_milestones_decided CHECK (state = 'effective' OR decision_ref IS NOT NULL)
 );
 CREATE INDEX acquisition_milestones_order ON acquisition_milestones (seller_order_id);
@@ -108,19 +111,27 @@ CREATE TABLE commission_snapshots (
     (source = 'acquired' AND num_nonnulls(acquisition_id, acquisition_version) = 2)
     OR (source = 'marketplace' AND num_nonnulls(acquisition_id, acquisition_version, milestone_id) = 0)),
   CONSTRAINT commission_snapshots_plan CHECK ((plan IS NULL) = (entitlement_id IS NULL)),
-  CONSTRAINT commission_snapshots_customer FOREIGN KEY (acquisition_id, customer_id)
-    REFERENCES customer_acquisitions (id, customer_id),
-  CONSTRAINT commission_snapshots_maker FOREIGN KEY (acquisition_id, acquisition_version, maker_id)
-    REFERENCES acquisition_events (acquisition_id, version, maker_id),
+  CONSTRAINT commission_snapshots_pair FOREIGN KEY (acquisition_id, acquisition_version, maker_id, customer_id)
+    REFERENCES acquisition_events (acquisition_id, version, maker_id, customer_id),
   CONSTRAINT commission_snapshots_milestone FOREIGN KEY (milestone_id, acquisition_id)
     REFERENCES acquisition_milestones (id, acquisition_id),
   CONSTRAINT commission_snapshots_entitlement FOREIGN KEY (entitlement_id, maker_id, plan)
     REFERENCES entitlement_facts (id, maker_id, plan),
-  CONSTRAINT commission_snapshots_kind UNIQUE (id, seller_order_id, source)
+  CONSTRAINT commission_snapshots_rate UNIQUE (id, seller_order_id, source, applied_bps)
 );
 CREATE INDEX commission_snapshots_maker_time ON commission_snapshots (maker_id, decided_at);
 CREATE TRIGGER commission_snapshots_scope BEFORE INSERT ON commission_snapshots
   FOR EACH ROW EXECUTE FUNCTION plan05_order_scope();
+CREATE FUNCTION plan05_snapshot_current_pair() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM acquisition_events e WHERE e.acquisition_id = NEW.acquisition_id
+    AND e.version > NEW.acquisition_version AND e.at <= NEW.decided_at) THEN
+    RAISE EXCEPTION 'commission snapshot uses a superseded acquisition';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER commission_snapshots_current_pair BEFORE INSERT ON commission_snapshots
+  FOR EACH ROW WHEN (NEW.source = 'acquired') EXECUTE FUNCTION plan05_snapshot_current_pair();
 CREATE TRIGGER commission_snapshots_append_only BEFORE UPDATE OR DELETE ON commission_snapshots
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
@@ -168,7 +179,7 @@ CREATE CONSTRAINT TRIGGER commission_snapshot_lines_total AFTER INSERT ON commis
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION plan05_snapshot_total();
 
 -- D3: one local Monday-to-Monday week. Each recalculation is a new version with its own membership proof. The stored
--- market, zone, bounds and policy are the maker's location history for that week.
+-- market, zone and bounds are the maker's location history for that week: one market per maker and week, even after a move.
 CREATE TABLE maker_weeks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   maker_id uuid NOT NULL REFERENCES makers(id),
@@ -180,22 +191,20 @@ CREATE TABLE maker_weeks (
   timezone text NOT NULL CHECK (btrim(timezone) <> ''),
   starts_at timestamptz NOT NULL,
   ends_at timestamptz NOT NULL,
-  policy_id uuid NOT NULL REFERENCES tier_policies(id),
   marketplace_count int NOT NULL CHECK (marketplace_count >= 0),
   acquired_count int NOT NULL CHECK (acquired_count >= 0),
   qualifying_count int NOT NULL,
-  basic_bps int NOT NULL CHECK (basic_bps BETWEEN 0 AND 10000),
-  premium_bps int NOT NULL CHECK (premium_bps BETWEEN 0 AND 10000),
   state text NOT NULL CHECK (state IN ('provisional', 'closed')),
   watermark_at timestamptz NOT NULL,
   calculated_at timestamptz NOT NULL,
-  CONSTRAINT maker_weeks_version UNIQUE (maker_id, market_id, currency, local_start, version),
-  CONSTRAINT maker_weeks_chain FOREIGN KEY (maker_id, market_id, currency, local_start, previous_version)
-    REFERENCES maker_weeks (maker_id, market_id, currency, local_start, version),
+  CONSTRAINT maker_weeks_version UNIQUE (maker_id, local_start, version),
+  CONSTRAINT maker_weeks_market UNIQUE (maker_id, local_start, version, market_id, currency),
+  CONSTRAINT maker_weeks_chain FOREIGN KEY (maker_id, local_start, previous_version, market_id, currency)
+    REFERENCES maker_weeks (maker_id, local_start, version, market_id, currency),
   CONSTRAINT maker_weeks_scope UNIQUE (id, maker_id, currency),
-  CONSTRAINT maker_weeks_policy UNIQUE (id, maker_id, currency, policy_id),
-  -- Seven local days, with room for daylight-saving changes of up to three hours.
-  CONSTRAINT maker_weeks_bounds CHECK (ends_at - starts_at BETWEEN INTERVAL '165 hours' AND INTERVAL '171 hours'),
+  -- Local midnight to local midnight, so a daylight-saving week is 167 or 169 hours.
+  CONSTRAINT maker_weeks_bounds CHECK (starts_at = local_start::timestamp AT TIME ZONE timezone
+    AND ends_at = (local_start + 7)::timestamp AT TIME ZONE timezone),
   CONSTRAINT maker_weeks_counts CHECK (qualifying_count = marketplace_count + acquired_count),
   CONSTRAINT maker_weeks_finished CHECK (state = 'provisional' OR watermark_at >= ends_at)
 );
@@ -210,6 +219,22 @@ END $$;
 CREATE TRIGGER maker_weeks_currency BEFORE INSERT ON maker_weeks
   FOR EACH ROW EXECUTE FUNCTION plan05_week_currency();
 CREATE TRIGGER maker_weeks_append_only BEFORE UPDATE OR DELETE ON maker_weeks
+  FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+-- The rate this week's count earns under each policy that governed orders in it. An immediate exception adds a second policy
+-- to the same week and count (D3), so orders on each side of the change keep their own terms.
+CREATE TABLE week_rates (
+  week_id uuid NOT NULL,
+  maker_id uuid NOT NULL,
+  currency char(3) NOT NULL,
+  policy_id uuid NOT NULL REFERENCES tier_policies(id),
+  plan text NOT NULL CHECK (plan IN ('basic', 'premium')),
+  bps int NOT NULL CHECK (bps BETWEEN 0 AND 10000),
+  PRIMARY KEY (week_id, policy_id, plan),
+  CONSTRAINT week_rates_week FOREIGN KEY (week_id, maker_id, currency) REFERENCES maker_weeks (id, maker_id, currency),
+  CONSTRAINT week_rates_value UNIQUE (week_id, maker_id, currency, policy_id, plan, bps)
+);
+CREATE TRIGGER week_rates_append_only BEFORE UPDATE OR DELETE ON week_rates
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
 -- The order's market is not repeated here: after a midweek move the old market's week still governs (D3).
@@ -229,6 +254,20 @@ CREATE TABLE week_members (
 CREATE INDEX week_members_order ON week_members (seller_order_id);
 CREATE TRIGGER week_members_scope BEFORE INSERT ON week_members
   FOR EACH ROW EXECUTE FUNCTION plan05_order_scope();
+CREATE FUNCTION plan05_week_member() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM maker_weeks w, qualification_events q WHERE w.id = NEW.week_id AND q.id = NEW.qualification_event_id
+    AND (q.completed_at < w.starts_at OR q.completed_at >= w.ends_at)) THEN
+    RAISE EXCEPTION 'order completed outside its week';
+  END IF;
+  -- An order from before Plan 05 has no snapshot and therefore no recorded source to compare.
+  IF EXISTS (SELECT 1 FROM commission_snapshots s WHERE s.seller_order_id = NEW.seller_order_id AND s.source <> NEW.source) THEN
+    RAISE EXCEPTION 'week member differs from its commission source';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER week_members_verified BEFORE INSERT ON week_members
+  FOR EACH ROW EXECUTE FUNCTION plan05_week_member();
 CREATE TRIGGER week_members_append_only BEFORE UPDATE OR DELETE ON week_members
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
@@ -242,6 +281,10 @@ BEGIN
       FROM week_members m WHERE m.week_id = w.id)
   ) THEN
     RAISE EXCEPTION 'maker week counts do not match its membership';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM week_rates r WHERE r.week_id = key) OR EXISTS (
+    SELECT 1 FROM week_rates r WHERE r.week_id = key GROUP BY r.policy_id HAVING count(*) <> 2) THEN
+    RAISE EXCEPTION 'maker week has no rates for both plans';
   END IF;
   RETURN NULL;
 END $$;
@@ -263,12 +306,12 @@ CREATE TABLE tier_benefits (
   starts_at timestamptz NOT NULL,
   ends_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL,
-  CONSTRAINT tier_benefits_once UNIQUE (qualifying_week_id, plan, starts_at),
-  CONSTRAINT tier_benefits_week FOREIGN KEY (qualifying_week_id, maker_id, currency, policy_id)
-    REFERENCES maker_weeks (id, maker_id, currency, policy_id),
+  CONSTRAINT tier_benefits_once UNIQUE (qualifying_week_id, policy_id, plan, starts_at),
+  CONSTRAINT tier_benefits_rate FOREIGN KEY (qualifying_week_id, maker_id, currency, policy_id, plan, bps)
+    REFERENCES week_rates (week_id, maker_id, currency, policy_id, plan, bps),
   CONSTRAINT tier_benefits_entitlement FOREIGN KEY (entitlement_id, maker_id, plan)
     REFERENCES entitlement_facts (id, maker_id, plan),
-  CONSTRAINT tier_benefits_scope UNIQUE (id, maker_id, currency),
+  CONSTRAINT tier_benefits_scope UNIQUE (id, maker_id, currency, bps),
   CONSTRAINT tier_benefits_interval CHECK (ends_at > starts_at)
 );
 CREATE INDEX tier_benefits_maker_time ON tier_benefits (maker_id, starts_at);
@@ -295,11 +338,12 @@ CREATE TABLE benefit_applications (
   CONSTRAINT benefit_applications_version UNIQUE (seller_order_id, version),
   CONSTRAINT benefit_applications_chain FOREIGN KEY (seller_order_id, previous_version)
     REFERENCES benefit_applications (seller_order_id, version),
-  CONSTRAINT benefit_applications_snapshot FOREIGN KEY (snapshot_id, seller_order_id, source)
-    REFERENCES commission_snapshots (id, seller_order_id, source),
-  CONSTRAINT benefit_applications_benefit FOREIGN KEY (benefit_id, maker_id, currency)
-    REFERENCES tier_benefits (id, maker_id, currency),
-  CONSTRAINT benefit_applications_order UNIQUE (id, seller_order_id),
+  CONSTRAINT benefit_applications_snapshot FOREIGN KEY (snapshot_id, seller_order_id, source, original_bps)
+    REFERENCES commission_snapshots (id, seller_order_id, source, applied_bps),
+  CONSTRAINT benefit_applications_benefit FOREIGN KEY (benefit_id, maker_id, currency, applied_bps)
+    REFERENCES tier_benefits (id, maker_id, currency, bps),
+  CONSTRAINT benefit_applications_outcome UNIQUE (id, seller_order_id, applied_bps),
+  CONSTRAINT benefit_applications_basis UNIQUE (id, seller_order_id, applied_bps, retained_basis_minor),
   CONSTRAINT benefit_applications_rate CHECK (applied_bps <= original_bps AND (benefit_id IS NOT NULL OR applied_bps = original_bps))
 );
 CREATE INDEX benefit_applications_by_benefit ON benefit_applications (benefit_id);
@@ -345,13 +389,17 @@ CREATE TABLE correction_lines (
   reason text NOT NULL CHECK (btrim(reason) <> ''),
   created_at timestamptz NOT NULL,
   CONSTRAINT correction_lines_once UNIQUE (recalculation_id, seller_order_id),
+  -- One application revision is corrected once, whichever trigger asked for it.
+  CONSTRAINT correction_lines_application_once UNIQUE (replacement_application_id),
   CONSTRAINT correction_lines_recalculation FOREIGN KEY (recalculation_id, maker_id, currency)
     REFERENCES tier_recalculations (id, maker_id, currency),
-  CONSTRAINT correction_lines_original FOREIGN KEY (original_application_id, seller_order_id)
-    REFERENCES benefit_applications (id, seller_order_id),
-  CONSTRAINT correction_lines_replacement FOREIGN KEY (replacement_application_id, seller_order_id)
-    REFERENCES benefit_applications (id, seller_order_id),
+  CONSTRAINT correction_lines_original FOREIGN KEY (original_application_id, seller_order_id, previous_bps)
+    REFERENCES benefit_applications (id, seller_order_id, applied_bps),
+  CONSTRAINT correction_lines_replacement FOREIGN KEY (replacement_application_id, seller_order_id, target_bps, retained_basis_minor)
+    REFERENCES benefit_applications (id, seller_order_id, applied_bps, retained_basis_minor),
   CONSTRAINT correction_lines_target CHECK (target_commission_minor BETWEEN 0 AND retained_basis_minor),
+  -- The order's total is rounded once, to the nearest minor unit.
+  CONSTRAINT correction_lines_rate CHECK (abs(target_commission_minor::bigint * 10000 - retained_basis_minor::bigint * target_bps) <= 5000),
   CONSTRAINT correction_lines_difference CHECK (commission_delta_minor::bigint
     = target_commission_minor::bigint - recognized_commission_minor - prior_adjustment_minor),
   CONSTRAINT correction_lines_opposite CHECK (maker_delta_minor = -commission_delta_minor)

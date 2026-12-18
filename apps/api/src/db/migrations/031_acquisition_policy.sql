@@ -50,6 +50,8 @@ CREATE TABLE tier_policies (
   CONSTRAINT tier_policies_chain FOREIGN KEY (scope_type, scope_id, previous_version)
     REFERENCES tier_policies (scope_type, scope_id, version),
   CONSTRAINT tier_policies_thresholds CHECK (first_threshold > 0 AND second_threshold > first_threshold),
+  CONSTRAINT tier_policies_monday CHECK (immediate_exception
+    OR (effective_at AT TIME ZONE timezone) = date_trunc('week', effective_at AT TIME ZONE timezone)),
   CONSTRAINT tier_policies_scope CHECK (CASE scope_type
     WHEN 'global' THEN scope_id = 'global'
     WHEN 'country' THEN scope_id ~ '^[A-Z]{2}$'
@@ -131,6 +133,15 @@ CREATE TABLE referral_contexts (
 );
 CREATE UNIQUE INDEX referral_contexts_first_wins ON referral_contexts (session_digest) WHERE state = 'open';
 CREATE INDEX referral_contexts_due ON referral_contexts (expires_at) WHERE state = 'open';
+-- The lock makes a context and a concurrent revocation take turns.
+CREATE FUNCTION plan05_context_link_live() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM 1 FROM maker_links l WHERE l.id = NEW.link_id AND l.status = 'active' AND l.issued_at <= NEW.created_at FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'referral link is not active'; END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER referral_contexts_link_live BEFORE INSERT ON referral_contexts
+  FOR EACH ROW EXECUTE FUNCTION plan05_context_link_live();
 CREATE FUNCTION plan05_context_closes_once() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF OLD.state <> 'open' THEN RAISE EXCEPTION 'referral context is already closed'; END IF;
@@ -159,7 +170,8 @@ CREATE INDEX customer_acquisitions_maker ON customer_acquisitions (maker_id, cre
 CREATE TRIGGER customer_acquisitions_append_only BEFORE UPDATE OR DELETE ON customer_acquisitions
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
--- The highest version is the pair in force. An authorized correction appends; a void leaves no maker.
+-- The highest version is the pair in force: its maker and the account that holds it. An authorized correction appends. A
+-- merge moves the pair to the surviving account. A void leaves no maker.
 CREATE TABLE acquisition_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   acquisition_id uuid NOT NULL REFERENCES customer_acquisitions(id),
@@ -167,31 +179,59 @@ CREATE TABLE acquisition_events (
   previous_version int GENERATED ALWAYS AS (NULLIF(version - 1, 0)) STORED,
   kind text NOT NULL CHECK (kind IN ('acquired', 'corrected', 'merged', 'voided')),
   maker_id uuid REFERENCES makers(id),
+  customer_id uuid NOT NULL REFERENCES persons(id),
   actor_id uuid REFERENCES persons(id),
   reason text CHECK (btrim(reason) <> ''),
   evidence_ref text CHECK (btrim(evidence_ref) <> ''),
   at timestamptz NOT NULL,
   CONSTRAINT acquisition_events_version UNIQUE (acquisition_id, version),
   CONSTRAINT acquisition_events_maker UNIQUE (acquisition_id, version, maker_id),
+  CONSTRAINT acquisition_events_holder UNIQUE (acquisition_id, version, customer_id),
+  CONSTRAINT acquisition_events_pair UNIQUE (acquisition_id, version, maker_id, customer_id),
   CONSTRAINT acquisition_events_chain FOREIGN KEY (acquisition_id, previous_version)
     REFERENCES acquisition_events (acquisition_id, version),
   CONSTRAINT acquisition_events_opening CHECK ((version = 1) = (kind = 'acquired')),
   CONSTRAINT acquisition_events_void CHECK ((kind = 'voided') = (maker_id IS NULL)),
   CONSTRAINT acquisition_events_authority CHECK (kind = 'acquired' OR num_nonnulls(actor_id, reason, evidence_ref) = 3)
 );
+CREATE INDEX acquisition_events_customer ON acquisition_events (customer_id);
 CREATE TRIGGER acquisition_events_append_only BEFORE UPDATE OR DELETE ON acquisition_events
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
 CREATE FUNCTION plan05_acquisition_opened() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM acquisition_events e
-    WHERE e.acquisition_id = NEW.id AND e.version = 1 AND e.maker_id = NEW.maker_id) THEN
+    WHERE e.acquisition_id = NEW.id AND e.version = 1 AND (e.maker_id, e.customer_id) = (NEW.maker_id, NEW.customer_id)) THEN
     RAISE EXCEPTION 'acquisition has no matching opening event';
   END IF;
+  PERFORM 1 FROM referral_contexts c JOIN maker_links l ON l.id = c.link_id
+    WHERE c.id = NEW.context_id AND c.state = 'consumed' AND NEW.created_at >= c.created_at AND NEW.created_at < c.expires_at
+      AND (l.revoked_at IS NULL OR l.revoked_at > NEW.created_at)
+    FOR SHARE OF l;
+  IF NOT FOUND THEN RAISE EXCEPTION 'acquisition has no verified referral at signup'; END IF;
   RETURN NULL;
 END $$;
 CREATE CONSTRAINT TRIGGER customer_acquisitions_opened AFTER INSERT ON customer_acquisitions
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION plan05_acquisition_opened();
+
+-- One current maker per account, across merges. The lock makes concurrent writers for one account take turns.
+CREATE FUNCTION plan05_lock_account() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('plan05-acquisition:' || NEW.customer_id, 0));
+  RETURN NEW;
+END $$;
+CREATE TRIGGER acquisition_events_lock BEFORE INSERT ON acquisition_events
+  FOR EACH ROW EXECUTE FUNCTION plan05_lock_account();
+CREATE FUNCTION plan05_one_current_pair() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF (SELECT count(*) FROM acquisition_events e WHERE e.customer_id = NEW.customer_id AND e.maker_id IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM acquisition_events later WHERE later.acquisition_id = e.acquisition_id AND later.version > e.version)) > 1 THEN
+    RAISE EXCEPTION 'account already has a current maker';
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER acquisition_events_one_pair AFTER INSERT ON acquisition_events
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION plan05_one_current_pair();
 
 -- Dated plan facts. Plan 06 owns billing. Overlapping or contradictory facts are kept, for review before a money decision.
 CREATE TABLE entitlement_facts (

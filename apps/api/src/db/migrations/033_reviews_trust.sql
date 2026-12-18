@@ -74,7 +74,7 @@ CREATE CONSTRAINT TRIGGER verified_reviews_recorded AFTER INSERT OR UPDATE ON ve
 CREATE CONSTRAINT TRIGGER review_versions_recorded AFTER INSERT ON review_versions
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION plan05_review_recorded();
 
--- A report changes nothing; its time starts the moderation target. Every other action names the version it produced.
+-- A report changes nothing and may be repeated; its time starts the moderation target. Every other action names the version it produced.
 CREATE TABLE moderation_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   review_id uuid NOT NULL REFERENCES verified_reviews(id),
@@ -92,6 +92,41 @@ CREATE TABLE moderation_events (
   CONSTRAINT moderation_events_once UNIQUE (review_id, version)
 );
 CREATE INDEX moderation_events_review ON moderation_events (review_id, at);
+-- A state change needs a moderation event with a matching action, and moderation never edits the stars or text. Without an
+-- event, only the purchaser can add a version, and the state stays the same.
+CREATE FUNCTION plan05_review_change() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  data jsonb := to_jsonb(NEW);
+  after_row review_versions%ROWTYPE;
+  before_row review_versions%ROWTYPE;
+  moderation moderation_events%ROWTYPE;
+BEGIN
+  IF data ->> 'version' IS NULL THEN RETURN NULL; END IF; -- a report
+  SELECT * INTO STRICT after_row FROM review_versions
+    WHERE review_id = (data ->> 'review_id')::uuid AND version = (data ->> 'version')::int;
+  IF after_row.version = 1 THEN
+    IF after_row.state <> 'published' THEN RAISE EXCEPTION 'hiding a review needs a moderation event'; END IF;
+    RETURN NULL;
+  END IF;
+  SELECT * INTO STRICT before_row FROM review_versions WHERE review_id = after_row.review_id AND version = after_row.version - 1;
+  SELECT * INTO moderation FROM moderation_events WHERE review_id = after_row.review_id AND version = after_row.version;
+  IF FOUND THEN
+    IF after_row.state <> (CASE moderation.action WHEN 'hide' THEN 'hidden' WHEN 'remove' THEN 'removed' ELSE 'published' END)
+      OR after_row.actor_id <> moderation.actor_id
+      OR (after_row.stars, after_row.taste, after_row.packaging, after_row.experience)
+        IS DISTINCT FROM (before_row.stars, before_row.taste, before_row.packaging, before_row.experience) THEN
+      RAISE EXCEPTION 'review version does not match its moderation event';
+    END IF;
+  ELSIF after_row.state <> before_row.state
+    OR NOT EXISTS (SELECT 1 FROM verified_reviews r WHERE r.id = after_row.review_id AND r.customer_id = after_row.actor_id) THEN
+    RAISE EXCEPTION 'review version needs a moderation event';
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER review_versions_change AFTER INSERT ON review_versions
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION plan05_review_change();
+CREATE CONSTRAINT TRIGGER moderation_events_change AFTER INSERT ON moderation_events
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION plan05_review_change();
 CREATE TRIGGER moderation_events_append_only BEFORE UPDATE OR DELETE ON moderation_events
   FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
 
@@ -167,19 +202,26 @@ CREATE TABLE trust_snapshots (
   verified_reviews int NOT NULL CHECK (verified_reviews >= 0),
   star_sum int NOT NULL,
   restricted boolean NOT NULL,
+  restriction_ref text CHECK (btrim(restriction_ref) <> ''), -- the governance or store-state record relied on
   recommended boolean NOT NULL,
   reasons text[] NOT NULL,
   computed_at timestamptz NOT NULL,
   next_expiry_at timestamptz,
   CONSTRAINT trust_snapshots_once UNIQUE (maker_id, market_id, policy_id, as_of, input_version),
   CONSTRAINT trust_snapshots_window CHECK (window_starts_at < as_of AND (next_expiry_at IS NULL OR next_expiry_at > as_of)),
+  CONSTRAINT trust_snapshots_restriction CHECK (restricted = (restriction_ref IS NOT NULL)),
   CONSTRAINT trust_snapshots_points CHECK (point_units BETWEEN 0 AND eligible_orders::bigint * 10000),
   CONSTRAINT trust_snapshots_stars CHECK (star_sum BETWEEN verified_reviews AND verified_reviews::bigint * 5),
   -- No badge while restricted, and a reason whenever there is no badge.
   CONSTRAINT trust_snapshots_badge CHECK (recommended = (cardinality(reasons) = 0) AND NOT (recommended AND restricted))
 );
+CREATE INDEX trust_snapshots_expiry ON trust_snapshots (next_expiry_at) WHERE next_expiry_at IS NOT NULL;
 CREATE FUNCTION plan05_badge_policy() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  IF NOT EXISTS (SELECT 1 FROM trust_policies p WHERE p.id = NEW.policy_id AND NEW.as_of >= p.valid_from
+    AND NEW.window_starts_at = NEW.as_of - p.window_days * INTERVAL '24 hours') THEN
+    RAISE EXCEPTION 'trust snapshot is outside its policy window';
+  END IF;
   -- Exact integer products, so 4.79 never rounds up to 4.8.
   IF NEW.recommended AND NOT EXISTS (SELECT 1 FROM trust_policies p WHERE p.id = NEW.policy_id
     AND NEW.eligible_orders >= p.min_orders AND NEW.verified_reviews >= p.min_reviews

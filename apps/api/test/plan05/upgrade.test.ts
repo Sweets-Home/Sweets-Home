@@ -20,12 +20,14 @@ const TABLES = [
   'tier_policies', 'policy_notices', 'maker_links', 'maker_link_events', 'referral_contexts', 'customer_acquisitions',
   'acquisition_events', 'entitlement_facts',
   'qualification_events', 'qualification_current', 'acquisition_milestones', 'commission_snapshots', 'commission_snapshot_lines',
-  'maker_weeks', 'week_members', 'tier_benefits', 'benefit_applications', 'tier_recalculations', 'correction_lines',
+  'maker_weeks', 'week_rates', 'week_members', 'tier_benefits', 'benefit_applications', 'tier_recalculations', 'correction_lines',
   'correction_postings', 'economics_reviews',
   'verified_reviews', 'review_versions', 'moderation_events', 'fulfillment_decisions', 'trust_policies', 'trust_snapshots',
 ];
 
 const AT = '2027-03-01T12:00:00.000Z';
+const MONDAY = '2027-03-01T05:00:00.000Z'; // 00:00 in New York
+const NEXT_MONDAY = '2027-03-08T05:00:00.000Z';
 const at = (hours: number) => new Date(Date.parse(AT) + hours * 3_600_000).toISOString();
 const hex = () => (randomUUID() + randomUUID()).replaceAll('-', '').slice(0, 64);
 
@@ -233,7 +235,7 @@ describe('P05-01 constraints', () => {
   const orderScope = (o: Row) => ({ seller_order_id: o.id, maker_id: o.maker_id, market_id: o.market_id, currency: o.currency });
 
   const policy = (over: Row = {}) => insert(db, 'tier_policies', {
-    scope_type: 'region', scope_id: `US-${randomUUID()}`, version: 1, first_threshold: 3, second_threshold: 5, effective_at: AT,
+    scope_type: 'region', scope_id: `US-${randomUUID()}`, version: 1, first_threshold: 3, second_threshold: 5, effective_at: MONDAY,
     timezone: 'America/New_York', author_id: P.founderA, reason: 'synthetic pilot', created_at: AT, ...over,
   });
   const link = (over: Row = {}) => insert(db, 'maker_links', {
@@ -242,14 +244,16 @@ describe('P05-01 constraints', () => {
   const context = (l: Row, over: Row = {}) => insert(db, 'referral_contexts', {
     link_id: l.id, maker_id: l.maker_id, token_digest: hex(), session_digest: hex(), state: 'open', created_at: AT, expires_at: at(720), ...over,
   });
-  async function acquisition(customer: string, over: Row = {}) {
+  const consume = (client: Pool, id: string, state = 'consumed') => client.query('UPDATE referral_contexts SET state = $2, closed_at = $3 WHERE id = $1', [id, state, AT]);
+  async function acquisition(customer: string, over: Row = {}, contextState = 'consumed') {
     const l = await link();
     const c = await context(l);
     return tx(async (client) => {
       const row = await insert(client, 'customer_acquisitions', {
         customer_id: customer, maker_id: l.maker_id, link_id: l.id, context_id: c.id, identity_digest: hex(), signup_ref: 'synthetic', created_at: AT, ...over,
       });
-      await insert(client, 'acquisition_events', { acquisition_id: row.id, version: 1, kind: 'acquired', maker_id: row.maker_id, at: AT });
+      if (contextState !== 'open') await consume(client, c.id, contextState);
+      await insert(client, 'acquisition_events', { acquisition_id: row.id, version: 1, kind: 'acquired', maker_id: row.maker_id, customer_id: customer, at: AT });
       return row;
     });
   }
@@ -257,20 +261,26 @@ describe('P05-01 constraints', () => {
     ...orderScope(o), producer: 'handoff', producer_event_id: randomUUID(), source_revision: 1, payload_digest: hex(), counts: true,
     retained_product_minor: o.net_product_minor, reason: 'completed', completed_at: AT, occurred_at: AT, recorded_at: AT, ...over,
   });
-  const weekValues = (p: Row, over: Row = {}): Row => ({
+  const weekValues = (over: Row = {}): Row => ({
     maker_id: C.makers.a, market_id: MARKET, currency: 'USD', local_start: '2027-03-01', version: 1, timezone: 'America/New_York',
-    starts_at: '2027-03-01T05:00:00Z', ends_at: '2027-03-08T05:00:00Z', policy_id: p.id, marketplace_count: 1, acquired_count: 0,
-    qualifying_count: 1, basic_bps: 1600, premium_bps: 1600, state: 'closed', watermark_at: at(168), calculated_at: at(168), ...over,
+    starts_at: '2027-03-01T05:00:00Z', ends_at: '2027-03-08T05:00:00Z', marketplace_count: 1, acquired_count: 0,
+    qualifying_count: 1, state: 'closed', watermark_at: at(168), calculated_at: at(168), ...over,
   });
-  async function week(over: Row = {}, members: [Row, Row][] = []) {
+  async function week(over: Row = {}, members: [Row, Row][] = [], rates: Row[] = [{}], source = 'marketplace') {
     const p = await policy();
-    const proof = members.length ? members : [[orderA, await qualification(orderA)] as [Row, Row]];
+    const completed_at = over.local_start === '2027-03-08' ? at(170) : AT;
+    const proof = members.length ? members : [[orderA, await qualification(orderA, { completed_at })] as [Row, Row]];
     return tx(async (client) => {
-      const w = await insert(client, 'maker_weeks', weekValues(p, over));
-      for (const [o, q] of proof) {
-        await insert(client, 'week_members', { week_id: w.id, seller_order_id: o.id, maker_id: o.maker_id, currency: o.currency, qualification_event_id: q.id, source: 'marketplace' });
+      const w = await insert(client, 'maker_weeks', weekValues(over));
+      for (const rate of rates) {
+        for (const plan of ['basic', 'premium']) {
+          await insert(client, 'week_rates', { week_id: w.id, maker_id: w.maker_id, currency: w.currency, policy_id: p.id, plan, bps: 1600, ...rate });
+        }
       }
-      return w;
+      for (const [o, q] of proof) {
+        await insert(client, 'week_members', { week_id: w.id, seller_order_id: o.id, maker_id: o.maker_id, currency: o.currency, qualification_event_id: q.id, source });
+      }
+      return { ...w, policy_id: p.id } as Row;
     });
   }
   async function commission(o: Row, over: Row = {}, lineOver: Row = {}) {
@@ -296,10 +306,11 @@ describe('P05-01 constraints', () => {
     await refused(policy({ first_threshold: 0 }), 'tier_policies_thresholds');
     await refused(policy({ first_threshold: 5, second_threshold: 5 }), 'tier_policies_thresholds');
     await refused(policy({ scope_type: 'global', scope_id: 'US' }), 'tier_policies_scope');
-    await refused(policy({ ...same, effective_at: at(1) }), 'tier_policies_version');
+    await refused(policy({ ...same, effective_at: NEXT_MONDAY }), 'tier_policies_version');
     await refused(policy({ ...same, version: 2 }), 'tier_policies_effective');
-    await refused(policy({ ...same, version: 3, effective_at: at(3) }), 'tier_policies_chain');
-    await policy({ ...same, version: 2, effective_at: at(2), first_threshold: 4, second_threshold: 7 });
+    await refused(policy({ ...same, version: 3, effective_at: NEXT_MONDAY }), 'tier_policies_chain');
+    await refused(policy({ ...same, version: 2, effective_at: at(2) }), 'tier_policies_monday');
+    await policy({ ...same, version: 2, effective_at: at(2), immediate_exception: true, first_threshold: 4, second_threshold: 7 });
     await refused(db.query('UPDATE tier_policies SET second_threshold = 9 WHERE id = $1', [p.id]), 'append-only');
     const notice = () => insert(db, 'policy_notices', { policy_id: p.id, maker_id: C.makers.a, channel: 'in_app', created_at: AT });
     await notice();
@@ -329,12 +340,33 @@ describe('P05-01 constraints', () => {
     }), 'opening event');
     await refused(db.query('UPDATE customer_acquisitions SET maker_id = $2 WHERE id = $1', [first.id, C.makers.b]), 'append-only');
     const correction = (over: Row = {}) => insert(db, 'acquisition_events', {
-      acquisition_id: first.id, version: 2, kind: 'corrected', maker_id: C.makers.b, actor_id: P.founderA, reason: 'synthetic evidence', evidence_ref: 'case-1', at: at(1), ...over,
+      acquisition_id: first.id, version: 2, kind: 'corrected', maker_id: C.makers.b, customer_id: P.buyer1, actor_id: P.founderA, reason: 'synthetic evidence', evidence_ref: 'case-1', at: at(1), ...over,
     });
     await refused(correction({ version: 3 }), 'acquisition_events_chain');
     await refused(correction({ actor_id: null }), 'acquisition_events_authority');
     await correction();
     expect((await db.query('SELECT maker_id FROM customer_acquisitions WHERE id = $1', [first.id])).rows[0].maker_id).toBe(C.makers.a);
+  });
+
+  it('accepts signup only through a live link and an unexpired, consumed context', async () => {
+    const revoked = await link({ status: 'revoked', revoked_at: AT });
+    await refused(context(revoked), 'not active');
+    await refused(acquisition(P.support, {}, 'discarded'), 'verified referral');
+    await refused(acquisition(P.support, {}, 'open'), 'verified referral');
+    await refused(acquisition(P.support, { created_at: at(721) }), 'verified referral');
+  });
+
+  it('merges accounts onto one current pair and keeps the original', async () => {
+    const pair = await acquisition(P.founderB);
+    const merge = (acquisitionId: string, over: Row = {}) => insert(db, 'acquisition_events', {
+      acquisition_id: acquisitionId, version: 2, kind: 'merged', maker_id: C.makers.a, customer_id: P.support, actor_id: P.founderA,
+      reason: 'same verified person', evidence_ref: 'case-2', at: at(1), ...over,
+    });
+    await merge(pair.id); // the surviving account had no pair of its own
+    const later = await acquisition(P.makerB);
+    await refused(merge(later.id), 'already has a current maker');
+    await merge(later.id, { kind: 'voided', maker_id: null, customer_id: P.makerB });
+    expect((await db.query('SELECT customer_id FROM customer_acquisitions WHERE id = $1', [pair.id])).rows[0].customer_id).toBe(P.founderB);
   });
 
   it('refuses invalid plan intervals and duplicate upstream facts', async () => {
@@ -383,22 +415,29 @@ describe('P05-01 constraints', () => {
   it('starts the anniversary from the acquired customer’s own order', async () => {
     const own = (await db.query('SELECT * FROM customer_acquisitions WHERE customer_id = $1', [P.buyer1])).rows[0] ?? await acquisition(P.buyer1);
     const milestone = async (o: Row, over: Row = {}) => insert(db, 'acquisition_milestones', {
-      acquisition_id: own.id, version: 1, acquisition_version: 1, seller_order_id: o.id, maker_id: o.maker_id, market_id: o.market_id, customer_id: o.customer_id,
+      acquisition_id: own.id, version: 1, acquisition_version: 1, holder_version: 1, seller_order_id: o.id, maker_id: o.maker_id, market_id: o.market_id, customer_id: o.customer_id,
       qualification_event_id: (await qualification(o)).id, anchor_at: AT, timezone: 'America/New_York', anniversary_at: '2028-03-01T12:00:00Z', state: 'effective', recorded_at: AT, ...over,
     });
     await refused(milestone(orderB), 'acquisition_milestones_');
     await refused(milestone(orderA, { anniversary_at: AT }), 'acquisition_milestones_year');
+    await refused(milestone(orderA, { anniversary_at: '2077-03-01T12:00:00Z' }), 'acquisition_milestones_year');
+    await refused(milestone(orderA, { anchor_at: '2028-02-29T12:00:00Z', anniversary_at: '2029-03-01T12:00:00Z' }), 'acquisition_milestones_year');
     await refused(milestone(orderA, { version: 2 }), 'acquisition_milestones_chain');
     await milestone(orderA);
     await refused(milestone(orderA), 'acquisition_milestones_version');
   });
 
   it('closes a week with a proven count and rejects bad bounds, rates and markets', async () => {
-    await refused(week({ local_start: '2027-03-02' }), 'maker_weeks_monday');
+    await refused(week({ local_start: '2027-03-02', starts_at: '2027-03-02T05:00:00Z', ends_at: '2027-03-09T05:00:00Z', watermark_at: at(400) }, [[orderA, await qualification(orderA, { completed_at: at(48) })]]), 'maker_weeks_monday');
     await refused(week({ ends_at: '2027-03-01T05:00:00Z' }), 'maker_weeks_bounds');
     await refused(week({ watermark_at: at(1) }), 'maker_weeks_finished'); // cannot close before it ends
     await refused(week({ market_id: LONDON }), 'currency');
-    await refused(week({ premium_bps: 10001 }), 'maker_weeks_premium_bps_check');
+    await refused(week({}, [], [{ bps: 10001 }]), 'week_rates_bps_check');
+    await refused(week({}, [], []), 'no rates');
+    await refused(week({ local_start: '2026-05-04' }), 'maker_weeks_bounds');
+    await refused(week({ timezone: 'Mars/Phobos' }), 'time zone');
+    await refused(week({ local_start: '2027-03-15', starts_at: '2027-03-15T05:00:00Z', ends_at: '2027-03-22T04:00:00Z', watermark_at: at(900) }), 'maker_weeks_bounds'); // an hour late after the clocks change
+    await refused(week({}, [[orderA, await qualification(orderA, { completed_at: NEXT_MONDAY })]]), 'outside its week'); // the boundary belongs to the next week
     await refused(week({ qualifying_count: 2 }), 'maker_weeks_counts');
     await refused(week({ marketplace_count: 2, qualifying_count: 2 }), 'membership');
     await refused(week({}, [[orderB, await qualification(orderB)]]), 'week_members_week');
@@ -407,23 +446,36 @@ describe('P05-01 constraints', () => {
     await refused(week({ version: 2 }), 'maker_weeks_chain');
     const w = await week();
     await refused(week(), 'maker_weeks_version');
+    await commission(orderA);
+    await refused(week({ version: 2, marketplace_count: 0, acquired_count: 1 }, [], [{}], 'acquired'), 'commission source');
     await week({ version: 2 });
-    await refused(db.query('UPDATE maker_weeks SET basic_bps = 1400 WHERE id = $1', [w.id]), 'append-only');
+    await refused(db.query('UPDATE maker_weeks SET marketplace_count = 2 WHERE id = $1', [w.id]), 'append-only');
   });
 
   it('never gives a tier benefit to an acquired sale or posts a correction that does not add up', async () => {
     const s = (await db.query('SELECT * FROM commission_snapshots WHERE seller_order_id = $1', [orderA.id])).rows[0] ?? await commission(orderA);
     const w = await week({ local_start: '2027-03-08', starts_at: '2027-03-08T05:00:00Z', ends_at: '2027-03-15T04:00:00Z', watermark_at: at(336) });
-    const benefit = await insert(db, 'tier_benefits', {
-      qualifying_week_id: w.id, maker_id: w.maker_id, currency: 'USD', policy_id: w.policy_id, plan: 'basic', bps: 1500,
-      starts_at: '2027-03-15T04:00:00Z', ends_at: '2027-03-22T04:00:00Z', created_at: at(200),
+    // An immediate exception mid-week: orders under the old and new terms keep their own rates for the same count.
+    const midweek = await policy({ effective_at: at(220), immediate_exception: true, first_threshold: 4, second_threshold: 7 });
+    for (const [plan, bps] of [['basic', 1500], ['premium', 1400]]) {
+      await insert(db, 'week_rates', { week_id: w.id, maker_id: w.maker_id, currency: 'USD', policy_id: midweek.id, plan, bps });
+    }
+    const grant = (over: Row = {}) => insert(db, 'tier_benefits', {
+      qualifying_week_id: w.id, maker_id: w.maker_id, currency: 'USD', policy_id: w.policy_id, plan: 'basic', bps: 1600,
+      starts_at: '2027-03-15T04:00:00Z', ends_at: '2027-03-22T04:00:00Z', created_at: at(400), ...over,
     });
+    await refused(grant({ bps: 1500 }), 'tier_benefits_rate');
+    await grant();
+    const benefit = await grant({ policy_id: midweek.id, bps: 1500 });
+    await refused(grant({ policy_id: midweek.id, bps: 1500 }), 'tier_benefits_once');
     const apply = (over: Row = {}) => insert(db, 'benefit_applications', {
       seller_order_id: orderA.id, version: 1, snapshot_id: s.id, source: 'marketplace', maker_id: orderA.maker_id, currency: 'USD', benefit_id: benefit.id,
       retained_basis_minor: 1800, original_bps: 1600, applied_bps: 1500, candidates: '[]', created_at: at(200), ...over,
     });
     await refused(apply({ source: 'acquired' }), 'benefit_applications_');
     await refused(apply({ applied_bps: 1700 }), 'benefit_applications_rate');
+    await refused(apply({ applied_bps: 100 }), 'benefit_applications_benefit');
+    await refused(apply({ original_bps: 9000 }), 'benefit_applications_snapshot');
     await refused(apply({ retained_basis_minor: -1 }), 'benefit_applications_retained_basis_minor_check');
     await refused(apply({ seller_order_id: orderB.id, maker_id: orderB.maker_id }), 'benefit_applications_');
     const applied = await apply();
@@ -441,9 +493,13 @@ describe('P05-01 constraints', () => {
     });
     await refused(line({ commission_delta_minor: -17, maker_delta_minor: 17 }), 'correction_lines_difference');
     await refused(line({ maker_delta_minor: -18 }), 'correction_lines_opposite');
+    await refused(line({ target_commission_minor: 0, commission_delta_minor: -288, maker_delta_minor: 288 }), 'correction_lines_rate');
+    await refused(line({ target_bps: 1400, target_commission_minor: 252, commission_delta_minor: -36, maker_delta_minor: 36 }), 'correction_lines_replacement');
     await refused(line({ seller_order_id: orderB.id }), 'does not match its order');
     const l = await line();
-    await refused(line(), 'correction_lines_once');
+    await refused(line(), 'correction_lines_');
+    const other = await recalc({ trigger_event: 'late_replay' });
+    await refused(line({ recalculation_id: other.id }), 'correction_lines_application_once');
 
     const post = (makerCredit: number, adjustmentMinor: number) => tx(async (client) => {
       const key = `synthetic:${randomUUID()}`;
@@ -480,6 +536,20 @@ describe('P05-01 constraints', () => {
     const moderate = (over: Row = {}) => insert(db, 'moderation_events', { review_id: r.id, action: 'hide', reason_code: 'privacy', prior_version: 1, version: 2, actor_id: P.support, at: at(2), ...over });
     await refused(moderate({ reason_code: null }), 'moderation_events_reason');
     await refused(moderate(), 'moderation_events_version');
+
+    const revise = (version: number, state: string, over: Row = {}, event: Row | null = null) => tx(async (client) => {
+      const next = { stars: 4, taste: 'Good', packaging: null, experience: null, state, ...over };
+      await insert(client, 'review_versions', { review_id: r.id, version, actor_id: event ? P.support : P.buyer1, at: at(2), ...next });
+      await client.query('UPDATE verified_reviews SET version = $2, stars = $3, taste = $4, state = $5, updated_at = $6 WHERE id = $1', [r.id, version, next.stars, next.taste, state, at(2)]);
+      if (event) await insert(client, 'moderation_events', { review_id: r.id, reason_code: 'privacy', prior_version: version - 1, version, actor_id: P.support, at: at(2), ...event });
+    });
+    await refused(revise(2, 'removed'), 'moderation'); // no reason on record
+    await refused(revise(2, 'published', { stars: 1 }, { action: 'hide' }), 'moderation');
+    await refused(revise(2, 'hidden', { stars: 1 }, { action: 'hide' }), 'moderation'); // moderation never edits the rating
+    await refused(revise(2, 'published', { actor_id: P.support }), 'moderation');
+    await revise(2, 'published', { stars: 5 }); // the purchaser's own edit
+    await revise(3, 'hidden', { stars: 5 }, { action: 'hide' });
+    await revise(4, 'published', { stars: 5 }, { action: 'reinstate' });
   });
 
   it('keeps one scored outcome per order and its original measurement date on appeal', async () => {
@@ -498,7 +568,7 @@ describe('P05-01 constraints', () => {
 
   it('publishes a badge only with a consistent sample and no restriction', async () => {
     const p = await insert(db, 'trust_policies', {
-      version: 1, min_orders: 20, min_reviews: 10, min_success_bps: 9500, min_rating_tenths: 48, window_days: 90, valid_from: AT, author_id: P.founderA, reason: 'D5 pilot', created_at: AT,
+      version: 1, min_orders: 20, min_reviews: 10, min_success_bps: 9500, min_rating_tenths: 48, window_days: 90, valid_from: at(-1), author_id: P.founderA, reason: 'D5 pilot', created_at: AT,
     });
     const badge = (over: Row = {}) => insert(db, 'trust_snapshots', {
       maker_id: C.makers.a, market_id: MARKET, policy_id: p.id, input_version: 1, window_starts_at: at(-2160), as_of: AT, eligible_orders: 20, point_units: 190000,
@@ -506,7 +576,10 @@ describe('P05-01 constraints', () => {
     });
     await refused(badge({ point_units: 200001 }), 'trust_snapshots_points');
     await refused(badge({ star_sum: 51 }), 'trust_snapshots_stars');
-    await refused(badge({ restricted: true }), 'trust_snapshots_badge');
+    await refused(badge({ restricted: true, restriction_ref: 'governance:1' }), 'trust_snapshots_badge');
+    await refused(badge({ restricted: true, recommended: false, reasons: ['restricted'] }), 'trust_snapshots_restriction');
+    await refused(badge({ window_starts_at: at(-87_600) }), 'policy');
+    await refused(badge({ as_of: at(-2), window_starts_at: at(-2162) }), 'policy');
     await refused(badge({ star_sum: 47 }), 'policy');
     await refused(badge({ point_units: 189999 }), 'policy');
     await refused(badge({ eligible_orders: 19 }), 'policy');
