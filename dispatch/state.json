@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T07:13:41.482Z",
+  "updatedAt": "2026-12-18T07:13:45.739Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -34,26 +34,6 @@
       "confirmedReasoning": null,
       "evidence": "Founder Abdulrahman Ibrahim instructed on 2026-12-17 to implement Plan 05 in order without routine confirmation; P05-01 merged by him as c2bdcf0 (PR 226)",
       "observedAt": "2026-12-18T06:57:13.189Z"
-    },
-    {
-      "id": "lina-p05-02-qa-93fbe8cd",
-      "ownerToken": "lina-p05-02-qa-93fbe8cd",
-      "ticketId": "P05-02-QA",
-      "branch": "cl1/P05-02-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent review of P05-02 at head 2e1a518 against base c2bdcf0; read-only, probes outside the repository",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-cloud:93fbe8cd/agent-af178a4d8263b6df3",
-      "parentReservationId": "zain-p05-02-93fbe8cd",
-      "exclusiveWritePaths": [],
-      "requestedModel": "inherit agent definition",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "evidence": "Founder instruction of 2026-12-17 requires independent review of Plan 05 work",
-      "observedAt": "2026-12-18T07:13:41.482Z"
     }
   ],
   "releases": [
@@ -18355,6 +18335,30 @@
         "branch": "cx1/P05-01-schema"
       },
       "releasedAt": "2026-12-18T06:02:37.495Z"
+    },
+    {
+      "id": "lina-p05-02-qa-93fbe8cd",
+      "ownerToken": "lina-p05-02-qa-93fbe8cd",
+      "ticketId": "P05-02-QA",
+      "branch": "cl1/P05-02-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent review of P05-02 at head 2e1a518 against base c2bdcf0; read-only, probes outside the repository",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-cloud:93fbe8cd/agent-af178a4d8263b6df3",
+      "parentReservationId": "zain-p05-02-93fbe8cd",
+      "exclusiveWritePaths": [],
+      "requestedModel": "inherit agent definition",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "evidence": "Founder instruction of 2026-12-17 requires independent review of Plan 05 work",
+      "observedAt": "2026-12-18T07:13:41.482Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Review finished: CHANGES REQUIRED at head 2e1a518",
+      "releaseEvidence": "Subagent returned its final report; PR 227 head 2e1a518ec210487a8d5721dfd40d587137f2e913, base c2bdcf0; one blocking finding on previous counts in notices",
+      "releasedAt": "2026-12-18T07:13:45.739Z"
     }
   ],
   "ticketOwners": {
