@@ -4,58 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T03:10:56.946Z",
+  "updatedAt": "2026-12-18T03:22:42.226Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "atlas-p05-policy17-01a25dc5",
-      "ownerToken": "atlas-p05-policy17-01a25dc5-owner",
-      "ticketId": "P05-POLICY",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-POLICY",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P05-POLICY",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/superpowers/plans/2026-12-17-05-maker-economics-and-trust.md",
-        "docs/delivery/handoffs/P05-POLICY.md",
-        "docs/decision-log.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-18T03:07:22.866Z",
-      "task": "P1 documentation only Plan 05 founder decisions into PR 224 via reviewed branch. Atlas, high requested, runtime unavailable. Verify traceability, independent QA premerge.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Plan 05 three total including Atlas. Synthetic only."
-    },
-    {
-      "id": "p05-policyqa17-01a25dc5",
-      "ownerToken": "p05-policyqa17-01a25dc5-owner",
-      "ticketId": "P05-POLICYQA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-POLICYQA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/policy05",
-      "parentReservationId": "atlas-p05-policy17-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p05-policy17/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-18T03:10:34.162Z",
-      "task": "P1 review approved Plan05 documentation only against specification, scope, integration and testability. Read only. Inherited high requested, runtime unavailable.",
-      "reason": "Shared authority integrity. xhigh requested.",
-      "evidence": "Plan 05 three total including Atlas. Synthetic only."
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -18191,6 +18142,62 @@
       "releasedAt": "2026-12-18T02:17:12.906Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit clean coordinator surrender at documentation draft #224 04214011853c101e7562a1969e4c8c4c5a99b506. No implementation. Hosted checks and eligible GitHub approval separate."
+    },
+    {
+      "id": "p05-policyqa17-01a25dc5",
+      "ownerToken": "p05-policyqa17-01a25dc5-owner",
+      "ticketId": "P05-POLICYQA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-POLICYQA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/policy05",
+      "parentReservationId": "atlas-p05-policy17-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p05-policy17/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-18T03:10:34.162Z",
+      "task": "P1 review approved Plan05 documentation only against specification, scope, integration and testability. Read only. Inherited high requested, runtime unavailable.",
+      "reason": "Shared authority integrity. xhigh requested.",
+      "evidence": "Plan 05 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-18T03:22:42.226Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/policy05 surrender. Independent review #225 e2d5e87e05620119ebd3ea3dfbf40a47da6a255d on 04214011853c101e7562a1969e4c8c4c5a99b506 accepted documentation only, review 6404112900."
+    },
+    {
+      "id": "atlas-p05-policy17-01a25dc5",
+      "ownerToken": "atlas-p05-policy17-01a25dc5-owner",
+      "ticketId": "P05-POLICY",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-POLICY",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P05-POLICY",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/superpowers/plans/2026-12-17-05-maker-economics-and-trust.md",
+        "docs/delivery/handoffs/P05-POLICY.md",
+        "docs/decision-log.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-18T03:07:22.866Z",
+      "task": "P1 documentation only Plan 05 founder decisions into PR 224 via reviewed branch. Atlas, high requested, runtime unavailable. Verify traceability, independent QA premerge.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Plan 05 three total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-18T03:22:42.226Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit clean coordinator surrender. #225 merged only into #224 ede53475d673742e724d76026aab9fb22d5c1f72, identical reviewed tree. Updated draft description. Main unchanged. No implementation."
     }
   ],
   "ticketOwners": {
