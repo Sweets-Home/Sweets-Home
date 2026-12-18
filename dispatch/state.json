@@ -4,36 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-18T06:02:33.679Z",
+  "updatedAt": "2026-12-18T06:02:37.495Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "zain-p05-01-93fbe8cd",
-      "ownerToken": "zain-p05-01-93fbe8cd",
-      "ticketId": "P05-01",
-      "branch": "cx1/P05-01-schema",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "zain",
-      "task": "P05-01 Foundation and upgrade: additive migrations 031-033 and the upgrade test for Plan 05",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/031_acquisition_policy.sql",
-        "apps/api/src/db/migrations/032_commission_history.sql",
-        "apps/api/src/db/migrations/033_reviews_trust.sql",
-        "apps/api/test/plan05/upgrade.test.ts",
-        "docs/delivery/handoffs/P05-01.md"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": "claude-opus-5-5",
-      "confirmedReasoning": null,
-      "evidence": "Founder Abdulrahman Ibrahim instructed on 2026-12-17 (America/New_York) to implement Plan 05 across the necessary lanes; plan merged in PR #224 at a623c5df",
-      "observedAt": "2026-12-18T05:01:54.767Z"
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -18297,6 +18270,42 @@
       "releaseReason": "Re-check finished: ACCEPTED at head b7f5ac7",
       "releaseEvidence": "Subagent returned its final report; PR 226 head b7f5ac7651c075b35a1ccc2e2b8a34ca236a4ab1, base a623c5df3267cd2842e6e0b17126462783be6857; no blocking findings",
       "releasedAt": "2026-12-18T06:02:33.679Z"
+    },
+    {
+      "id": "zain-p05-01-93fbe8cd",
+      "ownerToken": "zain-p05-01-93fbe8cd",
+      "ticketId": "P05-01",
+      "branch": "cx1/P05-01-schema",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P05-01 Foundation and upgrade: additive migrations 031-033 and the upgrade test for Plan 05",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/031_acquisition_policy.sql",
+        "apps/api/src/db/migrations/032_commission_history.sql",
+        "apps/api/src/db/migrations/033_reviews_trust.sql",
+        "apps/api/test/plan05/upgrade.test.ts",
+        "docs/delivery/handoffs/P05-01.md"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": "claude-opus-5-5",
+      "confirmedReasoning": null,
+      "evidence": "Founder Abdulrahman Ibrahim instructed on 2026-12-17 (America/New_York) to implement Plan 05 across the necessary lanes; plan merged in PR #224 at a623c5df",
+      "observedAt": "2026-12-18T05:01:54.767Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Implementation submitted for human sign-off",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/226 head b7f5ac7651c075b35a1ccc2e2b8a34ca236a4ab1, independently accepted",
+      "submission": {
+        "sessionId": "claude-cloud:93fbe8cd-786a-5f80-8671-804dc0d75443",
+        "sourceCommit": "b7f5ac7651c075b35a1ccc2e2b8a34ca236a4ab1",
+        "observedAt": "2026-12-18T06:02:37.495Z",
+        "branch": "cx1/P05-01-schema"
+      },
+      "releasedAt": "2026-12-18T06:02:37.495Z"
     }
   ],
   "ticketOwners": {
@@ -19490,7 +19499,7 @@
       "ownerToken": "zain-p05-01-93fbe8cd",
       "branch": "cx1/P05-01-schema",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
