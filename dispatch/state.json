@@ -4,9 +4,39 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-20T23:28:25.823Z",
+  "updatedAt": "2026-12-20T23:43:35.271Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "omar-p03-02-mxwhs6kt",
+      "ownerToken": "omar-p03-02-mxwhs6kt",
+      "ticketId": "P03-02",
+      "branch": "cx2/P03-02-availability",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "P03-02 availability and dated variants from main 2e17c06e",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/catalog/options.ts",
+        "apps/api/src/modules/catalog/routes.ts",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/modules/inventory/discovery.ts",
+        "apps/api/src/modules/inventory/stock.ts",
+        "apps/api/src/modules/inventory/routes.ts",
+        "apps/api/test/plan03/slots.test.ts",
+        "docs/delivery/handoffs/P03-02.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-20T23:43:35.271Z",
+      "evidence": "Founder Ahmed Salah: 'start 02 and 09' (2026-12-21), two at a time; P03-01 and P03-01-FIX merged"
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -19790,6 +19820,14 @@
       "branch": "cx1/P03-01-FIX-migration-order",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P03-02": {
+      "epoch": 1,
+      "reservationId": "omar-p03-02-mxwhs6kt",
+      "ownerToken": "omar-p03-02-mxwhs6kt",
+      "branch": "cx2/P03-02-availability",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
