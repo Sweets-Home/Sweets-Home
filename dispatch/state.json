@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-20T22:56:32.578Z",
+  "updatedAt": "2026-12-20T23:11:28.406Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -29,6 +29,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-20T22:56:32.578Z",
       "evidence": "Main 982509d has 027-030 and 031-033; both apply orders give identical schemas; the plan03 test assumes its files apply last"
+    },
+    {
+      "id": "lina-p03-01fix-qa-mxwgmw0e",
+      "ownerToken": "lina-p03-01fix-qa-mxwgmw0e",
+      "ticketId": "P03-01-FIX-QA",
+      "branch": "cl1/P03-01-FIX-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent review of P03-01-FIX at c1b0c867 against main 982509d; read-only",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-01-review/"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-20T23:11:28.406Z",
+      "evidence": "Main CI failed with exactly the three plan03 upgrade assertions this fix changes"
     }
   ],
   "releases": [
