@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-20T22:37:34.332Z",
+  "updatedAt": "2026-12-20T22:37:52.663Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -16,7 +16,7 @@
       "employeeId": "zain",
       "task": "Renumber P03-01 migrations after main's 031-033, merge main into the PR branch, rerun both upgrade suites",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -35,7 +35,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-20T22:37:34.332Z",
+      "observedAt": "2026-12-20T22:37:52.663Z",
       "evidence": "PR 223 base moved: main gained 031-033 (PR 226) after QA; the runner applies files in name order, so 027-030 would land out of order"
     }
   ],
