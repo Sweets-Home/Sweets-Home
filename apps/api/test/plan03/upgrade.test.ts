@@ -16,6 +16,10 @@ const P = SANDBOX_IDS.people;
 const MARKET = SANDBOX_IDS.markets.pilot;
 const migrationsDir = fileURLToPath(new URL('../../src/db/migrations/', import.meta.url));
 const PLAN03 = ['027_dated.sql', '028_agreements.sql', '029_fulfillment_proof.sql', '030_communication.sql'];
+/** Every migration file, in the order the runner applies them. */
+const migrationFiles = async () => (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
+/** The Plan 03 files among what a run applied, in the order applied, so another plan's files before or after them do not matter. */
+const planned = (applied: string[]) => applied.filter((f) => PLAN03.includes(f));
 const TABLES = [
   'maker_calendars', 'listing_options', 'capacity_slots', 'slot_holds', 'order_schedule_terms', 'order_line_options',
   'inquiries', 'quote_versions', 'quote_lines', 'quote_consents', 'order_change_requests', 'order_revisions',
@@ -149,8 +153,8 @@ describe('P03-01 upgrade', () => {
   it('builds an empty database and applies each new migration once', async () => {
     await withOwnedDatabase(async (pool) => {
       const applied = await migrate(pool);
-      expect(applied.slice(-4)).toEqual(PLAN03);
-      expect(applied).toHaveLength(30);
+      expect(planned(applied)).toEqual(PLAN03); // each exactly once, in order
+      expect([...applied].sort()).toEqual(await migrationFiles()); // and nothing is skipped or repeated
       expect(await migrate(pool)).toEqual([]);
       for (const table of TABLES) {
         const { rows: [found] } = await pool.query('SELECT to_regclass($1) IS NOT NULL AS exists', [`public.${table}`]);
@@ -196,7 +200,9 @@ describe('P03-01 upgrade', () => {
         }
         const readsBefore = await legacyReads(sb, orders);
 
-        expect(await migrate(pool)).toEqual(PLAN03);
+        const applied = await migrate(pool);
+        expect(planned(applied)).toEqual(PLAN03); // each exactly once, in order
+        expect([...applied].sort()).toEqual((await migrationFiles()).filter((f) => f >= '027')); // everything after 026
         expect(await migrate(pool)).toEqual([]);
 
         expect(await allRows(pool, legacyColumns)).toEqual(rowsBefore);
@@ -240,7 +246,7 @@ describe('P03-01 upgrade', () => {
       expect(await methods()).not.toContain('door_photo');
 
       await pool.query('DROP TABLE redelivery_votes');
-      expect(await migrate(pool)).toEqual(['029_fulfillment_proof.sql', '030_communication.sql']);
+      expect(await migrate(pool)).toEqual((await migrationFiles()).filter((f) => f > '028_agreements.sql'));
       expect(await methods()).toContain('door_photo');
     });
   }, 120_000);
