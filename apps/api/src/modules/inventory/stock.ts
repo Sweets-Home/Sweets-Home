@@ -47,6 +47,18 @@ export async function getAvailability(db: Queryable, listingId: string): Promise
   return rows[0] ?? { stockItemId: '', onHand: 0, held: 0, available: 0 };
 }
 
+/**
+ * Item stock that is on hand and not held, per listing. A listing with no stock row is not tracked, so it is absent from the
+ * map. Dated availability treats absent as "no item limit" and lets remaining work decide.
+ */
+export async function getItemStock(db: Queryable, listingIds: readonly string[]): Promise<Map<string, number>> {
+  if (!listingIds.length) return new Map();
+  const { rows } = await db.query<{ listingId: string; available: number }>(
+    'SELECT listing_id AS "listingId", on_hand - held AS available FROM stock_items WHERE listing_id = ANY($1::uuid[])', [listingIds],
+  );
+  return new Map(rows.map((row) => [row.listingId, row.available]));
+}
+
 export async function getStockForMaker(tx: Tx, actor: Actor, listingId: string) {
   const maker = await requireOwnMaker(tx, actor);
   const { rows } = await tx.query(
