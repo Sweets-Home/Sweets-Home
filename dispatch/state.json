@@ -4,41 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-20T22:38:09.476Z",
+  "updatedAt": "2026-12-20T22:56:10.992Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "zain-p03-01b-mxwff7ez",
-      "ownerToken": "zain-p03-01b-mxwff7ez",
-      "ticketId": "P03-01",
-      "branch": "cx1/P03-01-schema",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "zain",
-      "task": "Renumber P03-01 migrations after main's 031-033, merge main into the PR branch, rerun both upgrade suites",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_bfbb7f89-8625-4308-8f59-250b288d492a",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/027_dated.sql",
-        "apps/api/src/db/migrations/028_agreements.sql",
-        "apps/api/src/db/migrations/029_fulfillment_proof.sql",
-        "apps/api/src/db/migrations/030_communication.sql",
-        "apps/api/src/db/migrations/034_dated.sql",
-        "apps/api/src/db/migrations/035_agreements.sql",
-        "apps/api/src/db/migrations/036_fulfillment_proof.sql",
-        "apps/api/src/db/migrations/037_communication.sql",
-        "apps/api/test/plan03/upgrade.test.ts",
-        "docs/delivery/handoffs/P03-01.md"
-      ],
-      "requestedModel": "claude-sonnet-5-5",
-      "requestedReasoning": "high",
-      "confirmedModel": "claude-sonnet-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-20T22:38:09.476Z",
-      "evidence": "PR 223 base moved: main gained 031-033 (PR 226) after QA; the runner applies files in name order, so 027-030 would land out of order"
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -18510,6 +18478,41 @@
         "branch": "cx1/P05-03-maker-links"
       },
       "releasedAt": "2026-12-18T08:59:26.281Z"
+    },
+    {
+      "id": "zain-p03-01b-mxwff7ez",
+      "ownerToken": "zain-p03-01b-mxwff7ez",
+      "ticketId": "P03-01",
+      "branch": "cx1/P03-01-schema",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "Renumber P03-01 migrations after main's 031-033, merge main into the PR branch, rerun both upgrade suites",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_bfbb7f89-8625-4308-8f59-250b288d492a",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/027_dated.sql",
+        "apps/api/src/db/migrations/028_agreements.sql",
+        "apps/api/src/db/migrations/029_fulfillment_proof.sql",
+        "apps/api/src/db/migrations/030_communication.sql",
+        "apps/api/src/db/migrations/034_dated.sql",
+        "apps/api/src/db/migrations/035_agreements.sql",
+        "apps/api/src/db/migrations/036_fulfillment_proof.sql",
+        "apps/api/src/db/migrations/037_communication.sql",
+        "apps/api/test/plan03/upgrade.test.ts",
+        "docs/delivery/handoffs/P03-01.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": "claude-sonnet-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-20T22:38:09.476Z",
+      "evidence": "PR 223 base moved: main gained 031-033 (PR 226) after QA; the runner applies files in name order, so 027-030 would land out of order",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-20T22:56:10.992Z",
+      "releaseReason": "PR 223 merged at 1e7699b before the renumbering; renumbering abandoned after both orders proved schema-identical; follow-up ticket P03-01-FIX takes the test fix",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/223 head 1e7699bc0f8091f380603cc59172ba34ebdbbeab: Build session compared pg_dump --schema-only of both migration orders on main 982509d: identical, 1419 objects"
     }
   ],
   "ticketOwners": {
@@ -19695,7 +19698,7 @@
       "ownerToken": "zain-p03-01b-mxwff7ez",
       "branch": "cx1/P03-01-schema",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P05-01": {
       "epoch": 1,
