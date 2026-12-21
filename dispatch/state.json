@@ -4,38 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T05:10:01.688Z",
+  "updatedAt": "2026-12-21T05:13:55.365Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "omar-p03-02-mxwhs6kt",
-      "ownerToken": "omar-p03-02-mxwhs6kt",
-      "ticketId": "P03-02",
-      "branch": "cx2/P03-02-availability",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "omar",
-      "task": "P03-02 availability and dated variants from main 2e17c06e",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_97da1486-356f-46b7-93ca-f184d5abd065",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/catalog/options.ts",
-        "apps/api/src/modules/catalog/routes.ts",
-        "apps/api/src/modules/inventory/slots.ts",
-        "apps/api/src/modules/inventory/discovery.ts",
-        "apps/api/src/modules/inventory/stock.ts",
-        "apps/api/src/modules/inventory/routes.ts",
-        "apps/api/test/plan03/slots.test.ts",
-        "docs/delivery/handoffs/P03-02.md"
-      ],
-      "requestedModel": "claude-sonnet-5-5",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-20T23:45:07.558Z",
-      "evidence": "Founder Ahmed Salah: 'start 02 and 09' (2026-12-21), two at a time; P03-01 and P03-01-FIX merged"
-    },
     {
       "id": "kareem-p03-09b-mxwsudqt",
       "ownerToken": "kareem-p03-09b-mxwsudqt",
@@ -18740,6 +18711,45 @@
       "releasedAt": "2026-12-21T05:10:01.688Z",
       "releaseReason": "Re-check finished: ACCEPT at this exact head",
       "releaseEvidence": "PR none (branch not pushed) head 533c6bc7c37f9f6b312664fdcae0730f4e6b16a0: slots 15/15 and 6 suites pass, typecheck 0, races re-verified, 7/7 mutations caught; two handoff wording corrections requested"
+    },
+    {
+      "id": "omar-p03-02-mxwhs6kt",
+      "ownerToken": "omar-p03-02-mxwhs6kt",
+      "ticketId": "P03-02",
+      "branch": "cx2/P03-02-availability",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "P03-02 availability and dated variants from main 2e17c06e",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_97da1486-356f-46b7-93ca-f184d5abd065",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/catalog/options.ts",
+        "apps/api/src/modules/catalog/routes.ts",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/modules/inventory/discovery.ts",
+        "apps/api/src/modules/inventory/stock.ts",
+        "apps/api/src/modules/inventory/routes.ts",
+        "apps/api/test/plan03/slots.test.ts",
+        "docs/delivery/handoffs/P03-02.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-20T23:45:07.558Z",
+      "evidence": "Founder Ahmed Salah: 'start 02 and 09' (2026-12-21), two at a time; P03-01 and P03-01-FIX merged",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-21T05:13:55.365Z",
+      "releaseReason": "Implementation submitted for CI",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/231 head f7aa0bb66775446e3d26a411a7d09eafed47cfa2: PR 231 opened at f7aa0bb6 (code accepted at 533c6bc7; docs-only delta) on base 2e17c06e",
+      "submission": {
+        "sessionId": "claude-desktop:local_97da1486-356f-46b7-93ca-f184d5abd065",
+        "sourceCommit": "f7aa0bb66775446e3d26a411a7d09eafed47cfa2",
+        "observedAt": "2026-12-21T05:13:55.365Z",
+        "branch": "cx2/P03-02-availability"
+      }
     }
   ],
   "ticketOwners": {
@@ -19965,7 +19975,7 @@
       "ownerToken": "omar-p03-02-mxwhs6kt",
       "branch": "cx2/P03-02-availability",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P03-09": {
       "epoch": 2,
