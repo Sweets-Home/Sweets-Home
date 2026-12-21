@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T23:00:42.188Z",
+  "updatedAt": "2026-12-21T23:38:06.825Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,28 +78,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T21:21:48.597Z",
       "evidence": "CHANGES REQUIRED at 3ccfe60f; founder answers of 2026-12-21"
-    },
-    {
-      "id": "lina-p03-04-qa2-mxxv9pvn",
-      "ownerToken": "lina-p03-04-qa2-mxxv9pvn",
-      "ticketId": "P03-04-QA2",
-      "branch": "cl1/P03-04-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA re-check of P03-04 at 8642a0bc",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:aaabdaeb85ad6b217",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-04-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-21T22:49:25.505Z",
-      "evidence": "Founder asked in the P03-04 build session for Lina to review 8642a0bc after the CHANGES REQUIRED fixes"
     },
     {
       "id": "lina-p03-03-qa2-mxxviera",
@@ -19201,6 +19179,32 @@
       "releasedAt": "2026-12-21T23:00:42.188Z",
       "releaseReason": "Security re-check finished: ACCEPT at 42cf66a7 with three should-fix items",
       "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/232 head 42cf66a728bf2c6bc50cb468490b8222c97ffa6e: Nabil final report: 5 probe cases passed; no repository files changed; needs-human-signoff stays"
+    },
+    {
+      "id": "lina-p03-04-qa2-mxxv9pvn",
+      "ownerToken": "lina-p03-04-qa2-mxxv9pvn",
+      "ticketId": "P03-04-QA2",
+      "branch": "cl1/P03-04-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA re-check of P03-04 at 8642a0bc",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:aaabdaeb85ad6b217",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-04-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T22:49:25.505Z",
+      "evidence": "Founder asked in the P03-04 build session for Lina to review 8642a0bc after the CHANGES REQUIRED fixes",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-21T23:38:06.825Z",
+      "releaseReason": "QA re-check finished: CHANGES REQUIRED at 8642a0bc",
+      "releaseEvidence": "PR none (local branch cx2/P03-04-inquiries) head 8642a0bc874a1c69cd04fd344cfc49d2e2103984: Lina final report: one blocking phone screening leak, two should-fix, one minor; 6 suites and typecheck pass"
     }
   ],
   "ticketOwners": {
