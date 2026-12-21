@@ -53,7 +53,7 @@ export interface Slot {
   committed: number;
   version: number;
 }
-export type SkipReason = 'nonexistent_local_time' | 'ambiguous_local_time' | 'offset_mismatch' | 'invalid_window';
+export type SkipReason = 'nonexistent_local_time' | 'ambiguous_local_time' | 'offset_mismatch' | 'invalid_window' | 'conflicts_with_existing_slot';
 export interface SkippedWindow { start: string; end: string; reason: SkipReason }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -260,14 +260,29 @@ function invalidCalendar(reason: string, details: Record<string, unknown> = {}):
   throw err.invalid('invalid_calendar', { reason, ...details });
 }
 
-function validateWindows(windows: CalendarWindow[], where: string): void {
+function validateWindows(windows: CalendarWindow[], where: string, placed?: { zone: string; date: string }): void {
   const seen: { start: string; end: string }[] = [];
+  const spans: { start: number; end: number }[] = [];
   for (const entry of windows) {
     const start = splitTime(entry.start).hhmm;
     const end = splitTime(entry.end).hhmm;
     if (end <= start) invalidCalendar('window_end_before_start', { where, start: entry.start, end: entry.end });
-    if (seen.some((other) => start < other.end && other.start < end)) invalidCalendar('windows_overlap', { where });
-    seen.push({ start, end });
+    if (placed) {
+      // On a dated override compare the instants, so the two readings of a repeated hour are different windows. A window that
+      // cannot be placed is reported when it is read, and cannot collide with anything.
+      const edges = [entry.start, entry.end].map((value) => {
+        const part = splitTime(value);
+        return resolveLocalInstant(placed.zone, `${placed.date}T${part.hhmm}`, part.offset);
+      });
+      if (edges.every((edge) => edge.kind === 'ok')) {
+        const [from, to] = edges.map((edge) => (edge as { instant: Date }).instant.getTime());
+        if (spans.some((other) => from < other.end && other.start < to)) invalidCalendar('windows_overlap', { where });
+        spans.push({ start: from, end: to });
+      }
+    } else {
+      if (seen.some((other) => start < other.end && other.start < end)) invalidCalendar('windows_overlap', { where });
+      seen.push({ start, end });
+    }
   }
 }
 
@@ -279,7 +294,7 @@ function validateCalendar(calendar: Omit<Calendar, 'id' | 'marketId' | 'version'
     if (!isRealDate(entry.date)) invalidCalendar('invalid_date', { date: entry.date });
     if (dates.has(entry.date)) invalidCalendar('duplicate_override', { date: entry.date });
     dates.add(entry.date);
-    validateWindows(entry.windows, entry.date);
+    validateWindows(entry.windows, entry.date, { zone: calendar.zone, date: entry.date });
   }
   for (const date of calendar.blackouts) if (!isRealDate(date)) invalidCalendar('invalid_date', { date });
   if (!Number.isInteger(calendar.leadMinutes) || calendar.leadMinutes < 0) invalidCalendar('invalid_lead');
@@ -355,8 +370,8 @@ async function syncSlots(tx: Tx, makerId: string, calendar: Calendar, now: Date)
     `SELECT ${SLOT_COLUMNS} FROM capacity_slots WHERE maker_id = $1 AND resource = $2 AND ends_at > $3 ORDER BY id FOR UPDATE`,
     [makerId, SHARED_RESOURCE, now],
   );
-  const changes = slots.map((slot) => ({ slot, target: targetLimit(calendar, slot) })).filter(({ slot, target }) => target !== slot.limitUnits);
-  const short = changes.filter(({ slot, target }) => target < slot.held + slot.committed);
+  const plan = slots.map((slot) => ({ slot, target: targetLimit(calendar, slot) }));
+  const short = plan.filter(({ slot, target }) => target < slot.held + slot.committed);
   if (short.length) {
     throw err.conflict('below_commitments', {
       slots: short.map(({ slot, target }) => ({
@@ -364,13 +379,35 @@ async function syncSlots(tx: Tx, makerId: string, calendar: Calendar, now: Date)
       })),
     });
   }
-  for (const { slot, target } of changes) {
-    const referenced = target === 0 && (await tx.query(
+  // A slot the rules no longer offer is removed when nothing refers to it, and otherwise stays at limit 0 so history keeps its slot.
+  const removed = new Set<string>();
+  for (const { slot, target } of plan) {
+    if (target !== 0 || slot.held || slot.committed) continue;
+    const referenced = (await tx.query(
       `SELECT 1 WHERE ${REFERENCES.map((table) => `EXISTS (SELECT 1 FROM ${table} WHERE slot_id = $1)`).join(' OR ')}`, [slot.id],
     )).rowCount;
-    if (target === 0 && !referenced && slot.held === 0 && slot.committed === 0) {
-      await tx.query('DELETE FROM capacity_slots WHERE id = $1', [slot.id]);
-    } else {
+    if (!referenced) removed.add(slot.id);
+  }
+  // A kept slot with other bounds blocks any window that overlaps it, and the database would drop that window without a word.
+  // Refuse the edit and name both, instead.
+  const conflicts: Record<string, unknown>[] = [];
+  for (const { slot, target } of plan) {
+    if (target !== 0 || removed.has(slot.id)) continue;
+    const first = addDays(localDateOf(calendar.zone, slot.startsAt), -1);
+    const last = addDays(localDateOf(calendar.zone, new Date(slot.endsAt.getTime() - 1)), 1);
+    for (let date = first; date <= last; date = addDays(date, 1)) {
+      for (const w of expandDate(calendar, date).windows) {
+        const same = w.startsAt.getTime() === slot.startsAt.getTime() && w.endsAt.getTime() === slot.endsAt.getTime();
+        if (!same && w.startsAt < slot.endsAt && slot.startsAt < w.endsAt) {
+          conflicts.push({ id: slot.id, startsAt: slot.startsAt, endsAt: slot.endsAt, window: { start: w.start, end: w.end }, date });
+        }
+      }
+    }
+  }
+  if (conflicts.length) throw err.conflict('calendar_conflicts_slot', { slots: conflicts });
+  for (const { slot, target } of plan) {
+    if (removed.has(slot.id)) await tx.query('DELETE FROM capacity_slots WHERE id = $1', [slot.id]);
+    else if (target !== slot.limitUnits) {
       await tx.query('UPDATE capacity_slots SET limit_units = $2, version = version + 1, updated_at = $3 WHERE id = $1', [slot.id, target, now]);
     }
   }
@@ -396,8 +433,14 @@ export async function slotsForDate(tx: Tx, makerId: string, calendar: Calendar, 
     `SELECT ${SLOT_COLUMNS} FROM capacity_slots WHERE maker_id = $1 AND resource = $2 AND starts_at = ANY($3::timestamptz[]) ORDER BY starts_at`,
     [makerId, SHARED_RESOURCE, windows.map((w) => w.startsAt)],
   );
-  const wanted = new Map(windows.map((w) => [w.startsAt.getTime(), w.endsAt.getTime()]));
-  return { slots: rows.filter((row) => wanted.get(row.startsAt.getTime()) === row.endsAt.getTime()), skipped };
+  const placed = rows.filter((row) => windows.some((w) => w.startsAt.getTime() === row.startsAt.getTime() && w.endsAt.getTime() === row.endsAt.getTime()));
+  // The insert above gives way to a slot with other bounds that already overlaps the window. Say so rather than lose the window.
+  for (const w of windows) {
+    if (!placed.some((row) => row.startsAt.getTime() === w.startsAt.getTime() && row.endsAt.getTime() === w.endsAt.getTime())) {
+      skipped.push({ start: w.start, end: w.end, reason: 'conflicts_with_existing_slot' });
+    }
+  }
+  return { slots: placed, skipped };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

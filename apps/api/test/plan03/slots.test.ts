@@ -66,9 +66,11 @@ describe('P03-02 availability and dated variants', () => {
   const commit = (order: Row) => withTx(db, (tx) => commitSlotHolds(tx, { sellerOrderId: order.id, now: sb.clock.now() }));
 
   /** Revise a listing (a new immutable version), give that version its variants and publish it. */
+  const putOptions = (listingId: string, expectedVersion: number, options: Row[], person: string | null = P.makerA) =>
+    call(person, 'PUT', `/v1/listings/${listingId}/options`, { expectedVersion, options });
   async function publishWithOptions(listingId: string, options: Row[], title: string) {
-    await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${listingId}`, { title }), 200);
-    await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${listingId}/options`, { options }), 200);
+    const revised = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${listingId}`, { title }), 200);
+    await expectStatus(putOptions(listingId, revised.version, options), 200);
     return expectStatus(call(P.makerA, 'POST', `/v1/listings/${listingId}/publish`, {}), 200);
   }
 
@@ -153,27 +155,36 @@ describe('P03-02 availability and dated variants', () => {
   });
 
   it('manages variants only on an unpublished listing version, and only for the owning maker', async () => {
-    const blocked = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, { options: [boxOption] }), 409);
+    const maamoulId = C.listings.maamoul;
+    const blocked = await expectStatus(putOptions(maamoulId, 2, [boxOption]), 409); // version 2 is the published one
     expect(blocked.error.code).toBe('listing_version_published');
-    await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.maamoul}`, { title: 'Date maamoul box (v3)' }), 200);
-    await expectStatus(call(P.makerB, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, { options: [boxOption] }), 404);
-    await expectStatus(call(P.buyer1, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, { options: [boxOption] }), 404);
-    await expectStatus(call(null, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, { options: [boxOption] }), 401);
-    await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, { options: [{ ...boxOption, methods: ['teleport'] }] }), 422);
-    await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, { options: [{ ...boxOption, workUnits: -1 }] }), 422);
-    await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, { options: [boxOption, boxOption] }), 422);
-    const set = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, { options: [boxOption] }), 200);
+    const revised = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${maamoulId}`, { title: 'Date maamoul box (v3)' }), 200);
+    expect(revised.version).toBe(3);
+    await expectStatus(putOptions(maamoulId, 3, [boxOption], P.makerB), 404);
+    await expectStatus(putOptions(maamoulId, 3, [boxOption], P.buyer1), 404);
+    await expectStatus(putOptions(maamoulId, 3, [boxOption], null), 401);
+    await expectStatus(putOptions(maamoulId, 3, [{ ...boxOption, methods: ['teleport'] }]), 422);
+    await expectStatus(putOptions(maamoulId, 3, [{ ...boxOption, workUnits: -1 }]), 422);
+    await expectStatus(putOptions(maamoulId, 3, [boxOption, boxOption]), 422);
+    await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${maamoulId}/options`, { options: [boxOption] }), 422); // the version is required
+
+    // A write aimed at another version of the listing than the current one is stale, and changes nothing.
+    for (const stale of [2, 4]) {
+      const refused = await expectStatus(putOptions(maamoulId, stale, [boxOption]), 409);
+      expect(refused.error).toMatchObject({ code: 'listing_version_conflict', version: 3 });
+    }
+    expect((await db.query('SELECT count(*)::int AS n FROM listing_options o JOIN listing_versions v ON v.id = o.listing_version_id WHERE v.listing_id = $1 AND v.version = 3', [maamoulId])).rows[0].n).toBe(0);
+
+    const set = await expectStatus(putOptions(maamoulId, 3, [boxOption]), 200);
     expect(set.options).toEqual([expect.objectContaining({ optionKey: 'box-12', disclosureVersion: 1, priceMinor: 1800, currency: 'USD' })]);
-    const again = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, { options: [boxOption] }), 409);
+    const again = await expectStatus(putOptions(maamoulId, 3, [boxOption]), 409);
     expect(again.error.code).toBe('options_already_set');
 
     // Changed disclosure raises the disclosure version; an unchanged one keeps it. The published version is still the old one.
-    await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.maamoul}`, { title: 'Date maamoul box (v4)' }), 200);
-    const changed = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.maamoul}/options`, {
-      options: [{ ...boxOption, crossContact: ['sesame', 'peanut'] }],
-    }), 200);
+    const fourth = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${maamoulId}`, { title: 'Date maamoul box (v4)' }), 200);
+    const changed = await expectStatus(putOptions(maamoulId, fourth.version, [{ ...boxOption, crossContact: ['sesame', 'peanut'] }]), 200);
     expect(changed.options[0].disclosureVersion).toBe(2);
-    const live = await expectStatus(call(null, 'GET', `/v1/listings/${C.listings.maamoul}/options`), 200);
+    const live = await expectStatus(call(null, 'GET', `/v1/listings/${maamoulId}/options`), 200);
     expect(live.options.map((o: Row) => o.optionKey)).toEqual(['box-12']);
     expect(live.options[0].crossContact).toEqual(['sesame']); // buyers still see the published version
   });
@@ -382,11 +393,107 @@ describe('P03-02 availability and dated variants', () => {
     await expectStatus(calendar({ expectedVersion: await version(), blackouts: ['2027-01-03', '2027-02-15'] }), 409);
   });
 
+  /** An inquiry and one published quote on a slot. A quote references a slot without holding any of it. */
+  async function quoteOn(slotId: string): Promise<void> {
+    const inquiry = (await db.query(
+      `INSERT INTO inquiries (maker_id, market_id, customer_id, occasion, portions, reply_due_at, actor_id, created_at)
+       VALUES ($1, $2, $3, 'birthday', 12, $4, $3, $5) RETURNING id`,
+      [C.makers.a, MARKET, P.buyer2, '2027-01-03T03:00:00Z', sb.clock.now()],
+    )).rows[0] as Row;
+    await withTx(db, async (tx) => {
+      const { rows: [published] } = await tx.query(
+        `INSERT INTO quote_versions (inquiry_id, version, maker_id, market_id, customer_id, slot_id, scope, line_count, handoff, currency,
+           product_minor, service_fee_minor, delivery_minor, tax_minor, total_minor, terms_digest, policy_version, deadline_at, expires_at, actor_id, created_at)
+         VALUES ($1, 1, $2, $3, $4, $5, '{"note":"synthetic"}', 1, 'pickup', 'USD', 2000, 0, 0, 0, 2000, $6, 'sandbox-fixture-v1',
+           $7, $8, $9, $10) RETURNING id`,
+        [inquiry.id, C.makers.a, MARKET, P.buyer2, slotId, 'd'.repeat(64), '2027-01-03T15:00:00Z', '2027-01-04T15:00:00Z', P.makerA, sb.clock.now()]);
+      await tx.query(
+        `INSERT INTO quote_lines (quote_version_id, line_no, maker_id, market_id, listing_id, listing_version_id, quantity, actor_id, created_at)
+         VALUES ($1, 1, $2, $3, $4, $5, 1, $6, $7)`,
+        [published.id, C.makers.a, MARKET, C.listings.maamoul, C.versions.maamoul, P.makerA, sb.clock.now()]);
+    });
+  }
+  const calendarVersion = async () => (await expectStatus(call(P.makerA, 'GET', '/v1/maker/calendar'), 200)).version as number;
+
+  it('refuses a calendar edit that would silently lose a window to a slot that is referenced but not held', async () => {
+    const morning = (await expectStatus(slotsFor(C.listings.brownies, 'date=2027-03-01'), 200)).slots[0];
+    expect(morning).toMatchObject({ startsAt: '2027-03-01T14:00:00.000Z', endsAt: '2027-03-01T18:00:00.000Z', remainingUnits: 6 });
+    await quoteOn(morning.id);
+    const before = await slotRow(morning.id);
+    const version = await calendarVersion();
+    const longer = [{ date: '2027-03-01', windows: [window('09:00', '13:30', 6), window('14:00', '18:00', 4)] }];
+
+    const refused = await expectStatus(calendar({ expectedVersion: version, dateOverrides: longer }), 409);
+    expect(refused.error.code).toBe('calendar_conflicts_slot');
+    expect(refused.error.slots).toEqual([expect.objectContaining({
+      id: morning.id, startsAt: '2027-03-01T14:00:00.000Z', endsAt: '2027-03-01T18:00:00.000Z', window: { start: '09:00', end: '13:30' },
+    })]);
+    expect(await calendarVersion()).toBe(version);
+    expect(await slotRow(morning.id)).toEqual(before);
+
+    // Dropping the morning keeps the referenced slot at 0, so a later window that overlaps it is refused as well.
+    const closedMorning = [{ date: '2027-03-01', windows: [window('14:00', '18:00', 4)] }];
+    await expectStatus(calendar({ expectedVersion: version, dateOverrides: closedMorning }), 200);
+    expect(await slotRow(morning.id)).toMatchObject({ limit_units: 0 });
+    const shown = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-03-01'), 200);
+    expect(shown.slots.map((s: Row) => s.startsAt)).toEqual(['2027-03-01T19:00:00.000Z']);
+    const again = await expectStatus(calendar({ expectedVersion: version + 1, dateOverrides: longer }), 409);
+    expect(again.error.code).toBe('calendar_conflicts_slot');
+
+    // The same window with another limit is not a conflict.
+    await expectStatus(calendar({ expectedVersion: version + 1, dateOverrides: [{ date: '2027-03-01', windows: [window('09:00', '13:00', 5)] }] }), 200);
+    expect(await slotRow(morning.id)).toMatchObject({ limit_units: 5 });
+  });
+
+  it('reports a window it cannot place instead of dropping it', async () => {
+    // A leftover slot that overlaps the Monday 09:00-13:00 window with other bounds (10:00-12:00 local).
+    await db.query(
+      `INSERT INTO capacity_slots (maker_id, market_id, resource, starts_at, ends_at, limit_units, created_at, updated_at)
+       VALUES ($1, $2, 'work', '2027-03-08T15:00:00Z', '2027-03-08T17:00:00Z', 1, $3, $3)`, [C.makers.a, MARKET, sb.clock.now()]);
+    const shown = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-03-08'), 200);
+    expect(shown.slots.map((s: Row) => s.startsAt)).toEqual(['2027-03-08T19:00:00.000Z']);
+    expect(shown.skipped).toEqual([{ start: '09:00', end: '13:00', reason: 'conflicts_with_existing_slot' }]);
+  });
+
+  it('compares calendar windows by instant, so repeated-hour windows with different offsets do not collide', async () => {
+    const day = '2027-11-07';
+    const both = [{ date: day, windows: [window('01:00-04:00', '01:45-04:00', 2), window('01:00-05:00', '01:45-05:00', 2)] }];
+    await expectStatus(calendar({ expectedVersion: await calendarVersion(), dateOverrides: both }), 200); // 05:00Z-05:45Z and 06:00Z-06:45Z
+    const shown = await expectStatus(slotsFor(C.listings.brownies, `date=${day}`), 200);
+    expect(shown.slots.map((s: Row) => s.startsAt)).toEqual(['2027-11-07T05:00:00.000Z', '2027-11-07T06:00:00.000Z']);
+    expect(shown.skipped).toEqual([]);
+
+    const overlapping = [{ date: day, windows: [window('01:00-04:00', '01:45-04:00', 2), window('01:30-04:00', '01:50-04:00', 2)] }];
+    const refused = await expectStatus(calendar({ expectedVersion: await calendarVersion(), dateOverrides: overlapping }), 422);
+    expect(refused.error).toMatchObject({ code: 'invalid_calendar', reason: 'windows_overlap' });
+    // The same wall times without offsets are overlapping on a normal day.
+    await expectStatus(calendar({ expectedVersion: await calendarVersion(), dateOverrides: [{ date: '2027-04-05', windows: [window('09:00', '11:00', 2), window('10:00', '12:00', 2)] }] }), 422);
+  });
+
+  it('bounds what an anonymous read may create: today through 366 days ahead', async () => {
+    // The clock is Saturday 2027-01-02 in the fixture zone, so the last allowed date is 2028-01-03.
+    const last = await expectStatus(slotsFor(C.listings.brownies, 'date=2028-01-03', null), 200);
+    expect(last.slots.length).toBeGreaterThan(0); // a Monday with weekly hours
+    const beyond = await expectStatus(slotsFor(C.listings.brownies, 'date=2028-01-04', null), 422);
+    expect(beyond.error.code).toBe('date_out_of_range');
+    const yesterday = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-01', null), 422);
+    expect(yesterday.error.code).toBe('date_out_of_range');
+    const today = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-02', null), 200);
+    expect(today.slots).toEqual([]); // Saturday has no hours; the date itself is allowed
+    const created = await db.query(`SELECT 1 FROM capacity_slots WHERE maker_id = $1 AND starts_at >= '2028-01-04T00:00:00Z'`, [C.makers.a]);
+    expect(created.rowCount).toBe(0); // the refused read created nothing
+  });
+
   it('applies lead time and cutoff from the calendar as data', async () => {
     // Wednesday 2027-01-06 09:00 EST. The cutoff rule is "20:00 on the day before", so Tuesday 20:00 EST = Wed 01:00Z.
     sb.clock.set('2027-01-06T00:59:00.000Z');
     const open = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-06'), 200);
     expect(open.slots).toHaveLength(1);
+    // The cutoff moment itself is still orderable; the next millisecond is not. This pins the boundary as inclusive.
+    sb.clock.set('2027-01-06T01:00:00.000Z');
+    expect((await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-06'), 200)).slots).toHaveLength(1);
+    sb.clock.set('2027-01-06T01:00:00.001Z');
+    expect((await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-06'), 200)).slots).toEqual([]);
     sb.clock.set('2027-01-06T01:01:00.000Z');
     const late = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-06'), 200);
     expect(late.slots).toEqual([]);

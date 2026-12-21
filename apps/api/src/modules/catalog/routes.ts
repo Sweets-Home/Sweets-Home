@@ -89,9 +89,9 @@ export const catalogRoutes: RouteModule = (app, deps) => {
     ok(await publishListing(tx, actor, uuid.parse(params.listingId), now))));
 
   app.put('/v1/listings/:listingId/options', command(deps, 'listing.options.set', z.strictObject({
-    options: z.array(optionBody).min(1).max(30),
+    expectedVersion: z.number().int().min(1), options: z.array(optionBody).min(1).max(30),
   }), async ({ tx, actor, now }, { params, body }) =>
-    ok(await setListingOptions(tx, actor, uuid.parse(params.listingId), body.options, now))));
+    ok(await setListingOptions(tx, actor, uuid.parse(params.listingId), body.expectedVersion, body.options, now))));
 
   app.get('/v1/makers/me/listings/:listingId/options', query(deps, async ({ tx, actor }, { params }) =>
     getOwnOptions(tx, actor, uuid.parse(params.listingId))));

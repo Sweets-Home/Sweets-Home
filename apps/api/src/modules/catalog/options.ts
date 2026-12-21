@@ -50,9 +50,11 @@ export async function listVersionOptions(db: Queryable, versionId: string): Prom
 
 /**
  * Give the listing's current, unpublished version its variants. Variants are history, so they are set once per version; to change
- * one, revise the listing and set them again on the new version. A changed disclosure raises its disclosure version.
+ * one, revise the listing and set them again on the new version. `expectedVersion` is the listing version being given variants. A changed disclosure raises its disclosure version.
  */
-export async function setListingOptions(tx: Tx, actor: Actor, listingId: string, inputs: readonly OptionInput[], now: Date) {
+export async function setListingOptions(
+  tx: Tx, actor: Actor, listingId: string, expectedVersion: number, inputs: readonly OptionInput[], now: Date,
+) {
   const keys = new Set(inputs.map((input) => input.optionKey));
   if (keys.size !== inputs.length) throw err.invalid('duplicate_option_key');
   const maker = await requireOwnMaker(tx, actor, 'share');
@@ -61,6 +63,7 @@ export async function setListingOptions(tx: Tx, actor: Actor, listingId: string,
      FROM listings WHERE id = $1 AND maker_id = $2 FOR UPDATE`, [listingId, maker.id],
   );
   if (!listing) throw err.notFound('listing_not_found');
+  if (expectedVersion !== listing.currentVersion) throw err.conflict('listing_version_conflict', { version: listing.currentVersion });
   if (listing.publishedVersion === listing.currentVersion) throw err.conflict('listing_version_published');
   const { rows: [version] } = await tx.query<{ id: string; currency: string }>(
     'SELECT id, currency FROM listing_versions WHERE listing_id = $1 AND version = $2', [listingId, listing.currentVersion],
