@@ -5,7 +5,8 @@ import { withTx } from '../../src/db/pool';
 import { handleInquiryReplyDeadline, INQUIRY_REPLY_WINDOW_MS } from '../../src/modules/orders/inquiries';
 import { CONTACT_HIDDEN, screenMessage } from '../../src/modules/orders/messages';
 import type { Job } from '../../src/platform/jobs';
-import { api, checkoutOne, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
+import { jobHandlers } from '../../src/jobs/registry';
+import { api, checkoutOne, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
@@ -398,6 +399,24 @@ describe('P03-04 inquiries and masked conversation', () => {
         await runDeadline(id);
         expect(await count('notifications', `kind = 'inquiry.reply_overdue' AND payload->>'inquiryId' = $1`, [id])).toBe(replyFirst ? 0 : 1);
       }
+    });
+
+    it('is dispatched by the real job registry: one notice through the worker loop, none after a reply', async () => {
+      expect(jobHandlers['inquiry.reply_deadline']).toBe(handleInquiryReplyDeadline);
+      const waiting = await newInquiry();
+      const answered = await newInquiry();
+      await say(inquiryPath(answered), P.makerA, 'On it');
+
+      sb.clock.advance(INQUIRY_REPLY_WINDOW_MS - 2000); // one second before the 12 hours run out
+      expect(await drain(sb)).toBe(0);
+      sb.clock.advance(5_000);
+      expect(await drain(sb)).toBe(2); // both jobs run through the registry
+      expect(await drain(sb)).toBe(0); // and nothing is left to run twice
+
+      expect(await rows(`SELECT payload->>'inquiryId' AS id, recipient_id FROM notifications WHERE kind = 'inquiry.reply_overdue'`))
+        .toEqual([{ id: waiting, recipient_id: P.buyer1 }]);
+      expect(await rows(`SELECT status, attempts, last_error FROM jobs WHERE kind = 'inquiry.reply_deadline' ORDER BY operation_key`))
+        .toEqual([{ status: 'done', attempts: 1, last_error: null }, { status: 'done', attempts: 1, last_error: null }]);
     });
 
     it('stays consistent when reply and deadline are simply fired together', async () => {
