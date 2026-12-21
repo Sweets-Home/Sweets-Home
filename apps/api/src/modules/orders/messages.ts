@@ -185,8 +185,17 @@ const SAFE_PATTERNS: RegExp[] = [
 
 /** A safe shape touching other digits would join them into a longer number, so it is not safe there. */
 function isolated(s: string, a: number, b: number): boolean {
-  if (/\d/.test(s[a]) && (/\d/.test(s[a - 1] ?? '') || /\d{3}[^\p{L}\p{N}]{1,4}$/u.test(s.slice(Math.max(0, a - 8), a)))) return false;
-  if (/\d/.test(s[b - 1]) && (/\d/.test(s[b] ?? '') || /^[^\p{L}\p{N}]{1,4}\d{3}/u.test(s.slice(b, b + 8)))) return false;
+  // Judge from the first and last digit, so a "#" or a currency sign in front does not hide the digits behind it.
+  const body = s.slice(a, b);
+  const first = body.search(/\d/);
+  if (first < 0) return true;
+  let last = body.length - 1;
+  while (!/\d/.test(body[last])) last -= 1;
+  const lo = a + first;
+  const hi = a + last + 1;
+  if (/\d$/.test(s.slice(Math.max(0, lo - 1), lo)) || /\d{3}[^\p{L}\p{N}]{1,4}$/u.test(s.slice(Math.max(0, lo - 8), lo))) return false;
+  if (hi < s.length && /^\d/.test(s[hi])) return false;
+  if (/^[^\p{L}\p{N}]{1,4}\d{3}/u.test(s.slice(hi, hi + 8)) && last === body.length - 1) return false;
   return true;
 }
 

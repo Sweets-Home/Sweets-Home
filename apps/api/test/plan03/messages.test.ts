@@ -55,6 +55,8 @@ const MUST_HIDE_PHONE = [
   '$4105550123', '4105550123 SAR', '$4105550123.00', '41055501-0123-4567-8901-234567890123', '10-10-1000 555',
   'order 12345678', 'order #12345678', 'ZIP 4105550123', '20910-1234', '10 12 14 16 cupcakes', '350 000 / 12',
   'ref 1 410 555 0123', '555 1234 and also 555 4321',
+  // pinned choices: these look exactly like a number, so they are hidden (see the handoff)
+  '20-01-2027 1430', '10:30-11:30 2027', '12345 100 St', '20910 - 12 portions', '6 (12) 24 (48) 100', '1000 / 1500', '#410555 #0123',
 ] as const;
 
 const MUST_HIDE_EMAIL = [
@@ -100,7 +102,7 @@ const MUST_REFUSE_LINK = [
   'https://example.com/menu', 'http://x.y/z', 'hxxp://example.org.sa', 'www.example.com', 'example.com/menu', 'example.com', 'example.sa', 'example.ae',
   'example.me', 'example.co', 'example.ly', 'example.co.uk', 'jane-cakes.shop', 'bit.ly/abc', 'wa.me/966551234567', 't.me/cake', 'telegram.me/jane',
   'm.me/jane', 'discord.gg/abc', 'instagram.com/jane', 'ｅｘａｍｐｌｅ.com', 'example。com', 'my_example.com', '//example.sa/x', 'متجر.com',
-  'maps.app.goo.gl/x', 'javascript:alert(1)', 'data:text/html;base64,AAAA', 'file:///etc/passwd',
+  'maps.app.goo.gl/x', 'thanks.me too', 'javascript:alert(1)', 'data:text/html;base64,AAAA', 'file:///etc/passwd',
 ] as const;
 
 /** What the screening does not catch. They are listed so the limit is visible; changing one is a policy choice, not a bug fix. */
@@ -108,7 +110,7 @@ const KNOWN_LIMITS = [
   'four one zero five five five zero one two three', 'صفر خمسة خمسة واحد اثنين ثلاثة أربعة خمسة ستة سبعة', '410 five five five 0123',
   '41O-555-O123', '4l0-555-0l23', '410x555x0123', '410 and 555 and 0123', '410 - - 555 - - 0123',
   'jane at gmail', 'jane @ gmail', 'jane@gmail', 'jane_at_example_dot_com', 'jane at example com', 'jane (at) example · com',
-  '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
+  '$4105.55 - 5012.34', '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
 ] as const;
 
 const MARKERS = new RegExp(MARK.replace(/[[\]/]/g, '\\$&'), 'g');
