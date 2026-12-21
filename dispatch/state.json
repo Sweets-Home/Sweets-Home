@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T21:21:48.597Z",
+  "updatedAt": "2026-12-21T22:48:55.137Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,6 +78,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T21:21:48.597Z",
       "evidence": "CHANGES REQUIRED at 3ccfe60f; founder answers of 2026-12-21"
+    },
+    {
+      "id": "lina-p03-04-qa2-mxxv9pvn",
+      "ownerToken": "lina-p03-04-qa2-mxxv9pvn",
+      "ticketId": "P03-04-QA2",
+      "branch": "cl1/P03-04-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA re-check of P03-04 at 8642a0bc",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-04-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T22:48:55.137Z",
+      "evidence": "Founder asked in the P03-04 build session for Lina to review 8642a0bc after the CHANGES REQUIRED fixes"
     }
   ],
   "releases": [
