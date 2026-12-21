@@ -92,7 +92,7 @@ describe('P03-03 preorder admission and timers', () => {
     await setOptions(P.makerA, C.listings.brownies, [cake, mini], 'Brownie cake (dated)');
     await setOptions(P.makerB, C.listings.ghorayeba, [tray], 'Ghorayeba tray (dated)');
     // The unpaid limits are not under test here, so this fixture allows many (they are tested in preorder-review.test.ts).
-    await installSandboxPreorderPolicy(db, MARKET, { maxUnpaidTotal: 20, maxUnpaidPerMaker: 20 });
+    await installSandboxPreorderPolicy(db, MARKET, P.founderA, { maxUnpaidTotal: 20, maxUnpaidPerMaker: 20 });
     brownies = await publishedVersion(C.listings.brownies);
     ghorayeba = await publishedVersion(C.listings.ghorayeba);
     monA = await slotsOn(C.listings.brownies, '2027-01-18');

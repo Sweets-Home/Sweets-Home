@@ -1,13 +1,19 @@
 import { basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { withTx, type Pool } from '../../src/db/pool';
+import { migrate } from '../../src/db/migrate';
+import { createPool, withTx, type Pool } from '../../src/db/pool';
 import { releaseSlotHolds } from '../../src/modules/inventory/slots';
-import { installSandboxPreorderPolicy } from '../../src/modules/orders/preorder-policy';
+import { getPreorderPolicy, installSandboxPreorderPolicy } from '../../src/modules/orders/preorder-policy';
 import { termChanges } from '../../src/modules/orders/offers';
 import { pickOption, slotTermsOf } from '../../src/modules/orders/preorder';
-import { accept, api, deliverEvent, drain, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
-import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
+import { FakeClock } from '../../src/platform/clock';
+import { accept, api, createSandbox, deliverEvent, drain, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
+import { CATALOG_IDS as C, SANDBOX_IDS, seedPeopleAndMarkets, seedWorld } from '../../src/sandbox/seed';
+import { createRunDatabase, dropRunDatabase } from '../helpers/run-db';
 import { freshWorld } from '../helpers/sandbox';
 
 const P = SANDBOX_IDS.people;
@@ -100,7 +106,7 @@ describe('P03-03 review findings', () => {
     await expectStatus(saveCalendar(P.makerB, { weeklyHours: weekly(), leadMinutes: 60, cutoffRule: {} }), 200);
     await setOptions(P.makerA, C.listings.brownies, [cake, mini], 'Brownie cake (dated)');
     await setOptions(P.makerB, C.listings.ghorayeba, [tray, sample], 'Ghorayeba tray (dated)');
-    await installSandboxPreorderPolicy(db, MARKET);
+    await installSandboxPreorderPolicy(db, MARKET, P.founderA);
     brownies = await publishedVersion(C.listings.brownies);
     ghorayeba = await publishedVersion(C.listings.ghorayeba);
   }, 240_000);
@@ -273,10 +279,10 @@ describe('P03-03 review findings', () => {
 
     it('takes the duration from the policy in force when the request was admitted', async () => {
       // A later policy version with thirty minutes. It starts after every other case in this file has run.
-      await installSandboxPreorderPolicy(db, MARKET, { version: 'sandbox-fixture-preorder-30m', effectiveAt: new Date('2027-12-01T00:00:00Z'), manualResponseMinutes: 30 });
+      const version = await installSandboxPreorderPolicy(db, MARKET, P.founderA, { effectiveAt: new Date('2027-12-01T00:00:00Z'), manualResponseMinutes: 30 });
       const id = await releasedAt('2027-12-07', '2027-12-01T15:00:00.000Z');
       expect((await orderRow(id)).response_deadline_at).toEqual(new Date('2027-12-01T15:30:00Z'));
-      expect((await db.query('SELECT policy_version FROM order_schedule_terms WHERE seller_order_id = $1', [id])).rows[0].policy_version).toBe('sandbox-fixture-preorder-30m');
+      expect((await db.query('SELECT policy_version FROM order_schedule_terms WHERE seller_order_id = $1', [id])).rows[0].policy_version).toBe(version);
       await cancelOrder(P.buyer1, id);
     });
   });
@@ -434,7 +440,7 @@ describe('P03-03 review findings', () => {
 
     it('limits the total as well as the count with one maker, under a later policy version', async () => {
       at('2027-01-04T15:08:00.000Z');
-      await installSandboxPreorderPolicy(db, MARKET, { version: 'sandbox-fixture-preorder-v2', effectiveAt: new Date('2027-01-04T15:08:00.000Z'), maxUnpaidTotal: 3, maxUnpaidPerMaker: 2 });
+      await installSandboxPreorderPolicy(db, MARKET, P.founderA, { effectiveAt: new Date('2027-01-04T15:08:00.000Z'), maxUnpaidTotal: 3, maxUnpaidPerMaker: 2 });
       // Buyer 1 starts clean: one with maker A, one with maker B, one more with A. A fourth is over the total of three.
       const placeA = async (date: string, index: number, option: string) => {
         const slot = await slotAt(C.listings.brownies, date, index);
@@ -564,15 +570,95 @@ describe('P03-03 without a preorder policy (finding 4)', () => {
     expect((await db.query('SELECT count(*)::int AS n FROM slot_holds')).rows[0].n).toBe(0);
 
     // A policy for another market is not this market's policy, and one that starts later is not yet in force.
-    await installSandboxPreorderPolicy(db, SANDBOX_IDS.markets.london);
-    await installSandboxPreorderPolicy(db, MARKET, { version: 'sandbox-fixture-preorder-later', effectiveAt: new Date('2027-02-01T00:00:00Z') });
+    await installSandboxPreorderPolicy(db, SANDBOX_IDS.markets.london, P.founderA);
+    await installSandboxPreorderPolicy(db, MARKET, P.founderA, { effectiveAt: new Date('2027-02-01T00:00:00Z') });
     const still = await call(P.buyer1, 'POST', '/v1/checkout/preview', { marketId: MARKET, sellers: [{
       makerId: C.makers.b, kind: 'preorder', slotId: slots.body.slots[1].id, lines: [{ listingVersionId: version, quantity: 1, optionKey: 'tray-12' }] }] });
     expect(still.body.unavailable[0].code).toBe('preorders_unavailable');
-    await installSandboxPreorderPolicy(db, MARKET);
+    const inForce = await installSandboxPreorderPolicy(db, MARKET, P.founderA);
     const now = await call(P.buyer1, 'POST', '/v1/checkout/preview', { marketId: MARKET, sellers: [{
       makerId: C.makers.b, kind: 'preorder', slotId: slots.body.slots[1].id, lines: [{ listingVersionId: version, quantity: 1, optionKey: 'tray-12' }] }] });
     expect(now.body.unavailable).toEqual([]);
-    expect(now.body.offers[0].schedule.policyVersion).toBe('sandbox-fixture-preorder-v1');
+    expect(now.body.offers[0].schedule.policyVersion).toBe(inForce);
   });
+});
+
+describe('P03-03 upgrade (migration 034)', () => {
+  const migrationsDir = fileURLToPath(new URL('../../src/db/migrations/', import.meta.url));
+
+  /** The database itself must refuse the statement, for the stated reason (constraint name or trigger message). */
+  async function refused(action: Promise<unknown>, by: string): Promise<void> {
+    const error = await action.then(() => null, (e: Error & { constraint?: string }) => e);
+    expect(error, `expected the database to refuse with ${by}`).not.toBeNull();
+    expect(`${error!.constraint ?? ''} ${error!.message}`).toContain(by);
+  }
+
+  it('leaves ready orders unchanged, invents no policy, and keeps policies as an append-only chain of versions', async () => {
+    const database = await createRunDatabase();
+    const pool = createPool(database.url, 25);
+    try {
+      // The schema as it stood before 034, applied the way the runner applies it, with a paid ready order in it.
+      await pool.query('CREATE TABLE schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
+      const files = (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
+      for (const file of files.filter((f) => f < '034')) {
+        const sql = await readFile(path.join(migrationsDir, file), 'utf8');
+        await withTx(pool, async (tx) => {
+          await tx.query(sql);
+          await tx.query('INSERT INTO schema_migrations (id) VALUES ($1)', [file]);
+        });
+      }
+      await withTx(pool, seedPeopleAndMarkets);
+      await withTx(pool, seedWorld);
+      const sb = await createSandbox({ pool, clock: new FakeClock('2026-12-07T15:00:00.000Z') });
+      try {
+        await setupPayment(sb, P.buyer1);
+        const order = await placeConfirmedOrder(sb, P.buyer1, { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 });
+        const rows = async () => {
+          const all: Record<string, unknown> = {};
+          for (const table of ['seller_orders', 'item_snapshots', 'stock_items', 'reservations', 'journals', 'postings', 'payables']) {
+            all[table] = (await pool.query(`SELECT to_jsonb(t)::text AS row FROM ${table} t ORDER BY 1`)).rows;
+          }
+          return all;
+        };
+        const before = await rows();
+        const readBefore = (await api(sb, P.buyer1, 'GET', `/v1/orders/${order}`)).body;
+
+        const applied = await migrate(pool);
+        expect(applied).toEqual(files.filter((f) => f >= '034')); // each once, in order
+        expect(await migrate(pool)).toEqual([]);
+        expect(await rows()).toEqual(before);
+        expect((await api(sb, P.buyer1, 'GET', `/v1/orders/${order}`)).body).toStrictEqual(readBefore);
+        expect((await pool.query('SELECT count(*)::int AS n FROM preorder_policies')).rows[0].n).toBe(0); // preorders stay off
+      } finally {
+        await sb.app.close();
+      }
+
+      const insert = (over: Row = {}) => {
+        const row = {
+          market_id: MARKET, version: 1, effective_at: '2027-01-01T00:00:00Z', manual_response_minutes: 120, payment_cutoff: 'latest_preparation_start',
+          max_unpaid_total: 3, max_unpaid_per_maker: 1, author_id: P.founderA, reason: 'Synthetic fixture', created_at: '2027-01-01T00:00:00Z', ...over,
+        };
+        const keys = Object.keys(row);
+        return pool.query(`INSERT INTO preorder_policies (${keys.join(', ')}) VALUES (${keys.map((_, i) => '$' + (i + 1)).join(', ')})`, Object.values(row));
+      };
+      const later = { effective_at: '2027-02-01T00:00:00Z' };
+      await insert();
+      await refused(insert({ ...later }), 'preorder_policies_version');
+      await refused(insert({ version: 2 }), 'preorder_policies_effective');
+      await refused(insert({ ...later, version: 3 }), 'preorder_policies_chain');
+      await refused(insert({ ...later, version: 2, max_unpaid_per_maker: 4 }), 'preorder_policies_unpaid');
+      await refused(insert({ ...later, version: 2, payment_cutoff: 'whenever' }), 'payment_cutoff');
+      await refused(insert({ ...later, version: 2, reason: '  ' }), 'reason');
+      await refused(insert({ ...later, version: 2, author_id: null }), 'author_id');
+      await refused(pool.query('UPDATE preorder_policies SET manual_response_minutes = 1'), 'append-only');
+      await refused(pool.query('DELETE FROM preorder_policies'), 'append-only');
+      await insert({ ...later, version: 2, manual_response_minutes: 90 });
+      expect(await getPreorderPolicy(pool, MARKET, new Date('2027-01-15T00:00:00Z'))).toMatchObject({ version: 'preorder-v1', manualResponseMs: 120 * 60_000 });
+      expect(await getPreorderPolicy(pool, MARKET, new Date('2027-02-01T00:00:00Z'))).toMatchObject({ version: 'preorder-v2', manualResponseMs: 90 * 60_000 });
+      expect(await getPreorderPolicy(pool, MARKET, new Date('2026-12-31T00:00:00Z'))).toBeNull();
+    } finally {
+      await pool.end();
+      await dropRunDatabase(database.dbName, database);
+    }
+  }, 180_000);
 });
