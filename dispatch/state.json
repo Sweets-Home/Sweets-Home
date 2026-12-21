@@ -4,36 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T08:53:09.774Z",
+  "updatedAt": "2026-12-21T09:29:06.724Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "omar-p03-04-mxwtmu1f",
-      "ownerToken": "omar-p03-04-mxwtmu1f",
-      "ticketId": "P03-04",
-      "branch": "cx2/P03-04-inquiries",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "omar",
-      "task": "P03-04 inquiries and masked conversation from main 2e17c06e",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_74ca6112-9f45-42bb-bfce-890c1f40c1bd",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/inquiries.ts",
-        "apps/api/src/modules/orders/messages.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/test/plan03/messages.test.ts",
-        "docs/delivery/handoffs/P03-04.md"
-      ],
-      "requestedModel": "claude-sonnet-5-5",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-21T05:16:16.938Z",
-      "evidence": "Founder Ahmed Salah: 'Yes, start 04' (2026-12-21)"
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -18812,6 +18785,36 @@
         "observedAt": "2026-12-21T08:53:09.774Z",
         "branch": "cx2/P03-09-coverage"
       }
+    },
+    {
+      "id": "omar-p03-04-mxwtmu1f",
+      "ownerToken": "omar-p03-04-mxwtmu1f",
+      "ticketId": "P03-04",
+      "branch": "cx2/P03-04-inquiries",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "P03-04 inquiries and masked conversation from main 2e17c06e",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_74ca6112-9f45-42bb-bfce-890c1f40c1bd",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/inquiries.ts",
+        "apps/api/src/modules/orders/messages.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/test/plan03/messages.test.ts",
+        "docs/delivery/handoffs/P03-04.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T05:16:16.938Z",
+      "evidence": "Founder Ahmed Salah: 'Yes, start 04' (2026-12-21)",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-21T09:29:06.724Z",
+      "releaseReason": "Re-reserving with jobs/registry.ts, which the plan assigns to the owning PR",
+      "releaseEvidence": "PR none (branch not pushed) head aab2540d4d6b6d172671ca708673945d7fe4aaa9: Session reported complete at aab2540d; inquiry.reply_deadline has no registered handler"
     }
   ],
   "ticketOwners": {
@@ -20053,7 +20056,7 @@
       "ownerToken": "omar-p03-04-mxwtmu1f",
       "branch": "cx2/P03-04-inquiries",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
