@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T05:27:46.273Z",
+  "updatedAt": "2026-12-21T05:28:08.513Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -67,8 +67,8 @@
       "employeeId": "lina",
       "task": "Re-check of P03-09 version fix at 2aa74acb",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6/agent-a83303826ba9441cf",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-09-review/"
@@ -77,7 +77,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-21T05:27:46.273Z",
+      "observedAt": "2026-12-21T05:28:08.513Z",
       "evidence": "Founder Ahmed Salah: 'make lina recheck 09'"
     }
   ],
