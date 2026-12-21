@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { command, ok, publicQuery, query } from '../../http/command';
 import type { RouteModule } from '../../routes';
-import { discover, getPublicListing } from './discovery';
+import { discover, getListingSlots, getPublicListing } from './discovery';
+import { err } from '../../platform/errors';
+import { requireOwnMaker } from '../catalog/makers';
+import { getCalendar, saveCalendar } from './slots';
 import { addStock, getStockForMaker, MAX_BATCH_ADD_QUANTITY } from './stock';
 
 const uuid = z.uuid().transform((value) => value.toLowerCase());
@@ -9,6 +12,25 @@ const discoveryQuery = z.strictObject({ marketId: uuid, q: z.string().trim().max
 const batch = z.strictObject({
   quantity: z.number().int().min(1).max(MAX_BATCH_ADD_QUANTITY),
   reason: z.string().trim().min(1).max(200),
+});
+
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(Z|[+-](0\d|1[0-8]):[0-5]\d)?$/);
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const hours = z.strictObject({ start: hhmm, end: hhmm, limitUnits: z.number().int().min(0).max(1000) });
+const windows = z.array(hours).max(12);
+const weekly = z.strictObject({
+  mon: windows.optional(), tue: windows.optional(), wed: windows.optional(), thu: windows.optional(),
+  fri: windows.optional(), sat: windows.optional(), sun: windows.optional(),
+});
+const calendarBody = z.strictObject({
+  expectedVersion: z.number().int().min(0), zone: z.string().trim().min(1).max(64).optional(), weeklyHours: weekly.optional(),
+  dateOverrides: z.array(z.strictObject({ date: day, windows })).max(400).optional(), blackouts: z.array(day).max(400).optional(),
+  leadMinutes: z.number().int().min(0).max(525_600).optional(),
+  cutoffRule: z.union([z.strictObject({}), z.strictObject({ daysBefore: z.number().int().min(0).max(60), localTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) })]).optional(),
+});
+const slotQuery = z.strictObject({
+  date: day, time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(), offset: z.string().regex(/^(Z|[+-]\d{2}:\d{2})$/).optional(),
+  option: z.string().max(40).optional(), method: z.enum(['pickup', 'delivery']).optional(),
 });
 
 export const inventoryRoutes: RouteModule = (app, deps) => {
@@ -24,4 +46,17 @@ export const inventoryRoutes: RouteModule = (app, deps) => {
 
   app.get('/v1/listings/:listingId/stock', query(deps,
     async ({ tx, actor }, { params }) => getStockForMaker(tx, actor, uuid.parse(params.listingId))));
+
+  app.get('/v1/listings/:listingId/slots', publicQuery(deps, async ({ tx, now }, { params, query: q }) =>
+    getListingSlots(tx, uuid.parse(params.listingId), slotQuery.parse(q), now)));
+
+  app.put('/v1/maker/calendar', command(deps, 'maker.calendar.save', calendarBody,
+    async ({ tx, actor, now }, { body }) => ok(await saveCalendar(tx, actor, body, now))));
+
+  app.get('/v1/maker/calendar', query(deps, async ({ tx, actor }) => {
+    const calendar = await getCalendar(tx, (await requireOwnMaker(tx, actor)).id);
+    if (!calendar) throw err.notFound('calendar_not_found');
+    const { id: _id, marketId: _marketId, ...visible } = calendar;
+    return visible;
+  }));
 };

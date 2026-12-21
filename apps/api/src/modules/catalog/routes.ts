@@ -1,7 +1,9 @@
 import { z } from 'zod';
-import { command, created, ok, query } from '../../http/command';
+import { command, created, ok, publicQuery, query } from '../../http/command';
+import { err } from '../../platform/errors';
 import type { RouteModule } from '../../routes';
 import { acknowledgeGuidance, getMakerGuidance } from './guidance';
+import { getOwnOptions, getPublishedOptions, publicOption, setListingOptions } from './options';
 import { createListing, listMakerListings, publishListing, reviseListing } from './listings';
 import { canSetSandboxProviderStatus, createMakerDraft, getOwnPrivateDetails, requireOwnMaker, setProviderStatus, updateMakerDraft } from './makers';
 import { activateMaker, assessMakerReadiness } from './readiness';
@@ -18,6 +20,15 @@ const listingBody = z.strictObject({
   ingredients: z.array(shortText(80)).max(60).optional(), allergensDeclared: z.array(shortText(40)).max(20).nullish(),
   crossContact: z.array(shortText(40)).max(20).nullish(), allergenInfoComplete: z.boolean().optional(),
   storage: shortText(300).nullish(),
+});
+
+const optionBody = z.strictObject({
+  optionKey: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,39}$/), label: shortText(80),
+  priceMinor: z.number().int().min(0).max(1_000_000), ingredients: z.array(shortText(80)).max(60).default([]),
+  allergensDeclared: z.array(shortText(40)).max(20).nullish(), crossContact: z.array(shortText(40)).max(20).nullish(),
+  allergenInfoComplete: z.boolean(), enabled: z.boolean().default(true),
+  methods: z.array(z.enum(['pickup', 'delivery'])).min(1).max(2), orderTypes: z.array(z.enum(['ready', 'preorder', 'custom'])).min(1).max(3),
+  workUnits: z.number().int().min(0).max(1000),
 });
 
 export const catalogRoutes: RouteModule = (app, deps) => {
@@ -76,4 +87,19 @@ export const catalogRoutes: RouteModule = (app, deps) => {
 
   app.post('/v1/listings/:listingId/publish', command(deps, 'listing.publish', emptyBody, async ({ tx, actor, now }, { params }) =>
     ok(await publishListing(tx, actor, uuid.parse(params.listingId), now))));
+
+  app.put('/v1/listings/:listingId/options', command(deps, 'listing.options.set', z.strictObject({
+    expectedVersion: z.number().int().min(1), options: z.array(optionBody).min(1).max(30),
+  }), async ({ tx, actor, now }, { params, body }) =>
+    ok(await setListingOptions(tx, actor, uuid.parse(params.listingId), body.expectedVersion, body.options, now))));
+
+  app.get('/v1/makers/me/listings/:listingId/options', query(deps, async ({ tx, actor }, { params }) =>
+    getOwnOptions(tx, actor, uuid.parse(params.listingId))));
+
+  app.get('/v1/listings/:listingId/options', publicQuery(deps, async ({ tx }, { params }) => {
+    const listingId = uuid.parse(params.listingId);
+    const published = await getPublishedOptions(tx, listingId);
+    if (!published) throw err.notFound('listing_not_found');
+    return { listingId, versionId: published.versionId, options: published.options.filter((o) => o.enabled).map(publicOption) };
+  }));
 };
