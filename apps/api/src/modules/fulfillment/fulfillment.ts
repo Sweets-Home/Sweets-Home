@@ -1,10 +1,13 @@
 import { z } from 'zod';
-import { command, ok, publicQuery } from '../../http/command';
+import { command, ok, publicQuery, requirePerson } from '../../http/command';
+import { withTx } from '../../db/pool';
 import { err } from '../../platform/errors';
 import { recordAudit } from '../../platform/audit';
 import type { RouteModule } from '../../routes';
 import { getMarket } from '../markets/markets';
 import { requireOwnMaker } from '../catalog/makers';
+import { loadActor } from '../identity/actor';
+import { evaluateCoverage, type CoverageDeps } from './coverage';
 
 export const DeliveryAddress = z.strictObject({
   line1: z.string().trim().min(3).max(120), line2: z.string().trim().max(120).optional(),
@@ -22,7 +25,25 @@ export function validateDelivery(policy: DeliveryPolicy | undefined, address: z.
 }
 export const DELIVERY_SELECT = 'SELECT enabled,listing_ids AS "listingIds",postal_codes AS "postalCodes",fee_minor AS "feeMinor",eta_minutes AS "etaMinutes",revision FROM maker_delivery_settings WHERE maker_id=$1';
 const settings = z.strictObject({ enabled: z.boolean(), listingIds: z.array(z.uuid()).max(100), postalCodes: z.array(z.string().regex(/^\d{5}$/)).max(100), feeMinor: z.number().int().min(0).max(100000), etaMinutes: z.number().int().min(1).max(1440) });
+const optionsRequest = z.strictObject({
+  makerId: z.uuid(), listingId: z.uuid(), address: DeliveryAddress,
+  /** The market the client believes it is in; refused if it is not the maker's. */
+  marketId: z.uuid().optional(),
+  /** The zone version the client last saw; a different current one is refused so the client re-reads. */
+  zoneVersion: z.number().int().min(1).nullable().optional(), // delivery_zones.revision last seen; null = no current zone
+  settingsVersion: z.number().int().min(0).optional(), // maker_delivery_settings.revision last seen
+});
 export const fulfillmentRoutes: RouteModule = (app, deps) => {
+  /** Which methods this maker offers this listing at this address (P03-09). A read: stores nothing and never returns the private dispatch point. */
+  app.post('/v1/fulfillment/options', async (req, reply) => {
+    const personId = requirePerson(req);
+    const body = optionsRequest.parse(req.body ?? {});
+    const result = await withTx(deps.pool, async (tx) => {
+      await loadActor(tx, personId, deps.clock.now());
+      return evaluateCoverage(tx, deps as CoverageDeps, body);
+    });
+    return reply.header('cache-control', 'no-store').send(result);
+  });
   app.get('/v1/makers/:makerId/fulfillment', publicQuery(deps, async ({ tx }, { params }) => {
     const makerId = z.uuid().parse(params.makerId);
     const { rows: [maker] } = await tx.query('SELECT id,locality FROM makers WHERE id=$1 AND status=\'active\'', [makerId]);
