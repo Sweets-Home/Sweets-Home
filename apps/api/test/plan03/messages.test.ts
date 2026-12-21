@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
 import { withTx } from '../../src/db/pool';
 import { handleInquiryReplyDeadline, INQUIRY_REPLY_WINDOW_MS } from '../../src/modules/orders/inquiries';
 import { CONTACT_HIDDEN, screenMessage } from '../../src/modules/orders/messages';
+import { digest } from '../../src/platform/idempotency';
 import type { Job } from '../../src/platform/jobs';
 import { jobHandlers } from '../../src/jobs/registry';
-import { api, checkoutOne, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
+import { accept, api, checkoutOne, drain, getOrderAs, releaseToMaker, setupPayment, type ApiResponse, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
@@ -202,6 +204,26 @@ describe('P03-04 inquiries and masked conversation', () => {
   });
   afterEach(async () => { await sb?.app.close(); });
 
+
+  /** The order id from a checkout. Under load the checkout may still be processing; finish it with the worker and look the order up. */
+  async function orderIdOf(placed: ApiResponse, buyer: string): Promise<string> {
+    let id: string | undefined = placed.body?.orders?.[0]?.sellerOrderId;
+    if (!id) {
+      await drain(sb);
+      id = (await rows(`SELECT id FROM seller_orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 1`, [buyer]))[0]?.id;
+    }
+    if (!id) throw new Error('the fixture checkout did not create an order');
+    return id;
+  }
+  const confirmedOrder = async (buyer: string, item: { makerId: string; makerPersonId: string; listingVersionId: string; expectedTotalMinor: number }): Promise<string> => {
+    const orderId = await orderIdOf(await checkoutOne(sb, buyer, item), buyer);
+    await releaseToMaker(sb);
+    if ((await accept(sb, item.makerPersonId, orderId)).status !== 202) throw new Error('the fixture order was not accepted');
+    await drain(sb);
+    if ((await getOrderAs(sb, buyer, orderId)).body?.status !== 'confirmed') throw new Error('the fixture order was not confirmed');
+    return orderId;
+  };
+
   const inquire = (who: string | null = P.buyer1, over: Record<string, unknown> = {}, key?: string) =>
     api(sb, who, 'POST', '/v1/inquiries', { ...inquiryBody, ...over }, { idempotencyKey: key });
   // Each send happens one fake second after the last, so history order never depends on a tie in created_at.
@@ -225,12 +247,12 @@ describe('P03-04 inquiries and masked conversation', () => {
     throw new Error(`expected ${waiting} transaction(s) waiting on the inquiry row`);
   }
 
-  /** Holds the inquiry row on a third connection, starts each action in turn once the one before is queued, then lets them go. */
-  async function raceBehindInquiryLock(id: string, actions: (() => Promise<unknown>)[]): Promise<any[]> {
+  /** Holds one row on a third connection, starts each action in turn once the one before is waiting on it, then lets them go. */
+  async function raceBehindLock(lockSql: string, params: unknown[], actions: (() => Promise<unknown>)[]): Promise<any[]> {
     const holder = await sb.deps.pool.connect();
     try {
       await holder.query('BEGIN');
-      await holder.query('SELECT 1 FROM inquiries WHERE id = $1 FOR UPDATE', [id]);
+      await holder.query(lockSql, params);
       const running: Promise<unknown>[] = [];
       for (const [i, action] of actions.entries()) {
         running.push(action());
@@ -243,6 +265,10 @@ describe('P03-04 inquiries and masked conversation', () => {
       holder.release();
     }
   }
+  const raceBehindInquiryLock = (id: string, actions: (() => Promise<unknown>)[]) =>
+    raceBehindLock('SELECT 1 FROM inquiries WHERE id = $1 FOR UPDATE', [id], actions);
+  const raceBehindOrderLock = (id: string, actions: (() => Promise<unknown>)[]) =>
+    raceBehindLock('SELECT 1 FROM seller_orders WHERE id = $1 FOR UPDATE', [id], actions);
 
   const deadlineJob = (inquiryId: string): Job => ({
     id: randomUUID(), kind: 'inquiry.reply_deadline', operationKey: `inquiry.reply_deadline:${inquiryId}`,
@@ -446,10 +472,155 @@ describe('P03-04 inquiries and masked conversation', () => {
     });
 
     it('keep addresses in fulfillment fields, never in a thread or its views', async () => {
-      const orderId = await placeConfirmedOrder(sb, P.buyer1, brownies);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
       await say(orderPath(orderId), P.buyer1, 'Please leave it at the door');
       const body = JSON.stringify([(await history(orderPath(orderId), P.makerA)).body, await rows('SELECT payload FROM notifications')]);
       expect(body).not.toMatch(/address|postal|line1/i);
+    });
+  });
+
+  describe('conversion, locks, clock and text edge cases', () => {
+    it('keeps one thread from the inquiry to the order, on both routes, with nothing written in between', async () => {
+      const inquiryId = await newInquiry();
+      await say(inquiryPath(inquiryId), P.buyer1, 'Quote talk');
+      await say(inquiryPath(inquiryId), P.makerA, 'Yes, brownies');
+
+      const orderId = await orderIdOf(await checkoutOne(sb, P.buyer1, brownies), P.buyer1);
+      await releaseToMaker(sb);
+      // While the maker has not accepted, neither route may open a second thread for this order.
+      const early = await say(orderPath(orderId), P.buyer1, 'Before accept');
+      expect([early.status, early.body.error.code]).toEqual([409, 'thread_not_open']);
+      expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
+      await drain(sb);
+      // The confirming transaction of the quote ticket sets this link; this fixture does what it will do.
+      await withTx(sb.deps.pool, (tx) => tx.query('UPDATE inquiries SET seller_order_id = $2 WHERE id = $1', [inquiryId, orderId]));
+
+      for (const [path, who, text] of [[orderPath(orderId), P.buyer1, 'Order route'], [inquiryPath(inquiryId), P.makerA, 'Inquiry route'],
+        [orderPath(orderId), P.makerA, 'Order route again'], [inquiryPath(inquiryId), P.buyer1, 'Inquiry route again']] as const) {
+        expect((await say(path, who, text)).status).toBe(201);
+      }
+      expect(await rows('SELECT inquiry_id, seller_order_id FROM order_threads')).toEqual([{ inquiry_id: inquiryId, seller_order_id: orderId }]);
+      const texts = ['Quote talk', 'Yes, brownies', 'Order route', 'Inquiry route', 'Order route again', 'Inquiry route again'];
+      expect((await history(orderPath(orderId), P.buyer1)).body.messages.map((m: any) => m.text)).toEqual(texts);
+      expect((await history(inquiryPath(inquiryId), P.makerA)).body.messages.map((m: any) => m.text)).toEqual(texts);
+    });
+
+    it('answers a thread that was opened twice with a clear conflict, not a server error', async () => {
+      const orderId = await confirmedOrder(P.buyer1, brownies);
+      const inquiryId = await newInquiry();
+      await say(inquiryPath(inquiryId), P.buyer1, 'Inquiry side');
+      await say(orderPath(orderId), P.buyer1, 'Order side');
+      // The quote ticket must link before the order's first message. If it did not, the two threads cannot be merged.
+      await withTx(sb.deps.pool, (tx) => tx.query('UPDATE inquiries SET seller_order_id = $2 WHERE id = $1', [inquiryId, orderId]));
+      for (const path of [orderPath(orderId), inquiryPath(inquiryId)]) {
+        const res = await say(path, P.buyer1, 'Which thread?');
+        expect([res.status, res.body.error.code]).toEqual([409, 'thread_split']);
+      }
+      expect(await count('thread_messages')).toBe(2);
+    });
+
+    it('opens for writing only at confirmed, and closes when the order ends', async () => {
+      const orderId = await confirmedOrder(P.buyer1, brownies);
+      const path = orderPath(orderId);
+      expect((await say(path, P.buyer1, 'While confirmed')).status).toBe(201);
+      for (const [status, code] of [['canceled', 'thread_closed'], ['completed', 'thread_closed'], ['declined', 'thread_closed'], ['expired', 'thread_closed']] as const) {
+        await withTx(sb.deps.pool, (tx) => tx.query('UPDATE seller_orders SET status = $2 WHERE id = $1', [orderId, status]));
+        const res = await say(path, P.buyer1, 'Too late');
+        expect([res.status, res.body.error?.code]).toEqual([409, code]);
+        expect((await history(path, P.makerA)).body.messages).toHaveLength(1); // still readable
+      }
+    });
+
+    it('answers a retry with the original message even after the order has closed', async () => {
+      const orderId = await confirmedOrder(P.buyer1, brownies);
+      const path = orderPath(orderId);
+      const clientMessageId = randomUUID();
+      const first = await say(path, P.buyer1, 'Please add a card', clientMessageId);
+      expect(first.status).toBe(201);
+      await withTx(sb.deps.pool, (tx) => tx.query(`UPDATE seller_orders SET status = 'canceled' WHERE id = $1`, [orderId]));
+      const retry = await say(path, P.buyer1, 'Please add a card', clientMessageId); // the response was lost; a new transport key
+      expect([retry.status, retry.body.messageId]).toEqual([200, first.body.messageId]);
+      const other = await say(path, P.buyer1, 'A new message');
+      expect([other.status, other.body.error.code]).toEqual([409, 'thread_closed']);
+      const changed = await say(path, P.buyer1, 'Different words', clientMessageId);
+      expect([changed.status, changed.body.error.code]).toEqual([409, 'client_message_id_reused']);
+    });
+
+    it('serializes the first sends on an order behind the order lock, and on an inquiry behind the inquiry lock', async () => {
+      const orderId = await confirmedOrder(P.buyer1, brownies);
+      const first = await raceBehindOrderLock(orderId, [() => say(orderPath(orderId), P.buyer1, 'Customer first'), () => say(orderPath(orderId), P.makerA, 'Maker first')]);
+      expect(first.map((r) => r.status)).toEqual([201, 201]);
+      expect(await count('order_threads', 'seller_order_id = $1', [orderId])).toBe(1);
+
+      const inquiryId = await newInquiry();
+      const second = await raceBehindInquiryLock(inquiryId, [() => say(inquiryPath(inquiryId), P.buyer1, 'Customer first'), () => say(inquiryPath(inquiryId), P.makerA, 'Maker first')]);
+      expect(second.map((r) => r.status)).toEqual([201, 201]);
+      expect(await count('order_threads', 'inquiry_id = $1', [inquiryId])).toBe(1);
+      expect(await count('thread_messages')).toBe(4);
+    });
+
+    it('takes the order lock before the inquiry lock on both routes, so the first sends after conversion cannot deadlock', async () => {
+      const inquiryId = await newInquiry();
+      const orderId = await confirmedOrder(P.buyer1, brownies);
+      await withTx(sb.deps.pool, (tx) => tx.query('UPDATE inquiries SET seller_order_id = $2 WHERE id = $1', [inquiryId, orderId]));
+      // The order route queues first and takes the order row when it is freed. The inquiry route must queue behind it on the
+      // same row; were it to take the inquiry row first, it would hold that row while waiting for the order and the two would deadlock.
+      const results = await raceBehindOrderLock(orderId, [() => say(orderPath(orderId), P.makerA, 'Via the order'), () => say(inquiryPath(inquiryId), P.buyer1, 'Via the inquiry')]);
+      expect(results.map((r) => r.status)).toEqual([201, 201]);
+      expect(await rows('SELECT inquiry_id, seller_order_id FROM order_threads')).toEqual([{ inquiry_id: inquiryId, seller_order_id: orderId }]);
+    });
+
+    it('stamps a reply with the time it was recorded, not the time it was received', async () => {
+      const id = await newInquiry();
+      sb.clock.advance(INQUIRY_REPLY_WINDOW_MS - 5_000); // inside the window when the request arrives
+      const holder = await sb.deps.pool.connect();
+      try {
+        await holder.query('BEGIN');
+        await holder.query('SELECT 1 FROM inquiries WHERE id = $1 FOR UPDATE', [id]);
+        const pending = say(inquiryPath(id), P.makerA, 'Sorry for the wait');
+        await waitForBlocked(1);
+        sb.clock.advance(10_000); // the deadline passes while the reply waits for the lock
+        await holder.query('COMMIT');
+        expect((await pending).status).toBe(201);
+      } finally {
+        await holder.query('ROLLBACK').catch(() => undefined);
+        holder.release();
+      }
+      const [row] = await rows(`SELECT first_reply_at, (SELECT created_at FROM thread_messages ORDER BY created_at DESC LIMIT 1) AS sent
+        FROM inquiries WHERE id = $1`, [id]);
+      expect(row.first_reply_at.toISOString()).toBe(sb.clock.now().toISOString());
+      expect(row.sent.toISOString()).toBe(sb.clock.now().toISOString());
+    });
+
+    it('hides what the review tried, end to end, and tells only the sender', async () => {
+      const path = inquiryPath(await newInquiry());
+      const attempts = ['call me #4105550123', 'رقمي #٠٥٥١٢٣٤٥٦٧', '410\n555\n0123', '410_555_0123', '410,555,0123', '٠٥٥؜١٢٣؜٤٥٦٧',
+        'write to jane  @example.com', 'write to jane\n@example.com', 'jane@example(dot)com', 'jane at  example dot  com', 'Tel: 410-555-0123'];
+      for (const text of attempts) {
+        const sent = await say(path, P.buyer1, text);
+        expect([text, sent.status, sent.body.masked]).toEqual([text, 201, true]);
+      }
+      const seen = JSON.stringify([(await history(path, P.makerA)).body, await rows('SELECT payload FROM notifications')]);
+      expect(seen).not.toMatch(/555|٥٥٥|٠٥٥|example|jane|4105550123/);
+    });
+
+    it('keeps safe text, dates and the order\'s own id, and hides a number written inside a look-alike id', async () => {
+      const orderId = await confirmedOrder(P.buyer1, brownies);
+      const path = orderPath(orderId);
+      const safe = `Pickup Jan 20 2027 2pm, 12 portions, $250.00 - 300.00, order ${orderId} and #1042, MD 20910, ORD-2027-0042`;
+      await say(path, P.buyer1, safe);
+      await say(path, P.buyer1, 'and 41055501-0123-4567-8901-234567890123 as well');
+      const texts = (await history(path, P.makerA)).body.messages.map((m: any) => [m.text, m.masked]);
+      expect(texts[0]).toEqual([safe, false]);
+      expect(texts[1][1]).toBe(true);
+      expect(texts[1][0]).not.toMatch(/\d{4}/);
+    });
+
+    it('refuses text that is not valid, with 422 and nothing stored', async () => {
+      const path = inquiryPath(await newInquiry());
+      expect((await say(path, P.buyer1, 'broken \ud800 text')).status).toBe(422);
+      expect((await inquire(P.buyer1, { notes: 'broken \udc00' })).status).toBe(422);
+      expect(await count('thread_messages')).toBe(0);
     });
   });
 
@@ -536,7 +707,7 @@ describe('P03-04 inquiries and masked conversation', () => {
 
   describe('an order thread without an inquiry', () => {
     it('works for a confirmed purchase and is shared by customer and maker', async () => {
-      const orderId = await placeConfirmedOrder(sb, P.buyer1, brownies);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
       const path = orderPath(orderId);
       expect((await history(path, P.buyer1)).body).toMatchObject({ threadId: null, messages: [] });
       expect((await say(path, P.buyer1, 'Is it nut-free?')).status).toBe(201);
@@ -549,14 +720,14 @@ describe('P03-04 inquiries and masked conversation', () => {
     });
 
     it('serves a preorder in the same way', async () => {
-      const orderId = await placeConfirmedOrder(sb, P.buyer1, brownies);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
       await withTx(sb.deps.pool, (tx) => tx.query(`UPDATE seller_orders SET order_type = 'preorder' WHERE id = $1`, [orderId]));
       expect((await say(orderPath(orderId), P.makerA, 'Preorder noted')).status).toBe(201);
       expect((await history(orderPath(orderId), P.buyer1)).body.messages).toHaveLength(1);
     });
 
     it('creates one thread even when both sides send first at the same moment', async () => {
-      const orderId = await placeConfirmedOrder(sb, P.buyer1, brownies);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
       const results = await Promise.all([
         say(orderPath(orderId), P.buyer1, 'From the customer'), say(orderPath(orderId), P.makerA, 'From the maker'),
         say(orderPath(orderId), P.buyer1, 'Another'), say(orderPath(orderId), P.makerA, 'Another maker line'),
@@ -569,7 +740,7 @@ describe('P03-04 inquiries and masked conversation', () => {
     it('reuses the thread of an inquiry that became this order', async () => {
       const inquiryId = await newInquiry();
       await say(inquiryPath(inquiryId), P.buyer1, 'About the brownies');
-      const orderId = await placeConfirmedOrder(sb, P.buyer1, brownies);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
       // The quote ticket sets this link at confirmation; this fixture does what it will do.
       await withTx(sb.deps.pool, (tx) => tx.query('UPDATE inquiries SET seller_order_id = $2 WHERE id = $1', [inquiryId, orderId]));
 
@@ -583,7 +754,7 @@ describe('P03-04 inquiries and masked conversation', () => {
     });
 
     it('gives other makers and unrelated customers a non-disclosing 404', async () => {
-      const orderId = await placeConfirmedOrder(sb, P.buyer1, brownies);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
       await say(orderPath(orderId), P.buyer1, 'Hello');
       const missing = await history(orderPath(randomUUID()), P.buyer2);
       for (const stranger of [P.buyer2, P.makerB]) {
@@ -595,8 +766,7 @@ describe('P03-04 inquiries and masked conversation', () => {
     });
 
     it('shows the maker nothing before the five-minute release', async () => {
-      const placed = await checkoutOne(sb, P.buyer1, brownies);
-      const orderId = placed.body.orders[0].sellerOrderId as string;
+      const orderId = await orderIdOf(await checkoutOne(sb, P.buyer1, brownies), P.buyer1);
       const path = orderPath(orderId);
       const missing = await history(orderPath(randomUUID()), P.makerA);
 
@@ -610,8 +780,90 @@ describe('P03-04 inquiries and masked conversation', () => {
 
       await releaseToMaker(sb);
       expect((await history(path, P.makerA)).status).toBe(200);
+      // Released is not confirmed: the order is still waiting for the maker, so nobody can write yet.
+      for (const who of [P.buyer1, P.makerA]) {
+        const waiting = await say(path, who, 'Still waiting');
+        expect([waiting.status, waiting.body.error.code]).toEqual([409, 'thread_not_open']);
+      }
+      expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
+      const accepted = await say(path, P.buyer1, 'Paying now');
+      expect([accepted.status, accepted.body.error.code]).toEqual([409, 'thread_not_open']); // accepted, payment not yet verified
+      await drain(sb);
       expect((await say(path, P.buyer1, 'Now it is open')).status).toBe(201);
       expect((await history(path, P.makerA)).body.messages).toHaveLength(1);
+      expect(await count('order_threads')).toBe(1);
+    });
+  });
+
+
+  describe('idempotency receipts', () => {
+    const rawDigest = (params: Record<string, string>, body: Record<string, unknown>) => digest({ params, body });
+    const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+
+    it('digest the masked text of a message, so a hidden number cannot be recovered from the receipt', async () => {
+      const id = await newInquiry();
+      const clientMessageId = randomUUID();
+      const raw = 'Call 410-555-7391 tonight';
+      expect((await say(inquiryPath(id), P.buyer1, raw, clientMessageId)).status).toBe(201);
+
+      const [{ body_digest: stored }] = await rows(`SELECT body_digest FROM commands WHERE verb = 'inquiry.message'`);
+      const masked = `Call ${MARK} tonight`;
+      expect(stored).toBe(digest({ params: { inquiryId: id }, body: { clientMessageId, text: masked, mediaIds: [] } }));
+      expect(stored).not.toBe(rawDigest({ inquiryId: id }, { clientMessageId, text: raw }));
+      // The attack from the review: try every number in the block against the stored digest. None may match.
+      let hit: string | null = null;
+      for (let n = 0; n < 10_000 && !hit; n++) {
+        const guess = `410-555-${String(n).padStart(4, '0')}`;
+        if (rawDigest({ inquiryId: id }, { clientMessageId, text: `Call ${guess} tonight` }) === stored) hit = guess;
+      }
+      expect(hit).toBeNull();
+    });
+
+    it('count two messages that differ only inside the hidden number as the same retry', async () => {
+      const path = inquiryPath(await newInquiry());
+      const clientMessageId = randomUUID();
+      const key = randomUUID();
+      const first = await say(path, P.buyer1, 'Call 410-555-7391', clientMessageId, {}, key);
+      const second = await say(path, P.buyer1, 'Call 410-555-1111', clientMessageId, {}, key);
+      expect([first.status, second.status]).toEqual([201, 201]);
+      expect(second.body.messageId).toBe(first.body.messageId);
+      expect(await count('thread_messages')).toBe(1);
+      // A different visible word is a different request under the same key.
+      expect((await say(path, P.buyer1, 'Ring 410-555-7391', clientMessageId, {}, key)).status).toBe(409);
+    });
+
+    it('digest the masked free text of an inquiry', async () => {
+      const key = randomUUID();
+      const body = { ...inquiryBody, notes: 'Ring 410-555-7391' };
+      const res = await api(sb, P.buyer1, 'POST', '/v1/inquiries', body, { idempotencyKey: key });
+      expect(res.status).toBe(201);
+      const [{ body_digest: stored }] = await rows(`SELECT body_digest FROM commands WHERE verb = 'inquiry.create'`);
+      expect(stored).toBe(digest({ params: {}, body: { ...body, notes: `Ring ${MARK}` } }));
+      expect(stored).not.toBe(digest({ params: {}, body }));
+    });
+
+    it('leave every other route digesting the raw body, byte for byte', async () => {
+      // Pinned: if the default ever changes, every stored receipt of every other route would stop matching its retries.
+      expect(digest({ params: { orderId: '00000000-0000-4000-8000-000000000001' }, body: { expectedVersion: 1 } }))
+        .toBe('85e4c0accf0e20f1dd5c75ad9dba1faa9586e2f990744476c3548e84f949518c');
+      const orderId = await orderIdOf(await checkoutOne(sb, P.buyer1, brownies), P.buyer1);
+      const { body: view } = await api(sb, P.buyer1, 'GET', `/v1/orders/${orderId}`);
+      const cancel = await api(sb, P.buyer1, 'POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: view.version });
+      expect(cancel.status).toBe(200);
+      const [{ body_digest: stored }] = await rows(`SELECT body_digest FROM commands WHERE verb = 'order.cancel'`);
+      expect(stored).toBe(rawDigest({ orderId }, { expectedVersion: view.version }));
+    });
+
+    it('leave no raw text, and no hash of it, in any column, log line or job payload', async () => {
+      const id = await newInquiry();
+      const clientMessageId = randomUUID();
+      const raw = 'Call 410-555-7391 or jane at example dot com';
+      await say(inquiryPath(id), P.buyer1, raw, clientMessageId);
+      const hashes = [sha(raw), rawDigest({ inquiryId: id }, { clientMessageId, text: raw })];
+      const everything = JSON.stringify(await Promise.all(
+        (await rows(`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`)).map(async ({ tablename }) => rows(`SELECT * FROM "${tablename}"`)),
+      ));
+      for (const needle of ['410-555-7391', '4105557391', 'jane at example', 'example dot com', ...hashes]) expect(everything).not.toContain(needle);
     });
   });
 
@@ -629,12 +881,12 @@ describe('P03-04 inquiries and masked conversation', () => {
       history(orderPath(orderId), who, `?${new URLSearchParams({ ...(caseId ? { supportCaseId: caseId } : {}), purpose })}`);
 
     it('write an audit row, and only for a case on that same order', async () => {
-      const orderId = await placeConfirmedOrder(sb, P.buyer1, brownies);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
       await say(orderPath(orderId), P.buyer1, 'My number is 410-555-0123');
       const caseId = await openCase(orderId);
 
       // Staff without a case, or with a case on another order, see nothing and leave no trace.
-      const other = await placeConfirmedOrder(sb, P.buyer2, { ...brownies, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 });
+      const other = await confirmedOrder(P.buyer2, { ...brownies, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 });
       const otherCase = await openCase(other);
       const missing = await history(orderPath(randomUUID()), P.support);
       for (const attempt of [await supportRead(orderId, P.support, null), await supportRead(orderId, P.support, otherCase),
@@ -659,7 +911,7 @@ describe('P03-04 inquiries and masked conversation', () => {
     });
 
     it('follow the case rules: a safety case is read by compliance, not by ordinary support', async () => {
-      const orderId = await placeConfirmedOrder(sb, P.buyer1, brownies);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
       await say(orderPath(orderId), P.buyer1, 'It smelled strange');
       const safety = await openCase(orderId, 'safety');
       expect((await supportRead(orderId, P.support, safety)).status).toBe(404);
@@ -669,7 +921,7 @@ describe('P03-04 inquiries and masked conversation', () => {
     });
 
     it('do not apply to a customer or maker, who read their own thread without any audit row', async () => {
-      const orderId = await placeConfirmedOrder(sb, P.buyer1, brownies);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
       await say(orderPath(orderId), P.buyer1, 'Hello');
       await history(orderPath(orderId), P.buyer1);
       await history(orderPath(orderId), P.makerA);
