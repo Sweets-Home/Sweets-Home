@@ -4,34 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T08:53:02.053Z",
+  "updatedAt": "2026-12-21T08:53:09.774Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "kareem-p03-09b-mxwsudqt",
-      "ownerToken": "kareem-p03-09b-mxwsudqt",
-      "ticketId": "P03-09",
-      "branch": "cx2/P03-09-coverage",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "kareem",
-      "task": "Fix zoneVersion to expose the zone's own revision before PR 230 merges",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_af374c3c-1e38-4735-9162-dc2ef4df6c07",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/fulfillment/fulfillment.ts",
-        "apps/api/src/modules/fulfillment/coverage.ts",
-        "apps/api/test/plan03/coverage.test.ts",
-        "docs/delivery/handoffs/P03-09.md"
-      ],
-      "requestedModel": "claude-sonnet-5-5",
-      "requestedReasoning": "high",
-      "confirmedModel": "claude-sonnet-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-21T04:53:27.533Z",
-      "evidence": "Lina's ACCEPT on b0ec6125 raised zoneVersion vs delivery_terms.zone_revision; founder Ahmed Salah: 'Fix the version first'"
-    },
     {
       "id": "omar-p03-04-mxwtmu1f",
       "ownerToken": "omar-p03-04-mxwtmu1f",
@@ -18802,6 +18777,41 @@
       "releasedAt": "2026-12-21T08:53:02.053Z",
       "releaseReason": "Re-check finished: ACCEPT at this exact head",
       "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/230 head 2aa74acb59b449c98cb7b6036a92360ec51f60f4: coverage 63/63 on branch and merged tree, slots 15/15 merged, typecheck 0, 6/6 mutations caught; 4 minor"
+    },
+    {
+      "id": "kareem-p03-09b-mxwsudqt",
+      "ownerToken": "kareem-p03-09b-mxwsudqt",
+      "ticketId": "P03-09",
+      "branch": "cx2/P03-09-coverage",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "Fix zoneVersion to expose the zone's own revision before PR 230 merges",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_af374c3c-1e38-4735-9162-dc2ef4df6c07",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/fulfillment/fulfillment.ts",
+        "apps/api/src/modules/fulfillment/coverage.ts",
+        "apps/api/test/plan03/coverage.test.ts",
+        "docs/delivery/handoffs/P03-09.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": "claude-sonnet-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T04:53:27.533Z",
+      "evidence": "Lina's ACCEPT on b0ec6125 raised zoneVersion vs delivery_terms.zone_revision; founder Ahmed Salah: 'Fix the version first'",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-21T08:53:09.774Z",
+      "releaseReason": "Version fix submitted to PR 230 after independent acceptance",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/230 head 2aa74acb59b449c98cb7b6036a92360ec51f60f4: PR 230 head updated to 2aa74acb; base main a2e85096",
+      "submission": {
+        "sessionId": "claude-desktop:local_af374c3c-1e38-4735-9162-dc2ef4df6c07",
+        "sourceCommit": "2aa74acb59b449c98cb7b6036a92360ec51f60f4",
+        "observedAt": "2026-12-21T08:53:09.774Z",
+        "branch": "cx2/P03-09-coverage"
+      }
     }
   ],
   "ticketOwners": {
@@ -20035,7 +20045,7 @@
       "ownerToken": "kareem-p03-09b-mxwsudqt",
       "branch": "cx2/P03-09-coverage",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P03-04": {
       "epoch": 1,
