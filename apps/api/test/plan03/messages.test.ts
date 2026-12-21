@@ -57,6 +57,9 @@ const MUST_HIDE_PHONE = [
   'ref 1 410 555 0123', '555 1234 and also 555 4321',
   // pinned choices: these look exactly like a number, so they are hidden (see the handoff)
   '20-01-2027 1430', '10:30-11:30 2027', '12345 100 St', '20910 - 12 portions', '6 (12) 24 (48) 100', '1000 / 1500', '#410555 #0123',
+  // two-digit groups behind the shape of a date, a time, a price, a tag or a ZIP
+  '06.12.24.56.78', '06-12-24-56-78', '06/12/24 56 78', '06-12-05-10-11', '12.05.24.55.01', '4105.55 01 23', '05:55 01 23', '#410555 01 23',
+  '2027-01-04 41 05 55', '$4105 55 01 23', '410.55 50 12 3', '05 05 2005 55 12', 'MD 41055 50 12 3', 'ORD-2027-0042 41 05', '55 512 345', '55,512,345', '2027-01-04 - 05-06-07-08', '01.02.03.04.05',
 ] as const;
 
 const MUST_HIDE_EMAIL = [
@@ -86,6 +89,10 @@ const MUST_KEEP = [
   'We need 2 3 4 boxes', '2 @ 5.50', '12 @ 4.99 each', '1/2 1/3 1/4 1/8', '8 x 10 / 9 x 13',
   // ZIPs and addresses (addresses are not chat policy, but their numbers must not be mistaken)
   '20910', 'MD 20910', 'MD 20910-1234', 'MD 20910 12 portions', '10 Test Avenue, Example MD 20910', '1234 5th Street Apt 12', 'ZIP 20910-1234',
+  // two safe things side by side stay readable
+  '20/01/2027 22/01/2027', '2027-01-20, 2027-01-22', '14:30, 16:00', '2027-01-20, 5:30 pm', '20/01/2027 14:30',
+  'Total for 20/01/2027: $250.00', '2027-01-20, $250.00', '250 SAR, 20/01/2027', '12 500 000',
+  '10 1/2 - 12 1/2 inch', '20/01/2027 14:30 - 16:30', 'Jan 20 2027 2pm - 4pm', '2027-01-20 14:30-16:30',
   // references
   '#1042', 'order 1042', 'order 123456', 'ORD-2027-0042', 'ORD-20270042', '#ORD-2027-0042', 'INV-2027-000123', 'See order #1042 and #ORD-2027-0042',
   // ordinary sentences that happen to contain "at", "dot", "info" or a full stop
@@ -110,7 +117,7 @@ const KNOWN_LIMITS = [
   'four one zero five five five zero one two three', 'صفر خمسة خمسة واحد اثنين ثلاثة أربعة خمسة ستة سبعة', '410 five five five 0123',
   '41O-555-O123', '4l0-555-0l23', '410x555x0123', '410 and 555 and 0123', '410 - - 555 - - 0123',
   'jane at gmail', 'jane @ gmail', 'jane@gmail', 'jane_at_example_dot_com', 'jane at example com', 'jane (at) example · com',
-  '$4105.55 - 5012.34', '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
+  '$4105.55 - 5012.34', '#410555 12', '05:55 01:23', '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
 ] as const;
 
 const MARKERS = new RegExp(MARK.replace(/[[\]/]/g, '\\$&'), 'g');

@@ -138,17 +138,16 @@ const DAY = String.raw`(?:0?[1-9]|[12]\d|3[01])`;
 const DS = String.raw`(?: ?[-/.] ?| )`;
 const YMD = `${YEAR}${DS}${MON}${DS}${DAY}`;
 // A two-digit year is read only with tight separators; "10 12 14 16" is not a date.
-const DMY = `(?:${DAY}${DS}${MON}${DS}${YEAR}|${DAY}[-/.]${MON}[-/.]\\d\\d)`;
+const DMY = `(?:${DAY}${DS}${MON}${DS}${YEAR}|${DAY}[-/.]${MON}[-/.]\\d\\d(?![-/.]?\\d))`;
 const MDY = `${MON}${DS}${DAY}${DS}${YEAR}`;
-const DM = `${DAY}${DS}${MON}`;
 const FULL_DATE = `(?:${YMD}|${DMY}|${MDY})`;
-const ONE_DATE = `(?:${FULL_DATE}|${DM})`;
 const RSEP = String.raw`(?: ?[-–/] ?| to | الى | إلى )`;
 const TIME_HM = String.raw`(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?: ?(?:am|pm|a\.m\.|p\.m\.|ص|م)(?![\p{L}]))?`;
 const TIME_AMPM = String.raw`(?:1[0-2]|0?[1-9]) ?(?:am|pm|a\.m\.|p\.m\.|ص|م|صباحا|مساء)(?![\p{L}])`;
 const TIME_DOT = String.raw`(?:[01]?\d|2[0-3])\.[0-5]\d`;
 const MONTH = String.raw`(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول)`;
-const AT_TIME = String.raw`(?:,? (?:at )?(?:${TIME_HM}|${TIME_AMPM}))?`;
+const CLOCK = `(?:${TIME_HM}|${TIME_AMPM})`;
+const AT_TIME = String.raw`(?:,? (?:at )?${CLOCK}(?: ?[-–] ?${CLOCK})?)?`;
 const ISO_TIME = String.raw`(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d):?[0-5]\d)?)?`;
 
 const CUR = String.raw`(?:US\$|[$€£¥﷼₹]|USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR)`;
@@ -158,32 +157,60 @@ const FRACTION = String.raw`(?:1/2|1/3|2/3|1/4|3/4|1/6|5/6|1/8|3/8|5/8|7/8)`;
 
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const re = (source: string, flags = 'giu') => new RegExp(source, flags);
-const SAFE_PATTERNS: RegExp[] = [
-  // references: #1042, #ORD-2027-0042, ORD-2027-0042, INV-2027-000123, ORD-20270042
-  re(String.raw`(?<![\p{L}\d])#?[A-Z]{2,5}-(?:${YEAR}-\d{3,6}|${YEAR}\d{4})(?!\d)`, 'gu'),
-  re(String.raw`#\d{1,6}(?!\d)`, 'gu'),
-  // a ZIP, only after a state code or the word ZIP / postal code
-  re(String.raw`(?<=(?<![\p{L}])[A-Z]{2}\.?[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'gu'),
-  re(String.raw`(?<=(?<![\p{L}])(?:zip(?: ?code)?|postal(?: ?code)?|post ?code|الرمز البريدي)[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'giu'),
-  // dates and times, alone or as a range
-  re(`(?<!\\d)(?:${YMD})${ISO_TIME}(?:${RSEP}(?:${YMD})${ISO_TIME})?(?!\\d)`),
-  re(`(?<!\\d)${FULL_DATE}(?:${RSEP}${ONE_DATE})?(?!\\d)`),
-  re(`(?<!\\d)${DM}${RSEP}${ONE_DATE}(?!\\d)`),
+
+// Where two dates, or two times, may sit side by side.
+const AND = String.raw`(?:,? | و )`;
+const ISO_PART = `(?:${YMD})${ISO_TIME}${AT_TIME}`;
+const DM_SLASH = `${DAY}[/.]${MON}`;
+const DATE_PART = `${FULL_DATE}(?:${RSEP}(?:${FULL_DATE}|${DM_SLASH}))?${AT_TIME}`;
+
+// Dates with a four-digit year or a month name, and amounts marked with a currency, are unmistakable. A date is not counted
+// against the amount beside it, nor the amount against the date ("2027-01-20, $250.00").
+const STRONG_DATES = [
+  re(`(?<!\\d)(?:${ISO_PART})(?!\\d)`),
+  re(`(?<!\\d)(?:${YMD}|${DAY}${DS}${MON}${DS}${YEAR}|${MDY})(?!\\d)`),
   re(`(?<![\\p{L}\\d])${MONTH}\\.? ${DAY}(?:st|nd|rd|th)?(?: ?[-/] ?${DAY})?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`),
   re(`(?<![\\d])${DAY}(?:st|nd|rd|th)? (?:of )?${MONTH}\\.?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`),
-  re(`(?<!\\d)${TIME_HM}(?: ?[-–] ?${TIME_HM})?(?!\\d)`),
-  re(`(?<!\\d)${TIME_DOT} ?[-–] ?${TIME_DOT}(?!\\d)`),
-  re(`(?<!\\d)${TIME_AMPM}`),
-  // money: with a currency, or with exactly two decimals, or a grouped thousand such as 1 250 000
+];
+const MARKED_MONEY = [
   re(`(?<![\\p{L}\\d])${CUR} ?${NUM}(?: ?[-–] ?(?:${CUR} ?)?${NUM})?(?: ?${CURW}(?![\\p{L}]))?(?![\\d])`),
   re(`(?<![\\d])${NUM}(?: ?[-–] ?${NUM})? ?${CURW}(?![\\p{L}])`),
-  re(`(?<![\\d])\\d{1,3}(?:,\\d{3})*\\.\\d{2}(?!\\d)`),
-  re(`(?<![\\d])\\d{1,5}\\.\\d{2}(?!\\d)`),
-  re(`(?<![\\d,.])\\d{1,2}(?:[ ,]\\d{3}){2}(?![\\d])`),
-  re(`(?<![\\d/])${FRACTION}(?![\\d/])`),
 ];
 
-/** A safe shape touching other digits would join them into a longer number, so it is not safe there. */
+type Kind = 'date' | 'money' | 'other';
+const SAFE_PATTERNS: [Kind, RegExp][] = [
+  // references: #1042, #ORD-2027-0042, ORD-2027-0042, INV-2027-000123, ORD-20270042
+  ['other', re(String.raw`(?<![\p{L}\d])#?[A-Z]{2,5}-(?:${YEAR}-\d{3,6}|${YEAR}\d{4})(?!\d)`, 'gu')],
+  ['other', re(String.raw`#\d{1,6}(?!\d)`, 'gu')],
+  // a ZIP, only after a state code or the word ZIP / postal code
+  ['other', re(String.raw`(?<=(?<![\p{L}])[A-Z]{2}\.?[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'gu')],
+  ['other', re(String.raw`(?<=(?<![\p{L}])(?:zip(?: ?code)?|postal(?: ?code)?|post ?code|الرمز البريدي)[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'giu')],
+  // dates and times: alone, as a range, or a few side by side
+  ['date', re(`(?<!\\d)${ISO_PART}(?:(?:${RSEP}|${AND})${ISO_PART}){0,3}(?!\\d)`)],
+  ['date', re(`(?<!\\d)${DATE_PART}(?:${AND}${DATE_PART}){0,3}(?!\\d)`)],
+  ['date', re(`(?<!\\d)${DM_SLASH}${RSEP}(?:${FULL_DATE}|${DM_SLASH})(?!\\d)`)],
+  ['date', STRONG_DATES[2]],
+  ['date', STRONG_DATES[3]],
+  ['other', re(`(?<!\\d)${TIME_HM}(?:(?: ?[-–] ?|${AND})${TIME_HM})?(?!\\d)`)],
+  ['other', re(`(?<!\\d)${TIME_DOT} ?[-–] ?${TIME_DOT}(?!\\d)`)],
+  ['other', re(`(?<!\\d)${TIME_AMPM}`)],
+  // money: with a currency, or with exactly two decimals, or a round grouped thousand such as 1 250 000
+  ['money', MARKED_MONEY[0]],
+  ['money', MARKED_MONEY[1]],
+  ['other', re(`(?<![\\d])\\d{1,3}(?:,\\d{3})*\\.\\d{2}(?!\\d)`)],
+  ['other', re(`(?<![\\d])\\d{1,5}\\.\\d{2}(?!\\d)`)],
+  ['other', re(`(?<![\\d,.])\\d{1,2}[ ,]\\d{3}[ ,]000(?![\\d])`)],
+  ['other', re(`(?<![\\d/])${FRACTION}(?:[ ,]+${FRACTION})*(?![\\d/])`)],
+  ['other', re(`(?<![\\d/])\\d{1,2} ${FRACTION}(?: ?[-–] ?\\d{1,2} ${FRACTION})?(?![\\d/])`)],
+];
+
+const RUN_BEFORE = /(?:\d+[^\p{L}\p{N}]{1,4})+$/u;
+const RUN_AFTER = /^(?:[^\p{L}\p{N}]{1,4}\d+)+/u;
+
+/**
+ * A safe shape with more digits beside it could be part of a longer number written in pieces. One short group may follow or
+ * lead ("2027-01-04 12 portions"); three or more digits in all, however they are grouped, make the shape unsafe.
+ */
 function isolated(s: string, a: number, b: number): boolean {
   // Judge from the first and last digit, so a "#" or a currency sign in front does not hide the digits behind it.
   const body = s.slice(a, b);
@@ -193,10 +220,11 @@ function isolated(s: string, a: number, b: number): boolean {
   while (!/\d/.test(body[last])) last -= 1;
   const lo = a + first;
   const hi = a + last + 1;
-  if (/\d$/.test(s.slice(Math.max(0, lo - 1), lo)) || /\d{3}[^\p{L}\p{N}]{1,4}$/u.test(s.slice(Math.max(0, lo - 8), lo))) return false;
-  if (hi < s.length && /^\d/.test(s[hi])) return false;
-  if (/^[^\p{L}\p{N}]{1,4}\d{3}/u.test(s.slice(hi, hi + 8)) && last === body.length - 1) return false;
-  return true;
+  if (/\d$/.test(s.slice(Math.max(0, lo - 1), lo)) || /^\d/.test(s.slice(hi, hi + 1))) return false;
+  const before = s.slice(Math.max(0, lo - 24), lo).match(RUN_BEFORE)?.[0] ?? '';
+  // A shape that ends in letters ("2pm", "250 SAR") has already broken the run behind it.
+  const after = last === body.length - 1 ? s.slice(hi, hi + 24).match(RUN_AFTER)?.[0] ?? '' : '';
+  return digitCount(before) + digitCount(after) < 3;
 }
 
 const digitCount = (text: string) => (text.match(/\d/g) ?? []).length;
@@ -210,20 +238,19 @@ function plausibleMoney(m: string): boolean {
 }
 
 function safeSpans(folded: string, refs: ReadonlySet<string> | undefined): Span[] {
-  const original = folded; // neighbours are judged on the text as typed, so two safe-looking tags side by side still count as one run of digits
+  // Neighbours are judged on the text as typed, so two safe-looking tags side by side still count as one run of digits.
+  const judged: Record<Kind, string> = {
+    date: blank(folded, MARKED_MONEY.flatMap((p) => find(p, folded, (m) => plausibleMoney(m[0])))),
+    money: blank(folded, STRONG_DATES.flatMap((p) => find(p, folded))),
+    other: folded,
+  };
   let work = folded;
   const all: Span[] = [];
   const take = (spans: Span[]) => { all.push(...spans); work = blank(work, spans); };
 
   take(find(UUID_RE, work, (m) => refs?.has(m[0].toLowerCase()) ?? false));
-  for (const pattern of SAFE_PATTERNS) {
-    take(find(pattern, work, (m) => {
-      const text = m[0];
-      if (/^(?:US\$|[$€£¥﷼₹]|USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR)/.test(text) || / ?(?:USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR|ريال|درهم|دينار|جنيه|دولار|يورو)$/.test(text)) {
-        if (!plausibleMoney(text)) return false;
-      }
-      return isolated(original, m.index!, m.index! + text.length);
-    }));
+  for (const [kind, pattern] of SAFE_PATTERNS) {
+    take(find(pattern, work, (m) => (kind !== 'money' || plausibleMoney(m[0])) && isolated(judged[kind], m.index!, m.index! + m[0].length)));
   }
   return all;
 }
