@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T05:28:08.513Z",
+  "updatedAt": "2026-12-21T08:53:02.053Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -57,28 +57,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T05:16:16.938Z",
       "evidence": "Founder Ahmed Salah: 'Yes, start 04' (2026-12-21)"
-    },
-    {
-      "id": "lina-p03-09-qa2-mxwu2nsr",
-      "ownerToken": "lina-p03-09-qa2-mxwu2nsr",
-      "ticketId": "P03-09-QA2",
-      "branch": "cl1/P03-09-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Re-check of P03-09 version fix at 2aa74acb",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6/agent-a83303826ba9441cf",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-09-review/"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-21T05:28:08.513Z",
-      "evidence": "Founder Ahmed Salah: 'make lina recheck 09'"
     }
   ],
   "releases": [
@@ -18798,6 +18776,32 @@
         "observedAt": "2026-12-21T05:13:55.365Z",
         "branch": "cx2/P03-02-availability"
       }
+    },
+    {
+      "id": "lina-p03-09-qa2-mxwu2nsr",
+      "ownerToken": "lina-p03-09-qa2-mxwu2nsr",
+      "ticketId": "P03-09-QA2",
+      "branch": "cl1/P03-09-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Re-check of P03-09 version fix at 2aa74acb",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6/agent-a83303826ba9441cf",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-09-review/"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T05:28:08.513Z",
+      "evidence": "Founder Ahmed Salah: 'make lina recheck 09'",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-21T08:53:02.053Z",
+      "releaseReason": "Re-check finished: ACCEPT at this exact head",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/230 head 2aa74acb59b449c98cb7b6036a92360ec51f60f4: coverage 63/63 on branch and merged tree, slots 15/15 merged, typecheck 0, 6/6 mutations caught; 4 minor"
     }
   ],
   "ticketOwners": {
