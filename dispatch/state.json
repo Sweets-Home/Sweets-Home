@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T09:30:10.880Z",
+  "updatedAt": "2026-12-21T09:52:35.583Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -33,6 +33,41 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T09:30:10.880Z",
       "evidence": "Plan 03 'Reading the cards': add any worker to jobs/registry.ts once, in the owning PR; append-only"
+    },
+    {
+      "id": "kareem-p03-03-mxx3jd9a",
+      "ownerToken": "kareem-p03-03-mxx3jd9a",
+      "ticketId": "P03-03",
+      "branch": "cx2/P03-03-preorder",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "P03-03 preorder admission and timers from main c61ecd79",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/preorder.ts",
+        "apps/api/src/modules/orders/offers.ts",
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/src/modules/orders/checkout.ts",
+        "apps/api/src/modules/orders/intents.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/maker-actions.ts",
+        "apps/api/src/modules/orders/validation.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/inventory/slots.ts",
+        "packages/domain/src/fingerprint.ts",
+        "packages/domain/test/fingerprint.test.ts",
+        "apps/api/test/plan03/preorder.test.ts",
+        "docs/delivery/handoffs/P03-03.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T09:52:35.583Z",
+      "evidence": "Founder Ahmed Salah: 'i merged 09, start 03' (2026-12-21); 01, 02 merged"
     }
   ],
   "releases": [
@@ -20083,6 +20118,14 @@
       "reservationId": "omar-p03-04b-mxx2pjfs",
       "ownerToken": "omar-p03-04b-mxx2pjfs",
       "branch": "cx2/P03-04-inquiries",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P03-03": {
+      "epoch": 1,
+      "reservationId": "kareem-p03-03-mxx3jd9a",
+      "ownerToken": "kareem-p03-03-mxx3jd9a",
+      "branch": "cx2/P03-03-preorder",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
