@@ -23,6 +23,7 @@ const FIXTURE_WEEK = {
 const CHOOSE_ANOTHER = { code: 'choose_another_time', en: 'Choose another time', ar: 'اختر وقتًا آخر' };
 
 const maamoul = { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 };
+const brownies = { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 };
 const cakeOption = {
   optionKey: 'cake-8in', label: '8-inch cake (synthetic)', priceMinor: 2400, ingredients: ['flour', 'cocoa', 'butter', 'eggs', 'sugar'],
   allergensDeclared: ['wheat', 'milk', 'egg'], crossContact: ['sesame'], allergenInfoComplete: true, enabled: true,
@@ -72,13 +73,16 @@ describe('P03-02 availability and dated variants', () => {
   }
 
   beforeAll(async () => {
-    ({ sb } = await freshWorld({ clockIso: '2027-01-02T15:00:00.000Z' })); // Saturday 10:00 in the fixture zone
+    ({ sb } = await freshWorld()); // fixture orders are placed at the sandbox's default time, then the clock moves
     db = sb.deps.pool;
     await setupPayment(sb, P.buyer1);
     await setupPayment(sb, P.buyer2);
     orderA = await loadOrder(await placeConfirmedOrder(sb, P.buyer1, maamoul));
     orderC = await loadOrder(await placeConfirmedOrder(sb, P.buyer2, maamoul));
-    orderD = await loadOrder(await placeConfirmedOrder(sb, P.buyer1, maamoul));
+    // One more brownie tray, so the order below leaves the seeded stock of 1 unchanged. A buyer cannot repeat a listing.
+    await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.brownies}/stock`, { quantity: 1, reason: 'Synthetic fixture stock' }), 200);
+    orderD = await loadOrder(await placeConfirmedOrder(sb, P.buyer1, brownies));
+    sb.clock.set('2027-01-02T15:00:00.000Z'); // Saturday 10:00 in the fixture zone
     await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.maamoul}/stock`, { quantity: 100, reason: 'Synthetic fixture stock' }), 200);
     await publishWithOptions(C.listings.brownies, [cakeOption, miniOption], 'Brownie tray (dated)');
     await publishWithOptions(C.listings.maamoul, [boxOption, chilledOption], 'Date maamoul box (dated)');
