@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T04:53:27.533Z",
+  "updatedAt": "2026-12-21T05:10:01.688Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -35,28 +35,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-20T23:45:07.558Z",
       "evidence": "Founder Ahmed Salah: 'start 02 and 09' (2026-12-21), two at a time; P03-01 and P03-01-FIX merged"
-    },
-    {
-      "id": "lina-p03-02-qa2-mxwsjn3q",
-      "ownerToken": "lina-p03-02-qa2-mxwsjn3q",
-      "ticketId": "P03-02-QA2",
-      "branch": "cl1/P03-02-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Re-check of P03-02 at 533c6bc7 against 2e17c06e; read-only",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6/agent-a94a21d8ccd0392d5",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-02-review/"
-      ],
-      "requestedModel": "claude-opus-5-5",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-21T04:45:19.602Z",
-      "evidence": "Author handled the first review's findings and Ahmed's work-time-only decision"
     },
     {
       "id": "kareem-p03-09b-mxwsudqt",
@@ -18736,6 +18714,32 @@
       "releasedAt": "2026-12-21T04:48:56.491Z",
       "releaseReason": "Independent review finished: ACCEPT at this exact head",
       "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/230 head b0ec612550d2bd889bdf90b249c1cd68c05a3939: coverage 48/48, mobile-real 11/11, handoff 18/18, upgrade 23/23, typecheck 0, 24/25 mutations caught, PR CI success; 1 should-fix (zoneVersion) for ticket 10"
+    },
+    {
+      "id": "lina-p03-02-qa2-mxwsjn3q",
+      "ownerToken": "lina-p03-02-qa2-mxwsjn3q",
+      "ticketId": "P03-02-QA2",
+      "branch": "cl1/P03-02-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Re-check of P03-02 at 533c6bc7 against 2e17c06e; read-only",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_c016a81b-572a-40c6-ad1f-2d0cb97957e6/agent-a94a21d8ccd0392d5",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-02-review/"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T04:45:19.602Z",
+      "evidence": "Author handled the first review's findings and Ahmed's work-time-only decision",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-21T05:10:01.688Z",
+      "releaseReason": "Re-check finished: ACCEPT at this exact head",
+      "releaseEvidence": "PR none (branch not pushed) head 533c6bc7c37f9f6b312664fdcae0730f4e6b16a0: slots 15/15 and 6 suites pass, typecheck 0, races re-verified, 7/7 mutations caught; two handoff wording corrections requested"
     }
   ],
   "ticketOwners": {
