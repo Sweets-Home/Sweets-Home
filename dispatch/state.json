@@ -4,36 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T17:09:36.604Z",
+  "updatedAt": "2026-12-21T17:09:43.371Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "omar-p03-04b-mxx2pjfs",
-      "ownerToken": "omar-p03-04b-mxx2pjfs",
-      "ticketId": "P03-04",
-      "branch": "cx2/P03-04-inquiries",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "omar",
-      "task": "P03-04: register inquiry.reply_deadline in the job registry",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_74ca6112-9f45-42bb-bfce-890c1f40c1bd",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/inquiries.ts",
-        "apps/api/src/modules/orders/messages.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/test/plan03/messages.test.ts",
-        "docs/delivery/handoffs/P03-04.md"
-      ],
-      "requestedModel": "claude-sonnet-5-5",
-      "requestedReasoning": "high",
-      "confirmedModel": "claude-sonnet-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-21T09:30:10.880Z",
-      "evidence": "Plan 03 'Reading the cards': add any worker to jobs/registry.ts once, in the owning PR; append-only"
-    },
     {
       "id": "kareem-p03-03-mxx3jd9a",
       "ownerToken": "kareem-p03-03-mxx3jd9a",
@@ -18904,6 +18877,37 @@
       "releasedAt": "2026-12-21T17:09:36.604Z",
       "releaseReason": "Independent review finished: CHANGES REQUIRED (5 blocking)",
       "releaseEvidence": "PR none (branch not pushed) head b1160841a7a5007d639059bb25ceda2d21e7dbdc: Masking bypasses and false positives, conversion thread break, raw-body digest reveals number; access, support audit, job and races passed"
+    },
+    {
+      "id": "omar-p03-04b-mxx2pjfs",
+      "ownerToken": "omar-p03-04b-mxx2pjfs",
+      "ticketId": "P03-04",
+      "branch": "cx2/P03-04-inquiries",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "P03-04: register inquiry.reply_deadline in the job registry",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_74ca6112-9f45-42bb-bfce-890c1f40c1bd",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/inquiries.ts",
+        "apps/api/src/modules/orders/messages.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/plan03/messages.test.ts",
+        "docs/delivery/handoffs/P03-04.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": "claude-sonnet-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T09:30:10.880Z",
+      "evidence": "Plan 03 'Reading the cards': add any worker to jobs/registry.ts once, in the owning PR; append-only",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-21T17:09:43.371Z",
+      "releaseReason": "Re-reserving with the command digest files for review finding 5",
+      "releaseEvidence": "PR none (branch not pushed) head b1160841a7a5007d639059bb25ceda2d21e7dbdc: Lina's review of b1160841, finding 5"
     }
   ],
   "ticketOwners": {
@@ -20145,7 +20149,7 @@
       "ownerToken": "omar-p03-04b-mxx2pjfs",
       "branch": "cx2/P03-04-inquiries",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P03-03": {
       "epoch": 1,
