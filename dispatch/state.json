@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T18:22:33.403Z",
+  "updatedAt": "2026-12-21T21:21:28.547Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -35,47 +35,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T17:10:02.637Z",
       "evidence": "CHANGES REQUIRED on b1160841: 5 blocking, 4 should-fix, 2 minor"
-    },
-    {
-      "id": "kareem-p03-03c-mxxlqvjc",
-      "ownerToken": "kareem-p03-03c-mxxlqvjc",
-      "ticketId": "P03-03",
-      "branch": "cx2/P03-03-preorder",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "kareem",
-      "task": "P03-03 QA and security fixes on PR 232, plus the Plan 05 upgrade test order fix",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_56b5c457-b0de-42fe-b506-ba39d0f36e60",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/034_preorder_snapshots.sql",
-        "apps/api/src/modules/inventory/slots.ts",
-        "apps/api/src/modules/orders/preorder.ts",
-        "apps/api/src/modules/orders/offers.ts",
-        "apps/api/src/modules/orders/checkout.ts",
-        "apps/api/src/modules/orders/registration.ts",
-        "apps/api/src/modules/orders/intents.ts",
-        "apps/api/src/modules/orders/lifecycle.ts",
-        "apps/api/src/modules/orders/maker-actions.ts",
-        "apps/api/src/modules/orders/validation.ts",
-        "apps/api/src/modules/orders/repo.ts",
-        "apps/api/src/modules/orders/view.ts",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/policy.ts",
-        "apps/api/src/worker-deps.ts",
-        "packages/domain/src/fingerprint.ts",
-        "packages/domain/test/preorder-digest.test.ts",
-        "apps/api/test/plan03/preorder.test.ts",
-        "apps/api/test/plan05/upgrade.test.ts",
-        "docs/delivery/handoffs/P03-03.md"
-      ],
-      "requestedModel": "claude-sonnet-5-5",
-      "requestedReasoning": "high",
-      "confirmedModel": "claude-sonnet-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-21T18:22:33.403Z",
-      "evidence": "CHANGES REQUIRED at 3ccfe60f; founder answers of 2026-12-21"
     }
   ],
   "releases": [
@@ -19084,6 +19043,51 @@
       "releasedAt": "2026-12-21T18:22:11.461Z",
       "releaseReason": "Re-reserving with test/plan05/upgrade.test.ts, authorised by the founder",
       "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/232 head 3ccfe60fb84bfcddb5146ccce8721414e086b483: Founder Ahmed Salah chose 'Yes, fix it in 03' on 2026-12-21"
+    },
+    {
+      "id": "kareem-p03-03c-mxxlqvjc",
+      "ownerToken": "kareem-p03-03c-mxxlqvjc",
+      "ticketId": "P03-03",
+      "branch": "cx2/P03-03-preorder",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "P03-03 QA and security fixes on PR 232, plus the Plan 05 upgrade test order fix",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_56b5c457-b0de-42fe-b506-ba39d0f36e60",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/034_preorder_snapshots.sql",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/modules/orders/preorder.ts",
+        "apps/api/src/modules/orders/offers.ts",
+        "apps/api/src/modules/orders/checkout.ts",
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/src/modules/orders/intents.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/maker-actions.ts",
+        "apps/api/src/modules/orders/validation.ts",
+        "apps/api/src/modules/orders/repo.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/policy.ts",
+        "apps/api/src/worker-deps.ts",
+        "packages/domain/src/fingerprint.ts",
+        "packages/domain/test/preorder-digest.test.ts",
+        "apps/api/test/plan03/preorder.test.ts",
+        "apps/api/test/plan05/upgrade.test.ts",
+        "docs/delivery/handoffs/P03-03.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": "claude-sonnet-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T18:22:33.403Z",
+      "evidence": "CHANGES REQUIRED at 3ccfe60f; founder answers of 2026-12-21",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-21T21:21:28.547Z",
+      "releaseReason": "Re-reserving with the new policy module and review test file",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/232 head 3ccfe60fb84bfcddb5146ccce8721414e086b483: Files preorder-policy.ts and preorder-review.test.ts created for review findings 4 and 5"
     }
   ],
   "ticketOwners": {
@@ -20333,7 +20337,7 @@
       "ownerToken": "kareem-p03-03c-mxxlqvjc",
       "branch": "cx2/P03-03-preorder",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
