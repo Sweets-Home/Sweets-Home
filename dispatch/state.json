@@ -4,9 +4,37 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T09:29:06.724Z",
+  "updatedAt": "2026-12-21T09:29:30.684Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "omar-p03-04b-mxx2pjfs",
+      "ownerToken": "omar-p03-04b-mxx2pjfs",
+      "ticketId": "P03-04",
+      "branch": "cx2/P03-04-inquiries",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "P03-04: register inquiry.reply_deadline in the job registry",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/inquiries.ts",
+        "apps/api/src/modules/orders/messages.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/plan03/messages.test.ts",
+        "docs/delivery/handoffs/P03-04.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T09:29:30.684Z",
+      "evidence": "Plan 03 'Reading the cards': add any worker to jobs/registry.ts once, in the owning PR; append-only"
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -20051,12 +20079,12 @@
       "status": "released"
     },
     "P03-04": {
-      "epoch": 1,
-      "reservationId": "omar-p03-04-mxwtmu1f",
-      "ownerToken": "omar-p03-04-mxwtmu1f",
+      "epoch": 2,
+      "reservationId": "omar-p03-04b-mxx2pjfs",
+      "ownerToken": "omar-p03-04b-mxx2pjfs",
       "branch": "cx2/P03-04-inquiries",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
