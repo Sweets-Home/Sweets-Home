@@ -5,7 +5,6 @@ import {
   addDays, ALTERNATIVE_LOOKAHEAD_DAYS, CHOOSE_ANOTHER_TIME, feasibleUnits, getCalendar, isRealDate, isSlotOrderable, localDateOf,
   MAX_ADVANCE_DAYS, MAX_ALTERNATIVES, remainingWork, resolveLocalInstant, slotsForDate, type Calendar, type Slot, type SkippedWindow,
 } from './slots';
-import { getItemStock } from './stock';
 
 export interface PublicListing {
   listingId: string;
@@ -90,10 +89,10 @@ interface OfferedSlot {
   options: { optionKey: string; available: number }[];
 }
 
-function offer(slot: Slot, options: ListingOption[], stock: number | null): OfferedSlot | null {
+function offer(slot: Slot, options: ListingOption[]): OfferedSlot | null {
   const remaining = remainingWork(slot);
   const offered = options
-    .map((o) => ({ optionKey: o.optionKey, available: feasibleUnits(remaining, o.workUnits, stock) }))
+    .map((o) => ({ optionKey: o.optionKey, available: feasibleUnits(remaining, o.workUnits) }))
     .filter((o) => o.available > 0);
   if (!offered.length) return null;
   return {
@@ -104,7 +103,7 @@ function offer(slot: Slot, options: ListingOption[], stock: number | null): Offe
 
 /**
  * Dated slots a buyer can still order a listing's variants into on one local date. Capacity is shared by every product of the
- * maker, and what can be sold is the lesser of the work left and the item stock. Empty results carry "Choose another time" and
+ * maker, and what can be sold is what the work left allows; ready-sale stock does not apply. Empty results carry "Choose another time" and
  * the next eligible slots. Reading creates the slots the calendar calls for.
  */
 export async function getListingSlots(tx: Tx, listingId: string, input: SlotQuery, now: Date) {
@@ -143,11 +142,10 @@ export async function getListingSlots(tx: Tx, listingId: string, input: SlotQuer
     else at = resolved.instant;
   }
 
-  const stock = (await getItemStock(tx, [listingId])).get(listingId) ?? null;
   const eligible = async (day: string): Promise<{ offered: OfferedSlot[]; skipped: SkippedWindow[] }> => {
     const found = await slotsForDate(tx, owner.makerId, calendar, day, now);
     const offered = found.slots.filter((slot) => isSlotOrderable(calendar, slot, now))
-      .map((slot) => offer(slot, options, stock)).filter((slot): slot is OfferedSlot => slot !== null);
+      .map((slot) => offer(slot, options)).filter((slot): slot is OfferedSlot => slot !== null);
     return { offered, skipped: found.skipped };
   };
 

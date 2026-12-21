@@ -12,7 +12,7 @@ export const SHARED_RESOURCE = 'work';
 export const MAX_ADVANCE_DAYS = 366;
 export const ALTERNATIVE_LOOKAHEAD_DAYS = 14;
 export const MAX_ALTERNATIVES = 5;
-/** Reporting cap for a variant that needs no work and has no tracked stock. Not a sales limit. */
+/** Reporting cap for a variant that needs no work units. Not a sales limit. */
 export const MAX_REPORTED_UNITS = 999;
 export const CHOOSE_ANOTHER_TIME = { code: 'choose_another_time', en: 'Choose another time', ar: 'اختر وقتًا آخر' } as const;
 
@@ -232,11 +232,13 @@ export function isSlotOrderable(calendar: Pick<Calendar, 'zone' | 'leadMinutes' 
   return true;
 }
 
-/** Units of a variant that can be sold: the lesser of what the remaining work allows and the item stock on hand. */
-export function feasibleUnits(remainingWork: number, workUnits: number, itemStock: number | null): number {
+/**
+ * Units of a variant that remaining work allows. Dated slots are limited by work time only; ready-sale stock does not apply
+ * (founder decision, Ahmed Salah, 2026-12-21, awaiting Abdulrahman Ibrahim's confirmation).
+ */
+export function feasibleUnits(remainingWork: number, workUnits: number): number {
   const byWork = workUnits === 0 ? MAX_REPORTED_UNITS : Math.floor(remainingWork / workUnits);
-  const byStock = itemStock === null ? MAX_REPORTED_UNITS : Math.max(itemStock, 0);
-  return Math.max(Math.min(byWork, byStock, MAX_REPORTED_UNITS), 0);
+  return Math.max(Math.min(byWork, MAX_REPORTED_UNITS), 0);
 }
 
 export const remainingWork = (slot: Pick<Slot, 'limitUnits' | 'held' | 'committed'>): number =>

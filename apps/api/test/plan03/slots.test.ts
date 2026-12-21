@@ -81,11 +81,12 @@ describe('P03-02 availability and dated variants', () => {
     await setupPayment(sb, P.buyer2);
     orderA = await loadOrder(await placeConfirmedOrder(sb, P.buyer1, maamoul));
     orderC = await loadOrder(await placeConfirmedOrder(sb, P.buyer2, maamoul));
-    // One more brownie tray, so the order below leaves the seeded stock of 1 unchanged. A buyer cannot repeat a listing.
+    // The seeded brownie stock is one tray. Sell it to leave the listing with ready-sale stock 0 (and a stock row), and take
+    // another tray in first so a second buyer can have order D. A buyer cannot repeat a listing.
     await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.brownies}/stock`, { quantity: 1, reason: 'Synthetic fixture stock' }), 200);
     orderD = await loadOrder(await placeConfirmedOrder(sb, P.buyer1, brownies));
+    await placeConfirmedOrder(sb, P.buyer2, brownies);
     sb.clock.set('2027-01-02T15:00:00.000Z'); // Saturday 10:00 in the fixture zone
-    await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.maamoul}/stock`, { quantity: 100, reason: 'Synthetic fixture stock' }), 200);
     await publishWithOptions(C.listings.brownies, [cakeOption, miniOption], 'Brownie tray (dated)');
     await publishWithOptions(C.listings.maamoul, [boxOption, chilledOption], 'Date maamoul box (dated)');
   }, 180_000);
@@ -116,22 +117,25 @@ describe('P03-02 availability and dated variants', () => {
     await expectStatus(call(P.makerB, 'GET', '/v1/maker/calendar'), 404); // maker B has none, and cannot read maker A's
   });
 
-  it('shows cakes and boxes on one shared slot, with feasible units from remaining work and item stock', async () => {
+  it('shows cakes and boxes on one shared slot, limited by remaining work only and not by ready-sale stock', async () => {
     const cakes = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-04'), 200);
     const boxes = await expectStatus(slotsFor(C.listings.maamoul, 'date=2027-01-04'), 200);
     expect(cakes.slots).toHaveLength(2);
     expect(cakes.slots.map((s: Row) => s.id)).toEqual(boxes.slots.map((s: Row) => s.id)); // one slot per time, shared by every product
     expect(cakes.slots[0]).toMatchObject({ startsAt: '2027-01-04T14:00:00.000Z', endsAt: '2027-01-04T18:00:00.000Z', remainingUnits: 6, version: 1 });
 
-    // Brownie tray stock is 1. A cake needs 3 work units, so 6 remaining allow 2 by work, and 1 by stock: the lesser wins.
-    expect(await stockOf(C.listings.brownies)).toBe(1);
-    expect(cakes.slots[0].options).toEqual([{ optionKey: 'cake-8in', available: 1 }, { optionKey: 'cake-mini', available: 1 }]);
-    expect(cakes.slots[0].available).toBe(1);
+    // Founder decision (Ahmed Salah, 2026-12-21): dated slots are limited by work time only. The brownie listing has a ready-sale
+    // stock row at 0, and still offers every slot. A cake needs 3 work units and a mini cake 1, so 6 remaining allow 2 and 6.
+    expect(await stockOf(C.listings.brownies)).toBe(0);
+    expect(cakes.slots[0].options).toEqual([{ optionKey: 'cake-8in', available: 2 }, { optionKey: 'cake-mini', available: 6 }]);
+    expect(cakes.slots[1].options).toEqual([{ optionKey: 'cake-8in', available: 1 }, { optionKey: 'cake-mini', available: 4 }]); // limit 4
+    expect(cakes.slots[0].available).toBe(6);
+    expect(cakes.slots[0].available).toBe(cakes.slots[0].remainingUnits); // the best variant here costs one work unit
+    // Adding ready stock changes nothing, and neither does the stock a ready sale takes.
     await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.brownies}/stock`, { quantity: 9, reason: 'Synthetic fixture stock' }), 200);
-    const plenty = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-04'), 200);
-    expect(plenty.slots[0].options).toEqual([{ optionKey: 'cake-8in', available: 2 }, { optionKey: 'cake-mini', available: 6 }]); // work-limited now
-    expect(plenty.slots[1].options).toEqual([{ optionKey: 'cake-8in', available: 1 }, { optionKey: 'cake-mini', available: 4 }]);
-    expect(plenty.slots[0].available).toBe(6);
+    expect(await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-04'), 200)).toEqual(cakes);
+    await db.query('UPDATE stock_items SET on_hand = held WHERE listing_id = $1', [C.listings.brownies]); // back to 0 for later cases
+    expect(await stockOf(C.listings.brownies)).toBe(0);
     const only = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-04&option=cake-8in'), 200);
     expect(only.slots.map((s: Row) => s.available)).toEqual([2, 1]);
     const delivery = await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-04&method=delivery'), 200);
