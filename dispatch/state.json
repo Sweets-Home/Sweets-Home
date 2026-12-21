@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T22:48:55.137Z",
+  "updatedAt": "2026-12-21T22:49:02.520Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -88,7 +88,7 @@
       "employeeId": "lina",
       "task": "Independent QA re-check of P03-04 at 8642a0bc",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -98,7 +98,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-21T22:48:55.137Z",
+      "observedAt": "2026-12-21T22:49:02.520Z",
       "evidence": "Founder asked in the P03-04 build session for Lina to review 8642a0bc after the CHANGES REQUIRED fixes"
     }
   ],
