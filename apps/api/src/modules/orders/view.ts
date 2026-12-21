@@ -1,6 +1,7 @@
 import { isOpen } from '@sah/domain';
 import type { Queryable } from '../../db/pool';
 import { paymentSummary } from '../payments/summary';
+import { datedInfo, reservationView } from './preorder';
 import { getOrderItems, type OrderRow } from './repo';
 
 export type Viewer = 'customer' | 'maker';
@@ -35,6 +36,11 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
   const pickup = showPickup
     ? (await db.query(`SELECT pickup_instructions AS "instructions" FROM maker_private_details WHERE maker_id = $1`, [order.makerId])).rows[0] ?? null
     : null;
+  const info = order.orderType === 'preorder' ? await datedInfo(db, order.id) : null;
+  // The latest preparation start comes from the maker's lead time, which is the maker's business, not the buyer's.
+  const { latestPreparationStart: makerOnly, ...shared } = info ?? ({} as NonNullable<typeof info>);
+  const schedule = info ? (viewer === 'maker' ? { ...shared, latestPreparationStart: makerOnly } : shared) : null;
+  const reservation = viewer === 'customer' ? reservationView(order) : undefined;
   return {
     id: order.id,
     sessionId: order.sessionId,
@@ -44,6 +50,9 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     cancelReason: order.cancelReason,
     maker: { id: order.makerId, ...maker },
     method: order.method ?? 'pickup',
+    ...(order.orderType === 'preorder' ? { orderType: order.orderType } : {}),
+    ...(schedule ? { schedule } : {}),
+    ...(reservation ? { reservation } : {}),
     dispatchedAt: order.dispatchedAt ?? null,
     ...(order.terms?.fulfillment ? { fulfillment: order.terms.fulfillment } : {}),
     currency: order.currency,

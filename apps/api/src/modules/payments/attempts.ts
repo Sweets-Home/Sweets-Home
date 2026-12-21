@@ -9,11 +9,13 @@ import { notify } from '../../platform/notifications';
 import { settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
 import type { AppDeps } from '../../worker-deps';
+import { commitSlotHolds } from '../inventory/slots';
 import { commitReservations } from '../inventory/stock';
 import { createPendingPayable } from '../ledger/payables';
 import { postCaptureJournal, postReturnableCaptureJournal } from '../ledger/postings';
 import { requireSandbox } from '../operations/credit/scope';
 import { recoverUnsentCancellation, releaseAndClose } from '../orders/lifecycle';
+import { lockSlotCapture } from '../orders/preorder';
 import { getOrder, lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
 import { expirePaymentWindow, onActionRequired, onDefiniteFailure, paymentWindowEnded } from './failure';
 import { recordActualFee } from './fees';
@@ -349,6 +351,13 @@ async function lockCaptureHold(tx: Tx, orderId: string): Promise<boolean> {
   );
   const held = rows.filter(row => row.status === 'held');
   if (held.length) await tx.query('SELECT id FROM stock_items WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [held.map(row => row.stockItemId)]);
+  // A dated order holds work on a slot instead of stock (P03-03). It is held when every slot hold is still held; one with no
+  // hold at all needs no capacity. A ready order has no slot holds, so its answer is exactly what it was.
+  const { rows: [kind] } = await tx.query<{ orderType: string }>('SELECT order_type AS "orderType" FROM seller_orders WHERE id = $1', [orderId]);
+  if (kind?.orderType !== 'ready' && rows.length === 0) {
+    const slots = await lockSlotCapture(tx, orderId);
+    return slots.held === slots.total;
+  }
   return rows.length > 0 && held.length === rows.length;
 }
 
@@ -402,10 +411,17 @@ export async function applyChargeSnapshot(tx: Tx, deps: Pick<AppDeps, 'clock' | 
   return onDefiniteFailure(tx, order, attempt, snapshot, now);
 }
 
+/** Verified payment turns the order's held capacity into committed capacity, once: stock for a ready order, slot work for a dated one. */
+async function commitOrderCapacity(tx: Tx, order: OrderRow, now: Date): Promise<boolean> {
+  if (order.orderType === 'ready') return await commitReservations(tx, { sellerOrderId: order.id, now }) === 'committed';
+  await commitSlotHolds(tx, { sellerOrderId: order.id, now });
+  return true;
+}
+
 async function onChargeSucceeded(tx: Tx, order: OrderRow, attempt: AttemptRow, snapshot: ChargeSnapshot, now: Date, fulfill: boolean) {
   await tx.query("UPDATE payment_attempts SET status = 'succeeded', failure_code = NULL, last_error = NULL, resolved_at = $2, updated_at = $2 WHERE id = $1",
     [attempt.id, now]);
-  if (fulfill && await commitReservations(tx, { sellerOrderId: order.id, now }) === 'committed') {
+  if (fulfill && await commitOrderCapacity(tx, order, now)) {
     const confirmed = await updateOrder(tx, order.id, { status: 'confirmed', payment_status: 'succeeded', confirmed_at: now, retry_deadline_at: null });
     await postCaptureJournal(tx, { order: confirmed, attemptId: attempt.id, providerRef: snapshot.objectId,
       cardMinor: attempt.amountMinor, now });

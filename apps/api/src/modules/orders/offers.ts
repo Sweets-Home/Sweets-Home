@@ -3,27 +3,43 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Tx } from '../../db/pool';
 import type { TxContext } from '../../http/command';
-import { ORDER_POLICY } from '../../policy';
+import { ORDER_POLICY, PREORDER_POLICY } from '../../policy';
 import { recordAudit } from '../../platform/audit';
 import { DomainError, err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
 import { enqueueJob } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import { appendOutbox } from '../../platform/outbox';
+import { listVersionOptions, type ListingOption } from '../catalog/options';
+import { getSlot, holdSlotUnits, remainingWork } from '../inventory/slots';
 import { getAvailability, reserveStock } from '../inventory/stock';
 import { assertCheckoutOpen, getMarket, type Market } from '../markets/markets';
+import {
+  availableOf, loadOrderableSlot, pickOption, recordDatedTerms, slotTermsOf, workUnitsNeeded, type DatedAdmission,
+} from './preorder';
 import { uuid } from './validation';
 import { DELIVERY_SELECT, Fulfillment, validateDelivery, type FulfillmentInput, type DeliveryPolicy } from '../fulfillment/fulfillment';
 
 const Line = z.strictObject({
   listingVersionId: uuid,
   quantity: z.number().int().min(1).max(ORDER_POLICY.maxQuantityPerLine),
+  /** The variant of a dated order. Required with `kind: 'preorder'`, refused without it. */
+  optionKey: z.string().trim().min(1).max(80).optional(),
 });
 
-/** A07: pricing a basket holds no stock and starts no five-minute clock. */
+/**
+ * A07: pricing a basket holds no stock and starts no five-minute clock. A seller is ready by default; a seller of kind `preorder`
+ * names the capacity slot it wants. `slotVersion` is what the buyer last saw; it is accepted but never binds, because the slot's
+ * counter moves on every hold. What binds is the slot's terms, carried in the offer.
+ */
 export const PreviewBody = z.strictObject({
   marketId: uuid,
-  sellers: z.array(z.strictObject({ makerId: uuid, fulfillment: Fulfillment.optional(), lines: z.array(Line).min(1).max(20) })).min(1).max(10),
+  sellers: z.array(z.strictObject({
+    makerId: uuid, kind: z.enum(['ready', 'preorder']).optional(), slotId: uuid.optional(), slotVersion: z.number().int().positive().optional(),
+    fulfillment: Fulfillment.optional(), lines: z.array(Line).min(1).max(20),
+  }).refine((seller) => (seller.kind === 'preorder') === (seller.slotId !== undefined)
+    && (seller.kind === 'preorder' || (seller.slotVersion === undefined && seller.lines.every((line) => line.optionKey === undefined))),
+    { message: 'A slot, its version and a variant belong to a preorder seller, and a preorder seller needs a slot' })).min(1).max(10),
 });
 export type PreviewInput = z.infer<typeof PreviewBody>;
 
@@ -46,7 +62,7 @@ async function loadPublished(tx: Tx, listingId: string): Promise<VersionRow | un
 
 type PricedOrder = ReturnType<typeof priceSellerOrder>;
 /** The pricing line ID is the listing ID: stable across quotes, so a tied rounding cent always lands on the same line (A07). */
-interface PricedLine { lineId: string; v: VersionRow; quantity: number }
+interface PricedLine { lineId: string; v: VersionRow; quantity: number; option?: ListingOption }
 
 /** The exact terms a buyer accepts for one maker: prices, quantities, disclosures and pickup. Deterministic, so the digest changes only when a term does. */
 export interface OfferTerms {
@@ -54,9 +70,15 @@ export interface OfferTerms {
   pickupContextRevision: number;
   pickup: { method: 'pickup' | 'delivery'; locality: string };
   fulfillment?: { method: 'delivery'; address: Extract<FulfillmentInput, { method: 'delivery' }>['address']; feeMinor: number; etaMinutes: number; revision: number };
+  /** Present only on a dated order, so a ready offer keeps its exact digest. */
+  kind?: 'preorder';
+  slotId?: string;
+  slotTerms?: string;
+  schedule?: { slotId: string; startsAt: string; endsAt: string; zone: string; cutoffAt: string | null; policyVersion: string };
   lines: {
     listingId: string; listingVersionId: string; title: string; quantity: number; unitPriceMinor: number; netMinor: number; serviceFeeMinor: number;
     allergensDeclared: string[]; crossContact: string[];
+    optionKey?: string; optionLabel?: string; disclosureVersion?: number;
   }[];
   netProductMinor: number; serviceFeeMinor: number; deliveryMinor: number; taxMinor: number; totalMinor: number;
 }
@@ -69,9 +91,11 @@ export type TermChange =
   | { kind: 'price'; listingId: string; title: string; beforeMinor: number; afterMinor: number }
   | { kind: 'allergens'; listingId: string; title: string; added: string[]; removed: string[]; crossContactAdded: string[]; crossContactRemoved: string[] }
   | { kind: 'pickup'; before: OfferTerms['pickup'] & { deliveryMinor?: number; etaMinutes?: number | null }; after: OfferTerms['pickup'] & { deliveryMinor?: number; etaMinutes?: number | null } }
-  | { kind: 'item_details'; listingId: string; title: string; beforeTitle: string; beforeVersionId: string; afterVersionId: string };
+  | { kind: 'item_details'; listingId: string; title: string; beforeTitle: string; beforeVersionId: string; afterVersionId: string }
+  | { kind: 'schedule'; before: OfferTerms['schedule'] | null; after: OfferTerms['schedule'] | null };
 
-type ComparableLine = Pick<OfferTerms['lines'][number], 'listingId' | 'listingVersionId' | 'title' | 'unitPriceMinor' | 'allergensDeclared' | 'crossContact'>;
+type ComparableLine = Pick<OfferTerms['lines'][number], 'listingId' | 'listingVersionId' | 'title' | 'unitPriceMinor' | 'allergensDeclared' | 'crossContact'>
+  & Partial<Pick<OfferTerms['lines'][number], 'optionKey' | 'disclosureVersion'>>;
 const diff = (a: string[], b: string[]) => ({ added: b.filter((x) => !a.includes(x)).sort(), removed: a.filter((x) => !b.includes(x)).sort() });
 
 export function lineChanges(before: ComparableLine, after: ComparableLine): TermChange[] {
@@ -83,7 +107,7 @@ export function lineChanges(before: ComparableLine, after: ComparableLine): Term
   if (al.added.length || al.removed.length || cc.added.length || cc.removed.length) {
     out.push({ kind: 'allergens', ...at, added: al.added, removed: al.removed, crossContactAdded: cc.added, crossContactRemoved: cc.removed });
   }
-  if (out.length === 0 && before.listingVersionId !== after.listingVersionId) {
+  if (out.length === 0 && (before.listingVersionId !== after.listingVersionId || before.disclosureVersion !== after.disclosureVersion)) {
     out.push({ kind: 'item_details', ...at, beforeTitle: before.title, beforeVersionId: before.listingVersionId, afterVersionId: after.listingVersionId });
   }
   return out;
@@ -92,8 +116,11 @@ export function lineChanges(before: ComparableLine, after: ComparableLine): Term
 /** Every material difference between two offers for the same maker, with values (A07, DL-38). */
 export function termChanges(before: OfferTerms, after: OfferTerms): TermChange[] {
   const out: TermChange[] = [];
+  if (before.slotId !== after.slotId || before.slotTerms !== after.slotTerms) {
+    out.push({ kind: 'schedule', before: before.schedule ?? null, after: after.schedule ?? null });
+  }
   for (const a of after.lines) {
-    const b = before.lines.find((l) => l.listingId === a.listingId);
+    const b = before.lines.find((l) => l.listingId === a.listingId && l.optionKey === a.optionKey);
     if (b) out.push(...lineChanges(b, a));
   }
   if (before.pickup.method !== after.pickup.method || before.pickup.locality !== after.pickup.locality
@@ -107,12 +134,21 @@ const asComparable = (v: VersionRow): ComparableLine => ({
   listingId: v.listingId, listingVersionId: v.versionId, title: v.title, unitPriceMinor: v.priceMinor, allergensDeclared: v.allergensDeclared, crossContact: v.crossContact,
 });
 
+interface SellerRequest { makerId: string; kind?: 'ready' | 'preorder'; slotId?: string; fulfillment?: FulfillmentInput; lines: z.infer<typeof Line>[] }
+
+/** The comparable shape of a dated line: the listing version's title, with the variant's price and disclosure. */
+const datedComparable = (v: VersionRow, option: ListingOption): ComparableLine => ({
+  ...asComparable(v), unitPriceMinor: option.priceMinor, allergensDeclared: option.allergensDeclared ?? [], crossContact: option.crossContact ?? [],
+  optionKey: option.optionKey, disclosureVersion: option.disclosureVersion,
+});
+
 /**
  * Prices one maker's lines. With `followCurrent`, a line asked for at an older version is priced at the listing's
  * current published version and the change is reported with its values, so the buyer sees and accepts it (A07).
+ * A seller of kind `preorder` is priced from a variant of the listing and checked against its slot instead of stock.
  * Throws a DomainError when the maker cannot sell these items now. Stock is checked at admission only.
  */
-async function priceMaker(tx: Tx, market: Market, seller: { makerId: string; fulfillment?: FulfillmentInput; lines: z.infer<typeof Line>[] }, opts: { followCurrent?: boolean } = {}) {
+async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: { followCurrent?: boolean; now: Date; lockSlot?: boolean }) {
   const maker = (await tx.query<{ status: string; marketId: string; locality: string; pickupContextRevision: number }>(
     `SELECT status, market_id AS "marketId", locality, guidance_context_revision AS "pickupContextRevision"
      FROM makers WHERE id = $1`, [seller.makerId],
@@ -120,6 +156,9 @@ async function priceMaker(tx: Tx, market: Market, seller: { makerId: string; ful
   if (!maker || maker.status !== 'active' || maker.marketId !== market.id) throw err.conflict('maker_unavailable');
   const deliveryPolicy = seller.fulfillment?.method === 'delivery' ? (await tx.query<DeliveryPolicy>(DELIVERY_SELECT, [seller.makerId])).rows[0] : undefined;
   if (seller.fulfillment?.method === 'delivery' && (market.country !== 'US' || seller.fulfillment.address.region.toUpperCase() !== market.region.toUpperCase() || !market.postalCodes.includes(seller.fulfillment.address.postalCode))) throw err.conflict('delivery_unavailable');
+  const dated = seller.kind === 'preorder';
+  const slotContext = dated ? await loadOrderableSlot(tx, seller.makerId, seller.slotId!, opts.now, { lock: opts.lockSlot }) : undefined;
+  const method = seller.fulfillment?.method === 'delivery' ? 'delivery' : 'pickup';
   const lines: PricedLine[] = [];
   const changes: TermChange[] = [];
   for (const line of seller.lines) {
@@ -129,8 +168,25 @@ async function priceMaker(tx: Tx, market: Market, seller: { makerId: string; ful
     if (v.version !== v.publishedVersion) {
       const current = await loadPublished(tx, v.listingId);
       if (!opts.followCurrent || !current) throw err.conflict('listing_version_changed', { listingId: v.listingId, currentVersionId: current?.versionId ?? null });
-      changes.push(...lineChanges(asComparable(v), asComparable(current)));
+      if (dated) {
+        const earlier = (await listVersionOptions(tx, v.versionId)).find((o) => o.optionKey === line.optionKey);
+        const later = (await listVersionOptions(tx, current.versionId)).find((o) => o.optionKey === line.optionKey);
+        changes.push(...(earlier && later ? lineChanges(datedComparable(v, earlier), datedComparable(current, later)) : lineChanges(asComparable(v), asComparable(current))));
+      } else changes.push(...lineChanges(asComparable(v), asComparable(current)));
       v = current;
+    }
+    if (dated) {
+      if (v.currency !== market.currency) throw err.conflict('currency_mismatch');
+      if (method === 'delivery' && !deliveryPolicy?.listingIds.includes(v.listingId)) throw err.conflict('method_unavailable', { listingId: v.listingId });
+      const option = await pickOption(tx, v.versionId, line.optionKey, method);
+      if (option.currency !== market.currency) throw err.conflict('currency_mismatch');
+      if (lines.some((l) => l.v.listingId === v!.listingId)) throw err.invalid('duplicate_line', { listingId: v.listingId });
+      // A dated line sells work from the slot, so it carries the variant's price and disclosure and no stock item.
+      lines.push({
+        lineId: v.listingId, quantity: line.quantity, option,
+        v: { ...v, priceMinor: option.priceMinor, ingredients: option.ingredients, allergensDeclared: option.allergensDeclared!, crossContact: option.crossContact!, allergenInfoComplete: true, stockItemId: null },
+      });
+      continue;
     }
     if (!v.allergenInfoComplete || !v.allergensDeclared || !v.crossContact || v.priceMinor === null || !v.title)
       throw err.conflict('listing_unavailable', { listingId: v.listingId });
@@ -141,19 +197,34 @@ async function priceMaker(tx: Tx, market: Market, seller: { makerId: string; ful
     lines.push({ lineId: v.listingId, v, quantity: line.quantity });
   }
   lines.sort((a, b) => a.lineId < b.lineId ? -1 : a.lineId > b.lineId ? 1 : 0);
+  let datedTerms: DatedAdmission | undefined;
+  if (slotContext) {
+    const workUnits = workUnitsNeeded(lines.map((l) => ({ quantity: l.quantity, option: l.option! })));
+    const remaining = remainingWork(slotContext.slot);
+    if (workUnits > remaining) throw err.conflict('slot_full', { slotId: slotContext.slot.id, remaining });
+    datedTerms = {
+      slotId: slotContext.slot.id, slotTerms: slotTermsOf(slotContext.calendar, slotContext.slot), startsAt: slotContext.slot.startsAt, endsAt: slotContext.slot.endsAt,
+      cutoffAt: slotContext.cutoffAt, latestStart: slotContext.latestStart, zone: slotContext.calendar.zone, leadMinutes: slotContext.calendar.leadMinutes, workUnits,
+    };
+  }
   const delivery = seller.fulfillment?.method === 'delivery'
     ? validateDelivery(deliveryPolicy, seller.fulfillment.address) : null;
   const priced = priceSellerOrder({
     lines: lines.map((l) => ({ lineId: l.lineId, unitPriceMinor: l.v.priceMinor, quantity: l.quantity })),
     orderDiscountMinor: 0, serviceFeeBps: ORDER_POLICY.serviceFeeBps, commissionBps: ORDER_POLICY.marketplaceCommissionBps, deliveryMinor: delivery?.feeMinor ?? 0, taxMinor: 0,
   });
-  return { lines, priced, delivery, locality: maker.locality, pickupContextRevision: maker.pickupContextRevision, changes };
+  return { lines, priced, delivery, locality: maker.locality, pickupContextRevision: maker.pickupContextRevision, changes, dated: datedTerms };
 }
 
 function offerTerms(market: Market, makerId: string,
-  { locality, pickupContextRevision, lines, priced, delivery }: Awaited<ReturnType<typeof priceMaker>>,
+  { locality, pickupContextRevision, lines, priced, delivery, dated }: Awaited<ReturnType<typeof priceMaker>>,
 ): OfferTerms {
   return {
+    ...(dated ? {
+      kind: 'preorder' as const, slotId: dated.slotId, slotTerms: dated.slotTerms,
+      schedule: { slotId: dated.slotId, startsAt: dated.startsAt.toISOString(), endsAt: dated.endsAt.toISOString(), zone: dated.zone,
+        cutoffAt: dated.cutoffAt?.toISOString() ?? null, policyVersion: PREORDER_POLICY.policyVersion },
+    } : {}),
     marketId: market.id, makerId, currency: market.currency, pricingPolicyVersion: ORDER_POLICY.pricingPolicyVersion,
     pickup: { method: delivery ? 'delivery' : 'pickup', locality: delivery ? [delivery.address.line1, delivery.address.line2, delivery.address.city, delivery.address.region, delivery.address.postalCode].filter(Boolean).join(', ') : locality }, pickupContextRevision,
     ...(delivery ? { fulfillment: { method: 'delivery' as const, ...delivery } } : {}),
@@ -162,6 +233,7 @@ function offerTerms(market: Market, makerId: string,
       return {
         listingId: l.v.listingId, listingVersionId: l.v.versionId, title: l.v.title, quantity: l.quantity, unitPriceMinor: l.v.priceMinor,
         netMinor: pl.netMinor, serviceFeeMinor: pl.serviceFeeMinor, allergensDeclared: l.v.allergensDeclared, crossContact: l.v.crossContact,
+        ...(l.option ? { optionKey: l.option.optionKey, optionLabel: l.option.label, disclosureVersion: l.option.disclosureVersion } : {}),
       };
     }),
     netProductMinor: priced.netProductMinor, serviceFeeMinor: priced.serviceFeeMinor, deliveryMinor: priced.deliveryMinor, taxMinor: 0, totalMinor: priced.totalMinor,
@@ -177,7 +249,14 @@ export async function createOffer(tx: Tx, input: { customerId: string; terms: Of
     [input.customerId, input.terms.marketId, input.terms.makerId, JSON.stringify(input.terms), offerDigest, expiresAt, input.now],
   );
   const lines = [];
-  for (const l of input.terms.lines) lines.push({ ...l, available: (await getAvailability(tx, l.listingId)).available });
+  const slot = input.terms.slotId ? await getSlot(tx, input.terms.slotId) : null;
+  for (const l of input.terms.lines) {
+    // A dated line is limited by the slot's remaining work, a ready line by its stock.
+    if (slot && l.optionKey) {
+      const option = (await listVersionOptions(tx, l.listingVersionId)).find((o) => o.optionKey === l.optionKey);
+      lines.push({ ...l, available: option ? availableOf(slot, option) : 0 });
+    } else lines.push({ ...l, available: (await getAvailability(tx, l.listingId)).available });
+  }
   const { marketId: _m, pricingPolicyVersion: _p, pickupContextRevision: _privateRevision, ...shown } = input.terms;
   return { offerId: r.rows[0].id, digest: offerDigest, expiresAt, changes: input.changes ?? [], ...shown, lines };
 }
@@ -191,7 +270,7 @@ export async function previewCheckout({ tx, actor, now }: TxContext, input: Prev
   const unavailable: Record<string, unknown>[] = [];
   for (const seller of input.sellers) {
     try {
-      const quote = await priceMaker(tx, market, seller, { followCurrent: true });
+      const quote = await priceMaker(tx, market, seller, { followCurrent: true, now });
       offers.push(await createOffer(tx, { customerId: actor.personId, terms: offerTerms(market, seller.makerId, quote), now, changes: quote.changes }));
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
@@ -207,15 +286,18 @@ export interface OfferRow { id: string; customerId: string; marketId: string; ma
 export const OFFER_SELECT = `SELECT id, customer_id AS "customerId", market_id AS "marketId", maker_id AS "makerId", terms, digest, expires_at AS "expiresAt", consumed_session_id AS "consumedSessionId" FROM checkout_offers`;
 
 /** Re-prices the offer's listings at their current published versions. Called only after the admission locks are held. */
-export async function repriceOffer(tx: Tx, market: Market, row: OfferRow) {
+export async function repriceOffer(tx: Tx, market: Market, row: OfferRow, now: Date) {
   const lines = [];
   for (const l of row.terms.lines) {
     const cur = await loadPublished(tx, l.listingId);
     if (!cur) throw err.conflict('listing_unavailable', { listingId: l.listingId });
-    lines.push({ listingVersionId: cur.versionId, quantity: l.quantity });
+    lines.push({ listingVersionId: cur.versionId, quantity: l.quantity, ...(l.optionKey ? { optionKey: l.optionKey } : {}) });
   }
-  const quote = await priceMaker(tx, market, { makerId: row.makerId, lines, fulfillment: row.terms.fulfillment ? { method: 'delivery', address: row.terms.fulfillment.address } : { method: 'pickup' } });
-  return { lines: quote.lines, priced: quote.priced, terms: offerTerms(market, row.makerId, quote) };
+  const quote = await priceMaker(tx, market, {
+    makerId: row.makerId, lines, ...(row.terms.kind ? { kind: row.terms.kind, slotId: row.terms.slotId } : {}),
+    fulfillment: row.terms.fulfillment ? { method: 'delivery', address: row.terms.fulfillment.address } : { method: 'pickup' },
+  }, { now, lockSlot: true });
+  return { lines: quote.lines, priced: quote.priced, terms: offerTerms(market, row.makerId, quote), dated: quote.dated };
 }
 
 /**
@@ -225,34 +307,53 @@ export async function repriceOffer(tx: Tx, market: Market, row: OfferRow) {
  */
 export async function createSellerOrder(tx: Tx, input: {
   fulfillment?: OfferTerms['fulfillment']; sessionId: string; market: Market; customerId: string; makerId: string; offer: { id: string; digest: string }; lines: PricedLine[]; priced: PricedOrder; now: Date;
+  dated?: DatedAdmission;
 }) {
-  const { market, priced, lines, now } = input;
+  const { market, priced, lines, now, dated } = input;
   const orderId = randomUUID();
-  await reserveStock(tx, { sellerOrderId: orderId, items: lines.map((l) => ({ stockItemId: l.v.stockItemId!, quantity: l.quantity })), now });
+  if (dated) {
+    // Capacity is the slot's remaining work, held under the slot lock with the counters. No ready-sale stock moves.
+    if (dated.workUnits > 0) {
+      await holdSlotUnits(tx, { slotId: dated.slotId, sellerOrderId: orderId, units: dated.workUnits, actorId: input.customerId, expiresAt: null, now });
+    }
+  } else {
+    await reserveStock(tx, { sellerOrderId: orderId, items: lines.map((l) => ({ stockItemId: l.v.stockItemId!, quantity: l.quantity })), now });
+  }
   const bufferEndsAt = addMs(now, ORDER_POLICY.bufferMs);
   const terms = {
-    bufferMs: ORDER_POLICY.bufferMs, freeCancellation: 'until_confirmation', manualResponseMs: ORDER_POLICY.readyManualResponseMs,
+    bufferMs: ORDER_POLICY.bufferMs, freeCancellation: 'until_confirmation',
+    ...(dated
+      ? { orderType: 'preorder', slotId: dated.slotId, slotTerms: dated.slotTerms, preorderPolicyVersion: PREORDER_POLICY.policyVersion,
+        manualResponseReceivingMs: PREORDER_POLICY.manualResponseReceivingMs }
+      : { manualResponseMs: ORDER_POLICY.readyManualResponseMs }),
     paymentTiming: 'full_payment_after_maker_acceptance', pricingPolicyVersion: ORDER_POLICY.pricingPolicyVersion,
     ...(input.fulfillment ? { fulfillment: input.fulfillment } : {}),
     acceptedOfferId: input.offer.id, acceptedOfferDigest: input.offer.digest,
   };
   await tx.query(
     `INSERT INTO seller_orders (id, session_id, market_id, maker_id, customer_id, status, currency, net_product_minor, service_fee_minor, delivery_minor, tax_minor,
-       total_minor, service_fee_bps, commission_bps, commission_minor, maker_payable_minor, pricing_policy_version, terms, buffer_ends_at, created_at, method)
-     VALUES ($1, $2, $3, $4, $5, 'held', $6, $7, $8, $18, 0, $9, $10, $11, $12, $13, $14, $15, $16, $17, $19)`,
+       total_minor, service_fee_bps, commission_bps, commission_minor, maker_payable_minor, pricing_policy_version, terms, buffer_ends_at, created_at, method, order_type)
+     VALUES ($1, $2, $3, $4, $5, 'held', $6, $7, $8, $18, 0, $9, $10, $11, $12, $13, $14, $15, $16, $17, $19, $20)`,
     [orderId, input.sessionId, market.id, input.makerId, input.customerId, market.currency, priced.netProductMinor, priced.serviceFeeMinor,
       priced.totalMinor, ORDER_POLICY.serviceFeeBps, ORDER_POLICY.marketplaceCommissionBps, priced.commissionMinor, priced.makerPayableMinor,
-      ORDER_POLICY.pricingPolicyVersion, JSON.stringify(terms), bufferEndsAt, now, priced.deliveryMinor, input.fulfillment ? 'delivery' : 'pickup'],
+      ORDER_POLICY.pricingPolicyVersion, JSON.stringify(terms), bufferEndsAt, now, priced.deliveryMinor, input.fulfillment ? 'delivery' : 'pickup',
+      dated ? 'preorder' : 'ready'],
   );
+  const snapshotLines: { lineId: string; listingVersionId: string; quantity: number; option: ListingOption }[] = [];
   for (const pl of priced.lines) {
     const l = lines.find((x) => x.lineId === pl.lineId)!;
+    const snapshotId = randomUUID();
+    if (l.option) snapshotLines.push({ lineId: snapshotId, listingVersionId: l.v.versionId, quantity: l.quantity, option: l.option });
     await tx.query(
       `INSERT INTO item_snapshots (id, seller_order_id, listing_id, listing_version_id, stock_item_id, title, quantity, unit_price_minor, gross_minor, discount_minor, net_minor,
          service_fee_minor, commission_minor, ingredients, allergens_declared, cross_contact)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
-      [randomUUID(), orderId, l.v.listingId, l.v.versionId, l.v.stockItemId, l.v.title, l.quantity, l.v.priceMinor, pl.grossMinor, pl.discountMinor, pl.netMinor,
+      [snapshotId, orderId, l.v.listingId, l.v.versionId, l.v.stockItemId, l.v.title, l.quantity, l.v.priceMinor, pl.grossMinor, pl.discountMinor, pl.netMinor,
         pl.serviceFeeMinor, pl.commissionMinor, l.v.ingredients, l.v.allergensDeclared, l.v.crossContact],
     );
+  }
+  if (dated) {
+    await recordDatedTerms(tx, { orderId, makerId: input.makerId, marketId: market.id, customerId: input.customerId, currency: market.currency, now, dated, lines: snapshotLines });
   }
   await enqueueJob(tx, { kind: 'order.release_buffer', operationKey: `order.release_buffer:${orderId}`, payload: { orderId }, dueAt: bufferEndsAt, now });
   await appendOutbox(tx, { eventType: 'order.submitted', aggregateType: 'seller_order', aggregateId: orderId, aggregateVersion: 1, marketId: market.id, payload: { totalMinor: priced.totalMinor }, occurredAt: now });

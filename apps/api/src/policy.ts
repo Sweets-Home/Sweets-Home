@@ -17,6 +17,16 @@ export const ORDER_POLICY = {
   duplicateWindowMs: 30 * 60_000, // DL-31: an identical basket within this window triggers the warning
 } as const;
 
+/**
+ * P03-03 sandbox proposal for dated orders. Recorded as decision 2 of 2026-12-17 by Ahmed Salah and still awaiting Abdulrahman
+ * Ibrahim's confirmation (docs/delivery/qa/p03-founder-decisions-2026-12-17.md). Hours, lead time and cutoff are calendar data.
+ */
+export const PREORDER_POLICY = {
+  /** Maker response target, counted only inside the maker's calendar windows and capped at the latest preparation start. */
+  manualResponseReceivingMs: 2 * 3600_000,
+  policyVersion: 'sandbox-2026-12-preorder-v1',
+} as const;
+
 export const PAYMENT_POLICY = {
   retryWindowMs: 5 * 60_000, // DL-03
   maxRetries: 1, // DL-04

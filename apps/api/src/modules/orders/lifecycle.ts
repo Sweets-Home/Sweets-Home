@@ -7,10 +7,12 @@ import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import { settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
+import { getCalendar, releaseSlotHolds } from '../inventory/slots';
 import { releaseReservations } from '../inventory/stock';
 import { queuePaymentReconciliation } from '../payments/attempts';
 import { unwindOrderCredit } from '../payments/tender';
 import { cancelConfirmedDelivery } from './delivery';
+import { responseDeadline } from './preorder';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
 
 /** At the end of the buffer, route the request to the maker's manual queue (p.9 step 3). */
@@ -21,7 +23,22 @@ export const handleReleaseBuffer: JobHandler = async (job, deps, lease) => {
     const now = deps.clock.now(); // A03: read the clock after the lock, never before waiting for it
     if (order.status !== 'held') return;
     if (isOpen(now, order.bufferEndsAt)) throw new RetryLater('buffer still open', order.bufferEndsAt.getTime() - now.getTime());
-    const deadline = addMs(now, ORDER_POLICY.readyManualResponseMs);
+    let deadline = addMs(now, ORDER_POLICY.readyManualResponseMs);
+    if (order.orderType === 'preorder') {
+      // The answer is due after two of the maker's receiving hours from this moment, never later than preparation must start.
+      // A late worker therefore gives the maker the full target, and a request that can no longer be answered in time closes at once.
+      const { rows: [terms] } = await tx.query<{ latestStart: string }>(
+        "SELECT snapshot->>'latestPreparationStart' AS \"latestStart\" FROM order_schedule_terms WHERE seller_order_id = $1", [orderId],
+      );
+      const calendar = await getCalendar(tx, order.makerId);
+      const due = calendar && terms ? responseDeadline(calendar, now, new Date(terms.latestStart)) : null;
+      if (!due) {
+        await releaseAndClose({ tx, now }, order, { status: 'expired', reason: 'preparation_window_closed', actorId: null });
+        await notify(tx, { recipientId: order.customerId, eventKey: `order.expired:${order.id}`, kind: 'order.expired', payload: { orderId: order.id }, now });
+        return;
+      }
+      deadline = due;
+    }
     const updated = await updateOrder(tx, orderId, { status: 'maker_pending', response_deadline_at: deadline });
     await enqueueJob(tx, {
       kind: 'order.response_expiry', operationKey: `order.response_expiry:${orderId}`,
@@ -34,6 +51,7 @@ export const handleReleaseBuffer: JobHandler = async (job, deps, lease) => {
 
 export async function releaseAndClose(ctx: Pick<TxContext, 'tx' | 'now'>, order: OrderRow, input: { status: 'canceled' | 'declined' | 'expired'; reason: string; actorId: string | null }): Promise<OrderRow> {
   await releaseReservations(ctx.tx, { sellerOrderId: order.id, reason: input.reason, now: ctx.now });
+  await releaseSlotHolds(ctx.tx, { sellerOrderId: order.id, now: ctx.now });
   const updated = await updateOrder(ctx.tx, order.id, { status: input.status, cancel_reason: input.reason, terminal_at: ctx.now });
   await unwindOrderCredit(ctx.tx, updated, ctx.now);
   await appendOutbox(ctx.tx, { eventType: `order.${input.status}`, aggregateType: 'seller_order', aggregateId: order.id, aggregateVersion: updated.version, marketId: order.marketId, payload: { reason: input.reason }, occurredAt: ctx.now });
