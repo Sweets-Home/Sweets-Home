@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T18:06:50.622Z",
+  "updatedAt": "2026-12-21T18:07:23.008Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -35,6 +35,46 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T17:10:02.637Z",
       "evidence": "CHANGES REQUIRED on b1160841: 5 blocking, 4 should-fix, 2 minor"
+    },
+    {
+      "id": "kareem-p03-03b-mxxl7o6s",
+      "ownerToken": "kareem-p03-03b-mxxl7o6s",
+      "ticketId": "P03-03",
+      "branch": "cx2/P03-03-preorder",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "P03-03 QA and security fixes on PR 232",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/034_preorder_snapshots.sql",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/modules/orders/preorder.ts",
+        "apps/api/src/modules/orders/offers.ts",
+        "apps/api/src/modules/orders/checkout.ts",
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/src/modules/orders/intents.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/maker-actions.ts",
+        "apps/api/src/modules/orders/validation.ts",
+        "apps/api/src/modules/orders/repo.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/policy.ts",
+        "apps/api/src/worker-deps.ts",
+        "packages/domain/src/fingerprint.ts",
+        "packages/domain/test/preorder-digest.test.ts",
+        "apps/api/test/plan03/preorder.test.ts",
+        "docs/delivery/handoffs/P03-03.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T18:07:23.008Z",
+      "evidence": "CHANGES REQUIRED from lina and nabil at 3ccfe60f; founder decisions of 2026-12-21 on cutoff and unpaid limits"
     }
   ],
   "releases": [
@@ -20243,12 +20283,12 @@
       "status": "active"
     },
     "P03-03": {
-      "epoch": 1,
-      "reservationId": "kareem-p03-03-mxx3jd9a",
-      "ownerToken": "kareem-p03-03-mxx3jd9a",
+      "epoch": 2,
+      "reservationId": "kareem-p03-03b-mxxl7o6s",
+      "ownerToken": "kareem-p03-03b-mxxl7o6s",
       "branch": "cx2/P03-03-preorder",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
