@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Tx } from '../../db/pool';
 import type { TxContext } from '../../http/command';
-import { ORDER_POLICY, PREORDER_POLICY } from '../../policy';
+import { ORDER_POLICY } from '../../policy';
 import { recordAudit } from '../../platform/audit';
 import { DomainError, err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
@@ -15,8 +15,9 @@ import { getSlot, holdSlotUnits, remainingWork } from '../inventory/slots';
 import { getAvailability, reserveStock } from '../inventory/stock';
 import { assertCheckoutOpen, getMarket, type Market } from '../markets/markets';
 import {
-  availableOf, loadOrderableSlot, pickOption, recordDatedTerms, slotTermsOf, workUnitsNeeded, type DatedAdmission,
+  assertWithinUnpaidLimits, availableOf, loadOrderableSlot, pickOption, recordDatedTerms, slotFullError, slotTermsOf, workUnitsNeeded, type DatedAdmission,
 } from './preorder';
+import { getPreorderPolicy } from './preorder-policy';
 import { uuid } from './validation';
 import { DELIVERY_SELECT, Fulfillment, validateDelivery, type FulfillmentInput, type DeliveryPolicy } from '../fulfillment/fulfillment';
 
@@ -157,8 +158,11 @@ async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: {
   const deliveryPolicy = seller.fulfillment?.method === 'delivery' ? (await tx.query<DeliveryPolicy>(DELIVERY_SELECT, [seller.makerId])).rows[0] : undefined;
   if (seller.fulfillment?.method === 'delivery' && (market.country !== 'US' || seller.fulfillment.address.region.toUpperCase() !== market.region.toUpperCase() || !market.postalCodes.includes(seller.fulfillment.address.postalCode))) throw err.conflict('delivery_unavailable');
   const dated = seller.kind === 'preorder';
+  // Preorders are sold only where a policy is in force. Without one nothing here is offered, and the public slot reads are untouched.
+  const policy = dated ? await getPreorderPolicy(tx, market.id, opts.now) : null;
+  if (dated && !policy) throw err.conflict('preorders_unavailable');
   const slotContext = dated ? await loadOrderableSlot(tx, seller.makerId, seller.slotId!, opts.now, { lock: opts.lockSlot }) : undefined;
-  const method = seller.fulfillment?.method === 'delivery' ? 'delivery' : 'pickup';
+  const method: 'pickup' | 'delivery' = seller.fulfillment?.method === 'delivery' ? 'delivery' : 'pickup';
   const lines: PricedLine[] = [];
   const changes: TermChange[] = [];
   for (const line of seller.lines) {
@@ -198,13 +202,16 @@ async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: {
   }
   lines.sort((a, b) => a.lineId < b.lineId ? -1 : a.lineId > b.lineId ? 1 : 0);
   let datedTerms: DatedAdmission | undefined;
-  if (slotContext) {
+  if (slotContext && policy) {
     const workUnits = workUnitsNeeded(lines.map((l) => ({ quantity: l.quantity, option: l.option! })));
-    const remaining = remainingWork(slotContext.slot);
-    if (workUnits > remaining) throw err.conflict('slot_full', { slotId: slotContext.slot.id, remaining });
+    const alternativesFor = { listingId: lines[0].v.listingId, optionKey: lines[0].option!.optionKey, method };
+    if (workUnits > remainingWork(slotContext.slot)) {
+      throw await slotFullError(tx, { slotId: slotContext.slot.id, startsAt: slotContext.slot.startsAt, zone: slotContext.calendar.zone, workUnits, now: opts.now, ...alternativesFor });
+    }
     datedTerms = {
-      slotId: slotContext.slot.id, slotTerms: slotTermsOf(slotContext.calendar, slotContext.slot), startsAt: slotContext.slot.startsAt, endsAt: slotContext.slot.endsAt,
-      cutoffAt: slotContext.cutoffAt, latestStart: slotContext.latestStart, zone: slotContext.calendar.zone, leadMinutes: slotContext.calendar.leadMinutes, workUnits,
+      policy, alternativesFor, slotId: slotContext.slot.id, slotTerms: slotTermsOf(slotContext.calendar, slotContext.slot, policy.version),
+      startsAt: slotContext.slot.startsAt, endsAt: slotContext.slot.endsAt, cutoffAt: slotContext.cutoffAt, latestStart: slotContext.latestStart,
+      zone: slotContext.calendar.zone, leadMinutes: slotContext.calendar.leadMinutes, workUnits,
     };
   }
   const delivery = seller.fulfillment?.method === 'delivery'
@@ -223,7 +230,7 @@ function offerTerms(market: Market, makerId: string,
     ...(dated ? {
       kind: 'preorder' as const, slotId: dated.slotId, slotTerms: dated.slotTerms,
       schedule: { slotId: dated.slotId, startsAt: dated.startsAt.toISOString(), endsAt: dated.endsAt.toISOString(), zone: dated.zone,
-        cutoffAt: dated.cutoffAt?.toISOString() ?? null, policyVersion: PREORDER_POLICY.policyVersion },
+        cutoffAt: dated.cutoffAt?.toISOString() ?? null, policyVersion: dated.policy.version },
     } : {}),
     marketId: market.id, makerId, currency: market.currency, pricingPolicyVersion: ORDER_POLICY.pricingPolicyVersion,
     pickup: { method: delivery ? 'delivery' : 'pickup', locality: delivery ? [delivery.address.line1, delivery.address.line2, delivery.address.city, delivery.address.region, delivery.address.postalCode].filter(Boolean).join(', ') : locality }, pickupContextRevision,
@@ -312,9 +319,18 @@ export async function createSellerOrder(tx: Tx, input: {
   const { market, priced, lines, now, dated } = input;
   const orderId = randomUUID();
   if (dated) {
-    // Capacity is the slot's remaining work, held under the slot lock with the counters. No ready-sale stock moves.
+    // Capacity is the slot's remaining work, held under the slot lock with the counters. No ready-sale stock moves. The caller holds
+    // the customer's preorder lock, so the unpaid limits are counted against a stable set of orders.
+    await assertWithinUnpaidLimits(tx, { customerId: input.customerId, makerId: input.makerId, policy: dated.policy });
     if (dated.workUnits > 0) {
-      await holdSlotUnits(tx, { slotId: dated.slotId, sellerOrderId: orderId, units: dated.workUnits, actorId: input.customerId, expiresAt: null, now });
+      try {
+        await holdSlotUnits(tx, { slotId: dated.slotId, sellerOrderId: orderId, units: dated.workUnits, actorId: input.customerId, expiresAt: null, now });
+      } catch (error) {
+        if (error instanceof DomainError && error.code === 'slot_full') {
+          throw await slotFullError(tx, { slotId: dated.slotId, startsAt: dated.startsAt, zone: dated.zone, workUnits: dated.workUnits, now, ...dated.alternativesFor });
+        }
+        throw error;
+      }
     }
   } else {
     await reserveStock(tx, { sellerOrderId: orderId, items: lines.map((l) => ({ stockItemId: l.v.stockItemId!, quantity: l.quantity })), now });
@@ -323,8 +339,8 @@ export async function createSellerOrder(tx: Tx, input: {
   const terms = {
     bufferMs: ORDER_POLICY.bufferMs, freeCancellation: 'until_confirmation',
     ...(dated
-      ? { orderType: 'preorder', slotId: dated.slotId, slotTerms: dated.slotTerms, preorderPolicyVersion: PREORDER_POLICY.policyVersion,
-        manualResponseReceivingMs: PREORDER_POLICY.manualResponseReceivingMs }
+      ? { orderType: 'preorder', slotId: dated.slotId, slotTerms: dated.slotTerms, preorderPolicyVersion: dated.policy.version,
+        manualResponseMs: dated.policy.manualResponseMs, paymentCutoffAt: dated.latestStart.toISOString() }
       : { manualResponseMs: ORDER_POLICY.readyManualResponseMs }),
     paymentTiming: 'full_payment_after_maker_acceptance', pricingPolicyVersion: ORDER_POLICY.pricingPolicyVersion,
     ...(input.fulfillment ? { fulfillment: input.fulfillment } : {}),

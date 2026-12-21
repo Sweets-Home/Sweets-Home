@@ -7,7 +7,7 @@ import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import { settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
-import { getCalendar, releaseSlotHolds } from '../inventory/slots';
+import { releaseSlotHolds } from '../inventory/slots';
 import { releaseReservations } from '../inventory/stock';
 import { queuePaymentReconciliation } from '../payments/attempts';
 import { unwindOrderCredit } from '../payments/tender';
@@ -24,22 +24,31 @@ export const handleReleaseBuffer: JobHandler = async (job, deps, lease) => {
     if (order.status !== 'held') return;
     if (isOpen(now, order.bufferEndsAt)) throw new RetryLater('buffer still open', order.bufferEndsAt.getTime() - now.getTime());
     let deadline = addMs(now, ORDER_POLICY.readyManualResponseMs);
+    let paymentCutoff: Date | null = null;
     if (order.orderType === 'preorder') {
-      // The answer is due after two of the maker's receiving hours from this moment, never later than preparation must start.
-      // A late worker therefore gives the maker the full target, and a request that can no longer be answered in time closes at once.
-      const { rows: [terms] } = await tx.query<{ latestStart: string }>(
-        "SELECT snapshot->>'latestPreparationStart' AS \"latestStart\" FROM order_schedule_terms WHERE seller_order_id = $1", [orderId],
+      // The maker has the policy's duration from this moment, when the request reaches them, and never past the latest preparation
+      // start. A late worker therefore gives the maker the full time, and a request that can no longer be answered closes unseen.
+      // Both numbers come from the order's own schedule record, taken when it was admitted.
+      const { rows: [terms] } = await tx.query<{ latestStart: string; responseMs: string }>(
+        `SELECT snapshot->>'paymentCutoffAt' AS "latestStart", snapshot->>'manualResponseMs' AS "responseMs"
+         FROM order_schedule_terms WHERE seller_order_id = $1`, [orderId],
       );
-      const calendar = await getCalendar(tx, order.makerId);
-      const due = calendar && terms ? responseDeadline(calendar, now, new Date(terms.latestStart)) : null;
+      const due = terms ? responseDeadline(now, new Date(terms.latestStart), Number(terms.responseMs)) : null;
       if (!due) {
         await releaseAndClose({ tx, now }, order, { status: 'expired', reason: 'preparation_window_closed', actorId: null });
         await notify(tx, { recipientId: order.customerId, eventKey: `order.expired:${order.id}`, kind: 'order.expired', payload: { orderId: order.id }, now });
         return;
       }
       deadline = due;
+      paymentCutoff = new Date(terms.latestStart);
     }
-    const updated = await updateOrder(tx, orderId, { status: 'maker_pending', response_deadline_at: deadline });
+    // Payment cutoff (decision A): the payment window of a dated order ends when preparation must start. Every payment step already
+    // judges its window by this deadline under the order lock, before sending a charge and before fulfilling one.
+    const updated = await updateOrder(tx, orderId, { status: 'maker_pending', response_deadline_at: deadline,
+      ...(paymentCutoff ? { retry_deadline_at: paymentCutoff } : {}) });
+    if (paymentCutoff) {
+      await enqueueJob(tx, { kind: 'order.retry_expiry', operationKey: `order.retry_expiry:${orderId}:cutoff`, payload: { orderId }, dueAt: paymentCutoff, now });
+    }
     await enqueueJob(tx, {
       kind: 'order.response_expiry', operationKey: `order.response_expiry:${orderId}`,
       payload: { orderId }, dueAt: deadline, now,

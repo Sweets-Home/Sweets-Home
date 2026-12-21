@@ -9,6 +9,7 @@ import { enqueueJob, LeaseLost, RetryLater, type JobHandler } from '../../platfo
 import { getMarket } from '../markets/markets';
 import { connectWithin } from './budget';
 import { createOffer, createSellerOrder, OFFER_SELECT, repriceOffer, termChanges, type OfferRow } from './offers';
+import { lockCustomerPreorders } from './preorder';
 
 export { PreviewBody, previewCheckout } from './offers';
 export { SubmitBody, registerCheckout } from './registration';
@@ -79,6 +80,8 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
     return;
   }
 
+  // One customer's dated submits take turns, before any stock or slot is locked, so the unpaid limits cannot be raced.
+  if (offer.terms.kind === 'preorder') await lockCustomerPreorders(tx, child.customerId);
   const listingIds = [...new Set(offer.terms.lines.map((line) => line.listingId))].sort();
   // A dated order also takes its slot, so item stock and shared work are decided under one set of locks before the clock is read.
   await tx.query('SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [listingIds]);

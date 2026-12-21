@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Pool } from '../../src/db/pool';
 import { accept, api, checkoutOne, deliverEvent, drain, getOrderAs, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
+import { installSandboxPreorderPolicy } from '../../src/modules/orders/preorder-policy';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
@@ -10,8 +11,9 @@ const P = SANDBOX_IDS.people;
 const MARKET = SANDBOX_IDS.markets.pilot;
 type Row = Record<string, any>;
 
-// SANDBOX FIXTURE, not founder policy. Hours, lead time and cutoff are data on each maker's calendar. The two-receiving-hours
-// response target is Ahmed Salah's decision 2 of 2026-12-17, still awaiting Abdulrahman Ibrahim's confirmation.
+// SANDBOX FIXTURE, not founder policy. Hours, lead time and cutoff are data on each maker's calendar. The two-hour reply time
+// comes from the labelled policy fixture: Ahmed Salah's decision of 2026-12-21 (2 elapsed hours), still awaiting Abdulrahman
+// Ibrahim's confirmation. It replaces the "2 receiving-hours" of decision 2.
 const ZONE = 'America/New_York';
 const win = (start: string, end: string, limitUnits: number) => ({ start, end, limitUnits });
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
@@ -25,7 +27,7 @@ const mini = { ...cake, optionKey: 'cake-mini', label: 'Mini cake (synthetic)', 
 const tray = { ...cake, optionKey: 'tray-12', label: 'Tray of 12 (synthetic)', priceMinor: 1800, workUnits: 2 };
 const maamoul = { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 };
 
-// Fri 2027-01-15 12:25 in New York (UTC-5). The buffer ends at 12:30, with 30 minutes of receiving hours left before 13:00.
+// Fri 2027-01-15 12:25 in New York (UTC-5). The buffer ends at 12:30, half an hour before the calendar's 13:00 closure.
 const SUBMIT_AT = '2027-01-15T17:25:00.000Z';
 const RELEASE_AT = '2027-01-15T17:30:00.000Z';
 const RESERVED = { code: 'reserved', en: 'Reserved', ar: 'محجوز' };
@@ -89,6 +91,8 @@ describe('P03-03 preorder admission and timers', () => {
     await expectStatus(saveCalendar(P.makerB, { weeklyHours: weekly(), leadMinutes: 60, cutoffRule: {} }), 200);
     await setOptions(P.makerA, C.listings.brownies, [cake, mini], 'Brownie cake (dated)');
     await setOptions(P.makerB, C.listings.ghorayeba, [tray], 'Ghorayeba tray (dated)');
+    // The unpaid limits are not under test here, so this fixture allows many (they are tested in preorder-review.test.ts).
+    await installSandboxPreorderPolicy(db, MARKET, { maxUnpaidTotal: 20, maxUnpaidPerMaker: 20 });
     brownies = await publishedVersion(C.listings.brownies);
     ghorayeba = await publishedVersion(C.listings.ghorayeba);
     monA = await slotsOn(C.listings.brownies, '2027-01-18');
@@ -176,23 +180,23 @@ describe('P03-03 preorder admission and timers', () => {
     expect((await expectStatus(call(P.makerA, 'GET', '/v1/maker/orders'), 200)).orders).toEqual([]);
     expect((await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${monOrder}`), 200)).reservation).toMatchObject({ label: RESERVED, deadlineAt: RELEASE_AT });
 
-    // 5:00: the request is routed once. Two receiving hours from 12:30, across the 13:00-14:00 closure, end at 15:30.
+    // 5:00: the request is routed once. The maker has two elapsed hours from 12:30, whatever the calendar's 13:00-14:00 closure.
     sb.clock.set(RELEASE_AT);
     await drain(sb, { fenced: true });
     await drain(sb, { fenced: true });
     const released = await orderRow(monOrder);
     expect(released).toMatchObject({ status: 'maker_pending' });
-    expect(released.response_deadline_at).toEqual(new Date('2027-01-15T20:30:00Z'));
+    expect(released.response_deadline_at).toEqual(new Date('2027-01-15T19:30:00Z'));
     expect((await db.query("SELECT count(*)::int AS n FROM outbox WHERE aggregate_id = $1 AND event_type = 'order.released_to_maker'", [monOrder])).rows[0].n).toBe(1);
     expect((await db.query("SELECT count(*)::int AS n FROM notifications WHERE event_key = $1", [`order.request_released:${monOrder}`])).rows[0].n).toBe(1);
     const makerSees = await expectStatus(call(P.makerA, 'GET', `/v1/orders/${monOrder}`), 200);
-    expect(makerSees).toMatchObject({ status: 'maker_pending', deadlines: { responseDeadlineAt: '2027-01-15T20:30:00.000Z' } });
+    expect(makerSees).toMatchObject({ status: 'maker_pending', deadlines: { responseDeadlineAt: '2027-01-15T19:30:00.000Z' } });
     expect(makerSees.schedule).toMatchObject({ slotId: monA[1].id, startsAt: '2027-01-18T19:00:00.000Z', latestPreparationStart: '2027-01-18T17:00:00.000Z' });
     const buyerSees = await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${monOrder}`), 200);
     expect(buyerSees.schedule).toMatchObject({ slotId: monA[1].id, startsAt: '2027-01-18T19:00:00.000Z', cutoffAt: '2027-01-18T01:00:00.000Z' });
     expect(JSON.stringify(buyerSees)).not.toContain('latestPreparationStart'); // the maker's lead time is not the buyer's to see
     expect(JSON.stringify(buyerSees)).not.toContain('workUnits'); // nor is the kitchen effort
-    expect((await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${monOrder}`), 200)).reservation).toMatchObject({ label: RESERVED, deadlineAt: '2027-01-15T20:30:00.000Z' });
+    expect((await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${monOrder}`), 200)).reservation).toMatchObject({ label: RESERVED, deadlineAt: '2027-01-15T19:30:00.000Z' });
     expect(await slotRow(monA[1].id)).toMatchObject({ held: 3 }); // routing keeps the hold
   });
 
@@ -216,7 +220,7 @@ describe('P03-03 preorder admission and timers', () => {
     const id = orderIdOf(response);
     sb.clock.set(RELEASE_AT);
     await drain(sb, { fenced: true });
-    // Two receiving hours would run to 15:30, but the cap is 13:00.
+    // Two hours would run to 14:30, but the cap is 13:00.
     expect((await orderRow(id)).response_deadline_at).toEqual(new Date('2027-01-15T18:00:00Z'));
     await expectStatus(call(P.buyer2, 'POST', `/v1/orders/${id}/cancel`, { expectedVersion: (await orderRow(id)).version }), 200);
     expect(await holdsOf(id)).toEqual([expect.objectContaining({ state: 'released' })]);
@@ -305,7 +309,7 @@ describe('P03-03 preorder admission and timers', () => {
   });
 
   it('protects a held slot during payment, commits it once after verified payment and survives a replayed event', async () => {
-    sb.clock.set('2027-01-15T18:00:00.000Z'); // 13:00, inside the maker's response window which ends 15:30 New York
+    sb.clock.set('2027-01-15T18:00:00.000Z'); // 13:00, inside the maker's response window which ends 14:30 New York
     const view = await expectStatus(call(P.makerA, 'GET', `/v1/orders/${monOrder}`), 200);
     sb.fake.scriptCharges('processing');
     const accepted = await call(P.makerA, 'POST', `/v1/orders/${monOrder}/accept`, { expectedVersion: view.version });
@@ -371,7 +375,7 @@ describe('P03-03 preorder admission and timers', () => {
     const id = orderIdOf(response);
     sb.clock.set('2027-01-18T16:00:00.000Z'); // the release job, due at 10:05, runs at 11:00
     await drain(sb, { fenced: true });
-    // Two receiving hours from 11:00 end at 13:00 (18:00 UTC), not at 12:05.
+    // Two hours from 11:00, when the late worker releases it, end at 13:00 (18:00 UTC), not two hours after the buffer ended.
     expect((await orderRow(id)).response_deadline_at).toEqual(new Date('2027-01-18T18:00:00Z'));
     expect(await orderRow(id)).toMatchObject({ status: 'maker_pending' });
     // An unanswered request expires once and gives the work units back.

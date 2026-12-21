@@ -9,13 +9,12 @@ import { notify } from '../../platform/notifications';
 import { settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
 import type { AppDeps } from '../../worker-deps';
-import { commitSlotHolds } from '../inventory/slots';
 import { commitReservations } from '../inventory/stock';
 import { createPendingPayable } from '../ledger/payables';
 import { postCaptureJournal, postReturnableCaptureJournal } from '../ledger/postings';
 import { requireSandbox } from '../operations/credit/scope';
 import { recoverUnsentCancellation, releaseAndClose } from '../orders/lifecycle';
-import { lockSlotCapture } from '../orders/preorder';
+import { commitDatedCapacity, datedCaptureState } from '../orders/preorder';
 import { getOrder, lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
 import { expirePaymentWindow, onActionRequired, onDefiniteFailure, paymentWindowEnded } from './failure';
 import { recordActualFee } from './fees';
@@ -262,7 +261,18 @@ async function applyNotDispatched(tx: Tx, deps: AppDeps, attempt: AttemptRow): P
       && (order.cancelRequestedAt || current.attemptNo > PAYMENT_POLICY.maxRetries || order.retryDeadlineAt)) {
     await lockCaptureHold(tx, order.id);
   }
-  return onDefiniteFailure(tx, order, current, { status: 'failed', failureCode: 'payment_not_dispatched' }, deps.clock.now());
+  const now = deps.clock.now();
+  return onDefiniteFailure(tx, withPaymentWindow(order, now), current, { status: 'failed', failureCode: 'payment_not_dispatched' }, now);
+}
+
+/**
+ * A dated order's stored deadline is its payment cutoff (decision A) until a payment step opens the ordinary retry or bank-step
+ * window. That window keeps its usual length and never runs past the cutoff; once open it can only stay the same.
+ */
+function withPaymentWindow(order: OrderRow, now: Date): OrderRow {
+  if (order.orderType !== 'preorder' || !order.retryDeadlineAt) return order;
+  const until = Math.min(order.retryDeadlineAt.getTime(), now.getTime() + PAYMENT_POLICY.retryWindowMs);
+  return { ...order, retryDeadlineAt: new Date(until) };
 }
 
 /** Local effects use the current lease transaction. The provider call never holds those locks. */
@@ -351,13 +361,10 @@ async function lockCaptureHold(tx: Tx, orderId: string): Promise<boolean> {
   );
   const held = rows.filter(row => row.status === 'held');
   if (held.length) await tx.query('SELECT id FROM stock_items WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [held.map(row => row.stockItemId)]);
-  // A dated order holds work on a slot instead of stock (P03-03). It is held when every slot hold is still held; one with no
-  // hold at all needs no capacity. A ready order has no slot holds, so its answer is exactly what it was.
+  // A dated order holds work on a slot instead of stock (P03-03). It is held when its schedule record exists and its live holds
+  // cover exactly the work its lines need. A ready order has no slot holds, so its answer is exactly what it was.
   const { rows: [kind] } = await tx.query<{ orderType: string }>('SELECT order_type AS "orderType" FROM seller_orders WHERE id = $1', [orderId]);
-  if (kind?.orderType !== 'ready' && rows.length === 0) {
-    const slots = await lockSlotCapture(tx, orderId);
-    return slots.held === slots.total;
-  }
+  if (kind?.orderType !== 'ready' && rows.length === 0) return (await datedCaptureState(tx, orderId)).ready;
   return rows.length > 0 && held.length === rows.length;
 }
 
@@ -400,7 +407,14 @@ export async function applyChargeSnapshot(tx: Tx, deps: Pick<AppDeps, 'clock' | 
   }
   if (terminalAttempt(attempt)) return 'duplicate';
   if (snapshot.status === 'requires_action') {
-    const result = await onActionRequired(tx, order, attempt, now);
+    const windowed = withPaymentWindow(order, now);
+    const result = await onActionRequired(tx, windowed, attempt, now);
+    // The shared step schedules an expiry only for an order with no deadline yet; a dated order already carries its cutoff.
+    if (windowed !== order && current && !order.cancelRequestedAt && order.paymentStatus !== 'action_required'
+        && windowed.retryDeadlineAt!.getTime() < order.retryDeadlineAt!.getTime() && isOpen(now, windowed.retryDeadlineAt!)) {
+      await enqueueJob(tx, { kind: 'order.retry_expiry', operationKey: `order.action_expiry:${order.id}:${attempt.attemptNo}`,
+        payload: { orderId: order.id }, dueAt: windowed.retryDeadlineAt!, now });
+    }
     await queuePaymentReconciliation(tx, attempt.id, now, current && order.cancelRequestedAt !== null);
     return result;
   }
@@ -408,14 +422,13 @@ export async function applyChargeSnapshot(tx: Tx, deps: Pick<AppDeps, 'clock' | 
     await queuePaymentReconciliation(tx, attempt.id, now);
     return 'pending';
   }
-  return onDefiniteFailure(tx, order, attempt, snapshot, now);
+  return onDefiniteFailure(tx, withPaymentWindow(order, now), attempt, snapshot, now);
 }
 
 /** Verified payment turns the order's held capacity into committed capacity, once: stock for a ready order, slot work for a dated one. */
 async function commitOrderCapacity(tx: Tx, order: OrderRow, now: Date): Promise<boolean> {
   if (order.orderType === 'ready') return await commitReservations(tx, { sellerOrderId: order.id, now }) === 'committed';
-  await commitSlotHolds(tx, { sellerOrderId: order.id, now });
-  return true;
+  return commitDatedCapacity(tx, order.id, now);
 }
 
 async function onChargeSucceeded(tx: Tx, order: OrderRow, attempt: AttemptRow, snapshot: ChargeSnapshot, now: Date, fulfill: boolean) {

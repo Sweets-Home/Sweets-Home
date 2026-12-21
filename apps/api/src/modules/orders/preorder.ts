@@ -1,21 +1,20 @@
 import type { Queryable, Tx } from '../../db/pool';
-import { PREORDER_POLICY, ORDER_POLICY } from '../../policy';
-import { err } from '../../platform/errors';
+import { ORDER_POLICY } from '../../policy';
+import { DomainError, err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
 import { isOrderableOption, listVersionOptions, type ListingOption } from '../catalog/options';
+import { getListingSlots } from '../inventory/discovery';
 import {
-  addDays, expandDate, feasibleUnits, getCalendar, getSlot, isSlotOrderable, latestPreparationStart, localDateOf, remainingWork, slotCutoffAt,
-  type Calendar, type Slot,
+  addDays, ALTERNATIVE_LOOKAHEAD_DAYS, CHOOSE_ANOTHER_TIME, commitSlotHolds, expandDate, feasibleUnits, getCalendar, getSlot, isSlotOrderable,
+  latestPreparationStart, localDateOf, MAX_ALTERNATIVES, remainingWork, slotCutoffAt, type Calendar, type Slot,
 } from '../inventory/slots';
+import type { PreorderPolicy } from './preorder-policy';
 import type { OrderStatus } from './repo';
 
 /** P03-03: admission and timers for orders on a dated slot. Hours, lead time and cutoff are the maker's calendar data. */
 
 /** The label a customer sees while capacity is held for them. Clients show the server deadline and do not count ticks. */
 export const RESERVED = { code: 'reserved', en: 'Reserved', ar: 'محجوز' } as const;
-
-/** Upper bound on how many calendar days a deadline search walks. A technical bound, not policy. */
-const MAX_SEARCH_DAYS = 400;
 
 export interface OrderableSlot {
   slot: Slot & { marketId: string };
@@ -24,11 +23,14 @@ export interface OrderableSlot {
   latestStart: Date;
 }
 
-/** A version of everything about a slot a buyer agrees to. The slot's own counter moves on every hold, so it is not used. */
-export function slotTermsOf(calendar: Calendar, slot: Pick<Slot, 'startsAt' | 'endsAt'>): string {
+/**
+ * A version of everything about a slot a buyer agrees to: its window, the order-by cutoff and the policy version. The slot's own
+ * counter moves on every hold, so it is not used, and the maker's lead time is the maker's own and is not a term.
+ */
+export function slotTermsOf(calendar: Pick<Calendar, 'zone' | 'cutoffRule'>, slot: Pick<Slot, 'startsAt' | 'endsAt'>, policyVersion: string): string {
   return digest({
     startsAt: slot.startsAt.toISOString(), endsAt: slot.endsAt.toISOString(),
-    cutoffAt: slotCutoffAt(calendar, slot)?.toISOString() ?? null, policyVersion: PREORDER_POLICY.policyVersion,
+    cutoffAt: slotCutoffAt(calendar, slot)?.toISOString() ?? null, policyVersion,
   });
 }
 
@@ -40,31 +42,25 @@ export async function loadOrderableSlot(tx: Tx, makerId: string, slotId: string,
   const slot = await getSlot(tx, slotId, opts.lock ? 'update' : undefined);
   const calendar = slot ? await getCalendar(tx, makerId) : null;
   if (!slot || slot.makerId !== makerId || !calendar) throw err.conflict('slot_unavailable', { slotId });
-  if (!isSlotOrderable(calendar, slot, now)) throw err.conflict('slot_closed', { slotId });
+  // A date the maker closed keeps its slot on record at limit 0 when something refers to it. Whatever work an order needs,
+  // including none, the current calendar must still offer exactly this window.
+  const offered = expandDate(calendar, localDateOf(calendar.zone, slot.startsAt)).windows.some((window) =>
+    window.startsAt.getTime() === slot.startsAt.getTime() && window.endsAt.getTime() === slot.endsAt.getTime() && window.limitUnits > 0);
+  if (!offered || slot.limitUnits === 0 || !isSlotOrderable(calendar, slot, now)) throw err.conflict('slot_closed', { slotId });
   const latestStart = latestPreparationStart(calendar, slot);
   if (latestStart.getTime() <= now.getTime() + ORDER_POLICY.bufferMs) throw err.conflict('preparation_window_closed', { slotId });
   return { slot, calendar, cutoffAt: slotCutoffAt(calendar, slot), latestStart };
 }
 
 /**
- * When the maker's answer is due for a request released at `releaseAt`: two receiving hours, counted only inside the maker's
- * calendar windows, and never later than the latest preparation start. Null when preparation must start before the release.
+ * When the maker's answer is due for a request that reaches them at `releaseAt`: the policy's duration in elapsed time, never later
+ * than the latest preparation start. Calendar hours, closures and daylight saving do not enter into it (Ahmed Salah, 2026-12-21,
+ * awaiting Abdulrahman Ibrahim's confirmation), so a request that arrives while the maker is asleep can expire unread. Null when
+ * preparation must start before the release.
  */
-export function responseDeadline(calendar: Calendar, releaseAt: Date, latestStart: Date): Date | null {
+export function responseDeadline(releaseAt: Date, latestStart: Date, responseMs: number): Date | null {
   if (latestStart.getTime() <= releaseAt.getTime()) return null;
-  let remaining = PREORDER_POLICY.manualResponseReceivingMs;
-  const last = localDateOf(calendar.zone, latestStart);
-  let date = localDateOf(calendar.zone, releaseAt);
-  for (let day = 0; day < MAX_SEARCH_DAYS && date <= last; day += 1, date = addDays(date, 1)) {
-    for (const window of expandDate(calendar, date).windows) {
-      const from = Math.max(window.startsAt.getTime(), releaseAt.getTime());
-      const to = Math.min(window.endsAt.getTime(), latestStart.getTime());
-      if (to <= from) continue;
-      if (to - from >= remaining) return new Date(from + remaining);
-      remaining -= to - from;
-    }
-  }
-  return latestStart; // fewer receiving hours than the target before preparation must start
+  return new Date(Math.min(releaseAt.getTime() + responseMs, latestStart.getTime()));
 }
 
 /** The variant a dated line asks for, if it can be ordered by this method. */
@@ -87,6 +83,9 @@ export const availableOf = (slot: Pick<Slot, 'limitUnits' | 'held' | 'committed'
   feasibleUnits(remainingWork(slot), option.workUnits);
 
 export interface DatedAdmission {
+  policy: PreorderPolicy;
+  /** Where to look for another slot if this one is full: the first line's listing and variant, and how it is received. */
+  alternativesFor: { listingId: string; optionKey: string; method: 'pickup' | 'delivery' };
   slotId: string;
   slotTerms: string;
   startsAt: Date;
@@ -108,10 +107,12 @@ export async function recordDatedTerms(tx: Tx, input: {
     `INSERT INTO order_schedule_terms (seller_order_id, maker_id, market_id, slot_id, policy_version, cutoff_at, receiving_starts_at, receiving_ends_at,
        snapshot, actor_id, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-    [input.orderId, input.makerId, input.marketId, dated.slotId, PREORDER_POLICY.policyVersion, dated.cutoffAt, dated.startsAt, dated.endsAt,
+    [input.orderId, input.makerId, input.marketId, dated.slotId, dated.policy.version, dated.cutoffAt, dated.startsAt, dated.endsAt,
       JSON.stringify({
         slotTerms: dated.slotTerms, zone: dated.zone, leadMinutes: dated.leadMinutes, latestPreparationStart: dated.latestStart.toISOString(),
-        manualResponseReceivingMs: PREORDER_POLICY.manualResponseReceivingMs, workUnits: dated.workUnits,
+        // Payment must be complete before the latest preparation start (decision A). The order keeps the rule it was admitted under.
+        paymentCutoff: dated.policy.paymentCutoff, paymentCutoffAt: dated.latestStart.toISOString(),
+        manualResponseMs: dated.policy.manualResponseMs, workUnits: dated.workUnits,
         optionKeys: input.lines.map((line) => line.option.optionKey).sort(),
       }), input.customerId, input.now],
   );
@@ -174,15 +175,79 @@ export function reservationView(order: {
 }
 
 /**
- * The capacity side of a payment decision. A dated order is held when every slot hold it has is still held; an order with no hold
- * needs no capacity. The caller holds the order lock. Slot rows are locked in id order before their holds.
+ * The capacity side of a payment decision, with the order lock held. A dated order is ready to be paid for when its schedule record
+ * exists and its live holds (those still `held`; released and committed ones do not count) cover exactly the work units its lines
+ * need, all on its own slot. A missing record or too few or too many units is not held. Slot rows are locked in id order before holds.
  */
-export async function lockSlotCapture(tx: Tx, orderId: string): Promise<{ total: number; held: number }> {
-  const { rows: slotIds } = await tx.query<{ slotId: string }>(
-    'SELECT DISTINCT slot_id AS "slotId" FROM slot_holds WHERE seller_order_id = $1 ORDER BY 1', [orderId],
+export async function datedCaptureState(tx: Tx, orderId: string): Promise<{ ready: boolean; expected: number | null }> {
+  const { rows: [terms] } = await tx.query<{ slotId: string | null; expected: number }>(
+    `SELECT t.slot_id AS "slotId",
+       COALESCE((SELECT sum(quantity * work_units) FROM order_line_options WHERE seller_order_id = t.seller_order_id), 0)::int AS expected
+     FROM order_schedule_terms t WHERE t.seller_order_id = $1`, [orderId],
   );
-  if (!slotIds.length) return { total: 0, held: 0 };
-  await tx.query('SELECT id FROM capacity_slots WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [slotIds.map((row) => row.slotId)]);
-  const { rows } = await tx.query<{ state: string }>('SELECT state FROM slot_holds WHERE seller_order_id = $1 ORDER BY slot_id, id FOR UPDATE', [orderId]);
-  return { total: rows.length, held: rows.filter((row) => row.state === 'held').length };
+  const { rows: slotIds } = await tx.query<{ slotId: string }>(
+    `SELECT slot_id AS "slotId" FROM slot_holds WHERE seller_order_id = $1
+     UNION SELECT slot_id FROM order_schedule_terms WHERE seller_order_id = $1 AND slot_id IS NOT NULL ORDER BY 1`, [orderId],
+  );
+  if (slotIds.length) await tx.query('SELECT id FROM capacity_slots WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [slotIds.map((row) => row.slotId)]);
+  const { rows: holds } = await tx.query<{ slotId: string; units: number; state: string }>(
+    'SELECT slot_id AS "slotId", units, state FROM slot_holds WHERE seller_order_id = $1 ORDER BY slot_id, id FOR UPDATE', [orderId],
+  );
+  if (!terms || !terms.slotId) return { ready: false, expected: null };
+  const live = holds.filter((hold) => hold.state === 'held');
+  const heldUnits = live.reduce((sum, hold) => sum + hold.units, 0);
+  return { ready: heldUnits === terms.expected && live.every((hold) => hold.slotId === terms.slotId), expected: terms.expected };
+}
+
+/** Verified payment commits the order's held work once. The caller has seen `datedCaptureState` ready under the same lock. */
+export async function commitDatedCapacity(tx: Tx, orderId: string, now: Date): Promise<boolean> {
+  const state = await datedCaptureState(tx, orderId);
+  if (!state.ready) return false;
+  const moved = await commitSlotHolds(tx, { sellerOrderId: orderId, now });
+  if (moved !== state.expected) throw new Error(`order ${orderId} committed ${moved} work units, its lines need ${state.expected}`);
+  return true;
+}
+
+/**
+ * The answer to a full slot: yes or no, and where else the order could go. The alternatives are the slots read's own for the
+ * first line's variant over the next days, keeping only slots with room for the whole order. No remaining work is disclosed.
+ */
+export async function slotFullError(tx: Tx, input: {
+  slotId: string; startsAt: Date; zone: string; workUnits: number; now: Date; listingId: string; optionKey: string; method: 'pickup' | 'delivery';
+}): Promise<DomainError> {
+  const first = localDateOf(input.zone, input.startsAt);
+  const found: Record<string, unknown>[] = [];
+  for (let day = first; day <= addDays(first, ALTERNATIVE_LOOKAHEAD_DAYS) && found.length < MAX_ALTERNATIVES; day = addDays(day, 1)) {
+    let read: Awaited<ReturnType<typeof getListingSlots>>;
+    try {
+      read = await getListingSlots(tx, input.listingId, { date: day, option: input.optionKey, method: input.method }, input.now);
+    } catch (error) {
+      if (error instanceof DomainError) continue; // a date the read refuses has nothing to offer
+      throw error;
+    }
+    for (const slot of read.slots) {
+      if (slot.id !== input.slotId && slot.remainingUnits >= input.workUnits) found.push({ ...slot, date: day });
+    }
+  }
+  return err.conflict('slot_full', { slotId: input.slotId, prompt: CHOOSE_ANOTHER_TIME, alternatives: found.slice(0, MAX_ALTERNATIVES) });
+}
+
+/** Serialise one customer's dated submits, so two at once cannot both take the last place. Taken first, before slot locks. */
+export async function lockCustomerPreorders(tx: Tx, customerId: string): Promise<void> {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`preorder:unpaid:${customerId}`]);
+}
+
+/**
+ * A customer may hold a limited number of preorders that are not yet paid, and fewer with any one maker (decision B, from the
+ * market's policy). An order stops counting once it is confirmed, completed, declined, cancelled or expired. Call under
+ * `lockCustomerPreorders`.
+ */
+export async function assertWithinUnpaidLimits(tx: Tx, input: { customerId: string; makerId: string; policy: PreorderPolicy }): Promise<void> {
+  const { rows: [counts] } = await tx.query<{ total: number; withMaker: number }>(
+    `SELECT count(*)::int AS total, (count(*) FILTER (WHERE maker_id = $2))::int AS "withMaker" FROM seller_orders
+     WHERE customer_id = $1 AND order_type = 'preorder' AND status IN ('held', 'maker_pending', 'accepted')`,
+    [input.customerId, input.makerId],
+  );
+  if (counts.total >= input.policy.maxUnpaidTotal) throw err.conflict('unpaid_limit_reached', { scope: 'total', limit: input.policy.maxUnpaidTotal });
+  if (counts.withMaker >= input.policy.maxUnpaidPerMaker) throw err.conflict('unpaid_limit_reached', { scope: 'maker', limit: input.policy.maxUnpaidPerMaker });
 }
