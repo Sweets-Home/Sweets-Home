@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T05:13:55.365Z",
+  "updatedAt": "2026-12-21T05:15:21.250Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -31,6 +31,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T04:53:27.533Z",
       "evidence": "Lina's ACCEPT on b0ec6125 raised zoneVersion vs delivery_terms.zone_revision; founder Ahmed Salah: 'Fix the version first'"
+    },
+    {
+      "id": "omar-p03-04-mxwtmu1f",
+      "ownerToken": "omar-p03-04-mxwtmu1f",
+      "ticketId": "P03-04",
+      "branch": "cx2/P03-04-inquiries",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "P03-04 inquiries and masked conversation from main 2e17c06e",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/inquiries.ts",
+        "apps/api/src/modules/orders/messages.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/test/plan03/messages.test.ts",
+        "docs/delivery/handoffs/P03-04.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T05:15:21.250Z",
+      "evidence": "Founder Ahmed Salah: 'Yes, start 04' (2026-12-21)"
     }
   ],
   "releases": [
@@ -19982,6 +20008,14 @@
       "reservationId": "kareem-p03-09b-mxwsudqt",
       "ownerToken": "kareem-p03-09b-mxwsudqt",
       "branch": "cx2/P03-09-coverage",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P03-04": {
+      "epoch": 1,
+      "reservationId": "omar-p03-04-mxwtmu1f",
+      "ownerToken": "omar-p03-04-mxwtmu1f",
+      "branch": "cx2/P03-04-inquiries",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
