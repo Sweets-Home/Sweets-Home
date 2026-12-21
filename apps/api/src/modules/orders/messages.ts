@@ -59,6 +59,13 @@ function foldCodePoint(c: string): string {
   return c;
 }
 
+/** Compatibility forms can turn a symbol into letters or digits it does not stand for: ﷼ into a word, № into "No", ½ into "1/2". */
+function foldSymbol(ch: string): string | null {
+  if (/^\p{Sc}$/u.test(ch)) return '$';
+  const plain = ch.normalize('NFKC');
+  return (/^\p{S}$/u.test(ch) && /\p{L}/u.test(plain)) || plain.includes('\u2044') ? '¤' : null;
+}
+
 interface Folded { s: string; from: number[]; to: number[] }
 
 function fold(clean: string): Folded {
@@ -67,7 +74,7 @@ function fold(clean: string): Folded {
     const ch = String.fromCodePoint(clean.codePointAt(i)!);
     const next = i + ch.length;
     if (NOT_TEXT.test(ch)) { i = next; continue; }
-    for (const c of ch.normalize('NFKC')) {
+    for (const c of foldSymbol(ch) ?? ch.normalize('NFKC')) {
       for (const unit of foldCodePoint(c)) {
         // A run of spaces, tabs and line breaks counts as one space, so padding cannot push digits apart.
         if (unit === ' ' && out.s.endsWith(' ')) { out.to[out.to.length - 1] = next; continue; }
@@ -131,7 +138,7 @@ function notASentence(m: RegExpExecArray): boolean {
   return !(/@ /.test(m[0]) && /^\p{Lu}\p{Ll}+$/u.test(ending) && /[^.]\.\p{L}+$/u.test(m[0]));
 }
 
-// ---- numbers that are safe because their shape cannot carry a phone number ----
+// ---- shapes a number may have without being a phone number ----
 const YEAR = String.raw`(?:19|20|21)\d\d`;
 const MON = String.raw`(?:0?[1-9]|1[0-2])`;
 const DAY = String.raw`(?:0?[1-9]|[12]\d|3[01])`;
@@ -141,7 +148,9 @@ const YMD = `${YEAR}${DS}${MON}${DS}${DAY}`;
 const DMY = `(?:${DAY}${DS}${MON}${DS}${YEAR}|${DAY}[-/.]${MON}[-/.]\\d\\d(?![-/.]?\\d))`;
 const MDY = `${MON}${DS}${DAY}${DS}${YEAR}`;
 const FULL_DATE = `(?:${YMD}|${DMY}|${MDY})`;
+const DM_SLASH = `${DAY}[/.]${MON}`;
 const RSEP = String.raw`(?: ?[-–/] ?| to | الى | إلى )`;
+const AND = String.raw`(?:,? | و )`; // two dates, or two times, side by side
 const TIME_HM = String.raw`(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?: ?(?:am|pm|a\.m\.|p\.m\.|ص|م)(?![\p{L}]))?`;
 const TIME_AMPM = String.raw`(?:1[0-2]|0?[1-9]) ?(?:am|pm|a\.m\.|p\.m\.|ص|م|صباحا|مساء)(?![\p{L}])`;
 const TIME_DOT = String.raw`(?:[01]?\d|2[0-3])\.[0-5]\d`;
@@ -149,110 +158,122 @@ const MONTH = String.raw`(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may
 const CLOCK = `(?:${TIME_HM}|${TIME_AMPM})`;
 const AT_TIME = String.raw`(?:,? (?:at )?${CLOCK}(?: ?[-–] ?${CLOCK})?)?`;
 const ISO_TIME = String.raw`(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d):?[0-5]\d)?)?`;
+const ISO_PART = `(?:${YMD})${ISO_TIME}${AT_TIME}`;
+const DATE_PART = `${FULL_DATE}(?:${RSEP}(?:${FULL_DATE}|${DM_SLASH}))?${AT_TIME}`;
+const FRACTION = String.raw`(?:\d{1,2} )?(?:1/2|1/3|2/3|1/4|3/4|1/6|5/6|1/8|3/8|5/8|7/8)`;
 
-const CUR = String.raw`(?:US\$|[$€£¥﷼₹]|USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR)`;
-const CURW = String.raw`(?:USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR|ريال|درهم|دينار|جنيه|دولار|يورو|dollars?|riyals?|dirhams?|pounds?|euros?)`;
-const NUM = String.raw`(?:\d{1,3}(?:[ ,]\d{3})+(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)`;
-const FRACTION = String.raw`(?:1/2|1/3|2/3|1/4|3/4|1/6|5/6|1/8|3/8|5/8|7/8)`;
+const CURRENCY = 'USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR'; // every currency symbol is folded to "$"
+const CUR = String.raw`(?:US\$|\$|${CURRENCY})`;
+const CURW = String.raw`(?:\$|(?:${CURRENCY}|ريال|درهم|دينار|جنيه|دولار|يورو|dollars?|riyals?|dirhams?|pounds?|euros?)(?![\p{L}]))`;
+// A figure in a price: at most four digits, or grouped thousands, and never a leading zero.
+const FIGURE = String.raw`(?:[1-9]\d{0,2}(?:[ ,]\d{3})+|[1-9]\d{0,3}|0)`;
+const CENTS = String.raw`\.\d\d`;
+const NOT_IN_NUMBER = String.raw`(?<!\d|\d[.,])`;
+const NUMBER_ENDS = String.raw`(?!\d|[.,]\d)`;
 
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const re = (source: string, flags = 'giu') => new RegExp(source, flags);
-
-// Where two dates, or two times, may sit side by side.
-const AND = String.raw`(?:,? | و )`;
-const ISO_PART = `(?:${YMD})${ISO_TIME}${AT_TIME}`;
-const DM_SLASH = `${DAY}[/.]${MON}`;
-const DATE_PART = `${FULL_DATE}(?:${RSEP}(?:${FULL_DATE}|${DM_SLASH}))?${AT_TIME}`;
-
-// Dates with a four-digit year or a month name, and amounts marked with a currency, are unmistakable. A date is not counted
-// against the amount beside it, nor the amount against the date ("2027-01-20, $250.00").
-const STRONG_DATES = [
-  re(`(?<!\\d)(?:${ISO_PART})(?!\\d)`),
-  re(`(?<!\\d)(?:${YMD}|${DAY}${DS}${MON}${DS}${YEAR}|${MDY})(?!\\d)`),
-  re(`(?<![\\p{L}\\d])${MONTH}\\.? ${DAY}(?:st|nd|rd|th)?(?: ?[-/] ?${DAY})?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`),
-  re(`(?<![\\d])${DAY}(?:st|nd|rd|th)? (?:of )?${MONTH}\\.?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`),
-];
-const MARKED_MONEY = [
-  re(`(?<![\\p{L}\\d])${CUR} ?${NUM}(?: ?[-–] ?(?:${CUR} ?)?${NUM})?(?: ?${CURW}(?![\\p{L}]))?(?![\\d])`),
-  re(`(?<![\\d])${NUM}(?: ?[-–] ?${NUM})? ?${CURW}(?![\\p{L}])`),
-];
-
-type Kind = 'date' | 'money' | 'other';
-const SAFE_PATTERNS: [Kind, RegExp][] = [
-  // references: #1042, #ORD-2027-0042, ORD-2027-0042, INV-2027-000123, ORD-20270042
-  ['other', re(String.raw`(?<![\p{L}\d])#?[A-Z]{2,5}-(?:${YEAR}-\d{3,6}|${YEAR}\d{4})(?!\d)`, 'gu')],
-  ['other', re(String.raw`#\d{1,6}(?!\d)`, 'gu')],
-  // a ZIP, only after a state code or the word ZIP / postal code
-  ['other', re(String.raw`(?<=(?<![\p{L}])[A-Z]{2}\.?[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'gu')],
-  ['other', re(String.raw`(?<=(?<![\p{L}])(?:zip(?: ?code)?|postal(?: ?code)?|post ?code|الرمز البريدي)[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'giu')],
-  // dates and times: alone, as a range, or a few side by side
-  ['date', re(`(?<!\\d)${ISO_PART}(?:(?:${RSEP}|${AND})${ISO_PART}){0,3}(?!\\d)`)],
-  ['date', re(`(?<!\\d)${DATE_PART}(?:${AND}${DATE_PART}){0,3}(?!\\d)`)],
-  ['date', re(`(?<!\\d)${DM_SLASH}${RSEP}(?:${FULL_DATE}|${DM_SLASH})(?!\\d)`)],
-  ['date', STRONG_DATES[2]],
-  ['date', STRONG_DATES[3]],
-  ['other', re(`(?<!\\d)${TIME_HM}(?:(?: ?[-–] ?|${AND})${TIME_HM})?(?!\\d)`)],
-  ['other', re(`(?<!\\d)${TIME_DOT} ?[-–] ?${TIME_DOT}(?!\\d)`)],
-  ['other', re(`(?<!\\d)${TIME_AMPM}`)],
-  // money: with a currency, or with exactly two decimals, or a round grouped thousand such as 1 250 000
-  ['money', MARKED_MONEY[0]],
-  ['money', MARKED_MONEY[1]],
-  ['other', re(`(?<![\\d])\\d{1,3}(?:,\\d{3})*\\.\\d{2}(?!\\d)`)],
-  ['other', re(`(?<![\\d])\\d{1,5}\\.\\d{2}(?!\\d)`)],
-  ['other', re(`(?<![\\d,.])\\d{1,2}[ ,]\\d{3}[ ,]000(?![\\d])`)],
-  ['other', re(`(?<![\\d/])${FRACTION}(?:[ ,]+${FRACTION})*(?![\\d/])`)],
-  ['other', re(`(?<![\\d/])\\d{1,2} ${FRACTION}(?: ?[-–] ?\\d{1,2} ${FRACTION})?(?![\\d/])`)],
-];
-
-const RUN_BEFORE = /(?:\d+[^\p{L}\p{N}]{1,4})+$/u;
-const RUN_AFTER = /^(?:[^\p{L}\p{N}]{1,4}\d+)+/u;
-
-/**
- * A safe shape with more digits beside it could be part of a longer number written in pieces. One short group may follow or
- * lead ("2027-01-04 12 portions"); three or more digits in all, however they are grouped, make the shape unsafe.
- */
-function isolated(s: string, a: number, b: number): boolean {
-  // Judge from the first and last digit, so a "#" or a currency sign in front does not hide the digits behind it.
-  const body = s.slice(a, b);
-  const first = body.search(/\d/);
-  if (first < 0) return true;
-  let last = body.length - 1;
-  while (!/\d/.test(body[last])) last -= 1;
-  const lo = a + first;
-  const hi = a + last + 1;
-  if (/\d$/.test(s.slice(Math.max(0, lo - 1), lo)) || /^\d/.test(s.slice(hi, hi + 1))) return false;
-  const before = s.slice(Math.max(0, lo - 24), lo).match(RUN_BEFORE)?.[0] ?? '';
-  // A shape that ends in letters ("2pm", "250 SAR") has already broken the run behind it.
-  const after = last === body.length - 1 ? s.slice(hi, hi + 24).match(RUN_AFTER)?.[0] ?? '' : '';
-  return digitCount(before) + digitCount(after) < 3;
-}
-
 const digitCount = (text: string) => (text.match(/\d/g) ?? []).length;
 
-/** A price whose figures are plausible: at most seven whole digits each, and a range that rises. */
-function plausibleMoney(m: string): boolean {
-  const figures = m.match(/\d{1,3}(?:[ ,]\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?/g) ?? [];
-  const values = figures.map((f) => Number(f.replace(/[ ,]/g, '')));
-  if (figures.some((f) => f.split('.')[0].replace(/[ ,]/g, '').length > 7)) return false;
-  return values.length < 2 || values[0] <= values[values.length - 1];
+/**
+ * date: has a four-digit year or a month name. ref: an order reference, or a ZIP after a state code or the word ZIP.
+ * small: a time, a day and month, a two-digit-year date or a fraction, which is worth eight digits at most.
+ * price: one or two plausible price figures, whose cents are kept to compare them.
+ */
+type Shape = { kind: 'date' | 'ref' | 'small'; from: number; to: number } | { kind: 'price'; from: number; to: number; cents: string[] };
+type Reading = { kind: 'date' | 'ref' | 'small' } | { kind: 'price'; cents: string[] } | null;
+
+const HAS_YEAR = re(`(?<!\\d)${YEAR}(?!\\d)|${MONTH}`, 'iu');
+const readRef = (): Reading => ({ kind: 'ref' });
+function readDate(text: string): Reading {
+  if (HAS_YEAR.test(text)) return { kind: 'date' };
+  // Without a year in full it is only eight digits' worth, or ten when a clock time follows ("04/01/27 14:30").
+  return digitCount(text) <= (/\d[-/.]\d\d,? /.test(text) && text.includes(':') ? 10 : 8) ? { kind: 'small' } : null;
+}
+/** People arrange to meet at 14:30 or 14:35, not at 14:37, so other minutes are not taken as a time next to more digits. */
+const readTime = (text: string): Reading =>
+  digitCount(text) <= 8 && [...text.matchAll(/[:.](\d\d)/g)].every((m) => Number(m[1]) % 5 === 0) ? { kind: 'small' } : null;
+const readFraction = (text: string): Reading => (digitCount(text) <= 8 ? { kind: 'small' } : null);
+
+const PRICE_CENTS = new Set(['00', '25', '50', '75', '95', '99']);
+/** A figure is a price only if it looks like one: usual cents, round thousands, or a marked amount ending in zero. A range must rise. */
+function readPrice(text: string): Reading {
+  const marked = re(`${CUR}|${CURW}`, 'iu').test(text);
+  const figures = text.match(/\d{1,3}(?:[ ,]\d{3})+(?:\.\d\d)?|\d+(?:\.\d\d)?/g) ?? [];
+  const cents: string[] = [];
+  for (const figure of figures) {
+    const [written, part = ''] = figure.split('.');
+    const whole = written.replace(/[ ,]/g, '');
+    const plausible = part ? PRICE_CENTS.has(part) && whole.length <= 5
+      : written !== whole && whole.endsWith('000') ? whole.length <= 8
+        : marked && whole.endsWith('0') && whole.length <= 5;
+    if (!plausible) return null;
+    cents.push(part);
+  }
+  const value = (figure: string) => Number(figure.replace(/[ ,]/g, ''));
+  if (figures.length === 2 && value(figures[0]) > value(figures[1])) return null;
+  return figures.length ? { kind: 'price', cents } : null;
 }
 
-function safeSpans(folded: string, refs: ReadonlySet<string> | undefined): Span[] {
-  // Neighbours are judged on the text as typed, so two safe-looking tags side by side still count as one run of digits.
-  const judged: Record<Kind, string> = {
-    date: blank(folded, MARKED_MONEY.flatMap((p) => find(p, folded, (m) => plausibleMoney(m[0])))),
-    money: blank(folded, STRONG_DATES.flatMap((p) => find(p, folded))),
-    other: folded,
-  };
-  let work = folded;
-  const all: Span[] = [];
-  const take = (spans: Span[]) => { all.push(...spans); work = blank(work, spans); };
+// Most specific first. A stretch one pattern has read is not offered to the next.
+const SHAPES: [(text: string) => Reading, RegExp][] = [
+  // ORD-2027-0042, #ORD-2027-0042, INV-2027-000123, ORD-20270042. A bare "#1042" is short enough to stay without a rule.
+  [readRef, re(String.raw`(?<![\p{L}\d])#?[A-Z]{2,5}-(?:${YEAR}-\d{3,6}|${YEAR}\d{4})(?!\d)`, 'gu')],
+  [readRef, re(String.raw`(?<=(?<![\p{L}])[A-Z]{2}\.?[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'gu')],
+  [readRef, re(String.raw`(?<=(?<![\p{L}])(?:zip(?: ?code)?|postal(?: ?code)?|post ?code|الرمز البريدي)[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`)],
+  [readDate, re(`(?<!\\d|\\d ?[-/.] ?)${ISO_PART}(?:(?:${RSEP}|${AND})${ISO_PART}){0,3}(?!\\d)`)],
+  [readDate, re(`(?<!\\d|\\d[-/.])${DM_SLASH}${RSEP}(?:${FULL_DATE}|${DM_SLASH})(?![-/.]?\\d)`)],
+  [readDate, re(`(?<!\\d)${DATE_PART}(?:${AND}${DATE_PART}){0,3}(?!\\d)`)],
+  [readDate, re(`(?<![\\p{L}\\d])${MONTH}\\.? ${DAY}(?:st|nd|rd|th)?(?: ?[-/] ?${DAY})?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`)],
+  [readDate, re(`(?<!\\d)${DAY}(?:st|nd|rd|th)? (?:of )?${MONTH}\\.?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`)],
+  [readTime, re(`(?<!\\d)${TIME_HM}(?:(?: ?[-–] ?|${AND})${TIME_HM})?(?!\\d)`)],
+  [readTime, re(`(?<![\\d.])${TIME_DOT} ?[-–] ?${TIME_DOT}(?![\\d.])`)],
+  [readFraction, re(`(?<![\\d/])${FRACTION}(?:(?: ?[-–] ?|[ ,]+)${FRACTION})*(?![\\d/])`)],
+  [readPrice, re(`(?<![\\p{L}\\d])${CUR} ?${FIGURE}(?:${CENTS})?(?: ?[-–] ?(?:${CUR} ?)?${FIGURE}(?:${CENTS})?)?(?: ?${CURW})?${NUMBER_ENDS}`)],
+  [readPrice, re(`${NOT_IN_NUMBER}${FIGURE}(?:${CENTS})?(?: ?[-–] ?${FIGURE}(?:${CENTS})?)? ?${CURW}`)],
+  [readPrice, re(`${NOT_IN_NUMBER}${FIGURE}${CENTS}(?: ?[-–] ?${FIGURE}${CENTS})?${NUMBER_ENDS}`)],
+  [readPrice, re(`${NOT_IN_NUMBER}[1-9]\\d?[ ,]\\d{3}[ ,]000${NUMBER_ENDS}`)],
+];
 
-  take(find(UUID_RE, work, (m) => refs?.has(m[0].toLowerCase()) ?? false));
-  for (const [kind, pattern] of SAFE_PATTERNS) {
-    take(find(pattern, work, (m) => (kind !== 'money' || plausibleMoney(m[0])) && isolated(judged[kind], m.index!, m.index! + m[0].length)));
-  }
-  return all;
+function readShapes(folded: string, refs: ReadonlySet<string> | undefined): Shape[] {
+  const shapes: Shape[] = [];
+  let work = folded;
+  const read = (pattern: RegExp, reader: (text: string) => Reading) => {
+    const spans = find(pattern, work, (m) => {
+      const reading = reader(m[0]);
+      if (reading) shapes.push({ ...reading, from: m.index, to: m.index + m[0].length });
+      return reading !== null;
+    });
+    work = blank(work, spans);
+  };
+  read(UUID_RE, (text) => (refs?.has(text.toLowerCase()) ? { kind: 'ref' } : null));
+  for (const [reader, pattern] of SHAPES) read(pattern, reader);
+  return shapes;
+}
+
+/**
+ * The one rule for a run of seven digits or more: it is a phone number unless its shapes account for all of it.
+ * - A date, a reference or a single price leaves room for two more digits ("2027-01-04 12 portions"); nothing else does.
+ * - One small shape at most, with nothing loose beside it, and two price figures at most, written alike.
+ * Known not to be airtight: two price figures, or a time read as part of the date before it, can still hold a phone number
+ * in rare layouts. The seeded fuzz test shows one; see the handoff before changing this rule.
+ * A "#" tag is never a shape: next to other digits its own digits count like any others.
+ */
+function accountedFor(s: string, [a, b]: Span, shapes: Shape[]): boolean {
+  if (s[a - 1] === '+') return false; // an international number, however it reads
+  const inside = shapes.filter((x) => x.from < b && x.to > a);
+  let loose = 0;
+  for (let i = a; i < b; i++) if (/\d/.test(s[i]) && !inside.some((x) => i >= x.from && i < x.to)) loose += 1;
+
+  const small = inside.filter((x) => x.kind === 'small').length;
+  const cents = inside.flatMap((x) => (x.kind === 'price' ? x.cents : []));
+  const anchored = inside.some((x) => x.kind === 'date' || x.kind === 'ref');
+  if (small > 1 || cents.length > 2) return false;
+  if (cents.length === 2 && (small > 0 || (cents[0] !== cents[1] && !cents.every((c) => ['', '00', '50'].includes(c))))) return false;
+  const room = small === 0 && cents.length < 2 && (anchored || cents.length === 1) ? 2 : 0;
+  if (loose > room) return false;
+  const priced = inside.reduce((n, x) => n + (x.kind === 'price' ? digitCount(s.slice(x.from, x.to)) : 0), 0);
+  return loose === 0 || priced + loose <= 8;
 }
 
 // ---- links ----
@@ -283,11 +304,12 @@ export function screenMessage(input: string, options: ScreenOptions = {}): Scree
     ...find(EMAIL_AT, s, notASentence), ...find(EMAIL_BRACKET_AT, s), ...find(EMAIL_WORD_AT, s), ...find(EMAIL_WORD_AT_TIGHT, s),
   ];
   const withoutEmails = blank(s, emails);
-  const withoutSafe = blank(withoutEmails, safeSpans(withoutEmails, options.refs));
+  const shapes = readShapes(withoutEmails, options.refs);
 
-  // Digits joined by up to four characters that are neither letters nor digits: spaces, dots, dashes, brackets, slashes,
-  // commas, underscores, bullets, emoji. Seven digits make a phone number.
-  const phones = find(/\d(?:[^\p{L}\p{N}]{0,4}\d)+/gu, withoutSafe, (m) => digitCount(m[0]) >= 7)
+  // A run is digits joined by up to four characters that are neither letters nor digits: spaces, dots, dashes, brackets,
+  // slashes, commas, underscores, bullets, currency signs, "#", emoji. Seven digits make a phone number unless accounted for.
+  const phones = find(/\d(?:[^\p{L}\p{N}]{0,4}\d)+/gu, withoutEmails, (m) =>
+    digitCount(m[0]) >= 7 && !accountedFor(withoutEmails, [m.index, m.index + m[0].length], shapes))
     .map(([a, b]): Span => {
       let start = a;
       let end = b;
@@ -555,7 +577,7 @@ export function registerMessageRoutes(app: FastifyInstance, deps: AppDeps) {
     const inquiryId = uuid.parse(params.inquiryId);
     const party = await inquiryParty(tx, actor.personId, inquiryId);
     // Same order as the order route: the order first when the inquiry has become one, then the inquiry row.
-    if (party.sellerOrderId) await lockOrder(tx, party.sellerOrderId);
+    const order = party.sellerOrderId ? await lockOrder(tx, party.sellerOrderId) : null;
     const { rows: [locked] } = await tx.query<{ sellerOrderId: string | null }>(
       'SELECT seller_order_id AS "sellerOrderId" FROM inquiries WHERE id = $1 FOR UPDATE', [inquiryId]);
     // Converted between the read and the lock: the order lock was not taken, so ask the client to retry rather than risk a deadlock.
@@ -563,7 +585,8 @@ export function registerMessageRoutes(app: FastifyInstance, deps: AppDeps) {
     const link = { inquiryId, orderId: locked.sellerOrderId };
     return send({
       ctx, party, body, subject: { inquiryId }, refs: [inquiryId, locked.sellerOrderId],
-      existing: () => findThread(tx, link), gate: () => undefined,
+      // Once it has become an order, the order decides whether anyone can still write, on this route as on the other.
+      existing: () => findThread(tx, link), gate: () => { if (order) assertWritable(order); },
       create: (now) => ensureThread(tx, party, link, actor.personId, now),
     });
   }, { digestBody: messageDigest }));

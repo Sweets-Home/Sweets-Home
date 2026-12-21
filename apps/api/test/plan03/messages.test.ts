@@ -60,6 +60,12 @@ const MUST_HIDE_PHONE = [
   // two-digit groups behind the shape of a date, a time, a price, a tag or a ZIP
   '06.12.24.56.78', '06-12-24-56-78', '06/12/24 56 78', '06-12-05-10-11', '12.05.24.55.01', '4105.55 01 23', '05:55 01 23', '#410555 01 23',
   '2027-01-04 41 05 55', '$4105 55 01 23', '410.55 50 12 3', '05 05 2005 55 12', 'MD 41055 50 12 3', 'ORD-2027-0042 41 05', '55 512 345', '55,512,345', '2027-01-04 - 05-06-07-08', '01.02.03.04.05',
+  // the second review: numbers written as a price, a decimal or a # tag
+  'call $4105-550123', 'or 4 $105-5550123', '٠١، ٠١٢٣-٤٥٦٧ ريال', 'mine 12 #345678', 'local 123.45-67', '$4105-5501 $23', '12 3456.78',
+  '1234.56 78', '#345678 12', '05.51-23.45 67', '12:34:56 78', '$5550123', 'SAR 5550123', '٥٥٥٫٠١ ٢٣', '#410555 12', '$4105.55 - 5012.34',
+  '05:55 01:23', '12 500 000 45', '4105﷼550123', '4105 ₹550123', '410555 № 0123',
+  // a # tag is not safe beside another digit group, even a real price (see the handoff)
+  '#1042 1,250.00',
 ] as const;
 
 const MUST_HIDE_EMAIL = [
@@ -92,6 +98,7 @@ const MUST_KEEP = [
   // two safe things side by side stay readable
   '20/01/2027 22/01/2027', '2027-01-20, 2027-01-22', '14:30, 16:00', '2027-01-20, 5:30 pm', '20/01/2027 14:30',
   'Total for 20/01/2027: $250.00', '2027-01-20, $250.00', '250 SAR, 20/01/2027', '12 500 000',
+  '14.30-16.30, 2027-01-04', '$25.50 12:00-14:00', '$250 - $300', '2 1/2 1 1/2',
   '10 1/2 - 12 1/2 inch', '20/01/2027 14:30 - 16:30', 'Jan 20 2027 2pm - 4pm', '2027-01-20 14:30-16:30',
   // references
   '#1042', 'order 1042', 'order 123456', 'ORD-2027-0042', 'ORD-20270042', '#ORD-2027-0042', 'INV-2027-000123', 'See order #1042 and #ORD-2027-0042',
@@ -117,11 +124,27 @@ const KNOWN_LIMITS = [
   'four one zero five five five zero one two three', 'صفر خمسة خمسة واحد اثنين ثلاثة أربعة خمسة ستة سبعة', '410 five five five 0123',
   '41O-555-O123', '4l0-555-0l23', '410x555x0123', '410 and 555 and 0123', '410 - - 555 - - 0123',
   'jane at gmail', 'jane @ gmail', 'jane@gmail', 'jane_at_example_dot_com', 'jane at example com', 'jane (at) example · com',
-  '$4105.55 - 5012.34', '#410555 12', '05:55 01:23', '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
+  '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
 ] as const;
 
 const MARKERS = new RegExp(MARK.replace(/[[\]/]/g, '\\$&'), 'g');
 const noDigits = (text: string) => text.replace(MARKERS, '').replace(DIGITS_ANY, '');
+
+/** How many characters marked "1" in `mine` survive in `out`, found by walking the visible parts of `out` through `text` in order. */
+function visibleDigits(text: string, mine: string, out: string): number {
+  // The screen drops zero-width spaces from what it stores, so drop them here too.
+  const kept = text.split('').map((ch, i) => [ch, mine[i]] as const).filter(([ch]) => ch !== '\u200b');
+  const source = kept.map(([ch]) => ch).join('');
+  let count = 0;
+  let from = 0;
+  for (const part of out.split(MARK)) {
+    const at = source.indexOf(part, from);
+    if (at < 0) throw new Error(`cannot place ${JSON.stringify(part)} in ${JSON.stringify(text)}`);
+    for (let i = at; i < at + part.length; i++) if (kept[i][1] === '1') count += 1;
+    from = at + part.length;
+  }
+  return count;
+}
 
 describe('screening message text (pure)', () => {
   it.each(MUST_HIDE_PHONE.flatMap((t) => variants(t)))('hides the phone number in %j', (text) => {
@@ -187,6 +210,50 @@ describe('screening message text (pure)', () => {
 
   it('treats an ill-formed string as invalid rather than failing later in the database', () => {
     expect(screenMessage('bad \ud800 x').rejected).toBe('invalid_text');
+  });
+
+  // Seeded, so a failure is reproducible. Every digit in a generated text belongs to one synthetic phone number, so whatever
+  // is left outside the marker is that number showing through. Fewer than seven digits may remain, whatever the separators.
+  it.each([1, 2, 3])('leaves fewer than seven digits of a 10 or 11 digit number visible (fuzz, seed %i)', (seed) => {
+    let state = seed * 0x9e3779b9;
+    const random = () => { // mulberry32
+      state = (state + 0x6d2b79f5) | 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
+    const separators = ['', ' ', '  ', '-', ' - ', '.', ' . ', '/', ':', ', ', '،', '#', ' #', '$', ' $', '-$', '€', '£', '﷼', ' ﷼', '(', ') ', ' (', '\n', '_', '*', '|',
+      '\u200b', '\u061c', '٫', '.00 ', '.50-', ' 😀 '];
+    const prefixes = ['', '', '', '#', '$', '€', '+', 'SAR ', '﷼ '];
+    const suffixes = ['', '', '', ' SAR', ' ريال', '.00', '$', ' €'];
+    const numeralSets = ['', ARABIC_INDIC, PERSIAN];
+    const leaks: string[] = [];
+    for (let i = 0; i < 6000; i++) {
+      const length = random() < 0.5 ? 10 : 11;
+      let number = '';
+      for (let d = 0; d < length; d++) number += pick([...'0123456789', '0', '5']);
+      // `mine` marks the characters that belong to the number, so digits the generator adds (".00") are never counted.
+      let text = '';
+      let mine = '';
+      const add = (part: string, fromNumber = false) => { text += part; mine += (fromNumber ? '1' : '0').repeat(part.length); };
+      add(pick(prefixes));
+      const set = pick(numeralSets);
+      // Half the time one separator throughout, the way people type; otherwise a new one at every break.
+      const fixed = random() < 0.5 ? pick(separators) : null;
+      for (let at = 0; at < number.length;) {
+        const size = pick([1, 2, 2, 3, 3, 4, 4, 5, 6, 7]);
+        const piece = number.slice(at, at + size);
+        at += size;
+        add(set && random() < 0.8 ? swapDigits(piece, set) : piece, true);
+        if (at < number.length) add(fixed ?? pick(separators));
+      }
+      add(pick(suffixes));
+      const out = screenMessage(text);
+      if (out.rejected) continue; // refused outright: nothing reaches anyone
+      if (visibleDigits(text, mine, out.text) >= 7 && leaks.length < 15) leaks.push(`${JSON.stringify(text)} => ${JSON.stringify(out.text)}`);
+    }
+    expect(leaks).toEqual([]);
   });
 
   it('stays fast on adversarial input', () => {
@@ -576,6 +643,54 @@ describe('P03-04 inquiries and masked conversation', () => {
       // same row; were it to take the inquiry row first, it would hold that row while waiting for the order and the two would deadlock.
       const results = await raceBehindOrderLock(orderId, [() => say(orderPath(orderId), P.makerA, 'Via the order'), () => say(inquiryPath(inquiryId), P.buyer1, 'Via the inquiry')]);
       expect(results.map((r) => r.status)).toEqual([201, 201]);
+      expect(await rows('SELECT inquiry_id, seller_order_id FROM order_threads')).toEqual([{ inquiry_id: inquiryId, seller_order_id: orderId }]);
+    });
+
+    it('closes the inquiry route too once its order has ended, and tells nobody', async () => {
+      const inquiryId = await newInquiry();
+      const path = inquiryPath(inquiryId);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
+      await withTx(sb.deps.pool, (tx) => tx.query('UPDATE inquiries SET seller_order_id = $2 WHERE id = $1', [inquiryId, orderId]));
+      const clientMessageId = randomUUID();
+      const first = await say(path, P.buyer1, 'While confirmed', clientMessageId);
+      expect(first.status).toBe(201);
+      const notices = await count('notifications', `kind = 'message.received'`);
+
+      for (const status of ['canceled', 'completed']) {
+        await withTx(sb.deps.pool, (tx) => tx.query('UPDATE seller_orders SET status = $2 WHERE id = $1', [orderId, status]));
+        for (const who of [P.buyer1, P.makerA]) {
+          const late = await say(path, who, 'Too late');
+          expect([status, late.status, late.body.error?.code]).toEqual([status, 409, 'thread_closed']);
+        }
+        expect((await history(path, P.makerA)).body.messages).toHaveLength(1); // still readable
+        const retry = await say(path, P.buyer1, 'While confirmed', clientMessageId);
+        expect([retry.status, retry.body.messageId]).toEqual([200, first.body.messageId]);
+      }
+      expect(await count('thread_messages')).toBe(1);
+      expect(await count('notifications', `kind = 'message.received'`)).toBe(notices);
+    });
+
+    it('asks for a retry when the inquiry becomes an order between being read and being locked', async () => {
+      const inquiryId = await newInquiry();
+      const path = inquiryPath(inquiryId);
+      const orderId = await confirmedOrder(P.buyer1, brownies);
+      const clientMessageId = randomUUID();
+      const holder = await sb.deps.pool.connect();
+      try {
+        await holder.query('BEGIN');
+        await holder.query('SELECT 1 FROM inquiries WHERE id = $1 FOR UPDATE', [inquiryId]);
+        const pending = say(path, P.buyer1, 'Just as it converts', clientMessageId); // has read "no order" and now waits for the row
+        await waitForBlocked(1);
+        await holder.query('UPDATE inquiries SET seller_order_id = $2 WHERE id = $1', [inquiryId, orderId]);
+        await holder.query('COMMIT');
+        const res = await pending;
+        expect([res.status, res.body.error?.code]).toEqual([409, 'inquiry_converted']);
+      } finally {
+        await holder.query('ROLLBACK').catch(() => undefined);
+        holder.release();
+      }
+      expect([await count('order_threads'), await count('thread_messages')]).toEqual([0, 0]);
+      expect((await say(path, P.buyer1, 'Just as it converts', clientMessageId)).status).toBe(201); // the retry takes both locks
       expect(await rows('SELECT inquiry_id, seller_order_id FROM order_threads')).toEqual([{ inquiry_id: inquiryId, seller_order_id: orderId }]);
     });
 
