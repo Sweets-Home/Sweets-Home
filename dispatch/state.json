@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T05:16:16.938Z",
+  "updatedAt": "2026-12-21T05:27:39.569Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -57,6 +57,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T05:16:16.938Z",
       "evidence": "Founder Ahmed Salah: 'Yes, start 04' (2026-12-21)"
+    },
+    {
+      "id": "lina-p03-09-qa2-mxwu2nsr",
+      "ownerToken": "lina-p03-09-qa2-mxwu2nsr",
+      "ticketId": "P03-09-QA2",
+      "branch": "cl1/P03-09-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Re-check of P03-09 version fix at 2aa74acb",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-09-review/"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T05:27:39.569Z",
+      "evidence": "Founder Ahmed Salah: 'make lina recheck 09'"
     }
   ],
   "releases": [
