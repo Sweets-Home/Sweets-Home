@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T09:52:35.583Z",
+  "updatedAt": "2026-12-21T09:52:42.264Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -43,7 +43,7 @@
       "employeeId": "kareem",
       "task": "P03-03 preorder admission and timers from main c61ecd79",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -66,7 +66,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-21T09:52:35.583Z",
+      "observedAt": "2026-12-21T09:52:42.264Z",
       "evidence": "Founder Ahmed Salah: 'i merged 09, start 03' (2026-12-21); 01, 02 merged"
     }
   ],
