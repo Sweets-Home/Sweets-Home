@@ -6,14 +6,14 @@ import { err } from '../../platform/errors';
 import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import type { AppDeps } from '../../worker-deps';
-import { screenOrRefuse } from './messages';
+import { isWellFormed, screenMessage, screenOrRefuse } from './messages';
 import { uuid } from './validation';
 
 /** Plan 03 R09.01: a maker has 12 hours to give the first reply. Running out is never held against them. */
 export const INQUIRY_REPLY_WINDOW_MS = 12 * 3_600_000;
 
 /** Free text is stored only after contact details are hidden and external links refused (founder decisions 10 and 11). */
-const text = (max: number) => z.string().trim().min(1).max(max).optional();
+const text = (max: number) => z.string().trim().min(1).max(max).refine(isWellFormed, { message: 'invalid_text' }).optional();
 
 export const InquiryBody = z.strictObject({
   makerId: uuid,
@@ -27,6 +27,15 @@ export const InquiryBody = z.strictObject({
   notes: text(2000),
   allergyNotes: text(1000),
 });
+
+const FREE_TEXT = ['occasion', 'design', 'flavor', 'notes', 'allergyNotes'] as const;
+
+/** The idempotency receipt digests the screened text, so it never holds a number that was hidden from the maker. */
+export const inquiryDigest = (body: z.infer<typeof InquiryBody>) => {
+  const out: Record<string, unknown> = { ...body };
+  for (const key of FREE_TEXT) if (body[key] !== undefined) out[key] = screenMessage(body[key]!).text;
+  return out;
+};
 
 interface InquiryRow {
   id: string; customerId: string; makerId: string; marketId: string; occasion: string | null; portions: number | null;
@@ -108,7 +117,8 @@ export const handleInquiryReplyDeadline: JobHandler = async (job, deps, lease) =
 };
 
 export function registerInquiryRoutes(app: FastifyInstance, deps: AppDeps) {
-  app.post('/v1/inquiries', command(deps, 'inquiry.create', InquiryBody, async (ctx, { body }) => created(await createInquiry(ctx, body))));
+  app.post('/v1/inquiries', command(deps, 'inquiry.create', InquiryBody, async (ctx, { body }) => created(await createInquiry(ctx, body)),
+    { digestBody: inquiryDigest }));
   app.get('/v1/inquiries/:inquiryId', query(deps, async ({ tx, actor }, { params }) =>
     loadFor(tx, actor.personId, uuid.parse(params.inquiryId))));
 }

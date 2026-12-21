@@ -19,69 +19,173 @@ const inquiryBody = {
   makerId: C.makers.a, portions: 12, occasion: 'birthday', handoff: 'pickup', neededAt: '2027-01-20T15:00:00.000Z', notes: 'Chocolate, no nuts',
 };
 
-// What a person might type. Each of these must be hidden before anything is stored.
-const hiddenPhones = [
-  'call me 410-555-0123 tonight', '(410) 555-0123', '+1 (410) 555 0123', '410.555.0123', '4105550123',
-  '٠٥٥١٢٣٤٥٦٧٨', '۰۵۵ ۱۲۳ ۴۵۶۷', '٠٥٥-١٢٣-٤٥٦٧', '+٩٦٦ (٥٥) ١٢٣-٤٥٦٧', '٠٥٥.١٢٣.٤٥٦٧', '05٥1234٥67',
-  '0\u200b5\u200b5 1234567', 'رقمي ٠٥٥ ١٢٣ ٤٥٦٧ شكرا', '٠٠٩٦٦٥٥١٢٣٤٥٦٧', '０５５１２３４５６７',
-];
-const hiddenEmails = [
-  'mail a@example.com please', 'Jane.Doe+cakes@Example.co.uk', 'a @ example . com', 'a at example dot com',
-  'a [at] example [dot] com', 'a(at)example(dot)com', 'أحمد@example.com',
-];
-// Dates, times, prices, quantities and order references stay readable.
-const keptText = [
-  'Pickup on 2027-01-04 at 14:30', 'Event 04/01/2027 or 4.1.2027', 'Dates 04-01-2027 - 06-01-2027',
-  'Total $25.50 for 12 portions', 'Price 1,250.00 SAR for x24 cupcakes', 'Ready by 5:30 pm, 2027-01-04T14:30:00Z',
-  'Order 8f14e45f-ceea-467f-a0e6-123456789012 please', 'See order #1042 and #ORD-2027-0042',
-  'الموعد ٢٠٢٧-٠١-٠٤ الساعة ٥:٣٠', '٤ فبراير ٢٠٢٧ و ١٢ قطعة', 'We need 2 3 4 boxes',
-];
-const links = [
-  'https://example.com/menu', 'http://x.y/z', 'www.example.com', 'example.com/menu', 'bit.ly/abc', 'wa.me/966551234567',
-  't.me/cake', 'mailto:a@example.com',
-];
-const DIGIT_RUN = /[0-9٠-٩۰-۹０-９]{4}/;
+// ---------------------------------------------------------------------------------------------------------------------
+// One table for every screening rule, so the "must hide" and "must keep" sides cannot drift apart. Each text runs in
+// Western digits and again with every digit swapped for its Arabic-Indic and Persian form. Hiding a phone number wins over
+// keeping text: where the two cannot be told apart by shape, the case is in HIDE and the handoff says so.
+// ---------------------------------------------------------------------------------------------------------------------
+const ARABIC_INDIC = '٠١٢٣٤٥٦٧٨٩';
+const PERSIAN = '۰۱۲۳۴۵۶۷۸۹';
+const swapDigits = (text: string, set: string) => text.replace(/[0-9]/g, (d) => set[Number(d)]);
+const variants = (text: string, same = false) => (same ? [text] : [text, swapDigits(text, ARABIC_INDIC), swapDigits(text, PERSIAN)]);
+const DIGITS_ANY = /[\p{Nd}]/gu;
+const ORDER_ID = '8f14e45f-ceea-467f-a0e6-123456789012';
+
+/** A phone number or email address that must not survive in any form. `rest` is what may remain besides the marker. */
+const MUST_HIDE_PHONE = [
+  // ordinary formats
+  'call me 410-555-0123 tonight', '(410) 555-0123', '+1 (410) 555 0123', '410.555.0123', '4105550123', '+1 410 555 0123',
+  '+966 55 123 4567', '055 123 4567', '+20 10 1234 5678', '(055)1234567', '555-0123', '2211 3344', 'call 14105550123.', '00966551234567',
+  'WhatsApp: 0551234567', 'Tel: 410-555-0123', 'tel:+14105550123', 'phone:4105550123', 'مكالمة 0551234567', 'رقمي 055 123 4567 شكرا',
+  // every separator the review listed, and more
+  '410\n555\n0123', '410\t555\t0123', '410_555_0123', '410,555,0123', '410،555،0123', '410*555*0123', '410|555|0123', '410:555:0123',
+  '410•555•0123', '410·555·0123', '410~555~0123', '410\\555\\0123', '410/555/0123', '410 - 555 - 0123', '410 – 555 – 0123', '410‑555‑0123',
+  '410   555   0123', '[410] 555 0123', '（410）555 0123', '410／555／0123', '410＿555＿0123', '410\u2003555\u20030123', '410\u205f555\u205f0123',
+  '410\u2028555\u20280123', '4 1 0 5 5 5 0 1 2 3', '4.1.0.5.5.5.0.1.2.3', '410😀555😀0123', '4️⃣1️⃣0️⃣5️⃣5️⃣5️⃣0️⃣1️⃣2️⃣3️⃣',
+  // invisible and format characters between digits
+  '41\u200b05\u200d55\u200e01\u200f23', '41\u061c05\u061c55\u061c01\u061c23', '41\u034f05\u034f55\u034f01\u034f23', '41\u180e055501\u180e23',
+  '41\ufe0f055\ufe0f50\ufe0f123', '4\u03011\u03010\u03015\u03015\u03015\u03010\u03011\u03012\u03013',
+  // other digit forms
+  '０５５１２３４５６７', '𝟒𝟏𝟎𝟓𝟓𝟓𝟎𝟏𝟐𝟑', '④①⓪⑤⑤⑤⓪①②③', '४१०५५५०१२३', '⁴¹⁰⁵⁵⁵⁰¹²³', '05٥1۲34٥67',
+  // dressed up to look safe
+  '#4105550123', 'call #410-555-0123', '#0551234567', '# 4105550123', '#a4105550123', 'ORD-4105550123', 'ORD-410-555-0123',
+  '05-05-2012 3456', '05-05-12 34567', '2005-05-05 1234', '2005-05-05 1234567', '0551-23-45 67', '4105-55-01 23',
+  '$4105550123', '4105550123 SAR', '$4105550123.00', '41055501-0123-4567-8901-234567890123', '10-10-1000 555',
+  'order 12345678', 'order #12345678', 'ZIP 4105550123', '20910-1234', '10 12 14 16 cupcakes', '350 000 / 12',
+  'ref 1 410 555 0123', '555 1234 and also 555 4321',
+] as const;
+
+const MUST_HIDE_EMAIL = [
+  'mail a@example.com please', 'Jane.Doe+cakes@Example.co.uk', 'a @ example . com', 'a at example dot com', 'a [at] example [dot] com',
+  'a(at)example(dot)com', 'أحمد@example.com', 'jane @example.com', 'jane@ example.com', 'jane  @example.com', 'jane\n@example.com',
+  'jane\t@example.com', 'jane, @example.com', 'jane @\nexample.com', 'jane＠example．com', 'jane at example.com', 'jane AT example DOT com',
+  'jane [at] example.com', 'jane(at) example (dot) com', 'jane {at} example {dot} com', 'jane <at> example <dot> com',
+  'jane@example dot com', 'jane@example(dot)com', 'jane@example [.] com', 'jane[@]example.com', 'jane (@) example.com',
+  'jane at  example dot  com', 'jane\u200b@example.com', 'jane\u061c@example.com', 'jane آت example نقطة com', 'jane ات example دوت com',
+  'jane at example dot net', 'jane at example dot ly', 'jane at example dot sy', 'jane @ example . ly', 'jane@example。com',
+  '"jane doe"@example.com', 'jane!@example.com', "o'neil@example.com", 'jane/@example.com', 'jane:@example.com', 'jane…@example.com',
+  'jane@example.com.', 'jane@exаmple.com', 'jаne@example.com', 'mailto:jane@example.com', 'write to jane  @example.com',
+] as const;
+
+/** Safe text that must come back unchanged: dates, times, prices, quantities, ZIPs and references. */
+const MUST_KEEP = [
+  // dates and times
+  'Pickup on 2027-01-04 at 14:30', 'Event 04/01/2027 or 4.1.2027', 'Dates 04-01-2027 - 06-01-2027', '2027-01-20', '20/01/2027', '1/20/2027',
+  '20.1.27', '2027/1/20', '2027-01-20 14:30', '2027-01-20T14:30:00.000Z', '2027-01-20T14:30:00.000+03:00', '20 Jan 2027 2pm', 'Jan 20 2027 2pm',
+  'Jan 20 2027 2:30 pm', 'Jan 20, 2027 14:30', 'January 20 2027 10 am', 'يناير 20 2027 5 مساء', '20 01 2027', '20 / 01 / 2027', '20 - 01 - 2027',
+  '2027 - 01 - 20', '20/01 - 22/01', '20/01-22/01', '20/1-22/1', '20/01-22/01/2027', '20-22/01/2027', 'Dec 24/25 2026', '14:30-16:30',
+  '14.30-16.30', '14.30 - 16.30', '10-12 or 14-16', '2027-01-20/2027-01-22', '20/01/2027-22/01/2027', '5:30 pm',
+  'Ready by 5:30 pm, 2027-01-04T14:30:00Z', '٤ فبراير ٢٠٢٧ و ١٢ قطعة', 'Pickup 2027-01-04 12 portions', '2027-01-20, 12 portions',
+  // prices and quantities
+  '$25.50 for 12 portions', '$1200', '$1,250.00', 'Price 1,250.00 SAR for x24 cupcakes', '$250.00 - 300.00', '250.00-300.00 USD',
+  '$250.00-$300.00', '1200-1500 SAR', '1 250 000', '1,250,000', '٢٥٠٫٠٠ - ٣٠٠٫٠٠ ريال', '100 - 150 people', '250.00, 12 portions',
+  'We need 2 3 4 boxes', '2 @ 5.50', '12 @ 4.99 each', '1/2 1/3 1/4 1/8', '8 x 10 / 9 x 13',
+  // ZIPs and addresses (addresses are not chat policy, but their numbers must not be mistaken)
+  '20910', 'MD 20910', 'MD 20910-1234', 'MD 20910 12 portions', '10 Test Avenue, Example MD 20910', '1234 5th Street Apt 12', 'ZIP 20910-1234',
+  // references
+  '#1042', 'order 1042', 'order 123456', 'ORD-2027-0042', 'ORD-20270042', '#ORD-2027-0042', 'INV-2027-000123', 'See order #1042 and #ORD-2027-0042',
+  // ordinary sentences that happen to contain "at", "dot", "info" or a full stop
+  'arrive at noon. Me and mom', 'I am at home. info below', 'see you at 5. Info later', 'We are at the park dot', 'meet at the dot shop',
+  'I will be at home . Me too', 'We met at Jane . us two', 'look at cake . Shop later', 'see at front . co-owner', 'at the kitchen.Online',
+  'Ready at 5.Site is fine', 'cake.Info', 'I.e. at noon', 'Mr.Smith said ok', 'about 12.5kg of dough', 'version 2.0', 'e.g. nuts.',
+  '@ 5pm', 'I am @ home. Info below', 'data: 12 portions', 'Event data: see above', 'file: none', 'profile: vanilla',
+] as const;
+
+/** Safe text containing a real order id: kept only because the id is one of the conversation's own. */
+const MUST_KEEP_WITH_ID = [`Order ${ORDER_ID} please`, `order #${ORDER_ID}`, `ref ${ORDER_ID.toUpperCase()}`] as const;
+
+const MUST_REFUSE_LINK = [
+  'https://example.com/menu', 'http://x.y/z', 'hxxp://example.org.sa', 'www.example.com', 'example.com/menu', 'example.com', 'example.sa', 'example.ae',
+  'example.me', 'example.co', 'example.ly', 'example.co.uk', 'jane-cakes.shop', 'bit.ly/abc', 'wa.me/966551234567', 't.me/cake', 'telegram.me/jane',
+  'm.me/jane', 'discord.gg/abc', 'instagram.com/jane', 'ｅｘａｍｐｌｅ.com', 'example。com', 'my_example.com', '//example.sa/x', 'متجر.com',
+  'maps.app.goo.gl/x', 'javascript:alert(1)', 'data:text/html;base64,AAAA', 'file:///etc/passwd',
+] as const;
+
+/** What the screening does not catch. They are listed so the limit is visible; changing one is a policy choice, not a bug fix. */
+const KNOWN_LIMITS = [
+  'four one zero five five five zero one two three', 'صفر خمسة خمسة واحد اثنين ثلاثة أربعة خمسة ستة سبعة', '410 five five five 0123',
+  '41O-555-O123', '4l0-555-0l23', '410x555x0123', '410 and 555 and 0123', '410 - - 555 - - 0123',
+  'jane at gmail', 'jane @ gmail', 'jane@gmail', 'jane_at_example_dot_com', 'jane at example com', 'jane (at) example · com',
+  '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
+] as const;
+
+const MARKERS = new RegExp(MARK.replace(/[[\]/]/g, '\\$&'), 'g');
+const noDigits = (text: string) => text.replace(MARKERS, '').replace(DIGITS_ANY, '');
 
 describe('screening message text (pure)', () => {
-  it.each(hiddenPhones)('hides the phone number in %j', (text) => {
+  it.each(MUST_HIDE_PHONE.flatMap((t) => variants(t)))('hides the phone number in %j', (text) => {
     const out = screenMessage(text);
-    expect(out.masked).toBe(true);
     expect(out.rejected).toBeNull();
-    expect(out.text).toContain(MARK);
-    expect(out.text).not.toMatch(DIGIT_RUN);
-  });
-
-  it.each(hiddenEmails)('hides the email address in %j', (text) => {
-    const out = screenMessage(text);
     expect(out.masked).toBe(true);
     expect(out.text).toContain(MARK);
-    expect(out.text).not.toMatch(/@|example|\bdot\b/i);
+    // Nothing numeric is left, in any digit system, whatever the separators were.
+    expect(out.text.replace(MARKERS, '').match(DIGITS_ANY) ?? []).toEqual([]);
   });
 
-  it.each(keptText)('keeps safe numbers in %j', (text) => {
+  it.each(MUST_HIDE_EMAIL)('hides the email address in %j', (text) => {
     const out = screenMessage(text);
+    expect(out.rejected).toBeNull();
+    expect(out.masked).toBe(true);
+    expect(out.text).toContain(MARK);
+    expect(out.text.replace(MARKERS, '')).not.toMatch(/@|example|jane|\bdot\b|نقطة|دوت/i);
+  });
+
+  it.each(MUST_KEEP.flatMap((t) => variants(t)))('keeps safe text %j', (text) => {
+    const out = screenMessage(text);
+    expect(out.rejected).toBeNull();
     expect(out.masked).toBe(false);
     expect(out.text).toBe(text);
   });
 
-  it('hides only the contact when a safe date sits next to it', () => {
-    const out = screenMessage('Pickup 2027-01-04, call 410-555-0123 or a@example.com');
-    expect(out.text.startsWith('Pickup 2027-01-04, call ')).toBe(true);
-    expect(out.text.match(/Contact hidden/g)).toHaveLength(2);
-    expect(out.text).not.toMatch(/410|example/);
+  it.each(MUST_KEEP_WITH_ID)('keeps the conversation\'s own order id in %j', (text) => {
+    const out = screenMessage(text, { refs: new Set([ORDER_ID]) });
+    expect([out.masked, out.text]).toEqual([false, text]);
   });
 
-  it.each(links)('refuses the external link %j', (text) => {
+  it('hides a UUID-shaped string that is not one of the conversation\'s ids, so a number cannot hide inside one', () => {
+    const out = screenMessage('order 41055501-0123-4567-8901-234567890123', { refs: new Set([ORDER_ID]) });
+    expect(out.masked).toBe(true);
+    expect(noDigits(out.text)).not.toMatch(/\d/);
+  });
+
+  it.each(MUST_REFUSE_LINK)('refuses the external link %j', (text) => {
     expect(screenMessage(`see ${text} now`).rejected).toBe('link_not_allowed');
   });
 
-  it.each(['Mr.Smith said ok', 'about 12.5kg of dough', 'version 2.0', 'e.g. nuts.'])('does not mistake %j for a link', (text) => {
-    expect(screenMessage(text).rejected).toBeNull();
+  it.each(KNOWN_LIMITS)('does not catch %j (a documented limit)', (text) => {
+    const out = screenMessage(text);
+    expect([out.masked, out.rejected]).toEqual([false, null]);
   });
 
-  it('removes invisible characters and control codes before anything is stored', () => {
-    const out = screenMessage('hel\u200blo\u0000 wor\u202eld');
-    expect(out.text).toBe('hello world');
+  it('hides only the contact when a safe date sits next to it, in both orders', () => {
+    const a = screenMessage('Pickup 2027-01-04, call 410-555-0123 or a@example.com');
+    expect(a.text).toBe(`Pickup 2027-01-04, call ${MARK} or ${MARK}`);
+    const b = screenMessage('Call ٠٥٥ ١٢٣ ٤٥٦٧ on ٢٠٢٧-٠١-٠٤ or ٠٤/٠١/٢٠٢٧');
+    expect(b.text).toBe(`Call ${MARK} on ٢٠٢٧-٠١-٠٤ or ٠٤/٠١/٢٠٢٧`);
+  });
+
+  it('leaves surrounding brackets with the contact, not stray', () => {
+    expect(screenMessage('(410) 555-0123').text).toBe(MARK);
+    expect(screenMessage('+1 410 555 0123').text).toBe(MARK);
+  });
+
+  it('removes control codes and bidi overrides before anything is stored, and keeps joiners that Persian and emoji need', () => {
+    expect(screenMessage('hel\u200blo\u0000 wor\u202eld').text).toBe('hello world');
+    expect(screenMessage('می\u200cخواهم').text).toBe('می\u200cخواهم');
+  });
+
+  it('treats an ill-formed string as invalid rather than failing later in the database', () => {
+    expect(screenMessage('bad \ud800 x').rejected).toBe('invalid_text');
+  });
+
+  it('stays fast on adversarial input', () => {
+    const inputs = ['a at '.repeat(400), 'a.'.repeat(1000), '1 '.repeat(1000), ' ('.repeat(1000), 'a@'.repeat(1000), `a at ${'b dot '.repeat(330)}`,
+      'a'.repeat(2000), 'a-'.repeat(1000), '1-'.repeat(1000), '12/'.repeat(660), '$1,'.repeat(600), 'a [at] '.repeat(280), '١٢ '.repeat(660)];
+    for (const input of inputs) {
+      const started = performance.now();
+      screenMessage(input);
+      expect(performance.now() - started, `slow on ${input.slice(0, 12)}…`).toBeLessThan(1500);
+    }
   });
 });
 

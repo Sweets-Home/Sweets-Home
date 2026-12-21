@@ -21,30 +21,67 @@ const WARNING = {
 export const MESSAGE_MAX_CHARS = 2000;
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Screening. Pure and length-preserving until the final replacement, so a span found in the folded text is the same span
-// in the original. Founder decision 11 (confirmed by one founder; the second is pending): dates and order references are
-// allowed, external links are restricted. Decision 10 (also one founder): only the masked text is kept anywhere.
+// Screening. Founder decision 11 (confirmed by one founder; the second is pending): dates and order references are allowed,
+// external links are restricted. Decision 10 (also one founder): only the masked text is kept anywhere.
+//
+// The text is folded into a detection string with one UTF-16 unit per character and a map back to the original, so a span
+// found in the folded text is hidden in the original, whatever invisible or styled characters sat between its digits.
+// Order of work: emails, then safe numbers (dates, times, prices, ZIPs, references), then phone numbers. Safe numbers are
+// kept only in shapes that cannot carry a phone number; where a shape is ambiguous, hiding the number wins over keeping
+// the text (a bare ZIP+4, a long run of bare quantities, a time range followed by more digits).
 // ---------------------------------------------------------------------------------------------------------------------
 
-const INVISIBLE = /[\u0000-\u0008\u000B-\u001F\u007F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+/** Removed from what is stored: control codes, soft hyphen, zero-width space, word joiners, BOM and the bidi overrides and isolates. */
+const STRIP = /[\u0000-\u0008\u000B-\u001F\u007F\u00AD\u200B\u2060-\u2064\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+const ILL_FORMED = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
+export const isWellFormed = (text: string) => !ILL_FORMED.test(text);
 const BLANK = '\uE000';
 
-/** One UTF-16 unit in, one out: Arabic-Indic, Persian and full-width digits and the usual look-alike separators. */
-function foldUnit(ch: string): string {
-  const c = ch.charCodeAt(0);
-  if (c >= 0x660 && c <= 0x669) return String.fromCharCode(48 + c - 0x660);
-  if (c >= 0x6f0 && c <= 0x6f9) return String.fromCharCode(48 + c - 0x6f0);
-  if (c >= 0xff10 && c <= 0xff19) return String.fromCharCode(48 + c - 0xff10);
-  if (c === 0xff20 || c === 0xfe6b) return '@';
-  if (c === 0xff0e || c === 0x66b || c === 0x66c || c === 0x2024 || c === 0x3002) return '.';
-  if (c === 0xff0d || c === 0x2212 || (c >= 0x2010 && c <= 0x2015)) return '-';
-  if (c === 0xa0 || c === 0x202f || c === 0x2009 || c === 0x3000) return ' ';
-  return ch;
+// First code point of each run of ten decimal digits outside ASCII. A script missing here still counts as a digit (as 0).
+const DIGIT_ZEROS = [0x660, 0x6f0, 0x7c0, 0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66, 0xe50, 0xed0, 0xf20, 0x1040, 0x17e0, 0x1810];
+const NOT_TEXT = /^[\p{Cf}\p{M}]$/u;
+
+function foldCodePoint(c: string): string {
+  if (/^\p{Nd}$/u.test(c)) {
+    const cp = c.codePointAt(0)!;
+    if (cp < 0x80) return c;
+    const zero = DIGIT_ZEROS.find((z) => cp >= z && cp < z + 10);
+    return String(zero === undefined ? 0 : cp - zero);
+  }
+  if (NOT_TEXT.test(c)) return '';
+  if (c === '\u066b') return '.';
+  if (c === '\u066c') return ',';
+  if (c === '\u3002') return '.';
+  if (/^[\p{Z}\s]$/u.test(c)) return ' ';
+  if (/^\p{Pd}$/u.test(c) || c === '\u2212') return '-';
+  // Anything beyond one UTF-16 unit (emoji, rare scripts) becomes one stand-in unit.
+  if (c.length > 1) return /^\p{L}$/u.test(c) ? 'x' : '¤';
+  return c;
+}
+
+interface Folded { s: string; from: number[]; to: number[] }
+
+function fold(clean: string): Folded {
+  const out: Folded = { s: '', from: [], to: [] };
+  for (let i = 0; i < clean.length;) {
+    const ch = String.fromCodePoint(clean.codePointAt(i)!);
+    const next = i + ch.length;
+    if (NOT_TEXT.test(ch)) { i = next; continue; }
+    for (const c of ch.normalize('NFKC')) {
+      for (const unit of foldCodePoint(c)) {
+        // A run of spaces, tabs and line breaks counts as one space, so padding cannot push digits apart.
+        if (unit === ' ' && out.s.endsWith(' ')) { out.to[out.to.length - 1] = next; continue; }
+        out.s += unit; out.from.push(i); out.to.push(next);
+      }
+    }
+    i = next;
+  }
+  return out;
 }
 
 type Span = [start: number, end: number];
 
-function matches(re: RegExp, text: string, keep: (m: RegExpExecArray) => boolean = () => true): Span[] {
+function find(re: RegExp, text: string, keep: (m: RegExpExecArray) => boolean = () => true): Span[] {
   const out: Span[] = [];
   for (const m of text.matchAll(re)) if (keep(m as RegExpExecArray)) out.push([m.index!, m.index! + m[0].length]);
   return out;
@@ -57,68 +94,183 @@ function blank(text: string, spans: Span[]): string {
 }
 
 function merge(spans: Span[]): Span[] {
-  const sorted = [...spans].sort((x, y) => x[0] - y[0]);
   const out: Span[] = [];
-  for (const s of sorted) {
+  for (const s of [...spans].sort((x, y) => x[0] - y[0])) {
     const last = out[out.length - 1];
     if (last && s[0] <= last[1]) last[1] = Math.max(last[1], s[1]); else out.push([s[0], s[1]]);
   }
   return out;
 }
 
-const TLD = 'com|net|org|edu|gov|io|co|me|info|biz|us|uk|ca|de|fr|sa|ae|eg|kw|qa|bh|om|jo|lb|app|dev|xyz|online|site|store|shop';
-// What a safe number looks like. Dates are kept; the date test refuses a month or day that cannot exist.
-const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
-const ORDER_TAG = /#[A-Za-z0-9][A-Za-z0-9-]{1,}/g;
-const DATE_YMD = /(?<!\d)(\d{4})([-/.])(\d{1,2})\2(\d{1,2})(?!\d|[-/.]\d)/g;
-const DATE_DMY = /(?<!\d)(\d{1,2})([-/.])(\d{1,2})\2(\d{2}|\d{4})(?!\d|[-/.]\d)/g;
-const validDate = (y: number, a: number, b: number) => y >= 1900 && y <= 2199 && a >= 1 && b >= 1 && a <= 31 && b <= 31 && Math.min(a, b) <= 12;
-const keepYmd = (m: RegExpExecArray) => validDate(+m[1], +m[4], +m[3]) && +m[3] <= 12;
-const keepDmy = (m: RegExpExecArray) => validDate(m[4].length === 2 ? 2000 + +m[4] : +m[4], +m[1], +m[3]);
+// ---- email addresses ----
+const LC = String.raw`[\p{L}\p{N}._%+'!#$&*/=?^\x60{|}~¤-]`; // what an address may hold before the @ (RFC 5322 atext)
+const LB = String.raw`[\p{L}\p{N}._%+'-]`;
+const LABEL = String.raw`[\p{L}\p{N}_-]+`;
+const OPEN = String.raw`[\[({<]`;
+const CLOSE = String.raw`[\])}>]`;
+const DOTWORD = String.raw`(?:dot|نقطة|دوت)`;
+const SEP_WORD = String.raw`(?: ?${OPEN} ?(?:${DOTWORD}|\.) ?${CLOSE} ?| +${DOTWORD} +)`; // [dot] (dot) [.] and " dot "
+const SEP_PLAIN = String.raw`(?:\.| \. | \.)`; // "x.y", "x . y", "x .y"; never "x. y", which is a full stop
+const SEP_ANY = `(?:${SEP_WORD}|${SEP_PLAIN})`;
+const AT_WORD = String.raw`(?:at|آت|ات)`;
+const SPELLED_TLD = 'com|net|org|edu|gov|io|co|me|info|biz|us|uk|ca|de|fr|sa|ae|eg|kw|qa|bh|om|jo|lb|ly|sy|iq|ps|ye|sd|ma|dz|tn|tr|ir|in|app|dev';
+const WORD_END = String.raw`(?![\p{L}\p{N}_])`;
+const DOMAIN_LETTER = String.raw`(?=[\p{N}_-]*\p{L})`; // a domain's first label holds a letter, so "5.50" and "2 @ 5.50" are prices
+const EMAIL_AT = new RegExp(
+  `(?:"[^"]{1,64}"|${LC}+) *[,;:"']? *(?:@|${OPEN} ?@ ?${CLOSE}) *${DOMAIN_LETTER}${LABEL}(?:${SEP_ANY}${LABEL})*?${SEP_ANY}(\\p{L}{2,24})${WORD_END}`, 'gu');
+const EMAIL_BRACKET_AT = new RegExp(
+  `${LB}+ *${OPEN} ?${AT_WORD} ?${CLOSE} *${DOMAIN_LETTER}${LABEL}(?:${SEP_ANY}${LABEL})*?${SEP_ANY}\\p{L}{2,24}${WORD_END}`, 'giu');
+const EMAIL_WORD_AT = new RegExp(
+  `${LB}+ +${AT_WORD} +${DOMAIN_LETTER}${LABEL}(?:${SEP_ANY}${LABEL})*?${SEP_WORD}(?:${SPELLED_TLD})${WORD_END}`, 'giu');
+const EMAIL_WORD_AT_TIGHT = new RegExp(
+  `${LB}+ +(?:at|AT|At|آت|ات) +${DOMAIN_LETTER}[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)*\\.(?:${SPELLED_TLD})${WORD_END}`, 'gu');
 
-const LOCAL = String.raw`[\p{L}\p{N}._%+\-]+`;
-const LABEL = String.raw`[\p{L}\p{N}\-]+`;
-const AT_WORD = String.raw`(?: ?[\[({<] ?at ?[\])}>] ?| at )`;
-const DOT_WORD = String.raw`(?: ?[\[({<] ?dot ?[\])}>] ?| dot | ?\. ?)`;
-const EMAIL_TIGHT = new RegExp(`${LOCAL}@${LABEL}(?:\\.${LABEL})+`, 'gu');
-const EMAIL_SPACED = new RegExp(`${LOCAL} ?@ ?${LABEL}(?: ?\\. ?${LABEL})* ?\\. ?(?:${TLD})(?![\\p{L}\\p{N}])`, 'giu');
-const EMAIL_WORDS = new RegExp(`${LOCAL}${AT_WORD}${LABEL}(?:${DOT_WORD}${LABEL})*${DOT_WORD}(?:${TLD})(?![\\p{L}\\p{N}])`, 'giu');
-// Seven digits or more, joined by at most a few separator characters, whatever the digit system.
-const PHONE = /(?<!\d)(?:\+|00)?\(?\d(?:[ ().\-/]{0,3}\d){6,}\)?(?!\d)/g;
-
-const SHORTENERS = String.raw`bit\.ly|goo\.gl|t\.co|tinyurl\.com|wa\.me|t\.me|instagr\.am|youtu\.be|fb\.me|ig\.me|linktr\.ee`;
-const LINK = new RegExp([
-  String.raw`\b[a-z][a-z0-9+.\-]{1,15}://`,
-  String.raw`\b(?:mailto|tel|sms|javascript|data|file|whatsapp):`,
-  String.raw`\bwww\d?\.`,
-  String.raw`(?<![\p{L}\p{N}@._\-])(?:${SHORTENERS})(?![\p{L}\p{N}])`,
-  String.raw`(?<![\p{L}\p{N}@._\-])(?:[a-z0-9][a-z0-9\-]*\.)+(?:com|net|org|edu|gov|io|app|dev|xyz|tv|info|biz|online|site|store|shop|link|page)(?![\p{L}\p{N}\-])`,
-].join('|'), 'iu');
-
-export interface Screened { text: string; masked: boolean; rejected: 'link_not_allowed' | null }
-
-export function screenMessage(input: string): Screened {
-  const clean = input.replace(INVISIBLE, '');
-  let folded = '';
-  for (let i = 0; i < clean.length; i++) folded += foldUnit(clean[i]);
-
-  const safe = [...matches(UUID, folded), ...matches(ORDER_TAG, folded), ...matches(DATE_YMD, folded, keepYmd), ...matches(DATE_DMY, folded, keepDmy)];
-  const afterSafe = blank(folded, safe);
-  const emails = [...matches(EMAIL_TIGHT, afterSafe), ...matches(EMAIL_SPACED, afterSafe), ...matches(EMAIL_WORDS, afterSafe)];
-  const afterEmails = blank(afterSafe, emails);
-  const phones = matches(PHONE, afterEmails, (m) => (m[0].match(/\d/g) ?? []).length >= 7);
-
-  const hidden = merge([...emails, ...phones]);
-  let text = '';
-  let at = 0;
-  for (const [a, b] of hidden) { text += clean.slice(at, a) + MARKER; at = b; }
-  text = (text + clean.slice(at)).trim();
-  return { text, masked: hidden.length > 0, rejected: LINK.test(text) ? 'link_not_allowed' : null };
+/** "@ noon.Thanks" is a missing space after a full stop; only a spaced @ and a Capitalised ending are read that way. */
+function notASentence(m: RegExpExecArray): boolean {
+  const ending = m[1];
+  return !(/@ /.test(m[0]) && /^\p{Lu}\p{Ll}+$/u.test(ending) && /[^.]\.\p{L}+$/u.test(m[0]));
 }
 
-/** Free text from a person, ready to store: contact details hidden, external links refused. */
-export function screenOrRefuse(input: string): Screened {
-  const screened = screenMessage(input);
+// ---- numbers that are safe because their shape cannot carry a phone number ----
+const YEAR = String.raw`(?:19|20|21)\d\d`;
+const MON = String.raw`(?:0?[1-9]|1[0-2])`;
+const DAY = String.raw`(?:0?[1-9]|[12]\d|3[01])`;
+const DS = String.raw`(?: ?[-/.] ?| )`;
+const YMD = `${YEAR}${DS}${MON}${DS}${DAY}`;
+// A two-digit year is read only with tight separators; "10 12 14 16" is not a date.
+const DMY = `(?:${DAY}${DS}${MON}${DS}${YEAR}|${DAY}[-/.]${MON}[-/.]\\d\\d)`;
+const MDY = `${MON}${DS}${DAY}${DS}${YEAR}`;
+const DM = `${DAY}${DS}${MON}`;
+const FULL_DATE = `(?:${YMD}|${DMY}|${MDY})`;
+const ONE_DATE = `(?:${FULL_DATE}|${DM})`;
+const RSEP = String.raw`(?: ?[-–/] ?| to | الى | إلى )`;
+const TIME_HM = String.raw`(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?: ?(?:am|pm|a\.m\.|p\.m\.|ص|م)(?![\p{L}]))?`;
+const TIME_AMPM = String.raw`(?:1[0-2]|0?[1-9]) ?(?:am|pm|a\.m\.|p\.m\.|ص|م|صباحا|مساء)(?![\p{L}])`;
+const TIME_DOT = String.raw`(?:[01]?\d|2[0-3])\.[0-5]\d`;
+const MONTH = String.raw`(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول)`;
+const AT_TIME = String.raw`(?:,? (?:at )?(?:${TIME_HM}|${TIME_AMPM}))?`;
+const ISO_TIME = String.raw`(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d):?[0-5]\d)?)?`;
+
+const CUR = String.raw`(?:US\$|[$€£¥﷼₹]|USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR)`;
+const CURW = String.raw`(?:USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR|ريال|درهم|دينار|جنيه|دولار|يورو|dollars?|riyals?|dirhams?|pounds?|euros?)`;
+const NUM = String.raw`(?:\d{1,3}(?:[ ,]\d{3})+(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)`;
+const FRACTION = String.raw`(?:1/2|1/3|2/3|1/4|3/4|1/6|5/6|1/8|3/8|5/8|7/8)`;
+
+const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+const re = (source: string, flags = 'giu') => new RegExp(source, flags);
+const SAFE_PATTERNS: RegExp[] = [
+  // references: #1042, #ORD-2027-0042, ORD-2027-0042, INV-2027-000123, ORD-20270042
+  re(String.raw`(?<![\p{L}\d])#?[A-Z]{2,5}-(?:${YEAR}-\d{3,6}|${YEAR}\d{4})(?!\d)`, 'gu'),
+  re(String.raw`#\d{1,6}(?!\d)`, 'gu'),
+  // a ZIP, only after a state code or the word ZIP / postal code
+  re(String.raw`(?<=(?<![\p{L}])[A-Z]{2}\.?[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'gu'),
+  re(String.raw`(?<=(?<![\p{L}])(?:zip(?: ?code)?|postal(?: ?code)?|post ?code|الرمز البريدي)[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'giu'),
+  // dates and times, alone or as a range
+  re(`(?<!\\d)(?:${YMD})${ISO_TIME}(?:${RSEP}(?:${YMD})${ISO_TIME})?(?!\\d)`),
+  re(`(?<!\\d)${FULL_DATE}(?:${RSEP}${ONE_DATE})?(?!\\d)`),
+  re(`(?<!\\d)${DM}${RSEP}${ONE_DATE}(?!\\d)`),
+  re(`(?<![\\p{L}\\d])${MONTH}\\.? ${DAY}(?:st|nd|rd|th)?(?: ?[-/] ?${DAY})?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`),
+  re(`(?<![\\d])${DAY}(?:st|nd|rd|th)? (?:of )?${MONTH}\\.?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`),
+  re(`(?<!\\d)${TIME_HM}(?: ?[-–] ?${TIME_HM})?(?!\\d)`),
+  re(`(?<!\\d)${TIME_DOT} ?[-–] ?${TIME_DOT}(?!\\d)`),
+  re(`(?<!\\d)${TIME_AMPM}`),
+  // money: with a currency, or with exactly two decimals, or a grouped thousand such as 1 250 000
+  re(`(?<![\\p{L}\\d])${CUR} ?${NUM}(?: ?[-–] ?(?:${CUR} ?)?${NUM})?(?: ?${CURW}(?![\\p{L}]))?(?![\\d])`),
+  re(`(?<![\\d])${NUM}(?: ?[-–] ?${NUM})? ?${CURW}(?![\\p{L}])`),
+  re(`(?<![\\d])\\d{1,3}(?:,\\d{3})*\\.\\d{2}(?!\\d)`),
+  re(`(?<![\\d])\\d{1,5}\\.\\d{2}(?!\\d)`),
+  re(`(?<![\\d,.])\\d{1,2}(?:[ ,]\\d{3}){2}(?![\\d])`),
+  re(`(?<![\\d/])${FRACTION}(?![\\d/])`),
+];
+
+/** A safe shape touching other digits would join them into a longer number, so it is not safe there. */
+function isolated(s: string, a: number, b: number): boolean {
+  if (/\d/.test(s[a]) && (/\d/.test(s[a - 1] ?? '') || /\d{3}[^\p{L}\p{N}]{1,4}$/u.test(s.slice(Math.max(0, a - 8), a)))) return false;
+  if (/\d/.test(s[b - 1]) && (/\d/.test(s[b] ?? '') || /^[^\p{L}\p{N}]{1,4}\d{3}/u.test(s.slice(b, b + 8)))) return false;
+  return true;
+}
+
+const digitCount = (text: string) => (text.match(/\d/g) ?? []).length;
+
+/** A price whose figures are plausible: at most seven whole digits each, and a range that rises. */
+function plausibleMoney(m: string): boolean {
+  const figures = m.match(/\d{1,3}(?:[ ,]\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?/g) ?? [];
+  const values = figures.map((f) => Number(f.replace(/[ ,]/g, '')));
+  if (figures.some((f) => f.split('.')[0].replace(/[ ,]/g, '').length > 7)) return false;
+  return values.length < 2 || values[0] <= values[values.length - 1];
+}
+
+function safeSpans(folded: string, refs: ReadonlySet<string> | undefined): Span[] {
+  const original = folded; // neighbours are judged on the text as typed, so two safe-looking tags side by side still count as one run of digits
+  let work = folded;
+  const all: Span[] = [];
+  const take = (spans: Span[]) => { all.push(...spans); work = blank(work, spans); };
+
+  take(find(UUID_RE, work, (m) => refs?.has(m[0].toLowerCase()) ?? false));
+  for (const pattern of SAFE_PATTERNS) {
+    take(find(pattern, work, (m) => {
+      const text = m[0];
+      if (/^(?:US\$|[$€£¥﷼₹]|USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR)/.test(text) || / ?(?:USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR|ريال|درهم|دينار|جنيه|دولار|يورو)$/.test(text)) {
+        if (!plausibleMoney(text)) return false;
+      }
+      return isolated(original, m.index!, m.index! + text.length);
+    }));
+  }
+  return all;
+}
+
+// ---- links ----
+const LINK_TLDS = 'com|net|org|edu|gov|io|co|uk|us|ca|de|fr|me|ly|sa|ae|eg|kw|qa|bh|om|jo|lb|sy|iq|ps|ye|sd|ma|dz|tn|tr|ir|app|dev|xyz|tv|info|biz|online|site|store|shop|link|page|cc|gg|gl|ru|cn';
+// An ending counts only in lower case or all capitals, so a missing space after a full stop ("cake.Info") is not a link.
+const LINK_TLD_CASES = `${LINK_TLDS}|${LINK_TLDS.toUpperCase()}`;
+const LINK = new RegExp([
+  String.raw`(?<![\p{L}\p{N}])\p{L}[\p{L}\p{N}+.-]{1,15}://`,
+  String.raw`\b(?:javascript|vbscript|data):(?=\S)`,
+  String.raw`(?<![\p{L}\p{N}])www\d?\.`,
+  String.raw`(?<![:/\p{L}\p{N}])//[\p{L}\p{N}_-]+\.\p{L}`,
+  String.raw`(?<![\p{L}\p{N}@._-])(?:youtu\.be|linktr\.ee|instagr\.am)(?![\p{L}\p{N}_-])`,
+  String.raw`(?<![\p{L}\p{N}_])(?:[\p{L}\p{N}_](?:[\p{L}\p{N}_-]*[\p{L}\p{N}_])?\.)+(?:${LINK_TLD_CASES})(?![\p{L}\p{N}_-])`,
+].join('|'), 'u');
+
+export interface ScreenOptions {
+  /** Order and inquiry ids that belong to this conversation. Only these UUIDs are kept as order references. */
+  refs?: ReadonlySet<string>;
+}
+export interface Screened { text: string; masked: boolean; rejected: 'link_not_allowed' | 'invalid_text' | null }
+
+export function screenMessage(input: string, options: ScreenOptions = {}): Screened {
+  if (!isWellFormed(input)) return { text: '', masked: false, rejected: 'invalid_text' };
+  const clean = input.replace(STRIP, '');
+  const { s, from, to } = fold(clean);
+
+  const emails = [
+    ...find(EMAIL_AT, s, notASentence), ...find(EMAIL_BRACKET_AT, s), ...find(EMAIL_WORD_AT, s), ...find(EMAIL_WORD_AT_TIGHT, s),
+  ];
+  const withoutEmails = blank(s, emails);
+  const withoutSafe = blank(withoutEmails, safeSpans(withoutEmails, options.refs));
+
+  // Digits joined by up to four characters that are neither letters nor digits: spaces, dots, dashes, brackets, slashes,
+  // commas, underscores, bullets, emoji. Seven digits make a phone number.
+  const phones = find(/\d(?:[^\p{L}\p{N}]{0,4}\d)+/gu, withoutSafe, (m) => digitCount(m[0]) >= 7)
+    .map(([a, b]): Span => {
+      let start = a;
+      let end = b;
+      while (start > 0 && (s[start - 1] === '+' || s[start - 1] === '(') && a - start < 2) start -= 1;
+      if (s[end] === ')') end += 1;
+      return [start, end];
+    });
+
+  let text = '';
+  let at = 0;
+  const hidden = merge([...emails, ...phones]);
+  for (const [a, b] of hidden) { text += clean.slice(at, from[a]) + MARKER; at = to[b - 1]; }
+  text = (text + clean.slice(at)).trim();
+  return { text, masked: hidden.length > 0, rejected: LINK.test(withoutEmails) ? 'link_not_allowed' : null };
+}
+
+/** Free text from a person, ready to store: contact details hidden, external links and broken text refused. */
+export function screenOrRefuse(input: string, options: ScreenOptions = {}): Screened {
+  const screened = screenMessage(input, options);
   if (screened.rejected) throw err.invalid(screened.rejected);
   return screened;
 }
@@ -131,9 +283,10 @@ type Role = 'customer' | 'maker';
 interface ThreadRow { id: string; inquiryId: string | null; sellerOrderId: string | null }
 interface Party { role: Role; customerId: string; makerId: string; marketId: string; makerPersonId: string }
 
-const sendBody = z.strictObject({
+const wellFormed = (text: string) => isWellFormed(text);
+export const sendBody = z.strictObject({
   clientMessageId: uuid,
-  text: z.string().max(MESSAGE_MAX_CHARS),
+  text: z.string().max(MESSAGE_MAX_CHARS).refine(wellFormed, { message: 'invalid_text' }),
   mediaIds: z.array(uuid).max(10).optional(),
 });
 const readQuery = z.strictObject({
@@ -141,6 +294,11 @@ const readQuery = z.strictObject({
   limit: z.coerce.number().int().min(1).max(100).optional(),
   supportCaseId: uuid.optional(),
   purpose: z.string().trim().min(1).max(200).optional(),
+});
+
+/** What the idempotency receipt digests for a message: the masked text, never the original, so the table cannot be used to guess a number. */
+export const messageDigest = (body: z.infer<typeof sendBody>) => ({
+  clientMessageId: body.clientMessageId, text: screenMessage(body.text).text, mediaIds: body.mediaIds ?? [],
 });
 
 const threadColumns = `id, inquiry_id AS "inquiryId", seller_order_id AS "sellerOrderId"`;
@@ -167,31 +325,42 @@ async function orderParty(db: Queryable, order: OrderRow, actor: Actor): Promise
   return partyOf(db, order, await resolveViewer(db, order, actor));
 }
 
-/** The thread of an inquiry that became this order, before the thread itself records the order. */
-async function findConvertedThread(db: Queryable, orderId: string): Promise<ThreadRow | null> {
-  const { rows: [i] } = await db.query<{ id: string }>('SELECT id FROM inquiries WHERE seller_order_id = $1', [orderId]);
-  return i ? findThread(db, { inquiryId: i.id, orderId: null }) : null;
-}
-
-const SENDABLE = ['maker_pending', 'accepted', 'confirmed', 'completed'];
-
-/** Before release the maker must not learn the order exists, so a customer cannot open a thread yet either. */
-function assertOpen(order: OrderRow, sending: boolean) {
+/** Reading opens when the order is released to the maker. Before that the customer's thread does not exist yet. */
+function assertReadable(order: OrderRow) {
   if (order.status === 'held' || !order.responseDeadlineAt) throw err.conflict('thread_not_open');
-  if (sending && !SENDABLE.includes(order.status)) throw err.conflict('thread_closed', { status: order.status });
 }
 
-/** The one thread of a conversation, found by either parent. A thread reached through one parent gains the other's link. */
-async function findThread(db: Queryable, link: { inquiryId: string | null; orderId: string | null }): Promise<ThreadRow | null> {
+/** Writing opens only when the order is confirmed, and closes when it ends. */
+function assertWritable(order: OrderRow) {
+  assertReadable(order);
+  if (['maker_pending', 'accepted'].includes(order.status)) throw err.conflict('thread_not_open');
+  if (order.status !== 'confirmed') throw err.conflict('thread_closed', { status: order.status });
+}
+
+async function convertedInquiry(db: Queryable, orderId: string): Promise<string | null> {
+  const { rows: [i] } = await db.query<{ id: string }>('SELECT id FROM inquiries WHERE seller_order_id = $1', [orderId]);
+  return i?.id ?? null;
+}
+
+type Link = { inquiryId: string | null; orderId: string | null };
+
+/** The one thread of a conversation, found by either parent. */
+async function findThread(db: Queryable, link: Link): Promise<ThreadRow | null> {
   const { rows } = await db.query<ThreadRow>(
     `SELECT ${threadColumns} FROM order_threads
      WHERE ($1::uuid IS NOT NULL AND inquiry_id = $1) OR ($2::uuid IS NOT NULL AND seller_order_id = $2)
-     ORDER BY created_at, id LIMIT 1`, [link.inquiryId, link.orderId]);
+     ORDER BY created_at, id`, [link.inquiryId, link.orderId]);
+  // An inquiry thread and an order thread that were opened separately cannot be merged. Say so, rather than fail on a unique key.
+  if (rows.length > 1) throw err.conflict('thread_split');
   return rows[0] ?? null;
 }
 
+async function orderThread(db: Queryable, orderId: string): Promise<ThreadRow | null> {
+  return findThread(db, { inquiryId: await convertedInquiry(db, orderId), orderId });
+}
+
 /** Call only while holding the lock on the parent row, so two first senders cannot each create a thread. */
-async function ensureThread(tx: Tx, p: Party, link: { inquiryId: string | null; orderId: string | null }, actorId: string, now: Date): Promise<ThreadRow> {
+async function ensureThread(tx: Tx, p: Party, link: Link, actorId: string, now: Date): Promise<ThreadRow> {
   const found = await findThread(tx, link);
   if (!found) {
     const { rows } = await tx.query<ThreadRow>(
@@ -200,6 +369,7 @@ async function ensureThread(tx: Tx, p: Party, link: { inquiryId: string | null; 
       [p.makerId, p.marketId, p.customerId, link.inquiryId, link.orderId, actorId, now]);
     return rows[0];
   }
+  // A thread reached through one parent gains the other's link, once.
   const inquiryId = found.inquiryId ?? link.inquiryId;
   const sellerOrderId = found.sellerOrderId ?? link.orderId;
   if (inquiryId !== found.inquiryId || sellerOrderId !== found.sellerOrderId) {
@@ -217,39 +387,64 @@ const receipt = (threadId: string, m: MessageRow) => ({
 
 const preview = (text: string) => { const chars = [...text]; return chars.length > 80 ? `${chars.slice(0, 79).join('')}…` : text; };
 
-/** Appends one message under the lock the caller holds on the parent row. Replays by clientMessageId return the first message. */
-async function appendMessage(
-  ctx: TxContext, party: Party, thread: ThreadRow, body: z.infer<typeof sendBody>, subject: { orderId?: string; inquiryId?: string },
-): Promise<CommandResult> {
-  const { tx, actor, now } = ctx;
-  const sender = party.role;
+/** Ids of this customer's orders with this maker, and of the conversation itself: the only UUIDs a message may cite unchanged. */
+async function knownRefs(db: Queryable, p: Party, extra: (string | null)[]): Promise<Set<string>> {
+  const { rows } = await db.query<{ id: string }>(
+    'SELECT id FROM seller_orders WHERE customer_id = $1 AND maker_id = $2 ORDER BY created_at DESC LIMIT 25', [p.customerId, p.makerId]);
+  return new Set([...rows.map((r) => r.id), ...extra.filter((x): x is string => !!x)].map((x) => x.toLowerCase()));
+}
+
+interface Sending {
+  ctx: TxContext;
+  party: Party;
+  body: z.infer<typeof sendBody>;
+  subject: { orderId?: string; inquiryId?: string };
+  refs: (string | null)[];
+  /** The thread if it exists. The parent row is already locked. */
+  existing: () => Promise<ThreadRow | null>;
+  /** Raises the error that keeps a closed or unopened conversation from taking new messages. */
+  gate: () => void;
+  create: (now: Date) => Promise<ThreadRow>;
+}
+
+/** Appends one message under the lock the caller holds on the parent row. A retry by clientMessageId returns the first message, even after the gate closed. */
+async function send(s: Sending): Promise<CommandResult> {
+  const { ctx, party, body } = s;
+  const { tx, actor } = ctx;
   const media = body.mediaIds ?? [];
   // Plan 07 owns private media storage. Until it publishes a check the sender can pass, nothing attached can be shown to be theirs.
   if (media.length) throw err.invalid('media_not_accessible');
-  const screened = screenOrRefuse(body.text);
+  const screened = screenOrRefuse(body.text, { refs: await knownRefs(tx, party, s.refs) });
   if (!screened.text) throw err.invalid('message_empty');
 
-  const { rows: [prior] } = await tx.query<MessageRow>(
-    `SELECT ${messageColumns} FROM thread_messages WHERE sender_id = $1 AND thread_id = $2 AND client_message_id = $3`,
-    [actor.personId, thread.id, body.clientMessageId]);
-  if (prior) {
-    // The stored text is already masked, so a retry is the same message when it screens to the same text.
-    if (prior.body !== screened.text || prior.mediaIds.length) throw err.conflict('client_message_id_reused');
-    return ok(receipt(thread.id, prior));
+  const found = await s.existing();
+  if (found) {
+    const { rows: [prior] } = await tx.query<MessageRow>(
+      `SELECT ${messageColumns} FROM thread_messages WHERE sender_id = $1 AND thread_id = $2 AND client_message_id = $3`,
+      [actor.personId, found.id, body.clientMessageId]);
+    if (prior) {
+      // The stored text is already masked, so a retry is the same message when it screens to the same text.
+      if (prior.body !== screened.text || prior.mediaIds.length) throw err.conflict('client_message_id_reused');
+      return ok(receipt(found.id, prior));
+    }
   }
+  s.gate();
 
+  // The clock is read after the locks are held, so a reply that waited for the deadline job is stamped when it was recorded.
+  const now = ctx.deps.clock.now();
+  const thread = await s.create(now);
   const { rows: [m] } = await tx.query<MessageRow>(
     `INSERT INTO thread_messages (thread_id, market_id, sender_id, client_message_id, body, media_ids, masked, created_at)
      VALUES ($1, $2, $3, $4, $5, '{}', $6, $7) RETURNING ${messageColumns}`,
     [thread.id, party.marketId, actor.personId, body.clientMessageId, screened.text, screened.masked, now]);
 
-  if (sender === 'maker' && thread.inquiryId) {
+  if (party.role === 'maker' && thread.inquiryId) {
     // The first maker message ends the wait. Later ones, and a reply that came after the deadline, change nothing.
     await tx.query('UPDATE inquiries SET first_reply_at = $2 WHERE id = $1 AND first_reply_at IS NULL', [thread.inquiryId, now]);
   }
   await notify(tx, {
-    recipientId: sender === 'customer' ? party.makerPersonId : party.customerId, eventKey: `message.received:${m.id}`, kind: 'message.received',
-    payload: { threadId: thread.id, messageId: m.id, ...subject, preview: preview(screened.text) }, now,
+    recipientId: party.role === 'customer' ? party.makerPersonId : party.customerId, eventKey: `message.received:${m.id}`, kind: 'message.received',
+    payload: { threadId: thread.id, messageId: m.id, ...s.subject, preview: preview(screened.text) }, now,
   });
   return created(receipt(thread.id, m));
 }
@@ -297,7 +492,7 @@ async function supportRead(ctx: TxContext, order: OrderRow, q: z.infer<typeof re
   if (!grant) throw gone();
   if (!q.purpose) throw err.invalid('purpose_required');
 
-  const thread = await findThread(tx, { inquiryId: null, orderId: order.id }) ?? await findConvertedThread(tx, order.id);
+  const thread = await orderThread(tx, order.id);
   const party = await partyOf(tx, order, 'customer');
   if (thread) {
     await tx.query(
@@ -320,14 +515,22 @@ export function registerMessageRoutes(app: FastifyInstance, deps: AppDeps) {
   }));
 
   app.post('/v1/inquiries/:inquiryId/messages', command(deps, 'inquiry.message', sendBody, async (ctx, { params, body }) => {
+    const { tx, actor } = ctx;
     const inquiryId = uuid.parse(params.inquiryId);
-    const party = await inquiryParty(ctx.tx, ctx.actor.personId, inquiryId);
-    // The inquiry row is the lock for its thread, its first reply and its deadline.
-    const { rows: [locked] } = await ctx.tx.query<{ sellerOrderId: string | null }>(
+    const party = await inquiryParty(tx, actor.personId, inquiryId);
+    // Same order as the order route: the order first when the inquiry has become one, then the inquiry row.
+    if (party.sellerOrderId) await lockOrder(tx, party.sellerOrderId);
+    const { rows: [locked] } = await tx.query<{ sellerOrderId: string | null }>(
       'SELECT seller_order_id AS "sellerOrderId" FROM inquiries WHERE id = $1 FOR UPDATE', [inquiryId]);
-    const thread = await ensureThread(ctx.tx, party, { inquiryId, orderId: locked.sellerOrderId }, ctx.actor.personId, ctx.now);
-    return appendMessage(ctx, party, thread, body, { inquiryId });
-  }));
+    // Converted between the read and the lock: the order lock was not taken, so ask the client to retry rather than risk a deadlock.
+    if (locked.sellerOrderId !== party.sellerOrderId) throw err.conflict('inquiry_converted');
+    const link = { inquiryId, orderId: locked.sellerOrderId };
+    return send({
+      ctx, party, body, subject: { inquiryId }, refs: [inquiryId, locked.sellerOrderId],
+      existing: () => findThread(tx, link), gate: () => undefined,
+      create: (now) => ensureThread(tx, party, link, actor.personId, now),
+    });
+  }, { digestBody: messageDigest }));
 
   // ---- order threads: confirmed ready and preorder purchases, with or without an inquiry --------------------------------
   app.get('/v1/orders/:orderId/messages', query(deps, async (ctx, { params, query: raw }) => {
@@ -338,21 +541,22 @@ export function registerMessageRoutes(app: FastifyInstance, deps: AppDeps) {
       || await resolveViewer(tx, order, actor).then(() => true, () => false);
     if (!isParty) return supportRead(ctx, order, q);
     const party = await orderParty(tx, order, actor);
-    assertOpen(order, false);
-    return readHistory(tx, await findThread(tx, { inquiryId: null, orderId: order.id }) ?? await findConvertedThread(tx, order.id),
-      party, actor.personId, q, now);
+    assertReadable(order);
+    return readHistory(tx, await orderThread(tx, order.id), party, actor.personId, q, now);
   }));
 
   app.post('/v1/orders/:orderId/messages', command(deps, 'order.message', sendBody, async (ctx, { params, body }) => {
-    const { tx, actor, now } = ctx;
+    const { tx, actor } = ctx;
     const orderId = uuid.parse(params.orderId);
-    const visible = await getOrder(tx, orderId);
-    const party = await orderParty(tx, visible, actor); // 404 for anyone but its customer and, once released, its maker
+    const party = await orderParty(tx, await getOrder(tx, orderId), actor); // 404 for anyone but its customer and, once released, its maker
     // Lock order first, then the converted inquiry if any, then the thread: one thread per order whoever sends first.
     const order = await lockOrder(tx, orderId);
-    assertOpen(order, true);
     const { rows: [inquiry] } = await tx.query<{ id: string }>('SELECT id FROM inquiries WHERE seller_order_id = $1 FOR UPDATE', [orderId]);
-    const thread = await ensureThread(tx, party, { inquiryId: inquiry?.id ?? null, orderId }, actor.personId, now);
-    return appendMessage(ctx, party, thread, body, { orderId });
-  }));
+    const link = { inquiryId: inquiry?.id ?? null, orderId };
+    return send({
+      ctx, party, body, subject: { orderId }, refs: [orderId, inquiry?.id ?? null],
+      existing: () => findThread(tx, link), gate: () => assertWritable(order),
+      create: (now) => ensureThread(tx, party, link, actor.personId, now),
+    });
+  }, { digestBody: messageDigest }));
 }
