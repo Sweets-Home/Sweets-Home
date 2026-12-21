@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T18:07:23.008Z",
+  "updatedAt": "2026-12-21T18:07:29.290Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,7 +45,7 @@
       "employeeId": "kareem",
       "task": "P03-03 QA and security fixes on PR 232",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -73,7 +73,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-21T18:07:23.008Z",
+      "observedAt": "2026-12-21T18:07:29.290Z",
       "evidence": "CHANGES REQUIRED from lina and nabil at 3ccfe60f; founder decisions of 2026-12-21 on cutoff and unpaid limits"
     }
   ],
