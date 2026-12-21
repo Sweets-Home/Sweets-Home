@@ -30,7 +30,8 @@ const optionsRequest = z.strictObject({
   /** The market the client believes it is in; refused if it is not the maker's. */
   marketId: z.uuid().optional(),
   /** The zone version the client last saw; a different current one is refused so the client re-reads. */
-  zoneVersion: z.number().int().min(0).optional(),
+  zoneVersion: z.number().int().min(1).nullable().optional(), // delivery_zones.revision last seen; null = no current zone
+  settingsVersion: z.number().int().min(0).optional(), // maker_delivery_settings.revision last seen
 });
 export const fulfillmentRoutes: RouteModule = (app, deps) => {
   /** Which methods this maker offers this listing at this address (P03-09). A read: stores nothing and never returns the private dispatch point. */

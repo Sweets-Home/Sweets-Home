@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { api, type Sandbox } from '../../src/sandbox/driver';
+import { api, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { withTx } from '../../src/db/pool';
 import { decideCircle, distanceMetres, PICKUP_AVAILABLE, type AddressLocator, type CoverageDeps } from '../../src/modules/fulfillment/coverage';
+import { resetDb } from '../helpers/db';
 import { freshWorld } from '../helpers/sandbox';
 
 // P03-09 · Delivery geography (R12.01, R12.04).
@@ -58,16 +59,15 @@ describe('P03-09 delivery geography', () => {
     expect(response.status).toBe(200);
     return response.body.revision as number;
   }
-  /** Makes the circle current, retiring the previous one. There is no maker route for it yet (see the handoff). */
+  /** Makes the circle current, retiring the previous one; the zone revision is its own counter, apart from the ZIP policy's. There is no maker route for it yet (see the handoff). */
   async function circle(diameter: number | null, policy: string, unit: 'mi' | 'km' = 'mi', center: Point | null = CENTER) {
     await withTx(pool(), async (tx) => {
-      const { rows: [{ revision }] } = await tx.query('SELECT revision FROM maker_delivery_settings WHERE maker_id = $1', [C.makers.a]);
       await tx.query('UPDATE delivery_zones SET superseded_at = $2 WHERE maker_id = $1 AND superseded_at IS NULL', [C.makers.a, sb.clock.now()]);
       const { rows: [{ next }] } = await tx.query('SELECT COALESCE(MAX(revision), 0) + 1 AS next FROM delivery_zones WHERE maker_id = $1', [C.makers.a]);
       await tx.query(
         `INSERT INTO delivery_zones (maker_id, market_id, revision, dispatch_latitude, dispatch_longitude, diameter, diameter_unit, boundary_policy, actor_id, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-        [C.makers.a, MARKET, Math.max(Number(next), revision), center?.latitude ?? null, center?.longitude ?? null, diameter, diameter === null ? null : unit, policy, P.makerA, sb.clock.now()],
+        [C.makers.a, MARKET, Number(next), center?.latitude ?? null, center?.longitude ?? null, diameter, diameter === null ? null : unit, policy, P.makerA, sb.clock.now()],
       );
     });
   }
@@ -128,11 +128,11 @@ describe('P03-09 delivery geography', () => {
 
   describe('outside the circle but inside a selected ZIP', () => {
     it('offers pickup only, with the bilingual message and the zone version, and not the private centre', async () => {
-      const revision = await zipPolicy(); await circle(10, 'inclusive');
+      const settings = await zipPolicy(); await circle(10, 'inclusive');
       const response = await options({ address: await at(5.01) });
       expect(response.status).toBe(200);
       expect(response.body).toEqual({
-        delivery: false, pickup: true, reason: 'outside_circle', zoneVersion: revision,
+        delivery: false, pickup: true, reason: 'outside_circle', zoneVersion: 1, settingsVersion: settings,
         message: { en: 'Pickup available', ar: 'الاستلام متاح' },
       });
       expect(PICKUP_AVAILABLE).toEqual({ en: 'Pickup available', ar: 'الاستلام متاح' });
@@ -149,9 +149,9 @@ describe('P03-09 delivery geography', () => {
     });
 
     it('treats no circle as ZIPs alone, and never asks the locator', async () => {
-      const revision = await zipPolicy();
+      const settings = await zipPolicy();
       const listed = await options({ address: inZip });
-      expect(listed.body).toEqual({ delivery: true, pickup: true, reason: 'eligible', zoneVersion: revision });
+      expect(listed.body).toEqual({ delivery: true, pickup: true, reason: 'eligible', zoneVersion: null, settingsVersion: settings });
       expect((await options({ address: unlistedZip })).body).toMatchObject({ delivery: false, reason: 'zip_not_served' });
       expect(calls).toEqual([]);
     });
@@ -204,17 +204,103 @@ describe('P03-09 delivery geography', () => {
     });
   });
 
-  describe('stale zone revision', () => {
-    it('refuses an options request built on an older revision and says nothing private', async () => {
+  describe('two counters, two names', () => {
+    // maker_delivery_settings.revision moves on every ZIP-policy save; delivery_zones.revision moves only when the circle is replaced.
+    // delivery_terms.zone_revision is a foreign key to the second one, so that is the one the response calls zoneVersion.
+    it('returns the current zone revision as zoneVersion and the ZIP policy revision as settingsVersion, even when they differ', async () => {
+      await zipPolicy(); await zipPolicy({ feeMinor: 500 }); const settings = await zipPolicy({ feeMinor: 550 });
+      expect(settings).toBe(3);
+      await circle(10, 'inclusive');
+      const response = await options({ address: await at(1) });
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ delivery: true, pickup: true, reason: 'eligible', zoneVersion: 1, settingsVersion: 3 });
+    });
+
+    it('returns a null zoneVersion for a maker with no current zone, and still reports the ZIP policy revision', async () => {
+      await zipPolicy(); await zipPolicy({ feeMinor: 500 }); await zipPolicy({ feeMinor: 550 });
+      const response = await options({ address: inZip });
+      expect(response.body).toEqual({ delivery: true, pickup: true, reason: 'eligible', zoneVersion: null, settingsVersion: 3 });
+      expect((await options({ address: unlistedZip })).body).toMatchObject({ zoneVersion: null, settingsVersion: 3, reason: 'zip_not_served' });
+    });
+
+    it('reports a retired circle as no current zone', async () => {
+      await zipPolicy(); await circle(10, 'inclusive'); await circle(null, 'inclusive', 'mi', null);
+      expect((await options({ address: inZip })).body).toMatchObject({ zoneVersion: 2, settingsVersion: 1 });
+      await withTx(pool(), (tx) => tx.query('UPDATE delivery_zones SET superseded_at = $2 WHERE maker_id = $1 AND superseded_at IS NULL', [C.makers.a, sb.clock.now()]));
+      expect((await options({ address: inZip })).body).toMatchObject({ zoneVersion: null, settingsVersion: 1 });
+    });
+
+    it('makes an old zoneVersion stale when a new circle replaces it, although the ZIP policy did not change', async () => {
+      const settings = await zipPolicy(); await circle(10, 'inclusive');
+      expect((await options({ address: await at(1), zoneVersion: 1, settingsVersion: settings })).status).toBe(200);
+      await circle(8, 'inclusive');
+      const stale = await options({ address: await at(1), zoneVersion: 1, settingsVersion: settings });
+      expect(stale.status).toBe(409);
+      expect(stale.body).toMatchObject({ error: { code: 'zone_revision_stale', zoneVersion: 2, settingsVersion: settings } });
+      assertNoPrivateData(stale);
+      expect((await options({ address: await at(1), zoneVersion: 2, settingsVersion: settings })).body).toMatchObject({ delivery: true, zoneVersion: 2 });
+    });
+
+    it('makes an old settingsVersion stale when the ZIP policy is saved, although the circle did not change', async () => {
       const first = await zipPolicy(); await circle(10, 'inclusive');
-      expect((await options({ address: await at(1), zoneVersion: first })).status).toBe(200);
       const second = await zipPolicy({ feeMinor: 500 });
       expect(second).toBe(first + 1);
-      const stale = await options({ address: await at(1), zoneVersion: first });
+      const stale = await options({ address: await at(1), zoneVersion: 1, settingsVersion: first });
       expect(stale.status).toBe(409);
-      expect(stale.body).toMatchObject({ error: { code: 'zone_revision_stale' } });
+      expect(stale.body).toMatchObject({ error: { code: 'settings_revision_stale', zoneVersion: 1, settingsVersion: second } });
       assertNoPrivateData(stale);
-      expect((await options({ address: await at(1), zoneVersion: second })).body).toMatchObject({ delivery: true, zoneVersion: second });
+      expect((await options({ address: await at(1), zoneVersion: 1, settingsVersion: second })).body).toMatchObject({ delivery: true });
+    });
+
+    it('checks each expectation on its own: either one alone is enough, and a missing one is not checked', async () => {
+      const first = await zipPolicy(); await circle(10, 'inclusive'); await zipPolicy({ feeMinor: 500 }); await circle(8, 'inclusive');
+      const address = await at(1);
+      expect((await options({ address, zoneVersion: 1 })).body).toMatchObject({ error: { code: 'zone_revision_stale' } });
+      expect((await options({ address, settingsVersion: first })).body).toMatchObject({ error: { code: 'settings_revision_stale' } });
+      expect((await options({ address, zoneVersion: 2 })).status).toBe(200);
+      expect((await options({ address, settingsVersion: first + 1 })).status).toBe(200);
+      expect((await options({ address })).status).toBe(200);
+      // Both stale: the circle is named first, since it is the one a delivery quote is bound to.
+      expect((await options({ address, zoneVersion: 1, settingsVersion: first })).body).toMatchObject({ error: { code: 'zone_revision_stale' } });
+    });
+
+    it('lets a client that saw no circle say so: null matches only a maker with no current zone', async () => {
+      await zipPolicy();
+      expect((await options({ address: inZip, zoneVersion: null })).status).toBe(200);
+      await circle(10, 'inclusive');
+      const stale = await options({ address: await at(1), zoneVersion: null });
+      expect(stale.status).toBe(409);
+      expect(stale.body).toMatchObject({ error: { code: 'zone_revision_stale', zoneVersion: 1 } });
+    });
+
+    it('refuses an expectation that cannot be a revision', async () => {
+      await zipPolicy();
+      for (const bad of [0, -1, 1.5, '1']) {
+        expect((await options({ address: inZip, zoneVersion: bad })).status, `zoneVersion ${bad}`).toBe(422);
+        expect((await options({ address: inZip, settingsVersion: bad === 0 ? -1 : bad })).status, `settingsVersion ${bad}`).toBe(422);
+      }
+    });
+
+    it('returns a zoneVersion that delivery_terms.zone_revision accepts, and a settingsVersion that it does not', async () => {
+      await setupPayment(sb, P.buyer1);
+      const orderId = await placeConfirmedOrder(sb, P.buyer1, { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 });
+      const { rows: [order] } = await pool().query('SELECT id, maker_id, market_id, customer_id, currency FROM seller_orders WHERE id = $1', [orderId]);
+      await zipPolicy(); await zipPolicy({ feeMinor: 500 }); await zipPolicy({ feeMinor: 550 });
+      await circle(10, 'inclusive');
+      const response = await options({ address: await at(1) });
+      expect(response.body).toMatchObject({ zoneVersion: 1, settingsVersion: 3 });
+
+      const terms = (zoneRevision: number) => pool().query(
+        `INSERT INTO delivery_terms (seller_order_id, maker_id, market_id, customer_id, version, zone_revision, address, address_digest, currency, fee_minor,
+                                     eta_starts_at, eta_ends_at, policy_version, actor_id, created_at)
+         VALUES ($1, $2, $3, $4, 1, $5, $6, $7, $8, 450, $9, $10, 'sandbox-fixture-v1', $11, $9)
+         RETURNING zone_revision`,
+        [order.id, order.maker_id, order.market_id, order.customer_id, zoneRevision, JSON.stringify(inZip), 'a'.repeat(64), order.currency,
+          sb.clock.now(), new Date(sb.clock.now().getTime() + 3_600_000), P.buyer1]);
+      // The ZIP policy counter is 3 and no zone has revision 3: storing it would be refused by the database.
+      await expect(terms(response.body.settingsVersion)).rejects.toMatchObject({ constraint: 'delivery_terms_zone' });
+      const stored = await terms(response.body.zoneVersion);
+      expect(stored.rows[0].zone_revision).toBe(1);
     });
   });
 
@@ -295,6 +381,49 @@ describe('P03-09 delivery geography', () => {
     const put = await api(sb, P.makerA, 'PUT', '/v1/maker/fulfillment', { enabled: true, listingIds: [C.listings.brownies], postalCodes: ['21236', '21128'], feeMinor: 450, etaMinutes: 45 });
     expect(put.body).toMatchObject({ makerId: C.makers.a, revision: revision + 1 });
     assertNoPrivateData(put);
+  });
+
+  describe('a circle whose centre is gone', () => {
+    // The schema refuses a current circle without a point (delivery_zones_circle_needs_point, delivery_zones_erasure), so the only way to
+    // reach the guard is to lift those two constraints for this test. Both are put back afterwards, because the test database is shared.
+    it('cannot grant delivery: no centre means no distance, so the answer is pickup only and the locator is not asked', async () => {
+      await zipPolicy(); await circle(10, 'inclusive');
+      await pool().query('ALTER TABLE delivery_zones DROP CONSTRAINT delivery_zones_circle_needs_point, DROP CONSTRAINT delivery_zones_erasure');
+      try {
+        await pool().query('UPDATE delivery_zones SET dispatch_latitude = NULL, dispatch_longitude = NULL, erased_at = $2 WHERE maker_id = $1 AND superseded_at IS NULL', [C.makers.a, sb.clock.now()]);
+        const response = await options({ address: await at(1) });
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({ delivery: false, pickup: true, reason: 'coverage_unavailable', message: { en: 'Pickup available' }, zoneVersion: 1 });
+        expect(calls).toEqual([]);
+        assertNoPrivateData(response);
+      } finally {
+        await resetDb(pool()); // delivery_zones forbids DELETE; the shared reset empties it, so the constraints can be put back
+        await pool().query(`ALTER TABLE delivery_zones
+          ADD CONSTRAINT delivery_zones_circle_needs_point CHECK (diameter IS NULL OR dispatch_latitude IS NOT NULL OR erased_at IS NOT NULL),
+          ADD CONSTRAINT delivery_zones_erasure CHECK (erased_at IS NULL OR (superseded_at IS NOT NULL AND dispatch_latitude IS NULL AND dispatch_longitude IS NULL))`);
+      }
+    });
+  });
+
+  describe('a listing a customer cannot see', () => {
+    it.each(['draft', 'incomplete', 'paused', 'archived', 'restricted'])('treats a %s listing as not found, as public discovery does, and never as eligible', async (status) => {
+      await zipPolicy(); await circle(10, 'inclusive');
+      await pool().query('UPDATE listings SET status = $2 WHERE id = $1', [C.listings.brownies, status]);
+      const response = await options({ address: await at(1) });
+      expect(response.status).toBe(404);
+      expect(response.body).toMatchObject({ error: { code: 'listing_not_found' } });
+      expect(calls).toEqual([]);
+      assertNoPrivateData(response);
+    });
+
+    it('answers the same for an archived listing as for a listing that does not exist', async () => {
+      await zipPolicy();
+      await pool().query(`UPDATE listings SET status = 'archived' WHERE id = $1`, [C.listings.brownies]);
+      const archived = await options({ address: inZip });
+      const missing = await options({ listingId: '00000000-0000-4000-8000-000000000000', address: inZip });
+      expect(archived.status).toBe(missing.status);
+      expect(archived.body).toEqual(missing.body);
+    });
   });
 
   describe('the distance rule', () => {

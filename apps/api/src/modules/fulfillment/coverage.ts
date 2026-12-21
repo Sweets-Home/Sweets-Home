@@ -38,11 +38,21 @@ export type CoverageReason =
   | 'eligible' | 'delivery_not_offered' | 'outside_market' | 'listing_not_delivered' | 'zip_not_served'
   | 'outside_circle' | 'address_not_located' | 'locator_unavailable' | 'boundary_policy_unknown' | 'coverage_unavailable';
 export interface CoverageResult {
-  delivery: boolean; pickup: boolean; reason: CoverageReason; zoneVersion: number;
+  delivery: boolean; pickup: boolean; reason: CoverageReason;
+  /** `delivery_zones.revision` of the maker's current zone, or null when there is none. This is the value `delivery_terms.zone_revision` stores. */
+  zoneVersion: number | null;
+  /** `maker_delivery_settings.revision`, the ZIP policy's own counter (0 when the maker has never saved one). It is not a zone revision. */
+  settingsVersion: number;
   /** Present whenever delivery is refused. */
   message?: typeof PICKUP_AVAILABLE;
 }
-export interface CoverageInput { makerId: string; listingId: string; address: NormalizedAddress; marketId?: string; zoneVersion?: number }
+/**
+ * `zoneVersion` and `settingsVersion` are what the client last saw. Left out, that counter is not checked. For `zoneVersion`, null says the
+ * client saw no current zone. A counter that no longer matches is a 409 (`zone_revision_stale` or `settings_revision_stale`).
+ */
+export interface CoverageInput {
+  makerId: string; listingId: string; address: NormalizedAddress; marketId?: string; zoneVersion?: number | null; settingsVersion?: number;
+}
 
 /** Trim, collapse inner whitespace and upper-case the region, so equal addresses compare and geocode the same way. */
 export function normalizeAddress(address: NormalizedAddress): NormalizedAddress {
@@ -95,7 +105,7 @@ async function locate(deps: CoverageDeps, address: NormalizedAddress): Promise<G
 }
 
 interface PolicyRow { enabled: boolean; listingIds: string[]; postalCodes: string[]; revision: number }
-interface ZoneRow { latitude: number | null; longitude: number | null; diameter: string | null; unit: 'mi' | 'km' | null; policy: string }
+interface ZoneRow { revision: number; latitude: number | null; longitude: number | null; diameter: string | null; unit: 'mi' | 'km' | null; policy: string }
 
 /**
  * Decides which fulfillment methods this maker offers for this listing at this address. Reads only, no locks, nothing stored.
@@ -106,14 +116,21 @@ export async function evaluateCoverage(tx: Tx, deps: CoverageDeps, input: Covera
   const { rows: [maker] } = await tx.query<{ marketId: string }>(`SELECT market_id AS "marketId" FROM makers WHERE id = $1 AND status = 'active'`, [input.makerId]);
   if (!maker) throw err.notFound('maker_not_found');
   if (input.marketId && input.marketId !== maker.marketId) throw err.conflict('market_mismatch');
-  const { rows: [listing] } = await tx.query('SELECT 1 FROM listings WHERE id = $1 AND maker_id = $2', [input.listingId, input.makerId]);
+  // Only a listing a customer can see: public discovery shows 'active' listings and no others, so a draft, paused or archived one is not found here either.
+  const { rows: [listing] } = await tx.query(`SELECT 1 FROM listings WHERE id = $1 AND maker_id = $2 AND status = 'active'`, [input.listingId, input.makerId]);
   if (!listing) throw err.notFound('listing_not_found');
   const { rows: [policy] } = await tx.query<PolicyRow>(
     `SELECT enabled, listing_ids AS "listingIds", postal_codes AS "postalCodes", revision FROM maker_delivery_settings WHERE maker_id = $1`, [input.makerId]);
-  const zoneVersion = policy?.revision ?? 0;
-  if (input.zoneVersion !== undefined && input.zoneVersion !== zoneVersion) throw err.conflict('zone_revision_stale', { zoneVersion });
+  const { rows: [zone] } = await tx.query<ZoneRow>(
+    `SELECT revision, dispatch_latitude AS latitude, dispatch_longitude AS longitude, diameter::text AS diameter, diameter_unit AS unit, boundary_policy AS policy
+       FROM delivery_zones WHERE maker_id = $1 AND superseded_at IS NULL`, [input.makerId]);
+  const zoneVersion = zone?.revision ?? null;
+  const settingsVersion = policy?.revision ?? 0;
+  // The circle is checked first: it is the counter a delivery quote is bound to (delivery_terms.zone_revision).
+  if (input.zoneVersion !== undefined && input.zoneVersion !== zoneVersion) throw err.conflict('zone_revision_stale', { zoneVersion, settingsVersion });
+  if (input.settingsVersion !== undefined && input.settingsVersion !== settingsVersion) throw err.conflict('settings_revision_stale', { zoneVersion, settingsVersion });
 
-  const refuse = (reason: CoverageReason): CoverageResult => ({ delivery: false, pickup: true, reason, zoneVersion, message: PICKUP_AVAILABLE });
+  const refuse = (reason: CoverageReason): CoverageResult => ({ delivery: false, pickup: true, reason, zoneVersion, settingsVersion, message: PICKUP_AVAILABLE });
   const address = normalizeAddress(input.address);
   const market = await getMarket(tx, maker.marketId);
   if (address.region !== market.region.toUpperCase() || !market.postalCodes.includes(address.postalCode)) return refuse('outside_market');
@@ -121,10 +138,7 @@ export async function evaluateCoverage(tx: Tx, deps: CoverageDeps, input: Covera
   if (!policy.listingIds.includes(input.listingId)) return refuse('listing_not_delivered');
   if (!policy.postalCodes.includes(address.postalCode)) return refuse('zip_not_served');
 
-  const { rows: [zone] } = await tx.query<ZoneRow>(
-    `SELECT dispatch_latitude AS latitude, dispatch_longitude AS longitude, diameter::text AS diameter, diameter_unit AS unit, boundary_policy AS policy
-       FROM delivery_zones WHERE maker_id = $1 AND superseded_at IS NULL`, [input.makerId]);
-  const eligible: CoverageResult = { delivery: true, pickup: true, reason: 'eligible', zoneVersion };
+  const eligible: CoverageResult = { delivery: true, pickup: true, reason: 'eligible', zoneVersion, settingsVersion };
   if (!zone || zone.diameter === null) return eligible; // no circle: the selected ZIPs alone decide
 
   const center = zone.latitude === null || zone.longitude === null ? null : { latitude: zone.latitude, longitude: zone.longitude };
