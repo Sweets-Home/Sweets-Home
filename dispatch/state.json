@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-21T17:23:00.453Z",
+  "updatedAt": "2026-12-21T17:23:07.670Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -56,6 +56,28 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T17:23:00.453Z",
+      "evidence": "Founder Ahmed Salah in the P03-03 session: 'QA and security'"
+    },
+    {
+      "id": "nabil-p03-03-sec-mxxjmg2v",
+      "ownerToken": "nabil-p03-03-sec-mxxjmg2v",
+      "ticketId": "P03-03-SEC",
+      "branch": "cl1/P03-03-SEC",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Independent security review of PR 232 at 3ccfe60f; read-only",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-03-security/"
+      ],
+      "requestedModel": "claude-opus-5-5",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T17:23:07.670Z",
       "evidence": "Founder Ahmed Salah in the P03-03 session: 'QA and security'"
     }
   ],
