@@ -14,7 +14,7 @@ import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
 import { codesMatch, handoffCodeFor } from './code';
 
-type Method = 'code' | 'dual_confirmation' | 'support_review';
+export type Method = 'code' | 'dual_confirmation' | 'support_review' | 'door_photo';
 type Party = 'customer' | 'maker';
 export type HandoffAccess = 'maker' | 'party' | 'reviewer';
 
@@ -74,14 +74,53 @@ export async function authorizeHandoff(
   return { tx, order, personId, party, now: reviewedAt ?? deps.clock.now(), completedMethod };
 }
 
-async function completeHandoff(ctx: AuthorizedHandoff, method: Method, evidenceNote?: string): Promise<void> {
+export interface FirstAttempt { id: string; sequence: number; result: string | null }
+
+/**
+ * Attempt 1 of a confirmed order, pickup included, created if it is missing. The caller holds the order lock. Calling it again returns
+ * the same row; only ticket 14 creates later attempts. While it is open, each call links the departure once there is one (an order that
+ * left before departures were recorded keeps NULL) and copies the agreed window: the original terms, or the last reschedule the customer
+ * accepted. Plan 05 compares that window with the agreement and discards an attempt that differs.
+ */
+export async function ensureFirstAttempt(tx: Tx, order: OrderRow, by: { actorId: string | null; now: Date }): Promise<FirstAttempt> {
+  const find = async () => (await tx.query<FirstAttempt>(
+    'SELECT id, sequence, result FROM handoff_attempts WHERE seller_order_id = $1 AND sequence = 1', [order.id])).rows[0];
+  const existing = await find();
+  if (existing?.result) return existing;
+  if (order.status !== 'confirmed') throw err.conflict('handoff_not_available', { status: order.status });
+  await tx.query(`INSERT INTO handoff_attempts (seller_order_id, maker_id, market_id, sequence, actor_id, created_at, updated_at)
+    VALUES ($1, $2, $3, 1, $4, $5, $5) ON CONFLICT ON CONSTRAINT handoff_attempts_sequence DO NOTHING`,
+  [order.id, order.makerId, order.marketId, by.actorId, by.now]);
+  const { rows: [agreed] } = await tx.query<{ proposalId: string | null; startsAt: Date; endsAt: Date }>(`
+    SELECT * FROM (
+      (SELECT p.id AS "proposalId", p.starts_at AS "startsAt", p.ends_at AS "endsAt", 1 AS rank
+       FROM window_responses r JOIN window_proposals p ON p.id = r.proposal_id
+       WHERE r.seller_order_id = $1 AND r.decision = 'accept' ORDER BY p.sequence DESC LIMIT 1)
+      UNION ALL
+      (SELECT NULL, eta_starts_at, eta_ends_at, 2 FROM delivery_terms WHERE $2 = 'delivery' AND seller_order_id = $1 ORDER BY version DESC LIMIT 1)
+      UNION ALL
+      (SELECT NULL, receiving_starts_at, receiving_ends_at, 2 FROM order_schedule_terms
+       WHERE $2 <> 'delivery' AND seller_order_id = $1 AND receiving_starts_at IS NOT NULL AND receiving_ends_at IS NOT NULL)
+    ) windows ORDER BY rank LIMIT 1`, [order.id, order.method ?? 'pickup']);
+  await tx.query(`UPDATE handoff_attempts SET window_proposal_id = $2, agreed_starts_at = $3, agreed_ends_at = $4, updated_at = $5,
+      departure_id = coalesce(departure_id, (SELECT id FROM delivery_departures WHERE seller_order_id = $1 AND attempt = 1))
+    WHERE seller_order_id = $1 AND sequence = 1 AND result IS NULL`,
+  [order.id, agreed?.proposalId ?? null, agreed?.startsAt ?? null, agreed?.endsAt ?? null, by.now]);
+  return (await find())!;
+}
+
+/** The one place an order becomes handed over. `doorPermissionId` is the permission a door photo relied on. */
+export async function completeHandoff(ctx: AuthorizedHandoff, method: Method, evidenceNote?: string, doorPermissionId?: string): Promise<void> {
   const { tx, order, personId, now } = ctx;
+  await ensureFirstAttempt(tx, order, { actorId: personId, now });
   await tx.query(
     `INSERT INTO handoffs (seller_order_id, method, actor_id, evidence_note, completed_at) VALUES ($1, $2, $3, $4, $5)`,
     [order.id, method, personId, evidenceNote ?? null, now],
   );
   const updated = await updateOrder(tx, order.id, { status: 'completed', completed_at: now, terminal_at: now });
   if (!await markPayableEarned(tx, { sellerOrderId: order.id, now })) throw err.conflict('handoff_payable_not_pending');
+  await tx.query(`UPDATE handoff_attempts SET result = 'completed', resolved_at = $2, door_permission_id = $3, updated_at = $2
+    WHERE seller_order_id = $1 AND result IS NULL`, [order.id, now, doorPermissionId ?? null]);
   await tx.query(`UPDATE handoff_review_requests SET resolved_at = $2, resolved_by = $3
     WHERE seller_order_id = $1 AND resolved_at IS NULL`, [order.id, now, personId]);
   await recordAudit(tx, {
