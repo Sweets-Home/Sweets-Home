@@ -178,12 +178,27 @@ export function chargeRequestFor(attempt: AttemptRow): ChargeRequest {
 
 const terminalAttempt = (attempt: AttemptRow) => ['succeeded', 'definite_failure', 'suppressed'].includes(attempt.status);
 
-async function decideDispatch(tx: Tx, attemptId: string, clock: () => Date, deps?: AppDeps) {
+async function hasReviewRead(tx: Tx, attemptId: string) {
+  const matched = await tx.query(`SELECT 1 FROM audit_events WHERE subject_type='payment_attempt'
+    AND subject_id=$1 AND action='commission.capture_reconciled' AND actor_kind='service'`, [attemptId]);
+  return matched.rowCount === 1;
+}
+
+async function decideDispatch(tx: Tx, attemptId: string, clock: () => Date, deps?: AppDeps, reviewRead = false) {
   const prior = await getAttempt(tx, attemptId);
   const order = await lockOrder(tx, prior.sellerOrderId);
   const attempt = await lockCharge(tx, attemptId);
   if (terminalAttempt(attempt)) return null;
   if (attempt.commissionEnabled) await requireCommissionFixture(tx, deps, attempt);
+  // A held success gets one dedicated lookup. Never let another pending job submit, cancel or
+  // replay it. The review key cannot be used to dispatch an unrelated or unsent attempt.
+  if (reviewRead) {
+    if (!attempt.commissionEnabled || !attempt.commissionReview || !attempt.providerObjectId || !attempt.dispatchedAt
+      || attempt.status !== 'unknown') throw err.conflict('commission_review_identity_mismatch');
+    if (await hasReviewRead(tx, attempt.id)) return null;
+    return { attempt, canceled: false, maySend: false, deadline: null, first: false };
+  }
+  if (attempt.commissionReview) return null;
   const validTender = await matchesTender(tx, order, attempt);
   const firstCommission = attempt.commissionEnabled && !attempt.dispatchedAt && !attempt.providerObjectId
     && attempt.status === 'processing' && validTender && !order.cancelRequestedAt
@@ -254,7 +269,15 @@ export async function markAttemptUnknown(tx: Tx, input: {
       [attempt.id, input.error, now]);
     if (current && order.paymentStatus !== 'unknown') await updateOrder(tx, order.id, { payment_status: 'unknown' });
   }
-  await queuePaymentReconciliation(tx, attempt.id, now);
+  if (input.error === 'commission_review_required' && attempt.commissionEnabled) {
+    // The ordinary payment.reconcile job may itself have discovered this conflict.
+    // Reusing its operation key would silently deduplicate the required follow-up.
+    await enqueueJob(tx, { kind: 'payment.reconcile', operationKey: `payment.commission_review:${attempt.id}`,
+      payload: { attemptId: attempt.id }, dueAt: addMs(now, PAYMENT_POLICY.reconcileFirstDelayMs),
+      now, maxAttempts: PAYMENT_POLICY.reconcileMaxAttempts });
+  } else {
+    await queuePaymentReconciliation(tx, attempt.id, now);
+  }
 }
 
 async function reconcile(provider: PaymentProvider, attempt: AttemptRow): Promise<ChargeSnapshot | null> {
@@ -299,13 +322,13 @@ function withPaymentWindow(order: OrderRow, now: Date): OrderRow {
 }
 
 /** Local effects use the current lease transaction. The provider call never holds those locks. */
-export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?: JobLease): Promise<string> {
+export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?: JobLease, reviewRead = false): Promise<string> {
   if (prior.creditReservationId) {
     requireSandbox(deps);
     if (!providerMatches(prior, deps.payments)) throw err.conflict('credit_account_mismatch');
   }
   const local = <T>(work: (tx: Tx) => Promise<T>): Promise<T> => lease ? lease.withLease(work) : withTx(deps.pool, work);
-  const decision = await local(tx => decideDispatch(tx, prior.id, () => deps.clock.now(), deps));
+  const decision = await local(tx => decideDispatch(tx, prior.id, () => deps.clock.now(), deps, reviewRead));
   if (!decision) return 'suppressed';
   const { attempt } = decision;
   const provider = deps.payments;
@@ -413,8 +436,8 @@ export async function applyChargeSnapshot(tx: Tx, deps: Pick<AppDeps, 'clock' | 
   if (attempt.commissionReview) {
     // A stale failure must never make the original verified success retryable. Record a matching
     // reread, but leave disposition of the financial exception to the authorized reviewer.
-    if (snapshot.status === 'succeeded' && !(await tx.query(`SELECT 1 FROM audit_events WHERE subject_type='payment_attempt'
-      AND subject_id=$1 AND action='commission.capture_reconciled' AND actor_kind='service'`, [attempt.id])).rowCount) {
+    if (snapshot.status !== 'succeeded') return 'unknown';
+    if (!await hasReviewRead(tx, attempt.id)) {
       await recordAudit(tx, { actorId: null, action: 'commission.capture_reconciled', subjectType: 'payment_attempt',
         subjectId: attempt.id, marketId: order.marketId, after: { objectId: snapshot.objectId, status: snapshot.status }, at: deps.clock.now() });
     }

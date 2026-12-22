@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Pool, type Tx } from '../../src/db/pool';
 import { jobHandlers } from '../../src/jobs/registry';
-import { runDueJobs } from '../../src/platform/jobs';
+import { enqueueJob, runDueJobs } from '../../src/platform/jobs';
 import { handoffCodeFor } from '../../src/modules/handoff/code';
 import { ACCOUNTS, postJournal } from '../../src/modules/ledger/journals';
 import { projectQualification } from '../../src/modules/ledger/tiers/events';
@@ -232,7 +232,7 @@ describe('P05-06 isolated confirmation and payment recovery', () => {
     const read = vi.spyOn(sb.fake, 'retrievePayment');
     sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs);
     await drain(sb);
-    expect(read).toHaveBeenCalledWith(objectId);
+    expect(read).toHaveBeenCalledExactlyOnceWith(objectId);
     expect(await rows("SELECT id FROM audit_events WHERE action='commission.capture_reconciled' AND subject_id=$1", [attempt.id])).toHaveLength(1);
     const stale = { ...snapshot, status: 'failed' as const, failureCode: 'card_declined' };
     await run(tx => applyChargeSnapshot(tx, sb.deps, { attemptId: attempt.id, snapshot: stale }));
@@ -468,6 +468,46 @@ describe('P05-06 isolated confirmation and payment recovery', () => {
     expect(await rows("SELECT status FROM payment_reconciliation_exceptions")).toEqual([{ status: 'open' }]);
     expect(await attemptFor(id)).toMatchObject({ id: original.id, status: 'unknown', providerObjectId: original.providerObjectId });
     expect(await snapshots()).toHaveLength(0);
+    expect(sb.fake.calls.createCharge).toHaveLength(1);
+  });
+
+  it('refuses a mismatched review key before it can dispatch another order', async () => {
+    await policy();
+    await plan();
+    const id = await accepted();
+    const attempt = await prepare(id);
+    const now = sb.clock.now();
+    await rows("UPDATE jobs SET due_at=$2 WHERE operation_key=$1", [attempt.operationKey, new Date(+now + 60_000)]);
+    await run(tx => enqueueJob(tx, { kind: 'payment.reconcile', operationKey: 'payment.commission_review:' + randomUUID(),
+      payload: { attemptId: attempt.id }, dueAt: now, now }));
+    await drain(sb);
+    expect(sb.fake.calls.createCharge).toHaveLength(0);
+    expect((await attemptFor(id)).dispatchedAt).toBeNull();
+    expect(await snapshots()).toHaveLength(0);
+  });
+
+  it('does not complete a review reread on a stale provider result', async () => {
+    await policy();
+    await plan();
+    const id = await accepted();
+    sb.fake.scriptCharges('processing');
+    await drain(sb);
+    const attempt = await attemptFor(id);
+    const stale = await sb.fake.retrievePayment(attempt.providerObjectId!);
+    await plan(makerId, 'premium');
+    sb.fake.settleCharge(attempt.providerObjectId!, 'succeeded');
+    sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs);
+    await drain(sb);
+    const reads = vi.spyOn(sb.fake, 'retrievePayment').mockResolvedValueOnce(stale);
+    sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs);
+    await drain(sb);
+    expect(reads).toHaveBeenCalledTimes(1);
+    expect(await rows("SELECT id FROM audit_events WHERE action='commission.capture_reconciled'")).toHaveLength(0);
+    sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs);
+    await drain(sb);
+    expect(reads).toHaveBeenCalledTimes(2);
+    expect(await rows("SELECT id FROM audit_events WHERE action='commission.capture_reconciled'")).toHaveLength(1);
+    expect(await rows('SELECT status FROM payment_reconciliation_exceptions')).toEqual([{ status: 'open' }]);
     expect(sb.fake.calls.createCharge).toHaveLength(1);
   });
 
