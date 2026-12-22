@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T02:06:41.601Z",
+  "updatedAt": "2026-12-22T02:08:31.890Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -148,48 +148,48 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "qa-233-p05c-01a25dc5",
-      "ownerToken": "qa-233-p05c-01a25dc5-owner",
-      "ticketId": "P05-05C-QA",
+      "id": "qa-237-p05c-01a25dc5",
+      "ownerToken": "qa-237-p05c-01a25dc5-owner",
+      "ticketId": "P05-04C-QA",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-05C-QA",
+      "branch": "codex/P05-04C-QA",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume21b-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-233-p05c-01a25dc5/"
+        "docs/delivery/qa/qa-237-p05c-01a25dc5/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T02:06:15.797Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent QA against current main, refresh rates #233 after CI fix.",
+      "observedAt": "2026-12-22T02:08:31.890Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent QA refresh signup after CI fix. Read only.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "qa-234-p05c-01a25dc5",
-      "ownerToken": "qa-234-p05c-01a25dc5-owner",
-      "ticketId": "P05-13C-QA",
+      "id": "qa-236-p05c-01a25dc5",
+      "ownerToken": "qa-236-p05c-01a25dc5-owner",
+      "ticketId": "P05-14C-QA",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-13C-QA",
+      "branch": "codex/P05-14C-QA",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/audit21",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume21b-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-234-p05c-01a25dc5/"
+        "docs/delivery/qa/qa-236-p05c-01a25dc5/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T02:06:15.797Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent QA against current main, refresh buyer review #234 after CI fix.",
+      "observedAt": "2026-12-22T02:08:31.890Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent QA refresh score after CI fix. Read only.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -19945,6 +19945,60 @@
       "releasedAt": "2026-12-22T02:05:36.539Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit /root/audit21 surrender 97056443 accepted on c7d9458f after timing corrections."
+    },
+    {
+      "id": "qa-233-p05c-01a25dc5",
+      "ownerToken": "qa-233-p05c-01a25dc5-owner",
+      "ticketId": "P05-05C-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-05C-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-233-p05c-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T02:06:15.797Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent QA against current main, refresh rates #233 after CI fix.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T02:08:31.890Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/moderate21 surrender accepted 8ce183e5 on c7d9458f."
+    },
+    {
+      "id": "qa-234-p05c-01a25dc5",
+      "ownerToken": "qa-234-p05c-01a25dc5-owner",
+      "ticketId": "P05-13C-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-13C-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-234-p05c-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T02:06:15.797Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent QA against current main, refresh buyer review #234 after CI fix.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T02:08:31.890Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/audit21 surrender accepted 188da4c1 on c7d9458f."
     }
   ],
   "ticketOwners": {
