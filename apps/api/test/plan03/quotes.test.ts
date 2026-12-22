@@ -766,6 +766,21 @@ describe('P03-05 immutable quote checkout', () => {
     });
   });
 
+  // KNOWN LIMIT, handed to CX-4 and the owner of registration.ts in P03-05.md: the duplicate guard also remembers a refused submit.
+  it('needs repeatOf to buy the new price within 30 minutes of a submit refused for the old one', async () => {
+    const slotId = await slot('2027-02-02');
+    const { inquiryId, consentId } = await agreed(slotId);
+    const old = await preview([seller(consentId)]);
+    const next = await expectStatus(publish(inquiryId, terms(slotId, { expectedVersion: 1, priceMinor: 2500 })), 201);
+    expect((await expectStatus(submit(old), 409)).error.rejected).toEqual([expect.objectContaining({ code: 'quote_changed' })]);
+    const fresh = await preview([seller((await expectStatus(agree(inquiryId, next), 201)).consentId)]);
+    const { purchase } = await refused(submit(fresh), 409, 'purchase_in_progress');
+    expect(purchase.orders).toEqual([]);
+    const receipt = await expectStatus(submit(fresh, { repeatOf: purchase.clientIntentId }), 201);
+    expect(await orderRow(receipt.orders[0].sellerOrderId)).toMatchObject({ status: 'held', total_minor: 2650 });
+    await cancel(receipt.orders[0].sellerOrderId);
+  });
+
   // KNOWN LIMIT, handed to the owner of inventory/slots.ts in P03-05.md. When it is fixed there, this expectation changes on purpose.
   it('still blocks other hours on a date that only an expired quote refers to', async () => {
     const inquiryId = await newInquiry();
