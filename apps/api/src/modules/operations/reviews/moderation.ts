@@ -16,7 +16,7 @@ const note = z.string().trim().min(3).max(500).regex(/^[^<>\p{Cc}\p{Cf}\p{Cs}]+$
 export const reportBody = z.strictObject({ expectedVersion, reasonCode: violation });
 export const moderationBody = z.discriminatedUnion('action', [
   z.strictObject({ expectedVersion, action: z.literal('hide'), reasonCode: violation, note: note.optional() }),
-  z.strictObject({ expectedVersion, action: z.literal('remove'), reasonCode: violation, note }),
+  z.strictObject({ expectedVersion, action: z.literal('remove'), reasonCode: violation, note: note.regex(/\p{L}/u) }),
   z.strictObject({ expectedVersion, action: z.literal('reinstate'), reasonCode: z.literal('cleared'), note: note.optional() }),
 ]);
 type Decision = z.infer<typeof moderationBody>;
@@ -54,19 +54,24 @@ function moderator(row: Scope, actor: Actor) {
 
 export async function moderationAuthority(tx: Tx, id: string, actorId: string, clock: Clock, initial: boolean,
   receipt?: CommandResult) {
+  // A replay bypasses the write handler. Load its original grant before the final
+  // authority lock so expiry or revocation during this read cannot disclose it.
+  let grantId: string | undefined;
+  if (receipt) {
+    const { version } = receipt.body as { version: number };
+    const { rows: [audit] } = await tx.query<{ grantId: string }>(`SELECT after->>'grantId' AS "grantId" FROM audit_events
+      WHERE subject_type='review' AND subject_id=$1 AND actor_id=$2 AND after->>'version'=$3
+        AND action IN ('review.hide','review.remove','review.reinstate')`,
+    [id, actorId, String(version)]);
+    grantId = audit?.grantId;
+  }
   const row = await scope(tx, id);
   const now = clock.now();
   const authority = initial ? { actor: await loadActor(tx, actorId, now), now }
     : await lockActorAuthority(tx, actorId, () => clock.now());
   moderator(row, authority.actor);
-  if (receipt) {
-    const { version } = receipt.body as { version: number };
-    const { rows: [audit] } = await tx.query<{ grantId: string }>(`SELECT after->>'grantId' AS "grantId" FROM audit_events
-      WHERE subject_type='review' AND subject_id=$1 AND actor_id=$2 AND after->>'version'=$3`,
-    [id, actorId, String(version)]);
-    if (!audit || !authority.actor.grants.some(g => g.id === audit.grantId && g.role === 'OPS'
-      && (g.marketId === null || g.marketId === row.marketId))) throw err.forbidden('review_authority_changed');
-  }
+  if (receipt && !authority.actor.grants.some(g => g.id === grantId && g.role === 'OPS'
+    && (g.marketId === null || g.marketId === row.marketId))) throw err.forbidden('review_authority_changed');
   return authority;
 }
 

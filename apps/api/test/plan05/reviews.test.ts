@@ -1,11 +1,8 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import Fastify from 'fastify';
-import { registerAuth } from '../../src/http/auth';
-import { registerErrorHandler } from '../../src/http/errors';
-import { pilotModerationRoutes } from '../../src/modules/operations/reviews/routes';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { api, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
-import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
+import { api, createSandbox, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
+import { CATALOG_IDS as C, PRIVATE_PICKUP_MARKER, SANDBOX_IDS } from '../../src/sandbox/seed';
+import { buildServer } from '../../src/server';
 import { freshWorld } from '../helpers/sandbox';
 
 const { people: P, markets: M } = SANDBOX_IDS;
@@ -34,10 +31,8 @@ describe('P05-13 verified buyer reviews', () => {
 
   beforeEach(async () => {
     ({ sb } = await freshWorld());
-    pilot = { ...sb, app: Fastify() };
-    registerAuth(pilot.app, sb.deps);
-    registerErrorHandler(pilot.app);
-    await pilotModerationRoutes(pilot.app, sb.deps);
+    pilot = await createSandbox({ pool: sb.deps.pool, clock: sb.clock, fake: sb.fake,
+      config: { ...sb.deps.config, APP_ENV: 'sandbox' } });
     await setupPayment(sb, P.buyer1);
     orderId = await placeConfirmedOrder(sb, P.buyer1, order);
   });
@@ -57,12 +52,12 @@ describe('P05-13 verified buyer reviews', () => {
   }
 
   // Prove distinct transactions reached a real lock wait before releasing either device.
-  async function blocked<T>(lock: string, id: string, fragment: string, run: () => Promise<T>, duringWait: () => void, count = 1) {
+  async function blocked<T>(lock: string, id: string | null, fragment: string, run: () => Promise<T>, duringWait: () => void, count = 1) {
     const holder = await sb.deps.pool.connect();
     let pending: Promise<T> | undefined;
     try {
       await holder.query('BEGIN');
-      await holder.query(lock, [id]);
+      await holder.query(lock, id === null ? [] : [id]);
       const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() AS pid');
       pending = run();
       const deadline = Date.now() + 5_000;
@@ -111,6 +106,55 @@ describe('P05-13 verified buyer reviews', () => {
     expect((await submit({ stars: 5, packaging: 'x'.repeat(2000) })).status).toBe(201);
     expect((await api(sb, P.buyer1, 'PUT', path(), { expectedVersion: 1, stars: 4, experience: '<script>' })).status).toBe(422);
     expect((await receipt()).body).toMatchObject({ stars: 5, version: 1, packaging: 'x'.repeat(2000) });
+  });
+
+  it('rejects copied pickup details and street addresses without retaining or echoing them, including on edit', async () => {
+    await complete();
+    const [privateDetails] = await rows('SELECT kitchen_address FROM maker_private_details WHERE maker_id=$1', [C.makers.a]);
+    const address = privateDetails.kitchen_address.line1;
+    for (const input of [
+      { experience: 'Picked up at ' + address },
+      { packaging: PRIVATE_PICKUP_MARKER },
+      { taste: 'Great but １７ Test Avenue was hard to find' },
+      { experience: 'شارع المثال ١٢' },
+      { packaging: 'sandbox private', experience: 'pickup' },
+    ]) {
+      const res = await submit({ stars: 1, ...input });
+      expect(res.status).toBe(422);
+      expect(JSON.stringify(res.body)).not.toContain(Object.values(input)[0]);
+    }
+    expect(await rows('SELECT id FROM verified_reviews')).toEqual([]);
+    await publish();
+    await rows(`UPDATE maker_private_details SET pickup_instructions='Use the indigo gate',
+      kitchen_address=jsonb_build_object('line1','Cedar Cottage') WHERE maker_id=$1`, [C.makers.a]);
+    for (const experience of ['Use the INDIGO-gate!', 'We waited by Cedar Cottage']) {
+      const res = await api(sb, P.buyer1, 'PUT', path(), { expectedVersion: 1, stars: 2, experience });
+      expect(res.status).toBe(422);
+      expect(JSON.stringify(res.body)).not.toContain(experience);
+    }
+    // A maker cannot silence criticism by copying it into newer pickup instructions.
+    sb.clock.advance(1);
+    await rows('UPDATE maker_private_details SET pickup_instructions=$1, updated_at=$2 WHERE maker_id=$3',
+      [negative.taste, sb.clock.now(), C.makers.a]);
+    expect((await list()).body).toMatchObject({ reviews: [{ ...negative, version: 1 }] });
+    expect(await rows('SELECT version FROM review_versions')).toEqual([{ version: 1 }]);
+  });
+
+  it('keeps stars but withholds unsafe imported text even when moderation is unavailable', async () => {
+    await complete();
+    await rows(`WITH stored AS (
+      INSERT INTO verified_reviews (seller_order_id, customer_id, maker_id, market_id, stars, version, state,
+        taste, packaging, experience, submitted_at, updated_at)
+      SELECT id, customer_id, maker_id, market_id, 1, 1, 'published', '<img src=x>', $2, '1 Synthetic Way', completed_at, completed_at
+      FROM seller_orders WHERE id=$1 RETURNING *
+    ) INSERT INTO review_versions (review_id, version, actor_id, stars, state, taste, packaging, experience, at)
+      SELECT id, version, customer_id, stars, state, taste, packaging, experience, submitted_at FROM stored`,
+    [orderId, PRIVATE_PICKUP_MARKER]);
+    const page = await list();
+    expect(page.body).toMatchObject({ average: 1, reviews: [
+      { verified: true, version: 1, stars: 1, taste: null, packaging: null, experience: null },
+    ] });
+    expect(JSON.stringify(page.body)).not.toMatch(/img|PRIVATE|Synthetic|kitchen|pickup/i);
   });
 
   it('serializes two devices with different payloads and refuses later duplicates', async () => {
@@ -229,7 +273,8 @@ describe('P05-13 verified buyer reviews', () => {
     expect((await report(id)).status).toBe(201);
     expect((await list()).body).toMatchObject({ count: 1, average: 1, reviews: [{ ...negative }] });
     const removal = { expectedVersion: 1, action: 'remove', reasonCode: 'privacy' };
-    for (const body of [removal, { ...removal, note: '   ' }, { ...removal, reasonCode: 'low_rating', note: 'Poor taste' },
+    for (const body of [removal, { ...removal, note: '   ' }, { ...removal, note: '...' },
+      { ...removal, reasonCode: 'low_rating', note: 'Poor taste' },
       { ...hide, reasonCode: 'negative' }]) expect((await moderate(id, body)).status).toBe(422);
     sb.clock.advance(47 * hour);
     expect((await history(id)).body.events).toMatchObject([
@@ -249,11 +294,22 @@ describe('P05-13 verified buyer reviews', () => {
       after: { version: 2, state: 'removed', grantId: expect.any(String) },
     }]);
   });
-  it('keeps proposed moderation disabled on the normal API', async () => {
+  it('registers moderation and history only on the unfenced fake sandbox', async () => {
     await complete();
     const id = await publish();
-    expect((await api(sb, P.founderA, 'GET', `/v1/ops/reviews/${id}/history`)).status).toBe(404);
-    expect((await api(sb, P.founderA, 'POST', `/v1/ops/reviews/${id}/moderate`, hide)).status).toBe(404);
+    const unavailable = async (server: Sandbox) => {
+      expect((await api(server, P.founderA, 'GET', `/v1/ops/reviews/${id}/history`)).status).toBe(404);
+      expect((await api(server, P.founderA, 'POST', `/v1/ops/reviews/${id}/moderate`, hide)).status).toBe(404);
+    };
+    await unavailable(sb);
+    for (const overrides of [{ RESTORE_FENCE: '1' }, { PAYMENT_PROVIDER: 'stripe' }] as const) {
+      const deps = { ...pilot.deps, config: { ...pilot.deps.config, ...overrides } };
+      const app = await buildServer(deps);
+      try { await unavailable({ ...pilot, deps, app }); } finally { await app.close(); }
+    }
+    expect((await history(id)).status).toBe(200);
+    expect((await moderate(id, hide)).status).toBe(200);
+    expect((await list()).body.reviews).toEqual([]);
   });
 
   it('enforces market and conflict-of-interest checks for history, moderation and command replay', async () => {
@@ -274,6 +330,24 @@ describe('P05-13 verified buyer reviews', () => {
       WHERE person_id=$3 AND role='OPS'`, [sb.clock.now(), P.founderB, P.founderA]);
     expect((await run()).status).toBe(403);
     expect((await history(id)).status).toBe(403);
+    await rows("INSERT INTO role_grants(person_id, role, market_id, granted_at) VALUES ($1,'OPS',$2,$3)",
+      [P.founderA, M.pilot, sb.clock.now()]);
+    expect((await history(id)).status).toBe(200);
+    expect((await run()).status).toBe(403);
+    expect(await rows('SELECT action FROM moderation_events')).toEqual([{ action: 'hide' }]);
+  });
+
+  it('rechecks expiry after the final replay evidence read', async () => {
+    await complete();
+    const id = await publish();
+    const run = () => moderate(id, hide, P.founderA, 'moderator-device');
+    expect((await run()).status).toBe(200);
+    await rows("UPDATE role_grants SET expires_at=$1 WHERE person_id=$2 AND role='OPS'",
+      [new Date(sb.clock.now().getTime() + 1), P.founderA]);
+    const result = await blocked('LOCK TABLE audit_events IN ACCESS EXCLUSIVE MODE', null, 'FROM audit_events',
+      run, () => sb.clock.advance(1));
+    expect(result.status).toBe(403);
+    expect(result.body).not.toHaveProperty('version');
     expect(await rows('SELECT action FROM moderation_events')).toEqual([{ action: 'hide' }]);
   });
 

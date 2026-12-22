@@ -47,10 +47,10 @@ export const reviewRoutes: RouteModule = (app, deps) => {
       const { actor } = await permit();
       return created(await reportReview(tx, uuid.parse(params.reviewId), actor.personId, deps.clock, body));
     }));
-};
 
-// Only the isolated policy tests install this module pending a named moderation decision.
-export const pilotModerationRoutes: RouteModule = (app, deps) => {
+  // The pilot permits OPS moderation only in the unfenced, fake-payment sandbox.
+  const { APP_ENV, PAYMENT_PROVIDER, RESTORE_FENCE } = deps.config;
+  if (APP_ENV !== 'sandbox' || PAYMENT_PROVIDER !== 'fake' || RESTORE_FENCE === '1') return;
   app.post('/v1/ops/reviews/:reviewId/moderate', staffCommand(deps, 'review.moderate', moderationBody,
     (tx, actorId, { params }, mode, receipt) =>
       moderationAuthority(tx, uuid.parse(params.reviewId), actorId, deps.clock, mode === 'initial', receipt),

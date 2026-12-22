@@ -13,13 +13,35 @@ const editWindow = 48 * hour;
 
 // Validate compatibility forms too (full-width markup, digits and separators).
 // Return plain text in JSON. Consumers render it as a text node, never as HTML.
-const comment = z.string().trim().min(1).max(2000).refine(text => {
+const street = /\p{Nd}{1,6}[\p{L}]?\s+(?:[\p{L}\p{N}'’-]+\s+){1,5}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|court|ct|way|boulevard|blvd|place|pl|circle|terrace|parkway|pkwy)\b/iu;
+const arabicStreet = /(?:شارع|طريق|مبنى|منزل|شقة)\s+(?:[\p{L}\p{M}]+\s+){0,5}\p{Nd}|\p{Nd}+\s+(?:شارع|طريق)\s+/u;
+function plainText(text: string) {
   const value = text.normalize('NFKC');
   return !/[<>@\p{Cc}\p{Cf}\p{Cs}]/u.test(value)
-    && !/(?:https?:|www\.|javascript:|data:|[\p{L}\p{N}-]+\.[a-z]{2,}\b)/iu.test(value)
+    && !/(?:https?:|www\.|javascript:|data:|[\p{L}\p{N}-]\.[a-z]{2,}\b)/iu.test(value)
     && !/\p{Nd}{6}/u.test(value.replace(/[\s()+.\-/]/gu, ''))
+    && !street.test(value) && !arabicStreet.test(value)
     && !/\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/i.test(value);
-}, 'Use plain text without contact information or links').optional();
+}
+const comment = z.string().trim().min(1).max(2000).refine(plainText, 'Use plain text without private details or links').optional();
+
+type Comments = { taste?: string | null; packaging?: string | null; experience?: string | null };
+type PrivateDetails = { kitchen: string | null; instructions: string | null; line1: string | null; line2: string | null };
+const details = `d.kitchen_address->>'line1' AS kitchen, d.pickup_instructions AS instructions,
+  o.terms#>>'{fulfillment,address,line1}' AS line1, o.terms#>>'{fulfillment,address,line2}' AS line2`;
+
+// Compare copies across all three fields, regardless of punctuation, casing or spacing.
+function safeComments(input: Comments, privateDetails: PrivateDetails) {
+  const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const text = [input.taste, input.packaging, input.experience].filter(Boolean).join(' ');
+  if (!plainText(text)) return false;
+  const compact = normalize(text);
+  return !Object.values(privateDetails).some(detail => {
+    const value = normalize(detail ?? '');
+    if (!value) return false;
+    return value.length < 4 ? text.toLowerCase().split(/[^\p{L}\p{N}]+/u).includes(value) : compact.includes(value);
+  });
+}
 
 export const reviewBody = z.strictObject({
   stars: z.int().min(1).max(5), taste: comment, packaging: comment, experience: comment,
@@ -58,6 +80,11 @@ export async function saveReview(tx: Tx, orderId: string, actorId: string, clock
   const order = await purchase(tx, orderId, actorId, true);
   const { rows: [prior] } = await tx.query<Review>(
     `SELECT ${columns} FROM verified_reviews WHERE seller_order_id=$1 FOR UPDATE`, [orderId]);
+  if (input.taste || input.packaging || input.experience) {
+    const { rows: [privateDetails] } = await tx.query<PrivateDetails>(
+      `SELECT ${details} FROM seller_orders o LEFT JOIN maker_private_details d ON d.maker_id=o.maker_id WHERE o.id=$1`, [orderId]);
+    if (!safeComments(input, privateDetails)) throw err.invalid('invalid_request');
+  }
   const now = clock.now();
   if (order.completedAt > now) throw err.conflict('review_requires_completion');
   const content = [input.stars, input.taste ?? null, input.packaging ?? null, input.experience ?? null];
@@ -98,19 +125,30 @@ export async function purchaserReceipt(tx: Tx, actorId: string, orderId: string)
 
 export async function publicReviews(tx: Tx, makerId: string, limit: number, offset: number) {
   // Page and totals use the same statement snapshot, including for an empty page.
-  const { rows } = await tx.query<{ count: number; starSum: number; reviewId: string | null }>(`
+  type PageRow = Comments & PrivateDetails & { count: number; starSum: number; reviewId: string | null;
+    version: number; submittedAt: Date; stars: number };
+  const { rows } = await tx.query<PageRow>(`
     WITH visible AS NOT MATERIALIZED (
-      SELECT id AS "reviewId", true AS verified, version, submitted_at AS "submittedAt", stars, taste, packaging, experience
+      SELECT id AS "reviewId", seller_order_id, version, submitted_at AS "submittedAt", stars, taste, packaging, experience
       FROM verified_reviews WHERE maker_id=$1 AND state='published'
     )
-    SELECT totals.*, page.* FROM makers m JOIN markets k ON k.id=m.market_id
+    SELECT totals.*, page.*, ${details} FROM makers m JOIN markets k ON k.id=m.market_id
     CROSS JOIN (SELECT count(*) AS count, coalesce(sum(stars),0) AS "starSum" FROM visible) totals
     LEFT JOIN (SELECT * FROM visible ORDER BY "submittedAt" DESC, "reviewId" LIMIT $2 OFFSET $3) page ON true
+    LEFT JOIN seller_orders o ON o.id=page.seller_order_id
+    LEFT JOIN maker_private_details d ON d.maker_id=m.id AND d.updated_at<=page."submittedAt"
     WHERE m.id=$1 AND m.status='active' AND k.browsing_enabled
     ORDER BY page."submittedAt" DESC, page."reviewId"`,
   [makerId, limit, offset]);
   if (!rows.length) throw err.notFound('maker_not_found');
   const { count, starSum } = rows[0];
-  const reviews = rows.filter(r => r.reviewId).map(({ count, starSum, ...review }) => review);
+  // Explicitly allowlist the response. Suppress unsafe legacy comments without
+  // dropping the rating or exposing the private data used for comparison.
+  const reviews = rows.filter(r => r.reviewId).map(row => {
+    const { reviewId, version, submittedAt, stars, taste, packaging, experience, kitchen, instructions, line1, line2 } = row;
+    const comments = safeComments(row, { kitchen, instructions, line1, line2 })
+      ? { taste, packaging, experience } : { taste: null, packaging: null, experience: null };
+    return { reviewId, version, submittedAt, verified: true, stars, ...comments };
+  });
   return { count, starSum, reviews, average: count ? starSum / count : null };
 }
