@@ -11,6 +11,7 @@ import { freshWorld } from '../helpers/sandbox';
 const { people, markets } = SANDBOX_IDS;
 const scope = { makerId: CATALOG_IDS.makers.a, marketId: markets.pilot };
 const day = 86_400_000;
+const minute = 60_000;
 const baseline = Date.parse('2026-12-07T15:00:00Z');
 const at = (delta: number) => new Date(baseline + delta);
 const delivered = { kind: 'delivered', provenMissing: 0, meaningful: true, materialDelay: false, replacement: 'none' } as const;
@@ -32,8 +33,11 @@ describe('P05-14 D5 outcomes and appeals', () => {
 
   // Synthetic Plan 03 schedules and proofs exercise the actual 027/029 tables.
   // The adjudication facts below stand in for a future authorized event producer.
-  async function order(options: { canceled?: boolean; end?: number; noProof?: boolean; noWindow?: boolean } = {}) {
+  async function order(options: {
+    canceled?: boolean; start?: number; end?: number; completed?: number; noProof?: boolean; noWindow?: boolean;
+  } = {}) {
     const id = randomUUID();
+    const completed = at(options.completed ?? 0);
     await db.query(`WITH session AS (
       INSERT INTO checkout_sessions(customer_id,market_id,client_intent_id,body_digest,payment_method_ref,
         basket_digest,basket_contents_digest,status,created_at)
@@ -43,23 +47,65 @@ describe('P05-14 D5 outcomes and appeals', () => {
       pricing_policy_version,terms,buffer_ends_at,created_at,confirmed_at,completed_at,terminal_at)
       SELECT $3,id,market_id,$4,customer_id,CASE WHEN $7 THEN 'canceled' ELSE 'completed' END,'succeeded','USD',
         100,6,106,600,1600,16,84,'fixture','{}',$5,$5,$5,CASE WHEN $7 THEN NULL ELSE $6::timestamptz END,$6 FROM session`,
-    [people.buyer1, scope.marketId, id, scope.makerId, at(-100_000), at(0), !!options.canceled]);
+    [people.buyer1, scope.marketId, id, scope.makerId, at(-3 * 60 * minute), completed, !!options.canceled]);
     if (!options.noWindow) await db.query(`INSERT INTO order_schedule_terms(seller_order_id,maker_id,market_id,policy_version,
       receiving_starts_at,receiving_ends_at,snapshot,created_at) VALUES($1,$2,$3,'fixture',$4,$5,'{}',$6)`,
-    [id, scope.makerId, scope.marketId, at(-10_000), at(options.end ?? 1_000), at(-90_000)]);
+    [id, scope.makerId, scope.marketId, at(options.start ?? -10_000), at(options.end ?? 1_000), at(-170 * minute)]);
     if (!options.canceled && !options.noProof) await db.query(`INSERT INTO handoffs(seller_order_id,method,actor_id,completed_at)
-      VALUES($1,'code',$2,$3)`, [id, people.makerA, at(0)]);
+      VALUES($1,'code',$2,$3)`, [id, people.makerA, completed]);
     return id;
   }
 
-  async function response(id: string, sequence: number, decision: 'accept' | 'reject', oldEnd: number, end: number, when: number) {
+  async function delivery(id: string, start: number, end: number) {
+    await db.query("UPDATE seller_orders SET method='delivery',dispatched_at=$2 WHERE id=$1", [id, at(-150 * minute)]);
+    await db.query(`INSERT INTO delivery_terms(seller_order_id,maker_id,market_id,customer_id,version,address_digest,
+      currency,fee_minor,eta_starts_at,eta_ends_at,policy_version,erased_at,actor_id,created_at)
+      SELECT id,maker_id,market_id,customer_id,1,repeat('a',64),currency,0,$2,$3,'fixture',$3,customer_id,confirmed_at
+      FROM seller_orders WHERE id=$1`, [id, at(start), at(end)]);
+  }
+
+  // Pickup ends at 14:00. Delivery starts at 14:00 and ends at 14:30.
+  async function noShow(options: {
+    arrival?: number; ready?: number | null; notice?: number | null; contact?: boolean; site?: boolean;
+    eligible?: number; resolved?: number; changed?: 'stale' | 'wrong-id' | 'current'; noBounds?: boolean; noArrival?: boolean;
+  } = {}) {
+    const isDelivery = options.arrival !== undefined;
+    const start = (isDelivery ? -60 : -120) * minute;
+    const end = (isDelivery ? -30 : -60) * minute;
+    const id = await order({ canceled: true, start, end, noWindow: isDelivery });
+    if (isDelivery) await delivery(id, start, end);
+    const changedEnd = end + 5 * minute;
+    let proposal: string | null = null;
+    if (options.changed) {
+      await response(id, 1, 'accept', end, changedEnd, -125 * minute, start);
+      proposal = (await db.query('SELECT id FROM window_proposals WHERE seller_order_id=$1', [id])).rows[0].id;
+    }
+    const ready = options.ready === null ? null : at(options.ready ?? start);
+    const notice = options.notice === null ? null : at(options.notice ?? options.arrival ?? start);
+    const eligible = at(options.eligible ?? -30 * minute);
+    const resolved = at(options.resolved ?? -30 * minute);
+    const { rows: [attempt] } = await db.query(`INSERT INTO handoff_attempts(seller_order_id,maker_id,market_id,sequence,
+      agreed_starts_at,agreed_ends_at,window_proposal_id,arrived_at,notified_at,contacted_at,site_verified,eligible_at,
+      result,resolved_at,created_at,updated_at) VALUES($1,$2,$3,1,$4,$5,$6,$7,$8,$9,$10,$11,'no_show',$12,$13,$12)
+      RETURNING id`, [id, scope.makerId, scope.marketId, options.noBounds ? null : at(start),
+      options.noBounds ? null : at(options.changed && options.changed !== 'stale' ? changedEnd : end),
+      options.changed === 'current' ? proposal : null, options.noArrival ? null : at(options.arrival ?? start),
+      notice, options.contact === false ? null : eligible, options.site ?? true, eligible, resolved, at(-160 * minute)]);
+    if (!isDelivery && ready) await db.query(`INSERT INTO attempt_events(attempt_id,seller_order_id,market_id,
+      kind,evidence_id,occurred_at,actor_id,created_at) VALUES($1,$2,$3,'ready',gen_random_uuid(),$4,$5,$4)`,
+    [attempt.id, id, scope.marketId, ready, people.makerA]);
+    return event(id, { responsibility: 'customer', finding: { kind: 'no_show' } });
+  }
+
+  async function response(id: string, sequence: number, decision: 'accept' | 'reject', oldEnd: number, end: number,
+    when: number, start = -10_000) {
     const { rows: [row] } = await db.query(`WITH proposal AS (
       INSERT INTO window_proposals(seller_order_id,maker_id,market_id,sequence,old_starts_at,old_ends_at,
         starts_at,ends_at,expires_at,actor_id,created_at)
       VALUES($1,$2,$3,$4,$5,$6,$5,$7,$8,$9,$10) RETURNING *
     ) INSERT INTO window_responses(proposal_id,seller_order_id,market_id,customer_id,decision,decided_at,actor_id,created_at)
       SELECT id,seller_order_id,market_id,$11,$12,$13,$11,$13 FROM proposal RETURNING id`,
-    [id, scope.makerId, scope.marketId, sequence, at(-10_000), at(oldEnd), at(end), at(when + 50),
+    [id, scope.makerId, scope.marketId, sequence, at(start), at(oldEnd), at(end), at(when + 50),
       people.makerA, at(when - 10), people.buyer1, decision, at(when)]);
     return row.id;
   }
@@ -74,11 +120,7 @@ describe('P05-14 D5 outcomes and appeals', () => {
     await apply(event(await order(), { responsibility: 'unresolved' }));
     await apply(event(await order(), { responsibility: 'mixed' }));
     await apply(event(await order({ canceled: true }), { responsibility: 'customer', finding: { kind: 'customer_canceled' } }));
-    const absent = await order({ canceled: true });
-    await db.query(`INSERT INTO handoff_attempts(seller_order_id,maker_id,market_id,sequence,arrived_at,notified_at,contacted_at,
-      site_verified,eligible_at,result,resolved_at,created_at,updated_at)
-      VALUES($1,$2,$3,1,$4,$4,$4,true,$5,'no_show',$5,$4,$5)`, [absent, scope.makerId, scope.marketId, at(-500), at(0)]);
-    await apply(event(absent, { responsibility: 'customer', finding: { kind: 'no_show' } }));
+    await apply(await noShow());
     const result = await read();
     expect(result).toMatchObject({ eligible: 20, pointUnits: 197500, successBps: 9875,
       excluded: { unresolved: 1, mixed: 1, customer_canceled: 1, verified_no_show: 1 } });
@@ -163,13 +205,95 @@ describe('P05-14 D5 outcomes and appeals', () => {
   });
 
   it('does not trust a no-show resolved after the decision or an unknown event schema', async () => {
-    const id = await order({ canceled: true });
-    await db.query(`INSERT INTO handoff_attempts(seller_order_id,maker_id,market_id,sequence,arrived_at,notified_at,contacted_at,
-      site_verified,eligible_at,result,resolved_at,created_at,updated_at)
-      VALUES($1,$2,$3,1,$4,$4,$4,true,$5,'no_show',$6,$4,$6)`, [id, scope.makerId, scope.marketId, at(-500), at(0), at(1)]);
-    const absent = event(id, { responsibility: 'customer', finding: { kind: 'no_show' } });
+    const absent = await noShow({ resolved: 1 });
     await expect(apply({ ...absent, schemaVersion: 2 } as unknown as OutcomeEvent)).rejects.toThrow();
     expect(await apply(absent)).toMatchObject({ outcome: 'pending_review', pointUnits: null });
+  });
+
+  it('rechecks pickup no-show readiness, evidence, active proposal and the exact end plus 30 minutes', async () => {
+    const eligible = -30 * minute;
+    const revised = eligible + 5 * minute;
+    for (const bad of [
+      { eligible: eligible - 1000, resolved: eligible - 1000 }, { resolved: eligible - 1000 },
+      { eligible: eligible - 1000 }, { eligible: -61 * minute, resolved: -61 * minute },
+      { noBounds: true }, { ready: null }, { ready: -59 * minute, notice: -59 * minute },
+      { notice: null }, { contact: false }, { site: false }, { changed: 'stale' },
+      { changed: 'wrong-id', eligible: revised, resolved: revised }, { changed: 'current' },
+    ] as const) {
+      expect(await apply(await noShow(bad)), JSON.stringify(bad)).toMatchObject({ outcome: 'pending_review', eligible: false });
+    }
+    expect(await apply(await noShow({ noArrival: true }))).toMatchObject({ outcome: 'verified_no_show' });
+    expect(await apply(await noShow({ changed: 'current', eligible: revised, resolved: revised })))
+      .toMatchObject({ outcome: 'verified_no_show' });
+  });
+
+  it('rechecks delivery no-show at the later of verified arrival and agreed start plus 10 minutes', async () => {
+    for (const [arrival, eligible] of [[-70 * minute, -50 * minute], [-53 * minute, -43 * minute]]) {
+      for (const bad of [{ eligible: eligible - 1000, resolved: eligible - 1000 }, { resolved: eligible - 1000 },
+        { site: false }, { contact: false }, { notice: null }, { noArrival: true }]) {
+        expect(await apply(await noShow({ arrival, eligible, resolved: eligible, ...bad })), JSON.stringify(bad))
+          .toMatchObject({ outcome: 'pending_review' });
+      }
+      expect(await apply(await noShow({ arrival, eligible, resolved: eligible }))).toMatchObject({ outcome: 'verified_no_show' });
+    }
+    expect(await apply(await noShow({ arrival: -29 * minute, eligible: -19 * minute, resolved: -19 * minute })))
+      .toMatchObject({ outcome: 'pending_review' });
+  });
+
+  async function retry(problem?: 'split' | 'missing' | 'rejected' | 'expired' | 'late' | 'fee' | 'bounds'
+    | 'open' | 'missing-attempt' | 'wrong-time' | 'gap' | 'stale') {
+    const id = await order({ noWindow: true, completed: -5 * minute });
+    await delivery(id, -120 * minute, -60 * minute);
+    const { rows: [first] } = await db.query(`INSERT INTO handoff_attempts(seller_order_id,maker_id,market_id,sequence,
+      agreed_starts_at,agreed_ends_at,result,resolved_at,created_at,updated_at)
+      VALUES($1,$2,$3,1,$4,$5,'failed',$5,$6,$5) RETURNING id`,
+    [id, scope.makerId, scope.marketId, at(-120 * minute), at(-60 * minute), at(-165 * minute)]);
+    const { rows: [terms] } = await db.query(`INSERT INTO redelivery_terms(attempt_id,seller_order_id,maker_id,market_id,
+      version,currency,fee_minor,starts_at,ends_at,terms_digest,policy_version,expires_at,actor_id,created_at)
+      VALUES($1,$2,$3,$4,1,'USD',$5,$6,$7,repeat('a',64),'fixture',$8,$9,$10) RETURNING id`,
+    [first.id, id, scope.makerId, scope.marketId, problem === 'fee' ? 10 : 0, at(-30 * minute), at(0),
+      at((problem === 'expired' ? -50 : -41) * minute), people.makerA, at(-55 * minute)]);
+    if (problem === 'split' || problem === 'stale') await db.query(`INSERT INTO redelivery_terms(attempt_id,seller_order_id,
+      maker_id,market_id,version,currency,fee_minor,starts_at,ends_at,terms_digest,policy_version,actor_id,created_at)
+      SELECT attempt_id,seller_order_id,maker_id,market_id,2,currency,0,starts_at,$2,repeat('b',64),policy_version,actor_id,$3
+      FROM redelivery_terms WHERE id=$1`, [terms.id, at(5 * minute), at(-54 * minute)]);
+    const votes: string[] = [];
+    for (const party of ['maker', 'customer'] as const) {
+      const buyer = party === 'customer';
+      if (buyer && problem === 'missing') continue;
+      const { rows: [vote] } = await db.query(`INSERT INTO redelivery_votes(attempt_id,seller_order_id,market_id,
+        terms_version,party,decision,decided_at,actor_id,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+      [first.id, id, scope.marketId, buyer && problem === 'split' ? 2 : 1, party,
+        buyer && problem === 'rejected' ? 'reject' : 'approve', at(-50 * minute), buyer ? people.buyer1 : people.makerA,
+        at((buyer && problem === 'late' ? -39 : -50) * minute)]);
+      votes.push(vote.id);
+    }
+    if (problem !== 'missing-attempt') await db.query(`INSERT INTO handoff_attempts(seller_order_id,maker_id,market_id,
+      sequence,agreed_starts_at,agreed_ends_at,result,resolved_at,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+    [id, scope.makerId, scope.marketId, problem === 'gap' ? 3 : 2, at(-30 * minute), at(problem === 'bounds' ? 1000 : 0),
+      problem === 'open' ? null : 'completed', problem === 'open' ? null : at((problem === 'wrong-time' ? -6 : -5) * minute),
+      at(-40 * minute), at(-5 * minute)]);
+    return { id, terms: terms.id, votes };
+  }
+
+  it('uses the jointly approved retry window for the active attempt and keeps its evidence through appeal', async () => {
+    const { id, terms, votes } = await retry();
+    expect(await apply(event(id))).toMatchObject({ outcome: 'complete', pointUnits: 10000 });
+    const { rows: [record] } = await db.query('SELECT * FROM fulfillment_decisions WHERE seller_order_id=$1', [id]);
+    expect(record).toMatchObject({ window_starts_at: at(-30 * minute), window_ends_at: at(0),
+      clock_basis: 'agreed', measured_at: at(-5 * minute) });
+    expect(record.evidence_refs).toEqual(expect.arrayContaining(['redelivery:' + terms, ...votes.map(id => 'vote:' + id)]));
+    await apply(event(id, { version: 2, appealRef: 'confirmed' }));
+    expect(await read()).toMatchObject({ eligible: 1, pointUnits: 10000 });
+  });
+
+  it('holds contradictory retry histories for review even when the original deadline would imply maker lateness', async () => {
+    for (const problem of ['split', 'missing', 'rejected', 'expired', 'late', 'fee', 'bounds', 'open',
+      'missing-attempt', 'wrong-time', 'gap', 'stale'] as const) {
+      const { id } = await retry(problem);
+      expect(await apply(event(id, { responsibility: 'maker', finding: { ...delivered, materialDelay: true } })), problem)
+        .toMatchObject({ outcome: 'pending_review', pointUnits: null });
+    }
   });
 
   it('keeps original measurement across delayed appeals, strict replay and exact 90-day expiry', async () => {

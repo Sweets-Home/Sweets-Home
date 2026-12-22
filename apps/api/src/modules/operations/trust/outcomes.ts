@@ -34,9 +34,57 @@ const points = {
 type Outcome = keyof typeof points;
 export type Decision = { version: number; outcome: Outcome; pointUnits: number | null; eligible: boolean };
 
-type Proof = { terminal: Date | null; handoff: Date | null; attempt: string | null; noShow: Date | null };
-type Window = { id: string; start: Date; end: Date };
-type Response = Window & { oldStart: Date; oldEnd: Date; decision: 'accept' | 'reject'; valid: boolean; at: Date };
+type Proof = { terminal: Date | null; handoff: Date | null; noShow: Date | null };
+type Window = { id: string; start: Date; end: Date; proposal?: string };
+type Response = Window & { oldStart: Date; oldEnd: Date; decision: 'accept' | 'reject'; valid: boolean; at: Date; recorded: Date };
+type Attempt = {
+  id: string; sequence: number; start: Date | null; end: Date | null; proposal: string | null;
+  created: Date; resolved: Date | null; result: 'completed' | 'failed' | 'refused' | 'no_show' | null;
+  ready: string | null; waited: boolean | null;
+};
+
+// A timer only opens review. Recompute it from the same attempt as the site,
+// notice and contact, then reconcile its window with the agreement below.
+async function attemptsAt(tx: Tx, order: OrderRow, at: Date) {
+  const { rows } = await tx.query<Attempt>(`
+    SELECT a.id,a.sequence,a.agreed_starts_at AS start,a.agreed_ends_at AS "end",a.window_proposal_id AS proposal,
+      a.created_at AS created,a.resolved_at AS resolved,a.result,ready.id AS ready,
+      a.site_verified AND a.notified_at>=a.created_at AND a.contacted_at BETWEEN a.notified_at AND a.eligible_at
+        AND a.eligible_at<=a.resolved_at AND CASE WHEN $3='delivery' THEN
+          a.arrived_at BETWEEN a.created_at AND a.agreed_ends_at AND a.notified_at>=a.arrived_at
+          AND a.eligible_at=GREATEST(a.arrived_at,a.agreed_starts_at)+interval '10 minutes'
+        ELSE ready.id IS NOT NULL AND a.notified_at<=a.agreed_ends_at
+          AND a.eligible_at=a.agreed_ends_at+interval '30 minutes' END AS waited
+    FROM handoff_attempts a
+    LEFT JOIN LATERAL (
+      SELECT e.id FROM attempt_events e JOIN makers m ON m.id=a.maker_id AND m.person_id=e.actor_id
+      WHERE e.attempt_id=a.id AND e.seller_order_id=a.seller_order_id AND e.kind='ready'
+        AND e.occurred_at>=a.created_at AND e.created_at BETWEEN e.occurred_at AND a.notified_at
+      ORDER BY e.occurred_at,e.id LIMIT 1
+    ) ready ON true
+    WHERE a.seller_order_id=$1 AND a.created_at<=$2 ORDER BY a.sequence`, [order.id, at, order.method]);
+  return rows;
+}
+
+// Plan 03 binds a retry to the preceding attempt. Both recorded approvals
+// must concern that same version and precede the creation of the next try.
+async function retryWindow(tx: Tx, previous: Attempt, next: Attempt, refs: string[]) {
+  const { rows: [terms] } = await tx.query<Window & { votes: string[]; valid: boolean | null }>(`
+    SELECT t.id,t.starts_at AS start,t.ends_at AS "end",array_agg(v.id ORDER BY v.party) AS votes,
+      t.created_at>=$2 AND count(DISTINCT v.party)=2 AND bool_and(v.decision='approve'
+        AND v.decided_at>=t.created_at AND (t.expires_at IS NULL OR v.decided_at<t.expires_at)
+        AND v.created_at BETWEEN v.decided_at AND $3)
+      AND ((t.fee_minor=0 AND t.revision_id IS NULL) OR (r.state='activated' AND r.delta_minor=t.fee_minor
+        AND r.resolved_at BETWEEN t.created_at AND $3)) AS valid
+    FROM redelivery_terms t
+    LEFT JOIN redelivery_votes v ON v.attempt_id=t.attempt_id AND v.terms_version=t.version
+    LEFT JOIN order_revisions r ON r.id=t.revision_id AND r.seller_order_id=t.seller_order_id
+    WHERE t.attempt_id=$1 AND t.created_at<=$3
+    GROUP BY t.id,r.id ORDER BY t.version DESC LIMIT 1`, [previous.id, previous.resolved, next.created]);
+  if (!terms?.valid) return;
+  refs.push('redelivery:' + terms.id, ...terms.votes.map(id => 'vote:' + id));
+  return terms;
+}
 
 // Read the order-bound original terms and mutual changes, never a mutable current
 // calendar. An invalid chain cannot establish the agreed clock.
@@ -48,37 +96,62 @@ async function agreementAt(tx: Tx, order: OrderRow, at: Date, refs: string[]) {
     WHERE seller_order_id=$1 AND created_at<=$2 AND receiving_starts_at IS NOT NULL AND receiving_ends_at IS NOT NULL`,
   [order.id, at]);
   const { rows } = await tx.query<Response>(`
-    SELECT r.id, r.decision, r.decided_at AS at, p.starts_at AS start, p.ends_at AS "end",
+    SELECT r.id, r.decision, r.decided_at AS at, r.created_at AS recorded, p.id AS proposal, p.starts_at AS start, p.ends_at AS "end",
       p.old_starts_at AS "oldStart", p.old_ends_at AS "oldEnd",
       p.created_at>=$3 AND p.created_at<=r.decided_at AND r.decided_at<p.expires_at AND r.created_at>=r.decided_at AS valid
     FROM window_responses r JOIN window_proposals p ON p.id=r.proposal_id AND p.seller_order_id=r.seller_order_id
     WHERE r.seller_order_id=$1 AND r.decided_at<=$2 AND r.created_at<=$2 ORDER BY p.sequence`, [order.id, at, order.confirmedAt]);
-  let window: Window | undefined = original;
-  if (original) refs.push('original:' + original.id);
-  let last: Date | undefined;
+  const attempts = await attemptsAt(tx, order, at);
+  const active = attempts.at(-1);
+  const unavailable = { window: undefined, refused: false, clockBasis: 'unavailable', active };
+  if (!original) return unavailable;
+  refs.push('original:' + original.id);
+  for (const response of rows) refs.push(response.decision + ':' + response.id);
+  for (const attempt of attempts) refs.push('attempt:' + attempt.id);
+  if (active?.ready) refs.push('ready:' + active.ready);
+
+  let window: Window = original;
+  let last = order.confirmedAt ?? order.createdAt;
   let refused = false;
-  for (const response of rows) {
-    refs.push(response.decision + ':' + response.id);
-    if (!window || !response.valid || (last && last > response.at)
-      || +window.start !== +response.oldStart || +window.end !== +response.oldEnd) {
-      window = undefined;
-      continue;
+  let index = 0;
+  // A legacy handoff has no attempt rows. In both paths apply reschedules
+  // in sequence, switching to new terms only at an authorized retry.
+  for (let i = 0; i < Math.max(1, attempts.length); i++) {
+    const attempt: Attempt | undefined = attempts[i];
+    const previous = attempts[i - 1];
+    if (previous) {
+      if (order.method !== 'delivery' || previous.result === 'completed'
+        || !previous.resolved || previous.resolved > attempt.created) return unavailable;
+      const retry = await retryWindow(tx, previous, attempt, refs);
+      if (!retry) return unavailable;
+      window = retry;
+      last = attempt.created;
+      refused = false;
     }
-    last = response.at;
-    refused = response.decision === 'reject';
-    if (!refused) window = response;
+    const cutoff = attempt === active ? at : attempt.resolved;
+    if (!cutoff) return unavailable;
+    while (index < rows.length && rows[index].at <= cutoff) {
+      const response = rows[index++];
+      if (!response.valid || last > response.at || response.recorded > cutoff
+        || +window.start !== +response.oldStart || +window.end !== +response.oldEnd) return unavailable;
+      last = response.at;
+      refused = response.decision === 'reject';
+      if (!refused) window = response;
+    }
+    if (attempt && (attempt.sequence !== i + 1 || !order.confirmedAt || attempt.created < order.confirmedAt
+      || !attempt.resolved || attempt.resolved < attempt.created || attempt.resolved > at || attempt.resolved < last
+      || !attempt.start || !attempt.end || +attempt.start !== +window.start || +attempt.end !== +window.end
+      || attempt.proposal !== (window.proposal ?? null))) return unavailable;
   }
-  return { window, refused, clockBasis: !window ? 'unavailable' : window === original ? 'original' : 'agreed' };
+  return { window, refused, clockBasis: window === original ? 'original' : 'agreed', active };
 }
 
 async function proofFor(tx: Tx, order: OrderRow, decidedAt: Date) {
   const { rows: [proof] } = await tx.query<Proof>(`
-    SELECT o.terminal_at AS terminal, h.completed_at AS handoff, a.id AS attempt,
-      CASE WHEN a.result='no_show' AND a.site_verified AND a.arrived_at<=a.eligible_at
-        AND a.notified_at<=a.eligible_at AND a.contacted_at<=a.eligible_at AND a.eligible_at<=a.resolved_at
-        THEN a.resolved_at END AS "noShow"
+    SELECT o.terminal_at AS terminal, h.completed_at AS handoff,
+      CASE WHEN a.result='no_show' THEN a.resolved_at END AS "noShow"
     FROM seller_orders o LEFT JOIN handoffs h ON h.seller_order_id=o.id
-    LEFT JOIN LATERAL (SELECT id,result,site_verified,arrived_at,notified_at,contacted_at,eligible_at,resolved_at
+    LEFT JOIN LATERAL (SELECT result,resolved_at
       FROM handoff_attempts WHERE seller_order_id=o.id AND created_at<=$2 ORDER BY sequence DESC LIMIT 1) a
       ON a.resolved_at<=$2
     WHERE o.id=$1`, [order.id, decidedAt]);
@@ -87,7 +160,7 @@ async function proofFor(tx: Tx, order: OrderRow, decidedAt: Date) {
 
 function classify(input: OutcomeEvent, order: OrderRow, proof: Proof, agreement: Awaited<ReturnType<typeof agreementAt>>): Outcome {
   const { responsibility, finding } = input;
-  const { window, refused } = agreement;
+  const { window, refused, active } = agreement;
   if (!input.evidenceRefs.length || responsibility === 'mixed' || responsibility === 'unresolved'
     || (!order.confirmedAt && finding.kind !== 'customer_canceled')) return 'pending_review';
   switch (finding.kind) {
@@ -95,7 +168,8 @@ function classify(input: OutcomeEvent, order: OrderRow, proof: Proof, agreement:
     case 'customer_canceled':
       return order.status === 'canceled' && responsibility === 'customer' ? 'customer_canceled' : 'pending_review';
     case 'no_show':
-      return responsibility === 'customer' && proof.noShow && !proof.handoff && window ? 'verified_no_show' : 'pending_review';
+      return responsibility === 'customer' && !proof.handoff && window && active?.result === 'no_show' && active.waited
+        && proof.noShow && active.resolved && +proof.noShow === +active.resolved ? 'verified_no_show' : 'pending_review';
     case 'failure':
       if (responsibility !== 'maker' || !window || order.status !== 'canceled' || proof.handoff
         || (refused && !finding.missedAgreementRef)) return 'pending_review';
@@ -103,6 +177,7 @@ function classify(input: OutcomeEvent, order: OrderRow, proof: Proof, agreement:
     case 'delivered': {
       const at = order.completedAt;
       if (!at || order.status !== 'completed' || order.paymentStatus !== 'succeeded' || !proof.handoff || +proof.handoff !== +at
+        || (active && (active.result !== 'completed' || !active.resolved || +active.resolved !== +at))
         || !window || at < window.start || !finding.meaningful || finding.replacement === 'unverified') return 'pending_review';
       // One contribution only. A proven material delay with usable fulfillment
       // already accounts for the order, including any partial delivery.
@@ -149,7 +224,6 @@ export async function recordOutcome(tx: Tx, clock: Clock, event: OutcomeEvent) {
   const refs = [fingerprint, ...input.evidenceRefs.map(id => 'evidence:' + id)];
   if (input.appealRef) refs.push('appeal:' + input.appealRef);
   if (proof.handoff) refs.push('handoff:' + order.id);
-  if (proof.attempt) refs.push('attempt:' + proof.attempt);
   if (input.finding.kind === 'failure' && input.finding.missedAgreementRef) refs.push('missed:' + input.finding.missedAgreementRef);
   const agreement = await agreementAt(tx, order, measuredAt, refs);
   const now = clock.now();
