@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T04:46:45.967Z",
+  "updatedAt": "2026-12-22T04:48:22.242Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -126,27 +126,25 @@
       "evidence": "Final check of deaf80a8 after the founder accepted the date-chain limit; founder asked for Lina to review P03-04"
     },
     {
-      "id": "cx4-exfix21f-01a25dc5",
-      "ownerToken": "cx4-exfix21f-01a25dc5-owner",
-      "ticketId": "P05-17A",
+      "id": "qa-exfix21f-01a25dc5",
+      "ownerToken": "qa-exfix21f-01a25dc5-owner",
+      "ticketId": "P05-17AR-QA",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-17A",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
+      "branch": "codex/P05-17AR-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume21f-01a25dc5",
       "exclusiveWritePaths": [
-        "packages/contracts/src/plan05-fixtures.ts",
-        "packages/contracts/test/plan05.test.ts",
-        "docs/delivery/handoffs/P05-17A.md"
+        "docs/delivery/qa/qa-exfix21f-01a25dc5/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T04:46:27.209Z",
-      "task": "P1 CX4 fix moderator in synthetic examples with regression and 275 tests, independent review.",
+      "observedAt": "2026-12-22T04:48:22.242Z",
+      "task": "Independent QA current base diff and validation evidence. Review corrected examples 5ff2fe2b vs d8a3899f seeded roles and evidence.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -20695,6 +20693,41 @@
       "releasedAt": "2026-12-22T04:46:27.208Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Synthetic moderator must be seeded OPS."
+    },
+    {
+      "id": "cx4-exfix21f-01a25dc5",
+      "ownerToken": "cx4-exfix21f-01a25dc5-owner",
+      "ticketId": "P05-17A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-17A",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/plan05-fixtures.ts",
+        "packages/contracts/test/plan05.test.ts",
+        "docs/delivery/handoffs/P05-17A.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T04:46:27.209Z",
+      "task": "P1 CX4 fix moderator in synthetic examples with regression and 275 tests, independent review.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T04:48:22.242Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. 276 contract tests and tsc clean, seeded moderator fixed.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-17A",
+        "sourceCommit": "5ff2fe2b6418383c5e84ff90cbea53d08c847c4f",
+        "observedAt": "2026-12-22T04:48:22.242Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -22020,7 +22053,7 @@
     },
     "P05-17A": {
       "epoch": 2,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx4-exfix21f-01a25dc5",
       "ownerToken": "cx4-exfix21f-01a25dc5-owner",
       "branch": "codex/P05-17A",
