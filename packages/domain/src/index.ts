@@ -6,3 +6,4 @@ export * from './roles';
 export * from './fingerprint';
 export * from './calendar';
 export * from './authority';
+export * from './maker-rates';

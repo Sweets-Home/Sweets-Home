@@ -19,6 +19,14 @@ export async function notify(db: Queryable, n: NotificationInput): Promise<boole
   return r.rowCount === 1;
 }
 
+/** The stored notification for this event, whether this call or an earlier delivery created it. */
+export async function notifyOnce(db: Queryable, n: NotificationInput): Promise<string> {
+  await notify(db, n);
+  const { rows: [row] } = await db.query<{ id: string }>(
+    'SELECT id FROM notifications WHERE recipient_id = $1 AND event_key = $2 AND channel = $3', [n.recipientId, n.eventKey, n.channel ?? 'in_app']);
+  return row.id;
+}
+
 export async function listNotifications(db: Queryable, recipientId: string, limit = 50) {
   const r = await db.query(
     `SELECT id, kind, event_key AS "eventKey", payload, created_at AS "createdAt"

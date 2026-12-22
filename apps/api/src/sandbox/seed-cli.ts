@@ -6,7 +6,7 @@ import { createPool, withTx, type Pool } from '../db/pool';
 import { assertRunIdentity } from '../ops/truncate';
 import { createRunDatabase, dropRunDatabase, retainRunDatabase, type RunDatabase } from '../../test/helpers/run-db';
 import { fakeSandboxEnabled } from './offset-clock';
-import { seedWorld } from './seed';
+import { seedTierPolicies, seedWorld } from './seed';
 
 export function sandboxCliConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const config = loadConfig(env);
@@ -45,7 +45,7 @@ export async function withOwnedSandboxDatabase<T>(
 }
 
 async function seed() {
-  const { dbName } = await withOwnedSandboxDatabase(pool => withTx(pool, seedWorld), true);
+  const { dbName } = await withOwnedSandboxDatabase(pool => withTx(pool, async tx => { await seedWorld(tx); await seedTierPolicies(tx); }), true);
   console.log(`Seeded fresh synthetic sandbox ${dbName} with 2 founders, 1 support agent, 2 makers, 2 buyers and 3 listings.`);
 }
 
