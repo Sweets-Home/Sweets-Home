@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T00:10:19.732Z",
+  "updatedAt": "2026-12-22T00:12:19.257Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -104,25 +104,28 @@
       "evidence": "Plan 05 four total including Atlas. Synthetic only."
     },
     {
-      "id": "qa-p05-rates21-01a25dc5",
-      "ownerToken": "qa-p05-rates21-01a25dc5-owner",
-      "ticketId": "P05-05-QA",
+      "id": "cx3-p05-reviews21-01a25dc5",
+      "ownerToken": "cx3-p05-reviews21-01a25dc5-owner",
+      "ticketId": "P05-13",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-05-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/ratecheck21",
+      "branch": "codex/P05-13",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume21-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-p05-rates21-01a25dc5/"
+        "apps/api/src/modules/operations/reviews/",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/plan05/reviews.test.ts",
+        "docs/delivery/handoffs/P05-13.md"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T00:09:55.417Z",
-      "task": "P1 independent financial and historical entitlement QA, current head and base, focused test evidence and diff, read only.",
+      "observedAt": "2026-12-22T00:12:19.257Z",
+      "task": "P1 CX-3 verified reviews, moderation, privacy, version history, concurrency. P05-01 merged. Isolated focused Vitest and API tsc, independent QA before integration.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Plan 05 four total including Atlas. Synthetic only."
     }
@@ -19292,6 +19295,33 @@
         "sourceCommit": "98d51a64f43e272eacf0bb8cdda3c9759b1c4537",
         "observedAt": "2026-12-22T00:09:55.417Z"
       }
+    },
+    {
+      "id": "qa-p05-rates21-01a25dc5",
+      "ownerToken": "qa-p05-rates21-01a25dc5-owner",
+      "ticketId": "P05-05-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-05-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/ratecheck21",
+      "parentReservationId": "atlas-p05-resume21-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-p05-rates21-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T00:09:55.417Z",
+      "task": "P1 independent financial and historical entitlement QA, current head and base, focused test evidence and diff, read only.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Plan 05 four total including Atlas. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T00:12:19.257Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/ratecheck21 surrender. Accepted #233 98d51a64 on c61ecd79"
     }
   ],
   "ticketOwners": {
@@ -20549,6 +20579,14 @@
       "reservationId": "cx2-p05-rates21-01a25dc5",
       "ownerToken": "cx2-p05-rates21-01a25dc5-owner",
       "branch": "codex/P05-05",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-13": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx3-p05-reviews21-01a25dc5",
+      "ownerToken": "cx3-p05-reviews21-01a25dc5-owner",
+      "branch": "codex/P05-13",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
