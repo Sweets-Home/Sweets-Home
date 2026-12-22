@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T03:03:01.662Z",
+  "updatedAt": "2026-12-22T03:10:25.637Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -104,28 +104,25 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "cx3-qualfix21d-01a25dc5",
-      "ownerToken": "cx3-qualfix21d-01a25dc5-owner",
-      "ticketId": "P05-07",
+      "id": "qa-qualfix21d-01a25dc5",
+      "ownerToken": "qa-qualfix21d-01a25dc5-owner",
+      "ticketId": "P05-07B-QA",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-07",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
+      "branch": "codex/P05-07B-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume21d-01a25dc5",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/tiers/qualification.ts",
-        "apps/api/src/modules/ledger/tiers/events.ts",
-        "apps/api/test/plan05/qualification.test.ts",
-        "docs/delivery/handoffs/P05-07.md"
+        "docs/delivery/qa/qa-qualfix21d-01a25dc5/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T03:02:41.251Z",
-      "task": "P1 CX3 repair refund timing ties and manual full return. Isolated regressions + independent QA.",
+      "observedAt": "2026-12-22T03:10:25.637Z",
+      "task": "Independent QA current base diff and validation evidence. Independent D2 and manual refund correctness verification, read-only.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -20197,6 +20194,42 @@
       "releasedAt": "2026-12-22T03:02:41.249Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit /root/audit21 QA surrender scoped #239 ACCEPT, pending wiring."
+    },
+    {
+      "id": "cx3-qualfix21d-01a25dc5",
+      "ownerToken": "cx3-qualfix21d-01a25dc5-owner",
+      "ticketId": "P05-07",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-07",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume21d-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/qualification.ts",
+        "apps/api/src/modules/ledger/tiers/events.ts",
+        "apps/api/test/plan05/qualification.test.ts",
+        "docs/delivery/handoffs/P05-07.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T03:02:41.251Z",
+      "task": "P1 CX3 repair refund timing ties and manual full return. Isolated regressions + independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T03:10:25.637Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/audit21 surrender with both corrections 21 tests green.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-07",
+        "sourceCommit": "1c09f94cff219700a34145c2f3e83e5203459a9b",
+        "observedAt": "2026-12-22T03:10:25.637Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -21490,7 +21523,7 @@
     },
     "P05-07": {
       "epoch": 2,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-qualfix21d-01a25dc5",
       "ownerToken": "cx3-qualfix21d-01a25dc5-owner",
       "branch": "codex/P05-07",
