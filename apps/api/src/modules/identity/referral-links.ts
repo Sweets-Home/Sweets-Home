@@ -168,17 +168,40 @@ export interface ConsumedReferral { contextId: string; linkId: string; makerId: 
  * The link, its maker and the 30 days are checked again here, and a revocation that comes later waits for this signup.
  */
 export async function consumeReferral(tx: Tx, token: string, now: Date): Promise<ConsumedReferral | null> {
-  if (!CONTEXT.test(token)) return null;
-  const found = await findContext(tx, 'token_digest', sha256(token));
-  if (found?.state !== 'open') return null;
-  // Maker, then link, then context: the order in which a maker turns a link off. Signup's own rows lock the maker later, so
-  // taking it here first is what keeps the two from deadlocking. SHARE also holds off a restriction until signup ends.
-  await tx.query('SELECT 1 FROM makers WHERE id = $1 FOR SHARE', [found.makerId]);
-  const live = await liveLinks(tx, [found.linkId], now);
-  const held = await findContext(tx, 'id', found.id, { lock: true });
-  if (held?.state !== 'open' || !(now < held.expiresAt) || !live.has(held.linkId)) return null;
-  await closeContext(tx, held.id, 'consumed', now);
-  return { contextId: held.id, linkId: held.linkId, makerId: held.makerId };
+  const claim = await consumeSignupReferral(tx, token, [token], () => now, false);
+  return claim?.referral ?? null;
+}
+
+/**
+ * Only consider contexts independently bound to this signup by the server. A later
+ * device may finish first. Lock in maker/link/context order, breaking ties by ID,
+ * then evaluate the 30-day window with the clock sampled after the last wait.
+ */
+export async function consumeSignupReferral(tx: Tx, token: string, verifiedTokens: readonly string[],
+  now: () => Date, finishSignup = true): Promise<{ referral: ConsumedReferral; at: Date } | null> {
+  if (!CONTEXT.test(token) || !verifiedTokens.includes(token)) return null;
+  const digests = verifiedTokens.filter(t => CONTEXT.test(t)).map(sha256);
+  const { rows: candidates } = await tx.query<ContextRow>(
+    `SELECT ${CONTEXT_COLUMNS} FROM referral_contexts WHERE token_digest=ANY($1) AND state='open'`, [digests]);
+  if (!candidates.length) return null;
+
+  await tx.query('SELECT id FROM makers WHERE id=ANY($1) ORDER BY id FOR SHARE', [candidates.map(c => c.makerId)]);
+  const { rows: links } = await tx.query<{ id: string; issuedAt: Date }>(
+    `SELECT l.id, l.issued_at AS "issuedAt" FROM maker_links l JOIN makers m ON m.id=l.maker_id
+     WHERE l.id=ANY($1) AND l.status='active' AND m.status='active' ORDER BY l.id FOR SHARE OF l`,
+    [candidates.map(c => c.linkId)]);
+  const { rows: held } = await tx.query<ContextRow & { createdAt: Date }>(
+    `SELECT ${CONTEXT_COLUMNS}, created_at AS "createdAt" FROM referral_contexts
+     WHERE id=ANY($1) AND state='open' ORDER BY created_at,id FOR UPDATE`, [candidates.map(c => c.id)]);
+  const at = now();
+  const eligible = held.filter(c => c.createdAt <= at && at < c.expiresAt
+    && links.some(l => l.id === c.linkId && l.issuedAt <= c.createdAt));
+  const winner = eligible.some(c => c.tokenDigest === sha256(token)) ? eligible[0] : undefined;
+  for (const c of held) {
+    if (winner?.id === c.id) await closeContext(tx, c.id, 'consumed', at);
+    else if (finishSignup) await closeContext(tx, c.id, at < c.expiresAt ? 'discarded' : 'expired', at);
+  }
+  return winner ? { referral: { contextId: winner.id, linkId: winner.linkId, makerId: winner.makerId }, at } : null;
 }
 
 /** Drops whatever a browser was holding, for example when an existing account signs in on it. */
