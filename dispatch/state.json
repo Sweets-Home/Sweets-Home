@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T06:23:47.026Z",
+  "updatedAt": "2026-12-22T06:31:59.490Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -91,32 +91,25 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "cx3-fixcapture22jb-01a25dc5",
-      "ownerToken": "cx3-fixcapture22jb-01a25dc5-owner",
-      "ticketId": "P05-06",
+      "id": "qa-fixcapture22j-01a25dc5",
+      "ownerToken": "qa-fixcapture22j-01a25dc5-owner",
+      "ticketId": "P05-06JR-QA",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-06",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
+      "branch": "codex/P05-06JR-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume22j-01a25dc5",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/commission-snapshot.ts",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/modules/ledger/postings.ts",
-        "apps/api/src/modules/ledger/payables.ts",
-        "apps/api/test/plan05/capture.test.ts",
-        "docs/delivery/handoffs/P05-06.md",
-        "apps/api/src/modules/payments/jobs.ts",
-        "apps/api/src/modules/payments/events.ts"
+        "docs/delivery/qa/qa-fixcapture22j-01a25dc5/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T06:23:28.558Z",
-      "task": "P1 CX3 correct dispatch, webhook and reconciliation worker expiry and matched reread. Isolated regression, tsc, independent QA and rule 6.",
+      "observedAt": "2026-12-22T06:31:59.490Z",
+      "task": "Independent QA current base diff and validation evidence. Independent review corrected 7c2ae092 vs f2267f2d. Lease, retries, event jobs, identity and held payment recovery.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -21244,6 +21237,46 @@
         "sourceCommit": "8361c0d4a58f676a3cf00d9bc58fd1b970d89107",
         "observedAt": "2026-12-22T06:23:22.889Z"
       }
+    },
+    {
+      "id": "cx3-fixcapture22jb-01a25dc5",
+      "ownerToken": "cx3-fixcapture22jb-01a25dc5-owner",
+      "ticketId": "P05-06",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume22j-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/commission-snapshot.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/modules/ledger/payables.ts",
+        "apps/api/test/plan05/capture.test.ts",
+        "docs/delivery/handoffs/P05-06.md",
+        "apps/api/src/modules/payments/jobs.ts",
+        "apps/api/src/modules/payments/events.ts"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T06:23:28.558Z",
+      "task": "P1 CX3 correct dispatch, webhook and reconciliation worker expiry and matched reread. Isolated regression, tsc, independent QA and rule 6.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T06:31:59.490Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender, 23 capture and 27 protocol, API tsc.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-06",
+        "sourceCommit": "7c2ae0924249258eb04fc55e16194e6fb7ab2c72",
+        "observedAt": "2026-12-22T06:31:59.490Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -22601,7 +22634,7 @@
     },
     "P05-06": {
       "epoch": 3,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-fixcapture22jb-01a25dc5",
       "ownerToken": "cx3-fixcapture22jb-01a25dc5-owner",
       "branch": "codex/P05-06",
