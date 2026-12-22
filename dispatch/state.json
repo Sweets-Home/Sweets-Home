@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T03:00:44.836Z",
+  "updatedAt": "2026-12-22T03:02:41.251Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -104,48 +104,28 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "qa-qual21d-01a25dc5",
-      "ownerToken": "qa-qual21d-01a25dc5-owner",
-      "ticketId": "P05-07-QA",
+      "id": "cx3-qualfix21d-01a25dc5",
+      "ownerToken": "cx3-qualfix21d-01a25dc5-owner",
+      "ticketId": "P05-07",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-07-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
+      "branch": "codex/P05-07",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume21d-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-qual21d-01a25dc5/"
+        "apps/api/src/modules/ledger/tiers/qualification.ts",
+        "apps/api/src/modules/ledger/tiers/events.ts",
+        "apps/api/test/plan05/qualification.test.ts",
+        "docs/delivery/handoffs/P05-07.md"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T03:00:20.156Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent qualification code, evidence, D2 and concurrency review pending activation.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-badge21d-01a25dc5",
-      "ownerToken": "qa-badge21d-01a25dc5-owner",
-      "ticketId": "P05-15-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-15-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume21d-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-badge21d-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T03:00:20.156Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent trust badge review D5, freshness, privacy, evidence pending activation.",
+      "observedAt": "2026-12-22T03:02:41.251Z",
+      "task": "P1 CX3 repair refund timing ties and manual full return. Isolated regressions + independent QA.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -20163,6 +20143,60 @@
         "sourceCommit": "75ed6c4823c06c8f7cc53bf2949177ce4a52789b",
         "observedAt": "2026-12-22T03:00:20.156Z"
       }
+    },
+    {
+      "id": "qa-qual21d-01a25dc5",
+      "ownerToken": "qa-qual21d-01a25dc5-owner",
+      "ticketId": "P05-07-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-07-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume21d-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-qual21d-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T03:00:20.156Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent qualification code, evidence, D2 and concurrency review pending activation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T03:02:41.249Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/moderate21 QA surrender, two refund findings #238."
+    },
+    {
+      "id": "qa-badge21d-01a25dc5",
+      "ownerToken": "qa-badge21d-01a25dc5-owner",
+      "ticketId": "P05-15-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-15-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume21d-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-badge21d-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T03:00:20.156Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent trust badge review D5, freshness, privacy, evidence pending activation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T03:02:41.249Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/audit21 QA surrender scoped #239 ACCEPT, pending wiring."
     }
   ],
   "ticketOwners": {
@@ -21455,10 +21489,10 @@
       "repository": "Sweets-Home/Sweets-Home"
     },
     "P05-07": {
-      "epoch": 1,
-      "status": "released",
-      "reservationId": "cx3-qual21d-01a25dc5",
-      "ownerToken": "cx3-qual21d-01a25dc5-owner",
+      "epoch": 2,
+      "status": "active",
+      "reservationId": "cx3-qualfix21d-01a25dc5",
+      "ownerToken": "cx3-qualfix21d-01a25dc5-owner",
       "branch": "codex/P05-07",
       "repository": "Sweets-Home/Sweets-Home"
     },
