@@ -546,3 +546,74 @@ export const releaseSlotHolds = (tx: Tx, input: { sellerOrderId: string; now: Da
 /** Turn every unresolved hold of an order into committed work. Committing twice commits nothing. */
 export const commitSlotHolds = (tx: Tx, input: { sellerOrderId: string; now: Date }): Promise<number> =>
   resolveHolds(tx, input.sellerOrderId, 'committed', input.now);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Extra work and stock for a proposed change to a paid order (P03-06). These rows are beside the order's own holds, never part of them.
+// Lock stock in id order, then slots in id order, as checkout and confirmation do. The caller holds the order.
+
+interface RevisionHoldRow { id: string; slotId: string | null; stockItemId: string | null; units: number }
+
+export async function lockRevisionResources(tx: Tx, ids: { stockItemIds: readonly string[]; slotIds: readonly string[] }): Promise<void> {
+  if (ids.stockItemIds.length) await tx.query('SELECT id FROM stock_items WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [ids.stockItemIds]);
+  if (ids.slotIds.length) await tx.query('SELECT id FROM capacity_slots WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [ids.slotIds]);
+}
+
+/** What a proposal holds now, for locking it together with what another needs. */
+export async function liveRevisionHolds(db: Queryable, revisionId: string): Promise<RevisionHoldRow[]> {
+  const { rows } = await db.query<RevisionHoldRow>(
+    `SELECT id, slot_id AS "slotId", stock_item_id AS "stockItemId", units FROM revision_holds WHERE revision_id = $1 AND state = 'held' ORDER BY stock_item_id, slot_id`, [revisionId]);
+  return rows;
+}
+
+const slotIdsOf = (rows: readonly { slotId: string | null }[]) => rows.flatMap((row) => (row.slotId ? [row.slotId] : []));
+const stockIdsOf = (rows: readonly { stockItemId: string | null }[]) => rows.flatMap((row) => (row.stockItemId ? [row.stockItemId] : []));
+
+/** Holds every extra unit a proposal needs, or throws and holds none of them (the caller's transaction ends). One row per resource. */
+export async function holdRevisionExtras(tx: Tx, input: {
+  revisionId: string; sellerOrderId: string; makerId: string; marketId: string; actorId: string; expiresAt: Date; now: Date;
+  slots: readonly { slotId: string; units: number }[]; stock: readonly { stockItemId: string; units: number }[];
+}): Promise<void> {
+  if ([...input.slots, ...input.stock].some(({ units }) => !Number.isInteger(units) || units < 1)) throw err.invalid('invalid_slot_units');
+  await lockRevisionResources(tx, { stockItemIds: stockIdsOf(input.stock), slotIds: slotIdsOf(input.slots) });
+  for (const { stockItemId, units } of input.stock) {
+    const { rows: [item] } = await tx.query<{ available: number }>('SELECT on_hand - held AS available FROM stock_items WHERE id = $1', [stockItemId]);
+    if (!item || item.available < units) throw err.conflict('insufficient_stock', { stockItemId, available: item?.available ?? 0 });
+  }
+  for (const { slotId, units } of input.slots) {
+    const slot = await getSlot(tx, slotId);
+    if (!slot) throw err.notFound('slot_not_found');
+    const remaining = remainingWork(slot);
+    if (remaining < units) throw err.conflict('slot_full', { slotId, remaining });
+  }
+  const hold = (resource: string, slotId: string | null, stockItemId: string | null, units: number) => tx.query(
+    `INSERT INTO revision_holds (revision_id, seller_order_id, maker_id, market_id, resource, slot_id, stock_item_id, units, state, expires_at, actor_id, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'held', $9, $10, $11)`,
+    [input.revisionId, input.sellerOrderId, input.makerId, input.marketId, resource, slotId, stockItemId, units, input.expiresAt, input.actorId, input.now]);
+  for (const { stockItemId, units } of input.stock) {
+    await hold(`stock:${stockItemId}`, null, stockItemId, units);
+    await tx.query('UPDATE stock_items SET held = held + $2, updated_at = GREATEST(updated_at, $3) WHERE id = $1', [stockItemId, units, input.now]);
+  }
+  for (const { slotId, units } of input.slots) {
+    await hold(`slot:${slotId}`, slotId, null, units);
+    await tx.query('UPDATE capacity_slots SET held = held + $2, version = version + 1, updated_at = $3 WHERE id = $1', [slotId, units, input.now]);
+  }
+}
+
+/** From final approval no time limit applies: the extras stay until the payment result is known (founder decision 4). */
+export async function keepRevisionHolds(tx: Tx, revisionId: string): Promise<void> {
+  await tx.query(`UPDATE revision_holds SET expires_at = NULL WHERE revision_id = $1 AND state = 'held'`, [revisionId]);
+}
+
+/** Gives back what a proposal still holds. Returns the number of holds released; releasing twice releases nothing. */
+export async function releaseRevisionHolds(tx: Tx, input: { revisionId: string; now: Date }): Promise<number> {
+  const seen = await liveRevisionHolds(tx, input.revisionId);
+  await lockRevisionResources(tx, { stockItemIds: stockIdsOf(seen), slotIds: slotIdsOf(seen) });
+  const { rows: released } = await tx.query<RevisionHoldRow>(
+    `UPDATE revision_holds SET state = 'released', resolved_at = $2 WHERE revision_id = $1 AND state = 'held'
+     RETURNING id, slot_id AS "slotId", stock_item_id AS "stockItemId", units`, [input.revisionId, input.now]);
+  for (const { slotId, stockItemId, units } of released) {
+    if (slotId) await tx.query('UPDATE capacity_slots SET held = held - $2, version = version + 1, updated_at = $3 WHERE id = $1', [slotId, units, input.now]);
+    else await tx.query('UPDATE stock_items SET held = held - $2, updated_at = GREATEST(updated_at, $3) WHERE id = $1', [stockItemId, units, input.now]);
+  }
+  return released.length;
+}

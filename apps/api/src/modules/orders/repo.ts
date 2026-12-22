@@ -2,8 +2,10 @@ import { allocateLargestRemainder, applyBps, MAKER_RATE_SCHEDULE_VERSION, rateFo
 import { isDeepStrictEqual } from 'node:util';
 import type { Queryable, Tx } from '../../db/pool';
 import { ORDER_POLICY } from '../../policy';
+import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
 import type { Actor } from '../identity/actor';
+import { releaseRevisionHolds } from '../inventory/slots';
 import { lockPair } from '../ledger/tiers/qualification';
 import { keyAt, weekScope } from '../ledger/tiers/weeks';
 import { TIER_SCOPES } from '../markets/tier-policy';
@@ -54,7 +56,32 @@ export async function updateOrder(tx: Tx, id: string, fields: Record<string, unk
   await tx.query(`UPDATE seller_orders SET ${sets.join(', ')}, version = version + 1 WHERE id = $1`, [id, ...keys.map((k) => fields[k])]);
   const order = await getOrder(tx, id);
   if (fields.status === 'confirmed') await linkInquiry(tx, order);
+  // An order that ends, leaves or is being cancelled cannot change any more, so an open proposal ends with it (P03-06).
+  const ended = fields.terminal_at ?? fields.dispatched_at ?? fields.cancel_requested_at;
+  if (ended && order.confirmedAt && await revisionsReady(tx)) await closeProposal(tx, order, 'canceled', { actorId: null, now: ended as Date });
   return order;
+}
+
+/** False only on a database from before migration 028, on which the P03-01 upgrade suite runs today's code. */
+export async function revisionsReady(db: Queryable): Promise<boolean> {
+  return (await db.query<{ ready: boolean }>("SELECT to_regclass('order_revisions') IS NOT NULL AS ready")).rows[0].ready;
+}
+
+/**
+ * Ends the order's open proposal, if it has one, and gives back exactly the extra work and stock it held (P03-06). One past its deadline
+ * is recorded as expired. A version both sides approved is `settling` and is never touched here: its extras stay until the result of its
+ * payment is known. The caller holds the order.
+ */
+export async function closeProposal(
+  tx: Tx, order: Pick<OrderRow, 'id' | 'marketId'>, state: 'rejected' | 'expired' | 'superseded' | 'canceled', by: { actorId: string | null; now: Date },
+): Promise<void> {
+  const { rows: [closed] } = await tx.query<{ id: string; version: number; state: string }>(
+    `UPDATE order_revisions SET state = CASE WHEN deadline_at <= $3 THEN 'expired' ELSE $2 END, resolved_at = $3
+     WHERE seller_order_id = $1 AND state = 'proposed' RETURNING id, version, state`, [order.id, state, by.now]);
+  if (!closed) return;
+  await releaseRevisionHolds(tx, { revisionId: closed.id, now: by.now });
+  await recordAudit(tx, { actorId: by.actorId, action: 'order.change_closed', subjectType: 'order_revision', subjectId: closed.id, marketId: order.marketId,
+    after: { orderId: order.id, version: closed.version, state: closed.state }, at: by.now });
 }
 
 /**
