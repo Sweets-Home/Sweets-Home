@@ -363,4 +363,143 @@ describe('P05-10 historical tier corrections', () => {
       expect(await rows('SELECT * FROM ' + name)).toHaveLength(1);
     }
   });
+
+  it('rejects an isolated version gap, a changed close and a conflicting receipt', async () => {
+    await fact('premium');
+    moveClock(plus(start, day));
+    const { orderId } = await market();
+    moveClock(end);
+    const closeId = await closed();
+    const id = await event(orderId);
+    await db.query('UPDATE outbox SET aggregate_version=999 WHERE id=$1', [id]);
+    await expect(apply(id)).rejects.toThrow(/trigger/);
+    await db.query('UPDATE outbox SET aggregate_version=1 WHERE id=$1', [id]);
+    await apply(id);
+    await apply(closeId);
+    await db.query('UPDATE outbox SET occurred_at=occurred_at+interval \'1 microsecond\' WHERE id=$1', [closeId]);
+    sb.clock.advance(1);
+    await expect(apply(closeId)).rejects.toThrow(/trigger/);
+    await db.query(`INSERT INTO tier_recalculations(qualifying_week_id,maker_id,currency,trigger_event,input_version,created_at)
+      SELECT qualifying_week_id,maker_id,currency,trigger_event,input_version+1,created_at
+      FROM tier_recalculations WHERE trigger_event=$1`, [id]);
+    await expect(apply(id)).rejects.toThrow(/receipt/);
+  });
+
+  async function qaAmended(changed: boolean) {
+    await fact('premium');
+    moveClock(plus(start, day));
+    const f = await prepare(sb, [{ unitPriceMinor: 4000, quantity: 1 }]);
+    const id = f.orderId;
+    await enable(id);
+    expect((await accept(sb, p.makerA, id)).status).toBe(202);
+    await drain(sb);
+    sb.clock.advance(60100);
+    const eventAt = sb.clock.now();
+    const at = (n: number) => plus(eventAt, n);
+    const details = JSON.stringify([{ lineId: f.lineId, quantity: 1, netMinor: 4000 }]);
+    const [first] = await rows(`INSERT INTO order_invoices(seller_order_id,maker_id,market_id,customer_id,version,lines,
+      currency,net_product_minor,service_fee_minor,delivery_minor,tax_minor,total_minor,delta_minor,issued_at,created_at)
+      VALUES($1,$2,$3,$4,1,$6::jsonb,'USD',4000,240,800,0,5040,0,$5,$5) RETURNING id`,
+    [id, makerId, pilot, p.buyer1, at(-300), details]);
+    const [revision] = await rows(`INSERT INTO order_revisions(seller_order_id,maker_id,market_id,customer_id,version,
+      base_version,base_agreement,proposed_snapshot,currency,delta_minor,terms_digest,policy_version,deadline_at,
+      state,actor_id,created_at,resolved_at)
+      VALUES($1,$2,$3,$4,2,1,'{}','{}','USD',0,repeat('d',64),'fixture',$5,'activated',$6,$7,$8) RETURNING id`,
+    [id, makerId, pilot, p.buyer1, at(-5), p.makerA, at(-20), at(-10)]);
+    await db.query(`INSERT INTO revision_settlements(revision_id,seller_order_id,market_id,currency,amount_minor,
+      operation_key,state,created_at,updated_at,settled_at)
+      VALUES($1,$2,$3,'USD',0,gen_random_uuid(),'succeeded',$4,$4,$4)`, [revision.id, id, pilot, at(-10)]);
+    await rows(`INSERT INTO order_invoices(seller_order_id,maker_id,market_id,customer_id,version,lines,
+      currency,net_product_minor,service_fee_minor,delivery_minor,tax_minor,total_minor,delta_minor,issued_at,created_at,
+      revision_id,previous_invoice_id,original_invoice_id,old_total_minor,customer_approved_by,maker_approved_by)
+      VALUES($1,$2,$3,$4,2,$9::jsonb,'USD',4000,240,800,0,5040,0,$5,$5,$6,$7,$7,5040,$4,$8) RETURNING id`,
+    [id, makerId, pilot, p.buyer1, at(-10), revision.id, first.id, p.makerA, changed ? JSON.stringify([{ lineId: randomUUID(), quantity: 1, netMinor: 4000 }]) : details]);
+    await db.query(`INSERT INTO order_agreements(seller_order_id,maker_id,market_id,customer_id,active_invoice_version,created_at,updated_at)
+      VALUES($1,$2,$3,$4,2,$5,$5)`, [id, makerId, pilot, p.buyer1, at(-10)]);
+    const [o] = await rows("SELECT version FROM seller_orders WHERE id=$1", [id]);
+    expect((await api(sb, p.makerA, 'POST', '/v1/orders/' + id + '/start-delivery', { expectedVersion: o.version })).status).toBe(200);
+    const code = handoffCodeFor(sb.deps.config.HANDOFF_CODE_SECRET, id);
+    expect((await api(sb, p.makerA, 'POST', '/v1/orders/' + id + '/handoffs/code', { code })).status).toBe(200);
+    await project(await event(id, 'order.completed'));
+    if (!changed) await referrals(2);
+    moveClock(end);
+    return await closed();
+  }
+
+  it('QA accepts identical active invoice with matching real marketplace capture under concurrent triggers', async () => {
+    const e = await qaAmended(false);
+    const results = await Promise.all([apply(e), apply(e)]);
+    expect(results.map(r => r.replay).sort()).toEqual([false, true]);
+    expect(await lines()).toMatchObject([{ retained_basis_minor: 4000, recognized_commission_minor: 640, target_commission_minor: 560, maker_delta_minor: 80 }]);
+  });
+
+  it('QA holds a changed amendment even when invoice totals match', async () => {
+    const e = await qaAmended(true);
+    await expect(apply(e)).rejects.toThrow(/amended/);
+    expect(await lines()).toHaveLength(0);
+    expect(await rows('SELECT * FROM tier_recalculations')).toHaveLength(0);
+  });
+
+  it('QA conflicting producer payload for previously accepted event must fail closed', async () => {
+    await fact('premium');
+    moveClock(plus(start, day));
+    const { orderId } = await market();
+    moveClock(end);
+    await close();
+    const id = await event(orderId);
+    await apply(id);
+    await rows(`UPDATE outbox SET payload=jsonb_set(payload,'{after,retainedProductMinor}','1234'::jsonb) WHERE id=$1`, [id]);
+    const outcome = await apply(id).then(r => r.replay ? 'silent-replay' : 'new', () => 'held');
+    expect(outcome).toBe('held');
+  });
+
+  it('QA first use of a mismatched qualification before image and input version must fail closed', async () => {
+    await fact('premium');
+    moveClock(plus(start, day));
+    const { orderId } = await market();
+    moveClock(end);
+    await close();
+    const id = await event(orderId);
+    await rows(`UPDATE outbox SET aggregate_version=999,payload=jsonb_set(payload,'{before}','{"counts":true,"retainedProductMinor":42}'::jsonb) WHERE id=$1`, [id]);
+    const outcome = await apply(id).then(() => 'accepted', () => 'held');
+    expect({ outcome, rows: await rows('SELECT input_version FROM tier_recalculations') }).toEqual({ outcome: 'held', rows: [] });
+  });
+
+  it('QA F10 discount and legacy initial partial refund diverge by a cent from line subtraction', async () => {
+    await fact('premium');
+    moveClock(plus(start, day));
+    await referrals(2);
+    const f = await market([{ unitPriceMinor: 2500, quantity: 1 }, { unitPriceMinor: 1500, quantity: 1 }], 333);
+    moveClock(end);
+    expect(await apply(await closed())).toMatchObject({ makerDeltaMinor: 74 });
+    sb.clock.advance(1000);
+    expect((await api(sb, p.makerA, 'POST', '/v1/orders/' + f.orderId + '/missing-items',
+      { lineId: f.lineId, eventId: randomUUID(), quantity: 1 })).status).toBe(200);
+    const e = await settle(f.orderId);
+    expect(await apply(e)).toMatchObject({ retainedMarketplaceMinor: 1375, deltaCommissionMinor: 47, makerDeltaMinor: -47 });
+    expect((await lines())[1]).toMatchObject({ recognized_commission_minor: 220, target_commission_minor: 193, prior_adjustment_minor: -74 });
+  });
+
+  it.each(['basic', 'premium'] as const)('QA carry after %s entitlement correction delivered with a basis-only change', async first => {
+    await fact(first, origin, start, 'old');
+    await fact('basic', start, null, 'new');
+    moveClock(plus(before, day));
+    await referrals(4);
+    const q = await market([{ unitPriceMinor: 1000, quantity: 4 }]);
+    moveClock(plus(start, day));
+    const b = await market();
+    moveClock(end);
+    const e = await closed(previous);
+    await close();
+    expect(await apply(e, previous)).toMatchObject({ makerDeltaMinor: first === 'basic' ? 200 : 160 });
+    sb.clock.advance(100);
+    await fact(first === 'basic' ? 'premium' : 'basic', origin, start, 'old', 2, sb.clock.now());
+    await missing(q.orderId, 1);
+    const partial = await settle(q.orderId);
+    const rep = await apply(partial, previous);
+    const history = await rows('SELECT seller_order_id, SUM(maker_delta_minor) AS credit FROM correction_lines GROUP BY seller_order_id');
+    const amount = (id: string) => Number(history.find(h => h.seller_order_id === id)?.credit ?? 0);
+    expect({ net: rep.makerDeltaMinor, qualifier: amount(q.orderId), next: amount(b.orderId) }).toEqual(first === 'basic' ?
+      { net: -80, qualifier: 120, next: 0 } : { net: 40, qualifier: 0, next: 200 });
+  });
 });

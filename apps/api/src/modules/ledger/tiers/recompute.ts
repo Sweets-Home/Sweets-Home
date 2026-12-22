@@ -1,8 +1,10 @@
+import { isDeepStrictEqual } from 'node:util';
 import { allocateLargestRemainder, applyBps, type MakerPlan } from '@sah/domain';
 import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { recordAudit } from '../../../platform/audit';
 import type { Clock } from '../../../platform/clock';
+import { digest } from '../../../platform/idempotency';
 import { RetryLater } from '../../../platform/jobs';
 import { uuid } from '../../orders/validation';
 import { ACCOUNTS, safeMinor } from '../journals';
@@ -27,38 +29,103 @@ async function closed(tx: Tx, key: WeekKey, now: Date) {
   return week as Closed | undefined;
 }
 
-// Events identify immutable input, never the amounts or membership to use now.
-async function trigger(tx: Tx, key: WeekKey, week: Closed, eventId: string, now: Date) {
-  const { rows: [event] } = await tx.query<{ version: number; basisOnly: boolean }>(`
-    SELECT e.aggregate_version AS version, e.event_type='qualification.changed' AND e.payload->>'delta'='0' AS "basisOnly"
-    FROM outbox e WHERE e.id=$1 AND e.occurred_at<=$2 AND e.aggregate_version>0 AND (
-      (e.event_type='tier.week_closed' AND e.aggregate_type='maker_week' AND EXISTS (
-        SELECT 1 FROM maker_weeks w JOIN audit_events a ON a.subject_id=w.id AND a.subject_type='maker_week'
-          AND a.action='tier.week_calculated' AND a.actor_kind='service' AND a.after=e.payload AND a.market_id=w.market_id
-        WHERE w.id=e.aggregate_id AND w.version=e.aggregate_version AND w.market_id=e.market_id AND w.state='closed'
-          AND w.calculated_at<=$2 AND w.maker_id=$3 AND w.local_start=$4 AND w.currency=$5))
-      OR (e.event_type='qualification.changed' AND e.aggregate_type='qualification' AND EXISTS (
-        SELECT 1 FROM qualification_events q JOIN audit_events a ON a.subject_id=q.id AND a.subject_type='qualification_event'
-          AND a.action='qualification.projected' AND a.actor_kind='service' AND a.market_id=q.market_id
-        WHERE q.id::text=e.payload#>>'{after,id}' AND q.seller_order_id=e.aggregate_id AND q.market_id=e.market_id
-          AND q.recorded_at=e.occurred_at AND q.recorded_at<=$2 AND q.maker_id=$3 AND q.currency=$5
-          AND (q.counts::int-CASE WHEN a.before->>'counts'='true' THEN 1 ELSE 0 END)::text=e.payload->>'delta'
-          AND q.maker_id::text=e.payload->>'makerId' AND q.currency=e.payload->>'currency'
-          AND q.counts::text=e.payload#>>'{after,counts}' AND q.retained_product_minor::text=e.payload#>>'{after,retainedProductMinor}'
-          AND q.completed_at>=$6 AND q.completed_at<$7))
-    ) FOR SHARE`, [eventId, now, key.makerId, key.localStart, week.currency, week.start, week.end]);
-  if (!event) throw new RetryLater('missing scoped tier trigger');
-  return event;
+interface Trigger {
+  id: string; kind: string; entity: string; subject: string; version: number; market: string;
+  payload: Record<string, unknown>; instant: string;
 }
 
-// Replay identity survives subsequent closes, including partial returns which keep a week ID.
-async function receipt(tx: Tx, key: WeekKey, eventId: string) {
-  const { rows: [row] } = await tx.query<{ id: string; count: number; plan: MakerPlan | null }>(`
-    SELECT r.id,w.qualifying_count AS count,a.after->>'plan' AS plan
+interface Image { id: string; counts: boolean; retainedProductMinor: number }
+
+// P05-07 writes an immutable audit link even when no change event is emitted. Rebuild
+// the producer sequence from those links. Timestamps can tie and delivery can be reversed.
+async function qualificationTrigger(tx: Tx, key: WeekKey, week: Closed, event: Trigger) {
+  const { rows } = await tx.query<Image & {
+    head: string; before: Image | null; source: string; reason: string; completed: Date | null;
+    valid: boolean; inScope: boolean;
+  }>(`SELECT q.id,q.counts,q.retained_product_minor AS "retainedProductMinor",q.reason,q.completed_at AS completed,
+      c.event_id AS head,a.before,s.source,
+      (a.id IS NOT NULL AND a.at=q.recorded_at AND a.market_id=q.market_id AND a.reason=q.reason
+        AND a.after->>'orderId'=q.seller_order_id::text AND a.after->>'sourceEventId'=q.producer_event_id
+        AND a.after->>'source'=s.source AND a.after->>'reason'=q.reason AND a.after->'counts'=to_jsonb(q.counts)
+        AND a.after->'retainedProductMinor'=to_jsonb(q.retained_product_minor)) AS valid,
+      (q.recorded_at=e.occurred_at AND q.completed_at>=$4 AND q.completed_at<$5) AS "inScope"
+    FROM qualification_events q JOIN qualification_current c ON c.seller_order_id=q.seller_order_id
+    JOIN commission_snapshots s ON s.seller_order_id=q.seller_order_id
+    JOIN outbox e ON e.id=$1 AND q.market_id=e.market_id
+    LEFT JOIN audit_events a ON a.subject_id=q.id AND a.subject_type='qualification_event'
+      AND a.action='qualification.projected' AND a.actor_kind='service'
+    WHERE q.producer='outbox' AND q.seller_order_id=e.aggregate_id AND q.maker_id=$2 AND q.currency=$3`,
+  [event.id, key.makerId, week.currency, week.start, week.end]);
+  const links = new Map(rows.map(r => [r.before?.id ?? null, r]));
+  if (!rows.length || links.size !== rows.length) throw new RetryLater('ambiguous qualification trigger history');
+  let before: Image | null = null;
+  let version = 0;
+  let basisOnly: boolean | undefined;
+  for (let i = 0; i < rows.length; ++i) {
+    const prev: string | null = before?.id ?? null;
+    const row = links.get(prev);
+    if (!row?.valid || !isDeepStrictEqual(row.before, before)) throw new RetryLater('missing qualification trigger evidence');
+    links.delete(prev);
+    const after: Image = { id: row.id, counts: row.counts, retainedProductMinor: row.retainedProductMinor };
+    const delta = Number(after.counts) - Number(before?.counts ?? false);
+    if (delta || (before && after.retainedProductMinor !== before.retainedProductMinor && row.completed)) {
+      ++version;
+      if (version === event.version) {
+        const payload = { delta, before, after, completedAt: row.completed?.toISOString(),
+          makerId: key.makerId, currency: week.currency, source: row.source, reason: row.reason };
+        if (!row.inScope || !isDeepStrictEqual(event.payload, payload)) throw new RetryLater('conflicting qualification trigger');
+        basisOnly = delta === 0;
+      }
+    }
+    before = after;
+  }
+  if (before?.id !== rows[0].head || basisOnly === undefined) throw new RetryLater('invalid qualification trigger version');
+  return basisOnly;
+}
+
+async function trigger(tx: Tx, key: WeekKey, week: Closed, eventId: string, now: Date) {
+  const { rows: [event] } = await tx.query<Trigger>(`
+    SELECT e.id,e.event_type AS kind,e.aggregate_type AS entity,e.aggregate_id AS subject,e.aggregate_version AS version,
+      e.market_id AS market,e.payload,extract(epoch FROM e.occurred_at)::text AS instant
+    FROM outbox e WHERE e.id=$1 AND e.occurred_at<=$2 AND e.aggregate_version>0
+      AND NOT EXISTS (SELECT 1 FROM outbox other WHERE other.aggregate_type=e.aggregate_type
+        AND other.aggregate_id=e.aggregate_id AND other.aggregate_version=e.aggregate_version AND other.id<>e.id)
+    FOR SHARE OF e`, [eventId, now]);
+  if (!event) throw new RetryLater('missing or ambiguous tier trigger');
+  let basisOnly = false;
+  if (event.kind === 'tier.week_closed' && event.entity === 'maker_week') {
+    const close = await tx.query(`SELECT 1 FROM outbox e JOIN maker_weeks w ON w.id=e.aggregate_id
+      JOIN audit_events a ON a.subject_id=w.id AND a.subject_type='maker_week' AND a.action='tier.week_calculated'
+        AND a.actor_kind='service' AND a.market_id=w.market_id
+      WHERE e.id=$1 AND w.maker_id=$2 AND w.local_start=$3 AND w.currency=$4 AND w.calculated_at<=$5
+        AND w.version=e.aggregate_version AND w.market_id=e.market_id AND w.state='closed'
+        AND w.watermark_at=e.occurred_at AND a.at=e.occurred_at AND a.after=e.payload`,
+    [eventId, key.makerId, key.localStart, week.currency, now]);
+    if (close.rowCount !== 1) throw new RetryLater('conflicting week trigger');
+  } else if (event.kind === 'qualification.changed' && event.entity === 'qualification') {
+    basisOnly = await qualificationTrigger(tx, key, week, event);
+  } else {
+    throw new RetryLater('unsupported tier trigger');
+  }
+  return { version: event.version, basisOnly, fingerprint: digest(event) };
+}
+
+// Check the original producer identity even when the qualifying close has since changed.
+async function receipt(tx: Tx, key: WeekKey, eventId: string, input: Awaited<ReturnType<typeof trigger>>, now: Date) {
+  const { rows } = await tx.query<{ id: string; count: number; plan: MakerPlan | null; valid: boolean }>(`
+    SELECT r.id,w.qualifying_count AS count,a.after->>'plan' AS plan,
+      (w.maker_id=$1 AND w.local_start=$2 AND w.state='closed' AND r.input_version=$4
+        AND a.actor_kind='service' AND a.market_id=w.market_id AND a.at=r.created_at AND a.at<=$6
+        AND a.after->>'recalculationId'=r.id::text AND a.after->>'weekId'=w.id::text
+        AND a.after->>'eventId'=r.trigger_event AND a.after->'inputVersion'=to_jsonb(r.input_version)
+        AND a.after->>'triggerFingerprint'=$5) AS valid
     FROM tier_recalculations r JOIN maker_weeks w ON w.id=r.qualifying_week_id
     LEFT JOIN audit_events a ON a.subject_id=r.id AND a.subject_type='tier_recalculation' AND a.action='tier.recalculated'
-    WHERE w.maker_id=$1 AND w.local_start=$2 AND r.trigger_event=$3`, [key.makerId, key.localStart, eventId]);
-  if (row) return { recalculationId: row.id, replay: true, plan: row.plan, beforeCount: row.count, afterCount: row.count,
+    WHERE r.trigger_event=$3`, [key.makerId, key.localStart, eventId, input.version, input.fingerprint, now]);
+  if (!rows.length) return;
+  const [row] = rows;
+  if (rows.length !== 1 || !row.valid) throw new RetryLater('conflicting tier receipt');
+  return { recalculationId: row.id, replay: true, plan: row.plan, beforeCount: row.count, afterCount: row.count,
     retainedMarketplaceMinor: 0, deltaCommissionMinor: 0, makerDeltaMinor: 0 };
 }
 
@@ -224,11 +291,11 @@ async function calculate(tx: Tx, key: WeekKey, eventId: string, clock: Clock) {
   for (const label of [dates.prior, key.localStart, dates.next]) {
     await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', ['tier-week:' + makerId + ':' + label]);
   }
-  const replay = await receipt(tx, key, eventId);
-  if (replay) return replay;
   const old = await closed(tx, key, clock.now());
   if (!old) throw new RetryLater('closed tier week required');
   const input = await trigger(tx, key, old, eventId, clock.now());
+  const replay = await receipt(tx, key, eventId, input, clock.now());
+  if (replay) return replay;
   const priorWeek = await closed(tx, { makerId, localStart: dates.prior }, clock.now());
   const next = await closed(tx, nextKey, clock.now());
   // P05-07 takes order locks before updating qualification_current. Follow that
@@ -250,21 +317,33 @@ async function calculate(tx: Tx, key: WeekKey, eventId: string, clock: Clock) {
     if (carry?.facts?.plan === 'basic') await verifyOrders(tx, carry, locked, now);
     applications.push(...(await allocate(tx, key, clock)).applications);
   }
-  const { rows: [previous] } = await tx.query<{ id: string; count: number }>(`
-    SELECT w.id,w.qualifying_count AS count FROM maker_weeks w JOIN tier_recalculations r ON r.qualifying_week_id=w.id
-    WHERE w.maker_id=$1 AND w.local_start=$2 ORDER BY w.version DESC LIMIT 1`, [makerId, key.localStart]);
-  // A partial refund normally only reprices its own beneficiary week. A delayed
-  // count change, however, can already have invalidated a linked Basic carry.
-  const linked = next && (await tx.query<{ id: string }>(`
-      SELECT DISTINCT a.candidates->0->>'qualifyingWeekId' AS id
+  const entitlementIds = current.facts?.entitlementIds ?? [];
+  const { rows: [previous] } = await tx.query<{
+    id: string; count: number; plan: MakerPlan | null; entitlements: string[];
+  }>(`SELECT w.id,w.qualifying_count AS count,a.after->>'plan' AS plan,a.after->'entitlementIds' AS entitlements
+    FROM maker_weeks w JOIN tier_recalculations r ON r.qualifying_week_id=w.id
+    JOIN audit_events a ON a.subject_id=r.id AND a.subject_type='tier_recalculation' AND a.action='tier.recalculated'
+    WHERE w.maker_id=$1 AND w.local_start=$2 ORDER BY w.version DESC,r.created_at DESC LIMIT 1`,
+  [makerId, key.localStart]);
+  // An entitlement revision can create or remove a Basic carry without changing
+  // the close ID. Compare both the latest award and the latest planned rule:
+  // P05-09 may already have replaced an award before this trigger was delivered.
+  const linked = next ? (await tx.query<{
+    id: string; entitlements: string[]; benefit: string | null; planned: boolean;
+  }>(`WITH ranked AS (
+      SELECT a.candidates->0 AS rule,l.id IS NOT NULL AS planned,
+        row_number() OVER (PARTITION BY a.seller_order_id,l.id IS NOT NULL ORDER BY a.version DESC) AS rank,
+        row_number() OVER (PARTITION BY a.seller_order_id ORDER BY a.version DESC) AS latest
       FROM benefit_applications a JOIN seller_orders o ON o.id=a.seller_order_id
+      LEFT JOIN correction_lines l ON l.replacement_application_id=a.id
       WHERE a.maker_id=$1 AND o.completed_at>=$2 AND o.completed_at<$3
-        AND a.candidates->0->>'qualifyingWeek'=$4 AND a.candidates->0->>'benefitId' IS NOT NULL
-        AND NOT EXISTS (SELECT 1 FROM benefit_applications newer
-          WHERE newer.seller_order_id=a.seller_order_id AND newer.version>a.version)`,
-    [makerId, next.start, next.end, key.localStart])).rows;
-  const carryChanged = old.id !== week.id || (previous && previous.id !== week.id) || linked?.some(r => r.id !== week.id);
-  if (next && (plan === 'basic' || linked?.length) && (!input.basisOnly || carryChanged)) {
+    ) SELECT rule->>'qualifyingWeekId' AS id,rule->'entitlementIds' AS entitlements,rule->>'benefitId' AS benefit,planned
+      FROM ranked WHERE rule->>'qualifyingWeek'=$4 AND (latest=1 OR (planned AND rank=1))`,
+    [makerId, next.start, next.end, key.localStart])).rows : [];
+  const carryChanged = old.id !== week.id || (previous && (previous.id !== week.id || previous.plan !== plan
+    || !isDeepStrictEqual(previous.entitlements, entitlementIds))) || linked.some(r => r.id !== week.id
+      || !isDeepStrictEqual(r.entitlements, entitlementIds) || (r.benefit && (!r.planned || plan !== 'basic')));
+  if (next && (plan === 'basic' || linked.some(r => r.benefit)) && (!input.basisOnly || carryChanged)) {
     const successor = await beneficiaries(tx, nextKey, clock, false);
     if (successor.orders.length) {
       await verifyOrders(tx, successor.current, locked, now);
@@ -289,6 +368,7 @@ async function calculate(tx: Tx, key: WeekKey, eventId: string, clock: Clock) {
   const result = { recalculationId: batch.id, replay: false, plan, beforeCount, afterCount: week.count,
     retainedMarketplaceMinor: safeMinor(retained), deltaCommissionMinor: safeMinor(commission), makerDeltaMinor: safeMinor(-commission) };
   await recordAudit(tx, { actorId: null, action: 'tier.recalculated', subjectType: 'tier_recalculation', subjectId: batch.id,
-    marketId: week.marketId, after: { ...result, weekId: week.id, version: week.version, eventId, inputVersion: input.version }, at: now });
+    marketId: week.marketId, at: now, after: { ...result, weekId: week.id, version: week.version, entitlementIds,
+      eventId, inputVersion: input.version, triggerFingerprint: input.fingerprint } });
   return result;
 }
