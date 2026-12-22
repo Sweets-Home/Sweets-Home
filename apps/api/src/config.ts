@@ -13,6 +13,9 @@ const Env = z.object({
   BUILD_ID: z.string().default('local'),
   // R2: browser origins are owned by this server plan; clients never edit this file.
   CORS_ORIGINS: z.string().default('http://localhost:3200,http://localhost:8081'),
+  // The public website, used to build maker share links. An origin only, and HTTPS except on this computer.
+  WEB_ORIGIN: z.url({ protocol: /^https?$/ }).refine((v) => URL.canParse(v) && new URL(v).origin === v
+    && (v.startsWith('https://') || ['localhost', '127.0.0.1'].includes(new URL(v).hostname)) && !v.includes('*')).optional(),
 });
 
 export type Config = z.infer<typeof Env>;
