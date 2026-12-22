@@ -761,6 +761,24 @@ describe('P03-15 discovery, store and allergy consent', () => {
       expect(await live()).toBe(0);
     });
 
+    it.each(['inquiry', 'order'] as const)('ends both shares stored before the two were one scope, when the %s one is revoked', async (side) => {
+      const saveSecond = await twoVersions();
+      const target = await inquiry();
+      const onInquiry = await expectStatus(share(P.buyer1, { inquiryId: target, makerId: MAKER_A, preferenceVersion: 1 }), 201);
+      const orderId = await convert(target);
+      await saveSecond();
+      sb.clock.advance(1000);
+      // P03-15 as first merged kept a live share on each side. Nothing rewrites those rows, so they are written here directly.
+      const { rows: [onOrder] } = await db.query(
+        `INSERT INTO allergy_shares (customer_id, maker_id, market_id, seller_order_id, preference_version, consented_at, actor_id, created_at)
+         VALUES ($1, $2, $3, $4, 2, $5, $1, $5) RETURNING id`, [P.buyer1, MAKER_A, MARKET, orderId, sb.clock.now()]);
+      expect(await live()).toBe(2);
+      expect(await both(target, orderId)).toEqual([2, 2]); // the newest on both
+      await expectStatus(revoke(P.buyer1, side === 'inquiry' ? onInquiry.shareId : onOrder.id), 200);
+      expect(await both(target, orderId)).toEqual([404, 404]);
+      expect(await live()).toBe(0);
+    });
+
     it('is one scope from the moment the order is made from the quote, and says nothing of an order the maker cannot see yet', async () => {
       const saveSecond = await twoVersions();
       await openQuotes();
