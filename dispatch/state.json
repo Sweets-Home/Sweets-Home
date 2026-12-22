@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T04:48:41.936Z",
+  "updatedAt": "2026-12-22T04:49:37.540Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -124,29 +124,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T04:46:18.507Z",
       "evidence": "Final check of deaf80a8 after the founder accepted the date-chain limit; founder asked for Lina to review P03-04"
-    },
-    {
-      "id": "qa-exfix21f-01a25dc5",
-      "ownerToken": "qa-exfix21f-01a25dc5-owner",
-      "ticketId": "P05-17AR-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-17AR-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-exfix21f-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T04:48:22.242Z",
-      "task": "Independent QA current base diff and validation evidence. Review corrected examples 5ff2fe2b vs d8a3899f seeded roles and evidence.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -20728,6 +20705,33 @@
         "sourceCommit": "5ff2fe2b6418383c5e84ff90cbea53d08c847c4f",
         "observedAt": "2026-12-22T04:48:22.242Z"
       }
+    },
+    {
+      "id": "qa-exfix21f-01a25dc5",
+      "ownerToken": "qa-exfix21f-01a25dc5-owner",
+      "ticketId": "P05-17AR-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-17AR-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-exfix21f-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T04:48:22.242Z",
+      "task": "Independent QA current base diff and validation evidence. Review corrected examples 5ff2fe2b vs d8a3899f seeded roles and evidence.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T04:49:37.540Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Accepted #242 5ff2fe2b on d8a3899f after verifying OPS actor. 276 contract tests and tsc."
     }
   ],
   "ticketOwners": {
