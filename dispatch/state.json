@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T23:05:01.921Z",
+  "updatedAt": "2026-12-22T23:05:10.164Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -86,7 +86,7 @@
       "employeeId": "omar",
       "task": "P03-06 Amendment approvals",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -107,7 +107,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T23:05:01.921Z",
+      "observedAt": "2026-12-22T23:05:10.164Z",
       "evidence": "Founder Ahmed Salah approved: Yes, start 06; P03-05 merged as 3ada4784"
     }
   ],
