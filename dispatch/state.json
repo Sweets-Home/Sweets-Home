@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T06:51:33.600Z",
+  "updatedAt": "2026-12-22T07:21:06.125Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -34,37 +34,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T05:04:35.830Z",
       "evidence": "Founder approved starting P03-15 on 2026-12-22; prerequisites P03-02 (#231) and P03-09 (#230) are merged"
-    },
-    {
-      "id": "kareem-p03-10-mxy9fji2",
-      "ownerToken": "kareem-p03-10-mxy9fji2",
-      "ticketId": "P03-10",
-      "branch": "cx2/P03-10-delivery-terms",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "kareem",
-      "task": "Build P03-10 delivery price, agreed terms and departure. orders/offers.ts is excluded while P05-06A holds it",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_f6085e96-d9a6-424b-b26e-c0c8a8d55f55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/fulfillment/pricing.ts",
-        "apps/api/src/modules/fulfillment/coverage.ts",
-        "apps/api/src/modules/orders/delivery.ts",
-        "apps/api/src/modules/orders/registration.ts",
-        "apps/api/src/modules/orders/checkout.ts",
-        "apps/api/src/modules/orders/view.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/test/plan03/departure.test.ts",
-        "docs/delivery/handoffs/P03-10.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T05:26:20.073Z",
-      "evidence": "Founder approved starting P03-10 after PR 244 opened, 2026-12-22; prerequisites P03-09 (#230) and P03-03 (#232) are merged"
     }
   ],
   "releases": [
@@ -21285,6 +21254,41 @@
       "releasedAt": "2026-12-22T06:51:33.600Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. Verified #243 merge 013b4532, #244 f2267f2d main CI flaky metadata. #246 ready 1008 tests. #245 7c2ae092 scoped independent QA accepted, pending named owner approval and current-base review after #246. Both CI sets passed, 259 combined tests. P05-09 waits on #245. No children active."
+    },
+    {
+      "id": "kareem-p03-10-mxy9fji2",
+      "ownerToken": "kareem-p03-10-mxy9fji2",
+      "ticketId": "P03-10",
+      "branch": "cx2/P03-10-delivery-terms",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "Build P03-10 delivery price, agreed terms and departure. orders/offers.ts is excluded while P05-06A holds it",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_f6085e96-d9a6-424b-b26e-c0c8a8d55f55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/fulfillment/pricing.ts",
+        "apps/api/src/modules/fulfillment/coverage.ts",
+        "apps/api/src/modules/orders/delivery.ts",
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/src/modules/orders/checkout.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/plan03/departure.test.ts",
+        "docs/delivery/handoffs/P03-10.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:26:20.073Z",
+      "evidence": "Founder approved starting P03-10 after PR 244 opened, 2026-12-22; prerequisites P03-09 (#230) and P03-03 (#232) are merged",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T07:21:06.125Z",
+      "releaseReason": "Replaced to widen write scope",
+      "releaseEvidence": "PR none head 39dd495c648e1697dba39755dd67dbe9aa2f9083: Session paused on the usage limit at 39dd495c648e1697dba39755dd67dbe9aa2f9083; re-reserved at once for the same session with orders/offers.ts, now free after #243"
     }
   ],
   "ticketOwners": {
@@ -22638,7 +22642,7 @@
       "ownerToken": "kareem-p03-10-mxy9fji2",
       "branch": "cx2/P03-10-delivery-terms",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P05-06": {
       "epoch": 3,
