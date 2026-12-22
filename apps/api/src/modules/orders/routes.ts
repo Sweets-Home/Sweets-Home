@@ -10,7 +10,7 @@ import { getOperationFor } from '../../platform/operations';
 import type { AppDeps } from '../../worker-deps';
 import { requireOwnMaker } from '../catalog/makers';
 import { DeliveryAddress } from '../fulfillment/fulfillment';
-import { suggestDeliveryPrice, type PricingDeps } from '../fulfillment/pricing';
+import { locateAhead, suggestDeliveryPrice, type PricingDeps } from '../fulfillment/pricing';
 import { retryPayment } from '../payments/retry';
 import { readWithin } from './budget';
 import { admitWithin, settleAdmissions } from './checkout';
@@ -119,8 +119,12 @@ function makerCommand<S extends z.ZodTypeAny>(
 export const orderRoutes: RouteModule = (app, deps) => {
   registerInquiryRoutes(app, deps);
   registerMessageRoutes(app, deps);
-  app.post('/v1/checkout/preview', command(deps, 'checkout.preview', PreviewBody,
-    async (ctx, { body }) => ok(await previewCheckout(ctx, body))));
+  app.post('/v1/checkout/preview', async (req, reply) => {
+    requirePerson(req);
+    const asked = PreviewBody.safeParse(req.body ?? {}); // a bad body is refused by the command below
+    const located = asked.success ? await locateAhead(deps, asked.data.sellers) : deps;
+    return command(deps, 'checkout.preview', PreviewBody, async (ctx, { body }) => ok(await previewCheckout({ ...ctx, deps: located }, body)))(req, reply);
+  });
   app.addHook('onClose', async () => { await settleAdmissions(); });
 
   app.post('/v1/checkouts', async (req, reply) => {

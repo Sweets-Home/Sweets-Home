@@ -19,6 +19,7 @@ import {
 } from './preorder';
 import { getPreorderPolicy } from './preorder-policy';
 import { uuid } from './validation';
+import { evaluateCoverage } from '../fulfillment/coverage';
 import { DELIVERY_SELECT, Fulfillment, validateDelivery, type FulfillmentInput, type DeliveryPolicy } from '../fulfillment/fulfillment';
 
 const Line = z.strictObject({
@@ -31,16 +32,20 @@ const Line = z.strictObject({
 /**
  * A07: pricing a basket holds no stock and starts no five-minute clock. A seller is ready by default; a seller of kind `preorder`
  * names the capacity slot it wants. `slotVersion` is what the buyer last saw; it is accepted but never binds, because the slot's
- * counter moves on every hold. What binds is the slot's terms, carried in the offer.
+ * counter moves on every hold. What binds is the slot's terms, carried in the offer. `zoneVersion` (null: no circle seen) and
+ * `settingsVersion` are what the buyer last saw of a maker's delivery area; left out, they are not checked.
  */
 export const PreviewBody = z.strictObject({
   marketId: uuid,
   sellers: z.array(z.strictObject({
     makerId: uuid, kind: z.enum(['ready', 'preorder']).optional(), slotId: uuid.optional(), slotVersion: z.number().int().positive().optional(),
-    fulfillment: Fulfillment.optional(), lines: z.array(Line).min(1).max(20),
+    fulfillment: Fulfillment.optional(), zoneVersion: z.number().int().positive().nullable().optional(), settingsVersion: z.number().int().min(0).optional(),
+    lines: z.array(Line).min(1).max(20),
   }).refine((seller) => (seller.kind === 'preorder') === (seller.slotId !== undefined)
     && (seller.kind === 'preorder' || (seller.slotVersion === undefined && seller.lines.every((line) => line.optionKey === undefined))),
-    { message: 'A slot, its version and a variant belong to a preorder seller, and a preorder seller needs a slot' })).min(1).max(10),
+    { message: 'A slot, its version and a variant belong to a preorder seller, and a preorder seller needs a slot' })
+    .refine((seller) => seller.fulfillment?.method === 'delivery' || (seller.zoneVersion === undefined && seller.settingsVersion === undefined),
+      { message: 'Delivery versions belong to a delivery' })).min(1).max(10),
 });
 export type PreviewInput = z.infer<typeof PreviewBody>;
 
@@ -73,7 +78,9 @@ export interface OfferTerms {
   marketId: string; makerId: string; currency: string; pricingPolicyVersion: string;
   pickupContextRevision: number;
   pickup: { method: 'pickup' | 'delivery'; locality: string };
-  fulfillment?: { method: 'delivery'; address: Extract<FulfillmentInput, { method: 'delivery' }>['address']; feeMinor: number; etaMinutes: number; revision: number };
+  fulfillment?: { method: 'delivery'; address: Extract<FulfillmentInput, { method: 'delivery' }>['address']; feeMinor: number; etaMinutes: number; revision: number;
+    /** The maker's delivery zone this address was checked against. Present only when the maker has one, so every other offer keeps its exact digest. */
+    zoneVersion?: number };
   /** Present only on a dated order, so a ready offer keeps its exact digest. */
   kind?: 'preorder';
   slotId?: string;
@@ -231,6 +238,7 @@ async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: {
 
 function offerTerms(market: Market, makerId: string,
   { locality, pickupContextRevision, lines, priced, delivery, dated }: Awaited<ReturnType<typeof priceMaker>>,
+  zoneVersion: number | null = null,
 ): OfferTerms {
   return {
     ...(dated ? {
@@ -240,7 +248,7 @@ function offerTerms(market: Market, makerId: string,
     } : {}),
     marketId: market.id, makerId, currency: market.currency, pricingPolicyVersion: ORDER_POLICY.pricingPolicyVersion,
     pickup: { method: delivery ? 'delivery' : 'pickup', locality: delivery ? [delivery.address.line1, delivery.address.line2, delivery.address.city, delivery.address.region, delivery.address.postalCode].filter(Boolean).join(', ') : locality }, pickupContextRevision,
-    ...(delivery ? { fulfillment: { method: 'delivery' as const, ...delivery } } : {}),
+    ...(delivery ? { fulfillment: { method: 'delivery' as const, ...delivery, ...(zoneVersion === null ? {} : { zoneVersion }) } } : {}),
     lines: priced.lines.map((pl) => {
       const l = lines.find((x) => x.lineId === pl.lineId)!;
       return {
@@ -274,8 +282,22 @@ export async function createOffer(tx: Tx, input: { customerId: string; terms: Of
   return { offerId: r.rows[0].id, digest: offerDigest, expiresAt, changes: input.changes ?? [], ...shown, lines };
 }
 
+/** Which circle this delivery is offered under, or null for none. Refuses, with pickup still on offer, when any line may not go to the address. */
+async function checkCoverage(tx: Tx, deps: TxContext['deps'], seller: PreviewInput['sellers'][number], lines: PricedLine[]): Promise<number | null> {
+  if (seller.fulfillment?.method !== 'delivery') return null;
+  let { zoneVersion } = seller;
+  for (const { v } of lines) {
+    const { delivery, message, ...coverage } = await evaluateCoverage(tx, deps, {
+      makerId: seller.makerId, listingId: v.listingId, address: seller.fulfillment.address, zoneVersion, settingsVersion: seller.settingsVersion,
+    });
+    if (!delivery) throw err.conflict('delivery_unavailable', { ...coverage, message });
+    zoneVersion = coverage.zoneVersion; // every line is judged by one circle
+  }
+  return zoneVersion ?? null;
+}
+
 /** A07: one offer per maker with its own total. A listing that moved to a new version is priced as it is now, with what changed. */
-export async function previewCheckout({ tx, actor, now }: TxContext, input: PreviewInput) {
+export async function previewCheckout({ tx, actor, now, deps }: TxContext, input: PreviewInput) {
   const market = await getMarket(tx, input.marketId);
   assertCheckoutOpen(market);
   if (new Set(input.sellers.map((seller) => seller.makerId)).size !== input.sellers.length) throw err.invalid('duplicate_maker');
@@ -284,7 +306,8 @@ export async function previewCheckout({ tx, actor, now }: TxContext, input: Prev
   for (const seller of input.sellers) {
     try {
       const quote = await priceMaker(tx, market, seller, { followCurrent: true, now });
-      offers.push(await createOffer(tx, { customerId: actor.personId, terms: offerTerms(market, seller.makerId, quote), now, changes: quote.changes }));
+      const zoneVersion = await checkCoverage(tx, deps, seller, quote.lines);
+      offers.push(await createOffer(tx, { customerId: actor.personId, terms: offerTerms(market, seller.makerId, quote, zoneVersion), now, changes: quote.changes }));
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
       unavailable.push({ makerId: seller.makerId, code: error.code, ...error.details });
@@ -298,7 +321,10 @@ export async function previewCheckout({ tx, actor, now }: TxContext, input: Prev
 export interface OfferRow { id: string; customerId: string; marketId: string; makerId: string; terms: OfferTerms; digest: string; expiresAt: Date; consumedSessionId: string | null }
 export const OFFER_SELECT = `SELECT id, customer_id AS "customerId", market_id AS "marketId", maker_id AS "makerId", terms, digest, expires_at AS "expiresAt", consumed_session_id AS "consumedSessionId" FROM checkout_offers`;
 
-/** Re-prices the offer's listings at their current published versions. Called only after the admission locks are held. */
+/**
+ * Re-prices the offer's listings at their current published versions. Called only after the admission locks are held, so it never
+ * locates the address again: the circle the offer names is carried over, and `admitChild` checks that it is still the current one.
+ */
 export async function repriceOffer(tx: Tx, market: Market, row: OfferRow, now: Date) {
   const lines = [];
   for (const l of row.terms.lines) {
@@ -310,7 +336,7 @@ export async function repriceOffer(tx: Tx, market: Market, row: OfferRow, now: D
     makerId: row.makerId, lines, ...(row.terms.kind ? { kind: row.terms.kind, slotId: row.terms.slotId } : {}),
     fulfillment: row.terms.fulfillment ? { method: 'delivery', address: row.terms.fulfillment.address } : { method: 'pickup' },
   }, { now, lockSlot: true });
-  return { lines: quote.lines, priced: quote.priced, terms: offerTerms(market, row.makerId, quote), dated: quote.dated };
+  return { lines: quote.lines, priced: quote.priced, terms: offerTerms(market, row.makerId, quote, row.terms.fulfillment?.zoneVersion ?? null), dated: quote.dated };
 }
 
 /**

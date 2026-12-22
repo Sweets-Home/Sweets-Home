@@ -1,6 +1,6 @@
 import { basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Pool } from '../../src/db/pool';
 import { withTx } from '../../src/db/pool';
 import {
@@ -8,6 +8,8 @@ import {
   type HandlingInput, type PricingDeps, type PricingPolicy,
 } from '../../src/modules/fulfillment/pricing';
 import { settleAdmissions } from '../../src/modules/orders/checkout';
+import { enableSandboxCommission } from '../../src/modules/payments/commission-snapshot';
+import { digest } from '../../src/platform/idempotency';
 import { accept, api, drain, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
@@ -149,13 +151,13 @@ describe('P03-10 delivery orders', () => {
     return Promise.all([a, b]);
   }
 
-  async function zone(makerId: string, person: string, point: typeof HOME | null) {
+  async function zone(makerId: string, person: string, point: typeof HOME | null, diameterMiles: number | null = null) {
     await withTx(db, async (tx) => {
       await tx.query('UPDATE delivery_zones SET superseded_at = $2 WHERE maker_id = $1 AND superseded_at IS NULL', [makerId, sb.clock.now()]);
       await tx.query(
-        `INSERT INTO delivery_zones (maker_id, market_id, revision, dispatch_latitude, dispatch_longitude, boundary_policy, actor_id, created_at)
-         SELECT $1, $2, COALESCE(max(revision), 0) + 1, $3, $4, 'inclusive', $5, $6 FROM delivery_zones WHERE maker_id = $1`,
-        [makerId, MARKET, point?.latitude ?? null, point?.longitude ?? null, person, sb.clock.now()]);
+        `INSERT INTO delivery_zones (maker_id, market_id, revision, dispatch_latitude, dispatch_longitude, boundary_policy, actor_id, created_at, diameter, diameter_unit)
+         SELECT $1, $2, COALESCE(max(revision), 0) + 1, $3, $4, 'inclusive', $5, $6, $7::numeric, CASE WHEN $7::numeric IS NULL THEN NULL ELSE 'mi' END FROM delivery_zones WHERE maker_id = $1`,
+        [makerId, MARKET, point?.latitude ?? null, point?.longitude ?? null, person, sb.clock.now(), diameterMiles]);
     });
   }
 
@@ -253,6 +255,110 @@ describe('P03-10 delivery orders', () => {
       } finally {
         await db.query('UPDATE delivery_zones SET superseded_at = $2 WHERE maker_id = $1', [C.makers.a, sb.clock.now()]);
       }
+    });
+  });
+
+  describe('the delivery circle at preview and acceptance', () => {
+    const FAR = { latitude: 39.4501, longitude: -76.4417 };
+    const located: string[] = [];
+    /** TEST FAKE geocoder: `address` is about 4.8 miles from HOME, `elsewhere` about 14. */
+    const attach = (locate: (to: Row) => Promise<typeof HOME | null> = async (to) => (to.line1 === elsewhere.line1 ? FAR : DOOR)) => {
+      located.length = 0;
+      (sb.deps as PricingDeps).addressLocator = { locate: async (to) => { located.push(to.line1); return locate(to); } };
+    };
+    const clearZones = () => db.query('UPDATE delivery_zones SET superseded_at = $2 WHERE maker_id = $1 AND superseded_at IS NULL', [C.makers.a, sb.clock.now()]);
+    const currentZone = async () => (await rows('SELECT revision FROM delivery_zones WHERE maker_id = $1 AND superseded_at IS NULL', C.makers.a))[0].revision as number;
+    const settingsVersion = async () => (await rows('SELECT revision FROM maker_delivery_settings WHERE maker_id = $1', C.makers.a))[0].revision as number;
+    beforeEach(async () => { sb.clock.advance(31 * MIN); attach(); await zone(C.makers.a, P.makerA, HOME, 10); });
+    afterEach(async () => { await clearZones(); delete (sb.deps as PricingDeps).addressLocator; });
+
+    it('keeps the exact terms and digest of a delivery offer from a maker with no circle, and asks no geocoder', async () => {
+      await clearZones();
+      const { offers: [offer] } = await preview(readySeller());
+      expect(offer.fulfillment).toEqual({ method: 'delivery', address, feeMinor: FEE, etaMinutes: ETA, revision: await settingsVersion() });
+      const [stored] = await rows('SELECT terms, digest FROM checkout_offers WHERE id = $1', offer.offerId);
+      expect(Object.keys(stored.terms.fulfillment).sort()).toEqual(['address', 'etaMinutes', 'feeMinor', 'method', 'revision']);
+      expect(stored.digest).toBe(digest(stored.terms));
+      expect(located).toEqual([]);
+    });
+
+    it('binds the circle the address was checked against, and stores it with a dated order', async () => {
+      const { id } = await confirmed(datedSeller(await slot('2027-01-19')));
+      const revision = await currentZone();
+      expect((await termsOf(id)).map((t) => t.zone_revision)).toEqual([revision]);
+      expect((await orderRow(id)).terms.fulfillment).toMatchObject({ zoneVersion: revision });
+      expect(located).toEqual([address.line1]); // once, at preview; acceptance compares versions only
+    });
+
+    it('accepts a ready delivery inside the circle, still with no invented window', async () => {
+      const { id } = await confirmed(readySeller());
+      expect(await termsOf(id)).toEqual([]);
+      expect((await orderRow(id)).terms.fulfillment).toMatchObject({ zoneVersion: await currentZone() });
+    });
+
+    it.each([
+      ['outside the circle', elsewhere, undefined, 'outside_circle'],
+      ['that cannot be located', address, async () => null, 'address_not_located'],
+      ['during a geocoder outage', address, async () => { throw new Error('outage'); }, 'locator_unavailable'],
+    ])('offers pickup instead of delivery to an address %s', async (_name, to, locate, reason) => {
+      if (locate) attach(locate as () => Promise<null>);
+      const quote = await preview(readySeller(to));
+      expect(quote.offers).toEqual([]);
+      expect(quote.unavailable).toEqual([{ makerId: C.makers.a, code: 'delivery_unavailable', reason, pickup: true, zoneVersion: await currentZone(),
+        settingsVersion: await settingsVersion(), message: { en: 'Pickup available', ar: 'الاستلام متاح' } }]);
+      expect(JSON.stringify(quote)).not.toContain(String(HOME.latitude));
+      const { fulfillment: _delivery, ...pickup } = readySeller(to);
+      expect((await preview(pickup)).offers).toHaveLength(1);
+    });
+
+    it('refuses versions the customer no longer sees, and takes them only with a delivery', async () => {
+      const zoneVersion = await currentZone();
+      const settingsNow = await settingsVersion();
+      expect((await preview({ ...readySeller(), zoneVersion, settingsVersion: settingsNow })).offers).toHaveLength(1);
+      expect((await preview({ ...readySeller(), zoneVersion: null })).unavailable).toMatchObject([{ code: 'zone_revision_stale', zoneVersion }]);
+      expect((await preview({ ...readySeller(), settingsVersion: settingsNow - 1 })).unavailable).toMatchObject([{ code: 'settings_revision_stale', settingsVersion: settingsNow }]);
+      const { fulfillment: _delivery, ...pickup } = readySeller();
+      await expectStatus(call(P.buyer1, 'POST', '/v1/checkout/preview', { marketId: MARKET, sellers: [{ ...pickup, zoneVersion }] }), 422);
+    });
+
+    it.each([
+      ['redrawn', 'ready', true, () => zone(C.makers.a, P.makerA, HOME, 1)],
+      ['redrawn', 'dated', true, () => zone(C.makers.a, P.makerA, HOME, 1)],
+      ['removed', 'ready', true, clearZones],
+      ['added', 'ready', false, () => zone(C.makers.a, P.makerA, HOME, 1)],
+    ])('refuses an offer when the circle was %s before a %s order was accepted', async (_change, kind, circle, change) => {
+      if (!circle) await clearZones();
+      const quote = await preview(kind === 'dated' ? datedSeller(await slot('2027-01-20')) : readySeller());
+      expect(quote.offers).toHaveLength(1);
+      await change();
+      const held = async () => rows('SELECT (SELECT count(*) FROM slot_holds)::int AS slots, (SELECT count(*) FROM seller_orders)::int AS orders');
+      const before = await held();
+      const refused = await expectStatus(submit(quote), 409);
+      expect(refused.error).toMatchObject({ orders: [], rejected: [{ code: 'zone_revision_stale' }] });
+      expect(await held()).toEqual(before);
+    });
+
+    it('does not offer a replacement that names a circle the maker has since changed', async () => {
+      const quote = await preview(readySeller());
+      await settings({ feeMinor: 700 });
+      await zone(C.makers.a, P.makerA, HOME, 1);
+      const refused = await expectStatus(submit(quote), 409);
+      await settings();
+      expect(refused.error.rejected).toEqual([expect.objectContaining({ code: 'zone_revision_stale' })]);
+      expect(refused.error.rejected[0].offer).toBeUndefined();
+    });
+
+    it('asks the geocoder before the preview transaction opens, once for each address', async () => {
+      let open = -1;
+      attach(async () => {
+        [{ n: open }] = await rows(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND state LIKE 'idle in transaction%'`);
+        return DOOR;
+      });
+      expect((await preview(readySeller())).offers).toHaveLength(1);
+      expect(open).toBe(0);
+      expect(located).toEqual([address.line1]);
+      await expectStatus(call(null, 'POST', '/v1/checkout/preview', { marketId: MARKET, sellers: [readySeller()] }), 401);
+      expect(located).toEqual([address.line1]); // a guest reaches no provider
     });
   });
 
@@ -426,6 +532,24 @@ describe('P03-10 delivery orders', () => {
       expect(of('revenue:service_fee')).toEqual([expect.objectContaining({ amount: -108 })]);
       expect(of('liability:maker_payable')).toEqual([expect.objectContaining({ owner_id: C.makers.a, amount: -(1800 - 288 + FEE) })]);
       expect(posted.reduce((sum, p) => sum + p.amount, 0)).toBe(0);
+    });
+
+    it('stays with the maker in full when the commission is decided and snapshotted at capture', async () => {
+      // Synthetic tier policy and plan, the P05-06 sandbox fixture. Not founder policy.
+      await db.query(`INSERT INTO tier_policies(scope_type,scope_id,version,first_threshold,second_threshold,effective_at,timezone,author_id,reason,created_at)
+        VALUES('global','global',1,3,5,'2026-12-07T05:00:00Z','America/New_York',$1,'fixture','2026-12-01T00:00:00Z')`, [P.founderA]);
+      await db.query(`INSERT INTO entitlement_facts(source,source_event_id,entitlement_ref,revision,maker_id,plan,effective_from,recorded_at)
+        VALUES ('fixture','p03-10','basic',1,$1,'basic',$2,$2)`, [C.makers.a, sb.clock.now()]);
+      sb.clock.advance(31 * MIN);
+      const id = (await expectStatus(submit(await preview(readySeller())), 201)).orders[0].sellerOrderId as string;
+      await withTx(db, (tx) => enableSandboxCommission(tx, sb.deps, id));
+      await releaseToMaker(sb);
+      expect((await accept(sb, P.makerA, id)).status).toBe(202);
+      await drain(sb);
+      expect(await rows('SELECT basis_minor, applied_bps, commission_minor, maker_payable_minor FROM commission_snapshots WHERE seller_order_id = $1', id))
+        .toEqual([{ basis_minor: 1800, applied_bps: 1600, commission_minor: 288, maker_payable_minor: 1512 + FEE }]);
+      expect(await rows(`SELECT p.amount_minor::int AS amount FROM postings p JOIN journals j ON j.id = p.journal_id
+        WHERE j.seller_order_id = $1 AND j.kind = 'capture' AND p.account = 'liability:maker_payable'`, id)).toEqual([{ amount: -(1512 + FEE) }]);
     });
 
     it('is returned when the cancellation is decided first, and the maker can no longer leave', async () => {

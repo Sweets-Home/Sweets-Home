@@ -116,6 +116,26 @@ export async function suggestDeliveryPrice(deps: PricingDeps, personId: string, 
 /** Identifies the address a price was agreed for. Spelling differences that `normalizeAddress` removes do not change it. */
 export const addressDigest = (address: NormalizedAddress): string => digest(normalizeAddress(address));
 
+/**
+ * Locates the delivery addresses of a preview before its transaction opens, and returns deps that answer from those results. A command
+ * holds the person's role rows, so no geocoder may be waited on inside it. Only a maker with a circle needs one. An address not located
+ * here (a circle drawn in between) reads as an outage, which refuses delivery.
+ */
+export async function locateAhead(deps: CoverageDeps, sellers: { makerId: string; fulfillment?: { method: 'pickup' } | { method: 'delivery'; address: NormalizedAddress } }[]): Promise<CoverageDeps> {
+  const asked = sellers.flatMap((s) => (s.fulfillment?.method === 'delivery' ? [{ makerId: s.makerId, address: normalizeAddress(s.fulfillment.address) }] : []));
+  if (!asked.length || !deps.addressLocator) return deps;
+  const { rows } = await deps.pool.query<{ makerId: string }>(
+    `SELECT maker_id AS "makerId" FROM delivery_zones WHERE maker_id = ANY($1::uuid[]) AND superseded_at IS NULL AND diameter IS NOT NULL`, [asked.map((a) => a.makerId)]);
+  const circled = new Set(rows.map((row) => row.makerId));
+  const addresses = new Map(asked.filter((a) => circled.has(a.makerId)).map((a) => [addressDigest(a.address), a.address]));
+  const found = new Map(await Promise.all([...addresses].map(async ([key, address]) => [key, await locate(deps, address)] as const)));
+  return { ...deps, addressLocator: { locate: async (address) => {
+    const point = found.get(addressDigest(address));
+    if (point === undefined || point === 'unavailable') throw new Error('address not located before the transaction');
+    return point;
+  } } };
+}
+
 export interface DeliveryBinding { addressDigest: string; zoneVersion: number | null; settingsVersion: number }
 /** Why what the customer agreed to no longer holds, or null when it does. Anything but null needs a new price and a new agreement. */
 export function agreementProblem(agreed: DeliveryBinding & { expiresAt: Date }, current: DeliveryBinding, now: Date) {

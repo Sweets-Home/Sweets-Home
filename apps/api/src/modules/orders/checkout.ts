@@ -6,7 +6,7 @@ import type { Deps } from '../../platform/deps';
 import { DomainError, err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
 import { enqueueJob, LeaseLost, RetryLater, type JobHandler } from '../../platform/jobs';
-import { addressDigest, assertAgreementCurrent, recordDeliveryTerms } from '../fulfillment/pricing';
+import { addressDigest, assertAgreementCurrent, deliveryVersions, recordDeliveryTerms } from '../fulfillment/pricing';
 import { getMarket } from '../markets/markets';
 import { connectWithin } from './budget';
 import { createOffer, createSellerOrder, OFFER_SELECT, repriceOffer, termChanges, type OfferRow } from './offers';
@@ -121,6 +121,16 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
   }
   const expired = !isOpen(now, offer.expiresAt);
   const changes = termChanges(offer.terms, current.terms);
+  // The circle the price was made under, or null for none. Only versions are compared: no provider is called under these locks.
+  const agreed = offer.terms.fulfillment;
+  const zoneVersion = agreed?.zoneVersion ?? null;
+  if (agreed) {
+    const versions = await deliveryVersions(tx, offer.makerId);
+    if (versions.zoneVersion !== zoneVersion) { // a replacement offer would name an unchecked circle, so the buyer previews again
+      await rejectChild(tx, child.id, { code: 'zone_revision_stale', ...versions }, now);
+      return;
+    }
+  }
   if (expired || digest(current.terms) !== offer.digest) {
     const fresh = await createOffer(tx, { customerId: child.customerId, terms: current.terms, now, changes });
     await rejectChild(tx, child.id, {
@@ -133,11 +143,7 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
   await tx.query('SAVEPOINT admit_order');
   try {
     // A dated delivery has an agreed window, so its terms are stored as agreed. A ready delivery promises none and stays as it was.
-    const agreed = offer.terms.fulfillment;
     const dated = current.dated;
-    // The offer says which circle the customer's price was made under. One that names none was made without a circle, and is refused
-    // if the maker has one now. Only versions are compared: no provider is called under these locks.
-    const zoneVersion = (agreed as { zoneVersion?: number | null } | undefined)?.zoneVersion ?? null;
     if (agreed && dated) {
       await assertAgreementCurrent(tx, offer.makerId,
         { addressDigest: addressDigest(agreed.address), zoneVersion, settingsVersion: agreed.revision, expiresAt: offer.expiresAt }, current.terms.fulfillment!.address, now);
