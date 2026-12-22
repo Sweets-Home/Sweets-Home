@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T07:21:29.534Z",
+  "updatedAt": "2026-12-22T07:21:37.381Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -66,6 +66,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T07:21:29.534Z",
       "evidence": "Founder approved P03-10 on 2026-12-22; #243 and #244 merged, so offers.ts is free"
+    },
+    {
+      "id": "lina-p03-15-qa1-mxydl2a3",
+      "ownerToken": "lina-p03-15-qa1-mxydl2a3",
+      "ticketId": "P03-15-QA1",
+      "branch": "cl1/P03-15-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-15 at 99e69213",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-15-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T07:21:37.381Z",
+      "evidence": "Founder's standing instruction: Lina reviews every Plan 03 ticket"
     }
   ],
   "releases": [
