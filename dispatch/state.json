@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:51:49.890Z",
+  "updatedAt": "2026-12-22T06:06:11.660Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,6 +115,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T05:48:56.687Z",
       "task": "P1 CX3 commission confirmation after 02/04/05/06A/07. Fake opt-in only. Test-first isolated capture, dedupe, journal, tender and recovery, API tsc. Independent QA, rule 6.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx2-ci555-22j-01a25dc5",
+      "ownerToken": "cx2-ci555-22j-01a25dc5-owner",
+      "ticketId": "CI-555",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/CI-555",
+      "employeeId": "omar",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume22j-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/plan03/messages.test.ts",
+        "docs/delivery/handoffs/CI-555.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T06:06:11.660Z",
+      "task": "P0 CX2 restore main CI after #244 blocks Plan 05. Deterministic privacy regression for 555 in trusted generated IDs. No production changes. Isolated messages tests, tsc, independent QA.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -22439,6 +22463,14 @@
       "reservationId": "cx3-capture22j-01a25dc5",
       "ownerToken": "cx3-capture22j-01a25dc5-owner",
       "branch": "codex/P05-06",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "CI-555": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx2-ci555-22j-01a25dc5",
+      "ownerToken": "cx2-ci555-22j-01a25dc5-owner",
+      "branch": "codex/CI-555",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
