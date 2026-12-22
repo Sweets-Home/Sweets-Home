@@ -1,9 +1,11 @@
 import type { Queryable, Tx } from '../../db/pool';
 import { err } from '../../platform/errors';
 import { getPublishedOptions, isOrderableOption, type ListingOption } from '../catalog/options';
+import { publicBadges } from '../catalog/public-trust';
 import {
   addDays, ALTERNATIVE_LOOKAHEAD_DAYS, CHOOSE_ANOTHER_TIME, feasibleUnits, getCalendar, isRealDate, isSlotOrderable, localDateOf,
   MAX_ADVANCE_DAYS, MAX_ALTERNATIVES, remainingWork, resolveLocalInstant, slotsForDate, type Calendar, type Slot, type SkippedWindow,
+  expandDate, MAX_REPORTED_UNITS, SHARED_RESOURCE,
 } from './slots';
 
 export interface PublicListing {
@@ -50,31 +52,130 @@ const PUBLIC_SELECT = `
     AND v.allergen_info_complete AND v.allergens_declared IS NOT NULL AND v.cross_contact IS NOT NULL
     AND v.title IS NOT NULL AND v.description IS NOT NULL AND v.price_minor > 0 AND v.portion IS NOT NULL AND v.storage IS NOT NULL`;
 
-export async function discover(db: Queryable, input: {
-  marketId: string; q?: string;
-}): Promise<{ market: DiscoveryMarket; listings: PublicListing[] }> {
-  // One statement keeps market flags and listing visibility on the same snapshot.
-  const { rows } = await db.query<{ market: DiscoveryMarket; listings: PublicListing[] }>(
+interface Filters {
+  marketId: string; q?: string; region?: string; postalCode?: string; quantity?: number;
+  method?: 'pickup' | 'delivery'; date?: string; time?: string; utcOffset?: string; limit?: number; offset?: number;
+}
+type Result = PublicListing & { recommended?: true; verifiedReviewCount?: number };
+
+// Dated orders share work capacity, independent of ready stock. Preview the
+// same windows as slotsForDate without materializing slots on an anonymous search.
+async function datedCapacity(tx: Tx, input: Filters, now: Date) {
+  if (!input.date) return [];
+  const { date } = input;
+  // Guard before padding the search dates. Local dates may differ from UTC
+  // by one day, and a padded year outside 0001–9999 is not an ISO date here.
+  const utc = now.toISOString().slice(0, 10);
+  if (date < addDays(utc, -1) || date > addDays(utc, MAX_ADVANCE_DAYS + 1)) return [];
+  const { rows: calendars } = await tx.query<Calendar & { makerId: string }>(`
+    SELECT maker_id AS "makerId",zone,weekly_hours AS "weeklyHours",date_overrides AS "dateOverrides",
+      blackout_dates::text[] AS blackouts,lead_minutes AS "leadMinutes",cutoff_rule AS "cutoffRule"
+    FROM maker_calendars WHERE market_id=$1`, [input.marketId]);
+  // UTC padding includes the requested local day in every supported maker zone.
+  const { rows } = await tx.query<Slot>(`
+    SELECT maker_id AS "makerId",starts_at AS "startsAt",ends_at AS "endsAt",limit_units AS "limitUnits",held,committed
+    FROM capacity_slots WHERE market_id=$1 AND resource=$2 AND ends_at>$3 AND starts_at<$4`,
+  [input.marketId, SHARED_RESOURCE, addDays(date, -1), addDays(date, 2)]);
+  const booked = new Map<string, Slot[]>();
+  for (const slot of rows) {
+    const list = booked.get(slot.makerId) ?? [];
+    list.push(slot);
+    booked.set(slot.makerId, list);
+  }
+  const available: { makerId: string; remaining: number }[] = [];
+  for (const calendar of calendars) {
+    const today = localDateOf(calendar.zone, now);
+    if (date < today || date > addDays(today, MAX_ADVANCE_DAYS)) continue;
+    const time = input.time && resolveLocalInstant(calendar.zone, date + 'T' + input.time, input.utcOffset);
+    if (time && time.kind !== 'ok') continue;
+    const slots = booked.get(calendar.makerId) ?? [];
+    let best = -1;
+    for (const window of expandDate(calendar, date).windows) {
+      if (!isSlotOrderable(calendar, window, now) || (time && (time.instant < window.startsAt || time.instant >= window.endsAt))) continue;
+      const slot = slots.find(s => s.startsAt < window.endsAt && s.endsAt > window.startsAt);
+      if (slot && (+slot.startsAt !== +window.startsAt || +slot.endsAt !== +window.endsAt)) continue;
+      best = Math.max(best, slot ? remainingWork(slot) : window.limitUnits);
+    }
+    if (best >= 0) available.push({ makerId: calendar.makerId, remaining: best });
+  }
+  return available;
+}
+
+export async function discover(tx: Tx, input: Filters, now: Date): Promise<{
+  market: DiscoveryMarket; listings: Result[]; alternatives?: Result[];
+}> {
+  const { rows: [area] } = await tx.query<{ market: DiscoveryMarket; matches: boolean; zip: boolean }>(
     `SELECT json_build_object(
          'id', market.id, 'code', market.code, 'name', market.name, 'currency', market.currency,
          'currencyExponent', market.currency_exponent, 'timezone', market.timezone, 'languages', market.languages,
          'checkoutEnabled', market.state = 'active' AND market.checkout_enabled
        ) AS market,
-       to_json(ARRAY(
-         SELECT row_to_json(listed)
-         FROM (
-           ${PUBLIC_SELECT}
-             AND l.market_id = $1 AND ($2::text IS NULL OR strpos(lower(v.title), lower($2)) > 0
-               OR strpos(lower(v.description), lower($2)) > 0)
-           ORDER BY (COALESCE(s.on_hand - s.held, 0) > 0) DESC, v.title, l.id
-           LIMIT 100
-         ) AS listed
-       )) AS listings
+       ($2::text IS NULL OR upper(market.region)=upper($2)) AS matches,
+       market.country='US' AND $3::text=ANY(market.postal_codes) AS zip
      FROM markets market WHERE market.id = $1`,
-    [input.marketId, input.q?.trim() || null],
+    [input.marketId, input.region ?? null, input.postalCode ?? null],
   );
-  if (!rows[0]) throw err.notFound('market_not_found');
-  return rows[0];
+  if (!area) throw err.notFound('market_not_found');
+  const { market } = area;
+  const delivery = input.method === 'delivery';
+  const strict = !!(input.method || input.date || input.quantity);
+  const empty = delivery ? { market, listings: [], alternatives: [] } : { market, listings: [] };
+  if (!area.matches || (strict && !market.checkoutEnabled)) return empty;
+  const capacity = await datedCapacity(tx, input, now);
+  if (input.date && !capacity.length) return empty;
+  const badges = market.checkoutEnabled ? await publicBadges(tx, market.id, now) : [];
+  // Rank the full eligible set in PostgreSQL. Limit the public payload only
+  // after separating feasible pickup alternatives from requested deliveries.
+  const { rows } = await tx.query<{
+    listing: PublicListing; units: number; reviews: number | null; alternative: boolean;
+  }>(`
+    WITH published AS (
+      ${PUBLIC_SELECT} AND l.market_id=$1 AND ($2::text IS NULL OR strpos(lower(v.title),lower($2))>0
+        OR strpos(lower(v.description),lower($2))>0)
+    ), candidates AS (
+      SELECT p AS listing,p.title,p."listingId" AS id,(p.maker->>'id')::uuid AS maker,p.available AS stock,
+        CASE WHEN $5 THEN coalesce(variants.pickup,0)
+          WHEN 'pickup'=ANY(p.methods) AND 'ready'=ANY(p."orderTypes") THEN p.available ELSE 0 END AS pickup,
+        CASE WHEN $6::text=ANY(d.postal_codes) AND d.enabled AND p."listingId"=ANY(d.listing_ids)
+          AND NOT EXISTS (SELECT 1 FROM delivery_zones z WHERE z.maker_id=d.maker_id
+            AND z.superseded_at IS NULL AND z.diameter IS NOT NULL)
+          THEN CASE WHEN $5 THEN coalesce(variants.delivery,0)
+            WHEN 'ready'=ANY(p."orderTypes") THEN p.available ELSE 0 END ELSE 0 END AS delivery
+      FROM published p
+      LEFT JOIN maker_delivery_settings d ON d.maker_id=(p.maker->>'id')::uuid AND $7
+      LEFT JOIN jsonb_to_recordset($4::jsonb) AS w("makerId" uuid, remaining int) ON w."makerId"=(p.maker->>'id')::uuid
+      LEFT JOIN LATERAL (
+        SELECT max(units) FILTER (WHERE 'pickup'=ANY(methods)) AS pickup,
+          max(units) FILTER (WHERE 'delivery'=ANY(methods)) AS delivery
+        FROM (
+          SELECT o.methods,CASE WHEN o.work_units=0 THEN $13::int ELSE least($13,w.remaining/o.work_units) END AS units
+          FROM listing_options o WHERE o.listing_version_id=p."versionId" AND w.remaining IS NOT NULL
+            AND o.enabled AND o.allergen_info_complete AND o.allergens_declared IS NOT NULL AND o.cross_contact IS NOT NULL
+            AND o.order_types && ARRAY['preorder','custom']
+        ) options
+      ) variants ON $5
+      WHERE p.currency=$14
+    ), choices AS (
+      SELECT c.*,b."verifiedReviewCount" AS reviews,CASE WHEN $7 THEN delivery ELSE pickup END AS units
+      FROM candidates c LEFT JOIN jsonb_to_recordset($3::jsonb) AS b("makerId" uuid,"verifiedReviewCount" int)
+        ON b."makerId"=c.maker
+    )
+    (SELECT row_to_json(listing) AS listing,units,CASE WHEN units>=$8 THEN reviews END AS reviews,false AS alternative
+      FROM choices WHERE NOT $9 OR units>=$8
+      ORDER BY (units>=$8 AND reviews IS NOT NULL) DESC,(stock>0 AND NOT $5) DESC,title,id LIMIT $10 OFFSET $11)
+    UNION ALL
+    (SELECT row_to_json(listing),pickup,reviews,true FROM choices WHERE $7 AND delivery<$8 AND pickup>=$8
+      ORDER BY (reviews IS NOT NULL) DESC,title,id LIMIT $12)`,
+  [market.id, input.q?.trim() || null, JSON.stringify(badges), JSON.stringify(capacity), !!input.date,
+    area.zip ? input.postalCode : null, delivery, input.quantity ?? 1, strict, input.limit ?? 100, input.offset ?? 0,
+    MAX_ALTERNATIVES, MAX_REPORTED_UNITS, market.currency]);
+  const listings: Result[] = [], alternatives: Result[] = [];
+  for (const { listing, units, reviews, alternative } of rows) {
+    const result: Result = input.date ? { ...listing, available: units } : listing;
+    if (reviews !== null) Object.assign(result, { recommended: true, verifiedReviewCount: reviews });
+    (alternative ? alternatives : listings).push(result);
+  }
+  return delivery ? { market, listings, alternatives } : { market, listings };
 }
 
 export async function getPublicListing(db: Queryable, listingId: string): Promise<PublicListing> {

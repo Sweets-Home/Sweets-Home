@@ -8,7 +8,14 @@ import { getCalendar, saveCalendar } from './slots';
 import { addStock, getStockForMaker, MAX_BATCH_ADD_QUANTITY } from './stock';
 
 const uuid = z.uuid().transform((value) => value.toLowerCase());
-const discoveryQuery = z.strictObject({ marketId: uuid, q: z.string().trim().max(120).optional() });
+const discoveryQuery = z.strictObject({
+  marketId: uuid, q: z.string().trim().max(120).optional(),
+  region: z.string().trim().min(2).max(40).optional(), postalCode: z.string().regex(/^\d{5}$/).optional(),
+  method: z.enum(['pickup', 'delivery']).optional(), quantity: z.coerce.number().int().min(1).max(999).optional(),
+  date: z.iso.date().optional(), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  utcOffset: z.string().regex(/^(Z|[+-](0\d|1[0-8]):[0-5]\d)$/).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(), offset: z.coerce.number().int().min(0).max(2_147_483_647).optional(),
+}).refine(q => (!q.time || q.date) && (!q.utcOffset || q.time) && (!q.postalCode || q.method === 'delivery'));
 const batch = z.strictObject({
   quantity: z.number().int().min(1).max(MAX_BATCH_ADD_QUANTITY),
   reason: z.string().trim().min(1).max(200),
@@ -34,7 +41,12 @@ const slotQuery = z.strictObject({
 });
 
 export const inventoryRoutes: RouteModule = (app, deps) => {
-  app.get('/v1/discovery', publicQuery(deps, async ({ tx }, input) => discover(tx, discoveryQuery.parse(input.query))));
+  app.get('/v1/discovery', { onRequest: async (_, reply) => { reply.header('cache-control', 'no-store'); } },
+    publicQuery(deps, async ({ tx, now }, input) => {
+      const filters = discoveryQuery.parse(input.query);
+      await tx.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+      return discover(tx, filters, now);
+    }));
 
   app.get('/v1/listings/:listingId', publicQuery(deps,
     async ({ tx }, { params }) => getPublicListing(tx, uuid.parse(params.listingId))));
