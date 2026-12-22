@@ -790,6 +790,33 @@ describe('P03-05 immutable quote checkout', () => {
     expect(error.slots).toHaveLength(1);
   });
 
+  // Ahmed Salah's decision (2026-12-22, awaiting Abdulrahman Ibrahim): an order placed while its quote was valid goes ahead.
+  it('confirms an order placed just before its quote expired, and still holds the maker to the reply deadline', async () => {
+    const justBeforeExpiry = async (slotId: string) => {
+      const { inquiryId, quote, consentId } = await agreed(slotId);
+      sb.clock.set(new Date(Date.parse(quote.expiresAt) - 1).toISOString());
+      const orderId = (await expectStatus(submit(await preview([seller(consentId)])), 201)).orders[0].sellerOrderId as string;
+      await releaseToMaker(sb);
+      expect(sb.clock.now().getTime()).toBeGreaterThan(Date.parse(quote.expiresAt));
+      expect((await quotes(inquiryId)).quotes[0].state).toBe('expired');
+      expect(await orderRow(orderId)).toMatchObject({ status: 'maker_pending' });
+      return { inquiryId, orderId };
+    };
+    const late = await justBeforeExpiry(await slot('2027-02-10'));
+    expect((await accept(sb, P.makerA, late.orderId)).status).toBe(202);
+    await drain(sb);
+    expect(await orderRow(late.orderId)).toMatchObject({ status: 'confirmed', payment_status: 'succeeded', total_minor: 2120 });
+    expect((await rows('SELECT seller_order_id FROM inquiries WHERE id = $1', late.inquiryId))[0].seller_order_id).toBe(late.orderId);
+
+    sb.clock.advance(31 * MIN);
+    const charges = sb.fake.chargeCount();
+    const unanswered = await justBeforeExpiry(await slot('2027-02-10'));
+    sb.clock.set((await orderRow(unanswered.orderId)).response_deadline_at.toISOString());
+    await drain(sb);
+    expect(await orderRow(unanswered.orderId)).toMatchObject({ status: 'expired', confirmed_at: null });
+    expect(sb.fake.chargeCount()).toBe(charges);
+  });
+
   it('counts a quote order against the unpaid preorder limits', async () => {
     await policy(2, 3, 1);
     const { orderId } = await placed(await slot('2027-02-04'));
