@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T02:41:08.428Z",
+  "updatedAt": "2026-12-22T02:57:39.037Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -101,32 +101,6 @@
       "observedAt": "2026-12-22T02:39:25.440Z",
       "task": "P1 Atlas verify merged #237 #233 #234 #236 and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx3-qual21d-01a25dc5",
-      "ownerToken": "cx3-qual21d-01a25dc5-owner",
-      "ticketId": "P05-07",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-07",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume21d-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/tiers/qualification.ts",
-        "apps/api/src/modules/ledger/tiers/events.ts",
-        "apps/api/test/plan05/qualification.test.ts",
-        "docs/delivery/handoffs/P05-07.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T02:40:10.279Z",
-      "task": "P1 CX3 after #237, qualifying facts and D2 history from committed facts. Isolated tests, races, typecheck. Independent QA. No registry until P03 release.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -20097,6 +20071,42 @@
       "releasedAt": "2026-12-22T02:37:45.199Z",
       "releaseReason": "QA re-check finished: ACCEPT at 8c1e0e4b on base c61ecd79",
       "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/232 head 8c1e0e4bacf93f62761960f11667d3e711c7c042: Lina final report: 18 suites, platform node tests and six-workspace typecheck pass; deadlock and lock mutations verified; new base needs a fresh check"
+    },
+    {
+      "id": "cx3-qual21d-01a25dc5",
+      "ownerToken": "cx3-qual21d-01a25dc5-owner",
+      "ticketId": "P05-07",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-07",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume21d-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/qualification.ts",
+        "apps/api/src/modules/ledger/tiers/events.ts",
+        "apps/api/test/plan05/qualification.test.ts",
+        "docs/delivery/handoffs/P05-07.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T02:40:10.279Z",
+      "task": "P1 CX3 after #237, qualifying facts and D2 history from committed facts. Isolated tests, races, typecheck. Independent QA. No registry until P03 release.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T02:57:39.037Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/audit21 submission 14/14 tests and surrender, pending registry.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-07",
+        "sourceCommit": "69de9f64edde9e52dcebf58556a186c3875b7fbd",
+        "observedAt": "2026-12-22T02:57:39.037Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -21390,7 +21400,7 @@
     },
     "P05-07": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-qual21d-01a25dc5",
       "ownerToken": "cx3-qual21d-01a25dc5-owner",
       "branch": "codex/P05-07",
