@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T09:28:46.706Z",
+  "updatedAt": "2026-12-22T09:30:32.438Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -135,29 +135,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T09:27:39.905Z",
       "task": "P1 CX3 after #247 historical recalculation, signed exact deltas, replays, no postings. Isolated PostgreSQL tests, API tsc, independent QA and rule 6.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-oracle22m-01a25dc5",
-      "ownerToken": "qa-oracle22m-01a25dc5-owner",
-      "ticketId": "P05-10A-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-10A-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume22m-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-oracle22m-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T09:27:39.905Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent financial calculation oracle before P05-10 implementation. Check historical correction, cent allocation, reversal and prior adjustments. No posting.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -21648,6 +21625,33 @@
       "releasedAt": "2026-12-22T09:27:49.114Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR none head 456bd2a5c4245a050c65f35278788453913bafcd: Lina ACCEPT at 456bd2a5 on base 85c78fd9; one founder question about which messages extend access; needs human sign-off"
+    },
+    {
+      "id": "qa-oracle22m-01a25dc5",
+      "ownerToken": "qa-oracle22m-01a25dc5-owner",
+      "ticketId": "P05-10A-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-10A-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume22m-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-oracle22m-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T09:27:39.905Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent financial calculation oracle before P05-10 implementation. Check historical correction, cent allocation, reversal and prior adjustments. No posting.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T09:30:32.438Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Independent cent oracle, refunds and signed corrections via integer arithmetic before implementation."
     }
   ],
   "ticketOwners": {
