@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:25:27.456Z",
+  "updatedAt": "2026-12-22T05:25:35.300Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -60,32 +60,6 @@
       "evidence": "Founder approved starting P03-15 on 2026-12-22; prerequisites P03-02 (#231) and P03-09 (#230) are merged"
     },
     {
-      "id": "cx2-fixwriter22i-01a25dc5",
-      "ownerToken": "cx2-fixwriter22i-01a25dc5-owner",
-      "ticketId": "P05-06A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-06A",
-      "employeeId": "omar",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/repo.ts",
-        "apps/api/src/modules/orders/offers.ts",
-        "apps/api/test/plan05/confirmation-writer.test.ts",
-        "docs/delivery/handoffs/P05-06A.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T05:20:29.328Z",
-      "task": "P1 CX2 correct as-of evidence after independent probes, test first PostgreSQL and tsc, independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
       "id": "kareem-p03-10-mxy9fji2",
       "ownerToken": "kareem-p03-10-mxy9fji2",
       "ticketId": "P03-10",
@@ -115,6 +89,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T05:25:27.456Z",
       "evidence": "Founder approved starting P03-10 after PR 244 opened, 2026-12-22; prerequisites P03-09 (#230) and P03-03 (#232) are merged"
+    },
+    {
+      "id": "qa-fixwriter22i-01a25dc5",
+      "ownerToken": "qa-fixwriter22i-01a25dc5-owner",
+      "ticketId": "P05-06AI-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06AI-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-fixwriter22i-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:25:35.300Z",
+      "task": "Independent QA current base diff and validation evidence. Review b8092f29 on b93564b0. Verify money time regressions, merged accounts and authority scope.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -20958,6 +20955,42 @@
         "observedAt": "2026-12-22T05:24:53.299Z",
         "branch": "cx2/P03-04-inquiries"
       }
+    },
+    {
+      "id": "cx2-fixwriter22i-01a25dc5",
+      "ownerToken": "cx2-fixwriter22i-01a25dc5-owner",
+      "ticketId": "P05-06A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06A",
+      "employeeId": "omar",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/repo.ts",
+        "apps/api/src/modules/orders/offers.ts",
+        "apps/api/test/plan05/confirmation-writer.test.ts",
+        "docs/delivery/handoffs/P05-06A.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:20:29.328Z",
+      "task": "P1 CX2 correct as-of evidence after independent probes, test first PostgreSQL and tsc, independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T05:25:35.300Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Corrected conflicting acquisition and date evidence. 15/15 tests, tsc.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-06A",
+        "sourceCommit": "b8092f296508d1384450cbb06b7ed2c964172dd5",
+        "observedAt": "2026-12-22T05:25:35.300Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -22291,7 +22324,7 @@
     },
     "P05-06A": {
       "epoch": 2,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx2-fixwriter22i-01a25dc5",
       "ownerToken": "cx2-fixwriter22i-01a25dc5-owner",
       "branch": "codex/P05-06A",
