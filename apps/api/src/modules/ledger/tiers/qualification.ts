@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { RetryLater } from '../../../platform/jobs';
+import { ACCOUNTS } from '../journals';
 
 interface Order {
   id: string; makerId: string; customerId: string; marketId: string; currency: string;
@@ -105,31 +106,74 @@ async function readFacts(tx: Tx, order: Order) {
   return facts;
 }
 
-async function refunds(tx: Tx, order: Order) {
+// A manual platform-funded refund has no product allocation. Only a proven return of
+// the entire unamended, single-tender sale establishes zero retained product. Use the
+// same capture and settlement identities as Finance, counting each obligation once.
+async function fullyReturned(tx: Tx, order: Order) {
+  const { rows: [proof] } = await tx.query<{ complete: boolean }>(`
+    SELECT COUNT(DISTINCT p.id)=1 AND SUM(b.amount_minor)=o.total_minor
+      AND BOOL_AND(p.status='succeeded' AND p.provider='fake' AND p.environment='test'
+        AND p.currency=o.currency AND b.currency=o.currency AND p.credit_reservation_id IS NULL
+        AND p.amount_minor=o.total_minor AND b.credit_minor=0
+        AND p.resolved_at IS NOT NULL AND p.resolved_at<=o.completed_at
+        AND capture.id IS NOT NULL AND settlement.id IS NOT NULL
+        AND EXISTS (SELECT 1 FROM postings x WHERE x.journal_id=capture.id
+          AND x.account=$2 AND x.amount_minor=p.amount_minor)
+        AND EXISTS (SELECT 1 FROM postings x WHERE x.journal_id=settlement.id
+          AND x.account=$2 AND x.amount_minor=-b.amount_minor)) AS complete
+    FROM seller_orders o JOIN refund_reservations b ON b.seller_order_id=o.id
+    JOIN payment_attempts p ON p.id=b.payment_attempt_id
+    LEFT JOIN refunds r ON r.reservation_id=b.id AND r.status='settled' AND r.settled_at=b.settled_at
+      AND r.provider=p.provider AND r.provider_account=p.provider_account AND r.environment=p.environment
+    LEFT JOIN journals capture ON capture.economic_event_key='capture:'||p.id AND capture.kind='capture'
+      AND capture.seller_order_id=o.id AND capture.currency=o.currency AND capture.provider_ref=p.provider_object_id
+    LEFT JOIN journals settlement ON settlement.economic_event_key='refund:'||b.id AND settlement.kind='refund_settled'
+      AND settlement.seller_order_id=o.id AND settlement.currency=o.currency AND settlement.provider_ref=r.provider_object_id
+    WHERE o.id=$1 AND b.settled_at IS NOT NULL GROUP BY o.id`, [order.id, ACCOUNTS.processorClearing]);
+  return !!proof?.complete;
+}
+
+async function refunds(tx: Tx, order: Order, facts: Facts) {
   // Count an obligation once, even after retries. Invoice deltas are already in the active invoice.
   // A cancellation can span multiple reservations. Use its product component once on full execution.
-  const { rows } = await tx.query<{ product: number | null; settled: Date }>(`
+  const { rows } = await tx.query<{ product: number | null; manual: boolean; before: boolean }>(`
     WITH settled AS (
-      SELECT b.id,b.amount_minor,b.settled_at FROM refund_reservations b
+      SELECT b.id,b.amount_minor,b.settled_at,b.remedy_key,b.reason FROM refund_reservations b
       JOIN refunds r ON r.reservation_id=b.id AND r.status='settled' AND r.settled_at<=b.settled_at
       WHERE b.seller_order_id=$1 AND b.currency=$2 AND b.settled_at IS NOT NULL
     )
     SELECT CASE WHEN m.amount_minor=b.amount_minor THEN COALESCE(m.product_minor,i.net_minor) END AS product,
-      b.settled_at AS settled
+      m.id IS NULL AND a.id IS NOT NULL AS manual,
+      b.settled_at<(SELECT completed_at FROM seller_orders WHERE id=$1) AS before
     FROM settled b LEFT JOIN owed_remedies m ON m.reservation_id=b.id AND m.seller_order_id=$1
       LEFT JOIN item_snapshots i ON i.id=m.line_id AND i.seller_order_id=$1
+      LEFT JOIN approval_requests a ON b.remedy_key='manual-refund:'||a.id AND b.reason='manual_refund'
+        AND a.action='manual_refund' AND a.status='approved' AND a.executed_at<=b.settled_at
+        AND a.subject_id=$1 AND a.currency=$2 AND a.market_id=$3 AND a.amount_minor=b.amount_minor
     WHERE NOT EXISTS (SELECT 1 FROM cancel_decision_refunds c WHERE c.refund_reservation_id=b.id)
       AND NOT EXISTS (SELECT 1 FROM revision_settlement_links l WHERE l.refund_reservation_id=b.id)
       AND NOT EXISTS (SELECT 1 FROM revision_settlement_compensations c WHERE c.refund_reservation_id=b.id)
     UNION ALL
-    SELECT CASE WHEN SUM(b.amount_minor)=d.refund_total_minor THEN d.product_minor END, MAX(b.settled_at)
+    SELECT CASE WHEN SUM(b.amount_minor)=d.refund_total_minor THEN d.product_minor END, false,
+      MAX(b.settled_at)<(SELECT completed_at FROM seller_orders WHERE id=$1)
     FROM settled b JOIN cancel_decision_refunds c ON c.refund_reservation_id=b.id
-      JOIN cancel_decisions d ON d.id=c.decision_id GROUP BY d.id`, [order.id, order.currency]);
-  let total = 0, atCompletion = 0;
+      JOIN cancel_decisions d ON d.id=c.decision_id GROUP BY d.id`, [order.id, order.currency, order.marketId]);
+  let total = 0, atCompletion = 0, manual = false;
   for (const row of rows) {
+    if (row.manual && !row.before) {
+      manual = true;
+      continue;
+    }
     if (row.product === null) throw new RetryLater('missing refund product allocation');
     total += row.product;
-    if (order.completedAt && row.settled <= order.completedAt) atCompletion += row.product;
+    // Projection convention for DL-46: the verified handoff precedes a settlement at the exact same instant.
+    if (row.before) atCompletion += row.product;
+  }
+  if (manual) {
+    if (facts.invoiceVersion !== 1 || total > facts.basis || !await fullyReturned(tx, order)) {
+      throw new RetryLater('missing refund product allocation');
+    }
+    total = facts.basis;
   }
   return { total, atCompletion };
 }
@@ -144,7 +188,7 @@ export async function classify(tx: Tx, order: Order, now: Date) {
     : !completedAt || !confirmedAt || order.status !== 'completed' || !facts.handedOver
       || completedAt < confirmedAt || completedAt > now ? 'unfulfilled'
     : order.paymentStatus !== 'succeeded' || !facts.paid ? 'unpaid' : null;
-  const refund = failure ? { total: 0, atCompletion: 0 } : await refunds(tx, order);
+  const refund = failure ? { total: 0, atCompletion: 0 } : await refunds(tx, order, facts);
   const retainedProductMinor = facts.basis - refund.total;
   if (retainedProductMinor < 0) throw new RetryLater('refund exceeds product basis');
   const excluded = outcome && outcome.finding !== 'cleared' ? outcome.finding : null;

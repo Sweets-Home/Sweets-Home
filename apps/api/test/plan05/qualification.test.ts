@@ -7,7 +7,8 @@ import { runDueJobs } from '../../src/platform/jobs';
 import { enqueueQualifications, handleQualification, projectQualification } from '../../src/modules/ledger/tiers/events';
 import { acquisitionYearAt } from '../../src/modules/orders/plan-facts';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
-import type { Sandbox } from '../../src/sandbox/driver';
+import { accept, api, checkoutOne, drain, releaseToMaker, type Sandbox } from '../../src/sandbox/driver';
+import { prepare } from '../payments/partial-refunds/fixture';
 import { freshWorld } from '../helpers/sandbox';
 
 const { people: p, markets: { pilot } } = SANDBOX_IDS;
@@ -415,5 +416,139 @@ describe('P05-07 qualification projection', () => {
       await holder.query('ROLLBACK');
       holder.release();
     }
+  });
+
+  it.each([1, 4])('orders verified completion before a same-instant refund of %i units in either delivery order', async quantity => {
+    const ordered = await order();
+    await apply(ordered.key);
+    const returned = await refund(ordered, quantity, ordered.hours);
+    await apply(returned);
+    await apply(returned);
+    const reversed = await order(1);
+    const first = await refund(reversed, quantity, reversed.hours);
+    await apply(first);
+    await apply(reversed.key);
+    await apply(first);
+    for (const sale of [ordered, reversed]) {
+      expect(await current(sale.id)).toMatchObject({ counts: quantity < 4, retained_product_minor: 4000 - quantity * 1000 });
+      expect(await rows(`SELECT retained_product_minor,completed_at FROM qualification_events
+        WHERE producer='verified_completion' AND seller_order_id=$1`, [sale.id]))
+        .toEqual([{ retained_product_minor: 4000, completed_at: at(sale.hours) }]);
+    }
+    expect(await milestones()).toMatchObject([{ seller_order_id: ordered.id, anchor_at: at(0) }]);
+    await apply(await ruling(ordered, 'proven_fake'));
+    expect((await milestones()).at(-1)).toMatchObject({ seller_order_id: reversed.id, state: 'effective', anchor_at: at(1) });
+  });
+
+  async function approveRefund(id: string, amountMinor: number) {
+    const proposal = await api(sb, p.support, 'POST', '/v1/ops/approvals/manual-refunds',
+      { orderId: id, amountMinor, reason: 'Synthetic return' });
+    expect(proposal.status).toBe(201);
+    const { requestId, termsHash } = proposal.body;
+    const decision = await api(sb, p.founderB, 'POST', '/v1/ops/approvals/' + requestId + '/decisions',
+      { termsHash, decision: 'approve' });
+    expect(decision.body.status).toBe('approved');
+    await drain(sb);
+    const [outbox] = await rows(`SELECT e.id FROM refund_reservations b JOIN refunds r ON r.reservation_id=b.id
+      JOIN outbox e ON e.aggregate_id=r.id AND e.event_type='refund.settled'
+      WHERE b.remedy_key=$1 AND b.seller_order_id=$2 AND b.settled_at IS NOT NULL`, ['manual-refund:' + requestId, id]);
+    return outbox.id as string;
+  }
+
+  it.each(['single', 'after item', 'after manual'])('recognizes a proven full manual payment return (%s)', async mode => {
+    const { orderId, lineId, price, complete } = await prepare(sb, [{ unitPriceMinor: 1000, quantity: 4 }], 0, 0, 500);
+    await complete();
+    await snapshot(orderId);
+    const [completion] = await rows("SELECT id FROM outbox WHERE aggregate_id=$1 AND event_type='order.completed'", [orderId]);
+    await apply(completion.id);
+    expect(await current(orderId)).toMatchObject({ counts: true, retained_product_minor: 4000 });
+    const [first] = await milestones();
+    sb.clock.advance(1000);
+    let remaining = price.totalMinor;
+    if (mode === 'after item') {
+      const issue = await api(sb, p.makerA, 'POST', '/v1/orders/' + orderId + '/missing-items',
+        { lineId, quantity: 1, eventId: randomUUID() });
+      expect(issue.status).toBe(200);
+      await drain(sb);
+      const [item] = await rows("SELECT id FROM outbox WHERE event_type='refund.settled' AND payload->>'orderId'=$1", [orderId]);
+      await apply(item.id);
+      expect(await current(orderId)).toMatchObject({ counts: true, retained_product_minor: 3000 });
+      remaining -= 1060;
+    }
+    let partial: string | undefined;
+    if (mode === 'after manual') {
+      partial = await approveRefund(orderId, 1060);
+      await expect(apply(partial)).rejects.toThrow(/allocation/);
+      expect(await current(orderId)).toMatchObject({ counts: true, retained_product_minor: 4000 });
+      expect(await rows('SELECT id FROM qualification_events WHERE producer_event_id=$1', [partial])).toHaveLength(0);
+      remaining -= 1060;
+    }
+    const full = await approveRefund(orderId, remaining);
+    await apply(full);
+    if (partial) await apply(partial);
+    await apply(full);
+    expect(await current(orderId)).toMatchObject({ counts: false, retained_product_minor: 0, reason: 'full_product_refund' });
+    expect(await milestones()).toEqual([first]);
+    expect((await changes(orderId)).filter(e => e.payload.delta === -1)).toHaveLength(1);
+  });
+
+  it('does not treat a manual payment return of the card portion of mixed tender as a full return', async () => {
+    const source = await prepare(sb, [{ unitPriceMinor: 1000, quantity: 1 }]);
+    await source.complete();
+    const proposal = await api(sb, p.support, 'POST', '/v1/ops/approvals/goodwill-credits',
+      { orderId: source.orderId, amountMinor: 500, reason: 'Synthetic credit' });
+    const { requestId, termsHash } = proposal.body;
+    const decision = await api(sb, p.founderB, 'POST', '/v1/ops/approvals/' + requestId + '/decisions',
+      { termsHash, decision: 'approve' });
+    expect(decision.body.status).toBe('approved');
+    await drain(sb);
+    const item = { makerId: makers.a, listingVersionId: CATALOG_IDS.versions.maamoul, expectedTotalMinor: 1908 };
+    const checkout = await checkoutOne(sb, p.buyer1, item);
+    expect(checkout.status).toBe(201);
+    const id = checkout.body.orders[0].sellerOrderId;
+    const market = { marketId: pilot, currency: 'USD' };
+    const hold = await api(sb, p.buyer1, 'POST', '/v1/orders/' + id + '/credit/reserve',
+      { ...market, tender: 'mixed', amountMinor: 500 });
+    expect(hold.status).toBe(200);
+    await releaseToMaker(sb);
+    expect((await accept(sb, p.makerA, id)).status).toBe(202);
+    const applied = await api(sb, p.founderA, 'POST', '/v1/ops/orders/' + id + '/credit/apply',
+      { ...market, reservationId: hold.body.reservationId });
+    expect(applied.body.cashDueMinor).toBe(1408);
+    await drain(sb);
+    const { body } = await api(sb, p.buyer1, 'GET', '/v1/orders/' + id + '/handoff-code');
+    expect((await api(sb, p.makerA, 'POST', '/v1/orders/' + id + '/handoffs/code', { code: body.code })).status).toBe(200);
+    await snapshot(id);
+    const [completion] = await rows("SELECT id FROM outbox WHERE aggregate_id=$1 AND event_type='order.completed'", [id]);
+    await apply(completion.id);
+    const key = await approveRefund(id, 1408);
+    await expect(apply(key)).rejects.toThrow(/allocation/);
+    expect(await current(id)).toMatchObject({ counts: true, retained_product_minor: 1800 });
+    expect(await rows('SELECT id FROM qualification_events WHERE producer_event_id=$1', [key])).toHaveLength(0);
+  });
+
+  it('requires settlement and capture journals before inferring a full manual payment return', async () => {
+    const sale = await order();
+    await apply(sale.key);
+    const id = randomUUID();
+    // Deliberately incomplete synthetic ledger. The matching amount and settled flags alone are insufficient.
+    await db.query(`WITH approval AS (
+      INSERT INTO approval_requests(action,market_id,subject_id,amount_minor,currency,reason,proposed_by,status,
+        created_at,decided_at,executed_at) VALUES('manual_refund',$1,$2,4740,'USD','fixture',$3,'approved',$4,$4,$4)
+      RETURNING id
+    ), terms AS (
+      INSERT INTO approval_terms_revisions(request_id,revision,terms_hash,aggregate_minor,tier,required_slots,terms,created_at)
+      SELECT id,1,repeat('e',64),4740,2,'[]','{}',$4 FROM approval
+    ), reservation AS (
+      INSERT INTO refund_reservations(remedy_key,seller_order_id,payment_attempt_id,amount_minor,currency,reason,created_at,settled_at)
+      SELECT 'manual-refund:'||id,$2,$5,4740,'USD','manual_refund',$4,$4 FROM approval RETURNING id
+    ) INSERT INTO refunds(id,reservation_id,attempt_no,operation_key,provider,provider_account,environment,
+      provider_object_id,status,created_at,updated_at,settled_at)
+      SELECT $6,id,1,gen_random_uuid(),'fake','fixture','test','fixture','settled',$4,$4,$4 FROM reservation`,
+    [pilot, sale.id, p.support, at(1), sale.payment, id]);
+    const key = await event('refund.settled', 'refund', id, 1, { orderId: sale.id }, at(1));
+    await expect(apply(key)).rejects.toThrow(/allocation/);
+    expect(await current(sale.id)).toMatchObject({ counts: true, retained_product_minor: 4000 });
+    expect(await rows('SELECT id FROM qualification_events WHERE producer_event_id=$1', [key])).toHaveLength(0);
   });
 });
