@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T08:09:09.465Z",
+  "updatedAt": "2026-12-22T08:19:27.448Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -114,28 +114,25 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "cx3-benefits22l-01a25dc5",
-      "ownerToken": "cx3-benefits22l-01a25dc5-owner",
-      "ticketId": "P05-09",
+      "id": "qa-benefits22l-01a25dc5",
+      "ownerToken": "qa-benefits22l-01a25dc5-owner",
+      "ticketId": "P05-09-QA",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-09",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
+      "branch": "codex/P05-09-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume22l-01a25dc5",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/tiers/benefits.ts",
-        "apps/api/src/modules/ledger/tiers/beneficiaries.ts",
-        "apps/api/test/plan05/benefits.test.ts",
-        "docs/delivery/handoffs/P05-09.md"
+        "docs/delivery/qa/qa-benefits22l-01a25dc5/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T08:06:52.394Z",
-      "task": "P1 CX3 after 05,06,08. D4 historical Basic and Premium awards, tie handling, eligibility and corrections. Test first isolated PostgreSQL, tsc, QA and rule 6.",
+      "observedAt": "2026-12-22T08:19:27.448Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent financial review of 8c717459 on 85c78fd9. D4 eligibility, tie/carry, policy, concurrent replay and corrections.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -21420,6 +21417,42 @@
       "releasedAt": "2026-12-22T08:09:09.465Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. #245 on #246 accepted retrospectively, all 394 files matched 259 tests."
+    },
+    {
+      "id": "cx3-benefits22l-01a25dc5",
+      "ownerToken": "cx3-benefits22l-01a25dc5-owner",
+      "ticketId": "P05-09",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-09",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume22l-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/benefits.ts",
+        "apps/api/src/modules/ledger/tiers/beneficiaries.ts",
+        "apps/api/test/plan05/benefits.test.ts",
+        "docs/delivery/handoffs/P05-09.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T08:06:52.394Z",
+      "task": "P1 CX3 after 05,06,08. D4 historical Basic and Premium awards, tie handling, eligibility and corrections. Test first isolated PostgreSQL, tsc, QA and rule 6.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T08:19:27.448Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender 15 tests, tsc, handoff.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-09",
+        "sourceCommit": "8c717459853706725ec88ae6c42bb3d90f362e98",
+        "observedAt": "2026-12-22T08:19:27.448Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -22793,7 +22826,7 @@
     },
     "P05-09": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-benefits22l-01a25dc5",
       "ownerToken": "cx3-benefits22l-01a25dc5-owner",
       "branch": "codex/P05-09",
