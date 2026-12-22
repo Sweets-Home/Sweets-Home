@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T11:40:11.197Z",
+  "updatedAt": "2026-12-22T11:40:46.016Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -66,8 +66,8 @@
       "employeeId": "nabil",
       "task": "Security review of P03-15 at 390c5724",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-agent:ab781804b955423d2",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-15-security/"
@@ -76,7 +76,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T11:40:11.197Z",
+      "observedAt": "2026-12-22T11:40:46.016Z",
       "evidence": "Founder approved a Nabil security check and a Lina recheck of P03-15, 2026-12-22"
     }
   ],
