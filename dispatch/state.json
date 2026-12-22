@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T03:25:11.026Z",
+  "updatedAt": "2026-12-22T03:31:06.711Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,6 +78,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T21:21:48.597Z",
       "evidence": "CHANGES REQUIRED at 3ccfe60f; founder answers of 2026-12-21"
+    },
+    {
+      "id": "lina-p03-04-qa4-mxy5cmps",
+      "ownerToken": "lina-p03-04-qa4-mxy5cmps",
+      "ticketId": "P03-04-QA4",
+      "branch": "cl1/P03-04-QA4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA re-check of P03-04 at 278ef84e",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-04-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T03:31:06.711Z",
+      "evidence": "Re-check of 278ef84e after the ZIP and reference leak fix; founder asked for Lina to review P03-04"
     }
   ],
   "releases": [
