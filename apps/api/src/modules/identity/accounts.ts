@@ -4,6 +4,8 @@ import { withTx, type Queryable } from '../../db/pool';
 import { requirePerson } from '../../http/command';
 import { DomainError, err } from '../../platform/errors';
 import type { RouteModule } from '../../routes';
+import { attributeSignup, syntheticSignupProof } from './acquisition';
+import { discardReferral } from './referral-links';
 
 let deriving = 0;
 const derive = (password: string, salt: string) => new Promise<Buffer>((resolve, reject) => {
@@ -33,7 +35,10 @@ export async function accountPerson(db: Queryable, token: string, now: Date) {
   return row.rows[0].personId;
 }
 const email = z.email().max(254).transform((value) => value.trim().toLowerCase());
-const login = z.strictObject({ email, password: z.string().min(1).max(128) });
+const login = z.strictObject({
+  email, password: z.string().min(1).max(128),
+  referralContextId: z.string().regex(/^sah_ref_[a-f0-9]{64}$/).optional(),
+});
 const signup = login.extend({ password: z.string().min(12).max(128), displayName: z.string().trim().min(1).max(80).regex(/^[^\u0000-\u001f\u007f]+$/u), preferredLanguage: z.enum(['en', 'ar']).default('en') });
 
 export const accountRoutes: RouteModule = (app, deps) => {
@@ -60,11 +65,13 @@ export const accountRoutes: RouteModule = (app, deps) => {
     const body = signup.parse(req.body);
     await throttle(req.ip, body.email);
     const passwordHash = await hashPassword(body.password);
+    const proof = syntheticSignupProof(deps, body.email);
     try {
       const session = await withTx(deps.pool, async (tx) => {
         const { rows: [person] } = await tx.query<{ id: string }>(
           'INSERT INTO persons(display_name,email,preferred_language) VALUES($1,$2,$3) RETURNING id', [body.displayName, body.email, body.preferredLanguage]);
         await tx.query('INSERT INTO customer_credentials(person_id,email_normalized,password_hash,created_at) VALUES($1,$2,$3,$4)', [person.id, body.email, passwordHash, deps.clock.now()]);
+        await attributeSignup(tx, deps, person.id, proof, body.referralContextId, req.personId !== null);
         return newSession(tx, person.id, body.displayName);
       });
       return reply.code(201).send(session);
@@ -83,7 +90,10 @@ export const accountRoutes: RouteModule = (app, deps) => {
     // Do the same expensive derivation for a missing account; no password or token is logged.
     const valid = await verifyPassword(body.password, account?.passwordHash ?? `scrypt1:${'0'.repeat(32)}:${'0'.repeat(128)}`);
     if (!account || !valid) throw err.unauthenticated();
-    return newSession(deps.pool, account.personId, account.displayName);
+    return withTx(deps.pool, async (tx) => {
+      if (body.referralContextId) await discardReferral(tx, body.referralContextId, deps.clock.now());
+      return newSession(tx, account.personId, account.displayName);
+    });
   });
   app.post('/v1/auth/logout', async (req, reply) => {
     requirePerson(req);
