@@ -10,6 +10,7 @@ import { getOrder, lockOrder } from '../../orders/repo';
 const hour = 3_600_000;
 const submissionWindow = 14 * 24 * hour;
 const editWindow = 48 * hour;
+const privacyScreen = 'review-comments-v1';
 
 // Validate compatibility forms too (full-width markup, digits and separators).
 // Return plain text in JSON. Consumers render it as a text node, never as HTML.
@@ -109,7 +110,7 @@ export async function saveReview(tx: Tx, orderId: string, actorId: string, clock
   }
   await appendVersion(tx, row, actorId, now);
   await recordAudit(tx, { actorId, action: prior ? 'review.edit' : 'review.submit', subjectType: 'review', subjectId: row.id,
-    marketId: row.marketId, before: prior && { version: prior.version }, after: { version: row.version }, at: now });
+    marketId: row.marketId, before: prior && { version: prior.version }, after: { version: row.version, privacyScreen }, at: now });
   // Immutable command receipts must still be safe to replay after a later hide.
   return { reviewId: row.id, verified: true, version: row.version };
 }
@@ -125,28 +126,36 @@ export async function purchaserReceipt(tx: Tx, actorId: string, orderId: string)
 
 export async function publicReviews(tx: Tx, makerId: string, limit: number, offset: number) {
   // Page and totals use the same statement snapshot, including for an empty page.
-  type PageRow = Comments & PrivateDetails & { count: number; starSum: number; reviewId: string | null;
+  // Moderation can change the state but cannot edit comments. Bind the screening
+  // audit to the latest immutable purchaser version, even after reinstatement.
+  // Maker profile changes cannot hide criticism or validate an unscreened import.
+  type PageRow = Comments & { count: number; starSum: number; reviewId: string | null; screened: boolean;
     version: number; submittedAt: Date; stars: number };
   const { rows } = await tx.query<PageRow>(`
     WITH visible AS NOT MATERIALIZED (
-      SELECT id AS "reviewId", seller_order_id, version, submitted_at AS "submittedAt", stars, taste, packaging, experience
+      SELECT id AS "reviewId", customer_id, market_id, version, submitted_at AS "submittedAt", stars, taste, packaging, experience
       FROM verified_reviews WHERE maker_id=$1 AND state='published'
     )
-    SELECT totals.*, page.*, ${details} FROM makers m JOIN markets k ON k.id=m.market_id
+    SELECT totals.*, page."reviewId", page.version, page."submittedAt", page.stars, page.taste, page.packaging, page.experience,
+      EXISTS (SELECT 1 FROM audit_events a WHERE a.subject_type='review' AND a.subject_id=page."reviewId"
+        AND a.actor_id=page.customer_id AND a.market_id=page.market_id AND a.at=submission.at
+        AND a.action IN ('review.submit','review.edit') AND a.after->>'privacyScreen'=$4
+        AND a.after->>'version'=submission.version::text) AS screened
+    FROM makers m JOIN markets k ON k.id=m.market_id
     CROSS JOIN (SELECT count(*) AS count, coalesce(sum(stars),0) AS "starSum" FROM visible) totals
     LEFT JOIN (SELECT * FROM visible ORDER BY "submittedAt" DESC, "reviewId" LIMIT $2 OFFSET $3) page ON true
-    LEFT JOIN seller_orders o ON o.id=page.seller_order_id
-    LEFT JOIN maker_private_details d ON d.maker_id=m.id AND d.updated_at<=page."submittedAt"
+    LEFT JOIN LATERAL (
+      SELECT v.version, v.at FROM review_versions v WHERE v.review_id=page."reviewId"
+        AND v.actor_id=page.customer_id AND v.version<=page.version ORDER BY v.version DESC LIMIT 1
+    ) submission ON true
     WHERE m.id=$1 AND m.status='active' AND k.browsing_enabled
     ORDER BY page."submittedAt" DESC, page."reviewId"`,
-  [makerId, limit, offset]);
+  [makerId, limit, offset, privacyScreen]);
   if (!rows.length) throw err.notFound('maker_not_found');
   const { count, starSum } = rows[0];
-  // Explicitly allowlist the response. Suppress unsafe legacy comments without
-  // dropping the rating or exposing the private data used for comparison.
   const reviews = rows.filter(r => r.reviewId).map(row => {
-    const { reviewId, version, submittedAt, stars, taste, packaging, experience, kitchen, instructions, line1, line2 } = row;
-    const comments = safeComments(row, { kitchen, instructions, line1, line2 })
+    const { reviewId, version, submittedAt, stars, taste, packaging, experience } = row;
+    const comments = row.screened
       ? { taste, packaging, experience } : { taste: null, packaging: null, experience: null };
     return { reviewId, version, submittedAt, verified: true, stars, ...comments };
   });

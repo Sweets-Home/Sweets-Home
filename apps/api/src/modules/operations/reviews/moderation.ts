@@ -5,7 +5,7 @@ import { recordAudit } from '../../../platform/audit';
 import type { Clock } from '../../../platform/clock';
 import { err } from '../../../platform/errors';
 import type { CommandResult } from '../../../platform/idempotency';
-import { loadActor, lockActorAuthority, type Actor } from '../../identity/actor';
+import { hasRole, loadActor, lockActorAuthority, type Actor } from '../../identity/actor';
 import { selectSigningGrant } from '../approval-signatures';
 import type { AuthorizeStaff } from '../approvals';
 import { appendVersion, expectedVersion, type Review } from './service';
@@ -48,6 +48,8 @@ export async function reportReview(tx: Tx, id: string, actorId: string, clock: C
 }
 
 function moderator(row: Scope, actor: Actor) {
+  // Outside the order market, even party membership and existence are private.
+  if (!hasRole(actor, 'OPS', row.marketId)) throw err.notFound('review_not_found');
   if (actor.personId === row.customerId || actor.personId === row.makerPersonId) throw err.forbidden('review_party');
   return selectSigningGrant(actor, ['OPS'], row.marketId);
 }

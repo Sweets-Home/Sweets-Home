@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { api, createSandbox, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
@@ -155,6 +156,45 @@ describe('P05-13 verified buyer reviews', () => {
       { verified: true, version: 1, stars: 1, taste: null, packaging: null, experience: null },
     ] });
     expect(JSON.stringify(page.body)).not.toMatch(/img|PRIVATE|Synthetic|kitchen|pickup/i);
+  });
+
+  it('preserves screened criticism when the maker copies it at the same instant, including after reinstatement', async () => {
+    await complete();
+    const id = await publish();
+    await rows('UPDATE maker_private_details SET pickup_instructions=$1, updated_at=$2 WHERE maker_id=$3',
+      [negative.taste, sb.clock.now(), C.makers.a]);
+    expect((await list()).body).toMatchObject({ average: 1, reviews: [{ ...negative, version: 1 }] });
+    expect((await moderate(id, hide)).status).toBe(200);
+    expect((await list()).body.reviews).toEqual([]);
+    expect((await moderate(id, { expectedVersion: 2, action: 'reinstate', reasonCode: 'cleared' })).status).toBe(200);
+    expect((await list()).body).toMatchObject({ average: 1, reviews: [{ ...negative, version: 3 }] });
+  });
+
+  it('withholds imported kitchen text after an unrelated pickup change, even after reinstatement', async () => {
+    await complete();
+    await rows(`UPDATE maker_private_details SET kitchen_address=jsonb_build_object('line1','Cedar Cottage')
+      WHERE maker_id=$1`, [C.makers.a]);
+    const id = await publish();
+    // An imported edit has no evidence of screening. A prior screened version cannot vouch for it.
+    await rows(`WITH imported AS (
+      UPDATE verified_reviews SET version=2, experience='I waited by Cedar Cottage' WHERE id=$1 RETURNING *
+    ) INSERT INTO review_versions (review_id, version, actor_id, stars, state, taste, packaging, experience, at)
+      SELECT id, version, customer_id, stars, state, taste, packaging, experience, updated_at FROM imported`, [id]);
+    const withheld = async (version: number) => {
+      const page = await list();
+      expect(page.body).toMatchObject({ average: 1, reviews: [{ stars: 1, version, taste: null, packaging: null, experience: null }] });
+      expect(JSON.stringify(page.body)).not.toContain('Cedar Cottage');
+    };
+    await withheld(2);
+    sb.clock.advance(1);
+    await rows("UPDATE maker_private_details SET pickup_instructions='Use the side gate', updated_at=$1 WHERE maker_id=$2",
+      [sb.clock.now(), C.makers.a]);
+    await withheld(2);
+    expect((await moderate(id, { ...hide, expectedVersion: 2 })).status).toBe(200);
+    expect((await moderate(id, { expectedVersion: 3, action: 'reinstate', reasonCode: 'cleared' })).status).toBe(200);
+    await withheld(4);
+    expect((await edit(4)).status).toBe(200);
+    expect((await list()).body).toMatchObject({ reviews: [{ version: 5, experience: 'Revised opinion' }] });
   });
 
   it('serializes two devices with different payloads and refuses later duplicates', async () => {
@@ -318,9 +358,25 @@ describe('P05-13 verified buyer reviews', () => {
     await rows(`INSERT INTO role_grants(person_id, role, market_id, granted_at) VALUES
       ($1,'OPS',$5,$6), ($2,'FIN',$4,$6), ($3,'OPS',$4,$6), ($7,'OPS',$4,$6)`,
     [P.buyer2, P.support, P.buyer1, M.pilot, M.london, sb.clock.now(), P.makerA]);
-    for (const actor of [P.buyer2, P.support, P.buyer1, P.makerA]) {
-      expect((await history(id, actor)).status).toBe(403);
-      expect((await moderate(id, hide, actor)).status).toBe(403);
+    const missing = randomUUID();
+    for (const target of [missing, id]) {
+      expect((await api(pilot, null, 'GET', `/v1/ops/reviews/${target}/history`)).status).toBe(401);
+      expect((await api(pilot, null, 'POST', `/v1/ops/reviews/${target}/moderate`, hide)).status).toBe(401);
+    }
+    const undisclosed = async (actor: string, key?: string) => {
+      const lookup = await history(missing, actor);
+      const write = await moderate(missing, hide, actor, key);
+      for (const response of [lookup, write, await history(id, actor), await moderate(id, hide, actor, key)]) {
+        expect(response.status).toBe(404);
+        expect(response.body).toEqual({ error: { code: 'review_not_found', messageKey: 'errors.review_not_found' } });
+        expect(response.headers['idempotent-replayed']).toBeUndefined();
+      }
+    };
+    for (const actor of [P.buyer2, P.support]) await undisclosed(actor);
+    for (const actor of [P.buyer1, P.makerA]) {
+      for (const response of [await history(id, actor), await moderate(id, hide, actor)]) {
+        expect(response).toMatchObject({ status: 403, body: { error: { code: 'review_party' } } });
+      }
     }
     const run = () => moderate(id, hide, P.founderA, 'moderator-device');
     expect((await run()).body).toEqual({ version: 2 });
@@ -328,12 +384,14 @@ describe('P05-13 verified buyer reviews', () => {
     expect((await moderate(id, hide)).status).toBe(409);
     await rows(`UPDATE role_grants SET revoked_at=$1, revoked_by=$2, revoke_reason='fixture'
       WHERE person_id=$3 AND role='OPS'`, [sb.clock.now(), P.founderB, P.founderA]);
-    expect((await run()).status).toBe(403);
-    expect((await history(id)).status).toBe(403);
+    await undisclosed(P.founderA, 'moderator-device');
+    await rows("INSERT INTO role_grants(person_id, role, market_id, granted_at) VALUES ($1,'OPS',$2,$3)",
+      [P.founderA, M.london, sb.clock.now()]);
+    await undisclosed(P.founderA, 'moderator-device');
     await rows("INSERT INTO role_grants(person_id, role, market_id, granted_at) VALUES ($1,'OPS',$2,$3)",
       [P.founderA, M.pilot, sb.clock.now()]);
     expect((await history(id)).status).toBe(200);
-    expect((await run()).status).toBe(403);
+    expect(await run()).toMatchObject({ status: 403, body: { error: { code: 'review_authority_changed' } } });
     expect(await rows('SELECT action FROM moderation_events')).toEqual([{ action: 'hide' }]);
   });
 
@@ -346,7 +404,7 @@ describe('P05-13 verified buyer reviews', () => {
       [new Date(sb.clock.now().getTime() + 1), P.founderA]);
     const result = await blocked('LOCK TABLE audit_events IN ACCESS EXCLUSIVE MODE', null, 'FROM audit_events',
       run, () => sb.clock.advance(1));
-    expect(result.status).toBe(403);
+    expect(result).toMatchObject({ status: 404, body: { error: { code: 'review_not_found' } } });
     expect(result.body).not.toHaveProperty('version');
     expect(await rows('SELECT action FROM moderation_events')).toEqual([{ action: 'hide' }]);
   });
@@ -358,7 +416,7 @@ describe('P05-13 verified buyer reviews', () => {
       [new Date(sb.clock.now().getTime() + 1), P.founderA]);
     const result = await blocked('SELECT id FROM verified_reviews WHERE id=$1 FOR UPDATE', id,
       'verified_reviews%FOR UPDATE', () => moderate(id, hide), () => sb.clock.advance(1));
-    expect(result.status).toBe(403);
+    expect(result).toMatchObject({ status: 404, body: { error: { code: 'review_not_found' } } });
     expect((await list()).body).toMatchObject({ count: 1 });
     expect(await rows('SELECT action FROM moderation_events')).toEqual([]);
     expect(await rows("SELECT * FROM commands WHERE verb='review.moderate'")).toEqual([]);
