@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T00:12:41.015Z",
+  "updatedAt": "2026-12-22T00:24:11.265Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -128,6 +128,28 @@
       "task": "P1 CX-3 verified reviews, moderation, privacy, version history, concurrency. P05-01 merged. Isolated focused Vitest and API tsc, independent QA before integration.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Plan 05 four total including Atlas. Synthetic only."
+    },
+    {
+      "id": "lina-p03-03-qa3-mxxyo8uh",
+      "ownerToken": "lina-p03-03-qa3-mxxyo8uh",
+      "ticketId": "P03-03-QA3",
+      "branch": "cl1/P03-03-QA3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA re-check of P03-03 at 8c1e0e4b",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-03-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T00:24:11.265Z",
+      "evidence": "Founder asked in the P03-03 session for QA and security to re-check 8c1e0e4b"
     }
   ],
   "releases": [
