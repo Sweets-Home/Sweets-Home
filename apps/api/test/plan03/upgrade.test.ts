@@ -104,9 +104,42 @@ async function placeDeliveryOrder(sb: Sandbox): Promise<string> {
   const seen = await expectStatus(api(sb, P.makerA, 'GET', `/v1/orders/${orderId}`), 200);
   await expectStatus(api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/accept`, { expectedVersion: seen.version }), 202);
   await drain(sb);
-  const confirmed = await expectStatus(api(sb, P.makerA, 'GET', `/v1/orders/${orderId}`), 200);
-  await expectStatus(api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/start-delivery`, { expectedVersion: confirmed.version }), 200);
+  await expectStatus(api(sb, P.makerA, 'GET', `/v1/orders/${orderId}`), 200);
   return orderId;
+}
+
+/**
+ * Leaving and handing over now also write Plan 03 history, so today's code cannot do either on a database at migration 026. These two
+ * write what the code of that time wrote.
+ */
+async function departBeforePlan03(sb: Sandbox, orderId: string) {
+  const now = sb.clock.now();
+  await withTx(sb.deps.pool, async (tx) => {
+    const { rowCount } = await tx.query(`UPDATE seller_orders SET dispatched_at = $2, version = version + 1
+      WHERE id = $1 AND method = 'delivery' AND status = 'confirmed' AND dispatched_at IS NULL`, [orderId, now]);
+    expect(rowCount).toBe(1);
+    await tx.query(`INSERT INTO audit_events (actor_id, actor_kind, action, subject_type, subject_id, market_id, after, at)
+      VALUES ($1, 'person', 'delivery.started', 'seller_order', $2, $3, $4, $5)`, [P.makerA, orderId, MARKET, JSON.stringify({ dispatchedAt: now }), now]);
+    await tx.query(`INSERT INTO notifications (recipient_id, event_key, channel, kind, payload, created_at)
+      VALUES ($1, $2, 'in_app', 'delivery.started', $3, $4)`, [P.buyer2, `delivery.started:${orderId}`, JSON.stringify({ orderId, dispatchedAt: now }), now]);
+  });
+}
+
+async function handOverBeforePlan03(sb: Sandbox, orderId: string) {
+  const now = sb.clock.now();
+  await withTx(sb.deps.pool, async (tx) => {
+    await tx.query(`INSERT INTO handoffs (seller_order_id, method, actor_id, completed_at) VALUES ($1, 'code', $2, $3)`, [orderId, P.makerA, now]);
+    const { rows: [order] } = await tx.query(`UPDATE seller_orders SET status = 'completed', completed_at = $2, terminal_at = $2, version = version + 1
+      WHERE id = $1 AND status = 'confirmed' RETURNING version`, [orderId, now]);
+    const earned = await tx.query(`UPDATE payables SET status = 'earned', earned_at = $2, eligible_at = $2::timestamptz + interval '48 hours'
+      WHERE seller_order_id = $1 AND status = 'pending'`, [orderId, now]);
+    expect([order.version > 0, earned.rowCount]).toEqual([true, 1]);
+    await tx.query(`INSERT INTO audit_events (actor_id, actor_kind, action, subject_type, subject_id, market_id, after, at)
+      VALUES ($1, 'person', 'handoff.completed', 'seller_order', $2, $3, '{"method":"code"}', $4)`, [P.makerA, orderId, MARKET, now]);
+    await tx.query(`INSERT INTO notifications (recipient_id, event_key, channel, kind, payload, created_at)
+      SELECT person, $2, 'in_app', 'order.completed', $3, $4 FROM unnest($1::uuid[]) AS person`,
+    [[P.buyer1, P.makerA], `order.completed:${orderId}`, JSON.stringify({ orderId }), now]);
+  });
 }
 
 async function columnsOf(pool: Pool, tables: string[]) {
@@ -176,10 +209,10 @@ describe('P03-01 upgrade', () => {
         await setupPayment(sb, P.buyer2);
 
         const completed = await placeConfirmedOrder(sb, P.buyer1, maamoul);
-        const code = await expectStatus(api(sb, P.buyer1, 'GET', `/v1/orders/${completed}/handoff-code`), 200);
-        await expectStatus(api(sb, P.makerA, 'POST', `/v1/orders/${completed}/handoffs/code`, { code: code.code }), 200);
+        await handOverBeforePlan03(sb, completed);
         const confirmed = await placeConfirmedOrder(sb, P.buyer2, ghorayeba);
         const delivery = await placeDeliveryOrder(sb);
+        await departBeforePlan03(sb, delivery);
         const pendingCheckout = await expectStatus(checkoutOne(sb, P.buyer1, ghorayeba), 201);
         const pending = pendingCheckout.orders[0].sellerOrderId as string;
         await releaseToMaker(sb);
@@ -225,6 +258,14 @@ describe('P03-01 upgrade', () => {
         await placeConfirmedOrder(sb, P.buyer1, {
           makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120,
         });
+        // Orders confirmed before the upgrade can still be handed over. Each gets its missing first attempt then, and the one that
+        // left before departures were recorded has none to name.
+        for (const [id, maker] of [[confirmed, P.makerB], [delivery, P.makerA]]) {
+          const code = await expectStatus(api(sb, P.buyer2, 'GET', `/v1/orders/${id}/handoff-code`), 200);
+          expect((await expectStatus(api(sb, maker, 'POST', `/v1/orders/${id}/handoffs/code`, { code: code.code }), 200)).status).toBe('completed');
+        }
+        expect((await pool.query('SELECT seller_order_id, sequence, departure_id, result FROM handoff_attempts')).rows).toEqual(expect.arrayContaining(
+          [confirmed, delivery].map((id) => ({ seller_order_id: id, sequence: 1, departure_id: null, result: 'completed' }))));
       } finally {
         await sb.app.close();
       }
