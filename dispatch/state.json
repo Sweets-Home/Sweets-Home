@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T04:46:18.507Z",
+  "updatedAt": "2026-12-22T04:46:27.209Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -104,29 +104,6 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "qa-examples21f-01a25dc5",
-      "ownerToken": "qa-examples21f-01a25dc5-owner",
-      "ticketId": "P05-17A-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-17A-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-examples21f-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T04:44:26.504Z",
-      "task": "Independent QA current base diff and validation evidence. Independent review 1697418c on d8a3899f customer privacy and fidelity to merged APIs, no client activation.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
       "id": "lina-p03-04-qa5-mxy810ae",
       "ownerToken": "lina-p03-04-qa5-mxy810ae",
       "ticketId": "P03-04-QA5",
@@ -147,6 +124,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T04:46:18.507Z",
       "evidence": "Final check of deaf80a8 after the founder accepted the date-chain limit; founder asked for Lina to review P03-04"
+    },
+    {
+      "id": "cx4-exfix21f-01a25dc5",
+      "ownerToken": "cx4-exfix21f-01a25dc5-owner",
+      "ticketId": "P05-17A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-17A",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/plan05-fixtures.ts",
+        "packages/contracts/test/plan05.test.ts",
+        "docs/delivery/handoffs/P05-17A.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T04:46:27.209Z",
+      "task": "P1 CX4 fix moderator in synthetic examples with regression and 275 tests, independent review.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -20666,6 +20668,33 @@
         "sourceCommit": "1697418c092878cfea34f2ce1f8bc9aba7c09b23",
         "observedAt": "2026-12-22T04:44:26.504Z"
       }
+    },
+    {
+      "id": "qa-examples21f-01a25dc5",
+      "ownerToken": "qa-examples21f-01a25dc5-owner",
+      "ticketId": "P05-17A-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-17A-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-examples21f-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T04:44:26.504Z",
+      "task": "Independent QA current base diff and validation evidence. Independent review 1697418c on d8a3899f customer privacy and fidelity to merged APIs, no client activation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T04:46:27.208Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Synthetic moderator must be seeded OPS."
     }
   ],
   "ticketOwners": {
@@ -21990,10 +22019,10 @@
       "repository": "Sweets-Home/Sweets-Home"
     },
     "P05-17A": {
-      "epoch": 1,
-      "status": "released",
-      "reservationId": "cx4-examples21f-01a25dc5",
-      "ownerToken": "cx4-examples21f-01a25dc5-owner",
+      "epoch": 2,
+      "status": "active",
+      "reservationId": "cx4-exfix21f-01a25dc5",
+      "ownerToken": "cx4-exfix21f-01a25dc5-owner",
       "branch": "codex/P05-17A",
       "repository": "Sweets-Home/Sweets-Home"
     }
