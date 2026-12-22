@@ -4,38 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:20:50.188Z",
+  "updatedAt": "2026-12-22T05:24:53.299Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "omar-p03-04c-mxxj5nzl",
-      "ownerToken": "omar-p03-04c-mxxj5nzl",
-      "ticketId": "P03-04",
-      "branch": "cx2/P03-04-inquiries",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "omar",
-      "task": "P03-04 review fixes",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "claude-desktop:local_74ca6112-9f45-42bb-bfce-890c1f40c1bd",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/inquiries.ts",
-        "apps/api/src/modules/orders/messages.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/src/http/command.ts",
-        "apps/api/src/platform/idempotency.ts",
-        "apps/api/test/plan03/messages.test.ts",
-        "docs/delivery/handoffs/P03-04.md"
-      ],
-      "requestedModel": "claude-sonnet-5-5",
-      "requestedReasoning": "high",
-      "confirmedModel": "claude-sonnet-5-5",
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-21T17:10:02.637Z",
-      "evidence": "CHANGES REQUIRED on b1160841: 5 blocking, 4 should-fix, 2 minor"
-    },
     {
       "id": "atlas-p05-resume21f-01a25dc5",
       "ownerToken": "atlas-p05-resume21f-01a25dc5-owner",
@@ -20917,6 +20888,45 @@
       "releasedAt": "2026-12-22T05:20:29.328Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Two probes showed confirmation-time correction and policy issues."
+    },
+    {
+      "id": "omar-p03-04c-mxxj5nzl",
+      "ownerToken": "omar-p03-04c-mxxj5nzl",
+      "ticketId": "P03-04",
+      "branch": "cx2/P03-04-inquiries",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "P03-04 review fixes",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "claude-desktop:local_74ca6112-9f45-42bb-bfce-890c1f40c1bd",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/inquiries.ts",
+        "apps/api/src/modules/orders/messages.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/http/command.ts",
+        "apps/api/src/platform/idempotency.ts",
+        "apps/api/test/plan03/messages.test.ts",
+        "docs/delivery/handoffs/P03-04.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": "claude-sonnet-5-5",
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-21T17:10:02.637Z",
+      "evidence": "CHANGES REQUIRED on b1160841: 5 blocking, 4 should-fix, 2 minor",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T05:24:53.299Z",
+      "releaseReason": "PR 244 opened with the founder's approval",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/244 head deaf80a876a1d8ec0cdf7753cacbc599cedbf70a: Lina ACCEPT at this head on base e122b2fd; awaiting CI and the named human sign-off",
+      "submission": {
+        "sessionId": "claude-desktop:local_74ca6112-9f45-42bb-bfce-890c1f40c1bd",
+        "sourceCommit": "deaf80a876a1d8ec0cdf7753cacbc599cedbf70a",
+        "observedAt": "2026-12-22T05:24:53.299Z",
+        "branch": "cx2/P03-04-inquiries"
+      }
     }
   ],
   "ticketOwners": {
@@ -22158,7 +22168,7 @@
       "ownerToken": "omar-p03-04c-mxxj5nzl",
       "branch": "cx2/P03-04-inquiries",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P03-03": {
       "epoch": 4,
