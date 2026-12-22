@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T09:30:32.438Z",
+  "updatedAt": "2026-12-22T09:46:15.045Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -114,27 +114,25 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "cx3-recompute22m-01a25dc5",
-      "ownerToken": "cx3-recompute22m-01a25dc5-owner",
-      "ticketId": "P05-10",
+      "id": "qa-recompute22m-01a25dc5",
+      "ownerToken": "qa-recompute22m-01a25dc5-owner",
+      "ticketId": "P05-10-QA",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-10",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
+      "branch": "codex/P05-10-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume22m-01a25dc5",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/tiers/recompute.ts",
-        "apps/api/test/plan05/recompute.test.ts",
-        "docs/delivery/handoffs/P05-10.md"
+        "docs/delivery/qa/qa-recompute22m-01a25dc5/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T09:27:39.905Z",
-      "task": "P1 CX3 after #247 historical recalculation, signed exact deltas, replays, no postings. Isolated PostgreSQL tests, API tsc, independent QA and rule 6.",
+      "observedAt": "2026-12-22T09:46:15.045Z",
+      "task": "Independent QA current base diff and validation evidence. Independent financial QA d0971ee0 vs 53089724 including cent oracle, corrections, trigger replay, amended basis.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -21652,6 +21650,41 @@
       "releasedAt": "2026-12-22T09:30:32.438Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Independent cent oracle, refunds and signed corrections via integer arithmetic before implementation."
+    },
+    {
+      "id": "cx3-recompute22m-01a25dc5",
+      "ownerToken": "cx3-recompute22m-01a25dc5-owner",
+      "ticketId": "P05-10",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-10",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume22m-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/recompute.ts",
+        "apps/api/test/plan05/recompute.test.ts",
+        "docs/delivery/handoffs/P05-10.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T09:27:39.905Z",
+      "task": "P1 CX3 after #247 historical recalculation, signed exact deltas, replays, no postings. Isolated PostgreSQL tests, API tsc, independent QA and rule 6.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T09:46:15.045Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender, 11/11 and API tsc.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-10",
+        "sourceCommit": "d0971ee0dee7f64c806e348b1e841f68919c165d",
+        "observedAt": "2026-12-22T09:46:15.045Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -23033,7 +23066,7 @@
     },
     "P05-10": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-recompute22m-01a25dc5",
       "ownerToken": "cx3-recompute22m-01a25dc5-owner",
       "branch": "codex/P05-10",
