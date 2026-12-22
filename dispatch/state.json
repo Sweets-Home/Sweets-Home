@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T03:59:09.966Z",
+  "updatedAt": "2026-12-22T03:59:27.687Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -123,33 +123,6 @@
       "observedAt": "2026-12-22T03:44:49.450Z",
       "task": "P1 Atlas verify merged #238 #239 and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx2-discovery21e-01a25dc5",
-      "ownerToken": "cx2-discovery21e-01a25dc5-owner",
-      "ticketId": "P05-16",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-16",
-      "employeeId": "omar",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume21e-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/inventory/discovery.ts",
-        "apps/api/src/modules/inventory/routes.ts",
-        "apps/api/src/modules/catalog/public-trust.ts",
-        "apps/api/test/plan05/discovery.test.ts",
-        "docs/delivery/handoffs/P05-16.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T03:45:45.306Z",
-      "task": "P1 CX2 after #239 discovery, availability before rank, privacy. Test-first isolated Vitest and tsc. Independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -20396,6 +20369,43 @@
         "sourceCommit": "3bd804ced9f15577c0c7ca6f31b786ff18fa0c6c",
         "observedAt": "2026-12-22T03:59:09.966Z"
       }
+    },
+    {
+      "id": "cx2-discovery21e-01a25dc5",
+      "ownerToken": "cx2-discovery21e-01a25dc5-owner",
+      "ticketId": "P05-16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-16",
+      "employeeId": "omar",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume21e-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/inventory/discovery.ts",
+        "apps/api/src/modules/inventory/routes.ts",
+        "apps/api/src/modules/catalog/public-trust.ts",
+        "apps/api/test/plan05/discovery.test.ts",
+        "docs/delivery/handoffs/P05-16.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T03:45:45.306Z",
+      "task": "P1 CX2 after #239 discovery, availability before rank, privacy. Test-first isolated Vitest and tsc. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T03:59:27.687Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit clean surrender. Source, tests, tsc and handoff. Independent QA pending.",
+      "submission": {
+        "sessionId": "/root/moderate21",
+        "branch": "codex/P05-16",
+        "sourceCommit": "ffeba1aaa4a88196f41b91f64bdc2ba8648d13ed",
+        "observedAt": "2026-12-22T03:59:27.687Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -21705,7 +21715,7 @@
     },
     "P05-16": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx2-discovery21e-01a25dc5",
       "ownerToken": "cx2-discovery21e-01a25dc5-owner",
       "branch": "codex/P05-16",
