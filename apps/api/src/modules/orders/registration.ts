@@ -24,7 +24,7 @@ export const SubmitBody = z.strictObject({
 }).refine((input) => !input.repeatOf || !input.revises, { message: 'A request can repeat or revise one purchase' });
 export type SubmitInput = z.infer<typeof SubmitBody>;
 
-type Difference = 'payment_method' | 'contents' | 'terms' | 'allergens' | 'pickup' | 'price';
+type Difference = 'payment_method' | 'contents' | 'terms' | 'allergens' | 'pickup' | 'price' | 'schedule';
 interface Candidate {
   chosenId: string;
   suppliedDigest: string;

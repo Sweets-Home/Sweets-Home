@@ -16,6 +16,9 @@ const MARKET = SANDBOX_IDS.markets.pilot;
 const LONDON = SANDBOX_IDS.markets.london;
 const migrationsDir = fileURLToPath(new URL('../../src/db/migrations/', import.meta.url));
 const PLAN05 = ['031_acquisition_policy.sql', '032_commission_history.sql', '033_reviews_trust.sql'];
+const migrationFiles = async () => (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
+/** The Plan 05 files among what a run applied, in the order applied, so another plan's files before or after them do not matter. */
+const planned = (applied: string[]) => applied.filter((f) => PLAN05.includes(f));
 const TABLES = [
   'tier_policies', 'policy_notices', 'maker_links', 'maker_link_events', 'referral_contexts', 'customer_acquisitions',
   'acquisition_events', 'acquisition_accounts', 'entitlement_facts',
@@ -144,9 +147,18 @@ describe('P05-01 upgrade', () => {
         });
         const readsBefore = await read();
 
-        expect(await migrate(pool)).toEqual(PLAN05);
+        const applied = await migrate(pool);
+        expect(planned(applied)).toEqual(PLAN05); // each exactly once, in order
+        expect([...applied].sort()).toEqual((await migrationFiles()).filter((f) => f >= '031')); // everything after 030
         expect(await migrate(pool)).toEqual([]);
-        expect(await snapshot(pool, legacy)).toEqual(before);
+        // A later file may change an old table on purpose. The one such change is P03-03's 034, which lets a dated order line omit
+        // its stock item. Everything else, definitions and rows, must be exactly as before.
+        const stockColumn = (tables: typeof before) =>
+          (tables.item_snapshots as unknown as { columns: Row[] }).columns.find((c) => c.column_name === 'stock_item_id')!;
+        expect(stockColumn(before).is_nullable).toBe('NO');
+        const expected = structuredClone(before);
+        stockColumn(expected).is_nullable = 'YES';
+        expect(await snapshot(pool, legacy)).toEqual(expected);
         expect(await read()).toStrictEqual(readsBefore);
         // History stays unknown: no referral, qualification, benefit or badge is inferred for an old order.
         for (const table of TABLES) {
@@ -172,8 +184,11 @@ describe('P05-01 upgrade', () => {
         expect((await pool.query('SELECT to_regclass($1) AS found', [`public.${table}`])).rows[0].found, table).toBeNull();
       }
       await pool.query('DROP TABLE economics_reviews');
-      expect(await migrate(pool)).toEqual(PLAN05.slice(1));
+      const resumed = await migrate(pool);
+      expect(planned(resumed)).toEqual(PLAN05.slice(1)); // the two that did not land, each once, in order
+      expect([...resumed].sort()).toEqual((await migrationFiles()).filter((f) => f >= '032')); // and everything after them
       expect(await appliedPlan05(pool)).toEqual(PLAN05);
+      expect(await migrate(pool)).toEqual([]);
     });
   }, 120_000);
 });

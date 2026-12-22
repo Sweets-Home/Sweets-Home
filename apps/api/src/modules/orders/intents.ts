@@ -3,6 +3,7 @@ import type { Queryable } from '../../db/pool';
 import { ORDER_POLICY } from '../../policy';
 import { err } from '../../platform/errors';
 import { uuid } from './validation';
+import { reservationView } from './preorder';
 import type { OrderStatus } from './repo';
 
 export interface Revision { clientIntentId: string; makerId: string; offerDigest: string }
@@ -14,6 +15,9 @@ export interface OrderSummary {
   totalMinor: number;
   chargedMinor: number;
   bufferEndsAt: string;
+  /** Present only for a dated order: while its capacity is held, the label and the next server deadline. */
+  orderType?: 'preorder';
+  reservation?: NonNullable<ReturnType<typeof reservationView>>;
 }
 export interface IntentView {
   clientIntentId: string;
@@ -85,12 +89,16 @@ interface ChildViewRow {
   totalMinor: number | null;
   chargedMinor: number;
   bufferEndsAt: Date | null;
+  orderType: 'ready' | 'preorder' | 'custom' | null;
+  responseDeadlineAt: Date | null;
+  retryDeadlineAt: Date | null;
 }
 
 export async function intentView(db: Queryable, session: SessionRow): Promise<IntentView> {
   const { rows } = await db.query<ChildViewRow>(
     `SELECT c.maker_id AS "makerId", c.status, c.outcome, o.id AS "orderId",
       o.status AS "currentStatus", o.total_minor AS "totalMinor", o.buffer_ends_at AS "bufferEndsAt",
+      o.order_type AS "orderType", o.response_deadline_at AS "responseDeadlineAt", o.retry_deadline_at AS "retryDeadlineAt",
       COALESCE((SELECT sum(amount_minor) FROM payment_attempts
         WHERE seller_order_id = o.id AND status = 'succeeded' AND currency = o.currency), 0) AS "chargedMinor"
      FROM checkout_children c LEFT JOIN seller_orders o ON o.id = c.seller_order_id
@@ -121,6 +129,11 @@ export async function intentView(db: Queryable, session: SessionRow): Promise<In
         view.orders.push({
           sellerOrderId: row.orderId, makerId: row.makerId, status: 'held', currentStatus: row.currentStatus,
           totalMinor: row.totalMinor, chargedMinor: row.chargedMinor, bufferEndsAt: row.bufferEndsAt.toISOString(),
+          ...(row.orderType === 'preorder' ? {
+            orderType: 'preorder' as const,
+            reservation: reservationView({ orderType: row.orderType ?? undefined, status: row.currentStatus, bufferEndsAt: row.bufferEndsAt,
+              responseDeadlineAt: row.responseDeadlineAt, retryDeadlineAt: row.retryDeadlineAt }),
+          } : {}),
         });
         break;
     }

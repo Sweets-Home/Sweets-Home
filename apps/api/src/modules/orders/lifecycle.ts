@@ -7,10 +7,12 @@ import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import { settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
+import { releaseSlotHolds } from '../inventory/slots';
 import { releaseReservations } from '../inventory/stock';
 import { queuePaymentReconciliation } from '../payments/attempts';
 import { unwindOrderCredit } from '../payments/tender';
 import { cancelConfirmedDelivery } from './delivery';
+import { responseDeadline } from './preorder';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
 
 /** At the end of the buffer, route the request to the maker's manual queue (p.9 step 3). */
@@ -21,8 +23,34 @@ export const handleReleaseBuffer: JobHandler = async (job, deps, lease) => {
     const now = deps.clock.now(); // A03: read the clock after the lock, never before waiting for it
     if (order.status !== 'held') return;
     if (isOpen(now, order.bufferEndsAt)) throw new RetryLater('buffer still open', order.bufferEndsAt.getTime() - now.getTime());
-    const deadline = addMs(now, ORDER_POLICY.readyManualResponseMs);
-    const updated = await updateOrder(tx, orderId, { status: 'maker_pending', response_deadline_at: deadline });
+    let deadline = addMs(now, ORDER_POLICY.readyManualResponseMs);
+    let paymentCutoff: Date | null = null;
+    if (order.orderType === 'preorder') {
+      // The maker has the policy's duration from this moment, when the request reaches them, but replies close a margin before
+      // preparation must start. A late worker therefore gives the maker what time is left, and a request released once replies have
+      // closed ends here, unseen and uncharged. Every number comes from the order's own schedule record, taken when it was admitted.
+      const { rows: [terms] } = await tx.query<{ latestStart: string; responseMs: string; marginMs: string }>(
+        `SELECT snapshot->>'latestPreparationStart' AS "latestStart", snapshot->>'manualResponseMs' AS "responseMs",
+           snapshot->>'replyCloseMarginMs' AS "marginMs"
+         FROM order_schedule_terms WHERE seller_order_id = $1`, [orderId],
+      );
+      const due = terms ? responseDeadline(now, new Date(terms.latestStart),
+        { manualResponseMs: Number(terms.responseMs), replyCloseMarginMs: Number(terms.marginMs) }) : null;
+      if (!due) {
+        await releaseAndClose({ tx, now }, order, { status: 'expired', reason: 'preparation_window_closed', actorId: null });
+        await notify(tx, { recipientId: order.customerId, eventKey: `order.expired:${order.id}`, kind: 'order.expired', payload: { orderId: order.id }, now });
+        return;
+      }
+      deadline = due;
+      paymentCutoff = new Date(terms.latestStart);
+    }
+    // Payment cutoff (decision A): the payment window of a dated order ends when preparation must start. Every payment step already
+    // judges its window by this deadline under the order lock, before sending a charge and before fulfilling one.
+    const updated = await updateOrder(tx, orderId, { status: 'maker_pending', response_deadline_at: deadline,
+      ...(paymentCutoff ? { retry_deadline_at: paymentCutoff } : {}) });
+    if (paymentCutoff) {
+      await enqueueJob(tx, { kind: 'order.retry_expiry', operationKey: `order.retry_expiry:${orderId}:cutoff`, payload: { orderId }, dueAt: paymentCutoff, now });
+    }
     await enqueueJob(tx, {
       kind: 'order.response_expiry', operationKey: `order.response_expiry:${orderId}`,
       payload: { orderId }, dueAt: deadline, now,
@@ -34,6 +62,7 @@ export const handleReleaseBuffer: JobHandler = async (job, deps, lease) => {
 
 export async function releaseAndClose(ctx: Pick<TxContext, 'tx' | 'now'>, order: OrderRow, input: { status: 'canceled' | 'declined' | 'expired'; reason: string; actorId: string | null }): Promise<OrderRow> {
   await releaseReservations(ctx.tx, { sellerOrderId: order.id, reason: input.reason, now: ctx.now });
+  await releaseSlotHolds(ctx.tx, { sellerOrderId: order.id, now: ctx.now });
   const updated = await updateOrder(ctx.tx, order.id, { status: input.status, cancel_reason: input.reason, terminal_at: ctx.now });
   await unwindOrderCredit(ctx.tx, updated, ctx.now);
   await appendOutbox(ctx.tx, { eventType: `order.${input.status}`, aggregateType: 'seller_order', aggregateId: order.id, aggregateVersion: updated.version, marketId: order.marketId, payload: { reason: input.reason }, occurredAt: ctx.now });

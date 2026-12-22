@@ -221,15 +221,23 @@ export function expandDate(calendar: Pick<Calendar, 'zone' | 'weeklyHours' | 'da
   return { windows, skipped };
 }
 
+/** The last instant an order for this slot is accepted, from the calendar's cutoff rule, or null when the rule is empty. */
+export function slotCutoffAt(calendar: Pick<Calendar, 'zone' | 'cutoffRule'>, slot: Pick<Slot, 'startsAt'>): Date | null {
+  const rule = calendar.cutoffRule as { daysBefore?: number; localTime?: string };
+  if (rule.daysBefore === undefined || rule.localTime === undefined) return null;
+  return earliestInstant(calendar.zone, `${addDays(localDateOf(calendar.zone, slot.startsAt), -rule.daysBefore)}T${rule.localTime}`);
+}
+
+/** The last moment preparation can start: lead time before the slot opens. Calendar data, never a constant. */
+export function latestPreparationStart(calendar: Pick<Calendar, 'leadMinutes'>, slot: Pick<Slot, 'startsAt'>): Date {
+  return new Date(slot.startsAt.getTime() - calendar.leadMinutes * 60_000);
+}
+
 /** Whether a slot can still be ordered from: far enough ahead (lead time) and not past its cutoff. Both are calendar data. */
 export function isSlotOrderable(calendar: Pick<Calendar, 'zone' | 'leadMinutes' | 'cutoffRule'>, slot: Pick<Slot, 'startsAt'>, now: Date): boolean {
   if (slot.startsAt.getTime() - now.getTime() < calendar.leadMinutes * 60_000) return false;
-  const rule = calendar.cutoffRule as { daysBefore?: number; localTime?: string };
-  if (rule.daysBefore !== undefined && rule.localTime !== undefined) {
-    const cutoffDate = addDays(localDateOf(calendar.zone, slot.startsAt), -rule.daysBefore);
-    if (now.getTime() > earliestInstant(calendar.zone, `${cutoffDate}T${rule.localTime}`).getTime()) return false;
-  }
-  return true;
+  const cutoff = slotCutoffAt(calendar, slot);
+  return !(cutoff && now.getTime() > cutoff.getTime());
 }
 
 /**
@@ -443,6 +451,15 @@ export async function slotsForDate(tx: Tx, makerId: string, calendar: Calendar, 
     }
   }
   return { slots: placed, skipped };
+}
+
+/** One slot of the shared resource. `lock` takes the row for update, so a decision that reads its counters can not race a hold. */
+export async function getSlot(db: Queryable, slotId: string, lock?: 'update'): Promise<(Slot & { marketId: string }) | null> {
+  const { rows } = await db.query<Slot & { marketId: string }>(
+    `SELECT ${SLOT_COLUMNS}, market_id AS "marketId" FROM capacity_slots WHERE id = $1 AND resource = $2 ${lock ? 'FOR UPDATE' : ''}`,
+    [slotId, SHARED_RESOURCE],
+  );
+  return rows[0] ?? null;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

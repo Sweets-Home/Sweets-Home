@@ -9,6 +9,7 @@ import { enqueueJob, LeaseLost, RetryLater, type JobHandler } from '../../platfo
 import { getMarket } from '../markets/markets';
 import { connectWithin } from './budget';
 import { createOffer, createSellerOrder, OFFER_SELECT, repriceOffer, termChanges, type OfferRow } from './offers';
+import { lockCustomerPreorders } from './preorder';
 
 export { PreviewBody, previewCheckout } from './offers';
 export { SubmitBody, registerCheckout } from './registration';
@@ -79,8 +80,17 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
     return;
   }
 
+  // One customer's dated submits take turns, before any stock or slot is locked, so the unpaid limits cannot be raced.
+  if (offer.terms.kind === 'preorder') await lockCustomerPreorders(tx, child.customerId);
   const listingIds = [...new Set(offer.terms.lines.map((line) => line.listingId))].sort();
+  // A dated order also takes its slot, so item stock and shared work are decided under one set of locks before the clock is read.
   await tx.query('SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [listingIds]);
+  if (offer.terms.slotId) {
+    // The maker's calendar first, then its slot: the order a calendar save takes them in, so the two queue and cannot deadlock when a
+    // full slot sends this transaction looking for alternatives. It also keeps the hours this order is judged by from changing.
+    await tx.query('SELECT id FROM maker_calendars WHERE maker_id = $1 FOR SHARE', [offer.makerId]);
+    await tx.query('SELECT id FROM capacity_slots WHERE id = $1 FOR UPDATE', [offer.terms.slotId]);
+  }
   await tx.query('SELECT id FROM listings WHERE id = ANY($1::uuid[]) ORDER BY id FOR SHARE', [listingIds]);
   await tx.query('SELECT id FROM makers WHERE id = $1 FOR SHARE', [offer.makerId]);
   await tx.query('SELECT id FROM markets WHERE id = $1 FOR SHARE', [child.marketId]);
@@ -102,7 +112,7 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
 
   let current: Awaited<ReturnType<typeof repriceOffer>>;
   try {
-    current = await repriceOffer(tx, market, offer);
+    current = await repriceOffer(tx, market, offer, now);
   } catch (error) {
     if (!(error instanceof DomainError)) throw error;
     await rejectChild(tx, child.id, { code: error.code, ...error.details }, now);
@@ -123,7 +133,7 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
   try {
     const made = await createSellerOrder(tx, {
       sessionId: child.sessionId, market, customerId: child.customerId, makerId: offer.makerId,
-      fulfillment: current.terms.fulfillment, offer: { id: offer.id, digest: offer.digest }, lines: current.lines, priced: current.priced, now,
+      fulfillment: current.terms.fulfillment, offer: { id: offer.id, digest: offer.digest }, lines: current.lines, priced: current.priced, now, dated: current.dated,
     });
     await tx.query('UPDATE checkout_offers SET consumed_session_id = $2 WHERE id = $1', [offer.id, child.sessionId]);
     await tx.query(
