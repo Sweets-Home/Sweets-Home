@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T08:07:49.954Z",
+  "updatedAt": "2026-12-22T08:09:09.465Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -136,29 +136,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T08:06:52.394Z",
       "task": "P1 CX3 after 05,06,08. D4 historical Basic and Premium awards, tie handling, eligibility and corrections. Test first isolated PostgreSQL, tsc, QA and rule 6.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-merged622l-01a25dc5",
-      "ownerToken": "qa-merged622l-01a25dc5-owner",
-      "ticketId": "P05-06L-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-06L-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume22l-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-merged622l-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T08:06:52.394Z",
-      "task": "Independent QA current base diff and validation evidence. Independent retrospective review of #245 on #246 and parity with 259 tested tree. Verify scope and outstanding limits.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -21416,6 +21393,33 @@
       "releasedAt": "2026-12-22T07:21:06.125Z",
       "releaseReason": "Replaced to widen write scope",
       "releaseEvidence": "PR none head 39dd495c648e1697dba39755dd67dbe9aa2f9083: Session paused on the usage limit at 39dd495c648e1697dba39755dd67dbe9aa2f9083; re-reserved at once for the same session with orders/offers.ts, now free after #243"
+    },
+    {
+      "id": "qa-merged622l-01a25dc5",
+      "ownerToken": "qa-merged622l-01a25dc5-owner",
+      "ticketId": "P05-06L-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06L-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume22l-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-merged622l-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T08:06:52.394Z",
+      "task": "Independent QA current base diff and validation evidence. Independent retrospective review of #245 on #246 and parity with 259 tested tree. Verify scope and outstanding limits.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T08:09:09.465Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. #245 on #246 accepted retrospectively, all 394 files matched 259 tests."
     }
   ],
   "ticketOwners": {
