@@ -144,6 +144,9 @@ const KNOWN_LIMITS = [
   'jane at gmail', 'jane @ gmail', 'jane@gmail', 'jane_at_example_dot_com', 'jane at example com', 'jane (at) example · com',
   // a phone number part of which reads as a full date: the one exception the strict count leaves
   'SAR 15 2 2027 750 €', '$2027/2/01/3310 SAR', '2027-01-04 55', '1448/07/15 55',
+  // a number written as a chain of full dates, to be read without the years. Accepted by Ahmed Salah on 22 December 2026,
+  // awaiting Abdulrahman: do not change this without a founder
+  '4/10/2027 5/5/2027 5/01/2027 23', '٤/١٠/٢٠٢٧ ٥/٥/٢٠٢٧ ٥/٠١/٢٠٢٧ ٢٣', '4/10/1448 5/5/1448 5/01/1448 23',
   '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
 ] as const;
 
