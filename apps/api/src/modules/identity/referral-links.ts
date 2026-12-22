@@ -194,9 +194,10 @@ export async function consumeSignupReferral(tx: Tx, token: string, verifiedToken
     `SELECT ${CONTEXT_COLUMNS}, created_at AS "createdAt" FROM referral_contexts
      WHERE id=ANY($1) AND state='open' ORDER BY created_at,id FOR UPDATE`, [candidates.map(c => c.id)]);
   const at = now();
-  const eligible = held.filter(c => c.createdAt <= at && at < c.expiresAt
+  // The submitted token binds this request to the attested set above. A later
+  // revoked link cannot displace the first eligible claim in that set.
+  const winner = held.find(c => c.createdAt <= at && at < c.expiresAt
     && links.some(l => l.id === c.linkId && l.issuedAt <= c.createdAt));
-  const winner = eligible.some(c => c.tokenDigest === sha256(token)) ? eligible[0] : undefined;
   for (const c of held) {
     if (winner?.id === c.id) await closeContext(tx, c.id, 'consumed', at);
     else if (finishSignup) await closeContext(tx, c.id, at < c.expiresAt ? 'discarded' : 'expired', at);

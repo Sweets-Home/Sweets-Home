@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { isSandboxEnvironment } from '../../config';
 import { withTx, type Queryable, type Tx } from '../../db/pool';
 import { recordAudit } from '../../platform/audit';
-import { err } from '../../platform/errors';
+import { DomainError, err } from '../../platform/errors';
 import { runIdempotent } from '../../platform/idempotency';
 import type { AppDeps } from '../../worker-deps';
 import { loadActor, lockActorAuthority, requireAnyRole } from './actor';
@@ -176,8 +176,14 @@ export async function reviewAcquisition(deps: AppDeps, actorId: string, key: str
            SELECT unnest($3::uuid[]) AS id UNION SELECT customer_id FROM acquisition_accounts WHERE acquisition_id=$4
          ) members ON CONFLICT DO NOTHING`, [first.id, receipt.version, accounts, later?.id ?? null]);
       return { statusCode: 200, body: receipt };
+    }).catch(async (error: unknown) => {
+      // A lookup or idempotency check may have waited past grant expiry.
+      if (error instanceof DomainError) await requireOwner();
+      throw error;
     });
-    if (result.replayed) await requireOwner();
+    // The first receipt insert can wait too. A denial here rolls the entire
+    // correction or merge back, including its evidence and stored receipt.
+    await requireOwner();
     return result;
   });
 }

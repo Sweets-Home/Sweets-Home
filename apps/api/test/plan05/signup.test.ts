@@ -116,6 +116,22 @@ describe('P05-04 signup attribution', () => {
     } finally { reader.release(); }
   });
 
+  it('retains the first eligible claim when the submitted later link was revoked', async () => {
+    const first = await context(P.makerA);
+    sb.clock.advance(1000);
+    const later = await context(P.makerB);
+    verify([later, first]);
+    const [link] = await rows('SELECT id FROM maker_links WHERE maker_id=$1', [C.makers.b]);
+    const revoked = await api(sb, P.makerB, 'POST', `/v1/maker/referral-links/${link.id}/revoke`, { reason: 'Replaced poster' });
+    expect(revoked.status).toBe(200);
+    const result = await signup(later);
+    expect(result.status).toBe(201);
+    expect(await source(result.body.personId, C.makers.a)).toMatchObject({ source: 'acquired' });
+    expect(await source(result.body.personId, C.makers.b)).toEqual({ source: 'marketplace' });
+    expect(await rows('SELECT state FROM referral_contexts ORDER BY created_at'))
+      .toEqual([{ state: 'consumed' }, { state: 'discarded' }]);
+  });
+
   it('never starts a pair from account recovery, an authenticated visit or a first purchase', async () => {
     const pending = await context();
     const person = await register(P.makerA, email);
@@ -231,6 +247,35 @@ describe('P05-04 signup attribution', () => {
       async tx => { await tx.query("UPDATE role_grants SET revoked_at=$2,revoked_by=$1,revoke_reason='fixture' WHERE person_id=$1 AND role='OWN'", [P.founderA, sb.clock.now()]); }))
       .rejects.toMatchObject({ httpStatus: 403 });
     expect(await rows('SELECT kind FROM acquisition_events')).toEqual([{ kind: 'acquired' }]);
+  });
+
+  it.each([
+    { wait: 'pair lookup', lock: 'LOCK TABLE acquisition_events IN ACCESS EXCLUSIVE MODE', expectedVersion: 1 },
+    { wait: 'protected conflict', lock: 'LOCK TABLE acquisition_events IN ACCESS EXCLUSIVE MODE', expectedVersion: 0 },
+    { wait: 'receipt insert', lock: 'LOCK TABLE commands IN SHARE MODE', expectedVersion: 1 },
+  ])('refuses a correction on grant expiry during the $wait', async ({ lock, expectedVersion }) => {
+    const customerId = await register(P.makerA, email);
+    await rows("UPDATE role_grants SET expires_at=$1 WHERE person_id=$2 AND role='OWN'",
+      [new Date(sb.clock.now().getTime() + 1), P.founderA]);
+    const request = { kind: 'correct', customerId, makerId: C.makers.b, expectedVersion };
+    await expect(barrier(tx => tx.query(lock), () => review(request), 1, async () => { sb.clock.advance(1); }))
+      .rejects.toMatchObject({ httpStatus: 403 });
+    expect(await rows('SELECT kind FROM acquisition_events')).toEqual([{ kind: 'acquired' }]);
+    expect(await rows("SELECT id FROM audit_events WHERE action='acquisition.corrected'")).toEqual([]);
+    expect(await rows("SELECT actor_id FROM commands WHERE verb='acquisition.review'")).toEqual([]);
+    expect((await source(customerId, C.makers.a)).source).toBe('acquired');
+  });
+
+  it('rechecks owner authority after waiting to replay a correction', async () => {
+    const customerId = await register(P.makerA, email);
+    const key = randomUUID();
+    const replay = () => review({ kind: 'correct', customerId, makerId: C.makers.b, expectedVersion: 1 }, P.founderA, key);
+    expect((await replay()).statusCode).toBe(200);
+    await rows("UPDATE role_grants SET expires_at=$1 WHERE person_id=$2 AND role='OWN'",
+      [new Date(sb.clock.now().getTime() + 1), P.founderA]);
+    await expect(barrier(tx => tx.query('LOCK TABLE commands IN ACCESS EXCLUSIVE MODE'), replay, 1,
+      async () => { sb.clock.advance(1); })).rejects.toMatchObject({ httpStatus: 403 });
+    expect(await rows("SELECT version FROM acquisition_events WHERE kind='corrected'")).toEqual([{ version: 2 }]);
   });
 
   it('has no active verifier or correction path under the restore fence', async () => {
