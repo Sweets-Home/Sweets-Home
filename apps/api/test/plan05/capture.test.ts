@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Pool, type Tx } from '../../src/db/pool';
+import { jobHandlers } from '../../src/jobs/registry';
+import { runDueJobs } from '../../src/platform/jobs';
 import { handoffCodeFor } from '../../src/modules/handoff/code';
 import { ACCOUNTS, postJournal } from '../../src/modules/ledger/journals';
 import { projectQualification } from '../../src/modules/ledger/tiers/events';
@@ -382,5 +384,107 @@ describe('P05-06 isolated confirmation and payment recovery', () => {
     expect(sb.fake.calls.createCharge).toHaveLength(1);
     expect(await rows("SELECT id FROM journals WHERE kind='capture'")).toHaveLength(1);
     expect(await rows("SELECT amount_minor FROM payables")).toEqual([{ amount_minor: 1680 }]);
+  });
+
+  // Hold a real publication lock past the worker's lease while it owns the job row.
+  async function expireDuringPublication() {
+    const holder = await db.connect();
+    try {
+      await holder.query('BEGIN');
+      await holder.query('LOCK TABLE entitlement_facts IN ROW EXCLUSIVE MODE');
+      const { rows: [{ pid }] } = await holder.query('SELECT pg_backend_pid() AS pid');
+      const pending = runDueJobs(sb.deps, jobHandlers);
+      try {
+        await vi.waitFor(async () => {
+          const waiting = await rows(`SELECT 1 FROM pg_stat_activity WHERE datname=current_database()
+            AND $1::int=ANY(pg_blocking_pids(pid))`, [pid]);
+          expect(waiting.length).toBeGreaterThan(0);
+        }, { interval: 10, timeout: 3500 });
+        sb.clock.advance(61_000);
+      } finally {
+        await holder.query('COMMIT');
+        await pending;
+      }
+    } finally {
+      holder.release();
+    }
+  }
+
+  it('rolls back the dispatch marker if the lease expires behind a publication lock', async () => {
+    await policy();
+    await plan();
+    const id = await accepted();
+    await expireDuringPublication();
+    const first = await attemptFor(id);
+    expect(sb.fake.calls.createCharge).toHaveLength(0);
+    await drain(sb);
+    expect(first.dispatchedAt).toBeNull();
+    expect(await attemptFor(id)).toMatchObject({ id: first.id, status: 'succeeded' });
+    expect(sb.fake.calls.createCharge).toHaveLength(1);
+    expect(await snapshots()).toHaveLength(1);
+  });
+
+  it.each(['reconciliation', 'provider event'])('rolls back an expired %s worker before posting a verified success', async worker => {
+    await policy();
+    await plan();
+    const id = await accepted();
+    sb.fake.scriptCharges('processing');
+    await drain(sb);
+    const original = await attemptFor(id);
+    sb.fake.settleCharge(original.providerObjectId!, 'succeeded');
+    if (worker === 'reconciliation') sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs);
+    else expect((await deliverEvent(sb, 'charge.updated', original.providerObjectId!)).status).toBe(200);
+    await expireDuringPublication();
+    expect((await attemptFor(id)).status).toBe(original.status);
+    expect(await snapshots()).toHaveLength(0);
+    expect(await rows("SELECT id FROM journals WHERE kind='capture'")).toHaveLength(0);
+    expect(await rows("SELECT id FROM payables")).toHaveLength(0);
+    expect((await getOrder(db, id)).status).toBe('accepted');
+    await drain(sb);
+    expect(await attemptFor(id)).toMatchObject({ id: original.id, status: 'succeeded' });
+    expect(await snapshots()).toHaveLength(1);
+    expect(sb.fake.calls.createCharge).toHaveLength(1);
+  });
+
+  it('rereads a conflict discovered during ordinary reconciliation after restart and keeps the hold', async () => {
+    await policy();
+    await plan();
+    const id = await accepted();
+    sb.fake.scriptCharges('processing');
+    await drain(sb);
+    const original = await attemptFor(id);
+    await plan(makerId, 'premium');
+    sb.fake.settleCharge(original.providerObjectId!, 'succeeded');
+    sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs);
+    await drain(sb);
+    expect((await attemptFor(id)).status).toBe('unknown');
+    expect(await rows("SELECT id FROM audit_events WHERE action='commission.capture_review'")).toHaveLength(1);
+    await restart();
+    const read = vi.spyOn(sb.fake, 'retrievePayment');
+    sb.clock.advance(PAYMENT_POLICY.reconcileFirstDelayMs * 3);
+    await drain(sb);
+    expect(read).toHaveBeenCalledExactlyOnceWith(original.providerObjectId);
+    expect(await rows("SELECT id FROM audit_events WHERE action='commission.capture_reconciled'")).toHaveLength(1);
+    expect(await rows("SELECT status FROM payment_reconciliation_exceptions")).toEqual([{ status: 'open' }]);
+    expect(await attemptFor(id)).toMatchObject({ id: original.id, status: 'unknown', providerObjectId: original.providerObjectId });
+    expect(await snapshots()).toHaveLength(0);
+    expect(sb.fake.calls.createCharge).toHaveLength(1);
+  });
+
+  it('preserves original enrollment on retry after a confirmed decline', async () => {
+    await policy();
+    await plan();
+    await acquisition();
+    const id = await accepted();
+    sb.fake.scriptCharges('fail');
+    await drain(sb);
+    expect((await attemptFor(id)).status).toBe('definite_failure');
+    expect((await api(sb, p.buyer1, 'POST', '/v1/orders/' + id + '/payment-retry', {})).status).toBe(202);
+    await restart();
+    await drain(sb);
+    expect((await getOrder(db, id)).commissionBps).toBe(800);
+    expect(await snapshots()).toHaveLength(1);
+    expect(await rows("SELECT id FROM journals WHERE kind='capture'")).toHaveLength(1);
+    expect(sb.fake.calls.createCharge).toHaveLength(2);
   });
 });
