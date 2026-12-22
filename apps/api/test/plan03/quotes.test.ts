@@ -6,6 +6,7 @@ import { withTx } from '../../src/db/pool';
 import { addressDigest, recordDeliveryTerms } from '../../src/modules/fulfillment/pricing';
 import { settleAdmissions } from '../../src/modules/orders/checkout';
 import { enableSandboxCommission } from '../../src/modules/payments/commission-snapshot';
+import { digest } from '../../src/platform/idempotency';
 import { accept, api, deliverEvent, drain, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
@@ -263,9 +264,8 @@ describe('P03-05 immutable quote checkout', () => {
       expect(second.terms_digest).not.toBe(first.terms_digest);
       const view = await quotes(inquiryId);
       expect(view.quotes.map((q: Row) => [q.version, q.state])).toEqual([[2, 'current'], [1, 'replaced']]);
-      expect(view.quotes[0].changes).toEqual(expect.arrayContaining([
-        { field: 'portions', before: 12, after: 14 }, { field: 'productMinor', before: 2000, after: 2100 },
-      ]));
+      // Names only: both versions are in the same answer, so their content is not repeated.
+      expect(view.quotes[0].changes).toEqual(['portions', 'lines', 'productMinor', 'serviceFeeMinor', 'totalMinor']);
       expect(view.quotes[1].changes).toEqual([]);
     });
 
@@ -275,6 +275,97 @@ describe('P03-05 immutable quote checkout', () => {
       const [a, b] = await behindInquiry(inquiryId, [() => publish(inquiryId, terms(slotId)), () => publish(inquiryId, terms(slotId, { priceMinor: 2100 }))]);
       expect([a.status, b.status]).toEqual([201, 409]);
       expect(b.body.error).toMatchObject({ code: 'quote_changed', currentVersion: 1 });
+    });
+  });
+
+  describe('limits on what a quote can say and on who can send it', () => {
+    it('stops at 20 versions for one inquiry, also when two are sent together, and the last can still be accepted', async () => {
+      const inquiryId = await newInquiry();
+      const slotId = await slot('2027-01-20');
+      for (let version = 0; version < 19; version += 1) await expectStatus(publish(inquiryId, terms(slotId, { expectedVersion: version })), 201);
+      const [a, b] = await behindInquiry(inquiryId, [() => publish(inquiryId, terms(slotId, { expectedVersion: 19 })), () => publish(inquiryId, terms(slotId, { expectedVersion: 19 }))]);
+      expect([a.status, b.status]).toEqual([201, 409]);
+      expect(b.body.error).toMatchObject({ code: 'quote_limit_reached', limit: 20 });
+      expect(await refused(publish(inquiryId, terms(slotId, { expectedVersion: 20 })), 409, 'quote_limit_reached')).toMatchObject({ limit: 20 });
+      expect((await rows('SELECT count(*)::int AS n FROM quote_versions WHERE inquiry_id = $1', inquiryId))[0].n).toBe(20);
+      await expectStatus(agree(inquiryId, a.body), 201);
+      await expectStatus(publish(await newInquiry(), terms(slotId)), 201); // the limit is per inquiry
+    });
+
+    it('needs words a person can see, and keeps the marks Arabic text uses', async () => {
+      const slotId = await slot('2027-01-20');
+      const inquiryId = await newInquiry();
+      for (const hidden of ['\u200d', '\u200c \u200f', '\u3164', '\u2800', '\u034f\ufe0f', '\u200b\u2060']) {
+        await refused(publish(inquiryId, terms(slotId, { description: hidden })), 422, 'invalid_text');
+      }
+      const arabic = 'كعكة\u200f من طبقتين، مي\u200cخواهم \u200eA1';
+      await expectStatus(publish(inquiryId, terms(slotId, { description: arabic })), 201);
+      expect((await quotes(inquiryId)).quotes[0].description).toBe(arabic);
+    });
+
+    it.each(['addedAllergens', 'addedCrossContact'])('refuses a name in %s that hides a character', async (field) => {
+      const slotId = await slot('2027-01-20');
+      const inquiryId = await newInquiry();
+      const named = (name: string) => publish(inquiryId, terms(slotId, { lines: [{ listingVersionId: cake, optionKey: 'cake-8in', quantity: 1, [field]: [name] }] }));
+      for (const hidden of ['\u200d', 'pea\u200bnut', 'pea\u00adnut', 'pea\u200dnut', 'pea\u202enut', 'pea\u2028nut', 'pea\u2029nut', 'pea\u3164nut', 'pea\u034fnut', 'pea\nnut', 'pea\u0085nut', '\u2800']) {
+        await refused(named(hidden), 422, 'invalid_request');
+      }
+      await expectStatus(named('فول سوداني'), 201);
+    });
+
+    it('takes a restricted maker\'s quote, a paused market\'s and a paused listing\'s for none', async () => {
+      const slotId = await slot('2027-01-20');
+      const inquiryId = await newInquiry();
+      const during = async (table: string, column: string, id: string, state: string, code: string) => {
+        await db.query(`UPDATE ${table} SET ${column} = $2 WHERE id = $1`, [id, state]);
+        try { await refused(publish(inquiryId, terms(slotId)), 409, code); } finally { await db.query(`UPDATE ${table} SET ${column} = 'active' WHERE id = $1`, [id]); }
+      };
+      await during('makers', 'status', C.makers.a, 'restricted', 'maker_unavailable');
+      await during('markets', 'state', MARKET, 'paused', 'maker_unavailable');
+      await during('listings', 'status', C.listings.brownies, 'paused', 'listing_unavailable');
+      await expectStatus(publish(inquiryId, terms(slotId)), 201);
+    });
+
+    it('starts the 24 hours when it holds the locks, not when it was asked', async () => {
+      const slotId = await slot('2027-01-20');
+      const inquiryId = await newInquiry();
+      const [sent] = await behindInquiry(inquiryId, [() => publish(inquiryId, terms(slotId))], () => sb.clock.advance(10 * MIN));
+      expect(sent).toMatchObject({ status: 201, body: { expiresAt: new Date(sb.clock.now().getTime() + 24 * HOUR).toISOString() } });
+    });
+
+    it('delivers only what the maker delivers, and asks for no more work than the slot has in all', async () => {
+      const slotId = await slot('2027-01-20');
+      const inquiryId = await newInquiry();
+      const other = { lines: [{ listingVersionId: C.versions.maamoul, optionKey: 'any', quantity: 1 }], handoff: 'delivery', deliveryMinor: 500, deliveryPostalCode: '21236' };
+      await refused(publish(inquiryId, terms(slotId, other)), 409, 'method_unavailable');
+      const two = { priceMinor: 4000, lines: [{ listingVersionId: cake, optionKey: 'cake-8in', quantity: 2 }] };
+      const [{ limit_units: limit }] = await rows('SELECT limit_units FROM capacity_slots WHERE id = $1', slotId);
+      await db.query('UPDATE capacity_slots SET limit_units = 1 WHERE id = $1', [slotId]);
+      try { await refused(publish(inquiryId, terms(slotId, two)), 409, 'slot_too_small'); } finally {
+        await db.query('UPDATE capacity_slots SET limit_units = $2 WHERE id = $1', [slotId, limit]);
+      }
+      await expectStatus(publish(inquiryId, terms(slotId, two)), 201);
+    });
+
+    it('keeps the agreed preparation start when the maker shortens the lead time', async () => {
+      const slotId = await slot('2027-01-20');
+      const { quote, consentId } = await agreed(slotId);
+      await expectStatus(saveCalendar({ leadMinutes: 30 }), 200);
+      try {
+        const orderId = (await expectStatus(submit(await preview([seller(consentId)])), 201)).orders[0].sellerOrderId;
+        const [{ deadline_at: agreedStart }] = await rows('SELECT deadline_at FROM quote_versions WHERE id = $1', quote.quoteId);
+        expect(agreedStart).toEqual(new Date('2027-01-20T17:00:00.000Z'));
+        const [{ snapshot }] = await rows('SELECT snapshot FROM order_schedule_terms WHERE seller_order_id = $1', orderId);
+        expect(snapshot).toMatchObject({ latestPreparationStart: '2027-01-20T17:00:00.000Z', paymentCutoffAt: '2027-01-20T17:00:00.000Z' });
+        await cancel(orderId);
+      } finally { await expectStatus(saveCalendar({ leadMinutes: 120 }), 200); }
+    });
+
+    it('sells custom work through a quote only', async () => {
+      const slotId = await slot('2027-01-20');
+      const plain = { makerId: C.makers.a, kind: 'preorder', slotId, lines: [{ listingVersionId: cake, optionKey: 'cake-8in', quantity: 1 }] };
+      expect(await preview([plain])).toMatchObject({ offers: [], unavailable: [{ code: 'option_unavailable' }] });
+      expect((await preview([seller((await agreed(slotId)).consentId)])).offers).toHaveLength(1);
     });
   });
 
@@ -637,6 +728,29 @@ describe('P03-05 immutable quote checkout', () => {
       await expectStatus(publish(inquiryId, terms(await slot('2027-01-29'))), 201);
       const [{ allergy_snapshot: snapshot }] = await rows('SELECT allergy_snapshot FROM quote_versions WHERE inquiry_id = $1', inquiryId);
       expect(snapshot).toEqual({ notes: ALLERGY, salt: expect.stringMatching(/^[0-9a-f]{32}$/) }); // the digest covers the notes only with this salt
+    });
+
+    it('leaves no way to guess an erased note from the inquiry\'s receipt', async () => {
+      const key = randomUUID();
+      const body = { makerId: C.makers.a, portions: 6, allergyNotes: 'nuts' };
+      const first = await expectStatus(call(P.buyer1, 'POST', '/v1/inquiries', body, key), 201);
+      await db.query('UPDATE inquiries SET allergy_notes = NULL WHERE id = $1', [first.id]);
+      const receipt = async () => (await rows(`SELECT body_digest, response FROM commands WHERE verb = 'inquiry.create' AND idempotency_key = $1`, key))[0];
+      const saved = await receipt();
+      for (const guess of [{ params: {}, body }, body, 'nuts', { allergyNotes: 'nuts' }]) expect(saved.body_digest).not.toBe(digest(guess));
+      expect(JSON.stringify(saved)).not.toContain('nuts');
+      // The same request is still answered from the receipt, and another note under its key is still refused.
+      expect(await expectStatus(call(P.buyer1, 'POST', '/v1/inquiries', body, key), 201)).toEqual({ ...first, allergyNotes: null });
+      for (const other of ['nut', undefined]) await refused(call(P.buyer1, 'POST', '/v1/inquiries', { ...body, allergyNotes: other }, key), 409, 'idempotency_key_reused');
+
+      // A receipt from before this change has the plain digest. It replays and refuses just the same, and is not rewritten here.
+      const old = digest({ params: {}, body });
+      await db.query(`UPDATE commands SET body_digest = $2 WHERE verb = 'inquiry.create' AND idempotency_key = $1`, [key, old]);
+      expect((await expectStatus(call(P.buyer1, 'POST', '/v1/inquiries', body, key), 201)).id).toBe(first.id);
+      for (const other of ['nut', undefined]) await refused(call(P.buyer1, 'POST', '/v1/inquiries', { ...body, allergyNotes: other }, key), 409, 'idempotency_key_reused');
+      expect((await receipt()).body_digest).toBe(old);
+      // Another person's key of the same name is their own.
+      expect((await expectStatus(call(P.buyer2, 'POST', '/v1/inquiries', body, key), 201)).id).not.toBe(first.id);
     });
 
     it('rebuilds a replayed inquiry from its id, and still answers a receipt saved in the old form', async () => {

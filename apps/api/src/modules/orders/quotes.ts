@@ -28,10 +28,17 @@ import { uuid } from './validation';
 /** Ahmed Salah's decision, awaiting Abdulrahman Ibrahim: 24 hours from sending, or the latest time preparation can start if sooner. */
 export const QUOTE_VALIDITY_MS = 24 * 3_600_000;
 const VALIDITY_POLICY = 'quote-validity-24h-v1';
+/** Ahmed Salah's decision, awaiting Abdulrahman Ibrahim: how many versions one inquiry can have. */
+export const MAX_QUOTE_VERSIONS = 20;
 export const QUOTE_EXPIRED = { en: 'Quote expired', ar: 'انتهت صلاحية العرض' } as const;
 
 const minor = (max: number) => z.number().int().min(0).max(max);
-const foodName = z.string().trim().min(1).max(80).refine(isWellFormed, { message: 'invalid_text' });
+/** A character a person can see. Joiners, direction marks, fillers and blanks are not. */
+const VISIBLE = /(?![\p{Default_Ignorable_Code_Point}\u2800])[\p{L}\p{N}\p{P}\p{S}]/u;
+/** Not allowed in an allergen's name: two names that look the same must be the same. */
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u;
+const foodName = z.string().trim().min(1).max(80)
+  .refine((name) => isWellFormed(name) && VISIBLE.test(name) && !HIDDEN.test(name), { message: 'invalid_text' });
 export const QuoteBody = z.strictObject({
   /** The version this one replaces, as the maker last saw it. 0 for the first. */
   expectedVersion: z.number().int().min(0),
@@ -104,7 +111,7 @@ function cleanText(text: string, now: Date): string {
   const screened = screenMessage(text, { now });
   if (screened.rejected) throw err.invalid(screened.rejected);
   if (screened.masked) throw err.invalid('contact_not_allowed');
-  if (!screened.text) throw err.invalid('invalid_text');
+  if (!VISIBLE.test(screened.text)) throw err.invalid('invalid_text');
   return screened.text;
 }
 
@@ -145,6 +152,7 @@ export async function publishQuote({ tx, actor, deps }: TxContext, inquiryId: st
   await tx.query('SELECT id FROM markets WHERE id = $1 FOR SHARE', [party.marketId]);
   const now = deps.clock.now(); // after every lock
 
+  if (inquiry.currentVersion >= MAX_QUOTE_VERSIONS) throw err.conflict('quote_limit_reached', { limit: MAX_QUOTE_VERSIONS });
   if (input.expectedVersion !== inquiry.currentVersion) throw err.conflict('quote_changed', { currentVersion: inquiry.currentVersion });
   // An order the maker has been given is answered first. One still in its buffer is not mentioned: the maker may not know of it yet, and
   // it closes by itself when its quote is replaced.
@@ -248,8 +256,8 @@ export async function acceptQuote({ tx, actor, deps }: TxContext, inquiryId: str
   return { isNew: true, consent: { consentId: consent.id, quoteId, version: quote.version } };
 }
 
-/** What moved between two versions, field by field, so a client can highlight it. */
-function quoteChanges(before: QuoteRow | undefined, after: QuoteRow) {
+/** The names of the fields that moved between two versions, so a client can highlight them. Both versions are in the list already. */
+function quoteChanges(before: QuoteRow | undefined, after: QuoteRow): string[] {
   if (!before) return [];
   const fields = (quote: QuoteRow): Record<string, unknown> => ({
     description: quote.scope.description, portions: quote.portions, handoff: quote.handoff, deliveryPostalCode: quote.scope.deliveryPostalCode, schedule: quote.scope.schedule,
@@ -257,7 +265,7 @@ function quoteChanges(before: QuoteRow | undefined, after: QuoteRow) {
     totalMinor: quote.totalMinor,
   });
   const [old, next] = [fields(before), fields(after)];
-  return Object.keys(next).filter((field) => digest(old[field] ?? null) !== digest(next[field] ?? null)).map((field) => ({ field, before: old[field], after: next[field] }));
+  return Object.keys(next).filter((field) => digest(old[field] ?? null) !== digest(next[field] ?? null));
 }
 
 /** Every version, newest first. Whether a consent was used is the customer's to see: the maker may not know of the order yet. */
