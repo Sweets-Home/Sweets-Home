@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:17:37.445Z",
+  "updatedAt": "2026-12-22T05:20:29.328Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,25 +89,28 @@
       "evidence": "Founder approved starting P03-15 on 2026-12-22; prerequisites P03-02 (#231) and P03-09 (#230) are merged"
     },
     {
-      "id": "qa-writer22h-01a25dc5",
-      "ownerToken": "qa-writer22h-01a25dc5-owner",
-      "ticketId": "P05-06A-QA",
+      "id": "cx2-fixwriter22i-01a25dc5",
+      "ownerToken": "cx2-fixwriter22i-01a25dc5-owner",
+      "ticketId": "P05-06A",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-06A-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
+      "branch": "codex/P05-06A",
+      "employeeId": "omar",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume21f-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-writer22h-01a25dc5/"
+        "apps/api/src/modules/orders/repo.ts",
+        "apps/api/src/modules/orders/offers.ts",
+        "apps/api/test/plan05/confirmation-writer.test.ts",
+        "docs/delivery/handoffs/P05-06A.md"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T05:17:12.036Z",
-      "task": "Independent QA current base diff and validation evidence. Independent money review of fd29fa1e on b93564b0 transaction guards, financial correctness, legacy compatibility and tests.",
+      "observedAt": "2026-12-22T05:20:29.328Z",
+      "task": "P1 CX2 correct as-of evidence after independent probes, test first PostgreSQL and tsc, independent QA.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -20887,6 +20890,33 @@
       "releasedAt": "2026-12-22T05:17:37.445Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR none head deaf80a876a1d8ec0cdf7753cacbc599cedbf70a: Lina ACCEPT at deaf80a8 on base e122b2fd; date-chain limit accepted by Ahmed Salah, awaiting Abdulrahman"
+    },
+    {
+      "id": "qa-writer22h-01a25dc5",
+      "ownerToken": "qa-writer22h-01a25dc5-owner",
+      "ticketId": "P05-06A-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06A-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-writer22h-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:17:12.036Z",
+      "task": "Independent QA current base diff and validation evidence. Independent money review of fd29fa1e on b93564b0 transaction guards, financial correctness, legacy compatibility and tests.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T05:20:29.328Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Two probes showed confirmation-time correction and policy issues."
     }
   ],
   "ticketOwners": {
@@ -22219,10 +22249,10 @@
       "repository": "Sweets-Home/Sweets-Home"
     },
     "P05-06A": {
-      "epoch": 1,
-      "status": "released",
-      "reservationId": "cx2-writer22h-01a25dc5",
-      "ownerToken": "cx2-writer22h-01a25dc5-owner",
+      "epoch": 2,
+      "status": "active",
+      "reservationId": "cx2-fixwriter22i-01a25dc5",
+      "ownerToken": "cx2-fixwriter22i-01a25dc5-owner",
       "branch": "codex/P05-06A",
       "repository": "Sweets-Home/Sweets-Home"
     },
