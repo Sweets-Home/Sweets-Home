@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:03:08.840Z",
+  "updatedAt": "2026-12-22T05:03:26.745Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -107,6 +107,34 @@
       "task": "P1 CX2 after 05. Guarded preconfirmation estimate writer and receipt allocation. Test first stale write and concurrency, isolated tests and API tsc, independent QA and rule 6.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "omar-p03-15-mxy8ndbf",
+      "ownerToken": "omar-p03-15-mxy8ndbf",
+      "ticketId": "P03-15",
+      "branch": "cx2/P03-15-discovery",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "Build P03-15 discovery filters, maker store copy, allergy sharing and disclosure reads",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/inventory/discovery.ts",
+        "apps/api/src/modules/inventory/routes.ts",
+        "apps/api/src/modules/catalog/storefront.ts",
+        "apps/api/src/modules/catalog/allergy-sharing.ts",
+        "apps/api/src/modules/catalog/routes.ts",
+        "apps/api/test/plan03/discovery.test.ts",
+        "docs/delivery/handoffs/P03-15.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:03:26.745Z",
+      "evidence": "Founder approved starting P03-15 on 2026-12-22; prerequisites P03-02 (#231) and P03-09 (#230) are merged"
     }
   ],
   "releases": [
@@ -22160,6 +22188,14 @@
       "ownerToken": "cx2-writer22h-01a25dc5-owner",
       "branch": "codex/P05-06A",
       "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P03-15": {
+      "epoch": 1,
+      "reservationId": "omar-p03-15-mxy8ndbf",
+      "ownerToken": "omar-p03-15-mxy8ndbf",
+      "branch": "cx2/P03-15-discovery",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
