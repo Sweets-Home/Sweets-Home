@@ -11,6 +11,7 @@ import { getMarket } from '../markets/markets';
 import { connectWithin } from './budget';
 import { createOffer, createSellerOrder, OFFER_SELECT, repriceOffer, termChanges, type OfferRow } from './offers';
 import { lockCustomerPreorders } from './preorder';
+import { consumeConsent, lockQuoteForCheckout } from './quotes';
 
 export { PreviewBody, previewCheckout } from './offers';
 export { SubmitBody, registerCheckout } from './registration';
@@ -83,6 +84,9 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
 
   // One customer's dated submits take turns, before any stock or slot is locked, so the unpaid limits cannot be raced.
   if (offer.terms.kind === 'preorder') await lockCustomerPreorders(tx, child.customerId);
+  // A quoted order then takes its inquiry and consent: a new version, another checkout and this one are decided one after the other.
+  const { quote } = offer.terms;
+  if (quote) await lockQuoteForCheckout(tx, quote);
   const listingIds = [...new Set(offer.terms.lines.map((line) => line.listingId))].sort();
   // A dated order also takes its slot, so item stock and shared work are decided under one set of locks before the clock is read.
   await tx.query('SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [listingIds]);
@@ -150,13 +154,14 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
     }
     const made = await createSellerOrder(tx, {
       sessionId: child.sessionId, market, customerId: child.customerId, makerId: offer.makerId,
-      fulfillment: current.terms.fulfillment, offer: { id: offer.id, digest: offer.digest }, lines: current.lines, priced: current.priced, now, dated: current.dated,
+      fulfillment: current.terms.fulfillment, offer: { id: offer.id, digest: offer.digest }, lines: current.lines, priced: current.priced, now, dated: current.dated, quote,
     });
+    if (quote) await consumeConsent(tx, { consentId: quote.consentId, sessionId: child.sessionId, now });
     if (agreed && dated) {
       await recordDeliveryTerms(tx, {
         orderId: made.orderId, makerId: offer.makerId, marketId: market.id, customerId: child.customerId, zoneVersion, address: agreed.address,
         currency: market.currency, feeMinor: current.terms.deliveryMinor, window: { startsAt: dated.startsAt, endsAt: dated.endsAt },
-        policyVersion: `maker-delivery-settings-v${agreed.revision}`, now,
+        policyVersion: quote ? `maker-quote-v${quote.version}` : `maker-delivery-settings-v${agreed.revision}`, now,
       });
     }
     await tx.query('UPDATE checkout_offers SET consumed_session_id = $2 WHERE id = $1', [offer.id, child.sessionId]);
