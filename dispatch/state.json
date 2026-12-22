@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T17:25:20.812Z",
+  "updatedAt": "2026-12-22T18:01:54.669Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -70,28 +70,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T14:11:19.452Z",
       "evidence": "Founder Ahmed Salah approved starting P03-13 on 2026-12-22; P03-10 merged"
-    },
-    {
-      "id": "lina-p03-13-qa2-mxyyknje",
-      "ownerToken": "lina-p03-13-qa2-mxyyknje",
-      "ticketId": "P03-13-QA2",
-      "branch": "cl1/P03-13-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA recheck of P03-13 at dbcad425",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-13-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T17:09:33.783Z",
-      "evidence": "Lina rechecks each fix; founder approved Nabil on P03-13, 2026-12-22"
     }
   ],
   "releases": [
@@ -22021,6 +21999,32 @@
       "releasedAt": "2026-12-22T17:25:20.812Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR none head dbcad425e06894f6e4d328a19b97f4e77ccae120: Nabil ACCEPT at dbcad425 on base 0e6ab4f7; no critical or high; two medium and three low to close before a media store is attached"
+    },
+    {
+      "id": "lina-p03-13-qa2-mxyyknje",
+      "ownerToken": "lina-p03-13-qa2-mxyyknje",
+      "ticketId": "P03-13-QA2",
+      "branch": "cl1/P03-13-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA recheck of P03-13 at dbcad425",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-13-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T17:09:33.783Z",
+      "evidence": "Lina rechecks each fix; founder approved Nabil on P03-13, 2026-12-22",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T18:01:54.669Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR none head dbcad425e06894f6e4d328a19b97f4e77ccae120: Lina ACCEPT at dbcad425 on base 0e6ab4f7; 356 tests, typecheck clean"
     }
   ],
   "ticketOwners": {
