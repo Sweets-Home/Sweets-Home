@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:05:03.980Z",
+  "updatedAt": "2026-12-22T05:17:12.036Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -83,32 +83,6 @@
       "evidence": "Final check of deaf80a8 after the founder accepted the date-chain limit; founder asked for Lina to review P03-04"
     },
     {
-      "id": "cx2-writer22h-01a25dc5",
-      "ownerToken": "cx2-writer22h-01a25dc5-owner",
-      "ticketId": "P05-06A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-06A",
-      "employeeId": "omar",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/repo.ts",
-        "apps/api/src/modules/orders/offers.ts",
-        "apps/api/test/plan05/confirmation-writer.test.ts",
-        "docs/delivery/handoffs/P05-06A.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T05:03:08.840Z",
-      "task": "P1 CX2 after 05. Guarded preconfirmation estimate writer and receipt allocation. Test first stale write and concurrency, isolated tests and API tsc, independent QA and rule 6.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
       "id": "omar-p03-15-mxy8ndbf",
       "ownerToken": "omar-p03-15-mxy8ndbf",
       "ticketId": "P03-15",
@@ -135,6 +109,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T05:04:35.830Z",
       "evidence": "Founder approved starting P03-15 on 2026-12-22; prerequisites P03-02 (#231) and P03-09 (#230) are merged"
+    },
+    {
+      "id": "qa-writer22h-01a25dc5",
+      "ownerToken": "qa-writer22h-01a25dc5-owner",
+      "ticketId": "P05-06A-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06A-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-writer22h-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:17:12.036Z",
+      "task": "Independent QA current base diff and validation evidence. Independent money review of fd29fa1e on b93564b0 transaction guards, financial correctness, legacy compatibility and tests.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -20850,6 +20847,42 @@
       "releasedAt": "2026-12-22T05:02:28.404Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Accepted #242 on 5af3c1a8 and 4fc236b1. Verified matching 388 files, 276 tests."
+    },
+    {
+      "id": "cx2-writer22h-01a25dc5",
+      "ownerToken": "cx2-writer22h-01a25dc5-owner",
+      "ticketId": "P05-06A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06A",
+      "employeeId": "omar",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/repo.ts",
+        "apps/api/src/modules/orders/offers.ts",
+        "apps/api/test/plan05/confirmation-writer.test.ts",
+        "docs/delivery/handoffs/P05-06A.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:03:08.840Z",
+      "task": "P1 CX2 after 05. Guarded preconfirmation estimate writer and receipt allocation. Test first stale write and concurrency, isolated tests and API tsc, independent QA and rule 6.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T05:17:12.036Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Ten isolated writer tests, tsc, diff, staged writer.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-06A",
+        "sourceCommit": "fd29fa1edb0b9520810ee35e2f1c9beac139b876",
+        "observedAt": "2026-12-22T05:17:12.036Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -22183,7 +22216,7 @@
     },
     "P05-06A": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx2-writer22h-01a25dc5",
       "ownerToken": "cx2-writer22h-01a25dc5-owner",
       "branch": "codex/P05-06A",
