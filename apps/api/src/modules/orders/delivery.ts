@@ -2,12 +2,26 @@ import type { TxContext } from '../../http/command';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
 import { notify } from '../../platform/notifications';
+import { deliveryProgress } from '../fulfillment/pricing';
 import { ACCOUNTS, postJournal } from '../ledger/journals';
 import { reversePayable } from '../ledger/payables';
 import { lockRemedyCapture, remainingCash } from '../operations/remedy-cash';
 import { requestRefund } from '../payments/refunds';
 import { requireMakerOrderAccess } from './maker-actions';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
+
+/**
+ * The history row of an order's first departure. `seller_orders.dispatched_at` stays the authority for the fee and the handoff; an
+ * order that left before this row existed keeps none. The table check is for a database still before migration 029, on which the
+ * P03-01 upgrade suite starts a delivery.
+ */
+async function recordDeparture(ctx: TxContext, order: OrderRow, now: Date) {
+  const { rows: [{ ready }] } = await ctx.tx.query<{ ready: boolean }>("SELECT to_regclass('delivery_departures') IS NOT NULL AS ready");
+  if (!ready) return;
+  await ctx.tx.query(
+    `INSERT INTO delivery_departures (seller_order_id, maker_id, market_id, attempt, departed_at, actor_id, created_at) VALUES ($1, $2, $3, 1, $4, $5, $4)`,
+    [order.id, order.makerId, order.marketId, now, ctx.actor.personId]);
+}
 
 /** Actual departure uses the same order lock as cancellation and handoff. */
 export async function startDelivery(ctx: TxContext, orderId: string, expectedVersion: number) {
@@ -18,8 +32,12 @@ export async function startDelivery(ctx: TxContext, orderId: string, expectedVer
   if (order.version !== expectedVersion) throw err.conflict('stale_version', { version: order.version });
   const now = ctx.deps.clock.now();
   const updated = await updateOrder(ctx.tx, order.id, { dispatched_at: now });
+  await recordDeparture(ctx, order, now);
+  const { agreedWindow, estimatedArrivalAt, arrivesEarly } = await deliveryProgress(ctx.tx, updated);
   await recordAudit(ctx.tx, { actorId: ctx.actor.personId, action: 'delivery.started', subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId, after: { dispatchedAt: now }, at: now });
-  await notify(ctx.tx, { recipientId: order.customerId, eventKey: `delivery.started:${order.id}`, kind: 'delivery.started', payload: { orderId: order.id, dispatchedAt: now.toISOString() }, now });
+  await notify(ctx.tx, { recipientId: order.customerId, eventKey: `delivery.started:${order.id}`, kind: 'delivery.started', payload: {
+    orderId: order.id, dispatchedAt: now.toISOString(), ...(estimatedArrivalAt ? { estimatedArrivalAt } : {}), ...(agreedWindow ? { agreedWindow, arrivesEarly } : {}),
+  }, now });
   return updated;
 }
 

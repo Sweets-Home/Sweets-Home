@@ -89,7 +89,7 @@ const usable = (point: GeoPoint | null | undefined): point is GeoPoint =>
   !!point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude)
   && Math.abs(point.latitude) <= 90 && Math.abs(point.longitude) <= 180;
 
-async function locate(deps: CoverageDeps, address: NormalizedAddress): Promise<GeoPoint | null | 'unavailable'> {
+export async function locate(deps: CoverageDeps, address: NormalizedAddress): Promise<GeoPoint | null | 'unavailable'> {
   const locator = deps.addressLocator;
   if (!locator) return 'unavailable';
   let timer: NodeJS.Timeout | undefined;
