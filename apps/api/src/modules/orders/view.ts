@@ -1,5 +1,6 @@
 import { isOpen } from '@sah/domain';
 import type { Queryable } from '../../db/pool';
+import { deliveryProgress, START_DELIVERY } from '../fulfillment/pricing';
 import { paymentSummary } from '../payments/summary';
 import { datedInfo, reservationView } from './preorder';
 import { getOrderItems, type OrderRow } from './repo';
@@ -41,6 +42,9 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
   const { latestPreparationStart: makerOnly, ...shared } = info ?? ({} as NonNullable<typeof info>);
   const schedule = info ? (viewer === 'maker' ? { ...shared, latestPreparationStart: makerOnly } : shared) : null;
   const reservation = viewer === 'customer' ? reservationView(order) : undefined;
+  const actions = nextActions(order, viewer, now);
+  const delivery = order.method === 'delivery'
+    ? { ...(actions.includes('start_delivery') ? { action: START_DELIVERY } : {}), ...(await deliveryProgress(db, order)) } : null;
   return {
     id: order.id,
     sessionId: order.sessionId,
@@ -55,6 +59,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     ...(reservation ? { reservation } : {}),
     dispatchedAt: order.dispatchedAt ?? null,
     ...(order.terms?.fulfillment ? { fulfillment: order.terms.fulfillment } : {}),
+    ...(delivery ? { delivery } : {}),
     currency: order.currency,
     items: items.map(({ stockItemId: _s, ...rest }) => rest),
     totals: {
@@ -69,7 +74,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     createdAt: order.createdAt,
     confirmedAt: order.confirmedAt,
     completedAt: order.completedAt,
-    nextActions: nextActions(order, viewer, now),
+    nextActions: actions,
     serverNow: now, // R2: the server clock, owned by this plan; clients count down from it, never from their own clock
   };
 }

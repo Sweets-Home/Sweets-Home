@@ -9,6 +9,8 @@ import type { CommandResult } from '../../platform/idempotency';
 import { getOperationFor } from '../../platform/operations';
 import type { AppDeps } from '../../worker-deps';
 import { requireOwnMaker } from '../catalog/makers';
+import { DeliveryAddress } from '../fulfillment/fulfillment';
+import { locateAhead, suggestDeliveryPrice, type PricingDeps } from '../fulfillment/pricing';
 import { retryPayment } from '../payments/retry';
 import { readWithin } from './budget';
 import { admitWithin, settleAdmissions } from './checkout';
@@ -29,6 +31,12 @@ const versionBody = z.strictObject({ expectedVersion: z.number().int().positive(
 const retryBody = z.strictObject({ paymentMethodRef: z.string().trim().min(3).max(255).optional() });
 const declineBody = versionBody.extend({ reason: z.string().trim().min(1).max(300) });
 const pageQuery = z.strictObject({ cursor: z.string().max(80).optional(), limit: z.coerce.number().int().min(1).max(50).optional() });
+const suggestionBody = z.strictObject({
+  address: DeliveryAddress,
+  handling: z.strictObject({
+    category: z.string().trim().min(1).max(60), trays: z.number().int().min(0).max(1000), loadingMinutes: z.number().int().min(0).max(1440), specialSpace: z.boolean(),
+  }).optional(),
+});
 const recentQuery = z.strictObject({ digest: hexDigest });
 
 function submissionReply(view: IntentView, flags: Pick<RegisteredCheckout, 'claimedBy' | 'equivalent'>) {
@@ -111,8 +119,12 @@ function makerCommand<S extends z.ZodTypeAny>(
 export const orderRoutes: RouteModule = (app, deps) => {
   registerInquiryRoutes(app, deps);
   registerMessageRoutes(app, deps);
-  app.post('/v1/checkout/preview', command(deps, 'checkout.preview', PreviewBody,
-    async (ctx, { body }) => ok(await previewCheckout(ctx, body))));
+  app.post('/v1/checkout/preview', async (req, reply) => {
+    requirePerson(req);
+    const asked = PreviewBody.safeParse(req.body ?? {}); // a bad body is refused by the command below
+    const located = asked.success ? await locateAhead(deps, asked.data.sellers) : deps;
+    return command(deps, 'checkout.preview', PreviewBody, async (ctx, { body }) => ok(await previewCheckout({ ...ctx, deps: located }, body)))(req, reply);
+  });
   app.addHook('onClose', async () => { await settleAdmissions(); });
 
   app.post('/v1/checkouts', async (req, reply) => {
@@ -169,6 +181,12 @@ export const orderRoutes: RouteModule = (app, deps) => {
     const order = await startDelivery(ctx, orderId, body.expectedVersion);
     return ok(await makerOrderView(ctx.tx, order, ctx.deps.clock.now()));
   }));
+  /** Advice for the maker, who sets the price. Stores nothing, so it is not an idempotent command. */
+  app.post('/v1/maker/delivery-price-suggestion', async (req, reply) => {
+    const personId = requirePerson(req);
+    const result = await suggestDeliveryPrice(deps as PricingDeps, personId, suggestionBody.parse(req.body ?? {}));
+    return reply.header('cache-control', 'no-store').send(result);
+  });
   app.post('/v1/orders/:orderId/accept', makerCommand(deps, 'order.accept', versionBody, async (ctx, orderId, body) => {
     const { order, operationId } = await acceptOrder(ctx, { orderId, expectedVersion: body.expectedVersion });
     return accepted({
