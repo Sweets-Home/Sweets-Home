@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T09:13:41.291Z",
+  "updatedAt": "2026-12-22T09:13:47.917Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -98,7 +98,7 @@
       "employeeId": "lina",
       "task": "Independent QA of P03-10 at 5b4e5346",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -108,7 +108,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T09:13:41.291Z",
+      "observedAt": "2026-12-22T09:13:47.917Z",
       "evidence": "Founder's standing instruction: Lina reviews every Plan 03 ticket"
     }
   ],
