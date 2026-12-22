@@ -5,6 +5,7 @@ import { err } from '../../platform/errors';
 import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import type { AppDeps } from '../../worker-deps';
 import { applyChargeSnapshot, providerMatches, recordPaymentException } from './attempts';
+import { chargeLease } from './jobs';
 import type { ChargeSnapshot, ProviderEvent, ProviderScope, RefundSnapshot } from './provider';
 import { applyRefundSnapshot } from './refunds';
 
@@ -55,11 +56,12 @@ async function handleChargeEvent(tx: Tx, deps: AppDeps, event: EventRow, snapsho
   return reason;
 }
 
-export const handleProviderEvent: JobHandler = async (job, jobDeps, lease) => {
+export const handleProviderEvent: JobHandler = async (job, jobDeps, claim) => {
   const deps = jobDeps as AppDeps;
   const eventId = z.uuid().parse(job.payload.providerEventId);
   const event = await getEvent(deps.pool, eventId);
   if (!event || event.processedAt) return;
+  const lease = event.type === 'charge.updated' ? chargeLease(job, deps, claim) : claim;
 
   let charge: ChargeSnapshot | undefined;
   let refund: RefundSnapshot | undefined;

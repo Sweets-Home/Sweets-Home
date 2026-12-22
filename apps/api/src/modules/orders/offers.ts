@@ -61,6 +61,9 @@ async function loadPublished(tx: Tx, listingId: string): Promise<VersionRow | un
   return (await tx.query<VersionRow>(`${VERSION_SELECT} WHERE l.id = $1 AND v.version = l.published_version`, [listingId])).rows[0];
 }
 
+// The admission estimate stays out of signed buyer terms. The confirmation writer
+// preserves this rate and amount alongside the final maker split.
+const commissionEstimateBps = ORDER_POLICY.marketplaceCommissionBps;
 type PricedOrder = ReturnType<typeof priceSellerOrder>;
 /** The pricing line ID is the listing ID: stable across quotes, so a tied rounding cent always lands on the same line (A07). */
 interface PricedLine { lineId: string; v: VersionRow; quantity: number; option?: ListingOption }
@@ -221,7 +224,7 @@ async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: {
     ? validateDelivery(deliveryPolicy, seller.fulfillment.address) : null;
   const priced = priceSellerOrder({
     lines: lines.map((l) => ({ lineId: l.lineId, unitPriceMinor: l.v.priceMinor, quantity: l.quantity })),
-    orderDiscountMinor: 0, serviceFeeBps: ORDER_POLICY.serviceFeeBps, commissionBps: ORDER_POLICY.marketplaceCommissionBps, deliveryMinor: delivery?.feeMinor ?? 0, taxMinor: 0,
+    orderDiscountMinor: 0, serviceFeeBps: ORDER_POLICY.serviceFeeBps, commissionBps: commissionEstimateBps, deliveryMinor: delivery?.feeMinor ?? 0, taxMinor: 0,
   });
   return { lines, priced, delivery, locality: maker.locality, pickupContextRevision: maker.pickupContextRevision, changes, dated: datedTerms };
 }
@@ -357,7 +360,7 @@ export async function createSellerOrder(tx: Tx, input: {
        total_minor, service_fee_bps, commission_bps, commission_minor, maker_payable_minor, pricing_policy_version, terms, buffer_ends_at, created_at, method, order_type)
      VALUES ($1, $2, $3, $4, $5, 'held', $6, $7, $8, $18, 0, $9, $10, $11, $12, $13, $14, $15, $16, $17, $19, $20)`,
     [orderId, input.sessionId, market.id, input.makerId, input.customerId, market.currency, priced.netProductMinor, priced.serviceFeeMinor,
-      priced.totalMinor, ORDER_POLICY.serviceFeeBps, ORDER_POLICY.marketplaceCommissionBps, priced.commissionMinor, priced.makerPayableMinor,
+      priced.totalMinor, ORDER_POLICY.serviceFeeBps, commissionEstimateBps, priced.commissionMinor, priced.makerPayableMinor,
       ORDER_POLICY.pricingPolicyVersion, JSON.stringify(terms), bufferEndsAt, now, priced.deliveryMinor, input.fulfillment ? 'delivery' : 'pickup',
       dated ? 'preorder' : 'ready'],
   );

@@ -20,13 +20,20 @@ export function requirePerson(req: FastifyRequest): string {
   return req.personId;
 }
 
+/**
+ * Opt-in for routes whose body holds text that must not be kept in any form, such as a message that may carry a phone number.
+ * The receipt digests what this returns instead of the raw body. Routes that do not pass it digest the raw body, byte for byte as before.
+ */
+export interface CommandOptions<S extends z.ZodTypeAny> { digestBody?: (body: z.infer<S>) => unknown }
+
 /** Authenticated, idempotent write in one transaction. */
 export function command<S extends z.ZodTypeAny>(
   deps: AppDeps, verb: string, schema: S,
   handler: (ctx: TxContext, input: { params: Params; body: z.infer<S> }) => Promise<CommandResult>,
+  options: CommandOptions<S> = {},
 ) {
   return async (req: FastifyRequest, reply: FastifyReply) => {
-    const result = await executeCommand(deps, req, verb, schema, handler);
+    const result = await executeCommand(deps, req, verb, schema, handler, options);
     return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed)).send(result.body);
   };
 }
@@ -35,6 +42,7 @@ export function command<S extends z.ZodTypeAny>(
 export async function executeCommand<S extends z.ZodTypeAny>(
   deps: AppDeps, req: FastifyRequest, verb: string, schema: S,
   handler: (ctx: TxContext, input: { params: Params; body: z.infer<S> }) => Promise<CommandResult>,
+  options: CommandOptions<S> = {},
 ): Promise<CommandResult & { replayed: boolean }> {
   const personId = requirePerson(req);
   const key = req.headers['idempotency-key'];
@@ -45,7 +53,7 @@ export async function executeCommand<S extends z.ZodTypeAny>(
   const body = schema.parse(requestBody) as z.infer<S>;
   const params = req.params as Params;
   return withTx(deps.pool, async (tx) => {
-    return runIdempotent(tx, { actorId: personId, verb, key, body: { params, body: requestBody }, now: deps.clock.now() }, async () => {
+    return runIdempotent(tx, { actorId: personId, verb, key, body: { params, body: options.digestBody ? options.digestBody(body) : requestBody }, now: deps.clock.now() }, async () => {
       const now = deps.clock.now();
       const actor = await loadActor(tx, personId, now);
       return handler({ tx, actor, deps, now }, { params, body });
