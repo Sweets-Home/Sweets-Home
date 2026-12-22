@@ -9,6 +9,7 @@ import { handleRetryExpiry } from '../modules/payments/retry';
 import { handleApprovalExecution } from '../modules/operations/approvals';
 import { handleCaseDeadline } from '../modules/operations/cases/deadlines';
 import { handlePayoutSend } from '../platform/payout-worker';
+import { handleTierPolicyNotices } from '../modules/markets/tier-policy';
 import { handleInquiryReplyDeadline } from '../modules/orders/inquiries';
 
 /** Job kind -> handler. Each module task adds its entries here. */
@@ -24,5 +25,6 @@ export const jobHandlers: Record<string, JobHandler> = {
   'approval.execute': handleApprovalExecution,
   'case.deadline': handleCaseDeadline,
   'payout.send': handlePayoutSend,
+  'tier_policy.notify': handleTierPolicyNotices,
   'inquiry.reply_deadline': handleInquiryReplyDeadline,
 };

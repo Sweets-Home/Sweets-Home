@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { command, ok, publicQuery } from '../../http/command';
 import type { RouteModule } from '../../routes';
 import { getMarket, setMarketCheckout } from './markets';
+import { tierPolicyRoutes } from './tier-routes';
 
 const reasonSchema = z.strictObject({ reason: z.string().trim().min(1).max(500) });
 const uuid = z.uuid().transform((id) => id.toLowerCase());
@@ -18,4 +19,6 @@ export const marketRoutes: RouteModule = (app, deps) => {
     async ({ tx, actor, now }, { params, body }) => ok(await setMarketCheckout(tx, actor, {
       marketId: uuid.parse(params.marketId), open: true, reason: body.reason, now, clock: deps.clock,
     }))));
+
+  tierPolicyRoutes(app, deps);
 };
