@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T17:09:42.180Z",
+  "updatedAt": "2026-12-22T17:09:49.399Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -102,7 +102,7 @@
       "employeeId": "nabil",
       "task": "Security review of P03-13 at dbcad425",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -112,7 +112,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T17:09:42.180Z",
+      "observedAt": "2026-12-22T17:09:49.399Z",
       "evidence": "Lina rechecks each fix; founder approved Nabil on P03-13, 2026-12-22"
     }
   ],
