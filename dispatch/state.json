@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T02:26:21.796Z",
+  "updatedAt": "2026-12-22T02:37:45.199Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,28 +78,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T21:21:48.597Z",
       "evidence": "CHANGES REQUIRED at 3ccfe60f; founder answers of 2026-12-21"
-    },
-    {
-      "id": "lina-p03-03-qa3-mxxyo8uh",
-      "ownerToken": "lina-p03-03-qa3-mxxyo8uh",
-      "ticketId": "P03-03-QA3",
-      "branch": "cl1/P03-03-QA3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA re-check of P03-03 at 8c1e0e4b",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a75d845733847ac27",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-03-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T00:24:26.308Z",
-      "evidence": "Founder asked in the P03-03 session for QA and security to re-check 8c1e0e4b"
     }
   ],
   "releases": [
@@ -20015,6 +19993,32 @@
       "releasedAt": "2026-12-22T02:26:21.795Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender at c7d9458f. CI fix #235 merged. #237 #233 #234 #236 current independent QA accepted, 8 hosted test jobs green, 128 tests combined. Rule 6 recorded for #237 #233 #234. Await eligible GitHub approval and base-by-base QA. Next P05-07 after #237 if jobs registry available, 06A after #233 and Plan03 paths, 15 after #234 #236. All child roles surrendered."
+    },
+    {
+      "id": "lina-p03-03-qa3-mxxyo8uh",
+      "ownerToken": "lina-p03-03-qa3-mxxyo8uh",
+      "ticketId": "P03-03-QA3",
+      "branch": "cl1/P03-03-QA3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA re-check of P03-03 at 8c1e0e4b",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a75d845733847ac27",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-03-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T00:24:26.308Z",
+      "evidence": "Founder asked in the P03-03 session for QA and security to re-check 8c1e0e4b",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T02:37:45.199Z",
+      "releaseReason": "QA re-check finished: ACCEPT at 8c1e0e4b on base c61ecd79",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/232 head 8c1e0e4bacf93f62761960f11667d3e711c7c042: Lina final report: 18 suites, platform node tests and six-workspace typecheck pass; deadlock and lock mutations verified; new base needs a fresh check"
     }
   ],
   "ticketOwners": {
