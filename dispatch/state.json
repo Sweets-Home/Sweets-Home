@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T10:17:31.814Z",
+  "updatedAt": "2026-12-22T10:46:48.801Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -34,38 +34,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T05:04:35.830Z",
       "evidence": "Founder approved starting P03-15 on 2026-12-22; prerequisites P03-02 (#231) and P03-09 (#230) are merged"
-    },
-    {
-      "id": "kareem-p03-10b-mxydkkr3",
-      "ownerToken": "kareem-p03-10b-mxydkkr3",
-      "ticketId": "P03-10",
-      "branch": "cx2/P03-10-delivery-terms",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "kareem",
-      "task": "Continue P03-10 delivery price, agreed terms and departure, now including orders/offers.ts",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_f6085e96-d9a6-424b-b26e-c0c8a8d55f55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/fulfillment/pricing.ts",
-        "apps/api/src/modules/fulfillment/coverage.ts",
-        "apps/api/src/modules/orders/delivery.ts",
-        "apps/api/src/modules/orders/offers.ts",
-        "apps/api/src/modules/orders/registration.ts",
-        "apps/api/src/modules/orders/checkout.ts",
-        "apps/api/src/modules/orders/view.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/test/plan03/departure.test.ts",
-        "docs/delivery/handoffs/P03-10.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T07:21:29.534Z",
-      "evidence": "Founder approved P03-10 on 2026-12-22; #243 and #244 merged, so offers.ts is free"
     }
   ],
   "releases": [
@@ -21759,6 +21727,48 @@
       "releasedAt": "2026-12-22T10:17:31.814Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. #247 verified at 53089724 and founder approval recorded. #248 c8fea054 signed historical calculation accepted by independent QA. 263 tests passed, CI green. Await founder rule 6 and GitHub approval and merge before P05-11. No active children."
+    },
+    {
+      "id": "kareem-p03-10b-mxydkkr3",
+      "ownerToken": "kareem-p03-10b-mxydkkr3",
+      "ticketId": "P03-10",
+      "branch": "cx2/P03-10-delivery-terms",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "Continue P03-10 delivery price, agreed terms and departure, now including orders/offers.ts",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_f6085e96-d9a6-424b-b26e-c0c8a8d55f55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/fulfillment/pricing.ts",
+        "apps/api/src/modules/fulfillment/coverage.ts",
+        "apps/api/src/modules/orders/delivery.ts",
+        "apps/api/src/modules/orders/offers.ts",
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/src/modules/orders/checkout.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/plan03/departure.test.ts",
+        "docs/delivery/handoffs/P03-10.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T07:21:29.534Z",
+      "evidence": "Founder approved P03-10 on 2026-12-22; #243 and #244 merged, so offers.ts is free",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T10:46:48.801Z",
+      "releaseReason": "PR 249 opened with the founder's approval",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/249 head 5b4e53462966c13e591a0c613d2bbb599b54e6c4: Lina ACCEPT at this head on base 85c78fd9; awaiting CI and the named human sign-off",
+      "submission": {
+        "sessionId": "local_f6085e96-d9a6-424b-b26e-c0c8a8d55f55",
+        "sourceCommit": "5b4e53462966c13e591a0c613d2bbb599b54e6c4",
+        "observedAt": "2026-12-22T10:46:48.801Z",
+        "branch": "cx2/P03-10-delivery-terms"
+      }
     }
   ],
   "ticketOwners": {
@@ -23112,7 +23122,7 @@
       "ownerToken": "kareem-p03-10b-mxydkkr3",
       "branch": "cx2/P03-10-delivery-terms",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P05-06": {
       "epoch": 3,
