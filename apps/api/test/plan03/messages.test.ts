@@ -349,6 +349,31 @@ describe('screening message text (pure)', () => {
   });
 });
 
+// Only remove a top-level ID after matching it to the corresponding database row.
+// An identical string in message text, previews or an unexpected field must still be scanned.
+function withoutKnownIds(body: Record<string, unknown>, ids: Record<string, string>) {
+  const rest = { ...body };
+  for (const [field, id] of Object.entries(ids)) {
+    expect(rest[field]).toBe(id);
+    delete rest[field];
+  }
+  return rest;
+}
+
+it('distinguishes 410 and 555 in verified metadata from contact text anywhere else', () => {
+  const ids = {
+    inquiryId: '41000000-0000-4000-8000-000000000001',
+    threadId: '00000000-0555-4000-8000-000000000002',
+    messageId: '00000000-0000-4000-8000-000000000555',
+  };
+  const payload = { ...ids, preview: MARK };
+  expect(JSON.stringify(withoutKnownIds(payload, ids))).not.toMatch(/410|555/);
+  const lookalike = '41055501-0123-4567-8901-234567890123';
+  expect(() => withoutKnownIds({ ...payload, messageId: lookalike }, ids)).toThrow();
+  const extra = { preview: lookalike, text: ids.messageId, nested: { messageId: ids.messageId }, otherId: lookalike };
+  expect(withoutKnownIds({ ...payload, ...extra }, ids)).toStrictEqual(extra);
+});
+
 describe('P03-04 inquiries and masked conversation', () => {
   let sb: Sandbox;
   const rows = async <T = any>(sql: string, params: unknown[] = []) => (await sb.deps.pool.query(sql, params)).rows as T[];
@@ -391,6 +416,10 @@ describe('P03-04 inquiries and masked conversation', () => {
   };
   const history = (path: string, who: string | null, query = '') => api(sb, who, 'GET', `${path}/messages${query}`);
   const newInquiry = async () => (await inquire()).body.id as string;
+  const messageIds = (inquiryId: string) => rows<{ inquiryId: string; threadId: string; messageId: string }>(
+    `SELECT t.inquiry_id AS "inquiryId", t.id AS "threadId", m.id AS "messageId"
+     FROM order_threads t JOIN thread_messages m ON m.thread_id = t.id
+     WHERE t.inquiry_id = $1 ORDER BY m.created_at, m.id`, [inquiryId]);
   const inquiryPath = (id: string) => `/v1/inquiries/${id}`;
   const orderPath = (id: string) => `/v1/orders/${id}`;
 
@@ -501,11 +530,11 @@ describe('P03-04 inquiries and masked conversation', () => {
     it('hides contact details typed into its free-text fields before storing them', async () => {
       const res = await inquire(P.buyer1, { notes: 'ring 410-555-0123', design: 'a@example.com', occasion: 'wedding' });
       expect(res.status).toBe(201);
-      const [stored] = await rows('SELECT notes, design, occasion FROM inquiries WHERE id = $1', [res.body.id]);
+      const [stored] = await rows('SELECT id, notes, design, occasion FROM inquiries WHERE id = $1', [res.body.id]);
       expect(stored.notes).toBe(`ring ${MARK}`);
       expect(stored.design).toBe(MARK);
       expect(stored.occasion).toBe('wedding');
-      expect(JSON.stringify(res.body)).not.toMatch(/410|example/);
+      expect(JSON.stringify(withoutKnownIds(res.body, { id: stored.id }))).not.toMatch(/410|example/);
     });
 
     it('is visible only to its customer and its maker', async () => {
@@ -588,7 +617,8 @@ describe('P03-04 inquiries and masked conversation', () => {
     });
 
     it('hide contact details before storage, previews and notifications, and warn only the sender', async () => {
-      const path = inquiryPath(await newInquiry());
+      const inquiryId = await newInquiry();
+      const path = inquiryPath(inquiryId);
       const sent = await say(path, P.buyer1, 'Pickup 2027-01-20 14:30, order #1042. Call ٠٥٥ ١٢٣ ٤٥٦٧ or a at example dot com');
       expect(sent.status).toBe(201);
       expect(sent.body.masked).toBe(true);
@@ -606,7 +636,8 @@ describe('P03-04 inquiries and masked conversation', () => {
       }
       const [note] = await rows(`SELECT kind, payload FROM notifications WHERE recipient_id = $1 AND kind = 'message.received'`, [P.makerA]);
       expect(note.payload.preview).toContain('Contact hidden');
-      expect(JSON.stringify(note.payload)).not.toMatch(/555|٠٥٥|example/);
+      const [ids] = await messageIds(inquiryId);
+      expect(JSON.stringify(withoutKnownIds(note.payload, ids))).not.toMatch(/555|٠٥٥|example/);
 
       // Nowhere in the database is the original kept.
       const everywhere = JSON.stringify([
@@ -799,14 +830,27 @@ describe('P03-04 inquiries and masked conversation', () => {
     });
 
     it('hides what the review tried, end to end, and tells only the sender', async () => {
-      const path = inquiryPath(await newInquiry());
+      const inquiryId = await newInquiry();
+      const path = inquiryPath(inquiryId);
       const attempts = ['call me #4105550123', 'رقمي #٠٥٥١٢٣٤٥٦٧', '410\n555\n0123', '410_555_0123', '410,555,0123', '٠٥٥؜١٢٣؜٤٥٦٧',
         'write to jane  @example.com', 'write to jane\n@example.com', 'jane@example(dot)com', 'jane at  example dot  com', 'Tel: 410-555-0123'];
       for (const text of attempts) {
         const sent = await say(path, P.buyer1, text);
         expect([text, sent.status, sent.body.masked]).toEqual([text, 201, true]);
       }
-      const seen = JSON.stringify([(await history(path, P.makerA)).body, await rows('SELECT payload FROM notifications')]);
+      // The inquiry notification comes first. Each say() advances the clock by one second.
+      const ids = await messageIds(inquiryId);
+      const { messages, ...page } = (await history(path, P.makerA)).body;
+      const notes = await rows('SELECT payload FROM notifications ORDER BY created_at, id');
+      expect(ids).toHaveLength(attempts.length);
+      expect(messages).toHaveLength(ids.length);
+      expect(notes).toHaveLength(ids.length + 1);
+      const seen = JSON.stringify([
+        withoutKnownIds(page, { threadId: ids[0].threadId }),
+        withoutKnownIds(notes[0].payload, { inquiryId }),
+        ...ids.map((row, i) => withoutKnownIds(messages[i], { id: row.messageId })),
+        ...ids.map((row, i) => withoutKnownIds(notes[i + 1].payload, row)),
+      ]);
       expect(seen).not.toMatch(/555|٥٥٥|٠٥٥|example|jane|4105550123/);
     });
 
