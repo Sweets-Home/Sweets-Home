@@ -260,23 +260,21 @@ describe('P03-15 discovery, store and allergy consent', () => {
       const base = await disclosure(maamoul);
       expect(base.headers['cache-control']).toBe('no-store');
       expect(base.body.disclosure).toEqual({
-        contains: { label: CONTAINS, state: 'declared', allergens: ['milk', 'wheat'], listingAlsoDeclares: [] },
-        crossContact: { label: CROSS, state: 'declared', allergens: ['sesame'], listingAlsoDeclares: [] },
+        contains: { label: CONTAINS, state: 'declared', allergens: ['milk', 'wheat'] },
+        crossContact: { label: CROSS, state: 'declared', allergens: ['sesame'] },
         unknown: { label: UNKNOWN, applies: false, about: [] },
       });
-      expect((await disclosure(maamoul, 'plain')).body.disclosure).toEqual({
-        contains: { label: CONTAINS, state: 'declared', allergens: ['wheat'], listingAlsoDeclares: ['milk'] },
-        crossContact: { label: CROSS, state: 'listing_declares', allergens: null, listingAlsoDeclares: ['sesame'] },
-        unknown: { label: UNKNOWN, applies: false, about: [] },
-      });
+      // A variant's allergens add to its listing's: it leaves out milk and sesame, and both still show.
+      expect((await disclosure(maamoul, 'plain')).body.disclosure).toEqual(base.body.disclosure);
+      expect((await disclosure(maamoul, 'pistachio')).body.disclosure.contains.allergens).toEqual(['milk', 'tree nuts', 'wheat']);
       expect((await disclosure(maamoul, 'mystery')).body.disclosure).toEqual({
-        contains: { label: CONTAINS, state: 'declared', allergens: ['wheat'], listingAlsoDeclares: ['milk'] },
-        crossContact: { label: CROSS, state: 'unknown', allergens: null, listingAlsoDeclares: ['sesame'] },
+        contains: { label: CONTAINS, state: 'declared', allergens: ['milk', 'wheat'] },
+        crossContact: { label: CROSS, state: 'declared', allergens: ['sesame'] },
         unknown: { label: UNKNOWN, applies: true, about: ['contains', 'crossContact'] },
       });
       // An unfinished answer with empty lists is not a declaration of absence.
       expect((await disclosure(maamoul, 'unanswered')).body.disclosure).toMatchObject({
-        contains: { state: 'unknown', allergens: null }, crossContact: { state: 'unknown', allergens: null },
+        contains: { state: 'declared', allergens: ['milk', 'wheat'] }, crossContact: { state: 'declared', allergens: ['sesame'] },
         unknown: { applies: true, about: ['contains', 'crossContact'] },
       });
       for (const option of ['off', 'nothing']) expect((await expectStatus(disclosure(maamoul, option), 422)).error.code).toBe('option_unavailable');
@@ -304,7 +302,7 @@ describe('P03-15 discovery, store and allergy consent', () => {
       await publishOptions(maamoul, [{ ...plain, crossContact: null, allergenInfoComplete: false }, pistachio]);
       expect(await readStatus(P.buyer1, maamoul, 'plain')).toEqual({ required: true, reason: 'disclosure_changed', readAt: null });
       const changed = (await expectStatus(acknowledge(P.buyer1, body), 409)).error;
-      expect(changed).toMatchObject({ code: 'disclosure_changed', current: { disclosure: { crossContact: { label: CROSS, state: 'unknown', allergens: null, listingAlsoDeclares: ['sesame'] }, unknown: { label: UNKNOWN, applies: true } } } });
+      expect(changed).toMatchObject({ code: 'disclosure_changed', current: { disclosure: { crossContact: { label: CROSS, state: 'declared', allergens: ['sesame'] }, unknown: { label: UNKNOWN, applies: true } } } });
       expect(changed.current.selectionDigest).toBe(before.selectionDigest);
       expect(changed.current.termsDigest).not.toBe(before.termsDigest);
       await expectStatus(acknowledge(P.buyer1, { ...body, termsDigest: changed.current.termsDigest }), 201);
@@ -319,19 +317,25 @@ describe('P03-15 discovery, store and allergy consent', () => {
       expect(row.selection_digest).toBe(digest(row.selection));
     });
 
-    it('shows what the listing declares and the variant leaves out, and asks again when the listing changes', async () => {
-      await publishOptions(maamoul, [plain], { crossContact: [] });
-      expect((await disclosure(maamoul, 'plain')).body.disclosure.crossContact).toEqual({ label: CROSS, state: 'none_declared', allergens: [], listingAlsoDeclares: [] });
-      await publishOptions(maamoul, [{ ...plain, allergensDeclared: ['Wheat', 'MILK'] }], { crossContact: ['sesame'] });
-      const shown = await expectStatus(disclosure(maamoul, 'plain'), 200);
-      expect(shown.disclosure.contains.listingAlsoDeclares).toEqual([]); // the same allergen in another letter case is not left out
-      expect(shown.disclosure.crossContact).toMatchObject({ state: 'listing_declares', allergens: null, listingAlsoDeclares: ['sesame'] });
-      await expectStatus(acknowledge(P.buyer1, { listingId: maamoul, optionKey: 'plain', termsDigest: shown.termsDigest }), 201);
+    it('adds a variant\'s allergens to its listing\'s, and asks again when the listing changes', async () => {
+      const unfinished = { ...plain, optionKey: 'unfinished', allergensDeclared: [], allergenInfoComplete: false };
+      await publishOptions(maamoul, [plain, unfinished, { ...plain, optionKey: 'unanswered', crossContact: null, allergenInfoComplete: false }], { crossContact: [] });
+      // None is declared only when both sides finished and both are empty.
+      expect((await disclosure(maamoul, 'plain')).body.disclosure.crossContact).toEqual({ label: CROSS, state: 'none_declared', allergens: [] });
+      for (const option of ['unfinished', 'unanswered']) {
+        expect((await disclosure(maamoul, option)).body.disclosure).toMatchObject({ crossContact: { state: 'unknown', allergens: null }, unknown: { applies: true, about: ['contains', 'crossContact'] } });
+      }
+      const nutty = { ...pistachio, allergensDeclared: ['Wheat', 'tree nuts'], crossContact: ['egg'] };
+      await publishOptions(maamoul, [nutty], { crossContact: ['sesame'] });
+      const shown = await expectStatus(disclosure(maamoul, 'pistachio'), 200);
+      expect(shown.disclosure.contains.allergens).toEqual(['milk', 'tree nuts', 'wheat']); // one entry per allergen, whatever its letter case
+      expect(shown.disclosure.crossContact.allergens).toEqual(['egg', 'sesame']);
+      await expectStatus(acknowledge(P.buyer1, { listingId: maamoul, optionKey: 'pistachio', termsDigest: shown.termsDigest }), 201);
 
-      await publishOptions(maamoul, [{ ...plain, allergensDeclared: ['Wheat', 'MILK'] }], { allergensDeclared: ['wheat', 'milk', 'peanut', 'egg'] });
-      expect(await readStatus(P.buyer1, maamoul, 'plain')).toMatchObject({ required: true, reason: 'disclosure_changed' });
-      const changed = await expectStatus(disclosure(maamoul, 'plain'), 200);
-      expect(changed.disclosure.contains).toMatchObject({ allergens: ['MILK', 'Wheat'], listingAlsoDeclares: ['egg', 'peanut'] }); // named apart, never merged
+      await publishOptions(maamoul, [nutty], { allergensDeclared: ['wheat', 'milk', 'peanut', 'egg'] });
+      expect(await readStatus(P.buyer1, maamoul, 'pistachio')).toMatchObject({ required: true, reason: 'disclosure_changed' });
+      const changed = await expectStatus(disclosure(maamoul, 'pistachio'), 200);
+      expect(changed.disclosure.contains.allergens).toEqual(['egg', 'milk', 'peanut', 'tree nuts', 'wheat']);
       expect(changed.listingIngredients).toEqual(['semolina', 'dates', 'butter', 'orange blossom water']);
       expect((await disclosure(maamoul)).body.listingIngredients).toBeNull();
     });

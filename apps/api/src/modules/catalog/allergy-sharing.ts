@@ -27,32 +27,35 @@ type Part = 'contains' | 'crossContact';
 
 interface Declared { ingredients: string[]; allergensDeclared: string[] | null; crossContact: string[] | null; allergenInfoComplete: boolean }
 
-const sameName = (name: string) => name.trim().toLowerCase();
-
-/**
- * `none_declared` is a maker's finished answer. A missing answer, or an empty one never finished, is `unknown` and has no list.
- * What the listing declares and its variant leaves out is named apart, never merged: whether a variant adds to the listing's list or
- * replaces it is a founder question. A variant that declares none under a listing that declares some is `listing_declares`, not none.
- */
-function part(label: typeof DISCLOSURE_LABELS[Part], names: string[] | null, complete: boolean, listingNames: string[] | null) {
-  const own = new Set(names?.map(sameName));
-  const listingAlsoDeclares = (listingNames ?? []).filter((name) => !own.has(sameName(name))).sort();
-  if (names?.length) return { label, state: 'declared' as const, allergens: [...names].sort(), listingAlsoDeclares };
-  if (!names || !complete) return { label, state: 'unknown' as const, allergens: null, listingAlsoDeclares };
-  return listingAlsoDeclares.length ? { label, state: 'listing_declares' as const, allergens: null, listingAlsoDeclares }
-    : { label, state: 'none_declared' as const, allergens: [], listingAlsoDeclares };
+/** One entry per allergen, whatever its letter case. The first spelling wins. */
+function union(lists: (string[] | null)[]): string[] {
+  const names = new Map<string, string>();
+  for (const name of lists.flatMap((list) => list ?? [])) {
+    const key = name.trim().toLowerCase();
+    if (!names.has(key)) names.set(key, name);
+  }
+  return [...names.values()].sort();
 }
 
-function describe(declared: Declared, listing: Declared | null) {
-  const complete = declared.allergenInfoComplete;
+/**
+ * What is disclosed about a selection. A variant's allergens add to its listing's and never replace them (founder decision, Ahmed Salah,
+ * 2026-12-22, awaiting Abdulrahman Ibrahim's confirmation). `none_declared` needs a finished answer from every source, all empty. A
+ * missing answer, or an empty one never finished, is `unknown` and has no list. Names that are declared show even when a source is
+ * unfinished, and `unknown.about` says which part may be missing more.
+ */
+function describe(sources: Declared[]) {
   const about: Part[] = [];
-  if (!complete || !declared.allergensDeclared) about.push('contains');
-  if (!complete || !declared.crossContact) about.push('crossContact');
-  return {
-    contains: part(DISCLOSURE_LABELS.contains, declared.allergensDeclared, complete, listing?.allergensDeclared ?? null),
-    crossContact: part(DISCLOSURE_LABELS.crossContact, declared.crossContact, complete, listing?.crossContact ?? null),
-    unknown: { label: DISCLOSURE_LABELS.unknown, applies: about.length > 0, about },
+  const part = (name: Part, lists: (string[] | null)[]) => {
+    const finished = sources.every((source) => source.allergenInfoComplete) && lists.every((list) => list !== null);
+    if (!finished) about.push(name);
+    const label = DISCLOSURE_LABELS[name];
+    const allergens = union(lists);
+    if (allergens.length) return { label, state: 'declared' as const, allergens };
+    return finished ? { label, state: 'none_declared' as const, allergens } : { label, state: 'unknown' as const, allergens: null };
   };
+  const contains = part('contains', sources.map((source) => source.allergensDeclared));
+  const crossContact = part('crossContact', sources.map((source) => source.crossContact));
+  return { contains, crossContact, unknown: { label: DISCLOSURE_LABELS.unknown, applies: about.length > 0, about } };
 }
 
 /**
@@ -85,7 +88,7 @@ export async function getDisclosure(db: Queryable, listingId: string, optionKey:
   const variant = optionKey !== null;
   return {
     ...selection, versionId: listing.versionId, ingredients: declared.ingredients, listingIngredients: variant ? whole.ingredients : null,
-    disclosure: describe(declared, variant ? whole : null),
+    disclosure: describe(variant ? [whole, declared] : [whole]),
     selectionDigest: digest(selection),
     termsDigest: digest({ selection, ...terms(declared, revision), ...(variant ? { listing: terms(whole, listingRevision) } : {}) }),
   };
