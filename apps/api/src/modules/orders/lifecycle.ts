@@ -26,14 +26,16 @@ export const handleReleaseBuffer: JobHandler = async (job, deps, lease) => {
     let deadline = addMs(now, ORDER_POLICY.readyManualResponseMs);
     let paymentCutoff: Date | null = null;
     if (order.orderType === 'preorder') {
-      // The maker has the policy's duration from this moment, when the request reaches them, and never past the latest preparation
-      // start. A late worker therefore gives the maker the full time, and a request that can no longer be answered closes unseen.
-      // Both numbers come from the order's own schedule record, taken when it was admitted.
-      const { rows: [terms] } = await tx.query<{ latestStart: string; responseMs: string }>(
-        `SELECT snapshot->>'paymentCutoffAt' AS "latestStart", snapshot->>'manualResponseMs' AS "responseMs"
+      // The maker has the policy's duration from this moment, when the request reaches them, but replies close a margin before
+      // preparation must start. A late worker therefore gives the maker what time is left, and a request released once replies have
+      // closed ends here, unseen and uncharged. Every number comes from the order's own schedule record, taken when it was admitted.
+      const { rows: [terms] } = await tx.query<{ latestStart: string; responseMs: string; marginMs: string }>(
+        `SELECT snapshot->>'latestPreparationStart' AS "latestStart", snapshot->>'manualResponseMs' AS "responseMs",
+           snapshot->>'replyCloseMarginMs' AS "marginMs"
          FROM order_schedule_terms WHERE seller_order_id = $1`, [orderId],
       );
-      const due = terms ? responseDeadline(now, new Date(terms.latestStart), Number(terms.responseMs)) : null;
+      const due = terms ? responseDeadline(now, new Date(terms.latestStart),
+        { manualResponseMs: Number(terms.responseMs), replyCloseMarginMs: Number(terms.marginMs) }) : null;
       if (!due) {
         await releaseAndClose({ tx, now }, order, { status: 'expired', reason: 'preparation_window_closed', actorId: null });
         await notify(tx, { recipientId: order.customerId, eventKey: `order.expired:${order.id}`, kind: 'order.expired', payload: { orderId: order.id }, now });

@@ -85,7 +85,12 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
   const listingIds = [...new Set(offer.terms.lines.map((line) => line.listingId))].sort();
   // A dated order also takes its slot, so item stock and shared work are decided under one set of locks before the clock is read.
   await tx.query('SELECT id FROM stock_items WHERE listing_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [listingIds]);
-  if (offer.terms.slotId) await tx.query('SELECT id FROM capacity_slots WHERE id = $1 FOR UPDATE', [offer.terms.slotId]);
+  if (offer.terms.slotId) {
+    // The maker's calendar first, then its slot: the order a calendar save takes them in, so the two queue and cannot deadlock when a
+    // full slot sends this transaction looking for alternatives. It also keeps the hours this order is judged by from changing.
+    await tx.query('SELECT id FROM maker_calendars WHERE maker_id = $1 FOR SHARE', [offer.makerId]);
+    await tx.query('SELECT id FROM capacity_slots WHERE id = $1 FOR UPDATE', [offer.terms.slotId]);
+  }
   await tx.query('SELECT id FROM listings WHERE id = ANY($1::uuid[]) ORDER BY id FOR SHARE', [listingIds]);
   await tx.query('SELECT id FROM makers WHERE id = $1 FOR SHARE', [offer.makerId]);
   await tx.query('SELECT id FROM markets WHERE id = $1 FOR SHARE', [child.marketId]);

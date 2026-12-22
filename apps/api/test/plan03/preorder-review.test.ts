@@ -7,7 +7,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { migrate } from '../../src/db/migrate';
 import { createPool, withTx, type Pool } from '../../src/db/pool';
 import { releaseSlotHolds } from '../../src/modules/inventory/slots';
-import { getPreorderPolicy, installSandboxPreorderPolicy } from '../../src/modules/orders/preorder-policy';
+import { settleAdmissions } from '../../src/modules/orders/checkout';
+import { getPreorderPolicy } from '../../src/modules/orders/preorder-policy';
 import { termChanges } from '../../src/modules/orders/offers';
 import { pickOption, slotTermsOf } from '../../src/modules/orders/preorder';
 import { FakeClock } from '../../src/platform/clock';
@@ -20,8 +21,29 @@ const P = SANDBOX_IDS.people;
 const MARKET = SANDBOX_IDS.markets.pilot;
 type Row = Record<string, any>;
 
-// SANDBOX FIXTURE, not founder policy. Hours, lead time and cutoff are calendar data; the preorder policy values come from the
-// labelled sandbox fixture (decisions 2, A and B of Ahmed Salah, 2026-12-21, awaiting Abdulrahman Ibrahim's confirmation).
+// SANDBOX FIXTURE, not founder policy. Hours, lead time and cutoff are calendar data. The policy values mirror Ahmed Salah's
+// decisions of 2026-12-21 (2 elapsed hours to reply, payment by the latest preparation start, 3 unpaid preorders per customer and
+// 1 per maker) and of 2026-12-22 (replies close 10 minutes before the latest preparation start), all awaiting Abdulrahman
+// Ibrahim's confirmation. Nothing outside the tests installs them.
+const FIXTURE_POLICY = {
+  manual_response_minutes: 120, reply_close_margin_minutes: 10, payment_cutoff: 'latest_preparation_start', max_unpaid_total: 3, max_unpaid_per_maker: 1,
+};
+
+/** Adds the market's next fixture version, created `now` and starting then unless said otherwise. Returns how orders name it. */
+async function installPolicy(db: Pool, marketId: string, now: Date, over: Partial<typeof FIXTURE_POLICY> & { effectiveAt?: Date } = {}): Promise<string> {
+  const { effectiveAt = now, ...values } = over;
+  const policy = { ...FIXTURE_POLICY, ...values };
+  const { rows: [row] } = await db.query<{ version: number }>(
+    `INSERT INTO preorder_policies (market_id, version, effective_at, manual_response_minutes, reply_close_margin_minutes, payment_cutoff,
+       max_unpaid_total, max_unpaid_per_maker, author_id, reason, created_at)
+     SELECT $1::uuid, COALESCE(max(version), 0) + 1, $2::timestamptz, $3::int, $4::int, $5::text, $6::int, $7::int, $8::uuid, 'SANDBOX FIXTURE', $9::timestamptz
+     FROM preorder_policies WHERE market_id = $1::uuid
+     RETURNING version`,
+    [marketId, effectiveAt, policy.manual_response_minutes, policy.reply_close_margin_minutes, policy.payment_cutoff, policy.max_unpaid_total,
+      policy.max_unpaid_per_maker, SANDBOX_IDS.people.founderA, now],
+  );
+  return `preorder-v${row.version}`;
+}
 const ZONE = 'America/New_York';
 const win = (start: string, end: string, limitUnits: number) => ({ start, end, limitUnits });
 const weekly = () => Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri'].map((day) => [day, [win('09:00', '13:00', 6), win('14:00', '18:00', 4)]]));
@@ -93,6 +115,17 @@ describe('P03-03 review findings', () => {
   const cancelOrder = async (person: string, id: string) =>
     expectStatus(call(person, 'POST', `/v1/orders/${id}/cancel`, { expectedVersion: (await orderRow(id)).version }), 200);
 
+  /** Barrier: returns once at least `n` connections of this test database are blocked on a lock. */
+  const waitForBlocked = (n: number) => vi.waitFor(async () => {
+    const { rows: [row] } = await db.query("SELECT count(*)::int AS blocked FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'");
+    expect(row.blocked).toBeGreaterThanOrEqual(n);
+  }, { timeout: 5000, interval: 20 });
+  /** The settled outcome of a submit, whether it answered at once or finished in the background. */
+  async function settled(person: string, response: { body: any }) {
+    await settleAdmissions();
+    return expectStatus(call(person, 'GET', `/v1/checkout-intents/${response.body.clientIntentId ?? response.body.error.clientIntentId}`), 200);
+  }
+
   let ghorayeba: string;
   let brownies: string;
 
@@ -106,7 +139,7 @@ describe('P03-03 review findings', () => {
     await expectStatus(saveCalendar(P.makerB, { weeklyHours: weekly(), leadMinutes: 60, cutoffRule: {} }), 200);
     await setOptions(P.makerA, C.listings.brownies, [cake, mini], 'Brownie cake (dated)');
     await setOptions(P.makerB, C.listings.ghorayeba, [tray, sample], 'Ghorayeba tray (dated)');
-    await installSandboxPreorderPolicy(db, MARKET, P.founderA);
+    await installPolicy(db, MARKET, sb.clock.now());
     brownies = await publishedVersion(C.listings.brownies);
     ghorayeba = await publishedVersion(C.listings.ghorayeba);
   }, 240_000);
@@ -118,7 +151,10 @@ describe('P03-03 review findings', () => {
   // An unused scripted outcome would leak into the next case.
   beforeEach(() => { (sb.fake as unknown as { chargeScript: unknown[] }).chargeScript.length = 0; });
 
-  /** An order of maker B on its 14:00 slot of `date`, released at 17:45Z and accepted at `acceptAt`. Preparation must start by 18:00Z. */
+  /**
+   * An order of maker B on its 14:00 slot of `date`, released at 17:45Z and accepted at `acceptAt`. Preparation must start by 18:00Z,
+   * so replies close at 17:50Z.
+   */
   async function acceptedAtCutoff(buyer: string, date: string, acceptAt: string, option = 'tray-12') {
     const slot = await slotAt(C.listings.ghorayeba, date, 1);
     at(`${date}T17:40:00.000Z`);
@@ -135,9 +171,11 @@ describe('P03-03 review findings', () => {
   describe('payment cutoff is the latest preparation start (decision A)', () => {
     it('gives the payment the same end as the maker had to start: no retry runs past it', async () => {
       sb.fake.scriptCharges('fail', 'succeed');
-      const { id, slot } = await acceptedAtCutoff(P.buyer1, '2027-01-20', '2027-01-20T17:59:59.000Z');
+      const { id, slot } = await acceptedAtCutoff(P.buyer1, '2027-01-20', '2027-01-20T17:49:00.000Z');
       expect((await orderRow(id)).retry_deadline_at).toEqual(new Date('2027-01-20T18:00:00Z')); // fixed at release, never later than the cutoff
+      at('2027-01-20T17:57:00.000Z'); // the payment worker runs late, three minutes before preparation must start
       await drain(sb);
+      expect((await orderRow(id)).retry_deadline_at).toEqual(new Date('2027-01-20T18:00:00Z')); // the retry window is capped there
       expect(await orderRow(id)).toMatchObject({ status: 'accepted', payment_status: 'definite_failure' });
       expect(charges()).toBe(1);
       // The retry would arrive at 18:04, four minutes after the maker had to start. It must not confirm the order.
@@ -154,7 +192,7 @@ describe('P03-03 review findings', () => {
 
     it('returns a charge that was still processing when the slot ended, once, and keeps the slot free', async () => {
       sb.fake.scriptCharges('processing');
-      const { id, slot } = await acceptedAtCutoff(P.buyer2, '2027-01-21', '2027-01-21T17:50:00.000Z');
+      const { id, slot } = await acceptedAtCutoff(P.buyer2, '2027-01-21', '2027-01-21T17:49:00.000Z');
       await drain(sb);
       expect(await orderRow(id)).toMatchObject({ status: 'accepted', payment_status: 'processing' });
       at('2027-01-21T18:00:00.000Z'); // the cutoff: the order closes and the work is released
@@ -176,7 +214,7 @@ describe('P03-03 review findings', () => {
     });
 
     it('sends no new charge when the payment worker runs a day late', async () => {
-      const { id, slot } = await acceptedAtCutoff(P.buyer1, '2027-01-22', '2027-01-22T17:50:00.000Z');
+      const { id, slot } = await acceptedAtCutoff(P.buyer1, '2027-01-22', '2027-01-22T17:49:00.000Z');
       await dropExpiryJobs(id); // leave only the dispatch to decide
       const before = charges();
       at('2027-01-23T17:50:00.000Z');
@@ -188,14 +226,15 @@ describe('P03-03 review findings', () => {
     });
 
     it('treats the cutoff instant itself as closed and the millisecond before it as open', async () => {
-      const open = await acceptedAtCutoff(P.buyer1, '2027-01-25', '2027-01-25T17:59:59.999Z');
+      const open = await acceptedAtCutoff(P.buyer1, '2027-01-25', '2027-01-25T17:49:00.000Z');
       const sent = charges();
+      at('2027-01-25T17:59:59.999Z');
       await drain(sb);
       expect(charges()).toBe(sent + 1);
       expect(await orderRow(open.id)).toMatchObject({ status: 'confirmed', payment_status: 'succeeded' });
       expect(await slotRow(open.slot.id)).toMatchObject({ held: 0, committed: 2 });
 
-      const closed = await acceptedAtCutoff(P.buyer2, '2027-01-26', '2027-01-26T17:59:59.999Z');
+      const closed = await acceptedAtCutoff(P.buyer2, '2027-01-26', '2027-01-26T17:49:00.000Z');
       await dropExpiryJobs(closed.id);
       const before = charges();
       at('2027-01-26T18:00:00.000Z');
@@ -219,7 +258,7 @@ describe('P03-03 review findings', () => {
 
     it('lets a capture racing the cutoff on two connections end in one outcome: returned once, slot free', async () => {
       sb.fake.scriptCharges('processing');
-      const { id, slot } = await acceptedAtCutoff(P.buyer1, '2027-01-27', '2027-01-27T17:50:00.000Z');
+      const { id, slot } = await acceptedAtCutoff(P.buyer1, '2027-01-27', '2027-01-27T17:49:00.000Z');
       await drain(sb);
       const pi = await attemptOf(id);
       sb.fake.settleCharge(pi, 'succeeded');
@@ -251,7 +290,7 @@ describe('P03-03 review findings', () => {
     });
   });
 
-  describe('the maker has two elapsed hours from when the request arrives (item 11)', () => {
+  describe('the maker replies within two elapsed hours, and at the latest ten minutes before preparation must start', () => {
     /** A request of maker B for its 14:00 slot of `date`, released by the worker exactly at `releaseAt`. */
     async function releasedAt(date: string, releaseAt: string) {
       const slot = await slotAt(C.listings.ghorayeba, date, 1);
@@ -277,13 +316,61 @@ describe('P03-03 review findings', () => {
       expect(await orderRow(id)).toMatchObject({ status: 'expired' });
     });
 
-    it('takes the duration from the policy in force when the request was admitted', async () => {
-      // A later policy version with thirty minutes. It starts after every other case in this file has run.
-      const version = await installSandboxPreorderPolicy(db, MARKET, P.founderA, { effectiveAt: new Date('2027-12-01T00:00:00Z'), manualResponseMinutes: 30 });
-      const id = await releasedAt('2027-12-07', '2027-12-01T15:00:00.000Z');
-      expect((await orderRow(id)).response_deadline_at).toEqual(new Date('2027-12-01T15:30:00Z'));
-      expect((await db.query('SELECT policy_version FROM order_schedule_terms WHERE seller_order_id = $1', [id])).rows[0].policy_version).toBe(version);
+    it('closes replies ten minutes before preparation must start, and payment only at the start itself', async () => {
+      const slot = await slotAt(C.listings.ghorayeba, '2027-03-04', 1);
+      at('2027-03-04T17:30:00.000Z');
+      const id = await place(P.buyer1, [seller(C.makers.b, slot.id, ghorayeba, 'sample')]);
+      at('2027-03-04T17:35:00.000Z');
+      await drain(sb, { fenced: true });
+      // Two hours would run to 19:35. Preparation must start by 18:00, so replies close at 17:50 and payment at 18:00.
+      expect(await orderRow(id)).toMatchObject({ response_deadline_at: new Date('2027-03-04T17:50:00Z'), retry_deadline_at: new Date('2027-03-04T18:00:00Z') });
+      expect((await db.query('SELECT snapshot FROM order_schedule_terms WHERE seller_order_id = $1', [id])).rows[0].snapshot)
+        .toMatchObject({ manualResponseMs: 7_200_000, replyCloseMarginMs: 600_000, paymentCutoffAt: '2027-03-04T18:00:00.000Z' });
+      at('2027-03-04T17:49:59.999Z');
+      await drain(sb, { fenced: true });
+      expect(await orderRow(id)).toMatchObject({ status: 'maker_pending' });
+      at('2027-03-04T17:50:00.000Z');
+      await drain(sb, { fenced: true });
+      expect(await orderRow(id)).toMatchObject({ status: 'expired' });
+    });
+
+    it('offers and admits a slot only while the buffer leaves the maker some time to reply', async () => {
+      const slot = await slotAt(C.listings.ghorayeba, '2027-03-05', 1);
+      const codeAt = async (iso: string) => {
+        at(iso);
+        return (await expectStatus(preview(P.buyer1, [seller(C.makers.b, slot.id, ghorayeba, 'sample')]), 200)).unavailable[0]?.code;
+      };
+      // Replies close at 17:50. A request made at 17:45 would reach the maker exactly then; one made a millisecond earlier leaves one.
+      expect(await codeAt('2027-03-05T17:45:00.000Z')).toBe('preparation_window_closed');
+      expect(await codeAt('2027-03-05T17:44:59.999Z')).toBeUndefined();
+      const id = await place(P.buyer1, [seller(C.makers.b, slot.id, ghorayeba, 'sample')]);
+      at('2027-03-05T17:49:59.999Z');
+      await drain(sb, { fenced: true });
+      expect(await orderRow(id)).toMatchObject({ status: 'maker_pending', response_deadline_at: new Date('2027-03-05T17:50:00Z') });
       await cancelOrder(P.buyer1, id);
+
+      const other = await slotAt(C.listings.ghorayeba, '2027-03-12', 1);
+      at('2027-03-12T17:44:59.999Z');
+      const quote = await preview(P.buyer1, [seller(C.makers.b, other.id, ghorayeba, 'sample')]);
+      expect(quote.body.unavailable).toEqual([]);
+      at('2027-03-12T17:45:00.000Z');
+      const late = await submit(P.buyer1, quote);
+      expect(late.status, JSON.stringify(late.body)).toBe(409);
+      expect(late.body.error.rejected[0]).toMatchObject({ makerId: C.makers.b, code: 'preparation_window_closed' });
+    });
+
+    it('closes a request the worker releases once replies have closed: unseen, uncharged and with its hold given back', async () => {
+      const slot = await slotAt(C.listings.ghorayeba, '2027-02-04', 1);
+      const before = charges();
+      at('2027-02-04T17:40:00.000Z');
+      const id = await place(P.buyer1, [seller(C.makers.b, slot.id, ghorayeba, 'tray-12')]);
+      expect(await slotRow(slot.id)).toMatchObject({ held: 2 });
+      at('2027-02-04T17:50:00.000Z'); // the buffer ended at 17:45, but the worker runs ten minutes before preparation must start
+      await drain(sb, { fenced: true });
+      expect(await orderRow(id)).toMatchObject({ status: 'expired', cancel_reason: 'preparation_window_closed', response_deadline_at: null });
+      expect(await slotRow(slot.id)).toMatchObject({ held: 0, committed: 0 });
+      expect((await call(P.makerB, 'GET', `/v1/orders/${id}`)).status).toBe(404);
+      expect(charges()).toBe(before);
     });
   });
 
@@ -292,7 +379,7 @@ describe('P03-03 review findings', () => {
       for (const [index, how] of (['released hold', 'missing schedule record'] as const).entries()) {
         sb.fake.scriptCharges('processing');
         const date = ['2027-03-02', '2027-03-03'][index];
-        const { id, slot } = await acceptedAtCutoff(index ? P.buyer1 : P.buyer2, date, `${date}T17:50:00.000Z`);
+        const { id, slot } = await acceptedAtCutoff(index ? P.buyer1 : P.buyer2, date, `${date}T17:49:00.000Z`);
         await drain(sb);
         expect(await slotRow(slot.id)).toMatchObject({ held: 2, committed: 0 });
         if (how === 'released hold') {
@@ -367,8 +454,10 @@ describe('P03-03 review findings', () => {
       for (const alternative of rejected.alternatives) {
         expect(alternative.id).not.toBe(slot.id);
         expect(alternative).toMatchObject({ date: expect.stringMatching(/^2027-/), startsAt: expect.any(String), available: expect.any(Number), options: expect.any(Array) });
-        expect(alternative.remainingUnits).toBeGreaterThanOrEqual(6); // the whole order must fit
+        const row = await slotRow(alternative.id);
+        expect(row.limit_units - row.held - row.committed).toBeGreaterThanOrEqual(6); // the whole order must fit
       }
+      expect(JSON.stringify(loser.body)).not.toContain('remainingUnits'); // exact work units stay out of the answer
       // The intent keeps the same answer and nothing raw.
       const intent = await expectStatus(call(x.status === 409 ? P.buyer1 : P.buyer2, 'GET', `/v1/checkout-intents/${loser.body.error.clientIntentId}`), 200);
       expect(intent.rejected[0].alternatives).toEqual(rejected.alternatives);
@@ -379,6 +468,51 @@ describe('P03-03 review findings', () => {
       expect(JSON.stringify(again)).not.toContain('"remaining"');
       const winner = x.status === 201 ? { p: P.buyer1, r: x } : { p: P.buyer2, r: y };
       await cancelOrder(winner.p, winner.r.body.orders[0].sellerOrderId);
+    });
+
+    it('leaves out an alternative whose reply window has already closed', async () => {
+      const morning = await slotAt(C.listings.ghorayeba, '2027-02-25', 0); // 09:00 (14:00Z): start by 13:00Z, so replies close at 12:50Z
+      const afternoon = await slotAt(C.listings.ghorayeba, '2027-02-25', 1);
+      at('2027-02-25T12:46:00.000Z');
+      const winner = await place(P.buyer1, [seller(C.makers.b, afternoon.id, ghorayeba, 'tray-12', 2)]);
+      const read = await expectStatus(call(P.buyer2, 'GET', `/v1/listings/${C.listings.ghorayeba}/slots?date=2027-02-25&option=tray-12`), 200);
+      expect(read.slots.map((s: Row) => s.id)).toEqual([morning.id]); // the public read still lists it
+      const { unavailable } = await expectStatus(preview(P.buyer2, [seller(C.makers.b, afternoon.id, ghorayeba, 'tray-12')]), 200);
+      expect(unavailable[0]).toMatchObject({ code: 'slot_full' });
+      expect(unavailable[0].alternatives.length).toBeGreaterThan(0);
+      expect(unavailable[0].alternatives.map((s: Row) => s.id)).not.toContain(morning.id);
+      await cancelOrder(P.buyer1, winner);
+    });
+
+    it('does not deadlock with a calendar save while a losing submit looks for alternatives', async () => {
+      const slot = await slotAt(C.listings.ghorayeba, '2027-02-23', 1); // 14:00-18:00, four work units
+      at('2027-01-04T15:00:00.000Z');
+      const losing = await preview(P.buyer2, [seller(C.makers.b, slot.id, ghorayeba, 'tray-12')]);
+      expect(losing.body.unavailable).toEqual([]);
+      const winner = await place(P.buyer1, [seller(C.makers.b, slot.id, ghorayeba, 'tray-12', 2)]); // takes all four
+      const version = (await call(P.makerB, 'GET', '/v1/maker/calendar')).body.version;
+
+      const holder = await db.connect();
+      let submitted: ReturnType<typeof submit>;
+      let saved: ReturnType<typeof call>;
+      try {
+        await holder.query('BEGIN');
+        await holder.query('SELECT id FROM capacity_slots WHERE id = $1 FOR UPDATE', [slot.id]);
+        submitted = submit(P.buyer2, losing);
+        await waitForBlocked(1); // the losing submit waits for the slot
+        saved = call(P.makerB, 'PUT', '/v1/maker/calendar', { expectedVersion: version, zone: ZONE, leadMinutes: 60 });
+        await waitForBlocked(2); // and the calendar save, which locks every future slot, waits as well
+      } finally {
+        await holder.query('ROLLBACK');
+        holder.release();
+      }
+      const save = await saved;
+      expect(save.status, JSON.stringify(save.body)).toBe(200);
+      const intent = await settled(P.buyer2, await submitted);
+      expect(intent.orders).toEqual([]);
+      expect(intent.rejected[0]).toMatchObject({ code: 'slot_full', slotId: slot.id });
+      expect(intent.rejected[0].alternatives.length).toBeGreaterThan(0);
+      await cancelOrder(P.buyer1, winner);
     });
   });
 
@@ -440,7 +574,7 @@ describe('P03-03 review findings', () => {
 
     it('limits the total as well as the count with one maker, under a later policy version', async () => {
       at('2027-01-04T15:08:00.000Z');
-      await installSandboxPreorderPolicy(db, MARKET, P.founderA, { effectiveAt: new Date('2027-01-04T15:08:00.000Z'), maxUnpaidTotal: 3, maxUnpaidPerMaker: 2 });
+      await installPolicy(db, MARKET, sb.clock.now(), { max_unpaid_total: 3, max_unpaid_per_maker: 2 });
       // Buyer 1 starts clean: one with maker A, one with maker B, one more with A. A fourth is over the total of three.
       const placeA = async (date: string, index: number, option: string) => {
         const slot = await slotAt(C.listings.brownies, date, index);
@@ -461,6 +595,37 @@ describe('P03-03 review findings', () => {
       const fifth = await placeA('2027-02-19', 0, 'cake-mini');
       expect(fifth.status).toBe(409);
       expect(fifth.body.error.rejected[0]).toMatchObject({ code: 'unpaid_limit_reached' });
+    });
+
+    it('counts one submit before the other when both are in flight at once, with nothing else making them queue', async () => {
+      at('2027-01-04T15:09:00.000Z');
+      await installPolicy(db, MARKET, sb.clock.now(), { max_unpaid_total: 1, max_unpaid_per_maker: 1 });
+      // Two makers, two listings, two slots: only the customer is shared, so only the customer's own lock can order these two.
+      const slotA = await slotAt(C.listings.brownies, '2027-02-24', 0);
+      const slotB = await slotAt(C.listings.ghorayeba, '2027-02-24', 1);
+      const quoteA = await preview(P.buyer2, [seller(C.makers.a, slotA.id, brownies, 'cake-mini')]);
+      const quoteB = await preview(P.buyer2, [seller(C.makers.b, slotB.id, ghorayeba, 'sample')]);
+      expect([quoteA.body.unavailable, quoteB.body.unavailable]).toEqual([[], []]);
+
+      // Reads of orders go on, but no order can be written until both submits have got as far as they can. Without the customer's
+      // lock both would have counted zero unpaid orders by then.
+      const holder = await db.connect();
+      let submits: Promise<{ status: number; body: any }[]>;
+      try {
+        await holder.query('BEGIN');
+        await holder.query('LOCK TABLE seller_orders IN SHARE MODE');
+        submits = Promise.all([submit(P.buyer2, quoteA), submit(P.buyer2, quoteB)]);
+        await waitForBlocked(2);
+      } finally {
+        await holder.query('ROLLBACK');
+        holder.release();
+      }
+      const intents = [];
+      for (const response of await submits) intents.push(await settled(P.buyer2, response));
+      const { rows } = await db.query("SELECT id FROM seller_orders WHERE customer_id = $1 AND order_type = 'preorder' AND status IN ('held', 'maker_pending', 'accepted')", [P.buyer2]);
+      expect(rows).toHaveLength(1);
+      expect(intents.flatMap((intent) => intent.rejected)).toEqual([expect.objectContaining({ code: 'unpaid_limit_reached', scope: 'total' })]);
+      await cancelOrder(P.buyer2, rows[0].id);
     });
   });
 
@@ -540,6 +705,25 @@ describe('P03-03 review findings', () => {
       expect(dated).toBeDefined();
     });
   });
+
+  // Last, because a policy version must start after the one before it, so no earlier version can follow this one.
+  it('takes the reply time and its margin from the policy in force when the order was admitted', async () => {
+    const slot = await slotAt(C.listings.ghorayeba, '2027-12-07', 1); // Tuesday 14:00; preparation must start by 13:00 (18:00Z)
+    at('2027-12-01T00:00:00.000Z');
+    const version = await installPolicy(db, MARKET, sb.clock.now(), { manual_response_minutes: 30, reply_close_margin_minutes: 45 });
+    const requestAt = async (iso: string) => {
+      at(iso);
+      const id = await place(P.buyer2, [seller(C.makers.b, slot.id, ghorayeba, 'sample')]);
+      sb.clock.advance(5 * 60_000);
+      await drain(sb, { fenced: true });
+      const deadline = (await orderRow(id)).response_deadline_at;
+      expect((await db.query('SELECT policy_version FROM order_schedule_terms WHERE seller_order_id = $1', [id])).rows[0].policy_version).toBe(version);
+      await cancelOrder(P.buyer2, id);
+      return deadline;
+    };
+    expect(await requestAt('2027-12-01T14:55:00.000Z')).toEqual(new Date('2027-12-01T15:30:00Z')); // thirty minutes from 15:00
+    expect(await requestAt('2027-12-07T16:50:00.000Z')).toEqual(new Date('2027-12-07T17:15:00Z')); // forty-five minutes before 18:00
+  });
 });
 
 describe('P03-03 without a preorder policy (finding 4)', () => {
@@ -570,12 +754,12 @@ describe('P03-03 without a preorder policy (finding 4)', () => {
     expect((await db.query('SELECT count(*)::int AS n FROM slot_holds')).rows[0].n).toBe(0);
 
     // A policy for another market is not this market's policy, and one that starts later is not yet in force.
-    await installSandboxPreorderPolicy(db, SANDBOX_IDS.markets.london, P.founderA);
-    await installSandboxPreorderPolicy(db, MARKET, P.founderA, { effectiveAt: new Date('2027-02-01T00:00:00Z') });
+    await installPolicy(db, SANDBOX_IDS.markets.london, sb.clock.now());
+    const inForce = await installPolicy(db, MARKET, sb.clock.now(), { effectiveAt: new Date('2027-01-04T16:00:00Z') });
     const still = await call(P.buyer1, 'POST', '/v1/checkout/preview', { marketId: MARKET, sellers: [{
       makerId: C.makers.b, kind: 'preorder', slotId: slots.body.slots[1].id, lines: [{ listingVersionId: version, quantity: 1, optionKey: 'tray-12' }] }] });
     expect(still.body.unavailable[0].code).toBe('preorders_unavailable');
-    const inForce = await installSandboxPreorderPolicy(db, MARKET, P.founderA);
+    sb.clock.set('2027-01-04T16:00:00.000Z'); // its start
     const now = await call(P.buyer1, 'POST', '/v1/checkout/preview', { marketId: MARKET, sellers: [{
       makerId: C.makers.b, kind: 'preorder', slotId: slots.body.slots[1].id, lines: [{ listingVersionId: version, quantity: 1, optionKey: 'tray-12' }] }] });
     expect(now.body.unavailable).toEqual([]);
@@ -635,7 +819,8 @@ describe('P03-03 upgrade (migration 034)', () => {
 
       const insert = (over: Row = {}) => {
         const row = {
-          market_id: MARKET, version: 1, effective_at: '2027-01-01T00:00:00Z', manual_response_minutes: 120, payment_cutoff: 'latest_preparation_start',
+          market_id: MARKET, version: 1, effective_at: '2027-01-01T00:00:00Z', manual_response_minutes: 120, reply_close_margin_minutes: 10,
+          payment_cutoff: 'latest_preparation_start',
           max_unpaid_total: 3, max_unpaid_per_maker: 1, author_id: P.founderA, reason: 'Synthetic fixture', created_at: '2027-01-01T00:00:00Z', ...over,
         };
         const keys = Object.keys(row);
@@ -644,17 +829,27 @@ describe('P03-03 upgrade (migration 034)', () => {
       const later = { effective_at: '2027-02-01T00:00:00Z' };
       await insert();
       await refused(insert({ ...later }), 'preorder_policies_version');
-      await refused(insert({ version: 2 }), 'preorder_policies_effective');
       await refused(insert({ ...later, version: 3 }), 'preorder_policies_chain');
-      await refused(insert({ ...later, version: 2, max_unpaid_per_maker: 4 }), 'preorder_policies_unpaid');
+      // Each version starts after the one before it, was created no earlier than it, and never starts before it was created.
+      await refused(insert({ version: 2 }), 'preorder_policies_order'); // the same start
+      await refused(insert({ version: 2, effective_at: '2026-12-01T00:00:00Z', created_at: '2026-12-01T00:00:00Z' }), 'preorder_policies_order');
+      await refused(insert({ ...later, version: 2, created_at: '2026-12-31T23:59:59Z' }), 'preorder_policies_order');
+      await refused(insert({ ...later, version: 2, created_at: '2027-02-01T00:00:01Z' }), 'preorder_policies_not_backdated');
+      // Every minutes and count setting is bounded.
+      for (const [column, values, by] of [
+        ['manual_response_minutes', [0, 10_081], 'preorder_policies_response'], ['reply_close_margin_minutes', [-1, 1_441], 'preorder_policies_margin'],
+        ['max_unpaid_total', [0, 101], 'preorder_policies_unpaid'], ['max_unpaid_per_maker', [0, 4], 'preorder_policies_unpaid'],
+      ] as const) {
+        for (const value of values) await refused(insert({ ...later, version: 2, [column]: value }), by);
+      }
       await refused(insert({ ...later, version: 2, payment_cutoff: 'whenever' }), 'payment_cutoff');
       await refused(insert({ ...later, version: 2, reason: '  ' }), 'reason');
       await refused(insert({ ...later, version: 2, author_id: null }), 'author_id');
       await refused(pool.query('UPDATE preorder_policies SET manual_response_minutes = 1'), 'append-only');
       await refused(pool.query('DELETE FROM preorder_policies'), 'append-only');
-      await insert({ ...later, version: 2, manual_response_minutes: 90 });
-      expect(await getPreorderPolicy(pool, MARKET, new Date('2027-01-15T00:00:00Z'))).toMatchObject({ version: 'preorder-v1', manualResponseMs: 120 * 60_000 });
-      expect(await getPreorderPolicy(pool, MARKET, new Date('2027-02-01T00:00:00Z'))).toMatchObject({ version: 'preorder-v2', manualResponseMs: 90 * 60_000 });
+      await insert({ ...later, version: 2, manual_response_minutes: 10_080, reply_close_margin_minutes: 0 });
+      expect(await getPreorderPolicy(pool, MARKET, new Date('2027-01-15T00:00:00Z'))).toMatchObject({ version: 'preorder-v1', manualResponseMs: 7_200_000, replyCloseMarginMs: 600_000 });
+      expect(await getPreorderPolicy(pool, MARKET, new Date('2027-02-01T00:00:00Z'))).toMatchObject({ version: 'preorder-v2', manualResponseMs: 604_800_000, replyCloseMarginMs: 0 });
       expect(await getPreorderPolicy(pool, MARKET, new Date('2026-12-31T00:00:00Z'))).toBeNull();
     } finally {
       await pool.end();

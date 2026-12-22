@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Pool } from '../../src/db/pool';
 import { accept, api, checkoutOne, deliverEvent, drain, getOrderAs, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
-import { installSandboxPreorderPolicy } from '../../src/modules/orders/preorder-policy';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
@@ -91,8 +90,12 @@ describe('P03-03 preorder admission and timers', () => {
     await expectStatus(saveCalendar(P.makerB, { weeklyHours: weekly(), leadMinutes: 60, cutoffRule: {} }), 200);
     await setOptions(P.makerA, C.listings.brownies, [cake, mini], 'Brownie cake (dated)');
     await setOptions(P.makerB, C.listings.ghorayeba, [tray], 'Ghorayeba tray (dated)');
-    // The unpaid limits are not under test here, so this fixture allows many (they are tested in preorder-review.test.ts).
-    await installSandboxPreorderPolicy(db, MARKET, P.founderA, { maxUnpaidTotal: 20, maxUnpaidPerMaker: 20 });
+    // Synthetic policy: two hours to reply, closing ten minutes before preparation must start. The unpaid limits are not under test
+    // here, so this fixture allows many (they are tested in preorder-review.test.ts).
+    await db.query(
+      `INSERT INTO preorder_policies (market_id, version, effective_at, manual_response_minutes, reply_close_margin_minutes, payment_cutoff,
+         max_unpaid_total, max_unpaid_per_maker, author_id, reason, created_at)
+       VALUES ($1, 1, $2, 120, 10, 'latest_preparation_start', 20, 20, $3, 'SANDBOX FIXTURE', $2)`, [MARKET, sb.clock.now(), P.founderA]);
     brownies = await publishedVersion(C.listings.brownies);
     ghorayeba = await publishedVersion(C.listings.ghorayeba);
     monA = await slotsOn(C.listings.brownies, '2027-01-18');
@@ -212,7 +215,7 @@ describe('P03-03 preorder admission and timers', () => {
     expect((await expectStatus(getOrderAs(sb, P.buyer2, id), 200)).schedule).toBeUndefined();
   });
 
-  it('caps the response deadline at the latest preparation start, and rejects a request that cannot be answered in time', async () => {
+  it('closes replies ten minutes before the latest preparation start, and rejects a request that cannot be answered in time', async () => {
     // Maker B needs 60 minutes of lead time before the 14:00 slot, so preparation must start by 13:00 (18:00 UTC).
     sb.clock.set(SUBMIT_AT);
     const { response } = await place(P.buyer2, [seller(C.makers.b, friB[1].id, ghorayeba, 'tray-12')]);
@@ -220,8 +223,8 @@ describe('P03-03 preorder admission and timers', () => {
     const id = orderIdOf(response);
     sb.clock.set(RELEASE_AT);
     await drain(sb, { fenced: true });
-    // Two hours would run to 14:30, but the cap is 13:00.
-    expect((await orderRow(id)).response_deadline_at).toEqual(new Date('2027-01-15T18:00:00Z'));
+    // Two hours would run to 14:30, but replies close at 12:50.
+    expect((await orderRow(id)).response_deadline_at).toEqual(new Date('2027-01-15T17:50:00Z'));
     await expectStatus(call(P.buyer2, 'POST', `/v1/orders/${id}/cancel`, { expectedVersion: (await orderRow(id)).version }), 200);
     expect(await holdsOf(id)).toEqual([expect.objectContaining({ state: 'released' })]);
     expect(await slotRow(friB[1].id)).toMatchObject({ held: 0, committed: 0 });
@@ -387,7 +390,7 @@ describe('P03-03 preorder admission and timers', () => {
     expect(await holdsOf(id)).toEqual([expect.objectContaining({ state: 'released' })]);
 
     // A worker so late that preparation had to start before it ran cannot give the maker any time: the request closes at once.
-    sb.clock.set('2027-01-19T17:50:00.000Z'); // Tuesday 12:50; maker B must start by 13:00 for the 14:00 slot
+    sb.clock.set('2027-01-19T17:30:00.000Z'); // Tuesday 12:30; maker B must start by 13:00 for the 14:00 slot
     const late = await place(P.buyer2, [seller(C.makers.b, tueB[1].id, ghorayeba, 'tray-12')]);
     expect(late.response.status, JSON.stringify(late.response.body)).toBe(201);
     const lateId = orderIdOf(late.response);

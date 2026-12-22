@@ -34,11 +34,17 @@ export function slotTermsOf(calendar: Pick<Calendar, 'zone' | 'cutoffRule'>, slo
   });
 }
 
+/** Whether a request made `now` still leaves the maker time to reply once the buffer has ended, before replies close. */
+const leavesReplyTime = (latestStart: Date, replyCloseMarginMs: number, now: Date): boolean =>
+  latestStart.getTime() - replyCloseMarginMs > now.getTime() + ORDER_POLICY.bufferMs;
+
 /**
  * The slot an order wants, if this maker still offers it: it exists, belongs to the maker, is past neither lead time nor cutoff,
- * and a request routed after the buffer still leaves time to answer before preparation must start.
+ * and a request routed after the buffer still leaves time to answer before replies close.
  */
-export async function loadOrderableSlot(tx: Tx, makerId: string, slotId: string, now: Date, opts: { lock?: boolean } = {}): Promise<OrderableSlot> {
+export async function loadOrderableSlot(
+  tx: Tx, makerId: string, slotId: string, now: Date, opts: { replyCloseMarginMs: number; lock?: boolean },
+): Promise<OrderableSlot> {
   const slot = await getSlot(tx, slotId, opts.lock ? 'update' : undefined);
   const calendar = slot ? await getCalendar(tx, makerId) : null;
   if (!slot || slot.makerId !== makerId || !calendar) throw err.conflict('slot_unavailable', { slotId });
@@ -48,19 +54,20 @@ export async function loadOrderableSlot(tx: Tx, makerId: string, slotId: string,
     window.startsAt.getTime() === slot.startsAt.getTime() && window.endsAt.getTime() === slot.endsAt.getTime() && window.limitUnits > 0);
   if (!offered || slot.limitUnits === 0 || !isSlotOrderable(calendar, slot, now)) throw err.conflict('slot_closed', { slotId });
   const latestStart = latestPreparationStart(calendar, slot);
-  if (latestStart.getTime() <= now.getTime() + ORDER_POLICY.bufferMs) throw err.conflict('preparation_window_closed', { slotId });
+  if (!leavesReplyTime(latestStart, opts.replyCloseMarginMs, now)) throw err.conflict('preparation_window_closed', { slotId });
   return { slot, calendar, cutoffAt: slotCutoffAt(calendar, slot), latestStart };
 }
 
 /**
- * When the maker's answer is due for a request that reaches them at `releaseAt`: the policy's duration in elapsed time, never later
- * than the latest preparation start. Calendar hours, closures and daylight saving do not enter into it (Ahmed Salah, 2026-12-21,
- * awaiting Abdulrahman Ibrahim's confirmation), so a request that arrives while the maker is asleep can expire unread. Null when
- * preparation must start before the release.
+ * When the maker's answer is due for a request that reaches them at `releaseAt`: the policy's duration in elapsed time, and at the
+ * latest the policy's margin before preparation must start, so that an accepted order still has time to be paid for. Calendar hours,
+ * closures and daylight saving do not enter into it, so a request that arrives while the maker is asleep can expire unread. Null
+ * when replies have already closed. (Ahmed Salah, 2026-12-21 and 2026-12-22, awaiting Abdulrahman Ibrahim's confirmation.)
  */
-export function responseDeadline(releaseAt: Date, latestStart: Date, responseMs: number): Date | null {
-  if (latestStart.getTime() <= releaseAt.getTime()) return null;
-  return new Date(Math.min(releaseAt.getTime() + responseMs, latestStart.getTime()));
+export function responseDeadline(releaseAt: Date, latestStart: Date, reply: Pick<PreorderPolicy, 'manualResponseMs' | 'replyCloseMarginMs'>): Date | null {
+  const closesAt = latestStart.getTime() - reply.replyCloseMarginMs;
+  if (closesAt <= releaseAt.getTime()) return null;
+  return new Date(Math.min(releaseAt.getTime() + reply.manualResponseMs, closesAt));
 }
 
 /** The variant a dated line asks for, if it can be ordered by this method. */
@@ -112,7 +119,7 @@ export async function recordDatedTerms(tx: Tx, input: {
         slotTerms: dated.slotTerms, zone: dated.zone, leadMinutes: dated.leadMinutes, latestPreparationStart: dated.latestStart.toISOString(),
         // Payment must be complete before the latest preparation start (decision A). The order keeps the rule it was admitted under.
         paymentCutoff: dated.policy.paymentCutoff, paymentCutoffAt: dated.latestStart.toISOString(),
-        manualResponseMs: dated.policy.manualResponseMs, workUnits: dated.workUnits,
+        manualResponseMs: dated.policy.manualResponseMs, replyCloseMarginMs: dated.policy.replyCloseMarginMs, workUnits: dated.workUnits,
         optionKeys: input.lines.map((line) => line.option.optionKey).sort(),
       }), input.customerId, input.now],
   );
@@ -210,10 +217,15 @@ export async function commitDatedCapacity(tx: Tx, orderId: string, now: Date): P
 
 /**
  * The answer to a full slot: yes or no, and where else the order could go. The alternatives are the slots read's own for the
- * first line's variant over the next days, keeping only slots with room for the whole order. No remaining work is disclosed.
+ * first line's variant over the next days, keeping only slots with room for the whole order and time for the maker to reply. How
+ * many of a variant a slot can take is given, as in the slots read; its exact remaining work units are not.
+ *
+ * The slots read locks the maker's calendar and may add slot rows. A caller that holds a slot row must therefore already hold the
+ * calendar, as admission does, or it could deadlock with a calendar save.
  */
 export async function slotFullError(tx: Tx, input: {
-  slotId: string; startsAt: Date; zone: string; workUnits: number; now: Date; listingId: string; optionKey: string; method: 'pickup' | 'delivery';
+  slotId: string; startsAt: Date; zone: string; leadMinutes: number; replyCloseMarginMs: number; workUnits: number; now: Date;
+  listingId: string; optionKey: string; method: 'pickup' | 'delivery';
 }): Promise<DomainError> {
   const first = localDateOf(input.zone, input.startsAt);
   const found: Record<string, unknown>[] = [];
@@ -225,8 +237,9 @@ export async function slotFullError(tx: Tx, input: {
       if (error instanceof DomainError) continue; // a date the read refuses has nothing to offer
       throw error;
     }
-    for (const slot of read.slots) {
-      if (slot.id !== input.slotId && slot.remainingUnits >= input.workUnits) found.push({ ...slot, date: day });
+    for (const { remainingUnits, ...slot } of read.slots) {
+      if (slot.id !== input.slotId && remainingUnits >= input.workUnits
+          && leavesReplyTime(latestPreparationStart(input, slot), input.replyCloseMarginMs, input.now)) found.push({ ...slot, date: day });
     }
   }
   return err.conflict('slot_full', { slotId: input.slotId, prompt: CHOOSE_ANOTHER_TIME, alternatives: found.slice(0, MAX_ALTERNATIVES) });
