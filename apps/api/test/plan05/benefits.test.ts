@@ -72,9 +72,9 @@ describe('P05-09 benefit history for actual marketplace sales', () => {
   }
 
   // Synthetic P05-06 confirmation and P05-07 current proofs use the real scoped foreign keys.
-  async function sale(completed: Date, policyId: string | null = initial, acquisition?: string, market = String(pilot)) {
+  async function sale(completed: Date, policyId: string | null = initial, acquisition?: string, market = String(pilot), delivery = 0) {
     const id = randomUUID();
-    const confirmed = plus(completed, -1);
+    const confirmed = plus(completed, delivery ? -60_000 : -1);
     const plan = await entitlementAt(db, makerId, confirmed);
     if (plan.status !== 'resolved') throw new Error('fixture needs an active plan');
     await withTx(db, async tx => {
@@ -83,11 +83,11 @@ describe('P05-09 benefit history for actual marketplace sales', () => {
           basket_digest,basket_contents_digest,status,created_at)
         VALUES($1,$2,gen_random_uuid(),'fixture','fake',repeat('a',64),repeat('b',64),'complete',$3) RETURNING id
       ) INSERT INTO seller_orders(id,session_id,market_id,maker_id,customer_id,status,payment_status,currency,
-        net_product_minor,service_fee_minor,total_minor,service_fee_bps,commission_bps,commission_minor,
+        net_product_minor,service_fee_minor,delivery_minor,total_minor,service_fee_bps,commission_bps,commission_minor,
         maker_payable_minor,pricing_policy_version,terms,buffer_ends_at,created_at,confirmed_at,completed_at,terminal_at)
-        SELECT $4,id,$2,$5,$1,'completed','succeeded','USD',1000,60,1060,600,$6,$7,1000-$7,
+        SELECT $4,id,$2,$5,$1,'completed','succeeded','USD',1000,60,$9,1060+$9,600,$6,$7,1000-$7+$9,
           'fixture','{}',$3,$3,$3,$8,$8 FROM session`,
-      [acquisition ? p.buyer1 : p.buyer2, market, confirmed, id, makerId, acquisition ? 800 : 1600, acquisition ? 80 : 160, completed]);
+      [acquisition ? p.buyer1 : p.buyer2, market, confirmed, id, makerId, acquisition ? 800 : 1600, acquisition ? 80 : 160, completed, delivery]);
       await tx.query(`WITH line AS (
         INSERT INTO item_snapshots(id,seller_order_id,listing_id,listing_version_id,stock_item_id,title,quantity,
           unit_price_minor,gross_minor,discount_minor,net_minor,service_fee_minor,commission_minor,ingredients,
@@ -99,7 +99,7 @@ describe('P05-09 benefit history for actual marketplace sales', () => {
           acquisition_version,policy_id,rate_schedule_version,applied_bps,basis_minor,commission_minor,delivery_minor,
           maker_payable_minor,estimate_bps,estimate_commission_minor,decided_at,recorded_at,entitlement_id,plan)
         SELECT id,maker_id,market_id,customer_id,currency,$4,$5,CASE WHEN $5::uuid IS NOT NULL THEN 1 END,
-          $6,$7,commission_bps,1000,commission_minor,0,maker_payable_minor,1600,160,confirmed_at,confirmed_at,$8,$9
+          $6,$7,commission_bps,1000,commission_minor,delivery_minor,maker_payable_minor,1600,160,confirmed_at,confirmed_at,$8,$9
         FROM seller_orders WHERE id=$1 RETURNING id
       ) INSERT INTO commission_snapshot_lines SELECT s.id,l.id,1000,$2 FROM snapshot s,line l`,
       [id, acquisition ? 80 : 160, makerId, acquisition ? 'acquired' : 'marketplace', acquisition ?? null, policyId,
@@ -391,5 +391,69 @@ describe('P05-09 benefit history for actual marketplace sales', () => {
     expect(await rows('SELECT * FROM payout_settlement_lines')).toEqual(settled);
     expect(await rows('SELECT * FROM journals ORDER BY id')).toEqual(journals);
     expect(await rows('SELECT * FROM payables')).toEqual([payable]);
+  });
+
+  it('holds a correction one cent above an unamended sale without replacing the last application', async () => {
+    await fact('premium');
+    const [id] = await sales(start, 3);
+    await close();
+    await apply();
+    const original = await history(id);
+    expect(original).toMatchObject([{ retained_basis_minor: 1000 }]);
+    await qualify(id, true, 1001);
+    await expect(apply()).rejects.toThrow(/beneficiary evidence/);
+    await expect(preview()).rejects.toThrow(/beneficiary evidence/);
+    expect(await history(id)).toEqual(original);
+  });
+
+  // Move 530 cents of delivery into 500 cents of product and 30 cents of buyer fee.
+  // Both versions keep the same total and the same original sale.
+  async function amend(id: string, completed: Date, late = false) {
+    const at = (offset: number) => plus(completed, offset);
+    const [first] = await rows(`INSERT INTO order_invoices(seller_order_id,maker_id,market_id,customer_id,version,lines,
+      currency,net_product_minor,service_fee_minor,delivery_minor,tax_minor,total_minor,delta_minor,issued_at,created_at)
+      VALUES($1,$2,$3,$4,1,'[]','USD',1000,60,530,0,1590,0,$5,$5) RETURNING id`,
+    [id, makerId, pilot, p.buyer2, at(-300)]);
+    const [revision] = await rows(`INSERT INTO order_revisions(seller_order_id,maker_id,market_id,customer_id,version,
+      base_version,base_agreement,proposed_snapshot,currency,delta_minor,terms_digest,policy_version,deadline_at,
+      state,actor_id,created_at,resolved_at)
+      VALUES($1,$2,$3,$4,2,1,'{}','{}','USD',0,repeat('d',64),'fixture',$5,'activated',$6,$7,$8) RETURNING id`,
+    [id, makerId, pilot, p.buyer2, at(-5), p.makerA, at(-20), at(-10)]);
+    await db.query(`INSERT INTO revision_settlements(revision_id,seller_order_id,market_id,currency,amount_minor,
+      operation_key,state,created_at,updated_at,settled_at)
+      VALUES($1,$2,$3,'USD',0,gen_random_uuid(),'succeeded',$4,$4,$4)`, [revision.id, id, pilot, at(late ? 1 : -10)]);
+    await rows(`INSERT INTO order_invoices(seller_order_id,maker_id,market_id,customer_id,version,lines,
+      currency,net_product_minor,service_fee_minor,delivery_minor,tax_minor,total_minor,delta_minor,issued_at,created_at,
+      revision_id,previous_invoice_id,original_invoice_id,old_total_minor,customer_approved_by,maker_approved_by)
+      VALUES($1,$2,$3,$4,2,'[]','USD',1500,90,0,0,1590,0,$5,$5,$6,$7,$7,1590,$4,$8) RETURNING id`,
+    [id, makerId, pilot, p.buyer2, at(-10), revision.id, first.id, p.makerA]);
+    await db.query(`INSERT INTO order_agreements(seller_order_id,maker_id,market_id,customer_id,active_invoice_version,created_at,updated_at)
+      VALUES($1,$2,$3,$4,2,$5,$5)`, [id, makerId, pilot, p.buyer2, at(-10)]);
+  }
+
+  it('allows the verified active invoice to raise the retained limit and holds one cent above that', async () => {
+    await fact('premium');
+    const completed = plus(start, day);
+    const id = await sale(completed, initial, undefined, pilot, 530);
+    await amend(id, completed);
+    await qualify(id, true, 1500);
+    await sales(start, 2);
+    await close();
+    await apply();
+    const amended = await history(id);
+    expect(amended).toMatchObject([{ retained_basis_minor: 1500, applied_bps: 1400 }]);
+    await qualify(id, true, 1501);
+    await expect(apply()).rejects.toThrow(/beneficiary evidence/);
+    expect(await history(id)).toEqual(amended);
+  });
+
+  it('holds an active invoice settled after completion even when the projected basis fits the original sale', async () => {
+    await fact('premium');
+    const completed = plus(start, day);
+    const id = await sale(completed, initial, undefined, pilot, 530);
+    await amend(id, completed, true);
+    await close();
+    await expect(apply()).rejects.toThrow(/beneficiary evidence/);
+    expect(await history(id)).toEqual([]);
   });
 });

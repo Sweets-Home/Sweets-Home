@@ -52,11 +52,26 @@ async function sales(tx: Tx, week: Interval & { localStart: string; currency: st
         AND q.completed_at=o.completed_at AND q.completed_at<=$4 AND q.completed_at>=$2 AND q.completed_at<$3
         AND q.currency=s.currency AND q.maker_id=s.maker_id AND q.market_id=s.market_id
         AND s.recorded_at<=$4 AND s.decided_at=o.confirmed_at AND s.decided_at<=q.completed_at
-        AND s.rate_schedule_version=$5 AND s.policy_id IS NOT NULL
+        AND s.rate_schedule_version=$5 AND s.policy_id IS NOT NULL AND s.basis_minor=o.net_product_minor
+        -- A projection can reduce the retained amount. Only a verified active revision
+        -- can change its ceiling. Missing or late settlement evidence yields NULL and holds.
+        AND q.retained_product_minor <= CASE
+          WHEN a.seller_order_id IS NULL THEN o.net_product_minor
+          WHEN i.version=1 AND i.net_product_minor=o.net_product_minor AND i.total_minor=o.total_minor
+            THEN o.net_product_minor
+          WHEN i.version>1 AND original.net_product_minor=o.net_product_minor AND original.total_minor=o.total_minor
+            AND v.state='activated' AND v.resolved_at<=o.completed_at AND i.issued_at<=o.completed_at
+            AND rs.state='succeeded' AND rs.settled_at<=o.completed_at THEN i.net_product_minor
+        END
         AND f.recorded_at<=s.decided_at AND f.effective_from<=s.decided_at AND (f.effective_to IS NULL OR f.effective_to>s.decided_at)
         AND (NOT q.counts OR (o.status='completed' AND o.payment_status='succeeded' AND q.retained_product_minor>0))
       ) AS verified
     FROM commission_snapshots s JOIN seller_orders o ON o.id=s.seller_order_id
+    LEFT JOIN order_agreements a ON a.seller_order_id=o.id
+    LEFT JOIN order_invoices i ON i.seller_order_id=o.id AND i.version=a.active_invoice_version
+    LEFT JOIN order_invoices original ON original.id=i.original_invoice_id
+    LEFT JOIN order_revisions v ON v.id=i.revision_id
+    LEFT JOIN revision_settlements rs ON rs.revision_id=v.id
     LEFT JOIN entitlement_facts f ON f.id=s.entitlement_id AND f.plan=s.plan AND f.maker_id=s.maker_id
     LEFT JOIN qualification_current c ON c.seller_order_id=o.id
     LEFT JOIN qualification_events q ON q.id=c.event_id
@@ -104,7 +119,7 @@ export async function beneficiaries(tx: Tx, raw: WeekKey, clock: Clock, preview:
   for (const k of [priorKey, key]) {
     await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', ['tier-week:' + k.makerId + ':' + k.localStart]);
   }
-  await tx.query('LOCK TABLE entitlement_facts, qualification_current IN SHARE MODE');
+  await tx.query('LOCK TABLE entitlement_facts, order_agreements, qualification_current IN SHARE MODE');
   const now = clock.now();
   const current = await evidence(tx, key, now, preview);
   const prior = await weekScope(tx, priorKey);
