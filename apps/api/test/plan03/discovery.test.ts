@@ -608,7 +608,40 @@ describe('P03-15 discovery, store and allergy consent', () => {
       expect((await makerRead(P.makerA, target)).body).toEqual((await makerRead(P.makerA, randomUUID())).body);
     });
 
-    it('ends access 30 days after the last message of an inquiry, and a later message does not bring it back', async () => {
+    it('never lets a maker\'s own messages extend access, whether or not the customer has written', async () => {
+      await expectStatus(savePreferences(P.buyer1, 0), 200);
+      const target = await inquiry();
+      const body = { inquiryId: target, makerId: MAKER_A, preferenceVersion: 1 };
+      const endsAt = async () => (await expectStatus(call(P.buyer1, 'GET', '/allergy-shares'), 200)).shares[0].accessEndsAt;
+      const inDays = (days: number) => new Date(+sb.clock.now() + days * DAY).toISOString();
+      await expectStatus(share(P.buyer1, body), 201);
+      const fromInquiry = inDays(30);
+      sb.clock.advance(20 * DAY);
+      await say(P.makerA, target);
+      expect(await endsAt()).toBe(fromInquiry);
+      await say(P.buyer1, target); // the same instant as the maker's: the customer's counts
+      const fromCustomer = inDays(30);
+      expect(await endsAt()).toBe(fromCustomer);
+      sb.clock.advance(29 * DAY);
+      await say(P.makerA, target);
+      expect(await endsAt()).toBe(fromCustomer);
+      sb.clock.advance(DAY - 1);
+      expect(await readable(target)).toBe(true);
+      sb.clock.advance(1);
+      await say(P.makerA, target);
+      await say(P.buyer1, target); // both at the instant it ends: too late to extend
+      expect(await readable(target)).toBe(false);
+      expect(await endsAt()).toBe(fromCustomer);
+
+      const quiet = await inquiry(P.buyer1, MAKER_A);
+      await expectStatus(share(P.buyer1, { ...body, inquiryId: quiet }), 201);
+      for (let i = 0; i < 2; i += 1) { sb.clock.advance(29 * DAY); await say(P.makerA, quiet); }
+      expect(await readable(quiet)).toBe(false);
+      const refused = (await expectStatus(share(P.buyer1, { ...body, inquiryId: quiet }), 409)).error;
+      expect(refused).toMatchObject({ code: 'inquiry_inactive', nextStep: 'send_message' });
+    });
+
+    it('ends access 30 days after the customer\'s last message on an inquiry, and a later message does not bring it back', async () => {
       await expectStatus(savePreferences(P.buyer1, 0), 200);
       const target = await inquiry();
       const body = { inquiryId: target, makerId: MAKER_A, preferenceVersion: 1 };
@@ -621,10 +654,12 @@ describe('P03-15 discovery, store and allergy consent', () => {
       sb.clock.advance(1);
       expect(await readable(target)).toBe(false);
 
-      expect((await expectStatus(share(P.buyer1, body), 409)).error.code).toBe('inquiry_inactive');
-      await say(P.makerA, target); // a maker cannot reopen what has ended by writing
+      await say(P.makerA, target); // a maker cannot reopen what has ended by writing, for themselves or for a new share
       expect(await readable(target)).toBe(false);
-      const again = await expectStatus(share(P.buyer1, body), 201); // the customer can, by sharing again
+      expect((await expectStatus(share(P.buyer1, body), 409)).error).toMatchObject({ code: 'inquiry_inactive', nextStep: 'send_message' });
+      await say(P.buyer1, target); // the customer's message alone does not bring it back either
+      expect(await readable(target)).toBe(false);
+      const again = await expectStatus(share(P.buyer1, body), 201); // it makes sharing again possible
       expect(again.shareId).not.toBe(first.shareId);
       expect(await readable(target)).toBe(true);
       expect(await count('allergy_shares WHERE revoked_at IS NULL')).toBe(1);

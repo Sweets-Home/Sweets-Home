@@ -213,15 +213,21 @@ export async function erasePreferences(tx: Tx, actor: Actor, clock: () => Date) 
 // ---------------------------------------------------------------- shares
 
 /**
- * How long a maker can still open a share after its order closes, or after the last message of an inquiry that never became an order
- * (founder decision, Ahmed Salah, 2026-12-22, awaiting Abdulrahman Ibrahim's confirmation). Elapsed time: at exactly 30 days it has ended.
+ * How long a maker can still open a share after its order closes, or after the customer's last message on an inquiry that never
+ * became an order (founder decision, Ahmed Salah, 2026-12-22, awaiting Abdulrahman Ibrahim's confirmation). The maker's own messages never
+ * count, or a maker could keep access for ever by writing. Elapsed time: at exactly 30 days it has ended.
  */
 export const SHARE_ACCESS_AFTER_END_MS = 30 * 86_400_000;
 
+/** Each instant at which the customer was active on inquiry `i`: when they opened it, and each message they sent. */
+const CUSTOMER_ACTIVITY = `SELECT i.created_at AS at WHERE i.id IS NOT NULL
+           UNION ALL SELECT tm.created_at FROM order_threads t JOIN thread_messages tm ON tm.thread_id = t.id
+             WHERE t.inquiry_id = i.id AND tm.sender_id = i.customer_id`;
+
 /**
- * When access to share `s` ends or ended; null while its order is open. `$1` is SHARE_ACCESS_AFTER_END_MS. An inquiry's silence is
- * measured between messages, starting from the inquiry itself, so a message extends access that is still open and cannot bring back
- * access that has ended. Once the inquiry is an order, only a silence that had already run out by then counts.
+ * When access to share `s` ends or ended; null while its order is open. `$1` is SHARE_ACCESS_AFTER_END_MS. The customer's
+ * silence is measured between their messages, starting from the inquiry itself, so their message extends access that is still open and
+ * cannot bring back access that has ended. Once the inquiry is an order, only a silence that had already run out by then counts.
  */
 const WINDOW = `$1::bigint * interval '1 millisecond'`;
 const SHARE_PARENTS = `LEFT JOIN inquiries i ON i.id = s.inquiry_id
@@ -229,8 +235,7 @@ const SHARE_PARENTS = `LEFT JOIN inquiries i ON i.id = s.inquiry_id
 const ACCESS_ENDS_AT = `LEAST(s.revoked_at, o.terminal_at + ${WINDOW}, (
        SELECT min(a.at) + ${WINDOW} FROM (
          SELECT x.at, lead(x.at) OVER (ORDER BY x.at) AS next FROM (
-           SELECT i.created_at AS at WHERE i.id IS NOT NULL
-           UNION ALL SELECT tm.created_at FROM order_threads t JOIN thread_messages tm ON tm.thread_id = t.id WHERE t.inquiry_id = i.id) x) a
+           ${CUSTOMER_ACTIVITY}) x) a
        WHERE a.at + ${WINDOW} > s.consented_at AND (a.next IS NULL OR a.next >= a.at + ${WINDOW})
          AND (o.id IS NULL OR a.at + ${WINDOW} <= COALESCE(o.confirmed_at, o.created_at))))`;
 
@@ -281,10 +286,9 @@ export async function shareAllergies(tx: Tx, actor: Actor, input: {
   const now = clock();
   if (!scope.converted) {
     const { rows: [{ last }] } = await tx.query<{ last: Date }>(
-      `SELECT GREATEST(i.created_at, (SELECT max(tm.created_at) FROM order_threads t JOIN thread_messages tm ON tm.thread_id = t.id
-         WHERE t.inquiry_id = i.id)) AS last FROM inquiries i WHERE i.id = $1`, [parent.id]);
-    // The share would have ended before it began. A new message reopens the conversation.
-    if (+now >= +last + SHARE_ACCESS_AFTER_END_MS) throw err.conflict('inquiry_inactive');
+      `SELECT (SELECT max(x.at) FROM (${CUSTOMER_ACTIVITY}) x) AS last FROM inquiries i WHERE i.id = $1`, [parent.id]);
+    // The share would have ended before it began. The customer sends a message first, then shares again.
+    if (+now >= +last + SHARE_ACCESS_AFTER_END_MS) throw err.conflict('inquiry_inactive', { nextStep: 'send_message' });
   }
   if (live?.version === latest.version && (!live.endsAt || now < live.endsAt)) return { isNew: false, shareId: live.id };
   if (live) await endShare(tx, actor, live.id, now);
