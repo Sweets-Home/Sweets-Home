@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T01:45:57.379Z",
+  "updatedAt": "2026-12-22T01:46:11.088Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -148,32 +148,6 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "cx3-p05-rfix21-01a25dc5",
-      "ownerToken": "cx3-p05-rfix21-01a25dc5-owner",
-      "ticketId": "P05-13",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-13",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/operations/reviews/",
-        "apps/api/src/modules/operations/routes.ts",
-        "apps/api/test/plan05/reviews.test.ts",
-        "docs/delivery/handoffs/P05-13.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T01:40:53.685Z",
-      "task": "P1 CX3 address QA #234 scope and privacy with isolated tests. QA refresh.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
       "id": "qa-p05-score21b-01a25dc5",
       "ownerToken": "qa-p05-score21b-01a25dc5-owner",
       "ticketId": "P05-14-QA",
@@ -181,8 +155,8 @@
       "branch": "codex/P05-14-QA",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/audit21",
       "parentReservationId": "atlas-p05-resume21b-01a25dc5",
       "exclusiveWritePaths": [
         "docs/delivery/qa/qa-p05-score21b-01a25dc5/"
@@ -193,6 +167,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T01:45:51.758Z",
       "task": "Independent QA current base diff and validation evidence. P1 review D5 scores and appeals exact head and base, read only.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-p05-ufix21-01a25dc5",
+      "ownerToken": "qa-p05-ufix21-01a25dc5-owner",
+      "ticketId": "P05-04B-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-04B-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-p05-ufix21-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T01:46:11.088Z",
+      "task": "Independent QA current base diff and validation evidence. P1 recheck signup corrections against current main, read only.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -19768,6 +19765,42 @@
         "sourceCommit": "4173246987beba3c2f18619b5b70fbdddf873032",
         "observedAt": "2026-12-22T01:45:51.758Z"
       }
+    },
+    {
+      "id": "cx3-p05-rfix21-01a25dc5",
+      "ownerToken": "cx3-p05-rfix21-01a25dc5-owner",
+      "ticketId": "P05-13",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-13",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/reviews/",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/plan05/reviews.test.ts",
+        "docs/delivery/handoffs/P05-13.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T01:40:53.685Z",
+      "task": "P1 CX3 address QA #234 scope and privacy with isolated tests. QA refresh.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T01:46:11.088Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/moderate21 surrender fixed review findings, 16/16.",
+      "submission": {
+        "sessionId": "/root/moderate21",
+        "branch": "codex/P05-13",
+        "sourceCommit": "143d007fe355fa60d29911454ac1bcc4a59e707d",
+        "observedAt": "2026-12-22T01:46:11.088Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -21029,7 +21062,7 @@
     },
     "P05-13": {
       "epoch": 3,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-p05-rfix21-01a25dc5",
       "ownerToken": "cx3-p05-rfix21-01a25dc5-owner",
       "branch": "codex/P05-13",
