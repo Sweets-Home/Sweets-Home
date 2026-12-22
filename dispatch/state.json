@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:02:28.404Z",
+  "updatedAt": "2026-12-22T05:03:08.840Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,6 +81,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T04:46:18.507Z",
       "evidence": "Final check of deaf80a8 after the founder accepted the date-chain limit; founder asked for Lina to review P03-04"
+    },
+    {
+      "id": "cx2-writer22h-01a25dc5",
+      "ownerToken": "cx2-writer22h-01a25dc5-owner",
+      "ticketId": "P05-06A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06A",
+      "employeeId": "omar",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/repo.ts",
+        "apps/api/src/modules/orders/offers.ts",
+        "apps/api/test/plan05/confirmation-writer.test.ts",
+        "docs/delivery/handoffs/P05-06A.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:03:08.840Z",
+      "task": "P1 CX2 after 05. Guarded preconfirmation estimate writer and receipt allocation. Test first stale write and concurrency, isolated tests and API tsc, independent QA and rule 6.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -22125,6 +22151,14 @@
       "reservationId": "cx4-exfix21f-01a25dc5",
       "ownerToken": "cx4-exfix21f-01a25dc5-owner",
       "branch": "codex/P05-17A",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-06A": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx2-writer22h-01a25dc5",
+      "ownerToken": "cx2-writer22h-01a25dc5-owner",
+      "branch": "codex/P05-06A",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
