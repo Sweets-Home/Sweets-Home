@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T07:21:14.664Z",
+  "updatedAt": "2026-12-22T07:21:21.968Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -44,7 +44,7 @@
       "employeeId": "kareem",
       "task": "Continue P03-10 delivery price, agreed terms and departure, now including orders/offers.ts",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -64,7 +64,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T07:21:14.664Z",
+      "observedAt": "2026-12-22T07:21:21.968Z",
       "evidence": "Founder approved P03-10 on 2026-12-22; #243 and #244 merged, so offers.ts is free"
     }
   ],
