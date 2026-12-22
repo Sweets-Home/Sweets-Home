@@ -1,7 +1,7 @@
 import { localDayRange, localTimeWithOffset, MAKER_RATE_SCHEDULE_VERSION, marketplaceBps } from '@sah/domain';
 import type { Tx } from '../../../db/pool';
 import { RetryLater } from '../../../platform/jobs';
-import { governingPolicy, type Thresholds } from '../../markets/tier-policy';
+import { governingPolicy, TIER_SCOPES, type Thresholds } from '../../markets/tier-policy';
 
 export interface WeekKey { makerId: string; localStart: string }
 interface Market { marketId: string; currency: string; timezone: string }
@@ -104,12 +104,39 @@ export async function weekScope(tx: Tx, key: WeekKey) {
   return { ...bounds, makerId: key.makerId, marketId, currency, prior: prior as Prior | undefined };
 }
 
-async function membersAt(tx: Tx, week: Awaited<ReturnType<typeof weekScope>>, now: Date) {
+type Week = Awaited<ReturnType<typeof weekScope>>;
+interface Confirmation { orderId: string; marketId: string; timezone: string }
+
+// Check newly admitted snapshots against P05-02 precedence at the decision instant.
+// Compare IDs only. A discrepancy holds the calculation and never replaces an order's policy.
+async function verifyPolicies(tx: Tx, confirmations: Confirmation[]) {
+  if (!confirmations.length) return;
+  const mismatch = await tx.query(`
+    SELECT 1 FROM jsonb_to_recordset($1) AS x("orderId" uuid,"marketId" uuid,timezone text)
+    JOIN commission_snapshots s ON s.seller_order_id=x."orderId"
+    LEFT JOIN LATERAL (
+      SELECT p.id FROM markets m JOIN tier_policies p ON p.scope_id=CASE p.scope_type
+        WHEN 'local_area' THEN m.id::text WHEN 'region' THEN m.country||'-'||m.region
+        WHEN 'country' THEN m.country WHEN 'global' THEN 'global' END
+      CROSS JOIN LATERAL (SELECT CASE WHEN p.immediate_exception THEN p.effective_at
+        ELSE (p.effective_at AT TIME ZONE p.timezone) AT TIME ZONE x.timezone END AS starts) t
+      WHERE m.id=x."marketId" AND p.created_at<=s.decided_at AND t.starts<=s.decided_at
+      ORDER BY array_position($2::text[],p.scope_type),t.starts DESC,p.version DESC LIMIT 1
+    ) applicable ON true
+    WHERE applicable.id IS DISTINCT FROM s.policy_id LIMIT 1`, [JSON.stringify(confirmations), TIER_SCOPES]);
+  if (mismatch.rowCount) throw new RetryLater('unverified confirmation policy');
+}
+
+async function membersAt(tx: Tx, week: Week, now: Date) {
   const { rows } = await tx.query<Member & {
-    counts: boolean; inTime: boolean; locationKnown: boolean; currency: string; schedule: string;
+    confirmedAt: Date; admitted: boolean; counts: boolean; inTime: boolean; locationKnown: boolean; currency: string; schedule: string;
   }>(`
     SELECT c.seller_order_id AS "orderId",c.event_id AS "eventId",c.counts,q.currency,s.source,
-      p.id AS "policyId",s.rate_schedule_version AS schedule,
+      s.policy_id AS "policyId",s.decided_at AS "confirmedAt",s.rate_schedule_version AS schedule,
+      EXISTS (SELECT 1 FROM week_members wm JOIN maker_weeks w ON w.id=wm.week_id
+        JOIN week_rates wr ON wr.week_id=w.id AND wr.policy_id=s.policy_id
+        WHERE wm.seller_order_id=c.seller_order_id AND w.maker_id=$1 AND w.starts_at=$2 AND w.ends_at=$3
+      ) AS admitted,
       (q.market_id=$5 OR EXISTS (SELECT 1 FROM audit_events a
         WHERE a.subject_type='maker' AND a.subject_id=q.maker_id AND a.action='fixture.maker_market_changed'
           AND a.actor_id IS NOT NULL AND a.market_id::text=a.after->>'marketId' AND a.at<=q.completed_at
@@ -120,13 +147,11 @@ async function membersAt(tx: Tx, week: Awaited<ReturnType<typeof weekScope>>, no
     FROM qualification_current c JOIN qualification_events q ON q.id=c.event_id
     LEFT JOIN commission_snapshots s ON s.seller_order_id=q.seller_order_id AND s.maker_id=q.maker_id
       AND s.market_id=q.market_id AND s.currency=q.currency AND s.decided_at<=q.completed_at AND s.recorded_at<=$4
-    LEFT JOIN tier_policies p ON p.id=s.policy_id AND p.created_at<=s.decided_at
-      AND (CASE WHEN p.immediate_exception THEN p.effective_at
-        ELSE (p.effective_at AT TIME ZONE p.timezone) AT TIME ZONE $6 END)<=s.decided_at
-      AND (p.scope_type<>'local_area' OR p.scope_id IN ($5::uuid::text,q.market_id::text))
     WHERE q.maker_id=$1 AND q.completed_at>=$2 AND q.completed_at<$3 ORDER BY c.seller_order_id`,
-  [week.makerId, week.startsAt, week.endsAt, now, week.marketId, week.timezone]);
+  [week.makerId, week.startsAt, week.endsAt, now, week.marketId]);
   const members: Member[] = [];
+  const scopes = [week];
+  const confirmations: Confirmation[] = [];
   for (const row of rows) {
     if (!row.inTime) throw new RetryLater('qualification beyond week watermark');
     if (!row.counts) continue;
@@ -135,8 +160,23 @@ async function membersAt(tx: Tx, week: Awaited<ReturnType<typeof weekScope>>, no
     if (!row.source || !row.policyId || row.schedule !== MAKER_RATE_SCHEDULE_VERSION) {
       throw new RetryLater('missing confirmation policy or unsupported schedule');
     }
+    // A late publication cannot invalidate an already admitted immutable snapshot.
+    // For a new member, resolve the maker's location at confirmation, even if
+    // completion falls after a Monday move. Cache by interval, not by order.
+    if (!row.admitted) {
+      let scope = scopes.find(w => w.startsAt <= row.confirmedAt && row.confirmedAt < w.endsAt);
+      if (!scope) {
+        scope = await weekScope(tx, await keyAt(tx, week.makerId, row.confirmedAt));
+        if (row.confirmedAt < scope.startsAt || row.confirmedAt >= scope.endsAt) {
+          throw new RetryLater('ambiguous confirmation boundary');
+        }
+        scopes.push(scope);
+      }
+      confirmations.push({ orderId: row.orderId, marketId: scope.marketId, timezone: scope.timezone });
+    }
     members.push({ orderId: row.orderId, eventId: row.eventId, source: row.source, policyId: row.policyId });
   }
+  await verifyPolicies(tx, confirmations);
   return members;
 }
 

@@ -326,4 +326,68 @@ describe('P05-08 committed week versions', () => {
     expect((await history()).map(w => w.state)).toEqual(['provisional', 'closed']);
     expect(await rows("SELECT * FROM outbox WHERE event_type='tier.week_closed'")).toHaveLength(1);
   });
+
+  it.each([['country', 'GB'], ['region', 'US-CA']])('validates confirmation scope against unrelated %s', async (scope, id) => {
+    const foreign = await policy(scope, id, origin, 1, 2);
+    await sale(mid, foreign);
+    await expect(compute()).rejects.toThrow(/policy/);
+    expect(await history()).toHaveLength(0);
+  });
+
+  it('rejects a premature move policy even when the seller order already uses the new market', async () => {
+    const next = await move(zone);
+    const oldRule = await policy('local_area', pilot, origin);
+    const newRule = await policy('local_area', next, origin, 1, 2);
+    await sale(plus(mid, -1), oldRule);
+    await sale(plus(mid, 5), newRule, undefined, next);
+    await expect(compute()).rejects.toThrow(/policy/);
+    expect(await history()).toHaveLength(0);
+  });
+
+  it('carries the confirmed Sunday policy into the moved market on Monday without moving membership back', async () => {
+    const next = await move(zone);
+    const oldRule = await policy('local_area', pilot, origin);
+    const newRule = await policy('local_area', next, origin, 4, 7);
+    const crossing = await sale(end, oldRule, undefined, next);
+    sb.clock.set(plus(end, 1000).toISOString());
+    const first = await compute(following);
+    expect(first).toMatchObject({ count: 1, marketId: next, policyId: newRule });
+    expect(first.rates.map(r => r.policyId).sort()).toEqual([oldRule, newRule].sort());
+    await sale(plus(end, 1), newRule, undefined, next); // confirmed at Monday midnight
+    await sale(plus(end, 2), newRule, undefined, next);
+    const amended = await compute(following);
+    expect(amended.count).toBe(3);
+    expect(amended.rates).toEqual(expect.arrayContaining([
+      { policyId: oldRule, basicBps: 1500, premiumBps: 1400 },
+      { policyId: newRule, basicBps: 1600, premiumBps: 1600 },
+    ]));
+    expect((await compute()).count).toBe(0);
+    expect(await rows('SELECT * FROM week_members WHERE week_id=$1 AND seller_order_id=$2',
+      [amended.id, crossing.id])).toHaveLength(1);
+  });
+
+  it('keeps already admitted confirmations when an immediate publication commits late', async () => {
+    await sale(plus(mid, 1));
+    const original = await compute();
+    const immediate = await policy('region', 'US-MD', mid, 4, 7, 1, true);
+    await sale(plus(mid, 2), immediate);
+    const amended = await compute();
+    expect(amended).toMatchObject({ version: 2, count: 2, policyId: initial });
+    expect(amended.rates.map(r => r.policyId).sort()).toEqual([initial, immediate].sort());
+    expect(await rows('SELECT * FROM week_members WHERE week_id=$1', [original.id])).toHaveLength(1);
+  });
+
+  it('rejects a matching but lower precedence policy and a superseded local version', async () => {
+    const region = await policy('region', 'US-MD', origin);
+    const area = await policy('local_area', pilot, origin);
+    const overridden = await sale(mid, region);
+    await expect(compute()).rejects.toThrow(/policy/);
+    await qualify(overridden.id, false);
+    const latest = await policy('local_area', pilot, mid, 4, 7, 2, true);
+    const old = await sale(plus(mid, 1), area);
+    await expect(compute()).rejects.toThrow(/policy/);
+    await qualify(old.id, false);
+    await sale(plus(mid, 1), latest);
+    expect((await compute()).count).toBe(1);
+  });
 });
