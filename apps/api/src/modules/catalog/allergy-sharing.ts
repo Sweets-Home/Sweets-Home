@@ -225,23 +225,48 @@ const CUSTOMER_ACTIVITY = `SELECT i.created_at AS at WHERE i.id IS NOT NULL
              WHERE t.inquiry_id = i.id AND tm.sender_id = i.customer_id`;
 
 /**
- * When access to share `s` ends or ended; null while its order is open. `$1` is SHARE_ACCESS_AFTER_END_MS. The customer's
- * silence is measured between their messages, starting from the inquiry itself, so their message extends access that is still open and
- * cannot bring back access that has ended. Once the inquiry is an order, only a silence that had already run out by then counts.
+ * When access to share `s` ends or ended; null while it is open without an end. `$1` is SHARE_ACCESS_AFTER_END_MS. One rule for a whole
+ * conversation, whichever side the share was made on:
+ * - On its own, a share on an order ends 30 days after that order (`shared`) closes. A share on an inquiry ends when the customer has been
+ *   silent for 30 days, measured between their messages and starting from the inquiry itself, so their message extends access that is still
+ *   open and cannot bring back access that has ended.
+ * - If that end had not come when an order of the conversation was confirmed (`agreed`), the share follows that order instead: open while
+ *   the order is, then for 30 days. If it had come, it stands.
  */
 const WINDOW = `$1::bigint * interval '1 millisecond'`;
-const SHARE_PARENTS = `LEFT JOIN inquiries i ON i.id = s.inquiry_id
-     LEFT JOIN seller_orders o ON o.id = COALESCE(s.seller_order_id, i.seller_order_id)`;
-const ACCESS_ENDS_AT = `LEAST(s.revoked_at, o.terminal_at + ${WINDOW}, (
+const SHARE_PARENTS = `LEFT JOIN seller_orders shared ON shared.id = s.seller_order_id
+     LEFT JOIN inquiries i ON i.id = COALESCE(s.inquiry_id, (SELECT linked.id FROM inquiries linked WHERE linked.seller_order_id = shared.id),
+       (shared.terms->'quote'->>'inquiryId')::uuid)
+     LEFT JOIN seller_orders agreed ON agreed.id = i.seller_order_id
+     CROSS JOIN LATERAL (SELECT CASE WHEN s.seller_order_id IS NOT NULL THEN shared.terminal_at + ${WINDOW} ELSE (
        SELECT min(a.at) + ${WINDOW} FROM (
          SELECT x.at, lead(x.at) OVER (ORDER BY x.at) AS next FROM (
            ${CUSTOMER_ACTIVITY}) x) a
-       WHERE a.at + ${WINDOW} > s.consented_at AND (a.next IS NULL OR a.next >= a.at + ${WINDOW})
-         AND (o.id IS NULL OR a.at + ${WINDOW} <= COALESCE(o.confirmed_at, o.created_at))))`;
+       WHERE a.at + ${WINDOW} > s.consented_at AND (a.next IS NULL OR a.next >= a.at + ${WINDOW})) END AS ends_at) alone`;
+const ACCESS_ENDS_AT = `LEAST(s.revoked_at, CASE WHEN alone.ends_at <= COALESCE(agreed.confirmed_at, agreed.created_at) OR agreed.id IS NULL
+       THEN alone.ends_at ELSE agreed.terminal_at + ${WINDOW} END)`;
 
 export type ShareTarget = { inquiryId: string } | { orderId: string };
 const parentOf = (target: ShareTarget) => 'inquiryId' in target
   ? { id: target.inquiryId, column: 'inquiry_id' } : { id: target.orderId, column: 'seller_order_id' };
+
+/**
+ * One conversation is one sharing scope (P03-05): an inquiry, the order it became and every order made from one of its quotes. A share made
+ * on any of them is the share of all of them, so a maker never reads a list the customer has replaced or revoked elsewhere. An order names
+ * its quote from the moment it is created, so the scope does not move when a confirmation links the two.
+ */
+async function scopeOf(db: Queryable, target: ShareTarget): Promise<{ inquiryId: string | null; orderIds: string[] }> {
+  const inquiryId = 'inquiryId' in target ? target.inquiryId : (await db.query<{ inquiryId: string | null }>(
+    `SELECT COALESCE(i.id, (o.terms->'quote'->>'inquiryId')::uuid) AS "inquiryId"
+     FROM seller_orders o LEFT JOIN inquiries i ON i.seller_order_id = o.id WHERE o.id = $1`, [target.orderId])).rows[0]?.inquiryId ?? null;
+  const { rows } = await db.query<{ id: string }>(
+    `SELECT o.id FROM inquiries i JOIN seller_orders o ON o.customer_id = i.customer_id AND o.maker_id = i.maker_id
+       AND (o.id = i.seller_order_id OR o.terms->'quote'->>'inquiryId' = i.id::text) WHERE i.id = $1`, [inquiryId]);
+  const orderIds = new Set(rows.map((row) => row.id));
+  if ('orderId' in target) orderIds.add(target.orderId);
+  return { inquiryId, orderIds: [...orderIds] };
+}
+const inScope = (inquiry: number, orders: number) => `(s.inquiry_id = $${inquiry} OR s.seller_order_id = ANY($${orders}::uuid[]))`;
 
 /**
  * Holds what is shared about, so it cannot close or change hands meanwhile. An inquiry that became an order follows that order, whose row
@@ -269,7 +294,10 @@ async function lockScope(tx: Tx, customerId: string, makerId: string, target: Sh
   return { marketId: seen.marketId, converted: seen.orderId !== null };
 }
 
-/** Gives one maker one version for one inquiry or order. Sharing a newer version, or again after access ended, replaces the earlier share. */
+/**
+ * Gives one maker one version for one inquiry or order. Sharing a newer version, on the other side of the same conversation, or again after
+ * access ended, replaces the earlier share.
+ */
 export async function shareAllergies(tx: Tx, actor: Actor, input: {
   target: ShareTarget; makerId: string; preferenceVersion: number;
 }, clock: () => Date) {
@@ -280,9 +308,11 @@ export async function shareAllergies(tx: Tx, actor: Actor, input: {
   if (latest?.erasedAt) throw err.conflict('allergy_preference_erased', { version: latest.version });
   if (latest?.version !== input.preferenceVersion) throw err.conflict('allergy_preference_version_conflict', { version: latest?.version ?? 0 });
 
-  const { rows: [live] } = await tx.query<{ id: string; version: number; endsAt: Date | null }>(
-    `SELECT s.id, s.preference_version AS version, ${ACCESS_ENDS_AT} AS "endsAt" FROM allergy_shares s ${SHARE_PARENTS}
-     WHERE s.${parent.column} = $2 AND s.revoked_at IS NULL FOR UPDATE OF s`, [SHARE_ACCESS_AFTER_END_MS, parent.id]);
+  const { inquiryId, orderIds } = await scopeOf(tx, input.target);
+  const { rows: live } = await tx.query<{ id: string; version: number; same: boolean; endsAt: Date | null }>(
+    `SELECT s.id, s.preference_version AS version, s.${parent.column} IS NOT DISTINCT FROM $2 AS same, ${ACCESS_ENDS_AT} AS "endsAt"
+     FROM allergy_shares s ${SHARE_PARENTS}
+     WHERE ${inScope(3, 4)} AND s.revoked_at IS NULL ORDER BY s.id FOR UPDATE OF s`, [SHARE_ACCESS_AFTER_END_MS, parent.id, inquiryId, orderIds]);
   const now = clock();
   if (!scope.converted) {
     const { rows: [{ last }] } = await tx.query<{ last: Date }>(
@@ -290,8 +320,9 @@ export async function shareAllergies(tx: Tx, actor: Actor, input: {
     // The share would have ended before it began. The customer sends a message first, then shares again.
     if (+now >= +last + SHARE_ACCESS_AFTER_END_MS) throw err.conflict('inquiry_inactive', { nextStep: 'send_message' });
   }
-  if (live?.version === latest.version && (!live.endsAt || now < live.endsAt)) return { isNew: false, shareId: live.id };
-  if (live) await endShare(tx, actor, live.id, now);
+  const [only] = live;
+  if (live.length === 1 && only.same && only.version === latest.version && (!only.endsAt || now < only.endsAt)) return { isNew: false, shareId: only.id };
+  for (const { id: earlier } of live) await endShare(tx, actor, earlier, now);
   const { rows: [{ id }] } = await tx.query<{ id: string }>(
     `INSERT INTO allergy_shares (customer_id, maker_id, market_id, ${parent.column}, preference_version, consented_at, actor_id, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, $1, $6) RETURNING id`,
@@ -313,12 +344,20 @@ async function endShare(tx: Tx, actor: Actor, shareId: string, now: Date): Promi
   return share.revokedAt;
 }
 
+/** Ends the share and any other that is live in the same conversation. Revoking one that had already ended changes nothing. */
 export async function revokeShare(tx: Tx, actor: Actor, shareId: string, clock: () => Date) {
   await lockCustomer(tx, actor.personId);
-  const { rows: [share] } = await tx.query<{ revokedAt: Date | null }>(
-    'SELECT revoked_at AS "revokedAt" FROM allergy_shares WHERE id = $1 AND customer_id = $2 FOR UPDATE', [shareId, actor.personId]);
+  const { rows: [share] } = await tx.query<{ revokedAt: Date | null; inquiryId: string | null; orderId: string }>(
+    `SELECT revoked_at AS "revokedAt", inquiry_id AS "inquiryId", seller_order_id AS "orderId" FROM allergy_shares WHERE id = $1 AND customer_id = $2 FOR UPDATE`,
+    [shareId, actor.personId]);
   if (!share) throw err.notFound('allergy_share_not_found');
-  return { shareId, revokedAt: share.revokedAt ?? await endShare(tx, actor, shareId, clock()) };
+  if (share.revokedAt) return { shareId, revokedAt: share.revokedAt };
+  const { inquiryId, orderIds } = await scopeOf(tx, share.inquiryId ? { inquiryId: share.inquiryId } : { orderId: share.orderId });
+  const { rows: others } = await tx.query<{ id: string }>(
+    `SELECT s.id FROM allergy_shares s WHERE ${inScope(1, 2)} AND s.revoked_at IS NULL AND s.id <> $3 ORDER BY s.id FOR UPDATE`, [inquiryId, orderIds, shareId]);
+  const now = clock();
+  for (const { id } of others) await endShare(tx, actor, id, now);
+  return { shareId, revokedAt: await endShare(tx, actor, shareId, now) };
 }
 
 /** The customer's record of who can see, or could see, which version. It never repeats the content. */
@@ -334,19 +373,23 @@ export async function listOwnShares(db: Queryable, actor: Actor) {
 
 /**
  * The only read of a customer's preferences by anyone else: the person who owns the maker, for one live share. No staff role opens it.
- * An order still in its buffer is unknown to its maker, so its share is too. Access that has run out is refused here, by the server's
- * clock, with no job involved. Every refusal is the same 404.
+ * An order still in its buffer is unknown to its maker, so nothing is read through it. Through its inquiry the maker reads the share the
+ * customer made last, wherever it was made, and the answer names no order. Access that has run out is refused here, by the server's clock,
+ * with no job involved. Every refusal is the same 404.
  */
 export async function readShareAsMaker(db: Queryable, actor: Actor, target: ShareTarget, now: Date) {
-  const parent = parentOf(target);
-  const { rows: [share] } = await db.query<{ shareId: string; preferenceVersion: number; preferences: AllergyPreferences; consentedAt: Date }>(
-    `SELECT s.id AS "shareId", s.preference_version AS "preferenceVersion", p.preferences, s.consented_at AS "consentedAt"
-     FROM allergy_shares s JOIN makers m ON m.id = s.maker_id AND m.person_id = $3
+  const { inquiryId, orderIds } = await scopeOf(db, target);
+  const { rows: [found] } = await db.query<{ shareId: string; preferenceVersion: number; preferences: AllergyPreferences; consentedAt: Date; open: boolean }>(
+    `SELECT s.id AS "shareId", s.preference_version AS "preferenceVersion", p.preferences, s.consented_at AS "consentedAt",
+       COALESCE(${ACCESS_ENDS_AT} > $5, true) AS open
+     FROM allergy_shares s JOIN makers m ON m.id = s.maker_id AND m.person_id = $4
      JOIN allergy_preferences p ON p.customer_id = s.customer_id AND p.version = s.preference_version AND p.preferences IS NOT NULL
      ${SHARE_PARENTS}
-     WHERE s.${parent.column} = $2 AND s.revoked_at IS NULL AND COALESCE(${ACCESS_ENDS_AT} > $4, true)
-       AND (s.seller_order_id IS NULL OR (o.status <> 'held' AND o.response_deadline_at IS NOT NULL))`,
-    [SHARE_ACCESS_AFTER_END_MS, parent.id, actor.personId, now]);
-  if (!share) throw err.notFound('allergy_share_not_found');
+     WHERE ${inScope(2, 3)} AND s.revoked_at IS NULL
+       AND ($6::uuid IS NULL OR EXISTS (SELECT 1 FROM seller_orders t WHERE t.id = $6 AND t.status <> 'held' AND t.response_deadline_at IS NOT NULL))
+     ORDER BY s.consented_at DESC, s.preference_version DESC, s.id LIMIT 1`,
+    [SHARE_ACCESS_AFTER_END_MS, inquiryId, orderIds, actor.personId, now, 'orderId' in target ? target.orderId : null]);
+  if (!found?.open) throw err.notFound('allergy_share_not_found');
+  const { open: _open, ...share } = found;
   return share;
 }

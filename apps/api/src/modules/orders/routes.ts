@@ -25,6 +25,7 @@ import { hexDigest, uuid } from './validation';
 import { startDelivery } from './delivery';
 import { registerInquiryRoutes } from './inquiries';
 import { registerMessageRoutes } from './messages';
+import { registerQuoteRoutes } from './quotes';
 import { orderView } from './view';
 
 const versionBody = z.strictObject({ expectedVersion: z.number().int().positive() });
@@ -119,6 +120,7 @@ function makerCommand<S extends z.ZodTypeAny>(
 export const orderRoutes: RouteModule = (app, deps) => {
   registerInquiryRoutes(app, deps);
   registerMessageRoutes(app, deps);
+  registerQuoteRoutes(app, deps);
   app.post('/v1/checkout/preview', async (req, reply) => {
     requirePerson(req);
     const asked = PreviewBody.safeParse(req.body ?? {}); // a bad body is refused by the command below

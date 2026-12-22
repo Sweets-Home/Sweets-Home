@@ -9,7 +9,7 @@ import {
   latestPreparationStart, localDateOf, MAX_ALTERNATIVES, remainingWork, slotCutoffAt, type Calendar, type Slot,
 } from '../inventory/slots';
 import type { PreorderPolicy } from './preorder-policy';
-import type { OrderStatus } from './repo';
+import { lockAgreedQuote, type OrderRow, type OrderStatus } from './repo';
 
 /** P03-03: admission and timers for orders on a dated slot. Hours, lead time and cutoff are the maker's calendar data. */
 
@@ -40,10 +40,11 @@ const leavesReplyTime = (latestStart: Date, replyCloseMarginMs: number, now: Dat
 
 /**
  * The slot an order wants, if this maker still offers it: it exists, belongs to the maker, is past neither lead time nor cutoff,
- * and a request routed after the buffer still leaves time to answer before replies close.
+ * and a request routed after the buffer still leaves time to answer before replies close. `agreedStart` is the latest preparation start
+ * a quote already promised: a maker who has shortened the lead time since does not move it.
  */
 export async function loadOrderableSlot(
-  tx: Tx, makerId: string, slotId: string, now: Date, opts: { replyCloseMarginMs: number; lock?: boolean },
+  tx: Tx, makerId: string, slotId: string, now: Date, opts: { replyCloseMarginMs: number; lock?: boolean; agreedStart?: Date },
 ): Promise<OrderableSlot> {
   const slot = await getSlot(tx, slotId, opts.lock ? 'update' : undefined);
   const calendar = slot ? await getCalendar(tx, makerId) : null;
@@ -53,7 +54,8 @@ export async function loadOrderableSlot(
   const offered = expandDate(calendar, localDateOf(calendar.zone, slot.startsAt)).windows.some((window) =>
     window.startsAt.getTime() === slot.startsAt.getTime() && window.endsAt.getTime() === slot.endsAt.getTime() && window.limitUnits > 0);
   if (!offered || slot.limitUnits === 0 || !isSlotOrderable(calendar, slot, now)) throw err.conflict('slot_closed', { slotId });
-  const latestStart = latestPreparationStart(calendar, slot);
+  const latest = latestPreparationStart(calendar, slot);
+  const latestStart = opts.agreedStart && opts.agreedStart < latest ? opts.agreedStart : latest;
   if (!leavesReplyTime(latestStart, opts.replyCloseMarginMs, now)) throw err.conflict('preparation_window_closed', { slotId });
   return { slot, calendar, cutoffAt: slotCutoffAt(calendar, slot), latestStart };
 }
@@ -70,11 +72,13 @@ export function responseDeadline(releaseAt: Date, latestStart: Date, reply: Pick
   return new Date(Math.min(releaseAt.getTime() + reply.manualResponseMs, closesAt));
 }
 
-/** The variant a dated line asks for, if it can be ordered by this method. */
-export async function pickOption(db: Queryable, versionId: string, optionKey: string | undefined, method: 'pickup' | 'delivery'): Promise<ListingOption> {
+/** The variant a dated line asks for, if it can be ordered by this method. Only a quote may also name custom work. */
+export async function pickOption(
+  db: Queryable, versionId: string, optionKey: string | undefined, method: 'pickup' | 'delivery', orderTypes: readonly string[] = ['preorder'],
+): Promise<ListingOption> {
   if (!optionKey) throw err.invalid('option_required', { listingVersionId: versionId });
   const option = (await listVersionOptions(db, versionId)).find((candidate) => candidate.optionKey === optionKey);
-  if (!option || !isOrderableOption(option) || !option.orderTypes.includes('preorder') || !option.methods.includes(method)) {
+  if (!option || !isOrderableOption(option) || !option.orderTypes.some((type) => orderTypes.includes(type)) || !option.methods.includes(method)) {
     throw err.conflict('option_unavailable', { listingVersionId: versionId, optionKey });
   }
   return option;
@@ -185,8 +189,11 @@ export function reservationView(order: {
  * The capacity side of a payment decision, with the order lock held. A dated order is ready to be paid for when its schedule record
  * exists and its live holds (those still `held`; released and committed ones do not count) cover exactly the work units its lines
  * need, all on its own slot. A missing record or too few or too many units is not held. Slot rows are locked in id order before holds.
+ * An order made from a quote is ready only while that quote is still the agreed one; its inquiry is locked before the slots.
  */
 export async function datedCaptureState(tx: Tx, orderId: string): Promise<{ ready: boolean; expected: number | null }> {
+  const { rows: [order] } = await tx.query<Pick<OrderRow, 'terms'>>('SELECT terms FROM seller_orders WHERE id = $1', [orderId]);
+  const quoteStands = order ? await lockAgreedQuote(tx, order) : true;
   const { rows: [terms] } = await tx.query<{ slotId: string | null; expected: number }>(
     `SELECT t.slot_id AS "slotId",
        COALESCE((SELECT sum(quantity * work_units) FROM order_line_options WHERE seller_order_id = t.seller_order_id), 0)::int AS expected
@@ -203,7 +210,7 @@ export async function datedCaptureState(tx: Tx, orderId: string): Promise<{ read
   if (!terms || !terms.slotId) return { ready: false, expected: null };
   const live = holds.filter((hold) => hold.state === 'held');
   const heldUnits = live.reduce((sum, hold) => sum + hold.units, 0);
-  return { ready: heldUnits === terms.expected && live.every((hold) => hold.slotId === terms.slotId), expected: terms.expected };
+  return { ready: quoteStands && heldUnits === terms.expected && live.every((hold) => hold.slotId === terms.slotId), expected: terms.expected };
 }
 
 /** Verified payment commits the order's held work once. The caller has seen `datedCaptureState` ready under the same lock. */

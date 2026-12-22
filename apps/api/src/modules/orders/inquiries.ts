@@ -1,8 +1,10 @@
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { createHmac } from 'node:crypto';
 import { z } from 'zod';
-import type { FastifyInstance } from 'fastify';
-import type { Queryable } from '../../db/pool';
-import { command, created, query, type TxContext } from '../../http/command';
+import { withTx, type Queryable } from '../../db/pool';
+import { created, executeCommand, query, requirePerson, type TxContext } from '../../http/command';
 import { err } from '../../platform/errors';
+import { digest } from '../../platform/idempotency';
 import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import type { AppDeps } from '../../worker-deps';
@@ -31,11 +33,32 @@ export const InquiryBody = z.strictObject({
 const FREE_TEXT = ['occasion', 'design', 'flavor', 'notes', 'allergyNotes'] as const;
 
 /** The idempotency receipt digests the screened text, so it never holds a number that was hidden from the maker. */
-export const inquiryDigest = (body: z.infer<typeof InquiryBody>, now: Date) => {
+const inquiryDigest = (body: z.infer<typeof InquiryBody>, now: Date) => {
   const out: Record<string, unknown> = { ...body };
   for (const key of FREE_TEXT) if (body[key] !== undefined) out[key] = screenMessage(body[key]!, { now }).text;
   return out;
 };
+
+/**
+ * What the receipt digests instead of the body. It outlives erasure, and a short allergy note behind a plain digest could be found by
+ * trying the likely ones, so the note goes in under the server's secret, as the allergy preferences do.
+ */
+const sealedInquiry = (body: z.infer<typeof InquiryBody>, now: Date, secret: string, personId: string) => {
+  const screened = inquiryDigest(body, now);
+  if (body.allergyNotes === undefined) return screened;
+  return { ...screened, allergyNotes: createHmac('sha256', secret).update(`inquiry-allergy-notes:${personId}:${screened.allergyNotes}`).digest('hex') };
+};
+
+/** Whether this request was already answered with a receipt from before P03-05, whose digest is plain. Nothing writes that form any more. */
+async function hasPlainReceipt(deps: AppDeps, req: FastifyRequest, personId: string, now: Date): Promise<boolean> {
+  const { success, data: body } = InquiryBody.safeParse(req.body);
+  const key = req.headers['idempotency-key'];
+  if (!success || body.allergyNotes === undefined || typeof key !== 'string') return false;
+  const { rowCount } = await deps.pool.query(
+    `SELECT 1 FROM commands WHERE actor_id = $1 AND verb = 'inquiry.create' AND idempotency_key = $2 AND body_digest = $3`,
+    [personId, key, digest({ params: req.params, body: inquiryDigest(body, now) })]);
+  return rowCount === 1;
+}
 
 interface InquiryRow {
   id: string; customerId: string; makerId: string; marketId: string; occasion: string | null; portions: number | null;
@@ -67,7 +90,8 @@ async function loadFor(db: Queryable, personId: string, id: string) {
   return view(row, role);
 }
 
-export async function createInquiry(ctx: TxContext, input: z.infer<typeof InquiryBody>) {
+/** Returns the id alone. The command's receipt keeps what this returns, and allergy notes are health data that must not be copied there. */
+export async function createInquiry(ctx: TxContext, input: z.infer<typeof InquiryBody>): Promise<{ inquiryId: string }> {
   const { tx, actor, now } = ctx;
   const { rows: [maker] } = await tx.query<{ id: string; marketId: string; personId: string; status: string; marketState: string }>(
     `SELECT m.id, m.market_id AS "marketId", m.person_id AS "personId", m.status, k.state AS "marketState"
@@ -93,8 +117,11 @@ export async function createInquiry(ctx: TxContext, input: z.infer<typeof Inquir
     kind: 'inquiry.reply_deadline', operationKey: `inquiry.reply_deadline:${row.id}`, payload: { inquiryId: row.id }, dueAt: replyDueAt, now,
   });
   await notify(tx, { recipientId: maker.personId, eventKey: `inquiry.received:${row.id}`, kind: 'inquiry.received', payload: { inquiryId: row.id }, now });
-  return loadFor(tx, actor.personId, row.id);
+  return { inquiryId: row.id };
 }
+
+/** A receipt holds the inquiry's id. One written before P03-05 holds the whole view, whose `id` is the same thing. */
+const savedInquiry = z.union([z.object({ inquiryId: uuid }), z.object({ id: uuid }).transform(({ id }) => ({ inquiryId: id }))]);
 
 /**
  * Runs when the 12 hours end. It takes the inquiry lock before reading the clock, so a first reply either lands before it
@@ -117,8 +144,16 @@ export const handleInquiryReplyDeadline: JobHandler = async (job, deps, lease) =
 };
 
 export function registerInquiryRoutes(app: FastifyInstance, deps: AppDeps) {
-  app.post('/v1/inquiries', command(deps, 'inquiry.create', InquiryBody, async (ctx, { body }) => created(await createInquiry(ctx, body)),
-    { digestBody: (body) => inquiryDigest(body, deps.clock.now()) }));
+  app.post('/v1/inquiries', async (req, reply) => {
+    const personId = requirePerson(req);
+    const now = deps.clock.now();
+    const plain = await hasPlainReceipt(deps, req, personId, now);
+    const result = await executeCommand(deps, req, 'inquiry.create', InquiryBody, async (ctx, { body }) => created(await createInquiry(ctx, body)),
+      { digestBody: (body) => (plain ? inquiryDigest(body, now) : sealedInquiry(body, now, deps.config.DEV_TOKEN_SECRET, personId)) });
+    const { inquiryId } = savedInquiry.parse(result.body);
+    const view = await withTx(deps.pool, (tx) => loadFor(tx, personId, inquiryId));
+    return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed)).header('cache-control', 'no-store').send(view);
+  });
   app.get('/v1/inquiries/:inquiryId', query(deps, async ({ tx, actor }, { params }) =>
     loadFor(tx, actor.personId, uuid.parse(params.inquiryId))));
 }

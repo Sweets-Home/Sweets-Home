@@ -13,16 +13,22 @@ import { queuePaymentReconciliation } from '../payments/attempts';
 import { unwindOrderCredit } from '../payments/tender';
 import { cancelConfirmedDelivery } from './delivery';
 import { responseDeadline } from './preorder';
-import { lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
+import { lockAgreedQuote, lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
 
 /** At the end of the buffer, route the request to the maker's manual queue (p.9 step 3). */
 export const handleReleaseBuffer: JobHandler = async (job, deps, lease) => {
   const { orderId } = job.payload as { orderId: string };
   await lease.withLease(async (tx) => {
     const order = await lockOrder(tx, orderId);
+    const quoteStands = order.status !== 'held' || await lockAgreedQuote(tx, order);
     const now = deps.clock.now(); // A03: read the clock after the lock, never before waiting for it
     if (order.status !== 'held') return;
     if (isOpen(now, order.bufferEndsAt)) throw new RetryLater('buffer still open', order.bufferEndsAt.getTime() - now.getTime());
+    if (!quoteStands) { // the maker replaced the quote during the buffer: the order ends here, unseen and uncharged (P03-05)
+      await releaseAndClose({ tx, now }, order, { status: 'expired', reason: 'quote_changed', actorId: null });
+      await notify(tx, { recipientId: order.customerId, eventKey: `order.expired:${order.id}`, kind: 'order.expired', payload: { orderId: order.id }, now });
+      return;
+    }
     let deadline = addMs(now, ORDER_POLICY.readyManualResponseMs);
     let paymentCutoff: Date | null = null;
     if (order.orderType === 'preorder') {

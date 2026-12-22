@@ -16,7 +16,7 @@ export const TERMINAL_STATUSES: OrderStatus[] = ['completed', 'canceled', 'decli
 export interface OrderRow {
   id: string; sessionId: string; marketId: string; makerId: string; customerId: string;
   orderType: 'ready' | 'preorder' | 'custom'; status: OrderStatus; paymentStatus: PaymentStatus; cancelRequestedAt: Date | null; cancelReason: string | null;
-  method?: 'pickup' | 'delivery'; dispatchedAt?: Date | null; terms?: { fulfillment?: import('./offers').OfferTerms['fulfillment'] };
+  method?: 'pickup' | 'delivery'; dispatchedAt?: Date | null; terms?: { fulfillment?: import('./offers').OfferTerms['fulfillment']; quote?: import('./quotes').QuoteReference };
   currency: string; netProductMinor: number; serviceFeeMinor: number; deliveryMinor: number; taxMinor: number; totalMinor: number;
   commissionBps: number; commissionMinor: number; makerPayableMinor: number;
   bufferEndsAt: Date; responseDeadlineAt: Date | null; retryDeadlineAt: Date | null; paymentOperationId: string | null;
@@ -52,7 +52,32 @@ export async function updateOrder(tx: Tx, id: string, fields: Record<string, unk
   for (const k of keys) if (!UPDATABLE.has(k)) throw new Error(`seller_orders.${k} is not updatable`);
   const sets = keys.map((k, i) => `${k} = $${i + 2}`);
   await tx.query(`UPDATE seller_orders SET ${sets.join(', ')}, version = version + 1 WHERE id = $1`, [id, ...keys.map((k) => fields[k])]);
-  return getOrder(tx, id);
+  const order = await getOrder(tx, id);
+  if (fields.status === 'confirmed') await linkInquiry(tx, order);
+  return order;
+}
+
+/**
+ * Whether the quote an order was made from is still the agreed one (P03-05): the inquiry's current version, with the terms the customer
+ * consented to, and no other order made from it. The caller holds the order. This takes the inquiry, which every new version also takes,
+ * so the answer holds until the transaction ends. An order without a quote is not concerned.
+ */
+export async function lockAgreedQuote(tx: Tx, order: Pick<OrderRow, 'terms'>): Promise<boolean> {
+  const quote = order.terms?.quote;
+  if (!quote) return true;
+  await tx.query('SELECT id FROM inquiries WHERE id = $1 FOR UPDATE', [quote.inquiryId]);
+  const { rowCount } = await tx.query(
+    `SELECT 1 FROM inquiries i JOIN quote_versions q ON q.inquiry_id = i.id AND q.version = i.current_quote_version
+     WHERE i.id = $1 AND i.seller_order_id IS NULL AND q.id = $2 AND q.terms_digest = $3`, [quote.inquiryId, quote.quoteVersionId, quote.termsDigest]);
+  return rowCount === 1;
+}
+
+/** The inquiry points to its order only from the transaction that confirms it, so its conversation is never locked by an order that fails. */
+async function linkInquiry(tx: Tx, order: OrderRow): Promise<void> {
+  const quote = order.terms?.quote;
+  if (!quote) return;
+  const linked = await tx.query('UPDATE inquiries SET seller_order_id = $2, version = version + 1 WHERE id = $1 AND seller_order_id IS NULL', [quote.inquiryId, order.id]);
+  if (linked.rowCount !== 1) throw err.conflict('inquiry_converted');
 }
 
 /** Resolved by P05-06 for this capture. Later marketplace benefits use separate adjustments. */
@@ -196,6 +221,7 @@ export async function writeConfirmationSplit(tx: Tx, expected: OrderRow, resolve
       AND NOT EXISTS (SELECT 1 FROM commission_snapshots WHERE seller_order_id=$1)
     RETURNING ${COLUMNS}`, [order.id, order.version, decision.at, decision.bps, commissionMinor, order.paymentOperationId]);
   if (!confirmed) throw err.conflict('order_not_confirmable');
+  await linkInquiry(tx, confirmed);
   const pair = decision.source === 'acquired' ? decision : null;
   const { rows: [snapshot] } = await tx.query<{ id: string }>(`
     INSERT INTO commission_snapshots(seller_order_id,maker_id,market_id,customer_id,currency,source,acquisition_id,
