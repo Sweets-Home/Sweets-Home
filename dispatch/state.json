@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T08:06:31.840Z",
+  "updatedAt": "2026-12-22T08:06:52.394Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -111,6 +111,55 @@
       "observedAt": "2026-12-22T08:06:20.141Z",
       "task": "P1 Atlas verify #246 and #245, continue P05-09 onward and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx3-benefits22l-01a25dc5",
+      "ownerToken": "cx3-benefits22l-01a25dc5-owner",
+      "ticketId": "P05-09",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-09",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume22l-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/benefits.ts",
+        "apps/api/src/modules/ledger/tiers/beneficiaries.ts",
+        "apps/api/test/plan05/benefits.test.ts",
+        "docs/delivery/handoffs/P05-09.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T08:06:52.394Z",
+      "task": "P1 CX3 after 05,06,08. D4 historical Basic and Premium awards, tie handling, eligibility and corrections. Test first isolated PostgreSQL, tsc, QA and rule 6.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-merged622l-01a25dc5",
+      "ownerToken": "qa-merged622l-01a25dc5-owner",
+      "ticketId": "P05-06L-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06L-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume22l-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-merged622l-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T08:06:52.394Z",
+      "task": "Independent QA current base diff and validation evidence. Independent retrospective review of #245 on #246 and parity with 259 tested tree. Verify scope and outstanding limits.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -22736,6 +22785,14 @@
       "reservationId": "cx2-ci555-22j-01a25dc5",
       "ownerToken": "cx2-ci555-22j-01a25dc5-owner",
       "branch": "codex/CI-555",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-09": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx3-benefits22l-01a25dc5",
+      "ownerToken": "cx3-benefits22l-01a25dc5-owner",
+      "branch": "codex/P05-09",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
