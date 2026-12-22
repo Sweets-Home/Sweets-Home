@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T04:37:31.729Z",
+  "updatedAt": "2026-12-22T04:38:06.506Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -123,6 +123,54 @@
       "observedAt": "2026-12-22T04:37:13.180Z",
       "task": "P1 Atlas verify merged #241 and refresh #240 and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-weeks21f-01a25dc5",
+      "ownerToken": "qa-weeks21f-01a25dc5-owner",
+      "ticketId": "P05-08F-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-08F-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-weeks21f-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T04:38:06.506Z",
+      "task": "Independent QA current base diff and validation evidence. Recheck #240 current base d8a3899f vs 0a1f613c and 188-test tree.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx4-examples21f-01a25dc5",
+      "ownerToken": "cx4-examples21f-01a25dc5-owner",
+      "ticketId": "P05-17A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-17A",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/plan05-fixtures.ts",
+        "packages/contracts/test/plan05.test.ts",
+        "docs/delivery/handoffs/P05-17A.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T04:38:06.506Z",
+      "task": "P1 CX4 stage synthetic examples only for merged trust discovery and review APIs under early examples provision. Contract fixture tests first, tsc and independent review. P05-17 still requires 12.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -21876,6 +21924,14 @@
       "reservationId": "cx3-weeksfix21e-01a25dc5",
       "ownerToken": "cx3-weeksfix21e-01a25dc5-owner",
       "branch": "codex/P05-08",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-17A": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx4-examples21f-01a25dc5",
+      "ownerToken": "cx4-examples21f-01a25dc5-owner",
+      "branch": "codex/P05-17A",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
