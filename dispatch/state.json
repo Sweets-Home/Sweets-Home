@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T08:19:44.193Z",
+  "updatedAt": "2026-12-22T08:22:33.676Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -114,25 +114,28 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "qa-benefits22l-01a25dc5",
-      "ownerToken": "qa-benefits22l-01a25dc5-owner",
-      "ticketId": "P05-09-QA",
+      "id": "cx3-fixbenefit22l-01a25dc5",
+      "ownerToken": "cx3-fixbenefit22l-01a25dc5-owner",
+      "ticketId": "P05-09",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-09-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
+      "branch": "codex/P05-09",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume22l-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-benefits22l-01a25dc5/"
+        "apps/api/src/modules/ledger/tiers/benefits.ts",
+        "apps/api/src/modules/ledger/tiers/beneficiaries.ts",
+        "apps/api/test/plan05/benefits.test.ts",
+        "docs/delivery/handoffs/P05-09.md"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T08:19:27.448Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent financial review of 8c717459 on 85c78fd9. D4 eligibility, tie/carry, policy, concurrent replay and corrections.",
+      "observedAt": "2026-12-22T08:22:33.676Z",
+      "task": "P1 CX3 validate retained amounts against verified active invoice. Regression, tsc and independent QA.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -21453,6 +21456,33 @@
         "sourceCommit": "8c717459853706725ec88ae6c42bb3d90f362e98",
         "observedAt": "2026-12-22T08:19:27.448Z"
       }
+    },
+    {
+      "id": "qa-benefits22l-01a25dc5",
+      "ownerToken": "qa-benefits22l-01a25dc5-owner",
+      "ticketId": "P05-09-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-09-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume22l-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-benefits22l-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T08:19:27.448Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent financial review of 8c717459 on 85c78fd9. D4 eligibility, tie/carry, policy, concurrent replay and corrections.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T08:22:33.676Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Retained product above active invoice accepted. Changes needed."
     }
   ],
   "ticketOwners": {
@@ -22825,10 +22855,10 @@
       "repository": "Sweets-Home/Sweets-Home"
     },
     "P05-09": {
-      "epoch": 1,
-      "status": "released",
-      "reservationId": "cx3-benefits22l-01a25dc5",
-      "ownerToken": "cx3-benefits22l-01a25dc5-owner",
+      "epoch": 2,
+      "status": "active",
+      "reservationId": "cx3-fixbenefit22l-01a25dc5",
+      "ownerToken": "cx3-fixbenefit22l-01a25dc5-owner",
       "branch": "codex/P05-09",
       "repository": "Sweets-Home/Sweets-Home"
     }
