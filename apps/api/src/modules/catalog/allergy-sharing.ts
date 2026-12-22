@@ -181,8 +181,9 @@ export async function savePreferences(tx: Tx, actor: Actor, input: {
 export async function erasePreferences(tx: Tx, actor: Actor, clock: () => Date) {
   await lockCustomer(tx, actor.personId);
   const now = clock();
-  await tx.query(
-    `UPDATE allergy_shares SET revoked_at = GREATEST($2::timestamptz, consented_at) WHERE customer_id = $1 AND revoked_at IS NULL`, [actor.personId, now]);
+  const { rows: live } = await tx.query<{ id: string }>(
+    'SELECT id FROM allergy_shares WHERE customer_id = $1 AND revoked_at IS NULL ORDER BY id FOR UPDATE', [actor.personId]);
+  for (const { id } of live) await endShare(tx, actor, id, now);
   const { rows: erased } = await tx.query<{ id: string; marketId: string; version: number }>(
     `UPDATE allergy_preferences SET preferences = NULL, erased_at = $2 WHERE customer_id = $1 AND erased_at IS NULL
      RETURNING id, market_id AS "marketId", version`, [actor.personId, now]);

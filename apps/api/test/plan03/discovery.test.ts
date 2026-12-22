@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { withTx, type Pool, type Tx } from '../../src/db/pool';
+import { sealPreferences } from '../../src/modules/catalog/allergy-sharing';
 import { discover } from '../../src/modules/inventory/discovery';
 import { digest } from '../../src/platform/idempotency';
 import { api, checkoutOne, placeConfirmedOrder, releaseToMaker, setupPayment, type ApiResponse, type Sandbox } from '../../src/sandbox/driver';
@@ -478,6 +479,12 @@ describe('P03-15 discovery, store and allergy consent', () => {
       expect(elsewhere).not.toContain(NOTE);
       const sent = { marketId: MARKET, expectedVersion: 0, consent: true, preferences: PREFERENCES };
       for (const guess of [{ params: {}, body: sent }, sent, PREFERENCES, [ALLERGEN], ALLERGEN]) expect(elsewhere).not.toContain(digest(guess));
+      // The receipt's digest can only be recomputed with the server's secret, so trying likely allergens against it finds nothing.
+      const { rows: [receipt] } = await db.query(`SELECT body_digest, response FROM commands WHERE verb = 'allergy_preference.save' AND idempotency_key = $1`, [key]);
+      const secret = sb.deps.config.DEV_TOKEN_SECRET;
+      const digestWith = (used: string) => digest({ params: {}, body: { marketId: MARKET, expectedVersion: 0, consent: true, sealed: sealPreferences(used, P.buyer1, PREFERENCES) } });
+      expect(receipt).toEqual({ body_digest: digestWith(secret), response: { version: 1 } });
+      expect(digestWith(`${secret}x`)).not.toBe(digestWith(secret));
 
       await expectStatus(erase(null), 401);
       await expectStatus(erase(P.buyer2), 200);
@@ -489,6 +496,8 @@ describe('P03-15 discovery, store and allergy consent', () => {
       expect(everything).not.toContain(ALLERGEN);
       expect(everything).not.toContain(NOTE);
       expect(await count('allergy_shares WHERE revoked_at IS NULL')).toBe(0);
+      expect(await count(`audit_events WHERE action = 'allergy_share.revoked'`)).toBe(1);
+      expect(await count(`audit_events WHERE action = 'allergy_preference.erased'`)).toBe(2);
       expect(await expectStatus(call(P.buyer1, 'GET', '/allergy-preferences'), 200)).toEqual({ version: 2, preferences: null, consentedAt: null, erasedAt: sb.clock.now().toISOString() });
       expect((await expectStatus(share(P.buyer1, { inquiryId: target, makerId: MAKER_A, preferenceVersion: 2 }), 409)).error.code).toBe('allergy_preference_erased');
       expect(await expectStatus(savePreferences(P.buyer1, 2, { allergens: ['milk'] }), 200)).toEqual({ version: 3 });
