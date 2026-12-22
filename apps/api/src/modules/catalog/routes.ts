@@ -1,12 +1,18 @@
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { command, created, ok, publicQuery, query } from '../../http/command';
+import { command, created, executeCommand, ok, publicQuery, query, requirePerson } from '../../http/command';
 import { err } from '../../platform/errors';
 import type { RouteModule } from '../../routes';
+import {
+  acknowledgeDisclosure, allergyPreferences, erasePreferences, getDisclosure, getDisclosureStatus, getOwnPreferences, listOwnShares,
+  readShareAsMaker, revokeShare, savePreferences, sealPreferences, shareAllergies,
+} from './allergy-sharing';
 import { acknowledgeGuidance, getMakerGuidance } from './guidance';
 import { getOwnOptions, getPublishedOptions, publicOption, setListingOptions } from './options';
 import { createListing, listMakerListings, publishListing, reviseListing } from './listings';
 import { canSetSandboxProviderStatus, createMakerDraft, getOwnPrivateDetails, requireOwnMaker, setProviderStatus, updateMakerDraft } from './makers';
 import { activateMaker, assessMakerReadiness } from './readiness';
+import { approveStoreCopy, getOwnStore, getPublicStore, saveStoreCopy, storeContent } from './storefront';
 
 const uuid = z.uuid().transform((value) => value.toLowerCase());
 const shortText = (max: number) => z.string().trim().min(1).max(max);
@@ -31,7 +37,19 @@ const optionBody = z.strictObject({
   workUnits: z.number().int().min(0).max(1000),
 });
 
+const locale = z.string().regex(/^[a-z]{2}$/);
+const optionKey = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,39}$/);
+const version = z.number().int().min(0).max(2_147_483_646);
+const disclosureQuery = z.strictObject({ option: optionKey.optional() });
+const preferencesBody = z.strictObject({ marketId: uuid, expectedVersion: version, consent: z.literal(true), preferences: allergyPreferences });
+const shareBody = z.strictObject({
+  inquiryId: uuid.optional(), orderId: uuid.optional(), makerId: uuid, preferenceVersion: version,
+}).refine((body) => (body.inquiryId === undefined) !== (body.orderId === undefined));
+const noStore = { onRequest: async (_: FastifyRequest, reply: FastifyReply) => { reply.header('cache-control', 'no-store'); } };
+const READ_ONLY = 'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY';
+
 export const catalogRoutes: RouteModule = (app, deps) => {
+  const clock = () => deps.clock.now(); // read after the locks are held
   app.post('/v1/makers', command(deps, 'maker.create', z.strictObject({
     marketId: uuid, publicName: shortText(80), locality: shortText(80), kitchenType: shortText(40).nullish(),
   }), async ({ tx, actor, now }, { body }) => {
@@ -102,4 +120,78 @@ export const catalogRoutes: RouteModule = (app, deps) => {
     if (!published) throw err.notFound('listing_not_found');
     return { listingId, versionId: published.versionId, options: published.options.filter((o) => o.enabled).map(publicOption) };
   }));
+
+  // P03-15: approved store copy.
+  app.get('/v1/stores/:makerId', noStore, publicQuery(deps, async ({ tx }, { params, query: q }) => {
+    const makerId = uuid.parse(params.makerId);
+    const filters = z.strictObject({ locale }).parse(q);
+    await tx.query(READ_ONLY); // opening a store changes nothing, attribution included
+    return getPublicStore(tx, deps.config.WEB_ORIGIN ?? 'http://localhost:3200', makerId, filters.locale);
+  }));
+
+  app.get('/v1/maker/store', query(deps, async ({ tx, actor }) => getOwnStore(tx, actor)));
+
+  app.put('/v1/maker/store', command(deps, 'store.save', z.strictObject({ locale, expectedVersion: version, content: storeContent }),
+    async ({ tx, actor }, { body }) => ok(await saveStoreCopy(tx, actor, body, clock))));
+
+  app.post('/v1/maker/store/approve', command(deps, 'store.approve', z.strictObject({ locale, expectedVersion: version.min(1) }),
+    async ({ tx, actor }, { body }) => ok(await approveStoreCopy(tx, actor, body, clock))));
+
+  // P03-15: disclosures and their acknowledgement. The public read takes no allergy filter; guests compare on their device.
+  app.get('/v1/listings/:listingId/disclosure', noStore, publicQuery(deps, async ({ tx }, { params, query: q }) => {
+    const listingId = uuid.parse(params.listingId);
+    const { option } = disclosureQuery.parse(q);
+    await tx.query(READ_ONLY);
+    return getDisclosure(tx, listingId, option ?? null);
+  }));
+
+  app.get('/v1/disclosure-reads', query(deps, async ({ tx, actor }, { query: q }) => {
+    const { listingId, option } = disclosureQuery.extend({ listingId: uuid }).parse(q);
+    return getDisclosureStatus(tx, actor, listingId, option ?? null);
+  }));
+
+  app.post('/v1/disclosure-reads', command(deps, 'disclosure.acknowledge', z.strictObject({
+    listingId: uuid, optionKey: optionKey.nullish(), termsDigest: z.string().regex(/^[0-9a-f]{64}$/),
+  }), async ({ tx, actor }, { body }) => {
+    const { isNew, read } = await acknowledgeDisclosure(tx, actor, { ...body, optionKey: body.optionKey ?? null }, clock);
+    return (isNew ? created : ok)(read);
+  }));
+
+  // P03-15: private allergy preferences.
+  app.get('/v1/allergy-preferences', query(deps, async ({ tx, actor }, { query: q }) => {
+    emptyBody.parse(q);
+    return getOwnPreferences(tx, actor);
+  }));
+
+  app.put('/v1/allergy-preferences', { bodyLimit: 16_384 }, async (req, reply) => {
+    const personId = requirePerson(req);
+    const parsed = preferencesBody.safeParse(req.body);
+    if (!parsed.success) throw err.invalid('invalid_allergy_preferences'); // the usual issue list can repeat what was typed
+    const { preferences, ...rest } = parsed.data;
+    // The stored receipt is made from the sealed body, so it holds nothing of the content.
+    const sealed = { ...rest, sealed: sealPreferences(deps.config.DEV_TOKEN_SECRET, personId, preferences) };
+    const request = { personId, headers: req.headers, params: {}, body: sealed } as unknown as FastifyRequest;
+    const result = await executeCommand(deps, request, 'allergy_preference.save', z.unknown(), async ({ tx, actor }) =>
+      ok(await savePreferences(tx, actor, { ...rest, preferences }, clock)));
+    return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed)).send(result.body);
+  });
+
+  app.post('/v1/allergy-preferences/erase', command(deps, 'allergy_preference.erase', emptyBody,
+    async ({ tx, actor }) => ok(await erasePreferences(tx, actor, clock))));
+
+  app.get('/v1/allergy-shares', query(deps, async ({ tx, actor }) => ({ shares: await listOwnShares(tx, actor) })));
+
+  app.post('/v1/allergy-shares', command(deps, 'allergy_share.grant', shareBody, async ({ tx, actor }, { body }) => {
+    const target = body.inquiryId !== undefined ? { inquiryId: body.inquiryId } : { orderId: body.orderId! };
+    const { isNew, shareId } = await shareAllergies(tx, actor, { target, makerId: body.makerId, preferenceVersion: body.preferenceVersion }, clock);
+    return (isNew ? created : ok)({ shareId });
+  }));
+
+  app.post('/v1/allergy-shares/:shareId/revoke', command(deps, 'allergy_share.revoke', emptyBody,
+    async ({ tx, actor }, { params }) => ok(await revokeShare(tx, actor, uuid.parse(params.shareId), clock))));
+
+  app.get('/v1/maker/inquiries/:inquiryId/allergy-share', query(deps, async ({ tx, actor, now }, { params }) =>
+    readShareAsMaker(tx, actor, { inquiryId: uuid.parse(params.inquiryId) }, now)));
+  app.get('/v1/maker/orders/:orderId/allergy-share', query(deps, async ({ tx, actor, now }, { params }) =>
+    readShareAsMaker(tx, actor, { orderId: uuid.parse(params.orderId) }, now)));
 };
