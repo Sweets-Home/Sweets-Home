@@ -12,12 +12,9 @@ import { lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
 
 /**
  * The history row of an order's first departure. `seller_orders.dispatched_at` stays the authority for the fee and the handoff; an
- * order that left before this row existed keeps none. The table check is for a database still before migration 029, on which the
- * P03-01 upgrade suite starts a delivery.
+ * order that left before this row existed keeps none.
  */
 async function recordDeparture(ctx: TxContext, order: OrderRow, now: Date) {
-  const { rows: [{ ready }] } = await ctx.tx.query<{ ready: boolean }>("SELECT to_regclass('delivery_departures') IS NOT NULL AS ready");
-  if (!ready) return;
   await ctx.tx.query(
     `INSERT INTO delivery_departures (seller_order_id, maker_id, market_id, attempt, departed_at, actor_id, created_at) VALUES ($1, $2, $3, 1, $4, $5, $4)`,
     [order.id, order.makerId, order.marketId, now, ctx.actor.personId]);

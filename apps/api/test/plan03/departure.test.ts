@@ -479,6 +479,20 @@ describe('P03-10 delivery orders', () => {
       expect(await startNotices(id)).toHaveLength(1);
     });
 
+    it('fails, and does not mark the order as left, when the departure cannot be recorded because its table is missing', async () => {
+      const { id, version } = await confirmed(readySeller());
+      await db.query('ALTER TABLE delivery_departures RENAME TO delivery_departures_hidden');
+      try {
+        await expectStatus(start(id, version), 500);
+      } finally {
+        await db.query('ALTER TABLE delivery_departures_hidden RENAME TO delivery_departures');
+      }
+      expect(await orderRow(id)).toMatchObject({ dispatched_at: null, version });
+      expect(await startNotices(id)).toEqual([]);
+      expect((await expectStatus(start(id, version), 200)).dispatchedAt).not.toBeNull();
+      expect(await departures(id)).toHaveLength(1);
+    });
+
     it('warns of an early arrival and keeps the agreed window', async () => {
       const { id, version } = await confirmed(datedSeller(await slot('2027-01-12')));
       const agreedWindow = { startsAt: '2027-01-12T19:00:00.000Z', endsAt: '2027-01-12T23:00:00.000Z' };
