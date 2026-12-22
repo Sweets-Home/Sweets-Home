@@ -115,10 +115,16 @@ function cleanText(text: string, now: Date): string {
   return screened.text;
 }
 
-/** One list from several, without repeats that differ only in letter case. An option's allergens add to the listing's (founder decision). */
+/** One spelling for a name: composed letters, and one plain space wherever there is any kind or number of spaces. */
+const plainName = (name: string) => name.normalize('NFC').replace(/\s+/gu, ' ').trim();
+
+/** One list from several, without repeats that differ only in letter case or in {@link plainName}. An option's allergens add to the listing's (founder decision). */
 function combined(...lists: (readonly string[])[]): string[] {
   const names = new Map<string, string>();
-  for (const name of lists.flat()) if (!names.has(name.trim().toLowerCase())) names.set(name.trim().toLowerCase(), name.trim());
+  for (const name of lists.flat()) {
+    const key = plainName(name.toLowerCase());
+    if (!names.has(key)) names.set(key, plainName(name));
+  }
   return [...names.values()].sort();
 }
 

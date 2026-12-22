@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import type { Pool } from '../../src/db/pool';
 import { withTx } from '../../src/db/pool';
 import { addressDigest, recordDeliveryTerms } from '../../src/modules/fulfillment/pricing';
+import type { MediaFacts, ProofDeps } from '../../src/modules/handoff/proof';
 import { settleAdmissions } from '../../src/modules/orders/checkout';
 import { enableSandboxCommission } from '../../src/modules/payments/commission-snapshot';
 import { digest } from '../../src/platform/idempotency';
@@ -311,6 +312,30 @@ describe('P03-05 immutable quote checkout', () => {
         await refused(named(hidden), 422, 'invalid_request');
       }
       await expectStatus(named('فول سوداني'), 201);
+    });
+
+    it('gives one name to allergen names that look the same, from the maker or the listing, and leaves Arabic alone', async () => {
+      const slotId = await slot('2027-01-20');
+      const inquiryId = await newInquiry();
+      const nuts = ['pine nut', 'pine\u00a0nut', 'pine  nut', 'Pine\u2003\u202fnut'];
+      const arabic = ['\u0641\u0633\u062a\u0642 \u062d\u0644\u0628\u064a', '\u062c\u0648\u0632', '\u062c\u0648\u0632 \u0647\u0646\u062f', '\u0645\u0643\u0633\u0651\u064e\u0631\u0627\u062a'];
+      const added = [...nuts, 'caf\u00e9', 'cafe\u0301', 'CAFE\u0301', ...arabic];
+      const read = async (names: string[], expectedVersion: number) => {
+        await expectStatus(publish(inquiryId, terms(slotId, { expectedVersion, lines: [{
+          listingVersionId: cake, optionKey: 'cake-8in', quantity: 1, addedAllergens: names, addedCrossContact: names,
+        }] })), 201);
+        const { allergensDeclared, crossContact } = (await quotes(inquiryId)).quotes.find((quote: Row) => quote.version === expectedVersion + 1).lines[0];
+        return [allergensDeclared, crossContact] as string[][];
+      };
+      const plain = await read([], 0);
+      const expected = plain.map((names) => [...names, 'pine nut', 'caf\u00e9', ...arabic.map((name) => name.normalize('NFC'))].sort());
+      expect(await read(added, 1)).toEqual(expected);
+      // Typed by the maker in the listing, in the other form of each.
+      cake = await setOptions(P.makerA, C.listings.brownies, 'Brownie cake (dated)', [variant({
+        allergensDeclared: ['egg', 'pistachio', 'pine\u00a0nut', 'cafe\u0301'], crossContact: ['sesame', 'pine\u00a0nut', 'cafe\u0301'],
+      })]);
+      expect(await read(added, 2)).toEqual(expected);
+      cake = await setOptions(P.makerA, C.listings.brownies, 'Brownie cake (dated)', [variant()]);
     });
 
     it('takes a restricted maker\'s quote, a paused market\'s and a paused listing\'s for none', async () => {
@@ -650,6 +675,51 @@ describe('P03-05 immutable quote checkout', () => {
       }));
       const view = await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}`), 200);
       expect(view.delivery.agreedWindow).toEqual({ startsAt: window.startsAt.toISOString(), endsAt: window.endsAt.toISOString() });
+    });
+
+    it('is handed over by a door photo once, with the customer\'s permission for the current address, and pays the maker once', async () => {
+      const uploads = new Map<string, MediaFacts>(); // TEST FAKE for the private media store, as in proof.test.ts
+      (sb.deps as ProofDeps).proofMedia = { inspect: async (id) => uploads.get(id) ?? null, read: async () => null };
+      const { orderId } = await placed(await slot('2027-01-28'), quoted, to().fulfillment);
+      await confirm(orderId);
+      const post = async (path: string, body: Row, person: string) =>
+        call(person, 'POST', `/v1/orders/${orderId}/${path}`, { expectedVersion: (await orderRow(orderId)).version, ...body });
+      const allow = async (destinationVersion: number) =>
+        (await expectStatus(post('door-permission', { allow: true, destinationVersion }, P.buyer1), 200)).permissionId as string;
+      const photo = (permissionId: string) => {
+        const mediaId = randomUUID();
+        uploads.set(mediaId, { ref: `private/synthetic/${mediaId}`, ownerId: P.makerA, orderId, state: 'ready', uploadedAt: sb.clock.now() });
+        return post('handoffs/photo', { mediaId, permissionId }, P.makerA);
+      };
+      try {
+        expect(await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/handoffs`), 200)).toMatchObject({ state: 'awaiting_handoff', destinationVersion: 1 });
+        const first = await allow(1);
+        await expectStatus(post('start-delivery', {}, P.makerA), 200);
+
+        // The agreed address is replaced: the first permission was for another door.
+        const order = await orderRow(orderId);
+        await withTx(db, (tx) => recordDeliveryTerms(tx, {
+          orderId, makerId: order.maker_id, marketId: order.market_id, customerId: order.customer_id, zoneVersion: null,
+          address: { ...address, line1: '99 Other Road' }, currency: 'USD', feeMinor: 500, policyVersion: 'synthetic-second-version', now: sb.clock.now(),
+          window: { startsAt: new Date('2027-01-28T19:00:00.000Z'), endsAt: new Date('2027-01-28T23:00:00.000Z') },
+        }));
+        expect(await refused(photo(first), 409, 'door_permission_not_usable')).toMatchObject({ reason: 'destination_changed' });
+        expect(await orderRow(orderId)).toMatchObject({ status: 'confirmed', completed_at: null });
+        const second = await allow(2);
+        expect(await expectStatus(photo(second), 200)).toMatchObject({ state: 'completed', method: 'door_photo', alreadyCompleted: false });
+        expect(await expectStatus(photo(second), 200)).toMatchObject({ state: 'completed', method: 'door_photo', alreadyCompleted: true });
+      } finally {
+        delete (sb.deps as ProofDeps).proofMedia;
+      }
+      await drain(sb);
+      const done = await orderRow(orderId);
+      expect(done).toMatchObject({ status: 'completed', delivery_minor: 500, total_minor: 2620 });
+      expect(await rows('SELECT method, completed_at FROM handoffs WHERE seller_order_id = $1', orderId)).toEqual([{ method: 'door_photo', completed_at: done.completed_at }]);
+      expect(await rows('SELECT status, amount_minor::int AS amount, earned_at FROM payables WHERE seller_order_id = $1', orderId))
+        .toEqual([{ status: 'earned', amount: 2180, earned_at: done.completed_at }]);
+      expect(await rows('SELECT version, address, fee_minor FROM delivery_terms WHERE seller_order_id = $1 ORDER BY version', orderId)).toEqual([
+        { version: 1, address, fee_minor: 500 }, { version: 2, address: { ...address, line1: '99 Other Road' }, fee_minor: 500 },
+      ]);
     });
 
     it('needs the address at preview, in the ZIP the maker priced, and the handoff the quote names', async () => {
