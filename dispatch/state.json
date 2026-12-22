@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T06:20:56.292Z",
+  "updatedAt": "2026-12-22T06:23:22.889Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -88,34 +88,6 @@
       "observedAt": "2026-12-22T05:48:19.446Z",
       "task": "P1 Atlas verify merged #243 and oversee P05-06 and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx3-fixcapture22j-01a25dc5",
-      "ownerToken": "cx3-fixcapture22j-01a25dc5-owner",
-      "ticketId": "P05-06",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-06",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume22j-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/commission-snapshot.ts",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/modules/ledger/postings.ts",
-        "apps/api/src/modules/ledger/payables.ts",
-        "apps/api/test/plan05/capture.test.ts",
-        "docs/delivery/handoffs/P05-06.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T06:20:39.727Z",
-      "task": "P1 CX3 fix lease fencing and reconciliation followup, three regressions and tsc, independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -21204,6 +21176,44 @@
       "releasedAt": "2026-12-22T06:20:39.727Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Three blockers dispatch, stale worker and reconciliation."
+    },
+    {
+      "id": "cx3-fixcapture22j-01a25dc5",
+      "ownerToken": "cx3-fixcapture22j-01a25dc5-owner",
+      "ticketId": "P05-06",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume22j-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/commission-snapshot.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/modules/ledger/payables.ts",
+        "apps/api/test/plan05/capture.test.ts",
+        "docs/delivery/handoffs/P05-06.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T06:20:39.727Z",
+      "task": "P1 CX3 fix lease fencing and reconciliation followup, three regressions and tsc, independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T06:23:22.889Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Test-only intermediate commit. No publication. Four reproduced failures.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-06",
+        "sourceCommit": "8361c0d4a58f676a3cf00d9bc58fd1b970d89107",
+        "observedAt": "2026-12-22T06:23:22.889Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -22561,7 +22571,7 @@
     },
     "P05-06": {
       "epoch": 2,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-fixcapture22j-01a25dc5",
       "ownerToken": "cx3-fixcapture22j-01a25dc5-owner",
       "branch": "codex/P05-06",
