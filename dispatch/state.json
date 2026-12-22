@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T01:51:10.622Z",
+  "updatedAt": "2026-12-22T01:56:53.362Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -148,28 +148,25 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "cx3-p05-tfix21-01a25dc5",
-      "ownerToken": "cx3-p05-tfix21-01a25dc5-owner",
-      "ticketId": "P05-14",
+      "id": "qa-p05-tfix21-01a25dc5",
+      "ownerToken": "qa-p05-tfix21-01a25dc5-owner",
+      "ticketId": "P05-14B-QA",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-14",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
+      "branch": "codex/P05-14B-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume21b-01a25dc5",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/operations/trust/outcomes.ts",
-        "apps/api/src/modules/operations/trust/score.ts",
-        "apps/api/test/plan05/score.test.ts",
-        "docs/delivery/handoffs/P05-14.md"
+        "docs/delivery/qa/qa-p05-tfix21-01a25dc5/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T01:48:17.311Z",
-      "task": "P1 correct verified no-show evidence and D5 timing after QA. Isolated tests and QA.",
+      "observedAt": "2026-12-22T01:56:53.362Z",
+      "task": "Independent QA current base diff and validation evidence. P1 verify D5 no-show and redelivery corrections current base, read-only.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -19862,6 +19859,42 @@
       "releasedAt": "2026-12-22T01:51:10.622Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit /root/audit21 surrender. Re-review ACCEPT #234 143d007f."
+    },
+    {
+      "id": "cx3-p05-tfix21-01a25dc5",
+      "ownerToken": "cx3-p05-tfix21-01a25dc5-owner",
+      "ticketId": "P05-14",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-14",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/trust/outcomes.ts",
+        "apps/api/src/modules/operations/trust/score.ts",
+        "apps/api/test/plan05/score.test.ts",
+        "docs/delivery/handoffs/P05-14.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T01:48:17.311Z",
+      "task": "P1 correct verified no-show evidence and D5 timing after QA. Isolated tests and QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T01:56:53.362Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/moderate21 surrender. Repaired wait and redelivery, 13 tests.",
+      "submission": {
+        "sessionId": "/root/moderate21",
+        "branch": "codex/P05-14",
+        "sourceCommit": "97056443bc3f7ee3eec908dc6058647e1af23bf6",
+        "observedAt": "2026-12-22T01:56:53.362Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -21139,7 +21172,7 @@
     },
     "P05-14": {
       "epoch": 2,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-p05-tfix21-01a25dc5",
       "ownerToken": "cx3-p05-tfix21-01a25dc5-owner",
       "branch": "codex/P05-14",
