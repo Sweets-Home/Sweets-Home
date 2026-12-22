@@ -231,3 +231,35 @@ export async function seedWorld(tx: Tx): Promise<void> {
   await seedCatalog(tx);
   await seedStock(tx);
 }
+
+/**
+ * Plan 05 baseline for a seeded sandbox: the approved 3 and 5 order counts, and fixture maker terms that state the platform's
+ * right to change them. The fixture makers accept the new terms so that they stay ready. Sandbox text only, not legal terms.
+ */
+export async function seedTierPolicies(tx: Tx): Promise<void> {
+  const published = await tx.query(
+    `INSERT INTO agreement_versions (id, market_id, version, body, published_at)
+     SELECT v.id, v.market_id, v.version, a.body || $3, '2026-11-18T00:00:01Z'
+     FROM (VALUES ('00000000-0000-4000-8000-000000000403'::uuid, $1::uuid, 'sandbox-maker-terms-v1'),
+                  ('00000000-0000-4000-8000-000000000404'::uuid, $2::uuid, 'sandbox-maker-terms-uk-v1')) AS v (id, market_id, version)
+     JOIN LATERAL (SELECT body FROM agreement_versions WHERE market_id = v.market_id ORDER BY published_at DESC, id DESC LIMIT 1) a ON true
+     ON CONFLICT (id) DO NOTHING RETURNING id`,
+    [M.pilot, M.london, ' The platform may change the weekly order counts that set commission tiers, worldwide or by country, region or local area. '
+      + 'It notifies affected makers of the new counts and when they start. Orders already confirmed keep their terms.'],
+  );
+  if (published.rowCount) {
+    for (const [makerId, personId] of [[CATALOG_IDS.makers.a, P.makerA], [CATALOG_IDS.makers.b, P.makerB]]) {
+      const shown = await getMakerGuidance(tx, await getMaker(tx, makerId));
+      await acknowledgeGuidance(tx, { personId, grants: [] }, {
+        guideEntryIds: shown.guides.map((guide) => guide.id), agreementVersionId: shown.agreement.id,
+        guidanceDigest: shown.guidanceDigest, now: new Date('2026-11-19T00:00:00Z'),
+      });
+    }
+  }
+  await tx.query(
+    `INSERT INTO tier_policies (id, scope_type, scope_id, version, first_threshold, second_threshold, effective_at, timezone, author_id, reason, created_at)
+     VALUES ('00000000-0000-4000-8000-000000000901', 'global', 'global', 1, 3, 5, '2026-01-05T00:00:00Z', 'UTC', $1, 'Approved Plan 05 starting counts', $2)
+     ON CONFLICT (id) DO NOTHING`,
+    [P.founderA, BOOTSTRAP_AT],
+  );
+}
