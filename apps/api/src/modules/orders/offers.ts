@@ -20,6 +20,7 @@ import {
 import { getPreorderPolicy } from './preorder-policy';
 import { uuid } from './validation';
 import { evaluateCoverage } from '../fulfillment/coverage';
+import { deliveryVersions } from '../fulfillment/pricing';
 import { DELIVERY_SELECT, Fulfillment, validateDelivery, type FulfillmentInput, type DeliveryPolicy } from '../fulfillment/fulfillment';
 
 const Line = z.strictObject({
@@ -286,6 +287,8 @@ export async function createOffer(tx: Tx, input: { customerId: string; terms: Of
 async function checkCoverage(tx: Tx, deps: TxContext['deps'], seller: PreviewInput['sellers'][number], lines: PricedLine[]): Promise<number | null> {
   if (seller.fulfillment?.method !== 'delivery') return null;
   let { zoneVersion } = seller;
+  // Without a circle `priceMaker` has already applied every rule there is, so the offer stays as it was.
+  if (zoneVersion === undefined && seller.settingsVersion === undefined && (await deliveryVersions(tx, seller.makerId)).zoneVersion === null) return null;
   for (const { v } of lines) {
     const { delivery, message, ...coverage } = await evaluateCoverage(tx, deps, {
       makerId: seller.makerId, listingId: v.listingId, address: seller.fulfillment.address, zoneVersion, settingsVersion: seller.settingsVersion,

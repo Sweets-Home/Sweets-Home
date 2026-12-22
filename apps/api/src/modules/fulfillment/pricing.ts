@@ -70,10 +70,12 @@ async function roadEstimate(planner: RoutePlanner | undefined, from: GeoPoint, t
   }
 }
 
-/** The two counters an agreement is bound to. They count different things and only the first fits `delivery_terms.zone_revision`. */
+/** The two counters an agreement is bound to. They count different things and only the first fits `delivery_terms.zone_revision`.
+ * The table check is for a database still before migration 029, on which the P03-01 upgrade suite places a delivery. It has no circles. */
 export async function deliveryVersions(db: Queryable, makerId: string): Promise<{ zoneVersion: number | null; settingsVersion: number }> {
+  const { rows: [{ ready }] } = await db.query<{ ready: boolean }>("SELECT to_regclass('delivery_zones') IS NOT NULL AS ready");
   const { rows: [row] } = await db.query<{ zoneVersion: number | null; settingsVersion: number }>(
-    `SELECT (SELECT revision FROM delivery_zones WHERE maker_id = $1 AND superseded_at IS NULL) AS "zoneVersion",
+    `SELECT ${ready ? '(SELECT revision FROM delivery_zones WHERE maker_id = $1 AND superseded_at IS NULL)' : 'NULL::int'} AS "zoneVersion",
        coalesce((SELECT revision FROM maker_delivery_settings WHERE maker_id = $1), 0) AS "settingsVersion"`, [makerId]);
   return row;
 }
