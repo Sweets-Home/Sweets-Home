@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T01:17:26.024Z",
+  "updatedAt": "2026-12-22T01:20:08.682Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -148,31 +148,6 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "zain-p05-audit21-01a25dc5",
-      "ownerToken": "zain-p05-audit21-01a25dc5-owner",
-      "ticketId": "CI-PARSE5",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/CI-PARSE5",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
-      "exclusiveWritePaths": [
-        "package.json",
-        "package-lock.json",
-        "docs/delivery/handoffs/CI-PARSE5.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T01:03:52.016Z",
-      "task": "P0 CX-1 repair audit blocking Plan 05 #233. Narrow compatible lock change only with npm audit, CI install, affected tests, independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
       "id": "cx3-p05-score21-01a25dc5",
       "ownerToken": "cx3-p05-score21-01a25dc5-owner",
       "ticketId": "P05-14",
@@ -195,6 +170,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T01:16:43.056Z",
       "task": "P1 CX-3 D5 outcome and appeals service per 14, P05-01 merged. Synthetic versioned inputs. Isolated focused Vitest and API tsc, independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "zain-p05-signup21b-01a25dc5",
+      "ownerToken": "zain-p05-signup21b-01a25dc5-owner",
+      "ticketId": "P05-04",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-04",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/identity/accounts.ts",
+        "apps/api/src/modules/identity/referral-links.ts",
+        "apps/api/src/modules/identity/acquisition.ts",
+        "apps/api/test/plan05/signup.test.ts",
+        "docs/delivery/handoffs/P05-04.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T01:20:08.682Z",
+      "task": "P1 CX1 signup attribution per DL45 after #228. Race and rollback tests with synthetic identity only. API tsc. Independent QA and owner signoff.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -19517,6 +19519,41 @@
         "sourceCommit": "b1f590c0dbca326b492e20e61593cc38c7e7fd65",
         "observedAt": "2026-12-22T01:15:59.875Z"
       }
+    },
+    {
+      "id": "zain-p05-audit21-01a25dc5",
+      "ownerToken": "zain-p05-audit21-01a25dc5-owner",
+      "ticketId": "CI-PARSE5",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/CI-PARSE5",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
+      "exclusiveWritePaths": [
+        "package.json",
+        "package-lock.json",
+        "docs/delivery/handoffs/CI-PARSE5.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T01:03:52.016Z",
+      "task": "P0 CX-1 repair audit blocking Plan 05 #233. Narrow compatible lock change only with npm audit, CI install, affected tests, independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T01:20:08.682Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit /root/audit21 submission, 0 audit, clean install, 331 mobile and 403 web.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/CI-PARSE5",
+        "sourceCommit": "ded98eda4b2db0c78365f75ee6c79984c79eb17d",
+        "observedAt": "2026-12-22T01:20:08.682Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -20786,7 +20823,7 @@
     },
     "CI-PARSE5": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "zain-p05-audit21-01a25dc5",
       "ownerToken": "zain-p05-audit21-01a25dc5-owner",
       "branch": "codex/CI-PARSE5",
@@ -20798,6 +20835,14 @@
       "reservationId": "cx3-p05-score21-01a25dc5",
       "ownerToken": "cx3-p05-score21-01a25dc5-owner",
       "branch": "codex/P05-14",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-04": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "zain-p05-signup21b-01a25dc5",
+      "ownerToken": "zain-p05-signup21b-01a25dc5-owner",
+      "branch": "codex/P05-04",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
