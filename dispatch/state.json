@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:25:52.529Z",
+  "updatedAt": "2026-12-22T05:26:20.073Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,8 +68,8 @@
       "employeeId": "kareem",
       "task": "Build P03-10 delivery price, agreed terms and departure. orders/offers.ts is excluded while P05-06A holds it",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "local_f6085e96-d9a6-424b-b26e-c0c8a8d55f55",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/api/src/modules/fulfillment/pricing.ts",
@@ -87,7 +87,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T05:25:27.456Z",
+      "observedAt": "2026-12-22T05:26:20.073Z",
       "evidence": "Founder approved starting P03-10 after PR 244 opened, 2026-12-22; prerequisites P03-09 (#230) and P03-03 (#232) are merged"
     },
     {
