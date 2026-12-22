@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { FastifyInstance } from 'fastify';
-import type { Queryable } from '../../db/pool';
-import { command, created, query, type TxContext } from '../../http/command';
+import { withTx, type Queryable } from '../../db/pool';
+import { created, executeCommand, query, requirePerson, type TxContext } from '../../http/command';
 import { err } from '../../platform/errors';
 import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
@@ -67,7 +67,8 @@ async function loadFor(db: Queryable, personId: string, id: string) {
   return view(row, role);
 }
 
-export async function createInquiry(ctx: TxContext, input: z.infer<typeof InquiryBody>) {
+/** Returns the id alone. The command's receipt keeps what this returns, and allergy notes are health data that must not be copied there. */
+export async function createInquiry(ctx: TxContext, input: z.infer<typeof InquiryBody>): Promise<{ inquiryId: string }> {
   const { tx, actor, now } = ctx;
   const { rows: [maker] } = await tx.query<{ id: string; marketId: string; personId: string; status: string; marketState: string }>(
     `SELECT m.id, m.market_id AS "marketId", m.person_id AS "personId", m.status, k.state AS "marketState"
@@ -93,8 +94,11 @@ export async function createInquiry(ctx: TxContext, input: z.infer<typeof Inquir
     kind: 'inquiry.reply_deadline', operationKey: `inquiry.reply_deadline:${row.id}`, payload: { inquiryId: row.id }, dueAt: replyDueAt, now,
   });
   await notify(tx, { recipientId: maker.personId, eventKey: `inquiry.received:${row.id}`, kind: 'inquiry.received', payload: { inquiryId: row.id }, now });
-  return loadFor(tx, actor.personId, row.id);
+  return { inquiryId: row.id };
 }
+
+/** A receipt holds the inquiry's id. One written before P03-05 holds the whole view, whose `id` is the same thing. */
+const savedInquiry = z.union([z.object({ inquiryId: uuid }), z.object({ id: uuid }).transform(({ id }) => ({ inquiryId: id }))]);
 
 /**
  * Runs when the 12 hours end. It takes the inquiry lock before reading the clock, so a first reply either lands before it
@@ -117,8 +121,13 @@ export const handleInquiryReplyDeadline: JobHandler = async (job, deps, lease) =
 };
 
 export function registerInquiryRoutes(app: FastifyInstance, deps: AppDeps) {
-  app.post('/v1/inquiries', command(deps, 'inquiry.create', InquiryBody, async (ctx, { body }) => created(await createInquiry(ctx, body)),
-    { digestBody: (body) => inquiryDigest(body, deps.clock.now()) }));
+  app.post('/v1/inquiries', async (req, reply) => {
+    const result = await executeCommand(deps, req, 'inquiry.create', InquiryBody, async (ctx, { body }) => created(await createInquiry(ctx, body)),
+      { digestBody: (body) => inquiryDigest(body, deps.clock.now()) });
+    const { inquiryId } = savedInquiry.parse(result.body);
+    const view = await withTx(deps.pool, (tx) => loadFor(tx, requirePerson(req), inquiryId));
+    return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed)).header('cache-control', 'no-store').send(view);
+  });
   app.get('/v1/inquiries/:inquiryId', query(deps, async ({ tx, actor }, { params }) =>
     loadFor(tx, actor.personId, uuid.parse(params.inquiryId))));
 }

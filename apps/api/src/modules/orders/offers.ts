@@ -18,6 +18,7 @@ import {
   assertWithinUnpaidLimits, availableOf, loadOrderableSlot, pickOption, recordDatedTerms, slotFullError, slotTermsOf, workUnitsNeeded, type DatedAdmission,
 } from './preorder';
 import { getPreorderPolicy } from './preorder-policy';
+import { loadAgreedQuote, QUOTED_ORDER_TYPES, type AgreedQuote, type QuoteReference } from './quotes';
 import { uuid } from './validation';
 import { evaluateCoverage } from '../fulfillment/coverage';
 import { deliveryVersions } from '../fulfillment/pricing';
@@ -35,18 +36,23 @@ const Line = z.strictObject({
  * names the capacity slot it wants. `slotVersion` is what the buyer last saw; it is accepted but never binds, because the slot's
  * counter moves on every hold. What binds is the slot's terms, carried in the offer. `zoneVersion` (null: no circle seen) and
  * `settingsVersion` are what the buyer last saw of a maker's delivery area; left out, they are not checked.
+ *
+ * A seller with a `quoteConsentId` is bought from an accepted quote (P03-05). Slot, lines and prices then come from the quote, so naming
+ * any of them is refused. Only a delivery address is the buyer's to add.
  */
 export const PreviewBody = z.strictObject({
   marketId: uuid,
   sellers: z.array(z.strictObject({
     makerId: uuid, kind: z.enum(['ready', 'preorder']).optional(), slotId: uuid.optional(), slotVersion: z.number().int().positive().optional(),
     fulfillment: Fulfillment.optional(), zoneVersion: z.number().int().positive().nullable().optional(), settingsVersion: z.number().int().min(0).optional(),
-    lines: z.array(Line).min(1).max(20),
+    quoteConsentId: uuid.optional(), lines: z.array(Line).max(20).default([]),
   }).refine((seller) => (seller.kind === 'preorder') === (seller.slotId !== undefined)
     && (seller.kind === 'preorder' || (seller.slotVersion === undefined && seller.lines.every((line) => line.optionKey === undefined))),
     { message: 'A slot, its version and a variant belong to a preorder seller, and a preorder seller needs a slot' })
     .refine((seller) => seller.fulfillment?.method === 'delivery' || (seller.zoneVersion === undefined && seller.settingsVersion === undefined),
-      { message: 'Delivery versions belong to a delivery' })).min(1).max(10),
+      { message: 'Delivery versions belong to a delivery' })
+    .refine((seller) => (seller.quoteConsentId === undefined) === (seller.lines.length > 0) && (seller.quoteConsentId === undefined || seller.kind === undefined),
+      { message: 'A seller has either lines or an accepted quote' })).min(1).max(10),
 });
 export type PreviewInput = z.infer<typeof PreviewBody>;
 
@@ -87,6 +93,10 @@ export interface OfferTerms {
   slotId?: string;
   slotTerms?: string;
   schedule?: { slotId: string; startsAt: string; endsAt: string; zone: string; cutoffAt: string | null; policyVersion: string };
+  /** Present only on an offer made from an accepted quote. `quoteVersionId` is what the basket digest binds. */
+  quoteConsentId?: string;
+  quoteVersionId?: string;
+  quote?: QuoteReference;
   lines: {
     listingId: string; listingVersionId: string; title: string; quantity: number; unitPriceMinor: number; netMinor: number; serviceFeeMinor: number;
     allergensDeclared: string[]; crossContact: string[];
@@ -146,7 +156,17 @@ const asComparable = (v: VersionRow): ComparableLine => ({
   listingId: v.listingId, listingVersionId: v.versionId, title: v.title, unitPriceMinor: v.priceMinor, allergensDeclared: v.allergensDeclared, crossContact: v.crossContact,
 });
 
-interface SellerRequest { makerId: string; kind?: 'ready' | 'preorder'; slotId?: string; fulfillment?: FulfillmentInput; lines: z.infer<typeof Line>[] }
+interface SellerRequest { makerId: string; kind?: 'ready' | 'preorder'; slotId?: string; fulfillment?: FulfillmentInput; lines: z.infer<typeof Line>[]; quote?: AgreedQuote }
+
+/** The seller a quote describes: its own slot, lines and handoff. The buyer supplies the address, in the ZIP the maker priced. */
+function quotedSeller(quote: AgreedQuote, makerId: string, fulfillment: FulfillmentInput | undefined): SellerRequest {
+  if ((fulfillment?.method ?? 'pickup') !== quote.handoff) throw err.conflict('quote_handoff_mismatch', { handoff: quote.handoff });
+  if (fulfillment?.method === 'delivery' && fulfillment.address.postalCode !== quote.deliveryPostalCode) {
+    throw err.conflict('quote_address_mismatch', { postalCode: quote.deliveryPostalCode });
+  }
+  return { makerId, kind: 'preorder', slotId: quote.slotId, fulfillment, quote,
+    lines: quote.lines.map(({ listingVersionId, optionKey, quantity }) => ({ listingVersionId, optionKey, quantity })) };
+}
 
 /** The comparable shape of a dated line: the listing version's title, with the variant's price and disclosure. */
 const datedComparable = (v: VersionRow, option: ListingOption): ComparableLine => ({
@@ -158,6 +178,8 @@ const datedComparable = (v: VersionRow, option: ListingOption): ComparableLine =
  * Prices one maker's lines. With `followCurrent`, a line asked for at an older version is priced at the listing's
  * current published version and the change is reported with its values, so the buyer sees and accepts it (A07).
  * A seller of kind `preorder` is priced from a variant of the listing and checked against its slot instead of stock.
+ * A seller with a quote is sold exactly what the quote says, or refused with `quote_outdated` when the listing, the date's terms or the
+ * fee it was made from have moved: the maker then sends a fresh version.
  * Throws a DomainError when the maker cannot sell these items now. Stock is checked at admission only.
  */
 async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: { followCurrent?: boolean; now: Date; lockSlot?: boolean }) {
@@ -169,10 +191,11 @@ async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: {
   const deliveryPolicy = seller.fulfillment?.method === 'delivery' ? (await tx.query<DeliveryPolicy>(DELIVERY_SELECT, [seller.makerId])).rows[0] : undefined;
   if (seller.fulfillment?.method === 'delivery' && (market.country !== 'US' || seller.fulfillment.address.region.toUpperCase() !== market.region.toUpperCase() || !market.postalCodes.includes(seller.fulfillment.address.postalCode))) throw err.conflict('delivery_unavailable');
   const dated = seller.kind === 'preorder';
+  const { quote } = seller;
   // Preorders are sold only where a policy is in force. Without one nothing here is offered, and the public slot reads are untouched.
   const policy = dated ? await getPreorderPolicy(tx, market.id, opts.now) : null;
   if (dated && !policy) throw err.conflict('preorders_unavailable');
-  const slotContext = dated ? await loadOrderableSlot(tx, seller.makerId, seller.slotId!, opts.now, { lock: opts.lockSlot, replyCloseMarginMs: policy!.replyCloseMarginMs }) : undefined;
+  const slotContext = dated ? await loadOrderableSlot(tx, seller.makerId, seller.slotId!, opts.now, { lock: opts.lockSlot, replyCloseMarginMs: policy!.replyCloseMarginMs, agreedStart: quote?.deadlineAt }) : undefined;
   const method: 'pickup' | 'delivery' = seller.fulfillment?.method === 'delivery' ? 'delivery' : 'pickup';
   const lines: PricedLine[] = [];
   const changes: TermChange[] = [];
@@ -181,6 +204,7 @@ async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: {
     if (!v || v.makerId !== seller.makerId) throw err.invalid('listing_not_found', { listingVersionId: line.listingVersionId });
     if (v.listingStatus !== 'active') throw err.conflict('listing_unavailable', { listingId: v.listingId });
     if (v.version !== v.publishedVersion) {
+      if (quote) throw err.conflict('quote_outdated', { reason: 'listing', listingId: v.listingId });
       const current = await loadPublished(tx, v.listingId);
       if (!opts.followCurrent || !current) throw err.conflict('listing_version_changed', { listingId: v.listingId, currentVersionId: current?.versionId ?? null });
       if (dated) {
@@ -193,7 +217,10 @@ async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: {
     if (dated) {
       if (v.currency !== market.currency) throw err.conflict('currency_mismatch');
       if (method === 'delivery' && !deliveryPolicy?.listingIds.includes(v.listingId)) throw err.conflict('method_unavailable', { listingId: v.listingId });
-      const option = await pickOption(tx, v.versionId, line.optionKey, method);
+      let option = await pickOption(tx, v.versionId, line.optionKey, method, quote ? QUOTED_ORDER_TYPES : undefined);
+      const agreed = quote?.lines.find((l) => l.listingVersionId === v!.versionId);
+      // The quote's unit price and its full allergen list are what the customer saw, so they are what the order records.
+      if (agreed) option = { ...option, priceMinor: agreed.unitPriceMinor, allergensDeclared: agreed.allergensDeclared, crossContact: agreed.crossContact };
       if (option.currency !== market.currency) throw err.conflict('currency_mismatch');
       if (lines.some((l) => l.v.listingId === v!.listingId)) throw err.invalid('duplicate_line', { listingId: v.listingId });
       // A dated line sells work from the slot, so it carries the variant's price and disclosure and no stock item.
@@ -215,6 +242,7 @@ async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: {
   let datedTerms: DatedAdmission | undefined;
   if (slotContext && policy) {
     const workUnits = workUnitsNeeded(lines.map((l) => ({ quantity: l.quantity, option: l.option! })));
+    if (quote && quote.slotTerms !== slotTermsOf(slotContext.calendar, slotContext.slot, policy.version)) throw err.conflict('quote_outdated', { reason: 'schedule' });
     const alternativesFor = { listingId: lines[0].v.listingId, optionKey: lines[0].option!.optionKey, method };
     if (workUnits > remainingWork(slotContext.slot)) {
       throw await slotFullError(tx, {
@@ -228,17 +256,21 @@ async function priceMaker(tx: Tx, market: Market, seller: SellerRequest, opts: {
       zone: slotContext.calendar.zone, leadMinutes: slotContext.calendar.leadMinutes, workUnits,
     };
   }
-  const delivery = seller.fulfillment?.method === 'delivery'
+  const settled = seller.fulfillment?.method === 'delivery'
     ? validateDelivery(deliveryPolicy, seller.fulfillment.address) : null;
+  const delivery = settled && quote ? { ...settled, feeMinor: quote.totals.deliveryMinor } : settled;
   const priced = priceSellerOrder({
     lines: lines.map((l) => ({ lineId: l.lineId, unitPriceMinor: l.v.priceMinor, quantity: l.quantity })),
     orderDiscountMinor: 0, serviceFeeBps: ORDER_POLICY.serviceFeeBps, commissionBps: commissionEstimateBps, deliveryMinor: delivery?.feeMinor ?? 0, taxMinor: 0,
   });
-  return { lines, priced, delivery, locality: maker.locality, pickupContextRevision: maker.pickupContextRevision, changes, dated: datedTerms };
+  if (quote && (priced.netProductMinor !== quote.totals.productMinor || priced.serviceFeeMinor !== quote.totals.serviceFeeMinor || priced.totalMinor !== quote.totals.totalMinor)) {
+    throw err.conflict('quote_outdated', { reason: 'price' });
+  }
+  return { lines, priced, delivery, locality: maker.locality, pickupContextRevision: maker.pickupContextRevision, changes, dated: datedTerms, quote: quote?.reference };
 }
 
 function offerTerms(market: Market, makerId: string,
-  { locality, pickupContextRevision, lines, priced, delivery, dated }: Awaited<ReturnType<typeof priceMaker>>,
+  { locality, pickupContextRevision, lines, priced, delivery, dated, quote }: Awaited<ReturnType<typeof priceMaker>>,
   zoneVersion: number | null = null,
 ): OfferTerms {
   return {
@@ -247,6 +279,7 @@ function offerTerms(market: Market, makerId: string,
       schedule: { slotId: dated.slotId, startsAt: dated.startsAt.toISOString(), endsAt: dated.endsAt.toISOString(), zone: dated.zone,
         cutoffAt: dated.cutoffAt?.toISOString() ?? null, policyVersion: dated.policy.version },
     } : {}),
+    ...(quote ? { quoteConsentId: quote.consentId, quoteVersionId: quote.quoteVersionId, quote } : {}),
     marketId: market.id, makerId, currency: market.currency, pricingPolicyVersion: ORDER_POLICY.pricingPolicyVersion,
     pickup: { method: delivery ? 'delivery' : 'pickup', locality: delivery ? [delivery.address.line1, delivery.address.line2, delivery.address.city, delivery.address.region, delivery.address.postalCode].filter(Boolean).join(', ') : locality }, pickupContextRevision,
     ...(delivery ? { fulfillment: { method: 'delivery' as const, ...delivery, ...(zoneVersion === null ? {} : { zoneVersion }) } } : {}),
@@ -265,7 +298,9 @@ function offerTerms(market: Market, makerId: string,
 /** Stores the offer so admission can bind the exact terms the buyer saw (DL-33: valid for 15 minutes). */
 export async function createOffer(tx: Tx, input: { customerId: string; terms: OfferTerms; now: Date; changes?: TermChange[] }) {
   const offerDigest = digest(input.terms);
-  const expiresAt = addMs(input.now, ORDER_POLICY.offerValidityMs);
+  const validUntil = addMs(input.now, ORDER_POLICY.offerValidityMs);
+  const quoteEnds = input.terms.quote ? new Date(input.terms.quote.expiresAt) : validUntil;
+  const expiresAt = quoteEnds < validUntil ? quoteEnds : validUntil;
   const r = await tx.query<{ id: string }>(
     `INSERT INTO checkout_offers (customer_id, market_id, maker_id, terms, digest, expires_at, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
     [input.customerId, input.terms.marketId, input.terms.makerId, JSON.stringify(input.terms), offerDigest, expiresAt, input.now],
@@ -308,7 +343,10 @@ export async function previewCheckout({ tx, actor, now, deps }: TxContext, input
   const unavailable: Record<string, unknown>[] = [];
   for (const seller of input.sellers) {
     try {
-      const quote = await priceMaker(tx, market, seller, { followCurrent: true, now });
+      const request = seller.quoteConsentId
+        ? quotedSeller(await loadAgreedQuote(tx, { consentId: seller.quoteConsentId, customerId: actor.personId, makerId: seller.makerId, marketId: market.id, now }), seller.makerId, seller.fulfillment)
+        : seller;
+      const quote = await priceMaker(tx, market, request, { followCurrent: true, now });
       const zoneVersion = await checkCoverage(tx, deps, seller, quote.lines);
       offers.push(await createOffer(tx, { customerId: actor.personId, terms: offerTerms(market, seller.makerId, quote, zoneVersion), now, changes: quote.changes }));
     } catch (error) {
@@ -329,6 +367,12 @@ export const OFFER_SELECT = `SELECT id, customer_id AS "customerId", market_id A
  * locates the address again: the circle the offer names is carried over, and `admitChild` checks that it is still the current one.
  */
 export async function repriceOffer(tx: Tx, market: Market, row: OfferRow, now: Date) {
+  const fulfillment: FulfillmentInput = row.terms.fulfillment ? { method: 'delivery', address: row.terms.fulfillment.address } : { method: 'pickup' };
+  // An offer from a quote is judged against the quote itself: used, replaced or expired since the preview, it is refused here.
+  if (row.terms.quote) {
+    const agreed = await loadAgreedQuote(tx, { consentId: row.terms.quote.consentId, customerId: row.customerId, makerId: row.makerId, marketId: row.marketId, now });
+    return repriced(market, row, await priceMaker(tx, market, quotedSeller(agreed, row.makerId, fulfillment), { now, lockSlot: true }));
+  }
   const lines = [];
   for (const l of row.terms.lines) {
     const cur = await loadPublished(tx, l.listingId);
@@ -337,10 +381,13 @@ export async function repriceOffer(tx: Tx, market: Market, row: OfferRow, now: D
   }
   const quote = await priceMaker(tx, market, {
     makerId: row.makerId, lines, ...(row.terms.kind ? { kind: row.terms.kind, slotId: row.terms.slotId } : {}),
-    fulfillment: row.terms.fulfillment ? { method: 'delivery', address: row.terms.fulfillment.address } : { method: 'pickup' },
+    fulfillment,
   }, { now, lockSlot: true });
-  return { lines: quote.lines, priced: quote.priced, terms: offerTerms(market, row.makerId, quote, row.terms.fulfillment?.zoneVersion ?? null), dated: quote.dated };
+  return repriced(market, row, quote);
 }
+
+const repriced = (market: Market, row: OfferRow, quote: Awaited<ReturnType<typeof priceMaker>>) =>
+  ({ lines: quote.lines, priced: quote.priced, terms: offerTerms(market, row.makerId, quote, row.terms.fulfillment?.zoneVersion ?? null), dated: quote.dated });
 
 /**
  * Writes one seller order. Called only from `admitChild`, after every admission lock is held and the clock has been
@@ -349,7 +396,7 @@ export async function repriceOffer(tx: Tx, market: Market, row: OfferRow, now: D
  */
 export async function createSellerOrder(tx: Tx, input: {
   fulfillment?: OfferTerms['fulfillment']; sessionId: string; market: Market; customerId: string; makerId: string; offer: { id: string; digest: string }; lines: PricedLine[]; priced: PricedOrder; now: Date;
-  dated?: DatedAdmission;
+  dated?: DatedAdmission; quote?: QuoteReference;
 }) {
   const { market, priced, lines, now, dated } = input;
   const orderId = randomUUID();
@@ -382,6 +429,7 @@ export async function createSellerOrder(tx: Tx, input: {
       : { manualResponseMs: ORDER_POLICY.readyManualResponseMs }),
     paymentTiming: 'full_payment_after_maker_acceptance', pricingPolicyVersion: ORDER_POLICY.pricingPolicyVersion,
     ...(input.fulfillment ? { fulfillment: input.fulfillment } : {}),
+    ...(input.quote ? { quote: input.quote } : {}),
     acceptedOfferId: input.offer.id, acceptedOfferDigest: input.offer.digest,
   };
   await tx.query(
