@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T04:13:21.849Z",
+  "updatedAt": "2026-12-22T04:23:07.559Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,28 +78,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T21:21:48.597Z",
       "evidence": "CHANGES REQUIRED at 3ccfe60f; founder answers of 2026-12-21"
-    },
-    {
-      "id": "lina-p03-04-qa4-mxy5cmps",
-      "ownerToken": "lina-p03-04-qa4-mxy5cmps",
-      "ticketId": "P03-04-QA4",
-      "branch": "cl1/P03-04-QA4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA re-check of P03-04 at 278ef84e",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:aaabdaeb85ad6b217",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-04-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T03:31:21.131Z",
-      "evidence": "Re-check of 278ef84e after the ZIP and reference leak fix; founder asked for Lina to review P03-04"
     },
     {
       "id": "atlas-p05-resume21e-01a25dc5",
@@ -20523,6 +20501,32 @@
       "releasedAt": "2026-12-22T04:13:21.849Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Accepted corrected 0a1f613c on e122b2fd. 6/6 independent, 23/23 author, tsc and tree. Jobs off."
+    },
+    {
+      "id": "lina-p03-04-qa4-mxy5cmps",
+      "ownerToken": "lina-p03-04-qa4-mxy5cmps",
+      "ticketId": "P03-04-QA4",
+      "branch": "cl1/P03-04-QA4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA re-check of P03-04 at 278ef84e",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:aaabdaeb85ad6b217",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-04-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T03:31:21.131Z",
+      "evidence": "Re-check of 278ef84e after the ZIP and reference leak fix; founder asked for Lina to review P03-04",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T04:23:07.559Z",
+      "releaseReason": "QA re-check finished: CHANGES REQUIRED at 278ef84e",
+      "releaseEvidence": "PR none (local branch cx2/P03-04-inquiries) head 278ef84ee7b330a7eb1df9baec97e10c5c023196: Lina final report: ZIP and order-code leak fixed; one blocking date-chain leak; suites and scratch typecheck pass"
     }
   ],
   "ticketOwners": {
