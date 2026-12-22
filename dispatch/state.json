@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T01:03:42.180Z",
+  "updatedAt": "2026-12-22T01:03:52.016Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -145,6 +145,57 @@
       "observedAt": "2026-12-22T01:03:30.321Z",
       "task": "P0 Atlas: coordinate CI-PARSE5 and Plan 05 continuation after #227 #228. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "zain-p05-audit21-01a25dc5",
+      "ownerToken": "zain-p05-audit21-01a25dc5-owner",
+      "ticketId": "CI-PARSE5",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/CI-PARSE5",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
+      "exclusiveWritePaths": [
+        "package.json",
+        "package-lock.json",
+        "docs/delivery/handoffs/CI-PARSE5.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T01:03:52.016Z",
+      "task": "P0 CX-1 repair audit blocking Plan 05 #233. Narrow compatible lock change only with npm audit, CI install, affected tests, independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx3-p05-reviews21b-01a25dc5",
+      "ownerToken": "cx3-p05-reviews21b-01a25dc5-owner",
+      "ticketId": "P05-13",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-13",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/reviews/",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/test/plan05/reviews.test.ts",
+        "docs/delivery/handoffs/P05-13.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T01:03:52.016Z",
+      "task": "P1 CX-3 resume submitted P05-13 on new main. Apply approved scoped moderation, verify privacy, roles, races, tests and tsc. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -20690,11 +20741,19 @@
       "repository": "Sweets-Home/Sweets-Home"
     },
     "P05-13": {
-      "epoch": 1,
-      "status": "released",
-      "reservationId": "cx3-p05-reviews21-01a25dc5",
-      "ownerToken": "cx3-p05-reviews21-01a25dc5-owner",
+      "epoch": 2,
+      "status": "active",
+      "reservationId": "cx3-p05-reviews21b-01a25dc5",
+      "ownerToken": "cx3-p05-reviews21b-01a25dc5-owner",
       "branch": "codex/P05-13",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "CI-PARSE5": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "zain-p05-audit21-01a25dc5",
+      "ownerToken": "zain-p05-audit21-01a25dc5-owner",
+      "branch": "codex/CI-PARSE5",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
