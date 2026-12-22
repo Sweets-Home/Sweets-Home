@@ -27,55 +27,67 @@ type Part = 'contains' | 'crossContact';
 
 interface Declared { ingredients: string[]; allergensDeclared: string[] | null; crossContact: string[] | null; allergenInfoComplete: boolean }
 
-/** `none_declared` is a maker's finished answer. A missing answer, or an empty one never finished, is `unknown` and has no list. */
-function part(label: typeof DISCLOSURE_LABELS[Part], names: string[] | null, complete: boolean) {
-  if (names?.length) return { label, state: 'declared' as const, allergens: [...names].sort() };
-  return names && complete ? { label, state: 'none_declared' as const, allergens: [] } : { label, state: 'unknown' as const, allergens: null };
+const sameName = (name: string) => name.trim().toLowerCase();
+
+/**
+ * `none_declared` is a maker's finished answer. A missing answer, or an empty one never finished, is `unknown` and has no list.
+ * What the listing declares and its variant leaves out is named apart, never merged: whether a variant adds to the listing's list or
+ * replaces it is a founder question. A variant that declares none under a listing that declares some is `listing_declares`, not none.
+ */
+function part(label: typeof DISCLOSURE_LABELS[Part], names: string[] | null, complete: boolean, listingNames: string[] | null) {
+  const own = new Set(names?.map(sameName));
+  const listingAlsoDeclares = (listingNames ?? []).filter((name) => !own.has(sameName(name))).sort();
+  if (names?.length) return { label, state: 'declared' as const, allergens: [...names].sort(), listingAlsoDeclares };
+  if (!names || !complete) return { label, state: 'unknown' as const, allergens: null, listingAlsoDeclares };
+  return listingAlsoDeclares.length ? { label, state: 'listing_declares' as const, allergens: null, listingAlsoDeclares }
+    : { label, state: 'none_declared' as const, allergens: [], listingAlsoDeclares };
 }
 
-function describe(declared: Declared) {
+function describe(declared: Declared, listing: Declared | null) {
   const complete = declared.allergenInfoComplete;
   const about: Part[] = [];
   if (!complete || !declared.allergensDeclared) about.push('contains');
   if (!complete || !declared.crossContact) about.push('crossContact');
   return {
-    contains: part(DISCLOSURE_LABELS.contains, declared.allergensDeclared, complete),
-    crossContact: part(DISCLOSURE_LABELS.crossContact, declared.crossContact, complete),
+    contains: part(DISCLOSURE_LABELS.contains, declared.allergensDeclared, complete, listing?.allergensDeclared ?? null),
+    crossContact: part(DISCLOSURE_LABELS.crossContact, declared.crossContact, complete, listing?.crossContact ?? null),
     unknown: { label: DISCLOSURE_LABELS.unknown, applies: about.length > 0, about },
   };
 }
 
 /**
- * The published disclosure for a listing, or for one of its variants, whose declaration is complete in itself (P03-02). The selection
- * digest names what was chosen and survives new versions. The terms digest covers what is disclosed about it, with a revision, so a
- * disclosure that changes and changes back is still a change.
+ * The published disclosure for a listing, or for one of its variants together with what its listing declares. The selection digest names
+ * what was chosen and survives new versions. The terms digest covers everything disclosed about it, with revisions, so a disclosure that
+ * changes and changes back is still a change, and a change to the listing is a change for each of its variants.
  */
 export async function getDisclosure(db: Queryable, listingId: string, optionKey: string | null) {
   const listing = await getPublicListing(db, listingId);
-  let declared: Declared = { ...listing, allergenInfoComplete: true }; // the public rule admits only completed listings
-  let revision: number;
-  if (optionKey === null) {
-    revision = (await db.query<{ revision: number }>(
-      `SELECT COALESCE(max(p.version), 0) + 1 AS revision FROM listing_versions v JOIN listing_versions p ON p.listing_id = v.listing_id
-         AND p.version < v.version AND (p.ingredients, p.allergens_declared, p.cross_contact, p.allergen_info_complete)
-           IS DISTINCT FROM (v.ingredients, v.allergens_declared, v.cross_contact, v.allergen_info_complete)
-       WHERE v.id = $1`, [listing.versionId])).rows[0].revision;
-  } else {
+  const whole: Declared = { ...listing, allergenInfoComplete: true }; // the public rule admits only completed listings
+  const { rows: [{ revision: listingRevision }] } = await db.query<{ revision: number }>(
+    `SELECT COALESCE(max(p.version), 0) + 1 AS revision FROM listing_versions v JOIN listing_versions p ON p.listing_id = v.listing_id
+       AND p.version < v.version AND (p.ingredients, p.allergens_declared, p.cross_contact, p.allergen_info_complete)
+         IS DISTINCT FROM (v.ingredients, v.allergens_declared, v.cross_contact, v.allergen_info_complete)
+     WHERE v.id = $1`, [listing.versionId]);
+  let declared = whole;
+  let revision = listingRevision;
+  if (optionKey !== null) {
     const option = (await getPublishedOptions(db, listingId))?.options.find((o) => o.optionKey === optionKey);
     if (!option?.enabled) throw err.invalid('option_unavailable');
     declared = option;
     revision = option.disclosureVersion;
   }
   const selection = { listingId, optionKey };
-  const { allergensDeclared, crossContact, allergenInfoComplete, ingredients } = declared;
   const sorted = (names: string[] | null) => names && [...names].sort();
+  const terms = (d: Declared, version: number) => ({
+    revision: version, allergenInfoComplete: d.allergenInfoComplete, ingredients: sorted(d.ingredients),
+    allergensDeclared: sorted(d.allergensDeclared), crossContact: sorted(d.crossContact),
+  });
+  const variant = optionKey !== null;
   return {
-    ...selection, versionId: listing.versionId, ingredients, disclosure: describe(declared),
+    ...selection, versionId: listing.versionId, ingredients: declared.ingredients, listingIngredients: variant ? whole.ingredients : null,
+    disclosure: describe(declared, variant ? whole : null),
     selectionDigest: digest(selection),
-    termsDigest: digest({
-      selection, revision, allergenInfoComplete, ingredients: sorted(ingredients), allergensDeclared: sorted(allergensDeclared),
-      crossContact: sorted(crossContact),
-    }),
+    termsDigest: digest({ selection, ...terms(declared, revision), ...(variant ? { listing: terms(whole, listingRevision) } : {}) }),
   };
 }
 
@@ -197,29 +209,81 @@ export async function erasePreferences(tx: Tx, actor: Actor, clock: () => Date) 
 
 // ---------------------------------------------------------------- shares
 
+/**
+ * How long a maker can still open a share after its order closes, or after the last message of an inquiry that never became an order
+ * (founder decision, Ahmed Salah, 2026-12-22, awaiting Abdulrahman Ibrahim's confirmation). Elapsed time: at exactly 30 days it has ended.
+ */
+export const SHARE_ACCESS_AFTER_END_MS = 30 * 86_400_000;
+
+/**
+ * When access to share `s` ends or ended; null while its order is open. `$1` is SHARE_ACCESS_AFTER_END_MS. An inquiry's silence is
+ * measured between messages, starting from the inquiry itself, so a message extends access that is still open and cannot bring back
+ * access that has ended. Once the inquiry is an order, only a silence that had already run out by then counts.
+ */
+const WINDOW = `$1::bigint * interval '1 millisecond'`;
+const SHARE_PARENTS = `LEFT JOIN inquiries i ON i.id = s.inquiry_id
+     LEFT JOIN seller_orders o ON o.id = COALESCE(s.seller_order_id, i.seller_order_id)`;
+const ACCESS_ENDS_AT = `LEAST(s.revoked_at, o.terminal_at + ${WINDOW}, (
+       SELECT min(a.at) + ${WINDOW} FROM (
+         SELECT x.at, lead(x.at) OVER (ORDER BY x.at) AS next FROM (
+           SELECT i.created_at AS at WHERE i.id IS NOT NULL
+           UNION ALL SELECT tm.created_at FROM order_threads t JOIN thread_messages tm ON tm.thread_id = t.id WHERE t.inquiry_id = i.id) x) a
+       WHERE a.at + ${WINDOW} > s.consented_at AND (a.next IS NULL OR a.next >= a.at + ${WINDOW})
+         AND (o.id IS NULL OR a.at + ${WINDOW} <= COALESCE(o.confirmed_at, o.created_at))))`;
+
 export type ShareTarget = { inquiryId: string } | { orderId: string };
 const parentOf = (target: ShareTarget) => 'inquiryId' in target
-  ? { id: target.inquiryId, table: 'inquiries', column: 'inquiry_id' } : { id: target.orderId, table: 'seller_orders', column: 'seller_order_id' };
+  ? { id: target.inquiryId, column: 'inquiry_id' } : { id: target.orderId, column: 'seller_order_id' };
 
-/** Gives one maker one version for one inquiry or order. Sharing a newer version replaces the earlier share in the same step. */
+/**
+ * Holds what is shared about, so it cannot close or change hands meanwhile. An inquiry that became an order follows that order, whose row
+ * is locked first, as the message routes do.
+ */
+async function lockScope(tx: Tx, customerId: string, makerId: string, target: ShareTarget) {
+  const lockOrderRow = async (id: string) => (await tx.query<{ marketId: string; closed: boolean }>(
+    `SELECT market_id AS "marketId", terminal_at IS NOT NULL AS closed FROM seller_orders
+     WHERE id = $1 AND customer_id = $2 AND maker_id = $3 FOR SHARE`, [id, customerId, makerId])).rows[0];
+  if ('orderId' in target) {
+    const order = await lockOrderRow(target.orderId);
+    if (!order) throw err.notFound('share_target_not_found');
+    if (order.closed) throw err.conflict('order_closed');
+    return { marketId: order.marketId, converted: true };
+  }
+  const inquiry = async (lock: string) => (await tx.query<{ marketId: string; orderId: string | null }>(
+    `SELECT market_id AS "marketId", seller_order_id AS "orderId" FROM inquiries
+     WHERE id = $1 AND customer_id = $2 AND maker_id = $3 ${lock}`, [target.inquiryId, customerId, makerId])).rows[0];
+  const seen = await inquiry('');
+  if (!seen) throw err.notFound('share_target_not_found');
+  const order = seen.orderId ? await lockOrderRow(seen.orderId) : null;
+  // Converted between the read and the lock: its order was not locked, so ask for a retry rather than risk a deadlock.
+  if ((await inquiry('FOR SHARE')).orderId !== seen.orderId) throw err.conflict('inquiry_converted');
+  if (seen.orderId && (!order || order.closed)) throw err.conflict('order_closed');
+  return { marketId: seen.marketId, converted: seen.orderId !== null };
+}
+
+/** Gives one maker one version for one inquiry or order. Sharing a newer version, or again after access ended, replaces the earlier share. */
 export async function shareAllergies(tx: Tx, actor: Actor, input: {
   target: ShareTarget; makerId: string; preferenceVersion: number;
 }, clock: () => Date) {
   await lockCustomer(tx, actor.personId);
   const parent = parentOf(input.target);
-  const { rows: [scope] } = await tx.query<{ marketId: string; closed: boolean }>(
-    `SELECT market_id AS "marketId", ${parent.table === 'inquiries' ? 'false' : 'terminal_at IS NOT NULL'} AS closed
-     FROM ${parent.table} WHERE id = $1 AND customer_id = $2 AND maker_id = $3 FOR SHARE`, [parent.id, actor.personId, input.makerId]);
-  if (!scope) throw err.notFound('share_target_not_found');
-  if (scope.closed) throw err.conflict('order_closed');
+  const scope = await lockScope(tx, actor.personId, input.makerId, input.target);
   const latest = await latestPreference(tx, actor.personId);
   if (latest?.erasedAt) throw err.conflict('allergy_preference_erased', { version: latest.version });
   if (latest?.version !== input.preferenceVersion) throw err.conflict('allergy_preference_version_conflict', { version: latest?.version ?? 0 });
 
-  const { rows: [live] } = await tx.query<{ id: string; version: number }>(
-    `SELECT id, preference_version AS version FROM allergy_shares WHERE ${parent.column} = $1 AND revoked_at IS NULL FOR UPDATE`, [parent.id]);
-  if (live?.version === latest.version) return { isNew: false, shareId: live.id };
+  const { rows: [live] } = await tx.query<{ id: string; version: number; endsAt: Date | null }>(
+    `SELECT s.id, s.preference_version AS version, ${ACCESS_ENDS_AT} AS "endsAt" FROM allergy_shares s ${SHARE_PARENTS}
+     WHERE s.${parent.column} = $2 AND s.revoked_at IS NULL FOR UPDATE OF s`, [SHARE_ACCESS_AFTER_END_MS, parent.id]);
   const now = clock();
+  if (!scope.converted) {
+    const { rows: [{ last }] } = await tx.query<{ last: Date }>(
+      `SELECT GREATEST(i.created_at, (SELECT max(tm.created_at) FROM order_threads t JOIN thread_messages tm ON tm.thread_id = t.id
+         WHERE t.inquiry_id = i.id)) AS last FROM inquiries i WHERE i.id = $1`, [parent.id]);
+    // The share would have ended before it began. A new message reopens the conversation.
+    if (+now >= +last + SHARE_ACCESS_AFTER_END_MS) throw err.conflict('inquiry_inactive');
+  }
+  if (live?.version === latest.version && (!live.endsAt || now < live.endsAt)) return { isNew: false, shareId: live.id };
   if (live) await endShare(tx, actor, live.id, now);
   const { rows: [{ id }] } = await tx.query<{ id: string }>(
     `INSERT INTO allergy_shares (customer_id, maker_id, market_id, ${parent.column}, preference_version, consented_at, actor_id, created_at)
@@ -253,25 +317,29 @@ export async function revokeShare(tx: Tx, actor: Actor, shareId: string, clock: 
 /** The customer's record of who can see, or could see, which version. It never repeats the content. */
 export async function listOwnShares(db: Queryable, actor: Actor) {
   const { rows } = await db.query(
-    `SELECT id AS "shareId", maker_id AS "makerId", inquiry_id AS "inquiryId", seller_order_id AS "orderId",
-       preference_version AS "preferenceVersion", consented_at AS "consentedAt", revoked_at AS "revokedAt"
-     FROM allergy_shares WHERE customer_id = $1 ORDER BY consented_at DESC, id LIMIT 100`, [actor.personId]);
+    `SELECT s.id AS "shareId", s.maker_id AS "makerId", s.inquiry_id AS "inquiryId", s.seller_order_id AS "orderId",
+       s.preference_version AS "preferenceVersion", s.consented_at AS "consentedAt", s.revoked_at AS "revokedAt",
+       ${ACCESS_ENDS_AT} AS "accessEndsAt"
+     FROM allergy_shares s ${SHARE_PARENTS}
+     WHERE s.customer_id = $2 ORDER BY s.consented_at DESC, s.id LIMIT 100`, [SHARE_ACCESS_AFTER_END_MS, actor.personId]);
   return rows;
 }
 
 /**
  * The only read of a customer's preferences by anyone else: the person who owns the maker, for one live share. No staff role opens it.
- * An order still in its buffer is unknown to its maker, so its share is too. Every refusal is the same 404.
+ * An order still in its buffer is unknown to its maker, so its share is too. Access that has run out is refused here, by the server's
+ * clock, with no job involved. Every refusal is the same 404.
  */
-export async function readShareAsMaker(db: Queryable, actor: Actor, target: ShareTarget) {
+export async function readShareAsMaker(db: Queryable, actor: Actor, target: ShareTarget, now: Date) {
   const parent = parentOf(target);
   const { rows: [share] } = await db.query<{ shareId: string; preferenceVersion: number; preferences: AllergyPreferences; consentedAt: Date }>(
     `SELECT s.id AS "shareId", s.preference_version AS "preferenceVersion", p.preferences, s.consented_at AS "consentedAt"
-     FROM allergy_shares s JOIN makers m ON m.id = s.maker_id AND m.person_id = $2
+     FROM allergy_shares s JOIN makers m ON m.id = s.maker_id AND m.person_id = $3
      JOIN allergy_preferences p ON p.customer_id = s.customer_id AND p.version = s.preference_version AND p.preferences IS NOT NULL
-     LEFT JOIN seller_orders o ON o.id = s.seller_order_id
-     WHERE s.${parent.column} = $1 AND s.revoked_at IS NULL
-       AND (s.seller_order_id IS NULL OR (o.status <> 'held' AND o.response_deadline_at IS NOT NULL))`, [parent.id, actor.personId]);
+     ${SHARE_PARENTS}
+     WHERE s.${parent.column} = $2 AND s.revoked_at IS NULL AND COALESCE(${ACCESS_ENDS_AT} > $4, true)
+       AND (s.seller_order_id IS NULL OR (o.status <> 'held' AND o.response_deadline_at IS NOT NULL))`,
+    [SHARE_ACCESS_AFTER_END_MS, parent.id, actor.personId, now]);
   if (!share) throw err.notFound('allergy_share_not_found');
   return share;
 }

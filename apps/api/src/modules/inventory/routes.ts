@@ -8,15 +8,19 @@ import { getCalendar, saveCalendar } from './slots';
 import { addStock, getStockForMaker, MAX_BATCH_ADD_QUANTITY } from './stock';
 
 const uuid = z.uuid().transform((value) => value.toLowerCase());
-const priceMinor = z.coerce.number().int().min(0).max(1_000_000);
+/** Digits only. A field left blank is no filter, not a price of zero. */
+const priceMinor = z.string().trim().regex(/^\d*$/).transform(v => v === '' ? undefined : Number(v))
+  .pipe(z.number().max(1_000_000).optional()).optional();
+/** PostgreSQL cannot hold a NUL, and text with half a character in it is refused too. */
+const searchText = z.string().trim().regex(/^[^\u0000\ud800-\udfff]*$/u);
 const discoveryQuery = z.strictObject({
-  marketId: uuid, q: z.string().trim().max(120).optional(),
-  region: z.string().trim().min(2).max(40).optional(), postalCode: z.string().regex(/^\d{5}$/).optional(),
+  marketId: uuid, q: searchText.max(120).optional(),
+  region: searchText.min(2).max(40).optional(), postalCode: z.string().regex(/^\d{5}$/).optional(),
   method: z.enum(['pickup', 'delivery']).optional(), quantity: z.coerce.number().int().min(1).max(999).optional(),
   date: z.iso.date().optional(), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
   utcOffset: z.string().regex(/^(Z|[+-](0\d|1[0-8]):[0-5]\d)$/).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(), offset: z.coerce.number().int().min(0).max(2_147_483_647).optional(),
-  area: z.string().trim().min(1).max(80).optional(), minPriceMinor: priceMinor.optional(), maxPriceMinor: priceMinor.optional(),
+  area: searchText.min(1).max(80).optional(), minPriceMinor: priceMinor, maxPriceMinor: priceMinor,
   alternatives: z.literal('true').transform(() => true as const).optional(),
 }).refine(q => (q.minPriceMinor ?? 0) <= (q.maxPriceMinor ?? Infinity)).refine(q => (!q.time || q.date) && (!q.utcOffset || q.time) && (!q.postalCode || q.method === 'delivery'));
 const batch = z.strictObject({

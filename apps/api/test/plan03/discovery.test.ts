@@ -88,7 +88,7 @@ describe('P03-15 discovery, store and allergy consent', () => {
   const ids = (rows: Row[]) => rows.map((row) => row.listingId);
 
   /** Run commands against a row another connection holds, and let go only when all of them wait. */
-  async function race(lock: (tx: Tx) => Promise<unknown>, run: (() => Promise<ApiResponse>)[]): Promise<ApiResponse[]> {
+  async function race(lock: (tx: Tx) => Promise<unknown>, run: (() => Promise<ApiResponse>)[], whileWaiting?: () => Promise<unknown>): Promise<ApiResponse[]> {
     const holder = await db.connect();
     try {
       await holder.query('BEGIN');
@@ -105,6 +105,7 @@ describe('P03-15 discovery, store and allergy consent', () => {
         if (tries > 400) throw new Error(`only ${n} of ${run.length} commands reached the lock`);
         await new Promise((resolve) => { setTimeout(resolve, 10); });
       }
+      await whileWaiting?.();
       await holder.query('COMMIT');
       return await Promise.all(running);
     } finally {
@@ -259,18 +260,18 @@ describe('P03-15 discovery, store and allergy consent', () => {
       const base = await disclosure(maamoul);
       expect(base.headers['cache-control']).toBe('no-store');
       expect(base.body.disclosure).toEqual({
-        contains: { label: CONTAINS, state: 'declared', allergens: ['milk', 'wheat'] },
-        crossContact: { label: CROSS, state: 'declared', allergens: ['sesame'] },
+        contains: { label: CONTAINS, state: 'declared', allergens: ['milk', 'wheat'], listingAlsoDeclares: [] },
+        crossContact: { label: CROSS, state: 'declared', allergens: ['sesame'], listingAlsoDeclares: [] },
         unknown: { label: UNKNOWN, applies: false, about: [] },
       });
       expect((await disclosure(maamoul, 'plain')).body.disclosure).toEqual({
-        contains: { label: CONTAINS, state: 'declared', allergens: ['wheat'] },
-        crossContact: { label: CROSS, state: 'none_declared', allergens: [] },
+        contains: { label: CONTAINS, state: 'declared', allergens: ['wheat'], listingAlsoDeclares: ['milk'] },
+        crossContact: { label: CROSS, state: 'listing_declares', allergens: null, listingAlsoDeclares: ['sesame'] },
         unknown: { label: UNKNOWN, applies: false, about: [] },
       });
       expect((await disclosure(maamoul, 'mystery')).body.disclosure).toEqual({
-        contains: { label: CONTAINS, state: 'declared', allergens: ['wheat'] },
-        crossContact: { label: CROSS, state: 'unknown', allergens: null },
+        contains: { label: CONTAINS, state: 'declared', allergens: ['wheat'], listingAlsoDeclares: ['milk'] },
+        crossContact: { label: CROSS, state: 'unknown', allergens: null, listingAlsoDeclares: ['sesame'] },
         unknown: { label: UNKNOWN, applies: true, about: ['contains', 'crossContact'] },
       });
       // An unfinished answer with empty lists is not a declaration of absence.
@@ -303,7 +304,7 @@ describe('P03-15 discovery, store and allergy consent', () => {
       await publishOptions(maamoul, [{ ...plain, crossContact: null, allergenInfoComplete: false }, pistachio]);
       expect(await readStatus(P.buyer1, maamoul, 'plain')).toEqual({ required: true, reason: 'disclosure_changed', readAt: null });
       const changed = (await expectStatus(acknowledge(P.buyer1, body), 409)).error;
-      expect(changed).toMatchObject({ code: 'disclosure_changed', current: { disclosure: { crossContact: { label: CROSS, state: 'unknown', allergens: null }, unknown: { label: UNKNOWN, applies: true } } } });
+      expect(changed).toMatchObject({ code: 'disclosure_changed', current: { disclosure: { crossContact: { label: CROSS, state: 'unknown', allergens: null, listingAlsoDeclares: ['sesame'] }, unknown: { label: UNKNOWN, applies: true } } } });
       expect(changed.current.selectionDigest).toBe(before.selectionDigest);
       expect(changed.current.termsDigest).not.toBe(before.termsDigest);
       await expectStatus(acknowledge(P.buyer1, { ...body, termsDigest: changed.current.termsDigest }), 201);
@@ -316,6 +317,23 @@ describe('P03-15 discovery, store and allergy consent', () => {
       const { rows: [row] } = await db.query('SELECT * FROM disclosure_reads ORDER BY read_at, created_at LIMIT 1');
       expect(row).toMatchObject({ actor_id: P.buyer1, market_id: MARKET, selection: { listingId: maamoul, optionKey: 'plain' } });
       expect(row.selection_digest).toBe(digest(row.selection));
+    });
+
+    it('shows what the listing declares and the variant leaves out, and asks again when the listing changes', async () => {
+      await publishOptions(maamoul, [plain], { crossContact: [] });
+      expect((await disclosure(maamoul, 'plain')).body.disclosure.crossContact).toEqual({ label: CROSS, state: 'none_declared', allergens: [], listingAlsoDeclares: [] });
+      await publishOptions(maamoul, [{ ...plain, allergensDeclared: ['Wheat', 'MILK'] }], { crossContact: ['sesame'] });
+      const shown = await expectStatus(disclosure(maamoul, 'plain'), 200);
+      expect(shown.disclosure.contains.listingAlsoDeclares).toEqual([]); // the same allergen in another letter case is not left out
+      expect(shown.disclosure.crossContact).toMatchObject({ state: 'listing_declares', allergens: null, listingAlsoDeclares: ['sesame'] });
+      await expectStatus(acknowledge(P.buyer1, { listingId: maamoul, optionKey: 'plain', termsDigest: shown.termsDigest }), 201);
+
+      await publishOptions(maamoul, [{ ...plain, allergensDeclared: ['Wheat', 'MILK'] }], { allergensDeclared: ['wheat', 'milk', 'peanut', 'egg'] });
+      expect(await readStatus(P.buyer1, maamoul, 'plain')).toMatchObject({ required: true, reason: 'disclosure_changed' });
+      const changed = await expectStatus(disclosure(maamoul, 'plain'), 200);
+      expect(changed.disclosure.contains).toMatchObject({ allergens: ['MILK', 'Wheat'], listingAlsoDeclares: ['egg', 'peanut'] }); // named apart, never merged
+      expect(changed.listingIngredients).toEqual(['semolina', 'dates', 'butter', 'orange blossom water']);
+      expect((await disclosure(maamoul)).body.listingIngredients).toBeNull();
     });
 
     it('asks again when the listing itself changes and then changes back', async () => {
@@ -421,7 +439,8 @@ describe('P03-15 discovery, store and allergy consent', () => {
       expect((await expectStatus(share(P.buyer1, { ...body, preferenceVersion: 2 }), 409)).error).toMatchObject({ code: 'allergy_preference_version_conflict', version: 1 });
 
       const list = await expectStatus(call(P.buyer1, 'GET', '/allergy-shares'), 200);
-      expect(list.shares).toEqual([{ shareId, makerId: MAKER_A, inquiryId: target, orderId: null, preferenceVersion: 1, consentedAt: read.body.consentedAt, revokedAt: null }]);
+      expect(list.shares).toEqual([{ shareId, makerId: MAKER_A, inquiryId: target, orderId: null, preferenceVersion: 1, consentedAt: read.body.consentedAt, revokedAt: null,
+        accessEndsAt: new Date(+sb.clock.now() + 30 * 86_400_000).toISOString() }]);
       expect((await expectStatus(call(P.buyer2, 'GET', '/allergy-shares'), 200)).shares).toEqual([]);
     });
 
@@ -532,6 +551,89 @@ describe('P03-15 discovery, store and allergy consent', () => {
       expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
     });
 
+    /** An order of buyer 1 with maker A that this inquiry has become, as the quote ticket will link them on confirmation. */
+    const convert = async (inquiryId: string): Promise<string> => {
+      await setupPayment(sb, P.buyer1);
+      const orderId = await placeConfirmedOrder(sb, P.buyer1, { makerId: MAKER_A, makerPersonId: P.makerA, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 });
+      await db.query('UPDATE inquiries SET seller_order_id = $2 WHERE id = $1', [inquiryId, orderId]);
+      return orderId;
+    };
+    const finish = (orderId: string) => db.query(`UPDATE seller_orders SET status = 'completed', completed_at = $2, terminal_at = $2 WHERE id = $1`, [orderId, sb.clock.now()]);
+    const say = (who: string, inquiryId: string) => expectStatus(call(who, 'POST', `/inquiries/${inquiryId}/messages`, { clientMessageId: randomUUID(), text: 'Synthetic message' }), 201);
+    const DAY = 86_400_000;
+    const readable = async (inquiryId: string) => (await makerRead(P.makerA, inquiryId)).status === 200;
+
+    it('refuses a share for a closed order on both paths, and takes the order lock before the inquiry', async () => {
+      await expectStatus(savePreferences(P.buyer1, 0), 200);
+      const target = await inquiry();
+      const orderId = await convert(target);
+      const body = { inquiryId: target, makerId: MAKER_A, preferenceVersion: 1 };
+      const [raced] = await race(async (tx) => {
+        await tx.query('SELECT id FROM seller_orders WHERE id = $1 FOR UPDATE', [orderId]);
+        await tx.query(`UPDATE seller_orders SET status = 'completed', completed_at = $2, terminal_at = $2 WHERE id = $1`, [orderId, sb.clock.now()]);
+      }, [() => share(P.buyer1, body)], () => db.query('SELECT id FROM inquiries WHERE id = $1 FOR UPDATE NOWAIT', [target])); // still free
+      expect(raced).toMatchObject({ status: 409, body: { error: { code: 'order_closed' } } });
+      expect((await expectStatus(share(P.buyer1, { orderId, makerId: MAKER_A, preferenceVersion: 1 }), 409)).error.code).toBe('order_closed');
+      expect((await expectStatus(share(P.buyer1, body), 409)).error.code).toBe('order_closed');
+      expect(await readable(target)).toBe(false);
+      expect(await count('allergy_shares')).toBe(0);
+
+      const second = await inquiry();
+      const spare = await placeConfirmedOrder(sb, P.buyer1, { makerId: MAKER_A, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 });
+      const [converted] = await race((tx) => tx.query('UPDATE inquiries SET seller_order_id = $2 WHERE id = $1', [second, spare]),
+        [() => share(P.buyer1, { ...body, inquiryId: second })]);
+      expect(converted).toMatchObject({ status: 409, body: { error: { code: 'inquiry_converted' } } });
+    });
+
+    it('ends a maker\'s access 30 days after the order closes, whichever way it was shared', async () => {
+      await expectStatus(savePreferences(P.buyer1, 0), 200);
+      const target = await inquiry();
+      await expectStatus(share(P.buyer1, { inquiryId: target, makerId: MAKER_A, preferenceVersion: 1 }), 201);
+      const orderId = await convert(target);
+      await expectStatus(share(P.buyer1, { orderId, makerId: MAKER_A, preferenceVersion: 1 }), 201);
+      const viaOrder = async () => (await call(P.makerA, 'GET', `/maker/orders/${orderId}/allergy-share`)).status === 200;
+      sb.clock.advance(45 * DAY); // an open order keeps access, however quiet the conversation is
+      expect([await readable(target), await viaOrder()]).toEqual([true, true]);
+      await finish(orderId);
+      const endsAt = new Date(+sb.clock.now() + 30 * DAY).toISOString();
+      expect((await expectStatus(call(P.buyer1, 'GET', '/allergy-shares'), 200)).shares.map((row: Row) => row.accessEndsAt)).toEqual([endsAt, endsAt]);
+      sb.clock.advance(30 * DAY - 1);
+      expect([await readable(target), await viaOrder()]).toEqual([true, true]);
+      sb.clock.advance(1); // exactly 30 days: ended
+      expect([await readable(target), await viaOrder()]).toEqual([false, false]);
+      expect((await makerRead(P.makerA, target)).body).toEqual((await makerRead(P.makerA, randomUUID())).body);
+    });
+
+    it('ends access 30 days after the last message of an inquiry, and a later message does not bring it back', async () => {
+      await expectStatus(savePreferences(P.buyer1, 0), 200);
+      const target = await inquiry();
+      const body = { inquiryId: target, makerId: MAKER_A, preferenceVersion: 1 };
+      const first = await expectStatus(share(P.buyer1, body), 201);
+      sb.clock.advance(30 * DAY - 1); // no messages: counted from the inquiry itself
+      expect(await readable(target)).toBe(true);
+      await say(P.buyer1, target);
+      sb.clock.advance(30 * DAY - 1);
+      expect(await readable(target)).toBe(true);
+      sb.clock.advance(1);
+      expect(await readable(target)).toBe(false);
+
+      expect((await expectStatus(share(P.buyer1, body), 409)).error.code).toBe('inquiry_inactive');
+      await say(P.makerA, target); // a maker cannot reopen what has ended by writing
+      expect(await readable(target)).toBe(false);
+      const again = await expectStatus(share(P.buyer1, body), 201); // the customer can, by sharing again
+      expect(again.shareId).not.toBe(first.shareId);
+      expect(await readable(target)).toBe(true);
+      expect(await count('allergy_shares WHERE revoked_at IS NULL')).toBe(1);
+
+      sb.clock.advance(30 * DAY);
+      expect(await readable(target)).toBe(false);
+      await convert(target);
+      expect(await readable(target)).toBe(false); // nor does becoming an order afterwards
+      await expectStatus(share(P.buyer1, body), 201);
+      sb.clock.advance(31 * DAY);
+      expect(await readable(target)).toBe(true); // shared on the open order
+    });
+
     it('shares with an order only after the maker may see it, and not once it is over', async () => {
       await setupPayment(sb, P.buyer1);
       const item = { makerId: MAKER_A, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 };
@@ -577,6 +679,12 @@ describe('P03-15 discovery, store and allergy consent', () => {
       for (const bad of ['&minPriceMinor=200&maxPriceMinor=100', '&maxPriceMinor=-1', '&minPriceMinor=1.5', '&area=', '&alternatives=maybe']) {
         await expectStatus(call(null, 'GET', `/discovery?marketId=${MARKET}${bad}`), 422);
       }
+      for (const text of ['area=%00', 'area=a%00b', 'q=%00', 'q=a%00', 'region=M%00D']) await expectStatus(call(null, 'GET', `/discovery?marketId=${MARKET}&${text}`), 422);
+      for (const price of ['0x10', '1e3', '%2B5', '1.0', '9999999']) {
+        for (const name of ['minPriceMinor', 'maxPriceMinor']) await expectStatus(call(null, 'GET', `/discovery?marketId=${MARKET}&${name}=${price}`), 422);
+      }
+      expect(await search('&minPriceMinor=&maxPriceMinor=')).toEqual(all); // a cleared field is no filter
+      expect((await search('&maxPriceMinor=0')).listings).toEqual([]);
       // No approved data stands behind these, and guest allergy filters belong on the client. None is accepted or quietly ignored.
       for (const absent of ['&cuisine=levantine', '&occasion=eid', '&distance=5', '&latitude=39.4&longitude=-76.5', '&line1=1%20Main', '&allergens=milk', '&excludeAllergens=milk']) {
         await expectStatus(call(null, 'GET', `/discovery?marketId=${MARKET}${absent}`), 422);

@@ -190,8 +190,8 @@ export const catalogRoutes: RouteModule = (app, deps) => {
   app.post('/v1/allergy-shares/:shareId/revoke', command(deps, 'allergy_share.revoke', emptyBody,
     async ({ tx, actor }, { params }) => ok(await revokeShare(tx, actor, uuid.parse(params.shareId), clock))));
 
-  app.get('/v1/maker/inquiries/:inquiryId/allergy-share', query(deps, async ({ tx, actor }, { params }) =>
-    readShareAsMaker(tx, actor, { inquiryId: uuid.parse(params.inquiryId) })));
-  app.get('/v1/maker/orders/:orderId/allergy-share', query(deps, async ({ tx, actor }, { params }) =>
-    readShareAsMaker(tx, actor, { orderId: uuid.parse(params.orderId) })));
+  app.get('/v1/maker/inquiries/:inquiryId/allergy-share', query(deps, async ({ tx, actor, now }, { params }) =>
+    readShareAsMaker(tx, actor, { inquiryId: uuid.parse(params.inquiryId) }, now)));
+  app.get('/v1/maker/orders/:orderId/allergy-share', query(deps, async ({ tx, actor, now }, { params }) =>
+    readShareAsMaker(tx, actor, { orderId: uuid.parse(params.orderId) }, now)));
 };
