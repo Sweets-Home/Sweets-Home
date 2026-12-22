@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T04:40:12.304Z",
+  "updatedAt": "2026-12-22T04:41:07.747Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,28 +78,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-21T21:21:48.597Z",
       "evidence": "CHANGES REQUIRED at 3ccfe60f; founder answers of 2026-12-21"
-    },
-    {
-      "id": "lina-p03-03-qa4-mxy67hhy",
-      "ownerToken": "lina-p03-03-qa4-mxy67hhy",
-      "ticketId": "P03-03-QA4",
-      "branch": "cl1/P03-03-QA4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA merge check of P03-03 at f23c131e",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a75d845733847ac27",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-03-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T03:55:20.249Z",
-      "evidence": "Fresh-base check of f23c131e on e122b2fd after ACCEPT at 8c1e0e4b; founder requested QA of P03-03"
     },
     {
       "id": "atlas-p05-resume21f-01a25dc5",
@@ -20607,6 +20585,32 @@
       "releasedAt": "2026-12-22T04:40:12.304Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Accepted #240 on d8a3899f. Matched 380 files and 188 tests, jobs off."
+    },
+    {
+      "id": "lina-p03-03-qa4-mxy67hhy",
+      "ownerToken": "lina-p03-03-qa4-mxy67hhy",
+      "ticketId": "P03-03-QA4",
+      "branch": "cl1/P03-03-QA4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA merge check of P03-03 at f23c131e",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a75d845733847ac27",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-03-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T03:55:20.249Z",
+      "evidence": "Fresh-base check of f23c131e on e122b2fd after ACCEPT at 8c1e0e4b; founder requested QA of P03-03",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T04:41:07.747Z",
+      "releaseReason": "QA merge check finished: ACCEPT at f23c131e on base e122b2fd",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/232 head f23c131e1ac5efcb6731b6324364372d6264e771: Lina final report: 12 suites and six-workspace typecheck pass; ticket files byte-identical to accepted 8c1e0e4b; Plan 05 trust probe clean"
     }
   ],
   "ticketOwners": {
