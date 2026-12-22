@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T19:08:27.377Z",
+  "updatedAt": "2026-12-22T19:50:30.755Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -43,28 +43,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T13:52:00.989Z",
       "evidence": "Founder Ahmed Salah approved starting P03-05 on 2026-12-22; 03 and 04 merged"
-    },
-    {
-      "id": "lina-p03-05-qa2-mxz1khqh",
-      "ownerToken": "lina-p03-05-qa2-mxz1khqh",
-      "ticketId": "P03-05-QA2",
-      "branch": "cl1/P03-05-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA recheck of P03-05 at 57f38a60",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:aaf8d8ced373a9c44",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-05-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T18:33:44.613Z",
-      "evidence": "Rechecks after fixes; founder approved both reviewers on P03-05, 2026-12-22"
     },
     {
       "id": "kareem-p03-13-fix-mxz2smhg",
@@ -22109,6 +22087,32 @@
       "releasedAt": "2026-12-22T18:54:30.401Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR none head 57f38a60c86f0a58fdcad63be7438217913cd80f: Nabil ACCEPT at 57f38a60 on base 0e6ab4f7; earlier findings fixed; three low notes"
+    },
+    {
+      "id": "lina-p03-05-qa2-mxz1khqh",
+      "ownerToken": "lina-p03-05-qa2-mxz1khqh",
+      "ticketId": "P03-05-QA2",
+      "branch": "cl1/P03-05-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA recheck of P03-05 at 57f38a60",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:aaf8d8ced373a9c44",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-05-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T18:33:44.613Z",
+      "evidence": "Rechecks after fixes; founder approved both reviewers on P03-05, 2026-12-22",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T19:50:30.755Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR none head 57f38a60c86f0a58fdcad63be7438217913cd80f: Lina ACCEPT at 57f38a60 on base 0e6ab4f7; needs recheck on main 098d81b0"
     }
   ],
   "ticketOwners": {
