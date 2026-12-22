@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T07:21:06.125Z",
+  "updatedAt": "2026-12-22T07:21:14.664Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -34,6 +34,38 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T05:04:35.830Z",
       "evidence": "Founder approved starting P03-15 on 2026-12-22; prerequisites P03-02 (#231) and P03-09 (#230) are merged"
+    },
+    {
+      "id": "kareem-p03-10b-mxydkkr3",
+      "ownerToken": "kareem-p03-10b-mxydkkr3",
+      "ticketId": "P03-10",
+      "branch": "cx2/P03-10-delivery-terms",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "Continue P03-10 delivery price, agreed terms and departure, now including orders/offers.ts",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/fulfillment/pricing.ts",
+        "apps/api/src/modules/fulfillment/coverage.ts",
+        "apps/api/src/modules/orders/delivery.ts",
+        "apps/api/src/modules/orders/offers.ts",
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/src/modules/orders/checkout.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/plan03/departure.test.ts",
+        "docs/delivery/handoffs/P03-10.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T07:21:14.664Z",
+      "evidence": "Founder approved P03-10 on 2026-12-22; #243 and #244 merged, so offers.ts is free"
     }
   ],
   "releases": [
@@ -22637,12 +22669,12 @@
       "status": "active"
     },
     "P03-10": {
-      "epoch": 1,
-      "reservationId": "kareem-p03-10-mxy9fji2",
-      "ownerToken": "kareem-p03-10-mxy9fji2",
+      "epoch": 2,
+      "reservationId": "kareem-p03-10b-mxydkkr3",
+      "ownerToken": "kareem-p03-10b-mxydkkr3",
       "branch": "cx2/P03-10-delivery-terms",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P05-06": {
       "epoch": 3,
