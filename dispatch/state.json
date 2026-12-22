@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:24:53.299Z",
+  "updatedAt": "2026-12-22T05:25:20.927Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -84,6 +84,37 @@
       "task": "P1 CX2 correct as-of evidence after independent probes, test first PostgreSQL and tsc, independent QA.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "kareem-p03-10-mxy9fji2",
+      "ownerToken": "kareem-p03-10-mxy9fji2",
+      "ticketId": "P03-10",
+      "branch": "cx2/P03-10-delivery-terms",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "Build P03-10 delivery price, agreed terms and departure. orders/offers.ts is excluded while P05-06A holds it",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/fulfillment/pricing.ts",
+        "apps/api/src/modules/fulfillment/coverage.ts",
+        "apps/api/src/modules/orders/delivery.ts",
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/src/modules/orders/checkout.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/plan03/departure.test.ts",
+        "docs/delivery/handoffs/P03-10.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:25:20.927Z",
+      "evidence": "Founder approved starting P03-10 after PR 244 opened, 2026-12-22; prerequisites P03-09 (#230) and P03-03 (#232) are merged"
     }
   ],
   "releases": [
@@ -22271,6 +22302,14 @@
       "reservationId": "omar-p03-15-mxy8ndbf",
       "ownerToken": "omar-p03-15-mxy8ndbf",
       "branch": "cx2/P03-15-discovery",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P03-10": {
+      "epoch": 1,
+      "reservationId": "kareem-p03-10-mxy9fji2",
+      "ownerToken": "kareem-p03-10-mxy9fji2",
+      "branch": "cx2/P03-10-delivery-terms",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
