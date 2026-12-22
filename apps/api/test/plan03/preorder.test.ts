@@ -10,9 +10,9 @@ const P = SANDBOX_IDS.people;
 const MARKET = SANDBOX_IDS.markets.pilot;
 type Row = Record<string, any>;
 
-// SANDBOX FIXTURE, not founder policy. Hours, lead time and cutoff are data on each maker's calendar. The two-hour reply time
-// comes from the labelled policy fixture: Ahmed Salah's decision of 2026-12-21 (2 elapsed hours), still awaiting Abdulrahman
-// Ibrahim's confirmation. It replaces the "2 receiving-hours" of decision 2.
+// SANDBOX FIXTURE, not founder policy. Hours, lead time and cutoff are data on each maker's calendar. The reply time
+// comes from the policy row below: Ahmed Salah's decisions of 2026-12-21 (2 elapsed hours, replacing the "2 receiving-hours" of
+// decision 2) and 2026-12-22 (closing 10 minutes before preparation must start), still awaiting Abdulrahman Ibrahim's confirmation.
 const ZONE = 'America/New_York';
 const win = (start: string, end: string, limitUnits: number) => ({ start, end, limitUnits });
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
