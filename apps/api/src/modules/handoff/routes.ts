@@ -7,6 +7,7 @@ import { digest, runIdempotent, type CommandResult } from '../../platform/idempo
 import type { RouteModule } from '../../routes';
 import type { AppDeps } from '../../worker-deps';
 import { loadActor } from '../identity/actor';
+import { listHandoffReviews } from '../operations/inbox';
 import { getOrder, makerPersonId } from '../orders/repo';
 import { uuid } from '../orders/validation';
 import { handoffCodeFor, submissionFingerprint } from './code';
@@ -29,6 +30,7 @@ const photo = z.strictObject({
     latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180), accuracyMeters: z.number().min(0).max(1_000_000).optional(),
   }).optional(),
 });
+const marketQuery = z.strictObject({ marketId: uuid });
 const supportQuery = z.strictObject({ purpose: z.string().trim().regex(/^[^\u0000]{1,200}$/u).optional(), supportCaseId: uuid.optional() });
 
 /** A door photo carries no location, so none is collected that is not needed. A photo for review must say where it was taken. */
@@ -36,6 +38,12 @@ function requirePhotoShape({ permissionId, location }: z.infer<typeof photo>) {
   if (permissionId && location) throw err.invalid('location_not_needed');
   if (!permissionId && !location) throw err.invalid('arrival_location_required');
 }
+
+/** One short transaction for a signed-in person, with their grants as they are now. */
+const asPerson = <T>(deps: AppDeps, personId: string, work: (ctx: TxContext) => Promise<T>) => withTx(deps.pool, async (tx) => {
+  const now = deps.clock.now();
+  return work({ tx, actor: await loadActor(tx, personId, now), deps, now });
+});
 
 /** Sends a private picture. Access is decided, and logged where it must be, in a transaction that ends before the store is asked. */
 function photoRead(
@@ -46,12 +54,8 @@ function photoRead(
     reply.header('cache-control', 'no-store');
     const personId = requirePerson(req);
     const { orderId, proofId } = z.strictObject({ orderId: uuid, proofId: uuid }).parse(req.params);
-    const as = <T>(work: (ctx: TxContext) => Promise<T>) => withTx(deps.pool, async (tx) => {
-      const now = deps.clock.now();
-      return work({ tx, actor: await loadActor(tx, personId, now), deps, now });
-    });
-    const picture = await readPhoto(deps, await as((ctx) => find(ctx, orderId, proofId, req.query)));
-    if (recheck) await as((ctx) => recheck(ctx, orderId, req.query));
+    const picture = await readPhoto(deps, await asPerson(deps, personId, (ctx) => find(ctx, orderId, proofId, req.query)));
+    if (recheck) await asPerson(deps, personId, (ctx) => recheck(ctx, orderId, req.query));
     return reply.header('x-content-type-options', 'nosniff').type(picture.contentType).send(Buffer.from(picture.bytes));
   };
 }
@@ -129,8 +133,18 @@ export const handoffRoutes: RouteModule = (app, deps) => {
 
   app.get('/v1/orders/:orderId/handoffs', query(deps, (ctx, { params }) => handoffView(ctx, uuid.parse(params.orderId))));
   app.get('/v1/orders/:orderId/handoffs/proofs/:proofId/photo', photoRead(deps, partyPhoto));
-  app.get('/v1/ops/orders/:orderId/handoffs/evidence', query(deps, (ctx, { params, query: q }) =>
-    supportEvidence(ctx, uuid.parse(params.orderId), supportQuery.parse(q))));
+  app.get('/v1/ops/handoff-reviews', query(deps, ({ tx, actor }, { query: q }) =>
+    listHandoffReviews(tx, actor, marketQuery.parse(q).marketId, () => deps.clock.now())));
+  app.get('/v1/ops/orders/:orderId/handoffs/evidence', async (req, reply) => {
+    reply.header('cache-control', 'no-store');
+    const personId = requirePerson(req);
+    const { orderId } = orderParams.parse(req.params);
+    const q = supportQuery.parse(req.query);
+    const evidence = await asPerson(deps, personId, (ctx) => supportEvidence(ctx, orderId, q));
+    // The view is on record by now. The location leaves only if the person may still see it.
+    await asPerson(deps, personId, (ctx) => recheckSupport(ctx, orderId, q));
+    return reply.send(evidence);
+  });
   app.get('/v1/ops/orders/:orderId/handoffs/proofs/:proofId/photo', photoRead(deps, (ctx, orderId, proofId, q) =>
     supportPhoto(ctx, orderId, proofId, supportQuery.parse(q)),
   (ctx, orderId, q) => recheckSupport(ctx, orderId, supportQuery.parse(q))));

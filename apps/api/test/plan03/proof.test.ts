@@ -5,7 +5,7 @@ import type { Pool } from '../../src/db/pool';
 import { withTx } from '../../src/db/pool';
 import { handoffCodeFor, submissionFingerprint } from '../../src/modules/handoff/code';
 import { ensureFirstAttempt } from '../../src/modules/handoff/handoff';
-import { MEDIA_TIMEOUT_MS, type MediaFacts, type ProofDeps, type ProofMedia } from '../../src/modules/handoff/proof';
+import { MAX_PICTURE_BYTES, MEDIA_TIMEOUT_MS, REVIEW_PHOTO_LIMIT, type MediaFacts, type ProofDeps, type ProofMedia } from '../../src/modules/handoff/proof';
 import { recordOutcome } from '../../src/modules/operations/trust/outcomes';
 import { lockOrder } from '../../src/modules/orders/repo';
 import { digest } from '../../src/platform/idempotency';
@@ -33,20 +33,22 @@ class FakeMedia implements ProofMedia {
   items = new Map<string, MediaFacts>();
   asked: string[] = [];
   during: (() => Promise<unknown>) | null = null;
+  duringRead: (() => Promise<unknown>) | null = null;
   outage = false;
   put(over: Partial<MediaFacts> & { orderId: string }): string {
     const id = randomUUID();
-    this.items.set(id, { ref: `private/synthetic/${id}`, ownerId: P.makerA, state: 'ready', uploadedAt: null, ...over });
+    this.items.set(id, { ref: `private/synthetic/${id}`, ownerId: P.makerA, state: 'ready', uploadedAt: null, byteLength: PNG.length, ...over });
     return id;
   }
-  async inspect(mediaId: string) {
+  async inspect(mediaId: string, _options?: { signal: AbortSignal }) {
     this.asked.push(mediaId);
     await this.during?.();
     if (this.outage) throw new Error(`outage while reading private/synthetic/${mediaId}`);
     return this.items.get(mediaId) ?? null;
   }
-  async read(ref: string) {
+  async read(ref: string, _options?: { signal: AbortSignal }): Promise<{ contentType: string; bytes: Uint8Array } | null> {
     if (this.outage) throw new Error(`outage while reading ${ref}`);
+    await this.duringRead?.();
     return [...this.items.values()].some((item) => item.ref === ref) ? { contentType: 'image/png', bytes: PNG } : null;
   }
 }
@@ -118,7 +120,7 @@ describe('P03-13 door-drop permission and proof', () => {
   async function holding<T>(person: string, roles: string[], work: () => Promise<T>): Promise<T> {
     const ids: string[] = [];
     for (const role of roles) ids.push((await db.query(
-      `INSERT INTO role_grants (person_id, role, market_id, granted_at) VALUES ($1, $2, $3, $4) RETURNING id`, [person, role, M.pilot, sb.clock.now()])).rows[0].id);
+      `INSERT INTO role_grants (person_id, role, market_id, granted_at) VALUES ($1, $2, $3, $4) RETURNING id`, [person, role, role === 'OWN' ? null : M.pilot, sb.clock.now()])).rows[0].id);
     try { return await work(); } finally {
       await db.query(`UPDATE role_grants SET revoked_at = $2, revoked_by = $3, revoke_reason = 'fixture' WHERE id = ANY($1::uuid[])`, [ids, sb.clock.now(), P.founderA]);
     }
@@ -200,7 +202,7 @@ describe('P03-13 door-drop permission and proof', () => {
     await expectStatus(call(P.makerA, 'PUT', '/v1/maker/fulfillment', {
       enabled: true, listingIds: [C.listings.maamoul, C.listings.brownies], postalCodes: ['21236'], feeMinor: 450, etaMinutes: 45,
     }), 200);
-    await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.maamoul}/stock`, { quantity: 90, reason: 'Synthetic batch for this suite' }), 200);
+    await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.maamoul}/stock`, { quantity: 160, reason: 'Synthetic batch for this suite' }), 200);
   }, 240_000);
   beforeEach(() => {
     media = new FakeMedia();
@@ -303,6 +305,312 @@ describe('P03-13 door-drop permission and proof', () => {
       await replaceAddress(id);
       expect(await refusal(photo(id, { mediaId: upload(id), permissionId: first }), 409)).toMatchObject({ code: 'door_permission_not_usable', reason: 'destination_changed' });
       await expectNotCompleted(id);
+    });
+  });
+
+  /** A dated delivery that has left long before its window, and the moment that window opens. */
+  async function early(date = '2027-01-19') {
+    const id = await onTheWay(await dated(date, true));
+    const [{ eta_starts_at: opens }] = await rows('SELECT eta_starts_at FROM delivery_terms WHERE seller_order_id = $1', id);
+    expect(opens.getTime() - sb.clock.now().getTime()).toBeGreaterThan(24 * 60 * MIN);
+    return { id, opens: opens as Date };
+  }
+  /** Runs with the clock moved, and puts it back so that later orders are still placed before their dates. */
+  async function away<T>(work: () => Promise<T>): Promise<T> {
+    const back = sb.clock.now();
+    try { return await work(); } finally { sb.clock.set(back.toISOString()); }
+  }
+  const at = (time: Date, delta = 0) => sb.clock.set(new Date(time.getTime() + delta).toISOString());
+  /** The maker's proposal and the customer's answer the way ticket 11 will record them: under the order lock. */
+  const reschedule = (id: string, startsAt: Date, decision: 'accept' | 'reject' = 'accept') => withTx(db, async (tx) => {
+    await tx.query('SELECT id FROM seller_orders WHERE id = $1 FOR UPDATE', [id]);
+    await tx.query(`WITH proposal AS (
+        INSERT INTO window_proposals (seller_order_id, maker_id, market_id, sequence, old_starts_at, old_ends_at, starts_at, ends_at, expires_at, actor_id, created_at)
+        SELECT o.id, o.maker_id, o.market_id, coalesce((SELECT max(sequence) FROM window_proposals WHERE seller_order_id = o.id), 0) + 1,
+          $2::timestamptz, $2::timestamptz + interval '1 hour', $2::timestamptz, $2::timestamptz + interval '1 hour', $3::timestamptz + interval '1 hour', $4, $3::timestamptz
+        FROM seller_orders o WHERE o.id = $1 RETURNING *)
+      INSERT INTO window_responses (proposal_id, seller_order_id, market_id, customer_id, decision, decided_at, actor_id, created_at)
+      SELECT id, seller_order_id, market_id, $5, $6, $3, $5, $3 FROM proposal`, [id, startsAt, sb.clock.now(), P.makerA, P.buyer1, decision]);
+  });
+  async function expectUntouched(id: string) {
+    await expectNotCompleted(id);
+    expect(await proofs(id)).toEqual([]);
+    expect(await attempts(id)).toEqual([]);
+    expect(await rows('SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1', id)).toEqual([]);
+    expect(await rows(`SELECT 1 FROM audit_events WHERE subject_id = $1 AND action IN ('handoff.proof_submitted', 'handoff.review_requested', 'handoff.completed')`, id)).toEqual([]);
+  }
+
+  describe('the agreed delivery window', () => {
+    const notOpen = (opens: Date) => ({ code: 'delivery_window_not_open', messageKey: 'errors.delivery_window_not_open', windowStartsAt: opens.toISOString() });
+
+    it('refuses a door photo until the window opens, to the millisecond, and keeps nothing of it', async () => {
+      const { id, opens } = await early();
+      const permissionId = await granted(id);
+      expect(await refusal(photo(id, { mediaId: upload(id), permissionId }), 409)).toEqual(notOpen(opens));
+      await away(async () => {
+        at(opens, -1);
+        expect(await refusal(photo(id, { mediaId: upload(id), permissionId }), 409)).toEqual(notOpen(opens));
+        await expectUntouched(id);
+        at(opens);
+        expect(await expectStatus(photo(id, { mediaId: upload(id), permissionId }), 200)).toMatchObject({ state: 'completed', method: 'door_photo' });
+        await expectOneCompletion(id, 'door_photo');
+      });
+    });
+
+    it('refuses a photo for review the same way, so that a review is no way round the window', async () => {
+      const { id, opens } = await early();
+      await away(async () => {
+        at(opens, -1);
+        expect(await refusal(forReview(id), 409)).toEqual(notOpen(opens));
+        await expectUntouched(id);
+        expect((await refusal(review(id), 409)).code).toBe('no_open_review_request');
+        at(opens);
+        expect(await expectStatus(forReview(id), 200)).toMatchObject({ state: 'under_review' });
+        await expectStatus(review(id), 200);
+        await expectOneCompletion(id, 'support_review');
+      });
+    });
+
+    it('refuses a photo uploaded before the window even when it is sent later', async () => {
+      const { id, opens } = await early();
+      const permissionId = await granted(id);
+      const days = upload(id);
+      await away(async () => {
+        at(opens, 5 * MIN);
+        const justBefore = upload(id, { uploadedAt: new Date(opens.getTime() - 1) });
+        for (const mediaId of [days, justBefore]) {
+          for (const body of [{ mediaId, permissionId }, { mediaId, location: SITE }]) {
+            expect(await refusal(photo(id, body), 409)).toEqual({ code: 'photo_too_old', messageKey: 'errors.photo_too_old', windowStartsAt: opens.toISOString() });
+          }
+        }
+        await expectUntouched(id);
+        await expectStatus(photo(id, { mediaId: upload(id, { uploadedAt: opens }), permissionId }), 200);
+        await expectOneCompletion(id, 'door_photo');
+      });
+    });
+
+    it('accepts a late photo, of either kind', async () => {
+      const [one, two] = [await early(), await early()];
+      const permissionId = await granted(one.id);
+      await away(async () => {
+        at(one.opens, 3 * 24 * 60 * MIN);
+        await expectStatus(photo(one.id, { mediaId: upload(one.id), permissionId }), 200);
+        await expectOneCompletion(one.id, 'door_photo');
+        await expectStatus(forReview(two.id), 200);
+        await expectStatus(review(two.id), 200);
+        await expectOneCompletion(two.id, 'support_review');
+      });
+    });
+
+    it('does not hold back a handover in person', async () => {
+      const [one, two] = [await early(), await early()];
+      await expectStatus(code(one.id), 200);
+      await expectOneCompletion(one.id, 'code');
+      await expectStatus(confirm(two.id, P.buyer1), 200);
+      await expectStatus(confirm(two.id, P.makerA), 200);
+      await expectOneCompletion(two.id, 'dual_confirmation');
+    });
+
+    it('follows the last reschedule the customer accepted, later or earlier, and no other', async () => {
+      const { id, opens } = await early();
+      const permissionId = await granted(id);
+      const later = new Date(opens.getTime() + 2 * 24 * 60 * MIN);
+      await reschedule(id, new Date(opens.getTime() - 24 * 60 * MIN), 'reject');
+      expect(await refusal(photo(id, { mediaId: upload(id), permissionId }), 409)).toEqual(notOpen(opens));
+      await reschedule(id, later);
+      await reschedule(id, opens, 'reject');
+      await away(async () => {
+        at(opens);
+        expect(await refusal(photo(id, { mediaId: upload(id), permissionId }), 409)).toEqual(notOpen(later));
+        at(later, -1);
+        expect(await refusal(forReview(id), 409)).toEqual(notOpen(later));
+        await expectUntouched(id);
+        at(later);
+        await expectStatus(photo(id, { mediaId: upload(id), permissionId }), 200);
+        await expectOneCompletion(id, 'door_photo');
+      });
+      const sooner = await early();
+      const now = sb.clock.now();
+      await reschedule(sooner.id, now);
+      await expectStatus(photo(sooner.id, { mediaId: upload(sooner.id), permissionId: await granted(sooner.id) }), 200);
+      await expectOneCompletion(sooner.id, 'door_photo');
+    });
+
+    it('gives a ready order no window until both sides agree on one', async () => {
+      const id = await onTheWay();
+      const permissionId = await granted(id);
+      const opens = new Date(sb.clock.now().getTime() + 60 * MIN);
+      await reschedule(id, opens);
+      expect(await refusal(photo(id, { mediaId: upload(id), permissionId }), 409)).toEqual(notOpen(opens));
+      sb.clock.advance(60 * MIN);
+      await expectStatus(photo(id, { mediaId: upload(id), permissionId }), 200);
+    });
+
+    it('keeps a reviewer from approving a photo of an earlier window', async () => {
+      const { id, opens } = await early();
+      const later = new Date(opens.getTime() + 24 * 60 * MIN);
+      await away(async () => {
+        at(opens, MIN);
+        const mediaId = upload(id);
+        await expectStatus(photo(id, { mediaId, location: SITE }), 200);
+        await reschedule(id, later);
+        expect(await refusal(review(id), 409)).toEqual(notOpen(later));
+        at(later, -1);
+        expect(await refusal(review(id), 409)).toEqual(notOpen(later));
+        at(later);
+        expect(await refusal(review(id), 409)).toEqual({ code: 'photo_too_old', messageKey: 'errors.photo_too_old', windowStartsAt: later.toISOString() });
+        expect((await refusal(photo(id, { mediaId, permissionId: await granted(id) }), 409)).code).toBe('photo_too_old');
+        await expectNotCompleted(id);
+        await expectStatus(forReview(id), 200);
+        await expectStatus(review(id), 200);
+        await expectOneCompletion(id, 'support_review');
+      });
+    });
+
+    it('leaves the approval of a review without a photo as it was', async () => {
+      const { id } = await early();
+      await expectStatus(askReview(id), 200);
+      await expectStatus(review(id), 200);
+      await expectOneCompletion(id, 'support_review');
+    });
+
+    it('is judged after waiting for the order, against the window as it is then', async () => {
+      const one = await early();
+      const permissionId = await granted(one.id);
+      const send = async (id: string, mediaId: string, permission: string) => {
+        const expectedVersion = await version(id);
+        return () => call(P.makerA, 'POST', `/v1/orders/${id}/handoffs/photo`, { expectedVersion, mediaId, permissionId: permission });
+      };
+      await away(async () => {
+        // The window opens while the request waits.
+        at(one.opens, -MIN);
+        const go = await send(one.id, upload(one.id, { uploadedAt: one.opens }), permissionId);
+        const [done, again] = await race(one.id, go, go, () => at(one.opens));
+        expect([done.status, again.status], JSON.stringify(done.body)).toEqual([200, 200]);
+        await expectOneCompletion(one.id, 'door_photo');
+      });
+      const two = await early();
+      const second = await granted(two.id);
+      const later = new Date(two.opens.getTime() + 24 * 60 * MIN);
+      await away(async () => {
+        // The customer agrees to a later window while the request waits.
+        at(two.opens);
+        const go = await send(two.id, upload(two.id), second);
+        const [, refused] = await race(two.id, () => reschedule(two.id, later), go);
+        expect(refused).toMatchObject({ status: 409, body: { error: notOpen(later) } });
+        await expectUntouched(two.id);
+      });
+    });
+
+    it('lets an early photo spoil no other way of finishing, whoever is first', async () => {
+      for (const photoFirst of [true, false]) {
+        const { id } = await early();
+        const body = { expectedVersion: await version(id), mediaId: upload(id), permissionId: await granted(id) };
+        const send = () => call(P.makerA, 'POST', `/v1/orders/${id}/handoffs/photo`, body);
+        const [a, b] = photoFirst ? await race(id, send, () => code(id)) : (await race(id, () => code(id), send)).reverse();
+        expect(b.status).toBe(200);
+        if (photoFirst) expect(a).toMatchObject({ status: 409, body: { error: { code: 'delivery_window_not_open' } } });
+        else expect(a.body).toMatchObject({ method: 'code', alreadyCompleted: true });
+        await expectOneCompletion(id, 'code');
+        expect(await proofs(id)).toEqual([]);
+      }
+    });
+
+    it('uses the window of a later attempt, until the customer accepts another', async () => {
+      const { id, opens } = await early();
+      const again = new Date(opens.getTime() + 24 * 60 * MIN);
+      await away(async () => {
+        at(opens);
+        await expectStatus(forReview(id), 200);
+        await db.query(`UPDATE handoff_attempts SET result = 'failed', resolved_at = $2 WHERE seller_order_id = $1`, [id, sb.clock.now()]);
+        await db.query(`INSERT INTO handoff_attempts (seller_order_id, maker_id, market_id, sequence, agreed_starts_at, agreed_ends_at, created_at, updated_at)
+          SELECT id, maker_id, market_id, 2, $3::timestamptz, $3::timestamptz + interval '1 hour', $2, $2 FROM seller_orders WHERE id = $1`, [id, sb.clock.now(), again]);
+        expect(await refusal(forReview(id), 409)).toEqual(notOpen(again));
+        sb.clock.advance(MIN);
+        const third = new Date(again.getTime() + 24 * 60 * MIN);
+        await reschedule(id, third);
+        at(again);
+        expect(await refusal(forReview(id), 409)).toEqual(notOpen(third));
+        at(third);
+        await expectStatus(forReview(id), 200);
+      });
+    });
+  });
+
+  describe('an order with no agreed terms', () => {
+    /** Only a ready order starts without a terms row, so this stands for a dated or custom one that is missing it. */
+    async function withoutTerms(): Promise<string> {
+      const id = await onTheWay();
+      await db.query(`UPDATE seller_orders SET order_type = 'custom' WHERE id = $1`, [id]);
+      return id;
+    }
+
+    it('has no destination to leave it at, so its first address cannot revive a permission', async () => {
+      const id = await withoutTerms();
+      expect(await expectStatus(view(id), 200)).toMatchObject({ destinationVersion: null, doorPermission: null });
+      expect((await refusal(allow(id), 409)).code).toBe('door_drop_not_available');
+      expect(await permissions(id)).toEqual([]);
+      await replaceAddress(id);
+      expect((await expectStatus(view(id), 200)).destinationVersion).toBe(1);
+      await expectStatus(photo(id, { mediaId: upload(id), permissionId: await granted(id) }), 200);
+    });
+
+    it('makes a permission from before unusable, which the customer can still take back', async () => {
+      const id = await onTheWay();
+      const permissionId = await granted(id);
+      await db.query(`UPDATE seller_orders SET order_type = 'custom' WHERE id = $1`, [id]);
+      expect(await expectStatus(view(id), 200)).toMatchObject({ destinationVersion: null, doorPermission: { permissionId, usable: false } });
+      await expectStatus(photo(id, { mediaId: upload(id), permissionId }), 409);
+      await expectUntouched(id);
+      expect(await expectStatus(allow(id, { allow: false }), 200)).toEqual({ permissionId, allowed: false });
+    });
+
+    it('takes no photo at all, because nobody can say whether it is early', async () => {
+      const id = await withoutTerms();
+      expect((await refusal(forReview(id), 409)).code).toBe('delivery_window_unknown');
+      await expectUntouched(id);
+      await expectStatus(code(id), 200);
+      await expectOneCompletion(id, 'code');
+    });
+  });
+
+  describe('the number of review photos', () => {
+    const fill = async (id: string, n: number) => { for (let i = 0; i < n; i++) await expectStatus(forReview(id), 200); };
+
+    it('stops at ten for one attempt, and a door photo still completes the order', async () => {
+      expect(REVIEW_PHOTO_LIMIT).toBe(10);
+      const id = await onTheWay();
+      await fill(id, 9);
+      const tenth = upload(id);
+      await expectStatus(photo(id, { mediaId: tenth, location: SITE }), 200);
+      expect(await refusal(forReview(id), 409)).toEqual({ code: 'review_photo_limit', messageKey: 'errors.review_photo_limit', limit: 10 });
+      await expectStatus(photo(id, { mediaId: tenth, location: SITE }), 200); // the same photo again is not another one
+      expect(await proofs(id)).toHaveLength(10);
+      await expectNotCompleted(id);
+      const permissionId = await granted(id);
+      await expectStatus(photo(id, { mediaId: upload(id), permissionId }), 200);
+      await expectOneCompletion(id, 'door_photo');
+      expect(await proofs(id)).toHaveLength(11);
+    });
+
+    it('lets one of two simultaneous photos take the last place', async () => {
+      const id = await onTheWay();
+      await fill(id, 9);
+      const expectedVersion = await version(id);
+      const send = (mediaId: string) => () => call(P.makerA, 'POST', `/v1/orders/${id}/handoffs/photo`, { expectedVersion, mediaId, location: SITE });
+      const [first, second] = await race(id, send(upload(id)), send(upload(id)));
+      expect([first.status, second.status]).toEqual([200, 409]);
+      expect(second.body.error.code).toBe('review_photo_limit');
+      expect(await proofs(id)).toHaveLength(10);
+    });
+
+    it('starts again with the next attempt', async () => {
+      const id = await onTheWay();
+      await fill(id, 10);
+      await db.query(`UPDATE handoff_attempts SET result = 'failed', resolved_at = $2 WHERE seller_order_id = $1`, [id, sb.clock.now()]);
+      await db.query(`INSERT INTO handoff_attempts (seller_order_id, maker_id, market_id, sequence, created_at, updated_at)
+        SELECT id, maker_id, market_id, 2, $2, $2 FROM seller_orders WHERE id = $1`, [id, sb.clock.now()]);
+      await fill(id, 1);
     });
   });
 
@@ -819,8 +1127,11 @@ describe('P03-13 door-drop permission and proof', () => {
       ['the customer', cancel],
       ['the maker', makerCancel],
     ])('closes the review door when %s cancels the order', async (_name, close) => {
+      const listed = async () => (await expectStatus(call(P.support, 'GET', `/v1/ops/handoff-reviews?marketId=${M.pilot}`), 200)).handoffReviews.some((row: Row) => row.sellerOrderId === id);
       await expectStatus(evidence(id), 200);
+      expect(await listed()).toBe(true);
       await expectStatus(close(id), 200);
+      expect(await listed()).toBe(false);
       expect((await rows('SELECT status FROM seller_orders WHERE id = $1', id))[0].status).toBe('canceled');
       expect((await expectStatus(evidence(id), 404)).error.code).toBe('order_not_found');
       expect((await image(opsPhotoUrl(), P.support)).status).toBe(404);
@@ -837,7 +1148,7 @@ describe('P03-13 door-drop permission and proof', () => {
       await act(caseId, P.support, 2, { type: 'close' });
       expect(await statuses()).toEqual([404, 404, 404]);
       expect((await evidence(id, P.support, query)).body.error.code).toBe('order_not_found');
-      await act(caseId, P.support, 3, { type: 'reopen', evidence: [{ kind: 'record', reference: 'new-record' }] });
+      await act(caseId, P.founderB, 3, { type: 'reopen', evidence: [{ kind: 'record', reference: 'new-record' }] });
       expect(await statuses()).toEqual([200, 200, 200]);
     });
 
@@ -853,6 +1164,153 @@ describe('P03-13 door-drop permission and proof', () => {
       meanwhile(() => act(caseId, P.support, 2, { type: 'close' }));
       expect((await image(url, P.support)).status).toBe(404);
       expect(await views('handoff.photo_viewed')).toHaveLength(2); // each request had passed the check and is on record
+    });
+
+    describe('through a case that a staff member opened or reopened', () => {
+      const through = (caseId: string) => `?purpose=checking%20the%20delivery&supportCaseId=${caseId}`;
+      const seen = async (person: string, caseId: string) => [(await evidence(id, person, through(caseId))).status, (await image(opsPhotoUrl(through(caseId)), person)).status];
+      async function staffCase(person: string): Promise<string> {
+        const [line] = await rows('SELECT id FROM item_snapshots WHERE seller_order_id = $1', id);
+        return (await expectStatus(call(person, 'POST', `/v1/orders/${id}/cases`, { issue: 'safety', lineIds: [line.id], statement: 'Synthetic report' }), 201)).caseId;
+      }
+      const again = (n: string) => ({ type: 'reopen', evidence: [{ kind: 'record', reference: n }] });
+
+      it.each([['OWN'], ['COMP']])('shows nothing to the %s who opened it, however many they open, and works for another', async (role) => {
+        await holding(P.buyer2, [role], async () => {
+          const mine = await staffCase(P.buyer2);
+          expect(await seen(P.buyer2, mine)).toEqual([404, 404]);
+          const second = await staffCase(P.buyer2);
+          expect(await seen(P.buyer2, second)).toEqual([404, 404]);
+          expect((await evidence(id, P.buyer2, through(mine))).body.error.code).toBe('order_not_found');
+          expect(await seen(P.founderA, mine)).toEqual([200, 200]);
+          expect(await seen(P.buyer2, await staffCase(P.founderA))).toEqual([200, 200]);
+        });
+        expect((await views('handoff.evidence_viewed')).map((v) => v.actor_id).sort()).toEqual([P.founderA, P.buyer2].sort()); // nobody else
+      });
+
+      it.each([
+        ['the customer', P.buyer1],
+        ['the maker', P.makerA],
+      ])('works for staff when %s opened it', async (_name, party) => {
+        expect(await seen(P.founderA, await staffCase(party))).toEqual([200, 200]);
+      });
+
+      it('does not let the person who opened it approve the photo', async () => {
+        await staffCase(P.founderA);
+        await staffCase(P.founderA);
+        expect((await refusal(review(id, P.founderA), 403)).code).toBe('missing_grant');
+        await expectNotCompleted(id);
+        await staffCase(P.founderB);
+        await expectStatus(review(id, P.founderA), 200);
+        await expectOneCompletion(id, 'support_review');
+      });
+
+      it('leaves support its access without a case while the review is open', async () => {
+        await staffCase(P.support);
+        await expectStatus(evidence(id), 200);
+        expect((await image(opsPhotoUrl(), P.support)).status).toBe(200);
+        await expectStatus(review(id), 200);
+      });
+
+      it.each([['SUP'], ['LEAD'], ['OWN']])('shows nothing to the %s who reopened it, while others keep their access', async (role) => {
+        await expectStatus(review(id), 200);
+        const caseId = await openCase(id);
+        await holding(P.buyer2, [role], async () => {
+          expect(await seen(P.buyer2, caseId)).toEqual([200, 200]);
+          await act(caseId, P.founderB, 1, { type: 'decide', outcome: 'no_remedy' });
+          await act(caseId, P.support, 2, { type: 'close' });
+          await act(caseId, P.buyer2, 3, again('first'));
+          expect(await seen(P.buyer2, caseId)).toEqual([404, 404]);
+          expect(await seen(P.support, caseId)).toEqual([200, 200]);
+        });
+      });
+
+      it('remembers a reopening after the case was closed and opened again by someone else', async () => {
+        await expectStatus(review(id), 200);
+        const caseId = await openCase(id);
+        await act(caseId, P.founderB, 1, { type: 'decide', outcome: 'no_remedy' });
+        await act(caseId, P.support, 2, { type: 'close' });
+        await act(caseId, P.support, 3, again('first'));
+        await act(caseId, P.founderA, 4, { type: 'review', outcome: 'uphold' });
+        await act(caseId, P.founderA, 5, { type: 'close' });
+        await act(caseId, P.founderB, 6, again('second'));
+        expect(await seen(P.support, caseId)).toEqual([404, 404]);
+        expect(await seen(P.founderB, caseId)).toEqual([404, 404]);
+        expect(await seen(P.founderA, caseId)).toEqual([200, 200]);
+        // Another person's case still serves the person who reopened this one.
+        expect(await seen(P.support, await openCase(id, 'visible_defect'))).toEqual([200, 200]);
+      });
+    });
+
+    describe('while the access ends during the read', () => {
+      /** Holds the evidence read just before it reads the proofs, makes the change, and lets it go on. */
+      async function during(read: () => Promise<Result>, change: () => Promise<unknown>): Promise<Result> {
+        const holder = await db.connect();
+        let reading: Promise<Result>;
+        try {
+          await holder.query('BEGIN');
+          await holder.query('LOCK TABLE handoff_proofs IN ACCESS EXCLUSIVE MODE');
+          reading = read();
+          void reading.catch(() => undefined);
+          await vi.waitFor(async () => expect(await rows(
+            `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`)).toEqual([{ n: 1 }]), { timeout: 8000, interval: 20 });
+          await change();
+        } finally {
+          await holder.query('ROLLBACK');
+          holder.release();
+        }
+        return reading;
+      }
+      const revoke = (person: string) => db.query(`UPDATE role_grants SET revoked_at = $2, revoked_by = $3, revoke_reason = 'fixture'
+        WHERE person_id = $1 AND revoked_at IS NULL`, [person, sb.clock.now(), P.founderA]);
+      const expectHidden = (seen: Result) => {
+        expect([seen.status, seen.body.error?.code]).toEqual([404, 'order_not_found']);
+        expect(JSON.stringify(seen.body)).not.toMatch(/39\.3|76\.4/);
+      };
+
+      it.each([
+        ['the role is revoked', () => revoke(P.buyer2)],
+        ['the customer cancels', () => expectStatus(cancel(id), 200)],
+        ['the order is handed over', () => expectStatus(code(id), 200)],
+      ])('gives no location when %s', async (_name, change) => {
+        await holding(P.buyer2, ['SUP'], async () => {
+          await expectStatus(evidence(id, P.buyer2), 200);
+          expectHidden(await during(() => evidence(id, P.buyer2), change));
+          expect(await views('handoff.evidence_viewed')).toHaveLength(2); // it had passed the check and is on record
+        });
+      });
+
+      it('gives no location when the case closes', async () => {
+        await expectStatus(review(id), 200);
+        const caseId = await openCase(id);
+        await act(caseId, P.founderB, 1, { type: 'decide', outcome: 'no_remedy' });
+        const query = `?purpose=missing%20item&supportCaseId=${caseId}`;
+        expectHidden(await during(() => evidence(id, P.support, query), () => act(caseId, P.founderB, 2, { type: 'close' })));
+      });
+
+      it('gives no picture when the role is revoked', async () => {
+        await holding(P.buyer2, ['SUP'], async () => {
+          media.duringRead = () => revoke(P.buyer2);
+          expect((await image(opsPhotoUrl(), P.buyer2)).status).toBe(404);
+        });
+      });
+
+      it('still answers when nothing changed', async () => {
+        expect((await during(() => evidence(id), async () => undefined)).body.proofs).toEqual([expect.objectContaining({ location: SITE })]);
+      });
+    });
+
+    it('lists the waiting reviews to support, with nothing private', async () => {
+      await expectStatus(forReview(id), 200);
+      const plain = await onTheWay();
+      await expectStatus(askReview(plain), 200);
+      const listed = await expectStatus(call(P.support, 'GET', `/v1/ops/handoff-reviews?marketId=${M.pilot}`), 200);
+      expect(Object.keys(listed)).toEqual(['handoffReviews']);
+      const mine = listed.handoffReviews.filter((row: Row) => [id, plain].includes(row.sellerOrderId));
+      expect(mine).toEqual([
+        { sellerOrderId: id, requestedAt: expect.any(String), photos: 2 }, { sellerOrderId: plain, requestedAt: expect.any(String), photos: 0 },
+      ]);
+      expect(JSON.stringify(listed)).not.toMatch(new RegExp(`39\\.3|76\\.4|private/|${mediaId}|${proofId}|${handoffCodeFor(sb.deps.config.HANDOFF_CODE_SECRET, id)}`));
     });
 
     it('opens through a safety case to compliance and owners, not to support', async () => {
@@ -887,6 +1345,53 @@ describe('P03-13 door-drop permission and proof', () => {
       for (const person of [P.makerB, P.buyer2, P.buyer1, P.makerA]) await expectStatus(evidence(id, person), 404);
       await db.query(`UPDATE role_grants SET revoked_at = $2, revoked_by = $3, revoke_reason = 'fixture' WHERE id = ANY($1::uuid[])`, [ids, sb.clock.now(), P.founderA]);
     });
+
+    it.each([
+      ['a JPEG', 'image/jpeg', 'ffd8ffe000104a464946'],
+      ['a PNG', 'image/png', '89504e470d0a1a0a0000'],
+      ['a WebP', 'image/webp', '524946460400000057454250'],
+    ])('shows %s only as what it is', async (_name, contentType, hex) => {
+      const bytes = Buffer.from(hex, 'hex');
+      const answer = (type: string, value: Uint8Array) => { vi.spyOn(media, 'read').mockResolvedValueOnce({ contentType: type, bytes: value }); return image(photoUrl(), P.buyer1); };
+      const shown = await answer(contentType, new Uint8Array(bytes));
+      expect([shown.status, shown.headers['content-type'], shown.bytes.equals(bytes)]).toEqual([200, contentType, true]);
+      for (const other of ['image/jpeg', 'image/png', 'image/webp', 'constructor'].filter((type) => type !== contentType)) expect((await answer(other, bytes)).status).toBe(503);
+      expect((await answer(contentType, bytes.subarray(0, 2))).status).toBe(503);
+      expect((await answer(contentType, Buffer.concat([Buffer.from('<'), bytes]))).status).toBe(503);
+    });
+
+    it('shows no picture over the size limit, and takes none as proof', async () => {
+      expect(MAX_PICTURE_BYTES).toBe(10 * 1024 * 1024);
+      for (const [size, status] of [[MAX_PICTURE_BYTES, 200], [MAX_PICTURE_BYTES + 1, 503]]) {
+        const bytes = new Uint8Array(size);
+        bytes.set(PNG);
+        vi.spyOn(media, 'read').mockResolvedValueOnce({ contentType: 'image/png', bytes });
+        expect((await image(photoUrl(), P.buyer1)).status).toBe(status);
+      }
+      const before = await proofs(id);
+      for (const byteLength of [MAX_PICTURE_BYTES + 1, 0, 1.5, Number.NaN, undefined, '10']) {
+        expect((await refusal(forReview(id, { mediaId: upload(id, { byteLength } as never) }), 503)).code).toBe('proof_media_unavailable');
+      }
+      expect(await proofs(id)).toEqual(before);
+      await expectStatus(forReview(id, { mediaId: upload(id, { byteLength: MAX_PICTURE_BYTES }) }), 200);
+    });
+
+    it('cancels a call that takes too long, and only that', async () => {
+      const signals: (AbortSignal | undefined)[] = [];
+      const stuck = (_id: string, options?: { signal: AbortSignal }) => {
+        signals.push(options?.signal);
+        return new Promise<never>((_, reject) => { options?.signal.addEventListener('abort', () => reject(new Error('aborted private/synthetic'))); });
+      };
+      vi.spyOn(media, 'inspect').mockImplementationOnce(stuck);
+      vi.spyOn(media, 'read').mockImplementationOnce(stuck);
+      // Both at once, so the suite waits for the limit only one time.
+      const [sent, picture] = await Promise.all([forReview(id), image(photoUrl(), P.buyer1)]);
+      expect([sent.status, picture.status]).toEqual([503, 503]);
+      expect(signals.map((signal) => signal?.aborted)).toEqual([true, true]);
+      const read = vi.spyOn(media, 'read');
+      expect((await image(photoUrl(), P.buyer1)).status).toBe(200);
+      expect(read.mock.lastCall?.[1]?.signal.aborted).toBe(false);
+    }, 20_000);
 
     it('shows no picture that is not one, and none when the store is down', async () => {
       vi.spyOn(media, 'read').mockResolvedValueOnce({ contentType: 'text/html', bytes: Buffer.from('<script>') });
