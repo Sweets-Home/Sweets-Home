@@ -21,6 +21,8 @@ import { registerCheckout, SubmitBody, type RegisteredCheckout } from './registr
 import { getOrder, lockOrder } from './repo';
 import { hexDigest, uuid } from './validation';
 import { startDelivery } from './delivery';
+import { registerInquiryRoutes } from './inquiries';
+import { registerMessageRoutes } from './messages';
 import { orderView } from './view';
 
 const versionBody = z.strictObject({ expectedVersion: z.number().int().positive() });
@@ -107,6 +109,8 @@ function makerCommand<S extends z.ZodTypeAny>(
 }
 
 export const orderRoutes: RouteModule = (app, deps) => {
+  registerInquiryRoutes(app, deps);
+  registerMessageRoutes(app, deps);
   app.post('/v1/checkout/preview', command(deps, 'checkout.preview', PreviewBody,
     async (ctx, { body }) => ok(await previewCheckout(ctx, body))));
   app.addHook('onClose', async () => { await settleAdmissions(); });
