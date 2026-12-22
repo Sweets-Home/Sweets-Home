@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T03:46:38.650Z",
+  "updatedAt": "2026-12-22T03:47:41.311Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -126,29 +126,6 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "qa-badge21e-01a25dc5",
-      "ownerToken": "qa-badge21e-01a25dc5-owner",
-      "ticketId": "P05-15E-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-15E-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume21e-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-badge21e-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T03:45:45.306Z",
-      "task": "Independent QA current base diff and validation evidence. Retrospective #239 against #238 merged main, compare tested tree and review integration.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
       "id": "cx2-discovery21e-01a25dc5",
       "ownerToken": "cx2-discovery21e-01a25dc5-owner",
       "ticketId": "P05-16",
@@ -172,6 +149,32 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T03:45:45.306Z",
       "task": "P1 CX2 after #239 discovery, availability before rank, privacy. Test-first isolated Vitest and tsc. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx3-weeks21e-01a25dc5",
+      "ownerToken": "cx3-weeks21e-01a25dc5-owner",
+      "ticketId": "P05-08",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-08",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume21e-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/weeks.ts",
+        "apps/api/src/modules/ledger/tiers/close.ts",
+        "apps/api/test/plan05/weeks.test.ts",
+        "docs/delivery/handoffs/P05-08.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T03:47:41.311Z",
+      "task": "P1 CX3 after #238 D3 weekly closure, history and concurrency. Test-first isolated Vitest and tsc. Independent QA. Jobs inactive until registry released.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -20334,6 +20337,33 @@
       "releasedAt": "2026-12-22T03:25:11.026Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. Verified 9cada97e. Scoped QA and CI on #238 and #239. 158 combined tests plus isolated worker integration. Staged jobs off approved. Pending eligible reviews/merges, P03 file release, P05-08 after #238 and P05-16 after #239. No active children."
+    },
+    {
+      "id": "qa-badge21e-01a25dc5",
+      "ownerToken": "qa-badge21e-01a25dc5-owner",
+      "ticketId": "P05-15E-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-15E-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume21e-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-badge21e-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T03:45:45.306Z",
+      "task": "Independent QA current base diff and validation evidence. Retrospective #239 against #238 merged main, compare tested tree and review integration.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T03:47:41.310Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Retrospective QA accepts #239 on 019fb5ef. Exact tree 7dfb1a1e, 158 combined and worker test. No runtime activation."
     }
   ],
   "ticketOwners": {
@@ -21647,6 +21677,14 @@
       "reservationId": "cx2-discovery21e-01a25dc5",
       "ownerToken": "cx2-discovery21e-01a25dc5-owner",
       "branch": "codex/P05-16",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-08": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx3-weeks21e-01a25dc5",
+      "ownerToken": "cx3-weeks21e-01a25dc5-owner",
+      "branch": "codex/P05-08",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
