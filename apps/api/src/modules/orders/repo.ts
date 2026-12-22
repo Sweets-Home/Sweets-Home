@@ -1,6 +1,13 @@
+import { allocateLargestRemainder, applyBps, MAKER_RATE_SCHEDULE_VERSION, rateFor, type MakerPlan } from '@sah/domain';
+import { isDeepStrictEqual } from 'node:util';
 import type { Queryable, Tx } from '../../db/pool';
+import { ORDER_POLICY } from '../../policy';
 import { err } from '../../platform/errors';
 import type { Actor } from '../identity/actor';
+import { lockPair } from '../ledger/tiers/qualification';
+import { keyAt, weekScope } from '../ledger/tiers/weeks';
+import { governingPolicy } from '../markets/tier-policy';
+import { acquisitionYearAt, entitlementAt } from './plan-facts';
 
 export type OrderStatus = 'held' | 'maker_pending' | 'accepted' | 'confirmed' | 'completed' | 'canceled' | 'declined' | 'expired';
 export type PaymentStatus = 'none' | 'processing' | 'succeeded' | 'definite_failure' | 'unknown' | 'action_required';
@@ -46,6 +53,126 @@ export async function updateOrder(tx: Tx, id: string, fields: Record<string, unk
   const sets = keys.map((k, i) => `${k} = $${i + 2}`);
   await tx.query(`UPDATE seller_orders SET ${sets.join(', ')}, version = version + 1 WHERE id = $1`, [id, ...keys.map((k) => fields[k])]);
   return getOrder(tx, id);
+}
+
+/** Resolved by P05-06 for this capture. Later marketplace benefits use separate adjustments. */
+export type ConfirmationDecision = {
+  attemptId: string; at: Date; policyId: string; entitlementId: string; plan: MakerPlan;
+} & (
+  | { source: 'marketplace'; bps: 1600 }
+  | { source: 'acquired'; bps: 800 | 1000; acquisitionId: string; acquisitionVersion: number; milestoneId: string | null }
+);
+
+async function checkCapture(tx: Tx, order: OrderRow, decision: ConfirmationDecision) {
+  const result = await tx.query(`
+    SELECT 1 FROM payment_attempts a JOIN operations op ON op.id=a.operation_id
+    WHERE a.id=$1 AND a.seller_order_id=$2 AND a.operation_id=$3 AND a.currency=$4
+      AND op.subject_id=$2 AND op.kind='order.payment' AND op.status='pending'
+      AND a.provider='fake' AND a.environment='test' AND a.provider_object_id IS NOT NULL
+      AND a.status='succeeded' AND a.dispatched_at<=$5 AND a.resolved_at=$5
+      AND ((a.credit_reservation_id IS NULL AND a.amount_minor=$6) OR EXISTS (
+        SELECT 1 FROM mixed_order_credit c WHERE c.id=a.credit_reservation_id AND c.seller_order_id=$2
+          AND c.cash_due_minor=a.amount_minor AND c.mixed_account=a.provider_account
+          AND NOT EXISTS (SELECT 1 FROM credit_tender_returns t WHERE t.reservation_id=c.id)))
+      AND NOT EXISTS (SELECT 1 FROM refund_reservations r WHERE r.payment_attempt_id=a.id)
+      AND NOT EXISTS (SELECT 1 FROM owed_remedies r WHERE r.seller_order_id=$2)
+    FOR UPDATE OF a`, [decision.attemptId, order.id, order.paymentOperationId, order.currency, decision.at, order.totalMinor]);
+  if (!result.rowCount) throw err.conflict('confirmation_capture_mismatch');
+}
+
+async function checkRate(tx: Tx, order: OrderRow, decision: ConfirmationDecision) {
+  // Serialize with acquisition corrections and milestone projections, including merged accounts.
+  const current = await lockPair(tx, order);
+  const plan = await entitlementAt(tx, order.makerId, decision.at);
+  if (plan.status !== 'resolved' || plan.id !== decision.entitlementId || plan.plan !== decision.plan || !decision.policyId) {
+    throw err.conflict('commission_evidence_changed');
+  }
+  const week = await weekScope(tx, await keyAt(tx, order.makerId, decision.at));
+  const policy = await governingPolicy(tx, week.marketId, decision.at);
+  if (policy?.policyId !== decision.policyId) throw err.conflict('commission_policy_changed');
+  if (decision.source === 'acquired') {
+    if (current?.makerId !== order.makerId || current.id !== decision.acquisitionId
+      || current.version !== decision.acquisitionVersion) throw err.conflict('commission_acquisition_changed');
+    const pair = await acquisitionYearAt(tx, { acquisitionId: decision.acquisitionId,
+      makerId: order.makerId, customerId: order.customerId }, decision.at);
+    if (pair.status !== 'resolved' || pair.acquisitionVersion !== decision.acquisitionVersion
+      || pair.milestoneId !== decision.milestoneId || decision.bps !== rateFor({
+        pair: true, year: pair.year, plan: plan.plan, productMinor: order.netProductMinor,
+      }).bps) throw err.conflict('commission_acquisition_changed');
+  } else if (current?.makerId === order.makerId) {
+    throw err.conflict('commission_acquisition_changed');
+  } else if (decision.source !== 'marketplace' || decision.bps !== ORDER_POLICY.marketplaceCommissionBps) {
+    throw err.conflict('commission_rate_invalid');
+  }
+}
+
+// item_snapshots stays append-only. Use the same listing-ID tie breaker as priceMaker,
+// then key the final allocations by the immutable order line IDs.
+async function confirmationLines(tx: Tx, order: OrderRow, commissionMinor: number) {
+  const { rows } = await tx.query<{
+    id: string; listing: string; net: number; fee: number; estimate: number; valid: boolean;
+  }>(`SELECT i.id,i.listing_id AS listing,i.net_minor AS net,i.service_fee_minor AS fee,i.commission_minor AS estimate,
+       (i.gross_minor=i.quantity::bigint*i.unit_price_minor AND i.gross_minor=i.net_minor::bigint+i.discount_minor
+        AND least(i.unit_price_minor,i.net_minor,i.discount_minor,i.service_fee_minor)>=0
+        AND l.maker_id=$2 AND l.market_id=$3 AND v.listing_id=i.listing_id AND v.currency=$4) AS valid
+     FROM item_snapshots i JOIN listings l ON l.id=i.listing_id JOIN listing_versions v ON v.id=i.listing_version_id
+     WHERE i.seller_order_id=$1 ORDER BY i.listing_id`, [order.id, order.makerId, order.marketId, order.currency]);
+  if (!rows.length || rows.some(row => !row.valid) || new Set(rows.map(r => r.listing)).size !== rows.length
+    || rows.reduce((sum, r) => sum + r.net, 0) !== order.netProductMinor
+    || rows.reduce((sum, r) => sum + r.fee, 0) !== order.serviceFeeMinor
+    || order.commissionBps !== ORDER_POLICY.marketplaceCommissionBps || order.commissionMinor !== applyBps(order.netProductMinor, order.commissionBps)) {
+    throw err.conflict('commission_basis_invalid');
+  }
+  const weights = rows.map(r => ({ id: r.listing, weight: r.net }));
+  const original = allocateLargestRemainder(order.commissionMinor, weights);
+  if (rows.some(r => original.get(r.listing) !== r.estimate)) throw err.conflict('commission_estimate_invalid');
+  const applied = allocateLargestRemainder(commissionMinor, weights);
+  return rows.map(r => ({ lineId: r.id, basisMinor: r.net, commissionMinor: applied.get(r.listing)! }));
+}
+
+/**
+ * Internal replacement for the confirmation update only, after verified fake success,
+ * locked eligibility and capacity commitment. P05-06 must post and create the payable
+ * with the returned order in this same transaction, rolling back on any error.
+ */
+export async function writeConfirmationSplit(tx: Tx, expected: OrderRow, resolved: ConfirmationDecision) {
+  const decision = structuredClone(resolved);
+  // A checked-out PoolClient alone does not guarantee an open transaction.
+  await tx.query('SAVEPOINT confirmation_split');
+  const order = await lockOrder(tx, expected.id);
+  if (!isDeepStrictEqual(order, expected)) throw err.conflict('stale_version', { version: order.version });
+  if (order.status !== 'accepted' || order.confirmedAt || order.completedAt || order.cancelRequestedAt || order.cancelReason
+    || !order.acceptedAt || !order.paymentOperationId || !['processing', 'unknown', 'action_required'].includes(order.paymentStatus)
+    || !Number.isFinite(+decision.at) || decision.at < order.acceptedAt
+    || (order.retryDeadlineAt && decision.at >= order.retryDeadlineAt)) throw err.conflict('order_not_confirmable');
+  await checkCapture(tx, order, decision);
+  await checkRate(tx, order, decision);
+  const commissionMinor = applyBps(order.netProductMinor, decision.bps);
+  const lines = await confirmationLines(tx, order, commissionMinor);
+  const { rows: [confirmed] } = await tx.query<OrderRow>(`
+    UPDATE seller_orders SET status='confirmed',payment_status='succeeded',confirmed_at=$3,
+      retry_deadline_at=NULL,commission_bps=$4,commission_minor=$5,
+      maker_payable_minor=net_product_minor-$5+delivery_minor,version=version+1
+    WHERE id=$1 AND version=$2 AND status='accepted' AND confirmed_at IS NULL AND terminal_at IS NULL
+      AND cancel_requested_at IS NULL AND payment_operation_id=$6
+      AND NOT EXISTS (SELECT 1 FROM commission_snapshots WHERE seller_order_id=$1)
+    RETURNING ${COLUMNS}`, [order.id, order.version, decision.at, decision.bps, commissionMinor, order.paymentOperationId]);
+  if (!confirmed) throw err.conflict('order_not_confirmable');
+  const pair = decision.source === 'acquired' ? decision : null;
+  const { rows: [snapshot] } = await tx.query<{ id: string }>(`
+    INSERT INTO commission_snapshots(seller_order_id,maker_id,market_id,customer_id,currency,source,acquisition_id,
+      acquisition_version,milestone_id,plan,entitlement_id,policy_id,rate_schedule_version,applied_bps,basis_minor,
+      commission_minor,delivery_minor,maker_payable_minor,estimate_bps,estimate_commission_minor,decided_at,recorded_at)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$21) RETURNING id`,
+  [order.id, order.makerId, order.marketId, order.customerId, order.currency, decision.source, pair?.acquisitionId,
+    pair?.acquisitionVersion, pair?.milestoneId, decision.plan, decision.entitlementId, decision.policyId,
+    MAKER_RATE_SCHEDULE_VERSION, decision.bps, order.netProductMinor, commissionMinor, order.deliveryMinor,
+    confirmed.makerPayableMinor, order.commissionBps, order.commissionMinor, decision.at]);
+  await tx.query(`INSERT INTO commission_snapshot_lines(snapshot_id,line_id,basis_minor,commission_minor)
+    SELECT $1,x."lineId",x."basisMinor",x."commissionMinor" FROM jsonb_to_recordset($2)
+      AS x("lineId" uuid,"basisMinor" int,"commissionMinor" int)`, [snapshot.id, JSON.stringify(lines)]);
+  await tx.query('RELEASE SAVEPOINT confirmation_split');
+  return { order: confirmed, snapshotId: snapshot.id, lines };
 }
 
 export async function getOrderItems(db: Queryable, orderId: string) {
