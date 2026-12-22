@@ -714,14 +714,14 @@ describe('P03-15 discovery, store and allergy consent', () => {
          VALUES ($1, 1, $2, 120, 10, 'latest_preparation_start', 3, 1, $3, 'SANDBOX FIXTURE', $2)`, [MARKET, sb.clock.now(), P.founderA]);
     };
     /** An order still in its buffer, made from an accepted quote on this inquiry. */
-    const quotedOrder = async (inquiryId: string): Promise<string> => {
+    const quotedOrder = async (inquiryId: string, version = 1): Promise<string> => {
       const date = new Date(+sb.clock.now() + 5 * DAY).toISOString().slice(0, 10);
       const { slots } = await expectStatus(call(P.buyer1, 'GET', `/listings/${brownies}/slots?date=${date}`), 200);
       const { rows: [{ id: listingVersionId }] } = await db.query(
         'SELECT v.id FROM listing_versions v JOIN listings l ON l.id = v.listing_id AND v.version = l.published_version WHERE l.id = $1', [brownies]);
-      const quote = await expectStatus(call(P.makerA, 'POST', `/inquiries/${inquiryId}/quotes`, { expectedVersion: 0, slotId: slots[0].id, handoff: 'pickup', priceMinor: 2000,
+      const quote = await expectStatus(call(P.makerA, 'POST', `/inquiries/${inquiryId}/quotes`, { expectedVersion: version - 1, slotId: slots[0].id, handoff: 'pickup', priceMinor: 2000,
         description: 'Synthetic cake', lines: [{ listingVersionId, optionKey: 'plain', quantity: 1 }] }), 201);
-      const { consentId } = await expectStatus(call(P.buyer1, 'POST', `/inquiries/${inquiryId}/quotes/${quote.quoteId}/accept`, { expectedVersion: 1 }), 201);
+      const { consentId } = await expectStatus(call(P.buyer1, 'POST', `/inquiries/${inquiryId}/quotes/${quote.quoteId}/accept`, { expectedVersion: version }), 201);
       const { offers } = await expectStatus(call(P.buyer1, 'POST', '/checkout/preview', { marketId: MARKET, sellers: [{ makerId: MAKER_A, quoteConsentId: consentId }] }), 200);
       const placed = await expectStatus(call(P.buyer1, 'POST', '/checkouts', { marketId: MARKET, clientIntentId: randomUUID(), basketDigest: basketDigest(offers as any),
         offers: offers.map((o: Row) => ({ offerId: o.offerId, digest: o.digest })) }), 201);
@@ -731,6 +731,16 @@ describe('P03-15 discovery, store and allergy consent', () => {
       await releaseToMaker(sb);
       expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
     };
+    /** An order from this inquiry's quote that the maker turned down, so the next version can be sent. */
+    const declinedOrder = async (inquiryId: string, version = 1, meanwhile: (orderId: string) => Promise<unknown> = async () => undefined): Promise<string> => {
+      const orderId = await quotedOrder(inquiryId, version);
+      await releaseToMaker(sb);
+      await meanwhile(orderId);
+      const { rows: [{ version: expectedVersion }] } = await db.query('SELECT version FROM seller_orders WHERE id = $1', [orderId]);
+      await expectStatus(call(P.makerA, 'POST', `/orders/${orderId}/decline`, { expectedVersion, reason: 'Sending a new quote' }), 200);
+      return orderId;
+    };
+    const accessEndsAt = async () => (await expectStatus(call(P.buyer1, 'GET', '/allergy-shares'), 200)).shares.map((row: Row) => row.accessEndsAt);
     const confirmed = async (orderId: string) => (await db.query('SELECT o.status, i.id AS inquiry FROM seller_orders o LEFT JOIN inquiries i ON i.seller_order_id = o.id WHERE o.id = $1', [orderId])).rows[0];
     /** What the maker reads through the inquiry and through the order: the shared version, or the status that refused it. */
     const both = async (inquiryId: string, orderId: string) => (await Promise.all([makerRead(P.makerA, inquiryId), call(P.makerA, 'GET', `/maker/orders/${orderId}/allergy-share`)]))
@@ -799,6 +809,73 @@ describe('P03-15 discovery, store and allergy consent', () => {
       await expectStatus(revoke(P.buyer1, second.shareId), 200);
       expect(await both(target, orderId)).toEqual([404, 404]);
       expect((await makerRead(P.makerA, other)).body).toMatchObject({ shareId: elsewhere.shareId, preferenceVersion: 1 }); // another conversation is another scope
+    });
+
+    it.each(['inquiry', 'declined order'] as const)('keeps a share made on the %s for the whole of the order confirmed later, and 30 days after it', async (side) => {
+      await twoVersions();
+      await openQuotes();
+      const target = await inquiry();
+      const shareOn = (on: Row) => expectStatus(share(P.buyer1, { ...on, makerId: MAKER_A, preferenceVersion: 1 }), 201);
+      if (side === 'inquiry') await shareOn({ inquiryId: target });
+      const first = await declinedOrder(target, 1, async (orderId) => { if (side === 'declined order') await shareOn({ orderId }); });
+      const closed = +sb.clock.now();
+      sb.clock.advance(DAY);
+      const second = await quotedOrder(target, 2);
+      await acceptQuoted(second);
+      await drain(sb);
+      expect(await confirmed(second)).toEqual({ status: 'confirmed', inquiry: target });
+      expect(await accessEndsAt()).toEqual([null]);
+      for (const at of [closed + 30 * DAY - 1, closed + 30 * DAY, closed + 45 * DAY]) {
+        sb.clock.set(new Date(at).toISOString());
+        expect(await both(target, second)).toEqual([1, 1]);
+      }
+      await finish(second);
+      const ends = +sb.clock.now() + 30 * DAY;
+      expect(await accessEndsAt()).toEqual([new Date(ends).toISOString()]);
+      sb.clock.set(new Date(ends - 1).toISOString());
+      expect([...await both(target, second), ...await both(target, first)]).toEqual([1, 1, 1, 1]);
+      sb.clock.set(new Date(ends).toISOString());
+      expect([...await both(target, second), ...await both(target, first)]).toEqual([404, 404, 404, 404]);
+    });
+
+    it.each([['just before', -1, 1], ['at', 0, 404]] as const)('an order confirmed %s the end of a share on an earlier order', async (_name, offset, expected) => {
+      await twoVersions();
+      await openQuotes();
+      const target = await inquiry();
+      await declinedOrder(target, 1, (orderId) => expectStatus(share(P.buyer1, { orderId, makerId: MAKER_A, preferenceVersion: 1 }), 201));
+      const ends = +sb.clock.now() + 30 * DAY;
+      expect(await accessEndsAt()).toEqual([new Date(ends).toISOString()]);
+      sb.clock.set(new Date(ends - 3_600_000).toISOString());
+      const second = await quotedOrder(target, 2);
+      await releaseToMaker(sb);
+      sb.clock.set(new Date(ends + offset).toISOString());
+      expect((await accept(sb, P.makerA, second)).status).toBe(202);
+      await drain(sb);
+      expect(await confirmed(second)).toEqual({ status: 'confirmed', inquiry: target });
+      expect(await both(target, second)).toEqual([expected, expected]);
+      sb.clock.advance(2 * DAY);
+      expect(await both(target, second)).toEqual([expected, expected]); // what had ended never comes back
+      expect(await accessEndsAt()).toEqual([expected === 1 ? null : new Date(ends).toISOString()]);
+      if (expected === 1) {
+        const [{ shareId }] = (await expectStatus(call(P.buyer1, 'GET', '/allergy-shares'), 200)).shares;
+        await expectStatus(revoke(P.buyer1, shareId), 200);
+      } else await expectStatus(erase(P.buyer1), 200);
+      expect(await both(target, second)).toEqual([404, 404]);
+    });
+
+    it('is not extended by another order that was never confirmed', async () => {
+      await twoVersions();
+      await openQuotes();
+      const target = await inquiry();
+      await declinedOrder(target, 1, (orderId) => expectStatus(share(P.buyer1, { orderId, makerId: MAKER_A, preferenceVersion: 1 }), 201));
+      const ends = +sb.clock.now() + 30 * DAY;
+      sb.clock.advance(2 * DAY);
+      const second = await declinedOrder(target, 2);
+      expect(await accessEndsAt()).toEqual([new Date(ends).toISOString()]);
+      sb.clock.set(new Date(ends - 1).toISOString());
+      expect(await both(target, second)).toEqual([1, 1]);
+      sb.clock.set(new Date(ends).toISOString());
+      expect(await both(target, second)).toEqual([404, 404]);
     });
 
     it.each(['inquiry', 'order'] as const)('settles a new share on the %s racing the confirmation', async (side) => {

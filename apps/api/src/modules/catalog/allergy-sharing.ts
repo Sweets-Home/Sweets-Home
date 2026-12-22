@@ -225,19 +225,26 @@ const CUSTOMER_ACTIVITY = `SELECT i.created_at AS at WHERE i.id IS NOT NULL
              WHERE t.inquiry_id = i.id AND tm.sender_id = i.customer_id`;
 
 /**
- * When access to share `s` ends or ended; null while its order is open. `$1` is SHARE_ACCESS_AFTER_END_MS. The customer's
- * silence is measured between their messages, starting from the inquiry itself, so their message extends access that is still open and
- * cannot bring back access that has ended. Once the inquiry is an order, only a silence that had already run out by then counts.
+ * When access to share `s` ends or ended; null while it is open without an end. `$1` is SHARE_ACCESS_AFTER_END_MS. One rule for a whole
+ * conversation, whichever side the share was made on:
+ * - On its own, a share on an order ends 30 days after that order (`shared`) closes. A share on an inquiry ends when the customer has been
+ *   silent for 30 days, measured between their messages and starting from the inquiry itself, so their message extends access that is still
+ *   open and cannot bring back access that has ended.
+ * - If that end had not come when an order of the conversation was confirmed (`agreed`), the share follows that order instead: open while
+ *   the order is, then for 30 days. If it had come, it stands.
  */
 const WINDOW = `$1::bigint * interval '1 millisecond'`;
-const SHARE_PARENTS = `LEFT JOIN inquiries i ON i.id = s.inquiry_id
-     LEFT JOIN seller_orders o ON o.id = COALESCE(s.seller_order_id, i.seller_order_id)`;
-const ACCESS_ENDS_AT = `LEAST(s.revoked_at, o.terminal_at + ${WINDOW}, (
+const SHARE_PARENTS = `LEFT JOIN seller_orders shared ON shared.id = s.seller_order_id
+     LEFT JOIN inquiries i ON i.id = COALESCE(s.inquiry_id, (SELECT linked.id FROM inquiries linked WHERE linked.seller_order_id = shared.id),
+       (shared.terms->'quote'->>'inquiryId')::uuid)
+     LEFT JOIN seller_orders agreed ON agreed.id = i.seller_order_id
+     CROSS JOIN LATERAL (SELECT CASE WHEN s.seller_order_id IS NOT NULL THEN shared.terminal_at + ${WINDOW} ELSE (
        SELECT min(a.at) + ${WINDOW} FROM (
          SELECT x.at, lead(x.at) OVER (ORDER BY x.at) AS next FROM (
            ${CUSTOMER_ACTIVITY}) x) a
-       WHERE a.at + ${WINDOW} > s.consented_at AND (a.next IS NULL OR a.next >= a.at + ${WINDOW})
-         AND (o.id IS NULL OR a.at + ${WINDOW} <= COALESCE(o.confirmed_at, o.created_at))))`;
+       WHERE a.at + ${WINDOW} > s.consented_at AND (a.next IS NULL OR a.next >= a.at + ${WINDOW})) END AS ends_at) alone`;
+const ACCESS_ENDS_AT = `LEAST(s.revoked_at, CASE WHEN alone.ends_at <= COALESCE(agreed.confirmed_at, agreed.created_at) OR agreed.id IS NULL
+       THEN alone.ends_at ELSE agreed.terminal_at + ${WINDOW} END)`;
 
 export type ShareTarget = { inquiryId: string } | { orderId: string };
 const parentOf = (target: ShareTarget) => 'inquiryId' in target
