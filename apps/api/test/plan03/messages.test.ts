@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { withTx } from '../../src/db/pool';
 import { handleInquiryReplyDeadline, INQUIRY_REPLY_WINDOW_MS } from '../../src/modules/orders/inquiries';
-import { CONTACT_HIDDEN, screenMessage } from '../../src/modules/orders/messages';
+import { CONTACT_HIDDEN, screenMessage as screenAt, type ScreenOptions } from '../../src/modules/orders/messages';
 import { digest } from '../../src/platform/idempotency';
 import type { Job } from '../../src/platform/jobs';
 import { jobHandlers } from '../../src/jobs/registry';
@@ -15,6 +15,8 @@ import { freshWorld } from '../helpers/sandbox';
 const P = SANDBOX_IDS.people;
 const M = SANDBOX_IDS.markets;
 const NOW = '2027-01-04T15:00:00.000Z';
+// Which years count as a date depends on the clock, so every pure case runs at the same fixed moment.
+const screenMessage = (text: string, options: Partial<ScreenOptions> = {}) => screenAt(text, { now: new Date(NOW), ...options });
 const MARK = `[${CONTACT_HIDDEN}]`;
 const brownies = { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 };
 const inquiryBody = {
@@ -66,6 +68,13 @@ const MUST_HIDE_PHONE = [
   '05:55 01:23', '12 500 000 45', '4105﷼550123', '4105 ₹550123', '410555 № 0123',
   // a # tag is not safe beside another digit group, even a real price (see the handoff)
   '#1042 1,250.00',
+  // the third review: a ZIP and an order-like code each carried a whole number, and so did a date in a far-off year
+  'AB 41055-5012 3', 'MD 41055-5012 23', 'zip 41055-5012 3', 'postal code 41055-5012 3', 'الرمز البريدي 41055-5012 3', 'AB 41055-5012\n3',
+  'AB 41055\u200b-5012 3', 'AB 41055-5012 #3', 'KW 06512-3456', 'MD 20910-1234', 'ZIP 20910-1234', 'MD 20910 12 portions',
+  'ORD-2027-651234 56', 'ORD-2105-550123', 'ORD-2027-651234', 'ORD-2027-0042', 'ORD-20270042', '#ORD-2027-0042', 'INV-2027-000123',
+  'SAR 15 2 1991 750 €', '$2038/2/01/3310 SAR', '2105-55-01 23', '1985 5 5 12', '20/01/2025', '20/01/2030', '11/11/1446', 'ORD-2027-1-4/2745.95',
+  // left hidden on purpose, for the founders
+  '04-01-27, 14:30', '20/01 14:30', '#1042 #1043', '14:30, 15:30',
   // the strict count (chosen 22 December 2026): more than six digits besides a full date or a reference, whatever they look like
   '20/01 - 22/01', '20/01-22/01', '14:30-16:30', '14.30-16.30',
   '14.30 - 16.30', '$250.00 - 300.00', '250.00-300.00 USD', '$250.00-$300.00', '1200-1500 SAR', '1 250 000',
@@ -99,14 +108,16 @@ const MUST_KEEP = [
   '100 - 150 people',
   'We need 2 3 4 boxes', '2 @ 5.50', '12 @ 4.99 each', '8 x 10 / 9 x 13',
   // ZIPs and addresses (addresses are not chat policy, but their numbers must not be mistaken)
-  '20910', 'MD 20910', 'MD 20910-1234', 'MD 20910 12 portions', '10 Test Avenue, Example MD 20910', '1234 5th Street Apt 12', 'ZIP 20910-1234',
+  '20910', 'MD 20910', '10 Test Avenue, Example MD 20910', '1234 5th Street Apt 12',
   // two safe things side by side stay readable
   '20/01/2027 22/01/2027', '2027-01-20, 2027-01-22', '2027-01-20, 5:30 pm', '20/01/2027 14:30',
   'Total for 20/01/2027: $250.00', '2027-01-20, $250.00', '250 SAR, 20/01/2027',
   '$250 - $300', '2 1/2 1 1/2',
   'Jan 20 2027 2pm - 4pm',
   // references
-  '#1042', 'order 1042', 'order 123456', 'ORD-2027-0042', 'ORD-20270042', '#ORD-2027-0042', 'INV-2027-000123', 'See order #1042 and #ORD-2027-0042',
+  '#1042', 'order 1042', 'order 123456', 'See order #1042 and ORD-0042', 'ORD-0042', 'ZIP 20910', 'الرمز البريدي 20910',
+  // full dates in the calendars Gulf users write
+  '1448/07/15', '1448/07/15 هـ', '15/07/1448', '1405/10/30', 'Pickup 15/07/1448 at 14:30',
   // ordinary sentences that happen to contain "at", "dot", "info" or a full stop
   'arrive at noon. Me and mom', 'I am at home. info below', 'see you at 5. Info later', 'We are at the park dot', 'meet at the dot shop',
   'I will be at home . Me too', 'We met at Jane . us two', 'look at cake . Shop later', 'see at front . co-owner', 'at the kitchen.Online',
@@ -132,7 +143,7 @@ const KNOWN_LIMITS = [
   '41O-555-O123', '4l0-555-0l23', '410x555x0123', '410 and 555 and 0123', '410 - - 555 - - 0123',
   'jane at gmail', 'jane @ gmail', 'jane@gmail', 'jane_at_example_dot_com', 'jane at example com', 'jane (at) example · com',
   // a phone number part of which reads as a full date: the one exception the strict count leaves
-  'SAR 15 2 1991 750 €', '$2038/2/01/3310 SAR',
+  'SAR 15 2 2027 750 €', '$2027/2/01/3310 SAR', '2027-01-04 55', '1448/07/15 55',
   '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
 ] as const;
 
@@ -212,6 +223,13 @@ describe('screening message text (pure)', () => {
     expect(screenMessage('2027-01-20T14:30:00.000Z').text).toBe(`2027-01-20T${MARK}Z`);
   });
 
+  it('takes the years it accepts from the clock', () => {
+    const at = (iso: string, text: string) => screenAt(text, { now: new Date(iso) }).masked;
+    expect(['2025-12-31', '2026-01-01', '2029-12-31', '2030-01-01'].map((d) => at('2027-06-01T00:00:00Z', d))).toEqual([true, false, false, true]);
+    expect(at('2030-06-01T00:00:00Z', '2032-01-01')).toBe(false);
+    expect(at('2030-06-01T00:00:00Z', '2027-01-04')).toBe(true);
+  });
+
   it('leaves surrounding brackets with the contact, not stray', () => {
     expect(screenMessage('(410) 555-0123').text).toBe(MARK);
     expect(screenMessage('+1 410 555 0123').text).toBe(MARK);
@@ -265,6 +283,53 @@ describe('screening message text (pure)', () => {
       add(pick(suffixes));
       const out = screenMessage(text);
       if (out.rejected) continue; // refused outright: nothing reaches anyone
+      if (visibleDigits(text, mine, out.text) >= 7 && leaks.length < 15) leaks.push(`${JSON.stringify(text)} => ${JSON.stringify(out.text)}`);
+    }
+    expect(leaks).toEqual([]);
+  });
+
+  // The same promise for numbers dressed as something exempt: a ZIP, an order code or a date around, or instead of, part of them.
+  // Numbers that contain a year near the clock are left out: reading as a full date is the documented exception.
+  it.each([1, 2, 3, 4, 5])('hides 8, 10 and 11 digit numbers dressed as a ZIP, an order code or a date (fuzz, seed %i)', (seed) => {
+    let state = seed * 0x9e3779b9;
+    const random = () => { // mulberry32
+      state = (state + 0x6d2b79f5) | 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
+    const labels = ['', 'MD ', 'AB ', 'KW ', 'KW: ', 'zip ', 'ZIP: ', 'postal code ', 'الرمز البريدي ', 'ORD-', '#ORD-', 'INV-', 'ORD-2027-', 'INV-2028-', 'ORD-2027'];
+    const dates = ['', '', '2027-01-04 ', '04/01/2027, ', 'Jan 4 2027 ', '1448/07/15 ', '2027-01-04T14:30 ', '14:30 ', '$25.50 '];
+    const tails = ['', '', ' 2027-01-04', ', 04/01/2027', ' 4 Jan 2027', ' هـ', ' 14:30', ' MD 20910', ' ORD-0042', ' SAR', '.00'];
+    // How a ZIP+4, a code with a serial, and a date are cut, with whatever is left at the end.
+    const cuts = [[5, 4], [5, 3, 1], [4, 6], [4, 4], [4, 2, 2], [2, 2, 4], [1, 1, 4], [4, 1, 1], [5, 2, 2], [6, 2], [3, 3, 4]];
+    const joins = ['-', ' ', '/', '.', ' - ', '-\u200b', '\n', ' #', '', ', '];
+    const nearYear = /202[6-9]|14(?:4[7-9]|50)|140[4-7]/;
+    const leaks: string[] = [];
+    for (let i = 0; i < 6000; i++) {
+      const length = pick([8, 10, 11]);
+      let number = '';
+      do {
+        number = pick(['', '', '20', '21', '19', '14', '05', '6', '3']);
+        while (number.length < length) number += Math.floor(random() * 10);
+      } while (nearYear.test(number));
+      let text = '';
+      let mine = '';
+      const add = (part: string, fromNumber = false) => { text += part; mine += (fromNumber ? '1' : '0').repeat(part.length); };
+      const set = pick(['', '', ARABIC_INDIC, PERSIAN]);
+      add(pick(dates));
+      add(pick(labels));
+      const sizes = [...pick(cuts)];
+      for (let at = 0; at < number.length;) {
+        const piece = number.slice(at, at + (sizes.shift() ?? pick([1, 2, 3])));
+        at += piece.length;
+        add(set ? swapDigits(piece, set) : piece, true);
+        if (at < number.length) add(pick(joins));
+      }
+      add(pick(tails));
+      const out = screenMessage(text);
+      if (out.rejected) continue;
       if (visibleDigits(text, mine, out.text) >= 7 && leaks.length < 15) leaks.push(`${JSON.stringify(text)} => ${JSON.stringify(out.text)}`);
     }
     expect(leaks).toEqual([]);
@@ -745,7 +810,7 @@ describe('P03-04 inquiries and masked conversation', () => {
     it('keeps safe text, dates and the order\'s own id, and hides a number written inside a look-alike id', async () => {
       const orderId = await confirmedOrder(P.buyer1, brownies);
       const path = orderPath(orderId);
-      const safe = `Pickup Jan 20 2027 2pm, 12 portions, $250.00 to 300.00, order ${orderId} and #1042, MD 20910, ORD-2027-0042`;
+      const safe = `Pickup Jan 20 2027 2pm, 12 portions, $250.00 to 300.00, order ${orderId} and #1042, MD 20910, ORD-0042`;
       await say(path, P.buyer1, safe);
       await say(path, P.buyer1, 'and 41055501-0123-4567-8901-234567890123 as well');
       const texts = (await history(path, P.makerA)).body.messages.map((m: any) => [m.text, m.masked]);

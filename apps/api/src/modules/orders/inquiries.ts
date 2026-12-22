@@ -31,9 +31,9 @@ export const InquiryBody = z.strictObject({
 const FREE_TEXT = ['occasion', 'design', 'flavor', 'notes', 'allergyNotes'] as const;
 
 /** The idempotency receipt digests the screened text, so it never holds a number that was hidden from the maker. */
-export const inquiryDigest = (body: z.infer<typeof InquiryBody>) => {
+export const inquiryDigest = (body: z.infer<typeof InquiryBody>, now: Date) => {
   const out: Record<string, unknown> = { ...body };
-  for (const key of FREE_TEXT) if (body[key] !== undefined) out[key] = screenMessage(body[key]!).text;
+  for (const key of FREE_TEXT) if (body[key] !== undefined) out[key] = screenMessage(body[key]!, { now }).text;
   return out;
 };
 
@@ -80,7 +80,7 @@ export async function createInquiry(ctx: TxContext, input: z.infer<typeof Inquir
   const neededAt = input.neededAt ? new Date(input.neededAt) : null;
   if (neededAt && neededAt <= now) throw err.invalid('needed_at_past');
 
-  const clean = (value: string | undefined) => (value === undefined ? null : screenOrRefuse(value).text || null);
+  const clean = (value: string | undefined) => (value === undefined ? null : screenOrRefuse(value, { now }).text || null);
   const replyDueAt = new Date(now.getTime() + INQUIRY_REPLY_WINDOW_MS);
   const { rows: [row] } = await tx.query<{ id: string }>(
     `INSERT INTO inquiries (customer_id, maker_id, market_id, occasion, portions, design, flavor, needed_at, handoff, notes, allergy_notes,
@@ -118,7 +118,7 @@ export const handleInquiryReplyDeadline: JobHandler = async (job, deps, lease) =
 
 export function registerInquiryRoutes(app: FastifyInstance, deps: AppDeps) {
   app.post('/v1/inquiries', command(deps, 'inquiry.create', InquiryBody, async (ctx, { body }) => created(await createInquiry(ctx, body)),
-    { digestBody: inquiryDigest }));
+    { digestBody: (body) => inquiryDigest(body, deps.clock.now()) }));
   app.get('/v1/inquiries/:inquiryId', query(deps, async ({ tx, actor }, { params }) =>
     loadFor(tx, actor.personId, uuid.parse(params.inquiryId))));
 }

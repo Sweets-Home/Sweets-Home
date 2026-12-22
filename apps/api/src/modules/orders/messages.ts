@@ -139,15 +139,11 @@ function notASentence(m: RegExpExecArray): boolean {
 }
 
 // ---- shapes a number may have without being a phone number ----
-const YEAR = String.raw`(?:19|20|21)\d\d`;
 const MON = String.raw`(?:0?[1-9]|1[0-2])`;
 const DAY = String.raw`(?:0?[1-9]|[12]\d|3[01])`;
 const DS = String.raw`(?: ?[-/.] ?| )`;
-const YMD = `${YEAR}${DS}${MON}${DS}${DAY}`;
 // A two-digit year is read only with tight separators; "10 12 14 16" is not a date.
-const DMY = `(?:${DAY}${DS}${MON}${DS}${YEAR}|${DAY}[-/.]${MON}[-/.]\\d\\d(?![-/.]?\\d))`;
-const MDY = `${MON}${DS}${DAY}${DS}${YEAR}`;
-const FULL_DATE = `(?:${YMD}|${DMY}|${MDY})`;
+const SHORT_DATE = `${DAY}[-/.]${MON}[-/.]\\d\\d(?![-/.]?\\d)`;
 const DM_SLASH = `${DAY}[/.]${MON}`;
 const TIME_HM = String.raw`(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?: ?(?:am|pm|a\.m\.|p\.m\.|ص|م)(?![\p{L}]))?`;
 const TIME_AMPM = String.raw`(?:1[0-2]|0?[1-9]) ?(?:am|pm|a\.m\.|p\.m\.|ص|م|صباحا|مساء)(?![\p{L}])`;
@@ -169,18 +165,15 @@ const re = (source: string, flags = 'giu') => new RegExp(source, flags);
 const digitCount = (text: string) => (text.match(/\d/g) ?? []).length;
 
 /**
- * date: has a four-digit year or a month name. ref: an order reference, or a ZIP after a state code or the word ZIP.
- * small: a time, a day and month, a two-digit-year date or a fraction. price: one or two plausible price figures.
+ * date: a full date in a year close to now. ref: an id of this conversation. small: a time, a day and month, a two-digit-year
+ * date or a fraction. price: one or two plausible price figures.
  */
 type Kind = 'date' | 'ref' | 'small' | 'price';
 interface Shape { kind: Kind; from: number; to: number }
 type Reading = { kind: Kind } | null;
 
-const HAS_YEAR = re(`(?<!\\d)${YEAR}(?!\\d)|${MONTH}`, 'iu');
-const readRef = (): Reading => ({ kind: 'ref' });
-function readDate(text: string): Reading {
-  return { kind: HAS_YEAR.test(text) ? 'date' : 'small' };
-}
+const readDate = (): Reading => ({ kind: 'date' });
+const readSmall = (): Reading => ({ kind: 'small' });
 /** People arrange to meet at 14:30 or 14:35, not at 14:37, so other minutes are not taken as a time next to more digits. */
 const readTime = (text: string): Reading =>
   digitCount(text) <= 8 && [...text.matchAll(/[:.](\d\d)/g)].every((m) => Number(m[1]) % 5 === 0) ? { kind: 'small' } : null;
@@ -204,17 +197,32 @@ function readPrice(text: string): Reading {
   return figures.length ? { kind: 'price' } : null;
 }
 
-// Most specific first. A stretch one pattern has read is not offered to the next.
-const SHAPES: [(text: string) => Reading, RegExp][] = [
-  // ORD-2027-0042, #ORD-2027-0042, INV-2027-000123, ORD-20270042. A bare "#1042" is short enough to stay without a rule.
-  [readRef, re(String.raw`(?<![\p{L}\d])#?[A-Z]{2,5}-(?:${YEAR}-\d{3,6}|${YEAR}\d{4})(?!\d)`, 'gu')],
-  [readRef, re(String.raw`(?<=(?<![\p{L}])[A-Z]{2}\.?[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'gu')],
-  [readRef, re(String.raw`(?<=(?<![\p{L}])(?:zip(?: ?code)?|postal(?: ?code)?|post ?code|الرمز البريدي)[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`)],
-  [readDate, re(`(?<!\\d|\\d ?[-/.] ?)${YMD}(?!\\d)`)],
-  [readDate, re(`(?<!\\d)${FULL_DATE}(?!\\d)`)],
-  [readDate, re(`(?<![\\p{L}\\d])${MONTH}\\.? ${DAY}(?:st|nd|rd|th)?(?: ?[-/] ?${DAY})?,? ${YEAR}(?![\\p{L}\\d])`)],
-  [readDate, re(`(?<!\\d)${DAY}(?:st|nd|rd|th)? (?:of )?${MONTH}\\.?,? ${YEAR}(?![\\p{L}\\d])`)],
-  [readDate, re(`(?<!\\d|\\d[-/.])${DM_SLASH}(?= ?[-–] ?[\\d${BLANK}])`)], // the first half of "20/01-22/01/2027"
+/** Last year to two years ahead, in the calendars people here write dates in: Gregorian, Hijri and Persian. */
+const CALENDARS = ['gregory', 'islamic-umalqura', 'persian'].map((calendar) =>
+  new Intl.DateTimeFormat(`en-u-ca-${calendar}-nu-latn`, { year: 'numeric', timeZone: 'UTC' }));
+const yearsNear = (now: Date) => CALENDARS.flatMap((calendar) => {
+  const year = Number(calendar.formatToParts(now).find((part) => part.type === 'year')!.value);
+  return [year - 1, year, year + 1, year + 2];
+});
+
+type Pattern = [(text: string) => Reading, RegExp];
+function datePatterns(years: number[]): Pattern[] {
+  const YEAR = `(?:${years.join('|')})`;
+  const CODE = String.raw`\p{L}-`; // "ORD-2027-1-4" is a code, not a date
+  const YMD = `${YEAR}${DS}${MON}${DS}${DAY}`;
+  return [
+    [readDate, re(`(?<!${CODE}|\\d|\\d ?[-/.] ?)${YMD}(?!\\d)`)],
+    [readDate, re(`(?<!${CODE}|\\d)(?:${YMD}|${DAY}${DS}${MON}${DS}${YEAR}|${MON}${DS}${DAY}${DS}${YEAR})(?!\\d)`)],
+    [readDate, re(`(?<![\\p{L}\\d])${MONTH}\\.? ${DAY}(?:st|nd|rd|th)?(?: ?[-/] ?${DAY})?,? ${YEAR}(?![\\p{L}\\d])`)],
+    [readDate, re(`(?<!\\d)${DAY}(?:st|nd|rd|th)? (?:of )?${MONTH}\\.?,? ${YEAR}(?![\\p{L}\\d])`)],
+  ];
+}
+
+// Read after the dates, most specific first. A stretch one pattern has read is not offered to the next. A ZIP and a code such
+// as ORD-2027-0042 are deliberately absent: either could hold a whole phone number.
+const COUNTED: Pattern[] = [
+  [readSmall, re(`(?<!\\d)${SHORT_DATE}`)],
+  [readSmall, re(`(?<!\\d|\\d[-/.])${DM_SLASH}(?= ?[-–] ?[\\d${BLANK}])`)], // the first half of "20/01-22/01/2027"
   [readTime, re(`(?<!\\d)${TIME_HM}(?: ?[-–] ?${TIME_HM})?(?!\\d)`)],
   [readTime, re(`(?<![\\d.])${TIME_DOT} ?[-–] ?${TIME_DOT}(?![\\d.])`)],
   [readFraction, re(`(?<![\\d/])${FRACTION}(?:(?: ?[-–] ?|[ ,]+)${FRACTION})*(?![\\d/])`)],
@@ -224,7 +232,14 @@ const SHAPES: [(text: string) => Reading, RegExp][] = [
   [readPrice, re(`${NOT_IN_NUMBER}[1-9]\\d?[ ,]\\d{3}[ ,]000${NUMBER_ENDS}`)],
 ];
 
-function readShapes(folded: string, refs: ReadonlySet<string> | undefined): Shape[] {
+let near: { day: number; dates: Pattern[] } | undefined; // the patterns change once a year, so keep a day's worth
+function patternsAt(now: Date): Pattern[] {
+  const day = Math.floor(now.getTime() / 86_400_000);
+  if (near?.day !== day) near = { day, dates: datePatterns(yearsNear(now)) };
+  return [...near.dates, ...COUNTED];
+}
+
+function readShapes(folded: string, { refs, now }: ScreenOptions): Shape[] {
   const shapes: Shape[] = [];
   let work = folded;
   const read = (pattern: RegExp, reader: (text: string) => Reading) => {
@@ -236,7 +251,7 @@ function readShapes(folded: string, refs: ReadonlySet<string> | undefined): Shap
     work = blank(work, spans);
   };
   read(UUID_RE, (text) => (refs?.has(text.toLowerCase()) ? { kind: 'ref' } : null));
-  for (const [reader, pattern] of SHAPES) read(pattern, reader);
+  for (const [reader, pattern] of patternsAt(now)) read(pattern, reader);
   return shapes;
 }
 
@@ -244,9 +259,9 @@ function readShapes(folded: string, refs: ReadonlySet<string> | undefined): Shap
 const MOST_DIGITS = 6;
 
 /**
- * The one rule for a run of seven digits or more: it is a phone number unless it holds a full date (year in full, or a month
- * name) or a reference, and at most six digits besides. Times and prices count towards the six like any others, so no layout
- * of a phone number can show unless part of it reads as a full date. At most two of the six may be bare ("2027-01-04 12
+ * The one rule for a run of seven digits or more: it is a phone number unless it holds a full date in a year close to now or an
+ * id of this conversation, and at most six digits besides. Times and prices count towards the six like any others, so no layout
+ * of a phone number can show unless part of it reads as such a date. At most two of the six may be bare ("2027-01-04 12
  * portions"); the rest must read as a time, a short date, a fraction or a price.
  */
 function accountedFor(s: string, [a, b]: Span, shapes: Shape[]): boolean {
@@ -279,12 +294,14 @@ const LINK = new RegExp([
 ].join('|'), 'u');
 
 export interface ScreenOptions {
+  /** Decides which years read as a date: pass the injected clock's time. */
+  now: Date;
   /** Order and inquiry ids that belong to this conversation. Only these UUIDs are kept as order references. */
   refs?: ReadonlySet<string>;
 }
 export interface Screened { text: string; masked: boolean; rejected: 'link_not_allowed' | 'invalid_text' | null }
 
-export function screenMessage(input: string, options: ScreenOptions = {}): Screened {
+export function screenMessage(input: string, options: ScreenOptions): Screened {
   if (!isWellFormed(input)) return { text: '', masked: false, rejected: 'invalid_text' };
   const clean = input.replace(STRIP, '');
   const { s, from, to } = fold(clean);
@@ -293,7 +310,7 @@ export function screenMessage(input: string, options: ScreenOptions = {}): Scree
     ...find(EMAIL_AT, s, notASentence), ...find(EMAIL_BRACKET_AT, s), ...find(EMAIL_WORD_AT, s), ...find(EMAIL_WORD_AT_TIGHT, s),
   ];
   const withoutEmails = blank(s, emails);
-  const shapes = readShapes(withoutEmails, options.refs);
+  const shapes = readShapes(withoutEmails, options);
 
   // A run is digits joined by up to four characters that are neither letters nor digits: spaces, dots, dashes, brackets,
   // slashes, commas, underscores, bullets, currency signs, "#", emoji. Seven digits make a phone number unless accounted for.
@@ -316,7 +333,7 @@ export function screenMessage(input: string, options: ScreenOptions = {}): Scree
 }
 
 /** Free text from a person, ready to store: contact details hidden, external links and broken text refused. */
-export function screenOrRefuse(input: string, options: ScreenOptions = {}): Screened {
+export function screenOrRefuse(input: string, options: ScreenOptions): Screened {
   const screened = screenMessage(input, options);
   if (screened.rejected) throw err.invalid(screened.rejected);
   return screened;
@@ -344,8 +361,8 @@ const readQuery = z.strictObject({
 });
 
 /** What the idempotency receipt digests for a message: the masked text, never the original, so the table cannot be used to guess a number. */
-export const messageDigest = (body: z.infer<typeof sendBody>) => ({
-  clientMessageId: body.clientMessageId, text: screenMessage(body.text).text, mediaIds: body.mediaIds ?? [],
+export const messageDigest = (body: z.infer<typeof sendBody>, now: Date) => ({
+  clientMessageId: body.clientMessageId, text: screenMessage(body.text, { now }).text, mediaIds: body.mediaIds ?? [],
 });
 
 const threadColumns = `id, inquiry_id AS "inquiryId", seller_order_id AS "sellerOrderId"`;
@@ -461,7 +478,7 @@ async function send(s: Sending): Promise<CommandResult> {
   const media = body.mediaIds ?? [];
   // Plan 07 owns private media storage. Until it publishes a check the sender can pass, nothing attached can be shown to be theirs.
   if (media.length) throw err.invalid('media_not_accessible');
-  const screened = screenOrRefuse(body.text, { refs: await knownRefs(tx, party, s.refs) });
+  const screened = screenOrRefuse(body.text, { now: ctx.deps.clock.now(), refs: await knownRefs(tx, party, s.refs) });
   if (!screened.text) throw err.invalid('message_empty');
 
   const found = await s.existing();
@@ -578,7 +595,7 @@ export function registerMessageRoutes(app: FastifyInstance, deps: AppDeps) {
       existing: () => findThread(tx, link), gate: () => { if (order) assertWritable(order); },
       create: (now) => ensureThread(tx, party, link, actor.personId, now),
     });
-  }, { digestBody: messageDigest }));
+  }, { digestBody: (body) => messageDigest(body, deps.clock.now()) }));
 
   // ---- order threads: confirmed ready and preorder purchases, with or without an inquiry --------------------------------
   app.get('/v1/orders/:orderId/messages', query(deps, async (ctx, { params, query: raw }) => {
@@ -606,5 +623,5 @@ export function registerMessageRoutes(app: FastifyInstance, deps: AppDeps) {
       existing: () => findThread(tx, link), gate: () => assertWritable(order),
       create: (now) => ensureThread(tx, party, link, actor.personId, now),
     });
-  }, { digestBody: messageDigest }));
+  }, { digestBody: (body) => messageDigest(body, deps.clock.now()) }));
 }
