@@ -84,6 +84,15 @@ describe('P05-13 staged review examples', () => {
     }
   });
 
+  it('attributes both sandbox hide records to the seeded pilot OPS moderator', () => {
+    // apps/api/src/sandbox/seed.ts grants pilot OPS to Founder A (grant 203).
+    // The support persona has only SUP and cannot moderate reviews.
+    const pilotOps = '00000000-0000-4000-8000-000000000001';
+    const { versions, events } = fixtureReviews().sandbox.history;
+    expect(versions.find(v => v.state === 'hidden')?.actorId).toBe(pilotOps);
+    expect(events.find(e => e.action === 'hide')?.actorId).toBe(pilotOps);
+  });
+
   it('keeps the report separate from the sandbox moderation decision and restricted history', () => {
     const { buyer, report, sandbox, errors, publicView, orderId } = fixtureReviews();
     const { reviewId, submittedAt } = buyer.edited;

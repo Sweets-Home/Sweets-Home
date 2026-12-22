@@ -51,6 +51,7 @@ export function fixtureReviews() {
     stars: 1, taste: 'Too sweet for me', packaging: null, experience: null };
   const reportedAt = '2026-12-07T18:00:00.000Z';
   const dueAt = '2026-12-09T18:00:00.000Z';
+  const moderatorId = id(1); // Founder A holds the seeded pilot OPS grant.
   const hiddenAt = '2026-12-07T19:00:00.000Z';
   const note = 'Check the reported privacy concern.';
   return {
@@ -81,12 +82,12 @@ export function fixtureReviews() {
         versions: [
           { version: 1, previousVersion: null, actorId: id(21), at: submittedAt, state: 'published', ...first },
           { version: 2, previousVersion: 1, actorId: id(21), at: '2026-12-07T16:00:00.000Z', state: 'published', ...second },
-          { version: 3, previousVersion: 2, actorId: id(3), at: hiddenAt, state: 'hidden', ...second },
+          { version: 3, previousVersion: 2, actorId: moderatorId, at: hiddenAt, state: 'hidden', ...second },
         ],
         events: [
           { action: 'report', priorVersion: 2, version: null, actorId: id(22), at: reportedAt, reasonCode: 'privacy',
             note: null, dueAt, overdue: false, turnaroundMs: 3_600_000 },
-          { action: 'hide', priorVersion: 2, version: 3, actorId: id(3), at: hiddenAt, reasonCode: 'privacy', note },
+          { action: 'hide', priorVersion: 2, version: 3, actorId: moderatorId, at: hiddenAt, reasonCode: 'privacy', note },
         ],
       },
     },
