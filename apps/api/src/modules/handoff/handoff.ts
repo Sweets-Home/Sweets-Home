@@ -8,7 +8,7 @@ import type { CommandResult } from '../../platform/idempotency';
 import { notify } from '../../platform/notifications';
 import { appendOutbox } from '../../platform/outbox';
 import type { AppDeps } from '../../worker-deps';
-import { lockActorAuthority, requireAnyRole } from '../identity/actor';
+import { lockActorAuthority, requireAnyRole, type Actor } from '../identity/actor';
 import { markPayableEarned } from '../ledger/payables';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
@@ -25,6 +25,8 @@ export interface AuthorizedHandoff {
   party: Party | null;
   now: Date;
   completedMethod: Method | null;
+  /** The staff member, with grants read under the lock. Null for the two parties. */
+  reviewer: Actor | null;
 }
 
 export function canHandoff(order: OrderRow): boolean {
@@ -46,6 +48,7 @@ export async function authorizeHandoff(
   const order = await lockOrder(tx, orderId);
   let party: Party | null = null;
   let reviewedAt: Date | undefined;
+  let reviewer: Actor | null = null;
   if (access === 'reviewer') {
     const maker = await makerPersonId(tx, order.makerId);
     const { actor, now } = await lockActorAuthority(tx, personId, () => deps.clock.now());
@@ -54,6 +57,7 @@ export async function authorizeHandoff(
       throw err.forbidden('reviewer_is_party');
     }
     reviewedAt = now;
+    reviewer = actor;
   } else if (access === 'party' && personId === order.customerId) {
     party = 'customer';
   } else {
@@ -71,7 +75,7 @@ export async function authorizeHandoff(
   if (!completedMethod && !canHandoff(order)) throw err.conflict('handoff_not_available', { status: order.status });
   // Maker access above proves personId is the assigned maker's person, including on replays.
   if (access === 'maker') requireDistinctCodeParties(order.customerId, personId);
-  return { tx, order, personId, party, now: reviewedAt ?? deps.clock.now(), completedMethod };
+  return { tx, order, personId, party, now: reviewedAt ?? deps.clock.now(), completedMethod, reviewer };
 }
 
 export interface FirstAttempt { id: string; sequence: number; result: string | null }

@@ -11,11 +11,11 @@ import { getOrder, makerPersonId } from '../orders/repo';
 import { uuid } from '../orders/validation';
 import { handoffCodeFor, submissionFingerprint } from './code';
 import {
-  authorizeHandoff, canHandoff, completeHandoffByReview, confirmHandoff, requestHandoffReview, requireDistinctCodeParties,
+  authorizeHandoff, canHandoff, confirmHandoff, requestHandoffReview, requireDistinctCodeParties,
   submitHandoffCode, type AuthorizedHandoff, type HandoffAccess,
 } from './handoff';
 import {
-  handoffView, inspectPhoto, partyPhoto, readPhoto, setDoorPermission, submitPhoto, supportEvidence, supportPhoto, type Inspected,
+  completeReview, handoffView, inspectPhoto, partyPhoto, readPhoto, recheckSupport, setDoorPermission, submitPhoto, supportEvidence, supportPhoto, type Inspected,
 } from './proof';
 
 const orderParams = z.strictObject({ orderId: uuid });
@@ -38,16 +38,20 @@ function requirePhotoShape({ permissionId, location }: z.infer<typeof photo>) {
 }
 
 /** Sends a private picture. Access is decided, and logged where it must be, in a transaction that ends before the store is asked. */
-function photoRead(deps: AppDeps, find: (ctx: TxContext, orderId: string, proofId: string, query: unknown) => Promise<string>) {
+function photoRead(
+  deps: AppDeps, find: (ctx: TxContext, orderId: string, proofId: string, query: unknown) => Promise<string>,
+  recheck?: (ctx: TxContext, orderId: string, query: unknown) => Promise<void>,
+) {
   return async (req: FastifyRequest, reply: FastifyReply) => {
     reply.header('cache-control', 'no-store');
     const personId = requirePerson(req);
     const { orderId, proofId } = z.strictObject({ orderId: uuid, proofId: uuid }).parse(req.params);
-    const ref = await withTx(deps.pool, async (tx) => {
+    const as = <T>(work: (ctx: TxContext) => Promise<T>) => withTx(deps.pool, async (tx) => {
       const now = deps.clock.now();
-      return find({ tx, actor: await loadActor(tx, personId, now), deps, now }, orderId, proofId, req.query);
+      return work({ tx, actor: await loadActor(tx, personId, now), deps, now });
     });
-    const picture = await readPhoto(deps, ref);
+    const picture = await readPhoto(deps, await as((ctx) => find(ctx, orderId, proofId, req.query)));
+    if (recheck) await as((ctx) => recheck(ctx, orderId, req.query));
     return reply.header('x-content-type-options', 'nosniff').type(picture.contentType).send(Buffer.from(picture.bytes));
   };
 }
@@ -109,7 +113,7 @@ export const handoffRoutes: RouteModule = (app, deps) => {
 
   app.post('/v1/ops/orders/:orderId/handoffs/complete-review', handoffCommand(deps, 'handoff.complete_review', 'reviewer',
     z.strictObject({ evidenceNote: reviewEvidence }),
-    async (ctx, { evidenceNote }) => ok(await completeHandoffByReview(ctx, evidenceNote))));
+    async (ctx, { evidenceNote }) => ok(await completeReview(ctx, evidenceNote))));
 
   app.post('/v1/orders/:orderId/door-permission', command(deps, 'handoff.door_permission', doorPermission,
     async (ctx, { params, body }) => ok(await setDoorPermission(ctx, uuid.parse(params.orderId), body))));
@@ -128,5 +132,6 @@ export const handoffRoutes: RouteModule = (app, deps) => {
   app.get('/v1/ops/orders/:orderId/handoffs/evidence', query(deps, (ctx, { params, query: q }) =>
     supportEvidence(ctx, uuid.parse(params.orderId), supportQuery.parse(q))));
   app.get('/v1/ops/orders/:orderId/handoffs/proofs/:proofId/photo', photoRead(deps, (ctx, orderId, proofId, q) =>
-    supportPhoto(ctx, orderId, proofId, supportQuery.parse(q))));
+    supportPhoto(ctx, orderId, proofId, supportQuery.parse(q)),
+  (ctx, orderId, q) => recheckSupport(ctx, orderId, supportQuery.parse(q))));
 };

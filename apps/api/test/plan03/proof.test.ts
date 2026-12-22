@@ -3,11 +3,12 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Pool } from '../../src/db/pool';
 import { withTx } from '../../src/db/pool';
-import { handoffCodeFor } from '../../src/modules/handoff/code';
+import { handoffCodeFor, submissionFingerprint } from '../../src/modules/handoff/code';
 import { ensureFirstAttempt } from '../../src/modules/handoff/handoff';
-import type { MediaFacts, ProofDeps, ProofMedia } from '../../src/modules/handoff/proof';
+import { MEDIA_TIMEOUT_MS, type MediaFacts, type ProofDeps, type ProofMedia } from '../../src/modules/handoff/proof';
 import { recordOutcome } from '../../src/modules/operations/trust/outcomes';
 import { lockOrder } from '../../src/modules/orders/repo';
+import { digest } from '../../src/platform/idempotency';
 import { accept, api, drain, releaseToMaker, setupPayment, tokenFor, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
@@ -105,6 +106,23 @@ describe('P03-13 door-drop permission and proof', () => {
   const confirm = (id: string, person: string) => call(person, 'POST', `/v1/orders/${id}/handoffs/confirm`, {});
   const review = (id: string, person: string = P.support) => call(person, 'POST', `/v1/ops/orders/${id}/handoffs/complete-review`, { evidenceNote: 'Photo and location match the address' });
   const cancel = async (id: string) => call(P.buyer1, 'POST', `/v1/orders/${id}/cancel`, { expectedVersion: await version(id) });
+  const makerCancel = async (id: string) => call(P.makerA, 'POST', `/v1/orders/${id}/maker-cancel`, { expectedVersion: await version(id), reason: 'Synthetic reason', disposition: 'waste' });
+  const askReview = (id: string) => call(P.buyer1, 'POST', `/v1/orders/${id}/handoffs/review-request`, { reason: 'Nobody can confirm this one' });
+  async function openCase(id: string, issue = 'missing_item'): Promise<string> {
+    const [line] = await rows('SELECT id FROM item_snapshots WHERE seller_order_id = $1', id);
+    return (await expectStatus(call(P.buyer1, 'POST', `/v1/orders/${id}/cases`, { issue, lineIds: [line.id], statement: 'Synthetic report' }), 201)).caseId;
+  }
+  const act = (caseId: string, person: string, expectedVersion: number, input: Row) => expectStatus(
+    call(person, 'POST', `/v1/cases/${caseId}/actions`, { expectedVersion, reason: 'Synthetic reason', ...input }), 200);
+  /** A person holding exactly these roles, until the work is done. */
+  async function holding<T>(person: string, roles: string[], work: () => Promise<T>): Promise<T> {
+    const ids: string[] = [];
+    for (const role of roles) ids.push((await db.query(
+      `INSERT INTO role_grants (person_id, role, market_id, granted_at) VALUES ($1, $2, $3, $4) RETURNING id`, [person, role, M.pilot, sb.clock.now()])).rows[0].id);
+    try { return await work(); } finally {
+      await db.query(`UPDATE role_grants SET revoked_at = $2, revoked_by = $3, revoke_reason = 'fixture' WHERE id = ANY($1::uuid[])`, [ids, sb.clock.now(), P.founderA]);
+    }
+  }
   const view = (id: string, person: string | null = P.buyer1) => call(person, 'GET', `/v1/orders/${id}/handoffs`);
   const evidence = (id: string, person: string | null = P.support, query: string = '?purpose=checking%20the%20delivery') => call(person, 'GET', `/v1/ops/orders/${id}/handoffs/evidence${query}`);
   async function image(url: string, person: string | null) {
@@ -252,6 +270,18 @@ describe('P03-13 door-drop permission and proof', () => {
       expect(await granted(id)).not.toBe(first);
     });
 
+    it('is timed by the clock read after it has the order', async () => {
+      const id = await confirmed();
+      const expectedVersion = await version(id);
+      const give = () => call(P.buyer1, 'POST', `/v1/orders/${id}/door-permission`, { expectedVersion, allow: true, destinationVersion: 1 });
+      const [first] = await race(id, give, give, () => sb.clock.advance(5 * MIN));
+      expect(first.status).toBe(200);
+      expect(await permissions(id)).toEqual([expect.objectContaining({ granted_at: sb.clock.now() })]);
+      const withdraw = () => call(P.buyer1, 'POST', `/v1/orders/${id}/door-permission`, { expectedVersion, allow: false, destinationVersion: 1 });
+      await race(id, withdraw, withdraw, () => sb.clock.advance(5 * MIN));
+      expect((await permissions(id))[0].revoked_at).toEqual(sb.clock.now());
+    });
+
     it('must be given again after the address is replaced, for the new one', async () => {
       const id = await onTheWay();
       const first = await granted(id);
@@ -368,6 +398,47 @@ describe('P03-13 door-drop permission and proof', () => {
       await expectNotCompleted(id);
       expect(await proofs(id)).toEqual([]);
     });
+
+    it.each([
+      ['an upload time that is text', { uploadedAt: '2027-01-04T15:00:00.000Z' }],
+      ['an upload time that is no date', { uploadedAt: new Date('nonsense') }],
+      ['no reference', { ref: undefined }],
+      ['a reference that is not text', { ref: 42 }],
+      ['a reference the database cannot keep', { ref: 'private/\u0000' }],
+      ['a state nobody knows', { state: 'done' }],
+    ])('refuses safely when the store answers with %s', async (_name, over) => {
+      const id = await onTheWay();
+      const permissionId = await granted(id);
+      const mediaId = upload(id, over as unknown as Partial<MediaFacts>);
+      expect((await refusal(photo(id, { mediaId, permissionId }), 503)).code).toBe('proof_media_unavailable');
+      expect((await refusal(photo(id, { mediaId, location: SITE }), 503)).code).toBe('proof_media_unavailable');
+      await expectNotCompleted(id);
+      expect(await proofs(id)).toEqual([]);
+    });
+
+    it('refuses an upload from the future', async () => {
+      const id = await onTheWay();
+      const permissionId = await granted(id);
+      const mediaId = upload(id, { uploadedAt: new Date(sb.clock.now().getTime() + 1) });
+      expect((await refusal(photo(id, { mediaId, permissionId }), 503)).code).toBe('proof_media_unavailable');
+      await expectNotCompleted(id);
+      sb.clock.advance(1);
+      await expectStatus(photo(id, { mediaId, permissionId }), 200);
+    });
+
+    it('stops waiting for a store that never answers', async () => {
+      const id = await onTheWay();
+      const permissionId = await granted(id);
+      const never = () => new Promise<never>(() => {});
+      vi.spyOn(media, 'inspect').mockImplementationOnce(never);
+      const started = performance.now();
+      expect((await refusal(photo(id, { mediaId: upload(id), permissionId }), 503)).code).toBe('proof_media_unavailable');
+      expect(performance.now() - started).toBeGreaterThanOrEqual(MEDIA_TIMEOUT_MS - 50);
+      await expectNotCompleted(id);
+      await expectStatus(photo(id, { mediaId: upload(id), permissionId }), 200);
+      vi.spyOn(media, 'read').mockImplementationOnce(never);
+      expect((await image(`/v1/orders/${id}/handoffs/proofs/${(await proofs(id))[0].id}/photo`, P.buyer1)).status).toBe(503);
+    }, 20_000);
 
     it('refuses safely when no media store is attached or it is down, and still answers a finished request', async () => {
       const id = await onTheWay();
@@ -500,6 +571,21 @@ describe('P03-13 door-drop permission and proof', () => {
       await expectNotCompleted(id);
     });
 
+    it('can become the door photo once the customer allows it, and the record says that it completed the order', async () => {
+      const id = await onTheWay();
+      const early = upload(id);
+      await expectStatus(photo(id, { mediaId: early, location: SITE }), 200);
+      const permissionId = await granted(id); // at the same moment as the upload, so the photo is not older
+      expect(await expectStatus(photo(id, { mediaId: early, permissionId }), 200)).toMatchObject({ state: 'completed', method: 'door_photo' });
+      await expectOneCompletion(id, 'door_photo');
+      const [proof, ...more] = await proofs(id);
+      expect(more).toEqual([]);
+      const trail = await rows(`SELECT after FROM audit_events WHERE subject_id = $1 AND action = 'handoff.proof_submitted'`, id);
+      expect(trail.map((row) => row.after)).toEqual(expect.arrayContaining(
+        ['delivery_review', 'door_photo'].map((purpose) => ({ purpose, attempt: 1, proofId: proof.id }))));
+      expect(trail).toHaveLength(2);
+    });
+
     it('is finished by a reviewer, or by the code', async () => {
       const reviewed = await onTheWay();
       await expectStatus(forReview(reviewed), 200);
@@ -510,6 +596,63 @@ describe('P03-13 door-drop permission and proof', () => {
       await expectStatus(forReview(coded), 200);
       expect(await expectStatus(code(coded), 200)).toMatchObject({ method: 'code', alreadyCompleted: false });
       await expectOneCompletion(coded, 'code');
+    });
+
+    it('can be approved only by someone who can see it', async () => {
+      const id = await onTheWay();
+      await expectStatus(forReview(id), 200);
+      const audits = () => rows('SELECT count(*)::int AS n FROM audit_events WHERE subject_id = $1', id);
+      const seen = await audits();
+      await holding(P.buyer2, ['OPS'], async () => {
+        const refused = await refusal(review(id, P.buyer2), 403);
+        expect(refused).toEqual({ code: 'missing_grant', messageKey: 'errors.missing_grant', required: ['SUP', 'LEAD'] });
+      });
+      expect((await refusal(review(id, P.founderA), 403)).code).toBe('missing_grant'); // OWN, FIN and OPS, and no case on the order
+      await expectNotCompleted(id);
+      expect(await audits()).toEqual(seen);
+      expect((await expectStatus(view(id), 200)).state).toBe('under_review');
+      await expectStatus(review(id, P.support), 200);
+      await expectOneCompletion(id, 'support_review');
+      const second = await onTheWay();
+      await expectStatus(forReview(second), 200);
+      await holding(P.buyer2, ['LEAD'], () => expectStatus(review(second, P.buyer2), 200));
+      await expectOneCompletion(second, 'support_review');
+    });
+
+    it('can be approved by an owner who sees it through an open safety case', async () => {
+      const id = await onTheWay();
+      await expectStatus(forReview(id), 200);
+      await openCase(id, 'safety');
+      await expectStatus(review(id, P.founderA), 200);
+      await expectOneCompletion(id, 'support_review');
+    });
+
+    it('leaves a review without a photo to operations as before', async () => {
+      const id = await onTheWay();
+      await expectStatus(askReview(id), 200);
+      await holding(P.buyer2, ['OPS'], () => expectStatus(review(id, P.buyer2), 200));
+      await expectOneCompletion(id, 'support_review');
+    });
+
+    it('counts when it arrives while a review is being completed', async () => {
+      const sent = async (id: string) => {
+        const body = { expectedVersion: await version(id), mediaId: upload(id), location: SITE };
+        return () => call(P.makerA, 'POST', `/v1/orders/${id}/handoffs/photo`, body);
+      };
+      await holding(P.buyer2, ['OPS'], async () => {
+        const one = await onTheWay();
+        await expectStatus(askReview(one), 200);
+        const [photoFirst, refused] = await race(one, await sent(one), () => review(one, P.buyer2));
+        expect([photoFirst.status, refused.status]).toEqual([200, 403]);
+        await expectNotCompleted(one);
+        const two = await onTheWay();
+        await expectStatus(askReview(two), 200);
+        const [done, late] = await race(two, () => review(two, P.buyer2), await sent(two));
+        expect(done.status).toBe(200);
+        expect(late.body).toMatchObject({ state: 'completed', method: 'support_review', alreadyCompleted: true });
+        await expectOneCompletion(two, 'support_review');
+        expect(await proofs(two)).toEqual([]);
+      });
     });
 
     it('needs the arrival location, keeps none that is not needed, and is for deliveries', async () => {
@@ -672,6 +815,71 @@ describe('P03-13 door-drop permission and proof', () => {
       await expectStatus(evidence(other, P.support, query(caseId)), 404);
     });
 
+    it.each([
+      ['the customer', cancel],
+      ['the maker', makerCancel],
+    ])('closes the review door when %s cancels the order', async (_name, close) => {
+      await expectStatus(evidence(id), 200);
+      await expectStatus(close(id), 200);
+      expect((await rows('SELECT status FROM seller_orders WHERE id = $1', id))[0].status).toBe('canceled');
+      expect((await expectStatus(evidence(id), 404)).error.code).toBe('order_not_found');
+      expect((await image(opsPhotoUrl(), P.support)).status).toBe(404);
+    });
+
+    it('follows the case: open, closed and opened again', async () => {
+      await expectStatus(review(id), 200);
+      const caseId = await openCase(id);
+      const query = `?purpose=missing%20item&supportCaseId=${caseId}`;
+      const statuses = async () => [(await evidence(id, P.support, query)).status, (await image(opsPhotoUrl(query), P.support)).status, (await evidence(id, P.founderA, query)).status];
+      expect(await statuses()).toEqual([200, 200, 200]);
+      await act(caseId, P.founderB, 1, { type: 'decide', outcome: 'no_remedy' });
+      expect(await statuses()).toEqual([200, 200, 200]);
+      await act(caseId, P.support, 2, { type: 'close' });
+      expect(await statuses()).toEqual([404, 404, 404]);
+      expect((await evidence(id, P.support, query)).body.error.code).toBe('order_not_found');
+      await act(caseId, P.support, 3, { type: 'reopen', evidence: [{ kind: 'record', reference: 'new-record' }] });
+      expect(await statuses()).toEqual([200, 200, 200]);
+    });
+
+    it('sends no photo when the case closes, or the review ends, while the store is fetching it', async () => {
+      const read = media.read.bind(media);
+      const meanwhile = (work: () => Promise<unknown>) => vi.spyOn(media, 'read').mockImplementationOnce(async (ref) => { await work(); return read(ref); });
+      meanwhile(() => expectStatus(review(id), 200));
+      const ended = await image(opsPhotoUrl(), P.support);
+      expect([ended.status, JSON.parse(ended.text).error.code]).toEqual([404, 'order_not_found']);
+      const caseId = await openCase(id);
+      await act(caseId, P.founderB, 1, { type: 'decide', outcome: 'no_remedy' });
+      const url = opsPhotoUrl(`?purpose=missing%20item&supportCaseId=${caseId}`);
+      meanwhile(() => act(caseId, P.support, 2, { type: 'close' }));
+      expect((await image(url, P.support)).status).toBe(404);
+      expect(await views('handoff.photo_viewed')).toHaveLength(2); // each request had passed the check and is on record
+    });
+
+    it('opens through a safety case to compliance and owners, not to support', async () => {
+      await expectStatus(review(id), 200);
+      const caseId = await openCase(id, 'safety');
+      const query = `?purpose=safety%20check&supportCaseId=${caseId}`;
+      await expectStatus(evidence(id, P.support, query), 404);
+      await expectStatus(evidence(id, P.founderA, query), 200);
+      await holding(P.buyer2, ['COMP'], () => expectStatus(evidence(id, P.buyer2, query), 200));
+    });
+
+    it('does not open for finance through a case that finance may read', async () => {
+      await expectStatus(review(id), 200);
+      const [line] = await rows('SELECT id FROM item_snapshots WHERE seller_order_id = $1', id);
+      const { caseId } = (await call(P.buyer1, 'POST', `/v1/orders/${id}/cases`, { issue: 'missing_item', lineIds: [line.id], statement: 'Synthetic report' })).body;
+      const query = `?purpose=missing%20item&supportCaseId=${caseId}`;
+      const { rows: [grant] } = await db.query(
+        `INSERT INTO role_grants (person_id, role, market_id, granted_at) VALUES ($1, 'FIN', $2, $3) RETURNING id`, [P.buyer2, M.pilot, sb.clock.now()]);
+      try {
+        await expectStatus(evidence(id, P.buyer2, query), 404);
+        expect((await image(opsPhotoUrl(query), P.buyer2)).status).toBe(404);
+        await expectStatus(evidence(id, P.support, query), 200);
+      } finally {
+        await db.query(`UPDATE role_grants SET revoked_at = $2, revoked_by = $3, revoke_reason = 'fixture' WHERE id = $1`, [grant.id, sb.clock.now(), P.founderA]);
+      }
+    });
+
     it('does not open for finance, another market, or a party who also works in support', async () => {
       const grant = (person: string, role: string, market: string) => db.query(
         `INSERT INTO role_grants (person_id, role, market_id, granted_at) VALUES ($1, $2, $3, $4) RETURNING id`, [person, role, market, sb.clock.now()]).then((r) => r.rows[0].id);
@@ -683,12 +891,26 @@ describe('P03-13 door-drop permission and proof', () => {
     it('shows no picture that is not one, and none when the store is down', async () => {
       vi.spyOn(media, 'read').mockResolvedValueOnce({ contentType: 'text/html', bytes: Buffer.from('<script>') });
       expect((await image(photoUrl(), P.buyer1)).status).toBe(503);
+      for (const answer of [{ contentType: 'image/png' }, { contentType: 'image/png', bytes: 'text' }, { contentType: 'image/png', bytes: Buffer.alloc(0) }, { bytes: PNG }]) {
+        vi.spyOn(media, 'read').mockResolvedValueOnce(answer as never);
+        expect((await image(photoUrl(), P.buyer1)).status).toBe(503);
+      }
       media.outage = true;
       const down = await image(photoUrl(), P.buyer1);
       expect(down.status).toBe(503);
       expect(down.text).not.toContain('private/');
       delete (sb.deps as ProofDeps).proofMedia;
       expect((await image(photoUrl(), P.buyer1)).status).toBe(503);
+    });
+
+    it('keeps a receipt that nobody can test a guessed location against', async () => {
+      const key = randomUUID();
+      const body = { expectedVersion: await version(id), mediaId: upload(id), location: SITE };
+      await expectStatus(call(P.makerA, 'POST', `/v1/orders/${id}/handoffs/photo`, body, key), 200);
+      const [{ body_digest: kept }] = await rows('SELECT body_digest FROM commands WHERE idempotency_key = $1', key);
+      const receipt = (value: unknown) => digest({ orderId: id, body: value });
+      expect([receipt(body), receipt(digest(body))]).not.toContain(kept);
+      expect(kept).toBe(receipt(submissionFingerprint(sb.deps.config.HANDOFF_CODE_SECRET, id, digest(body))));
     });
 
     it('leaves no media reference or location in receipts, audit, events or notifications', async () => {
