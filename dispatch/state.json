@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T09:49:10.302Z",
+  "updatedAt": "2026-12-22T09:50:12.922Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,25 +92,27 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "qa-recompute22m-01a25dc5",
-      "ownerToken": "qa-recompute22m-01a25dc5-owner",
-      "ticketId": "P05-10-QA",
+      "id": "cx3-repricefix22m-01a25dc5",
+      "ownerToken": "cx3-repricefix22m-01a25dc5-owner",
+      "ticketId": "P05-10",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-10-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
+      "branch": "codex/P05-10",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume22m-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-recompute22m-01a25dc5/"
+        "apps/api/src/modules/ledger/tiers/recompute.ts",
+        "apps/api/test/plan05/recompute.test.ts",
+        "docs/delivery/handoffs/P05-10.md"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T09:46:15.045Z",
-      "task": "Independent QA current base diff and validation evidence. Independent financial QA d0971ee0 vs 53089724 including cent oracle, corrections, trigger replay, amended basis.",
+      "observedAt": "2026-12-22T09:50:12.922Z",
+      "task": "P1 CX3 fix independent QA event verification, carry after entitlement change, tests tsc and independent re-review.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -21689,6 +21691,33 @@
       "releasedAt": "2026-12-22T09:49:10.302Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR none head 5b4e53462966c13e591a0c613d2bbb599b54e6c4: Lina ACCEPT at 5b4e5346 on base 85c78fd9; five low findings; needs human sign-off"
+    },
+    {
+      "id": "qa-recompute22m-01a25dc5",
+      "ownerToken": "qa-recompute22m-01a25dc5-owner",
+      "ticketId": "P05-10-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-10-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume22m-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-recompute22m-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T09:46:15.045Z",
+      "task": "Independent QA current base diff and validation evidence. Independent financial QA d0971ee0 vs 53089724 including cent oracle, corrections, trigger replay, amended basis.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T09:50:12.922Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. 4 independent probes failed historical entitlement and event verification."
     }
   ],
   "ticketOwners": {
@@ -23069,10 +23098,10 @@
       "repository": "Sweets-Home/Sweets-Home"
     },
     "P05-10": {
-      "epoch": 1,
-      "status": "released",
-      "reservationId": "cx3-recompute22m-01a25dc5",
-      "ownerToken": "cx3-recompute22m-01a25dc5-owner",
+      "epoch": 2,
+      "status": "active",
+      "reservationId": "cx3-repricefix22m-01a25dc5",
+      "ownerToken": "cx3-repricefix22m-01a25dc5-owner",
       "branch": "codex/P05-10",
       "repository": "Sweets-Home/Sweets-Home"
     }
