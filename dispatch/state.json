@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T11:39:55.242Z",
+  "updatedAt": "2026-12-22T11:40:03.655Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -55,6 +55,28 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T11:39:55.242Z",
+      "evidence": "Founder approved a Nabil security check and a Lina recheck of P03-15, 2026-12-22"
+    },
+    {
+      "id": "nabil-p03-15-sec1-mxymteu6",
+      "ownerToken": "nabil-p03-15-sec1-mxymteu6",
+      "ticketId": "P03-15-SEC1",
+      "branch": "cl1/P03-15-SEC1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security review of P03-15 at 390c5724",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-15-security/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T11:40:03.655Z",
       "evidence": "Founder approved a Nabil security check and a Lina recheck of P03-15, 2026-12-22"
     }
   ],
