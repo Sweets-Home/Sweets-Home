@@ -66,6 +66,11 @@ const MUST_HIDE_PHONE = [
   '05:55 01:23', '12 500 000 45', '4105﷼550123', '4105 ₹550123', '410555 № 0123',
   // a # tag is not safe beside another digit group, even a real price (see the handoff)
   '#1042 1,250.00',
+  // the strict count (chosen 22 December 2026): more than six digits besides a full date or a reference, whatever they look like
+  '20/01 - 22/01', '20/01-22/01', '14:30-16:30', '14.30-16.30',
+  '14.30 - 16.30', '$250.00 - 300.00', '250.00-300.00 USD', '$250.00-$300.00', '1200-1500 SAR', '1 250 000',
+  '1,250,000', '٢٥٠٫٠٠ - ٣٠٠٫٠٠ ريال', '250.00, 12 portions', '1/2 1/3 1/4 1/8', '14:30, 16:00', '12 500 000',
+  '14.30-16.30, 2027-01-04', '$25.50 12:00-14:00', '10 1/2 - 12 1/2 inch', '20/01/2027 14:30 - 16:30', '2027-01-20 14:30-16:30',
 ] as const;
 
 const MUST_HIDE_EMAIL = [
@@ -84,22 +89,22 @@ const MUST_HIDE_EMAIL = [
 const MUST_KEEP = [
   // dates and times
   'Pickup on 2027-01-04 at 14:30', 'Event 04/01/2027 or 4.1.2027', 'Dates 04-01-2027 - 06-01-2027', '2027-01-20', '20/01/2027', '1/20/2027',
-  '20.1.27', '2027/1/20', '2027-01-20 14:30', '2027-01-20T14:30:00.000Z', '2027-01-20T14:30:00.000+03:00', '20 Jan 2027 2pm', 'Jan 20 2027 2pm',
+  '20.1.27', '2027/1/20', '2027-01-20 14:30', '20 Jan 2027 2pm', 'Jan 20 2027 2pm',
   'Jan 20 2027 2:30 pm', 'Jan 20, 2027 14:30', 'January 20 2027 10 am', 'يناير 20 2027 5 مساء', '20 01 2027', '20 / 01 / 2027', '20 - 01 - 2027',
-  '2027 - 01 - 20', '20/01 - 22/01', '20/01-22/01', '20/1-22/1', '20/01-22/01/2027', '20-22/01/2027', 'Dec 24/25 2026', '14:30-16:30',
-  '14.30-16.30', '14.30 - 16.30', '10-12 or 14-16', '2027-01-20/2027-01-22', '20/01/2027-22/01/2027', '5:30 pm',
+  '2027 - 01 - 20', '20/1-22/1', '20/01-22/01/2027', '20-22/01/2027', 'Dec 24/25 2026',
+  '10-12 or 14-16', '2027-01-20/2027-01-22', '20/01/2027-22/01/2027', '5:30 pm',
   'Ready by 5:30 pm, 2027-01-04T14:30:00Z', '٤ فبراير ٢٠٢٧ و ١٢ قطعة', 'Pickup 2027-01-04 12 portions', '2027-01-20, 12 portions',
   // prices and quantities
-  '$25.50 for 12 portions', '$1200', '$1,250.00', 'Price 1,250.00 SAR for x24 cupcakes', '$250.00 - 300.00', '250.00-300.00 USD',
-  '$250.00-$300.00', '1200-1500 SAR', '1 250 000', '1,250,000', '٢٥٠٫٠٠ - ٣٠٠٫٠٠ ريال', '100 - 150 people', '250.00, 12 portions',
-  'We need 2 3 4 boxes', '2 @ 5.50', '12 @ 4.99 each', '1/2 1/3 1/4 1/8', '8 x 10 / 9 x 13',
+  '$25.50 for 12 portions', '$1200', '$1,250.00', 'Price 1,250.00 SAR for x24 cupcakes',
+  '100 - 150 people',
+  'We need 2 3 4 boxes', '2 @ 5.50', '12 @ 4.99 each', '8 x 10 / 9 x 13',
   // ZIPs and addresses (addresses are not chat policy, but their numbers must not be mistaken)
   '20910', 'MD 20910', 'MD 20910-1234', 'MD 20910 12 portions', '10 Test Avenue, Example MD 20910', '1234 5th Street Apt 12', 'ZIP 20910-1234',
   // two safe things side by side stay readable
-  '20/01/2027 22/01/2027', '2027-01-20, 2027-01-22', '14:30, 16:00', '2027-01-20, 5:30 pm', '20/01/2027 14:30',
-  'Total for 20/01/2027: $250.00', '2027-01-20, $250.00', '250 SAR, 20/01/2027', '12 500 000',
-  '14.30-16.30, 2027-01-04', '$25.50 12:00-14:00', '$250 - $300', '2 1/2 1 1/2',
-  '10 1/2 - 12 1/2 inch', '20/01/2027 14:30 - 16:30', 'Jan 20 2027 2pm - 4pm', '2027-01-20 14:30-16:30',
+  '20/01/2027 22/01/2027', '2027-01-20, 2027-01-22', '2027-01-20, 5:30 pm', '20/01/2027 14:30',
+  'Total for 20/01/2027: $250.00', '2027-01-20, $250.00', '250 SAR, 20/01/2027',
+  '$250 - $300', '2 1/2 1 1/2',
+  'Jan 20 2027 2pm - 4pm',
   // references
   '#1042', 'order 1042', 'order 123456', 'ORD-2027-0042', 'ORD-20270042', '#ORD-2027-0042', 'INV-2027-000123', 'See order #1042 and #ORD-2027-0042',
   // ordinary sentences that happen to contain "at", "dot", "info" or a full stop
@@ -107,6 +112,8 @@ const MUST_KEEP = [
   'I will be at home . Me too', 'We met at Jane . us two', 'look at cake . Shop later', 'see at front . co-owner', 'at the kitchen.Online',
   'Ready at 5.Site is fine', 'cake.Info', 'I.e. at noon', 'Mr.Smith said ok', 'about 12.5kg of dough', 'version 2.0', 'e.g. nuts.',
   '@ 5pm', 'I am @ home. Info below', 'data: 12 portions', 'Event data: see above', 'file: none', 'profile: vanilla',
+  // a word between the two halves keeps a range readable under the strict count
+  '$250.00 to 300.00', '1200 to 1500 SAR', 'from 14:30 to 16:30', '٢٥٠٫٠٠ إلى ٣٠٠٫٠٠ ريال', '20/01 to 22/01', '2027-01-20 from 14:30 to 16:30',
 ] as const;
 
 /** Safe text containing a real order id: kept only because the id is one of the conversation's own. */
@@ -124,6 +131,8 @@ const KNOWN_LIMITS = [
   'four one zero five five five zero one two three', 'صفر خمسة خمسة واحد اثنين ثلاثة أربعة خمسة ستة سبعة', '410 five five five 0123',
   '41O-555-O123', '4l0-555-0l23', '410x555x0123', '410 and 555 and 0123', '410 - - 555 - - 0123',
   'jane at gmail', 'jane @ gmail', 'jane@gmail', 'jane_at_example_dot_com', 'jane at example com', 'jane (at) example · com',
+  // a phone number part of which reads as a full date: the one exception the strict count leaves
+  'SAR 15 2 1991 750 €', '$2038/2/01/3310 SAR',
   '@jane_cakes', 'insta: jane_cakes', 'instagram dot com slash jane', 'instagram . com/jane', 'example.museum', 'موقع.السعودية',
 ] as const;
 
@@ -198,6 +207,11 @@ describe('screening message text (pure)', () => {
     expect(b.text).toBe(`Call ${MARK} on ٢٠٢٧-٠١-٠٤ or ٠٤/٠١/٢٠٢٧`);
   });
 
+  it('keeps the date of a machine timestamp and hides its milliseconds, which are more than six digits', () => {
+    expect(screenMessage('2027-01-20T14:30:00Z').text).toBe('2027-01-20T14:30:00Z');
+    expect(screenMessage('2027-01-20T14:30:00.000Z').text).toBe(`2027-01-20T${MARK}Z`);
+  });
+
   it('leaves surrounding brackets with the contact, not stray', () => {
     expect(screenMessage('(410) 555-0123').text).toBe(MARK);
     expect(screenMessage('+1 410 555 0123').text).toBe(MARK);
@@ -214,7 +228,7 @@ describe('screening message text (pure)', () => {
 
   // Seeded, so a failure is reproducible. Every digit in a generated text belongs to one synthetic phone number, so whatever
   // is left outside the marker is that number showing through. Fewer than seven digits may remain, whatever the separators.
-  it.each([1, 2, 3])('leaves fewer than seven digits of a 10 or 11 digit number visible (fuzz, seed %i)', (seed) => {
+  it.each([1, 2, 3, 4, 5])('leaves fewer than seven digits of a 10 or 11 digit number visible (fuzz, seed %i)', (seed) => {
     let state = seed * 0x9e3779b9;
     const random = () => { // mulberry32
       state = (state + 0x6d2b79f5) | 0;
@@ -731,7 +745,7 @@ describe('P03-04 inquiries and masked conversation', () => {
     it('keeps safe text, dates and the order\'s own id, and hides a number written inside a look-alike id', async () => {
       const orderId = await confirmedOrder(P.buyer1, brownies);
       const path = orderPath(orderId);
-      const safe = `Pickup Jan 20 2027 2pm, 12 portions, $250.00 - 300.00, order ${orderId} and #1042, MD 20910, ORD-2027-0042`;
+      const safe = `Pickup Jan 20 2027 2pm, 12 portions, $250.00 to 300.00, order ${orderId} and #1042, MD 20910, ORD-2027-0042`;
       await say(path, P.buyer1, safe);
       await say(path, P.buyer1, 'and 41055501-0123-4567-8901-234567890123 as well');
       const texts = (await history(path, P.makerA)).body.messages.map((m: any) => [m.text, m.masked]);

@@ -26,9 +26,9 @@ export const MESSAGE_MAX_CHARS = 2000;
 //
 // The text is folded into a detection string with one UTF-16 unit per character and a map back to the original, so a span
 // found in the folded text is hidden in the original, whatever invisible or styled characters sat between its digits.
-// Order of work: emails, then safe numbers (dates, times, prices, ZIPs, references), then phone numbers. Safe numbers are
-// kept only in shapes that cannot carry a phone number; where a shape is ambiguous, hiding the number wins over keeping
-// the text (a bare ZIP+4, a long run of bare quantities, a time range followed by more digits).
+// Order of work: emails, then phone numbers. A run of seven digits or more is a phone number unless it holds a full date or a
+// reference and at most six digits besides (see accountedFor). Hiding a number wins over keeping text, so a price or time
+// range written with only a dash is hidden; with a word between ("$250.00 to 300.00") it stays.
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** Removed from what is stored: control codes, soft hyphen, zero-width space, word joiners, BOM and the bidi overrides and isolates. */
@@ -149,17 +149,10 @@ const DMY = `(?:${DAY}${DS}${MON}${DS}${YEAR}|${DAY}[-/.]${MON}[-/.]\\d\\d(?![-/
 const MDY = `${MON}${DS}${DAY}${DS}${YEAR}`;
 const FULL_DATE = `(?:${YMD}|${DMY}|${MDY})`;
 const DM_SLASH = `${DAY}[/.]${MON}`;
-const RSEP = String.raw`(?: ?[-–/] ?| to | الى | إلى )`;
-const AND = String.raw`(?:,? | و )`; // two dates, or two times, side by side
 const TIME_HM = String.raw`(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?: ?(?:am|pm|a\.m\.|p\.m\.|ص|م)(?![\p{L}]))?`;
 const TIME_AMPM = String.raw`(?:1[0-2]|0?[1-9]) ?(?:am|pm|a\.m\.|p\.m\.|ص|م|صباحا|مساء)(?![\p{L}])`;
 const TIME_DOT = String.raw`(?:[01]?\d|2[0-3])\.[0-5]\d`;
 const MONTH = String.raw`(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول)`;
-const CLOCK = `(?:${TIME_HM}|${TIME_AMPM})`;
-const AT_TIME = String.raw`(?:,? (?:at )?${CLOCK}(?: ?[-–] ?${CLOCK})?)?`;
-const ISO_TIME = String.raw`(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d):?[0-5]\d)?)?`;
-const ISO_PART = `(?:${YMD})${ISO_TIME}${AT_TIME}`;
-const DATE_PART = `${FULL_DATE}(?:${RSEP}(?:${FULL_DATE}|${DM_SLASH}))?${AT_TIME}`;
 const FRACTION = String.raw`(?:\d{1,2} )?(?:1/2|1/3|2/3|1/4|3/4|1/6|5/6|1/8|3/8|5/8|7/8)`;
 
 const CURRENCY = 'USD|EUR|GBP|SAR|AED|EGP|KWD|QAR|BHD|OMR|JOD|SR'; // every currency symbol is folded to "$"
@@ -177,18 +170,16 @@ const digitCount = (text: string) => (text.match(/\d/g) ?? []).length;
 
 /**
  * date: has a four-digit year or a month name. ref: an order reference, or a ZIP after a state code or the word ZIP.
- * small: a time, a day and month, a two-digit-year date or a fraction, which is worth eight digits at most.
- * price: one or two plausible price figures, whose cents are kept to compare them.
+ * small: a time, a day and month, a two-digit-year date or a fraction. price: one or two plausible price figures.
  */
-type Shape = { kind: 'date' | 'ref' | 'small'; from: number; to: number } | { kind: 'price'; from: number; to: number; cents: string[] };
-type Reading = { kind: 'date' | 'ref' | 'small' } | { kind: 'price'; cents: string[] } | null;
+type Kind = 'date' | 'ref' | 'small' | 'price';
+interface Shape { kind: Kind; from: number; to: number }
+type Reading = { kind: Kind } | null;
 
 const HAS_YEAR = re(`(?<!\\d)${YEAR}(?!\\d)|${MONTH}`, 'iu');
 const readRef = (): Reading => ({ kind: 'ref' });
 function readDate(text: string): Reading {
-  if (HAS_YEAR.test(text)) return { kind: 'date' };
-  // Without a year in full it is only eight digits' worth, or ten when a clock time follows ("04/01/27 14:30").
-  return digitCount(text) <= (/\d[-/.]\d\d,? /.test(text) && text.includes(':') ? 10 : 8) ? { kind: 'small' } : null;
+  return { kind: HAS_YEAR.test(text) ? 'date' : 'small' };
 }
 /** People arrange to meet at 14:30 or 14:35, not at 14:37, so other minutes are not taken as a time next to more digits. */
 const readTime = (text: string): Reading =>
@@ -200,7 +191,6 @@ const PRICE_CENTS = new Set(['00', '25', '50', '75', '95', '99']);
 function readPrice(text: string): Reading {
   const marked = re(`${CUR}|${CURW}`, 'iu').test(text);
   const figures = text.match(/\d{1,3}(?:[ ,]\d{3})+(?:\.\d\d)?|\d+(?:\.\d\d)?/g) ?? [];
-  const cents: string[] = [];
   for (const figure of figures) {
     const [written, part = ''] = figure.split('.');
     const whole = written.replace(/[ ,]/g, '');
@@ -208,11 +198,10 @@ function readPrice(text: string): Reading {
       : written !== whole && whole.endsWith('000') ? whole.length <= 8
         : marked && whole.endsWith('0') && whole.length <= 5;
     if (!plausible) return null;
-    cents.push(part);
   }
   const value = (figure: string) => Number(figure.replace(/[ ,]/g, ''));
   if (figures.length === 2 && value(figures[0]) > value(figures[1])) return null;
-  return figures.length ? { kind: 'price', cents } : null;
+  return figures.length ? { kind: 'price' } : null;
 }
 
 // Most specific first. A stretch one pattern has read is not offered to the next.
@@ -221,12 +210,12 @@ const SHAPES: [(text: string) => Reading, RegExp][] = [
   [readRef, re(String.raw`(?<![\p{L}\d])#?[A-Z]{2,5}-(?:${YEAR}-\d{3,6}|${YEAR}\d{4})(?!\d)`, 'gu')],
   [readRef, re(String.raw`(?<=(?<![\p{L}])[A-Z]{2}\.?[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`, 'gu')],
   [readRef, re(String.raw`(?<=(?<![\p{L}])(?:zip(?: ?code)?|postal(?: ?code)?|post ?code|الرمز البريدي)[ :]{1,2})\d{5}(?:-\d{4})?(?!\d)`)],
-  [readDate, re(`(?<!\\d|\\d ?[-/.] ?)${ISO_PART}(?:(?:${RSEP}|${AND})${ISO_PART}){0,3}(?!\\d)`)],
-  [readDate, re(`(?<!\\d|\\d[-/.])${DM_SLASH}${RSEP}(?:${FULL_DATE}|${DM_SLASH})(?![-/.]?\\d)`)],
-  [readDate, re(`(?<!\\d)${DATE_PART}(?:${AND}${DATE_PART}){0,3}(?!\\d)`)],
-  [readDate, re(`(?<![\\p{L}\\d])${MONTH}\\.? ${DAY}(?:st|nd|rd|th)?(?: ?[-/] ?${DAY})?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`)],
-  [readDate, re(`(?<!\\d)${DAY}(?:st|nd|rd|th)? (?:of )?${MONTH}\\.?,? ${YEAR}${AT_TIME}(?![\\p{L}\\d])`)],
-  [readTime, re(`(?<!\\d)${TIME_HM}(?:(?: ?[-–] ?|${AND})${TIME_HM})?(?!\\d)`)],
+  [readDate, re(`(?<!\\d|\\d ?[-/.] ?)${YMD}(?!\\d)`)],
+  [readDate, re(`(?<!\\d)${FULL_DATE}(?!\\d)`)],
+  [readDate, re(`(?<![\\p{L}\\d])${MONTH}\\.? ${DAY}(?:st|nd|rd|th)?(?: ?[-/] ?${DAY})?,? ${YEAR}(?![\\p{L}\\d])`)],
+  [readDate, re(`(?<!\\d)${DAY}(?:st|nd|rd|th)? (?:of )?${MONTH}\\.?,? ${YEAR}(?![\\p{L}\\d])`)],
+  [readDate, re(`(?<!\\d|\\d[-/.])${DM_SLASH}(?= ?[-–] ?[\\d${BLANK}])`)], // the first half of "20/01-22/01/2027"
+  [readTime, re(`(?<!\\d)${TIME_HM}(?: ?[-–] ?${TIME_HM})?(?!\\d)`)],
   [readTime, re(`(?<![\\d.])${TIME_DOT} ?[-–] ?${TIME_DOT}(?![\\d.])`)],
   [readFraction, re(`(?<![\\d/])${FRACTION}(?:(?: ?[-–] ?|[ ,]+)${FRACTION})*(?![\\d/])`)],
   [readPrice, re(`(?<![\\p{L}\\d])${CUR} ?${FIGURE}(?:${CENTS})?(?: ?[-–] ?(?:${CUR} ?)?${FIGURE}(?:${CENTS})?)?(?: ?${CURW})?${NUMBER_ENDS}`)],
@@ -251,29 +240,29 @@ function readShapes(folded: string, refs: ReadonlySet<string> | undefined): Shap
   return shapes;
 }
 
+/** Digits a run may show besides a full date or a reference. A phone number has seven or more. */
+const MOST_DIGITS = 6;
+
 /**
- * The one rule for a run of seven digits or more: it is a phone number unless its shapes account for all of it.
- * - A date, a reference or a single price leaves room for two more digits ("2027-01-04 12 portions"); nothing else does.
- * - One small shape at most, with nothing loose beside it, and two price figures at most, written alike.
- * Known not to be airtight: two price figures, or a time read as part of the date before it, can still hold a phone number
- * in rare layouts. The seeded fuzz test shows one; see the handoff before changing this rule.
- * A "#" tag is never a shape: next to other digits its own digits count like any others.
+ * The one rule for a run of seven digits or more: it is a phone number unless it holds a full date (year in full, or a month
+ * name) or a reference, and at most six digits besides. Times and prices count towards the six like any others, so no layout
+ * of a phone number can show unless part of it reads as a full date. At most two of the six may be bare ("2027-01-04 12
+ * portions"); the rest must read as a time, a short date, a fraction or a price.
  */
 function accountedFor(s: string, [a, b]: Span, shapes: Shape[]): boolean {
   if (s[a - 1] === '+') return false; // an international number, however it reads
   const inside = shapes.filter((x) => x.from < b && x.to > a);
-  let loose = 0;
-  for (let i = a; i < b; i++) if (/\d/.test(s[i]) && !inside.some((x) => i >= x.from && i < x.to)) loose += 1;
-
-  const small = inside.filter((x) => x.kind === 'small').length;
-  const cents = inside.flatMap((x) => (x.kind === 'price' ? x.cents : []));
-  const anchored = inside.some((x) => x.kind === 'date' || x.kind === 'ref');
-  if (small > 1 || cents.length > 2) return false;
-  if (cents.length === 2 && (small > 0 || (cents[0] !== cents[1] && !cents.every((c) => ['', '00', '50'].includes(c))))) return false;
-  const room = small === 0 && cents.length < 2 && (anchored || cents.length === 1) ? 2 : 0;
-  if (loose > room) return false;
-  const priced = inside.reduce((n, x) => n + (x.kind === 'price' ? digitCount(s.slice(x.from, x.to)) : 0), 0);
-  return loose === 0 || priced + loose <= 8;
+  if (!inside.some((x) => x.kind === 'date' || x.kind === 'ref')) return false;
+  let besides = 0;
+  let bare = 0;
+  for (let i = a; i < b; i++) {
+    if (!/\d/.test(s[i])) continue;
+    const shape = inside.find((x) => i >= x.from && i < x.to);
+    if (shape?.kind === 'date' || shape?.kind === 'ref') continue;
+    besides += 1;
+    if (!shape) bare += 1;
+  }
+  return besides <= MOST_DIGITS && bare <= 2;
 }
 
 // ---- links ----
