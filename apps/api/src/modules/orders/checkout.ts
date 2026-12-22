@@ -6,6 +6,7 @@ import type { Deps } from '../../platform/deps';
 import { DomainError, err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
 import { enqueueJob, LeaseLost, RetryLater, type JobHandler } from '../../platform/jobs';
+import { addressDigest, assertAgreementCurrent, deliveryVersions, recordDeliveryTerms } from '../fulfillment/pricing';
 import { getMarket } from '../markets/markets';
 import { connectWithin } from './budget';
 import { createOffer, createSellerOrder, OFFER_SELECT, repriceOffer, termChanges, type OfferRow } from './offers';
@@ -120,6 +121,16 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
   }
   const expired = !isOpen(now, offer.expiresAt);
   const changes = termChanges(offer.terms, current.terms);
+  // The circle the price was made under, or null for none. Only versions are compared: no provider is called under these locks.
+  const agreed = offer.terms.fulfillment;
+  const zoneVersion = agreed?.zoneVersion ?? null;
+  if (agreed) {
+    const versions = await deliveryVersions(tx, offer.makerId);
+    if (versions.zoneVersion !== zoneVersion) { // a replacement offer would name an unchecked circle, so the buyer previews again
+      await rejectChild(tx, child.id, { code: 'zone_revision_stale', ...versions }, now);
+      return;
+    }
+  }
   if (expired || digest(current.terms) !== offer.digest) {
     const fresh = await createOffer(tx, { customerId: child.customerId, terms: current.terms, now, changes });
     await rejectChild(tx, child.id, {
@@ -131,10 +142,23 @@ export async function admitChild(tx: Tx, deps: Pick<Deps, 'clock'>, childId: str
   // A rejected maker's reserve/snapshot/notification writes must roll back even when the rejection commits.
   await tx.query('SAVEPOINT admit_order');
   try {
+    // A dated delivery has an agreed window, so its terms are stored as agreed. A ready delivery promises none and stays as it was.
+    const dated = current.dated;
+    if (agreed && dated) {
+      await assertAgreementCurrent(tx, offer.makerId,
+        { addressDigest: addressDigest(agreed.address), zoneVersion, settingsVersion: agreed.revision, expiresAt: offer.expiresAt }, current.terms.fulfillment!.address, now);
+    }
     const made = await createSellerOrder(tx, {
       sessionId: child.sessionId, market, customerId: child.customerId, makerId: offer.makerId,
       fulfillment: current.terms.fulfillment, offer: { id: offer.id, digest: offer.digest }, lines: current.lines, priced: current.priced, now, dated: current.dated,
     });
+    if (agreed && dated) {
+      await recordDeliveryTerms(tx, {
+        orderId: made.orderId, makerId: offer.makerId, marketId: market.id, customerId: child.customerId, zoneVersion, address: agreed.address,
+        currency: market.currency, feeMinor: current.terms.deliveryMinor, window: { startsAt: dated.startsAt, endsAt: dated.endsAt },
+        policyVersion: `maker-delivery-settings-v${agreed.revision}`, now,
+      });
+    }
     await tx.query('UPDATE checkout_offers SET consumed_session_id = $2 WHERE id = $1', [offer.id, child.sessionId]);
     await tx.query(
       `UPDATE checkout_children SET status = 'admitted', seller_order_id = $2, outcome = $3, decided_at = $4
