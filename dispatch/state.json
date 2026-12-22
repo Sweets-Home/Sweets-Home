@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:50:35.217Z",
+  "updatedAt": "2026-12-22T05:51:49.890Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,29 +115,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T05:48:56.687Z",
       "task": "P1 CX3 commission confirmation after 02/04/05/06A/07. Fake opt-in only. Test-first isolated capture, dedupe, journal, tender and recovery, API tsc. Independent QA, rule 6.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-capture22j-01a25dc5",
-      "ownerToken": "qa-capture22j-01a25dc5-owner",
-      "ticketId": "P05-06-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-06-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume22j-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-capture22j-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T05:48:56.687Z",
-      "task": "Independent QA current base diff and validation evidence. P1 Preflight independent risk review of capture, reconciliation and partial refunds. Prepare independent probes against 013b4532, then review submitted head.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -21074,6 +21051,33 @@
       "releasedAt": "2026-12-22T05:43:42.965Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. Verified #241 #240 #242 through main b93564b0. 188 API +276 contract tests. #243 b8092f29 ready with owner signoff, independent QA, CI, 15 writer, 10 focused and 184 compatibility tests passed. Next P05-06 after #243, registry held P03-10. No children active."
+    },
+    {
+      "id": "qa-capture22j-01a25dc5",
+      "ownerToken": "qa-capture22j-01a25dc5-owner",
+      "ticketId": "P05-06-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume22j-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-capture22j-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:48:56.687Z",
+      "task": "Independent QA current base diff and validation evidence. P1 Preflight independent risk review of capture, reconciliation and partial refunds. Prepare independent probes against 013b4532, then review submitted head.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T05:51:49.890Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Preflight of #244 base identified recovery, activation, mixed tender, silent payable conflicts for independent QA."
     }
   ],
   "ticketOwners": {
