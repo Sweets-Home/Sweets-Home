@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T05:26:20.073Z",
+  "updatedAt": "2026-12-22T05:27:37.507Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,29 +89,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T05:26:20.073Z",
       "evidence": "Founder approved starting P03-10 after PR 244 opened, 2026-12-22; prerequisites P03-09 (#230) and P03-03 (#232) are merged"
-    },
-    {
-      "id": "qa-fixwriter22i-01a25dc5",
-      "ownerToken": "qa-fixwriter22i-01a25dc5-owner",
-      "ticketId": "P05-06AI-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-06AI-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-fixwriter22i-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T05:25:35.300Z",
-      "task": "Independent QA current base diff and validation evidence. Review b8092f29 on b93564b0. Verify money time regressions, merged accounts and authority scope.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -20991,6 +20968,33 @@
         "sourceCommit": "b8092f296508d1384450cbb06b7ed2c964172dd5",
         "observedAt": "2026-12-22T05:25:35.300Z"
       }
+    },
+    {
+      "id": "qa-fixwriter22i-01a25dc5",
+      "ownerToken": "qa-fixwriter22i-01a25dc5-owner",
+      "ticketId": "P05-06AI-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-06AI-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume21f-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-fixwriter22i-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:25:35.300Z",
+      "task": "Independent QA current base diff and validation evidence. Review b8092f29 on b93564b0. Verify money time regressions, merged accounts and authority scope.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T05:27:37.506Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Accepted corrected #243 b8092f29 on b93564b0. 10/10 independent, 15/15 author."
     }
   ],
   "ticketOwners": {
