@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T04:46:03.572Z",
+  "updatedAt": "2026-12-22T04:46:11.355Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -135,7 +135,7 @@
       "employeeId": "lina",
       "task": "Independent QA final check of P03-04 at deaf80a8",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -145,7 +145,7 @@
       "requestedReasoning": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-22T04:46:03.572Z",
+      "observedAt": "2026-12-22T04:46:11.355Z",
       "evidence": "Final check of deaf80a8 after the founder accepted the date-chain limit; founder asked for Lina to review P03-04"
     }
   ],
