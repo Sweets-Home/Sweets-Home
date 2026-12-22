@@ -6,7 +6,7 @@ import { err } from '../../platform/errors';
 import type { Actor } from '../identity/actor';
 import { lockPair } from '../ledger/tiers/qualification';
 import { keyAt, weekScope } from '../ledger/tiers/weeks';
-import { governingPolicy } from '../markets/tier-policy';
+import { TIER_SCOPES } from '../markets/tier-policy';
 import { acquisitionYearAt, entitlementAt } from './plan-facts';
 
 export type OrderStatus = 'held' | 'maker_pending' | 'accepted' | 'confirmed' | 'completed' | 'canceled' | 'declined' | 'expired';
@@ -69,6 +69,7 @@ async function checkCapture(tx: Tx, order: OrderRow, decision: ConfirmationDecis
     WHERE a.id=$1 AND a.seller_order_id=$2 AND a.operation_id=$3 AND a.currency=$4
       AND op.subject_id=$2 AND op.kind='order.payment' AND op.status='pending'
       AND a.provider='fake' AND a.environment='test' AND a.provider_object_id IS NOT NULL
+      AND op.created_at<=$5 AND op.created_at<=a.created_at AND a.created_at<=a.dispatched_at
       AND a.status='succeeded' AND a.dispatched_at<=$5 AND a.resolved_at=$5
       AND ((a.credit_reservation_id IS NULL AND a.amount_minor=$6) OR EXISTS (
         SELECT 1 FROM mixed_order_credit c WHERE c.id=a.credit_reservation_id AND c.seller_order_id=$2
@@ -80,16 +81,53 @@ async function checkCapture(tx: Tx, order: OrderRow, decision: ConfirmationDecis
   if (!result.rowCount) throw err.conflict('confirmation_capture_mismatch');
 }
 
-async function checkRate(tx: Tx, order: OrderRow, decision: ConfirmationDecision) {
-  // Serialize with acquisition corrections and milestone projections, including merged accounts.
+// A correction or merge can commit while payment holds only the order lock.
+// Compare the locked holder to the entire history visible at confirmation.
+// A merged buyer belongs to the surviving pair from its joining revision only.
+async function confirmationPair(tx: Tx, order: OrderRow, at: Date) {
   const current = await lockPair(tx, order);
+  const { rows } = await tx.query<{
+    id: string; makerId: string | null; customerId: string; version: number; complete: boolean;
+  }>(`SELECT a.acquisition_id AS id,e.maker_id AS "makerId",e.customer_id AS "customerId",e.version,
+       (e.known=e.version AND c.created_at<=$2) AS complete
+     FROM acquisition_accounts a JOIN customer_acquisitions c ON c.id=a.acquisition_id
+     JOIN LATERAL (
+       SELECT maker_id,customer_id,version,count(*) OVER () AS known
+       FROM acquisition_events WHERE acquisition_id=a.acquisition_id AND at<=$2
+       ORDER BY version DESC LIMIT 1
+     ) e ON e.version>=a.added_version
+     WHERE a.customer_id=$1`, [order.customerId, at]);
+  const active = rows.filter(row => row.makerId !== null);
+  const prior = active[0];
+  if (rows.some(row => !row.complete) || active.length > 1 || prior?.id !== current?.id
+    || prior?.version !== current?.version || prior?.customerId !== current?.customerId
+    || prior?.makerId !== current?.makerId) throw err.conflict('commission_acquisition_changed');
+  return prior;
+}
+
+// Match P05-08's historical admission check at PostgreSQL precision. Scheduled
+// starts use the confirmation week's zone. Immediate changes use an absolute instant.
+async function checkPolicy(tx: Tx, order: OrderRow, decision: ConfirmationDecision) {
+  const week = await weekScope(tx, await keyAt(tx, order.makerId, decision.at));
+  const { rows: [policy] } = await tx.query<{ id: string }>(`
+    SELECT p.id FROM markets m JOIN tier_policies p ON p.scope_id=CASE p.scope_type
+      WHEN 'local_area' THEN m.id::text WHEN 'region' THEN m.country||'-'||m.region
+      WHEN 'country' THEN m.country WHEN 'global' THEN 'global' END
+    CROSS JOIN LATERAL (SELECT CASE WHEN p.immediate_exception THEN p.effective_at
+      ELSE (p.effective_at AT TIME ZONE p.timezone) AT TIME ZONE $2 END AS starts) t
+    WHERE m.id=$1 AND p.created_at<=$3 AND t.starts<=$3
+    ORDER BY array_position($4::text[],p.scope_type),t.starts DESC,p.version DESC LIMIT 1`,
+  [week.marketId, week.timezone, decision.at, TIER_SCOPES]);
+  if (policy?.id !== decision.policyId || week.currency !== order.currency) throw err.conflict('commission_policy_changed');
+}
+
+async function checkRate(tx: Tx, order: OrderRow, decision: ConfirmationDecision) {
+  const current = await confirmationPair(tx, order, decision.at);
   const plan = await entitlementAt(tx, order.makerId, decision.at);
   if (plan.status !== 'resolved' || plan.id !== decision.entitlementId || plan.plan !== decision.plan || !decision.policyId) {
     throw err.conflict('commission_evidence_changed');
   }
-  const week = await weekScope(tx, await keyAt(tx, order.makerId, decision.at));
-  const policy = await governingPolicy(tx, week.marketId, decision.at);
-  if (policy?.policyId !== decision.policyId) throw err.conflict('commission_policy_changed');
+  await checkPolicy(tx, order, decision);
   if (decision.source === 'acquired') {
     if (current?.makerId !== order.makerId || current.id !== decision.acquisitionId
       || current.version !== decision.acquisitionVersion) throw err.conflict('commission_acquisition_changed');

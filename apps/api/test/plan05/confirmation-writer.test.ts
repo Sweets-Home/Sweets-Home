@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MAKER_RATE_SCHEDULE_VERSION } from '@sah/domain';
 import { withTx, type Pool, type Tx } from '../../src/db/pool';
 import { getOrder, lockOrder, updateOrder, writeConfirmationSplit, type OrderRow } from '../../src/modules/orders/repo';
+import { reviewAcquisition } from '../../src/modules/identity/acquisition';
 import { allocateMissing } from '../../src/modules/operations/partial-refunds/allocation';
 import { prepareAttempt } from '../../src/modules/payments/attempts';
 import { accept, checkout, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
@@ -84,7 +85,7 @@ describe('P05-06A locked confirmation writer', () => {
     expect(await getOrder(db, order.id)).toEqual(current);
   });
 
-  async function acquisition() {
+  async function acquisition(buyer: string = p.buyer1) {
     const at = new Date('2026-12-06T15:00:00Z');
     return withTx(db, async tx => {
       const { rows: [pair] } = await tx.query<{ id: string }>(`WITH link AS (
@@ -95,10 +96,10 @@ describe('P05-06A locked confirmation writer', () => {
         SELECT id,$1,repeat('2',64),repeat('3',64),'consumed',$3,$3::timestamptz+interval '720 hours',$3 FROM link
         RETURNING id,link_id
       ) INSERT INTO customer_acquisitions(customer_id,maker_id,link_id,context_id,identity_digest,signup_ref,created_at)
-        SELECT $4,$1,link_id,id,repeat('4',64),'fixture',$3 FROM context RETURNING id`, [makerId, p.makerA, at, p.buyer1]);
+        SELECT $4,$1,link_id,id,repeat('4',64),'fixture',$3 FROM context RETURNING id`, [makerId, p.makerA, at, buyer]);
       await tx.query(`INSERT INTO acquisition_events(acquisition_id,version,kind,maker_id,customer_id,at)
-        VALUES ($1,1,'acquired',$2,$3,$4)`, [pair.id, makerId, p.buyer1, at]);
-      await tx.query('INSERT INTO acquisition_accounts VALUES ($1,$2,1)', [pair.id, p.buyer1]);
+        VALUES ($1,1,'acquired',$2,$3,$4)`, [pair.id, makerId, buyer, at]);
+      await tx.query('INSERT INTO acquisition_accounts VALUES ($1,$2,1)', [pair.id, buyer]);
       return { source: 'acquired', bps: 800, acquisitionId: pair.id, acquisitionVersion: 1, milestoneId: null } as const;
     });
   }
@@ -295,5 +296,97 @@ describe('P05-06A locked confirmation writer', () => {
       { lineId: '00000000-0000-4000-8000-000000000902', basisMinor: 2005, commissionMinor: 161 },
       { lineId: '00000000-0000-4000-8000-000000000901', basisMinor: 2005, commissionMinor: 160 },
     ]);
+  });
+
+  async function joinBuyer() {
+    await reviewAcquisition(sb.deps, p.founderA, 'fixture-merge', {
+      kind: 'merge', customerId: p.buyer2, otherId: p.buyer1, expectedVersion: 1, otherExpectedVersion: 0,
+      reason: 'Synthetic account merge', evidenceRef: 'fixture-merge',
+    });
+  }
+
+  it.each([false, true])('holds a correction committed after capture for a merged buyer (%s)', async merged => {
+    const customerId = merged ? p.buyer2 : p.buyer1;
+    await acquisition(customerId);
+    if (merged) await joinBuyer();
+    const { order, decision } = await accepted();
+    const holder = await db.connect();
+    try {
+      await holder.query('BEGIN');
+      await succeeded(holder, order, decision.attemptId);
+      sb.clock.advance(1);
+      await reviewAcquisition(sb.deps, p.founderA, 'fixture-correction', {
+        kind: 'correct', customerId, makerId: catalog.makers.b, expectedVersion: merged ? 2 : 1,
+        reason: 'Synthetic attribution correction', evidenceRef: 'fixture-evidence',
+      });
+      const [fact] = await rows(`SELECT maker_id FROM acquisition_events WHERE at<=$1 ORDER BY version DESC LIMIT 1`,
+        [decision.at]);
+      expect(fact.maker_id).toBe(order.makerId);
+      await expect(writeConfirmationSplit(holder, order, decision)).rejects.toThrow(/commission_acquisition/);
+      expect(await getOrder(holder, order.id)).toEqual(order);
+    } finally {
+      await holder.query('ROLLBACK');
+      holder.release();
+    }
+    expect(await snapshots()).toEqual([]);
+  });
+
+  it('accepts the merged account from its actual joining version only', async () => {
+    const pair = await acquisition(p.buyer2);
+    await joinBuyer();
+    const { order, decision } = await accepted();
+    await expect(withTx(db, async tx => {
+      await succeeded(tx, order, decision.attemptId);
+      await writeConfirmationSplit(tx, order, { ...decision, ...pair });
+    })).rejects.toThrow(/commission_acquisition/);
+    const result = await withTx(db, async tx => {
+      await succeeded(tx, order, decision.attemptId);
+      return writeConfirmationSplit(tx, order, { ...decision, ...pair, acquisitionVersion: 2 });
+    });
+    expect(result.order.commissionMinor).toBe(448);
+    expect(await snapshots()).toMatchObject([{ customer_id: p.buyer1, acquisition_version: 2 }]);
+  });
+
+  it('holds a later-created backdated policy and honors precedence among policies known at capture', async () => {
+    const { order, decision } = await accepted();
+    const [retro] = await rows(`INSERT INTO tier_policies(scope_type,scope_id,version,first_threshold,second_threshold,
+      effective_at,timezone,author_id,reason,created_at)
+      VALUES('country','US',1,3,5,'2026-12-07T05:00:00Z','America/New_York',$1,'fixture',$2) RETURNING id`,
+    [p.founderA, new Date(+decision.at + 1)]);
+    const apply = (policyId: string) => withTx(db, async tx => {
+      await succeeded(tx, order, decision.attemptId);
+      return writeConfirmationSplit(tx, order, { ...decision, policyId });
+    });
+    await expect(apply(retro.id)).rejects.toThrow(/commission_policy/);
+    const [regional] = await rows(`INSERT INTO tier_policies(scope_type,scope_id,version,first_threshold,second_threshold,
+      effective_at,timezone,immediate_exception,author_id,reason,created_at)
+      VALUES('region','US-MD',1,3,5,$2,'UTC',true,$1,'fixture',$2) RETURNING id`, [p.founderA, decision.at]);
+    const [future] = await rows(`INSERT INTO tier_policies(scope_type,scope_id,version,first_threshold,second_threshold,
+      effective_at,timezone,immediate_exception,author_id,reason,created_at)
+      VALUES('local_area',$1,1,3,5,$2::timestamptz+interval '1 microsecond','UTC',true,$3,'fixture',$2) RETURNING id`,
+    [pilot, decision.at, p.founderA]);
+    await expect(apply(future.id)).rejects.toThrow(/commission_policy/);
+    await expect(apply(decision.policyId)).rejects.toThrow(/commission_policy/);
+    expect(await snapshots()).toEqual([]);
+    await apply(regional.id);
+    expect(await snapshots()).toMatchObject([{ policy_id: regional.id }]);
+  });
+
+  it('requires payment evidence to exist before dispatch and rejects an entitlement recorded later', async () => {
+    const { order, decision } = await accepted();
+    const [late] = await rows(`INSERT INTO entitlement_facts(source,source_event_id,entitlement_ref,revision,maker_id,
+      plan,effective_from,recorded_at) VALUES('fixture','late','plan',2,$1,'premium',$2,$2::timestamptz+interval '1 millisecond')
+      RETURNING id`, [makerId, decision.at]);
+    await expect(withTx(db, async tx => {
+      await succeeded(tx, order, decision.attemptId);
+      await writeConfirmationSplit(tx, order, { ...decision, plan: 'premium', entitlementId: late.id });
+    })).rejects.toThrow(/commission_evidence/);
+    await expect(withTx(db, async tx => {
+      await succeeded(tx, order, decision.attemptId);
+      await tx.query("UPDATE operations SET created_at=$2::timestamptz+interval '1 millisecond' WHERE id=$1",
+        [order.paymentOperationId, decision.at]);
+      await writeConfirmationSplit(tx, order, decision);
+    })).rejects.toThrow(/capture/);
+    expect(await snapshots()).toEqual([]);
   });
 });
