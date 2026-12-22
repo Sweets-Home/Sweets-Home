@@ -2,9 +2,9 @@ import { addMs, isOpen } from '@sah/domain';
 import { withTx, type Queryable, type Tx } from '../../db/pool';
 import { PAYMENT_POLICY } from '../../policy';
 import { recordAudit } from '../../platform/audit';
-import { err } from '../../platform/errors';
+import { DomainError, err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
-import { enqueueJob, type JobLease } from '../../platform/jobs';
+import { enqueueJob, RetryLater, type JobLease } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import { settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
@@ -15,7 +15,9 @@ import { postCaptureJournal, postReturnableCaptureJournal } from '../ledger/post
 import { requireSandbox } from '../operations/credit/scope';
 import { recoverUnsentCancellation, releaseAndClose } from '../orders/lifecycle';
 import { commitDatedCapacity, datedCaptureState } from '../orders/preorder';
-import { getOrder, lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
+import { getOrder, lockOrder, makerPersonId, updateOrder, writeConfirmationSplit, type OrderRow } from '../orders/repo';
+import { checkCaptureAgreement, checkUncaptured, commissionFlags, lockCommissionFacts, requireCommissionFixture,
+  resolveConfirmedSplit } from './commission-snapshot';
 import { expirePaymentWindow, onActionRequired, onDefiniteFailure, paymentWindowEnded } from './failure';
 import { recordActualFee } from './fees';
 import { ProviderUnavailableError, type ChargeRequest, type ChargeSnapshot, type PaymentProvider, type ProviderScope } from './provider';
@@ -56,6 +58,18 @@ const attemptColumns = `id, seller_order_id AS "sellerOrderId", attempt_no AS "a
 export async function getAttempt(db: Queryable, id: string, lock = false): Promise<AttemptRow> {
   const { rows: [attempt] } = await db.query<AttemptRow>(
     `SELECT ${attemptColumns} FROM payment_attempts WHERE id = $1${lock ? ' FOR UPDATE' : ''}`, [id],
+  );
+  if (!attempt) throw err.notFound('payment_attempt_not_found');
+  return attempt;
+}
+
+type LockedCharge = AttemptRow & { commissionEnabled: boolean; commissionReview: boolean };
+
+/** The order lock serializes enrollment and review. Keep these internal flags off ordinary attempt reads. */
+async function lockCharge(tx: Tx, id: string) {
+  const { rows: [attempt] } = await tx.query<LockedCharge>(
+    `WITH locked AS (SELECT * FROM payment_attempts WHERE id = $1 FOR UPDATE)
+     SELECT ${attemptColumns}, ${commissionFlags} FROM locked payment_attempts`, [id],
   );
   if (!attempt) throw err.notFound('payment_attempt_not_found');
   return attempt;
@@ -164,12 +178,32 @@ export function chargeRequestFor(attempt: AttemptRow): ChargeRequest {
 
 const terminalAttempt = (attempt: AttemptRow) => ['succeeded', 'definite_failure', 'suppressed'].includes(attempt.status);
 
-async function decideDispatch(tx: Tx, attemptId: string, clock: () => Date) {
+async function hasReviewRead(tx: Tx, attemptId: string) {
+  const matched = await tx.query(`SELECT 1 FROM audit_events WHERE subject_type='payment_attempt'
+    AND subject_id=$1 AND action='commission.capture_reconciled' AND actor_kind='service'`, [attemptId]);
+  return matched.rowCount === 1;
+}
+
+async function decideDispatch(tx: Tx, attemptId: string, clock: () => Date, deps?: AppDeps, reviewRead = false) {
   const prior = await getAttempt(tx, attemptId);
   const order = await lockOrder(tx, prior.sellerOrderId);
-  const attempt = await getAttempt(tx, attemptId, true);
+  const attempt = await lockCharge(tx, attemptId);
   if (terminalAttempt(attempt)) return null;
+  if (attempt.commissionEnabled) await requireCommissionFixture(tx, deps, attempt);
+  // A held success gets one dedicated lookup. Never let another pending job submit, cancel or
+  // replay it. The review key cannot be used to dispatch an unrelated or unsent attempt.
+  if (reviewRead) {
+    if (!attempt.commissionEnabled || !attempt.commissionReview || !attempt.providerObjectId || !attempt.dispatchedAt
+      || attempt.status !== 'unknown') throw err.conflict('commission_review_identity_mismatch');
+    if (await hasReviewRead(tx, attempt.id)) return null;
+    return { attempt, canceled: false, maySend: false, deadline: null, first: false };
+  }
+  if (attempt.commissionReview) return null;
   const validTender = await matchesTender(tx, order, attempt);
+  const firstCommission = attempt.commissionEnabled && !attempt.dispatchedAt && !attempt.providerObjectId
+    && attempt.status === 'processing' && validTender && !order.cancelRequestedAt
+    && order.status === 'accepted' && order.paymentOperationId === attempt.operationId;
+  if (firstCommission) await lockCommissionFacts(tx, order);
   const now = clock();
   if (!validTender) {
     await recordPaymentException(tx, { ...attempt, objectId: attempt.providerObjectId ?? attempt.id,
@@ -191,6 +225,10 @@ async function decideDispatch(tx: Tx, attemptId: string, clock: () => Date) {
     return null;
   }
   if (!replayWindowKnown(attempt.replayWindowMs)) return { attempt, canceled, maySend, deadline, first: false };
+  if (firstCommission) {
+    await checkUncaptured(tx, order.id);
+    await resolveConfirmedSplit(tx, order, attempt.id, now);
+  }
   await tx.query('UPDATE payment_attempts SET dispatched_at = $2, updated_at = $2 WHERE id = $1', [attempt.id, now]);
   return { attempt: { ...attempt, dispatchedAt: now }, canceled, maySend, deadline, first: true };
 }
@@ -214,8 +252,8 @@ export async function markAttemptUnknown(tx: Tx, input: {
 }): Promise<void> {
   const prior = await getAttempt(tx, input.attemptId);
   const order = await lockOrder(tx, prior.sellerOrderId);
-  const attempt = await getAttempt(tx, input.attemptId, true);
-  if (terminalAttempt(attempt)) return;
+  const attempt = await lockCharge(tx, input.attemptId);
+  if (terminalAttempt(attempt) || attempt.commissionReview) return;
   const now = typeof input.now === 'function' ? input.now() : input.now;
   const current = order.status === 'accepted' && order.paymentOperationId === attempt.operationId;
   const preserveAction = input.preserveActionFor?.name === 'stripe' && providerMatches(attempt, input.preserveActionFor)
@@ -231,7 +269,15 @@ export async function markAttemptUnknown(tx: Tx, input: {
       [attempt.id, input.error, now]);
     if (current && order.paymentStatus !== 'unknown') await updateOrder(tx, order.id, { payment_status: 'unknown' });
   }
-  await queuePaymentReconciliation(tx, attempt.id, now);
+  if (input.error === 'commission_review_required' && attempt.commissionEnabled) {
+    // The ordinary payment.reconcile job may itself have discovered this conflict.
+    // Reusing its operation key would silently deduplicate the required follow-up.
+    await enqueueJob(tx, { kind: 'payment.reconcile', operationKey: `payment.commission_review:${attempt.id}`,
+      payload: { attemptId: attempt.id }, dueAt: addMs(now, PAYMENT_POLICY.reconcileFirstDelayMs),
+      now, maxAttempts: PAYMENT_POLICY.reconcileMaxAttempts });
+  } else {
+    await queuePaymentReconciliation(tx, attempt.id, now);
+  }
 }
 
 async function reconcile(provider: PaymentProvider, attempt: AttemptRow): Promise<ChargeSnapshot | null> {
@@ -276,13 +322,13 @@ function withPaymentWindow(order: OrderRow, now: Date): OrderRow {
 }
 
 /** Local effects use the current lease transaction. The provider call never holds those locks. */
-export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?: JobLease): Promise<string> {
+export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?: JobLease, reviewRead = false): Promise<string> {
   if (prior.creditReservationId) {
     requireSandbox(deps);
     if (!providerMatches(prior, deps.payments)) throw err.conflict('credit_account_mismatch');
   }
   const local = <T>(work: (tx: Tx) => Promise<T>): Promise<T> => lease ? lease.withLease(work) : withTx(deps.pool, work);
-  const decision = await local(tx => decideDispatch(tx, prior.id, () => deps.clock.now()));
+  const decision = await local(tx => decideDispatch(tx, prior.id, () => deps.clock.now(), deps, reviewRead));
   if (!decision) return 'suppressed';
   const { attempt } = decision;
   const provider = deps.payments;
@@ -301,7 +347,8 @@ export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?:
     if (firstCreate) {
       snapshot = await provider.createCharge(chargeRequestFor(attempt));
     } else if (scoped) {
-      snapshot = await recover(provider, attempt, !canReplay && mode === 'replay' ? 'reconcile' : mode);
+      // An enrolled attempt that might have left this worker must be found, never recreated.
+      snapshot = await recover(provider, attempt, (!canReplay || attempt.commissionEnabled) && mode === 'replay' ? 'reconcile' : mode);
       if (snapshot && decision.canceled && (snapshot.status === 'processing' || snapshot.status === 'requires_action')) {
         if (chargeMismatch(attempt, snapshot)) {
           return local(tx => applyChargeSnapshot(tx, deps, { attemptId: attempt.id, snapshot: snapshot! }));
@@ -373,9 +420,10 @@ export async function applyChargeSnapshot(tx: Tx, deps: Pick<AppDeps, 'clock' | 
 }): Promise<string> {
   const original = await getAttempt(tx, input.attemptId);
   const order = await lockOrder(tx, original.sellerOrderId);
-  const attempt = await getAttempt(tx, input.attemptId, true);
+  const attempt = await lockCharge(tx, input.attemptId);
   const { snapshot } = input;
   if (attempt.creditReservationId) requireSandbox(deps);
+  if (attempt.commissionEnabled) await requireCommissionFixture(tx, deps, attempt);
   const wrongOrderAmount = !await matchesTender(tx, order, attempt);
   const invalid = wrongOrderAmount ? 'charge_order_mismatch'
     : !providerMatches(attempt, deps.payments) ? 'charge_scope_mismatch' : chargeMismatch(attempt, snapshot);
@@ -385,6 +433,16 @@ export async function applyChargeSnapshot(tx: Tx, deps: Pick<AppDeps, 'clock' | 
     return 'mismatch';
   }
 
+  if (attempt.commissionReview) {
+    // A stale failure must never make the original verified success retryable. Record a matching
+    // reread, but leave disposition of the financial exception to the authorized reviewer.
+    if (snapshot.status !== 'succeeded') return 'unknown';
+    if (!await hasReviewRead(tx, attempt.id)) {
+      await recordAudit(tx, { actorId: null, action: 'commission.capture_reconciled', subjectType: 'payment_attempt',
+        subjectId: attempt.id, marketId: order.marketId, after: { objectId: snapshot.objectId, status: snapshot.status }, at: deps.clock.now() });
+    }
+    return 'commission_review';
+  }
   const current = order.status === 'accepted' && order.paymentOperationId === attempt.operationId;
   const writesStock = current && !terminalAttempt(attempt) &&
     (snapshot.status === 'succeeded' || snapshot.status === 'canceled' ||
@@ -402,8 +460,32 @@ export async function applyChargeSnapshot(tx: Tx, deps: Pick<AppDeps, 'clock' | 
     return 'duplicate';
   }
   if (snapshot.status === 'succeeded') {
-    return onChargeSucceeded(tx, order, attempt, snapshot, now, current && held && !order.cancelRequestedAt
-      && (order.retryDeadlineAt === null || isOpen(now, order.retryDeadlineAt)));
+    const fulfill = current && held && !order.cancelRequestedAt && (!order.retryDeadlineAt || isOpen(now, order.retryDeadlineAt));
+    if (!attempt.commissionEnabled || !fulfill) return onChargeSucceeded(tx, order, attempt, snapshot, now, fulfill);
+    // The original provider identity is outside this savepoint. Roll the entire local confirmation back
+    // together on an evidence or ledger conflict, including capacity, fees, outbox and notifications.
+    await tx.query('SAVEPOINT commission_capture');
+    try {
+      await lockCommissionFacts(tx, order);
+      const at = deps.clock.now();
+      const result = await onChargeSucceeded(tx, order, attempt, snapshot, at, !order.retryDeadlineAt || isOpen(at, order.retryDeadlineAt));
+      await tx.query('RELEASE SAVEPOINT commission_capture');
+      return result;
+    } catch (error) {
+      if (!(error instanceof DomainError || error instanceof RetryLater ||
+        (error instanceof Error && 'code' in error && /^(23...|P0001)$/.test(String(error.code))))) throw error;
+      await tx.query('ROLLBACK TO SAVEPOINT commission_capture');
+      await tx.query('RELEASE SAVEPOINT commission_capture');
+      const at = deps.clock.now();
+      const reason = 'commission_review_required';
+      await markAttemptUnknown(tx, { attemptId: attempt.id, error: reason, now: at });
+      await recordPaymentException(tx, { ...attempt, objectId: snapshot.objectId, sellerOrderId: order.id, reason, now: at });
+      await recordAudit(tx, { actorId: null, action: 'commission.capture_review', subjectType: 'payment_attempt',
+        subjectId: attempt.id, marketId: order.marketId, reason: error instanceof DomainError ? error.code : reason,
+        after: { orderId: order.id, objectId: snapshot.objectId, status: snapshot.status, operationKey: attempt.operationKey,
+          amountMinor: snapshot.amountMinor, currency: attempt.currency, feeMinor: snapshot.feeMinor, observedAt: now }, at });
+      return 'commission_review';
+    }
   }
   if (terminalAttempt(attempt)) return 'duplicate';
   if (snapshot.status === 'requires_action') {
@@ -431,14 +513,22 @@ async function commitOrderCapacity(tx: Tx, order: OrderRow, now: Date): Promise<
   return commitDatedCapacity(tx, order.id, now);
 }
 
-async function onChargeSucceeded(tx: Tx, order: OrderRow, attempt: AttemptRow, snapshot: ChargeSnapshot, now: Date, fulfill: boolean) {
+async function onChargeSucceeded(tx: Tx, order: OrderRow, attempt: LockedCharge, snapshot: ChargeSnapshot, now: Date, fulfill: boolean) {
   await tx.query("UPDATE payment_attempts SET status = 'succeeded', failure_code = NULL, last_error = NULL, resolved_at = $2, updated_at = $2 WHERE id = $1",
     [attempt.id, now]);
   if (fulfill && await commitOrderCapacity(tx, order, now)) {
-    const confirmed = await updateOrder(tx, order.id, { status: 'confirmed', payment_status: 'succeeded', confirmed_at: now, retry_deadline_at: null });
-    await postCaptureJournal(tx, { order: confirmed, attemptId: attempt.id, providerRef: snapshot.objectId,
+    const split = attempt.commissionEnabled ? await resolveConfirmedSplit(tx, order, attempt.id, now) : null;
+    const written = split ? await writeConfirmationSplit(tx, order, split) : null;
+    const confirmed = written?.order ?? await updateOrder(tx, order.id, {
+      status: 'confirmed', payment_status: 'succeeded', confirmed_at: now, retry_deadline_at: null,
+    });
+    const journal = await postCaptureJournal(tx, { order: confirmed, attemptId: attempt.id, providerRef: snapshot.objectId,
       cardMinor: attempt.amountMinor, now });
-    await createPendingPayable(tx, { order: confirmed, now });
+    const payable = await createPendingPayable(tx, { order: confirmed, now });
+    if (split && written) {
+      if (!journal.created || !payable) throw err.conflict('commission_capture_conflict');
+      await checkCaptureAgreement(tx, split, written, attempt, journal.journalId);
+    }
     if (snapshot.feeMinor !== null) await recordActualFee(tx, { order, attemptId: attempt.id, feeMinor: snapshot.feeMinor, now });
     if (attempt.operationId) await settleOperation(tx, { operationId: attempt.operationId, status: 'succeeded',
       result: { orderId: order.id, status: 'confirmed' }, now });
