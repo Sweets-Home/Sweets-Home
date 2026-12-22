@@ -4,38 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T12:16:31.090Z",
+  "updatedAt": "2026-12-22T13:50:10.354Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [
-    {
-      "id": "omar-p03-15-mxy8ndbf",
-      "ownerToken": "omar-p03-15-mxy8ndbf",
-      "ticketId": "P03-15",
-      "branch": "cx2/P03-15-discovery",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "omar",
-      "task": "Build P03-15 discovery filters, maker store copy, allergy sharing and disclosure reads",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_6a208caa-c07b-4747-b50a-7bc01a7f2035",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/inventory/discovery.ts",
-        "apps/api/src/modules/inventory/routes.ts",
-        "apps/api/src/modules/catalog/storefront.ts",
-        "apps/api/src/modules/catalog/allergy-sharing.ts",
-        "apps/api/src/modules/catalog/routes.ts",
-        "apps/api/test/plan03/discovery.test.ts",
-        "docs/delivery/handoffs/P03-15.md"
-      ],
-      "requestedModel": "claude-sonnet-5-5",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T05:04:35.830Z",
-      "evidence": "Founder approved starting P03-15 on 2026-12-22; prerequisites P03-02 (#231) and P03-09 (#230) are merged"
-    }
-  ],
+  "activeReservations": [],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -21821,6 +21792,44 @@
       "releasedAt": "2026-12-22T12:16:31.090Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR none head 390c572426f280f7e7f6dc7757bfa13509759521: Lina ACCEPT at 390c5724 on base a047109c; no defects; needs human sign-off"
+    },
+    {
+      "id": "omar-p03-15-mxy8ndbf",
+      "ownerToken": "omar-p03-15-mxy8ndbf",
+      "ticketId": "P03-15",
+      "branch": "cx2/P03-15-discovery",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "Build P03-15 discovery filters, maker store copy, allergy sharing and disclosure reads",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_6a208caa-c07b-4747-b50a-7bc01a7f2035",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/inventory/discovery.ts",
+        "apps/api/src/modules/inventory/routes.ts",
+        "apps/api/src/modules/catalog/storefront.ts",
+        "apps/api/src/modules/catalog/allergy-sharing.ts",
+        "apps/api/src/modules/catalog/routes.ts",
+        "apps/api/test/plan03/discovery.test.ts",
+        "docs/delivery/handoffs/P03-15.md"
+      ],
+      "requestedModel": "claude-sonnet-5-5",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T05:04:35.830Z",
+      "evidence": "Founder approved starting P03-15 on 2026-12-22; prerequisites P03-02 (#231) and P03-09 (#230) are merged",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-22T13:50:10.354Z",
+      "releaseReason": "PR 250 opened with the founder's approval",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/250 head 390c572426f280f7e7f6dc7757bfa13509759521: Lina and Nabil ACCEPT at this head on base a047109c; awaiting CI and the named human sign-off",
+      "submission": {
+        "sessionId": "local_6a208caa-c07b-4747-b50a-7bc01a7f2035",
+        "sourceCommit": "390c572426f280f7e7f6dc7757bfa13509759521",
+        "observedAt": "2026-12-22T13:50:10.354Z",
+        "branch": "cx2/P03-15-discovery"
+      }
     }
   ],
   "ticketOwners": {
@@ -23166,7 +23175,7 @@
       "ownerToken": "omar-p03-15-mxy8ndbf",
       "branch": "cx2/P03-15-discovery",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P03-10": {
       "epoch": 2,
