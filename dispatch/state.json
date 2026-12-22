@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T23:02:59.910Z",
+  "updatedAt": "2026-12-22T23:05:01.921Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,6 +76,39 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T23:02:59.910Z",
       "evidence": "Founder approved both reviewers on P03-13-FIX: Yes, both"
+    },
+    {
+      "id": "omar-p03-06-mxzbaagx",
+      "ownerToken": "omar-p03-06-mxzbaagx",
+      "ticketId": "P03-06",
+      "branch": "cx2/P03-06-amendments",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "P03-06 Amendment approvals",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/amendments.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/repo.ts",
+        "apps/api/src/modules/orders/delivery.ts",
+        "apps/api/src/modules/orders/preorder.ts",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/test/plan03/amendments.test.ts",
+        "apps/api/test/plan03/slots.test.ts",
+        "docs/delivery/handoffs/P03-06.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T23:05:01.921Z",
+      "evidence": "Founder Ahmed Salah approved: Yes, start 06; P03-05 merged as 3ada4784"
     }
   ],
   "releases": [
@@ -23627,6 +23660,14 @@
       "reservationId": "kareem-p03-13-fix-mxz2smhg",
       "ownerToken": "kareem-p03-13-fix-mxz2smhg",
       "branch": "cx2/P03-13-FIX-proof-rules",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P03-06": {
+      "epoch": 1,
+      "reservationId": "omar-p03-06-mxzbaagx",
+      "ownerToken": "omar-p03-06-mxzbaagx",
+      "branch": "cx2/P03-06-amendments",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
