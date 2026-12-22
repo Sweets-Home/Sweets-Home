@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T16:34:33.804Z",
+  "updatedAt": "2026-12-22T16:43:53.655Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,28 +92,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T15:54:21.398Z",
       "evidence": "Standing founder instruction: Lina reviews each Plan 03 ticket"
-    },
-    {
-      "id": "nabil-p03-05-sec1-mxyx7slj",
-      "ownerToken": "nabil-p03-05-sec1-mxyx7slj",
-      "ticketId": "P03-05-SEC1",
-      "branch": "cl1/P03-05-SEC1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security review of P03-05 at f1288352",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:add14c0ed33ec6654",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-05-security/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T16:31:55.669Z",
-      "evidence": "Founder approved in the P03-05 session, 2026-12-22: Start the reviews"
     }
   ],
   "releases": [
@@ -21965,6 +21943,32 @@
       "releasedAt": "2026-12-22T16:34:33.804Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR none head d7633ff52ce18223a383b2edf7edb88f054c65bf: Lina CHANGES REQUIRED at d7633ff5 on base 0e6ab4f7: support keeps location access after cancellation"
+    },
+    {
+      "id": "nabil-p03-05-sec1-mxyx7slj",
+      "ownerToken": "nabil-p03-05-sec1-mxyx7slj",
+      "ticketId": "P03-05-SEC1",
+      "branch": "cl1/P03-05-SEC1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security review of P03-05 at f1288352",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:add14c0ed33ec6654",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-05-security/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T16:31:55.669Z",
+      "evidence": "Founder approved in the P03-05 session, 2026-12-22: Start the reviews",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T16:43:53.655Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR none head f128835296008f708841c35c97a333c22c3c2d5e: Nabil ACCEPT at f1288352 on base 0e6ab4f7; no critical or high; two medium before launch"
     }
   ],
   "ticketOwners": {
