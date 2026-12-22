@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-22T16:31:55.669Z",
+  "updatedAt": "2026-12-22T16:34:33.804Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -91,28 +91,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T15:54:21.398Z",
-      "evidence": "Standing founder instruction: Lina reviews each Plan 03 ticket"
-    },
-    {
-      "id": "lina-p03-13-qa1-mxyvvby5",
-      "ownerToken": "lina-p03-13-qa1-mxyvvby5",
-      "ticketId": "P03-13-QA1",
-      "branch": "cl1/P03-13-QA1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA of P03-13",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-13-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-22T15:54:29.089Z",
       "evidence": "Standing founder instruction: Lina reviews each Plan 03 ticket"
     },
     {
@@ -21961,6 +21939,32 @@
         "observedAt": "2026-12-22T13:50:10.354Z",
         "branch": "cx2/P03-15-discovery"
       }
+    },
+    {
+      "id": "lina-p03-13-qa1-mxyvvby5",
+      "ownerToken": "lina-p03-13-qa1-mxyvvby5",
+      "ticketId": "P03-13-QA1",
+      "branch": "cl1/P03-13-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-13",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-13-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-22T15:54:29.089Z",
+      "evidence": "Standing founder instruction: Lina reviews each Plan 03 ticket",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-22T16:34:33.804Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR none head d7633ff52ce18223a383b2edf7edb88f054c65bf: Lina CHANGES REQUIRED at d7633ff5 on base 0e6ab4f7: support keeps location access after cancellation"
     }
   ],
   "ticketOwners": {
