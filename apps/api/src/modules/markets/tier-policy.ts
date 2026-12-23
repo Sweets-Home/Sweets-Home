@@ -6,7 +6,8 @@ import { err } from '../../platform/errors';
 import { enqueueJob, LeaseLost, renewLease, type JobHandler } from '../../platform/jobs';
 import { notifyOnce } from '../../platform/notifications';
 import { appendOutbox } from '../../platform/outbox';
-import { lockActorAuthority, requireAnyRole, type Actor } from '../identity/actor';
+import { loadActor, lockActorAuthority, requireAnyRole, type Actor } from '../identity/actor';
+import type { AuthorizeStaff } from '../operations/approvals';
 
 export const TIER_SCOPES = ['local_area', 'region', 'country', 'global'] as const; // most specific first (D3)
 export type TierScope = (typeof TIER_SCOPES)[number];
@@ -73,6 +74,15 @@ function requireScope(actor: Actor, scope: TierScope, scopeId: string): void {
   requireAnyRole(actor, ADMINISTRATORS, scope === 'local_area' ? scopeId : null);
 }
 
+/** Do not pin grants ahead of the command or scope locks. Recheck at the write, error and receipt boundaries. */
+export async function policyAuthority(tx: Tx, personId: string, scope: TierScope, scopeId: string, clock: Clock, initial = false) {
+  const now = clock.now();
+  const access = initial ? { actor: await loadActor(tx, personId, now), now }
+    : await lockActorAuthority(tx, personId, () => clock.now());
+  requireScope(access.actor, scope, scopeId);
+  return access;
+}
+
 export const tierScopeLockKey = (scope: TierScope, scopeId: string) => `tier-policy:${scope}:${scopeId}`;
 
 /** Scheduled changes start on a Monday that is still ahead in every covered market. */
@@ -98,15 +108,14 @@ async function startOf(tx: Tx, markets: ScopeMarket[], input: { effectiveAt?: Da
 
 export interface PublishInput {
   scope: TierScope; scopeId: string; thresholds: Thresholds; effectiveAt?: Date; immediateException: boolean;
-  expectedVersion: number; reason: string; clock: Clock;
+  expectedVersion: number; reason: string;
 }
 
 /** Publishes one immutable version. Commission rates are not part of a policy and cannot be set here. */
-export async function publishTierPolicy(tx: Tx, caller: Actor, input: PublishInput) {
-  requireScope(caller, input.scope, input.scopeId);
+export async function publishTierPolicy(tx: Tx, authorize: AuthorizeStaff, input: PublishInput) {
   await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [tierScopeLockKey(input.scope, input.scopeId)]);
-  const { actor, now } = await lockActorAuthority(tx, caller.personId, () => input.clock.now());
-  requireScope(actor, input.scope, input.scopeId); // the grant may have ended while waiting
+  const { actor, now } = await authorize();
+  requireScope(actor, input.scope, input.scopeId);
 
   const markets = await scopeMarkets(tx, input.scope, input.scopeId);
   if (!markets.length) throw err.notFound('tier_scope_not_found');
@@ -155,14 +164,15 @@ export async function publishTierPolicy(tx: Tx, caller: Actor, input: PublishInp
 }
 
 /** History for the people who may change this scope, with the markets a change would reach. */
-export async function listTierPolicies(db: Queryable, actor: Actor, scope: TierScope, scopeId: string) {
+export async function listTierPolicies(tx: Tx, actor: Actor, scope: TierScope, scopeId: string, clock: Clock) {
   requireScope(actor, scope, scopeId);
-  const markets = await scopeMarkets(db, scope, scopeId);
-  if (!markets.length) throw err.notFound('tier_scope_not_found');
-  const { rows: policies } = await db.query<{ version: number }>(
+  const markets = await scopeMarkets(tx, scope, scopeId);
+  const { rows: policies } = await tx.query<{ version: number }>(
     `SELECT id AS "policyId", version, ARRAY[first_threshold, second_threshold] AS thresholds, effective_at AS "effectiveAt", timezone,
        immediate_exception AS "immediateException", author_id AS "authorId", reason, created_at AS "createdAt"
      FROM tier_policies WHERE scope_type = $1 AND scope_id = $2 ORDER BY version DESC LIMIT 100`, [scope, scopeId]);
+  await policyAuthority(tx, actor.personId, scope, scopeId, clock);
+  if (!markets.length) throw err.notFound('tier_scope_not_found');
   return { scope, scopeId, currentVersion: policies[0]?.version ?? 0, policies, markets };
 }
 
