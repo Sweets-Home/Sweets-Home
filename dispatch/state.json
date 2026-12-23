@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T08:57:06.488Z",
+  "updatedAt": "2026-12-23T09:01:28.139Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -108,33 +108,6 @@
       "observedAt": "2026-12-23T08:24:24.220Z",
       "task": "P1 Atlas verify #263 and coordinate P05-20 independent acceptance and fixes and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx3-p05grant23c-01a25dc5",
-      "ownerToken": "cx3-p05grant23c-01a25dc5-owner",
-      "ticketId": "P05-02S",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-02S",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/markets/tier-policy.ts",
-        "apps/api/src/modules/markets/tier-routes.ts",
-        "apps/api/test/plan05/policies.test.ts",
-        "apps/api/test/plan05/policy-expiry.test.ts",
-        "docs/delivery/handoffs/P05-02S.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T08:50:00.680Z",
-      "task": "P0 CX3 expired threshold authority on writes and receipt replay after P05-20 findings 985d49e6. Recheck current scoped actor before commit, test isolated and independent QA, founder signoff. xhigh requested.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -24090,6 +24063,43 @@
       "releasedAt": "2026-12-23T08:56:12.773Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender 8dbf05f9 on 985d49e6. 10 independent tests, 86 and prior blockers resolved, tsc."
+    },
+    {
+      "id": "cx3-p05grant23c-01a25dc5",
+      "ownerToken": "cx3-p05grant23c-01a25dc5-owner",
+      "ticketId": "P05-02S",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-02S",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/markets/tier-policy.ts",
+        "apps/api/src/modules/markets/tier-routes.ts",
+        "apps/api/test/plan05/policies.test.ts",
+        "apps/api/test/plan05/policy-expiry.test.ts",
+        "docs/delivery/handoffs/P05-02S.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T08:50:00.680Z",
+      "task": "P0 CX3 expired threshold authority on writes and receipt replay after P05-20 findings 985d49e6. Recheck current scoped actor before commit, test isolated and independent QA, founder signoff. xhigh requested.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T09:01:28.139Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender policy 30/30, tsc, diff checks passed.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-02S",
+        "sourceCommit": "dd507beda1b2566e2885ba18f5054419b8c96d88",
+        "observedAt": "2026-12-23T09:01:28.139Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -25607,7 +25617,7 @@
     },
     "P05-02S": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-p05grant23c-01a25dc5",
       "ownerToken": "cx3-p05grant23c-01a25dc5-owner",
       "branch": "codex/P05-02S",
