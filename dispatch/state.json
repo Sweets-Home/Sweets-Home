@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T01:55:41.584Z",
+  "updatedAt": "2026-12-23T02:01:51.869Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -124,31 +124,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T01:50:59.004Z",
       "task": "P1 CX3 after P05-10. Balanced tier postings and payout guards on b095fd00. Synthetic only, tests first isolated Postgres, tsc and independent financial QA plus rule 6.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx4-payout22n-01a25dc5",
-      "ownerToken": "cx4-payout22n-01a25dc5-owner",
-      "ticketId": "P05-11C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-11C",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/payouts.ts",
-        "packages/contracts/test/payout-client.test.ts",
-        "docs/delivery/handoffs/P05-11C.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T01:54:58.646Z",
-      "task": "P1 CX4 required compatibility before P05-11 truthful preview. Tier source, totals and paid-order safeguards. Test-first contracts, tsc, separate independent QA. No runtime money changes.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -22409,6 +22384,41 @@
       "releasedAt": "2026-12-23T01:54:58.646Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Preflight found historical debit recourse and revised preview requirements."
+    },
+    {
+      "id": "cx4-payout22n-01a25dc5",
+      "ownerToken": "cx4-payout22n-01a25dc5-owner",
+      "ticketId": "P05-11C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11C",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/payout-client.test.ts",
+        "docs/delivery/handoffs/P05-11C.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T01:54:58.646Z",
+      "task": "P1 CX4 required compatibility before P05-11 truthful preview. Tier source, totals and paid-order safeguards. Test-first contracts, tsc, separate independent QA. No runtime money changes.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T02:01:51.869Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. 282 contract tests, tsc, examples and diff checks.",
+      "submission": {
+        "sessionId": "/root/moderate21",
+        "branch": "codex/P05-11C",
+        "sourceCommit": "f181e3d24fa932f05b9221aac6324942528220d9",
+        "observedAt": "2026-12-23T02:01:51.869Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -23846,7 +23856,7 @@
     },
     "P05-11C": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx4-payout22n-01a25dc5",
       "ownerToken": "cx4-payout22n-01a25dc5-owner",
       "branch": "codex/P05-11C",
