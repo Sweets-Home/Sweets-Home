@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T11:23:11.311Z",
+  "updatedAt": "2026-12-23T11:23:16.747Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -118,7 +118,7 @@
       "branch": "codex/P05-15E",
       "employeeId": "zain",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-p05-resume23e-01a25dc5",
       "exclusiveWritePaths": [
@@ -143,7 +143,7 @@
       "branch": "codex/P05-12B",
       "employeeId": "rami",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-p05-resume23e-01a25dc5",
       "exclusiveWritePaths": [
