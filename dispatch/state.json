@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T07:00:08.272Z",
+  "updatedAt": "2026-12-23T07:03:04.839Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -64,33 +64,6 @@
       "observedAt": "2026-12-23T06:21:45.773Z",
       "task": "P1 Atlas verify #259 and coordinate P05-18 and P05-19 onward and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cl1-fixmob23b-01a25dc5",
-      "ownerToken": "cl1-fixmob23b-01a25dc5-owner",
-      "ticketId": "P05-19",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-19",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume23b-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/mobile/app/",
-        "apps/mobile/src/screens/plan05/",
-        "apps/mobile/src/copy.ts",
-        "apps/mobile/__tests__/plan05.test.tsx",
-        "docs/delivery/handoffs/P05-19.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T06:55:08.286Z",
-      "task": "P1 CL1 fix four mobile independent findings. Regression first, Jest, tsc then renewed independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -23568,6 +23541,43 @@
         "sourceCommit": "4da3afd55cf1afc36e5af25a4cf325b1bbe02873",
         "observedAt": "2026-12-23T07:00:08.272Z"
       }
+    },
+    {
+      "id": "cl1-fixmob23b-01a25dc5",
+      "ownerToken": "cl1-fixmob23b-01a25dc5-owner",
+      "ticketId": "P05-19",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-19",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume23b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/app/",
+        "apps/mobile/src/screens/plan05/",
+        "apps/mobile/src/copy.ts",
+        "apps/mobile/__tests__/plan05.test.tsx",
+        "docs/delivery/handoffs/P05-19.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T06:55:08.286Z",
+      "task": "P1 CL1 fix four mobile independent findings. Regression first, Jest, tsc then renewed independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T07:03:04.839Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender 359 mobile tests, 28 focused, tsc.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-19",
+        "sourceCommit": "0eca88420547245dd4eceefe64c8945ece4f4272",
+        "observedAt": "2026-12-23T07:03:04.839Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -25053,7 +25063,7 @@
     },
     "P05-19": {
       "epoch": 2,
-      "status": "active",
+      "status": "released",
       "reservationId": "cl1-fixmob23b-01a25dc5",
       "ownerToken": "cl1-fixmob23b-01a25dc5-owner",
       "branch": "codex/P05-19",
