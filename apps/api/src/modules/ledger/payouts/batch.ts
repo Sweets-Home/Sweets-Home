@@ -6,6 +6,7 @@ import { selectSigningGrant } from '../../operations/approval-signatures';
 import { safeMinor } from '../journals';
 import { readRecovery, type RecoveryScope } from '../recovery';
 import { check } from '../recovery/replay';
+import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
 import { classify, isSaleAdjustment, payoutCaptures, sources } from './eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from './inputs';
@@ -82,11 +83,15 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   check(items.length === b.itemCount && items.every(i => i.orderId) && current.size > 0, 'Unsupported payout adjustment');
   const receipts = sending ? await tierReceipts(tx, b, batchId, clock) : null;
   const offset = await offsetSource(tx, b, account);
-  const orders = offset ? [...orderIds, offset.scope.sellerOrderId] : orderIds;
+  const orders = [...orderIds, ...(receipts?.cohort ?? [])];
+  if (offset) orders.push(offset.scope.sellerOrderId);
   await tx.query('SELECT id FROM seller_orders WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
   await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
   await tx.query('SELECT id FROM payables WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
 
+  // A correction can land after a legitimate freeze. Require a current plan
+  // before new dispatch, but never change sealed amounts or impede reconciliation.
+  if (receipts) check(await currentTier(tx, b.makerId, receipts.targets, receipts.cohort, clock), 'Stale tier evidence');
   const captures = await payoutCaptures(tx, b, orderIds, account);
   const now = clock();
   const { payables, holds, adjustments } = await sources(tx, b, orderIds, now, b.cutoffAt, batchId);
@@ -106,7 +111,7 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
         'Unsupported or unsettled payout adjustment');
       continue;
     }
-    const evidence = await postedTier(tx, b, a.adjustmentId, account, clock(), receipts);
+    const evidence = await postedTier(tx, b, a.adjustmentId, account, clock(), receipts?.verified ?? null);
     check(evidence.batch === b.batchId && evidence.amount === item.amountMinor && evidence.orderId === item.orderId
       && evidence.posted < b.cutoffAt, 'Tier allocation not sealed in this batch');
     if (sending && (!schedulerExpiresAt || evidence.deadline < schedulerExpiresAt)) schedulerExpiresAt = evidence.deadline;

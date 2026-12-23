@@ -10,8 +10,7 @@ import { requireCommissionFixture } from '../../payments/commission-snapshot';
 import { ACCOUNTS, postJournal } from '../journals';
 import { lockPayoutScope, type PayoutScope } from '../payouts/inputs';
 import { check } from '../recovery/replay';
-import { allocate } from './benefits';
-import { classify, lockOrder } from './qualification';
+import { cohortOrders, currentTier, type TierTarget } from './current';
 import { reprice } from './recompute';
 
 const request = z.strictObject({
@@ -52,7 +51,8 @@ async function correction(tx: Tx, id: string) {
       AND (e.after->>'originalApplicationId') IS NOT DISTINCT FROM l.original_application_id::text
       AND e.after->'delta'=to_jsonb(l.commission_delta_minor) AND e.after->'target'=to_jsonb(l.target_commission_minor)
       AND e.after->'previous'=to_jsonb(l.prior_adjustment_minor) AND e.after->'recognized'=to_jsonb(l.recognized_commission_minor)
-    WHERE l.id=$1 FOR UPDATE OF l`, [id]);
+    WHERE l.id=$1 AND a.candidates->0->>'benefitWeek' IN (w.local_start::text,(w.local_start+7)::text)
+    FOR UPDATE OF l`, [id]);
   check(rows.length === 1, 'Missing or ambiguous tier correction');
   return rows[0];
 }
@@ -133,19 +133,25 @@ export async function payableStage(tx: Tx, scope: PayoutScope, payableId: string
 // outbox row locks through allocation or dispatch. An absent receipt never
 // authorizes a recalculation here: the selector requires its append-only row.
 export async function tierReceipts(tx: Tx, scope: PayoutScope, batchId: string | null, clock: () => Date) {
-  const { rows } = await tx.query<{ id: string; trigger: string; monday: string }>(`
-    SELECT DISTINCT r.id,r.trigger_event AS trigger,w.local_start::text AS monday
+  const { rows } = await tx.query<TierTarget & { id: string; trigger: string; monday: string }>(`
+    SELECT DISTINCT r.id,r.trigger_event AS trigger,w.local_start::text AS monday,
+      l.seller_order_id AS "orderId",app.candidates->0->>'benefitWeek' AS "benefitWeek"
     FROM maker_adjustments a JOIN correction_postings p ON p.adjustment_id=a.id
     JOIN correction_lines l ON l.id=p.correction_line_id
     JOIN tier_recalculations r ON r.id=l.recalculation_id AND r.maker_id=a.maker_id AND r.currency=a.currency
     JOIN maker_weeks w ON w.id=r.qualifying_week_id
+    JOIN benefit_applications app ON app.id=l.replacement_application_id
+      AND app.candidates->0->>'benefitWeek' IN (w.local_start::text,(w.local_start+7)::text)
     JOIN seller_orders o ON o.id=a.seller_order_id AND o.market_id=$2
     LEFT JOIN payout_items i ON i.adjustment_id=a.id
     WHERE a.maker_id=$1 AND a.currency=$3 AND a.reason='tier_correction'
       AND i.batch_id IS NOT DISTINCT FROM $4::uuid ORDER BY monday,r.id`,
   [scope.makerId, scope.marketId, scope.currency, batchId]);
   const verified = new Set<string>();
+  const visited = new Set<string>();
   for (const r of rows) {
+    if (visited.has(r.id)) continue;
+    visited.add(r.id);
     try {
       const receipt = await reprice(tx, { makerId: scope.makerId, localStart: r.monday }, r.trigger, { now: clock });
       if (receipt.replay && receipt.recalculationId === r.id) verified.add(r.id);
@@ -155,7 +161,8 @@ export async function tierReceipts(tx: Tx, scope: PayoutScope, batchId: string |
       if (!(error instanceof RetryLater)) throw error;
     }
   }
-  return verified;
+  const targets = rows.filter(r => verified.has(r.id));
+  return { verified, targets, cohort: await cohortOrders(tx, scope.makerId, targets) };
 }
 
 interface Posted {
@@ -252,9 +259,12 @@ async function post(tx: Tx, deps: AppDeps, input: Request) {
   // chronological week locks. A missing receipt must never authorize new work.
   const receipt = await reprice(tx, { makerId: l.makerId, localStart: l.localStart }, l.trigger, deps.clock);
   check(receipt.replay && receipt.recalculationId === l.batchId, 'Invalid tier calculation receipt');
-  const order = await lockOrder(tx, l.orderId);
+  const { rows: [prior] } = await tx.query('SELECT adjustment_id FROM correction_postings WHERE correction_line_id=$1', [l.id]);
+  const cohort = prior ? [] : await cohortOrders(tx, l.makerId, [l]);
+  const orders = [...cohort, l.orderId];
+  await tx.query('SELECT id FROM seller_orders WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
+  await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
   const account = deps.payments.account;
-  await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=$1 ORDER BY id FOR UPDATE', [l.orderId]);
   const auth = await approval(tx, l, input.authorizationId, input.actorId, clock(), true, true);
   const current = async () => {
     await requireCommissionFixture(tx, deps);
@@ -262,7 +272,6 @@ async function post(tx: Tx, deps: AppDeps, input: Request) {
   };
   const result = { plan: l.plan, makerDeltaMinor: l.amount, created: false,
     journalId: null as string | null, adjustmentId: null as string | null };
-  const { rows: [prior] } = await tx.query('SELECT adjustment_id FROM correction_postings WHERE correction_line_id=$1', [l.id]);
   if (prior) {
     const existing = await postedTier(tx, input, prior.adjustment_id, account, clock(), new Set([receipt.recalculationId]));
     check(existing.actor === input.actorId && existing.approval === input.authorizationId, 'Tier authorization changed');
@@ -270,22 +279,7 @@ async function post(tx: Tx, deps: AppDeps, input: Request) {
     check(clock() < auth.deadline, 'Tier authorization expired');
     return { ...result, journalId: existing.journalId, adjustmentId: existing.id, state: existing.batch ? 'allocated' : 'awaiting_next_payout' };
   }
-  // Probe the same historical allocator without leaving any new applications.
-  await tx.query('LOCK TABLE entitlement_facts, order_agreements, qualification_current IN SHARE MODE');
-  await tx.query('SAVEPOINT tier_probe');
-  const probe = await allocate(tx, { makerId: l.makerId, localStart: l.benefitWeek }, deps.clock);
-  const sale = probe.applications.find(a => a.orderId === l.orderId);
-  check(sale?.applicationId === l.applicationId && sale.version === l.version, 'stale tier application');
-  await tx.query('ROLLBACK TO SAVEPOINT tier_probe');
-  await tx.query('RELEASE SAVEPOINT tier_probe');
-  const facts = await classify(tx, order, clock());
-  // A marketplace order can still count even after losing all eligible
-  // discounts. Its new application then returns to the original rate.
-  const projected = await tx.query(`SELECT 1 FROM qualification_current c JOIN qualification_events q ON q.id=c.event_id
-    WHERE c.seller_order_id=$1 AND q.counts=$2 AND q.reason=$3 AND q.retained_product_minor=$4`,
-  [l.orderId, facts.counts, facts.reason, l.basis]);
-  check(projected.rowCount && facts.retainedProductMinor === l.basis && facts.source === 'marketplace',
-    'stale tier qualification');
+  check(await currentTier(tx, l.makerId, [l], cohort, clock), 'stale tier application or qualification');
   const ready = await readiness(tx, l, account, clock());
   const hold = async (reason: string) => {
     await review(tx, l, actor.personId, clock(), reason);
