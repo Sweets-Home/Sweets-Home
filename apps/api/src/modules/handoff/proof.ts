@@ -10,13 +10,16 @@ import { viewRoles } from '../operations/cases/records';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { getOrder, lockOrder, makerPersonId, resolveViewer, type OrderRow } from '../orders/repo';
 import {
-  completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, type AuthorizedHandoff, type Method,
+  completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, windowOpensAt, type AuthorizedHandoff, type Method,
 } from './handoff';
 
 // P03-13 · Door-drop permission and proof (R13.01).
 //
 // A photo completes a delivery only with the customer's live permission for the current destination. Any other photo is evidence for a
 // reviewer: it opens a review, completes nothing and earns nothing. `completeHandoff` stays the only way an order is handed over.
+//
+// Either kind counts only from the start of the agreed delivery window (Ahmed Salah, 2026-12-22, awaiting Abdulrahman Ibrahim). An earlier
+// one is refused and leaves nothing behind. The code and the two confirmations are for a handover in person and may be early.
 //
 // The photo itself lives in a private store that does not exist yet (Plan 07). The database keeps its id and a private reference, and
 // neither may appear in a response, receipt, audit entry, event, notification or error. Nor may the maker's location, which only
@@ -25,8 +28,18 @@ import {
 export const UNDER_REVIEW = { en: 'Under review', ar: 'قيد المراجعة' } as const;
 export const DELIVERED = { en: 'Delivered', ar: 'تم التوصيل' } as const;
 export const MEDIA_TIMEOUT_MS = 3_000;
+/** 10 MiB: above an ordinary phone photo, and small enough to hold in memory while it is sent. */
+export const MAX_PICTURE_BYTES = 10 * 1024 * 1024;
+/** For one handoff attempt. A door photo is not counted, so the limit never stops a delivery from completing. */
+export const REVIEW_PHOTO_LIMIT = 10;
 const reviewRoles: StaffRole[] = ['SUP', 'LEAD'];
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const starts = (bytes: Uint8Array, at: number, ...expected: number[]) => expected.every((byte, i) => bytes[at + i] === byte);
+/** The types that may leave here, each with the first bytes of a real one. */
+const IMAGE_TYPES = new Map<string, (bytes: Uint8Array) => boolean>([
+  ['image/jpeg', (bytes) => starts(bytes, 0, 0xff, 0xd8, 0xff)],
+  ['image/png', (bytes) => starts(bytes, 0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)],
+  ['image/webp', (bytes) => starts(bytes, 0, 0x52, 0x49, 0x46, 0x46) && starts(bytes, 8, 0x57, 0x45, 0x42, 0x50)], // RIFF, size, WEBP
+]);
 
 /** What the store knows about one upload. */
 export interface MediaFacts {
@@ -39,26 +52,38 @@ export interface MediaFacts {
   state: 'pending' | 'ready' | 'unreadable' | 'retired';
   /** When the upload finished, by the store's clock. */
   uploadedAt: Date | null;
+  /** Size of the picture `read` returns. Refuse an upload over `MAX_PICTURE_BYTES` in the store, where the maker can be told. */
+  byteLength: number;
 }
+/** `signal` is aborted when this side stops waiting. Stop the work then; a late answer is never used. */
+export interface MediaCall { signal: AbortSignal }
 /**
- * The private store, attached as `deps.proofMedia`. Without one every photo route refuses. Whoever builds it must keep three promises
- * the database cannot check: `ready` means complete and readable as an image; an upload is retired BEFORE its proof row is deleted; and
- * location data embedded in a picture is stripped before `read` returns it, because the customer sees the picture.
+ * The private store, attached as `deps.proofMedia`. Without one every photo route refuses. Whoever builds it must keep these promises,
+ * which the database cannot check:
+ * - `ready` means complete and readable as a JPEG, PNG or WebP image.
+ * - An upload cannot change once it is `ready`. Its bytes, owner, order, reference and upload time are fixed, and the same id never takes
+ *   another file. Otherwise the picture that support judges need not be the one that completed the order.
+ * - An upload is retired BEFORE its proof row is deleted.
+ * - Location data embedded in a picture is stripped before `read` returns it, because the customer sees the picture.
  * Return null for an unknown id. Throw or time out on an outage.
  */
 export interface ProofMedia {
-  inspect(mediaId: string): Promise<MediaFacts | null>;
-  read(ref: string): Promise<{ contentType: string; bytes: Uint8Array } | null>;
+  inspect(mediaId: string, call: MediaCall): Promise<MediaFacts | null>;
+  read(ref: string, call: MediaCall): Promise<{ contentType: string; bytes: Uint8Array } | null>;
 }
 export type ProofDeps = AppDeps & { proofMedia?: ProofMedia };
 
 const UNAVAILABLE = 'unavailable';
-async function ask<T>(work: (() => Promise<T>) | undefined): Promise<T | typeof UNAVAILABLE> {
+const sensibleSize = (bytes: unknown) => Number.isInteger(bytes) && (bytes as number) > 0 && (bytes as number) <= MAX_PICTURE_BYTES;
+async function ask<T>(work: ((call: MediaCall) => Promise<T>) | undefined): Promise<T | typeof UNAVAILABLE> {
   if (!work) return UNAVAILABLE;
+  const controller = new AbortController();
   let timer: NodeJS.Timeout | undefined;
   try {
-    const timeout = new Promise<typeof UNAVAILABLE>((resolve) => { timer = setTimeout(() => resolve(UNAVAILABLE), MEDIA_TIMEOUT_MS); });
-    return await Promise.race([work(), timeout]);
+    const timeout = new Promise<typeof UNAVAILABLE>((resolve) => {
+      timer = setTimeout(() => { resolve(UNAVAILABLE); controller.abort(); }, MEDIA_TIMEOUT_MS);
+    });
+    return await Promise.race([work({ signal: controller.signal }), timeout]);
   } catch {
     return UNAVAILABLE; // the store's own error may name the file, so it is not passed on
   } finally {
@@ -70,13 +95,14 @@ async function ask<T>(work: (() => Promise<T>) | undefined): Promise<T | typeof 
 
 /**
  * Which address the order is going to, as a number that grows when it is replaced. Agreed terms are versions of `delivery_terms`. A ready
- * order starts without a row, so its original address is 1 and a first row would already be a replacement.
+ * order starts without a row, so its original address is 1 and a first row would already be a replacement. Any other order without a row
+ * has no agreed address, so there is no door to leave it at: a permission given now would also fit the first address that is agreed.
  */
 async function destinationVersion(db: Queryable, order: OrderRow): Promise<number | null> {
   if (order.method !== 'delivery') return null;
   const { rows: [{ latest }] } = await db.query<{ latest: number }>(
     'SELECT coalesce(max(version), 0)::int AS latest FROM delivery_terms WHERE seller_order_id = $1', [order.id]);
-  return order.orderType === 'ready' ? latest + 1 : Math.max(latest, 1);
+  return order.orderType === 'ready' ? latest + 1 : latest || null;
 }
 
 interface Permission { id: string; destinationVersion: number; grantedAt: Date; revokedAt: Date | null }
@@ -94,8 +120,7 @@ export async function setDoorPermission(ctx: TxContext, orderId: string, input: 
   const { tx, actor } = ctx;
   const order = await lockOrder(tx, orderId);
   if (order.customerId !== actor.personId) throw err.notFound('order_not_found');
-  const current = await destinationVersion(tx, order);
-  if (current === null) throw err.conflict('door_drop_not_available');
+  if (order.method !== 'delivery') throw err.conflict('door_drop_not_available');
   if (order.status !== 'confirmed' || order.paymentStatus !== 'succeeded' || order.cancelRequestedAt) {
     throw err.conflict('handoff_not_available', { status: order.status });
   }
@@ -115,6 +140,8 @@ export async function setDoorPermission(ctx: TxContext, orderId: string, input: 
     if (live) await revoke(live);
     return { permissionId: live?.id ?? null, allowed: false };
   }
+  const current = await destinationVersion(tx, order);
+  if (current === null) throw err.conflict('door_drop_not_available');
   if (order.version !== input.expectedVersion) throw err.conflict('stale_version', { version: order.version });
   if (input.destinationVersion !== current) throw err.conflict('destination_changed', { destinationVersion: current });
   if (live?.destinationVersion === current) return { permissionId: live.id, allowed: true };
@@ -142,7 +169,7 @@ export async function inspectPhoto(deps: ProofDeps, personId: string, orderId: s
     await requireMakerOrderAccess(tx, personId, await getOrder(tx, orderId));
   });
   const store = deps.proofMedia;
-  return ask(store && (() => store.inspect(mediaId)));
+  return ask(store && ((call) => store.inspect(mediaId, call)));
 }
 
 /** The store's facts against the locked order. Someone else's upload and one that does not exist read the same. An answer that makes no
@@ -155,7 +182,7 @@ function requireUsable(facts: Inspected, ctx: AuthorizedHandoff): MediaFacts & {
   if (facts.state === 'retired') throw err.conflict('photo_already_used');
   const { ref, uploadedAt } = facts;
   const privateRef = typeof ref === 'string' && ref.trim() !== '' && !ref.includes('\0') && !/^([a-z][a-z0-9+.-]*:)?\/\//i.test(ref);
-  if (facts.state !== 'ready' || !privateRef || !(uploadedAt instanceof Date) || !(uploadedAt <= ctx.now)) {
+  if (facts.state !== 'ready' || !privateRef || !sensibleSize(facts.byteLength) || !(uploadedAt instanceof Date) || !(uploadedAt <= ctx.now)) {
     throw err.unavailable('proof_media_unavailable');
   }
   return { ...facts, uploadedAt };
@@ -183,12 +210,32 @@ async function requirePermission(ctx: AuthorizedHandoff, permissionId: string, a
   return permission;
 }
 
+/**
+ * When the agreed window opened. A photo cannot show a delivery in a window that has not started, so before that every photo is refused,
+ * whether it would complete the order or go to a reviewer. An order that must have a window and has none is refused too: nobody can say
+ * that its photo is not early. A ready order may have only an estimate, and then nothing is compared (null).
+ */
+async function requireWindowOpen({ tx, order, now }: AuthorizedHandoff): Promise<Date | null> {
+  const opens = await windowOpensAt(tx, order);
+  if (!opens && order.orderType !== 'ready') throw err.conflict('delivery_window_unknown');
+  if (opens && now < opens) throw err.conflict('delivery_window_not_open', { windowStartsAt: opens.toISOString() });
+  return opens;
+}
+const beforeWindow = (opens: Date) => err.conflict('photo_too_old', { windowStartsAt: opens.toISOString() });
+
 async function storeProof(ctx: AuthorizedHandoff, attempt: OpenAttempt, media: MediaFacts, mediaId: string,
   purpose: 'door_photo' | 'delivery_review', at?: PhotoInput['location']): Promise<void> {
   const { tx, order, personId, now } = ctx;
   const { rowCount: elsewhere } = await tx.query(
     'SELECT 1 FROM handoff_proofs WHERE media_id = $1 AND attempt_id <> $2', [mediaId, attempt.id]);
   if (elsewhere) throw err.conflict('photo_already_used');
+  if (purpose === 'delivery_review') {
+    // The order lock makes the count exact. A photo that is already there may be sent again.
+    const { rows: [{ others }] } = await tx.query<{ others: number }>(
+      `SELECT count(*)::int AS others FROM handoff_proofs WHERE attempt_id = $1 AND purpose = 'delivery_review'
+         AND NOT EXISTS (SELECT 1 FROM handoff_proofs WHERE attempt_id = $1 AND media_id = $2)`, [attempt.id, mediaId]);
+    if (others >= REVIEW_PHOTO_LIMIT) throw err.conflict('review_photo_limit', { limit: REVIEW_PHOTO_LIMIT });
+  }
   const { rows: [added] } = await tx.query<{ id: string }>(
     `INSERT INTO handoff_proofs (attempt_id, seller_order_id, maker_id, market_id, media_id, purpose, media_ref, latitude, longitude, accuracy_meters, actor_id, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT ON CONSTRAINT handoff_proofs_media DO NOTHING RETURNING id`,
@@ -212,6 +259,8 @@ export async function submitPhoto(ctx: AuthorizedHandoff, input: PhotoInput, fac
   if (completedMethod) return completed(completedMethod, true);
   if (order.version !== input.expectedVersion) throw err.conflict('stale_version', { version: order.version });
   const media = requireUsable(facts, ctx);
+  const opens = await requireWindowOpen(ctx);
+  if (opens && media.uploadedAt < opens) throw beforeWindow(opens);
   const attempt = await openAttempt(ctx);
   const permission = input.permissionId ? await requirePermission(ctx, input.permissionId, attempt) : null;
   // A photo from before the maker left, or before the customer agreed to this door, does not show the order at it.
@@ -281,7 +330,8 @@ export interface SupportQuery { purpose?: string; supportCaseId?: string }
 /**
  * The staff role that lets this person see an order's evidence, if any (Ahmed Salah, 2026-12-22, awaiting Abdulrahman Ibrahim).
  *
- * Through a case on this same order, the case's own roles without finance, until the case closes and again if it is reopened. Without a
+ * Through a case on this same order, the case's own roles without finance, until the case closes and again if it is reopened. Never through
+ * a case that this person opened or has ever reopened, or they could let themselves in; someone else's case still serves them. Without a
  * case, support for that market, while the order is open and a review of its handoff is waiting: most cases cannot exist before the
  * handoff. A cancellation leaves the review unresolved, so the order must still be open too, as it must be for the staff inbox. The two
  * parties never pass, whatever other role they hold, because the evidence shows the maker's location.
@@ -292,7 +342,9 @@ async function evidenceRole(tx: Tx, actor: Actor, order: OrderRow, caseId?: stri
   if (caseId) {
     const { rows: [open] } = await tx.query<{ issue: Parameters<typeof viewRoles>[0] }>(
       `SELECT c.issue FROM support_cases c WHERE c.id = $1 AND c.seller_order_id = $2 AND
-         (SELECT e.state->>'status' FROM support_case_events e WHERE e.case_id = c.id ORDER BY e.version DESC LIMIT 1) <> 'closed'`, [caseId, order.id]);
+         (SELECT e.state->>'status' FROM support_case_events e WHERE e.case_id = c.id ORDER BY e.version DESC LIMIT 1) <> 'closed'
+         AND NOT EXISTS (SELECT 1 FROM support_case_events e WHERE e.case_id = c.id AND e.actor_id = $3 AND e.action IN ('open', 'reopen'))`,
+      [caseId, order.id, actor.personId]);
     if (open) roles = viewRoles(open.issue).filter((role) => role !== 'FIN');
   } else if (order.status === 'confirmed') {
     const { rowCount: waiting } = await tx.query(
@@ -304,16 +356,21 @@ async function evidenceRole(tx: Tx, actor: Actor, order: OrderRow, caseId?: stri
 
 /**
  * A review with a photo is approved only by someone who may see that photo. Runs under the order lock, so a photo that arrived first
- * counts. The refusal is the ordinary one for a missing role and says nothing about a photo.
+ * counts. The refusal is the ordinary one for a missing role and says nothing about a photo. The window holds here as well: a photo taken
+ * for an earlier window does not show a delivery in the one agreed since. When a photo was received is what the record keeps, and it was
+ * never uploaded later than that.
  */
 export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: string) {
   const { tx, order, reviewer } = ctx;
-  if (!ctx.completedMethod && (await proofsOf(tx, order.id)).length) {
+  const photos = ctx.completedMethod ? [] : await proofsOf(tx, order.id);
+  if (photos.length) {
     if (!reviewer) throw new Error('Completing a review requires reviewer authority');
     let role = await evidenceRole(tx, reviewer, order);
     const { rows: cases } = role ? { rows: [] } : await tx.query<{ id: string }>('SELECT id FROM support_cases WHERE seller_order_id = $1', [order.id]);
     for (const { id } of cases) role ??= await evidenceRole(tx, reviewer, order, id);
     if (!role) throw err.forbidden('missing_grant', { required: reviewRoles });
+    const opens = await requireWindowOpen(ctx);
+    if (opens && photos.every(({ submittedAt }) => submittedAt < opens)) throw beforeWindow(opens);
   }
   return completeHandoffByReview(ctx, evidenceNote);
 }
@@ -351,16 +408,16 @@ export async function supportPhoto(ctx: TxContext, orderId: string, proofId: str
   return ref;
 }
 
-/** Checked again once the store has answered: a case can close, or a review end, while the picture is being fetched. */
+/** Checked again before anything is sent: a role can be revoked, a case close or a review end while the evidence is being read. */
 export async function recheckSupport(ctx: TxContext, orderId: string, q: SupportQuery): Promise<void> {
   await supportAccess(ctx, orderId, q);
 }
 
-/** Fetches the picture after the access check has committed. Only an image type leaves here. */
+/** Fetches the picture after the access check has committed. Only an image of a sensible size, and of the type it claims, leaves here. */
 export async function readPhoto(deps: ProofDeps, ref: string) {
   const store = deps.proofMedia;
-  const picture = await ask(store && (() => store.read(ref)));
-  if (picture === UNAVAILABLE || !picture || !IMAGE_TYPES.includes(picture.contentType)
-    || !(picture.bytes instanceof Uint8Array) || !picture.bytes.length) throw err.unavailable('proof_media_unavailable');
+  const picture = await ask(store && ((call) => store.read(ref, call)));
+  if (picture === UNAVAILABLE || !picture || !(picture.bytes instanceof Uint8Array) || !sensibleSize(picture.bytes.length)
+    || !IMAGE_TYPES.get(picture.contentType)?.(picture.bytes)) throw err.unavailable('proof_media_unavailable');
   return picture;
 }

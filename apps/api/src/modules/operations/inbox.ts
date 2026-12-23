@@ -1,11 +1,29 @@
 import type { Tx } from '../../db/pool';
-import { hasRole, requireAnyRole, type Actor } from '../identity/actor';
+import { hasRole, lockActorAuthority, requireAnyRole, type Actor } from '../identity/actor';
 import { listExceptions } from '../reconciliation/reconcile';
 import { reviewCheckoutAttention } from './checkout-recovery';
 import { deadJobs, jobAdminRoles } from './jobs-admin';
 
 const financeReviewRoles = ['OWN', 'FIN', 'LEAD'] as const;
 const checkoutReviewRoles = ['OPS'] as const;
+const handoffReviewRoles = ['SUP', 'LEAD'] as const;
+
+/**
+ * The open handoff reviews of one market, for the people who may approve one with a photo. It is a list of its own because the inbox below
+ * also holds payments, refunds, jobs and approvals, which support does not see. The reason is left out: it is free text and may hold a code
+ * or an address. Authority is read again at the end and kept until the transaction ends.
+ */
+export async function listHandoffReviews(tx: Tx, actor: Actor, marketId: string, serverNow: () => Date) {
+  requireAnyRole(actor, handoffReviewRoles, marketId);
+  const { rows: handoffReviews } = await tx.query<{ sellerOrderId: string; requestedAt: Date; photos: number }>(
+    `SELECT r.seller_order_id AS "sellerOrderId", r.requested_at AS "requestedAt",
+       (SELECT count(*)::int FROM handoff_proofs p WHERE p.seller_order_id = r.seller_order_id) AS photos
+     FROM handoff_review_requests r JOIN seller_orders o ON o.id = r.seller_order_id
+     WHERE o.market_id = $1 AND o.status = 'confirmed' AND r.resolved_at IS NULL
+     ORDER BY r.requested_at, r.seller_order_id LIMIT 100`, [marketId]);
+  requireAnyRole((await lockActorAuthority(tx, actor.personId, serverNow)).actor, handoffReviewRoles, marketId);
+  return { handoffReviews };
+}
 
 export async function reviewPaymentOperations(tx: Tx, actor: Actor, marketId: string, now: Date, view?: 'finance') {
   const requiredRoles = view === 'finance' ? financeReviewRoles : checkoutReviewRoles;
