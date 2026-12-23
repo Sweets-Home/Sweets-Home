@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T11:10:56.523Z",
+  "updatedAt": "2026-12-23T11:12:16.220Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,6 +132,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T11:09:14.534Z",
       "task": "P1 CX1 xhigh acceptance agent after #268 #269 on c11ad253. Dormant guarded week scheduler including empty weeks, no activation. TDD isolated PG and review by rehearsal.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx1-stores23e-01a25dc5",
+      "ownerToken": "cx1-stores23e-01a25dc5-owner",
+      "ticketId": "P05-15E",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-15E",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume23e-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/platform/projection-stores.ts",
+        "apps/api/test/platform/projection-stores.test.ts",
+        "docs/delivery/handoffs/P05-15E.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T11:12:16.220Z",
+      "task": "P1 CX1 xhigh rehearsal after #269 on c11ad253. Dormant store and restriction trust reconciliation for missed events. TDD isolated PG. Independent acceptance agent review.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -26153,6 +26178,14 @@
       "reservationId": "cx1-schedule23e-01a25dc5",
       "ownerToken": "cx1-schedule23e-01a25dc5-owner",
       "branch": "codex/P05-08B",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-15E": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx1-stores23e-01a25dc5",
+      "ownerToken": "cx1-stores23e-01a25dc5-owner",
+      "branch": "codex/P05-15E",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
