@@ -33,8 +33,12 @@ export const VISIBLE = /(?![\p{Default_Ignorable_Code_Point}\u2800])[\p{L}\p{N}\
 /** One spelling for a name: composed letters, and one plain space wherever there is any kind or number of spaces. */
 export const plainName = (name: string) => name.normalize('NFC').replace(/\s+/gu, ' ').trim();
 
-/** An allergen's name as typed, in its one spelling. A name nobody could see is refused, because it would warn of nothing. */
-export const allergenName = (max: number) => plainText(max).refine((name) => VISIBLE.test(name), { message: 'invalid_text' }).transform(plainName);
+/**
+ * An allergen's name in its one spelling. `max` applies to that spelling, which can be longer or shorter than what was typed, so a stored
+ * name is always accepted again. One that is too long is refused, never cut. So is one nobody could see, because it would warn of nothing.
+ */
+export const allergenName = (max: number) =>
+  z.string().transform(plainName).pipe(plainText(max).refine((name) => VISIBLE.test(name), { message: 'invalid_text' }));
 
 /** One list from several, without repeats that differ only in letter case or in {@link plainName}. The first spelling wins. */
 export function combined(...lists: (readonly string[])[]): string[] {
@@ -248,7 +252,7 @@ const SILENCES = `SELECT a.at + ${WINDOW} AS ends_at FROM (
          SELECT x.at, lead(x.at) OVER (ORDER BY x.at) AS next FROM (
            ${CUSTOMER_ACTIVITY}) x) a
        WHERE a.next IS NULL OR a.next >= a.at + ${WINDOW}`;
-/** `silences` is where a share on an inquiry finds that inquiry's {@link SILENCES}: worked out on the spot, or once for a whole list. */
+/** `silences` is where a share on an inquiry finds that inquiry's {@link SILENCES}: worked out on the spot, or already at hand. */
 const shareParents = (silences: string) => `LEFT JOIN seller_orders shared ON shared.id = s.seller_order_id
      LEFT JOIN inquiries i ON i.id = COALESCE(s.inquiry_id, (SELECT linked.id FROM inquiries linked WHERE linked.seller_order_id = shared.id),
        (shared.terms->'quote'->>'inquiryId')::uuid)
@@ -375,21 +379,21 @@ export async function revokeShare(tx: Tx, actor: Actor, shareId: string, clock: 
 
 /**
  * The customer's record of who can see, or could see, which version. It never repeats the content. Shares a maker can still read come
- * first and are all listed; ended ones follow, newest first, while the list is under 100. Each conversation is read once, however many
- * shares it has.
+ * first and are all listed; ended ones follow, newest first, while the list is under 100. Shares are gathered by conversation, each
+ * conversation is read once, and its silences travel with its shares. No conversation is looked up per share, so the time follows the number of
+ * conversations and messages, whatever the planner expects. OFFSET 0 keeps the reading before the unpacking.
  */
 export async function listOwnShares(db: Queryable, actor: Actor, now: Date) {
   const { rows } = await db.query(
-    `WITH silences AS MATERIALIZED (
-       SELECT i.id AS inquiry_id, ended.ends_at FROM inquiries i CROSS JOIN LATERAL (${SILENCES}) ended
-       WHERE i.id IN (SELECT inquiry_id FROM allergy_shares WHERE customer_id = $2)
+    `WITH conversations AS (
+       SELECT c.shares, (SELECT array_agg(ended.ends_at) FROM inquiries i CROSS JOIN LATERAL (${SILENCES}) ended WHERE i.id = c.inquiry_id) AS silences
+       FROM (SELECT inquiry_id, array_agg(a) AS shares FROM allergy_shares a WHERE customer_id = $2 GROUP BY inquiry_id) c OFFSET 0
      ), own AS (
        SELECT s.*, ${ACCESS_ENDS_AT} AS access_ends_at
-       FROM allergy_shares s ${shareParents('SELECT ends_at FROM silences WHERE inquiry_id = s.inquiry_id')}
-       WHERE s.customer_id = $2
+       FROM conversations c CROSS JOIN LATERAL unnest(c.shares) s ${shareParents('SELECT unnest(c.silences) AS ends_at')}
      ), ranked AS (
-       SELECT *, COALESCE(access_ends_at > $3, true) AS live,
-         row_number() OVER (ORDER BY COALESCE(access_ends_at > $3, true) DESC, consented_at DESC, id) AS place FROM own
+       SELECT *, row_number() OVER (ORDER BY live DESC, consented_at DESC, id) AS place
+       FROM (SELECT *, COALESCE(access_ends_at > $3, true) AS live FROM own) o
      )
      SELECT id AS "shareId", maker_id AS "makerId", inquiry_id AS "inquiryId", seller_order_id AS "orderId",
        preference_version AS "preferenceVersion", consented_at AS "consentedAt", revoked_at AS "revokedAt", access_ends_at AS "accessEndsAt"

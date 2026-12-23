@@ -99,6 +99,10 @@ describe('inquiry receipts saved before P03-05', () => {
         await put('inquiry.message', 'unrelated-2', { id: randomUUID(), allergyNotes: null });
         await put('inquiry.create', 'damaged-1', { allergyNotes: NOTE });
         const damagedKey = `${P.buyer2}:inquiry.create:damaged-1`;
+        // An odd receipt that names its inquiry and also has another id: the inquiry it names is the one to keep.
+        const namedInquiry = randomUUID();
+        await put('inquiry.create', 'odd-1', { id: randomUUID(), inquiryId: namedInquiry, allergyNotes: NOTE });
+        const oddKey = `${P.buyer2}:inquiry.create:odd-1`;
 
         const before = await receipts(pool);
         const elsewhere = await everyRow(pool);
@@ -112,6 +116,7 @@ describe('inquiry receipts saved before P03-05', () => {
           expected.set(name, { ...before.get(name), response: { inquiryId: view.id }, body_digest: RETIRED });
         }
         expected.set(damagedKey, { ...before.get(damagedKey), response: { inquiryId: null }, body_digest: RETIRED });
+        expected.set(oddKey, { ...before.get(oddKey), response: { inquiryId: namedInquiry }, body_digest: RETIRED });
         expect(after).toEqual(expected);
         expect(await everyRow(pool)).toEqual(elsewhere);
         const text = JSON.stringify([...after.values()]);
@@ -335,6 +340,61 @@ describe('allergy shares', () => {
       expect(all.map((row) => row.shareId).sort()).toEqual([...live].sort());
     }, 120_000);
 
+    it('count one that ends at this very instant as ended, like the maker\'s read does', async () => {
+      const who = P.founderA;
+      await savePreferences(who);
+      const on = async (opened: Date, consented: Date) => {
+        const target = await inquiry(who, opened);
+        return { target, id: await share(who, { inquiry: target }, consented) };
+      };
+      const ended = await on(ago(30), ago(1)); // the customer has been silent for exactly 30 days
+      const lastMoment = await on(new Date(+ago(30) + 1), ago(2));
+      const open = await on(ago(3), ago(3));
+      const all = await list(who);
+      expect(all.map((row) => row.shareId)).toEqual([lastMoment.id, open.id, ended.id]);
+      expect(all[2].accessEndsAt).toBe(sb.clock.now().toISOString());
+      await refused(call(P.makerA, 'GET', `/maker/inquiries/${ended.target}/allergy-share`), 404, 'allergy_share_not_found');
+      await expectStatus(call(P.makerA, 'GET', `/maker/inquiries/${lastMoment.target}/allergy-share`), 200);
+      // A full list has no room for it either.
+      for (let n = 0; n < 100; n += 1) await on(ago(3), new Date(+ago(0.5) + n));
+      const full = await list(who);
+      expect(full).toHaveLength(102);
+      expect(full.map((row) => row.shareId)).not.toContain(ended.id);
+    }, 60_000);
+
+    const timed = async <T>(run: () => Promise<T>) => { const from = performance.now(); const result = await run(); return { result, ms: Math.round(performance.now() - from) }; };
+
+    it('take time in step with the number of conversations, one share on each', async () => {
+      const who = P.makerB;
+      await savePreferences(who);
+      const start = ago(20);
+      const measure = async (total: number, from: number) => {
+        await db.query(
+          `WITH opened AS (
+             INSERT INTO inquiries (maker_id, market_id, customer_id, occasion, reply_due_at, actor_id, created_at)
+             SELECT $1, $2, $3, 'birthday', $4::timestamptz + interval '1 hour', $3, $4::timestamptz + n * interval '1 second' FROM generate_series($5::int, $6::int) n
+             RETURNING id, created_at
+           ) INSERT INTO allergy_shares (customer_id, maker_id, market_id, inquiry_id, preference_version, consented_at, actor_id, created_at)
+             SELECT $3, $1, $2, id, 1, created_at, $3, created_at FROM opened`, [C.makers.a, MARKET, who, start, from, total]);
+        const best = { before: Infinity, after: Infinity };
+        for (let run = 0; run < 3; run += 1) {
+          const [before, after] = [await timed(() => shipped(who)), await timed(() => listed(who))];
+          expect(after.result).toHaveLength(total);
+          expect(after.result).toEqual(before.result); // all live, so the order is the same too
+          best.before = Math.min(best.before, before.ms);
+          best.after = Math.min(best.after, after.ms);
+        }
+        console.log(`${total} conversations, one share each: before (without its limit) ${best.before} ms, after ${best.after} ms`);
+        return best;
+      };
+      await measure(300, 1); // with whatever the planner believes about the tables
+      const guessed = await measure(3000, 301);
+      await db.query('ANALYZE allergy_shares; ANALYZE inquiries');
+      const known = await measure(3001, 3001);
+      // Reading every conversation again for every share took seconds here.
+      for (const { before, after } of [guessed, known]) expect(after).toBeLessThan(before * 4 + 100);
+    }, 180_000);
+
     it('read a long conversation once, not once per share', async () => {
       const who = P.founderB;
       await savePreferences(who);
@@ -347,7 +407,6 @@ describe('allergy shares', () => {
          FROM generate_series(1, 20000) n`, [threadId, MARKET, who, P.makerA, start]);
       for (let n = 0; n < 26; n += 1) await share(who, { inquiry: target }, ago(199 - n), n === 25 ? null : ago(198.5 - n));
       await db.query('ANALYZE thread_messages; ANALYZE allergy_shares; ANALYZE inquiries; ANALYZE order_threads');
-      const timed = async <T>(run: () => Promise<T>) => { const from = performance.now(); const result = await run(); return { result, ms: Math.round(performance.now() - from) }; };
       const before = await timed(() => shipped(who));
       const after = await timed(() => listed(who));
       console.log(`26 shares, 20,000 messages: before ${before.ms} ms, after ${after.ms} ms`);
@@ -521,6 +580,36 @@ describe('quotes and allergen names', () => {
       await expectStatus(call(P.buyer1, 'PUT', '/allergy-preferences', { marketId: MARKET, expectedVersion: 0, consent: true,
         preferences: { allergens: [...names, 'pine nut', 'caf\u00e9'] } }), 200);
       expect((await expectStatus(call(P.buyer1, 'GET', '/allergy-preferences'), 200)).preferences.allergens).toEqual(stored);
+    });
+
+    it('are measured in the spelling that is stored, so what was stored can always be sent back', async () => {
+      const [grows, shrinks] = ['\ufb2c', 'e\u0301']; // one letter that is stored as three, and one typed as two and stored as one
+      const kept = [grows.repeat(13), shrinks.repeat(40), `a${' '.repeat(60)}b`];
+      const stored = [grows.normalize('NFC').repeat(13), '\u00e9'.repeat(40), 'a b'];
+      expect(stored.map((name) => name.length)).toEqual([39, 40, 3]);
+      const who = P.founderA;
+      const save = (expectedVersion: number, allergens: string[]) =>
+        call(who, 'PUT', '/allergy-preferences', { marketId: MARKET, expectedVersion, consent: true, preferences: { allergens } });
+      await expectStatus(save(0, kept), 200);
+      const saved = (await expectStatus(call(who, 'GET', '/allergy-preferences'), 200)).preferences.allergens;
+      expect(saved).toEqual(stored);
+      await expectStatus(save(1, saved), 200);
+      expect((await expectStatus(call(who, 'GET', '/allergy-preferences'), 200)).preferences.allergens).toEqual(stored);
+
+      const { listingId, versionId } = await publishCake({ allergensDeclared: kept, crossContact: kept }, { allergensDeclared: kept, crossContact: kept });
+      for (const table of ['listing_versions WHERE id', 'listing_options WHERE listing_version_id']) {
+        expect(await rows(`SELECT allergens_declared AS a, cross_contact AS c FROM ${table} = $1`, versionId)).toEqual([{ a: stored, c: stored }]);
+      }
+      const { version } = await expectStatus(call(P.makerA, 'PUT', `/listings/${listingId}`, { allergensDeclared: stored, crossContact: stored }), 200);
+      await expectStatus(call(P.makerA, 'PUT', `/listings/${listingId}/options`, { expectedVersion: version, options: [variant({ allergensDeclared: stored, crossContact: stored })] }), 200);
+
+      // Too long once stored: refused as a whole, never cut.
+      for (const name of [grows.repeat(14), grows.repeat(40), shrinks.repeat(41), 'x'.repeat(41)]) {
+        await refused(save(2, [name]), 422, 'invalid_allergy_preferences');
+        await refused(call(P.makerA, 'POST', '/listings', listingBody({ allergensDeclared: [name] })), 422, 'invalid_request');
+        await refused(call(P.makerA, 'POST', '/listings', listingBody({ crossContact: [name] })), 422, 'invalid_request');
+        await refused(call(P.makerA, 'PUT', `/listings/${listingId}/options`, { expectedVersion: version, options: [variant({ allergensDeclared: [name] })] }), 422, 'invalid_request');
+      }
     });
 
     it('are refused when nothing in them can be seen, wherever they are typed', async () => {
