@@ -404,15 +404,16 @@ describe('P03-FIX-2 with a running market', () => {
   });
 
   describe('buying again after a purchase that was wholly refused', () => {
-    const A = { makerId: C.makers.a, lines: [{ listingId: C.listings.maamoul }] };
-    const B = { makerId: C.makers.b, lines: [{ listingId: C.listings.ghorayeba }] };
+    type Basket = { makerId: string; lines: { listingId: string }[] };
+    const A: Basket = { makerId: C.makers.a, lines: [{ listingId: C.listings.maamoul }] };
+    const B: Basket = { makerId: C.makers.b, lines: [{ listingId: C.listings.ghorayeba }] };
     const published = async (listing: string) => (await rows(
       'SELECT v.id FROM listing_versions v JOIN listings l ON l.id = v.listing_id AND v.version = l.published_version WHERE l.id = $1', listing))[0].id as string;
-    const basket = async (...makers: (typeof A)[]) => offersFor(await Promise.all(makers.map(async ({ makerId, lines }) => ({
+    const basket = async (...makers: Basket[]) => offersFor(await Promise.all(makers.map(async ({ makerId, lines }) => ({
       makerId, lines: [{ listingVersionId: await published(lines[0].listingId), quantity: 1 }],
     }))));
     let price = 2000;
-    const reprice = async (...makers: (typeof A)[]) => {
+    const reprice = async (...makers: Basket[]) => {
       price += 1;
       for (const maker of makers) {
         const person = maker === A ? P.makerA : P.makerB;
@@ -421,7 +422,7 @@ describe('P03-FIX-2 with a running market', () => {
       }
     };
     /** A purchase whose every maker answered with a new price. */
-    async function whollyRefused(...makers: (typeof A)[]) {
+    async function whollyRefused(...makers: Basket[]) {
       const offers = await basket(...makers);
       await reprice(...makers);
       const { error } = await expectStatus(submit(offers), 409);
@@ -429,11 +430,11 @@ describe('P03-FIX-2 with a running market', () => {
       expect(error.rejected).toHaveLength(makers.length);
       return error as Row;
     }
-    const revising = (purchase: Row, maker: typeof A) => {
+    const revising = (purchase: Row, maker: Basket) => {
       const { offer } = purchase.rejected.find((entry: Row) => entry.makerId === maker.makerId);
       return { offers: [offer], over: { revises: { clientIntentId: purchase.clientIntentId, makerId: maker.makerId, offerDigest: offer.digest } } };
     };
-    const revise = (purchase: Row, maker: typeof A) => {
+    const revise = (purchase: Row, maker: Basket) => {
       const { offers, over } = revising(purchase, maker);
       return submit(offers, over);
     };
