@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T02:01:51.869Z",
+  "updatedAt": "2026-12-23T02:06:43.224Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -124,6 +124,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T01:50:59.004Z",
       "task": "P1 CX3 after P05-10. Balanced tier postings and payout guards on b095fd00. Synthetic only, tests first isolated Postgres, tsc and independent financial QA plus rule 6.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx3-recovery22n-01a25dc5",
+      "ownerToken": "cx3-recovery22n-01a25dc5-owner",
+      "ticketId": "P05-11R",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11R",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/recovery/index.ts",
+        "apps/api/test/payments/recovery/tier.test.ts",
+        "docs/delivery/handoffs/P05-11R.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T02:06:43.224Z",
+      "task": "P1 CX3 prerequisite for P05-11 no duplicate recovery. Shared lock and reject reuse after tier posting. Test first isolated postgis, tsc, independent financial QA and rule 6.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -23860,6 +23885,14 @@
       "reservationId": "cx4-payout22n-01a25dc5",
       "ownerToken": "cx4-payout22n-01a25dc5-owner",
       "branch": "codex/P05-11C",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-11R": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx3-recovery22n-01a25dc5",
+      "ownerToken": "cx3-recovery22n-01a25dc5-owner",
+      "branch": "codex/P05-11R",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
