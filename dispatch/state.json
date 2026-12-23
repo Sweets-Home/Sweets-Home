@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T01:51:59.831Z",
+  "updatedAt": "2026-12-23T01:54:58.646Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -128,25 +128,27 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "qa-prepost22n-01a25dc5",
-      "ownerToken": "qa-prepost22n-01a25dc5-owner",
-      "ticketId": "P05-11A-QA",
+      "id": "cx4-payout22n-01a25dc5",
+      "ownerToken": "cx4-payout22n-01a25dc5-owner",
+      "ticketId": "P05-11C",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-11A-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
+      "branch": "codex/P05-11C",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume22n-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-prepost22n-01a25dc5/"
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/payout-client.test.ts",
+        "docs/delivery/handoffs/P05-11C.md"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-23T01:50:59.004Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent preflight of posting, recourse, holds, statement and payout controls on b095fd00 after #248. Identify test cases and constraints.",
+      "observedAt": "2026-12-23T01:54:58.646Z",
+      "task": "P1 CX4 required compatibility before P05-11 truthful preview. Tier source, totals and paid-order safeguards. Test-first contracts, tsc, separate independent QA. No runtime money changes.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -22380,6 +22382,33 @@
         "observedAt": "2026-12-23T00:13:59.038Z",
         "branch": "cx2/P03-13-FIX-proof-rules"
       }
+    },
+    {
+      "id": "qa-prepost22n-01a25dc5",
+      "ownerToken": "qa-prepost22n-01a25dc5-owner",
+      "ticketId": "P05-11A-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11A-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-prepost22n-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T01:50:59.004Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent preflight of posting, recourse, holds, statement and payout controls on b095fd00 after #248. Identify test cases and constraints.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T01:54:58.646Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Preflight found historical debit recourse and revised preview requirements."
     }
   ],
   "ticketOwners": {
@@ -23813,6 +23842,14 @@
       "reservationId": "cx3-post22n-01a25dc5",
       "ownerToken": "cx3-post22n-01a25dc5-owner",
       "branch": "codex/P05-11",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-11C": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx4-payout22n-01a25dc5",
+      "ownerToken": "cx4-payout22n-01a25dc5-owner",
+      "branch": "codex/P05-11C",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
