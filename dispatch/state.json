@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T08:31:56.473Z",
+  "updatedAt": "2026-12-23T08:49:53.547Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -108,30 +108,6 @@
       "observedAt": "2026-12-23T08:24:24.220Z",
       "task": "P1 Atlas verify #263 and coordinate P05-20 independent acceptance and fixes and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-rehearse23c-01a25dc5",
-      "ownerToken": "qa-rehearse23c-01a25dc5-owner",
-      "ticketId": "P05-20",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-20",
-      "employeeId": "qa",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rehearsal",
-      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/plan05/",
-        "docs/delivery/handoffs/P05-20.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T08:25:00.983Z",
-      "task": "P1 independent QA author after 01-19 on 985d49e6, test-first verifier, isolated rehearsal evidence and plan trace. Independent reviewer v20. xhigh requested.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -23991,6 +23967,40 @@
       "releasedAt": "2026-12-23T08:31:25.134Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Four red probes stale co-qualifier $2 and expired admin on write/replay."
+    },
+    {
+      "id": "qa-rehearse23c-01a25dc5",
+      "ownerToken": "qa-rehearse23c-01a25dc5-owner",
+      "ticketId": "P05-20",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-20",
+      "employeeId": "qa",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rehearsal",
+      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/plan05/",
+        "docs/delivery/handoffs/P05-20.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T08:25:00.983Z",
+      "task": "P1 independent QA author after 01-19 on 985d49e6, test-first verifier, isolated rehearsal evidence and plan trace. Independent reviewer v20. xhigh requested.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T08:49:53.547Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. FAIL on two blockers. 7 controls, 22 both finance comparisons, 4 dual fixtures passed.",
+      "submission": {
+        "sessionId": "/root/rehearsal",
+        "branch": "codex/P05-20",
+        "sourceCommit": "f52d8da31184caea61c83dd62b071bc315b211c4",
+        "observedAt": "2026-12-23T08:49:53.547Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -25492,7 +25502,7 @@
     },
     "P05-20": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "qa-rehearse23c-01a25dc5",
       "ownerToken": "qa-rehearse23c-01a25dc5-owner",
       "branch": "codex/P05-20",
