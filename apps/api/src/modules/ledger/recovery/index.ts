@@ -87,6 +87,16 @@ async function append(tx: Tx, input: RecoveryScope, command: RecoveryEvent, cloc
     check(isDeepStrictEqual(prior.event, event), 'Event identity conflict');
     return { created: false, journalId: prior.journalId };
   }
+  if ('authorizationRef' in event) {
+    // Tier corrections can consume the same authority on a different sale. Match the tier
+    // writer's lock, then take a fresh READ COMMITTED snapshot after any wait.
+    const ref = event.authorizationRef.toLowerCase();
+    await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', ['tier-recourse:' + ref]);
+    const used = await tx.query(`SELECT 1 FROM audit_events
+      WHERE action='tier.posted' AND subject_type='correction_line'
+        AND lower(after->>'recourseRef')=$1 LIMIT 1`, [ref]);
+    check(!used.rowCount, 'Authorization already used for a tier correction');
+  }
   const proof = await verifyEvidence(tx, scope, sale, event);
   const before = replay(sale.history, sale.order.totalMinor, sale.refunds);
   replay([...sale.history, { event, proof }], sale.order.totalMinor, sale.refunds);
