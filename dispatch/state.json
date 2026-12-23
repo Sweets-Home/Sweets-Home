@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T07:56:11.728Z",
+  "updatedAt": "2026-12-23T07:56:17.744Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -97,7 +97,7 @@
       "employeeId": "nabil",
       "task": "Security recheck of P03-FIX-1 at b9715541",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -107,7 +107,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-23T07:56:11.728Z",
+      "observedAt": "2026-12-23T07:56:17.744Z",
       "evidence": "Founder approved both reviewers on P03-FIX-1; recheck after update to main 7fd82112"
     }
   ],
