@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T11:23:37.788Z",
+  "updatedAt": "2026-12-23T12:40:13.844Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -62,28 +62,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T07:56:05.235Z",
-      "evidence": "Founder approved both reviewers on P03-FIX-1; recheck after update to main 7fd82112"
-    },
-    {
-      "id": "nabil-p03-fix-1-sec2-mxzu9e2m",
-      "ownerToken": "nabil-p03-fix-1-sec2-mxzu9e2m",
-      "ticketId": "P03-FIX-1-SEC2",
-      "branch": "cl1/P03-FIX-1-SEC2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security recheck of P03-FIX-1 at b9715541",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-1-security-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T07:56:23.316Z",
       "evidence": "Founder approved both reviewers on P03-FIX-1; recheck after update to main 7fd82112"
     },
     {
@@ -24750,6 +24728,32 @@
       "releasedAt": "2026-12-23T11:23:05.659Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender PASS fc90b268 10 PG checks three incompatible runtime checks."
+    },
+    {
+      "id": "nabil-p03-fix-1-sec2-mxzu9e2m",
+      "ownerToken": "nabil-p03-fix-1-sec2-mxzu9e2m",
+      "ticketId": "P03-FIX-1-SEC2",
+      "branch": "cl1/P03-FIX-1-SEC2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security recheck of P03-FIX-1 at b9715541",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-1-security-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T07:56:23.316Z",
+      "evidence": "Founder approved both reviewers on P03-FIX-1; recheck after update to main 7fd82112",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T12:40:13.844Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR none head b97155411673e4e76b27ca35a433a182a689526d: Nabil ACCEPT at b9715541 on base 7fd82112; no findings"
     }
   ],
   "ticketOwners": {
