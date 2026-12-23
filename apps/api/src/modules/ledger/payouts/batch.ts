@@ -6,6 +6,7 @@ import { selectSigningGrant } from '../../operations/approval-signatures';
 import { safeMinor } from '../journals';
 import { readRecovery, type RecoveryScope } from '../recovery';
 import { check } from '../recovery/replay';
+import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
 import { classify, isSaleAdjustment, payoutCaptures, sources } from './eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from './inputs';
 
@@ -76,8 +77,10 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
      FROM payout_items i LEFT JOIN payables p ON p.id=i.payable_id
      LEFT JOIN maker_adjustments a ON a.id=i.adjustment_id WHERE i.batch_id=$1 ORDER BY i.position`, [batchId]);
   const payableItems = items.filter(i => i.payableId);
-  const orderIds = payableItems.map(i => i.orderId);
-  check(items.length === b.itemCount && items.every(i => orderIds.includes(i.orderId)), 'Unsupported payout adjustment');
+  const current = new Set(payableItems.map(i => i.orderId));
+  const orderIds = [...new Set(items.map(i => i.orderId))];
+  check(items.length === b.itemCount && items.every(i => i.orderId) && current.size > 0, 'Unsupported payout adjustment');
+  const receipts = sending ? await tierReceipts(tx, b, batchId, clock) : null;
   const offset = await offsetSource(tx, b, account);
   const orders = offset ? [...orderIds, offset.scope.sellerOrderId] : orderIds;
   await tx.query('SELECT id FROM seller_orders WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
@@ -88,12 +91,37 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   const now = clock();
   const { payables, holds, adjustments } = await sources(tx, b, orderIds, now, b.cutoffAt, batchId);
   const corrections = items.filter(i => i.adjustmentId);
-  check(corrections.length === adjustments.length, 'Payout adjustments changed');
+  // Old missing-item debits remain under refund recovery. Only the tier
+  // correction travels from a previously paid sale into this allocation.
+  const relevant = adjustments.filter(a => !a.orderId || current.has(a.orderId) || a.reason === tierReason);
+  check(corrections.length === relevant.length, 'Payout adjustments changed');
+  let schedulerExpiresAt: Date | null = null;
+  let carried = 0n;
+  const tierOrders = new Set<string>();
   for (const item of corrections) {
-    const a = adjustments.find(a => a.adjustmentId === item.adjustmentId);
-    check(a && a.orderId === item.orderId && a.amountMinor === item.amountMinor &&
-      isSaleAdjustment(a, now) && a.settledMissingItem,
-    'Unsupported or unsettled payout adjustment');
+    const a = relevant.find(a => a.adjustmentId === item.adjustmentId);
+    check(a && a.orderId === item.orderId && a.amountMinor === item.amountMinor, 'Payout adjustment mismatch');
+    if (a.reason !== tierReason) {
+      check(current.has(item.orderId) && isSaleAdjustment(a, now) && a.settledMissingItem,
+        'Unsupported or unsettled payout adjustment');
+      continue;
+    }
+    const evidence = await postedTier(tx, b, a.adjustmentId, account, clock(), receipts);
+    check(evidence.batch === b.batchId && evidence.amount === item.amountMinor && evidence.orderId === item.orderId
+      && evidence.posted < b.cutoffAt, 'Tier allocation not sealed in this batch');
+    if (sending && (!schedulerExpiresAt || evidence.deadline < schedulerExpiresAt)) schedulerExpiresAt = evidence.deadline;
+    const old = !current.has(item.orderId);
+    const p = payables.find(p => p.orderId === item.orderId);
+    const capture = captures.filter(c => c.orderId === item.orderId);
+    check(p && p.captured && p.handoff && p.status === 'earned' && capture.length === 1 &&
+      await payableStage(tx, b, p.payableId, account, batchId) === (old ? 'paid' : 'open'), 'Unverified original tier sale');
+    if (sending) {
+      const held = holds.some(h => !h.payableId || h.payableId === p.payableId);
+      check(!capture[0].blocked && classify(p, held, market.enabled, b.cutoffAt, clock()).state === 'available',
+        'Tier sale held or unavailable');
+    }
+    if (old) carried += BigInt(item.amountMinor);
+    tierOrders.add(item.orderId);
   }
   const lines = payableItems.map(item => {
     const matches = captures.filter(c => c.orderId === item.orderId);
@@ -114,17 +142,34 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
       sellerOrderId: capture.orderId, paymentAttemptId: capture.paymentAttemptId, chargeRef: capture.chargeRef };
     return { scope, payableId: p.payableId, proceedsMinor };
   });
+  // An old, settled payable stays in its original batch. The bridge settles
+  // only the newly funded payables. Distribute the signed difference in
+  // sealed position order, preserving at least one cent per settlement line.
+  if (tierOrders.size) {
+    if (sending) {
+      const coverage = payables.filter(p => current.has(p.orderId)).reduce((n, p) => n + BigInt(p.fundsMinor ?? 0), 0n);
+      check(coverage >= BigInt(b.netMinor) + BigInt(b.offsetMinor), 'Tier funding coverage reduced');
+    }
+    for (const line of lines) {
+      if (!carried) break;
+      const minimum = 1n - BigInt(line.proceedsMinor);
+      const share = carried < minimum ? minimum : carried;
+      line.proceedsMinor = safeMinor(BigInt(line.proceedsMinor) + share);
+      carried -= share;
+    }
+    check(!carried, 'Tier debit exceeds permitted proceeds');
+  }
   check(lines.reduce((sum, l) => sum + BigInt(l.proceedsMinor), 0n) === BigInt(b.netMinor + b.offsetMinor),
     'Payout items do not match reserved total');
   // Before sending, retain the original reservation authority and hold checks.
   // Once paid, the current reconciler closes the exact immutable claim through
   // applyRecovery, which checks that actor and replays the still-pending debt.
-  let schedulerExpiresAt: Date | null = null;
   if (offset && sending) {
     // Pin one grant before any further evidence reads. Its row lock protects
     // against revocation, while the deadline must survive later lock waits.
     const { actor } = await lockActorAuthority(tx, offset.actor, clock);
-    schedulerExpiresAt = selectSigningGrant(actor, ['FIN'], b.marketId).expiresAt;
+    const expiresAt = selectSigningGrant(actor, ['FIN'], b.marketId).expiresAt;
+    if (expiresAt && (!schedulerExpiresAt || expiresAt < schedulerExpiresAt)) schedulerExpiresAt = expiresAt;
     const preview = await readRecovery(tx, offset.scope, offset.actor, clock);
     const debt = preview.debts.find(d => d.refundId === offset.refundId);
     check(preview.pendingClaims.some(c => c.id === b.offsetRef && c.kind === 'offset') && debt &&
@@ -150,6 +195,7 @@ export async function dispatchBatch(tx: Tx, batchId: string, account: string, cl
     `SELECT 1 FROM payables p JOIN journals j ON j.economic_event_key='payout-paid:' || p.id::text
      WHERE p.id=ANY($1::uuid[])`, [lines.map(l => l.payableId)])).rowCount, 'Payable already settled');
   await bindBatch(tx, batchId);
+  check(!schedulerExpiresAt || clock() < schedulerExpiresAt, 'Payout authority expired');
   return { allocationId: b.batchId, makerId: b.makerId, marketId: b.marketId, currency: b.currency,
     amountMinor: b.netMinor, runAt: b.runAt, itemsDigest, destination: dest.destination, destinationVerified: true,
     eligible: true, held: false, schedulerExpiresAt };

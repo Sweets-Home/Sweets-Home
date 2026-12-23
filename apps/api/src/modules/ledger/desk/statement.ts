@@ -2,6 +2,7 @@ import type { Tx } from '../../../db/pool';
 import { nextPayoutWindow, payoutWindow, type CycleVersion, type PayoutScope } from '../payouts';
 import { inspectLockedPayout } from '../payouts/eligibility';
 import { scopeArgs } from '../payouts/inputs';
+import { tierReason } from '../tiers/post';
 import { safeguards } from './actions';
 import { arrival, batches } from './batches';
 
@@ -87,6 +88,19 @@ export async function statement(
   const sources = await payables(tx, scope, account, now);
   const held = new Set(sources.filter(p => p.held || p.dispute).map(p => p.payableId));
   const history = await batches(tx, scope, account, finance, held);
+  // A settled source is only an adjustment item in a later batch. A hold
+  // on it pauses that batch without rewriting the original paid status.
+  const heldOrders = new Set(sources.filter(p => held.has(p.payableId)).map(p => p.orderId));
+  for (const batch of history) {
+    if (!batch.items.some(i => i.adjustmentId && heldOrders.has(i.orderId))) continue;
+    if (batch.state === 'scheduled') {
+      batch.state = 'held';
+      batch.reason = 'financial_hold';
+      batch.nextAction = 'review_hold';
+    } else if (batch.state === 'failed' && batch.attempts.at(-1)?.balanceReturned) {
+      batch.nextAction = 'review_hold';
+    }
+  }
   const byId = new Map(history.map(b => [b.batchId, b]));
   const eligibility = new Map(preview?.lines.map(line => [line.payableId, line]));
   const lines = sources.map(p => {
@@ -109,12 +123,14 @@ export async function statement(
   });
   // Use the same account, sale corrections and review gate as the provider scheduler.
   const total = preview?.availableMinor ?? 0;
+  const included = new Set(preview && !preview.requiresReview ? preview.adjustments.map(a => a.adjustmentId) : []);
   const adjustments = (await tx.query(
     `SELECT a.id AS "adjustmentId", a.seller_order_id AS "orderId", a.amount_minor AS "amountMinor", a.reason,
        i.batch_id AS "batchId" FROM maker_adjustments a LEFT JOIN payout_items i ON i.adjustment_id=a.id
      WHERE a.maker_id=$1 AND a.currency=$3 AND (a.seller_order_id IS NULL OR EXISTS
        (SELECT 1 FROM seller_orders o WHERE o.id=a.seller_order_id AND o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3))
-     ORDER BY a.created_at, a.id`, scopeArgs(scope))).rows;
+     ORDER BY a.created_at, a.id`, scopeArgs(scope))).rows.map(a => a.reason !== tierReason ? a :
+    { ...a, includedInPreview: !a.batchId && included.has(a.adjustmentId) });
   const scheduleReason = reason ?? (preview?.requiresReview ? 'finance_review'
     : cycle && total < cycle.minimumMinor ? 'below_minimum' : null);
   return {
