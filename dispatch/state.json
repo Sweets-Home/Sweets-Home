@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T22:14:00.690Z",
+  "updatedAt": "2026-12-23T22:14:07.703Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -150,8 +150,8 @@
       "employeeId": "nabil",
       "task": "Security review of P03-FIX-2 at 6022bd1c",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-agent:af795ae3751872e55",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-fix-2-security-2/"
@@ -160,7 +160,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-23T22:14:00.690Z",
+      "observedAt": "2026-12-23T22:14:07.703Z",
       "evidence": "Founder: Yes, Nabil too; Lina reviews every Plan 03 ticket. Corrected head after two REJECTs"
     }
   ],
