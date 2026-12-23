@@ -26,6 +26,7 @@ type Reply = { status: number; body: any };
 describe('P03-FIX-2 with a running market', () => {
   let sb: Sandbox;
   let db: Pool;
+  let cookies: string; // maker A's second ready listing
   let cake: string; // maker A's dated listing version, sold by quote and as an ordinary preorder
 
   const call = (person: string | null, method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown): Promise<Reply> => api(sb, person, method, url, body);
@@ -148,8 +149,13 @@ describe('P03-FIX-2 with a running market', () => {
       `INSERT INTO preorder_policies (market_id, version, effective_at, manual_response_minutes, reply_close_margin_minutes, payment_cutoff,
          max_unpaid_total, max_unpaid_per_maker, author_id, reason, created_at)
        VALUES ($1, 1, $2, 120, 10, 'latest_preparation_start', 20, 20, $3, 'SANDBOX FIXTURE', $2)`, [MARKET, sb.clock.now(), P.founderA]);
-    for (const [person, listing] of [[P.makerA, C.listings.maamoul], [P.makerB, C.listings.ghorayeba]]) {
-      await expectStatus(call(person, 'POST', `/v1/listings/${listing}/stock`, { quantity: 60, reason: 'Synthetic batch for this suite' }), 200);
+    cookies = (await expectStatus(call(P.makerA, 'POST', '/v1/listings', {
+      title: 'Date cookies (synthetic)', description: 'Synthetic sandbox listing', priceMinor: 900, portion: 'Six cookies', ingredients: ['flour', 'dates'],
+      allergensDeclared: ['wheat'], crossContact: [], allergenInfoComplete: true, storage: 'Keep in a cool dry place',
+    }), 201)).listingId;
+    await expectStatus(call(P.makerA, 'POST', `/v1/listings/${cookies}/publish`, {}), 200);
+    for (const [person, listing] of [[P.makerA, C.listings.maamoul], [P.makerA, cookies], [P.makerB, C.listings.ghorayeba]]) {
+      await expectStatus(call(person, 'POST', `/v1/listings/${listing}/stock`, { quantity: 200, reason: 'Synthetic batch for this suite' }), 200);
     }
   }, 240_000);
   afterAll(async () => { await sb?.app.close(); });
@@ -749,6 +755,222 @@ describe('P03-FIX-2 with a running market', () => {
       });
     });
 
+    /** Sends the requests together, held at the lock that every purchase of this customer takes, so that they queue up in this order. */
+    async function inOrder(...requests: (() => Promise<Reply>)[]): Promise<Reply[]> {
+      const holder = await db.connect();
+      const running: Promise<Reply>[] = [];
+      try {
+        await holder.query('BEGIN');
+        await holder.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`checkout:purchases:${P.buyer1}:${MARKET}`]);
+        for (const request of requests) {
+          running.push(request());
+          await blocked(running.length);
+        }
+      } finally {
+        await holder.query('ROLLBACK');
+        holder.release();
+      }
+      return Promise.all(running);
+    }
+
+    // Ahmed Salah's decision (2026-12-23, awaiting Abdulrahman Ibrahim): old terms are not taken once the same food was bought in another basket.
+    describe('the same food bought from the same maker in another basket', () => {
+      const from = async ({ makerId }: Basket, ...lines: [listing: string, quantity: number][]) => ({
+        makerId, lines: await Promise.all(lines.map(async ([listing, quantity]) => ({ listingVersionId: await published(listing), quantity }))),
+      });
+      const maamoul = C.listings.maamoul;
+      const sweets = C.listings.ghorayeba;
+      const withB = async () => offersFor([await from(A, [maamoul, 1]), await from(B, [sweets, 1])]);
+      const withExtra = async () => offersFor([await from(A, [cookies, 1], [maamoul, 1])]);
+      const both = async () => offersFor([await from(B, [sweets, 1]), await from(A, [maamoul, 3], [cookies, 2])]);
+      const blockedBy = async (attempt: Promise<Reply>, other: Row) =>
+        expect(await refused(attempt, 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: other.clientIntentId });
+      const allRefused = async (offers: Row[]) => {
+        await reprice(A, B);
+        const { error } = await expectStatus(submit(offers), 409);
+        expect(error).toMatchObject({ code: 'checkout_rejected', orders: [] });
+        return error as Row;
+      };
+
+      describe.each([['with another maker', withB], ['with an extra item', withExtra], ['with more of it, an extra item and another maker', both]])('%s', (_, other) => {
+        it('is not bought again by accepting the old terms', async () => {
+          const old = await whollyRefused(A);
+          expect(await bought(async () => {
+            const receipt = await expectStatus(submit(await other()), 201);
+            await blockedBy(revise(old, A), receipt);
+          })).toEqual({ orders: 1, charges: 1 });
+        });
+
+        it('is decided by which arrived first when both arrive together: the other basket', async () => {
+          const old = await whollyRefused(A);
+          const offers = await other();
+          expect(await bought(async () => {
+            const [receipt, late] = await inOrder(() => submit(offers), () => revise(old, A));
+            await blockedBy(Promise.resolve(late), await expectStatus(receipt, 201));
+          })).toEqual({ orders: 1, charges: 1 });
+        });
+
+        it('is decided by which arrived first when both arrive together: the old terms, after which another basket stays allowed', async () => {
+          const old = await whollyRefused(A);
+          const offers = await other();
+          expect(await bought(async () => {
+            for (const reply of await inOrder(() => revise(old, A), () => submit(offers))) await expectStatus(reply, 201);
+          })).toEqual({ orders: 2, charges: 2 });
+        });
+      });
+
+      it('holds back only that maker of a refused basket', async () => {
+        const old = await whollyRefused(A, B);
+        const receipt = await expectStatus(submit(await withExtra()), 201);
+        await blockedBy(revise(old, A), receipt);
+        expect((await expectStatus(revise(old, B), 201)).orders).toHaveLength(1);
+      });
+
+      it('was not bought if its maker refused, even though another maker of that basket took theirs', async () => {
+        const late = await withB();
+        const old = await whollyRefused(A);
+        expect(await bought(async () => {
+          const mixed = await expectStatus(submit(late), 201);
+          expect(mixed).toMatchObject({ orders: [{ makerId: B.makerId }], rejected: [{ makerId: A.makerId }] });
+          const receipt = await expectStatus(revise(old, A), 201);
+          await blockedBy(revise(mixed, A), receipt);
+        })).toEqual({ orders: 1, charges: 1 });
+      });
+
+      it('counts when it was bought by accepting new terms for the other basket, and names that acceptance', async () => {
+        const late = await both();
+        const old = await whollyRefused(A);
+        const big = await allRefused(late);
+        const current = (await expectStatus(revise(old, A), 409)).error as Row; // the price moved again, so this only returns the newest terms
+        expect(current.rejected).toEqual([expect.objectContaining({ code: 'offer_changed' })]);
+        expect(await bought(async () => {
+          const receipt = await expectStatus(revise(big, A), 201);
+          await blockedBy(revise(current, A), receipt);
+        })).toEqual({ orders: 1, charges: 1 });
+      });
+
+      it('is still named as what was bought when the other maker of that basket was accepted later', async () => {
+        const late = await both();
+        const old = await whollyRefused(A);
+        const big = await allRefused(late);
+        const receipt = await expectStatus(revise(big, A), 201);
+        sb.clock.advance(1000);
+        await expectStatus(revise(big, B), 201);
+        await blockedBy(revise(old, A), receipt);
+      });
+
+      it('leaves the old terms free when only the other maker of that basket was accepted', async () => {
+        const late = await both();
+        const old = await whollyRefused(A);
+        const big = await allRefused(late);
+        await expectStatus(revise(big, B), 201);
+        const current = (await expectStatus(revise(old, A), 409)).error as Row;
+        expect(current).toMatchObject({ code: 'checkout_rejected' });
+        expect((await expectStatus(revise(current, A), 201)).orders).toHaveLength(1);
+      });
+
+      it('counts while its maker is undecided or needs attention', async () => {
+        const old = await whollyRefused(A);
+        const { receipt } = await register(await withB());
+        await blockedBy(revise(old, A), receipt);
+        await db.query(`UPDATE checkout_children SET status = 'needs_attention', decided_at = $2 WHERE session_id = $1 AND maker_id = $3`, [receipt.sessionId, sb.clock.now(), A.makerId]);
+        await blockedBy(revise(old, A), receipt);
+        await db.query(`UPDATE checkout_children SET status = 'rejected', outcome = '{"code":"synthetic"}', decided_at = $2 WHERE session_id = $1`, [receipt.sessionId, sb.clock.now()]);
+        await expectStatus(revise(old, A), 201);
+      });
+
+      it('counts for 30 minutes once that purchase is finished, and for as long as it is open', async () => {
+        const old = await whollyRefused(A);
+        const { orders, ...receipt } = await expectStatus(submit(await withExtra()), 201);
+        sb.clock.advance(31 * MIN);
+        expect((await orderRow(orders[0].sellerOrderId)).status).toBe('held');
+        await blockedBy(revise(old, A), receipt);
+        await cancel(orders[0].sellerOrderId);
+        expect((await expectStatus(revise(await renewed(old, A), A), 201)).orders).toHaveLength(1);
+
+        sb.clock.advance(31 * MIN);
+        for (const { id } of await rows(`SELECT id FROM seller_orders WHERE status = 'held'`)) await cancel(id);
+        const next = await whollyRefused(A);
+        const finished = await expectStatus(submit(await withExtra()), 201);
+        await cancel(finished.orders[0].sellerOrderId);
+        sb.clock.advance(29 * MIN);
+        await blockedBy(revise(next, A), finished);
+        sb.clock.advance(2 * MIN);
+        expect((await expectStatus(revise(await renewed(next, A), A), 201)).orders).toHaveLength(1);
+      });
+
+      it('counts the 30 minutes from the newest thing tried anywhere in that purchase', async () => {
+        const late = await both();
+        const old = await whollyRefused(A);
+        const big = await allRefused(late);
+        const receipt = await expectStatus(revise(big, A), 201);
+        await cancel(receipt.orders[0].sellerOrderId);
+        sb.clock.advance(20 * MIN);
+        await renewed(big, B);
+        sb.clock.advance(29 * MIN);
+        await blockedBy(revise(old, A), receipt);
+        sb.clock.advance(2 * MIN);
+        const current = (await expectStatus(revise(old, A), 409)).error as Row;
+        expect(current.code).toBe('checkout_rejected');
+        expect((await expectStatus(revise(current, A), 201)).orders).toHaveLength(1);
+      });
+
+      it('does not count when another customer bought it', async () => {
+        await setupPayment(sb, P.buyer2);
+        const old = await whollyRefused(A);
+        const { offers } = await expectStatus(call(P.buyer2, 'POST', '/v1/checkout/preview', { marketId: MARKET, sellers: [await from(A, [maamoul, 1], [cookies, 1])] }), 200);
+        const other = await expectStatus(call(P.buyer2, 'POST', '/v1/checkouts', checkoutBody(offers)), 201);
+        expect((await expectStatus(revise(old, A), 201)).orders).toHaveLength(1);
+        await expectStatus(call(P.buyer2, 'POST', `/v1/orders/${other.orders[0].sellerOrderId}/cancel`, { expectedVersion: 1 }), 200);
+      });
+
+      it.each([['fewer of it', [[C.listings.maamoul, 2]]], ['only one of two items', [[C.listings.maamoul, 1], ['cookies', 1]]]] as [string, [string, number][]][])(
+        'does not count when %s was bought', async (_, wanted) => {
+          const late = await offersFor([await from(A, ...wanted.map(([listing, quantity]) => [listing === 'cookies' ? cookies : listing, quantity] as [string, number]))]);
+          await reprice(A);
+          const old = (await expectStatus(submit(late), 409)).error as Row;
+          await expectStatus(submit(await withB()), 201); // one box, and no cookies
+          expect((await expectStatus(revise(old, A), 201)).orders).toHaveLength(1);
+        });
+
+      it('does not hold back a deliberate repeat of a bigger basket that went through', async () => {
+        const once = await expectStatus(submit(await withExtra()), 201);
+        const late = await withExtra();
+        await reprice(A);
+        sb.clock.advance(1000);
+        const again = (await expectStatus(submit(late, { repeatOf: once.clientIntentId }), 409)).error as Row;
+        expect((await expectStatus(revise(again, A), 201)).orders).toHaveLength(1);
+      });
+
+      it('means the same slot and variant for a dated order', async () => {
+        const option = (optionKey: string, priceMinor: number) => ({
+          optionKey, label: `${optionKey} (synthetic)`, priceMinor, ingredients: ['flour', 'eggs'], allergensDeclared: ['egg'], crossContact: ['sesame'],
+          allergenInfoComplete: true, enabled: true, methods: ['pickup'], orderTypes: ['preorder', 'custom'], workUnits: 1,
+        });
+        const priced = async (minor: number) => { cake = await setOptions(P.makerA, C.listings.brownies, `Cake at ${minor}`, [option('cake-8in', minor), option('cake-10in', minor + 500)]); };
+        const dated = async (slotId: string, optionKey = 'cake-8in') => ({ makerId: A.makerId, kind: 'preorder', slotId, lines: [{ listingVersionId: cake, optionKey, quantity: 1 }] });
+        await priced(2500);
+        const [day, nextDay] = [await slot('2027-03-16'), await slot('2027-03-17')];
+        const late = await offersFor([await dated(day)]);
+        await priced(2600);
+        const old = (await expectStatus(submit(late), 409)).error as Row;
+        const sweetsToo = await from(B, [sweets, 1]);
+        for (const [slotId, optionKey] of [[nextDay, 'cake-8in'], [day, 'cake-10in']] as const) {
+          await expectStatus(submit(await offersFor([await dated(slotId, optionKey), sweetsToo])), 201);
+        }
+        const same = await offersFor([await dated(day), sweetsToo]);
+        const saved = await db.query('SELECT count(*)::int AS n FROM seller_orders WHERE maker_id = $1', [A.makerId]);
+        const receipt = await expectStatus(submit(same), 201);
+        await blockedBy(revise(old, A), receipt);
+        await cancel(receipt.orders.find((order: Row) => order.makerId === A.makerId).sellerOrderId);
+        sb.clock.advance(31 * MIN);
+        for (const { id } of await rows(`SELECT id FROM seller_orders WHERE status = 'held' AND session_id = $1`, receipt.sessionId)) await cancel(id);
+        // The other day and the other variant are still open, and do not count.
+        expect((await expectStatus(revise(await renewed(old, A), A), 201)).orders).toHaveLength(1);
+        expect((await rows('SELECT count(*)::int AS n FROM seller_orders WHERE maker_id = $1', A.makerId))[0].n).toBe(saved.rows[0].n + 2);
+      });
+    });
+
     describe.each([['one maker', [A]], ['two makers', [A, B]]] as [string, Basket[]][])('a refused purchase repeated with repeatOf, with %s', (_, makers) => {
       const repeating = async (purchase: Row) => {
         const offers = await basket(...makers);
@@ -791,21 +1013,8 @@ describe('P03-FIX-2 with a running market', () => {
         const old = await whollyRefused(...makers);
         const repeat = await repeating(old);
         const accepting = () => revise(old, A);
-        const holder = await db.connect();
         const result = await bought(async () => {
-          const running: Promise<Reply>[] = [];
-          try {
-            await holder.query('BEGIN'); // the lock that every purchase of this customer takes, so that the two queue up in this order
-            await holder.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`checkout:purchases:${P.buyer1}:${MARKET}`]);
-            for (const request of which === 'repeat' ? [repeat, accepting] : [accepting, repeat]) {
-              running.push(request());
-              await blocked(running.length);
-            }
-          } finally {
-            await holder.query('ROLLBACK');
-            holder.release();
-          }
-          const replies = await Promise.all(running);
+          const replies = await inOrder(...(which === 'repeat' ? [repeat, accepting] : [accepting, repeat]));
           await expectStatus(replies[0], 201);
           if (which === 'repeat') await refused(replies[1], 409, 'checkout_revision_not_available');
           else await expectStatus(replies[1], 201);
