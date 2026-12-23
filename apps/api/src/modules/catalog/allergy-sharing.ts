@@ -27,12 +27,21 @@ type Part = 'contains' | 'crossContact';
 
 interface Declared { ingredients: string[]; allergensDeclared: string[] | null; crossContact: string[] | null; allergenInfoComplete: boolean }
 
-/** One entry per allergen, whatever its letter case. The first spelling wins. */
-function union(lists: (string[] | null)[]): string[] {
+/** A character a person can see. Joiners, direction marks, fillers and blanks are not. */
+export const VISIBLE = /(?![\p{Default_Ignorable_Code_Point}\u2800])[\p{L}\p{N}\p{P}\p{S}]/u;
+
+/** One spelling for a name: composed letters, and one plain space wherever there is any kind or number of spaces. */
+export const plainName = (name: string) => name.normalize('NFC').replace(/\s+/gu, ' ').trim();
+
+/** An allergen's name as typed, in its one spelling. A name nobody could see is refused, because it would warn of nothing. */
+export const allergenName = (max: number) => plainText(max).refine((name) => VISIBLE.test(name), { message: 'invalid_text' }).transform(plainName);
+
+/** One list from several, without repeats that differ only in letter case or in {@link plainName}. The first spelling wins. */
+export function combined(...lists: (readonly string[])[]): string[] {
   const names = new Map<string, string>();
-  for (const name of lists.flatMap((list) => list ?? [])) {
-    const key = name.trim().toLowerCase();
-    if (!names.has(key)) names.set(key, name);
+  for (const name of lists.flat()) {
+    const key = plainName(name.toLowerCase());
+    if (!names.has(key)) names.set(key, plainName(name));
   }
   return [...names.values()].sort();
 }
@@ -49,7 +58,7 @@ function describe(sources: Declared[]) {
     const finished = sources.every((source) => source.allergenInfoComplete) && lists.every((list) => list !== null);
     if (!finished) about.push(name);
     const label = DISCLOSURE_LABELS[name];
-    const allergens = union(lists);
+    const allergens = combined(...lists.map((list) => list ?? []));
     if (allergens.length) return { label, state: 'declared' as const, allergens };
     return finished ? { label, state: 'none_declared' as const, allergens } : { label, state: 'unknown' as const, allergens: null };
   };
@@ -130,7 +139,7 @@ export async function acknowledgeDisclosure(tx: Tx, actor: Actor, input: {
 // ---------------------------------------------------------------- private preferences
 
 export const allergyPreferences = z.strictObject({
-  allergens: z.array(plainText(40)).max(30).transform((names) => [...new Set(names)]),
+  allergens: z.array(allergenName(40)).max(30).transform((names) => [...new Set(names)]),
   note: plainText(500).nullable().default(null),
 }).refine((p) => p.allergens.length > 0 || p.note !== null);
 export type AllergyPreferences = z.infer<typeof allergyPreferences>;
@@ -234,15 +243,19 @@ const CUSTOMER_ACTIVITY = `SELECT i.created_at AS at WHERE i.id IS NOT NULL
  *   the order is, then for 30 days. If it had come, it stands.
  */
 const WINDOW = `$1::bigint * interval '1 millisecond'`;
-const SHARE_PARENTS = `LEFT JOIN seller_orders shared ON shared.id = s.seller_order_id
+/** When each 30-day silence of the customer on inquiry `i` ran out. The last one has not been broken, so it may still be ahead. */
+const SILENCES = `SELECT a.at + ${WINDOW} AS ends_at FROM (
+         SELECT x.at, lead(x.at) OVER (ORDER BY x.at) AS next FROM (
+           ${CUSTOMER_ACTIVITY}) x) a
+       WHERE a.next IS NULL OR a.next >= a.at + ${WINDOW}`;
+/** `silences` is where a share on an inquiry finds that inquiry's {@link SILENCES}: worked out on the spot, or once for a whole list. */
+const shareParents = (silences: string) => `LEFT JOIN seller_orders shared ON shared.id = s.seller_order_id
      LEFT JOIN inquiries i ON i.id = COALESCE(s.inquiry_id, (SELECT linked.id FROM inquiries linked WHERE linked.seller_order_id = shared.id),
        (shared.terms->'quote'->>'inquiryId')::uuid)
      LEFT JOIN seller_orders agreed ON agreed.id = i.seller_order_id
      CROSS JOIN LATERAL (SELECT CASE WHEN s.seller_order_id IS NOT NULL THEN shared.terminal_at + ${WINDOW} ELSE (
-       SELECT min(a.at) + ${WINDOW} FROM (
-         SELECT x.at, lead(x.at) OVER (ORDER BY x.at) AS next FROM (
-           ${CUSTOMER_ACTIVITY}) x) a
-       WHERE a.at + ${WINDOW} > s.consented_at AND (a.next IS NULL OR a.next >= a.at + ${WINDOW})) END AS ends_at) alone`;
+       SELECT min(silence.ends_at) FROM (${silences}) silence WHERE silence.ends_at > s.consented_at) END AS ends_at) alone`;
+const SHARE_PARENTS = shareParents(SILENCES);
 const ACCESS_ENDS_AT = `LEAST(s.revoked_at, CASE WHEN alone.ends_at <= COALESCE(agreed.confirmed_at, agreed.created_at) OR agreed.id IS NULL
        THEN alone.ends_at ELSE agreed.terminal_at + ${WINDOW} END)`;
 
@@ -360,14 +373,27 @@ export async function revokeShare(tx: Tx, actor: Actor, shareId: string, clock: 
   return { shareId, revokedAt: await endShare(tx, actor, shareId, now) };
 }
 
-/** The customer's record of who can see, or could see, which version. It never repeats the content. */
-export async function listOwnShares(db: Queryable, actor: Actor) {
+/**
+ * The customer's record of who can see, or could see, which version. It never repeats the content. Shares a maker can still read come
+ * first and are all listed; ended ones follow, newest first, while the list is under 100. Each conversation is read once, however many
+ * shares it has.
+ */
+export async function listOwnShares(db: Queryable, actor: Actor, now: Date) {
   const { rows } = await db.query(
-    `SELECT s.id AS "shareId", s.maker_id AS "makerId", s.inquiry_id AS "inquiryId", s.seller_order_id AS "orderId",
-       s.preference_version AS "preferenceVersion", s.consented_at AS "consentedAt", s.revoked_at AS "revokedAt",
-       ${ACCESS_ENDS_AT} AS "accessEndsAt"
-     FROM allergy_shares s ${SHARE_PARENTS}
-     WHERE s.customer_id = $2 ORDER BY s.consented_at DESC, s.id LIMIT 100`, [SHARE_ACCESS_AFTER_END_MS, actor.personId]);
+    `WITH silences AS MATERIALIZED (
+       SELECT i.id AS inquiry_id, ended.ends_at FROM inquiries i CROSS JOIN LATERAL (${SILENCES}) ended
+       WHERE i.id IN (SELECT inquiry_id FROM allergy_shares WHERE customer_id = $2)
+     ), own AS (
+       SELECT s.*, ${ACCESS_ENDS_AT} AS access_ends_at
+       FROM allergy_shares s ${shareParents('SELECT ends_at FROM silences WHERE inquiry_id = s.inquiry_id')}
+       WHERE s.customer_id = $2
+     ), ranked AS (
+       SELECT *, COALESCE(access_ends_at > $3, true) AS live,
+         row_number() OVER (ORDER BY COALESCE(access_ends_at > $3, true) DESC, consented_at DESC, id) AS place FROM own
+     )
+     SELECT id AS "shareId", maker_id AS "makerId", inquiry_id AS "inquiryId", seller_order_id AS "orderId",
+       preference_version AS "preferenceVersion", consented_at AS "consentedAt", revoked_at AS "revokedAt", access_ends_at AS "accessEndsAt"
+     FROM ranked WHERE live OR place <= 100 ORDER BY place`, [SHARE_ACCESS_AFTER_END_MS, actor.personId, now]);
   return rows;
 }
 
@@ -375,12 +401,12 @@ export async function listOwnShares(db: Queryable, actor: Actor) {
  * The only read of a customer's preferences by anyone else: the person who owns the maker, for one live share. No staff role opens it.
  * An order still in its buffer is unknown to its maker, so nothing is read through it. Through its inquiry the maker reads the share the
  * customer made last, wherever it was made, and the answer names no order. Access that has run out is refused here, by the server's clock,
- * with no job involved. Every refusal is the same 404.
+ * with no job involved. Every refusal is the same 404. Each read is logged in the same transaction, so what cannot be logged is not read.
  */
 export async function readShareAsMaker(db: Queryable, actor: Actor, target: ShareTarget, now: Date) {
   const { inquiryId, orderIds } = await scopeOf(db, target);
-  const { rows: [found] } = await db.query<{ shareId: string; preferenceVersion: number; preferences: AllergyPreferences; consentedAt: Date; open: boolean }>(
-    `SELECT s.id AS "shareId", s.preference_version AS "preferenceVersion", p.preferences, s.consented_at AS "consentedAt",
+  const { rows: [found] } = await db.query<{ shareId: string; preferenceVersion: number; preferences: AllergyPreferences; consentedAt: Date; marketId: string; open: boolean }>(
+    `SELECT s.id AS "shareId", s.preference_version AS "preferenceVersion", p.preferences, s.consented_at AS "consentedAt", s.market_id AS "marketId",
        COALESCE(${ACCESS_ENDS_AT} > $5, true) AS open
      FROM allergy_shares s JOIN makers m ON m.id = s.maker_id AND m.person_id = $4
      JOIN allergy_preferences p ON p.customer_id = s.customer_id AND p.version = s.preference_version AND p.preferences IS NOT NULL
@@ -390,6 +416,10 @@ export async function readShareAsMaker(db: Queryable, actor: Actor, target: Shar
      ORDER BY s.consented_at DESC, s.preference_version DESC, s.id LIMIT 1`,
     [SHARE_ACCESS_AFTER_END_MS, inquiryId, orderIds, actor.personId, now, 'orderId' in target ? target.orderId : null]);
   if (!found?.open) throw err.notFound('allergy_share_not_found');
-  const { open: _open, ...share } = found;
+  const { open: _open, marketId, ...share } = found;
+  await recordAudit(db, {
+    actorId: actor.personId, action: 'allergy_share.read', subjectType: 'allergy_share', subjectId: share.shareId, marketId,
+    after: { preferenceVersion: share.preferenceVersion }, at: now,
+  });
   return share;
 }
