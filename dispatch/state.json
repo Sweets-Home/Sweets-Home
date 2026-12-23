@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T06:45:46.061Z",
+  "updatedAt": "2026-12-23T06:48:28.971Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -64,31 +64,6 @@
       "observedAt": "2026-12-23T06:21:45.773Z",
       "task": "P1 Atlas verify #259 and coordinate P05-18 and P05-19 onward and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx4-web23b-01a25dc5",
-      "ownerToken": "cx4-web23b-01a25dc5-owner",
-      "ticketId": "P05-18",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-18",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume23b-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/web/src/app/",
-        "apps/web/src/components/plan05/",
-        "docs/delivery/handoffs/P05-18.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T06:22:39.127Z",
-      "task": "P1 CX4 after #259 4be03ba0. Bilingual web and scoped staff controls. Test first web, tsc, isolated browser and independent financial QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -23442,6 +23417,41 @@
       "releasedAt": "2026-12-23T06:45:46.061Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/260 head 05155dd5d35d84a21e0138145c9b58603ce74698: Lina ACCEPT at 05155dd5 on base 4be03ba0, merged tree a713d008; 415 tests pass"
+    },
+    {
+      "id": "cx4-web23b-01a25dc5",
+      "ownerToken": "cx4-web23b-01a25dc5-owner",
+      "ticketId": "P05-18",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-18",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume23b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/app/",
+        "apps/web/src/components/plan05/",
+        "docs/delivery/handoffs/P05-18.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T06:22:39.127Z",
+      "task": "P1 CX4 after #259 4be03ba0. Bilingual web and scoped staff controls. Test first web, tsc, isolated browser and independent financial QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T06:48:28.971Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Web 426, 23 focused, typecheck and diff passed.",
+      "submission": {
+        "sessionId": "/root/moderate21",
+        "branch": "codex/P05-18",
+        "sourceCommit": "2fdb777490d7e21a72a5f350ce1c75ebcc0f47c4",
+        "observedAt": "2026-12-23T06:48:28.971Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -24919,7 +24929,7 @@
     },
     "P05-18": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx4-web23b-01a25dc5",
       "ownerToken": "cx4-web23b-01a25dc5-owner",
       "branch": "codex/P05-18",
