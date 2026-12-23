@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T04:34:58.250Z",
+  "updatedAt": "2026-12-23T04:43:03.503Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -96,28 +96,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T02:59:03.838Z",
       "evidence": "Founder approved both reviewers on P03-FIX-1: Yes, both"
-    },
-    {
-      "id": "nabil-p03-06-sec2-mxzkexns",
-      "ownerToken": "nabil-p03-06-sec2-mxzkexns",
-      "ticketId": "P03-06-SEC2",
-      "branch": "cl1/P03-06-SEC2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security recheck of P03-06 at e6347361",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-06-security-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T03:20:46.699Z",
-      "evidence": "Founder asked for Lina and Nabil on P03-06; recheck after fixes"
     },
     {
       "id": "atlas-p05-resume22p-01a25dc5",
@@ -22885,6 +22863,32 @@
         "sourceCommit": "8f3cdd934ab8bcd1cf4b28ef9a6fdb4f9f61172f",
         "observedAt": "2026-12-23T04:34:58.250Z"
       }
+    },
+    {
+      "id": "nabil-p03-06-sec2-mxzkexns",
+      "ownerToken": "nabil-p03-06-sec2-mxzkexns",
+      "ticketId": "P03-06-SEC2",
+      "branch": "cl1/P03-06-SEC2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security recheck of P03-06 at e6347361",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-06-security-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T03:20:46.699Z",
+      "evidence": "Founder asked for Lina and Nabil on P03-06; recheck after fixes",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T04:43:03.503Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR none head e63473613da13963e550d571fc21d471492cb543: Nabil ACCEPT at e6347361 on base c70d7954; no merge blockers"
     }
   ],
   "ticketOwners": {
