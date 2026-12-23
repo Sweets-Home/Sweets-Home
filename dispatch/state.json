@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T08:50:30.176Z",
+  "updatedAt": "2026-12-23T08:50:39.976Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -108,35 +108,6 @@
       "observedAt": "2026-12-23T08:24:24.220Z",
       "task": "P1 Atlas verify #263 and coordinate P05-20 independent acceptance and fixes and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx3-p05stale23c-01a25dc5",
-      "ownerToken": "cx3-p05stale23c-01a25dc5-owner",
-      "ticketId": "P05-11S",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-11S",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/tiers/post.ts",
-        "apps/api/src/modules/ledger/tiers/current.ts",
-        "apps/api/src/modules/ledger/payouts/eligibility.ts",
-        "apps/api/src/modules/ledger/payouts/batch.ts",
-        "apps/api/test/plan05/stale.test.ts",
-        "apps/api/test/plan05/postings.test.ts",
-        "docs/delivery/handoffs/P05-11S.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T08:31:31.598Z",
-      "task": "P0 CX3 after P05-20 E3 reproduced overpayment on 985d49e6. Guard new posting and allocation when co-qualifier stale. Independent QA, test first isolated and human signoff. xhigh requested.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -24028,6 +23999,45 @@
         "sourceCommit": "f52d8da31184caea61c83dd62b071bc315b211c4",
         "observedAt": "2026-12-23T08:49:53.547Z"
       }
+    },
+    {
+      "id": "cx3-p05stale23c-01a25dc5",
+      "ownerToken": "cx3-p05stale23c-01a25dc5-owner",
+      "ticketId": "P05-11S",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11S",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/post.ts",
+        "apps/api/src/modules/ledger/tiers/current.ts",
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/batch.ts",
+        "apps/api/test/plan05/stale.test.ts",
+        "apps/api/test/plan05/postings.test.ts",
+        "docs/delivery/handoffs/P05-11S.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T08:31:31.598Z",
+      "task": "P0 CX3 after P05-20 E3 reproduced overpayment on 985d49e6. Guard new posting and allocation when co-qualifier stale. Independent QA, test first isolated and human signoff. xhigh requested.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T08:50:39.976Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender 30 posting and 6 settlement tests, tsc passed.",
+      "submission": {
+        "sessionId": "/root/moderate21",
+        "branch": "codex/P05-11S",
+        "sourceCommit": "8dbf05f9e1a290739c2afc06ab2ca5c310804bd8",
+        "observedAt": "2026-12-23T08:50:39.976Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -25537,7 +25547,7 @@
     },
     "P05-11S": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-p05stale23c-01a25dc5",
       "ownerToken": "cx3-p05stale23c-01a25dc5-owner",
       "branch": "codex/P05-11S",
