@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T05:26:16.623Z",
+  "updatedAt": "2026-12-23T05:41:20.938Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -119,36 +119,6 @@
       "observedAt": "2026-12-23T05:25:24.060Z",
       "task": "P1 Atlas verify #258 and coordinate P05-17 onward and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx4-client23a-01a25dc5",
-      "ownerToken": "cx4-client23a-01a25dc5-owner",
-      "ticketId": "P05-17",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-17",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume23a-01a25dc5",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/economics.ts",
-        "packages/contracts/src/trust.ts",
-        "packages/contracts/src/plan05-fixtures.ts",
-        "packages/contracts/src/client.ts",
-        "packages/contracts/src/schemas.ts",
-        "packages/contracts/src/index.ts",
-        "packages/contracts/test/plan05.test.ts",
-        "docs/delivery/handoffs/P05-17.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T05:25:56.417Z",
-      "task": "P1 CX4 typed economics/trust clients and compatibility after 12 15 16 and E4. Test first, both consumer typechecks, independent QA. 2d8ee6b0.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -23153,6 +23123,46 @@
       "releasedAt": "2026-12-23T05:22:29.998Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. #254 #255 #256 integrated identical, #257 merged and current main green, #258 ready after rule 6, 92 integrated tests and independent review d515762e. P05-17 depends on #258 merge; jobs registry held by P03-06. No children active."
+    },
+    {
+      "id": "cx4-client23a-01a25dc5",
+      "ownerToken": "cx4-client23a-01a25dc5-owner",
+      "ticketId": "P05-17",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-17",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume23a-01a25dc5",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/economics.ts",
+        "packages/contracts/src/trust.ts",
+        "packages/contracts/src/plan05-fixtures.ts",
+        "packages/contracts/src/client.ts",
+        "packages/contracts/src/schemas.ts",
+        "packages/contracts/src/index.ts",
+        "packages/contracts/test/plan05.test.ts",
+        "docs/delivery/handoffs/P05-17.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T05:25:56.417Z",
+      "task": "P1 CX4 typed economics/trust clients and compatibility after 12 15 16 and E4. Test first, both consumer typechecks, independent QA. 2d8ee6b0.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T05:41:20.938Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender 306/306 contracts and consumer typechecks passed.",
+      "submission": {
+        "sessionId": "/root/moderate21",
+        "branch": "codex/P05-17",
+        "sourceCommit": "ebb9f1d236c8cc6d1f6d4dfaf8d5b9891da686a8",
+        "observedAt": "2026-12-23T05:41:20.938Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -24622,7 +24632,7 @@
     },
     "P05-17": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx4-client23a-01a25dc5",
       "ownerToken": "cx4-client23a-01a25dc5-owner",
       "branch": "codex/P05-17",
