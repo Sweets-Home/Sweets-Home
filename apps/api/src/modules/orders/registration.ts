@@ -112,16 +112,57 @@ function compareMaterial(prior: SessionRow, current: ReturnType<typeof material>
   return differences;
 }
 
+/** `s` can still be, or lead to, an order of this basket: it is recent, undecided, or has an order the maker has not answered. */
+const IN_PROGRESS = (since: string) => `(s.created_at > ${since} OR EXISTS (
+  SELECT 1 FROM checkout_children c LEFT JOIN seller_orders o ON o.id = c.seller_order_id
+  WHERE c.session_id = s.id AND (c.status IN ('pending', 'needs_attention') OR o.status IN ('held', 'maker_pending'))
+))`;
+/**
+ * `s` bought nothing and cannot any more: in it and in every revision made from it, each maker refused and no order was ever made.
+ * Payments belong to orders, so there is none of those either. A refusal is final (checkout_child_preserve_outcome). Anything else counts
+ * as a purchase, because this decides whether the same basket may be bought again.
+ */
+const WHOLLY_REFUSED = `NOT EXISTS (
+  WITH RECURSIVE purchase AS (
+    SELECT s.id UNION SELECT r.id FROM checkout_sessions r JOIN purchase p ON r.revises_session_id = p.id
+  )
+  SELECT 1 FROM purchase p
+  WHERE NOT EXISTS (SELECT 1 FROM checkout_children c WHERE c.session_id = p.id)
+    OR EXISTS (SELECT 1 FROM checkout_children c WHERE c.session_id = p.id AND (c.status <> 'rejected' OR c.seller_order_id IS NOT NULL))
+    OR EXISTS (SELECT 1 FROM seller_orders o WHERE o.customer_id = s.customer_id AND o.session_id = p.id)
+)`;
+
+/** The newest purchase of these contents that still stands in the way of another. One that was wholly refused does not. */
 async function activeFamily(tx: Tx, customerId: string, marketId: string, contents: string, generation: number, now: Date) {
   const { rows } = await tx.query<SessionRow>(
     `SELECT ${SESSION_COLUMNS}
      FROM purchase_claims pc JOIN checkout_sessions s ON s.id = pc.session_id
      WHERE pc.customer_id = $1 AND pc.market_id = $2 AND pc.basket_contents_digest = $3 AND pc.generation <= $4
-       AND (s.created_at > $5 OR EXISTS (
-         SELECT 1 FROM checkout_children c LEFT JOIN seller_orders o ON o.id = c.seller_order_id
-         WHERE c.session_id = s.id AND (c.status IN ('pending', 'needs_attention') OR o.status IN ('held', 'maker_pending'))
-       )) ORDER BY pc.generation DESC LIMIT 1`,
+       AND ${IN_PROGRESS('$5')} AND NOT ${WHOLLY_REFUSED} ORDER BY pc.generation DESC LIMIT 1`,
     [customerId, marketId, contents, generation, addMs(now, -ORDER_POLICY.duplicateWindowMs)],
+  );
+  return rows[0];
+}
+
+/**
+ * The purchase that took the place of a refused one, if any. Since a wholly refused purchase no longer blocks a fresh one, the customer can
+ * have bought the basket again, on another device perhaps, while the refused one still offers its new terms. Revising it then would buy
+ * the same food twice. Looks at the refused purchase and at everything it was itself a revision of. A deliberate repeat does not count.
+ */
+async function boughtAfresh(tx: Tx, parentId: string, now: Date): Promise<{ clientIntentId: string } | undefined> {
+  const { rows } = await tx.query<{ clientIntentId: string }>(
+    `WITH RECURSIVE line AS (
+       SELECT id, revises_session_id FROM checkout_sessions WHERE id = $1
+       UNION SELECT a.id, a.revises_session_id FROM checkout_sessions a JOIN line l ON a.id = l.revises_session_id
+     )
+     SELECT s.client_intent_id AS "clientIntentId"
+     FROM line l JOIN purchase_claims old ON old.session_id = l.id
+     JOIN purchase_claims pc ON pc.customer_id = old.customer_id AND pc.market_id = old.market_id
+       AND pc.basket_contents_digest = old.basket_contents_digest AND pc.generation > old.generation
+     JOIN checkout_sessions s ON s.id = pc.session_id
+     WHERE s.revises_session_id IS NULL AND s.repeat_of_session_id IS NULL AND ${IN_PROGRESS('$2')} AND NOT ${WHOLLY_REFUSED}
+     ORDER BY s.created_at DESC, s.id LIMIT 1`,
+    [parentId, addMs(now, -ORDER_POLICY.duplicateWindowMs)],
   );
   return rows[0];
 }
@@ -244,6 +285,8 @@ export async function registerCheckout({ tx, actor, deps }: TxContext, input: Su
     }
   }
 
+  // A revision has its own contents, so its family lock does not hold back a fresh purchase of the whole basket. This one does.
+  await lockIdentity(tx, `purchases:${customerId}:${input.marketId}`);
   const generation = current.offers.length ? await familyGeneration(tx, customerId, input.marketId, current.contents) : 0;
   const now = deps.clock.now();
   if (generation && !repeat && !parent) {
@@ -256,6 +299,11 @@ export async function registerCheckout({ tx, actor, deps }: TxContext, input: Su
       });
       return existingReceipt(tx, existing, { claimedBy: existing.clientIntentId });
     }
+  }
+
+  if (parent) {
+    const replacement = await boughtAfresh(tx, parent.id, now);
+    if (replacement) throw err.conflict('checkout_revision_not_available', { replacedBy: replacement.clientIntentId });
   }
 
   const pending = candidates.some((candidate) => !candidate.rejection);

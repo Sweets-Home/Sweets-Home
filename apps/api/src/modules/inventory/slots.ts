@@ -325,7 +325,8 @@ function targetLimit(calendar: Calendar, slot: Slot): number {
   return match ? match.limitUnits : 0;
 }
 
-const REFERENCES = ['slot_holds', 'revision_holds', 'quote_versions', 'order_schedule_terms', 'window_proposals', 'redelivery_terms'];
+/** Anything here that names a slot keeps it. A quote does so only while it is live. Migration 036 enforces the same list. */
+const REFERENCES = ['slot_holds', 'revision_holds', 'order_schedule_terms', 'window_proposals', 'redelivery_terms'];
 
 export async function saveCalendar(tx: Tx, actor: Actor, input: CalendarInput & { expectedVersion: number }, now: Date): Promise<{ version: number }> {
   const maker = await requireOwnMaker(tx, actor, 'share');
@@ -373,11 +374,12 @@ export async function saveCalendar(tx: Tx, actor: Actor, input: CalendarInput & 
 /**
  * Bring the maker's future slots in line with the new rules. An edit that would leave a slot with less capacity than it has
  * already held or committed is refused whole. Slots that nobody references and the rules no longer offer are removed, because
- * they are only a cache of the rules.
+ * they are only a cache of the rules. One that only expired or replaced quotes name is retired: it stays for those quotes to point at,
+ * takes up no time and never comes back. The caller holds the calendar, which every new quote and dated order also takes.
  */
 async function syncSlots(tx: Tx, makerId: string, calendar: Calendar, now: Date): Promise<void> {
   const { rows: slots } = await tx.query<Slot>(
-    `SELECT ${SLOT_COLUMNS} FROM capacity_slots WHERE maker_id = $1 AND resource = $2 AND ends_at > $3 ORDER BY id FOR UPDATE`,
+    `SELECT ${SLOT_COLUMNS} FROM capacity_slots WHERE maker_id = $1 AND resource = $2 AND ends_at > $3 AND retired_at IS NULL ORDER BY id FOR UPDATE`,
     [makerId, SHARED_RESOURCE, now],
   );
   const plan = slots.map((slot) => ({ slot, target: targetLimit(calendar, slot) }));
@@ -391,18 +393,22 @@ async function syncSlots(tx: Tx, makerId: string, calendar: Calendar, now: Date)
   }
   // A slot the rules no longer offer is removed when nothing refers to it, and otherwise stays at limit 0 so history keeps its slot.
   const removed = new Set<string>();
+  const retired = new Set<string>();
   for (const { slot, target } of plan) {
     if (target !== 0 || slot.held || slot.committed) continue;
-    const referenced = (await tx.query(
-      `SELECT 1 WHERE ${REFERENCES.map((table) => `EXISTS (SELECT 1 FROM ${table} WHERE slot_id = $1)`).join(' OR ')}`, [slot.id],
-    )).rowCount;
-    if (!referenced) removed.add(slot.id);
+    const { rows: [use] } = await tx.query<{ kept: boolean; quoted: boolean }>(
+      `SELECT ${REFERENCES.map((table) => `EXISTS (SELECT 1 FROM ${table} WHERE slot_id = $1)`).join(' OR ')}
+         OR EXISTS (SELECT 1 FROM quote_versions q JOIN inquiries i ON i.id = q.inquiry_id
+           WHERE q.slot_id = $1 AND q.version >= COALESCE(i.current_quote_version, 0) AND q.expires_at > $2) AS kept,
+         EXISTS (SELECT 1 FROM quote_versions WHERE slot_id = $1) AS quoted`, [slot.id, now],
+    );
+    if (!use.kept) (use.quoted ? retired : removed).add(slot.id);
   }
   // A kept slot with other bounds blocks any window that overlaps it, and the database would drop that window without a word.
   // Refuse the edit and name both, instead.
   const conflicts: Record<string, unknown>[] = [];
   for (const { slot, target } of plan) {
-    if (target !== 0 || removed.has(slot.id)) continue;
+    if (target !== 0 || removed.has(slot.id) || retired.has(slot.id)) continue;
     const first = addDays(localDateOf(calendar.zone, slot.startsAt), -1);
     const last = addDays(localDateOf(calendar.zone, new Date(slot.endsAt.getTime() - 1)), 1);
     for (let date = first; date <= last; date = addDays(date, 1)) {
@@ -417,7 +423,9 @@ async function syncSlots(tx: Tx, makerId: string, calendar: Calendar, now: Date)
   if (conflicts.length) throw err.conflict('calendar_conflicts_slot', { slots: conflicts });
   for (const { slot, target } of plan) {
     if (removed.has(slot.id)) await tx.query('DELETE FROM capacity_slots WHERE id = $1', [slot.id]);
-    else if (target !== slot.limitUnits) {
+    else if (retired.has(slot.id)) {
+      await tx.query('UPDATE capacity_slots SET retired_at = $2, limit_units = 0, version = version + 1, updated_at = $2 WHERE id = $1', [slot.id, now]);
+    } else if (target !== slot.limitUnits) {
       await tx.query('UPDATE capacity_slots SET limit_units = $2, version = version + 1, updated_at = $3 WHERE id = $1', [slot.id, target, now]);
     }
   }
@@ -440,7 +448,7 @@ export async function slotsForDate(tx: Tx, makerId: string, calendar: Calendar, 
   }
   if (!windows.length) return { slots: [], skipped };
   const { rows } = await tx.query<Slot>(
-    `SELECT ${SLOT_COLUMNS} FROM capacity_slots WHERE maker_id = $1 AND resource = $2 AND starts_at = ANY($3::timestamptz[]) ORDER BY starts_at`,
+    `SELECT ${SLOT_COLUMNS} FROM capacity_slots WHERE maker_id = $1 AND resource = $2 AND starts_at = ANY($3::timestamptz[]) AND retired_at IS NULL ORDER BY starts_at`,
     [makerId, SHARED_RESOURCE, windows.map((w) => w.startsAt)],
   );
   const placed = rows.filter((row) => windows.some((w) => w.startsAt.getTime() === row.startsAt.getTime() && w.endsAt.getTime() === row.endsAt.getTime()));
@@ -453,10 +461,10 @@ export async function slotsForDate(tx: Tx, makerId: string, calendar: Calendar, 
   return { slots: placed, skipped };
 }
 
-/** One slot of the shared resource. `lock` takes the row for update, so a decision that reads its counters can not race a hold. */
+/** One slot of the shared resource, or null when it is gone or retired. `lock` takes the row for update, so a decision that reads its counters can not race a hold. */
 export async function getSlot(db: Queryable, slotId: string, lock?: 'update'): Promise<(Slot & { marketId: string }) | null> {
   const { rows } = await db.query<Slot & { marketId: string }>(
-    `SELECT ${SLOT_COLUMNS}, market_id AS "marketId" FROM capacity_slots WHERE id = $1 AND resource = $2 ${lock ? 'FOR UPDATE' : ''}`,
+    `SELECT ${SLOT_COLUMNS}, market_id AS "marketId" FROM capacity_slots WHERE id = $1 AND resource = $2 AND retired_at IS NULL ${lock ? 'FOR UPDATE' : ''}`,
     [slotId, SHARED_RESOURCE],
   );
   return rows[0] ?? null;
@@ -482,7 +490,7 @@ export interface HoldInput {
 export async function holdSlotUnits(tx: Tx, input: HoldInput): Promise<HoldResult> {
   if (!Number.isInteger(input.units) || input.units < 1) throw err.invalid('invalid_slot_units');
   const { rows: [slot] } = await tx.query<Slot & { marketId: string }>(
-    `SELECT ${SLOT_COLUMNS}, market_id AS "marketId" FROM capacity_slots WHERE id = $1 FOR UPDATE`, [input.slotId],
+    `SELECT ${SLOT_COLUMNS}, market_id AS "marketId" FROM capacity_slots WHERE id = $1 AND retired_at IS NULL FOR UPDATE`, [input.slotId],
   );
   if (!slot) throw err.notFound('slot_not_found');
   const reservationId = input.reservationId ?? null;

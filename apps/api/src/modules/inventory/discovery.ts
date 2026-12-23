@@ -84,7 +84,7 @@ async function datedCapacity(tx: Tx, input: Pick<Filters, 'marketId' | 'date' | 
   // UTC padding includes the requested local day in every supported maker zone.
   const { rows } = await tx.query<Slot>(`
     SELECT maker_id AS "makerId",starts_at AS "startsAt",ends_at AS "endsAt",limit_units AS "limitUnits",held,committed
-    FROM capacity_slots WHERE market_id=$1 AND resource=$2 AND ends_at>$3 AND starts_at<$4`,
+    FROM capacity_slots WHERE market_id=$1 AND resource=$2 AND ends_at>$3 AND starts_at<$4 AND retired_at IS NULL`,
   [input.marketId, SHARED_RESOURCE, addDays(date, -1), addDays(date, daysAfter + 2)]);
   const booked = new Map<string, Slot[]>();
   for (const slot of rows) {
