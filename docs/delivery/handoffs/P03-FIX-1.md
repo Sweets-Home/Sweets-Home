@@ -20,10 +20,11 @@ Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/
 - Each successful read, by inquiry or by order, adds one row to `audit_events`: action `allergy_share.read`, the maker's person id, the share id, the preference version, the market and the time. Never the content.
 - The row is written in the same transaction as the read. If it cannot be written, the answer is an error and the maker sees nothing.
 - Refused reads add no row, because nothing was read. No new table was needed.
+- **The log covers shared lists only.** A maker who reads an allergy note typed into an inquiry, or the copy in a quote, is not logged. Ahmed Salah decided on 2026-12-23 not to log those (passed on by the coordinator; awaiting Abdulrahman Ibrahim's confirmation).
 
 ### 3. The customer's share list (`catalog/allergy-sharing.ts`)
 
-- Each conversation is read once, however many shares it has. Times are under Tests run.
+- Each conversation is read once, however many shares it has, and the time also grows in step with the number of conversations. Times are under Tests run.
 - Shares a maker can still read come first, and **all of them are listed**. Ended ones follow, newest first, while the list is under 100. "Can still read" uses the real end of access, so a share that was never revoked but has run out does not count as live.
 - Fields and end dates are identical. The rule for when access ends is still written once, and the maker's read uses it too.
 
@@ -40,6 +41,7 @@ Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/
 - A name with nothing visible in it is refused. So is one with a NUL character, which used to be a server error.
 - Disclosures now merge names that look the same, including names stored before this change. Quotes already did; both now use one function.
 - Quote descriptions with nothing visible were already refused; that is tested again here.
+- The 40-character limit applies to the stored spelling, which can be longer than what was typed. Whatever is stored is accepted when it is sent back. A name too long in its stored spelling is refused, never cut.
 - No name is dropped or shortened. Digests of stored quotes and disclosures are computed from the stored text and do not change.
 - `messages.ts` was in the ticket's paths but needed no change.
 
@@ -47,7 +49,32 @@ Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/
 
 Local PostgreSQL 16 with PostGIS on this PC, one file at a time, synthetic data, `@sah/*` linked to this branch's own packages. The full API suite was not run; CI runs it.
 
-Final runs at commit `4c92a73f`, one file at a time, from `apps/api` with `npx vitest run test/<file>`:
+**After the first review** (Lina and Nabil, both ACCEPT at `92856554`, with small points). Runs at commit `8f6e07fc`, the last one that changes code:
+
+| File | Result | Time | Free memory before |
+|---|---|---|---|
+| `plan03/launch-fixes.test.ts` | 15 passed | 199 s | 810 MB |
+| `plan03/discovery.test.ts` | 43 passed | 412 s | 825 MB |
+| `catalog.test.ts` | 24 passed | 186 s | 904 MB |
+| `plan03/upgrade.test.ts` | 23 passed | 200 s | 771 MB |
+| `npm run typecheck` (repository root, all workspaces) | exit 0 | | |
+
+`quotes`, `messages` and `contracts` were not run again: `quotes.ts`, `messages.ts` and the response shapes did not change.
+
+- **Red first:** `2 failed | 13 passed (15)`. The share list failed with `expected 6526 to be less than 440` (milliseconds), and a stored name sent back failed with `expected 422 to be 200`. The tests for a share ending at this exact instant and for an odd receipt that already names its inquiry passed at once, because the code already followed those rules; each was then seen failing under a deliberate fault.
+- **Deliberate faults:** 16 more, one at a time, each reverted, all caught. Odd receipt (2), share list (10: the exact instant, order, limit, meaning of live, silences, other customers, shares on orders), names (4: limit before cleaning, name cut, invisible name, stored as typed).
+
+Share list, best of three for the first two rows, same synthetic data:
+
+| Case | P03-05 | `92856554` | Now |
+|---|---|---|---|
+| 300 conversations, one share each | 12 ms | 77 ms | 21 ms |
+| 3,000 conversations, one share each | 82 ms | 6,526 ms | 141 ms |
+| One conversation of 20,000 messages, 26 shares | 835 ms | 57 ms | 50 ms |
+
+The P03-05 figures are for its query without the limit of 100, and vary with load and with the plan PostgreSQL picks (the last row took 5,495 ms in an earlier run). The other two columns are from runs of the test file before and after the fix.
+
+**The first version.** Final runs at commit `4c92a73f`, one file at a time, from `apps/api` with `npx vitest run test/<file>`:
 
 | File | Result | Time | Free memory before |
 |---|---|---|---|
@@ -131,22 +158,38 @@ Prefix `/v1`. For CX-4:
 ## Requests to other lanes
 
 - **CX-4:** the two quote shapes above. Where `lines` is null, show "open to see the lines", never "no allergens", and read that version from the new address.
-- **CX-1 / whoever runs the upgrade:** after migration 035, run `VACUUM (FULL) commands` once in a quiet moment. PostgreSQL keeps the old copy of a changed row on disk until it is vacuumed; no query can read it. Backups made before the upgrade still hold the notes until they expire.
+- **CX-1 / whoever runs the upgrade**, in this order:
+  1. Stop every API server from before P03-05 (`3ada4784`). One that is still running keeps writing receipts in the old form, with the allergy note in them.
+  2. Run migration 035.
+  3. Count the receipts that hold anything but the inquiry's id. It must be 0:
+
+     ```sql
+     SELECT count(*) FROM commands
+     WHERE verb = 'inquiry.create' AND response <> jsonb_build_object('inquiryId', response->'inquiryId');
+     ```
+
+     If it is not, an old server is still running or ran after the migration. Stop it, run the `UPDATE` from the migration again (it is safe to repeat) and count again.
+  4. After that, run `VACUUM (FULL) commands` once in a quiet moment. PostgreSQL keeps the old copy of a changed row on disk until it is vacuumed; no query can read it. Backups made before the upgrade still hold the notes until they expire.
 
 ## Known gaps
 
-- A retry of an old request is refused even when it is honest. The customer's first inquiry still exists; if they send a new request, that is a second inquiry of their own making.
+- A retry of an old request is refused even when it is honest (accepted by Ahmed Salah, 2026-12-23, awaiting Abdulrahman Ibrahim's confirmation). The customer's first inquiry still exists; if they send a new request, that is a second inquiry of their own making.
 - Names already stored keep their old spelling in the listing itself. Disclosures and new quotes show the clean one.
 - Look-alike letters from different alphabets are not merged. A listing name with a hidden character inside visible text (`mil<zero-width space>k`) is accepted and listed separately, so a warning can appear twice but is never lost. Quotes already refuse such names.
 - A retried `PUT /allergy-preferences` first sent before this change, whose names had unusual spelling, gets 409 instead of its receipt. Nothing is lost.
+- An old-form receipt without an allergy note, written after the migration by an old server, answers a retry with 422 instead of 409. It shows nothing of the inquiry. The upgrade steps above prevent it.
+- A listing stored before this change, with a name of up to 40 characters that is longer in its clean spelling (some Hebrew and similar presentation letters), must have that name typed shorter when its allergens are next saved.
 - A maker who reloads the page adds a log row each time. Nobody can see these rows in the product yet, and they have no retention period.
 
 **Open, not in this ticket:**
 
 - An expired quote still blocks the maker's hours for that date (`inventory/slots.ts`, after P03-06).
 - The duplicate-basket guard in `orders/registration.ts`.
-- Clearing allergy notes from inquiries and quotes when a customer erases their data (founder decision).
-- What a restricted maker may still read (founder decision).
+- One later allergy-privacy ticket. Ahmed Salah decided these on 2026-12-23, awaiting Abdulrahman Ibrahim's confirmation:
+  - Erasing also clears allergy notes in inquiries and quotes, once any active order and its complaint period are over.
+  - A restricted maker reads allergy information only for orders still being fulfilled.
+  - Only a few authorized staff see the read log, for a privacy or safety case, and it is kept 12 months (to be checked with a privacy adviser). `audit_events` refuses every delete today.
+- Hidden and direction characters in listing allergen names: left for the same ticket after the review (not a founder decision).
 - A key of its own for hashing health data, in place of `DEV_TOKEN_SECRET` (platform).
 
 ## Next ticket can start (yes or no, and why)
