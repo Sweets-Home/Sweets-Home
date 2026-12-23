@@ -1,5 +1,6 @@
 import { isSandboxEnvironment } from '../config';
 import { withTx, type Pool, type Queryable, type Tx } from '../db/pool';
+import { fakeSandboxEnabled } from '../sandbox/offset-clock';
 import type { Deps } from './deps';
 
 export interface Job {
@@ -58,6 +59,17 @@ export const EXTERNAL_EFFECT_JOB_KINDS = ['payment.start', 'payment.reconcile', 
 
 // Only audited local database jobs are eligible on a restored copy. Future job kinds are held by default.
 const RESTORE_LOCAL_JOB_KINDS = ['order.release_buffer', 'checkout.admit', 'order.response_expiry', 'order.retry_expiry'] as const;
+
+const PROJECTION_JOB_KINDS = ['tier.qualify', 'tier.close', 'trust.refresh', 'trust.sweep'] as const;
+
+async function excludedProjections(deps: Deps, handlers: Record<string, JobHandler>): Promise<readonly string[]> {
+  if (!fakeSandboxEnabled(deps.config)) return PROJECTION_JOB_KINDS;
+  const missing = PROJECTION_JOB_KINDS.filter(kind => !Object.hasOwn(handlers, kind) || typeof handlers[kind] !== 'function');
+  if (missing.length === PROJECTION_JOB_KINDS.length) return missing;
+  // Match the registry's execution guard. Restore must never load this adapter.
+  const { FakePaymentProvider } = await import('../modules/payments/fake-provider');
+  return deps.payments instanceof FakePaymentProvider ? missing : PROJECTION_JOB_KINDS;
+}
 
 const JOB_COLUMNS = `id, kind, operation_key AS "operationKey", payload, attempts, max_attempts AS "maxAttempts", due_at AS "dueAt", lease_token AS "leaseToken"`;
 
@@ -146,10 +158,13 @@ async function runBatch(deps: Deps, handlers: Record<string, JobHandler>,
   // (including HTTP drains) supplies a policy, even with the feature off.
   const driver = drain && deps.config.APP_ENV === 'test' && deps.config.SANDBOX_CASE_REFUNDS === undefined
     && !('canClaimCaseRefunds' in deps);
+  const excluded = opts.fenced ? EXTERNAL_EFFECT_JOB_KINDS : fakeSandbox ? [] : ['payout.send'];
+  // A provider-only fence still permits local projections on a compatible worker.
+  const projections = await excludedProjections(deps, handlers);
   const jobs = await claimJobs(deps.pool, {
     now: deps.clock.now(),
     limit: opts.limit ?? 20,
-    excludeKinds: opts.fenced ? EXTERNAL_EFFECT_JOB_KINDS : fakeSandbox ? [] : ['payout.send'],
+    excludeKinds: [...excluded, ...projections],
     includeKinds: deps.config.RESTORE_FENCE === '1' ? RESTORE_LOCAL_JOB_KINDS : undefined,
     allowCaseRefunds: fakeSandbox && (deps.canClaimCaseRefunds?.() ?? driver),
   });
