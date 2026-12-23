@@ -1,0 +1,212 @@
+{
+  "fixtureHash": "SHA-256, UTF-8 with LF",
+  "fixtures": {
+    "drill.test.ts.txt": "0a6d2aeb16c2e11babc196a894b189e0db23689326a092d024c2c0daad72e7db",
+    "verify.mjs": "5e9360c7dc8f3b32b009cfc062c29a8ee1c07091af7bb3bd6dd7d71ef5f9f40e",
+    "controls.test.mjs": "dfed075c77f36036d3208ffdb6db46a2dda6dbdfc849e037f800dae5805de080",
+    "../plan04-integrated/finance.ts.txt": "4f90ead576cea09be806cb84471383d56c9c3a879c86f1632564a0e8a019871c",
+    "../plan04-final/finance.ts.txt": "9350353ced40f926400fda8582319b026ad4e1b2d9d0ecacfec7544e13e06521",
+    "../plan04/delivery-proof.ts.txt": "d1ff17c98710dc9a30468df24ec123b1198bcdfb22c05cd176289981caace973",
+    "../plan04/fee-proof.ts.txt": "4fb5c9629a12a4e8ec9deedb118b86c90e8035ac9d5026ce28548d215cdb29fc"
+  },
+  "samples": [
+    {
+      "id": "A-basic",
+      "checksums": [
+        "74d5896c24da765823560899bb1a36e45a099595114953881b9a243a9e9ecf59",
+        "74d5896c24da765823560899bb1a36e45a099595114953881b9a243a9e9ecf59",
+        "74d5896c24da765823560899bb1a36e45a099595114953881b9a243a9e9ecf59"
+      ]
+    },
+    {
+      "id": "B-basic",
+      "checksums": [
+        "4681e3b94e245ba0bc8e6ad5ff32fa82aa4018a37be75bf52ec5e2234be714f5",
+        "4681e3b94e245ba0bc8e6ad5ff32fa82aa4018a37be75bf52ec5e2234be714f5",
+        "4681e3b94e245ba0bc8e6ad5ff32fa82aa4018a37be75bf52ec5e2234be714f5"
+      ]
+    },
+    {
+      "id": "A-premium",
+      "checksums": [
+        "5c7a3a75a455ef6ce785bfd263687b9b909fe799bfb4c678d95f4949931fc26e",
+        "5c7a3a75a455ef6ce785bfd263687b9b909fe799bfb4c678d95f4949931fc26e",
+        "5c7a3a75a455ef6ce785bfd263687b9b909fe799bfb4c678d95f4949931fc26e"
+      ]
+    },
+    {
+      "id": "B-premium",
+      "checksums": [
+        "e8085cafb0fec52b2dc4aaa2527c33ebf1239057a18d8869f6c5efea067ba4f6",
+        "e8085cafb0fec52b2dc4aaa2527c33ebf1239057a18d8869f6c5efea067ba4f6",
+        "e8085cafb0fec52b2dc4aaa2527c33ebf1239057a18d8869f6c5efea067ba4f6"
+      ]
+    }
+  ],
+  "trust": [
+    {
+      "id": "A-basic",
+      "build": "985d49e66b418031fa295596ba6397ab098cc2b2",
+      "tree": "ab5c3f2c39653f3197c22cc3e2b922647ab407b1",
+      "recorded": "2026-12-23T08:45:44.201Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_e3cb9494fa05",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "drill.test.ts.txt",
+        "reproduction.md"
+      ],
+      "scenario": "E4 · D5 active unrestricted store at the threshold",
+      "role": "buyer, maker A, guest",
+      "expected": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true
+      },
+      "observed": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true,
+        "trustPolicy": "cde7b49b-2a45-4481-8a70-f22b5cc0f92e",
+        "scoreMembers": "a44271d71cde73b73d7448bf3ad350518087f9c32df91ae62a891bd6a6b977d0",
+        "reviews": "b91493f75c27653882c84182b14e9f046294b0028c61860945a811a556a698a0",
+        "asOf": "2026-12-16T06:00:00.000Z"
+      },
+      "gap": "Historical decisions are fixtures. Installed client and adjudication evidence are separate."
+    },
+    {
+      "id": "B-basic",
+      "build": "985d49e66b418031fa295596ba6397ab098cc2b2",
+      "tree": "ab5c3f2c39653f3197c22cc3e2b922647ab407b1",
+      "recorded": "2026-12-23T08:47:40.128Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_a4a4c8da0d28",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "drill.test.ts.txt",
+        "reproduction.md"
+      ],
+      "scenario": "E4 · D5 active unrestricted store at the threshold",
+      "role": "buyer, maker A, guest",
+      "expected": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true
+      },
+      "observed": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true,
+        "trustPolicy": "11afedb1-c028-475f-aaba-bdec8ef534ec",
+        "scoreMembers": "734f338267b262621cbccc94c8426c4c2f3724506ff782b7654eee49d95de915",
+        "reviews": "76cfb3a169d7cb8b93c5258a4a617c5d444554c49894523733891c0e0b26e47b",
+        "asOf": "2026-12-16T06:00:00.000Z"
+      },
+      "gap": "Historical decisions are fixtures. Installed client and adjudication evidence are separate."
+    },
+    {
+      "id": "A-premium",
+      "build": "985d49e66b418031fa295596ba6397ab098cc2b2",
+      "tree": "ab5c3f2c39653f3197c22cc3e2b922647ab407b1",
+      "recorded": "2026-12-23T08:46:37.813Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_3c193863d4f6",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "drill.test.ts.txt",
+        "reproduction.md"
+      ],
+      "scenario": "E4 · D5 active unrestricted store at the threshold",
+      "role": "buyer, maker A, guest",
+      "expected": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true
+      },
+      "observed": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true,
+        "trustPolicy": "9ff3f874-6647-4ffe-8825-f5e1300dbb92",
+        "scoreMembers": "a8b34aa145c7c730882e6598562165fc224a3e141ff43db3a2ff4819a49288ee",
+        "reviews": "361a1d352623e67ff006dfab97b92a8a5bf4482144b0de93aacd8ac6df6a70ae",
+        "asOf": "2026-12-16T06:00:00.000Z"
+      },
+      "gap": "Historical decisions are fixtures. Installed client and adjudication evidence are separate."
+    },
+    {
+      "id": "B-premium",
+      "build": "985d49e66b418031fa295596ba6397ab098cc2b2",
+      "tree": "ab5c3f2c39653f3197c22cc3e2b922647ab407b1",
+      "recorded": "2026-12-23T08:48:19.100Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_96ae65f338f1",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "drill.test.ts.txt",
+        "reproduction.md"
+      ],
+      "scenario": "E4 · D5 active unrestricted store at the threshold",
+      "role": "buyer, maker A, guest",
+      "expected": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true
+      },
+      "observed": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true,
+        "trustPolicy": "e3f88454-5d71-4ed6-a648-2f58a1977969",
+        "scoreMembers": "41ba4e1ca72cb926939227b83d629fe1270d7d6b769b8e50c50ffb5b91439780",
+        "reviews": "d5628de6c7cf0672b342fe00bcf77d0932a4816ec2afc0aaea7922855d0b5e71",
+        "asOf": "2026-12-16T06:00:00.000Z"
+      },
+      "gap": "Historical decisions are fixtures. Installed client and adjudication evidence are separate."
+    }
+  ]
+}
