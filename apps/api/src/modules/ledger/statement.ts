@@ -1,4 +1,12 @@
-import type { Queryable } from '../../db/pool';
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import type { Queryable, Tx } from '../../db/pool';
+import { recordAudit } from '../../platform/audit';
+import { digest } from '../../platform/idempotency';
+import type { MakerRow } from '../catalog/makers';
+import { uuid } from '../orders/validation';
+import { evidenceIds, type EvidenceIds } from '../reconciliation/money-trail';
+import { makerWeek, saleTrace } from './tiers/trace';
 import { err } from '../../platform/errors';
 import type { OrderStatus } from '../orders/repo';
 import { ACCOUNTS, safeMinor } from './journals';
@@ -85,4 +93,69 @@ export async function getMakerStatement(db: Queryable, makerId: string) {
       ledgerOwedToMakerMinor: safeMinor(-BigInt(liability ?? 0)),
     },
   };
+}
+
+export const statementQuery = z.strictObject({
+  week: z.iso.date().refine(day => new Date(day + 'T00:00Z').getUTCDay() === 1),
+  version: z.string().regex(/^[1-9]\d{0,8}$/).transform(Number).optional(),
+  limit: z.string().regex(/^[1-9]\d?$/).transform(Number).pipe(z.int().max(50)).optional(),
+  cursor: uuid.optional(),
+});
+type Filter = z.infer<typeof statementQuery>;
+interface Page {
+  summary: Awaited<ReturnType<typeof makerWeek>>['summary'];
+  ids: EvidenceIds[]; limit: number; requested: number | null; nextCursor: string | null;
+}
+
+// Freeze only public week terms and IDs of immutable records. No prices,
+// provider details, customer identities or approval payloads live in cursors.
+// Each anchor is bounded to one page. Reuse identical anchors across readers
+// of the same account, including after a process restart.
+async function anchor(tx: Tx, maker: MakerRow, page: Page, now: Date): Promise<string> {
+  const hash = digest(JSON.parse(JSON.stringify(page)));
+  const { rows: [existing] } = await tx.query<{ id: string }>(`
+    SELECT subject_id AS id FROM audit_events WHERE action='economics.page' AND subject_type='economics_cursor'
+      AND market_id=$1 AND actor_id=$2 AND after->>'hash'=$3 AND after->>'makerId'=$4 LIMIT 1`,
+  [maker.marketId, maker.personId, hash, maker.id]);
+  if (existing) return existing.id;
+  const id = randomUUID();
+  await recordAudit(tx, { actorId: maker.personId, marketId: maker.marketId, action: 'economics.page',
+    subjectType: 'economics_cursor', subjectId: id, after: { makerId: maker.id, hash, page }, at: now });
+  return id;
+}
+
+async function pageFor(tx: Tx, maker: MakerRow, input: Filter, clock: () => Date): Promise<Page> {
+  if (input.cursor) {
+    const { rows: [row] } = await tx.query<{ page: Page }>(`
+      SELECT after->'page' AS page FROM audit_events WHERE subject_id=$1 AND subject_type='economics_cursor'
+        AND action='economics.page' AND actor_id=$2 AND market_id=$3 AND after->>'makerId'=$4`,
+    [input.cursor, maker.personId, maker.marketId, maker.id]);
+    if (!row || row.page.summary.week !== input.week || row.page.summary.makerId !== maker.id ||
+        (input.limit !== undefined && input.limit !== row.page.limit) || row.page.requested !== (input.version ?? null)) {
+      throw err.notFound('economics_cursor_not_found');
+    }
+    return row.page;
+  }
+  const limit = input.limit ?? 20;
+  const { summary, orderIds } = await makerWeek(tx, { makerId: maker.id, localStart: input.week }, input.version, clock);
+  const ids = await evidenceIds(tx, maker.id, orderIds, summary.weekId);
+  if (ids.length !== orderIds.length) throw err.conflict('incomplete_week');
+  const common = { summary, limit, requested: input.version ?? null };
+  let nextCursor: string | null = null;
+  for (let i = Math.floor((ids.length - 1) / limit) * limit; i > 0; i -= limit) {
+    nextCursor = await anchor(tx, maker, { ...common, ids: ids.slice(i, i + limit), nextCursor }, clock());
+  }
+  return { ...common, ids: ids.slice(0, limit), nextCursor };
+}
+
+export async function economicsStatement(tx: Tx, maker: MakerRow, input: Filter, account: string, clock: () => Date) {
+  const { summary, ids, nextCursor } = await pageFor(tx, maker, input, clock);
+  const orders = [];
+  const adjustments = [];
+  for (const id of ids) {
+    const result = await saleTrace(tx, id, maker.id, account);
+    orders.push(result.maker);
+    adjustments.push(...result.adjustments);
+  }
+  return { ...summary, orders, adjustments, nextCursor };
 }
