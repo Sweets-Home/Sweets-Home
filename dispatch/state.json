@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T10:03:32.154Z",
+  "updatedAt": "2026-12-23T10:10:36.126Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -108,56 +108,6 @@
       "observedAt": "2026-12-23T09:58:03.649Z",
       "task": "P1 Atlas verify #264 and refresh #266 #267 and coordinate P05-20 independent acceptance and fixes and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx1-p05claim23d-01a25dc5",
-      "ownerToken": "cx1-p05claim23d-01a25dc5-owner",
-      "ticketId": "P05-15C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-15C",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rehearsal",
-      "parentReservationId": "atlas-p05-resume23d-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/platform/jobs.ts",
-        "apps/api/test/platform/projection-claims.test.ts",
-        "docs/delivery/handoffs/P05-15C.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T10:00:59.074Z",
-      "task": "P1 CX1 xhigh after #263. Exclude tier and trust jobs before claim for incompatible workers. No producers or activation. Red/green isolated tests plus restore startup. Independent acceptance reviewer.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx1-p05relay23d-01a25dc5",
-      "ownerToken": "cx1-p05relay23d-01a25dc5-owner",
-      "ticketId": "P05-15D",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-15D",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/acceptance",
-      "parentReservationId": "atlas-p05-resume23d-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/platform/projection-relay.ts",
-        "apps/api/test/platform/projection-relay.test.ts",
-        "docs/delivery/handoffs/P05-15D.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T10:03:11.746Z",
-      "task": "P1 CX1 xhigh after #263. Dormant transactional relay for supplied outbox IDs to week and trust with guarded qualification scan. No runtime activation. Test first, isolated evidence. Independent rehearsal reviewer.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -24384,6 +24334,76 @@
       "releasedAt": "2026-12-23T10:02:00.054Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender ACCEPT #264 #266 postmerge on 6854dd9b. 17 controls passed, premerge updated base not established."
+    },
+    {
+      "id": "cx1-p05claim23d-01a25dc5",
+      "ownerToken": "cx1-p05claim23d-01a25dc5-owner",
+      "ticketId": "P05-15C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-15C",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rehearsal",
+      "parentReservationId": "atlas-p05-resume23d-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/platform/jobs.ts",
+        "apps/api/test/platform/projection-claims.test.ts",
+        "docs/delivery/handoffs/P05-15C.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T10:00:59.074Z",
+      "task": "P1 CX1 xhigh after #263. Exclude tier and trust jobs before claim for incompatible workers. No producers or activation. Red/green isolated tests plus restore startup. Independent acceptance reviewer.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T10:10:36.126Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender local 13+12+11 checks and typecheck",
+      "submission": {
+        "sessionId": "/root/rehearsal",
+        "branch": "codex/P05-15C",
+        "sourceCommit": "5ec6a72e2d4d395115d896cc4c865741846c2086",
+        "observedAt": "2026-12-23T10:10:36.126Z"
+      }
+    },
+    {
+      "id": "cx1-p05relay23d-01a25dc5",
+      "ownerToken": "cx1-p05relay23d-01a25dc5-owner",
+      "ticketId": "P05-15D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-15D",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/acceptance",
+      "parentReservationId": "atlas-p05-resume23d-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/platform/projection-relay.ts",
+        "apps/api/test/platform/projection-relay.test.ts",
+        "docs/delivery/handoffs/P05-15D.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T10:03:11.746Z",
+      "task": "P1 CX1 xhigh after #263. Dormant transactional relay for supplied outbox IDs to week and trust with guarded qualification scan. No runtime activation. Test first, isolated evidence. Independent rehearsal reviewer.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T10:10:36.126Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender local 5 tests typecheck and restore",
+      "submission": {
+        "sessionId": "/root/acceptance",
+        "branch": "codex/P05-15D",
+        "sourceCommit": "4a1d372dec105ce767fdbab024daff8363c6a815",
+        "observedAt": "2026-12-23T10:10:36.126Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -25917,7 +25937,7 @@
     },
     "P05-15C": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx1-p05claim23d-01a25dc5",
       "ownerToken": "cx1-p05claim23d-01a25dc5-owner",
       "branch": "codex/P05-15C",
@@ -25925,7 +25945,7 @@
     },
     "P05-15D": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx1-p05relay23d-01a25dc5",
       "ownerToken": "cx1-p05relay23d-01a25dc5-owner",
       "branch": "codex/P05-15D",
