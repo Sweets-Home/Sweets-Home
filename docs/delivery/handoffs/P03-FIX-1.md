@@ -1,0 +1,154 @@
+# P03-FIX-1 · Plan 03 fixes before launch
+
+Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/P03-FIX-1-launch-fixes` from `origin/main` `b095fd00`. Reservation `kareem-p03-fix-1-mxzfh4c7`. The author does not accept this work; it needs independent review.
+
+**Label `needs-human-signoff`** (rule 6), for Abdulrahman Ibrahim. Migration 035 rewrites stored data, and it cannot be undone.
+
+## Done
+
+### 1. Old inquiry receipts (`035_inquiry_receipts.sql`, `orders/inquiries.ts`)
+
+- Every `inquiry.create` receipt that is not already in today's form is cut down to `{"inquiryId": …}`, and its digest becomes the word `retired`. The allergy notes and the digest that could be used to test guesses are then gone from `commands`.
+- One `UPDATE`. It names no note, prints nothing and copies nothing. Running it again changes nothing, and it does nothing on an empty database. `commands` has no triggers, so none was turned off or weakened.
+- **A retry of such an old request is refused** with 409 `idempotency_key_reused`. No request can produce the digest `retired`. It never opens a second inquiry by itself and shows nothing of the first. The inquiry itself is untouched and both people still read it as usual.
+- This covers all old receipts, including those without an allergy note, because their other text can mention one too.
+- A damaged receipt with no inquiry id is cleaned as well, and is refused in the same way.
+- The code that recognised the old form is removed from `inquiries.ts`.
+
+### 2. A log of every maker read of a shared allergy preference (`catalog/allergy-sharing.ts`)
+
+- Each successful read, by inquiry or by order, adds one row to `audit_events`: action `allergy_share.read`, the maker's person id, the share id, the preference version, the market and the time. Never the content.
+- The row is written in the same transaction as the read. If it cannot be written, the answer is an error and the maker sees nothing.
+- Refused reads add no row, because nothing was read. No new table was needed.
+
+### 3. The customer's share list (`catalog/allergy-sharing.ts`)
+
+- Each conversation is read once, however many shares it has. Times are under Tests run.
+- Shares a maker can still read come first, and **all of them are listed**. Ended ones follow, newest first, while the list is under 100. "Can still read" uses the real end of access, so a share that was never revoked but has run out does not count as live.
+- Fields and end dates are identical. The rule for when access ends is still written once, and the maker's read uses it too.
+
+### 4. The quote list (`orders/quotes.ts`)
+
+- `GET /inquiries/:id/quotes` keeps its shape. Only the current version has its `lines`; older versions have `lines: null` and keep every other field, so totals and wording can still be compared.
+- `null`, not an empty list, so no screen can show an older quote as having no allergens.
+- New: `GET /inquiries/:id/quotes/:quoteId` returns one version in full, to the same two people.
+- `changes` still says when the lines moved. The database now sends the API one version's lines, not twenty.
+
+### 5. Allergen names (`catalog/allergy-sharing.ts`, `catalog/routes.ts`, `orders/quotes.ts`)
+
+- Names on listings, variants and a customer's saved preferences are stored in composed letters (NFC) with single plain spaces.
+- A name with nothing visible in it is refused. So is one with a NUL character, which used to be a server error.
+- Disclosures now merge names that look the same, including names stored before this change. Quotes already did; both now use one function.
+- Quote descriptions with nothing visible were already refused; that is tested again here.
+- No name is dropped or shortened. Digests of stored quotes and disclosures are computed from the stored text and do not change.
+- `messages.ts` was in the ticket's paths but needed no change.
+
+## Tests run
+
+Local PostgreSQL 16 with PostGIS on this PC, one file at a time, synthetic data, `@sah/*` linked to this branch's own packages. The full API suite was not run; CI runs it.
+
+Final runs at commit `4c92a73f`, one file at a time, from `apps/api` with `npx vitest run test/<file>`:
+
+| File | Result | Time | Free memory before |
+|---|---|---|---|
+| `plan03/launch-fixes.test.ts` | 12 passed | 114 s | 1,553 MB |
+| `plan03/quotes.test.ts` | 51 passed | 47 s | 1,603 MB |
+| `plan03/messages.test.ts` | 1,008 passed | 328 s | 1,601 MB |
+| `plan03/discovery.test.ts` | 43 passed | 364 s | 1,106 MB |
+| `plan03/upgrade.test.ts` | 23 passed | 187 s | 833 MB |
+| `contracts.test.ts`, first run | **1 failed**, 14 passed | 189 s | 763 MB |
+| `contracts.test.ts`, second run, same code | 15 passed | 156 s | 723 MB |
+| `catalog.test.ts` (extra, because its routes changed) | 24 passed | 176 s | 1,455 MB |
+| `npm run typecheck` (repository root, all workspaces) | exit 0 | | |
+
+The first `contracts` failure was `L6: parse sandbox clock and job-drain responses`, "Test timed out in 30000ms" (30.4 s). No assertion failed. The same test took 7.5 s in the second run with no code change, so it looks like a slow moment on this PC; the exact cause was not found. CI should confirm it.
+
+**Red first** (`launch-fixes`, before any product change): `11 failed | 1 passed (12)`. The one that passed compares end dates with the list as shipped, so it pins behaviour that must not change; a newer ended share was then added to it, so that it also checks the order.
+
+```
+AssertionError: expected [] to include '035_inquiry_receipts.sql'                                   (2 cases)
+AssertionError: expected [] to deeply equal [ { …(10) }, { …(10) }, { …(10) } ]                     no read was logged
+AssertionError: expected 200 to be 500                                                              read allowed with the log down
+AssertionError: expected 'a6cdef9b-…' to be '183b0dc0-…'                                            a live share was hidden by the limit
+AssertionError: expected 5497 to be less than 1325                                                  milliseconds
+AssertionError: expected [ 20, 20, 20, 20, … ] to deeply equal [ 20, null, null, null, … ]          (quote list, 2 cases)
+AssertionError: expected { …(3) } to match object { state: 'declared', …(1) }                       look-alikes listed twice
+AssertionError: … "status":"draft" …: expected 201 to be 422                                        an invisible name was stored
+```
+
+**Before and after**, on the same synthetic data in the same run:
+
+| Case | Before | After |
+|---|---|---|
+| Share list, 26 shares on one conversation of 20,000 messages | 5,495 ms | 133 ms |
+| Quote list, 20 versions of 20 lines at their longest | 6,195,881 bytes | 359,518 bytes |
+
+The "before" quote figure is the measured size of the list before the change (it was 6,195,881 bytes in the red run). The 7.6 MB in the review was not reproduced; text outside plain English letters takes more bytes.
+
+**The migration test** builds a database at 034 with old, new and damaged receipts and unrelated commands, two of them shaped like an old receipt. After the upgrade only the three intended rows differ, and only in `response` and `body_digest`; every row of every other table is the same.
+
+**Deliberate faults:** 26, one at a time, each reverted. 25 were caught at the first try. The one missed counted a silence of exactly 30 days as shorter than 30 days; the end-date test now has a share that shows the difference, and catches it.
+
+- Migration (4): digest kept, response kept, other commands touched, today's receipts touched.
+- Read log (4): not written, failure ignored, content logged, refused reads logged.
+- Share list (7): live not first, limit applied to live shares, "live" meaning only "not revoked", silences of other conversations used, last silence used instead of the next, the 30-day limit, the conversation read once per share.
+- Quote list (5): all lines sent, `[]` in place of `null`, a line change not named, a quote read through another inquiry, no check of who is asking.
+- Names (6): no NFC, odd spaces kept, invisible names accepted, stored as typed, disclosure not merged, a warning dropped.
+
+**Existing tests edited**, all in `quotes.test.ts`, because old receipts no longer replay:
+
+1. "leaves no way to guess an erased note…": a plain digest used to replay. It is now refused for the right note, a wrong one and none.
+2. "rebuilds a replayed inquiry…": the part that replayed a receipt in the old form is removed. The migration test covers those receipts.
+3. One comment about where the lines of older versions are.
+
+No existing check was edited for the `lines: null` change: every one that reads lines reads the current version.
+
+## Contract
+
+Prefix `/v1`. For CX-4:
+
+**`GET /inquiries/:inquiryId/quotes`**: `lines` is now an array **or null**. It is an array on the version equal to `currentVersion`, also when that one has expired, and null on the others. Nothing else changed.
+
+```
+← 200 {"currentVersion":2,"serverNow":"…","quotes":[
+   {"quoteId":"Q2","version":2,"state":"current","lines":[{…}],"changes":["lines"],…},
+   {"quoteId":"Q1","version":1,"state":"replaced","lines":null,"changes":[],…}]}
+```
+
+**`GET /inquiries/:inquiryId/quotes/:quoteId`** (new; either party): `quote` is the same object as in the list, with its lines.
+
+```
+← 200 {"currentVersion":2,"serverNow":"…","quote":{"quoteId":"Q1","version":1,"state":"replaced","lines":[{…}],…}}
+← 401 unauthenticated · 404 inquiry_not_found (anyone else) · 404 quote_not_found (no such quote on this inquiry)
+```
+
+**`GET /allergy-shares`**: same fields. Live shares come first, and there can be more than 100 when more than 100 are live.
+
+**`POST /inquiries`**: a retry of a request answered before P03-05 gets 409 `idempotency_key_reused`.
+
+**Listings, variants and allergy preferences**: an allergen name with nothing visible is 422 (`invalid_request`, or `invalid_allergy_preferences`). Names come back in their cleaned spelling, which can differ from what was typed.
+
+## Requests to other lanes
+
+- **CX-4:** the two quote shapes above. Where `lines` is null, show "open to see the lines", never "no allergens", and read that version from the new address.
+- **CX-1 / whoever runs the upgrade:** after migration 035, run `VACUUM (FULL) commands` once in a quiet moment. PostgreSQL keeps the old copy of a changed row on disk until it is vacuumed; no query can read it. Backups made before the upgrade still hold the notes until they expire.
+
+## Known gaps
+
+- A retry of an old request is refused even when it is honest. The customer's first inquiry still exists; if they send a new request, that is a second inquiry of their own making.
+- Names already stored keep their old spelling in the listing itself. Disclosures and new quotes show the clean one.
+- Look-alike letters from different alphabets are not merged. A listing name with a hidden character inside visible text (`mil<zero-width space>k`) is accepted and listed separately, so a warning can appear twice but is never lost. Quotes already refuse such names.
+- A retried `PUT /allergy-preferences` first sent before this change, whose names had unusual spelling, gets 409 instead of its receipt. Nothing is lost.
+- A maker who reloads the page adds a log row each time. Nobody can see these rows in the product yet, and they have no retention period.
+
+**Open, not in this ticket:**
+
+- An expired quote still blocks the maker's hours for that date (`inventory/slots.ts`, after P03-06).
+- The duplicate-basket guard in `orders/registration.ts`.
+- Clearing allergy notes from inquiries and quotes when a customer erases their data (founder decision).
+- What a restricted maker may still read (founder decision).
+- A key of its own for hashing health data, in place of `DEV_TOKEN_SECRET` (platform).
+
+## Next ticket can start (yes or no, and why)
+
+Yes, once this is independently reviewed, signed off and merged. Nothing waits on it, and it touches none of the files P03-06 owns. Another ticket that adds a migration must use 036 or later.
