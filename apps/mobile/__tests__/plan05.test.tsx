@@ -453,3 +453,50 @@ test('leaving during registration also prevents a concurrent attempt after retur
   expect(screen.queryByRole('button', { name: 'Create account' })).toBeNull();
   expect(accountSignup).toHaveBeenCalledTimes(1);
 });
+
+test.each([
+  { width: 1440 / 3.75, scale: 3.75 },
+  { width: 1080 / 2.625, scale: 2.625 },
+  { width: 900 / 2.75, scale: 2.75 },
+  { width: 360, scale: 1.25 },
+  { width: 320, scale: 1 },
+  { width: 390, scale: 3 },
+])('QR stays centred with integral, contiguous physical runs at $scale scale', async ({ width, scale }) => {
+  const { Dimensions } = jest.requireActual<typeof import('react-native')>('react-native');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width, scale, height: 832, fontScale: 1 });
+  const client = fakeClient({ listReferralLinks: async () => ({ links: [{ ...referral.list.links[0],
+    status: 'active', purpose: 'storefront', shareUrl: address }] }), getTrustDiscovery: async () => discovery });
+  await renderWithProviders(<ShareStore makerId={referral.resolved.makerId} />, { ...options, client, locale: 'ar' });
+  const code = await screen.findByRole('image');
+  const frame = code.props.style;
+  expect(frame).toMatchObject({ alignSelf: 'center', direction: 'ltr', backgroundColor: 'white' });
+  expect(frame.width).toBe(frame.height);
+  expect(frame.width).toBeLessThanOrEqual(width - 74);
+  const matrix = qrModules(address);
+  const pixels = frame.width * scale / matrix.length;
+  const unit = Math.round(pixels);
+  expect(unit).toBeGreaterThan(0);
+  expect(pixels).toBeCloseTo(unit, 8);
+
+  // Native layout may round each origin and extent separately. Exercise
+  // fractional scroll offsets and check every run, including the finder bars.
+  const bars = code.children.map(child => {
+    if (typeof child === 'string') throw new Error('Unexpected QR text');
+    return child.props.style;
+  });
+  expect(bars.length).toBeGreaterThan(0);
+  const actual = matrix.map(row => row.map(() => false));
+  const integral = (n: number) => Math.abs(n - Math.round(n)) < 1e-7;
+  for (const bar of bars) {
+    const [x, y, length, height] = [bar.start, bar.top, bar.width, bar.height].map(dip => dip * scale / unit);
+    if (![x, y, length, height].every(integral) || Math.round(height) !== 1) throw new Error('Off-grid QR run');
+    for (const offset of [0, 0.125, 0.625, 0.875]) {
+      const edge = Math.round(offset + bar.top * scale);
+      const bottom = edge + Math.round(bar.height * scale);
+      if (edge !== Math.round(offset) + Math.round(y) * unit || bottom !== edge + unit) throw new Error('QR seam');
+    }
+    for (let i = 0; i < Math.round(length); i++) actual[Math.round(y)][Math.round(x) + i] = true;
+  }
+  expect(actual).toEqual(matrix);
+  expect(actual.every((row, y) => row.every((on, x) => !on || (x >= 4 && y >= 4 && x < 37 && y < 37)))).toBe(true);
+});

@@ -312,15 +312,21 @@ export function qrModules(address: string): boolean[][] {
 
 function Code({ address }: { address: string }) {
   const { label } = useShopCopy();
-  const unit = Math.max(2, Math.min(6, Math.floor((useWindowDimensions().width - 84) / 41)));
+  const { width, scale } = useWindowDimensions();
+  const matrix = qrModules(address);
+  // Fractional physical row heights can leave white seams when Android
+  // rounds a scrolled origin separately from the run's height.
+  const pixels = Math.max(1, Math.floor(Math.min(6, (width - 84) / matrix.length) * scale));
+  const dip = (modules: number) => modules * pixels / scale;
+  const size = dip(matrix.length);
   return <View accessible accessibilityRole="image" accessibilityLabel={label('scan')}
-    style={{ width: 41 * unit, height: 41 * unit, alignSelf: 'center', backgroundColor: 'white', direction: 'ltr' }}>
-    {qrModules(address).map((row, y) => row.map((dark, x) => {
+    style={{ width: size, height: size, alignSelf: 'center', backgroundColor: 'white', direction: 'ltr' }}>
+    {matrix.map((row, y) => row.map((dark, x) => {
       if (!dark || row[x - 1]) return null;
       let end = x + 1;
       while (row[end]) end++;
-      return <View key={y * 41 + x} style={{ position: 'absolute', top: y * unit, start: x * unit,
-        width: (end - x) * unit, height: unit, backgroundColor: 'black' }} />;
+      return <View key={y * matrix.length + x} style={{ position: 'absolute', top: dip(y), start: dip(x),
+        width: dip(end - x), height: dip(1), backgroundColor: 'black' }} />;
     }))}
   </View>;
 }
