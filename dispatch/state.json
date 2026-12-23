@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T02:58:45.076Z",
+  "updatedAt": "2026-12-23T02:58:51.408Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,6 +74,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T01:03:23.015Z",
       "evidence": "Founder Ahmed Salah chose: Launch fixes first; runs beside P03-06 without shared paths"
+    },
+    {
+      "id": "lina-p03-fix-1-qa1-mxzjn097",
+      "ownerToken": "lina-p03-fix-1-qa1-mxzjn097",
+      "ticketId": "P03-FIX-1-QA1",
+      "branch": "cl1/P03-FIX-1-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-FIX-1 at 92856554",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-1-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T02:58:51.408Z",
+      "evidence": "Founder approved both reviewers on P03-FIX-1: Yes, both"
     }
   ],
   "releases": [
