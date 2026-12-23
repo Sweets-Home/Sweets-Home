@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T02:27:21.061Z",
+  "updatedAt": "2026-12-23T02:31:16.756Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -148,28 +148,6 @@
       "task": "P1 CX3 #256 hold preexisting pending debit and revalidate producer. Test first, isolated DB and independent QA.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "nabil-p03-fix-1-sec1-mxzii62j",
-      "ownerToken": "nabil-p03-fix-1-sec1-mxzii62j",
-      "ticketId": "P03-FIX-1-SEC1",
-      "branch": "cl1/P03-FIX-1-SEC1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security review of P03-FIX-1 at 92856554",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-1-security/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T02:27:21.061Z",
-      "evidence": "Founder approved both reviewers on P03-FIX-1: Yes, both"
     }
   ],
   "releases": [
@@ -22651,6 +22629,32 @@
         "sourceCommit": "011c767bccb46dc5e0f27cfb1e232ec234b66358",
         "observedAt": "2026-12-23T02:25:10.637Z"
       }
+    },
+    {
+      "id": "nabil-p03-fix-1-sec1-mxzii62j",
+      "ownerToken": "nabil-p03-fix-1-sec1-mxzii62j",
+      "ticketId": "P03-FIX-1-SEC1",
+      "branch": "cl1/P03-FIX-1-SEC1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security review of P03-FIX-1 at 92856554",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-1-security/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T02:27:21.061Z",
+      "evidence": "Founder approved both reviewers on P03-FIX-1: Yes, both",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T02:31:16.756Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR none head 928565548306d30b0c721488cfa5f5d2df6a6a6d: Nabil ACCEPT at 92856554 on base b095fd00; no merge blockers"
     }
   ],
   "ticketOwners": {
