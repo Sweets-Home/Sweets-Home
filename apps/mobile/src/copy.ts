@@ -1,3 +1,5 @@
+import { localTimeWithOffset } from '@sah/domain';
+import { isolate } from '@sah/i18n';
 import type { Locale } from '@sah/i18n';
 import { useLocale } from './locale';
 
@@ -51,3 +53,41 @@ export const sandboxCards = [
   { ref: 'pm_fake_declined', key: 'testCardDeclines' },
   { ref: 'pm_fake_bank', key: 'testCardBank' },
 ] as const satisfies readonly { ref: string; key: CopyKey }[];
+
+/** Plan 05 labels shared by the buyer and maker routes. */
+const shop = {
+  share: ['Share my store', 'مشاركة متجري'],
+  scan: ['Scan this code to open the store', 'امسح الرمز لفتح المتجر'],
+  weekly: ['Weekly progress', 'التقدم الأسبوعي'],
+  commission: ['Commission', 'العمولة'],
+  adjustment: ['Adjustment', 'تسوية'],
+  nextPayout: ['Next payout', 'الدفعة القادمة'],
+  success: ['Cook Success Rate', 'نسبة نجاح الطاهي'],
+  reviews: ['Verified reviews', 'التقييمات الموثّقة'],
+  recommended: ['Recommended', 'موصى به'],
+  noReviews: ['No reviews yet', 'لا توجد تقييمات بعد'],
+  insufficient: ['Insufficient history', 'سجل غير كافٍ'],
+  notReady: ['Not available yet', 'غير متاح بعد'],
+  reviewOrder: ['Review this order', 'قيّم هذا الطلب'],
+  verified: ['Verified purchase', 'شراء موثّق'],
+  retry: ['Try again', 'حاول مرة أخرى'],
+  offline: ['Unable to load this now. Check your connection.', 'تعذّر التحميل الآن. تحقّق من الاتصال.'],
+  signIn: ['Sign in', 'تسجيل الدخول'],
+  signUp: ['Create account', 'إنشاء حساب'],
+  showAll: ['Browse all stores', 'تصفّح كل المتاجر'],
+  back: ['Back', 'رجوع'],
+  more: ['Show more', 'عرض المزيد'],
+} as const;
+export function useShopCopy() {
+  const arabic = useLocale().locale === 'ar';
+  return {
+    label: (key: keyof typeof shop) => shop[key][arabic ? 1 : 0],
+    text: (en: string, ar: string) => arabic ? ar : en,
+  };
+}
+
+/** Use the market clock and the offset at the instant, including across a DST change. */
+export function shopInstant(iso: string, zone: string) {
+  const stamp = localTimeWithOffset(new Date(iso), zone).replace('T', ' ');
+  return isolate(stamp.slice(0, -6) + ' (' + stamp.slice(-6) + ') ' + zone);
+}
