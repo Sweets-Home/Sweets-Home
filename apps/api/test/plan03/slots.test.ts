@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withTx, type Pool } from '../../src/db/pool';
-import { commitSlotHolds, holdSlotUnits, releaseSlotHolds, resolveLocalInstant } from '../../src/modules/inventory/slots';
+import { commitSlotHolds, holdRevisionExtras, holdSlotUnits, releaseRevisionHolds, releaseSlotHolds, resolveLocalInstant, secureRevisionHolds } from '../../src/modules/inventory/slots';
 import { api, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
@@ -518,5 +518,69 @@ describe('P03-02 availability and dated variants', () => {
     sb.clock.set('2027-01-05T13:00:00.000Z'); // 08:00 EST
     expect((await expectStatus(slotsFor(C.listings.brownies, 'date=2027-01-06'), 200)).slots).toHaveLength(1);
     expect(JSON.stringify(late)).not.toMatch(/rush/i); // rush pricing is off
+  });
+
+  it('holds the extra work and stock of a proposed change all or nothing, and gives back exactly that once (P03-06)', async () => {
+    const orderId = await placeConfirmedOrder(sb, P.buyer1, maamoul);
+    const now = sb.clock.now();
+    const makeSlot = async (day: string, limit: number) => (await db.query(
+      `INSERT INTO capacity_slots (maker_id, market_id, resource, starts_at, ends_at, limit_units, created_at, updated_at)
+       VALUES ($1, $2, 'work', $3::timestamptz, $3::timestamptz + interval '1 hour', $4, $5, $5) RETURNING id`, [C.makers.a, MARKET, `${day}T03:00:00Z`, limit, now])).rows[0].id as string;
+    const slotId = await makeSlot('2030-05-01', 5);
+    const { rows: [stock] } = await db.query('SELECT id, on_hand, held FROM stock_items WHERE listing_id = $1', [C.listings.maamoul]);
+    await db.query('UPDATE stock_items SET on_hand = held + 4 WHERE id = $1', [stock.id]);
+    const revision = async (version: number) => (await db.query(
+      `INSERT INTO order_revisions (seller_order_id, maker_id, market_id, customer_id, version, base_version, base_agreement, proposed_snapshot, currency, delta_minor,
+         terms_digest, policy_version, deadline_at, state, actor_id, created_at)
+       SELECT id, maker_id, market_id, customer_id, $2, 1, '{}', '{}', currency, 0, repeat('a', 64), 'synthetic', $3::timestamptz + interval '1 day', 'proposed', $4, $3
+       FROM seller_orders WHERE id = $1 RETURNING id`, [orderId, version, now, P.makerA])).rows[0].id as string;
+    const scope = { sellerOrderId: orderId, makerId: C.makers.a, marketId: MARKET, actorId: P.makerA, expiresAt: new Date(now.getTime() + 86_400_000), now };
+    const counters = async () => {
+      const s = await slotRow(slotId);
+      const { rows: [i] } = await db.query('SELECT held - $2::int AS held, on_hand FROM stock_items WHERE id = $1', [stock.id, stock.held]);
+      return [s.held, s.committed, i.held];
+    };
+    const own = await withTx(db, (tx) => holdSlotUnits(tx, { slotId, sellerOrderId: orderId, units: 1, actorId: P.buyer1, expiresAt: null, now }));
+    await withTx(db, (tx) => commitSlotHolds(tx, { sellerOrderId: orderId, now }));
+    const first = await revision(2);
+
+    // Either resource being short refuses both.
+    const take = (revisionId: string, slotUnits: number, stockUnits: number) => withTx(db, (tx) =>
+      holdRevisionExtras(tx, { ...scope, revisionId, slots: [{ slotId, units: slotUnits }], stock: [{ stockItemId: stock.id, units: stockUnits }] }));
+    await expect(take(first, 5, 1)).rejects.toMatchObject({ code: 'slot_full', details: { slotId, remaining: 4 } });
+    await expect(take(first, 1, 5)).rejects.toMatchObject({ code: 'insufficient_stock', details: { available: 4 } });
+    await expect(take(first, 0, 1)).rejects.toMatchObject({ code: 'invalid_slot_units' });
+    expect(await counters()).toEqual([0, 1, 0]);
+
+    await take(first, 4, 3);
+    expect(await counters()).toEqual([4, 1, 3]);
+    await withTx(db, (tx) => secureRevisionHolds(tx, { revisionId: first, now }));
+    expect(await counters()).toEqual([4, 1, 3]);
+    expect((await db.query('SELECT DISTINCT expires_at FROM revision_holds WHERE revision_id = $1', [first])).rows).toEqual([{ expires_at: null }]);
+    expect(await withTx(db, (tx) => releaseRevisionHolds(tx, { revisionId: first, now }))).toBe(2);
+    expect(await withTx(db, (tx) => releaseRevisionHolds(tx, { revisionId: first, now }))).toBe(0);
+    expect(await counters()).toEqual([0, 1, 0]);
+
+    // Released extras come back all or nothing, whichever of the two is short.
+    const secure = () => withTx(db, (tx) => secureRevisionHolds(tx, { revisionId: first, now }));
+    for (const [sql, id, short, full] of [['UPDATE capacity_slots SET limit_units = $2 WHERE id = $1', slotId, 4, 5], ['UPDATE stock_items SET on_hand = held + $2 WHERE id = $1', stock.id, 2, 4]] as const) {
+      await db.query(sql, [id, short]);
+      await expect(secure()).rejects.toMatchObject({ code: 'extras_unavailable' });
+      expect(await counters()).toEqual([0, 1, 0]);
+      await db.query(sql, [id, full]);
+    }
+    await secure();
+    await secure();
+    expect(await counters()).toEqual([4, 1, 3]);
+    await withTx(db, (tx) => releaseRevisionHolds(tx, { revisionId: first, now }));
+    expect((await db.query('SELECT state, units FROM slot_holds WHERE id = $1', [own.holdId])).rows).toEqual([{ state: 'committed', units: 1 }]);
+
+    // Two changes racing for the last units: one gets them.
+    const [a, b] = [await revision(3), await revision(4)];
+    const race = await Promise.allSettled([take(a, 3, 1), take(b, 3, 1)]);
+    expect(race.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(await counters()).toEqual([3, 1, 1]);
+    for (const id of [a, b]) await withTx(db, (tx) => releaseRevisionHolds(tx, { revisionId: id, now }));
+    await db.query('UPDATE stock_items SET on_hand = $2 WHERE id = $1', [stock.id, stock.on_hand]);
   });
 });
