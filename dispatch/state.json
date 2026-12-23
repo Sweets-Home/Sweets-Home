@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T04:46:57.255Z",
+  "updatedAt": "2026-12-23T04:48:29.128Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -141,29 +141,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T04:46:38.277Z",
       "task": "Independent QA current base diff and validation evidence. P1 independent FIN trace and review recheck QA 2764cf85 on c70d7954. Isolated tests.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-trust22p-01a25dc5",
-      "ownerToken": "qa-trust22p-01a25dc5-owner",
-      "ticketId": "P05-16A-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-16A-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume22p-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-trust22p-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T04:46:38.277Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent test and trust QA #257 8f3cdd93 on c70d7954. Isolated E4.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -22971,6 +22948,33 @@
         "sourceCommit": "2764cf85f51e0f127f5b48a7f4585f4048e698b0",
         "observedAt": "2026-12-23T04:46:38.277Z"
       }
+    },
+    {
+      "id": "qa-trust22p-01a25dc5",
+      "ownerToken": "qa-trust22p-01a25dc5-owner",
+      "ticketId": "P05-16A-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-16A-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume22p-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-trust22p-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T04:46:38.277Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent test and trust QA #257 8f3cdd93 on c70d7954. Isolated E4.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T04:48:29.128Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. #257 accepted exact 8f3cdd93, isolated drill passed plus tsc."
     }
   ],
   "ticketOwners": {
