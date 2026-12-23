@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T08:31:25.134Z",
+  "updatedAt": "2026-12-23T08:31:31.598Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -131,6 +131,35 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T08:25:00.983Z",
       "task": "P1 independent QA author after 01-19 on 985d49e6, test-first verifier, isolated rehearsal evidence and plan trace. Independent reviewer v20. xhigh requested.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx3-p05stale23c-01a25dc5",
+      "ownerToken": "cx3-p05stale23c-01a25dc5-owner",
+      "ticketId": "P05-11S",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11S",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/post.ts",
+        "apps/api/src/modules/ledger/tiers/current.ts",
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/batch.ts",
+        "apps/api/test/plan05/stale.test.ts",
+        "apps/api/test/plan05/postings.test.ts",
+        "docs/delivery/handoffs/P05-11S.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T08:31:31.598Z",
+      "task": "P0 CX3 after P05-20 E3 reproduced overpayment on 985d49e6. Guard new posting and allocation when co-qualifier stale. Independent QA, test first isolated and human signoff. xhigh requested.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -25467,6 +25496,14 @@
       "reservationId": "qa-rehearse23c-01a25dc5",
       "ownerToken": "qa-rehearse23c-01a25dc5-owner",
       "branch": "codex/P05-20",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-11S": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx3-p05stale23c-01a25dc5",
+      "ownerToken": "cx3-p05stale23c-01a25dc5-owner",
+      "branch": "codex/P05-11S",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
