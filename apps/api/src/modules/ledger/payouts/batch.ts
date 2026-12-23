@@ -6,7 +6,7 @@ import { selectSigningGrant } from '../../operations/approval-signatures';
 import { safeMinor } from '../journals';
 import { readRecovery, type RecoveryScope } from '../recovery';
 import { check } from '../recovery/replay';
-import { payableStage, postedTier, tierReason } from '../tiers/post';
+import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
 import { classify, isSaleAdjustment, payoutCaptures, sources } from './eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from './inputs';
 
@@ -80,6 +80,7 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   const current = new Set(payableItems.map(i => i.orderId));
   const orderIds = [...new Set(items.map(i => i.orderId))];
   check(items.length === b.itemCount && items.every(i => i.orderId) && current.size > 0, 'Unsupported payout adjustment');
+  const receipts = sending ? await tierReceipts(tx, b, batchId, clock) : null;
   const offset = await offsetSource(tx, b, account);
   const orders = offset ? [...orderIds, offset.scope.sellerOrderId] : orderIds;
   await tx.query('SELECT id FROM seller_orders WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
@@ -105,7 +106,7 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
         'Unsupported or unsettled payout adjustment');
       continue;
     }
-    const evidence = await postedTier(tx, b, a.adjustmentId, account, clock(), sending);
+    const evidence = await postedTier(tx, b, a.adjustmentId, account, clock(), receipts);
     check(evidence.batch === b.batchId && evidence.amount === item.amountMinor && evidence.orderId === item.orderId
       && evidence.posted < b.cutoffAt, 'Tier allocation not sealed in this batch');
     if (sending && (!schedulerExpiresAt || evidence.deadline < schedulerExpiresAt)) schedulerExpiresAt = evidence.deadline;

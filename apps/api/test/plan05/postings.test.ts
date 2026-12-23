@@ -93,7 +93,7 @@ describe('P05-11 isolated tier ledger and sealed payout allocations', () => {
     return { ...original, other, credit };
   }
 
-  async function reverse(otherId: string, originalId: string) {
+  async function reversalEvent(otherId: string) {
     sb.clock.advance(1000);
     const after = { schemaVersion: 1, makerId, actorId: p.founderA, finding: 'record_only', evidenceRef: randomUUID(), version: 1 };
     await recordAudit(db, { action: 'qualification.adjudicated', actorId: p.founderA,
@@ -103,7 +103,12 @@ describe('P05-11 isolated tier ledger and sealed payout allocations', () => {
     await tx(c => projectQualification(c, sb.clock, e.id));
     const [change] = await rows(`SELECT id FROM outbox WHERE event_type='qualification.changed' AND aggregate_id=$1
       ORDER BY aggregate_version DESC`, [otherId]);
-    const result = await tx(c => reprice(c, key, change.id, sb.clock));
+    return change.id as string;
+  }
+
+  async function reverse(otherId: string, originalId: string) {
+    const id = await reversalEvent(otherId);
+    const result = await tx(c => reprice(c, key, id, sb.clock));
     return command(originalId, result.recalculationId);
   }
 
@@ -452,5 +457,130 @@ describe('P05-11 isolated tier ledger and sealed payout allocations', () => {
     });
     expect(await schedule()).toBeNull();
     expect(await rows('SELECT * FROM payout_batches')).toHaveLength(0);
+  });
+
+  it('holds a pending debit before any approval attempt and refuses to seal a stale credit', async () => {
+    const f = await plan();
+    await fund(f.payableId, 8800);
+    await post(f.credit);
+    const debit = await reverse(f.other.orderId, f.orderId);
+    const [calc] = await rows('SELECT recalculation_id FROM correction_lines WHERE id=$1', [debit.lineId]);
+    expect(await rows('SELECT * FROM economics_reviews')).toHaveLength(0);
+    const preview = await desk();
+    const scheduled = await schedule();
+    const insufficient = await command(f.orderId, calc.recalculation_id, 199);
+    expect(await post(insufficient)).toMatchObject({ state: 'finance_review' });
+    expect(scheduled).toBeNull();
+    expect(preview).toMatchObject({ availableMinor: 0, scheduleReason: 'finance_review' });
+    expect(preview.adjustments[0].includedInPreview).toBe(false);
+    expect(await rows('SELECT * FROM payout_items')).toHaveLength(0);
+  });
+
+  it('reads a pending debit committed while scheduling waits on a paid source with no unallocated adjustment', async () => {
+    const f = await plan();
+    await fund(f.payableId, 8800);
+    await post(f.credit);
+    await fund(f.other.payableId, 4200);
+    await pay((await schedule()).batchId);
+    const next = await sale(5000, false);
+    await fund(next.payableId, 4200);
+    const id = await reversalEvent(f.other.orderId);
+    const holder = await db.connect();
+    let blocked = false;
+    let waiting: Promise<unknown> | undefined;
+    try {
+      await holder.query('BEGIN');
+      await reprice(holder, key, id, sb.clock);
+      sb.clock.set(second + 'T06:00Z');
+      let done = false;
+      waiting = service().schedule(fin, scope, second).catch((error: Error) => error).finally(() => { done = true; });
+      for (let i = 0; i < 400 && !done && !blocked; ++i) {
+        blocked = !!(await holder.query(`SELECT 1 FROM pg_locks WHERE NOT granted
+          AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`)).rowCount;
+        if (!blocked) await new Promise(resolve => setTimeout(resolve, 10));
+      }
+      await holder.query('COMMIT');
+    } finally {
+      try { await holder.query('ROLLBACK'); } finally {
+        holder.release();
+        await waiting;
+      }
+    }
+    expect(blocked).toBe(true);
+    expect(await waiting).toBeNull();
+    expect(await rows('SELECT * FROM payout_items WHERE payable_id=$1', [next.payableId])).toHaveLength(0);
+  });
+
+  it('honors a frozen credit batch sealed before the later pending debit', async () => {
+    const f = await plan();
+    await fund(f.payableId, 8800);
+    await post(f.credit);
+    const frozen = await schedule();
+    const debit = await reverse(f.other.orderId, f.orderId);
+    expect(await post(debit)).toMatchObject({ state: 'finance_review' });
+    await pay(frozen.batchId);
+    expect(await rows('SELECT * FROM payout_settlement_lines')).toMatchObject([{ proceeds_minor: 8800 }]);
+    expect(await post(debit)).toMatchObject({ created: true, makerDeltaMinor: -200 });
+  });
+
+  it.each(['eligibility', 'dispatch'])('rejects changed producer evidence at %s', async phase => {
+    const f = await plan();
+    await fund(f.payableId, 8800);
+    await post(f.credit);
+    const queued = phase === 'dispatch' ? send((await schedule()).batchId) : null;
+    if (queued) await service().queue(fin, queued);
+    await db.query("UPDATE outbox SET payload='{}' WHERE event_type='tier.week_closed'");
+    await expect(post(f.credit)).rejects.toThrow(/trigger/);
+    if (!queued) {
+      expect(await desk()).toMatchObject({ scheduleReason: 'finance_review', availableMinor: 0 });
+      expect(await schedule()).toBeNull();
+    } else {
+      await tick();
+      expect(fake.lookup('payout.send:' + queued.attemptId)).toBeUndefined();
+    }
+    expect(await rows('SELECT * FROM payout_settlements')).toHaveLength(0);
+  });
+
+  it('preserves dispatched settlement after a late hold, changed producer evidence and approval expiry', async () => {
+    const f = await plan();
+    await fund(f.payableId, 8800);
+    const [calc] = await rows('SELECT recalculation_id FROM correction_lines WHERE id=$1', [f.credit.lineId]);
+    await post(await command(f.orderId, calc.recalculation_id, 0, randomUUID(), '2026-12-16T14:06:00.000Z'));
+    const a = send((await schedule()).batchId);
+    await service().queue(fin, a);
+    await tick();
+    expect(fake.lookup('payout.send:' + a.attemptId)?.instruction.amountMinor).toBe(8800);
+    await db.query("UPDATE outbox SET payload='{}' WHERE event_type='tier.week_closed'");
+    await signal({ kind: 'hold', payableId: f.payableId, reference: 'late', observedAt: now(), reason: 'test' });
+    fake.report('payout.send:' + a.attemptId, { kind: 'paid', id: 'paid' });
+    await tick();
+    await service().reconcile(fin, a.attemptId);
+    expect(await rows('SELECT * FROM payout_settlement_lines')).toMatchObject([{ payable_id: f.payableId, proceeds_minor: 8800 }]);
+    expect((await desk()).batches[0].state).toBe('paid');
+  });
+
+  it.each([120, 121])('requires one cent per payable after historical differences with a %i-cent second sale', async price => {
+    const f = await plan();
+    await fund(f.payableId, 8800);
+    await post(f.credit);
+    await pay((await schedule()).batchId);
+    await post(await reverse(f.other.orderId, f.orderId));
+    const one = await sale(119, false);
+    const two = await sale(price, false);
+    expect([one.amount, two.amount]).toEqual([100, price === 120 ? 101 : 102]);
+    await fund(one.payableId, one.amount);
+    await fund(two.payableId, two.amount);
+    sb.clock.set('2026-12-21T16:00Z');
+    if (price === 120) {
+      expect(await desk()).toMatchObject({ scheduleReason: 'finance_review', availableMinor: 0 });
+      expect(await schedule(second)).toBeNull();
+    } else {
+      expect(await desk()).toMatchObject({ scheduleReason: null, availableMinor: 2 });
+      const batch = await schedule(second);
+      expect(batch.netMinor).toBe(2);
+      await pay(batch.batchId);
+      expect(await rows('SELECT proceeds_minor FROM payout_settlement_lines WHERE batch_id=$1', [batch.batchId]))
+        .toEqual([{ proceeds_minor: 1 }, { proceeds_minor: 1 }]);
+    }
   });
 });

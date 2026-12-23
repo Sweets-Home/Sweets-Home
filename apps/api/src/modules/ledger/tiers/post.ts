@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { recordAudit } from '../../../platform/audit';
+import { RetryLater } from '../../../platform/jobs';
 import type { AppDeps } from '../../../worker-deps';
 import { lockActorAuthority } from '../../identity/actor';
 import { selectSigningGrant } from '../../operations/approval-signatures';
@@ -126,6 +127,37 @@ export async function payableStage(tx: Tx, scope: PayoutScope, payableId: string
   return 'uncertain';
 }
 
+// The payout-scope lock pins the assignment set. Verify each original receipt
+// once, before locking sales. Ascending Mondays keep P05-10's W-1, W, W+1
+// advisory locks in order across multiple weeks. Successful replays retain the
+// outbox row locks through allocation or dispatch. An absent receipt never
+// authorizes a recalculation here: the selector requires its append-only row.
+export async function tierReceipts(tx: Tx, scope: PayoutScope, batchId: string | null, clock: () => Date) {
+  const { rows } = await tx.query<{ id: string; trigger: string; monday: string }>(`
+    SELECT DISTINCT r.id,r.trigger_event AS trigger,w.local_start::text AS monday
+    FROM maker_adjustments a JOIN correction_postings p ON p.adjustment_id=a.id
+    JOIN correction_lines l ON l.id=p.correction_line_id
+    JOIN tier_recalculations r ON r.id=l.recalculation_id AND r.maker_id=a.maker_id AND r.currency=a.currency
+    JOIN maker_weeks w ON w.id=r.qualifying_week_id
+    JOIN seller_orders o ON o.id=a.seller_order_id AND o.market_id=$2
+    LEFT JOIN payout_items i ON i.adjustment_id=a.id
+    WHERE a.maker_id=$1 AND a.currency=$3 AND a.reason='tier_correction'
+      AND i.batch_id IS NOT DISTINCT FROM $4::uuid ORDER BY monday,r.id`,
+  [scope.makerId, scope.marketId, scope.currency, batchId]);
+  const verified = new Set<string>();
+  for (const r of rows) {
+    try {
+      const receipt = await reprice(tx, { makerId: scope.makerId, localStart: r.monday }, r.trigger, { now: clock });
+      if (receipt.replay && receipt.recalculationId === r.id) verified.add(r.id);
+    } catch (error) {
+      // Invalid producer evidence makes the affected source ineligible. The
+      // caller holds its preview or rejects a send. Never absorb a SQL error.
+      if (!(error instanceof RetryLater)) throw error;
+    }
+  }
+  return verified;
+}
+
 interface Posted {
   lineId: string; id: string; journalId: string; actor: string; approval: string; posted: Date;
   batch: string | null; amount: number; orderId: string; account: string;
@@ -133,7 +165,9 @@ interface Posted {
 
 // Verify the actual sealed double entry. An adjustment key, journal kind or
 // matching amount on one leg alone is insufficient authority to send it.
-export async function postedTier(tx: Tx, scope: PayoutScope, id: string, account: string, at: Date, live: boolean) {
+export async function postedTier(tx: Tx, scope: PayoutScope, id: string, account: string, at: Date,
+  receipts: ReadonlySet<string> | null) {
+  const live = receipts !== null;
   const { rows } = await tx.query<Posted>(`
     SELECT a.id,c.correction_line_id AS "lineId",c.journal_id AS "journalId",e.actor_id AS actor,
       e.after->>'authorizationId' AS approval,c.posted_at AS posted,i.batch_id AS batch,a.amount_minor AS amount,
@@ -155,6 +189,8 @@ export async function postedTier(tx: Tx, scope: PayoutScope, id: string, account
   check(rows.length === 1 && r.account === account && r.posted <= at, 'Unverified tier posting');
   const l = await correction(tx, r.lineId);
   check(r.amount === l.amount && r.orderId === l.orderId && r.posted >= l.created, 'Tier source mismatch');
+  // Already-dispatched outcomes must still reconcile from the sealed posting.
+  if (live) check(receipts.has(l.batchId), 'Unverified original tier calculation receipt');
   const auth = await approval(tx, l, r.approval, r.actor, live ? at : r.posted, live);
   check(!auth.hold, 'Tier authorization expired or held');
   return { ...r, deadline: auth.deadline };
@@ -228,7 +264,7 @@ async function post(tx: Tx, deps: AppDeps, input: Request) {
     journalId: null as string | null, adjustmentId: null as string | null };
   const { rows: [prior] } = await tx.query('SELECT adjustment_id FROM correction_postings WHERE correction_line_id=$1', [l.id]);
   if (prior) {
-    const existing = await postedTier(tx, input, prior.adjustment_id, account, clock(), true);
+    const existing = await postedTier(tx, input, prior.adjustment_id, account, clock(), new Set([receipt.recalculationId]));
     check(existing.actor === input.actorId && existing.approval === input.authorizationId, 'Tier authorization changed');
     await current();
     check(clock() < auth.deadline, 'Tier authorization expired');
