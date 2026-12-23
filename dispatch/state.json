@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T02:07:02.692Z",
+  "updatedAt": "2026-12-23T02:11:58.567Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -151,6 +151,28 @@
       "task": "P1 CX3 prerequisite for P05-11 no duplicate recovery. Shared lock and reject reuse after tier posting. Test first isolated postgis, tsc, independent financial QA and rule 6.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "lina-p03-06-qa1-mxzhypbd",
+      "ownerToken": "lina-p03-06-qa1-mxzhypbd",
+      "ticketId": "P03-06-QA1",
+      "branch": "cl1/P03-06-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-06 at 0bc85751",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-06-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T02:11:58.567Z",
+      "evidence": "Founder asked for Lina and Nabil to review P03-06 (relayed by the build session 2026-12-23; agreed earlier in the coordinating session)"
     }
   ],
   "releases": [
