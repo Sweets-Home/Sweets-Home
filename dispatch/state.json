@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T06:21:57.920Z",
+  "updatedAt": "2026-12-23T06:22:39.127Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -119,6 +119,58 @@
       "observedAt": "2026-12-23T06:21:45.773Z",
       "task": "P1 Atlas verify #259 and coordinate P05-18 and P05-19 onward and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx4-web23b-01a25dc5",
+      "ownerToken": "cx4-web23b-01a25dc5-owner",
+      "ticketId": "P05-18",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-18",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume23b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/app/",
+        "apps/web/src/components/plan05/",
+        "docs/delivery/handoffs/P05-18.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T06:22:39.127Z",
+      "task": "P1 CX4 after #259 4be03ba0. Bilingual web and scoped staff controls. Test first web, tsc, isolated browser and independent financial QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cl1-mobile23b-01a25dc5",
+      "ownerToken": "cl1-mobile23b-01a25dc5-owner",
+      "ticketId": "P05-19",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-19",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume23b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/app/",
+        "apps/mobile/src/screens/plan05/",
+        "apps/mobile/src/copy.ts",
+        "apps/mobile/__tests__/plan05.test.tsx",
+        "docs/delivery/handoffs/P05-19.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T06:22:39.127Z",
+      "task": "P1 CL-1 after #259 4be03ba0. Bilingual native journeys. Jest first, tsc, installed build by Atlas, independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -24787,6 +24839,22 @@
       "reservationId": "cx4-fixclient23a-01a25dc5",
       "ownerToken": "cx4-fixclient23a-01a25dc5-owner",
       "branch": "codex/P05-17",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-18": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx4-web23b-01a25dc5",
+      "ownerToken": "cx4-web23b-01a25dc5-owner",
+      "branch": "codex/P05-18",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-19": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cl1-mobile23b-01a25dc5",
+      "ownerToken": "cl1-mobile23b-01a25dc5-owner",
+      "branch": "codex/P05-19",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
