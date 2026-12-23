@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T06:32:49.474Z",
+  "updatedAt": "2026-12-23T06:32:56.110Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -149,7 +149,7 @@
       "employeeId": "nabil",
       "task": "Security confirmation of PR 260 against main 4be03ba0",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -159,7 +159,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-23T06:32:49.474Z",
+      "observedAt": "2026-12-23T06:32:56.110Z",
       "evidence": "Founder asked for Lina and Nabil on P03-06; confirming PR 260 against main 4be03ba0"
     }
   ],
