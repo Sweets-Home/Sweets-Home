@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T02:32:10.927Z",
+  "updatedAt": "2026-12-23T02:33:23.919Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -141,29 +141,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T02:31:49.310Z",
       "task": "Independent QA current base diff and validation evidence. P1 independent financial recheck #256 f6824c3a on b095fd00, repeat probes",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-fixpayout22n-01a25dc5",
-      "ownerToken": "qa-fixpayout22n-01a25dc5-owner",
-      "ticketId": "P05-11C-V2-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-11C-V2-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-fixpayout22n-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T02:31:49.310Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent compatibility recheck #254 011c767b on b095fd00.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -22711,6 +22688,33 @@
         "sourceCommit": "f6824c3a521b1dd9f02d7d7e149fab7ea048fd15",
         "observedAt": "2026-12-23T02:31:49.309Z"
       }
+    },
+    {
+      "id": "qa-fixpayout22n-01a25dc5",
+      "ownerToken": "qa-fixpayout22n-01a25dc5-owner",
+      "ticketId": "P05-11C-V2-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11C-V2-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-fixpayout22n-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T02:31:49.310Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent compatibility recheck #254 011c767b on b095fd00.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T02:33:23.919Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender accept #254 290/290 and 24/24."
     }
   ],
   "ticketOwners": {
