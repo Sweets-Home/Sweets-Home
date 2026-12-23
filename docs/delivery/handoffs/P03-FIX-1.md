@@ -1,6 +1,6 @@
 # P03-FIX-1 · Plan 03 fixes before launch
 
-Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/P03-FIX-1-launch-fixes` from `origin/main` `b095fd00`. Reservation `kareem-p03-fix-1-mxzfh4c7`. The author does not accept this work; it needs independent review.
+Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/P03-FIX-1-launch-fixes` from `origin/main` `b095fd00`, with `main` `7fd82112` merged in (P03-06 and Plan 05 work up to P05-19; no conflicts). Reservation `kareem-p03-fix-1-mxzfh4c7`. The author does not accept this work; it needs independent review.
 
 **Label `needs-human-signoff`** (rule 6), for Abdulrahman Ibrahim. Migration 035 rewrites stored data, and it cannot be undone.
 
@@ -45,9 +45,42 @@ Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/
 - No name is dropped or shortened. Digests of stored quotes and disclosures are computed from the stored text and do not change.
 - `messages.ts` was in the ticket's paths but needed no change.
 
+### 6. Compared with P03-06 (order changes), after merging it
+
+P03-06 does not use the shared rules of point 5. `orders/amendments.ts` has private copies of `VISIBLE`, `plainName` and `combined`, and its own `foodName` check. That file is outside this ticket, so it was not edited.
+
+- **Merging and the stored spelling agree.** The two `combined` functions gave the same answer on 200,000 random pairs of lists (accents, odd spaces, letter case, Hebrew and Arabic marks, hidden characters).
+- **The check on what a maker types differs.** P03-06 has the same check as quotes, and is stricter than listings in most cases:
+
+| Typed name | Listings, variants, preferences | P03-06 and quotes |
+|---|---|---|
+| Longest name | 40 characters | 80 characters |
+| The limit is measured on | the cleaned, stored spelling | the typed text, before cleaning |
+| Tab, new line or line separator between words | becomes one space | refused (422) |
+| Hidden or direction character inside visible text | accepted | refused (422) |
+| Letter case | kept | lower case |
+| Contact details in a name | not screened | refused (422) |
+
+- **What follows from the second row:** some Hebrew-style presentation letters get longer when cleaned, so P03-06 and quotes can store a name of more than 80 characters (80 typed became 240), and would refuse that same name if it were sent back. A name typed with many spaces or separate accents can be refused although its clean spelling fits. No warning is lost either way.
+- **Nothing in P03-06 relies on what this ticket changed.** It reads the quote's wording from `quote_versions` itself, not from the quote list; its receipts are its own, not `inquiry.create`; and its tests accept a quote by the id returned when it was sent. The merged Plan 05 work, web and mobile use neither the quote list nor inquiry receipts.
+
 ## Tests run
 
 Local PostgreSQL 16 with PostGIS on this PC, one file at a time, synthetic data, `@sah/*` linked to this branch's own packages. The full API suite was not run; CI runs it.
+
+**After merging `main`.** The files below ran on merge `00582d2e` (`main` `0051573f`), except `launch-fixes` and the last typecheck, which ran on merge `33a7a798` (`main` `7fd82112`). `apps/api`, `packages` and the lock file are identical in the two merges; the second brought web and mobile changes only.
+
+| File | Result | Time | Free memory before |
+|---|---|---|---|
+| `plan03/launch-fixes.test.ts`, first run (`00582d2e`) | **1 failed**, 14 passed | 1,716 s | 765 MB |
+| `plan03/launch-fixes.test.ts`, second run (`33a7a798`) | 15 passed | 50 s | 1,155 MB |
+| `plan03/quotes.test.ts` | 51 passed | 25 s | 1,044 MB |
+| `plan03/amendments.test.ts` (P03-06) | 88 passed | 56 s | 1,120 MB |
+| `plan03/upgrade.test.ts` | 23 passed | 61 s | 1,040 MB |
+| `contracts.test.ts` | 15 passed | 67 s | 1,261 MB |
+| `npm run typecheck` (repository root), on both merges | exit 0 | | |
+
+The first `launch-fixes` failure was the migration test, "Test timed out in 180000ms" after 1,659 s. The Windows event log shows the PC asleep from 09:19:06 to 09:46:37 (27.5 minutes), during that test. No check failed, and the same API code passed in the second run.
 
 **After the first review** (Lina and Nabil, both ACCEPT at `92856554`, with small points). Runs at commit `8f6e07fc`, the last one that changes code:
 
@@ -183,7 +216,8 @@ Prefix `/v1`. For CX-4:
 
 **Open, not in this ticket:**
 
-- An expired quote still blocks the maker's hours for that date (`inventory/slots.ts`, after P03-06).
+- One shared rule for allergen names typed into listings, quotes and order changes, with the limit on the cleaned spelling (Done, point 6).
+- An expired quote still blocks the maker's hours for that date (`inventory/slots.ts`).
 - The duplicate-basket guard in `orders/registration.ts`.
 - One later allergy-privacy ticket. Ahmed Salah decided these on 2026-12-23, awaiting Abdulrahman Ibrahim's confirmation:
   - Erasing also clears allergy notes in inquiries and quotes, once any active order and its complaint period are over.
