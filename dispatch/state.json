@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T09:01:59.696Z",
+  "updatedAt": "2026-12-23T09:03:50.335Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -108,31 +108,6 @@
       "observedAt": "2026-12-23T08:24:24.220Z",
       "task": "P1 Atlas verify #263 and coordinate P05-20 independent acceptance and fixes and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx4-p05zoom23c-01a25dc5",
-      "ownerToken": "cx4-p05zoom23c-01a25dc5-owner",
-      "ticketId": "P05-18Z",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-18Z",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/web/src/app/",
-        "apps/web/test/header-zoom.browser.mjs",
-        "docs/delivery/handoffs/P05-18Z.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T08:56:31.165Z",
-      "task": "P1 CX4 accessibility and responsive layout. Fix observed CSS zoom header clipping EN/AR at 1200, keyboard and real zoom tests. Independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -24123,6 +24098,41 @@
         "sourceCommit": "dd507beda1b2566e2885ba18f5054419b8c96d88",
         "observedAt": "2026-12-23T09:01:28.139Z"
       }
+    },
+    {
+      "id": "cx4-p05zoom23c-01a25dc5",
+      "ownerToken": "cx4-p05zoom23c-01a25dc5-owner",
+      "ticketId": "P05-18Z",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-18Z",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/src/app/",
+        "apps/web/test/header-zoom.browser.mjs",
+        "docs/delivery/handoffs/P05-18Z.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T08:56:31.165Z",
+      "task": "P1 CX4 accessibility and responsive layout. Fix observed CSS zoom header clipping EN/AR at 1200, keyboard and real zoom tests. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T09:03:50.335Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender 5 failed on baseline, 10 of 10 passed on new stylesheet.",
+      "submission": {
+        "sessionId": "/root/moderate21",
+        "branch": "codex/P05-18Z",
+        "sourceCommit": "dc18f18ec6e528719a8cbb818954ce64ae6a3b3d",
+        "observedAt": "2026-12-23T09:03:50.335Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -25648,7 +25658,7 @@
     },
     "P05-18Z": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx4-p05zoom23c-01a25dc5",
       "ownerToken": "cx4-p05zoom23c-01a25dc5-owner",
       "branch": "codex/P05-18Z",
