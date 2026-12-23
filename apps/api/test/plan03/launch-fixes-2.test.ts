@@ -1145,6 +1145,96 @@ describe('P03-FIX-2 with a running market', () => {
       }
     });
 
+    describe('a long chain of refused tries', () => {
+      const LINKS = 300;
+      const LIMIT = 5000; // milliseconds; far above the measured times, far below what a walk for each link takes
+      /** Adds `LINKS` refused copies of a refused purchase, each repeating or revising the one before. Returns the last as if the server had. */
+      const chained = async (old: Row, kind: 'repeat' | 'revision'): Promise<Row> => {
+        const [{ id }] = await rows('SELECT id FROM checkout_sessions WHERE client_intent_id = $1', old.clientIntentId);
+        await withTx(db, async (tx) => {
+          await tx.query('CREATE TEMP TABLE link ON COMMIT DROP AS SELECT n, gen_random_uuid() AS id FROM generate_series(0, $1::int) n', [LINKS]);
+          await tx.query('UPDATE link SET id = $1 WHERE n = 0', [id]);
+          await tx.query(
+            `INSERT INTO checkout_sessions (id, customer_id, market_id, client_intent_id, body_digest, payment_method_ref, basket_digest, basket_contents_digest,
+               terms_digests, status, created_at, processing_receipt, repeat_of_session_id, revises_session_id, revises_maker_id, revises_offer_digest)
+             SELECT l.id, s.customer_id, s.market_id, l.id, s.body_digest, s.payment_method_ref, s.basket_digest, s.basket_contents_digest,
+               s.terms_digests, 'complete', s.created_at + l.n * interval '1 millisecond', s.processing_receipt,
+               CASE WHEN $2 = 'repeat' THEN before.id END, CASE WHEN $2 = 'revision' THEN before.id END,
+               CASE WHEN $2 = 'revision' THEN $3::uuid END, CASE WHEN $2 = 'revision' THEN s.basket_digest END
+             FROM link l JOIN link before ON before.n = l.n - 1 JOIN checkout_sessions s ON s.id = $1 ORDER BY l.n`, [id, kind, A.makerId]);
+          await tx.query(
+            `INSERT INTO checkout_children (session_id, child_key, maker_id, offer_id, status, outcome, created_at, decided_at)
+             SELECT l.id, l.id::text, c.maker_id, c.offer_id, 'rejected', c.outcome, c.created_at, c.decided_at
+             FROM link l JOIN checkout_children c ON c.session_id = $1 WHERE l.n > 0`, [id]);
+          await tx.query(
+            `INSERT INTO purchase_claims (customer_id, market_id, basket_contents_digest, generation, session_id, basket_digest, created_at)
+             SELECT h.customer_id, h.market_id, h.basket_contents_digest, h.generation + l.n, l.id, s.basket_digest, s.created_at
+             FROM link l, checkout_sessions s JOIN purchase_claim_heads h USING (customer_id, market_id, basket_contents_digest) WHERE l.n > 0 AND s.id = $1`, [id]);
+          await tx.query(
+            `UPDATE purchase_claim_heads h SET generation = h.generation + $2 FROM checkout_sessions s
+             WHERE s.id = $1 AND (h.customer_id, h.market_id, h.basket_contents_digest) = (s.customer_id, s.market_id, s.basket_contents_digest)`, [id, LINKS]);
+        });
+        sb.clock.advance(1000);
+        return { ...old, clientIntentId: (await rows('SELECT client_intent_id FROM checkout_sessions WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 1', P.buyer1))[0].client_intent_id };
+      };
+      const timed = async <T>(work: Promise<T>): Promise<T> => {
+        const started = performance.now();
+        const result = await work;
+        expect(performance.now() - started).toBeLessThan(LIMIT);
+        return result;
+      };
+
+      it.each(['repeat', 'revision'] as const)('does not slow down accepting new terms at either end of it, or a fresh purchase: %s', async (kind) => {
+        const old = await whollyRefused(A);
+        const last = await chained(old, kind);
+        const receipt = await expectStatus(await timed(revise(last, A)), 201);
+        expect(receipt.orders).toHaveLength(1);
+        if (kind === 'repeat') expect(await refused(await timed(revise(old, A)), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: receipt.clientIntentId });
+        expect(await refused(await timed(submit(await basket(A))), 409, 'purchase_in_progress')).toMatchObject({ purchase: { clientIntentId: receipt.clientIntentId } });
+        await cancel(receipt.orders[0].sellerOrderId);
+        sb.clock.advance(31 * MIN);
+        expect((await expectStatus(await timed(submit(await basket(A))), 201)).orders).toHaveLength(1);
+      }, 120_000);
+
+      it('gives one order for 30 copies sent together, and does not keep another customer waiting', async () => {
+        const old = await whollyRefused(A);
+        await chained(old, 'repeat');
+        const before = await total('seller_orders');
+        const copies = Array.from({ length: 30 }, () => revise(old, A));
+        await new Promise((resolve) => { setTimeout(resolve, 200); });
+        const other = await timed(call(P.buyer2, 'GET', '/v1/orders'));
+        expect(other.status).toBe(200);
+        // A copy that waited too long is told to try again. None makes a second order.
+        for (const reply of await Promise.all(copies)) if (reply.status !== 503) await expectStatus(reply, 201);
+        await settleAdmissions();
+        expect(await total('seller_orders')).toBe(before + 1);
+      }, 120_000);
+    });
+
+    it('answers 503 when it cannot decide in time, buys nothing, and takes the same request again', async () => {
+      const old = await whollyRefused(A);
+      const { offers, over } = revising(old, A);
+      const fresh = await basket(A, B);
+      const counts = async () => [await total('seller_orders'), await total('checkout_sessions')];
+      const before = await counts();
+      const accepting = checkoutBody(offers, over);
+      const holder = await db.connect();
+      try {
+        await holder.query('BEGIN');
+        await holder.query('LOCK TABLE purchase_claim_heads IN ACCESS EXCLUSIVE MODE'); // both requests have to pass this
+        const started = performance.now();
+        const replies = await Promise.all([call(P.buyer1, 'POST', '/v1/checkouts', accepting), submit(fresh)]);
+        for (const reply of replies) await refused(reply, 503, 'checkout_busy');
+        expect(performance.now() - started).toBeLessThan(15_000);
+      } finally {
+        await holder.query('ROLLBACK');
+        holder.release();
+      }
+      expect(await counts()).toEqual(before);
+      expect((await expectStatus(call(P.buyer1, 'POST', '/v1/checkouts', accepting), 201)).orders).toHaveLength(1);
+      expect(await counts()).toEqual([before[0] + 1, before[1] + 1]);
+    }, 60_000);
+
     it('answers a retry of the refused request with its own result, and still allows a deliberate repeat of it', async () => {
       const offers = await basket(A);
       await reprice(A);

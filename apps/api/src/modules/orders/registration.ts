@@ -112,103 +112,164 @@ function compareMaterial(prior: SessionRow, current: ReturnType<typeof material>
   return differences;
 }
 
-/** Session `s` and every revision made from it, each as `t`. */
-const TREE = `WITH RECURSIVE tree AS (
-  SELECT s.id UNION SELECT r.id FROM checkout_sessions r JOIN tree ON r.revises_session_id = tree.id
-)`;
-const FROM_TREE = 'FROM tree JOIN checkout_sessions t ON t.id = tree.id';
-/** The makers of `t`. The index on them leaves out rows without a maker, which are always refused, so the condition has to say so too. */
-const MAKERS = 'c.session_id = t.id AND c.maker_id IS NOT NULL';
-/** The purchases of `customer` that have an order, or one with this `status`. Read once for the customer, not once for each purchase. */
-const ORDERED = (customer: string, status = '') => `(SELECT o.session_id FROM seller_orders o WHERE o.customer_id = ${customer}${status})`;
+/** One of the customer's purchases, as far as buying the same food twice is concerned. */
+interface Purchase {
+  id: string;
+  clientIntentId: string;
+  contents: string;
+  createdAt: Date;
+  /** The purchase that this one revises or repeats. It is never both, so `up` leads to one purchase at most. */
+  up: string | null;
+  revises: boolean;
+  /**
+   * It was submitted within the last 30 minutes, is undecided, or has an order the maker has not answered. A purchase is not `complete`
+   * before each of its makers is decided (refreshSession).
+   */
+  inProgress: boolean;
+  /**
+   * It bought something, or still may. It did not only if it has makers, each of them refused, and no order was ever made for it. Payments
+   * belong to orders, so there is none of those then either. A refusal is final (checkout_child_preserve_outcome). Any doubt counts as
+   * bought, because this decides whether the same food may be bought again.
+   */
+  bought: boolean;
+  /**
+   * It bought, or still may, the food in the wanted offer: its part from that maker was not refused and holds everything in the offer. More of
+   * it, other items and other makers make no difference; less of it, another slot or another variant is not the same food.
+   */
+  food: boolean;
+}
+
+/** What a purchase bought is judged together with every revision made from it. These are those judgements, by the id of a purchase. */
+interface History {
+  purchases: Map<string, Purchase>;
+  inProgress: Map<string, Purchase>;
+  /** The first and the last thing bought. */
+  boughtFirst: Map<string, Purchase>;
+  boughtLast: Map<string, Purchase>;
+  foodLast: Map<string, Purchase>;
+}
+
 /**
- * `t` was submitted since `since`, is undecided, or has an order the maker has not answered. A purchase is not `complete` before each of its
- * makers is decided (refreshSession).
+ * Reads what is in progress for this customer, together with everything that it or `from` revises or repeats, and every revision of those. A
+ * customer can make long chains of refused purchases, so each purchase is read once and judged in one pass. Nothing here may walk a chain
+ * again for each purchase in it.
  */
-const IN_PROGRESS = (since: string, customer: string) => `(t.created_at > ${since} OR t.status <> 'complete'
-  OR t.id IN ${ORDERED(customer, " AND o.status IN ('held', 'maker_pending')")})`;
+async function history(tx: Tx, customerId: string, marketId: string, now: Date, from?: string, wantedOffer?: string): Promise<History> {
+  const { rows } = await tx.query<Purchase & { makers: number }>(
+    `WITH RECURSIVE ordered AS MATERIALIZED (
+       SELECT session_id AS id, bool_or(status IN ('held', 'maker_pending')) AS open FROM seller_orders WHERE customer_id = $1 GROUP BY session_id
+     ), up AS (
+       SELECT id, COALESCE(revises_session_id, repeat_of_session_id) AS up FROM checkout_sessions
+       WHERE id = $4 OR (customer_id = $1 AND market_id = $2 AND (created_at > $3 OR status <> 'complete' OR id IN (SELECT id FROM ordered WHERE open)))
+       UNION SELECT s.id, COALESCE(s.revises_session_id, s.repeat_of_session_id) FROM up JOIN checkout_sessions s ON s.id = up.up
+     ), related AS (
+       SELECT id FROM up UNION SELECT s.id FROM related r JOIN checkout_sessions s ON s.revises_session_id = r.id
+     )
+     SELECT s.id, s.client_intent_id AS "clientIntentId", s.basket_contents_digest AS contents, s.created_at AS "createdAt",
+       COALESCE(s.revises_session_id, s.repeat_of_session_id) AS up, s.revises_session_id IS NOT NULL AS revises,
+       s.market_id = $2 AND (s.created_at > $3 OR s.status <> 'complete' OR COALESCE(o.open, false)) AS "inProgress",
+       makers.n AS makers, o.id IS NOT NULL OR makers.bought AS bought, makers.food
+     FROM related JOIN checkout_sessions s ON s.id = related.id LEFT JOIN ordered o ON o.id = s.id CROSS JOIN LATERAL (
+       SELECT count(*) AS n, COALESCE(bool_or(c.status <> 'rejected' OR c.seller_order_id IS NOT NULL), false) AS bought,
+         COALESCE(bool_or(c.status <> 'rejected' AND EXISTS (
+           SELECT 1 FROM checkout_offers wanted JOIN checkout_offers got ON got.id = c.offer_id
+           WHERE wanted.id = $5 AND wanted.maker_id = c.maker_id AND got.terms->>'slotId' IS NOT DISTINCT FROM wanted.terms->>'slotId'
+             AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(wanted.terms->'lines') w WHERE NOT EXISTS (
+               SELECT 1 FROM jsonb_array_elements(got.terms->'lines') g WHERE g->>'listingId' = w->>'listingId'
+                 AND g->>'optionKey' IS NOT DISTINCT FROM w->>'optionKey' AND (g->>'quantity')::int >= (w->>'quantity')::int)))), false) AS food
+       -- The index leaves out rows without a maker, so the condition has to say so too. Those rows are always refused.
+       FROM checkout_children c WHERE c.session_id = s.id AND c.maker_id IS NOT NULL
+     ) makers
+     ORDER BY s.created_at DESC, s.id`,
+    [customerId, marketId, addMs(now, -ORDER_POLICY.duplicateWindowMs), from ?? null, wantedOffer ?? null],
+  );
+  // Without any maker: refused if it has rows that say so, and in doubt if it has none.
+  const without = rows.filter((row) => !row.makers && !row.bought);
+  if (without.length) {
+    const known = await tx.query<{ id: string }>('SELECT DISTINCT session_id AS id FROM checkout_children WHERE session_id = ANY($1)', [without.map((row) => row.id)]);
+    const refused = new Set(known.rows.map((row) => row.id));
+    for (const row of without) row.bought = !refused.has(row.id);
+  }
+
+  const purchases = new Map<string, Purchase>(rows.map((row) => [row.id, row]));
+  /** For each purchase, the first of `found` that is in it or in a revision made from it. It stops where an earlier one already passed. */
+  const carried = (found: Purchase[]) => {
+    const by = new Map<string, Purchase>();
+    for (const one of found) {
+      for (let at: Purchase | undefined = one; at && !by.has(at.id); at = at.revises ? purchases.get(at.up!) : undefined) by.set(at.id, one);
+    }
+    return by;
+  };
+  const bought = rows.filter((row) => row.bought); // the newest first
+  return {
+    purchases, inProgress: carried(rows.filter((row) => row.inProgress)),
+    boughtFirst: carried([...bought].reverse()), boughtLast: carried(bought), foodLast: carried(bought.filter((row) => row.food)),
+  };
+}
+
+/** For each purchase, where it leads when only links that `follows` accepts are taken. Two purchases meet if they lead to the same one. */
+function origins(purchases: Map<string, Purchase>, follows: (link: Purchase) => boolean): Map<string, string> {
+  const by = new Map<string, string>();
+  for (const start of purchases.values()) {
+    const passed: string[] = [];
+    let at = start;
+    while (!by.has(at.id)) {
+      passed.push(at.id);
+      const next: Purchase | undefined = at.up && follows(at) ? purchases.get(at.up) : undefined;
+      if (!next) break;
+      at = next;
+    }
+    const origin = by.get(at.id) ?? at.id;
+    for (const id of passed) by.set(id, origin);
+  }
+  return by;
+}
+
 /**
- * `t` bought something, or still may. It did not only if it has makers, each of them refused, and no order was ever made for it. Payments
- * belong to orders, so there is none of those then either. A refusal is final (checkout_child_preserve_outcome). Any doubt counts as
- * bought, because this decides whether the same food may be bought again.
- */
-const MAY_HAVE_BOUGHT = (customer: string) => `(EXISTS (
-    SELECT 1 FROM checkout_children c WHERE ${MAKERS} AND (c.status <> 'rejected' OR c.seller_order_id IS NOT NULL))
-  OR t.id IN ${ORDERED(customer)}
-  OR (NOT EXISTS (SELECT 1 FROM checkout_children c WHERE ${MAKERS}) AND NOT EXISTS (SELECT 1 FROM checkout_children c WHERE c.session_id = t.id)))`;
-/**
- * Purchase `s` stands in the way of buying the same again. It is judged together with every revision made from it: something in it may have
+ * The newest purchase of these contents that still stands in the way of another: something in it, or in a revision made from it, may have
  * bought, and something in it, the same or another, is in progress. So one that was wholly refused never does, and the time of a finished
  * one runs from the last time the customer submitted anything in it.
  */
-const IN_THE_WAY = (since: string, customer: string) =>
-  `(${TREE} SELECT bool_or(${MAY_HAVE_BOUGHT(customer)}) AND bool_or(${IN_PROGRESS(since, customer)}) ${FROM_TREE})`;
-
-/** The newest purchase of these contents that still stands in the way of another. One that was wholly refused does not. */
 async function activeFamily(tx: Tx, customerId: string, marketId: string, contents: string, generation: number, now: Date) {
+  const { purchases, inProgress, boughtLast } = await history(tx, customerId, marketId, now);
+  const inTheWay = [...purchases.values()].filter(({ id, contents: its }) => its === contents && inProgress.has(id) && boughtLast.has(id));
+  if (!inTheWay.length) return undefined;
   const { rows } = await tx.query<SessionRow>(
     `SELECT ${SESSION_COLUMNS}
      FROM purchase_claims pc JOIN checkout_sessions s ON s.id = pc.session_id
      WHERE pc.customer_id = $1 AND pc.market_id = $2 AND pc.basket_contents_digest = $3 AND pc.generation <= $4
-       AND ${IN_THE_WAY('$5', '$1')} ORDER BY pc.generation DESC LIMIT 1`,
-    [customerId, marketId, contents, generation, addMs(now, -ORDER_POLICY.duplicateWindowMs)],
+       AND pc.session_id = ANY($5) ORDER BY pc.generation DESC LIMIT 1`,
+    [customerId, marketId, contents, generation, inTheWay.map(({ id }) => id)],
   );
   return rows[0];
 }
 
 /**
  * What already bought the food that a revision is about to buy. Since a wholly refused purchase no longer blocks the next one, a customer can
- * hold several refusals of the same food, each offering new terms, or have bought it afresh beside one. So this looks at every other purchase,
- * older or newer, of two kinds, each judged with the revisions made from it:
- * - `food`: its part from this maker holds everything in the revision's offer (`offerId`), and that part was not refused. More of it, other
- *   items and other makers make no difference; less of it, another slot or another variant is not the same food.
- * - `line`: it has the same contents as the basket the revision comes from.
+ * hold several refusals of the same food, each offering new terms, or have bought it afresh beside one. So this looks at every other purchase
+ * in progress, older or newer, that bought the same food from this maker, or that has the same contents as the basket the revision comes from.
  *
  * Two kinds of purchase are left out. This one's own revisions are the caller's business. And a deliberate repeat says that the customer
  * wants both, but only if what it repeats had gone through by then: repeating a purchase that was wholly refused is the same wish tried
  * again, and just one of the two may become an order.
- * `walk` goes from a session to everything it revises or repeats. On the way, `own` stays true along revisions only, and `wish` along
- * revisions and repeats of refused purchases. So two sessions belong to one purchase when their `own` parts meet, to one wish when their
- * `wish` parts meet, and to purchases that were deliberately repeated when only the rest meets.
  */
-async function boughtElsewhere(tx: Tx, parent: SessionRow, offerId: string, now: Date): Promise<{ clientIntentId: string } | undefined> {
-  const walk = (name: string, from: string) => `${name} AS (
-       SELECT id, revises_session_id, repeat_of_session_id, created_at, true AS own, true AS wish FROM checkout_sessions WHERE id = ${from}
-       UNION SELECT s.id, s.revises_session_id, s.repeat_of_session_id, s.created_at, l.own AND l.revises_session_id IS NOT NULL,
-         l.wish AND (l.revises_session_id IS NOT NULL
-           OR NOT EXISTS (${TREE} SELECT 1 ${FROM_TREE} WHERE t.created_at < l.created_at AND ${MAY_HAVE_BOUGHT('$3')}))
-       FROM checkout_sessions s JOIN ${name} l ON s.id IN (l.revises_session_id, l.repeat_of_session_id)
-     )`;
-  // Maker, slot, listing and variant are the identity of food in basketContentsDigest too.
-  const food = `EXISTS (
-       SELECT 1 FROM checkout_offers wanted JOIN checkout_children c ON c.session_id = t.id AND c.maker_id = wanted.maker_id
-         AND c.status <> 'rejected' JOIN checkout_offers got ON got.id = c.offer_id
-       WHERE wanted.id = $5 AND got.terms->>'slotId' IS NOT DISTINCT FROM wanted.terms->>'slotId'
-         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(wanted.terms->'lines') w WHERE NOT EXISTS (
-           SELECT 1 FROM jsonb_array_elements(got.terms->'lines') g WHERE g->>'listingId' = w->>'listingId'
-             AND g->>'optionKey' IS NOT DISTINCT FROM w->>'optionKey' AND (g->>'quantity')::int >= (w->>'quantity')::int)))`;
-  // `live` comes first and is small: whatever is in progress, and what it revises. Only those few are then compared, however many the
-  // customer has bought before.
-  const { rows } = await tx.query<{ clientIntentId: string }>(
-    `WITH RECURSIVE line AS (
-       SELECT id, revises_session_id, basket_contents_digest FROM checkout_sessions WHERE id = $1
-       UNION SELECT a.id, a.revises_session_id, a.basket_contents_digest FROM checkout_sessions a JOIN line l ON a.id = l.revises_session_id
-     ), ${walk('mine', '$1')}, live AS (
-       SELECT t.id, t.revises_session_id, t.basket_contents_digest, t.created_at FROM checkout_sessions t
-         WHERE t.customer_id = $3 AND t.market_id = $4 AND ${IN_PROGRESS('$2', '$3')}
-       UNION SELECT p.id, p.revises_session_id, p.basket_contents_digest, p.created_at FROM live l CROSS JOIN LATERAL (
-         SELECT * FROM checkout_sessions WHERE id = l.revises_session_id LIMIT 1) p
-     )
-     SELECT bought.client_intent_id AS "clientIntentId"
-     FROM live s CROSS JOIN LATERAL (${TREE} SELECT t.client_intent_id, ${food} AS food ${FROM_TREE} WHERE ${MAY_HAVE_BOUGHT('$3')}
-         ORDER BY food DESC, t.created_at DESC, t.id LIMIT 1) bought
-     WHERE (bought.food OR s.basket_contents_digest IN (SELECT basket_contents_digest FROM line))
-       AND (WITH RECURSIVE ${walk('theirs', 's.id')}
-         SELECT count(*) = 0 OR (bool_or(mine.wish AND theirs.wish) AND NOT bool_or(mine.own AND theirs.own)) FROM theirs JOIN mine ON mine.id = theirs.id)
-     ORDER BY s.created_at DESC, s.id LIMIT 1`,
-    [parent.id, addMs(now, -ORDER_POLICY.duplicateWindowMs), parent.customerId, parent.marketId, offerId],
-  );
-  return rows[0];
+async function boughtElsewhere(tx: Tx, parent: SessionRow, offerId: string, now: Date): Promise<Purchase | undefined> {
+  const { purchases, inProgress, boughtFirst, boughtLast, foodLast } = await history(tx, parent.customerId, parent.marketId, now, parent.id, offerId);
+  const deliberate = (link: Purchase) => !link.revises && (boughtFirst.get(link.up!)?.createdAt ?? link.createdAt) < link.createdAt;
+  const own = origins(purchases, (link) => link.revises);
+  const wish = origins(purchases, (link) => !deliberate(link));
+  const linked = origins(purchases, () => true);
+  const line = new Set<string>();
+  for (let at = purchases.get(parent.id); at; at = at.revises ? purchases.get(at.up!) : undefined) line.add(at.contents);
+
+  for (const { id, contents } of purchases.values()) { // the newest first
+    if (!inProgress.has(id)) continue;
+    const bought = foodLast.get(id) ?? (line.has(contents) ? boughtLast.get(id) : undefined);
+    if (!bought) continue;
+    const sameWish = wish.get(id) === wish.get(parent.id) && own.get(id) !== own.get(parent.id);
+    if (sameWish || linked.get(id) !== linked.get(parent.id)) return bought;
+  }
+  return undefined;
 }
 
 async function detailedDifferences(tx: Tx, prior: SessionRow, differences: Difference[], current: ReturnType<typeof material>) {
@@ -271,7 +332,23 @@ async function familyGeneration(tx: Tx, customerId: string, marketId: string, co
   return rows[0].generation;
 }
 
-export async function registerCheckout({ tx, actor, deps }: TxContext, input: SubmitInput) {
+/** The longest that one statement of a registration may take, waiting for a lock included. It holds a connection that other customers need. */
+const STATEMENT_LIMIT_MS = 3000;
+
+/** Registers a purchase, or says to try again if that takes too long. Then nothing was registered, so nothing can be bought. */
+export async function registerCheckout(context: TxContext, input: SubmitInput) {
+  try {
+    await context.tx.query(`SET LOCAL statement_timeout = ${STATEMENT_LIMIT_MS}`);
+    const result = await register(context, input);
+    await context.tx.query('SET LOCAL statement_timeout TO DEFAULT');
+    return result;
+  } catch (error) {
+    if ((error as { code?: string } | null)?.code === '57014') throw err.unavailable('checkout_busy');
+    throw error;
+  }
+}
+
+async function register({ tx, actor, deps }: TxContext, input: SubmitInput) {
   const customerId = actor.personId;
   const candidates = await ownedCandidates(tx, customerId, input);
   const current = material(candidates);
