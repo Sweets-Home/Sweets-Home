@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T06:09:00.168Z",
+  "updatedAt": "2026-12-23T06:09:18.652Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -108,7 +108,7 @@
       "employeeId": "lina",
       "task": "QA confirmation of P03-06 at 05155dd5",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -118,7 +118,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-23T06:09:00.168Z",
+      "observedAt": "2026-12-23T06:09:18.652Z",
       "evidence": "Founder asked for Lina and Nabil on P03-06; confirming the update to main 2d8ee6b0"
     }
   ],
