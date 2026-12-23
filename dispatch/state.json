@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T04:25:04.204Z",
+  "updatedAt": "2026-12-23T04:26:49.988Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -169,29 +169,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T04:24:44.774Z",
       "task": "P1 CX3 after integrated P05-11, statements, review and reconstruction per plan on c70d7954. Test first isolated PostgreSQL, API tsc, independent QA and owner signoff.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-pretrace22p-01a25dc5",
-      "ownerToken": "qa-pretrace22p-01a25dc5-owner",
-      "ticketId": "P05-12A-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-12A-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume22p-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-pretrace22p-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T04:24:44.774Z",
-      "task": "Independent QA current base diff and validation evidence. P1 verify integrated #254 and identify P05-12 authorization, queue and proof constraints for CX3. Read-only, c70d7954.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -22847,6 +22824,33 @@
       "releasedAt": "2026-12-23T02:58:45.076Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR none head 0bc85751bc5aacd0ea5ece2e08302bc8dba30aeb: Lina CHANGES REQUIRED at 0bc85751 on base b095fd00; 583 tests pass; one blocker, same as Nabil M1"
+    },
+    {
+      "id": "qa-pretrace22p-01a25dc5",
+      "ownerToken": "qa-pretrace22p-01a25dc5-owner",
+      "ticketId": "P05-12A-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-12A-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume22p-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-pretrace22p-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T04:24:44.774Z",
+      "task": "Independent QA current base diff and validation evidence. P1 verify integrated #254 and identify P05-12 authorization, queue and proof constraints for CX3. Read-only, c70d7954.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T04:26:49.988Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender P05-12 preflight exact #256 merged tree verified."
     }
   ],
   "ticketOwners": {
