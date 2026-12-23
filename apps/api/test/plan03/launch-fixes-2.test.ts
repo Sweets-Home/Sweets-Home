@@ -7,7 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { migrate } from '../../src/db/migrate';
 import { createPool, withTx, type Pool } from '../../src/db/pool';
 import { loadActor } from '../../src/modules/identity/actor';
-import { holdRevisionExtras, holdSlotUnits } from '../../src/modules/inventory/slots';
+import { getCalendar, holdRevisionExtras, holdSlotUnits, slotsForDate } from '../../src/modules/inventory/slots';
 import { registerCheckout, settleAdmissions } from '../../src/modules/orders/checkout';
 import { accept, api, drain, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS, seedPeopleAndMarkets, seedWorld } from '../../src/sandbox/seed';
@@ -299,11 +299,17 @@ describe('P03-FIX-2 with a running market', () => {
       const retired = await slotRow(old);
       expect(retired.retired_at).not.toBeNull();
 
+      // Not even as a slot without room, which the public list would hide.
+      const listed = await withTx(db, async (tx) => slotsForDate(tx, C.makers.a, (await getCalendar(tx, C.makers.a))!, date, sb.clock.now()));
+      expect(listed.slots).toHaveLength(2);
+      expect(listed.slots.map((entry) => entry.id)).not.toContain(old);
+
+      const placed = await expectStatus(submit(await offersFor([{ makerId: C.makers.a, lines: [{ listingVersionId: C.versions.maamoul, quantity: 1 }] }])), 201);
+      const order = await orderRow(placed.orders[0].sellerOrderId);
       await refused(publish(await newInquiry(), old), 409, 'slot_unavailable');
       const holds = await total('slot_holds');
       expect((await expectStatus(submit(stale), 409)).error.rejected).toEqual([expect.objectContaining({ code: 'slot_unavailable' })]);
       const now = sb.clock.now();
-      const [order] = await rows('SELECT * FROM seller_orders WHERE maker_id = $1 LIMIT 1', C.makers.a);
       await expect(withTx(db, (tx) => holdSlotUnits(tx, { slotId: old, sellerOrderId: order.id, units: 1, actorId: P.buyer1, expiresAt: null, now })))
         .rejects.toMatchObject({ code: 'slot_not_found' });
       await expect(withTx(db, (tx) => holdRevisionExtras(tx, { revisionId: randomUUID(), sellerOrderId: order.id, makerId: C.makers.a, marketId: MARKET, actorId: P.makerA,
@@ -555,6 +561,38 @@ describe('P03-FIX-2 with a running market', () => {
         expect(await refused(revise(purchase, maker), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: both.clientIntentId });
       }
       expect(await total('seller_orders')).toBe(orders + 2);
+    });
+
+    it('still lets a refused purchase be revised after a fresh one that was refused too, or after a deliberate repeat', async () => {
+      const late = await basket(A);
+      const old = await whollyRefused(A);
+      await expectStatus(submit(late), 409); // the old price again, so refused as well
+      await expectStatus(revise(old, A), 201);
+
+      for (const { id } of await rows(`SELECT id FROM seller_orders WHERE status = 'held'`)) await cancel(id);
+      sb.clock.advance(31 * MIN);
+      const first = await whollyRefused(A);
+      await expectStatus(submit(await basket(A), { repeatOf: first.clientIntentId }), 201);
+      await expectStatus(revise(first, A), 201);
+    });
+
+    it('is still blocked by a purchase that has no maker on record', async () => {
+      const old = await whollyRefused(A);
+      const odd = randomUUID();
+      await withTx(db, async (tx) => {
+        const { rows: [session] } = await tx.query(
+          `INSERT INTO checkout_sessions (customer_id, market_id, client_intent_id, body_digest, payment_method_ref, basket_digest, basket_contents_digest, terms_digests,
+             status, created_at, processing_receipt)
+           SELECT customer_id, market_id, $2, body_digest, payment_method_ref, basket_digest, basket_contents_digest, terms_digests, status, created_at, processing_receipt
+           FROM checkout_sessions WHERE client_intent_id = $1 RETURNING *`, [old.clientIntentId, odd]);
+        const { rows: [head] } = await tx.query(
+          `UPDATE purchase_claim_heads SET generation = generation + 1 WHERE customer_id = $1 AND market_id = $2 AND basket_contents_digest = $3 RETURNING generation`,
+          [session.customer_id, session.market_id, session.basket_contents_digest]);
+        await tx.query(
+          `INSERT INTO purchase_claims (customer_id, market_id, basket_contents_digest, generation, session_id, basket_digest, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [session.customer_id, session.market_id, session.basket_contents_digest, head.generation, session.id, session.basket_digest, session.created_at]);
+      });
+      expect(await refused(submit(await basket(A)), 409, 'purchase_in_progress')).toMatchObject({ purchase: { clientIntentId: odd } });
     });
 
     it('lets only one of a revision and a fresh purchase through when they arrive together', async () => {
