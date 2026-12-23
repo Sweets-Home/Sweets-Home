@@ -1,0 +1,36 @@
+{
+  "sourceRevision": "985d49e66b418031fa295596ba6397ab098cc2b2",
+  "status": "passed",
+  "recordedAt": "2026-12-23T08:31:23.691Z",
+  "cleanup": "owned database retained",
+  "acceptance": "A01–A12 remain pending independent integrated QA",
+  "results": [
+    {
+      "name": "same server order in EN/AR, pickup and earnings, no serious accessibility violations",
+      "passed": true,
+      "detail": {
+        "orderId": "2005d524-5be0-411d-bde0-26e33bdc128f",
+        "capturedMinor": 2120,
+        "payableMinor": 1680
+      }
+    },
+    {
+      "name": "two-maker UI checkout charges only the accepting maker",
+      "passed": true,
+      "detail": {
+        "acceptedOrder": "8a91f3c8-5328-4f26-b9a9-c8a0a595fd3f",
+        "declinedOrder": "ce22e50e-13e7-45be-a32b-a3c3d3251399",
+        "capturedMinor": 1908
+      }
+    },
+    {
+      "name": "maker cancels from the real UI and settles exactly one full refund",
+      "passed": true,
+      "detail": {
+        "orderId": "af23ec97-cf2e-4601-93ef-4ff7515449b7",
+        "refunds": 1,
+        "settledRefundMinor": 1590
+      }
+    }
+  ]
+}

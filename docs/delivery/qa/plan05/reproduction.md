@@ -1,0 +1,48 @@
+# Reproducing P05-20
+
+Use a Windows PowerShell 7 shell in the repository root, Node 24, the installed locked workspace dependencies, Docker and a locally cached `postgis/postgis:16-3.4` image. The run on 23 December used Node 24.24.0 and Vitest 4.1.12. If dependencies live in a separate checkout, set `P05_DEPS` to its absolute `node_modules` path. The stage links the selected checkout's own domain, contracts and i18n packages ahead of that cache. Use a local test shell with no live settings. No provider credentials, account access or device are required.
+
+```powershell
+$qa = 'docs/delivery/qa/plan05'
+$base = '985d49e66b418031fa295596ba6397ab098cc2b2'
+node --test "$qa/controls.test.mjs"
+pwsh -NoProfile -File "$qa/rehearse.ps1" -Base $base -Mode isolated -Scenario all
+```
+
+The script uses the harness next to it and archives application sources at the exact requested commit and the Plan 05 baseline. For a new integrated build pass `-Base (git rev-parse HEAD)`. This changes the build under test. Prior sign-off, evidence and appendices do not carry forward automatically.
+
+## Isolation and output
+
+- The runner starts a new loopback-only database container from the cached image and sets test mode, fake payments and database retention in the child shell. The API test lifecycle creates unique PostgreSQL 16 databases and validates the run marker and owner before migration and reset. The rehearsal also verifies the active run, test environment, fake provider instance and synthetic fixture identities. It never connects to the shared sandbox.
+- Each combination of fixture set and plan uses a separate Vitest invocation. Each begins with one seeded test world. The initial run and both replays share its database, fake provider, clock and operation IDs. The app restarts between passes. No reset occurs within those three passes. Only the fixture controls the clock. All API calls use Fastify injection. Notifications are local rows. No bank request, actual external message or subscription is sent. The separate F04 tests explicitly simulate processor reports.
+- Each run prints a new temporary evidence directory and stops its own container in `finally`. Retained databases stay in that stopped container. No automatic database sweep or volume deletion runs. Keep the database ownership markers, raw test reports and working folders local. Only the sanitized extracts in this directory are for sharing.
+- The script requires nonempty passing suites. [collect.mjs](collect.mjs) checks the F04 results and requires four distinct database and beneficiary IDs, three matching observation digests per history and equal financial totals, row counts, captures, correction amounts and trust metrics across A and B. Review `economics.json` and `trust.json` at the printed path. Their UUIDs, times and hashes will change. Do not compare UUIDs between fixture sets.
+- The runner checks the specific synthetic workflows described below. A successful exit cannot clear the independent defect reports, protected checks, provider, device or human gates in [RESULTS.md](RESULTS.md).
+
+## Clocks, roles and operation order
+
+1. **Signup and checkout.** Start Basic at 15:00 UTC on November 30 or Premium at 15:00 UTC on December 7. Dated test entitlements cover the whole weeks from November 2. A and B each issue a link. A's context arrives one second before B's. A synthetic verified identity presents both and signs up with B's later context. Repeating the registration conflicts. The buyer submits one two-seller checkout. Both sellers accept after the buffer and verify separate pickup codes. Subsequent A purchases are over an hour apart. Record each completion in the qualifying history. Check the acquiring pair, independent 8% and 16% captures and 6% buyer fees.
+2. **Weeks and notices.** Basic has five A referrals in the prior week. Premium has four referrals plus the marketplace sale in the same week. At December 8 15:00 UTC, admit a separate $100 marketplace sale with no tax or delivery fee through the partial-refund fixture. Exercise capture, delivery, handoff and projection. On December 14 at 15:00 UTC, publish the US-MD regional change for December 21 00:00 New York. Deliver in-app notices once to A and B. Close the original 3/5 week and calculate the benefit. The Basic beneficiary belongs to the following week.
+3. **Posting and refund.** Record synthetic, line-specific Finance authorization with the exact adjustment and debit limit. Post the initial credit. Refund the first referral in full using its missing-item event. After fake settlement, project the event, then race recalculation against closing the same historical week. Authorize and post that correction. Record a fake available balance for only the $100 sale. Use a synthetic fortnightly Basic or weekly Premium cycle with December 16 anchor. Schedule at 06:00 UTC with one original payable and two adjustments. Assert no settlement. This tests the completed recalculation path. The independent stale-source reproduction below intentionally changes this order.
+4. **Reviews and badge.** In the same retained database, insert 20 distinct completed synthetic orders and versioned D5 findings. Use the buyer API to submit eight five-star and two four-star reviews. Attempt a cross-buyer submission and an additional review. Explicitly queue the registered trust refresh and verify the exact numerator, denominator and public summary. No review text, referral material, session details or private evidence enters the extracts.
+5. **Restarts.** Twice rebuild the app against the same data. Resubmit the checkout and regional publication, replay completions in reverse order, replay the missing-item claim, settlement, close triggers, posting authorizations and ten ratings. Verify no new refresh is due. Compare ledger accounts, ordered snapshots, balanced journal links, payout membership, row counts and hashes of the actual statement, maker economics response, review rows and effective score members. Compare each history before and after each restart. Supplemental focused suites use their own fixtures. They do not all rerun as retained histories.
+
+## Independent failure reproductions
+
+The P05-02S and P05-11S repairs should include these cases. These are separate tests observed on the same candidate. Keep the expected refusals intact when converting them to permanent regressions in the owning lanes.
+
+- **Policy authority after a wait.** Start with the setup in [policies.test.ts](../../../../apps/api/test/plan05/policies.test.ts). At December 7 15:00 UTC give the synthetic support persona an unrestricted ADM grant expiring at 15:05 UTC. Hold a separate transaction's shared lock on `tier_policies`. Publish US-MD thresholds 4/7, expected version 0. Wait for the pending insert's row-exclusive lock in `pg_locks` and confirm the holder appears in `pg_blocking_pids`. Advance to expiry and release the lock. Require 403, zero published versions and zero related notices. Independently publish while authorized, advance to expiry, repeat the same request with its original key and perform a fresh scoped read. Require current authority on both.
+- **Refund while a credit is outstanding.** Use [postings.test.ts](../../../../apps/api/test/plan05/postings.test.ts) and its Premium `plan()` setup with 1/2 thresholds, a $100 beneficiary and $50 second sale. Make $88 available on the first payable. Settle the second order's full missing-item refund. Confirm authoritative classification is ineligible with zero retained. Test both sequences. In the first, withhold projection and try to post the old credit. In the second, post the credit before the refund and project the refund without recalculating. In each case inspect the preview, schedule December 16 and use only the existing fake provider for settlement verification. Require a hold or the correctly authorized $86 maximum before any new allocation. After the repair, verify historical recalculation, the single −$2 entry and a single $86 allocation. Preserve sealed batches and unrelated makers.
+
+## Supplemental commands
+
+In fresh stages with the same isolated lifecycle, the focused API suite uses `apps/api` as its working directory. The W6 command additionally requires the staged web workspace and Chromium. Follow [the repository gates](../../../../AGENTS.md) for hosted checks, protected integration and any separate sign-off. Do not run the commands against a shared or persistent user environment.
+
+```powershell
+node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 test/plan05
+node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 test/scenarios.test.ts test/checkout.test.ts test/handoff.test.ts test/maker-queue.test.ts test/inventory.test.ts test/payments-confirm.test.ts test/payments-recovery.test.ts test/payments/retry.test.ts test/payments/failure-deadline.test.ts
+node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 test/approvals.test.ts test/remedies.test.ts test/ledger.test.ts test/maker-cancel-recon.test.ts test/reconciliation.test.ts test/resilience.test.ts test/operations.test.ts test/payments/guard/dispatch.test.ts test/payments/recovery/tier.test.ts test/payments/partial-refunds/refunds.test.ts
+node ../../node_modules/vitest/vitest.mjs run --no-cache --maxWorkers=1 test/platform/jobs.test.ts test/platform/payout-worker/worker.test.ts test/platform/payment-factory.test.ts
+node --import tsx --test test/platform/payout-worker/fence.node.ts test/payments/fenced-startup/routes.node.ts test/platform/resilience.node.ts
+node --import tsx ../web/e2e/journeys.mts
+```

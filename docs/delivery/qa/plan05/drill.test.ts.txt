@@ -1,0 +1,306 @@
+import { randomUUID, createHash } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { basketDigest } from '@sah/domain';
+import { withTx, type Tx } from '../src/db/pool';
+import { assertRunIdentity, ownRun } from '../src/ops/truncate';
+import { setSyntheticSignupVerifier } from '../src/modules/identity/acquisition';
+import { calculateWeek } from '../src/modules/ledger/tiers/close';
+import { projectQualification } from '../src/modules/ledger/tiers/events';
+import { reprice } from '../src/modules/ledger/tiers/recompute';
+import { apply } from '../src/modules/ledger/tiers/post';
+import { FakePayoutProvider } from '../src/modules/ledger/execution';
+import { recordPayoutDestination, sandboxBatchPayouts } from '../src/modules/ledger/execution/bridge';
+import { recordPayoutCycle, recordPayoutSignal } from '../src/modules/ledger/payouts';
+import { queueTrustRefresh } from '../src/modules/operations/trust/refresh';
+import { score } from '../src/modules/operations/trust/score';
+import { enableSandboxCommission } from '../src/modules/payments/commission-snapshot';
+import { api, accept, checkoutOne, createSandbox, drain, preview, releaseToMaker, setupPayment } from '../src/sandbox/driver';
+import { CATALOG_IDS as c, SANDBOX_IDS, seedTierPolicies } from '../src/sandbox/seed';
+import { freshWorld } from './helpers/sandbox';
+import { prepare } from './payments/partial-refunds/fixture';
+import { verify } from './verify.mjs';
+
+const { people: p, markets: { pilot: marketId } } = SANDBOX_IDS;
+const makerId = c.makers.a;
+const scope = { makerId, marketId, currency: 'USD' };
+const plan = process.env.QA_PLAN;
+const basic = plan === 'basic';
+const week = { makerId, localStart: basic ? '2026-11-30' : '2026-12-07' };
+const saleWeek = { makerId, localStart: '2026-12-07' };
+const hash = (data: unknown) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
+
+it('replays the same acquisition, captures, weekly benefit, refund, allocation and badge', async () => {
+  expect(['basic', 'premium']).toContain(plan);
+  expect(process.env.KEEP_TEST_DB).toBe('1');
+  let { sb } = await freshWorld({ clockIso: week.localStart + 'T15:00Z' });
+  const db = sb.deps.pool;
+  const { clock } = sb;
+  const rows = async (sql: string, args: unknown[] = []) => (await db.query(sql, args)).rows;
+  const run = <T>(fn: (tx: Tx) => Promise<T>) => withTx(db, fn);
+  const event = async (id: string, kind: string) => (await rows(`SELECT id FROM outbox WHERE aggregate_id=$1
+    AND event_type=$2 ORDER BY aggregate_version DESC`, [id, kind]))[0].id as string;
+  const enable = (id: string) => run(tx => enableSandboxCommission(tx, sb.deps, id));
+  const project = (eventId: string) => run(tx => projectQualification(tx, clock, eventId));
+  const price = (eventId: string) => run(tx => reprice(tx, week, eventId, clock));
+  const recorded = new Date().toISOString();
+  try {
+    await assertRunIdentity(db, ownRun());
+    expect(sb.deps.config.APP_ENV).toBe('test');
+    expect(sb.deps.payments).toBe(sb.fake);
+    const [environment] = await rows(`SELECT current_database() AS db, current_setting('server_version') AS pg,
+      postgis_lib_version() AS postgis`);
+    expect(environment.db).toBe('sah_test_' + ownRun().runId);
+    await run(seedTierPolicies);
+    const start = clock.now();
+    for (const id of [makerId, c.makers.b]) {
+      await rows(`INSERT INTO entitlement_facts(source,source_event_id,entitlement_ref,revision,maker_id,plan,effective_from,recorded_at)
+        VALUES('fixture',gen_random_uuid(),'qa',1,$1,$2,$3,$3)`, [id, plan, '2026-11-02T05:00Z']);
+    }
+
+    // E1. Signup is a real API call. Only the verified-identity signal is a fixture.
+    const contexts: string[] = [];
+    for (const owner of [p.makerA, p.makerB]) {
+      const issued = await api(sb, owner, 'POST', '/v1/maker/referral-links', { purpose: 'storefront' });
+      const linkToken = new URL(issued.body.shareUrl).pathname.split('/').at(-1);
+      const exchange = await api(sb, null, 'POST', '/v1/referrals/resolve', { linkToken });
+      expect(exchange.status).toBe(200);
+      contexts.push(exchange.body.contextId);
+      clock.advance(1000);
+    }
+    const email = 'qa-buyer@example.test';
+    const subjectId = randomUUID();
+    setSyntheticSignupVerifier(sb.deps, () => ({ subjectId, account: email, existing: false, contexts }));
+    const signup = () => api(sb, null, 'POST', '/v1/auth/signup',
+      { email, password: 'QA-' + subjectId, displayName: 'Synthetic', referralContextId: contexts[1] });
+    const registered = await signup();
+    expect(registered.status).toBe(201);
+    expect((await signup()).status).toBe(409);
+    const buyer: string = registered.body.personId;
+    const paymentMethodRef = await setupPayment(sb, buyer);
+    const quote = await preview(sb, buyer, { sellers: [
+      { makerId, lines: [{ listingVersionId: c.versions.maamoul, quantity: 1 }] },
+      { makerId: c.makers.b, lines: [{ listingVersionId: c.versions.ghorayeba, quantity: 1 }] },
+    ] });
+    expect(quote.status).toBe(200);
+    const intent = { marketId, paymentMethodRef, clientIntentId: randomUUID(), basketDigest: basketDigest(quote.body.offers),
+      offers: quote.body.offers.map(({ offerId, digest }: any) => ({ offerId, digest })) };
+    const submit = () => api(sb, buyer, 'POST', '/v1/checkouts', intent, { idempotencyKey: intent.clientIntentId });
+    const accepted = await submit();
+    expect(accepted.status).toBe(201);
+    const first = accepted.body.orders.find((o: any) => o.makerId === makerId).sellerOrderId as string;
+    const other = accepted.body.orders.find((o: any) => o.makerId === c.makers.b).sellerOrderId as string;
+    const completions: string[] = [];
+    async function complete(ids: string[]) {
+      for (const id of ids) await enable(id);
+      await releaseToMaker(sb);
+      for (const id of ids) expect((await accept(sb, id === other ? p.makerB : p.makerA, id)).status).toBe(202);
+      await drain(sb);
+      for (const id of ids) {
+        const path = '/v1/orders/' + id;
+        const code = (await api(sb, buyer, 'GET', path + '/handoff-code')).body.code;
+        expect((await api(sb, id === other ? p.makerB : p.makerA, 'POST', path + '/handoffs/code', { code })).status).toBe(200);
+        completions.push(await event(id, 'order.completed'));
+        await project(completions.at(-1)!);
+      }
+    }
+    await complete([first, other]);
+    const referrals = [first];
+    while (referrals.length < (basic ? 5 : 4)) {
+      clock.advance(3600000);
+      const another = await checkoutOne(sb, buyer, { makerId, listingVersionId: c.versions.maamoul, expectedTotalMinor: 1908 });
+      expect(another.status).toBe(201);
+      const id = another.body.orders[0].sellerOrderId as string;
+      referrals.push(id);
+      await complete([id]);
+    }
+    clock.set('2026-12-08T15:00Z');
+    // Synthetic $100 admission through the existing tax fixture, real capture and handoff.
+    const sale = await prepare(sb, [{ unitPriceMinor: 10000, quantity: 1 }], 0, 0, 0);
+    const orderId = sale.orderId;
+    await enable(orderId);
+    await sale.complete();
+    completions.push(await event(orderId, 'order.completed'));
+    await project(completions.at(-1)!);
+    clock.set('2026-12-14T15:00Z');
+
+    // E2. The scheduled regional version must not affect prior sales.
+    const publish = () => api(sb, p.founderA, 'POST', '/v1/ops/tier-policies',
+      { scope: 'region', scopeId: 'US-MD', thresholds: [4, 7], expectedVersion: 0, reason: 'QA fixture' },
+      { idempotencyKey: 'qa-publish-region' });
+    const change = await publish();
+    expect(change.status).toBe(201);
+    expect(change.body.effectiveAt).toBe('2026-12-21T05:00:00.000Z');
+    await drain(sb);
+    const close = () => run(tx => calculateWeek(tx, week, clock));
+    const original = await close();
+    expect(original).toMatchObject({ count: 5, acquired: referrals.length, marketplace: basic ? 0 : 1, state: 'closed' });
+    if (basic) await run(tx => calculateWeek(tx, saleWeek, clock));
+    const opened = await event(original.id, 'tier.week_closed');
+    const credit = await price(opened);
+    const earned = basic ? 200 : 400;
+    expect(credit.makerDeltaMinor).toBe(earned);
+
+    // E3. Exercise the actual journal writer. Only this private fixture supplies FIN authority.
+    const [grant] = await rows("SELECT id FROM role_grants WHERE role='FIN' AND person_id=$1", [p.founderA]);
+    async function authorize(calculation: string, delta: number) {
+      const [line] = await rows(`SELECT l.*,r.input_version FROM correction_lines l
+        JOIN tier_recalculations r ON r.id=l.recalculation_id WHERE r.id=$1 AND l.seller_order_id=$2`, [calculation, orderId]);
+      expect(line.maker_delta_minor).toBe(delta);
+      const authorizationId = randomUUID();
+      const proof = { ...scope, orderId, inputVersion: line.input_version, grantId: grant.id,
+        applicationId: line.replacement_application_id, makerDeltaMinor: delta, expiresAt: '2027-01-01T00:00:00.000Z',
+        recourseRef: delta < 0 ? randomUUID() : null, offsetLimitMinor: Math.max(-delta, 0) };
+      await rows(`INSERT INTO audit_events(id,actor_id,actor_kind,action,subject_type,subject_id,market_id,after,at)
+        VALUES($1,$2,'person','fixture.tier_authorized','correction_line',$3,$4,$5,$6)`,
+      [authorizationId, p.founderA, line.id, marketId, proof, clock.now()]);
+      return { ...scope, lineId: line.id, inputVersion: line.input_version, authorizationId, actorId: p.founderA };
+    }
+    const post = (input: Awaited<ReturnType<typeof authorize>>) => run(tx => apply(tx, sb.deps, input));
+    const creditRequest = await authorize(credit.recalculationId, earned);
+    expect((await post(creditRequest)).created).toBe(true);
+    clock.advance(1000);
+    const [line] = await rows('SELECT id FROM item_snapshots WHERE seller_order_id=$1', [first]);
+    const claim = { lineId: line.id, quantity: 1, eventId: randomUUID() };
+    const missing = () => api(sb, p.makerA, 'POST', '/v1/orders/' + first + '/missing-items', claim,
+      { idempotencyKey: claim.eventId });
+    expect((await missing()).status).toBe(200);
+    await drain(sb);
+    const [refund] = await rows(`SELECT r.id,o.amount_minor,r.status FROM refunds r JOIN owed_remedies o ON o.refund_id=r.id
+      WHERE o.seller_order_id=$1`, [first]);
+    expect(refund).toMatchObject({ amount_minor: 1908, status: 'settled' });
+    const settled = await event(refund.id, 'refund.settled');
+    await project(settled);
+    const removal = await event(first, 'qualification.changed');
+    const loss = basic ? 100 : 200;
+    const [debit] = await Promise.all([price(removal), close()]);
+    expect(debit).toMatchObject({ plan, beforeCount: 5, afterCount: 4, makerDeltaMinor: -loss });
+    const debitRequest = await authorize(debit.recalculationId, -loss);
+    expect((await post(debitRequest)).created).toBe(true);
+
+    const [payable] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
+    const payout = new FakePayoutProvider(sb.fake.account);
+    const date = '2026-12-16';
+    await run(tx => recordPayoutCycle(tx, scope, { version: 'v1', plan: basic ? 'basic' : 'premium', cadence: basic ? 'fortnightly' : 'weekly',
+      effectiveAt: new Date('2026-12-01T05:00Z'), anchor: date, cutoffDaysBefore: 0,
+      cutoffTime: '00:00', runTime: '09:00', minimumMinor: 1 }));
+    await run(tx => recordPayoutDestination(tx, scope, { provider: 'fake', environment: 'test', account: sb.fake.account,
+      destination: 'fake_qa', reference: randomUUID(), observedAt: clock.now(), verified: true }));
+    await run(tx => recordPayoutSignal(tx, scope, { kind: 'available', reference: randomUUID(),
+      observedAt: clock.now(), payableId: payable.id, amountMinor: 8400 + earned }));
+    clock.set(date + 'T06:00Z');
+    const batch = await sandboxBatchPayouts(sb.deps, payout).schedule(p.founderA, scope, date);
+    expect(batch?.netMinor).toBe(8400 + earned - loss);
+
+    // E4. Isolated historical decisions, actual review submissions and registered refresh.
+    const now = clock.now();
+    const [policy] = await rows(`INSERT INTO trust_policies(version,min_orders,min_reviews,min_success_bps,min_rating_tenths,
+      window_days,valid_from,author_id,reason,created_at) VALUES(1,20,10,9500,48,90,$1,$2,'QA history',$1) RETURNING id`,
+    [now, p.founderA]);
+    const orders = await rows(`WITH sessions AS (
+      INSERT INTO checkout_sessions(customer_id,market_id,client_intent_id,body_digest,payment_method_ref,
+        basket_digest,basket_contents_digest,status,created_at)
+      SELECT $1,$2,gen_random_uuid(),'fixture','fake',repeat('a',64),repeat('b',64),'complete',$4
+      FROM generate_series(1,20) RETURNING *
+    ) INSERT INTO seller_orders(id,session_id,market_id,maker_id,customer_id,status,payment_status,currency,
+      net_product_minor,service_fee_minor,total_minor,service_fee_bps,commission_bps,commission_minor,maker_payable_minor,
+      pricing_policy_version,terms,buffer_ends_at,created_at,confirmed_at,completed_at,terminal_at)
+      SELECT gen_random_uuid(),id,market_id,$3,customer_id,'completed','succeeded','USD',
+        100,6,106,600,1600,16,84,'fixture','{}',$4,$4,$4,$4,$4 FROM sessions RETURNING id`, [p.buyer2, marketId, makerId, now]);
+    const ids = orders.map(o => o.id);
+    await rows(`INSERT INTO fulfillment_decisions(seller_order_id,version,maker_id,market_id,currency,producer,
+      producer_event_id,clock_basis,responsibility,outcome,eligible,point_units,rule_version,measured_at,decided_at,recorded_at)
+      SELECT id,1,$2,$3,'USD','fixture',gen_random_uuid()::text,'original',CASE WHEN n<=19 THEN 'none' ELSE 'maker' END,
+        CASE WHEN n<=19 THEN 'complete' ELSE 'maker_failure' END,true,CASE WHEN n<=19 THEN 10000 ELSE 0 END,'D5',$4,$4,$4
+      FROM unnest($1::uuid[]) WITH ORDINALITY AS f(id,n)`, [ids, makerId, marketId, now]);
+    const rate = (id: string, i: number) => api(sb, p.buyer2, 'POST', '/v1/orders/' + id + '/review',
+      { stars: i < 8 ? 5 : 4 }, { idempotencyKey: 'qa-review-' + i });
+    for (const [i, id] of ids.slice(0, 10).entries()) expect((await rate(id, i)).status).toBe(201);
+    expect((await api(sb, p.buyer1, 'POST', '/v1/orders/' + ids[0] + '/review', { stars: 1 })).status).toBe(404);
+    expect((await api(sb, p.buyer2, 'POST', '/v1/orders/' + ids[0] + '/review', { stars: 1 })).status).toBe(409);
+    const refresh = () => run(tx => queueTrustRefresh(tx, { makerId, marketId }, now));
+    await refresh();
+    await drain(sb);
+
+    async function observe() {
+      const [pair] = await rows('SELECT id,maker_id FROM customer_acquisitions');
+      expect(pair.maker_id).toBe(makerId);
+      expect(await rows('SELECT id FROM customer_acquisitions')).toHaveLength(1);
+      const snapshots = await rows(`SELECT s.seller_order_id AS id,s.applied_bps AS rate,s.source,s.policy_id AS policy,
+        s.commission_minor AS commission,o.service_fee_minor AS fee,j.id AS journal
+        FROM commission_snapshots s JOIN seller_orders o ON o.id=s.seller_order_id
+        JOIN journals j ON j.seller_order_id=o.id AND j.kind='capture' ORDER BY s.seller_order_id`);
+      expect(snapshots).toHaveLength(referrals.length + 2);
+      for (const id of referrals) expect(snapshots.find(x => x.id === id)).toMatchObject({ rate: 800, source: 'acquired', fee: 108 });
+      expect(snapshots.find(x => x.id === other)).toMatchObject({ rate: 1600, source: 'marketplace', fee: 90 });
+      const adjustments = await rows(`SELECT l.id AS line,a.id,a.maker_id AS maker,a.amount_minor AS delta,
+        c.journal_id AS journal,sum(p.amount_minor)::int AS balance,l.target_bps AS bps
+        FROM correction_lines l JOIN correction_postings c ON c.correction_line_id=l.id
+        JOIN maker_adjustments a ON a.id=c.adjustment_id JOIN postings p ON p.journal_id=c.journal_id
+        JOIN payout_items i ON i.adjustment_id=a.id WHERE i.batch_id=$1 GROUP BY l.id,a.id,c.journal_id ORDER BY l.created_at`,
+      [batch!.batchId]);
+      expect(adjustments.map(r => [r.delta, r.bps])).toEqual([[earned, 1600 - earned], [-loss, 1600 - earned + loss]]);
+      expect(await rows('SELECT id FROM correction_lines')).toHaveLength(2);
+      expect(await rows('SELECT id FROM refunds')).toHaveLength(1);
+      const notices = await rows(`SELECT n.maker_id FROM policy_notices n JOIN notifications m ON m.id=n.notification_id
+        JOIN makers s ON s.id=n.maker_id AND s.person_id=m.recipient_id
+        WHERE n.policy_id=$1 AND m.kind='tier_policy.changed' ORDER BY n.maker_id`, [change.body.policyId]);
+      const state = await score(db, scope, now);
+      const trust = (await api(sb, p.makerA, 'GET', '/v1/maker/trust')).body;
+      const publicRead = await api(sb, null, 'GET', '/v1/makers/' + makerId + '/trust');
+      expect(publicRead.body).toEqual({ recommended: true, verifiedReviewCount: 10 });
+      expect(trust).toMatchObject({ eligibleOrders: 20, pointUnits: 190000, successBps: 9500, ratingSum: 48, verifiedReviews: 10 });
+      const metrics = { orders: state.eligible, points: state.pointUnits, count: trust.verifiedReviews,
+        sum: trust.ratingSum, recommended: trust.recommended };
+      verify({ maker: makerId, adjustments, recipients: [makerId, c.makers.b], notices: notices.map(n => n.maker_id), trust: metrics });
+      expect(state.effective.map(d => d.sellerOrderId).sort()).toEqual([...ids].sort());
+      const statement = await api(sb, p.makerA, 'GET', '/v1/maker/statement');
+      expect(statement.status).toBe(200);
+      const economic = await api(sb, p.makerA, 'GET', '/v1/maker/economics?week=' + saleWeek.localStart);
+      expect(economic.status).toBe(200);
+      const beneficiary = economic.body.orders.find((o: any) => o.orderId === orderId);
+      expect(beneficiary).toMatchObject({ originalCommissionMinor: 1600, correctedCommissionMinor: 1600 - earned + loss });
+      const balances = await rows('SELECT account,sum(amount_minor)::bigint AS balance FROM postings GROUP BY account ORDER BY account');
+      expect(await rows('SELECT journal_id FROM postings GROUP BY journal_id HAVING sum(amount_minor)<>0')).toEqual([]);
+      const counts = await rows(`SELECT (SELECT count(*) FROM journals) AS journals,(SELECT count(*) FROM postings) AS postings,
+        (SELECT count(*) FROM payables) AS payables,(SELECT count(*) FROM trust_snapshots) AS badges,
+        (SELECT count(*) FROM verified_reviews) AS reviews,(SELECT count(*) FROM week_members) AS members,
+        (SELECT count(*) FROM payout_items) AS allocations,(SELECT count(*) FROM payout_settlements) AS sends`);
+      expect(counts[0]).toMatchObject({ reviews: 10, badges: 1, sends: 0, allocations: 3 });
+      expect(sb.fake.calls.createCharge).toHaveLength(referrals.length + 2);
+      expect(sb.fake.calls.createRefund).toHaveLength(1);
+      return { pair: pair.id, snapshots, adjustments, balances, counts: counts[0], notifications: notices.length,
+        statement: hash(statement.body), economics: hash(economic.body), metrics, scoreMembers: hash(state.effective),
+        reviews: hash(await rows('SELECT id,stars FROM verified_reviews ORDER BY id')) };
+    }
+    const before = await observe();
+    const checksums = [hash(before)];
+    for (let pass = 0; pass < 2; pass++) {
+      await sb.app.close();
+      sb = await createSandbox({ pool: db, clock, fake: sb.fake, config: sb.deps.config });
+      expect((await submit()).body.orders.map((o: any) => o.sellerOrderId).sort()).toEqual([first, other].sort());
+      expect((await publish()).body.policyId).toBe(change.body.policyId);
+      for (const id of [...completions].reverse()) await project(id);
+      expect((await missing()).status).toBe(200);
+      await project(settled);
+      expect((await price(opened)).replay).toBe(true);
+      expect((await price(removal)).replay).toBe(true);
+      expect((await close()).count).toBe(4);
+      for (const request of [creditRequest, debitRequest]) {
+        expect(await post(request)).toMatchObject({ created: false, state: 'allocated' });
+      }
+      for (const [i, id] of ids.slice(0, 10).entries()) expect((await rate(id, i)).headers['idempotent-replayed']).toBe('true');
+      expect(await refresh()).toBe(false);
+      await drain(sb);
+      const after = await observe();
+      expect(after).toEqual(before);
+      checksums.push(hash(after));
+    }
+    const output = { build: process.env.QA_BUILD, tree: process.env.QA_TREE, recorded, environment, driver: process.version,
+      plan, qualifyingWeek: week.localStart, saleWeek: saleWeek.localStart, start, end: now, first, other, orderId,
+      policy: change.body.policyId, trustPolicy: policy.id, refund: refund.id, opened, removal, batch: batch!.batchId,
+      netMinor: batch!.netMinor, ...before, checksums };
+    await writeFile(join(process.env.QA_OUTPUT!, process.env.QA_SET + '-' + plan + '.json'), JSON.stringify(output, null, 2));
+  } finally { await sb.app.close(); }
+}, 180000);
