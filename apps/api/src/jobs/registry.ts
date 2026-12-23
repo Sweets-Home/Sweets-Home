@@ -28,3 +28,26 @@ export const jobHandlers: Record<string, JobHandler> = {
   'tier_policy.notify': handleTierPolicyNotices,
   'inquiry.reply_deadline': handleInquiryReplyDeadline,
 };
+
+import { handleQualification } from '../modules/ledger/tiers/events';
+import { handleWeekClose } from '../modules/ledger/tiers/close';
+import { trustHandlers } from '../modules/operations/trust/refresh';
+import { fakeSandboxEnabled } from '../sandbox/offset-clock';
+
+function sandboxProjection(handler: JobHandler): JobHandler {
+  return async (job, deps, lease) => {
+    if (!fakeSandboxEnabled(deps.config)) throw new Error('Projection execution fenced');
+    // Load only after the restore check. The restore adapter also advertises fake/test.
+    const { FakePaymentProvider } = await import('../modules/payments/fake-provider');
+    if (!(deps.payments instanceof FakePaymentProvider)) throw new Error('Projection execution fenced');
+    await handler(job, deps, lease);
+  };
+}
+
+// Registration only. Every worker must know these kinds before any producer starts.
+Object.assign(jobHandlers, {
+  'tier.qualify': sandboxProjection(handleQualification),
+  'tier.close': sandboxProjection(handleWeekClose),
+  'trust.refresh': sandboxProjection(trustHandlers['trust.refresh']),
+  'trust.sweep': sandboxProjection(trustHandlers['trust.sweep']),
+});
