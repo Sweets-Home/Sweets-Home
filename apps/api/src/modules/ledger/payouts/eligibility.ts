@@ -1,6 +1,7 @@
 import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
 import { safeMinor } from '../journals';
+import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
 import { payoutWindow } from './calendar';
 import { lockPayoutScope, scopeArgs, type CycleVersion, type PayoutScope } from './inputs';
 
@@ -62,25 +63,31 @@ export async function payoutCaptures(tx: Tx, scope: PayoutScope, orderIds: strin
 }
 
 async function unpaidOrders(tx: Tx, scope: PayoutScope) {
-  // Existing handoff, remedies and cancellation lock the order first. Read evidence
-  // in a fresh statement after waits. Only examine sources whose orders we locked.
-  const { rows } = await tx.query<{ id: string }>(
-    `SELECT o.id FROM seller_orders o JOIN payables p ON p.seller_order_id=o.id
+  // P05-10 locks each marketplace sale before planning a difference. Include
+  // earlier paid sales in the same ascending lock order even when there is no
+  // adjustment yet. Keep those extra locks out of the payout source set.
+  const { rows } = await tx.query<{ id: string; candidate: boolean }>(
+    `SELECT o.id,c.candidate FROM seller_orders o JOIN payables p ON p.seller_order_id=o.id
+     CROSS JOIN LATERAL (SELECT NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)
+         OR EXISTS (SELECT 1 FROM maker_adjustments a WHERE a.seller_order_id=o.id AND a.reason='tier_correction'
+           AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.adjustment_id=a.id)) AS candidate) c
      WHERE o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3 AND p.maker_id=$1 AND p.currency=$3
-       AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)
+       AND (c.candidate OR EXISTS (SELECT 1 FROM commission_snapshots s
+         WHERE s.seller_order_id=o.id AND s.source='marketplace'))
      ORDER BY o.id FOR UPDATE OF o`, scopeArgs(scope),
   );
-  await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
-    [rows.map(o => o.id)]);
+  const ids = rows.filter(r => r.candidate).map(r => r.id);
+  await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [ids]);
   // A paid import can commit while the first SELECT waits for the sale lock.
-  // Exclude the whole order (including subsequent receivable adjustments).
-  const { rows: unpaid } = await tx.query<{ orderId: string }>(
-    `SELECT p.seller_order_id AS "orderId" FROM payables p
-     WHERE p.seller_order_id=ANY($1::uuid[])
-       AND NOT EXISTS (SELECT 1 FROM journals j WHERE j.economic_event_key='payout-paid:' || p.id::text)
-     ORDER BY p.id FOR UPDATE OF p`, [rows.map(o => o.id)],
+  // Keep its original payable out of the run. Only an unallocated, proven
+  // tier difference is eligible to follow a verified earlier settlement.
+  const { rows: unpaid } = await tx.query<{ orderId: string; historical: boolean }>(
+    `SELECT p.seller_order_id AS "orderId",
+       (EXISTS (SELECT 1 FROM journals j WHERE j.economic_event_key='payout-paid:' || p.id::text)
+        OR EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)) AS historical
+     FROM payables p WHERE p.seller_order_id=ANY($1::uuid[]) ORDER BY p.id FOR UPDATE OF p`, [ids],
   );
-  return unpaid.map(p => p.orderId);
+  return { ids: unpaid.map(p => p.orderId), historical: new Set(unpaid.filter(p => p.historical).map(p => p.orderId)) };
 }
 
 export async function sources(
@@ -160,7 +167,8 @@ export async function inspectLockedPayout(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
   account: string | null = null,
 ) {
-  const ids = await unpaidOrders(tx, scope);
+  const receipts = await tierReceipts(tx, scope, null, clock);
+  const { ids, historical } = await unpaidOrders(tx, scope);
   const now = clock();
   const { rows: [cycle] } = await tx.query<CycleVersion & { timezone: string }>(
     `SELECT version, effective_at AS "effectiveAt", timezone, plan, cadence, anchor::text,
@@ -173,7 +181,7 @@ export async function inspectLockedPayout(
   const window = payoutWindow(cycle.timezone, cycle, runDate);
   const { payables, holds, adjustments } = await sources(tx, scope, ids, now, window.cutoffAt);
   const captures = await payoutCaptures(tx, scope, ids, account);
-  const lines = payables.map(p => {
+  const all = payables.map(p => {
     const matches = captures.filter(c => c.orderId === p.orderId);
     const blocked = matches.some(c => c.blocked) || (account !== null && matches.length !== 1);
     const relevant = holds.filter(h => !h.payableId || h.payableId === p.payableId)
@@ -181,9 +189,63 @@ export async function inspectLockedPayout(
     const source = { ...p, exception: p.exception || blocked };
     return { ...source, holds: relevant, ...classify(source, relevant.length > 0, market.enabled, window.cutoffAt, now) };
   });
-  const byOrder = new Map(lines.map(line => [line.orderId, line]));
+  const lines = all.filter(line => !historical.has(line.orderId));
+  const byOrder = new Map(all.map(line => [line.orderId, line]));
   const reviewAdjustments: Adjustment[] = [];
+  // Fresh statement after sale waits. A debit exists as soon as P05-10 commits,
+  // even when Finance has not reviewed it. An earlier never-posted credit
+  // unwound on the same sale has not increased any payable. A later credit or
+  // an unrelated sale cannot hide an earlier deficit. Keep explicit holds.
+  const pendingDebit = await tx.query(`WITH pending AS (
+      SELECT l.id,l.maker_delta_minor AS amount,
+        sum(l.maker_delta_minor) OVER (PARTITION BY l.seller_order_id ORDER BY a.version) AS balance
+      FROM correction_lines l JOIN seller_orders o ON o.id=l.seller_order_id
+      JOIN benefit_applications a ON a.id=l.replacement_application_id
+      WHERE l.maker_id=$1 AND o.market_id=$2 AND l.currency=$3
+        AND NOT EXISTS (SELECT 1 FROM correction_postings p WHERE p.correction_line_id=l.id)
+    ) SELECT 1 FROM pending p WHERE p.amount<0 AND (p.balance<0 OR EXISTS (
+      SELECT 1 FROM economics_reviews r WHERE r.issue='tier_posting' AND r.maker_id=$1 AND r.market_id=$2
+        AND r.reference=p.id::text AND r.status<>'resolved'
+        AND NOT EXISTS (SELECT 1 FROM economics_reviews later
+          WHERE later.issue=r.issue AND later.reference=r.reference AND later.version>r.version)
+    )) LIMIT 1`, scopeArgs(scope));
+  const verified = new Set<string>();
+  const deadlines: Date[] = [];
+  for (const a of adjustments) {
+    if (a.reason !== tierReason) continue;
+    const line = a.orderId && byOrder.get(a.orderId);
+    if (!account || !line || !a.backed || a.journalKind !== tierReason || a.createdAt > now) {
+      reviewAdjustments.push(a);
+      continue;
+    }
+    try {
+      const source = await postedTier(tx, scope, a.adjustmentId, account, now, receipts);
+      const stage = await payableStage(tx, scope, line.payableId, account, null);
+      if (source.batch || source.amount !== a.amountMinor || source.orderId !== line.orderId
+        || stage !== (historical.has(line.orderId) ? 'paid' : 'open')) {
+        reviewAdjustments.push(a);
+        continue;
+      }
+      if (line.state !== 'available' || a.createdAt >= window.cutoffAt) {
+        if (a.amountMinor < 0 && historical.has(line.orderId)) reviewAdjustments.push(a);
+        if (line.state === 'available' && !historical.has(line.orderId)) {
+          line.state = 'held';
+          line.reason = 'adjustment_review';
+        }
+        continue;
+      }
+      verified.add(a.adjustmentId);
+      deadlines.push(source.deadline);
+    } catch (error) {
+      // Missing, expired or inconsistent tier evidence is a Finance hold.
+      // Database errors still abort the transaction.
+      if (!(error instanceof Error) || 'code' in error) throw error;
+      reviewAdjustments.push(a);
+    }
+  }
   const candidates = adjustments.filter(a => {
+    if (a.reason === tierReason) return verified.has(a.adjustmentId);
+    if (a.orderId && historical.has(a.orderId)) return false;
     const line = a.orderId && byOrder.get(a.orderId);
     if (line && line.status === 'earned' && isSaleAdjustment(a, now)) {
       if (line.state !== 'available') return false;
@@ -211,14 +273,18 @@ export async function inspectLockedPayout(
       // send. An excess debit needs Finance review before reserving offsets.
       line.state = 'held';
       line.reason = proceeds === 0n ? 'no_proceeds' : 'adjustment_review';
-      if (proceeds < 0n) reviewAdjustments.push(...corrections);
+      if (proceeds < 0n || corrections.some(a => a.reason === tierReason && a.amountMinor < 0)) {
+        reviewAdjustments.push(...corrections);
+      }
     }
   }
   const available = lines.filter(line => line.state === 'available');
-  const included = account === null ? candidates :
-    candidates.filter(a => a.orderId && byOrder.get(a.orderId)?.state === 'available');
+  const included = account === null ? candidates : candidates.filter(a => a.orderId &&
+    byOrder.get(a.orderId)?.state === 'available' && (!historical.has(a.orderId) || available.length > 0));
   const total = [...available, ...included].reduce((sum, item) => sum + BigInt(item.amountMinor), 0n);
   const backed = available.reduce((sum, p) => sum + BigInt(p.fundsMinor!), 0n);
   return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total),
-    reviewAdjustments, requiresReview: reviewAdjustments.length > 0 || total > backed };
+    reviewAdjustments, requiresReview: !!pendingDebit.rowCount || reviewAdjustments.length > 0 || total > backed ||
+      deadlines.some(expiry => expiry <= clock()) ||
+      (included.some(a => a.reason === tierReason && a.amountMinor < 0) && total < BigInt(available.length)) };
 }

@@ -54,7 +54,7 @@ export const Market = z.object({
   languages: z.array(z.string()), checkoutEnabled: z.boolean(),
 }).passthrough();
 
-export const Discovery = z.object({ market: Market, listings: z.array(PublicListing) });
+export const Discovery = z.object({ market: Market.strip(), listings: z.array(PublicListing) });
 
 /** R2: what changed, with its values, so both clients can say it before the buyer accepts (A07, DL-38). */
 export const TermChange = z.discriminatedUnion('kind', [
@@ -277,3 +277,35 @@ export type ReconciliationRun = z.infer<typeof ReconciliationRun>;
 export type Timeline = z.infer<typeof Timeline>;
 export type PaymentAction = z.infer<typeof PaymentAction>;
 export type Operation202 = z.infer<typeof Operation202>;
+
+// The richer discovery route is opt-in. Legacy Discovery intentionally retains its original card shape.
+const searchText = z.string().trim().regex(/^[^\u0000\ud800-\udfff]*$/u);
+const searchPrice = z.int().min(0).max(1_000_000);
+export const DiscoveryFilters = z.strictObject({
+  q: searchText.max(120).optional(), region: searchText.min(2).max(40).optional(),
+  postalCode: z.string().regex(/^\d{5}$/).optional(), method: z.enum(['pickup', 'delivery']).optional(),
+  quantity: z.int().min(1).max(999).optional(), date: z.iso.date().optional(),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  utcOffset: z.string().regex(/^(Z|[+-](0\d|1[0-8]):[0-5]\d)$/).optional(),
+  limit: z.int().min(1).max(100).optional(), offset: z.int().min(0).max(2147483647).optional(),
+  area: searchText.min(1).max(80).optional(), minPriceMinor: searchPrice.optional(),
+  maxPriceMinor: searchPrice.optional(), alternatives: z.literal(true).optional(),
+}).refine(v => (v.minPriceMinor ?? 0) <= (v.maxPriceMinor ?? Infinity)
+  && (!v.time || !!v.date) && (!v.utcOffset || !!v.time) && (!v.postalCode || v.method === 'delivery'));
+export type DiscoveryFilters = z.infer<typeof DiscoveryFilters>;
+
+const trustCard = z.strictObject({
+  ...PublicListing.shape, listingId: z.uuid(), versionId: z.uuid(), priceMinor: z.int().nonnegative(),
+  maker: z.strictObject({ ...PublicListing.shape.maker.shape, id: z.uuid() }), available: z.int().nonnegative(),
+  matchingPriceMinor: z.int().nonnegative().optional(),
+  offer: z.strictObject({ method: z.literal('pickup'), date: z.iso.date().nullable(), priceMinor: z.int().nonnegative() }).optional(),
+  recommended: z.literal(true).optional(), verifiedReviewCount: z.int().min(10).optional(),
+}).refine(v => v.recommended ? v.available > 0 && v.verifiedReviewCount !== undefined : v.verifiedReviewCount === undefined);
+export const TrustDiscovery = z.strictObject({
+  market: z.strictObject({ ...Market.shape, id: z.uuid(), currency: z.string().regex(/^[A-Z]{3}$/) }),
+  listings: z.array(trustCard), alternatives: z.array(trustCard).optional(),
+}).refine(page => {
+  const all = [...page.listings, ...page.alternatives ?? []];
+  return all.every(card => card.currency === page.market.currency) && new Set(all.map(card => card.listingId)).size === all.length;
+});
+export type TrustDiscovery = z.infer<typeof TrustDiscovery>;

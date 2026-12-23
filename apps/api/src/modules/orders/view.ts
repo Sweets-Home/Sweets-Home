@@ -2,6 +2,7 @@ import { isOpen } from '@sah/domain';
 import type { Queryable } from '../../db/pool';
 import { deliveryProgress, START_DELIVERY } from '../fulfillment/pricing';
 import { paymentSummary } from '../payments/summary';
+import { pendingChange } from './amendments';
 import { datedInfo, reservationView } from './preorder';
 import { getOrderItems, type OrderRow } from './repo';
 
@@ -43,6 +44,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
   const schedule = info ? (viewer === 'maker' ? { ...shared, latestPreparationStart: makerOnly } : shared) : null;
   const reservation = viewer === 'customer' ? reservationView(order) : undefined;
   const actions = nextActions(order, viewer, now);
+  const change = await pendingChange(db, order, now);
   const delivery = order.method === 'delivery'
     ? { ...(actions.includes('start_delivery') ? { action: START_DELIVERY } : {}), ...(await deliveryProgress(db, order)) } : null;
   return {
@@ -61,6 +63,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     dispatchedAt: order.dispatchedAt ?? null,
     ...(order.terms?.fulfillment ? { fulfillment: order.terms.fulfillment } : {}),
     ...(delivery ? { delivery } : {}),
+    ...(change ? { change } : {}),
     currency: order.currency,
     items: items.map(({ stockItemId: _s, ...rest }) => rest),
     totals: {

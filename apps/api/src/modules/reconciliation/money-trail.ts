@@ -1,6 +1,6 @@
 import type { Queryable } from '../../db/pool';
 import { requireAnyRole, type Actor } from '../identity/actor';
-import { ACCOUNTS } from '../ledger/journals';
+import { ACCOUNTS, safeMinor } from '../ledger/journals';
 import { getOrder } from '../orders/repo';
 import { currentObservationSelect } from './observations';
 
@@ -74,4 +74,149 @@ export async function moneyTrail(db: Queryable, actor: Actor, orderId: string) {
       creditMinor ? { ...row, creditMinor, obligationMinor } : row),
     providerTransactions, journals, makerPayable, adjustments, reconciliationRuns, openExceptions,
   };
+}
+
+/** Internal IDs only. A later posting, allocation or settlement may have the
+ * very same recorded time. Capture membership in one PostgreSQL statement. */
+export interface EvidenceIds {
+  orderId: string; snapshotId: string | null; qualificationId: string | null;
+  adjustments: string[]; posted: string[]; settled: string[];
+  journals: string[]; lines: string[]; batches: string[]; paid: string[]; holds: string[];
+}
+
+export async function evidenceIds(db: Queryable, makerId: string, orderIds: string[], weekId: string | null = null) {
+  const { rows } = await db.query<EvidenceIds>(`
+    WITH cutoff AS (
+      SELECT w.id,min(later.calculated_at) AS revised FROM maker_weeks w LEFT JOIN maker_weeks later
+        ON later.maker_id=w.maker_id AND later.local_start=w.local_start AND later.version>w.version
+      WHERE w.id=$4 AND w.maker_id=$1 GROUP BY w.id
+    )
+    SELECT o.id AS "orderId",s.id AS "snapshotId",
+      CASE WHEN cut.id IS NULL THEN q.event_id ELSE coalesce(a.event,wm.qualification_event_id) END AS "qualificationId",
+      ARRAY(SELECT j.id FROM journals j WHERE j.seller_order_id=o.id
+        AND (cut.revised IS NULL OR j.posted_at<=cut.revised)
+        AND (cut.revised IS NULL OR j.kind<>'tier_correction' OR EXISTS (
+          SELECT 1 FROM correction_postings cp JOIN correction_lines l ON l.id=cp.correction_line_id
+          JOIN benefit_applications v ON v.id=l.replacement_application_id WHERE cp.journal_id=j.id AND v.version<=a.version))
+        AND (j.kind IN ('capture','tier_correction','missing_item_refund') OR EXISTS (SELECT 1 FROM postings p WHERE p.journal_id=j.id AND p.account=$3))
+        ORDER BY j.id) AS journals,
+      ARRAY(SELECT x.id FROM maker_adjustments x WHERE x.seller_order_id=o.id
+        AND (cut.revised IS NULL OR x.created_at<=cut.revised)
+        AND (cut.revised IS NULL OR x.reason<>'tier_correction' OR NOT EXISTS (
+          SELECT 1 FROM correction_lines l JOIN benefit_applications v ON v.id=l.replacement_application_id
+          WHERE x.adjustment_key='tier-correction:'||l.id AND (a.version IS NULL OR v.version>a.version)))
+        ORDER BY x.id) AS adjustments,
+      ARRAY(SELECT cp.correction_line_id FROM correction_postings cp JOIN correction_lines l ON l.id=cp.correction_line_id
+        JOIN benefit_applications v ON v.id=l.replacement_application_id
+        WHERE l.seller_order_id=o.id AND (cut.revised IS NULL OR (cp.posted_at<=cut.revised AND v.version<=a.version))
+        ORDER BY cp.correction_line_id) AS posted,
+      ARRAY(SELECT b.id FROM refund_reservations b JOIN payment_attempts pa ON pa.id=b.payment_attempt_id
+        JOIN refunds f ON f.reservation_id=b.id AND f.status='settled' AND f.settled_at<=b.settled_at
+          AND f.environment='test' AND f.provider='fake' AND f.provider_account=pa.provider_account
+        JOIN journals j ON j.economic_event_key='refund:'||b.id AND j.kind='refund_settled'
+          AND j.seller_order_id=o.id AND j.currency=o.currency AND j.provider_ref=f.provider_object_id
+        WHERE b.seller_order_id=o.id AND b.currency=o.currency AND b.settled_at IS NOT NULL
+          AND (cut.revised IS NULL OR (b.settled_at<=cut.revised AND j.posted_at<=cut.revised))
+        ORDER BY b.id) AS settled,
+      ARRAY(SELECT l.id FROM correction_lines l JOIN benefit_applications v ON v.id=l.replacement_application_id
+        WHERE l.seller_order_id=o.id AND (cut.revised IS NULL OR v.version<=a.version) ORDER BY l.id) AS lines,
+      ARRAY(SELECT r.reference FROM economics_reviews r WHERE r.maker_id=o.maker_id AND r.market_id=o.market_id
+        AND r.status<>'resolved' AND (cut.revised IS NULL OR r.recorded_at<=cut.revised)
+        AND ((r.reference=o.id::text AND r.issue IN ('ambiguous_source','disputed_allocation','unreconciled_totals'))
+          OR (r.issue='tier_posting' AND EXISTS (SELECT 1 FROM correction_lines t
+            WHERE t.id::text=r.reference AND t.seller_order_id=o.id)))
+        AND NOT EXISTS (SELECT 1 FROM economics_reviews later WHERE later.issue=r.issue AND later.reference=r.reference
+          AND later.version>r.version AND (cut.revised IS NULL OR later.recorded_at<=cut.revised)) ORDER BY r.id) AS holds,
+      b.batches,b.paid
+    FROM seller_orders o LEFT JOIN commission_snapshots s ON s.seller_order_id=o.id AND s.maker_id=o.maker_id
+      AND s.market_id=o.market_id AND s.currency=o.currency AND s.customer_id=o.customer_id
+    LEFT JOIN qualification_current q ON q.seller_order_id=o.id
+    LEFT JOIN cutoff cut ON true
+    LEFT JOIN week_members wm ON wm.week_id=cut.id AND wm.seller_order_id=o.id
+    LEFT JOIN LATERAL (SELECT v.version,(e.after->>'qualificationEventId')::uuid AS event FROM benefit_applications v
+      JOIN correction_lines l ON l.replacement_application_id=v.id AND l.seller_order_id=o.id
+      JOIN audit_events e ON e.subject_id=l.id AND e.subject_type='correction_line' AND e.action='tier.correction_planned'
+        AND e.market_id=o.market_id AND e.actor_kind='service' AND e.after->>'replacementApplicationId'=v.id::text
+        AND e.after->'replacementRules'=v.candidates
+      WHERE v.seller_order_id=o.id AND v.candidates->0->>'benefitWeekId'=cut.id::text ORDER BY v.version DESC LIMIT 1) a ON true
+    CROSS JOIN LATERAL (SELECT coalesce(array_agg(DISTINCT i.batch_id),'{}') AS batches,
+        coalesce(array_agg(DISTINCT ps.batch_id) FILTER (WHERE ps.batch_id IS NOT NULL),'{}') AS paid
+      FROM maker_adjustments a JOIN payout_items i ON i.adjustment_id=a.id
+      JOIN payout_batches pb ON pb.id=i.batch_id AND (cut.revised IS NULL OR pb.scheduled_at<=cut.revised)
+      LEFT JOIN payout_settlements ps ON ps.batch_id=i.batch_id AND (cut.revised IS NULL OR ps.observed_at<=cut.revised)
+      WHERE a.seller_order_id=o.id AND a.reason='tier_correction') b
+    WHERE o.maker_id=$1 AND o.id=ANY($2::uuid[]) ORDER BY o.id`, [makerId, orderIds, ACCOUNTS.commissionRevenue, weekId]);
+  return rows;
+}
+
+export interface TierJournal {
+  journalId: string; kind: string; providerRef: string | null; commissionMinor: number;
+  verified: boolean; makerMinor: number;
+}
+
+// Deliberately independent of the original display price. Never let an
+// unlinked balanced journal explain a sale's corrected commission.
+export async function tierJournalTrail(db: Queryable, ids: EvidenceIds, account: string) {
+  const { rows } = await db.query<TierJournal>(`
+    SELECT j.id AS "journalId", j.kind, j.provider_ref AS "providerRef",
+      t.commission AS "commissionMinor",t.maker AS "makerMinor",
+      (t.balanced AND j.currency=o.currency AND CASE j.kind
+        WHEN 'capture' THEN EXISTS (
+          SELECT 1 FROM payment_attempts a JOIN commission_snapshots s ON s.seller_order_id=o.id
+          WHERE a.seller_order_id=o.id AND a.provider='fake' AND a.environment='test' AND a.provider_account=$5
+            AND a.provider_object_id=j.provider_ref AND j.economic_event_key='capture:'||a.id
+            AND a.status='succeeded' AND a.currency=o.currency AND s.id=$6
+            AND s.commission_minor=t.commission AND s.maker_payable_minor=t.maker)
+        WHEN 'tier_correction' THEN EXISTS (
+          SELECT 1 FROM correction_postings p JOIN correction_lines l ON l.id=p.correction_line_id
+          JOIN maker_adjustments a ON a.id=p.adjustment_id AND a.journal_id=j.id AND a.reason='tier_correction'
+          WHERE p.journal_id=j.id AND a.seller_order_id=o.id AND a.maker_id=o.maker_id AND a.currency=o.currency
+            AND l.id=ANY($7::uuid[]) AND l.id=ANY($9::uuid[]) AND a.id=ANY($10::uuid[])
+            AND a.amount_minor=t.maker AND l.seller_order_id=o.id AND l.maker_delta_minor=t.maker
+            AND l.commission_delta_minor=t.commission AND j.economic_event_key='tier-correction:'||l.id
+            AND j.economic_event_key=a.adjustment_key AND j.posting_count=2)
+        WHEN 'missing_item_refund' THEN EXISTS (
+          SELECT 1 FROM owed_remedies r JOIN item_snapshots i ON i.id=r.line_id AND i.seller_order_id=o.id
+          JOIN refund_reservations b ON b.id=r.reservation_id AND b.seller_order_id=o.id AND b.id=ANY($8::uuid[])
+            AND b.remedy_key=r.remedy_key AND b.amount_minor=r.amount_minor AND b.currency=o.currency
+          JOIN maker_adjustments a ON a.id=ANY($10::uuid[]) AND a.journal_id=j.id AND a.reason='missing_item'
+            AND a.adjustment_key=r.remedy_key AND a.amount_minor=t.maker AND a.seller_order_id=o.id
+          WHERE r.seller_order_id=o.id AND r.remedy_key=j.economic_event_key AND r.kind='missing_item'
+            AND coalesce(r.commission_minor,i.commission_minor)=-t.commission)
+        ELSE false END) AS verified
+    FROM journals j JOIN seller_orders o ON o.id=j.seller_order_id
+    CROSS JOIN LATERAL (SELECT coalesce(-sum(p.amount_minor) FILTER (WHERE p.account=$3 AND p.owner_id IS NULL),0)::bigint AS commission,
+        coalesce(-sum(p.amount_minor) FILTER (WHERE p.account=$4 AND p.owner_id=o.maker_id),0)::bigint AS maker,
+        count(*)=j.posting_count AND sum(p.amount_minor)=0 AS balanced FROM postings p WHERE p.journal_id=j.id) t
+    WHERE o.id=$1 AND j.id=ANY($2::uuid[]) ORDER BY j.posted_at,j.id`,
+  [ids.orderId, ids.journals, ACCOUNTS.commissionRevenue, ACCOUNTS.makerPayable, account, ids.snapshotId, ids.lines,
+    ids.settled, ids.posted, ids.adjustments]);
+
+  // The statement includes adjustments even when the posting bridge or the
+  // journal is absent. Walk all sale-linked IDs independently of that bridge.
+  const { rows: adjustments } = await db.query<{ adjustmentId: string; journalId: string | null; verified: boolean }>(`
+    SELECT a.id AS "adjustmentId",a.journal_id AS "journalId",coalesce(
+      a.maker_id=o.maker_id AND a.currency=o.currency AND j.economic_event_key=a.adjustment_key
+      AND j.seller_order_id=o.id AND j.currency=o.currency AND EXISTS (
+        SELECT 1 FROM postings t WHERE t.journal_id=j.id AND t.account=$3 AND t.owner_id=o.maker_id
+          AND t.amount_minor=-a.amount_minor::bigint)
+      AND CASE a.reason
+        WHEN 'tier_correction' THEN j.kind='tier_correction' AND j.id=ANY($4::uuid[]) AND EXISTS (
+          SELECT 1 FROM correction_postings p JOIN correction_lines l ON l.id=p.correction_line_id
+          WHERE p.adjustment_id=a.id AND p.journal_id=j.id AND p.correction_line_id=ANY($5::uuid[])
+            AND l.seller_order_id=o.id AND l.maker_delta_minor=a.amount_minor AND a.adjustment_key='tier-correction:'||l.id)
+        WHEN 'missing_item' THEN j.kind='missing_item_refund' AND j.id=ANY($4::uuid[]) AND EXISTS (
+          SELECT 1 FROM owed_remedies m WHERE m.remedy_key=a.adjustment_key AND m.seller_order_id=o.id AND m.kind='missing_item')
+        WHEN 'processor_cost_correction' THEN j.kind='maker_processor_cost'
+        WHEN 'unrecovered_processor_cost' THEN j.kind='maker_processor_cost'
+        WHEN 'customer_late_cancel_retained' THEN j.kind='customer_delivery_cancel'
+        ELSE false END,false) AS verified
+    FROM maker_adjustments a JOIN seller_orders o ON o.id=a.seller_order_id LEFT JOIN journals j ON j.id=a.journal_id
+    WHERE a.seller_order_id=$1 AND a.id=ANY($2::uuid[]) ORDER BY a.id`,
+  [ids.orderId, ids.adjustments, ACCOUNTS.makerPayable, ids.journals, ids.posted]);
+  const disputed = adjustments.length !== ids.adjustments.length || adjustments.some(a => !a.verified);
+  const reconciled = !disputed && rows.length === ids.journals.length && rows.filter(r => r.kind === 'capture').length === 1 &&
+    rows.every(r => r.verified);
+  return { journals: rows, adjustments, disputed, correctedCommissionMinor: reconciled
+    ? safeMinor(rows.reduce((n, r) => n + BigInt(r.commissionMinor), 0n)) : null };
 }

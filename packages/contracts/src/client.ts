@@ -2,6 +2,8 @@ import { z } from 'zod';
 import * as Runs from './payout-run';
 import { randomId } from './ids';
 import * as S from './schemas';
+import * as T from './trust';
+import * as E from './economics';
 import * as Cases from './cases';
 import * as Governance from './governance';
 import * as Missing from './missing-items';
@@ -83,17 +85,31 @@ function caseActionResult(action: Cases.CaseAction, status: Cases.CaseReceipt['s
   }
 }
 
+function requireKey(key: string | undefined) {
+  // Preserve the exact caller key. Reject characters a transport could trim, fold or combine.
+  if (typeof key !== 'string' || !/^[\x20-\x2b\x2d-\x7e]{8,200}$/.test(key) || key.trim() !== key) {
+    throw new ApiError(422, 'idempotency_key_required');
+  }
+}
+
 export function createApiClient(opts: ClientOptions) {
   const doFetch = opts.fetchImpl ?? fetch;
   const baseUrl = opts.baseUrl.replace(/\/+$/, '');
 
   async function request<T>(method: 'GET' | 'POST' | 'PUT', path: string, schema: z.ZodType<T>, body?: unknown,
-    call: WriteOptions = {}, authenticated = false, expectedStatus?: number): Promise<T> {
+    call: WriteOptions = {}, authenticated = false, expectedStatus?: number | number[],
+    session?: { token: string | null; public?: boolean }): Promise<T> {
     const headers: Record<string, string> = { accept: 'application/json' };
-    const token = opts.getToken();
+    const token = session?.public ? null : opts.getToken();
+    if (session && session.token !== token) throw new ApiError(401, 'unauthenticated');
     if (authenticated && !token) throw new ApiError(401, 'unauthenticated');
     if (token) headers.authorization = `Bearer ${token}`;
     const init: RequestInit = { method, headers };
+    if (session) {
+      init.cache = 'no-store';
+      init.redirect = 'error';
+      if (session.public) init.credentials = 'omit';
+    }
     if (method !== 'GET') {
       headers['content-type'] = 'application/json';
       headers['idempotency-key'] = call.idempotencyKey ?? (opts.newKey ?? newIdempotencyKey)();
@@ -109,13 +125,16 @@ export function createApiClient(opts: ClientOptions) {
     }
     const json: unknown = await response.json().catch(() => null);
     opts.checkResponse?.({ status: response.status, authenticated: Boolean(token) });
+    if (session && !session.public && opts.getToken() !== token) throw new ApiError(401, 'unauthenticated');
     if (!response.ok) {
       const parsed = errorEnvelope.safeParse(json);
       if (!parsed.success) throw new ApiError(response.status, 'internal_error');
       throw new ApiError(response.status, parsed.data.error.code, parsed.data.error);
     }
-    if (expectedStatus !== undefined && response.status !== expectedStatus) throw new ApiError(0, 'invalid_response');
-    if (!authenticated) return schema.parse(json);
+    if (expectedStatus !== undefined && !(Array.isArray(expectedStatus) ? expectedStatus : [expectedStatus]).includes(response.status)) {
+      throw new ApiError(0, 'invalid_response');
+    }
+    if (!authenticated && !session) return schema.parse(json);
     const parsed = schema.safeParse(json);
     if (!parsed.success) throw new ApiError(0, 'invalid_response');
     return parsed.data;
@@ -126,10 +145,7 @@ export function createApiClient(opts: ClientOptions) {
   const read = <T>(path: string, schema: z.ZodType<T>) => request('GET', path, schema, undefined, {}, true);
   function command<T>(path: string, schema: z.ZodType<T>, body: unknown, call: CommandOptions, expectedStatus?: number) {
     const key = call?.idempotencyKey;
-    // Preserve the exact caller key. Reject characters a transport could trim, fold or combine.
-    if (typeof key !== 'string' || !/^[\x20-\x2b\x2d-\x7e]{8,200}$/.test(key) || key.trim() !== key) {
-      throw new ApiError(422, 'idempotency_key_required');
-    }
+    requireKey(key);
     return request('POST', path, schema, body, { idempotencyKey: key }, true, expectedStatus);
   }
   const creditQuery = (scope: Credit.CreditScope) => '?marketId=' + scope.marketId + '&currency=' + scope.currency;
@@ -191,12 +207,176 @@ export function createApiClient(opts: ClientOptions) {
     return result;
   }
 
+  // The Plan 05 routes return different audiences and link material. Never cache a
+  // response or continue a multi-request write after a session change.
+  const qs = (input: object) => {
+    const entries = Object.entries(input).filter(([, value]) => value !== undefined);
+    return entries.length ? '?' + entries.map(([k, v]) => q(k) + '=' + q(String(v))).join('&') : '';
+  };
+  const privateGet = <T>(path: string, schema: z.ZodType<T>, token = opts.getToken()) =>
+    request('GET', path, schema, undefined, {}, true, 200, { token });
+  const publicGet = <T>(path: string, schema: z.ZodType<T>) =>
+    request('GET', path, schema, undefined, {}, false, 200, { token: null, public: true });
+
+  function write<T>(path: string, schema: z.ZodType<T>, body: unknown, call: CommandOptions | string,
+    status: number | number[], method: 'POST' | 'PUT' = 'POST', token = opts.getToken()) {
+    const idempotencyKey = typeof call === 'string' ? call : call?.idempotencyKey;
+    requireKey(idempotencyKey);
+    return request(method, path, schema, body, { idempotencyKey }, true, status, { token });
+  }
+  const reviewPath = (orderId: string) => '/v1/orders/' + pathId(orderId) + '/review';
+  const getOrderReview = (orderId: string) => privateGet(reviewPath(orderId), T.OrderReview);
+  async function saveReview(orderId: string, body: T.SubmitReview | T.EditReview, call: CommandOptions | string,
+    token = opts.getToken(), reviewId?: string | null) {
+    const path = reviewPath(orderId);
+    const editing = 'expectedVersion' in body;
+    const receipt = await write(path, T.ReviewReceipt, body, call, editing ? 200 : 201, editing ? 'PUT' : 'POST', token);
+    bound(receipt, receipt.version === (editing ? body.expectedVersion + 1 : 1) && (!reviewId || reviewId === receipt.reviewId));
+    // The write receipt has no order ID. Only the purchaser lookup can bind it to this order.
+    let review;
+    try {
+      review = await privateGet(path, T.OrderReview, token);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) throw e;
+      throw new ApiError(0, 'review_outcome_unknown');
+    }
+    bound(review, review.reviewId === receipt.reviewId && review.version === receipt.version && T.matchesReviewDraft(body, review));
+    return { review, receipt };
+  }
+  async function lookup(attempt: T.ReviewAttempt, token: string | null): Promise<T.ReviewRecovery> {
+    const actor = await privateGet('/v1/me', S.Me, token);
+    bound(actor, actor.personId === attempt.actorId);
+    try {
+      const review = await privateGet(reviewPath(attempt.orderId), T.OrderReview, token);
+      if (T.matchesRecoveredReview(attempt, review)) return { state: 'confirmed', review };
+      const unchanged = review.state === 'published' && attempt.reviewId === review.reviewId && review.version === attempt.expectedVersion;
+      return { state: unchanged ? 'retryable' : 'changed', review };
+    } catch (e) {
+      if (!attempt.reviewId && e instanceof ApiError && e.status === 404 && e.code === 'review_not_found') {
+        return { state: 'retryable', review: null };
+      }
+      throw e;
+    }
+  }
+  const sameScope = (a: E.EconomicsScope, b: E.EconomicsScope) =>
+    a.makerId === b.makerId && a.marketId === b.marketId && a.currency === b.currency;
+
   return {
+    getMakerTrust: () => privateGet('/v1/maker/trust', T.MakerTrust),
+    getPublicTrust: (makerId: string) => publicGet('/v1/makers/' + pathId(makerId) + '/trust', T.PublicTrust),
+    getTrustDiscovery: async (marketId: string, filters: S.DiscoveryFilters = {}) => {
+      const id = pathId(marketId);
+      const input = validated(S.DiscoveryFilters, filters);
+      const view = await publicGet('/v1/discovery' + qs({ marketId: id, ...input }), S.TrustDiscovery);
+      return bound(view, view.market.id === id && view.listings.length <= (input.limit ?? 100)
+        && [...view.listings, ...view.alternatives ?? []].every(row => !row.recommended || row.available >= (input.quantity ?? 1)));
+    },
+    getMakerReviews: async (makerId: string, filters: T.ReviewPage = {}) => {
+      const page = validated(T.ReviewPage, filters);
+      const result = await publicGet('/v1/makers/' + pathId(makerId) + '/reviews' + qs(page), T.PublicReviews);
+      return bound(result, result.reviews.length === Math.min(page.limit ?? 20, Math.max(0, result.count - (page.offset ?? 0))));
+    },
+    getOrderReview,
+    submitReview: async (orderId: string, body: T.SubmitReview, call: CommandOptions | string) =>
+      (await saveReview(orderId, validated(T.SubmitReview, body), call)).receipt,
+    editReview: async (orderId: string, body: T.EditReview, call: CommandOptions | string) =>
+      (await saveReview(orderId, validated(T.EditReview, body), call)).receipt,
+    recoverReview: async (attempt: T.ReviewAttempt) => lookup(validated(T.ReviewAttempt, attempt), opts.getToken()),
+    /** Explicit retry only. Re-read first and retain the original idempotency key across restarts. */
+    resumeReview: async (saved: T.ReviewAttempt, draft: T.SubmitReview | T.EditReview): Promise<T.ReviewRecovery> => {
+      const attempt = validated(T.ReviewAttempt, saved);
+      const body = attempt.expectedVersion ? validated(T.EditReview, draft) : validated(T.SubmitReview, draft);
+      const checked = T.prepareReviewAttempt(attempt.actorId, attempt.orderId, body, attempt.idempotencyKey, attempt.reviewId);
+      if (checked.binding !== attempt.binding) throw new ApiError(422, 'invalid_request');
+      const token = opts.getToken();
+      const current = await lookup(attempt, token);
+      if (current.state !== 'retryable') return current;
+      const { review } = await saveReview(attempt.orderId, body, attempt, token, attempt.reviewId);
+      return { state: 'confirmed', review };
+    },
+    reportReview: async (reviewId: string, body: T.ReportReview, call: CommandOptions) => {
+      const id = pathId(reviewId);
+      const input = validated(T.ReportReview, body);
+      const result = await write('/v1/reviews/' + id + '/report', T.ReportReceipt, input, call, 201);
+      return bound(result, result.reviewId === id && result.version === input.expectedVersion);
+    },
+    moderateReview: async (reviewId: string, body: T.ModerateReview, call: CommandOptions) => {
+      const input = validated(T.ModerateReview, body);
+      const result = await write('/v1/ops/reviews/' + pathId(reviewId) + '/moderate', T.ModerationReceipt, input, call, 200);
+      return bound(result, result.version === input.expectedVersion + 1);
+    },
+    getReviewHistory: async (reviewId: string) => {
+      const id = pathId(reviewId);
+      const result = await privateGet('/v1/ops/reviews/' + id + '/history', T.ReviewHistory);
+      return bound(result, result.reviewId === id);
+    },
+    getMakerEconomics: async (week: string, options: E.EconomicsOptions = {}) => {
+      const input = validated(E.EconomicsQuery, { ...options, week });
+      const path = '/v1/maker/economics' + qs({ week, limit: input.limit, cursor: input.cursor, version: input.version });
+      const result = await privateGet(path, E.MakerEconomics);
+      // A final cursor page is still only a slice. Check totals on an unsliced read.
+      const complete = !input.cursor && !result.nextCursor;
+      const counted = result.orders.filter(o => o.qualified).length;
+      const unresolved = result.orders.filter(o => o.qualified === null && o.requiresReview).length;
+      return bound(result, (!complete || counted + unresolved >= result.qualified)
+        && result.week === week && (input.version === undefined || input.version === result.version)
+        && (!('makerId' in input) || sameScope(result, input)) && result.orders.length <= (input.limit ?? (input.cursor ? 50 : 20))
+        && (!input.cursor || input.cursor !== result.nextCursor));
+    },
+    getEconomicsTrace: async (orderId: string, expected?: E.EconomicsScope) => {
+      const id = pathId(orderId);
+      const scope = expected === undefined ? undefined : validated(E.EconomicsScope, expected);
+      const result = await privateGet('/v1/ops/economics/orders/' + id, E.EconomicsTrace);
+      return bound(result, result.orderId === id && (!scope || sameScope(result, scope)));
+    },
+    recheckEconomics: async (reviewId: string, body: E.RecheckEconomics, call: CommandOptions) => {
+      const id = pathId(reviewId);
+      const input = validated(E.RecheckEconomics, body);
+      const result = await write('/v1/ops/economics/reviews/' + id + '/recheck', E.RecheckReceipt, input, call, 202);
+      return bound(result, result.reviewId !== id && result.version === input.expectedVersion + 1);
+    },
+    getMakerTierPolicy: () => privateGet('/v1/maker/tier-policy', E.MakerTierPolicy),
+    listTierPolicies: async (scope: E.TierScope) => {
+      const input = validated(E.TierScope, scope);
+      const result = await privateGet('/v1/ops/tier-policies' + qs(input), E.TierPolicyHistory);
+      return bound(result, result.scope === input.scope
+        && result.scopeId === (input.scope === 'local_area' ? input.scopeId.toLowerCase() : input.scopeId));
+    },
+    publishTierPolicy: async (body: E.PublishTierPolicy, call: CommandOptions) => {
+      const input = validated(E.PublishTierPolicy, body);
+      const result = await write('/v1/ops/tier-policies', E.TierPolicyReceipt, input, call, 201);
+      return bound(result, result.version === input.expectedVersion + 1
+        && (input.effectiveAt === undefined || Date.parse(input.effectiveAt) === Date.parse(result.effectiveAt))
+        && (input.scope !== 'local_area' || result.markets.every(m => m.marketId === input.scopeId.toLowerCase())));
+    },
+    listReferralLinks: () => privateGet('/v1/maker/referral-links', E.ReferralLinks),
+    issueReferralLink: async (call: CommandOptions) =>
+      write('/v1/maker/referral-links', E.ReferralLink, { purpose: 'storefront' }, call, [200, 201]),
+    replaceReferralLink: async (linkId: string, body: E.LinkReason, call: CommandOptions) => {
+      const id = pathId(linkId);
+      const result = await write('/v1/maker/referral-links/' + id + '/replace', E.ReferralLink, validated(E.LinkReason, body), call, 201);
+      return bound(result, result.linkId !== id);
+    },
+    revokeReferralLink: async (linkId: string, body: E.LinkReason, call: CommandOptions) => {
+      const id = pathId(linkId);
+      const result = await write('/v1/maker/referral-links/' + id + '/revoke', E.RevokedLink, validated(E.LinkReason, body), call, 200);
+      return bound(result, result.linkId === id);
+    },
+    resolveReferral: async (body: E.ResolveReferral) => request('POST', '/v1/referrals/resolve',
+      E.ResolvedReferral, validated(E.ResolveReferral, body), {}, false, 200, { token: opts.getToken() }),
     health: () => request('GET', '/health', S.Health),
     personas: () => request('GET', '/v1/dev/personas', S.Personas),
     signIn: (personId: string) => request('POST', '/v1/dev/sessions', S.Session, { personId }),
-    accountLogin: (body: { email: string; password: string }) => request('POST', '/v1/auth/login', S.AccountSession, body),
-    accountSignup: (body: { email: string; password: string; displayName: string; preferredLanguage?: 'en' | 'ar' }) => request('POST', '/v1/auth/signup', S.AccountSession, body),
+    accountLogin: async (body: { email: string; password: string; referralContextId?: string }) => {
+      if (body.referralContextId !== undefined) validated(E.ReferralContextId, body.referralContextId);
+      return request('POST', '/v1/auth/login', S.AccountSession, body, {}, false, undefined,
+        body.referralContextId ? { token: opts.getToken() } : undefined);
+    },
+    accountSignup: async (body: { email: string; password: string; displayName: string; preferredLanguage?: 'en' | 'ar'; referralContextId?: string }) => {
+      if (body.referralContextId !== undefined) validated(E.ReferralContextId, body.referralContextId);
+      return request('POST', '/v1/auth/signup', S.AccountSession, body, {}, false, undefined,
+        body.referralContextId ? { token: opts.getToken() } : undefined);
+    },
     accountLogout: () => request('POST', '/v1/auth/logout', z.object({ signedOut: z.literal(true) }), {}),
     fulfillmentOptions: (makerId: string) => request('GET', `/v1/makers/${q(makerId)}/fulfillment`, S.FulfillmentOptions),
     updateFulfillment: (body: { enabled: boolean; listingIds: string[]; postalCodes: string[]; feeMinor: number; etaMinutes: number }) => request('PUT', '/v1/maker/fulfillment', z.object({ makerId: z.string(), enabled: z.boolean(), listingIds: z.array(z.string()), postalCodes: z.array(z.string()), feeMinor: z.number(), etaMinutes: z.number(), revision: z.number() }), body),
