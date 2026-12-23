@@ -551,6 +551,7 @@ describe('P03-FIX-2 with a running market', () => {
       expect(await refused(revise(single, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: bought.clientIntentId });
       expect(await total('seller_orders')).toBe(orders);
 
+      await cancel(bought.orders[0].sellerOrderId); // an open order for A alone would hold up the terms for A below
       sb.clock.advance(31 * MIN);
       const old = await whollyRefused(A, B);
       const { offers, over } = revising(old, A);
@@ -573,17 +574,18 @@ describe('P03-FIX-2 with a running market', () => {
       expect(newer.clientIntentId).not.toBe(older.clientIntentId);
       return { older, newer };
     }
-    /** Runs `action`, lets the maker accept whatever it ordered, and counts the orders and charges at maker A. */
+    /** Runs `action`, lets the makers accept whatever it ordered, and counts the orders and charges at maker A. */
     async function bought(action: () => Promise<unknown>) {
       const known = (await rows('SELECT id FROM seller_orders')).map((row) => row.id);
       const charges = sb.fake.chargeCount();
       await action();
       await settleAdmissions();
-      const orders = await rows('SELECT id FROM seller_orders WHERE maker_id = $1 AND NOT id = ANY($2::uuid[])', A.makerId, known);
+      const orders = await rows('SELECT id, maker_id FROM seller_orders WHERE NOT id = ANY($1::uuid[])', known);
       await releaseToMaker(sb);
-      for (const { id } of orders) expect((await accept(sb, P.makerA, id)).status).toBe(202);
+      for (const { id, maker_id } of orders) expect((await accept(sb, maker_id === A.makerId ? P.makerA : P.makerB, id)).status).toBe(202);
       await drain(sb);
-      return { orders: orders.length, charges: sb.fake.chargeCount() - charges };
+      const elsewhere = orders.filter((order) => order.maker_id !== A.makerId).length;
+      return { orders: orders.length - elsewhere, charges: sb.fake.chargeCount() - charges - elsewhere };
     }
 
     describe.each([['one maker', [A]], ['two makers', [A, B]]] as [string, Basket[]][])('refused twice, then both revised, with %s', (_, makers) => {
@@ -615,6 +617,130 @@ describe('P03-FIX-2 with a running market', () => {
         await expectStatus(revise(expired, A), 201);
         await refused(revise(newer, A), 409, 'checkout_revision_not_available');
       })).toEqual({ orders: 1, charges: 1 });
+    });
+
+    /** Accepts new terms whose offer has run out, and returns the purchase that then carries the current ones. */
+    const renewed = async (purchase: Row, maker: Basket) => {
+      const expired = await refused(revise(purchase, maker), 409, 'checkout_rejected');
+      expect(expired.rejected).toEqual([expect.objectContaining({ code: 'offer_expired' })]);
+      return expired as Row;
+    };
+
+    describe.each([['one maker', [A]], ['two makers', [A, B]]] as [string, Basket[]][])('refused over 30 minutes ago, with %s', (_, makers) => {
+      it('buys once when its new terms are accepted and the basket is then bought afresh', async () => {
+        const old = await whollyRefused(...makers);
+        sb.clock.advance(31 * MIN);
+        expect(await bought(async () => {
+          await expectStatus(revise(await renewed(old, A), A), 201);
+          await refused(submit(await basket(...makers)), 409, 'purchase_in_progress');
+        })).toEqual({ orders: 1, charges: 1 });
+      });
+
+      it.each(['revision', 'fresh purchase'] as const)('buys once when both arrive together, the %s sent first', async (which) => {
+        const old = await whollyRefused(...makers);
+        sb.clock.advance(31 * MIN);
+        const current = await renewed(old, A);
+        const fresh = await basket(...makers);
+        const requests = [() => revise(current, A), () => submit(fresh)];
+        if (which === 'fresh purchase') requests.reverse();
+        expect(await bought(() => Promise.all(requests.map((request) => request())))).toEqual({ orders: 1, charges: 1 });
+      });
+    });
+
+    it('counts the 30 minutes of a finished purchase from the newest thing bought or tried in it', async () => {
+      const old = await whollyRefused(A, B);
+      sb.clock.advance(20 * MIN);
+      const { orders } = await expectStatus(revise(await renewed(old, A), A), 201);
+      await cancel(orders[0].sellerOrderId); // finished
+      sb.clock.advance(29 * MIN);
+      expect(await refused(submit(await basket(A, B)), 409, 'purchase_in_progress')).toMatchObject({ purchase: { clientIntentId: old.clientIntentId } });
+      sb.clock.advance(2 * MIN);
+      expect((await expectStatus(submit(await basket(A, B)), 201)).orders).toHaveLength(2);
+    });
+
+    it('counts them from a refused try as well, when something else in the purchase was bought', async () => {
+      const offers = await basket(A, B);
+      await reprice(B);
+      const mixed = await expectStatus(submit(offers), 201);
+      await cancel(mixed.orders[0].sellerOrderId);
+      sb.clock.advance(20 * MIN);
+      await renewed(mixed, B);
+      sb.clock.advance(29 * MIN);
+      expect(await refused(submit(await basket(A, B)), 409, 'purchase_in_progress')).toMatchObject({ purchase: { clientIntentId: mixed.clientIntentId } });
+      sb.clock.advance(2 * MIN);
+      expect((await expectStatus(submit(await basket(A, B)), 201)).orders).toHaveLength(2);
+    });
+
+    describe('one maker of a refused basket bought by itself', () => {
+      /** The refusal whose terms for A are accepted: the first one, or a revision of it that was refused too. */
+      const refusal = async (kind: string) => {
+        const old = await whollyRefused(A, B);
+        if (kind === 'refusal') return old;
+        const { offers, over } = revising(old, A);
+        await reprice(A);
+        return (await expectStatus(submit(offers, over), 409)).error as Row;
+      };
+      describe.each(['refusal', 'refused revision'])('and the terms of a %s', (kind) => {
+        it('buys once when the fresh purchase comes first', async () => {
+          const old = await refusal(kind);
+          expect(await bought(async () => {
+            const fresh = await expectStatus(submit(await basket(A)), 201);
+            expect(await refused(revise(old, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: fresh.clientIntentId });
+          })).toEqual({ orders: 1, charges: 1 });
+        });
+
+        it('buys once when the new terms are accepted first', async () => {
+          const old = await refusal(kind);
+          expect(await bought(async () => {
+            const receipt = await expectStatus(revise(old, A), 201);
+            expect(await refused(submit(await basket(A)), 409, 'purchase_in_progress')).toMatchObject({ purchase: { clientIntentId: receipt.clientIntentId } });
+          })).toEqual({ orders: 1, charges: 1 });
+        });
+
+        it.each([false, true])('buys once when both arrive together (fresh first: %s)', async (freshFirst) => {
+          const old = await refusal(kind);
+          const fresh = await basket(A);
+          const requests = [() => revise(old, A), () => submit(fresh)];
+          if (freshFirst) requests.reverse();
+          expect(await bought(() => Promise.all(requests.map((request) => request())))).toEqual({ orders: 1, charges: 1 });
+        });
+      });
+
+      it.each(['whole', 'part'] as const)('buys once when the part was refused too and both terms are accepted, those of the %s first', async (which) => {
+        const late = await basket(A);
+        const whole = await whollyRefused(A, B);
+        const part = (await expectStatus(submit(late), 409)).error as Row;
+        const [first, second] = which === 'whole' ? [whole, part] : [part, whole];
+        expect(await bought(async () => {
+          const receipt = await expectStatus(revise(first, A), 201);
+          expect(await refused(revise(second, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: receipt.clientIntentId });
+        })).toEqual({ orders: 1, charges: 1 });
+      });
+
+      it('leaves the other maker of the basket free, whichever was bought', async () => {
+        const late = await basket(A);
+        const whole = await whollyRefused(A, B);
+        const part = (await expectStatus(submit(late), 409)).error as Row;
+        expect((await expectStatus(revise(whole, B), 201)).orders).toHaveLength(1);
+        expect((await expectStatus(revise(part, A), 201)).orders).toHaveLength(1);
+      });
+
+      it('is not hidden by having been bought as a repeat of something else', async () => {
+        const late = await basket(A);
+        const whole = await whollyRefused(A, B);
+        const part = (await expectStatus(submit(late), 409)).error as Row;
+        const repeat = await expectStatus(submit(await basket(A), { repeatOf: part.clientIntentId }), 201);
+        expect(await refused(revise(whole, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: repeat.clientIntentId });
+      });
+    });
+
+    it('lets a second repeat of the same purchase be revised beside the first', async () => {
+      const once = await expectStatus(submit(await basket(A)), 201);
+      const late = await basket(A);
+      await expectStatus(submit(await basket(A), { repeatOf: once.clientIntentId }), 201);
+      await reprice(A);
+      const again = (await expectStatus(submit(late, { repeatOf: once.clientIntentId }), 409)).error as Row;
+      expect((await expectStatus(revise(again, A), 201)).orders).toHaveLength(1);
     });
 
     it('lets a refused deliberate repeat be revised, also a repeat of a repeat', async () => {

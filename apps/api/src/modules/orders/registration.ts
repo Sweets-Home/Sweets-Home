@@ -112,26 +112,30 @@ function compareMaterial(prior: SessionRow, current: ReturnType<typeof material>
   return differences;
 }
 
-/** `s` can still be, or lead to, an order of this basket: it is recent, undecided, or has an order the maker has not answered. */
-const IN_PROGRESS = (since: string) => `(s.created_at > ${since} OR EXISTS (
+/** Session `s` and every revision made from it, each as `t`. */
+const TREE = `WITH RECURSIVE tree AS (
+  SELECT s.id UNION SELECT r.id FROM checkout_sessions r JOIN tree ON r.revises_session_id = tree.id
+)`;
+const FROM_TREE = 'FROM tree JOIN checkout_sessions t ON t.id = tree.id';
+/** `t` was submitted since `since`, is undecided, or has an order the maker has not answered. */
+const IN_PROGRESS = (since: string) => `(t.created_at > ${since} OR EXISTS (
   SELECT 1 FROM checkout_children c LEFT JOIN seller_orders o ON o.id = c.seller_order_id
-  WHERE c.session_id = s.id AND (c.status IN ('pending', 'needs_attention') OR o.status IN ('held', 'maker_pending'))
+  WHERE c.session_id = t.id AND (c.status IN ('pending', 'needs_attention') OR o.status IN ('held', 'maker_pending'))
 ))`;
 /**
- * Session `id` of the customer of `s` bought something, or still may. It did not only if it has makers, each of them refused, and no order
- * was ever made for it. Payments belong to orders, so there is none of those then either. A refusal is final
- * (checkout_child_preserve_outcome). Any doubt counts as bought, because this decides whether the same food may be bought again.
+ * `t` bought something, or still may. It did not only if it has makers, each of them refused, and no order was ever made for it. Payments
+ * belong to orders, so there is none of those then either. A refusal is final (checkout_child_preserve_outcome). Any doubt counts as
+ * bought, because this decides whether the same food may be bought again.
  */
-const MAY_HAVE_BOUGHT = (id: string) => `(NOT EXISTS (SELECT 1 FROM checkout_children c WHERE c.session_id = ${id})
-  OR EXISTS (SELECT 1 FROM checkout_children c WHERE c.session_id = ${id} AND (c.status <> 'rejected' OR c.seller_order_id IS NOT NULL))
-  OR EXISTS (SELECT 1 FROM seller_orders o WHERE o.customer_id = s.customer_id AND o.session_id = ${id}))`;
-/** Neither `s` nor any revision made from it bought anything. */
-const WHOLLY_REFUSED = `NOT EXISTS (
-  WITH RECURSIVE purchase AS (
-    SELECT s.id UNION SELECT r.id FROM checkout_sessions r JOIN purchase p ON r.revises_session_id = p.id
-  )
-  SELECT 1 FROM purchase p WHERE ${MAY_HAVE_BOUGHT('p.id')}
-)`;
+const MAY_HAVE_BOUGHT = `(NOT EXISTS (SELECT 1 FROM checkout_children c WHERE c.session_id = t.id)
+  OR EXISTS (SELECT 1 FROM checkout_children c WHERE c.session_id = t.id AND (c.status <> 'rejected' OR c.seller_order_id IS NOT NULL))
+  OR EXISTS (SELECT 1 FROM seller_orders o WHERE o.customer_id = t.customer_id AND o.session_id = t.id))`;
+/**
+ * Purchase `s` stands in the way of buying the same again. It is judged together with every revision made from it: something in it may have
+ * bought, and something in it, the same or another, is in progress. So one that was wholly refused never does, and the time of a finished
+ * one runs from the last time the customer submitted anything in it.
+ */
+const IN_THE_WAY = (since: string) => `(${TREE} SELECT bool_or(${MAY_HAVE_BOUGHT}) AND bool_or(${IN_PROGRESS(since)}) ${FROM_TREE})`;
 
 /** The newest purchase of these contents that still stands in the way of another. One that was wholly refused does not. */
 async function activeFamily(tx: Tx, customerId: string, marketId: string, contents: string, generation: number, now: Date) {
@@ -139,40 +143,38 @@ async function activeFamily(tx: Tx, customerId: string, marketId: string, conten
     `SELECT ${SESSION_COLUMNS}
      FROM purchase_claims pc JOIN checkout_sessions s ON s.id = pc.session_id
      WHERE pc.customer_id = $1 AND pc.market_id = $2 AND pc.basket_contents_digest = $3 AND pc.generation <= $4
-       AND ${IN_PROGRESS('$5')} AND NOT ${WHOLLY_REFUSED} ORDER BY pc.generation DESC LIMIT 1`,
+       AND ${IN_THE_WAY('$5')} ORDER BY pc.generation DESC LIMIT 1`,
     [customerId, marketId, contents, generation, addMs(now, -ORDER_POLICY.duplicateWindowMs)],
   );
   return rows[0];
 }
 
 /**
- * What already bought the basket that a refused purchase, or one it was a revision of, was for. Since a wholly refused purchase no longer
- * blocks the next one, a customer can hold several refusals of the same basket, each offering new terms, or have bought it afresh beside
- * one. Accepting terms then may buy the same food twice, so this looks at every other purchase of those contents, older or newer, and at
- * each revision made from it. The purchase's own revisions are the caller's business.
- * A deliberate repeat never stands in the way, and is itself not held up by the purchases it repeats.
+ * What already bought the food that a revision is about to buy. Since a wholly refused purchase no longer blocks the next one, a customer can
+ * hold several refusals of the same food, each offering new terms, or have bought it afresh beside one. So this looks at every other purchase,
+ * older or newer, of what the revision itself contains (`contents`) and of the basket it comes from, and at each revision made from those.
+ * Purchases linked to this one are left out: its own revisions are the caller's business, and a deliberate repeat says that the customer
+ * wants both. `linked` walks from a session to what it revises or repeats; two are linked when those walks meet.
  */
-async function boughtElsewhere(tx: Tx, parentId: string, now: Date): Promise<{ clientIntentId: string } | undefined> {
+async function boughtElsewhere(tx: Tx, parent: SessionRow, contents: string, now: Date): Promise<{ clientIntentId: string } | undefined> {
+  const linked = (name: string, from: string) => `${name} AS (
+       SELECT id, revises_session_id, repeat_of_session_id FROM checkout_sessions WHERE id = ${from}
+       UNION SELECT a.id, a.revises_session_id, a.repeat_of_session_id
+         FROM checkout_sessions a JOIN ${name} l ON a.id IN (l.revises_session_id, l.repeat_of_session_id)
+     )`;
   const { rows } = await tx.query<{ clientIntentId: string }>(
     `WITH RECURSIVE line AS (
-       SELECT id, revises_session_id FROM checkout_sessions WHERE id = $1
-       UNION SELECT a.id, a.revises_session_id FROM checkout_sessions a JOIN line l ON a.id = l.revises_session_id
-     ), known AS (
-       SELECT id, revises_session_id, repeat_of_session_id FROM checkout_sessions WHERE id = $1
-       UNION SELECT a.id, a.revises_session_id, a.repeat_of_session_id
-         FROM checkout_sessions a JOIN known k ON a.id IN (k.revises_session_id, k.repeat_of_session_id)
-     ), other AS (
-       SELECT first.id
-       FROM line l JOIN purchase_claims own ON own.session_id = l.id
-       JOIN purchase_claims pc ON pc.customer_id = own.customer_id AND pc.market_id = own.market_id AND pc.basket_contents_digest = own.basket_contents_digest
-       JOIN checkout_sessions first ON first.id = pc.session_id
-       WHERE first.revises_session_id IS NULL AND first.repeat_of_session_id IS NULL AND first.id NOT IN (SELECT id FROM known)
-       UNION SELECT r.id FROM checkout_sessions r JOIN other o ON r.revises_session_id = o.id
-     )
-     SELECT s.client_intent_id AS "clientIntentId" FROM other JOIN checkout_sessions s ON s.id = other.id
-     WHERE ${IN_PROGRESS('$2')} AND ${MAY_HAVE_BOUGHT('s.id')}
+       SELECT id, revises_session_id, basket_contents_digest FROM checkout_sessions WHERE id = $1
+       UNION SELECT a.id, a.revises_session_id, a.basket_contents_digest FROM checkout_sessions a JOIN line l ON a.id = l.revises_session_id
+     ), ${linked('mine', '$1')}
+     SELECT (${TREE} SELECT t.client_intent_id ${FROM_TREE} WHERE ${MAY_HAVE_BOUGHT} ORDER BY t.created_at DESC, t.id LIMIT 1) AS "clientIntentId"
+     FROM purchase_claims pc JOIN checkout_sessions s ON s.id = pc.session_id
+     WHERE pc.customer_id = $3 AND pc.market_id = $4
+       AND (pc.basket_contents_digest = $5 OR pc.basket_contents_digest IN (SELECT basket_contents_digest FROM line))
+       AND NOT EXISTS (WITH RECURSIVE ${linked('theirs', 's.id')} SELECT 1 FROM theirs JOIN mine ON mine.id = theirs.id)
+       AND ${IN_THE_WAY('$2')}
      ORDER BY s.created_at DESC, s.id LIMIT 1`,
-    [parentId, addMs(now, -ORDER_POLICY.duplicateWindowMs)],
+    [parent.id, addMs(now, -ORDER_POLICY.duplicateWindowMs), parent.customerId, parent.marketId, contents],
   );
   return rows[0];
 }
@@ -312,7 +314,7 @@ export async function registerCheckout({ tx, actor, deps }: TxContext, input: Su
   }
 
   if (parent) {
-    const replacement = await boughtElsewhere(tx, parent.id, now);
+    const replacement = await boughtElsewhere(tx, parent, current.contents, now);
     if (replacement) throw err.conflict('checkout_revision_not_available', { replacedBy: replacement.clientIntentId });
   }
 
