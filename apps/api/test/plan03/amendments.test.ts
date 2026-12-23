@@ -1,8 +1,10 @@
 import { basketDigest } from '@sah/domain';
-import { randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Pool } from '../../src/db/pool';
+import type { CoverageDeps } from '../../src/modules/fulfillment/coverage';
 import { settleAdmissions } from '../../src/modules/orders/checkout';
+import { digest } from '../../src/platform/idempotency';
 import { accept, api, createSandbox, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS, STOCK_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
@@ -154,7 +156,7 @@ describe('P03-06 amendment approvals', () => {
     expect(waiting).toBe(n);
   }, { timeout: 8000, interval: 10 });
   /** Starts the requests one after the other, each on its own connection, all waiting behind a row this test holds. */
-  async function behind<T>(lock: { table: 'seller_orders' | 'capacity_slots' | 'stock_items'; id: string }, requests: (() => Promise<T>)[], beforeRelease: () => void = () => undefined): Promise<T[]> {
+  async function behind<T>(lock: { table: 'seller_orders' | 'capacity_slots' | 'stock_items' | 'listings'; id: string }, requests: (() => Promise<T>)[], beforeRelease: () => void = () => undefined): Promise<T[]> {
     const holder = await db.connect();
     const running: Promise<T>[] = [];
     try {
@@ -391,6 +393,38 @@ describe('P03-06 amendment approvals', () => {
       expect((await review(orderId, plain)).attention).toEqual({ required: false, newAllergens: [], newCrossContact: [], newIngredients: [], changedItems: [] });
       for (const name of ['pea\u200bnut', 'pea\u202enut', '\u2800']) {
         await refused(propose(orderId, { changeId, expectedVersion: 3, deltaMinor: 100, lines: [{ listingVersionId: cake, optionKey: 'cake', quantity: 1, addedAllergens: [name] }] }), 422, 'invalid_request');
+      }
+    });
+
+    it('names what only the listing declares, not just the variant', async () => {
+      const { orderId } = await datedOrder();
+      const [{ published_version: sold }] = await rows('SELECT published_version FROM listings WHERE id = $1', C.listings.brownies);
+      const next = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.brownies}`, { title: 'Cake (dated)', allergensDeclared: ['egg', 'pistachio'], crossContact: ['sesame', 'mustard'] }), 200);
+      await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.brownies}/options`, { expectedVersion: next.version, options: [{ optionKey: 'cake', label: 'Cake (synthetic)', priceMinor: 2000,
+        ingredients: ['flour', 'eggs'], allergensDeclared: ['egg'], crossContact: ['sesame'], allergenInfoComplete: true, enabled: true, methods: ['pickup', 'delivery'], orderTypes: ['custom'], workUnits: 1 }] }), 200);
+      await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.brownies}/publish`, {}), 200);
+      try {
+        const [{ id }] = await rows('SELECT v.id FROM listing_versions v JOIN listings l ON l.id = v.listing_id AND v.version = l.published_version WHERE l.id = $1', C.listings.brownies);
+        const view = await review(orderId, await open(orderId, { deltaMinor: 0, lines: [{ listingVersionId: id, optionKey: 'cake', quantity: 1 }] }));
+        expect(view.proposed.lines[0]).toMatchObject({ allergensDeclared: ['egg', 'pistachio'], crossContact: ['mustard', 'sesame'] });
+        expect(view.attention).toMatchObject({ required: true, newAllergens: [{ names: ['pistachio'] }], newCrossContact: [{ names: ['mustard'] }] });
+      } finally { await db.query('UPDATE listings SET published_version = $2 WHERE id = $1', [C.listings.brownies, sold]); }
+    });
+
+    it('keeps only a keyed digest of a note and of the terms, so a guess at either cannot be tested', async () => {
+      const { orderId } = await deliveryOrder();
+      const note = 'Zz-synthetic cashew reaction';
+      const noteKey = randomUUID();
+      const { changeId } = await expectStatus(ask(orderId, { note }, P.buyer1, noteKey), 201);
+      const terms = { expectedVersion: 1, changeId, deltaMinor: 0, address: elsewhere };
+      const termsKey = randomUUID();
+      await expectStatus(propose(orderId, terms, P.makerA, termsKey), 201);
+      for (const [key, body] of [[noteKey, { expectedVersion: 1, note }], [termsKey, terms]] as const) {
+        const stored = (await rows('SELECT body_digest FROM commands WHERE idempotency_key = $1', key)).map((r) => r.body_digest);
+        const receipt = (sealed: unknown) => digest({ params: { orderId }, body: sealed });
+        const text = `order-change:${digest(body)}`;
+        expect(stored).toEqual([receipt(createHmac('sha256', sb.deps.config.DEV_TOKEN_SECRET).update(text).digest('hex'))]);
+        for (const plain of [body, digest(body), createHash('sha256').update(text).digest('hex')]) expect(stored).not.toContain(receipt(plain));
       }
     });
 
@@ -966,6 +1000,21 @@ describe('P03-06 amendment approvals', () => {
       await refused(propose(orderId, { changeId: revision.changeId, expectedVersion: 2, ...two(), deltaMinor: 2120 }), 409, 'change_not_available');
     });
 
+    it('records a proposal whose time had passed as expired, whatever closes it before the timer', async () => {
+      const replaced = await datedOrder();
+      const first = await open(replaced.orderId);
+      at(Date.parse(first.deadlineAt));
+      await expectStatus(propose(replaced.orderId, { changeId: first.changeId, expectedVersion: 2, ...two(), deltaMinor: 2120 }), 201);
+      expect(await states(replaced.orderId)).toEqual(['expired', 'proposed']);
+      expect(await slotRow(replaced.slotId)).toMatchObject({ held: 1, committed: 1 });
+      const orderId = await readyOrder();
+      const late = await open(orderId, { lines: [{ listingVersionId: C.versions.maamoul, quantity: 2 }], deltaMinor: 1908 });
+      at(Date.parse(late.deadlineAt));
+      await expectStatus(command(orderId, 'maker-cancel', P.makerA, { reason: 'Oven broken', disposition: 'return_to_stock' }), 200);
+      expect(await states(orderId)).toEqual(['expired']);
+      expect((await rows(`SELECT after->>'state' AS state FROM audit_events WHERE action = 'order.change_closed' AND subject_id = $1`, late.revisionId))).toEqual([{ state: 'expired' }]);
+    });
+
     it('closes an open proposal at handoff, and from the first side\'s confirmation accepts no approval', async () => {
       const orderId = await readyOrder();
       const before = await stockRow(STOCK_IDS.maamoul);
@@ -1020,6 +1069,164 @@ describe('P03-06 amendment approvals', () => {
       } finally { await db.query(`UPDATE makers SET status = 'active' WHERE id = $1`, [C.makers.a]); }
       expect(await expectStatus(vote(orderId, revision, P.makerA), 200)).toMatchObject({ state: 'settling' });
       expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+    });
+
+    describe('the last approval sells only what could be proposed now', () => {
+      const nut = { listingVersionId: '', optionKey: 'nut-cake', quantity: 1 };
+      const twoCakes = { lines: [{ listingVersionId: '', optionKey: 'cake', quantity: 2 }] };
+      const status = (table: 'makers' | 'listings', id: string, value: string) => db.query(`UPDATE ${table} SET status = $2 WHERE id = $1`, [id, value]);
+      const restricted = async () => { await status('makers', C.makers.a, 'restricted'); return () => status('makers', C.makers.a, 'active'); };
+      const paused = async () => { await status('listings', C.listings.brownies, 'paused'); return () => status('listings', C.listings.brownies, 'active'); };
+      /** A newer version with another allergen, published through the maker's own routes. */
+      const republished = async () => {
+        const [{ published_version: sold }] = await rows('SELECT published_version FROM listings WHERE id = $1', C.listings.brownies);
+        const next = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.brownies}`, { title: 'Cake (dated)', allergensDeclared: ['egg', 'hazelnut'] }), 200);
+        await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${C.listings.brownies}/options`, { expectedVersion: next.version, options: ['cake', 'nut-cake'].map((optionKey) => ({
+          optionKey, label: 'Cake (synthetic)', priceMinor: 2000, ingredients: ['flour', 'eggs', 'hazelnut'], allergensDeclared: ['egg', 'hazelnut'], crossContact: ['sesame'],
+          allergenInfoComplete: true, enabled: true, methods: ['pickup', 'delivery'], orderTypes: ['custom'], workUnits: 1 })) }), 200);
+        await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.brownies}/publish`, {}), 200);
+        return () => db.query('UPDATE listings SET published_version = $2 WHERE id = $1', [C.listings.brownies, sold]);
+      };
+      /** Delivery is still offered, but not to the address, or not for the cake. */
+      const delivers = (over: Row = {}) => call(P.makerA, 'PUT', '/v1/maker/fulfillment', { enabled: true, listingIds: [C.listings.brownies, C.listings.maamoul], postalCodes: ['21236', '21128'], feeMinor: 450, etaMinutes: 45, ...over });
+      const delivering = (over: Row) => async () => { await expectStatus(delivers(over), 200); return () => expectStatus(delivers(), 200); };
+
+      /** Proposed and approved by the maker; then something changes, and the customer approves. */
+      async function lastApproval(orderId: string, body: Row, change: () => Promise<() => Promise<unknown>>) {
+        const revision = await open(orderId, body);
+        expect(await rows('SELECT id FROM revision_holds WHERE revision_id = $1', revision.revisionId)).toEqual([]); // nothing is held, so nothing else would notice
+        await expectStatus(vote(orderId, revision, P.makerA), 200);
+        const before = await binding(orderId);
+        const undo = await change();
+        let answer: Reply;
+        try { answer = await vote(orderId, revision, P.buyer1); } finally { await undo(); }
+        expect(await binding(orderId)).toEqual(before);
+        return { revision, answer };
+      }
+      async function refusedThenAgreed(orderId: string, body: Row, change: () => Promise<() => Promise<unknown>>, code: string) {
+        const { revision, answer } = await lastApproval(orderId, body, change);
+        expect([answer.status, answer.body.error?.code]).toEqual([409, code]);
+        expect(await rows('SELECT party FROM revision_votes WHERE revision_id = $1', revision.revisionId)).toEqual([{ party: 'maker' }]);
+        expect(await states(orderId)).toEqual(['proposed']);
+        expect(await expectStatus(vote(orderId, revision, P.buyer1), 200)).toMatchObject({ state: 'settling' }); // once it can be sold again
+      }
+      const swap = () => ({ lines: [{ ...nut, listingVersionId: cake }], deltaMinor: 0 });
+      const cakes = () => ({ lines: twoCakes.lines.map((line) => ({ ...line, listingVersionId: cake })) });
+
+      it.each([
+        ['the maker is restricted', restricted, 'maker_unavailable'],
+        ['the listing is paused', paused, 'listing_unavailable'],
+        ['the listing is published again with other allergens', republished, 'listing_version_changed'],
+      ] as const)('not a swap for equal work once %s', async (_when, change, code) => {
+        const { orderId } = await datedOrder(cakes());
+        await refusedThenAgreed(orderId, swap(), change, code);
+      });
+
+      it('not a new address once the maker is restricted, or no longer delivers there', async () => {
+        for (const [change, code] of [[restricted, 'maker_unavailable'], [delivering({ postalCodes: ['21128'] }), 'delivery_unavailable']] as const) {
+          const { orderId } = await deliveryOrder();
+          await refusedThenAgreed(orderId, { deltaMinor: 0, address: elsewhere }, change, code);
+        }
+      });
+
+      it('not a new product on a delivery once the maker no longer delivers it', async () => {
+        const slotId = await newSlot();
+        const orderId = await paidQuote(slotId, { ...cakes(), handoff: 'delivery', deliveryMinor: 500, deliveryPostalCode: '21236' });
+        await confirm(orderId);
+        await refusedThenAgreed(orderId, swap(), delivering({ listingIds: [C.listings.maamoul] }), 'delivery_unavailable');
+      });
+
+      it('but what the customer already bought is not checked again', async () => {
+        for (const change of [paused, republished, restricted, delivering({ enabled: false, listingIds: [], postalCodes: [] })]) {
+          const { orderId } = await deliveryOrder();
+          const { answer } = await lastApproval(orderId, { deltaMinor: -106 }, change);
+          expect([answer.status, answer.body.state], JSON.stringify(answer.body)).toEqual([200, 'settling']);
+        }
+      });
+
+      it('nor a higher price alone: a restricted maker may propose it and both may agree', async () => {
+        const { orderId } = await datedOrder();
+        const { changeId } = await expectStatus(ask(orderId), 201);
+        const undo = await restricted();
+        try {
+          const revision = await expectStatus(propose(orderId, { changeId, deltaMinor: 212 }), 201);
+          await expectStatus(vote(orderId, revision, P.makerA), 200);
+          expect(await expectStatus(vote(orderId, revision, P.buyer1), 200)).toMatchObject({ state: 'settling' });
+        } finally { await undo(); }
+      });
+
+      it('nor more of a product already in the order after it is paused, while there is room', async () => {
+        const { orderId, slotId } = await datedOrder();
+        const { changeId } = await expectStatus(ask(orderId), 201);
+        const undo = await paused();
+        try {
+          await refused(propose(orderId, { changeId, lines: [{ listingVersionId: cake, optionKey: 'cake', quantity: 5 }], deltaMinor: 8480 }), 409, 'slot_full');
+          const revision = await expectStatus(propose(orderId, { changeId, ...two(), deltaMinor: 2120 }), 201);
+          await expectStatus(vote(orderId, revision, P.makerA), 200);
+          expect(await expectStatus(vote(orderId, revision, P.buyer1), 200)).toMatchObject({ state: 'settling' });
+        } finally { await undo(); }
+        expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+      });
+
+      it('and the time spent waiting for the listing counts towards the deadline', async () => {
+        const { orderId } = await datedOrder(cakes());
+        const revision = await open(orderId, swap());
+        await expectStatus(vote(orderId, revision, P.makerA), 200);
+        at(Date.parse(revision.deadlineAt) - 1);
+        const [late] = await behind({ table: 'listings', id: C.listings.brownies }, [() => vote(orderId, revision, P.buyer1)], () => sb.clock.advance(1));
+        expect([late.status, late.body.error?.code]).toEqual([409, 'revision_expired']);
+      });
+
+      it('looks the new address up before it locks the order, and only for a party', async () => {
+        const home = { latitude: 39.37, longitude: -76.46 };
+        const free: boolean[] = [];
+        let door = home;
+        const { orderId } = await deliveryOrder();
+        (sb.deps as CoverageDeps).addressLocator = { locate: async () => {
+          free.push(await db.query('SELECT 1 FROM seller_orders WHERE id = $1 FOR UPDATE NOWAIT', [orderId]).then(() => true, () => false));
+          return door;
+        } };
+        const zone = (values: unknown[]) => db.query(`INSERT INTO delivery_zones (maker_id, market_id, revision, dispatch_latitude, dispatch_longitude, boundary_policy, actor_id, created_at, diameter, diameter_unit)
+          SELECT $1, $2, COALESCE(max(revision), 0) + 1, $3, $4, 'inclusive', $5, $6, 10, 'mi' FROM delivery_zones WHERE maker_id = $1`, values);
+        await zone([C.makers.a, MARKET, home.latitude, home.longitude, P.makerA, sb.clock.now()]);
+        try {
+          const revision = await open(orderId, { deltaMinor: 0, address: elsewhere });
+          expect(free.splice(0)).toEqual([true]);
+          await expectStatus(vote(orderId, revision, P.makerA), 200);
+          expect(free.splice(0)).toEqual([true]);
+          await refused(vote(orderId, revision, P.buyer2), 404, 'order_not_found');
+          expect(free).toEqual([]);
+          door = { latitude: 40.37, longitude: -76.46 }; // about 70 miles away
+          expect(await refused(vote(orderId, revision, P.buyer1), 409, 'delivery_unavailable')).toMatchObject({ reason: 'outside_circle' });
+          door = home;
+          expect(await expectStatus(vote(orderId, revision, P.buyer1), 200)).toMatchObject({ state: 'settling' });
+          expect(free).toEqual([true, true]);
+        } finally {
+          delete (sb.deps as CoverageDeps).addressLocator;
+          await db.query('UPDATE delivery_zones SET superseded_at = $2 WHERE maker_id = $1 AND superseded_at IS NULL', [C.makers.a, sb.clock.now()]);
+        }
+      });
+
+      it('and it waits for a pause already on its way', async () => {
+        const { orderId } = await datedOrder(cakes());
+        const revision = await open(orderId, swap());
+        await expectStatus(vote(orderId, revision, P.makerA), 200);
+        const maker = await db.connect();
+        try {
+          await maker.query('BEGIN');
+          await maker.query(`UPDATE listings SET status = 'paused' WHERE id = $1`, [C.listings.brownies]);
+          const waiting = vote(orderId, revision, P.buyer1);
+          void waiting.catch(() => undefined);
+          await blocked(1);
+          await maker.query('COMMIT');
+          await refused(waiting, 409, 'listing_unavailable');
+        } finally {
+          await maker.query('ROLLBACK');
+          maker.release();
+          await status('listings', C.listings.brownies, 'active');
+        }
+        expect(await states(orderId)).toEqual(['proposed']);
+      });
     });
 
     it('refuses an order that has been moved to another time, until its new slot can be used here', async () => {

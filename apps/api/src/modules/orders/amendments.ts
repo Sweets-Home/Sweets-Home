@@ -192,48 +192,59 @@ function solveUnitPrice(line: Line, deliveryMinor: number, totalMinor: number, c
 }
 
 type AskedLine = NonNullable<RevisionInput['lines']>[number];
+type Product = Pick<Line, 'listingVersionId' | 'optionKey'>;
+const sameProduct = (a: Product, b: Product) => a.listingVersionId === b.listingVersionId && a.optionKey === b.optionKey;
+
 /**
- * One proposed line. The product the customer already bought keeps the words and disclosures they bought it with, whatever the maker has
- * published since. Anything else must be on sale now with its food facts complete. Allergens can be added and never taken off.
+ * A product that is not in the agreement yet, if the maker can sell it on this order now: on sale, at the version published now, with its
+ * food facts complete. A proposal and its last approval both ask here. A version never changes, so an answer now covers what was read then.
  */
-async function proposedLine(db: Queryable, order: OrderRow, current: AgreementTerms, asked: AskedLine, now: Date): Promise<Line & { isNew: boolean; priced: boolean }> {
-  const dated = current.schedule !== null;
-  if (!dated && asked.optionKey !== undefined) throw err.invalid('option_not_allowed', { listingVersionId: asked.listingVersionId });
-  const added = (names: string[] | undefined) => (names ?? []).map((name) => cleanText(name, now).toLowerCase());
-  const disclosed = (allergens: string[], cross: string[]) => ({
-    allergensDeclared: combined(allergens, added(asked.addedAllergens)), crossContact: combined(cross, added(asked.addedCrossContact)) });
-  const price = { quantity: asked.quantity, unitPriceMinor: asked.unitPriceMinor ?? 0, priced: asked.unitPriceMinor !== undefined };
-
-  const kept = current.lines.find((line) => line.listingVersionId === asked.listingVersionId && line.optionKey === (asked.optionKey ?? null));
-  if (kept) return { ...kept, ...price, ...disclosed(kept.allergensDeclared, kept.crossContact), isNew: false };
-
+async function productOnSale(db: Queryable, order: OrderRow, terms: Pick<AgreementTerms, 'method' | 'schedule'>, product: { listingVersionId: string; optionKey?: string | null }) {
+  const { listingVersionId } = product;
   const { rows: [version] } = await db.query<{
     listingId: string; title: string | null; currency: string; makerId: string; status: string; published: boolean; complete: boolean; ingredients: string[];
     allergens: string[] | null; cross: string[] | null; methods: string[]; orderTypes: string[]; stockItemId: string | null;
   }>(`SELECT v.listing_id AS "listingId", v.title, v.currency, l.maker_id AS "makerId", l.status, v.version IS NOT DISTINCT FROM l.published_version AS published,
         v.allergen_info_complete AS complete, v.ingredients, v.allergens_declared AS allergens, v.cross_contact AS "cross", v.methods, v.order_types AS "orderTypes",
         s.id AS "stockItemId"
-      FROM listing_versions v JOIN listings l ON l.id = v.listing_id LEFT JOIN stock_items s ON s.listing_id = l.id WHERE v.id = $1`, [asked.listingVersionId]);
-  if (!version || version.makerId !== order.makerId) throw err.invalid('listing_not_found', { listingVersionId: asked.listingVersionId });
+      FROM listing_versions v JOIN listings l ON l.id = v.listing_id LEFT JOIN stock_items s ON s.listing_id = l.id WHERE v.id = $1`, [listingVersionId]);
+  if (!version || version.makerId !== order.makerId) throw err.invalid('listing_not_found', { listingVersionId });
   if (!version.published) throw err.conflict('listing_version_changed', { listingId: version.listingId });
   if (version.status !== 'active' || !version.title || !version.complete || !version.allergens || !version.cross) throw err.conflict('listing_unavailable', { listingId: version.listingId });
   if (version.currency !== order.currency) throw err.conflict('currency_mismatch');
-  const base = { listingId: version.listingId, listingVersionId: asked.listingVersionId, title: version.title, ...price, isNew: true };
-  if (!dated) {
-    if (!version.orderTypes.includes('ready') || (current.method === 'pickup' && !version.methods.includes('pickup'))) throw err.conflict('method_unavailable', { listingId: version.listingId });
+  const facts = { listingId: version.listingId, listingVersionId, title: version.title };
+  if (!terms.schedule) {
+    if (!version.orderTypes.includes('ready') || (terms.method === 'pickup' && !version.methods.includes('pickup'))) throw err.conflict('method_unavailable', { listingId: version.listingId });
     if (!version.stockItemId) throw err.conflict('insufficient_stock', { stockItemId: null, available: 0 });
-    return { ...base, optionKey: null, optionLabel: null, ingredients: version.ingredients, ...disclosed(version.allergens, version.cross), workUnits: 0, stockItemId: version.stockItemId };
+    return { ...facts, optionKey: null, optionLabel: null, ingredients: version.ingredients, allergens: version.allergens, cross: version.cross, workUnits: 0, stockItemId: version.stockItemId };
   }
-  const option = await pickOption(db, asked.listingVersionId, asked.optionKey, current.method, QUOTED_ORDER_TYPES);
+  const option = await pickOption(db, listingVersionId, product.optionKey ?? undefined, terms.method, QUOTED_ORDER_TYPES);
   if (option.currency !== order.currency) throw err.conflict('currency_mismatch');
-  // Allergens the maker had added for this customer stay with the product when only its variant or version changes.
-  const before = current.lines.find((line) => line.listingId === version.listingId);
-  const own = before ? await addedForThisOrder(db, before) : { allergens: [], cross: [] };
   return {
-    ...base, optionKey: option.optionKey, optionLabel: option.label, ingredients: option.ingredients,
-    ...disclosed([...version.allergens, ...option.allergensDeclared!, ...own.allergens], [...version.cross, ...option.crossContact!, ...own.cross]),
-    workUnits: option.workUnits, stockItemId: null,
+    ...facts, optionKey: option.optionKey, optionLabel: option.label, ingredients: option.ingredients, allergens: [...version.allergens, ...option.allergensDeclared!],
+    cross: [...version.cross, ...option.crossContact!], workUnits: option.workUnits, stockItemId: null,
   };
+}
+
+/**
+ * One proposed line. The product the customer already bought keeps the words and disclosures they bought it with, whatever the maker has
+ * published since. Anything else must be on sale now. Allergens can be added and never taken off.
+ */
+async function proposedLine(db: Queryable, order: OrderRow, current: AgreementTerms, asked: AskedLine, now: Date): Promise<Line & { priced: boolean }> {
+  if (!current.schedule && asked.optionKey !== undefined) throw err.invalid('option_not_allowed', { listingVersionId: asked.listingVersionId });
+  const added = (names: string[] | undefined) => (names ?? []).map((name) => cleanText(name, now).toLowerCase());
+  const disclosed = (allergens: string[], cross: string[]) => ({
+    allergensDeclared: combined(allergens, added(asked.addedAllergens)), crossContact: combined(cross, added(asked.addedCrossContact)) });
+  const price = { quantity: asked.quantity, unitPriceMinor: asked.unitPriceMinor ?? 0, priced: asked.unitPriceMinor !== undefined };
+
+  const kept = current.lines.find((line) => sameProduct(line, { listingVersionId: asked.listingVersionId, optionKey: asked.optionKey ?? null }));
+  if (kept) return { ...kept, ...price, ...disclosed(kept.allergensDeclared, kept.crossContact) };
+
+  const { allergens, cross, ...product } = await productOnSale(db, order, current, asked);
+  // Allergens the maker had added for this customer stay with the product when only its variant or version changes.
+  const before = current.schedule ? current.lines.find((line) => line.listingId === product.listingId) : undefined;
+  const own = before ? await addedForThisOrder(db, before) : { allergens: [], cross: [] };
+  return { ...product, ...price, ...disclosed([...allergens, ...own.allergens], [...cross, ...own.cross]) };
 }
 
 /** What a line declares beyond its published listing and variant. */
@@ -247,7 +258,8 @@ async function addedForThisOrder(db: Queryable, line: Line): Promise<{ allergens
   };
 }
 
-async function proposedTerms(db: Queryable, order: OrderRow, current: AgreementTerms, input: RevisionInput, now: Date): Promise<{ terms: AgreementTerms; newListings: string[] }> {
+/** The complete new terms. The description has been screened by the caller, once. */
+async function proposedTerms(db: Queryable, order: OrderRow, current: AgreementTerms, input: RevisionInput, now: Date): Promise<AgreementTerms> {
   if (current.method === 'pickup' && (input.deliveryMinor !== undefined || input.address)) throw err.invalid('pickup_has_no_delivery');
   const asked: AskedLine[] = input.lines ?? current.lines.map((line) => ({
     listingVersionId: line.listingVersionId, ...(line.optionKey ? { optionKey: line.optionKey } : {}), quantity: line.quantity,
@@ -259,7 +271,7 @@ async function proposedTerms(db: Queryable, order: OrderRow, current: AgreementT
     if (built.some((other) => other.listingId === next.listingId)) throw err.invalid('duplicate_line', { listingId: next.listingId });
     built.push(next);
   }
-  const lines = built.map(({ isNew: _n, priced: _p, ...line }) => line).sort(byListing);
+  const lines = built.map(({ priced: _p, ...line }) => line).sort(byListing);
   const deliveryMinor = input.deliveryMinor ?? current.totals.deliveryMinor;
   const wanted = current.totals.totalMinor + input.deltaMinor;
   if (built.some((line) => !line.priced)) {
@@ -276,11 +288,8 @@ async function proposedTerms(db: Queryable, order: OrderRow, current: AgreementT
     if (!address || addressDigest(given) !== addressDigest(address)) address = given;
   }
   return {
-    terms: {
-      portions: input.portions ?? current.portions, description: input.description === undefined ? current.description : cleanText(input.description, now),
-      method: current.method, address, schedule: current.schedule, lines, totals,
-    },
-    newListings: built.filter((line) => line.isNew).map((line) => line.listingId),
+    portions: input.portions ?? current.portions, description: input.description ?? current.description,
+    method: current.method, address, schedule: current.schedule, lines, totals,
   };
 }
 
@@ -301,7 +310,7 @@ function attentionOf(before: AgreementTerms, after: AgreementTerms) {
     return names.length ? [{ title: line.title, names }] : [];
   });
   const changedItems = after.lines
-    .filter((line) => !before.lines.some((old) => old.listingVersionId === line.listingVersionId && old.optionKey === line.optionKey))
+    .filter((line) => !before.lines.some((old) => sameProduct(old, line)))
     .map((line) => ({ title: line.title, optionLabel: line.optionLabel }));
   const found = {
     newAllergens: added((line) => line.allergensDeclared), newCrossContact: added((line) => line.crossContact), newIngredients: added((line) => line.ingredients), changedItems };
@@ -358,11 +367,54 @@ function assertExtraWorkAllowed(limits: Limits, now: Date): void {
   if (REFUSE_EXTRA_WORK_AFTER_CLOSING && [limits.cutoffAt, limits.latestStart].some((at) => at !== null && !isOpen(now, at))) throw err.conflict('change_window_closed');
 }
 
-/** Whether this maker may sell more now. Locks the maker and the market, so the answer holds until the transaction ends. */
-async function maySell(tx: Tx, order: OrderRow): Promise<boolean> {
+/** What a change sells that the agreement does not already cover. Anything here must be allowed when it is proposed and at the last approval. */
+function newlySold(before: AgreementTerms, after: AgreementTerms) {
+  const extras = extrasNeeded(before, after);
+  const products = after.lines.filter((line) => !before.lines.some((old) => sameProduct(old, line)));
+  const moved = after.address !== null && before.address !== null && addressDigest(after.address) !== addressDigest(before.address);
+  return {
+    extras, products, any: extras.slots.length > 0 || extras.stock.length > 0 || products.length > 0 || moved,
+    /** Listings that go somewhere they were not going before. */
+    delivered: after.address ? (moved ? after.lines : products).map((line) => line.listingId) : [],
+  };
+}
+type Sold = ReturnType<typeof newlySold>;
+
+/** Keeps every listing named by the terms as it is until the transaction ends. After the stock and slots, before the maker. */
+const lockListings = (tx: Tx, terms: AgreementTerms) =>
+  tx.query('SELECT id FROM listings WHERE id = ANY($1::uuid[]) ORDER BY id FOR SHARE', [terms.lines.map((line) => line.listingId)]);
+
+/** Whether this maker may sell anything more now. Locks the maker and the market, so the answer holds until the transaction ends. */
+async function assertMaySell(tx: Tx, order: OrderRow, sold: Sold): Promise<void> {
+  if (!sold.any) return;
   const { rows: [maker] } = await tx.query<{ status: string }>('SELECT status FROM makers WHERE id = $1 FOR SHARE', [order.makerId]);
   const { rows: [market] } = await tx.query<{ state: string }>('SELECT state FROM markets WHERE id = $1 FOR SHARE', [order.marketId]);
-  return maker.status === 'active' && market.state === 'active';
+  if (maker.status !== 'active' || market.state !== 'active') throw err.conflict('maker_unavailable');
+}
+
+async function assertDelivered(tx: Tx, deps: AppDeps, order: OrderRow, sold: Sold, address: NormalizedAddress | null): Promise<void> {
+  if (!address) return;
+  for (const listingId of sold.delivered) {
+    const coverage = await evaluateCoverage(tx, deps, { makerId: order.makerId, listingId, address }).catch((error: unknown) => {
+      if (error instanceof DomainError) return { delivery: false, reason: error.code };
+      throw error;
+    });
+    if (!coverage.delivery) throw err.conflict('delivery_unavailable', { listingId, reason: coverage.reason });
+  }
+}
+
+/** The same questions as at the proposal, asked again for the last approval. Returns the refusal, so the caller can answer in its own order. */
+async function refusalToSell(tx: Tx, deps: AppDeps, order: OrderRow, before: AgreementTerms, after: AgreementTerms): Promise<DomainError | null> {
+  const sold = newlySold(before, after);
+  try {
+    await assertMaySell(tx, order, sold);
+    for (const product of sold.products) await productOnSale(tx, order, after, product);
+    await assertDelivered(tx, deps, order, sold, after.address);
+    return null;
+  } catch (error) {
+    if (error instanceof DomainError) return error;
+    throw error;
+  }
 }
 
 // ---- revisions -----------------------------------------------------------------------------------------------------------
@@ -417,32 +469,27 @@ export async function proposeRevision({ tx, actor, deps }: TxContext, orderId: s
   const listed = current.lines.reduce((sum, line) => sum + line.unitPriceMinor * line.quantity, 0);
   if (current.totals.taxMinor !== 0 || listed !== current.totals.productMinor) throw err.conflict('change_not_available', { status: order.status, reason: 'tax_or_discount' });
 
+  // Screened once, before any stock or slot is locked: a long text can take a while.
+  const asked = input.description === undefined ? input : { ...input, description: cleanText(input.description, deps.clock.now()) };
   // Read once to learn what to lock, then again under the locks, whose answer is the one used.
-  const draft = await proposedTerms(tx, order, current, input, deps.clock.now());
+  const draft = await proposedTerms(tx, order, current, asked, deps.clock.now());
   const { rows: [open] } = await tx.query<{ id: string }>(`SELECT id FROM order_revisions WHERE seller_order_id = $1 AND state = 'proposed'`, [orderId]);
   const held = open ? await liveRevisionHolds(tx, open.id) : [];
-  const needed = extrasNeeded(current, draft.terms);
+  const planned = newlySold(current, draft);
+  const needed = planned.extras;
   await lockRevisionResources(tx, {
     stockItemIds: [...held.flatMap((hold) => hold.stockItemId ?? []), ...needed.stock.map((item) => item.stockItemId)],
     slotIds: [...held.flatMap((hold) => hold.slotId ?? []), ...needed.slots.map((slot) => slot.slotId)],
   });
-  await tx.query('SELECT id FROM listings WHERE id = ANY($1::uuid[]) ORDER BY id FOR SHARE', [draft.terms.lines.map((line) => line.listingId)]);
-  const moved = draft.terms.address !== null && current.address !== null && addressDigest(draft.terms.address) !== addressDigest(current.address);
-  if ((needed.slots.length || needed.stock.length || draft.newListings.length || moved) && !(await maySell(tx, order))) throw err.conflict('maker_unavailable');
+  await lockListings(tx, draft);
+  await assertMaySell(tx, order, planned);
   const now = deps.clock.now(); // after every lock
 
-  const { terms: proposed, newListings } = await proposedTerms(tx, order, current, input, now);
+  const proposed = await proposedTerms(tx, order, current, asked, now);
   if (!changedFields(current, proposed).length) throw err.invalid('nothing_changed');
-  if (proposed.address) {
-    for (const listingId of moved ? proposed.lines.map((line) => line.listingId) : newListings) {
-      const coverage = await evaluateCoverage(tx, deps, { makerId: order.makerId, listingId, address: proposed.address }).catch((error: unknown) => {
-        if (error instanceof DomainError) return { delivery: false, reason: error.code };
-        throw error;
-      });
-      if (!coverage.delivery) throw err.conflict('delivery_unavailable', { listingId, reason: coverage.reason });
-    }
-  }
-  const extras = extrasNeeded(current, proposed);
+  const sold = newlySold(current, proposed);
+  await assertDelivered(tx, deps, order, sold, proposed.address);
+  const { extras } = sold;
   if (extras.slots.length) assertExtraWorkAllowed(limits, now);
   const deadlineAt = answerDeadline(current.schedule, now);
   const heldUntil = new Date(Math.min(addMs(now, EXTRAS_HELD_MS).getTime(), deadlineAt.getTime()));
@@ -482,9 +529,12 @@ export async function voteOnRevision({ tx, actor, deps }: TxContext, orderId: st
   // Take what this vote may reserve or give back before reading the clock.
   const resources = revision.state === 'proposed' ? await revisionResources(tx, revisionId) : { stockItemIds: [], slotIds: [] };
   await lockRevisionResources(tx, resources);
-  const addsMore = resources.stockItemIds.length + resources.slotIds.length > 0;
   const completes = input.decision === 'approve' && votes.some((vote) => vote.party !== party && vote.decision === 'approve');
-  const selling = !completes || !addsMore || await maySell(tx, order);
+  let refusal: DomainError | null = null;
+  if (completes && revision.state === 'proposed') {
+    await lockListings(tx, revision.proposed);
+    refusal = await refusalToSell(tx, deps, order, revision.base, revision.proposed);
+  }
   const now = deps.clock.now(); // after every lock: time spent waiting counts
   if (revision.version !== latest || input.expectedVersion !== revision.version) throw err.conflict('revision_changed', { currentVersion: latest });
   if (revision.state === 'expired' || (revision.state === 'proposed' && !isOpen(now, revision.deadlineAt))) throw err.conflict('revision_expired');
@@ -515,7 +565,7 @@ export async function voteOnRevision({ tx, actor, deps }: TxContext, orderId: st
   // Both have approved this version. The comparison they saw must still start from the terms in force.
   const { terms: current, limits } = await currentAgreement(tx, order);
   if (digest(current) !== digest(revision.base)) throw err.conflict('agreement_changed');
-  if (!selling) throw err.conflict('maker_unavailable'); // it sells more, so the maker must still be allowed to
+  if (refusal) throw refusal; // the maker could not propose this now, so it cannot be agreed now either
   if (resources.slotIds.length) assertExtraWorkAllowed(limits, now);
   await secureRevisionHolds(tx, { revisionId, now }); // throws, and so records no vote, when released extras are gone
   await tx.query(`UPDATE order_revisions SET state = 'settling' WHERE id = $1 AND state = 'proposed'`, [revisionId]);
@@ -673,6 +723,21 @@ async function locateProposal(deps: AppDeps, personId: string, orderId: unknown,
   return row && address ? locateAhead(deps, [{ makerId: row.makerId, fulfillment: { method: 'delivery', address } }]) : deps;
 }
 
+/**
+ * The same for an approval of a change that sends something to an address it was not going to. Asked only for a party, and for the first
+ * approval too: two sent together cannot tell which of them will complete it.
+ */
+async function locateVote(deps: AppDeps, personId: string, params: { orderId?: string; revisionId?: string }, body: unknown): Promise<CoverageDeps> {
+  const [order, revision, asked] = [uuid.safeParse(params.orderId), uuid.safeParse(params.revisionId), VoteBody.safeParse(body ?? {})];
+  if (!order.success || !revision.success || !asked.success || asked.data.decision !== 'approve') return deps;
+  const { rows: [row] } = await deps.pool.query<{ makerId: string; base: AgreementTerms; proposed: AgreementTerms }>(
+    `SELECT r.maker_id AS "makerId", r.base_agreement AS base, r.proposed_snapshot AS proposed FROM order_revisions r JOIN makers m ON m.id = r.maker_id
+     WHERE r.id = $1 AND r.seller_order_id = $2 AND r.state = 'proposed' AND $3 IN (r.customer_id, m.person_id)`,
+    [revision.data, order.data, personId]);
+  if (!row?.proposed.address || !newlySold(row.base, row.proposed).delivered.length) return deps;
+  return locateAhead(deps, [{ makerId: row.makerId, fulfillment: { method: 'delivery', address: row.proposed.address } }]);
+}
+
 export function registerAmendmentRoutes(app: FastifyInstance, deps: AppDeps) {
   app.post('/v1/orders/:orderId/changes', async (req, reply) => {
     refuseOtherChanges(req);
@@ -685,8 +750,11 @@ export function registerAmendmentRoutes(app: FastifyInstance, deps: AppDeps) {
     return command(deps, 'order.change_propose', RevisionBody, async (ctx, { params, body }) =>
       created(await proposeRevision({ ...ctx, deps: located }, uuid.parse(params.orderId), body)), { digestBody: (body) => sealed(deps, body) })(req, reply);
   });
-  app.post('/v1/orders/:orderId/revisions/:revisionId/votes', command(deps, 'order.change_vote', VoteBody, async (ctx, { params, body }) =>
-    ok(await voteOnRevision(ctx, uuid.parse(params.orderId), uuid.parse(params.revisionId), body))));
+  app.post('/v1/orders/:orderId/revisions/:revisionId/votes', async (req, reply) => {
+    const located = await locateVote(deps, requirePerson(req), req.params as { orderId?: string; revisionId?: string }, req.body);
+    return command(deps, 'order.change_vote', VoteBody, async (ctx, { params, body }) =>
+      ok(await voteOnRevision({ ...ctx, deps: located }, uuid.parse(params.orderId), uuid.parse(params.revisionId), body)))(req, reply);
+  });
   app.get('/v1/orders/:orderId/changes', query(deps, (ctx, { params, query: page }) => listChanges(ctx, uuid.parse(params.orderId), HistoryQuery.parse(page))));
   app.get('/v1/orders/:orderId/revisions/:revisionId', query(deps, (ctx, { params }) => readRevision(ctx, uuid.parse(params.orderId), uuid.parse(params.revisionId))));
 }
