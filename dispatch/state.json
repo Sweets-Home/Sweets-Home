@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T02:13:00.095Z",
+  "updatedAt": "2026-12-23T02:16:08.900Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,34 +100,6 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "cx3-post22n-01a25dc5",
-      "ownerToken": "cx3-post22n-01a25dc5-owner",
-      "ticketId": "P05-11",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-11",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/tiers/post.ts",
-        "apps/api/src/modules/ledger/payouts/eligibility.ts",
-        "apps/api/src/modules/ledger/payouts/batch.ts",
-        "apps/api/src/modules/ledger/desk/statement.ts",
-        "apps/api/test/plan05/postings.test.ts",
-        "docs/delivery/handoffs/P05-11.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T01:50:59.004Z",
-      "task": "P1 CX3 after P05-10. Balanced tier postings and payout guards on b095fd00. Synthetic only, tests first isolated Postgres, tsc and independent financial QA plus rule 6.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
       "id": "lina-p03-06-qa1-mxzhypbd",
       "ownerToken": "lina-p03-06-qa1-mxzhypbd",
       "ticketId": "P03-06-QA1",
@@ -170,6 +142,52 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T02:12:36.049Z",
       "evidence": "Founder asked for Lina and Nabil to review P03-06 (relayed by the build session 2026-12-23; agreed earlier in the coordinating session)"
+    },
+    {
+      "id": "qa-post22n-01a25dc5",
+      "ownerToken": "qa-post22n-01a25dc5-owner",
+      "ticketId": "P05-11-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-post22n-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T02:16:08.900Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent financial QA 27f04d7d9c54638cb2409233a3e2280542ce9e9d against b095fd00, isolated SQL probes and review",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-payout22n-01a25dc5",
+      "ownerToken": "qa-payout22n-01a25dc5-owner",
+      "ticketId": "P05-11C-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11C-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-payout22n-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T02:16:08.900Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent compatibility and reciprocal guard QA separate verdicts for 254 and 255 on b095fd00.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -22498,6 +22516,44 @@
         "sourceCommit": "53ddafa5af7e8366adf0e36243f6b8b4a6d0f9fd",
         "observedAt": "2026-12-23T02:13:00.095Z"
       }
+    },
+    {
+      "id": "cx3-post22n-01a25dc5",
+      "ownerToken": "cx3-post22n-01a25dc5-owner",
+      "ticketId": "P05-11",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume22n-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/post.ts",
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/batch.ts",
+        "apps/api/src/modules/ledger/desk/statement.ts",
+        "apps/api/test/plan05/postings.test.ts",
+        "docs/delivery/handoffs/P05-11.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T01:50:59.004Z",
+      "task": "P1 CX3 after P05-10. Balanced tier postings and payout guards on b095fd00. Synthetic only, tests first isolated Postgres, tsc and independent financial QA plus rule 6.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T02:16:08.899Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. 16 isolated posting tests and API tsc passed.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-11",
+        "sourceCommit": "27f04d7d9c54638cb2409233a3e2280542ce9e9d",
+        "observedAt": "2026-12-23T02:16:08.899Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -23927,7 +23983,7 @@
     },
     "P05-11": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-post22n-01a25dc5",
       "ownerToken": "cx3-post22n-01a25dc5-owner",
       "branch": "codex/P05-11",
