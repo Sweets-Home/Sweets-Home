@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { withTx } from '../../src/db/pool';
+import { withTx, type Pool } from '../../src/db/pool';
 import { recordOutcome } from '../../src/modules/operations/trust/outcomes';
 import { enableSandboxCommission } from '../../src/modules/payments/commission-snapshot';
 import { FencedPaymentProvider } from '../../src/ops/fenced-provider';
 import { relayProjections } from '../../src/platform/projection-relay';
-import { accept, api, checkoutOne, drain, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
+import { accept, api, checkoutOne, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS, seedTierPolicies } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
@@ -123,6 +123,107 @@ describe('P05-15D explicit sandbox projection relay', () => {
     expect(receipts).toHaveLength(4);
     expect(receipts.every(job => job.status === 'done')).toBe(true);
     expect(receipts).toContainEqual(expect.objectContaining({ kind: 'tier.close', operation_key: 'tier.change:' + change }));
+  });
+
+  // Use real separate transactions. The hook runs after a successful INSERT
+  // while the unique job key is still held until commit or rollback.
+  function observeInserts(afterInsert: (kind: unknown) => void | Promise<void>) {
+    const connect = vi.fn(async () => {
+      const tx = await sb.deps.pool.connect();
+      return {
+        async query(sql: string, values?: unknown[]) {
+          const result = await tx.query(sql, values);
+          if (result.rowCount && /INSERT INTO jobs/.test(sql)) await afterInsert(values?.[0]);
+          return result;
+        },
+        release: () => tx.release(),
+      };
+    });
+    return { connect, deps: { ...sb.deps, pool: { connect } as unknown as Pool } };
+  }
+
+  it('retries opposite maker batches when distinct committed events contend for the same trust keys', async () => {
+    const db = sb.deps.pool;
+    await db.query(`INSERT INTO trust_policies(version,min_orders,min_reviews,min_success_bps,min_rating_tenths,
+      window_days,valid_from,author_id,reason,created_at) VALUES(1,20,10,9500,48,90,$1,$2,'relay race',$1)`,
+    [sb.clock.now(), people.founderA]);
+    await setupPayment(sb, people.buyer1);
+    const events = [1, 2, 3, 4].map(i => 'a0000000-0000-4000-8000-00000000000' + i);
+    const items = [
+      { makerId, makerPersonId: people.makerA, listingVersionId: CATALOG_IDS.versions.brownies, expectedTotalMinor: 2120 },
+      { makerId: CATALOG_IDS.makers.b, makerPersonId: people.makerB, listingVersionId: CATALOG_IDS.versions.ghorayeba, expectedTotalMinor: 1590 },
+    ];
+    for (const [i, item] of items.entries()) {
+      const id = await placeConfirmedOrder(sb, people.buyer1, item);
+      const { code } = (await api(sb, people.buyer1, 'GET', '/v1/orders/' + id + '/handoff-code')).body;
+      expect((await api(sb, item.makerPersonId, 'POST', '/v1/orders/' + id + '/handoffs/code', { code })).status).toBe(200);
+      const review = await api(sb, people.buyer1, 'POST', '/v1/orders/' + id + '/review', { stars: 4 });
+      expect(review.status).toBe(201);
+      // Copy actual event facts into deterministic fixtures. Sorted completion
+      // IDs target A then B, whereas sorted rating IDs target B then A.
+      const rows = await db.query(`INSERT INTO outbox(id,event_type,aggregate_type,aggregate_id,aggregate_version,market_id,payload,occurred_at)
+        SELECT CASE WHEN event_type='order.completed' THEN $1::uuid ELSE $2::uuid END,
+          event_type,aggregate_type,aggregate_id,aggregate_version,market_id,payload,occurred_at FROM outbox
+        WHERE (event_type='order.completed' AND aggregate_id=$3) OR (event_type='review.rating_changed' AND aggregate_id=$4)`,
+      [events[i], events[3 - i], id, review.body.reviewId]);
+      expect(rows.rowCount).toBe(2);
+    }
+    const before = await outbox();
+    let release!: () => void;
+    const barrier = new Promise<void>(resolve => { release = resolve; });
+    let arrivals = 0;
+    const { deps, connect } = observeInserts(async () => {
+      if (++arrivals === 2) release();
+      await barrier;
+    });
+    const run = (eventIds: string[]) => relayProjections(deps, { eventIds, qualificationLimit: 0 });
+    const result = await Promise.allSettled([run(events.slice(0, 2)), run(events.slice(2))]);
+    for (const entry of result) if (entry.status === 'rejected') throw entry.reason;
+    expect(result).toEqual(expect.arrayContaining([
+      { status: 'fulfilled', value: { ...none, trustRefreshes: 2 } },
+      { status: 'fulfilled', value: none },
+    ]));
+    expect(connect).toHaveBeenCalledTimes(3);
+    const saved = await jobs();
+    expect(saved).toHaveLength(2);
+    expect(saved.map(job => job.payload.makerId).sort()).toEqual(items.map(item => item.makerId).sort());
+    expect(await relay(events)).toEqual(none);
+    expect(await outbox()).toEqual(before);
+  });
+
+  it('bounds complete retries, rechecks the fence, and preserves nonretryable failures', async () => {
+    await completedOrder();
+    const completed = await event('order.completed');
+    const request = { eventIds: [completed], qualificationLimit: 1 };
+    for (const [code, attempts] of [['40001', 3], ['40P01', 3], ['23505', 1]] as const) {
+      const error = Object.assign(new Error('synthetic failure after insert'), { code });
+      const { deps, connect } = observeInserts(kind => { if (kind === 'trust.refresh') throw error; });
+      await expect(relayProjections(deps, request)).rejects.toBe(error);
+      expect(connect).toHaveBeenCalledTimes(attempts);
+      expect(await jobs()).toEqual([]);
+    }
+    const config = { ...sb.deps.config };
+    const abort = observeInserts(() => {
+      config.RESTORE_FENCE = '1';
+      throw Object.assign(new Error('serialization failure'), { code: '40001' });
+    });
+    await expect(relayProjections({ ...abort.deps, config }, request)).rejects.toThrow(/fenced/);
+    expect(abort.connect).toHaveBeenCalledTimes(1);
+    expect(await jobs()).toEqual([]);
+
+    let interrupted = false;
+    const success = observeInserts(kind => {
+      if (kind === 'trust.refresh' && !interrupted) {
+        interrupted = true;
+        request.eventIds = [randomUUID()];
+        sb.clock.advance(1);
+        throw Object.assign(new Error('serialization failure'), { code: '40001' });
+      }
+    });
+    expect(await relayProjections(success.deps, request)).toEqual({ ...none, qualifications: 1, trustRefreshes: 1 });
+    expect(success.connect).toHaveBeenCalledTimes(2);
+    const rows = await sb.deps.pool.query(`SELECT created_at FROM jobs WHERE kind IN ('tier.qualify','trust.refresh')`);
+    expect(rows.rows).toEqual([{ created_at: sb.clock.now() }, { created_at: sb.clock.now() }]);
   });
 
   it('routes independent score and review changes without enabling a scan or sweep', async () => {

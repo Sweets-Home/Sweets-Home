@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { withTx } from '../db/pool';
+import { withTx, type Tx } from '../db/pool';
 import { queueWeekChange } from '../modules/ledger/tiers/close';
 import { enqueueQualifications } from '../modules/ledger/tiers/events';
 import { queueTrustEvent } from '../modules/operations/trust/refresh';
@@ -34,7 +34,7 @@ export async function relayProjections(deps: Deps, input: z.input<typeof batch>)
   const { eventIds, qualificationLimit } = batch.parse(input);
   const ids = [...new Set(eventIds)];
 
-  return withTx(deps.pool, async tx => {
+  const write = async (tx: Tx) => {
     assertEnabled();
     const now = deps.clock.now();
     const { rows } = await tx.query<{ id: string; event_type: string; aggregate_type: string }>(`
@@ -55,5 +55,17 @@ export async function relayProjections(deps: Deps, input: z.input<typeof batch>)
     }
     assertEnabled();
     return { qualifications: qualifications ?? 0, weekChanges, trustRefreshes };
-  });
+  };
+
+  // Different event IDs can target the same trust keys in opposite order.
+  // Restart the entire aborted transaction with the original IDs and limits.
+  for (let attempt = 1; ; attempt++) {
+    assertEnabled();
+    try {
+      return await withTx(deps.pool, write);
+    } catch (error) {
+      const code = (error as { code?: string } | null)?.code;
+      if (attempt >= 3 || (code !== '40P01' && code !== '40001')) throw error;
+    }
+  }
 }
