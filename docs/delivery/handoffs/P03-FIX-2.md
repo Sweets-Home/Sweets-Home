@@ -18,14 +18,17 @@ Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/
 
 ### 2. A wholly refused purchase no longer blocks the next one (`orders/registration.ts`)
 
-- An earlier purchase is skipped only when **every** maker in it was refused, and nothing in it is pending, needs attention or ever had an order. Every revision made from it must be wholly refused too. Payments belong to orders, so no order means no payment.
-- Anything else still blocks. One maker who took the order and one who refused still blocks.
+- A purchase is now judged **together with every revision made from it**. It is skipped only when all of that was refused: every maker in it, nothing pending or needing attention, and never an order. Payments belong to orders, so no order means no payment.
+- Anything else blocks while something in it is still open, or for 30 minutes after the customer last submitted anything in it. One maker who took the order and one who refused still blocks.
 - The guard also looks behind a refused purchase, so an older real purchase of the same basket still blocks.
-- **Another way to buy twice, closed here.** Once a refused purchase stops blocking, a customer can hold several refusals of the same basket, each offering new terms, or buy it afresh beside one. Accepting those terms could then buy the same food twice. Before a revision is taken, the server now looks at every other purchase of the same basket, older or newer, and at every revision made from it. If any of them bought something, or still may, and is open or under 30 minutes old, the revision gets 409 `checkout_revision_not_available`, with `replacedBy` naming that purchase or revision. Only the same customer's purchases are looked at.
-- "The same basket" means the basket of the refused purchase, or of one it was a revision of. Buying only **part** of it afresh is not covered (Known gaps, M2).
-- A deliberate repeat (`repeatOf`) does not stand in the way, and is not held up by the purchases it repeats. It is held up by others.
-- One new lock per customer and market keeps such a pair apart when both arrive together. It is taken at registration, before the basket's own lock.
-- Retrying the same request, `repeatOf`, revisions and generations otherwise behave as before.
+- **Before a revision is taken** (the customer accepts new terms from one maker), the server looks at every other purchase, older or newer, of what the revision itself contains and of the basket it comes from. If one of them blocks by the rule above, the revision gets 409 `checkout_revision_not_available`, with `replacedBy` naming the purchase or revision that bought. Only the same customer's purchases are looked at.
+- This closes three ways to buy the same food twice:
+  - **H1, opened by the first version of this ticket:** two refusals of one basket, both then accepted.
+  - **M1, already on `main`, fixed here:** a basket of A and B is refused; after 31 minutes the customer accepts A's new terms and then buys the whole basket afresh. The guard looked only at the age and makers of the first purchase.
+  - **M2, already on `main`, fixed here:** a basket of A and B is refused; the customer buys A's part afresh and then accepts A's old terms. The check did not look at what the revision itself contained.
+- A deliberate repeat (`repeatOf`) and what it repeats never hold each other up, nor do two repeats of one purchase. A repeat does count against purchases it is not linked to.
+- One new lock per customer and market keeps such pairs apart when they arrive together. It is taken at registration, before the basket's own lock.
+- Retrying the same request returns the same result, as before.
 
 ## Tests run
 
@@ -33,26 +36,28 @@ Local PostgreSQL 16 on this PC, synthetic data, `@sah/*` linked to this branch's
 
 Database files ran one at a time.
 
-**After Nabil's review of `a30ff2c1`** (one High finding, H1). Product code is last changed in `8272857e`:
+Results on the final product code, last changed in `00f1753b`:
 
 | File | Result | Time |
 |---|---|---|
-| `plan03/launch-fixes-2.test.ts` (new) | 43 passed | 38 s |
-| `plan03/slots.test.ts` | 16 passed | 17 s |
-| `plan03/quotes.test.ts` | 51 passed | 26 s |
-| `plan03/upgrade.test.ts` | 25 passed | 71 s |
-| `plan03/preorder.test.ts` | 11 passed | 16 s |
-| `plan03/amendments.test.ts` | 88 passed | 59 s |
+| `plan03/launch-fixes-2.test.ts` (new) | 66 passed | 41 s |
+| `plan03/slots.test.ts` | 16 passed | 14 s |
+| `plan03/quotes.test.ts` | 51 passed | 22 s |
+| `plan03/upgrade.test.ts` | 25 passed | 134 s |
+| `plan03/preorder.test.ts` | 11 passed | 31 s |
+| `plan03/preorder-review.test.ts` | 33 passed | 76 s |
+| `plan03/amendments.test.ts` | 88 passed | 140 s |
 | `npm run typecheck` (repository root, all workspaces) | exit 0 | |
 
-**Not run again yet on `8272857e`**, because the reviewer was using this PC. Results on the version before it, `648c9abe`:
+**Not run again yet on the final code**, because the reviewer was using this PC. Results on the first version, `648c9abe`:
 
 | File | Result | Time |
 |---|---|---|
 | `checkout.test.ts` | 146 passed | 1,091 s |
 | `plan03/discovery.test.ts` | 43 passed | 141 s |
-| `plan03/preorder-review.test.ts` | 33 passed | 33 s |
 | `contracts.test.ts` | 15 passed | 146 s |
+
+**M1 and M2, red first:** `8 failed | 37 passed` of the "buying again" cases, with two orders and two charges at maker A. The cases cover one and two makers for M1, a refusal and a refused revision for M2, both click orders and both requests together, and count orders and charges: one of each.
 
 **H1, red first:** `8 failed | 17 passed` of the "buying again" cases. Two refusals of one basket, both then revised, gave two orders, with one maker and with two, and also when both requests arrived together. The tests now cover both click orders, one and two makers, and both at the same time, and count orders and charges: one of each. In the click order that was already blocked, `replacedBy` named the first refusal instead of the revision that bought; it now names the revision. A further case has the first refusal over 30 minutes old and the second only a few minutes.
 
@@ -74,14 +79,14 @@ First version: 47 in all. 45 were caught, 2 make no difference. Each group of ca
 - **No difference (2):** without the unique start time, the overlap rule still refuses the same slots. Without the check for an order id on a refused maker, a database rule already forbids that row. Both checks were kept.
 - The first round had flaws, corrected and run again: two catches came from a test that needed an order made by another test; five faults in the migration were not valid SQL; and three faults got through because a case was missing. Those cases were added (repeat then revision, a fresh purchase that was itself refused, a purchase with no maker on record).
 
-After the review: 21 more on the new code, all caught. Buying again (6, the earlier ones on the rewritten rule); the check before a revision (13: removed; only newer or only older purchases; the others' revisions ignored; age taken from the first purchase; ancestors not walked; repeats blocking, blocked by what they repeat, or exempt from everything; its own purchase, refused ones or finished old ones blocking; no lock per customer); the retirement guard (2: no lock, too weak a lock). One of them first broke the SQL itself and was corrected and run again.
+After the review the rule was rewritten, and its faults were made again: 23 on the final code, all caught, plus 2 on the retirement guard (no lock, too weak a lock). They cover the judgement of a purchase with its revisions (9), the fresh purchase (1) and the check before a revision (13), including M1 and M2 themselves. Two of the 23 got through at first, because no case had an order that was still open after 30 minutes, or the second maker of a basket refused twice. Both cases were added.
 
 **Existing tests edited**, both in `quotes.test.ts`, because the rules changed on purpose:
 
 1. "needs repeatOf to buy the new price…" is now "buys the new price at once after a submit refused for the old one".
 2. "still blocks other hours on a date that only an expired quote refers to" is now "lets the maker change the hours…". It also checks that the same change is refused while the quote is live, and that the old quote still shows its time.
 
-New: `launch-fixes-2.test.ts` (43 cases) and two database cases in `upgrade.test.ts`.
+New: `launch-fixes-2.test.ts` (66 cases) and two database cases in `upgrade.test.ts`.
 
 ## Contract
 
@@ -112,9 +117,11 @@ No endpoint, field or schema changed.
 
 - A slot that an order once used blocks its date for good, also after that order was cancelled. That is the rule in the ticket.
 - A slot is retired only when the maker saves hours. Nothing cleans up in the background, and nothing needs to.
-- **M1, already on `main`, awaiting a decision:** when a **fresh** purchase is submitted, the guard measures only the age and the makers of the first purchase. An accepted revision is forgotten once that first purchase is 30 minutes old, so the basket can be bought again. The check before a revision does not have this gap.
-- **M2, already on `main`, awaiting a decision:** makers A and B are refused, the customer buys A's part afresh, and then accepts A's old new terms: two orders at A. The check compares whole baskets, not what the revision itself contains.
-- A revision is refused if the same basket was bought another way and that purchase is still open or under 30 minutes old, however long ago the refused one was. In some late cases `main` allowed it. This is the safe direction.
+- **Two cases the rules do not decide, waiting for the founders** (both measured on this code):
+  - **A bigger or different basket.** A alone is refused; the customer buys A and B together afresh; then accepts A's old terms. Now: accepted, two orders at A, as on `main`. The check compares whole contents, so a basket that only partly overlaps is not seen.
+  - **A bought first.** The customer buys A, then orders A and B together, which is refused; then accepts A's new terms. Now: refused, although ordering A and B together afresh is accepted and buys A a second time.
+- When a basket of A and B was refused twice, accepting one maker's terms from one refusal blocks the other refusal for both makers. The customer can still accept the second maker's terms from the first refusal.
+- A refused try at new terms also restarts the 30 minutes, if something else in that purchase was bought.
 - A deliberate repeat (`repeatOf`) followed by a revision of the first purchase is still allowed, as before, because the customer said they want it twice.
 
 ## Next ticket can start (yes or no, and why)
