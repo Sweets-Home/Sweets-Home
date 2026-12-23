@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T07:09:17.315Z",
+  "updatedAt": "2026-12-23T07:13:30.410Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -64,33 +64,6 @@
       "observedAt": "2026-12-23T06:21:45.773Z",
       "task": "P1 Atlas verify #259 and coordinate P05-18 and P05-19 onward and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cl1-p05qr23b-01a25dc5",
-      "ownerToken": "cl1-p05qr23b-01a25dc5-owner",
-      "ticketId": "P05-19",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-19",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/audit21",
-      "parentReservationId": "atlas-p05-resume23b-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/mobile/app/",
-        "apps/mobile/src/screens/plan05/",
-        "apps/mobile/src/copy.ts",
-        "apps/mobile/__tests__/plan05.test.tsx",
-        "docs/delivery/handoffs/P05-19.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T07:07:54.028Z",
-      "task": "P1 CL1 Samsung QR row gap, render on integral physical grid. Jest, tsc, repeat installed decoder and independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -23684,6 +23657,43 @@
       "releasedAt": "2026-12-23T07:05:38.568Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Accepted 0eca8842 on 4be03ba0, 28 Jest and 12 independent, tsc passed."
+    },
+    {
+      "id": "cl1-p05qr23b-01a25dc5",
+      "ownerToken": "cl1-p05qr23b-01a25dc5-owner",
+      "ticketId": "P05-19",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-19",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/audit21",
+      "parentReservationId": "atlas-p05-resume23b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/mobile/app/",
+        "apps/mobile/src/screens/plan05/",
+        "apps/mobile/src/copy.ts",
+        "apps/mobile/__tests__/plan05.test.tsx",
+        "docs/delivery/handoffs/P05-19.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T07:07:54.028Z",
+      "task": "P1 CL1 Samsung QR row gap, render on integral physical grid. Jest, tsc, repeat installed decoder and independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-23T07:13:30.410Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender, 365 mobile tests passed including fractional screens.",
+      "submission": {
+        "sessionId": "/root/audit21",
+        "branch": "codex/P05-19",
+        "sourceCommit": "0c32cf34e9b9fdaaf818e6f850c3e19b7de0ede8",
+        "observedAt": "2026-12-23T07:13:30.410Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -25169,7 +25179,7 @@
     },
     "P05-19": {
       "epoch": 3,
-      "status": "active",
+      "status": "released",
       "reservationId": "cl1-p05qr23b-01a25dc5",
       "ownerToken": "cl1-p05qr23b-01a25dc5-owner",
       "branch": "codex/P05-19",
