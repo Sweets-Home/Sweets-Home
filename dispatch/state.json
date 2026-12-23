@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T02:50:56.631Z",
+  "updatedAt": "2026-12-23T02:58:45.076Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,28 +74,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T01:03:23.015Z",
       "evidence": "Founder Ahmed Salah chose: Launch fixes first; runs beside P03-06 without shared paths"
-    },
-    {
-      "id": "lina-p03-06-qa1-mxzhypbd",
-      "ownerToken": "lina-p03-06-qa1-mxzhypbd",
-      "ticketId": "P03-06-QA1",
-      "branch": "cl1/P03-06-QA1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA of P03-06 at 0bc85751",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-06-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T02:12:13.004Z",
-      "evidence": "Founder asked for Lina and Nabil to review P03-06 (relayed by the build session 2026-12-23; agreed earlier in the coordinating session)"
     }
   ],
   "releases": [
@@ -22723,6 +22701,32 @@
       "releasedAt": "2026-12-23T02:50:56.631Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. #248 merged verified. #255 and #254 ready, #256 draft pending both merges, all current QA and CI green on b095fd00. Named signoff recorded. New base requires review. P05-12 waits on integration. No children active."
+    },
+    {
+      "id": "lina-p03-06-qa1-mxzhypbd",
+      "ownerToken": "lina-p03-06-qa1-mxzhypbd",
+      "ticketId": "P03-06-QA1",
+      "branch": "cl1/P03-06-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-06 at 0bc85751",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-06-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T02:12:13.004Z",
+      "evidence": "Founder asked for Lina and Nabil to review P03-06 (relayed by the build session 2026-12-23; agreed earlier in the coordinating session)",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T02:58:45.076Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR none head 0bc85751bc5aacd0ea5ece2e08302bc8dba30aeb: Lina CHANGES REQUIRED at 0bc85751 on base b095fd00; 583 tests pass; one blocker, same as Nabil M1"
     }
   ],
   "ticketOwners": {
