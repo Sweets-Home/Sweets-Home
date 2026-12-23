@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T16:12:50.944Z",
+  "updatedAt": "2026-12-23T16:12:58.072Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -91,7 +91,7 @@
       "employeeId": "kareem",
       "task": "P03-FIX-2 second launch fixes, corrections after review",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -116,7 +116,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-23T16:12:50.944Z",
+      "observedAt": "2026-12-23T16:12:58.072Z",
       "evidence": "Founder: Yes, start it; Yes, fix both now. Continues kareem-p03-fix-2-my07dmt6; adds two existing test files that migration 036 changes"
     }
   ],
