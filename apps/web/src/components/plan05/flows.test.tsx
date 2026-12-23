@@ -367,3 +367,124 @@ it('offers login recovery after an uncertain signup response without repeating r
   expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
   expect(signup).toHaveBeenCalledTimes(1);
 });
+
+it.each([undefined, 1])('keeps the requested economics version across cursor pages, version=%s', async version => {
+  const load = vi.fn(async (_week: string, options: { version?: number; cursor?: string }) => {
+    if (options.cursor && options.version !== version) throw new ApiError(404, 'economics_cursor_not_found');
+    return { ...f.closed, nextCursor: options.cursor ? null : f.closed.nextCursor };
+  });
+  session({ getMakerEconomics: load, getMakerTierPolicy: async () => p.maker }, owner, id(501));
+  render(view(<MakerEconomicsPanel/>));
+  await screen.findByText('Highest tier reached');
+  enter('Week starting Monday', f.closed.week);
+  if (version) enter('Version (blank for latest)', String(version));
+  click('View week');
+  await screen.findByRole('button', { name: 'Next sales' });
+  click('Next sales');
+  await waitFor(() => expect(load.mock.calls.at(-1)?.[1].cursor).toBe(f.closed.nextCursor));
+  expect(load.mock.calls.at(-1)?.[1].version).toBe(version);
+  await screen.findByRole('button', { name: 'First page' });
+  click('First page');
+  await screen.findByRole('button', { name: 'Next sales' });
+  expect(load.mock.calls.at(-1)?.[1].version).toBe(version);
+  expect(load.mock.calls.at(-1)?.[1].cursor).toBeUndefined();
+});
+
+it.each([true, false])('closes an expired review window after one definitive conflict, editing=%s', async editing => {
+  const resume = vi.fn(async () => { throw new ApiError(409, editing ? 'review_edit_closed' : 'review_submission_closed'); });
+  session({ resumeReview: resume });
+  render(view(<ReviewEditor orderId={id(editing ? 8591 : 8592)}
+    original={editing ? { ...r.buyer.recovered, state: 'published', verified: true } : null}/>));
+  if (editing) click('Edit review');
+  fireEvent.click(screen.getByRole('radio', { name: '2 stars' }));
+  click(editing ? 'Save changes' : 'Submit review');
+  expect((await screen.findByRole('alert')).textContent).toMatch(/period has ended/);
+  expect(screen.queryByRole('button', {name: /Submit review|Edit review|Check review status|Retry same review|Save changes/})).toBeNull();
+  if (editing) expect(screen.getByText('Box intact')).toBeTruthy();
+  expect(sessionStorage.length).toBe(0);
+  expect(resume).toHaveBeenCalledTimes(1);
+});
+
+it('closes a previously uncertain submission if its retry is now outside the window', async () => {
+  const resume = vi.fn().mockRejectedValueOnce(new ApiError(0, 'network_error'))
+    .mockRejectedValueOnce(new ApiError(409, 'review_submission_closed'));
+  session({ resumeReview: resume, recoverReview: async () => ({ state: 'retryable', review: null }) });
+  render(view(<ReviewEditor orderId={id(8593)} original={null}/>));
+  fireEvent.click(screen.getByRole('radio', { name: '3 stars' }));
+  click('Submit review');
+  await screen.findByRole('alert');
+  click('Check review status');
+  await screen.findByRole('button', { name: 'Retry same review' });
+  click('Retry same review');
+  expect((await screen.findByRole('alert')).textContent).toMatch(/period has ended/);
+  expect(sessionStorage.length).toBe(0);
+  expect(resume.mock.calls[0][0].idempotencyKey).toBe(resume.mock.calls[1][0].idempotencyKey);
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('previews the prior counts at each market midnight, excluding later and out-of-order publications', async () => {
+  const old = { ...p.history.policies[0], effectiveAt: '2024-01-01T05:00:00.000Z' };
+  const newer = { ...old, policyId: id(1802), version: 2, effectiveAt: '2025-01-06T05:00:00.000Z', thresholds: [3, 7] };
+  const exception = { ...old, policyId: id(1803), version: 3, immediateException: true,
+    effectiveAt: '2030-01-07T06:00:00.000Z', thresholds: [5, 9] };
+  const later = { ...old, policyId: id(1804), version: 4, effectiveAt: '2030-01-14T05:00:00.000Z', thresholds: [8, 11] };
+  const markets = [p.history.markets[0], { marketId: id(103), name: 'Pacific pilot', timezone: 'America/Los_Angeles' }];
+  const history = { scope: 'global', scopeId: 'global', markets, currentVersion: 4, policies: [later, exception, newer, old] };
+  session({ listTierPolicies: async (scope: typeof p.scope) => scope.scope === 'local_area' ? p.history : history },
+    person('ADM', null, null));
+  render(view(<StaffDesk/>));
+  enter('Scope', 'global'); click('Load scope');
+  await screen.findByLabelText('First threshold');
+  enter('Effective from', '2030-01-07');
+  enter('First threshold', '4'); enter('Second threshold', '6'); enter('Reason', 'Intermediate week');
+  click('Preview change');
+  const preview = (await screen.findByRole('button', { name: 'Publish change' })).closest('article')!;
+  expect(preview.textContent).toContain('4 / 6');
+  expect(preview.textContent).not.toContain('8 / 11');
+  const rows = within(preview).getAllByRole('listitem');
+  expect(rows[0].textContent).toContain('3 / 7');
+  expect(rows[1].textContent).toContain('5 / 9');
+});
+
+it('uses market-local scheduled starts before a single exceptional instant', async () => {
+  const old = { ...p.history.policies[0], effectiveAt: '2024-01-01T05:00:00.000Z' };
+  const scheduled = { ...old, policyId: id(1812), version: 2, timezone: 'UTC',
+    effectiveAt: '2030-01-07T00:00:00.000Z', thresholds: [8, 11] };
+  const markets = [p.history.markets[0], { marketId: id(103), name: 'Pacific pilot', timezone: 'America/Los_Angeles' }];
+  const history = { scope: 'global', scopeId: 'global', markets, currentVersion: 2, policies: [scheduled, old] };
+  session({ listTierPolicies: async (scope: typeof p.scope) => scope.scope === 'local_area' ? p.history : history },
+    person('ADM', null, null));
+  render(view(<StaffDesk/>));
+  enter('Scope', 'global'); click('Load scope');
+  await screen.findByLabelText('First threshold');
+  enter('Activation', 'instant'); enter('Effective from (UTC)', '2030-01-07T06:00');
+  enter('First threshold', '4'); enter('Second threshold', '6'); enter('Reason', 'Immediate exception');
+  click('Preview change');
+  const preview = (await screen.findByRole('button', { name: 'Publish change' })).closest('article')!;
+  const rows = within(preview).getAllByRole('listitem');
+  expect(rows[0].textContent).toContain('8 / 11');
+  expect(rows[1].textContent).toContain('3 / 5');
+});
+
+it('requires the sign-in check after an unknown signup even across navigation and login transport failure', async () => {
+  const signup = vi.fn(async () => { throw new ApiError(0, 'network_error'); });
+  const login = vi.fn().mockRejectedValueOnce(new ApiError(0, 'network_error')).mockRejectedValueOnce(new ApiError(401, 'unauthenticated'));
+  session({ accountSignup: signup, accountLogin: login, personas: async () => ({ personas: [] }) }, null);
+  const page = render(view(<AccountEntry/>));
+  const credentials = () => { enter('Email', 'synthetic@example.test'); enter('Password', 'synthetic-only'); };
+  click('Create account'); enter('Display name', 'Synthetic'); credentials(); click('Create my account');
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Create account')).toBeNull();
+  expect(JSON.stringify(sessionStorage)).not.toMatch(/synthetic|example.test/i);
+  page.unmount();
+  render(view(<AccountEntry/>));
+  expect(screen.queryByText('Create account')).toBeNull();
+  credentials(); click('Sign in');
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Create account')).toBeNull();
+  click('Sign in');
+  await screen.findByRole('button', { name: 'Create account' });
+  expect(signup).toHaveBeenCalledTimes(1);
+  expect(login).toHaveBeenCalledTimes(2);
+  expect(sessionStorage.length).toBe(0);
+});

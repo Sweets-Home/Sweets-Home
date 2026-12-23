@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { ApiError, ModerateReview, PublishTierPolicy, TierScope, type ReviewHistory, type TierPolicyReceipt } from '@sah/contracts';
+import { ApiError, ModerateReview, PublishTierPolicy, TierScope, type ReviewHistory, type TierPolicyHistory, type TierPolicyReceipt } from '@sah/contracts';
 import { localDayRange, localTimeWithOffset, type StaffRole } from '@sah/domain';
 import { normalizeDigits } from '@sah/i18n';
 import { useApi } from '../../lib/api';
@@ -59,6 +59,30 @@ function Policy({ wide }: { wide: boolean }) {
   </section>;
 }
 
+// Scheduled starts are Monday labels in the publishing zone, interpreted
+// at midnight in each market. An exception is one instant in every market.
+function marketStart(instant: string, zone: string, immediate: boolean, marketZone: string) {
+  if (immediate) return Date.parse(instant);
+  const day = localTimeWithOffset(new Date(instant), zone).slice(0, 10);
+  return localDayRange(day, marketZone).from.getTime();
+}
+
+function previousThresholds(history: TierPolicyHistory, start: number, marketZone: string) {
+  // History is ordered by publication version. A later publication may
+  // activate between two existing versions. Never guess from a truncated list.
+  if (history.policies.length !== history.currentVersion) return null;
+  let latest = -Infinity;
+  let previous: [number, number] | undefined;
+  for (const policy of history.policies) {
+    const at = marketStart(policy.effectiveAt, policy.timezone, policy.immediateException, marketZone);
+    if (at < start && at > latest) {
+      latest = at;
+      previous = policy.thresholds;
+    }
+  }
+  return previous;
+}
+
 function PolicyEditor({ scope }: { scope: TierScope }) {
   const { client } = useApi();
   const { s, ui, time, number } = useWords();
@@ -91,7 +115,7 @@ function PolicyEditor({ scope }: { scope: TierScope }) {
       reset(); task.clear(); setReceipt(undefined); void history.reload();
     }}>{s('Check policy status', 'تحقق من حالة السياسة')}</button>}
     {h && !history.error && !history.pending && !task.pending && <>
-      <p>{s('Latest scope version', 'أحدث إصدار للنطاق')} · {number(h.currentVersion)} · {counts(last?.thresholds)}</p>
+      {!preview && <p>{s('Latest scope version', 'أحدث إصدار للنطاق')} · {number(h.currentVersion)} · {counts(last?.thresholds)}</p>}
       <details><summary>{s('Policy history', 'سجل السياسة')}</summary>
         {h.policies.map(p => <article className="rule" key={p.policyId}>
           <strong><bdi>v{number(p.version)}</bdi> · {counts(p.thresholds)}</strong>
@@ -131,15 +155,18 @@ function PolicyEditor({ scope }: { scope: TierScope }) {
         <button>{s('Preview change', 'معاينة التغيير')}</button>
       </form> : <article className="tile">
         <h3>{s('Preview change', 'معاينة التغيير')}</h3>
-        <p>{s('Previous thresholds in scope', 'الحدود السابقة للنطاق')} · {counts(last?.thresholds)}</p>
         <p>{s('New thresholds', 'الحدود الجديدة')} · {counts(preview.thresholds)}</p>
         <p>{ui('reason')} · <bdi>{preview.reason}</bdi></p>
         <p>{s('Notice recipients are makers whose effective policy changes in these markets. More specific rules take priority.',
           'يتلقى الإشعار الصنّاع الذين تتغير سياستهم الفعلية في هذه الأسواق. الأولوية للقواعد الأكثر تحديدًا.')}</p>
         <ul>{markets.map(m => {
-          const day = localTimeWithOffset(new Date(preview.effectiveAt!), zone).slice(0, 10);
-          const date = preview.immediateException ? preview.effectiveAt! : localDayRange(day, m.timezone).from.toISOString();
-          return <li key={m.marketId}>{m.name} · {time(date, m.timezone)} <bdi>{m.timezone}</bdi></li>;
+          const start = marketStart(preview.effectiveAt!, zone, !!preview.immediateException, m.timezone);
+          const prior = previousThresholds(h, start, m.timezone);
+          return <li key={m.marketId}>
+            <strong>{m.name}</strong> · {time(new Date(start).toISOString(), m.timezone)} <bdi>{m.timezone}</bdi>
+            <p>{s('Previous thresholds in scope', 'الحدود السابقة للنطاق')} · {prior === null ?
+              s('Unavailable in partial history', 'غير متاحة في السجل الجزئي') : counts(prior)}</p>
+          </li>;
         })}</ul>
         {preview.immediateException && <p className="warm">{s('Exception applies only to new confirmations.', 'يسري الاستثناء على التأكيدات الجديدة فقط.')}</p>}
         <label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/>

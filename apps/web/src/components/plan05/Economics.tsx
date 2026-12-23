@@ -65,7 +65,7 @@ function Weekly() {
         {query.cursor && <button className="secondary" disabled={weeks.pending}
           onClick={() => setQuery({week: query.week, version: query.version})}>{s('First page', 'الصفحة الأولى')}</button>}
         {w.nextCursor && <button disabled={weeks.pending} onClick={() =>
-          setQuery({ week: query.week, version: w.version || undefined, cursor: w.nextCursor! })}>{s('Next sales', 'المبيعات التالية')}</button>}
+          setQuery({ ...query, cursor: w.nextCursor! })}>{s('Next sales', 'المبيعات التالية')}</button>}
       </div>
     </>}
     <div className="rule">

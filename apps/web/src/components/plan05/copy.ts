@@ -29,6 +29,7 @@ const phrases: Record<string, [string, string]> = {
   failed: ['Failed', 'أخفق'], superseded: ['Superseded', 'تم الاستبدال'],
   completed: ['Completed', 'مكتمل'], partial_product_retained: ['Partial refund', 'استرداد جزئي'],
   full_product_refund: ['Full product refund', 'استرداد كامل للمنتجات'], verified_no_show: ['Verified absence', 'غياب موثّق'],
+  signup_login_rejected: ['Sign-in failed. Check your details before trying again.', 'تعذر تسجيل الدخول. تحقّق من بياناتك قبل المحاولة مجددًا.'],
   signup_unconfirmed: ['Check whether registration completed by signing in.', 'تحقق من اكتمال التسجيل عن طريق تسجيل الدخول.'],
   tier_policy_time_taken: ['A change already starts at that time. Choose another date.', 'يوجد تغيير في هذا الوقت. اختر تاريخًا آخر.'],
   invalid_policy: ['Check the counts, future effective time and reason.', 'تحقق من الأعداد ووقت التفعيل المستقبلي والسبب.'],

@@ -148,6 +148,7 @@ export function ReviewEditor({ orderId, original }: { orderId: string; original:
   const [editing, setEditing] = useState(false);
   const [status, setStatus] = useState('');
   const [retry, setRetry] = useState(false);
+  const [closed, setClosed] = useState(false);
   const task = useTask();
   const prior = row?.state === 'published' ? row : null;
   const draft = recoverable.get(slot) ?? prior;
@@ -188,11 +189,18 @@ export function ReviewEditor({ orderId, original }: { orderId: string; original:
       if (navigator.locks?.request) await navigator.locks.request(slot, send);
       else await send();
     } catch (error) {
-      // A validation refusal is definitive. Allow edits and a new request key.
-      // An ambiguous reply must keep its original lookup and retry binding.
-      if (error instanceof ApiError && error.status === 422 && task.live() && isSessionCurrent()) {
-        sessionStorage.removeItem(slot);
-        setAttempt(null); setRetry(false); setEditing(!!prior);
+      // Only a definitive refusal retires the binding. Version conflicts and
+      // transport failures still need the authoritative status lookup.
+      if (error instanceof ApiError && task.live() && isSessionCurrent()) {
+        const expired = error.status === 409 && ['review_edit_closed', 'review_submission_closed'].includes(error.code);
+        if (expired || error.status === 422) {
+          sessionStorage.removeItem(slot);
+          setAttempt(null); setRetry(false); setEditing(!expired && !!prior);
+          if (expired) {
+            recoverable.delete(slot);
+            setClosed(true);
+          }
+        }
       }
       throw error;
     }
@@ -205,7 +213,7 @@ export function ReviewEditor({ orderId, original }: { orderId: string; original:
       'قيّم خلال ١٤ يومًا من اكتمال الطلب. يمكنك التعديل خلال ٤٨ ساعة. استخدم مساعدة الطلب للإبلاغ عن مشكلة.')}</p>
     <Fault error={task.error}/>
     <p role="status">{task.pending ? ui('loading') : status}</p>
-    {attempt && !retry ? <button disabled={task.pending} onClick={() => void task.run(() => handle(attempt))}>
+    {closed ? (prior && <Rating row={prior}/>) : attempt && !retry ? <button disabled={task.pending} onClick={() => void task.run(() => handle(attempt))}>
       {s('Check review status', 'التحقق من حالة التقييم')}</button> : row && !editing && !retry ?
       <>{prior ? <><Rating row={prior}/><button className="secondary" onClick={() => setEditing(true)}>{s('Edit review', 'تعديل التقييم')}</button></> :
         <p className="warm">{label(row.state)}</p>}</> :

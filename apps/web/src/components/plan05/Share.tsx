@@ -233,10 +233,21 @@ function ScopedEntry({ store, navigate = navigateHome }: EntryProps) {
   const { client, mode, storage, marketId, person, restoring } = useApi();
   const { s, ui, href, locale } = useWords();
   const [signup, setSignup] = useState(false);
+  // Store a tab-local flag before dispatch. It contains no account details.
+  // A remount during a lost reply must still require the login check.
+  const recoverySlot = storage.scope + ':signup-unconfirmed';
+  const [recover, setRecover] = useState(() => {
+    try { return typeof window !== 'undefined' && sessionStorage.getItem(recoverySlot) !== null; }
+    catch { return true; }
+  });
   const task = useTask();
   const maker = useRead(useCallback(async () => store && mode === 'real'
     ? (await client.getTrustDiscovery(marketId)).listings.find(c => c.maker.id === store)?.maker ?? null : null, [client, store, marketId, mode]));
-  useEffect(() => { if (person) clearContext(storage.scope); }, [person, storage.scope]);
+  useEffect(() => {
+    if (!person) return;
+    clearContext(storage.scope);
+    try { sessionStorage.removeItem(recoverySlot); } catch { /* Storage may be unavailable. */ }
+  }, [person, storage.scope, recoverySlot]);
   if (mode !== 'real' || person) return <SignInPage/>;
   if (restoring) return <p role="status">{ui('loading')}</p>;
   return <div className="p05" data-testid="p05-auth"><PlanStyle/>
@@ -246,6 +257,7 @@ function ScopedEntry({ store, navigate = navigateHome }: EntryProps) {
       <p className="muted">{s('Use synthetic details in this sandbox. Existing accounts keep their original store association.',
         'استخدم بيانات تجريبية هنا. تحتفظ الحسابات الحالية بارتباطها الأصلي بالمتجر.')}</p>
       <Fault error={task.error}/>
+      {recover && !task.error && <p className="notice">{s('Sign in to check whether registration completed.', 'سجّل الدخول للتحقق من اكتمال التسجيل.')}</p>}
       <form className="stack" key={String(signup)} onSubmit={e => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -254,14 +266,31 @@ function ScopedEntry({ store, navigate = navigateHome }: EntryProps) {
           if (!task.live()) return;
           if (sessionStorage.getItem(storage.sessionKey)) throw new ApiError(401, 'unauthenticated');
           const account = { email: field(data, 'email'), password: String(data.get('password')), referralContextId: context(storage.scope) };
+          if (signup) {
+            if (sessionStorage.getItem(recoverySlot) !== null) {
+              setSignup(false); setRecover(true);
+              throw new ApiError(0, 'signup_unconfirmed');
+            }
+            sessionStorage.setItem(recoverySlot, 'pending');
+          }
           let response;
           try {
             response = signup ? await client.accountSignup({ ...account, displayName: field(data, 'name'), preferredLanguage: locale })
               : await client.accountLogin(account);
           } catch (error) {
-            if (signup && task.live() && (!(error instanceof ApiError) || !error.status || error.status === 409 || error.status >= 500)) {
-              setSignup(false);
-              throw new ApiError(0, 'signup_unconfirmed');
+            if (!task.live() || sessionStorage.getItem(storage.sessionKey)) return;
+            if (signup) {
+              if (!(error instanceof ApiError) || !error.status || error.status === 409 || error.status >= 500) {
+                setSignup(false); setRecover(true);
+                throw new ApiError(0, 'signup_unconfirmed');
+              }
+              sessionStorage.removeItem(recoverySlot);
+            } else if (recover && error instanceof ApiError && error.status === 401 && error.code === 'unauthenticated') {
+              // The service checked the credentials. Let the buyer correct them
+              // or explicitly choose registration. Never replay automatically.
+              sessionStorage.removeItem(recoverySlot);
+              setRecover(false);
+              throw new ApiError(401, 'signup_login_rejected');
             }
             throw error;
           }
@@ -271,6 +300,7 @@ function ScopedEntry({ store, navigate = navigateHome }: EntryProps) {
           const session = Session.parse(response);
           clearContext(storage.scope);
           sessionStorage.setItem(storage.sessionKey, JSON.stringify(session));
+          sessionStorage.removeItem(recoverySlot);
           navigate(href(store ? '?store=' + store : ''));
         });
       }}>
@@ -280,8 +310,8 @@ function ScopedEntry({ store, navigate = navigateHome }: EntryProps) {
           required autoComplete={signup ? 'new-password' : 'current-password'}/></label>
         {signup && <small>{s('Use at least 12 characters.', 'استخدم ١٢ حرفًا على الأقل.')}</small>}
         <div className="actions"><button disabled={task.pending}>{signup ? s('Create my account', 'إنشاء حسابي') : ui('signIn')}</button>
-          <button type="button" className="secondary" disabled={task.pending} onClick={() => { setSignup(!signup); task.clear(); }}>
-            {signup ? ui('signIn') : s('Create account', 'إنشاء حساب')}</button></div>
+          {!recover && <button type="button" className="secondary" disabled={task.pending} onClick={() => { setSignup(!signup); task.clear(); }}>
+            {signup ? ui('signIn') : s('Create account', 'إنشاء حساب')}</button>}</div>
         {task.pending && <p role="status">{ui('loading')}</p>}
       </form>
     </section>
