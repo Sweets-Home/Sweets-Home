@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T09:01:28.139Z",
+  "updatedAt": "2026-12-23T09:01:33.693Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,6 +132,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T08:56:31.165Z",
       "task": "P1 CX4 accessibility and responsive layout. Fix observed CSS zoom header clipping EN/AR at 1200, keyboard and real zoom tests. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-p05grant23c-01a25dc5",
+      "ownerToken": "qa-p05grant23c-01a25dc5-owner",
+      "ticketId": "P05-02S-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-02S-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume23c-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-p05grant23c-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T09:01:33.693Z",
+      "task": "Independent QA current base diff and validation evidence. P0 current authority and expiry review dd507bed vs 985d49e6. Independent probes required.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
