@@ -23,6 +23,7 @@ import { registerCheckout, SubmitBody, type RegisteredCheckout } from './registr
 import { getOrder, lockOrder } from './repo';
 import { hexDigest, uuid } from './validation';
 import { startDelivery } from './delivery';
+import { registerAmendmentRoutes } from './amendments';
 import { registerInquiryRoutes } from './inquiries';
 import { registerMessageRoutes } from './messages';
 import { registerQuoteRoutes } from './quotes';
@@ -121,6 +122,7 @@ export const orderRoutes: RouteModule = (app, deps) => {
   registerInquiryRoutes(app, deps);
   registerMessageRoutes(app, deps);
   registerQuoteRoutes(app, deps);
+  registerAmendmentRoutes(app, deps);
   app.post('/v1/checkout/preview', async (req, reply) => {
     requirePerson(req);
     const asked = PreviewBody.safeParse(req.body ?? {}); // a bad body is refused by the command below
