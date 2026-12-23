@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T13:39:20.260Z",
+  "updatedAt": "2026-12-23T13:52:14.788Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,28 +81,6 @@
       "task": "P1 CX3 xhigh recheck consumer after 12. Validate original FIN grant, re-read trace, audit idempotently, keep open, no posting or activation. TDD isolated and reviewer rehearsal.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "lina-p03-fix-1-qa3-my06geyh",
-      "ownerToken": "lina-p03-fix-1-qa3-my06geyh",
-      "ticketId": "P03-FIX-1-QA3",
-      "branch": "cl1/P03-FIX-1-QA3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "QA of PR 272 against main c11ad253",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-1-review-3/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T13:37:49.772Z",
-      "evidence": "Founder approved both reviewers on P03-FIX-1; confirming PR 272 against main c11ad253"
     }
   ],
   "releases": [
@@ -24816,6 +24794,32 @@
       "releasedAt": "2026-12-23T13:39:20.260Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/272 head b97155411673e4e76b27ca35a433a182a689526d: Nabil ACCEPT at b9715541 on base c11ad253; no findings"
+    },
+    {
+      "id": "lina-p03-fix-1-qa3-my06geyh",
+      "ownerToken": "lina-p03-fix-1-qa3-my06geyh",
+      "ticketId": "P03-FIX-1-QA3",
+      "branch": "cl1/P03-FIX-1-QA3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "QA of PR 272 against main c11ad253",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-1-review-3/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T13:37:49.772Z",
+      "evidence": "Founder approved both reviewers on P03-FIX-1; confirming PR 272 against main c11ad253",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T13:52:14.788Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/272 head b97155411673e4e76b27ca35a433a182a689526d: Lina ACCEPT at b9715541 on base c11ad253, merged tree 25509dde; 64 tests pass"
     }
   ],
   "ticketOwners": {
