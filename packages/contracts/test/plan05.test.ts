@@ -439,3 +439,89 @@ describe('P05-17 boundaries across navigation and reclassification', () => {
     expect(EconomicsTrace.safeParse({ ...held, reviews: [{ ...issue, reference: uid(42) }] }).success).toBe(false);
   });
 });
+
+describe('P05-17 independent review corrections', () => {
+  it('accepts stricter service denials without granting a badge below the pilot floor', () => {
+    const row = fixtureMakerTrust().owner.recommended;
+    for (const reason of ['low_success', 'low_rating', 'insufficient_orders', 'insufficient_reviews']) {
+      const stricter = { ...row, recommended: false, reasons: [reason] };
+      expect(MakerTrust.parse(stricter)).toEqual(stricter);
+    }
+    for (const change of [{ pointUnits: 189999, successBps: 9499 }, { eligibleOrders: 19, pointUnits: 180500 },
+      { ratingSum: 47 }, { verifiedReviews: 9, ratingSum: 45 }, { recommended: false, reasons: ['low_success'], successBps: 9501 },
+      { recommended: false, reasons: ['low_success'], pointUnits: 200000, successBps: 10000 },
+      { recommended: false, reasons: ['insufficient_orders', 'low_success'] }]) {
+      expect(MakerTrust.safeParse({ ...row, ...change }).success).toBe(false);
+    }
+  });
+
+  it('preserves both refund attempts irrespective of ID ordering', async () => {
+    const { finance } = fixtureEconomics();
+    const superseded = { refundId: uid(711), providerRef: 'synthetic-retry-1', status: 'superseded', obligationMinor: 10600 };
+    const settled = { ...superseded, refundId: uid(712), providerRef: 'synthetic-retry-2', status: 'settled' };
+    for (const refunds of [[superseded, settled], [settled, superseded]]) {
+      const body = { ...finance, refunds };
+      expect(await endpoint(ok(body)).client.getEconomicsTrace(finance.orderId)).toEqual(body);
+    }
+    expect(EconomicsTrace.safeParse({ ...finance, refunds: [settled, settled] }).success).toBe(false);
+    expect(EconomicsTrace.safeParse({ ...finance, refunds: [{ ...settled, status: 'invented' }] }).success).toBe(false);
+  });
+
+  it('compares retained product with the active invoice in Finance while preserving the original basis', () => {
+    const { closed, finance } = fixtureEconomics();
+    const updated = { basisMinor: 1000, retainedBasisMinor: 1500, estimateCommissionMinor: 160, originalCommissionMinor: 160,
+      requiresReview: true, correctedCommissionMinor: null, postedAdjustmentMinor: 0, plannedCommissionMinor: null, corrections: [] };
+    const page = { ...closed, orders: [{ ...closed.orders[0], ...updated }], adjustments: [] };
+    expect(MakerEconomics.parse(page)).toEqual(page);
+    const original = { invoiceId: uid(713), version: 1, basisMinor: 1000, totalMinor: 1590, issuedAt: finance.confirmedAt };
+    const amended = { ...original, invoiceId: uid(714), version: 2, basisMinor: 1500 };
+    const issue = { id: uid(715), issue: 'unreconciled_totals', reference: finance.orderId, version: 1, status: 'open',
+      action: 'investigate', reason: 'unreconciled_totals', actorId: null, evidenceRef: finance.orderId, recordedAt: closed.asOf };
+    const view = { ...finance, ...updated, journals: [], providerReferences: [], adjustmentEvidence: [],
+      snapshotLines: [{ lineId: uid(716), basisMinor: 1000, commissionMinor: 160 }], reviews: [issue], invoices: [original, amended] };
+    expect(EconomicsTrace.parse(view)).toEqual(view);
+    for (const invoices of [[original], [amended], [original, { ...amended, version: 3 }],
+      [original, { ...amended, totalMinor: 1 }], [{ ...original, basisMinor: 900 }, amended],
+      [original, { ...amended, invoiceId: original.invoiceId }]]) {
+      expect(EconomicsTrace.safeParse({ ...view, invoices }).success).toBe(false);
+    }
+  });
+
+  it('binds qualifications, correction applications and verified evidence to their own records', () => {
+    const { finance } = fixtureEconomics();
+    const [week] = finance.weeks;
+    const [target, other] = week.members;
+    const [correction] = finance.corrections;
+    for (const members of [[{ ...target, orderId: uid(719) }, other], [target, { ...other, qualificationId: target.qualificationId }]]) {
+      expect(EconomicsTrace.safeParse({ ...finance, weeks: [{ ...week, members }] }).success).toBe(false);
+    }
+    const older = { ...week, members: [{ ...target, qualificationId: uid(717) }, other] };
+    expect(EconomicsTrace.safeParse({ ...finance, weeks: [older] }).success).toBe(true);
+    expect(EconomicsTrace.safeParse({ ...finance, corrections: [{ ...correction, originalApplicationId: correction.applicationId }] })
+      .success).toBe(false);
+    expect(EconomicsTrace.safeParse({ ...finance, adjustmentEvidence: [...finance.adjustmentEvidence,
+      { adjustmentId: uid(718), journalId: null, verified: true }] }).success).toBe(false);
+  });
+
+  it('checks distinct snapshot ownership and counts only a complete week', async () => {
+    const { closed } = fixtureEconomics();
+    const [first] = closed.orders;
+    const next = { ...first, orderId: uid(932), snapshotId: uid(720), postedAdjustmentMinor: 0,
+      correctedCommissionMinor: 1600, plannedCommissionMinor: null, corrections: [] };
+    const complete = { ...closed, orders: [first, next], nextCursor: null };
+    const partial = { ...complete, orders: [next], adjustments: [] };
+    expect(MakerEconomics.safeParse({ ...complete, orders: [first, { ...next, snapshotId: first.snapshotId }] }).success).toBe(false);
+    const wire = endpoint(ok(complete), ok(partial), ok({ ...complete, orders: [{ ...first, qualified: false }, next] }));
+    expect(await wire.client.getMakerEconomics(closed.week)).toEqual(complete);
+    expect(await wire.client.getMakerEconomics(closed.week, { cursor: closed.nextCursor, limit: 1 })).toEqual(partial);
+    await expect(wire.client.getMakerEconomics(closed.week)).rejects.toMatchObject({ status: 0 });
+  });
+
+  it('allows moderation to change visibility only, leaving ratings and comments intact', () => {
+    const { history } = fixtureReviews().sandbox;
+    const [original, edited, hidden] = history.versions;
+    for (const extra of [{ stars: 1 }, { taste: null }, { packaging: 'altered' }, { experience: 'altered' }]) {
+      expect(ReviewHistory.safeParse({ ...history, versions: [original, edited, { ...hidden, ...extra }] }).success).toBe(false);
+    }
+  });
+});

@@ -162,7 +162,8 @@ function coherentSale(s: Sale) {
   const original = [s.source, s.confirmedAt, s.originalBps, s.originalCommissionMinor, s.estimateBps, s.estimateCommissionMinor, s.basisMinor];
   if (original.some(v => (v === null) !== (s.snapshotId === null))) return false;
   if (!s.requiresReview && (!s.snapshotId || !s.policyId || !s.confirmationPlan || s.correctedCommissionMinor === null)) return false;
-  if (s.basisMinor !== null && (s.originalCommissionMinor! > s.basisMinor || (s.retainedBasisMinor ?? 0) > s.basisMinor)) return false;
+  // Amendments can increase the product component without changing the original price snapshot.
+  if (s.basisMinor !== null && s.originalCommissionMinor! > s.basisMinor) return false;
   if (s.source === 'acquired' && (s.corrections.length || ![800, 1000].includes(s.originalBps!))) return false;
   if (!unique(s.corrections.map(c => c.lineId)) || !s.corrections.every((c, i) => coherentCorrection(c)
     && (!i || s.corrections[i - 1].version < c.version)
@@ -185,6 +186,10 @@ export const MakerEconomics = z.discriminatedUnion('state', [
   z.strictObject({ ...makerPage, ...closed }), z.strictObject({ ...makerPage, ...provisional }),
 ]).refine(w => {
   if (!coherentWeek(w) || !unique(w.orders.map(s => s.orderId)) || w.orders.some(s => s.currency !== w.currency)) return false;
+  if (!unique(w.orders.flatMap(s => s.snapshotId ? [s.snapshotId] : []))) return false;
+  const counted = w.orders.filter(s => s.qualified);
+  if (counted.length > w.qualified || counted.filter(s => s.source === 'marketplace').length > w.marketplace
+    || counted.filter(s => s.source === 'acquired').length > w.acquired) return false;
   const lines = w.orders.flatMap(s => s.corrections);
   const deltas = lines.filter(posted).map(c => c.makerDeltaMinor);
   return unique(lines.map(c => c.lineId)) && deltas.length === w.adjustments.length
@@ -196,6 +201,7 @@ const financeWeek = z.strictObject({
   ...week, ...closed, policies: z.array(weekPolicy.extend({ authorId: id })),
   members: z.array(z.strictObject({ orderId: id, source, qualificationId: id, policyId: id })),
 }).refine(w => coherentWeek(w) && w.members.length === w.qualified && unique(w.members.map(m => m.orderId))
+  && unique(w.members.map(m => m.qualificationId))
   && w.members.filter(m => m.source === 'marketplace').length === w.marketplace);
 const financeCorrection = correction.extend({
   recalculationId: id, triggerEvent: id, inputVersion: version, applicationId: id, originalApplicationId: id.nullable(),
@@ -203,7 +209,7 @@ const financeCorrection = correction.extend({
   journalId: id.nullable(), adjustmentId: id.nullable(), position: version.nullable(), cutoffAt: instant.nullable(),
   payoutRef: text.nullable(), settlementAt: instant.nullable(), valid: z.boolean(), producerVerified: z.boolean(),
 }).refine(c => {
-  if (c.valid !== (c.state !== 'disputed') || c.makerDeltaMinor !== -c.commissionDeltaMinor
+  if (c.originalApplicationId === c.applicationId || c.valid !== (c.state !== 'disputed') || c.makerDeltaMinor !== -c.commissionDeltaMinor
     || sum([c.recognizedCommissionMinor, c.priorAdjustmentMinor, c.commissionDeltaMinor]) !== BigInt(c.targetCommissionMinor)) return false;
   return !c.valid || ([c.journalId, c.adjustmentId].every(v => (v !== null) === posted(c))
     && [c.position, c.cutoffAt].every(v => (v === null) === (c.batchId === null))
@@ -221,13 +227,14 @@ const journal = z.strictObject({
 const trace = sale.extend({
   makerId: id, marketId: id, entitlementId: id.nullable(), qualificationId: id.nullable(), qualificationReason: text.nullable(),
   corrections: z.array(financeCorrection), weeks: z.array(financeWeek), reviews: z.array(review), journals: z.array(journal),
-  adjustmentEvidence: z.array(z.strictObject({ adjustmentId: id, journalId: id.nullable(), verified: z.boolean() })),
+  adjustmentEvidence: z.array(z.strictObject({ adjustmentId: id, journalId: id.nullable(), verified: z.boolean() })
+    .refine(a => !a.verified || a.journalId !== null)),
   providerReferences: z.array(text),
   confirmationPolicy: z.strictObject({ ...terms, ...scopeFields, authorId: id, version, thresholds, noticeAt: instant.nullable() }).nullable(),
   snapshotLines: z.array(z.strictObject({ lineId: id, basisMinor: count, commissionMinor: count })),
   invoices: z.array(z.strictObject({ invoiceId: id, version, basisMinor: count, totalMinor: count, issuedAt: instant })),
   refunds: z.array(z.strictObject({ refundId: id, providerRef: text.nullable(),
-    status: z.enum(['due', 'processing', 'settled', 'failed']), obligationMinor: count })),
+    status: z.enum(['due', 'processing', 'settled', 'failed', 'superseded']), obligationMinor: count })),
 });
 export const EconomicsTrace = trace.refine(s => {
   if (!coherentSale(s) || !unique(s.journals.map(j => j.journalId)) || !unique(s.snapshotLines.map(l => l.lineId))
@@ -235,6 +242,25 @@ export const EconomicsTrace = trace.refine(s => {
     || !unique(s.reviews.map(r => r.id)) || !unique(s.corrections.map(c => c.applicationId))
     || s.weeks.some(w => w.makerId !== s.makerId || w.marketId !== s.marketId || w.currency !== s.currency)
     || (s.confirmationPolicy?.policyId ?? null) !== s.policyId) return false;
+  // Refunds are attempts ordered by reservation time and then ID. A superseded
+  // attempt and its settled replacement can arrive in either order.
+  if (!unique(s.refunds.map(r => r.refundId)) || !unique(s.invoices.map(i => i.invoiceId))
+    || s.invoices.some((invoice, index) => invoice.version !== index + 1 || invoice.totalMinor < invoice.basisMinor)) return false;
+  if (s.invoices.length && s.basisMinor !== null && s.invoices[0].basisMinor !== s.basisMinor) return false;
+  const activeBasis = s.invoices.at(-1)?.basisMinor ?? s.basisMinor;
+  if (activeBasis !== null && s.retainedBasisMinor !== null && s.retainedBasisMinor > activeBasis) return false;
+  // Historical weeks can retain earlier qualifications or omit the target sale.
+  // When the same evidence ID recurs, it must still identify the same sale.
+  const owners = new Map<string, string>();
+  for (const w of s.weeks) {
+    for (const m of w.members) {
+      const owner = owners.get(m.qualificationId);
+      if (owner && owner !== m.orderId) return false;
+      if (m.qualificationId === s.qualificationId && (m.orderId !== s.orderId || !s.qualified
+        || m.source !== s.source || m.policyId !== s.policyId)) return false;
+      owners.set(m.qualificationId, m.orderId);
+    }
+  }
   const refs = s.journals.flatMap(j => j.providerRef ? [j.providerRef] : []);
   if (refs.length !== s.providerReferences.length || refs.some((ref, i) => ref !== s.providerReferences[i])) return false;
   const cases = new Map<string, z.infer<typeof review>>();

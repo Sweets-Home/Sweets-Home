@@ -31,11 +31,19 @@ const measured = z.strictObject({
     || (row.nextExpiryAt && (Date.parse(row.nextExpiryAt) <= end || Date.parse(row.nextExpiryAt) > end + 90 * day))) return false;
   if (points > orders * 10000 || sum < reviews || sum > reviews * 5
     || row.successBps !== (orders ? Math.floor(points / orders) : null)) return false;
+  // The wire omits the active policy. Enforce pilot minima for approval, but a
+  // stricter server policy can deny a sample that clears those minima.
   const required = [];
-  if (orders < 20) required.push('insufficient_orders');
-  if (reviews < 10) required.push('insufficient_reviews');
-  if (orders >= 20 && points < 9500 * orders) required.push('low_success');
-  if (reviews >= 10 && 10n * BigInt(sum) < 48n * BigInt(reviews)) required.push('low_rating');
+  const fewOrders = orders < 20 || reasons.includes('insufficient_orders');
+  const fewReviews = reviews < 10 || reasons.includes('insufficient_reviews');
+  if (fewOrders) required.push('insufficient_orders');
+  if (fewReviews) required.push('insufficient_reviews');
+  if (!fewOrders && (points < 9500 * orders || (points < 10000 * orders && reasons.includes('low_success')))) {
+    required.push('low_success');
+  }
+  if (!fewReviews && (10n * BigInt(sum) < 48n * BigInt(reviews) || (sum < 5 * reviews && reasons.includes('low_rating')))) {
+    required.push('low_rating');
+  }
   const blocked = reasons.filter(r => blocker.safeParse(r).success);
   return blocked.length <= 1 && row.recommended === !reasons.length
     && [...required, ...blocked].join() === reasons.join();
@@ -122,7 +130,10 @@ export const ReviewHistory = z.strictObject({
         (e.turnaroundMs !== null && e.overdue !== (e.turnaroundMs > 2 * day))) return false;
       continue;
     }
+    const prior = versions[e.priorVersion - 1];
     const row = versions[e.version - 1];
+    if (!row || row.stars !== prior.stars || row.taste !== prior.taste || row.packaging !== prior.packaging
+      || row.experience !== prior.experience || row.state === prior.state || (prior.state === 'removed' && row.state === 'hidden')) return false;
     if (e.version !== e.priorVersion + 1 || row?.state !== states[e.action] || row.actorId !== e.actorId
       || row.at !== e.at || decisions.has(e.version)) return false;
     decisions.add(e.version);

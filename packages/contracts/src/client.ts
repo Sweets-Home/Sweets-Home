@@ -314,7 +314,12 @@ export function createApiClient(opts: ClientOptions) {
       const input = validated(E.EconomicsQuery, { ...options, week });
       const path = '/v1/maker/economics' + qs({ week, limit: input.limit, cursor: input.cursor, version: input.version });
       const result = await privateGet(path, E.MakerEconomics);
-      return bound(result, result.week === week && (input.version === undefined || input.version === result.version)
+      // A final cursor page is still only a slice. Check totals on an unsliced read.
+      const complete = !input.cursor && !result.nextCursor;
+      const counted = result.orders.filter(o => o.qualified).length;
+      const unresolved = result.orders.filter(o => o.qualified === null && o.requiresReview).length;
+      return bound(result, (!complete || counted + unresolved >= result.qualified)
+        && result.week === week && (input.version === undefined || input.version === result.version)
         && (!('makerId' in input) || sameScope(result, input)) && result.orders.length <= (input.limit ?? (input.cursor ? 50 : 20))
         && (!input.cursor || input.cursor !== result.nextCursor));
     },
