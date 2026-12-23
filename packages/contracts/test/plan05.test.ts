@@ -163,3 +163,279 @@ describe('P05-16 staged discovery examples', () => {
     expect(Discovery.parse(delivery).listings).toStrictEqual([legacy.listings[1]]);
   });
 });
+
+import {
+  MakerTrust, PublicTrust, PublicReviews, ReviewHistory, OrderReview, TrustDiscovery, TierPolicyNotice,
+  MakerEconomics, EconomicsTrace, Statement, fixtureEconomics, fixtureTierPolicy, fixtureReferral,
+  prepareReviewAttempt, plan05CopyKey,
+} from '../src';
+
+const uid = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+const key = { idempotencyKey: 'synthetic-p05-command' };
+const me = { personId: uid(21), displayName: 'Synthetic', preferredLanguage: 'en', grants: [] };
+const ok = (body: unknown, status = 200) => ({ body, status });
+function endpoint(...answers: (ReturnType<typeof ok> | 'lost')[]) {
+  const calls: { path: string; init: RequestInit; body: unknown }[] = [];
+  let token: string | null = 'synthetic';
+  const client = createApiClient({ baseUrl: 'https://example.test', getToken: () => token, newKey: () => 'synthetic-default',
+    fetchImpl: async (url, init = {}) => {
+      calls.push({ path: String(url).slice('https://example.test'.length), init,
+        body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined });
+      const answer = answers.shift();
+      if (!answer || answer === 'lost') throw new Error('no reply');
+      return Response.json(answer.body, { status: answer.status });
+    } });
+  return { client, calls, signOut: () => { token = null; } };
+}
+
+describe('P05-17 reviewed public projections', () => {
+  it('separates measured zero, unavailable, empty and exact thresholds', async () => {
+    const { owner, publicView, makerId } = fixtureMakerTrust();
+    for (const o of Object.values(owner)) expect(MakerTrust.parse(o)).toEqual(o);
+    const wire = endpoint(ok(owner.empty), ok(publicView.stale));
+    expect(await wire.client.getMakerTrust()).toEqual(owner.empty);
+    expect(await wire.client.getPublicTrust(makerId)).toEqual(publicView.stale);
+    for (const change of [{ pointUnits: 189999 }, { successBps: null }, { eligibleOrders: -1 }, { verifiedReviews: 9 },
+      { ratingSum: 47 }, { reasons: ['unknown'] }, { asOf: owner.recommended.windowStartsAt }]) {
+      expect(MakerTrust.safeParse({ ...owner.recommended, ...change }).success).toBe(false);
+    }
+    expect(MakerTrust.safeParse({ ...owner.empty, successBps: 0 }).success).toBe(false);
+    expect(PublicTrust.safeParse({ ...publicView.recommended, reasons: [] }).success).toBe(false);
+    expect(PublicTrust.safeParse({ ...publicView.stale, recommended: true }).success).toBe(false);
+    expect(plan05CopyKey('insufficient_orders')).toBe('plan05.insufficient_orders');
+    expect(plan05CopyKey('arbitrary_private_reason')).toBe('plan05.unavailable');
+  });
+
+  it('retains suitable discovery badges and alternatives only through the explicit typed view', async () => {
+    const f = fixtureTrustDiscovery();
+    const wire = endpoint(ok(f.delivery), ok(f.legacy), ok(f.fresh));
+    const filters = { q: 'box', method: 'delivery' as const, region: 'MD', postalCode: '21236' };
+    expect(await wire.client.getTrustDiscovery(f.delivery.market.id, filters)).toEqual(f.delivery);
+    expect(wire.calls[0].path).toContain('postalCode=21236');
+    expect(wire.calls[0].init.cache).toBe('no-store');
+    expect(await wire.client.getTrustDiscovery(f.legacy.market.id)).toEqual(f.legacy);
+    await expect(wire.client.getTrustDiscovery(uid(222))).rejects.toMatchObject({ code: 'response_identity_mismatch' });
+    const card = f.fresh.listings[0];
+    for (const extra of [{ available: 0 }, { verifiedReviewCount: null }, { reasons: [] },
+      { maker: { ...card.maker, customerId: uid(21) } }]) {
+      expect(TrustDiscovery.safeParse({ ...f.fresh, listings: [{ ...card, ...extra }] }).success).toBe(false);
+    }
+    expect(TrustDiscovery.safeParse({ ...f.delivery, market: { ...f.delivery.market, authorId: uid(1) } }).success).toBe(false);
+  });
+
+  it('checks a page against full storefront totals, strips nothing from an accepted public receipt', async () => {
+    const f = fixtureReviews();
+    const page = f.publicView.published;
+    const partial = { ...page, reviews: page.reviews.slice(1) };
+    const wire = endpoint(ok(partial), ok({ ...page, reviews: [f.buyer.edited] }));
+    expect(await wire.client.getMakerReviews(f.makerId, { offset: 1, limit: 1 })).toEqual(partial);
+    await expect(wire.client.getMakerReviews(f.makerId)).rejects.toMatchObject({ code: 'invalid_response' });
+    for (const extra of [{ stars: 6 }, { stars: 0 }, { actorId: me.personId }, { verified: false }, { taste: '<img>' }]) {
+      expect(PublicReviews.safeParse({ ...page, reviews: [{ ...page.reviews[0], ...extra }] }).success).toBe(false);
+    }
+    expect(PublicReviews.safeParse({ ...page, starSum: 7, average: 3.5 }).success).toBe(false);
+    expect(PublicReviews.safeParse({ ...f.publicView.empty, average: 0 }).success).toBe(false);
+    expect(OrderReview.safeParse({ ...f.buyer.hidden, taste: 'private' }).success).toBe(false);
+  });
+});
+
+describe('P05-17 review commands and recovery', () => {
+  it('binds successful writes to owner GET, review, version, content, status and exact key', async () => {
+    const f = fixtureReviews();
+    const wire = endpoint(f.submit.response, ok(f.buyer.recovered), f.edit.response, ok(f.buyer.edited));
+    expect(await wire.client.submitReview(f.orderId, f.submit.body, f.submit)).toEqual(f.submit.response.body);
+    expect(await wire.client.editReview(f.orderId, f.edit.body, f.edit)).toEqual(f.edit.response.body);
+    expect(wire.calls.map(c => c.path)).toEqual(Array(4).fill(f.path));
+    expect(wire.calls.map(c => c.init.method)).toEqual(['POST', 'GET', 'PUT', 'GET']);
+    expect(wire.calls[2].init.headers).toMatchObject({ 'idempotency-key': f.edit.idempotencyKey });
+    const bad = endpoint(f.submit.response, ok({ ...f.buyer.recovered, reviewId: uid(555) }));
+    await expect(bad.client.submitReview(f.orderId, f.submit.body, key)).rejects.toMatchObject({ status: 0 });
+    for (const stars of [-1, 6, 2.5]) await expect(bad.client.submitReview(f.orderId, { stars }, key)).rejects.toMatchObject({ status: 422 });
+    await expect(bad.client.submitReview(f.orderId, { stars: 3 }, { idempotencyKey: '' })).rejects.toMatchObject({ status: 422 });
+    expect(bad.calls).toHaveLength(2);
+  });
+  it('recovers lost replies across navigation with the same actor and never silently resends', async () => {
+    const f = fixtureReviews();
+    const attempt = prepareReviewAttempt(me.personId, f.orderId, f.submit.body, f.submit.idempotencyKey);
+    expect(JSON.stringify(attempt)).not.toContain(f.submit.body.packaging);
+    const first = endpoint('lost');
+    await expect(first.client.submitReview(f.orderId, f.submit.body, f.submit)).rejects.toMatchObject({ status: 0 });
+    const restart = endpoint(ok(me), ok(f.buyer.recovered));
+    expect(await restart.client.recoverReview(JSON.parse(JSON.stringify(attempt)))).toEqual({ state: 'confirmed', review: f.buyer.recovered });
+    expect(restart.calls.map(c => c.init.method)).toEqual(['GET', 'GET']);
+    const switched = endpoint(ok({ ...me, personId: uid(22) }));
+    await expect(switched.client.recoverReview(attempt)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
+    expect(switched.calls).toHaveLength(1);
+    const changed = endpoint(ok(me), ok(f.buyer.hidden));
+    expect(await changed.client.recoverReview(attempt)).toEqual({ state: 'changed', review: f.buyer.hidden });
+    const denied = endpoint(f.errors.otherBuyerRead);
+    await expect(denied.client.getOrderReview(f.orderId)).rejects.toMatchObject({ status: 404 });
+    denied.signOut();
+    await expect(denied.client.recoverReview(attempt)).rejects.toMatchObject({ status: 401 });
+    expect(denied.calls).toHaveLength(1);
+  });
+  it('only retries after lookup with the exact same draft, order, actor and key', async () => {
+    const f = fixtureReviews();
+    const attempt = prepareReviewAttempt(me.personId, f.orderId, f.submit.body, f.submit.idempotencyKey);
+    const wire = endpoint(ok(me), f.errors.otherBuyerRead, f.submit.response, ok(f.buyer.recovered));
+    await expect(wire.client.resumeReview(attempt, { stars: 2 })).rejects.toMatchObject({ status: 422 });
+    await expect(wire.client.resumeReview({ ...attempt, orderId: uid(51) }, f.submit.body)).rejects.toMatchObject({ status: 422 });
+    expect(wire.calls).toHaveLength(0);
+    expect(await wire.client.resumeReview(attempt, f.submit.body)).toMatchObject({ state: 'confirmed', review: f.buyer.recovered });
+    expect(wire.calls.map(c => c.init.method)).toEqual(['GET', 'GET', 'POST', 'GET']);
+    expect(wire.calls[2].init.headers).toMatchObject({ 'idempotency-key': f.submit.idempotencyKey });
+  });
+  it('rejects stale edits and binds moderation and history to the reviewed object', async () => {
+    const f = fixtureReviews();
+    const id = f.buyer.edited.reviewId;
+    const wire = endpoint(f.errors.staleEdit, f.report.response, f.sandbox.hide.response, ok(f.sandbox.history), ok(f.sandbox.history));
+    await expect(wire.client.editReview(f.orderId, f.edit.body, key)).rejects.toMatchObject({ status: 409, code: 'review_version_conflict' });
+    expect(await wire.client.reportReview(id, { expectedVersion: 2, reasonCode: 'privacy' }, key)).toEqual(f.report.response.body);
+    expect(await wire.client.moderateReview(id, { expectedVersion: 2, action: 'hide', reasonCode: 'privacy' }, key)).toEqual({ version: 3 });
+    expect(await wire.client.getReviewHistory(id)).toEqual(f.sandbox.history);
+    await expect(wire.client.getReviewHistory(uid(777))).rejects.toMatchObject({ code: 'response_identity_mismatch' });
+    expect(ReviewHistory.safeParse({ ...f.sandbox.history, versions: f.sandbox.history.versions.slice(1) }).success).toBe(false);
+    await expect(wire.client.moderateReview(id, { expectedVersion: 2, action: 'remove', reasonCode: 'spam', note: '' }, key))
+      .rejects.toMatchObject({ status: 422 });
+  });
+});
+
+describe('P05-17 financial views', () => {
+  it('keeps old statements, provisional grants, closed pages, adjustments and staff evidence distinct', async () => {
+    const f = fixtureEconomics();
+    expect(Statement.parse(f.legacy)).toEqual(f.legacy);
+    const wire = endpoint(ok(f.pending), ok(f.closed), ok(f.finance), ok(f.replay.response, 202));
+    expect(await wire.client.getMakerEconomics(f.pending.week)).toEqual(f.pending);
+    expect(await wire.client.getMakerEconomics(f.closed.week, { version: 1, ...f.scope })).toEqual(f.closed);
+    expect(await wire.client.getEconomicsTrace(f.finance.orderId, f.scope)).toEqual(f.finance);
+    expect(await wire.client.recheckEconomics(f.replay.reviewId, f.replay.body, key)).toEqual(f.replay.response);
+    expect(wire.calls[3].body).toEqual(f.replay.body);
+    for (const extra of [{ version: 0 }, { qualified: -1 }, { marketplace: 10 }, { state: 'unknown' }, { earnedBps: 1400 },
+      { adjustments: [-400] }, { unitsToNextTier: 123 }, { providerReferences: ['private'] }, { benefitWeek: '2026-12-14' }]) {
+      expect(MakerEconomics.safeParse({ ...f.closed, ...extra }).success).toBe(false);
+    }
+    const sale = f.closed.orders[0];
+    for (const extra of [{ postedAdjustmentMinor: 0 }, { correctedCommissionMinor: 1600 }, { currency: 'GBP' },
+      { corrections: [{ ...sale.corrections[0], state: 'paid' }] }]) {
+      expect(MakerEconomics.safeParse({ ...f.closed, orders: [{ ...sale, ...extra }] }).success).toBe(false);
+    }
+    for (const extra of [{ correctedCommissionMinor: 1600 }, { providerReferences: [] }, { journals: [] },
+      { snapshotLines: [] }, { corrections: [{ ...f.finance.corrections[0], makerDeltaMinor: -400 }] }]) {
+      expect(EconomicsTrace.safeParse({ ...f.finance, ...extra }).success).toBe(false);
+    }
+  });
+  it('binds scope, order, version and market before exposing receipts', async () => {
+    const f = fixtureEconomics();
+    const wire = endpoint(ok(f.closed), ok(f.closed), ok(f.finance), ok(f.finance), ok(f.replay.response, 202), f.errors.denied);
+    await expect(wire.client.getMakerEconomics(f.closed.week, { version: 2 })).rejects.toMatchObject({ status: 0 });
+    await expect(wire.client.getMakerEconomics(f.closed.week, { ...f.scope, makerId: uid(502) })).rejects.toMatchObject({ status: 0 });
+    await expect(wire.client.getEconomicsTrace(uid(992))).rejects.toMatchObject({ status: 0 });
+    await expect(wire.client.getEconomicsTrace(f.finance.orderId, { ...f.scope, currency: 'GBP' })).rejects.toMatchObject({ status: 0 });
+    await expect(wire.client.recheckEconomics(f.replay.reviewId, { ...f.replay.body, expectedVersion: 4 }, key))
+      .rejects.toMatchObject({ status: 0 });
+    await expect(wire.client.getEconomicsTrace(f.finance.orderId)).rejects.toMatchObject({ status: 403 });
+    await expect(wire.client.getMakerEconomics('2026-12-08')).rejects.toMatchObject({ status: 422 });
+    expect(wire.calls).toHaveLength(6);
+  });
+  it('covers authorized policy changes, notices, denials and stale versions', async () => {
+    const f = fixtureTierPolicy();
+    const wire = endpoint(ok(f.maker), ok(f.history), ok(f.receipt, 201), f.stale);
+    expect(await wire.client.getMakerTierPolicy()).toEqual(f.maker);
+    expect(await wire.client.listTierPolicies(f.scope)).toEqual(f.history);
+    expect(await wire.client.publishTierPolicy(f.input, key)).toEqual(f.receipt);
+    await expect(wire.client.publishTierPolicy(f.input, key)).rejects.toMatchObject({ status: 409, code: 'tier_policy_changed' });
+    await expect(wire.client.publishTierPolicy({ ...f.input, thresholds: [4, 4] }, key)).rejects.toMatchObject({ status: 422 });
+    expect(TierPolicyNotice.parse(f.notice)).toEqual(f.notice);
+    for (const extra of [{ authorId: uid(1) }, { providerRef: 'private' }, { contextId: 'private' }]) {
+      expect(TierPolicyNotice.safeParse({ ...f.notice, ...extra }).success).toBe(false);
+    }
+  });
+  it('exchanges referral tokens only in request bodies and checks replacements and revocations', async () => {
+    const f = fixtureReferral();
+    const wire = endpoint(ok(f.issued, 201), ok(f.list), ok(f.resolved), ok(f.signedIn), ok(f.replaced, 201),
+      ok(f.revoked), ok(f.revoked), f.invalid);
+    expect(await wire.client.issueReferralLink(key)).toEqual(f.issued);
+    expect(await wire.client.listReferralLinks()).toEqual(f.list);
+    expect(await wire.client.resolveReferral({ linkToken: f.token })).toEqual(f.resolved);
+    expect(await wire.client.resolveReferral({ linkToken: f.token, contextId: f.resolved.contextId })).toEqual(f.signedIn);
+    expect(wire.calls.every(c => !c.path.includes(f.token))).toBe(true);
+    expect(wire.calls[2].body).toEqual({ linkToken: f.token });
+    expect(await wire.client.replaceReferralLink(f.issued.linkId, { reason: 'replace' }, key)).toEqual(f.replaced);
+    expect(await wire.client.revokeReferralLink(f.issued.linkId, { reason: 'revoke' }, key)).toEqual(f.revoked);
+    await expect(wire.client.revokeReferralLink(f.replaced.linkId, { reason: 'revoke' }, key)).rejects.toMatchObject({ status: 0 });
+    await expect(wire.client.resolveReferral({ linkToken: f.token })).rejects.toMatchObject({ status: 404 });
+    await expect(wire.client.resolveReferral({ linkToken: '../unsafe' })).rejects.toMatchObject({ status: 422 });
+    expect(wire.calls).toHaveLength(8);
+  });
+});
+
+describe('P05-17 boundaries across navigation and reclassification', () => {
+  it('allows excluded activity to expire without inventing a success percentage', () => {
+    const { empty, low } = fixtureMakerTrust().owner;
+    const excluded = { ...empty, nextExpiryAt: low.nextExpiryAt };
+    expect(MakerTrust.parse(excluded)).toEqual(excluded);
+    expect(MakerTrust.safeParse({ ...excluded, nextExpiryAt: excluded.asOf }).success).toBe(false);
+    expect(MakerTrust.safeParse({ ...low, nextExpiryAt: null }).success).toBe(false);
+  });
+
+  it('discards a reply after sign-out and preserves an edited receipt on restart', async () => {
+    const f = fixtureReviews();
+    const attempt = prepareReviewAttempt(me.personId, f.orderId, f.edit.body, f.edit.idempotencyKey, f.buyer.recovered.reviewId);
+    const agent = endpoint(ok(me), ok(f.buyer.edited));
+    expect(await agent.client.resumeReview(attempt, f.edit.body)).toEqual({ state: 'confirmed', review: f.buyer.edited });
+    expect(agent.calls).toHaveLength(2);
+    let active: string | null = 'synthetic';
+    const client = createApiClient({ baseUrl: 'https://example.test', getToken: () => active, fetchImpl: async () => {
+      active = null;
+      return Response.json(f.buyer.edited);
+    } });
+    await expect(client.getOrderReview(f.orderId)).rejects.toMatchObject({ status: 401 });
+    const declined = endpoint(f.submit.response, f.errors.otherBuyerRead);
+    await expect(declined.client.submitReview(f.orderId, f.submit.body, key)).rejects.toMatchObject({ status: 0, code: 'review_outcome_unknown' });
+    expect(declined.calls.map(c => c.init.method)).toEqual(['POST', 'GET']);
+  });
+
+  it('isolates referral context to the private signup or login body', async () => {
+    const { contextId } = fixtureReferral().resolved;
+    const session = { personId: me.personId, displayName: me.displayName, token: 'synthetic', expiresAt: '2026-12-09T15:00:00.000Z' };
+    const input = { email: 'synthetic@example.test', password: 'synthetic-only', referralContextId: contextId };
+    const wire = endpoint(ok(session, 201), ok(session));
+    expect(await wire.client.accountSignup({ ...input, displayName: me.displayName })).toEqual(session);
+    expect(await wire.client.accountLogin(input)).toEqual(session);
+    for (const call of wire.calls) {
+      expect(call.path).not.toContain(contextId);
+      expect(call.body).toMatchObject({ referralContextId: contextId });
+      expect(call.init.cache).toBe('no-store');
+    }
+    await expect(wire.client.accountLogin({ ...input, referralContextId: 'bad' })).rejects.toMatchObject({ status: 422 });
+    expect(wire.calls).toHaveLength(2);
+  });
+
+  it('keeps legacy discovery free of private market metadata too', async () => {
+    const { legacy } = fixtureTrustDiscovery();
+    const wire = endpoint(ok({ ...legacy, market: { ...legacy.market, actorId: uid(1), suspension: 'private' } }));
+    expect(await wire.client.discovery(legacy.market.id)).toEqual(legacy);
+  });
+
+  it('checks a signed unwind, a planned credit and a held discrepancy without recalculating a payout', () => {
+    const { closed, finance } = fixtureEconomics();
+    const order = closed.orders[0];
+    const line = order.corrections[0];
+    const unwind = { ...line, version: 2, lineId: uid(909), plan: null, policyId: null, makerDeltaMinor: -400,
+      targetBps: 1600, targetCommissionMinor: 1600 };
+    const reversed = { ...order, corrections: [line, unwind], plannedCommissionMinor: 1600, postedAdjustmentMinor: 0,
+      correctedCommissionMinor: 1600 };
+    const page = { ...closed, orders: [reversed], adjustments: [400, -400] };
+    expect(MakerEconomics.parse(page)).toEqual(page);
+    expect(MakerEconomics.safeParse({ ...page, adjustments: [400, 400] }).success).toBe(false);
+    const planned = { ...closed, orders: [{ ...order, postedAdjustmentMinor: 0, correctedCommissionMinor: 1600,
+      corrections: [{ ...line, state: 'planned' }] }], adjustments: [] };
+    expect(MakerEconomics.parse(planned)).toEqual(planned);
+    const issue = { id: uid(998), issue: 'disputed_allocation', reference: order.orderId, version: 1, status: 'open',
+      action: 'investigate', reason: 'disputed_allocation', actorId: null, evidenceRef: order.orderId, recordedAt: closed.asOf };
+    const held = { ...finance, requiresReview: true, reviews: [issue], correctedCommissionMinor: null,
+      adjustmentEvidence: [...finance.adjustmentEvidence, { adjustmentId: uid(999), journalId: null, verified: false }] };
+    expect(EconomicsTrace.parse(held)).toEqual(held);
+    expect(EconomicsTrace.safeParse({ ...held, reviews: [{ ...issue, reference: uid(42) }] }).success).toBe(false);
+  });
+});

@@ -1,6 +1,6 @@
 import type { Market, PublicListing } from './schemas';
 
-// Synthetic P05-13/15/16 examples for contract tests. No client methods or package exports yet.
+// Synthetic Plan 05 examples. Each audience receives only its own response body.
 const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 const error = (status: number, code: string) => ({ status, body: { error: { code, messageKey: 'errors.' + code } } });
 
@@ -126,5 +126,107 @@ export function fixtureTrustDiscovery() {
     soldOut: { market, listings: [dates, { ...cookies, available: 0 }] },
     delivery: { market, listings: [promoted], alternatives: [dates] },
     errors: { unknownMarket: error(404, 'market_not_found') },
+  };
+}
+
+/** Separate wire views of the same synthetic $100 order. Only Finance sees private evidence. */
+export function fixtureEconomics() {
+  const scope = { makerId: id(501), marketId: id(101), currency: 'USD' };
+  const authorId = id(1);
+  const orderId = id(931), weekId = id(950), policyId = id(951), qualificationId = id(952);
+  const issued = '2026-11-02T05:00:00.000Z';
+  const confirmedAt = '2026-12-08T15:00:00.000Z';
+  const startsAt = '2026-12-07T05:00:00.000Z', endsAt = '2026-12-14T05:00:00.000Z';
+  const asOf = '2026-12-14T15:00:00.000Z';
+  const timezone = 'America/New_York';
+  const thresholds: [number, number] = [1, 2];
+  const policy = { policyId, version: 1, thresholds, effectiveAt: issued, noticeAt: issued };
+  const rates = { ...policy, basicBps: 1400, premiumBps: 1200 };
+  const week = {
+    ...scope, timezone, localStart: '2026-12-07', week: '2026-12-07', startsAt, endsAt, asOf,
+    state: 'closed', weekId, version: 1, marketplace: 2, acquired: 0, qualified: 2, plan: 'premium',
+    policyId, schedule: '2026-12-17-v1', policies: [rates], thresholds, highestTierReached: true,
+    unitsToNextTier: 0, earnedBps: 1200, benefitWeek: '2026-12-07', benefitStartsAt: startsAt, benefitEndsAt: endsAt,
+  } as const;
+  const original = {
+    orderId, source: 'marketplace', currency: scope.currency, snapshotId: id(953), confirmedAt,
+    originalBps: 1600, originalCommissionMinor: 1600, estimateBps: 1600, estimateCommissionMinor: 1600,
+    basisMinor: 10000, retainedBasisMinor: 10000, policyId, confirmationPlan: 'premium', qualified: true,
+    correctedCommissionMinor: 1600, postedAdjustmentMinor: 0, plannedCommissionMinor: null, requiresReview: false,
+  } as const;
+  const pending = { ...week, asOf: '2026-12-09T15:00:00.000Z', state: 'provisional', weekId: null, version: 0,
+    orders: [{ ...original, corrections: [] }], adjustments: [], nextCursor: id(969) };
+  const line = {
+    lineId: id(954), version: 1, plan: 'premium', qualifyingWeekId: weekId, benefitWeekId: weekId, policyId,
+    retainedBasisMinor: 10000, targetBps: 1200, targetCommissionMinor: 1200, makerDeltaMinor: 400,
+    state: 'awaiting_next_payout', batchId: null, scheduledAt: null, runAt: null, actualBankArrivalAt: null,
+  };
+  const posted = { ...original, correctedCommissionMinor: 1200, postedAdjustmentMinor: 400, plannedCommissionMinor: 1200 };
+  const closed = { ...week, orders: [{ ...posted, corrections: [line] }], adjustments: [400], nextCursor: id(970) };
+  const journalId = id(955), adjustmentId = id(956);
+  const finance = {
+    ...scope, ...posted, entitlementId: id(957), qualificationId, qualificationReason: 'completed',
+    confirmationPolicy: { ...policy, timezone, authorId, scope: 'global', scopeId: 'global' },
+    corrections: [{ ...line, recalculationId: id(958), triggerEvent: id(959), inputVersion: 1, applicationId: id(960),
+      originalApplicationId: null, recognizedCommissionMinor: 1600, priorAdjustmentMinor: 0, commissionDeltaMinor: -400,
+      journalId, adjustmentId, position: null, cutoffAt: null, payoutRef: null, settlementAt: null, valid: true, producerVerified: true }],
+    weeks: [{ ...week, policies: [{ ...rates, authorId }], members: [
+      { orderId, source: original.source, qualificationId, policyId },
+      { orderId: id(932), source: original.source, qualificationId: id(961), policyId },
+    ] }],
+    journals: [{ journalId: id(962), kind: 'capture', providerRef: 'synthetic-capture', commissionMinor: 1600, makerMinor: 8400, verified: true },
+      { journalId, kind: 'tier_correction', providerRef: null, commissionMinor: -400, makerMinor: 400, verified: true }],
+    adjustmentEvidence: [{ adjustmentId, journalId, verified: true }], providerReferences: ['synthetic-capture'],
+    reviews: [], snapshotLines: [{ lineId: id(963), basisMinor: 10000, commissionMinor: 1600 }], invoices: [], refunds: [],
+  };
+  const legacy = {
+    currency: scope.currency, lines: [{ sellerOrderId: orderId, createdAt: confirmedAt, orderStatus: 'completed',
+      productNetMinor: 10000, commissionMinor: 1600, deliveryMinor: 0, makerPayableMinor: 8400, payableStatus: 'earned',
+      payableMinor: 8400, eligibleAt: confirmedAt, providerRef: 'synthetic-capture', earningReason: 'verified_handoff' }],
+    adjustments: [{ sellerOrderId: orderId, amountMinor: 400, reason: 'tier_correction', createdAt: asOf }],
+    totals: { pendingMinor: 0, earnedMinor: 8400, adjustmentsMinor: 400, ledgerOwedToMakerMinor: 8800 },
+  };
+  const replay = { reviewId: id(964), body: { reason: 'source corrected', expectedVersion: 1 },
+    response: { reviewId: id(965), version: 2, state: 'queued' } };
+  return { scope, legacy, pending, closed, finance, replay, errors: {
+    denied: error(403, 'finance_required'), stale: error(409, 'stale_review'), unavailable: error(409, 'week_evidence_pending'),
+    missing: error(404, 'week_not_closed'), signedOut: error(401, 'unauthenticated'),
+  } };
+}
+
+export function fixtureTierPolicy() {
+  const scope = { scope: 'local_area' as const, scopeId: id(101) };
+  const market = { marketId: scope.scopeId, name: 'Maryland pilot (sandbox)', timezone: 'America/New_York' };
+  const thresholds: [number, number] = [4, 6];
+  const previous: [number, number] = [3, 5];
+  const terms = { policyId: id(971), version: 2, timezone: market.timezone, effectiveAt: '2026-12-14T05:00:00.000Z' };
+  const local = { effectiveAt: terms.effectiveAt, effectiveLocal: '2026-12-14T00:00-05:00', timezone: market.timezone };
+  const old = { policyId: id(972), version: 1, timezone: market.timezone, effectiveAt: '2026-12-07T05:00:00.000Z', thresholds: previous };
+  const noticeAt = '2026-12-08T15:00:00.000Z';
+  return {
+    scope,
+    history: { ...scope, currentVersion: 1, markets: [market], policies: [{ ...old, immediateException: false,
+      createdAt: '2026-12-01T10:00:00.000Z', authorId: id(1), reason: 'initial pilot' }] },
+    input: { ...scope, thresholds, expectedVersion: 1, reason: 'next pilot week' },
+    receipt: { ...terms, markets: [{ ...market, ...local, previous }] },
+    maker: { current: { ...old, effectiveLocal: '2026-12-07T00:00-05:00', scope: scope.scope, noticeAt: null },
+      scheduled: [{ ...terms, ...local, scope: scope.scope, noticeAt, thresholds }], noticeAt },
+    notice: { ...local, policyId: terms.policyId, scope: scope.scope, previousThresholds: previous, thresholds, agreementVersion: 'pilot' },
+    stale: { status: 409, body: { error: { code: 'tier_policy_changed', messageKey: 'errors.tier_policy_changed', currentVersion: 2 } } },
+    denied: error(403, 'missing_grant'),
+  };
+}
+
+export function fixtureReferral() {
+  const token = 'a'.repeat(43), contextId = 'sah_ref_' + 'b'.repeat(64);
+  const makerId = id(501), issued = { linkId: id(981), shareUrl: 'https://example.test/en/r/' + token };
+  return {
+    token, issued, list: { links: [{ ...issued, purpose: 'storefront', status: 'active',
+      issuedAt: '2026-12-07T12:00:00.000Z', revokedAt: null }] },
+    resolved: { makerId, contextId, expiresAt: '2027-01-06T12:00:00.000Z' },
+    signedIn: { makerId, contextId: null, expiresAt: null },
+    replaced: { linkId: id(982), shareUrl: 'https://example.test/en/r/' + 'c'.repeat(43) },
+    revoked: { linkId: issued.linkId, status: 'revoked' },
+    invalid: error(404, 'referral_link_invalid'), denied: error(403, 'maker_required'),
   };
 }
