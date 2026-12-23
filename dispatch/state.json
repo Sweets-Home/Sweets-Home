@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T01:02:18.465Z",
+  "updatedAt": "2026-12-23T01:02:25.360Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -49,7 +49,7 @@
       "employeeId": "kareem",
       "task": "P03-FIX-1 Plan 03 fixes before launch",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -72,7 +72,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-23T01:02:18.465Z",
+      "observedAt": "2026-12-23T01:02:25.360Z",
       "evidence": "Founder Ahmed Salah chose: Launch fixes first; runs beside P03-06 without shared paths"
     }
   ],
