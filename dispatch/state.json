@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T13:52:14.788Z",
+  "updatedAt": "2026-12-23T14:03:25.066Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,6 +81,41 @@
       "task": "P1 CX3 xhigh recheck consumer after 12. Validate original FIN grant, re-read trace, audit idempotently, keep open, no posting or activation. TDD isolated and reviewer rehearsal.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "kareem-p03-fix-2-my07dmt6",
+      "ownerToken": "kareem-p03-fix-2-my07dmt6",
+      "ticketId": "P03-FIX-2",
+      "branch": "cx2/P03-FIX-2-launch-fixes",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "Second launch fixes: expired quotes no longer block the maker's hours; duplicate-basket guard skips purchases in which every maker was refused",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/036_retired_slots.sql",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/modules/inventory/discovery.ts",
+        "apps/api/src/modules/orders/quotes.ts",
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/src/modules/orders/intents.ts",
+        "apps/api/src/modules/orders/preorder.ts",
+        "apps/api/src/modules/orders/checkout.ts",
+        "apps/api/test/plan03/launch-fixes-2.test.ts",
+        "apps/api/test/plan03/slots.test.ts",
+        "apps/api/test/plan03/quotes.test.ts",
+        "apps/api/test/plan03/upgrade.test.ts",
+        "apps/api/test/checkout.test.ts",
+        "docs/delivery/handoffs/P03-FIX-2.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T14:03:25.066Z",
+      "evidence": "Founder approved in chat on 2026-12-23; P03-06 merged, PR 272 submitted"
     }
   ],
   "releases": [
@@ -26390,6 +26425,14 @@
       "ownerToken": "cx3-recheck23e-01a25dc5-owner",
       "branch": "codex/P05-12B",
       "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P03-FIX-2": {
+      "epoch": 1,
+      "reservationId": "kareem-p03-fix-2-my07dmt6",
+      "ownerToken": "kareem-p03-fix-2-my07dmt6",
+      "branch": "cx2/P03-FIX-2-launch-fixes",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
