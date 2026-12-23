@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T15:49:09.805Z",
+  "updatedAt": "2026-12-23T15:49:17.436Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -148,7 +148,7 @@
       "employeeId": "nabil",
       "task": "Independent security review of P03-FIX-2 at a30ff2c1",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -158,7 +158,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-23T15:49:09.805Z",
+      "observedAt": "2026-12-23T15:49:17.436Z",
       "evidence": "Founder approved Nabil on P03-FIX-2: Yes, Nabil too"
     }
   ],
