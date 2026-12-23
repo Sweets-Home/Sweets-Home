@@ -329,3 +329,127 @@ test('a failed second scan does not reset the first valid signup context before 
   await waitFor(() => expect(resolveReferral).toHaveBeenCalledTimes(3));
   expect(resolveReferral).toHaveBeenLastCalledWith({ linkToken: 'c'.repeat(43), contextId: referral.resolved.contextId });
 });
+
+
+test('retry rejected for privacy must unlock editing with new key', async () => {
+  const key = 'sah.mobile.checkout:v1:fixture:review:' + session.personId + ':' + row.id;
+  const body = { stars: 4, taste: 'Synthetic pickup detail' };
+  const original = prepareReviewAttempt(session.personId, row.id, body, 'original-synthetic-attempt');
+  await AsyncStorage.setItem(key, JSON.stringify(original));
+  const resumeReview = jest.fn(async () => { throw new ApiError(422, 'invalid_request'); });
+  const submitReview = jest.fn().mockResolvedValue(reviews.submit.response.body);
+  const recoverReview = jest.fn().mockResolvedValueOnce({ state: 'retryable', review: null })
+    .mockResolvedValue({ state: 'confirmed', review: OrderReview.parse(reviews.buyer.recovered) });
+  const client = fakeClient({ order: async () => row, submitReview, recoverReview, resumeReview });
+  await renderWithProviders(<Review orderId={row.id}/>, { ...options, client });
+  await press('4 stars');
+  await fireEvent.changeText(screen.getByLabelText('Taste (optional)'), body.taste);
+  await press('Submit review');
+  await waitFor(() => expect(resumeReview).toHaveBeenCalledTimes(1));
+  expect(await AsyncStorage.getItem(key)).toBeNull();
+  expect(screen.getByLabelText('Taste (optional)').props.value).toBe(body.taste);
+  await fireEvent.changeText(screen.getByLabelText('Taste (optional)'), '');
+  await fireEvent.changeText(screen.getByLabelText('Packaging (optional)'), 'Box intact');
+  await press('5 stars');
+  await press('Submit review');
+  await screen.findByText('Verified purchase');
+  expect(submitReview).toHaveBeenCalledWith(row.id, reviews.submit.body, { idempotencyKey: expect.any(String) });
+  expect(submitReview.mock.calls[0][2].idempotencyKey).not.toBe(original.idempotencyKey);
+  expect(resumeReview).toHaveBeenCalledTimes(1);
+});
+
+test('guest browsing outside the referred shop preserves first attribution', async () => {
+  open();
+  const accountSignup = jest.fn().mockResolvedValue({...session,expiresAt:'2099-01-01T00:00:00Z'});
+  const client = fakeClient({getTrustDiscovery:async () => discovery, resolveReferral:async () => referral.resolved,
+    getPublicTrust: async () => ({ recommended:false, verifiedReviewCount: 0 }), getMakerReviews: async () => PublicReviews.parse(reviews.publicView.empty), accountSignup});
+  function Navigate() {
+    const [show,go] = useState(false);
+    return show ? <InviteAccount signup/> : <><Discovery/><Action label="Next" onPress={() => go(true)}/></>;
+  }
+  await renderWithProviders(<Navigate/>, {client,market:MARKET});
+  await screen.findByText('No reviews yet');
+  await press('Browse all stores');
+  await screen.findByText(discovery.listings[0].title);
+  await press('Next');
+  await fireEvent.changeText(await screen.findByLabelText('Name'), 'Synthetic buyer');
+  await fireEvent.changeText(screen.getByLabelText('Email'), 'synthetic@example.test');
+  await fireEvent.changeText(screen.getByLabelText('Password'), 'synthetic-pass-123');
+  await press('Create account');
+  expect(accountSignup).toHaveBeenCalledTimes(1);
+  expect(accountSignup.mock.calls[0][0].referralContextId).toBe(referral.resolved.contextId);
+});
+
+test('local timestamp for settlement crossing market midnight', async () => {
+  const sale = money.closed.orders[0];
+  const line = {...sale.corrections[0], state: 'allocated', batchId:id(385), scheduledAt:'2026-12-15T02:15:00.000Z', runAt:'2026-12-15T02:30:00.000Z'};
+  const wire=MakerEconomics.parse({...money.closed,orders:[{...sale, corrections:[line]}]});
+  await renderWithProviders(<Economics makerId={money.scope.makerId} initialWeek={money.closed.week} />, {
+    ...options,client:fakeClient({getMakerEconomics: async() => wire})});
+  const run=await screen.findByText(/Scheduled run/);
+  expect(JSON.stringify(run.props.children)).toMatch(/2026-12-14.*21:30.*America\/New_York/);
+  expect(await screen.findByText(/As of.*2026-12-14.*10:00.*America\/New_York/)).toBeTruthy();
+});
+
+test('Arabic trust history shows both local dates across daylight saving and the next expiry', async () => {
+  const value = MakerTrust.parse({ ...fixtureMakerTrust().owner.recommended, windowStartsAt: '2026-09-08T02:30:00Z',
+    asOf: '2026-12-07T02:30:00Z', nextExpiryAt: '2026-12-10T02:30:00Z' });
+  await renderWithProviders(<Trust />, { ...options, locale: 'ar', client: fakeClient({ getMakerTrust: async () => value }) });
+  await screen.findByText('نسبة نجاح الطاهي');
+  expect(screen.getByText(/2026-09-07.*22:30.*2026-12-06.*21:30.*America\/New_York/)).toBeTruthy();
+  expect(screen.getByText(/2026-12-09.*21:30/)).toBeTruthy();
+});
+
+test.each([true, false])('an uncertain signup requires login after leaving and returning, linked=%s', async linked => {
+  if (linked) open();
+  const accountSignup = jest.fn().mockRejectedValue(new ApiError(0, 'network_error'));
+  const accountLogin = jest.fn().mockResolvedValue({ ...session, expiresAt: '2099-01-01T00:00:00Z' });
+  const client = fakeClient({ accountSignup, accountLogin, getTrustDiscovery: async () => discovery,
+    resolveReferral: async () => referral.resolved });
+  function Routes() {
+    const [show, toggle] = useState(true);
+    return <>{show && <InviteAccount signup />}<Action label="Leave" onPress={() => toggle(!show)} /></>;
+  }
+  await renderWithProviders(<Routes />, { client, market: MARKET });
+  await fireEvent.changeText(await screen.findByLabelText('Name'), 'Synthetic buyer');
+  await fireEvent.changeText(screen.getByLabelText('Email'), 'synthetic@example.test');
+  await fireEvent.changeText(screen.getByLabelText('Password'), 'synthetic-pass-123');
+  await press('Create account');
+  expect((await screen.findByRole('alert')).props.children).toMatch(/sign in|signing in/i);
+  expect(screen.queryByRole('button', { name: 'Create account' })).toBeNull();
+  await press('Leave');
+  await press('Leave');
+  await screen.findByRole('button', { name: 'Sign in' });
+  expect(screen.queryByRole('button', { name: 'Create account' })).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Email'), 'synthetic@example.test');
+  await fireEvent.changeText(screen.getByLabelText('Password'), 'synthetic-pass-123');
+  await press('Sign in');
+  expect(accountSignup).toHaveBeenCalledTimes(1);
+  expect(accountLogin).toHaveBeenCalledTimes(1);
+  expect(await AsyncStorage.getAllKeys()).toEqual([]);
+});
+
+test('leaving during registration also prevents a concurrent attempt after returning', async () => {
+  open();
+  const request = deferred<void>();
+  const accountSignup = jest.fn(async () => { await request.promise; throw new ApiError(503, 'network_error'); });
+  function Routes() {
+    const [show, toggle] = useState(true);
+    return <>{show && <InviteAccount signup />}<Action label="Leave" onPress={() => toggle(!show)} /></>;
+  }
+  const client = fakeClient({ accountSignup, getTrustDiscovery: async () => discovery,
+    resolveReferral: async () => referral.resolved });
+  await renderWithProviders(<Routes />, { client, market: MARKET });
+  await fireEvent.changeText(await screen.findByLabelText('Name'), 'Synthetic buyer');
+  await fireEvent.changeText(screen.getByLabelText('Email'), 'synthetic@example.test');
+  await fireEvent.changeText(screen.getByLabelText('Password'), 'synthetic-pass-123');
+  await press('Create account');
+  await press('Leave');
+  await press('Leave');
+  const offered = !!screen.queryByRole('button', { name: 'Create account' });
+  await act(() => request.resolve());
+  expect(offered).toBe(false);
+  await screen.findByRole('button', { name: 'Sign in' });
+  expect(screen.queryByRole('button', { name: 'Create account' })).toBeNull();
+  expect(accountSignup).toHaveBeenCalledTimes(1);
+});

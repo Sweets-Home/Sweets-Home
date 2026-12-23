@@ -82,9 +82,10 @@ export function useInvitation() {
   return { active, loading: active && !ready, invitation: ready ? result.data : undefined, rev };
 }
 
-function useStore(makerId: string, tick = 0) {
+function useStore(makerId?: string, tick = 0) {
   const { client } = useApi();
   const load = useCallback(async () => {
+    if (!makerId) return null;
     const response = await client.getTrustDiscovery(PILOT_MARKET_ID, { limit: 100 });
     const store = response.listings.find(row => row.maker.id === makerId)?.maker;
     if (!store) throw new Error('store unavailable');
@@ -93,9 +94,20 @@ function useStore(makerId: string, tick = 0) {
   return useSandboxResource(load, 30_000);
 }
 
+// A registration may have reached the server even if the screen or reply was
+// lost. Remember only its status for this guest session across route changes.
+type Registration = 'sending' | 'unknown';
+const registrations = new WeakMap<() => boolean, Registration>();
+function registrationState(owner: () => boolean, state?: Registration) {
+  if (state) registrations.set(owner, state);
+  else registrations.delete(owner);
+  notify();
+}
+
 export function InviteAccount({ signup = false }: { signup?: boolean }) {
   const { text } = useShopCopy();
-  const { isAuthCurrent } = useApi();
+  const { isAuthCurrent, session } = useApi();
+  const registration = useSyncExternalStore(subscribe, () => registrations.get(isAuthCurrent));
   const { active, loading, invitation, rev } = useInvitation();
   const visit = useRef(0);
   // A cancelled form must not decorate a later signup. Ignore a StrictMode
@@ -105,12 +117,15 @@ export function InviteAccount({ signup = false }: { signup?: boolean }) {
     return () => {
       const previous = current;
       void Promise.resolve().then(() => {
-        if (mounted === visit.current && current === previous && current?.owner === isAuthCurrent && !pending.length) clearInvitation();
+        if (mounted === visit.current && current === previous && current?.owner === isAuthCurrent
+          && !pending.length && !registrations.has(isAuthCurrent)) clearInvitation();
       });
     };
   }, [isAuthCurrent]);
-  if (!active) return <AccountScreen signup={signup} />;
-  if (invitation) return <StoreAccount key={rev} referral={invitation} signup={signup} />;
+  if (session || (!active && !signup && !registration)) return <AccountScreen />;
+  if (!active || invitation || registration) {
+    return <AccountForm key={rev} referral={invitation} signup={signup} registration={registration} />;
+  }
   return <ScrollView contentContainerStyle={page.page}>
     <Text accessibilityRole="alert" style={page.body}>{loading ? text('Checking store…', 'جارٍ التحقق من المتجر…')
       : text('This link is unavailable. You can still sign in and browse.', 'الرابط غير متاح. يمكنك تسجيل الدخول وتصفّح المتاجر.')}</Text>
@@ -119,56 +134,86 @@ export function InviteAccount({ signup = false }: { signup?: boolean }) {
   </ScrollView>;
 }
 
-function StoreAccount({ referral, signup }: { referral: ResolvedReferral; signup: boolean }) {
+function AccountForm({ referral, signup, registration }: {
+  referral?: ResolvedReferral; signup: boolean; registration?: Registration;
+}) {
   const { label, text } = useShopCopy();
   const { locale } = useLocale();
   const { client, isAuthCurrent, setSession } = useApi();
-  const { data, error } = useStore(referral.makerId);
+  const { data, error } = useStore(referral?.makerId);
   const router = useRouter();
-  const [create, setCreate] = useState(signup);
+  const [signupSelected, setCreate] = useState(signup);
+  const recovering = registration === 'unknown';
+  const create = signupSelected && !recovering;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [submitting, setBusy] = useState(false);
+  const busy = submitting || registration === 'sending';
   const live = useRef(false);
   const sending = useRef(false);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   async function enter() {
-    if (!data || error || !live.current || !isAuthCurrent() || sending.current) return;
+    if (!live.current || !isAuthCurrent() || sending.current || busy) return;
+    if (registrations.get(isAuthCurrent) !== registration || (create && registration)) return;
+    if (referral && (!data || error) && !recovering) return;
     const address = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || password.length < (create ? 12 : 1) || (create && !name.trim())) {
       setProblem(text('Check your details. New passwords need at least 12 characters.', 'تحقّق من البيانات. كلمة المرور الجديدة لا تقل عن ١٢ حرفًا.'));
       return;
     }
-    const credentials = { email: address, password, ...(referral.contextId ? { referralContextId: referral.contextId } : {}) };
+    const credentials = { email: address, password, ...(referral?.contextId ? { referralContextId: referral.contextId } : {}) };
     sending.current = true;
     setBusy(true);
     setProblem('');
+    if (create) registrationState(isAuthCurrent, 'sending');
     try {
       const next = create
         ? await client.accountSignup({ ...credentials, displayName: name.trim(), preferredLanguage: locale })
         : await client.accountLogin(credentials);
-      if (!live.current || !isAuthCurrent()) return;
+      if (!isAuthCurrent()) return;
+      if (!live.current) {
+        if (create) registrationState(isAuthCurrent, 'unknown');
+        return;
+      }
+      registrationState(isAuthCurrent);
       setPassword('');
       clearInvitation();
       setSession(next);
-      router.replace('/discover?maker=' + referral.makerId);
+      router.replace(referral && data && !error ? '/discover?maker=' + referral.makerId : '/home');
     } catch (e) {
-      if (live.current && isAuthCurrent()) {
-        setProblem(e instanceof ApiError && e.status === 409
-          ? text('Try signing in to your existing account.', 'جرّب تسجيل الدخول بحسابك الحالي.')
-          : text('Check your details and connection, then try again.', 'تحقّق من البيانات والاتصال ثم أعد المحاولة.'));
+      if (!isAuthCurrent()) return;
+      if (create) {
+        const refused = e instanceof ApiError && [400, 422, 429].includes(e.status);
+        registrationState(isAuthCurrent, refused ? undefined : 'unknown');
+        if (!refused) {
+          if (live.current) { setPassword(''); setCreate(false); }
+          return;
+        }
+      } else if (recovering && e instanceof ApiError && e.status === 401) {
+        // An explicit authentication check completed. Never reopen registration automatically.
+        if (live.current) setCreate(false);
+        registrationState(isAuthCurrent);
       }
+      if (live.current) setProblem(text('Check your details and connection, then try again.', 'تحقّق من البيانات والاتصال ثم أعد المحاولة.'));
     } finally { sending.current = false; if (live.current) setBusy(false); }
   }
+  if (registration === 'sending') return <View style={page.page}>
+    <Text accessibilityLiveRegion="polite" style={page.body}>
+      {text('Checking your registration…', 'جارٍ التحقق من إنشاء حسابك…')}
+    </Text>
+  </View>;
   return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={page.page}>
-    {error || !data ? <Text accessibilityRole="alert">{error ? text('This store is unavailable.', 'هذا المتجر غير متاح.') : text('Checking store…', 'جارٍ التحقق من المتجر…')}</Text> : <>
-      <View style={styles.card}>
+    {!referral && <Text style={page.heading} accessibilityRole="header">{label(create ? 'signUp' : 'signIn')}</Text>}
+    {recovering && <Text accessibilityRole="alert">{text('Registration may have completed. Sign in to check your account.',
+      'ربما اكتمل إنشاء الحساب. سجّل الدخول للتحقق من حسابك.')}</Text>}
+    {referral && (error || !data) && !recovering ? <Text accessibilityRole="alert">{error ? text('This store is unavailable.', 'هذا المتجر غير متاح.') : text('Checking store…', 'جارٍ التحقق من المتجر…')}</Text> : <>
+      {!!data && !error && <View style={styles.card}>
         <Text style={page.body}>{text('Continue to', 'متابعة إلى')}</Text>
         <Text style={page.heading} accessibilityRole="header">{data.publicName}</Text>
         <Text>{data.locality}</Text>
-      </View>
+      </View>}
       {create && <TextInput style={styles.input} accessibilityLabel={text('Name', 'الاسم')} placeholder={text('Name', 'الاسم')}
         maxLength={80} autoComplete="name" value={name} editable={!busy} onChangeText={setName} />}
       <TextInput style={styles.input} accessibilityLabel={text('Email', 'البريد الإلكتروني')} placeholder={text('Email', 'البريد الإلكتروني')}
@@ -179,10 +224,18 @@ function StoreAccount({ referral, signup }: { referral: ResolvedReferral; signup
         autoCapitalize="none" autoCorrect={false} value={password} editable={!busy} onChangeText={setPassword} />
       {!!problem && <Text accessibilityRole="alert">{problem}</Text>}
       <Action primary label={label(create ? 'signUp' : 'signIn')} onPress={() => void enter()} busy={busy} />
-      <Action label={label(create ? 'signIn' : 'signUp')} busy={busy}
-        onPress={() => { setCreate(!create); setProblem(''); setPassword(''); }} />
+      {!registration && <Action busy={busy} label={!referral && create
+        ? text('Already have an account? Sign in', 'لدي حساب بالفعل')
+        : label(create ? 'signIn' : 'signUp')}
+        onPress={() => {
+          setProblem(''); setPassword('');
+          if (!referral && create) router.replace('/login');
+          else setCreate(!create);
+        }} />}
     </>}
-    <Action label={text('Continue without link', 'المتابعة بدون الرابط')} busy={busy} onPress={clearInvitation} />
+    {referral && !registration && <Action label={text('Continue without link', 'المتابعة بدون الرابط')} busy={busy} onPress={clearInvitation} />}
+    <Text style={page.body}>{text('Your session stays in memory only. Sign in again after closing the app.',
+      'تُحفظ الجلسة في الذاكرة فقط. سجّل الدخول مجددًا بعد إغلاق التطبيق.')}</Text>
     <LanguageButton />
   </ScrollView>;
 }

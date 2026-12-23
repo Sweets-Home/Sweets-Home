@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useApi } from '../../api';
 import { Action, useMoneyText } from '../../components/CheckoutReview';
-import { useShopCopy } from '../../copy';
+import { shopInstant, useShopCopy } from '../../copy';
 import { useSandboxResource } from '../../hooks';
 import { LocalizedText as Text } from '../../locale';
 import { screenStyles as page } from '../styles';
@@ -67,7 +67,7 @@ function SaleRow({ sale, week }: { sale: Sale; week: MakerEconomics }) {
           : text('Benefit reassessed', 'أُعيد تقييم الميزة')} · {rate(line.targetBps)}</Text>
         <Text style={page.body}>{text('Qualifying week', 'أسبوع التأهل')} · {trigger ? span(trigger) : isolate(line.qualifyingWeekId)}</Text>
         {line.policyId && <Text style={page.body}>{text('Policy', 'السياسة')} · {isolate(policy ? 'v' + policy.version : line.policyId)}</Text>}
-        {line.runAt && <Text style={page.body}>{text('Scheduled run', 'موعد تنفيذ الدفعة')} · {isolate(line.runAt.slice(0, 10))} UTC</Text>}
+        {line.runAt && <Text style={page.body}>{text('Scheduled run', 'موعد تنفيذ الدفعة')} · {shopInstant(line.runAt, week.timezone)}</Text>}
       </View>;
     })}
   </View>;
@@ -121,7 +121,7 @@ export function Economics({ makerId, initialWeek }: { makerId: string; initialWe
           : data.plan === 'premium' ? text('Premium', 'المميزة') : label('notReady')}</Text>
         <Text style={page.body}>{text('Marketplace benefit', 'ميزة السوق')} · {data.earnedBps == null ? label('notReady') : rate(data.earnedBps)}</Text>
         <Text style={page.body}>{text('Applies during', 'فترة التطبيق')} · {data.benefitWeek ? span(data.benefitWeek) : label('notReady')}</Text>
-        <Text style={page.body}>{text('As of', 'حتى')} {isolate(data.asOf.slice(0, 16).replace('T', ' ') + ' UTC')}</Text>
+        <Text style={page.body}>{text('As of', 'حتى')} {shopInstant(data.asOf, data.timezone)}</Text>
         {data.policies.map(p => <Text key={p.policyId} style={page.body}>
           {isolate('v' + p.version)} · {text('Thresholds', 'حدود التأهل')} {isolate(p.thresholds.join(' / '))}
         </Text>)}

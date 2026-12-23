@@ -1,3 +1,5 @@
+import { localTimeWithOffset } from '@sah/domain';
+import { isolate } from '@sah/i18n';
 import type { Locale } from '@sah/i18n';
 import { useLocale } from './locale';
 
@@ -82,4 +84,10 @@ export function useShopCopy() {
     label: (key: keyof typeof shop) => shop[key][arabic ? 1 : 0],
     text: (en: string, ar: string) => arabic ? ar : en,
   };
+}
+
+/** Use the market clock and the offset at the instant, including across a DST change. */
+export function shopInstant(iso: string, zone: string) {
+  const stamp = localTimeWithOffset(new Date(iso), zone).replace('T', ' ');
+  return isolate(stamp.slice(0, -6) + ' (' + stamp.slice(-6) + ') ' + zone);
 }

@@ -155,8 +155,13 @@ function ReviewForm({ orderId, storageKey, actorId }: { orderId: string; storage
       if (current()) reload(n => n + 1);
     } catch (e) {
       if (!current()) return;
-      if (e instanceof ApiError && e.status === 422 && !attempt) {
+      if (e instanceof ApiError && e.status === 422) {
+        // The server definitively refused the draft, even if this was an
+        // explicit retry. Keep the editable fields and retire the old key.
         try { await AsyncStorage.removeItem(storageKey); } catch { setPhase('uncertain'); return; }
+        if (!current()) return;
+        setAttempt(undefined);
+        setPhase('form');
         setProblem(text('Check your comments. Leave out addresses and private information.', 'راجع التعليق واحذف العناوين والبيانات الخاصة.'));
       } else if (e instanceof ApiError && ['review_submission_closed', 'review_edit_closed'].includes(e.code)) {
         try { await AsyncStorage.removeItem(storageKey); } catch { setPhase('uncertain'); return; }

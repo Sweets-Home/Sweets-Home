@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { PILOT_MARKET_ID, useApi } from '../../api';
 import { Action } from '../../components/CheckoutReview';
 import { Money } from '../../components/Money';
-import { useShopCopy } from '../../copy';
+import { shopInstant, useShopCopy } from '../../copy';
 import { useSandboxResource } from '../../hooks';
 import { LocalizedText as Text, useLocale } from '../../locale';
 import { screenStyles as page } from '../styles';
@@ -33,13 +33,16 @@ const criteria: Record<TrustReason, [string, string]> = {
 
 function Success({ value }: { value: MakerTrust }) {
   const { label, text } = useShopCopy();
+  const { market } = useApi();
+  const local = (iso: string) => market ? shopInstant(iso, market.timezone) : label('notReady');
   const insufficient = value.reasons.some(k => k === 'insufficient_orders' || k === 'insufficient_reviews');
   return <View style={styles.card}>
     <Text accessibilityRole="header" style={styles.title}>{label('success')}</Text>
     <Text style={styles.number}>{value.successBps == null ? label('notReady') : isolate(value.successBps / 100 + '%')}</Text>
     {value.eligibleOrders !== null && <>
       <Text style={page.body}>{isolate(String(value.pointUnits / 10000))} {text('weighted points across', 'نقطة موزونة من')} {isolate(String(value.eligibleOrders))} {text('eligible orders', 'طلبات مؤهلة')}</Text>
-      <Text style={page.body}>{isolate(value.windowStartsAt.slice(0, 10))} – {isolate(value.asOf.slice(0, 10))} UTC</Text>
+      <Text style={page.body}>{local(value.windowStartsAt)} – {local(value.asOf)}</Text>
+      {value.nextExpiryAt && <Text style={page.body}>{text('Next record leaves the window', 'خروج السجل التالي من الفترة')} · {local(value.nextExpiryAt)}</Text>}
       <View style={styles.line} />
       <Text style={styles.title}>{label('reviews')}</Text>
       <Text style={page.body}>{value.verifiedReviews
@@ -118,11 +121,12 @@ export function Discovery({ requestedMaker }: { requestedMaker?: string }) {
   const { label, text } = useShopCopy();
   const { t, dir } = useLocale();
   const router = useRouter();
-  const { active, invitation, loading } = useInvitation();
-  const [all, setAll] = useState(false);
+  const { active, invitation, loading, rev } = useInvitation();
+  const [browsing, setBrowsing] = useState<number>();
   const [query, search] = useState('');
   const [tick, refresh] = useState(0);
-  const focus = active ? invitation?.makerId : !all ? requestedMaker : undefined;
+  // Browsing changes the visible filter. A new scan can focus a store again.
+  const focus = browsing === rev ? undefined : active ? invitation?.makerId : requestedMaker;
   const load = useCallback(async (): Promise<TrustDiscovery> => {
     const q = focus ? undefined : query.trim() || undefined;
     try { return await client.getTrustDiscovery(PILOT_MARKET_ID, { q, limit: 100, alternatives: true }); }
@@ -154,7 +158,11 @@ export function Discovery({ requestedMaker }: { requestedMaker?: string }) {
   return <ScrollView style={page.canvas} keyboardShouldPersistTaps="handled" contentContainerStyle={page.page}>
     <Text accessibilityRole="header" style={page.heading}>{t('discover.title')}</Text>
     {active && !invitation && !loading && <Text accessibilityRole="alert" style={styles.warning}>{text('This link is unavailable. Browse other stores below.', 'الرابط غير متاح. تصفّح المتاجر الأخرى أدناه.')}</Text>}
-    {(focus || active) && <Action label={label('showAll')} onPress={() => { clearInvitation(); setAll(true); search(''); }} />}
+    {(focus || (active && !loading && !invitation)) && <Action label={label('showAll')} onPress={() => {
+      if (active && !invitation) clearInvitation();
+      setBrowsing(rev);
+      search('');
+    }} />}
     {!focus && <TextInput accessibilityLabel={t('discover.search')} placeholder={t('discover.search')} maxLength={120}
       value={query} onChangeText={search} style={[styles.input, { textAlign: dir === 'rtl' ? 'right' : 'left' }]} />}
     {!!error ? <Retry onPress={() => refresh(i => i + 1)} /> : !data || loading ? <Text>{text('Loading…', 'جارٍ التحميل…')}</Text> : <>
