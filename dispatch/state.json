@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T06:33:02.657Z",
+  "updatedAt": "2026-12-23T06:34:22.350Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -138,28 +138,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T06:32:42.062Z",
-      "evidence": "Founder asked for Lina and Nabil on P03-06; confirming PR 260 against main 4be03ba0"
-    },
-    {
-      "id": "nabil-p03-06-sec4-mxzra62l",
-      "ownerToken": "nabil-p03-06-sec4-mxzra62l",
-      "ticketId": "P03-06-SEC4",
-      "branch": "cl1/P03-06-SEC4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security confirmation of PR 260 against main 4be03ba0",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-06-security-4/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T06:33:02.657Z",
       "evidence": "Founder asked for Lina and Nabil on P03-06; confirming PR 260 against main 4be03ba0"
     }
   ],
@@ -23424,6 +23402,32 @@
         "observedAt": "2026-12-23T06:32:20.306Z",
         "branch": "cx2/P03-06-amendments"
       }
+    },
+    {
+      "id": "nabil-p03-06-sec4-mxzra62l",
+      "ownerToken": "nabil-p03-06-sec4-mxzra62l",
+      "ticketId": "P03-06-SEC4",
+      "branch": "cl1/P03-06-SEC4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security confirmation of PR 260 against main 4be03ba0",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-06-security-4/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T06:33:02.657Z",
+      "evidence": "Founder asked for Lina and Nabil on P03-06; confirming PR 260 against main 4be03ba0",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T06:34:22.350Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/260 head 05155dd5d35d84a21e0138145c9b58603ce74698: Nabil ACCEPT at 05155dd5 on base 4be03ba0; no merge blockers"
     }
   ],
   "ticketOwners": {
