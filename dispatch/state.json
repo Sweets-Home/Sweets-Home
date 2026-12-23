@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T04:24:07.867Z",
+  "updatedAt": "2026-12-23T04:24:44.774Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -141,6 +141,58 @@
       "observedAt": "2026-12-23T04:23:55.473Z",
       "task": "P1 Atlas verify #255 on main and refresh #254 #256 and coordinate P05-11 onward and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx3-trace22p-01a25dc5",
+      "ownerToken": "cx3-trace22p-01a25dc5-owner",
+      "ticketId": "P05-12",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-12",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume22p-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/statement.ts",
+        "apps/api/src/modules/ledger/routes.ts",
+        "apps/api/src/modules/reconciliation/money-trail.ts",
+        "apps/api/src/modules/ledger/tiers/trace.ts",
+        "apps/api/src/modules/ledger/tiers/review.ts",
+        "apps/api/test/plan05/trace.test.ts",
+        "docs/delivery/handoffs/P05-12.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T04:24:44.774Z",
+      "task": "P1 CX3 after integrated P05-11, statements, review and reconstruction per plan on c70d7954. Test first isolated PostgreSQL, API tsc, independent QA and owner signoff.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-pretrace22p-01a25dc5",
+      "ownerToken": "qa-pretrace22p-01a25dc5-owner",
+      "ticketId": "P05-12A-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-12A-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume22p-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-pretrace22p-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T04:24:44.774Z",
+      "task": "Independent QA current base diff and validation evidence. P1 verify integrated #254 and identify P05-12 authorization, queue and proof constraints for CX3. Read-only, c70d7954.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -24244,6 +24296,14 @@
       "reservationId": "cx3-recovery22n-01a25dc5",
       "ownerToken": "cx3-recovery22n-01a25dc5-owner",
       "branch": "codex/P05-11R",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-12": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx3-trace22p-01a25dc5",
+      "ownerToken": "cx3-trace22p-01a25dc5-owner",
+      "branch": "codex/P05-12",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
