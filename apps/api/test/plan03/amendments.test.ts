@@ -755,9 +755,26 @@ describe('P03-06 amendment approvals', () => {
       expect((await states(orderId)).at(-1)).toBe('proposed');
     });
 
-    it('gives a ready order, which has no agreed window, 24 hours', async () => {
-      const revision = await open(await readyOrder(), { lines: [{ listingVersionId: C.versions.maamoul, quantity: 2 }], deltaMinor: 1908 });
-      expect(revision.deadlineAt).toBe(new Date(sb.clock.now().getTime() + 24 * HOUR).toISOString());
+    it('gives a ready order, which has no agreed window, the maker\'s 30 minutes, to the millisecond, and then gives its stock back', async () => {
+      const orderId = await readyOrder();
+      const { changeId } = await expectStatus(ask(orderId), 201);
+      const terms = { lines: [{ listingVersionId: C.versions.maamoul, quantity: 2 }], deltaMinor: 1908 };
+      const held = async () => (await rows(`SELECT coalesce(sum(units), 0)::int AS units FROM revision_holds WHERE seller_order_id = $1 AND state = 'held'`, orderId))[0].units;
+      const revision = await expectStatus(propose(orderId, { changeId, ...terms }), 201);
+      expect(revision.deadlineAt).toBe(new Date(sb.clock.now().getTime() + 30 * MIN).toISOString());
+      expect((await review(orderId, revision)).extras).toEqual({ needed: true, held: true, heldUntil: revision.deadlineAt });
+      await expectStatus(vote(orderId, revision, P.buyer1), 200);
+      sb.clock.advance(30 * MIN - 1);
+      await drain(sb);
+      expect([await states(orderId), await held()]).toEqual([['proposed'], 1]);
+      sb.clock.advance(1);
+      await refused(vote(orderId, revision, P.makerA), 409, 'revision_expired');
+      await drain(sb);
+      expect([await states(orderId), await held()]).toEqual([['expired'], 0]);
+      const again = await expectStatus(propose(orderId, { changeId, expectedVersion: 2, ...terms }), 201);
+      await expectStatus(vote(orderId, again, P.buyer1), 200);
+      sb.clock.advance(30 * MIN - 1);
+      expect(await expectStatus(vote(orderId, again, P.makerA), 200)).toMatchObject({ state: 'settling' });
     });
 
     it('never lets a timer release an agreed change, however late the money is', async () => {
@@ -789,8 +806,8 @@ describe('P03-06 amendment approvals', () => {
     });
   });
 
-  describe('extras nobody has agreed to within 24 hours', () => {
-    /** An open proposal for one more unit, approved by the customer, whose 24 hours have passed. */
+  describe('extras nobody has agreed to within 2 hours', () => {
+    /** An open proposal for one more unit, approved by the customer, whose 2 hours have passed. */
     async function released(slot?: string, person: string = P.buyer1) {
       const made = await datedOrder({}, person, slot);
       const { changeId } = await expectStatus(ask(made.orderId, {}, person), 201);
@@ -799,11 +816,11 @@ describe('P03-06 amendment approvals', () => {
       return { ...made, revision, person };
     }
 
-    it('are released once at 24 hours while the proposal stays open, and reserved again by the last approval', async () => {
+    it('are released once at 2 hours while the proposal stays open, and reserved again by the last approval', async () => {
       const { orderId, slotId, revision } = await released();
-      const heldUntil = new Date(sb.clock.now().getTime() + 24 * HOUR).toISOString();
+      const heldUntil = new Date(sb.clock.now().getTime() + 2 * HOUR).toISOString();
       for (const person of [P.buyer1, P.makerA]) expect((await review(orderId, revision, person)).extras).toEqual({ needed: true, held: true, heldUntil });
-      sb.clock.advance(24 * HOUR - 1);
+      sb.clock.advance(2 * HOUR - 1);
       await drain(sb);
       expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
       sb.clock.advance(1);
@@ -826,7 +843,7 @@ describe('P03-06 amendment approvals', () => {
 
     it('are not released early by hand: a timer that runs too soon waits', async () => {
       const { slotId, revision } = await released();
-      sb.clock.advance(24 * HOUR - 1);
+      sb.clock.advance(2 * HOUR - 1);
       await db.query('UPDATE jobs SET due_at = $2 WHERE operation_key = $1', [`order.change_extras_release:${revision.revisionId}`, sb.clock.now()]);
       await drain(sb);
       expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
@@ -837,7 +854,7 @@ describe('P03-06 amendment approvals', () => {
 
     it('refuse the last approval when they are gone: no vote, no change, and it can succeed later', async () => {
       const { orderId, slotId, revision } = await released();
-      sb.clock.advance(24 * HOUR);
+      sb.clock.advance(2 * HOUR);
       await drain(sb);
       const before = await binding(orderId);
       await db.query('UPDATE capacity_slots SET limit_units = 1 WHERE id = $1', [slotId]);
@@ -853,7 +870,7 @@ describe('P03-06 amendment approvals', () => {
     it('refuse the order whose rival took them first', async () => {
       const slotId = await newSlot();
       const [a, b] = [await released(slotId), await released(slotId, P.buyer2)];
-      sb.clock.advance(24 * HOUR);
+      sb.clock.advance(2 * HOUR);
       await drain(sb);
       await db.query('UPDATE capacity_slots SET limit_units = 3 WHERE id = $1', [slotId]); // two sold, one free
       const [won, lost] = await behind({ table: 'capacity_slots', id: slotId }, [() => vote(a.orderId, a.revision, P.makerA), () => vote(b.orderId, b.revision, P.makerA)]);
@@ -864,12 +881,12 @@ describe('P03-06 amendment approvals', () => {
 
     it('and the release timer: whichever is first decides, and the units are held once', async () => {
       const a = await released();
-      sb.clock.advance(24 * HOUR);
+      sb.clock.advance(2 * HOUR);
       const [approved] = await behind<any>(onOrder(a.orderId), [() => vote(a.orderId, a.revision, P.makerA), () => drain(sb)]);
       expect(approved.body.state).toBe('settling');
       expect(await slotRow(a.slotId)).toMatchObject({ held: 1, committed: 1 });
       const b = await released();
-      sb.clock.advance(24 * HOUR);
+      sb.clock.advance(2 * HOUR);
       const [, late] = await behind<any>(onOrder(b.orderId), [() => drain(sb), () => vote(b.orderId, b.revision, P.makerA)]);
       expect(late.body.state).toBe('settling');
       expect(await slotRow(b.slotId)).toMatchObject({ held: 1, committed: 1 });
@@ -878,12 +895,12 @@ describe('P03-06 amendment approvals', () => {
 
     it('stay released when the proposal is refused, edited down or closed, and an edit holds its own', async () => {
       const { orderId, slotId, revision } = await released();
-      sb.clock.advance(24 * HOUR);
+      sb.clock.advance(2 * HOUR);
       await drain(sb);
       const { changeId } = await expectStatus(ask(orderId, { expectedVersion: 2 }), 201);
       const next = await expectStatus(propose(orderId, { changeId, expectedVersion: 2, ...two(), deltaMinor: 2120 }), 201);
       expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
-      sb.clock.advance(24 * HOUR);
+      sb.clock.advance(2 * HOUR);
       await drain(sb);
       await expectStatus(vote(orderId, next, P.buyer1, 'reject'), 200);
       expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: 1 });
@@ -893,7 +910,7 @@ describe('P03-06 amendment approvals', () => {
 
     it('the time spent waiting for the slot counts towards the deadline', async () => {
       const { orderId, slotId, revision } = await released();
-      sb.clock.advance(24 * HOUR);
+      sb.clock.advance(2 * HOUR);
       await drain(sb);
       at(Date.parse(revision.deadlineAt) - 1);
       const [late] = await behind({ table: 'capacity_slots', id: slotId }, [() => vote(orderId, revision, P.makerA)], () => sb.clock.advance(1));

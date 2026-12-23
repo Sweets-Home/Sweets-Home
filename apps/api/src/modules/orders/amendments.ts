@@ -34,13 +34,13 @@ import { uuid } from './validation';
 
 /** Ahmed Salah, 2026-12-23, awaiting Abdulrahman Ibrahim: both sides can answer until the agreed window starts, and then for 5 minutes. */
 export const ANSWER_AFTER_START_MS = 5 * 60_000;
-/** A ready order has no agreed window. Safest reading; a question for the founders. */
-export const READY_VALIDITY_MS = 24 * 3_600_000;
-/** The coordinator's default, not a founder rule: a proposal nobody has fully answered keeps the maker's extra capacity this long at most. */
-export const EXTRAS_HELD_MS = 24 * 3_600_000;
+/** A ready order has no agreed window: both sides have as long as a maker has to accept a new ready order (Ahmed Salah, 2026-12-23, as above). */
+export const READY_VALIDITY_MS = ORDER_POLICY.readyManualResponseMs;
+/** A proposal nobody has fully answered keeps the maker's extra capacity this long at most (Ahmed Salah, 2026-12-23, as above). */
+export const EXTRAS_HELD_MS = 2 * 3_600_000;
 /** One page of an order's history. There is no limit on how many requests and proposals an order can have. */
 const PAGE = 20;
-const POLICY_VERSION = `${ORDER_POLICY.pricingPolicyVersion}/change-window-5m-v1`;
+const POLICY_VERSION = `${ORDER_POLICY.pricingPolicyVersion}/change-window-5m-hold-2h-v1`;
 export const COMPARISON_LABELS = { current: { en: 'Current', ar: 'الحالي' }, proposed: { en: 'Proposed', ar: 'المقترح' } } as const;
 
 // ---- input ---------------------------------------------------------------------------------------------------------------
