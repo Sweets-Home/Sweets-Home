@@ -1,6 +1,6 @@
 import { basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Pool } from '../../src/db/pool';
 import { withTx } from '../../src/db/pool';
 import { addressDigest, recordDeliveryTerms } from '../../src/modules/fulfillment/pricing';
@@ -688,7 +688,7 @@ describe('P03-05 immutable quote checkout', () => {
         (await expectStatus(post('door-permission', { allow: true, destinationVersion }, P.buyer1), 200)).permissionId as string;
       const photo = (permissionId: string) => {
         const mediaId = randomUUID();
-        uploads.set(mediaId, { ref: `private/synthetic/${mediaId}`, ownerId: P.makerA, orderId, state: 'ready', uploadedAt: sb.clock.now() });
+        uploads.set(mediaId, { ref: `private/synthetic/${mediaId}`, ownerId: P.makerA, orderId, state: 'ready', uploadedAt: sb.clock.now(), byteLength: 1024 });
         return post('handoffs/photo', { mediaId, permissionId }, P.makerA);
       };
       try {
@@ -703,6 +703,10 @@ describe('P03-05 immutable quote checkout', () => {
           address: { ...address, line1: '99 Other Road' }, currency: 'USD', feeMinor: 500, policyVersion: 'synthetic-second-version', now: sb.clock.now(),
           window: { startsAt: new Date('2027-01-28T19:00:00.000Z'), endsAt: new Date('2027-01-28T23:00:00.000Z') },
         }));
+        // A door photo counts from the start of the agreed window (P03-13-FIX). Later cases need the earlier clock back.
+        const before = sb.clock.now().toISOString();
+        onTestFinished(() => { sb.clock.set(before); });
+        sb.clock.set('2027-01-28T19:00:00.000Z');
         expect(await refused(photo(first), 409, 'door_permission_not_usable')).toMatchObject({ reason: 'destination_changed' });
         expect(await orderRow(orderId)).toMatchObject({ status: 'confirmed', completed_at: null });
         const second = await allow(2);
