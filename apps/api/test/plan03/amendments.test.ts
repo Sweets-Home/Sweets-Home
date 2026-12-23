@@ -1076,6 +1076,8 @@ describe('P03-06 amendment approvals', () => {
       const twoCakes = { lines: [{ listingVersionId: '', optionKey: 'cake', quantity: 2 }] };
       const status = (table: 'makers' | 'listings', id: string, value: string) => db.query(`UPDATE ${table} SET status = $2 WHERE id = $1`, [id, value]);
       const restricted = async () => { await status('makers', C.makers.a, 'restricted'); return () => status('makers', C.makers.a, 'active'); };
+      const market = (state: string) => db.query('UPDATE markets SET state = $2 WHERE id = $1', [MARKET, state]);
+      const marketPaused = async () => { await market('paused'); return () => market('active'); };
       const paused = async () => { await status('listings', C.listings.brownies, 'paused'); return () => status('listings', C.listings.brownies, 'active'); };
       /** A newer version with another allergen, published through the maker's own routes. */
       const republished = async () => {
@@ -1115,6 +1117,7 @@ describe('P03-06 amendment approvals', () => {
 
       it.each([
         ['the maker is restricted', restricted, 'maker_unavailable'],
+        ['the market is paused', marketPaused, 'maker_unavailable'],
         ['the listing is paused', paused, 'listing_unavailable'],
         ['the listing is published again with other allergens', republished, 'listing_version_changed'],
       ] as const)('not a swap for equal work once %s', async (_when, change, code) => {
