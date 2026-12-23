@@ -692,6 +692,15 @@ describe('P03-FIX-2 with a running market', () => {
       expect((await expectStatus(revise(older, A), 201)).orders).toHaveLength(1);
     });
 
+    it('keeps to one of them also when its terms were tried once more in between', async () => {
+      const { older, newer } = await refusedTwice([A, B]);
+      const { offers, over } = revising(newer, A);
+      await reprice(A);
+      const again = (await expectStatus(submit(offers, over), 409)).error as Row;
+      const receipt = await expectStatus(revise(older, B), 201);
+      expect(await refused(revise(again, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: receipt.clientIntentId });
+    });
+
     describe('one maker of a refused basket bought by itself', () => {
       /** The refusal whose terms for A are accepted: the first one, or a revision of it that was refused too. */
       const refusal = async (kind: string) => {
@@ -854,8 +863,10 @@ describe('P03-FIX-2 with a running market', () => {
         const old = await whollyRefused(A);
         const big = await allRefused(late);
         const receipt = await expectStatus(revise(big, A), 201);
-        sb.clock.advance(1000);
-        await expectStatus(revise(big, B), 201);
+        await cancel(receipt.orders[0].sellerOrderId);
+        sb.clock.advance(20 * MIN);
+        await expectStatus(revise(await renewed(big, B), B), 201);
+        sb.clock.advance(15 * MIN); // so only the other maker's part is still in progress
         await blockedBy(revise(old, A), receipt);
       });
 
@@ -873,10 +884,12 @@ describe('P03-FIX-2 with a running market', () => {
         const old = await whollyRefused(A);
         const { receipt } = await register(await withB());
         await blockedBy(revise(old, A), receipt);
+        sb.clock.advance(31 * MIN); // for as long as it takes
+        await blockedBy(revise(old, A), receipt);
         await db.query(`UPDATE checkout_children SET status = 'needs_attention', decided_at = $2 WHERE session_id = $1 AND maker_id = $3`, [receipt.sessionId, sb.clock.now(), A.makerId]);
         await blockedBy(revise(old, A), receipt);
         await db.query(`UPDATE checkout_children SET status = 'rejected', outcome = '{"code":"synthetic"}', decided_at = $2 WHERE session_id = $1`, [receipt.sessionId, sb.clock.now()]);
-        await expectStatus(revise(old, A), 201);
+        expect((await expectStatus(revise(await renewed(old, A), A), 201)).orders).toHaveLength(1);
       });
 
       it('counts for 30 minutes once that purchase is finished, and for as long as it is open', async () => {
