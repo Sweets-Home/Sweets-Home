@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T05:51:00.112Z",
+  "updatedAt": "2026-12-23T05:57:43.439Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,28 +74,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T01:03:23.015Z",
       "evidence": "Founder Ahmed Salah chose: Launch fixes first; runs beside P03-06 without shared paths"
-    },
-    {
-      "id": "lina-p03-06-qa2-mxznenzm",
-      "ownerToken": "lina-p03-06-qa2-mxznenzm",
-      "ticketId": "P03-06-QA2",
-      "branch": "cl1/P03-06-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA recheck of P03-06 at e6347361",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-06-review-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T04:44:31.229Z",
-      "evidence": "Founder asked for Lina and Nabil on P03-06; recheck after fixes"
     },
     {
       "id": "atlas-p05-resume23a-01a25dc5",
@@ -23234,6 +23212,32 @@
       "releasedAt": "2026-12-23T05:51:00.112Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Accepted #259 a76c7ee3 on 2d8ee6b0. 322 tests including 10 extra probes."
+    },
+    {
+      "id": "lina-p03-06-qa2-mxznenzm",
+      "ownerToken": "lina-p03-06-qa2-mxznenzm",
+      "ticketId": "P03-06-QA2",
+      "branch": "cl1/P03-06-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA recheck of P03-06 at e6347361",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-06-review-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T04:44:31.229Z",
+      "evidence": "Founder asked for Lina and Nabil on P03-06; recheck after fixes",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T05:57:43.439Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR none head e63473613da13963e550d571fc21d471492cb543: Lina ACCEPT at e6347361 on base c70d7954; 628 tests pass; three minor findings"
     }
   ],
   "ticketOwners": {
