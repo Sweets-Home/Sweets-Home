@@ -4,7 +4,7 @@ import { command, created, executeCommand, ok, publicQuery, query, requirePerson
 import { err } from '../../platform/errors';
 import type { RouteModule } from '../../routes';
 import {
-  acknowledgeDisclosure, allergyPreferences, erasePreferences, getDisclosure, getDisclosureStatus, getOwnPreferences, listOwnShares,
+  acknowledgeDisclosure, allergenName, allergyPreferences, erasePreferences, getDisclosure, getDisclosureStatus, getOwnPreferences, listOwnShares,
   readShareAsMaker, revokeShare, savePreferences, sealPreferences, shareAllergies,
 } from './allergy-sharing';
 import { acknowledgeGuidance, getMakerGuidance } from './guidance';
@@ -23,15 +23,15 @@ const kitchenAddress = z.strictObject({
 const listingBody = z.strictObject({
   title: shortText(120).nullish(), description: shortText(2000).nullish(),
   priceMinor: z.number().int().positive().max(1_000_000).nullish(), portion: shortText(120).nullish(),
-  ingredients: z.array(shortText(80)).max(60).optional(), allergensDeclared: z.array(shortText(40)).max(20).nullish(),
-  crossContact: z.array(shortText(40)).max(20).nullish(), allergenInfoComplete: z.boolean().optional(),
+  ingredients: z.array(shortText(80)).max(60).optional(), allergensDeclared: z.array(allergenName(40)).max(20).nullish(),
+  crossContact: z.array(allergenName(40)).max(20).nullish(), allergenInfoComplete: z.boolean().optional(),
   storage: shortText(300).nullish(),
 });
 
 const optionBody = z.strictObject({
   optionKey: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,39}$/), label: shortText(80),
   priceMinor: z.number().int().min(0).max(1_000_000), ingredients: z.array(shortText(80)).max(60).default([]),
-  allergensDeclared: z.array(shortText(40)).max(20).nullish(), crossContact: z.array(shortText(40)).max(20).nullish(),
+  allergensDeclared: z.array(allergenName(40)).max(20).nullish(), crossContact: z.array(allergenName(40)).max(20).nullish(),
   allergenInfoComplete: z.boolean(), enabled: z.boolean().default(true),
   methods: z.array(z.enum(['pickup', 'delivery'])).min(1).max(2), orderTypes: z.array(z.enum(['ready', 'preorder', 'custom'])).min(1).max(3),
   workUnits: z.number().int().min(0).max(1000),
@@ -179,7 +179,7 @@ export const catalogRoutes: RouteModule = (app, deps) => {
   app.post('/v1/allergy-preferences/erase', command(deps, 'allergy_preference.erase', emptyBody,
     async ({ tx, actor }) => ok(await erasePreferences(tx, actor, clock))));
 
-  app.get('/v1/allergy-shares', query(deps, async ({ tx, actor }) => ({ shares: await listOwnShares(tx, actor) })));
+  app.get('/v1/allergy-shares', query(deps, async ({ tx, actor, now }) => ({ shares: await listOwnShares(tx, actor, now) })));
 
   app.post('/v1/allergy-shares', command(deps, 'allergy_share.grant', shareBody, async ({ tx, actor }, { body }) => {
     const target = body.inquiryId !== undefined ? { inquiryId: body.inquiryId } : { orderId: body.orderId! };

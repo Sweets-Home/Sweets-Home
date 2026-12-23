@@ -10,6 +10,7 @@ import { err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
 import { notify } from '../../platform/notifications';
 import type { AppDeps } from '../../worker-deps';
+import { combined, VISIBLE } from '../catalog/allergy-sharing';
 import { DELIVERY_SELECT, type DeliveryPolicy } from '../fulfillment/fulfillment';
 import { getMarket } from '../markets/markets';
 import { isWellFormed, screenMessage } from './messages';
@@ -33,8 +34,6 @@ export const MAX_QUOTE_VERSIONS = 20;
 export const QUOTE_EXPIRED = { en: 'Quote expired', ar: 'انتهت صلاحية العرض' } as const;
 
 const minor = (max: number) => z.number().int().min(0).max(max);
-/** A character a person can see. Joiners, direction marks, fillers and blanks are not. */
-const VISIBLE = /(?![\p{Default_Ignorable_Code_Point}\u2800])[\p{L}\p{N}\p{P}\p{S}]/u;
 /** Not allowed in an allergen's name: two names that look the same must be the same. */
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u;
 const foodName = z.string().trim().min(1).max(80)
@@ -74,7 +73,7 @@ interface QuoteRow {
   handoff: 'pickup' | 'delivery'; currency: string; productMinor: number; serviceFeeMinor: number; deliveryMinor: number; taxMinor: number; totalMinor: number;
   termsDigest: string; deadlineAt: Date; expiresAt: Date; createdAt: Date;
 }
-const QUOTE_COLUMNS = `q.id, q.inquiry_id AS "inquiryId", q.version, q.scope, q.portions, q.reference_media AS "referenceMedia", q.allergy_snapshot AS "allergySnapshot",
+const quoteColumns = (scope = 'q.scope') => `q.id, q.inquiry_id AS "inquiryId", q.version, ${scope} AS scope, q.portions, q.reference_media AS "referenceMedia", q.allergy_snapshot AS "allergySnapshot",
   q.handoff, q.currency, q.product_minor AS "productMinor", q.service_fee_minor AS "serviceFeeMinor", q.delivery_minor AS "deliveryMinor", q.tax_minor AS "taxMinor",
   q.total_minor AS "totalMinor", q.terms_digest AS "termsDigest", q.deadline_at AS "deadlineAt", q.expires_at AS "expiresAt", q.created_at AS "createdAt"`;
 
@@ -113,19 +112,6 @@ function cleanText(text: string, now: Date): string {
   if (screened.masked) throw err.invalid('contact_not_allowed');
   if (!VISIBLE.test(screened.text)) throw err.invalid('invalid_text');
   return screened.text;
-}
-
-/** One spelling for a name: composed letters, and one plain space wherever there is any kind or number of spaces. */
-const plainName = (name: string) => name.normalize('NFC').replace(/\s+/gu, ' ').trim();
-
-/** One list from several, without repeats that differ only in letter case or in {@link plainName}. An option's allergens add to the listing's (founder decision). */
-function combined(...lists: (readonly string[])[]): string[] {
-  const names = new Map<string, string>();
-  for (const name of lists.flat()) {
-    const key = plainName(name.toLowerCase());
-    if (!names.has(key)) names.set(key, plainName(name));
-  }
-  return [...names.values()].sort();
 }
 
 /** What each unit costs. The lines must add up to the price the maker typed, so the customer never sees two different sums. */
@@ -247,7 +233,7 @@ export async function acceptQuote({ tx, actor, deps }: TxContext, inquiryId: str
   if (party.role !== 'customer') throw err.forbidden();
   const { currentVersion } = await lockInquiry(tx, inquiryId);
   const now = deps.clock.now(); // after the lock: a quote that expired while this waited is expired
-  const { rows: [quote] } = await tx.query<QuoteRow>(`SELECT ${QUOTE_COLUMNS} FROM quote_versions q WHERE q.id = $1 AND q.inquiry_id = $2`, [quoteId, inquiryId]);
+  const { rows: [quote] } = await tx.query<QuoteRow>(`SELECT ${quoteColumns()} FROM quote_versions q WHERE q.id = $1 AND q.inquiry_id = $2`, [quoteId, inquiryId]);
   if (!quote) throw err.notFound('quote_not_found');
   if (quote.version !== expectedVersion || quote.version !== currentVersion) throw err.conflict('quote_changed', { currentVersion });
   if (!isOpen(now, quote.expiresAt)) throw err.conflict('quote_expired', { message: QUOTE_EXPIRED });
@@ -262,25 +248,32 @@ export async function acceptQuote({ tx, actor, deps }: TxContext, inquiryId: str
   return { isNew: true, consent: { consentId: consent.id, quoteId, version: quote.version } };
 }
 
-/** The names of the fields that moved between two versions, so a client can highlight them. Both versions are in the list already. */
-function quoteChanges(before: QuoteRow | undefined, after: QuoteRow): string[] {
+type ListedQuote = Omit<QuoteRow, 'scope'> & { scope: Omit<QuoteScope, 'lines'> & { lines?: QuoteLine[] }; linesDigest: string };
+/** The names of the fields that moved between two versions, so a client can highlight them. */
+function quoteChanges(before: ListedQuote | undefined, after: ListedQuote): string[] {
   if (!before) return [];
-  const fields = (quote: QuoteRow): Record<string, unknown> => ({
+  const fields = (quote: ListedQuote): Record<string, unknown> => ({
     description: quote.scope.description, portions: quote.portions, handoff: quote.handoff, deliveryPostalCode: quote.scope.deliveryPostalCode, schedule: quote.scope.schedule,
-    lines: quote.scope.lines, productMinor: quote.productMinor, serviceFeeMinor: quote.serviceFeeMinor, deliveryMinor: quote.deliveryMinor, taxMinor: quote.taxMinor,
+    lines: quote.linesDigest, productMinor: quote.productMinor, serviceFeeMinor: quote.serviceFeeMinor, deliveryMinor: quote.deliveryMinor, taxMinor: quote.taxMinor,
     totalMinor: quote.totalMinor,
   });
   const [old, next] = [fields(before), fields(after)];
   return Object.keys(next).filter((field) => digest(old[field] ?? null) !== digest(next[field] ?? null));
 }
 
-/** Every version, newest first. Whether a consent was used is the customer's to see: the maker may not know of the order yet. */
-export async function listQuotes({ tx, actor, now }: Pick<TxContext, 'tx' | 'actor' | 'now'>, inquiryId: string) {
+/**
+ * Every version, newest first. One of them has its lines: `fullId`, or else the current version. The others have null, because twenty
+ * versions of the longest lines are megabytes, and an empty list would read as "no allergens". Whether a consent was used is the
+ * customer's to see: the maker may not know of the order yet.
+ */
+export async function listQuotes({ tx, actor, now }: Pick<TxContext, 'tx' | 'actor' | 'now'>, inquiryId: string, fullId: string | null = null) {
   const { role } = await partyOf(tx, actor.personId, inquiryId);
-  const { rows } = await tx.query<QuoteRow & { currentVersion: number; consentId: string | null; consentedAt: Date | null; consumedAt: Date | null }>(
-    `SELECT ${QUOTE_COLUMNS}, i.current_quote_version AS "currentVersion", c.id AS "consentId", c.consented_at AS "consentedAt", c.consumed_at AS "consumedAt"
+  const { rows } = await tx.query<ListedQuote & { currentVersion: number; consentId: string | null; consentedAt: Date | null; consumedAt: Date | null }>(
+    `SELECT ${quoteColumns("CASE WHEN COALESCE(q.id = $2, q.version = i.current_quote_version) THEN q.scope ELSE q.scope - 'lines' END")},
+       md5((q.scope->'lines')::text) AS "linesDigest", i.current_quote_version AS "currentVersion", c.id AS "consentId",
+       c.consented_at AS "consentedAt", c.consumed_at AS "consumedAt"
      FROM quote_versions q JOIN inquiries i ON i.id = q.inquiry_id LEFT JOIN quote_consents c ON c.quote_version_id = q.id AND c.customer_id = q.customer_id
-     WHERE q.inquiry_id = $1 ORDER BY q.version DESC`, [inquiryId]);
+     WHERE q.inquiry_id = $1 ORDER BY q.version DESC`, [inquiryId, fullId]);
   return {
     currentVersion: rows[0]?.currentVersion ?? 0,
     quotes: rows.map((quote, index) => {
@@ -288,7 +281,7 @@ export async function listQuotes({ tx, actor, now }: Pick<TxContext, 'tx' | 'act
       return {
         quoteId: quote.id, version: quote.version, state, ...(state === 'expired' ? { message: QUOTE_EXPIRED } : {}),
         description: quote.scope.description, portions: quote.portions, referenceMedia: quote.referenceMedia, handoff: quote.handoff,
-        deliveryPostalCode: quote.scope.deliveryPostalCode, schedule: quote.scope.schedule, lines: quote.scope.lines, allergyNotes: quote.allergySnapshot?.notes ?? null,
+        deliveryPostalCode: quote.scope.deliveryPostalCode, schedule: quote.scope.schedule, lines: quote.scope.lines ?? null, allergyNotes: quote.allergySnapshot?.notes ?? null,
         currency: quote.currency, totals: { productMinor: quote.productMinor, serviceFeeMinor: quote.serviceFeeMinor, deliveryMinor: quote.deliveryMinor,
           taxMinor: quote.taxMinor, totalMinor: quote.totalMinor },
         createdAt: quote.createdAt, expiresAt: quote.expiresAt, changes: quoteChanges(rows[index + 1], quote),
@@ -299,6 +292,14 @@ export async function listQuotes({ tx, actor, now }: Pick<TxContext, 'tx' | 'act
     }),
     serverNow: now,
   };
+}
+
+/** One version with all its lines, for its two parties. */
+export async function getQuote(ctx: Pick<TxContext, 'tx' | 'actor' | 'now'>, inquiryId: string, quoteId: string) {
+  const { currentVersion, quotes, serverNow } = await listQuotes(ctx, inquiryId, quoteId);
+  const quote = quotes.find((candidate) => candidate.quoteId === quoteId);
+  if (!quote) throw err.notFound('quote_not_found');
+  return { currentVersion, quote, serverNow };
 }
 
 /** The quote an offer or an order was made from. Ids only: the terms stay in the quote. */
@@ -314,7 +315,7 @@ export interface AgreedQuote {
  */
 export async function loadAgreedQuote(tx: Tx, input: { consentId: string; customerId: string; makerId: string; marketId: string; now: Date }): Promise<AgreedQuote> {
   const { rows: [quote] } = await tx.query<QuoteRow & { currentVersion: number | null; orderId: string | null; consumedAt: Date | null; consentDigest: string }>(
-    `SELECT ${QUOTE_COLUMNS}, i.current_quote_version AS "currentVersion", i.seller_order_id AS "orderId", c.consumed_at AS "consumedAt", c.terms_digest AS "consentDigest"
+    `SELECT ${quoteColumns()}, i.current_quote_version AS "currentVersion", i.seller_order_id AS "orderId", c.consumed_at AS "consumedAt", c.terms_digest AS "consentDigest"
      FROM quote_consents c JOIN quote_versions q ON q.id = c.quote_version_id JOIN inquiries i ON i.id = q.inquiry_id
      WHERE c.id = $1 AND c.customer_id = $2 AND q.maker_id = $3 AND q.market_id = $4`, [input.consentId, input.customerId, input.makerId, input.marketId]);
   if (!quote) throw err.notFound('quote_consent_not_found');
@@ -354,4 +355,6 @@ export function registerQuoteRoutes(app: FastifyInstance, deps: AppDeps) {
     return isNew ? created(consent) : ok(consent);
   }));
   app.get('/v1/inquiries/:inquiryId/quotes', query(deps, async (ctx, { params }) => listQuotes(ctx, uuid.parse(params.inquiryId))));
+  app.get('/v1/inquiries/:inquiryId/quotes/:quoteId', query(deps, async (ctx, { params }) =>
+    getQuote(ctx, uuid.parse(params.inquiryId), uuid.parse(params.quoteId))));
 }

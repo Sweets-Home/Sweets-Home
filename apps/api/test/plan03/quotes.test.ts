@@ -265,7 +265,7 @@ describe('P03-05 immutable quote checkout', () => {
       expect(second.terms_digest).not.toBe(first.terms_digest);
       const view = await quotes(inquiryId);
       expect(view.quotes.map((q: Row) => [q.version, q.state])).toEqual([[2, 'current'], [1, 'replaced']]);
-      // Names only: both versions are in the same answer, so their content is not repeated.
+      // Names only: each version's content is in its own entry, and the lines of an older one at its own address.
       expect(view.quotes[0].changes).toEqual(['portions', 'lines', 'productMinor', 'serviceFeeMinor', 'totalMinor']);
       expect(view.quotes[1].changes).toEqual([]);
     });
@@ -817,25 +817,20 @@ describe('P03-05 immutable quote checkout', () => {
       expect(await expectStatus(call(P.buyer1, 'POST', '/v1/inquiries', body, key), 201)).toEqual({ ...first, allergyNotes: null });
       for (const other of ['nut', undefined]) await refused(call(P.buyer1, 'POST', '/v1/inquiries', { ...body, allergyNotes: other }, key), 409, 'idempotency_key_reused');
 
-      // A receipt from before this change has the plain digest. It replays and refuses just the same, and is not rewritten here.
-      const old = digest({ params: {}, body });
-      await db.query(`UPDATE commands SET body_digest = $2 WHERE verb = 'inquiry.create' AND idempotency_key = $1`, [key, old]);
-      expect((await expectStatus(call(P.buyer1, 'POST', '/v1/inquiries', body, key), 201)).id).toBe(first.id);
-      for (const other of ['nut', undefined]) await refused(call(P.buyer1, 'POST', '/v1/inquiries', { ...body, allergyNotes: other }, key), 409, 'idempotency_key_reused');
-      expect((await receipt()).body_digest).toBe(old);
+      // Migration 035 retired the plain digests from before P03-05, so a plain digest answers nobody any more, with the right note or not.
+      await db.query(`UPDATE commands SET body_digest = $2 WHERE verb = 'inquiry.create' AND idempotency_key = $1`, [key, digest({ params: {}, body })]);
+      for (const note of ['nuts', 'nut', undefined]) await refused(call(P.buyer1, 'POST', '/v1/inquiries', { ...body, allergyNotes: note }, key), 409, 'idempotency_key_reused');
       // Another person's key of the same name is their own.
       expect((await expectStatus(call(P.buyer2, 'POST', '/v1/inquiries', body, key), 201)).id).not.toBe(first.id);
     });
 
-    it('rebuilds a replayed inquiry from its id, and still answers a receipt saved in the old form', async () => {
+    it('rebuilds a replayed inquiry from its id', async () => {
       const key = randomUUID();
       const body = { makerId: C.makers.a, portions: 6, allergyNotes: ALLERGY };
       const first = await expectStatus(call(P.buyer1, 'POST', '/v1/inquiries', body, key), 201);
       expect(first).toMatchObject({ role: 'customer', allergyNotes: ALLERGY });
       const receipt = async () => (await rows(`SELECT response FROM commands WHERE verb = 'inquiry.create' AND idempotency_key = $1`, key))[0].response;
       expect(await receipt()).toEqual({ inquiryId: first.id });
-      expect(await expectStatus(call(P.buyer1, 'POST', '/v1/inquiries', body, key), 201)).toEqual(first);
-      await db.query(`UPDATE commands SET response = $2 WHERE verb = 'inquiry.create' AND idempotency_key = $1`, [key, JSON.stringify(first)]);
       expect(await expectStatus(call(P.buyer1, 'POST', '/v1/inquiries', body, key), 201)).toEqual(first);
     });
   });

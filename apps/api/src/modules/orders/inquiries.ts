@@ -1,10 +1,9 @@
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { withTx, type Queryable } from '../../db/pool';
 import { created, executeCommand, query, requirePerson, type TxContext } from '../../http/command';
 import { err } from '../../platform/errors';
-import { digest } from '../../platform/idempotency';
 import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import type { AppDeps } from '../../worker-deps';
@@ -48,17 +47,6 @@ const sealedInquiry = (body: z.infer<typeof InquiryBody>, now: Date, secret: str
   if (body.allergyNotes === undefined) return screened;
   return { ...screened, allergyNotes: createHmac('sha256', secret).update(`inquiry-allergy-notes:${personId}:${screened.allergyNotes}`).digest('hex') };
 };
-
-/** Whether this request was already answered with a receipt from before P03-05, whose digest is plain. Nothing writes that form any more. */
-async function hasPlainReceipt(deps: AppDeps, req: FastifyRequest, personId: string, now: Date): Promise<boolean> {
-  const { success, data: body } = InquiryBody.safeParse(req.body);
-  const key = req.headers['idempotency-key'];
-  if (!success || body.allergyNotes === undefined || typeof key !== 'string') return false;
-  const { rowCount } = await deps.pool.query(
-    `SELECT 1 FROM commands WHERE actor_id = $1 AND verb = 'inquiry.create' AND idempotency_key = $2 AND body_digest = $3`,
-    [personId, key, digest({ params: req.params, body: inquiryDigest(body, now) })]);
-  return rowCount === 1;
-}
 
 interface InquiryRow {
   id: string; customerId: string; makerId: string; marketId: string; occasion: string | null; portions: number | null;
@@ -120,8 +108,8 @@ export async function createInquiry(ctx: TxContext, input: z.infer<typeof Inquir
   return { inquiryId: row.id };
 }
 
-/** A receipt holds the inquiry's id. One written before P03-05 holds the whole view, whose `id` is the same thing. */
-const savedInquiry = z.union([z.object({ inquiryId: uuid }), z.object({ id: uuid }).transform(({ id }) => ({ inquiryId: id }))]);
+/** What a receipt holds: the inquiry's id. Migration 035 brought the older ones to this form. */
+const savedInquiry = z.object({ inquiryId: uuid });
 
 /**
  * Runs when the 12 hours end. It takes the inquiry lock before reading the clock, so a first reply either lands before it
@@ -147,9 +135,8 @@ export function registerInquiryRoutes(app: FastifyInstance, deps: AppDeps) {
   app.post('/v1/inquiries', async (req, reply) => {
     const personId = requirePerson(req);
     const now = deps.clock.now();
-    const plain = await hasPlainReceipt(deps, req, personId, now);
     const result = await executeCommand(deps, req, 'inquiry.create', InquiryBody, async (ctx, { body }) => created(await createInquiry(ctx, body)),
-      { digestBody: (body) => (plain ? inquiryDigest(body, now) : sealedInquiry(body, now, deps.config.DEV_TOKEN_SECRET, personId)) });
+      { digestBody: (body) => sealedInquiry(body, now, deps.config.DEV_TOKEN_SECRET, personId) });
     const { inquiryId } = savedInquiry.parse(result.body);
     const view = await withTx(deps.pool, (tx) => loadFor(tx, personId, inquiryId));
     return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed)).header('cache-control', 'no-store').send(view);
