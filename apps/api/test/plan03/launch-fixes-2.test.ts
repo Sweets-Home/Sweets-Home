@@ -671,6 +671,21 @@ describe('P03-FIX-2 with a running market', () => {
       expect((await expectStatus(submit(await basket(A, B)), 201)).orders).toHaveLength(2);
     });
 
+    it('is blocked by an order from accepted terms for as long as it is open', async () => {
+      const old = await whollyRefused(A, B);
+      const { orders } = await expectStatus(revise(old, A), 201);
+      sb.clock.advance(31 * MIN);
+      expect((await orderRow(orders[0].sellerOrderId)).status).toBe('held');
+      expect(await refused(submit(await basket(A, B)), 409, 'purchase_in_progress')).toMatchObject({ purchase: { clientIntentId: old.clientIntentId } });
+    });
+
+    it('keeps to one of two refusals of the same basket, also for its other maker', async () => {
+      const { older, newer } = await refusedTwice([A, B]);
+      const receipt = await expectStatus(revise(older, B), 201);
+      expect(await refused(revise(newer, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: receipt.clientIntentId });
+      expect((await expectStatus(revise(older, A), 201)).orders).toHaveLength(1);
+    });
+
     describe('one maker of a refused basket bought by itself', () => {
       /** The refusal whose terms for A are accepted: the first one, or a revision of it that was refused too. */
       const refusal = async (kind: string) => {
