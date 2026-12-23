@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T00:13:59.038Z",
+  "updatedAt": "2026-12-23T01:02:18.465Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -39,6 +39,41 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-22T23:06:03.598Z",
       "evidence": "Founder Ahmed Salah approved: Yes, start 06; P03-05 merged as 3ada4784"
+    },
+    {
+      "id": "kareem-p03-fix-1-mxzfh4c7",
+      "ownerToken": "kareem-p03-fix-1-mxzfh4c7",
+      "ticketId": "P03-FIX-1",
+      "branch": "cx2/P03-FIX-1-launch-fixes",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "P03-FIX-1 Plan 03 fixes before launch",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/035_inquiry_receipts.sql",
+        "apps/api/src/modules/catalog/allergy-sharing.ts",
+        "apps/api/src/modules/catalog/routes.ts",
+        "apps/api/src/modules/orders/inquiries.ts",
+        "apps/api/src/modules/orders/quotes.ts",
+        "apps/api/src/modules/orders/messages.ts",
+        "apps/api/src/modules/checkout/registration.ts",
+        "apps/api/test/plan03/launch-fixes.test.ts",
+        "apps/api/test/plan03/quotes.test.ts",
+        "apps/api/test/plan03/messages.test.ts",
+        "apps/api/test/plan03/discovery.test.ts",
+        "apps/api/test/plan03/upgrade.test.ts",
+        "apps/api/test/checkout.test.ts",
+        "docs/delivery/handoffs/P03-FIX-1.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T01:02:18.465Z",
+      "evidence": "Founder Ahmed Salah chose: Launch fixes first; runs beside P03-06 without shared paths"
     }
   ],
   "releases": [
@@ -23686,6 +23721,14 @@
       "reservationId": "omar-p03-06-mxzbaagx",
       "ownerToken": "omar-p03-06-mxzbaagx",
       "branch": "cx2/P03-06-amendments",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P03-FIX-1": {
+      "epoch": 1,
+      "reservationId": "kareem-p03-fix-1-mxzfh4c7",
+      "ownerToken": "kareem-p03-fix-1-mxzfh4c7",
+      "branch": "cx2/P03-FIX-1-launch-fixes",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
