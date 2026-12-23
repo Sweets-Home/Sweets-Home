@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T11:09:36.489Z",
+  "updatedAt": "2026-12-23T11:10:56.523Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -108,29 +108,6 @@
       "observedAt": "2026-12-23T11:08:21.856Z",
       "task": "P1 Atlas verify #268 and refresh #269 and coordinate P05-20 independent acceptance and fixes and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-269base23e-01a25dc5",
-      "ownerToken": "qa-269base23e-01a25dc5-owner",
-      "ticketId": "P05-15D-BASE23E-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-15D-BASE23E-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/rehearsal",
-      "parentReservationId": "atlas-p05-resume23e-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-269base23e-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T11:09:14.534Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent rehearsal xhigh verify 268/269 exact pair post-merge c11ad253 and remaining rollout blockers, read-only. Report Atlas.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -24596,6 +24573,33 @@
       "releasedAt": "2026-12-23T10:41:52.907Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. Main 6854dd9b verified integrated 341/341 + repeated finance, evidence #265. #268 and corrected #269 named approval, QA, CI and paired 29 tests green. #268 awaiting founders then #269 fresh review. Producers off."
+    },
+    {
+      "id": "qa-269base23e-01a25dc5",
+      "ownerToken": "qa-269base23e-01a25dc5-owner",
+      "ticketId": "P05-15D-BASE23E-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-15D-BASE23E-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/rehearsal",
+      "parentReservationId": "atlas-p05-resume23e-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-269base23e-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T11:09:14.534Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent rehearsal xhigh verify 268/269 exact pair post-merge c11ad253 and remaining rollout blockers, read-only. Report Atlas.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T11:10:56.523Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender PASS #269 post-merge reviewed on actual #268 base. No self-acceptance of #268."
     }
   ],
   "ticketOwners": {
