@@ -20,3 +20,6 @@ export * from './missing-items';
 export * from './plan04-fixtures';
 export * from './payouts';
 export * from './mixed-credit';
+export * from './trust';
+export * from './economics';
+export * from './plan05-fixtures';
