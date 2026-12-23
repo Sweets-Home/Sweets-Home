@@ -480,4 +480,104 @@ describe('P05-12 scoped economics evidence and authoritative replay', () => {
     expect(await rows("SELECT * FROM outbox WHERE event_type='economics.recheck_requested'")).toHaveLength(1);
     expect(await rows('SELECT * FROM correction_postings')).toHaveLength(1);
   });
+
+  it('flags orphan tier adjustments independently of correction links and freezes the original cursor', async () => {
+    const f = await plan();
+    const id = [f.orderId, f.other.orderId].sort()[1];
+    const [line] = await rows('SELECT id,maker_delta_minor AS amount FROM correction_lines WHERE seller_order_id=$1', [id]);
+    const suffix = '&limit=1&cursor=' + (await maker('&limit=1')).body.nextCursor;
+    const before = (await maker(suffix)).body;
+    expect(before.orders[0].requiresReview).toBe(false);
+    await db.query(`INSERT INTO maker_adjustments(adjustment_key,maker_id,seller_order_id,currency,amount_minor,reason,created_at)
+      VALUES($1,$2,$3,'USD',$4,'tier_correction',$5)`, ['tier-correction:' + line.id, makerId, id, line.amount, now()]);
+    const old = (await api(sb, p.makerA, 'GET', '/v1/maker/statement')).body;
+    expect(old.adjustments).toMatchObject([{ amountMinor: line.amount, sellerOrderId: id }]);
+    expect((await maker()).body.orders.find((o: any) => o.orderId === id)).toMatchObject({
+      requiresReview: true, postedAdjustmentMinor: 0, correctedCommissionMinor: null });
+    const st = await trace(id);
+    expect(st.body).toMatchObject({ requiresReview: true, postedAdjustmentMinor: 0, correctedCommissionMinor: null });
+    expect(st.body.adjustmentEvidence).toMatchObject([{ journalId: null, verified: false }]);
+    expect(st.body.reviews.map((r: any) => r.issue)).toContain('disputed_allocation');
+    expect((await maker(suffix)).body).toEqual(before);
+  });
+
+  it('preserves closed version during projected reversal before next close', async () => {
+    const f = await plan();
+    await post(f.credit);
+    const prior = (await maker('&version=1')).body;
+    const e = await reversalEvent(f.other.orderId);
+    const pending = (await maker('&version=1')).body;
+    const st = await trace(f.other.orderId);
+    expect(st.body.weeks[0].members).toHaveLength(2);
+    await tx(c => reprice(c, key, e, sb.clock));
+    const after = (await maker('&version=1')).body;
+    expect(after.orders).toEqual(prior.orders);
+    expect(pending.orders).toEqual(prior.orders);
+  });
+
+  it('pins an unsettled missing-item remedy through provider settlement and restart', async () => {
+    const f = await plan();
+    const orderId = [f.orderId, f.other.orderId].sort()[1];
+    sb.clock.advance(1000);
+    const [line] = await rows('SELECT id FROM item_snapshots WHERE seller_order_id=$1', [orderId]);
+    const result = await api(sb, p.makerA, 'POST', '/v1/orders/' + orderId + '/missing-items',
+      { lineId: line.id, eventId: randomUUID(), quantity: 1 });
+    expect(result.status).toBe(200);
+    const first = await maker('&limit=1');
+    const suffix = '&limit=1&cursor=' + first.body.nextCursor;
+    const before = await maker(suffix);
+    expect(before.body.orders[0]).toMatchObject({ orderId, requiresReview: true, correctedCommissionMinor: null });
+    sb.clock.advance(1000);
+    await drain(sb);
+    const [settled] = await rows('SELECT settled_at FROM refund_reservations WHERE seller_order_id=$1', [orderId]);
+    expect(settled.settled_at).toBeTruthy();
+    const restarted = await createSandbox({ pool: db, clock: sb.clock });
+    try {
+      const after = await api(restarted, p.makerA, 'GET', '/v1/maker/economics?week=2026-12-07' + suffix);
+      expect(after.body).toEqual(before.body);
+      const current = await api(restarted, p.makerA, 'GET', '/v1/maker/economics?week=2026-12-07');
+      expect(current.body.orders.find((o: any) => o.orderId === orderId).correctedCommissionMinor).toBe(0);
+    } finally { await restarted.app.close(); }
+  });
+
+  it('orders same-clock Premium, Basic and Premium receipts by evidence revision', async () => {
+    const f = await plan();
+    await post(f.credit);
+    const revise = async (revision: number, plan: string, id: string) => {
+      await db.query(`INSERT INTO entitlement_facts(source,source_event_id,entitlement_ref,revision,maker_id,plan,effective_from,recorded_at)
+        VALUES('fixture',gen_random_uuid(),'plan',$1,$2,$3,$4,$5)`, [revision, makerId, plan, origin, now()]);
+      const [event] = await rows("SELECT id FROM outbox WHERE event_type='qualification.changed' AND aggregate_id=$1", [id]);
+      return tx(c => reprice(c, key, event.id, sb.clock));
+    };
+    const revision = await revise(2, 'basic', f.orderId);
+    const debit = await command(f.orderId, revision.recalculationId, 400);
+    expect(await post(debit)).toMatchObject({ created: true, makerDeltaMinor: -400, plan: 'premium' });
+    const second = (await maker()).body;
+    expect(second.orders.find((o: any) => o.orderId === f.orderId))
+      .toMatchObject({ correctedCommissionMinor: 1600, postedAdjustmentMinor: 0 });
+    const suffix = '&limit=1&cursor=' + (await maker('&limit=1')).body.nextCursor;
+    const pinned = (await maker(suffix)).body;
+    const info = await trace(f.orderId);
+    expect(info.body).toMatchObject({ correctedCommissionMinor: 1600, postedAdjustmentMinor: 0 });
+    await revise(3, 'premium', f.other.orderId);
+    const third = (await maker()).body;
+    expect([info.body.weeks[0].plan, second.plan, third.plan]).toEqual(['basic', 'basic', 'premium']);
+    expect([second.earnedBps, third.earnedBps]).toEqual([1400, 1200]);
+    expect((await trace(f.orderId)).body.weeks[0].plan).toBe('premium');
+    expect((await maker(suffix)).body).toEqual(pinned);
+  });
+
+  it('holds same-clock conflicting receipts with no provable succession', async () => {
+    const f = await plan();
+    const [receipt] = await rows(`INSERT INTO tier_recalculations(qualifying_week_id,maker_id,currency,
+      trigger_event,input_version,created_at)
+      SELECT qualifying_week_id,maker_id,currency,gen_random_uuid()::text,1,created_at FROM tier_recalculations
+      RETURNING id,qualifying_week_id,trigger_event`);
+    await recordAudit(db, { action: 'tier.recalculated', actorId: null, subjectType: 'tier_recalculation',
+      subjectId: receipt.id, marketId: pilot, at: now(), after: { weekId: receipt.qualifying_week_id,
+        recalculationId: receipt.id, eventId: receipt.trigger_event, inputVersion: 1, plan: 'basic', entitlementIds: [] } });
+    expect((await maker('&limit=1')).status).toBe(409);
+    expect((await trace(f.orderId)).status).toBe(409);
+    expect(await rows("SELECT * FROM audit_events WHERE action='economics.page'")).toHaveLength(0);
+  });
 });

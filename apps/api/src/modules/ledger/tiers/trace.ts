@@ -80,10 +80,38 @@ async function frozen(tx: Tx, makerId: string, weekId: string) {
         WHERE b.week_id=w.id AND b.plan='basic') AS rates
     FROM maker_weeks w JOIN audit_events a ON a.action='tier.week_calculated' AND a.subject_type='maker_week'
       AND a.subject_id=w.id AND a.market_id=w.market_id AND a.actor_kind='service' AND a.at=w.watermark_at
-    LEFT JOIN LATERAL (SELECT e.after->>'plan' AS plan FROM tier_recalculations r
-      JOIN audit_events e ON e.subject_id=r.id AND e.subject_type='tier_recalculation' AND e.action='tier.recalculated'
-        AND e.actor_kind='service' AND e.market_id=w.market_id AND e.after->>'weekId'=w.id::text
-      WHERE r.qualifying_week_id=w.id ORDER BY r.created_at DESC,r.id LIMIT 1) f ON true
+    CROSS JOIN LATERAL (
+      -- Several calculations can share the same clock value. Only a later
+      -- revision of the same entitlement or application proves succession.
+      WITH receipts AS (
+        SELECT r.id,e.after->>'plan' AS plan,e.after->'entitlementIds' AS facts,e.id AS audit
+        FROM tier_recalculations r
+        LEFT JOIN audit_events e ON e.subject_id=r.id AND e.subject_type='tier_recalculation'
+          AND e.action='tier.recalculated' AND e.actor_kind='service' AND e.market_id=w.market_id
+          AND e.at=r.created_at AND e.after->>'weekId'=w.id::text AND e.after->>'recalculationId'=r.id::text
+          AND e.after->>'eventId'=r.trigger_event AND e.after->'inputVersion'=to_jsonb(r.input_version)
+        WHERE r.qualifying_week_id=w.id AND r.created_at=(
+          SELECT max(prior.created_at) FROM tier_recalculations prior WHERE prior.qualifying_week_id=w.id)
+      ), revisions AS (
+        SELECT r.id,f.source,f.entitlement_ref,f.revision FROM receipts r
+        JOIN entitlement_facts f ON f.maker_id=w.maker_id AND r.facts ? f.id::text
+      ), applications AS (
+        SELECT r.id,v.seller_order_id,v.version FROM receipts r JOIN correction_lines l ON l.recalculation_id=r.id
+        JOIN benefit_applications v ON v.id=l.replacement_application_id AND v.maker_id=w.maker_id
+      ), candidates AS (
+        SELECT r.* FROM receipts r WHERE NOT EXISTS (
+          SELECT 1 FROM revisions x JOIN revisions y USING(source,entitlement_ref)
+          WHERE x.id=r.id AND y.id<>x.id AND y.revision>x.revision)
+        AND NOT EXISTS (
+          SELECT 1 FROM applications x JOIN applications y USING(seller_order_id)
+          WHERE x.id=r.id AND y.id<>x.id AND y.version>x.version)
+      )
+      SELECT min(plan) AS plan FROM candidates
+      HAVING NOT EXISTS (SELECT 1 FROM receipts) OR (
+        NOT EXISTS (SELECT 1 FROM receipts GROUP BY id HAVING count(audit)<>1)
+        AND count(*)>0 AND count(DISTINCT coalesce(plan,''))=1
+        AND bool_and(plan IS NULL OR plan IN ('basic','premium')))
+    ) f
     WHERE w.id=$2 AND w.maker_id=$1 AND w.state='closed' AND w.qualifying_count=(
       SELECT count(*) FROM week_members m WHERE m.week_id=w.id)`, [makerId, weekId]);
   if (rows.length !== 1 || !rows[0].rates) throw err.conflict('week_evidence_conflict');
@@ -163,12 +191,13 @@ async function history(tx: Tx, ids: EvidenceIds) {
     JOIN benefit_applications a ON a.id=l.replacement_application_id
     LEFT JOIN tier_benefits b ON b.id=a.benefit_id
     LEFT JOIN correction_postings p ON p.correction_line_id=l.id AND p.journal_id=ANY($3::uuid[])
+      AND p.correction_line_id=ANY($7::uuid[]) AND p.adjustment_id=ANY($8::uuid[])
     LEFT JOIN maker_adjustments m ON m.id=p.adjustment_id
     LEFT JOIN payout_items i ON i.adjustment_id=m.id AND i.batch_id=ANY($4::uuid[])
     LEFT JOIN payout_batches batch ON batch.id=i.batch_id
     LEFT JOIN payout_settlements ps ON ps.batch_id=i.batch_id AND ps.batch_id=ANY($5::uuid[])
     WHERE l.id=ANY($2::uuid[]) AND l.seller_order_id=$1 ORDER BY a.version`,
-  [ids.orderId, ids.lines, ids.journals, ids.batches, ids.paid, ids.snapshotId]);
+  [ids.orderId, ids.lines, ids.journals, ids.batches, ids.paid, ids.snapshotId, ids.posted, ids.adjustments]);
   return rows;
 }
 
@@ -196,12 +225,12 @@ export async function saleTrace(tx: Tx, ids: EvidenceIds, makerId: string, accou
       AND q.maker_id=o.maker_id AND q.currency=o.currency
     WHERE o.id=$1 AND o.maker_id=$4`, [ids.orderId, ids.snapshotId, ids.qualificationId, makerId, MAKER_RATE_SCHEDULE_VERSION]);
   if (!s) throw err.notFound('economics_not_found');
-  const { journals, correctedCommissionMinor } = await tierJournalTrail(tx, ids, account);
+  const { journals, correctedCommissionMinor, adjustments: adjustmentEvidence, disputed } = await tierJournalTrail(tx, ids, account);
   const corrections = await history(tx, ids);
   const issues: string[] = [];
   if (!s.sourceVerified) issues.push('ambiguous_source');
   if (correctedCommissionMinor === null) issues.push('unreconciled_totals');
-  if (journals.some(j => j.kind === 'tier_correction' && !j.verified) ||
+  if (disputed || journals.some(j => j.kind === 'tier_correction' && !j.verified) ||
       corrections.length !== ids.lines.length || corrections.some(c => !c.valid ||
       (c.journalId && !journals.some(j => j.journalId === c.journalId && j.verified)))) issues.push('disputed_allocation');
   const posted = corrections.filter(c => c.journalId && c.valid && journals.some(j => j.journalId === c.journalId && j.verified));
@@ -222,7 +251,7 @@ export async function saleTrace(tx: Tx, ids: EvidenceIds, makerId: string, accou
       makerDeltaMinor: c.makerDeltaMinor, state: c.state, batchId: c.batchId, scheduledAt: c.scheduledAt,
       runAt: c.runAt, actualBankArrivalAt: null })) },
     finance: { ...summary, entitlementId: s.entitlementId, qualificationId: ids.qualificationId,
-      qualificationReason: s.qualificationReason, corrections: lines, journals,
+      qualificationReason: s.qualificationReason, corrections: lines, journals, adjustmentEvidence,
       providerReferences: journals.flatMap(j => j.providerRef ? [j.providerRef] : []) } };
 }
 
