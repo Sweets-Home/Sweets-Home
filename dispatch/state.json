@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T12:40:13.844Z",
+  "updatedAt": "2026-12-23T13:37:19.238Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -41,28 +41,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T01:03:23.015Z",
       "evidence": "Founder Ahmed Salah chose: Launch fixes first; runs beside P03-06 without shared paths"
-    },
-    {
-      "id": "lina-p03-fix-1-qa2-mxzu8ywt",
-      "ownerToken": "lina-p03-fix-1-qa2-mxzu8ywt",
-      "ticketId": "P03-FIX-1-QA2",
-      "branch": "cl1/P03-FIX-1-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "QA recheck of P03-FIX-1 at b9715541",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-1-review-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T07:56:05.235Z",
-      "evidence": "Founder approved both reviewers on P03-FIX-1; recheck after update to main 7fd82112"
     },
     {
       "id": "atlas-p05-resume23e-01a25dc5",
@@ -24754,6 +24732,32 @@
       "releasedAt": "2026-12-23T12:40:13.844Z",
       "releaseReason": "Review complete",
       "releaseEvidence": "PR none head b97155411673e4e76b27ca35a433a182a689526d: Nabil ACCEPT at b9715541 on base 7fd82112; no findings"
+    },
+    {
+      "id": "lina-p03-fix-1-qa2-mxzu8ywt",
+      "ownerToken": "lina-p03-fix-1-qa2-mxzu8ywt",
+      "ticketId": "P03-FIX-1-QA2",
+      "branch": "cl1/P03-FIX-1-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "QA recheck of P03-FIX-1 at b9715541",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-1-review-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T07:56:05.235Z",
+      "evidence": "Founder approved both reviewers on P03-FIX-1; recheck after update to main 7fd82112",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T13:37:19.238Z",
+      "releaseReason": "Review complete",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/272 head b97155411673e4e76b27ca35a433a182a689526d: Lina ACCEPT at b9715541 on base 7fd82112; 259 tests pass"
     }
   ],
   "ticketOwners": {
