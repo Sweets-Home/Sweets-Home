@@ -52,15 +52,17 @@ describe('P03-06 amendment approvals', () => {
           FROM (SELECT slot_id, units, state FROM slot_holds UNION ALL SELECT slot_id, units, state FROM revision_holds) h WHERE h.slot_id = c.id)`)).toEqual([]);
     expect(await rows(`SELECT s.id FROM stock_items s WHERE s.held <> coalesce((SELECT sum(quantity) FROM reservations WHERE stock_item_id = s.id AND status = 'held'), 0)
         + coalesce((SELECT sum(units) FROM revision_holds WHERE stock_item_id = s.id AND state = 'held'), 0)`)).toEqual([]);
-    // Extras are held exactly while their proposal is open or waiting for its money.
+    // Extras are held only while their proposal is open, where they have a time limit, and always once it waits for its money, where they have none.
     expect(await rows(`SELECT h.id FROM revision_holds h JOIN order_revisions r ON r.id = h.revision_id
-      WHERE (h.state = 'held') <> (r.state IN ('proposed', 'settling')) OR (h.state = 'held' AND (h.expires_at IS NULL) <> (r.state = 'settling'))`)).toEqual([]);
+      WHERE (h.state = 'held' AND r.state NOT IN ('proposed', 'settling')) OR (r.state = 'settling' AND h.state <> 'held')
+        OR (h.state = 'held' AND (h.expires_at IS NULL) <> (r.state = 'settling'))`)).toEqual([]);
   }
 
   // ---- orders ----
   let day = Date.parse('2027-02-01T00:00:00Z'); // a Monday
   /** A slot no other case uses. */
   async function newSlot(): Promise<string> {
+    day = Math.max(day, Math.floor(sb.clock.now().getTime() / (24 * HOUR)) * 24 * HOUR + 72 * HOUR);
     do day += 24 * HOUR; while ([0, 6].includes(new Date(day).getUTCDay()));
     const date = new Date(day).toISOString().slice(0, 10);
     return (await expectStatus(call(P.buyer1, 'GET', `/v1/listings/${C.listings.brownies}/slots?date=${date}`), 200)).slots[1].id;
@@ -99,6 +101,10 @@ describe('P03-06 amendment approvals', () => {
   }
   const readyOrder = (person: string = P.buyer1, quantity = 1) => placeConfirmedOrder(sb, person, {
     makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 * quantity, quantity });
+
+  const at = (time: Date | number) => sb.clock.advance(new Date(time).getTime() - sb.clock.now().getTime());
+  /** When the order's agreed window starts. */
+  const windowStart = async (orderId: string): Promise<Date> => (await rows('SELECT receiving_starts_at AS at FROM order_schedule_terms WHERE seller_order_id = $1', orderId))[0].at;
 
   // ---- changes ----
   const ask = (orderId: string, body: Row = {}, person: string | null = P.buyer1, key?: string) =>
@@ -255,10 +261,21 @@ describe('P03-06 amendment approvals', () => {
       expect((await expectStatus(changes(orderId), 200)).requests).toHaveLength(1);
     });
 
-    it('stops at 20 requests for one order', async () => {
+    it('has no limit on requests, and returns them a page at a time', async () => {
       const orderId = await readyOrder();
-      for (let n = 0; n < 20; n += 1) await expectStatus(ask(orderId), 201);
-      expect(await refused(ask(orderId), 409, 'change_limit_reached')).toMatchObject({ limit: 20 });
+      const made: string[] = [];
+      for (let n = 0; n < 45; n += 1) made.unshift((await expectStatus(ask(orderId), 201)).changeId);
+      const page = async (query: string) => expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/changes${query}`), 200);
+      const seen: string[] = [];
+      let view = await page('');
+      for (const size of [20, 20, 5]) {
+        expect(view.requests).toHaveLength(size);
+        seen.push(...view.requests.map((r: Row) => r.changeId));
+        if (view.older.requests) view = await page(`?requestsBefore=${view.older.requests}`);
+      }
+      expect(view.older).toEqual({ requests: null, revisions: null });
+      expect([...seen].sort()).toEqual([...made].sort()); // each once, also when all were sent in the same moment
+      expect((await call(P.buyer1, 'GET', `/v1/orders/${orderId}/changes?limit=1000`)).status).toBe(422);
     });
   });
 
@@ -306,7 +323,7 @@ describe('P03-06 amendment approvals', () => {
       const { changeId } = await expectStatus(ask(orderId), 201);
       const revision = await expectStatus(propose(orderId, { changeId, deltaMinor: 300, portions: 12 }), 201);
       expect(revision).toEqual({ revisionId: expect.any(String), version: 2, state: 'proposed', currency: 'USD', deltaMinor: 300, totalMinor: 2920,
-        deadlineAt: new Date(sb.clock.now().getTime() + 24 * HOUR).toISOString() });
+        deadlineAt: new Date((await windowStart(orderId)).getTime() + 5 * MIN).toISOString() });
       const view = await review(orderId, revision);
       expect(view).toMatchObject({
         revisionId: revision.revisionId, version: 2, baseVersion: 1, changeId, state: 'proposed', deltaMinor: 300, awaiting: ['customer', 'maker'],
@@ -547,15 +564,21 @@ describe('P03-06 amendment approvals', () => {
       expect(await states(orderId)).toEqual(['proposed']);
     });
 
-    it('stops at 20 versions for one order', async () => {
-      const { orderId } = await datedOrder();
+    it('has no limit on versions: one is open at a time, and the read is paged', async () => {
+      const { orderId, slotId } = await datedOrder();
       let revision = await open(orderId);
-      for (let version = 2; version < 21; version += 1) {
+      for (let version = 2; version < 26; version += 1) {
         revision = { ...revision, ...(await expectStatus(propose(orderId, { changeId: revision.changeId, expectedVersion: version, ...two(), deltaMinor: 2120 }), 201)) };
       }
-      expect(await refused(propose(orderId, { changeId: revision.changeId, expectedVersion: 21, ...two(), deltaMinor: 2120 }), 409, 'change_limit_reached')).toMatchObject({ limit: 20 });
-      await expectStatus(vote(orderId, revision, P.makerA), 200); // the last can still be answered
+      expect((await states(orderId)).filter((state) => state === 'proposed')).toHaveLength(1);
       expect((await extras(orderId)).filter((h) => h.state === 'held')).toHaveLength(1);
+      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+      const first = await expectStatus(changes(orderId), 200);
+      expect([first.currentVersion, first.revisions.map((r: Row) => r.version)]).toEqual([26, Array.from({ length: 20 }, (_, n) => 26 - n)]);
+      expect(first.older.revisions).toBe(7);
+      const rest = await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/changes?revisionsBefore=7`), 200);
+      expect([rest.currentVersion, rest.revisions.map((r: Row) => r.version), rest.older.revisions]).toEqual([26, [6, 5, 4, 3, 2], null]);
+      await expectStatus(vote(orderId, revision, P.makerA), 200);
     });
   });
 
@@ -658,37 +681,38 @@ describe('P03-06 amendment approvals', () => {
       expect(error.slots).toContainEqual(expect.objectContaining({ id: slotId, held: 3, committed: 1, requestedLimit: 2 }));
     });
 
-    it('adds no work once orders for that slot have closed, though a change without more work is still possible', async () => {
-      const { orderId } = await datedOrder();
+    it('adds work after orders for the slot have closed and after preparation had to start, within its real capacity', async () => {
+      const { orderId, slotId } = await datedOrder();
       const { changeId } = await expectStatus(ask(orderId), 201);
-      const [{ cutoff_at: cutoff }] = await rows('SELECT cutoff_at FROM order_schedule_terms WHERE seller_order_id = $1', orderId);
-      const start = sb.clock.now().getTime();
-      sb.clock.advance(cutoff.getTime() - start - 1);
-      const last = await expectStatus(propose(orderId, { changeId, ...two(), deltaMinor: 2120 }), 201);
-      expect(last.deadlineAt).toBe(cutoff.toISOString());
-      sb.clock.advance(1);
-      await refused(propose(orderId, { changeId, expectedVersion: 2, ...two(), deltaMinor: 2120 }), 409, 'change_window_closed');
-      const latest = new Date((await rows(`SELECT snapshot->>'latestPreparationStart' AS at FROM order_schedule_terms WHERE seller_order_id = $1`, orderId))[0].at);
-      const cheaper = await expectStatus(propose(orderId, { changeId, expectedVersion: 2, deltaMinor: -106 }), 201);
-      expect(cheaper.deadlineAt).toBe(latest.toISOString());
-      sb.clock.advance(latest.getTime() - sb.clock.now().getTime());
-      await refused(propose(orderId, { changeId, expectedVersion: 3, deltaMinor: -106 }), 409, 'change_window_closed');
-      await refused(vote(orderId, cheaper, P.buyer1), 409, 'revision_expired');
-      await drain(sb);
-      day = Math.max(day, sb.clock.now().getTime() + 240 * HOUR);
+      const [{ cutoff_at: cutoff, latest }] = await rows(`SELECT cutoff_at, snapshot->>'latestPreparationStart' AS latest FROM order_schedule_terms WHERE seller_order_id = $1`, orderId);
+      expect(cutoff.getTime()).toBeLessThan(Date.parse(latest));
+      for (const [index, moment] of [cutoff, new Date(latest)].entries()) {
+        at(moment);
+        await refused(propose(orderId, { changeId, expectedVersion: index + 1, lines: [{ listingVersionId: cake, optionKey: 'cake', quantity: 5 }], deltaMinor: 8480 }), 409, 'slot_full');
+        const revision = await expectStatus(propose(orderId, { changeId, expectedVersion: index + 1, ...two(), deltaMinor: 2120 }), 201);
+        expect(revision.deadlineAt).toBe(new Date((await windowStart(orderId)).getTime() + 5 * MIN).toISOString());
+        expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+      }
+      const revision = (await expectStatus(changes(orderId), 200)).revisions[0];
+      await expectStatus(vote(orderId, revision, P.buyer1), 200);
+      expect(await expectStatus(vote(orderId, revision, P.makerA), 200)).toMatchObject({ state: 'settling' });
     });
   });
 
   describe('when nobody answers', () => {
-    it('ends at the deadline exactly, gives the extra work back once and tells both', async () => {
+    it('can be answered until 5 minutes after the agreed window starts, to the millisecond, and then ends once', async () => {
       const { orderId, slotId } = await datedOrder();
+      const start = (await windowStart(orderId)).getTime();
+      at(start - HOUR);
       const revision = await open(orderId);
+      expect(revision.deadlineAt).toBe(new Date(start + 5 * MIN).toISOString());
+      at(start); // the window starts with the proposal open
       await expectStatus(vote(orderId, revision, P.buyer1), 200);
-      sb.clock.advance(24 * HOUR - 1);
+      at(start + 5 * MIN - 1);
       await drain(sb);
       expect(await states(orderId)).toEqual(['proposed']);
       expect(await slotRow(slotId)).toMatchObject({ held: 1 });
-      sb.clock.advance(1);
+      at(start + 5 * MIN);
       await refused(vote(orderId, revision, P.makerA), 409, 'revision_expired'); // before any timer has run
       expect(await review(orderId, revision)).toMatchObject({ state: 'expired', awaiting: [] });
       await drain(sb);
@@ -701,14 +725,49 @@ describe('P03-06 amendment approvals', () => {
       expect(await orderRow(orderId)).toMatchObject({ status: 'confirmed' });
     });
 
+    it('accepts the last approval in the last millisecond', async () => {
+      const { orderId } = await datedOrder();
+      const revision = await open(orderId);
+      await expectStatus(vote(orderId, revision, P.buyer1), 200);
+      at(Date.parse(revision.deadlineAt) - 1);
+      expect(await expectStatus(vote(orderId, revision, P.makerA), 200)).toMatchObject({ state: 'settling' });
+    });
+
+    it('gives a proposal made around or inside the window its 5 minutes', async () => {
+      const { orderId } = await datedOrder();
+      const start = (await windowStart(orderId)).getTime();
+      const { changeId } = await expectStatus(ask(orderId), 201);
+      const offers = [[start - 1, start + 5 * MIN], [start, start + 5 * MIN], [start + 1, start + 5 * MIN + 1], [start + 30 * MIN, start + 35 * MIN]];
+      for (const [index, [moment, until]] of offers.entries()) {
+        at(moment);
+        const revision = await expectStatus(propose(orderId, { changeId, expectedVersion: index + 1, ...two(), deltaMinor: 2120 }), 201);
+        expect(revision.deadlineAt).toBe(new Date(until).toISOString());
+      }
+      const last = (await expectStatus(changes(orderId), 200)).revisions[0];
+      at(start + 35 * MIN);
+      await refused(vote(orderId, last, P.buyer1), 409, 'revision_expired');
+      // Afterwards the customer can still ask again, and the maker can still answer with a new proposal.
+      expect(await expectStatus(changes(orderId), 200)).toMatchObject({ canChange: true });
+      const again = await expectStatus(ask(orderId, { expectedVersion: 5 }), 201);
+      const next = await expectStatus(propose(orderId, { changeId: again.changeId, expectedVersion: 5, ...two(), deltaMinor: 2120 }), 201);
+      expect(next.deadlineAt).toBe(new Date(start + 40 * MIN).toISOString());
+      await drain(sb);
+      expect((await states(orderId)).at(-1)).toBe('proposed');
+    });
+
+    it('gives a ready order, which has no agreed window, 24 hours', async () => {
+      const revision = await open(await readyOrder(), { lines: [{ listingVersionId: C.versions.maamoul, quantity: 2 }], deltaMinor: 1908 });
+      expect(revision.deadlineAt).toBe(new Date(sb.clock.now().getTime() + 24 * HOUR).toISOString());
+    });
+
     it('never lets a timer release an agreed change, however late the money is', async () => {
       const { orderId, slotId } = await datedOrder();
       const revision = await open(orderId);
       await expectStatus(vote(orderId, revision, P.buyer1), 200);
       await expectStatus(vote(orderId, revision, P.makerA), 200);
-      for (const wait of [15 * MIN, 24 * HOUR]) {
+      for (const wait of [15 * MIN, 24 * HOUR, Date.parse(revision.deadlineAt) - sb.clock.now().getTime()]) {
         sb.clock.advance(wait);
-        await db.query(`UPDATE jobs SET status = 'ready', due_at = $2 WHERE operation_key = $1`, [`order.change_expiry:${revision.revisionId}`, sb.clock.now()]);
+        await db.query(`UPDATE jobs SET status = 'ready', due_at = $2 WHERE operation_key = ANY($1)`, [['expiry', 'extras_release'].map((k) => `order.change_${k}:${revision.revisionId}`), sb.clock.now()]);
         await drain(sb);
         expect(await states(orderId)).toEqual(['settling']);
         expect(await extras(orderId)).toEqual([{ version: 2, units: 1, state: 'held', open: true }]);
@@ -727,6 +786,119 @@ describe('P03-06 amendment approvals', () => {
         expect(await expectStatus(vote(orderId, revision, P.buyer1), 200)).toMatchObject({ state: 'settling' });
         expect(await expectStatus(vote(orderId, revision, P.buyer1), 200)).toMatchObject({ state: 'settling' });
       } finally { await sb.app.close(); sb = old; }
+    });
+  });
+
+  describe('extras nobody has agreed to within 24 hours', () => {
+    /** An open proposal for one more unit, approved by the customer, whose 24 hours have passed. */
+    async function released(slot?: string, person: string = P.buyer1) {
+      const made = await datedOrder({}, person, slot);
+      const { changeId } = await expectStatus(ask(made.orderId, {}, person), 201);
+      const revision = await expectStatus(propose(made.orderId, { changeId, ...two(), deltaMinor: 2120 }), 201);
+      await expectStatus(vote(made.orderId, revision, person), 200);
+      return { ...made, revision, person };
+    }
+
+    it('are released once at 24 hours while the proposal stays open, and reserved again by the last approval', async () => {
+      const { orderId, slotId, revision } = await released();
+      const heldUntil = new Date(sb.clock.now().getTime() + 24 * HOUR).toISOString();
+      for (const person of [P.buyer1, P.makerA]) expect((await review(orderId, revision, person)).extras).toEqual({ needed: true, held: true, heldUntil });
+      sb.clock.advance(24 * HOUR - 1);
+      await drain(sb);
+      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+      sb.clock.advance(1);
+      await drain(sb);
+      expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: 1 });
+      await db.query(`UPDATE jobs SET status = 'ready', due_at = $2 WHERE operation_key = $1`, [`order.change_extras_release:${revision.revisionId}`, sb.clock.now()]);
+      await drain(sb);
+      expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: 1 });
+      expect(await review(orderId, revision)).toMatchObject({ state: 'proposed', awaiting: ['maker'], extras: { needed: true, held: false, heldUntil: null } });
+      const before = await binding(orderId);
+      expect(await expectStatus(vote(orderId, revision, P.makerA), 200)).toMatchObject({ state: 'settling' });
+      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+      expect(await extras(orderId)).toEqual([{ version: 2, units: 1, state: 'held', open: true }]);
+      expect((await review(orderId, revision)).extras).toEqual({ needed: true, held: true, heldUntil: null });
+      sb.clock.advance(48 * HOUR);
+      await drain(sb);
+      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+      expect(await binding(orderId)).toEqual(before);
+    });
+
+    it('are not released early by hand: a timer that runs too soon waits', async () => {
+      const { slotId, revision } = await released();
+      sb.clock.advance(24 * HOUR - 1);
+      await db.query('UPDATE jobs SET due_at = $2 WHERE operation_key = $1', [`order.change_extras_release:${revision.revisionId}`, sb.clock.now()]);
+      await drain(sb);
+      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+      sb.clock.advance(1);
+      await drain(sb);
+      expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: 1 });
+    });
+
+    it('refuse the last approval when they are gone: no vote, no change, and it can succeed later', async () => {
+      const { orderId, slotId, revision } = await released();
+      sb.clock.advance(24 * HOUR);
+      await drain(sb);
+      const before = await binding(orderId);
+      await db.query('UPDATE capacity_slots SET limit_units = 1 WHERE id = $1', [slotId]);
+      const error = await refused(vote(orderId, revision, P.makerA), 409, 'extras_unavailable');
+      expect(error).toEqual({ code: 'extras_unavailable', messageKey: 'errors.extras_unavailable' }); // the maker's capacity is not named
+      expect(await rows('SELECT party FROM revision_votes WHERE revision_id = $1', revision.revisionId)).toEqual([{ party: 'customer' }]);
+      expect([await states(orderId), await slotRow(slotId)]).toEqual([['proposed'], { limit_units: 1, held: 0, committed: 1 }]);
+      expect(await binding(orderId)).toEqual(before);
+      await db.query('UPDATE capacity_slots SET limit_units = 4 WHERE id = $1', [slotId]);
+      expect(await expectStatus(vote(orderId, revision, P.makerA), 200)).toMatchObject({ state: 'settling' });
+    });
+
+    it('refuse the order whose rival took them first', async () => {
+      const slotId = await newSlot();
+      const [a, b] = [await released(slotId), await released(slotId, P.buyer2)];
+      sb.clock.advance(24 * HOUR);
+      await drain(sb);
+      await db.query('UPDATE capacity_slots SET limit_units = 3 WHERE id = $1', [slotId]); // two sold, one free
+      const [won, lost] = await behind({ table: 'capacity_slots', id: slotId }, [() => vote(a.orderId, a.revision, P.makerA), () => vote(b.orderId, b.revision, P.makerA)]);
+      expect([won.body.state, lost.status, lost.body.error.code]).toEqual(['settling', 409, 'extras_unavailable']);
+      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 2 });
+      expect([await states(a.orderId), await states(b.orderId)]).toEqual([['settling'], ['proposed']]);
+    });
+
+    it('and the release timer: whichever is first decides, and the units are held once', async () => {
+      const a = await released();
+      sb.clock.advance(24 * HOUR);
+      const [approved] = await behind<any>(onOrder(a.orderId), [() => vote(a.orderId, a.revision, P.makerA), () => drain(sb)]);
+      expect(approved.body.state).toBe('settling');
+      expect(await slotRow(a.slotId)).toMatchObject({ held: 1, committed: 1 });
+      const b = await released();
+      sb.clock.advance(24 * HOUR);
+      const [, late] = await behind<any>(onOrder(b.orderId), [() => drain(sb), () => vote(b.orderId, b.revision, P.makerA)]);
+      expect(late.body.state).toBe('settling');
+      expect(await slotRow(b.slotId)).toMatchObject({ held: 1, committed: 1 });
+      expect(await extras(b.orderId)).toEqual([{ version: 2, units: 1, state: 'held', open: true }]);
+    });
+
+    it('stay released when the proposal is refused, edited down or closed, and an edit holds its own', async () => {
+      const { orderId, slotId, revision } = await released();
+      sb.clock.advance(24 * HOUR);
+      await drain(sb);
+      const { changeId } = await expectStatus(ask(orderId, { expectedVersion: 2 }), 201);
+      const next = await expectStatus(propose(orderId, { changeId, expectedVersion: 2, ...two(), deltaMinor: 2120 }), 201);
+      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+      sb.clock.advance(24 * HOUR);
+      await drain(sb);
+      await expectStatus(vote(orderId, next, P.buyer1, 'reject'), 200);
+      expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: 1 });
+      expect(await states(orderId)).toEqual(['superseded', 'rejected']);
+      expect(revision.version).toBe(2);
+    });
+
+    it('the time spent waiting for the slot counts towards the deadline', async () => {
+      const { orderId, slotId, revision } = await released();
+      sb.clock.advance(24 * HOUR);
+      await drain(sb);
+      at(Date.parse(revision.deadlineAt) - 1);
+      const [late] = await behind({ table: 'capacity_slots', id: slotId }, [() => vote(orderId, revision, P.makerA)], () => sb.clock.advance(1));
+      expect([late.status, late.body.error?.code]).toEqual([409, 'revision_expired']);
+      expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: 1 });
     });
   });
 
@@ -946,7 +1118,7 @@ describe('P03-06 amendment approvals', () => {
       await drain(sb);
       expect(await states(a.orderId)).toEqual(['settling']);
       const b = await halfAgreed();
-      sb.clock.advance(24 * HOUR);
+      at(Date.parse(b.revision.deadlineAt));
       const [, late] = await behind<any>(onOrder(b.orderId), [() => drain(sb), finalVote(b)]);
       expect([late.status, late.body.error.code]).toEqual([409, 'revision_expired']);
       expect(await slotRow(b.slotId)).toMatchObject({ held: 0, committed: 1 });

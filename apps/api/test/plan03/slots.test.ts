@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withTx, type Pool } from '../../src/db/pool';
-import { commitSlotHolds, holdRevisionExtras, holdSlotUnits, keepRevisionHolds, releaseRevisionHolds, releaseSlotHolds, resolveLocalInstant } from '../../src/modules/inventory/slots';
+import { commitSlotHolds, holdRevisionExtras, holdSlotUnits, releaseRevisionHolds, releaseSlotHolds, resolveLocalInstant, secureRevisionHolds } from '../../src/modules/inventory/slots';
 import { api, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
@@ -554,11 +554,25 @@ describe('P03-02 availability and dated variants', () => {
 
     await take(first, 4, 3);
     expect(await counters()).toEqual([4, 1, 3]);
-    await withTx(db, (tx) => keepRevisionHolds(tx, first));
+    await withTx(db, (tx) => secureRevisionHolds(tx, { revisionId: first, now }));
+    expect(await counters()).toEqual([4, 1, 3]);
     expect((await db.query('SELECT DISTINCT expires_at FROM revision_holds WHERE revision_id = $1', [first])).rows).toEqual([{ expires_at: null }]);
     expect(await withTx(db, (tx) => releaseRevisionHolds(tx, { revisionId: first, now }))).toBe(2);
     expect(await withTx(db, (tx) => releaseRevisionHolds(tx, { revisionId: first, now }))).toBe(0);
     expect(await counters()).toEqual([0, 1, 0]);
+
+    // Released extras come back all or nothing, whichever of the two is short.
+    const secure = () => withTx(db, (tx) => secureRevisionHolds(tx, { revisionId: first, now }));
+    for (const [sql, id, short, full] of [['UPDATE capacity_slots SET limit_units = $2 WHERE id = $1', slotId, 4, 5], ['UPDATE stock_items SET on_hand = held + $2 WHERE id = $1', stock.id, 2, 4]] as const) {
+      await db.query(sql, [id, short]);
+      await expect(secure()).rejects.toMatchObject({ code: 'extras_unavailable' });
+      expect(await counters()).toEqual([0, 1, 0]);
+      await db.query(sql, [id, full]);
+    }
+    await secure();
+    await secure();
+    expect(await counters()).toEqual([4, 1, 3]);
+    await withTx(db, (tx) => releaseRevisionHolds(tx, { revisionId: first, now }));
     expect((await db.query('SELECT state, units FROM slot_holds WHERE id = $1', [own.holdId])).rows).toEqual([{ state: 'committed', units: 1 }]);
 
     // Two changes racing for the last units: one gets them.

@@ -11,7 +11,7 @@ import { handleCaseDeadline } from '../modules/operations/cases/deadlines';
 import { handlePayoutSend } from '../platform/payout-worker';
 import { handleTierPolicyNotices } from '../modules/markets/tier-policy';
 import { handleInquiryReplyDeadline } from '../modules/orders/inquiries';
-import { handleChangeExpiry } from '../modules/orders/amendments';
+import { handleChangeExpiry, handleExtrasRelease } from '../modules/orders/amendments';
 
 /** Job kind -> handler. Each module task adds its entries here. */
 export const jobHandlers: Record<string, JobHandler> = {
@@ -29,4 +29,5 @@ export const jobHandlers: Record<string, JobHandler> = {
   'tier_policy.notify': handleTierPolicyNotices,
   'inquiry.reply_deadline': handleInquiryReplyDeadline,
   'order.change_expiry': handleChangeExpiry,
+  'order.change_extras_release': handleExtrasRelease,
 };

@@ -599,9 +599,28 @@ export async function holdRevisionExtras(tx: Tx, input: {
   }
 }
 
-/** From final approval no time limit applies: the extras stay until the payment result is known (founder decision 4). */
-export async function keepRevisionHolds(tx: Tx, revisionId: string): Promise<void> {
-  await tx.query(`UPDATE revision_holds SET expires_at = NULL WHERE revision_id = $1 AND state = 'held'`, [revisionId]);
+/** Everything a proposal needed, whether it is held now or its time limit has passed. */
+export async function revisionResources(db: Queryable, revisionId: string): Promise<{ stockItemIds: string[]; slotIds: string[] }> {
+  const { rows } = await db.query<{ slotId: string | null; stockItemId: string | null }>(
+    'SELECT slot_id AS "slotId", stock_item_id AS "stockItemId" FROM revision_holds WHERE revision_id = $1', [revisionId]);
+  return { stockItemIds: stockIdsOf(rows), slotIds: slotIdsOf(rows) };
+}
+
+/**
+ * At the last approval: every extra is held, and from here without a time limit, until the payment result is known (founder decision 4).
+ * Those already given back are taken again, all of them or none. The error names no amount, because a customer can receive it.
+ */
+export async function secureRevisionHolds(tx: Tx, input: { revisionId: string; now: Date }): Promise<void> {
+  await lockRevisionResources(tx, await revisionResources(tx, input.revisionId));
+  const { rows: gone } = await tx.query<RevisionHoldRow>(
+    `SELECT id, slot_id AS "slotId", stock_item_id AS "stockItemId", units FROM revision_holds WHERE revision_id = $1 AND state = 'released'`, [input.revisionId]);
+  for (const { slotId, stockItemId, units } of gone) {
+    const taken = slotId
+      ? await tx.query('UPDATE capacity_slots SET held = held + $2, version = version + 1, updated_at = $3 WHERE id = $1 AND limit_units - held - committed >= $2', [slotId, units, input.now])
+      : await tx.query('UPDATE stock_items SET held = held + $2, updated_at = GREATEST(updated_at, $3) WHERE id = $1 AND on_hand - held >= $2', [stockItemId, units, input.now]);
+    if (taken.rowCount !== 1) throw err.conflict('extras_unavailable');
+  }
+  await tx.query(`UPDATE revision_holds SET state = 'held', resolved_at = NULL, expires_at = NULL WHERE revision_id = $1 AND state IN ('held', 'released')`, [input.revisionId]);
 }
 
 /** Gives back what a proposal still holds. Returns the number of holds released; releasing twice releases nothing. */

@@ -15,7 +15,7 @@ import { listVersionOptions } from '../catalog/options';
 import { evaluateCoverage, normalizeAddress, type CoverageDeps, type NormalizedAddress } from '../fulfillment/coverage';
 import { DeliveryAddress } from '../fulfillment/fulfillment';
 import { addressDigest, locateAhead } from '../fulfillment/pricing';
-import { holdRevisionExtras, keepRevisionHolds, liveRevisionHolds, lockRevisionResources } from '../inventory/slots';
+import { holdRevisionExtras, liveRevisionHolds, lockRevisionResources, releaseRevisionHolds, revisionResources, secureRevisionHolds } from '../inventory/slots';
 import { isWellFormed, MESSAGE_MAX_CHARS, screenMessage, screenOrRefuse } from './messages';
 import { pickOption } from './preorder';
 import { priceQuote, QUOTED_ORDER_TYPES } from './quotes';
@@ -32,11 +32,15 @@ import { uuid } from './validation';
 //
 // Lock order: the order, then stock by id, slots by id, listings by id, the maker. The clock is read last.
 
-/** How long both sides have to answer. The earlier limits of a dated order still apply. Safest reading; a question for the founders. */
-export const PROPOSAL_VALIDITY_MS = 24 * 3_600_000;
-export const MAX_REVISIONS = 20;
-export const MAX_CHANGE_REQUESTS = 20;
-const POLICY_VERSION = `${ORDER_POLICY.pricingPolicyVersion}/change-24h-v1`;
+/** Ahmed Salah, 2026-12-23, awaiting Abdulrahman Ibrahim: both sides can answer until the agreed window starts, and then for 5 minutes. */
+export const ANSWER_AFTER_START_MS = 5 * 60_000;
+/** A ready order has no agreed window. Safest reading; a question for the founders. */
+export const READY_VALIDITY_MS = 24 * 3_600_000;
+/** The coordinator's default, not a founder rule: a proposal nobody has fully answered keeps the maker's extra capacity this long at most. */
+export const EXTRAS_HELD_MS = 24 * 3_600_000;
+/** One page of an order's history. There is no limit on how many requests and proposals an order can have. */
+const PAGE = 20;
+const POLICY_VERSION = `${ORDER_POLICY.pricingPolicyVersion}/change-window-5m-v1`;
 export const COMPARISON_LABELS = { current: { en: 'Current', ar: 'الحالي' }, proposed: { en: 'Proposed', ar: 'المقترح' } } as const;
 
 // ---- input ---------------------------------------------------------------------------------------------------------------
@@ -70,6 +74,7 @@ const RevisionBody = z.strictObject({
   portions: z.number().int().min(1).max(1000).optional(),
   description: z.string().trim().min(1).max(MESSAGE_MAX_CHARS).refine(isWellFormed, { message: 'invalid_text' }).optional(),
 });
+const HistoryQuery = z.strictObject({ requestsBefore: uuid.optional(), revisionsBefore: z.coerce.number().int().min(1).max(2_000_000_000).optional() });
 const VoteBody = z.strictObject({ expectedVersion, decision: z.enum(['approve', 'reject']) });
 type RevisionInput = z.infer<typeof RevisionBody>;
 
@@ -336,17 +341,28 @@ async function assertChangeable(db: Queryable, order: OrderRow): Promise<void> {
   if (moved.rowCount) throw err.conflict('change_not_available', { status: order.status, reason: 'rescheduled' });
 }
 
-/** Once preparation must have started, or for extra work once orders for the window have closed, it is too late to change. */
-function assertInTime(limits: Limits, now: Date, needsMore: boolean): Date {
-  const ends = [limits.latestStart, needsMore ? limits.cutoffAt : null].filter((at): at is Date => at !== null);
-  if (ends.some((at) => !isOpen(now, at))) throw err.conflict('change_window_closed');
-  return new Date(Math.min(addMs(now, PROPOSAL_VALIDITY_MS).getTime(), ...ends.map((at) => at.getTime())));
+/** Fixed when the proposal is made: 5 minutes after the agreed window starts, or 5 minutes from now once it has started. Exclusive. */
+function answerDeadline(schedule: AgreementTerms['schedule'], now: Date): Date {
+  if (!schedule) return addMs(now, READY_VALIDITY_MS);
+  const start = new Date(schedule.startsAt);
+  return addMs(isOpen(now, start) ? start : now, ANSWER_AFTER_START_MS);
 }
 
-async function assertSelling(tx: Tx, order: OrderRow): Promise<void> {
+/**
+ * The one place that says whether work can be added after orders for the slot have closed or preparation had to start. It can, because both
+ * sides must approve (Ahmed Salah, 2026-12-23, awaiting Abdulrahman Ibrahim). Set this to true to refuse it, at the proposal and at the
+ * last approval. Capacity and stock are always checked.
+ */
+const REFUSE_EXTRA_WORK_AFTER_CLOSING: boolean = false;
+function assertExtraWorkAllowed(limits: Limits, now: Date): void {
+  if (REFUSE_EXTRA_WORK_AFTER_CLOSING && [limits.cutoffAt, limits.latestStart].some((at) => at !== null && !isOpen(now, at))) throw err.conflict('change_window_closed');
+}
+
+/** Whether this maker may sell more now. Locks the maker and the market, so the answer holds until the transaction ends. */
+async function maySell(tx: Tx, order: OrderRow): Promise<boolean> {
   const { rows: [maker] } = await tx.query<{ status: string }>('SELECT status FROM makers WHERE id = $1 FOR SHARE', [order.makerId]);
   const { rows: [market] } = await tx.query<{ state: string }>('SELECT state FROM markets WHERE id = $1 FOR SHARE', [order.marketId]);
-  if (maker.status !== 'active' || market.state !== 'active') throw err.conflict('maker_unavailable');
+  return maker.status === 'active' && market.state === 'active';
 }
 
 // ---- revisions -----------------------------------------------------------------------------------------------------------
@@ -360,10 +376,9 @@ const REVISION_COLUMNS = `id, version, base_version AS "baseVersion", change_req
   delta_minor AS "deltaMinor", terms_digest AS "termsDigest", deadline_at AS "deadlineAt", state, created_at AS "createdAt", resolved_at AS "resolvedAt"`;
 
 /** The latest version of the order's terms anyone has written, and whether an agreed one is waiting for its money. */
-async function changeState(db: Queryable, orderId: string): Promise<{ version: number; count: number; settling: boolean }> {
-  const { rows: [row] } = await db.query<{ version: number; count: number; settling: boolean }>(
-    `SELECT coalesce(max(version), 1) AS version, count(*)::int AS count, coalesce(bool_or(state = 'settling'), false) AS settling
-     FROM order_revisions WHERE seller_order_id = $1`, [orderId]);
+async function changeState(db: Queryable, orderId: string): Promise<{ version: number; settling: boolean }> {
+  const { rows: [row] } = await db.query<{ version: number; settling: boolean }>(
+    `SELECT coalesce(max(version), 1) AS version, coalesce(bool_or(state = 'settling'), false) AS settling FROM order_revisions WHERE seller_order_id = $1`, [orderId]);
   return row;
 }
 async function assertLatest(tx: Tx, orderId: string, expected: number) {
@@ -380,9 +395,6 @@ export async function requestChange({ tx, actor, deps }: TxContext, orderId: str
   const now = deps.clock.now(); // after the lock
   await assertChangeable(tx, order);
   await assertLatest(tx, orderId, input.expectedVersion);
-  assertInTime((await currentAgreement(tx, order)).limits, now, false);
-  const { rows: [{ count }] } = await tx.query<{ count: number }>('SELECT count(*)::int AS count FROM order_change_requests WHERE seller_order_id = $1', [orderId]);
-  if (count >= MAX_CHANGE_REQUESTS) throw err.conflict('change_limit_reached', { limit: MAX_CHANGE_REQUESTS });
   const { rows: [change] } = await tx.query<{ id: string }>(
     `INSERT INTO order_change_requests (seller_order_id, maker_id, market_id, customer_id, note, actor_id, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
     [orderId, order.makerId, order.marketId, order.customerId, cleanNote(input.note, now), actor.personId, now]);
@@ -397,8 +409,7 @@ export async function proposeRevision({ tx, actor, deps }: TxContext, orderId: s
   const order = await lockOrder(tx, orderId);
   if (await resolveViewer(tx, order, actor) !== 'maker') throw err.forbidden(); // only the maker names terms and a price
   await assertChangeable(tx, order);
-  const { version: latest, count } = await assertLatest(tx, orderId, input.expectedVersion);
-  if (count >= MAX_REVISIONS) throw err.conflict('change_limit_reached', { limit: MAX_REVISIONS });
+  const { version: latest } = await assertLatest(tx, orderId, input.expectedVersion);
   const change = await tx.query('SELECT 1 FROM order_change_requests WHERE id = $1 AND seller_order_id = $2', [input.changeId, orderId]);
   if (!change.rowCount) throw err.notFound('change_not_found');
   const { terms: current, limits } = await currentAgreement(tx, order);
@@ -417,7 +428,7 @@ export async function proposeRevision({ tx, actor, deps }: TxContext, orderId: s
   });
   await tx.query('SELECT id FROM listings WHERE id = ANY($1::uuid[]) ORDER BY id FOR SHARE', [draft.terms.lines.map((line) => line.listingId)]);
   const moved = draft.terms.address !== null && current.address !== null && addressDigest(draft.terms.address) !== addressDigest(current.address);
-  if (needed.slots.length || needed.stock.length || draft.newListings.length || moved) await assertSelling(tx, order);
+  if ((needed.slots.length || needed.stock.length || draft.newListings.length || moved) && !(await maySell(tx, order))) throw err.conflict('maker_unavailable');
   const now = deps.clock.now(); // after every lock
 
   const { terms: proposed, newListings } = await proposedTerms(tx, order, current, input, now);
@@ -432,7 +443,9 @@ export async function proposeRevision({ tx, actor, deps }: TxContext, orderId: s
     }
   }
   const extras = extrasNeeded(current, proposed);
-  const deadlineAt = assertInTime(limits, now, extras.slots.length > 0);
+  if (extras.slots.length) assertExtraWorkAllowed(limits, now);
+  const deadlineAt = answerDeadline(current.schedule, now);
+  const heldUntil = new Date(Math.min(addMs(now, EXTRAS_HELD_MS).getTime(), deadlineAt.getTime()));
 
   // The earlier proposal and its votes end here, in the same transaction that holds what this one needs. If that fails, it still stands.
   await closeProposal(tx, order, 'superseded', { actorId: actor.personId, now });
@@ -446,7 +459,10 @@ export async function proposeRevision({ tx, actor, deps }: TxContext, orderId: s
     [orderId, order.makerId, order.marketId, order.customerId, fixed.version, fixed.baseVersion, input.changeId, JSON.stringify(current), JSON.stringify(proposed),
       order.currency, fixed.deltaMinor, digest(fixed), POLICY_VERSION, deadlineAt, actor.personId, now]);
   await holdRevisionExtras(tx, { revisionId: revision.id, sellerOrderId: orderId, makerId: order.makerId, marketId: order.marketId, actorId: actor.personId,
-    expiresAt: deadlineAt, now, ...extras });
+    expiresAt: heldUntil, now, ...extras });
+  if (heldUntil < deadlineAt && (extras.slots.length || extras.stock.length)) {
+    await enqueueJob(tx, { kind: 'order.change_extras_release', operationKey: `order.change_extras_release:${revision.id}`, payload: { orderId, revisionId: revision.id }, dueAt: heldUntil, now });
+  }
   await enqueueJob(tx, { kind: 'order.change_expiry', operationKey: `order.change_expiry:${revision.id}`, payload: { orderId, revisionId: revision.id }, dueAt: deadlineAt, now });
   await recordAudit(tx, { actorId: actor.personId, action: 'order.change_proposed', subjectType: 'order_revision', subjectId: revision.id, marketId: order.marketId,
     after: { orderId, version: fixed.version, deltaMinor: fixed.deltaMinor, totalMinor: proposed.totals.totalMinor }, at: now });
@@ -461,13 +477,19 @@ export async function voteOnRevision({ tx, actor, deps }: TxContext, orderId: st
   const party = await resolveViewer(tx, order, actor);
   const { rows: [revision] } = await tx.query<RevisionRow>(`SELECT ${REVISION_COLUMNS} FROM order_revisions WHERE id = $1 AND seller_order_id = $2`, [revisionId, orderId]);
   if (!revision) throw err.notFound('revision_not_found');
-  const now = deps.clock.now(); // after the lock: time spent waiting for it counts
   const { version: latest } = await changeState(tx, orderId);
+  const { rows: votes } = await tx.query<{ party: string; decision: string }>('SELECT party, decision FROM revision_votes WHERE revision_id = $1', [revisionId]);
+  // Take what this vote may reserve or give back before reading the clock.
+  const resources = revision.state === 'proposed' ? await revisionResources(tx, revisionId) : { stockItemIds: [], slotIds: [] };
+  await lockRevisionResources(tx, resources);
+  const addsMore = resources.stockItemIds.length + resources.slotIds.length > 0;
+  const completes = input.decision === 'approve' && votes.some((vote) => vote.party !== party && vote.decision === 'approve');
+  const selling = !completes || !addsMore || await maySell(tx, order);
+  const now = deps.clock.now(); // after every lock: time spent waiting counts
   if (revision.version !== latest || input.expectedVersion !== revision.version) throw err.conflict('revision_changed', { currentVersion: latest });
   if (revision.state === 'expired' || (revision.state === 'proposed' && !isOpen(now, revision.deadlineAt))) throw err.conflict('revision_expired');
 
   const answer = (state: string) => ({ revisionId, version: revision.version, state });
-  const { rows: votes } = await tx.query<{ party: string; decision: string }>('SELECT party, decision FROM revision_votes WHERE revision_id = $1', [revisionId]);
   const mine = votes.find((vote) => vote.party === party);
   if (mine && mine.decision !== input.decision) throw err.conflict('already_voted', { decision: mine.decision });
   if (mine) return answer(revision.state === 'proposed' ? 'awaiting_other' : revision.state);
@@ -486,15 +508,17 @@ export async function voteOnRevision({ tx, actor, deps }: TxContext, orderId: st
     await notify(tx, { recipientId: other, eventKey: `order.change_rejected:${revisionId}`, kind: 'order.change_rejected', payload: ids(orderId, revision), now });
     return answer('rejected');
   }
-  if (!votes.some((vote) => vote.decision === 'approve')) {
+  if (!completes) {
     await notify(tx, { recipientId: other, eventKey: `order.change_approved:${revisionId}`, kind: 'order.change_approved', payload: ids(orderId, revision), now });
     return answer('awaiting_other');
   }
   // Both have approved this version. The comparison they saw must still start from the terms in force.
-  if (digest((await currentAgreement(tx, order)).terms) !== digest(revision.base)) throw err.conflict('agreement_changed');
-  if ((await liveRevisionHolds(tx, revisionId)).length) await assertSelling(tx, order); // it sells more, so the maker must still be allowed to
+  const { terms: current, limits } = await currentAgreement(tx, order);
+  if (digest(current) !== digest(revision.base)) throw err.conflict('agreement_changed');
+  if (!selling) throw err.conflict('maker_unavailable'); // it sells more, so the maker must still be allowed to
+  if (resources.slotIds.length) assertExtraWorkAllowed(limits, now);
+  await secureRevisionHolds(tx, { revisionId, now }); // throws, and so records no vote, when released extras are gone
   await tx.query(`UPDATE order_revisions SET state = 'settling' WHERE id = $1 AND state = 'proposed'`, [revisionId]);
-  await keepRevisionHolds(tx, revisionId);
   await recordAudit(tx, { actorId: actor.personId, action: 'order.change_agreed', subjectType: 'order_revision', subjectId: revisionId, marketId: order.marketId,
     after: { orderId, version: revision.version, deltaMinor: revision.deltaMinor }, at: now });
   for (const recipientId of [order.customerId, maker]) {
@@ -520,6 +544,25 @@ export const handleChangeExpiry: JobHandler = async (job, deps, lease) => {
   });
 };
 
+/**
+ * Gives a proposal's extras back once their time limit has passed. The proposal stays open, and its last approval takes them again if they
+ * are still there. An agreed change has no time limit and is never touched.
+ */
+export const handleExtrasRelease: JobHandler = async (job, deps, lease) => {
+  const { orderId, revisionId } = z.object({ orderId: uuid, revisionId: uuid }).parse(job.payload);
+  await lease.withLease(async (tx) => {
+    const order = await lockOrder(tx, orderId);
+    const now = deps.clock.now(); // after the lock
+    const { rows: [hold] } = await tx.query<{ until: Date | null }>(
+      `SELECT max(h.expires_at) AS until FROM revision_holds h JOIN order_revisions r ON r.id = h.revision_id
+       WHERE r.id = $1 AND r.seller_order_id = $2 AND r.state = 'proposed' AND h.state = 'held'`, [revisionId, orderId]);
+    if (!hold.until) return;
+    if (isOpen(now, hold.until)) throw new RetryLater('extras still reserved', hold.until.getTime() - now.getTime());
+    await releaseRevisionHolds(tx, { revisionId, now });
+    await recordAudit(tx, { actorId: null, action: 'order.change_extras_released', subjectType: 'order_revision', subjectId: revisionId, marketId: order.marketId, after: { orderId }, at: now });
+  });
+};
+
 // ---- reads ---------------------------------------------------------------------------------------------------------------
 
 type VoteRow = { revisionId: string; party: 'customer' | 'maker'; decision: 'approve' | 'reject'; decidedAt: Date };
@@ -534,7 +577,15 @@ function termsView(terms: AgreementTerms) {
   return { ...rest, delivery: address ? { address } : null, lines: lines.map(({ workUnits: _w, stockItemId: _s, ...line }) => line) };
 }
 
-function revisionView(revision: RevisionRow, votes: readonly VoteRow[], role: 'customer' | 'maker', now: Date) {
+interface ExtrasRow { revisionId: string; held: boolean; heldUntil: Date | null }
+/** Whether the extra work and food are reserved now. When they are not, the last approval still takes them if they are free. */
+async function extrasOf(db: Queryable, revisionIds: readonly string[]): Promise<ExtrasRow[]> {
+  return (await db.query<ExtrasRow>(
+    `SELECT revision_id AS "revisionId", bool_and(state <> 'released') AS held, max(expires_at) FILTER (WHERE state = 'held') AS "heldUntil"
+     FROM revision_holds WHERE revision_id = ANY($1::uuid[]) GROUP BY revision_id`, [revisionIds])).rows;
+}
+
+function revisionView(revision: RevisionRow, votes: readonly VoteRow[], extras: ExtrasRow | undefined, role: 'customer' | 'maker', now: Date) {
   const state = stateAt(revision, now);
   const voteOf = (party: VoteRow['party']) => {
     const vote = votes.find((candidate) => candidate.party === party);
@@ -545,37 +596,43 @@ function revisionView(revision: RevisionRow, votes: readonly VoteRow[], role: 'c
     labels: COMPARISON_LABELS, current: termsView(revision.base), proposed: termsView(revision.proposed), deltaMinor: revision.deltaMinor,
     changes: changedFields(revision.base, revision.proposed), attention: attentionOf(revision.base, revision.proposed),
     votes: { customer: voteOf('customer'), maker: voteOf('maker') }, awaiting: awaiting(state, votes),
+    extras: { needed: extras !== undefined, held: extras?.held ?? false, heldUntil: extras?.heldUntil ?? null },
     deadlineAt: revision.deadlineAt, createdAt: revision.createdAt,
     // Capacity is the maker's own business.
     ...(role === 'maker' && revision.base.schedule ? { extraWorkUnits: Math.max(0, workOf(revision.proposed) - workOf(revision.base)) } : {}),
   };
 }
 
-async function votesOn(db: Queryable, orderId: string): Promise<VoteRow[]> {
+async function votesOn(db: Queryable, revisionIds: readonly string[]): Promise<VoteRow[]> {
   return (await db.query<VoteRow>(
-    `SELECT revision_id AS "revisionId", party, decision, decided_at AS "decidedAt" FROM revision_votes WHERE seller_order_id = $1`, [orderId])).rows;
+    `SELECT revision_id AS "revisionId", party, decision, decided_at AS "decidedAt" FROM revision_votes WHERE revision_id = ANY($1::uuid[])`, [revisionIds])).rows;
 }
 
-async function listChanges({ tx, actor, now }: TxContext, orderId: string) {
+/** The newest page of each list, and where the next older page starts. The open or settling proposal is always the newest. */
+async function listChanges({ tx, actor, now }: TxContext, orderId: string, page: z.infer<typeof HistoryQuery>) {
   const order = await getOrder(tx, orderId);
   const role = await resolveViewer(tx, order, actor);
   const { rows: requests } = await tx.query<{ changeId: string; actorId: string; note: string; createdAt: Date }>(
-    `SELECT id AS "changeId", actor_id AS "actorId", note, created_at AS "createdAt" FROM order_change_requests WHERE seller_order_id = $1 ORDER BY created_at DESC, id`, [orderId]);
-  const { rows: revisions } = await tx.query<RevisionRow>(`SELECT ${REVISION_COLUMNS} FROM order_revisions WHERE seller_order_id = $1 ORDER BY version DESC`, [orderId]);
-  const votes = await votesOn(tx, orderId);
+    `SELECT id AS "changeId", actor_id AS "actorId", note, created_at AS "createdAt" FROM order_change_requests WHERE seller_order_id = $1
+       AND ($2::uuid IS NULL OR (created_at, id) < (SELECT created_at, id FROM order_change_requests WHERE id = $2 AND seller_order_id = $1))
+     ORDER BY created_at DESC, id DESC LIMIT ${PAGE + 1}`, [orderId, page.requestsBefore ?? null]);
+  const { rows: revisions } = await tx.query<RevisionRow>(`SELECT ${REVISION_COLUMNS} FROM order_revisions
+     WHERE seller_order_id = $1 AND ($2::int IS NULL OR version < $2) ORDER BY version DESC LIMIT ${PAGE + 1}`, [orderId, page.revisionsBefore ?? null]);
+  const older = { requests: requests.length > PAGE ? requests[PAGE - 1].changeId : null, revisions: revisions.length > PAGE ? revisions[PAGE - 1].version : null };
+  const shown = revisions.slice(0, PAGE);
+  const shownIds = shown.map((revision) => revision.id);
+  const [votes, extras, state] = [await votesOn(tx, shownIds), await extrasOf(tx, shownIds), await changeState(tx, orderId)];
   return {
-    currentVersion: revisions[0]?.version ?? 1, canChange: await canChange(tx, order, revisions, now),
-    requests: requests.map(({ actorId, ...request }) => ({ ...request, by: actorId === order.customerId ? 'customer' : 'maker' })),
-    revisions: revisions.map((revision) => revisionView(revision, votes.filter((vote) => vote.revisionId === revision.id), role, now)),
-    serverNow: now,
+    currentVersion: state.version, canChange: !state.settling && await isChangeable(tx, order),
+    requests: requests.slice(0, PAGE).map(({ actorId, ...request }) => ({ ...request, by: actorId === order.customerId ? 'customer' : 'maker' })),
+    revisions: shown.map((revision) => revisionView(revision, votes.filter((vote) => vote.revisionId === revision.id), extras.find((row) => row.revisionId === revision.id), role, now)),
+    older, serverNow: now,
   };
 }
 
-async function canChange(db: Queryable, order: OrderRow, revisions: readonly RevisionRow[], now: Date): Promise<boolean> {
-  if (revisions.some((revision) => revision.state === 'settling')) return false;
+async function isChangeable(db: Queryable, order: OrderRow): Promise<boolean> {
   try {
     await assertChangeable(db, order);
-    assertInTime((await currentAgreement(db, order)).limits, now, false);
     return true;
   } catch (error) {
     if (error instanceof DomainError) return false;
@@ -588,7 +645,7 @@ async function readRevision({ tx, actor, now }: TxContext, orderId: string, revi
   const role = await resolveViewer(tx, order, actor);
   const { rows: [revision] } = await tx.query<RevisionRow>(`SELECT ${REVISION_COLUMNS} FROM order_revisions WHERE id = $1 AND seller_order_id = $2`, [revisionId, orderId]);
   if (!revision) throw err.notFound('revision_not_found');
-  return { ...revisionView(revision, (await votesOn(tx, orderId)).filter((vote) => vote.revisionId === revisionId), role, now), serverNow: now };
+  return { ...revisionView(revision, await votesOn(tx, [revisionId]), (await extrasOf(tx, [revisionId]))[0], role, now), serverNow: now };
 }
 
 /** A pointer for the order screen while a change is open or waiting for its money. The order's own terms and totals stay the binding ones. */
@@ -598,7 +655,7 @@ export async function pendingChange(db: Queryable, order: OrderRow, now: Date) {
     `SELECT id, version, state, delta_minor AS "deltaMinor", deadline_at AS "deadlineAt" FROM order_revisions
      WHERE seller_order_id = $1 AND state IN ('proposed', 'settling') ORDER BY version DESC LIMIT 1`, [order.id]);
   if (!revision || stateAt(revision, now) === 'expired') return null;
-  const votes = (await votesOn(db, order.id)).filter((vote) => vote.revisionId === revision.id);
+  const votes = await votesOn(db, [revision.id]);
   return { revisionId: revision.id, version: revision.version, state: revision.state, deltaMinor: revision.deltaMinor, awaiting: awaiting(revision.state, votes),
     ...(revision.state === 'proposed' ? { deadlineAt: revision.deadlineAt } : {}) };
 }
@@ -630,6 +687,6 @@ export function registerAmendmentRoutes(app: FastifyInstance, deps: AppDeps) {
   });
   app.post('/v1/orders/:orderId/revisions/:revisionId/votes', command(deps, 'order.change_vote', VoteBody, async (ctx, { params, body }) =>
     ok(await voteOnRevision(ctx, uuid.parse(params.orderId), uuid.parse(params.revisionId), body))));
-  app.get('/v1/orders/:orderId/changes', query(deps, (ctx, { params }) => listChanges(ctx, uuid.parse(params.orderId))));
+  app.get('/v1/orders/:orderId/changes', query(deps, (ctx, { params, query: page }) => listChanges(ctx, uuid.parse(params.orderId), HistoryQuery.parse(page))));
   app.get('/v1/orders/:orderId/revisions/:revisionId', query(deps, (ctx, { params }) => readRevision(ctx, uuid.parse(params.orderId), uuid.parse(params.revisionId))));
 }
