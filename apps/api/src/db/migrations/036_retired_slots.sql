@@ -16,12 +16,14 @@ ALTER TABLE capacity_slots ADD CONSTRAINT capacity_slots_no_overlap EXCLUDE USIN
 ) WHERE (retired_at IS NULL);
 
 -- Retiring is final, and refused while anything but a dead quote refers to the slot. A quote is dead when its inquiry has a newer version
--- or its time has run out. The writer holds the slot FOR UPDATE, so no reference can arrive between this check and the commit.
+-- or its time has run out. A plain UPDATE does not wait for a reference that is being written, so this takes the stronger lock itself: it
+-- waits for such a writer, then sees its row, and no other can arrive before the commit. The API already holds that lock.
 CREATE FUNCTION guard_slot_retirement() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF OLD.retired_at IS NOT NULL THEN
     RAISE EXCEPTION 'capacity slot % is retired and cannot change', OLD.id;
   END IF;
+  PERFORM 1 FROM capacity_slots WHERE id = OLD.id FOR UPDATE;
   IF EXISTS (SELECT 1 FROM slot_holds WHERE slot_id = OLD.id)
      OR EXISTS (SELECT 1 FROM revision_holds WHERE slot_id = OLD.id)
      OR EXISTS (SELECT 1 FROM order_schedule_terms WHERE slot_id = OLD.id)

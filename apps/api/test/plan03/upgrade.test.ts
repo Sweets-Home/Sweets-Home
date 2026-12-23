@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { basketDigest } from '@sah/domain';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { migrate } from '../../src/db/migrate';
 import { createPool, withTx, type Pool, type Tx } from '../../src/db/pool';
 import { api, createSandbox, drain, placeConfirmedOrder, releaseToMaker, setupPayment, checkoutOne, type Sandbox } from '../../src/sandbox/driver';
@@ -1208,6 +1208,29 @@ describe('P03-01 constraints', () => {
       await refused(retire(used.id), 'still in use');
       expect((await db.query('SELECT retired_at FROM capacity_slots WHERE id = $1', [used.id])).rows[0].retired_at, table).toBeNull();
     }
+  });
+
+  it('makes a plain update that retires a slot wait for a new reference, and then refuses it (P03-FIX-2)', async () => {
+    const used = await slot();
+    const [holder, retiring] = [await db.connect(), await db.connect()];
+    try {
+      await holder.query('BEGIN');
+      await insert(holder as unknown as Pool, 'slot_holds', {
+        slot_id: used.id, seller_order_id: orderC.id, ...makerA(), units: 1, state: 'released', resolved_at: AT, ...by(P.buyer2),
+      });
+      const { rows: [{ pid }] } = await retiring.query('SELECT pg_backend_pid() AS pid');
+      const update = refused(retiring.query('UPDATE capacity_slots SET retired_at = $2, limit_units = 0 WHERE id = $1', [used.id, AT]), 'still in use');
+      await Promise.race([update, vi.waitFor(async () => {
+        expect((await db.query('SELECT cardinality(pg_blocking_pids($1)) AS n', [pid])).rows[0].n).toBe(1);
+      }, { timeout: 8000, interval: 10 })]);
+      await holder.query('COMMIT');
+      await update;
+    } finally {
+      await holder.query('ROLLBACK');
+      holder.release();
+      retiring.release();
+    }
+    expect((await db.query('SELECT retired_at FROM capacity_slots WHERE id = $1', [used.id])).rows[0].retired_at).toBeNull();
   });
 
   it('keeps slot counters right when two connections race', async () => {
