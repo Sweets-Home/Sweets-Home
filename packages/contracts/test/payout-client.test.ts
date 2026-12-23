@@ -268,3 +268,62 @@ it('checks paid imports and refuses unsettled or contradictory carry evidence', 
   const deferred = { ...failedSale, availableMinor: 4200, adjustments: [{ ...tier, includedInPreview: false }] };
   expect(MakerPayouts.parse(deferred)).toEqual(deferred);
 });
+
+const payoutSchemas = [['maker', MakerPayouts], ['finance', FinancePayouts]] as const;
+
+function tierRun(view: 'maker' | 'finance') {
+  const fixture = tierPreview();
+  const statement = fixture[view];
+  const { available, paid, tier } = fixture;
+  const first = { ...available, amountMinor: 100 };
+  const second = { ...available, amountMinor: 101, payableId: '00000000-0000-4000-8000-000000000983',
+    orderId: '00000000-0000-4000-8000-000000000984' };
+  function preview(amountMinor: number) {
+    return { ...statement, lines: [paid, first, second], adjustments: [{ ...tier, amountMinor }],
+      availableMinor: 201 + amountMinor };
+  }
+  function sealed(orderId: string, amountMinor: number, offsetMinor = 0) {
+    const status = { batchId: '00000000-0000-4000-8000-000000000977', state: 'scheduled', reason: null,
+      nextAction: 'await_run', providerRef: null, expectedBankArrivalAt: null, actualBankArrivalAt: null };
+    const correction = { ...tier, orderId, batchId: status.batchId, amountMinor, includedInPreview: false };
+    const items = [first, second].map(l => ({ orderId: l.orderId, payableId: l.payableId,
+      adjustmentId: null, amountMinor: l.amountMinor }));
+    const batch = { ...statement.nextRun, ...status, scheduledAt: statement.nextRun.cutoffAt, version: statement.cycle.version,
+      attempts: [], netMinor: 201 + amountMinor - offsetMinor, offsetMinor,
+      items: [...items, { payableId: null, adjustmentId: correction.adjustmentId, orderId, amountMinor }] };
+    return { ...statement, lines: [paid, { ...first, ...status }, { ...second, ...status }], adjustments: [correction],
+      batches: [...statement.batches, batch], scheduleReason: 'below_minimum', availableMinor: 0 };
+  }
+  return { paid, first, preview, sealed };
+}
+
+it.each(payoutSchemas)('%s preview reserves at least one cent per available payable after a carried debit', (view, schema) => {
+  const { preview } = tierRun(view);
+  expect(schema.parse(preview(-199))).toEqual(preview(-199));
+  expect(schema.safeParse(preview(-200)).success).toBe(false);
+});
+
+it.each(payoutSchemas)('%s tier batch reserves one cent per payable before applying offsets', (view, schema) => {
+  const { paid, sealed } = tierRun(view);
+  const valid = sealed(paid.orderId, -199, 1);
+  expect(schema.parse(valid)).toEqual(valid);
+  expect(schema.safeParse(sealed(paid.orderId, -200)).success).toBe(false);
+});
+
+it.each(payoutSchemas)('%s tier batch rejects nonpositive proceeds hidden by a second funded order', (view, schema) => {
+  const { first, sealed } = tierRun(view);
+  const valid = sealed(first.orderId, -99);
+  expect(schema.parse(valid)).toEqual(valid);
+  for (const debit of [-100, -200]) expect(schema.safeParse(sealed(first.orderId, debit)).success).toBe(false);
+});
+
+it.each(payoutSchemas)('%s requires a paid carry source to be eligible strictly before the target cutoff', (view, schema) => {
+  const { paid, preview, sealed } = tierRun(view);
+  for (const statement of [preview(-199), sealed(paid.orderId, -199)]) {
+    const cutoff = Date.parse(statement.nextRun.cutoffAt);
+    const imported = (delta: number) => ({ ...statement, batches: statement.batches.slice(1),
+      lines: [{ ...paid, batchId: null, eligibleAt: new Date(cutoff + delta).toISOString() }, ...statement.lines.slice(1)] });
+    expect(schema.parse(imported(-1))).toEqual(imported(-1));
+    for (const delta of [0, 1]) expect(schema.safeParse(imported(delta)).success).toBe(false);
+  }
+});

@@ -148,6 +148,21 @@ function unallocated(l: z.infer<typeof line>, s: Statement) {
   }
 }
 
+// A carried tier difference is spread across the new payables only after each
+// order covers its own adjustments. Offsets are allocated after that step.
+function validTierProceeds(b: Batch) {
+  const proceeds = new Map<string, bigint>();
+  for (const i of b.items) {
+    if (i.payableId) proceeds.set(i.orderId, BigInt(i.amountMinor));
+  }
+  for (const i of b.items) {
+    if (!i.adjustmentId) continue;
+    const own = proceeds.get(i.orderId);
+    if (own !== undefined) proceeds.set(i.orderId, own + BigInt(i.amountMinor));
+  }
+  return [...proceeds.values()].every(v => v > 0n) && BigInt(b.netMinor) + BigInt(b.offsetMinor) >= BigInt(proceeds.size);
+}
+
 // Reconcile each source to its batch exactly once. An unallocated paid import has its own provider reference.
 function validStatement(s: Statement) {
   try { if (!validSchedule(s)) return false; } catch { return false; }
@@ -159,15 +174,18 @@ function validStatement(s: Statement) {
       batches.size !== s.batches.length || !unique(s.batches.flatMap(b => b.attempts.map(a => a.attemptId)))) return false;
   const assigned = new Set<string>();
   for (const b of s.batches) {
+    let hasTier = false;
     for (const i of b.items) {
       const key = i.payableId ?? i.adjustmentId!;
       if (assigned.has(key)) return false;
       assigned.add(key);
       const source = i.payableId ? lines.get(i.payableId) : adjustments.get(key);
       if (!source || source.orderId !== i.orderId || source.amountMinor !== i.amountMinor || source.batchId !== b.batchId) return false;
+      if ('includedInPreview' in source) hasTier = true;
       if ('state' in source && (source.state !== b.state || source.nextAction !== b.nextAction ||
         source.reason !== b.reason || source.providerRef !== b.providerRef)) return false;
     }
+    if (hasTier && !validTierProceeds(b)) return false;
   }
   const available = new Map<string, bigint>();
   const reversed = new Set<string>();
@@ -189,12 +207,15 @@ function validStatement(s: Statement) {
         if (sale.state !== 'paid') return false;
         const earlier = sale.batchId && batches.get(sale.batchId);
         const assignedBatch = batches.get(a.batchId);
-        if (!assignedBatch || (earlier && Date.parse(earlier.runAt) > Date.parse(assignedBatch.scheduledAt))) return false;
+        if (!assignedBatch || !sale.eligibleAt || Date.parse(sale.eligibleAt) >= Date.parse(assignedBatch.cutoffAt) ||
+          (earlier && Date.parse(earlier.runAt) > Date.parse(assignedBatch.scheduledAt))) return false;
       }
       if (!a.includedInPreview) continue;
       if (a.batchId || !s.nextRun || s.scheduleReason === 'finance_review' || !available.size || sale.reviewAt) return false;
-      if (sale.state === 'paid') carried += BigInt(a.amountMinor);
-      else if (sale.state === 'available') available.set(a.orderId, available.get(a.orderId)! + BigInt(a.amountMinor));
+      if (sale.state === 'paid') {
+        if (!sale.eligibleAt || Date.parse(sale.eligibleAt) >= Date.parse(s.nextRun.cutoffAt)) return false;
+        carried += BigInt(a.amountMinor);
+      } else if (sale.state === 'available') available.set(a.orderId, available.get(a.orderId)! + BigInt(a.amountMinor));
       else return false;
       continue;
     }
@@ -209,7 +230,7 @@ function validStatement(s: Statement) {
   if (s.scheduleReason === 'finance_review') return s.availableMinor === 0;
   const proceeds = [...available.values()];
   const total = proceeds.reduce((a, b) => a + b, carried);
-  return proceeds.every(v => v > 0n) && (!available.size || total > 0n) && total === BigInt(s.availableMinor);
+  return proceeds.every(v => v > 0n) && total >= BigInt(available.size) && total === BigInt(s.availableMinor);
 }
 
 export const MakerPayouts = statement.refine(validStatement);
