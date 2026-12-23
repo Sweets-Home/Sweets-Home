@@ -749,9 +749,104 @@ describe('P03-FIX-2 with a running market', () => {
       });
     });
 
+    describe.each([['one maker', [A]], ['two makers', [A, B]]] as [string, Basket[]][])('a refused purchase repeated with repeatOf, with %s', (_, makers) => {
+      const repeating = async (purchase: Row) => {
+        const offers = await basket(...makers);
+        return () => submit(offers, { repeatOf: purchase.clientIntentId });
+      };
+
+      it('buys once when the repeat was bought and the old terms are accepted after it', async () => {
+        const old = await whollyRefused(...makers);
+        const repeat = await repeating(old);
+        expect(await bought(async () => {
+          const receipt = await expectStatus(repeat(), 201);
+          expect(await refused(revise(old, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: receipt.clientIntentId });
+        })).toEqual({ orders: 1, charges: 1 });
+      });
+
+      it.each(['old', 'repeated'] as const)('buys once when the repeat was refused too and both terms are accepted, the %s ones first', async (which) => {
+        const late = await basket(...makers);
+        const old = await whollyRefused(...makers);
+        sb.clock.advance(1000);
+        const repeated = (await expectStatus(submit(late, { repeatOf: old.clientIntentId }), 409)).error as Row;
+        sb.clock.advance(1000);
+        const [first, second] = which === 'old' ? [old, repeated] : [repeated, old];
+        expect(await bought(async () => {
+          const receipt = await expectStatus(revise(first, A), 201);
+          expect(await refused(revise(second, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: receipt.clientIntentId });
+        })).toEqual({ orders: 1, charges: 1 });
+      });
+
+      it('makes a second order when the old terms were accepted before the repeat', async () => {
+        const old = await whollyRefused(...makers);
+        const repeat = await repeating(old);
+        expect(await bought(async () => {
+          await expectStatus(revise(old, A), 201);
+          sb.clock.advance(1000);
+          await expectStatus(repeat(), 201);
+        })).toEqual({ orders: 2, charges: 2 });
+      });
+
+      it.each(['repeat', 'terms'] as const)('decides by which arrived first when both arrive together: the %s', async (which) => {
+        const old = await whollyRefused(...makers);
+        const repeat = await repeating(old);
+        const accepting = () => revise(old, A);
+        const holder = await db.connect();
+        const result = await bought(async () => {
+          const running: Promise<Reply>[] = [];
+          try {
+            await holder.query('BEGIN'); // the lock that every purchase of this customer takes, so that the two queue up in this order
+            await holder.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`checkout:purchases:${P.buyer1}:${MARKET}`]);
+            for (const request of which === 'repeat' ? [repeat, accepting] : [accepting, repeat]) {
+              running.push(request());
+              await blocked(running.length);
+            }
+          } finally {
+            await holder.query('ROLLBACK');
+            holder.release();
+          }
+          const replies = await Promise.all(running);
+          await expectStatus(replies[0], 201);
+          if (which === 'repeat') await refused(replies[1], 409, 'checkout_revision_not_available');
+          else await expectStatus(replies[1], 201);
+        });
+        const count = which === 'repeat' ? 1 : 2;
+        expect(result).toEqual({ orders: count, charges: count });
+      });
+    });
+
+    it('takes a repeat of a refused repeat as the same second order, not as a third', async () => {
+      const once = await expectStatus(submit(await basket(A)), 201);
+      const [late, later] = [await basket(A), await basket(A)];
+      await reprice(A);
+      sb.clock.advance(1000);
+      const second = (await expectStatus(submit(late, { repeatOf: once.clientIntentId }), 409)).error as Row;
+      sb.clock.advance(1000);
+      const again = (await expectStatus(submit(later, { repeatOf: second.clientIntentId }), 409)).error as Row;
+      const receipt = await expectStatus(revise(again, A), 201); // beside the first order, which it is meant to repeat
+      expect(await refused(revise(second, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: receipt.clientIntentId });
+    });
+
+    it('forgets a finished purchase after 30 minutes, also one bought by accepting new terms', async () => {
+      for (const buy of [async () => submit(await basket(A)), async () => revise(await whollyRefused(A), A)]) {
+        const { orders } = await expectStatus(buy(), 201);
+        await cancel(orders[0].sellerOrderId);
+        sb.clock.advance(29 * MIN);
+        const { status, body } = await submit(await basket(A)); // the same terms are answered with the purchase itself, others with a refusal
+        expect(status === 201 ? body.claimedBy : body.error.purchase.clientIntentId).toEqual(expect.any(String));
+        sb.clock.advance(2 * MIN);
+        const next = await expectStatus(submit(await basket(A)), 201);
+        expect(next.orders).toHaveLength(1);
+        expect(next.claimedBy).toBeUndefined();
+        await cancel(next.orders[0].sellerOrderId);
+        sb.clock.advance(31 * MIN);
+      }
+    });
+
     it('lets a second repeat of the same purchase be revised beside the first', async () => {
       const once = await expectStatus(submit(await basket(A)), 201);
       const late = await basket(A);
+      sb.clock.advance(1000);
       await expectStatus(submit(await basket(A), { repeatOf: once.clientIntentId }), 201);
       await reprice(A);
       const again = (await expectStatus(submit(late, { repeatOf: once.clientIntentId }), 409)).error as Row;
@@ -762,9 +857,11 @@ describe('P03-FIX-2 with a running market', () => {
       const once = await expectStatus(submit(await basket(A)), 201);
       const [late, later] = [await basket(A), await basket(A)];
       await reprice(A);
+      sb.clock.advance(1000);
       const twice = (await expectStatus(submit(late, { repeatOf: once.clientIntentId }), 409)).error as Row;
       const again = await expectStatus(revise(twice, A), 201);
       expect(again.orders).toHaveLength(1);
+      sb.clock.advance(1000);
       const third = (await expectStatus(submit(later, { repeatOf: twice.clientIntentId }), 409)).error as Row;
       expect((await expectStatus(revise(third, A), 201)).orders).toHaveLength(1);
     });
@@ -778,7 +875,7 @@ describe('P03-FIX-2 with a running market', () => {
       expect(await refused(revise(again, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: receipt.clientIntentId });
     });
 
-    it('still lets a refused purchase be revised after a fresh one that was refused too, or after a deliberate repeat', async () => {
+    it('still lets a refused purchase be revised after a fresh one that was refused too, but not after a repeat that was bought', async () => {
       const late = await basket(A);
       const old = await whollyRefused(A);
       await expectStatus(submit(late), 409); // the old price again, so refused as well
@@ -787,8 +884,9 @@ describe('P03-FIX-2 with a running market', () => {
       for (const { id } of await rows(`SELECT id FROM seller_orders WHERE status = 'held'`)) await cancel(id);
       sb.clock.advance(31 * MIN);
       const first = await whollyRefused(A);
-      await expectStatus(submit(await basket(A), { repeatOf: first.clientIntentId }), 201);
-      await expectStatus(revise(first, A), 201);
+      // Ahmed Salah's decision (2026-12-23, awaiting Abdulrahman Ibrahim): repeating a refused purchase is the same wish tried again.
+      const repeat = await expectStatus(submit(await basket(A), { repeatOf: first.clientIntentId }), 201);
+      expect(await refused(revise(first, A), 409, 'checkout_revision_not_available')).toMatchObject({ replacedBy: repeat.clientIntentId });
     });
 
     it('is still blocked by a purchase that has no maker on record', async () => {
@@ -880,6 +978,23 @@ describe('migration 036', () => {
       await add('2027-01-06T14:00:00Z', '2027-01-06T18:00:00Z', 0);
       const stored = async () => (await pool.query(`SELECT to_jsonb(c) - 'retired_at' AS row FROM capacity_slots c ORDER BY starts_at`)).rows;
       const before = await stored();
+
+      // A lock that does not come within 5 seconds ends it, with nothing changed. It can then be run again.
+      const holder = await pool.connect();
+      try {
+        await holder.query('BEGIN');
+        await holder.query('LOCK TABLE capacity_slots IN ACCESS SHARE MODE');
+        const started = Date.now();
+        const outcome = await Promise.race([
+          migrate(pool).then(() => 'migrated', (error) => error.message as string), new Promise<string>((resolve) => { setTimeout(() => resolve('still waiting'), 15_000); }),
+        ]);
+        expect(outcome).toContain('036_retired_slots.sql failed: canceling statement due to lock timeout');
+        expect(Date.now() - started).toBeGreaterThan(4000);
+      } finally {
+        await holder.query('ROLLBACK');
+        holder.release();
+      }
+      expect((await pool.query(`SELECT 1 FROM information_schema.columns WHERE table_name = 'capacity_slots' AND column_name = 'retired_at'`)).rowCount).toBe(0);
 
       expect(await migrate(pool)).toContain('036_retired_slots.sql');
       expect(await stored()).toEqual(before);

@@ -153,25 +153,33 @@ async function activeFamily(tx: Tx, customerId: string, marketId: string, conten
  * What already bought the food that a revision is about to buy. Since a wholly refused purchase no longer blocks the next one, a customer can
  * hold several refusals of the same food, each offering new terms, or have bought it afresh beside one. So this looks at every other purchase,
  * older or newer, of what the revision itself contains (`contents`) and of the basket it comes from, and at each revision made from those.
- * Purchases linked to this one are left out: its own revisions are the caller's business, and a deliberate repeat says that the customer
- * wants both. `linked` walks from a session to what it revises or repeats; two are linked when those walks meet.
+ *
+ * Two kinds of purchase are left out. This one's own revisions are the caller's business. And a deliberate repeat says that the customer
+ * wants both, but only if what it repeats had gone through by then: repeating a purchase that was wholly refused is the same wish tried
+ * again, and just one of the two may become an order.
+ * `walk` goes from a session to everything it revises or repeats. On the way, `own` stays true along revisions only, and `wish` along
+ * revisions and repeats of refused purchases. So two sessions belong to one purchase when their `own` parts meet, to one wish when their
+ * `wish` parts meet, and to purchases that were deliberately repeated when only the rest meets.
  */
 async function boughtElsewhere(tx: Tx, parent: SessionRow, contents: string, now: Date): Promise<{ clientIntentId: string } | undefined> {
-  const linked = (name: string, from: string) => `${name} AS (
-       SELECT id, revises_session_id, repeat_of_session_id FROM checkout_sessions WHERE id = ${from}
-       UNION SELECT a.id, a.revises_session_id, a.repeat_of_session_id
-         FROM checkout_sessions a JOIN ${name} l ON a.id IN (l.revises_session_id, l.repeat_of_session_id)
+  const walk = (name: string, from: string) => `${name} AS (
+       SELECT id, revises_session_id, repeat_of_session_id, created_at, true AS own, true AS wish FROM checkout_sessions WHERE id = ${from}
+       UNION SELECT s.id, s.revises_session_id, s.repeat_of_session_id, s.created_at, l.own AND l.revises_session_id IS NOT NULL,
+         l.wish AND (l.revises_session_id IS NOT NULL
+           OR NOT EXISTS (${TREE} SELECT 1 ${FROM_TREE} WHERE t.created_at < l.created_at AND ${MAY_HAVE_BOUGHT}))
+       FROM checkout_sessions s JOIN ${name} l ON s.id IN (l.revises_session_id, l.repeat_of_session_id)
      )`;
   const { rows } = await tx.query<{ clientIntentId: string }>(
     `WITH RECURSIVE line AS (
        SELECT id, revises_session_id, basket_contents_digest FROM checkout_sessions WHERE id = $1
        UNION SELECT a.id, a.revises_session_id, a.basket_contents_digest FROM checkout_sessions a JOIN line l ON a.id = l.revises_session_id
-     ), ${linked('mine', '$1')}
+     ), ${walk('mine', '$1')}
      SELECT (${TREE} SELECT t.client_intent_id ${FROM_TREE} WHERE ${MAY_HAVE_BOUGHT} ORDER BY t.created_at DESC, t.id LIMIT 1) AS "clientIntentId"
      FROM purchase_claims pc JOIN checkout_sessions s ON s.id = pc.session_id
      WHERE pc.customer_id = $3 AND pc.market_id = $4
        AND (pc.basket_contents_digest = $5 OR pc.basket_contents_digest IN (SELECT basket_contents_digest FROM line))
-       AND NOT EXISTS (WITH RECURSIVE ${linked('theirs', 's.id')} SELECT 1 FROM theirs JOIN mine ON mine.id = theirs.id)
+       AND (WITH RECURSIVE ${walk('theirs', 's.id')}
+         SELECT count(*) = 0 OR (bool_or(mine.wish AND theirs.wish) AND NOT bool_or(mine.own AND theirs.own)) FROM theirs JOIN mine ON mine.id = theirs.id)
        AND ${IN_THE_WAY('$2')}
      ORDER BY s.created_at DESC, s.id LIMIT 1`,
     [parent.id, addMs(now, -ORDER_POLICY.duplicateWindowMs), parent.customerId, parent.marketId, contents],
