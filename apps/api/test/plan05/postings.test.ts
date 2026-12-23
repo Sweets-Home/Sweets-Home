@@ -9,13 +9,14 @@ import { handoffCodeFor } from '../../src/modules/handoff/code';
 import { applyRecovery } from '../../src/modules/ledger/recovery';
 import { sale as recoverySale } from '../payments/recovery/fixture';
 import { calculateWeek } from '../../src/modules/ledger/tiers/close';
+import { allocate } from '../../src/modules/ledger/tiers/benefits';
 import { projectQualification } from '../../src/modules/ledger/tiers/events';
 import { apply } from '../../src/modules/ledger/tiers/post';
 import { reprice } from '../../src/modules/ledger/tiers/recompute';
 import { enableSandboxCommission } from '../../src/modules/payments/commission-snapshot';
 import { recordAudit } from '../../src/platform/audit';
 import { runDueJobs } from '../../src/platform/jobs';
-import { api, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
+import { api, drain, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 import { prepare } from '../payments/partial-refunds/fixture';
@@ -457,6 +458,143 @@ describe('P05-11 isolated tier ledger and sealed payout allocations', () => {
     });
     expect(await schedule()).toBeNull();
     expect(await rows('SELECT * FROM payout_batches')).toHaveLength(0);
+  });
+
+  async function fullReturn(id: string) {
+    sb.clock.advance(1000);
+    const [line] = await rows('SELECT id FROM item_snapshots WHERE seller_order_id=$1', [id]);
+    expect((await api(sb, p.makerA, 'POST', '/v1/orders/' + id + '/missing-items',
+      { lineId: line.id, eventId: randomUUID(), quantity: 1 })).status).toBe(200);
+    await drain(sb);
+    const [refund] = await rows(`SELECT e.id FROM outbox e JOIN owed_remedies m ON m.refund_id=e.aggregate_id
+      WHERE e.event_type='refund.settled' AND m.seller_order_id=$1`, [id]);
+    expect(refund).toBeDefined();
+    return refund.id as string;
+  }
+
+  it('rejects the first posting when a co-qualifier was fully refunded before projection', async () => {
+    const f = await plan();
+    await fullReturn(f.other.orderId);
+    expect(await rows('SELECT counts FROM qualification_current WHERE seller_order_id=$1', [f.other.orderId]))
+      .toEqual([{ counts: true }]);
+    await expect(post(f.credit)).rejects.toThrow(/stale/);
+    expect(await rows("SELECT id FROM journals WHERE kind='tier_correction'")).toEqual([]);
+    expect(await rows('SELECT * FROM correction_postings')).toEqual([]);
+  });
+
+  it('holds a stale co-qualifier across every projection stage until the current difference posts', async () => {
+    const f = await plan();
+    await fund(f.payableId, 8800);
+    const original = await post(f.credit);
+    const refund = await fullReturn(f.other.orderId);
+    const held = async () => {
+      const preview = await desk();
+      expect(preview).toMatchObject({ availableMinor: 0, scheduleReason: 'finance_review' });
+      expect(preview.adjustments.find((a: any) => a.reason === 'tier_correction').includedInPreview).toBe(false);
+      expect(await service().schedule(fin, scope, first)).toBeNull();
+      expect(await rows('SELECT * FROM payout_items')).toEqual([]);
+    };
+    sb.clock.set(first + 'T06:00Z');
+    await held();
+    expect(await post(f.credit)).toMatchObject({ created: false, journalId: original.journalId });
+    await tx(c => projectQualification(c, sb.clock, refund));
+    expect(await rows('SELECT counts FROM qualification_current WHERE seller_order_id=$1', [f.other.orderId]))
+      .toEqual([{ counts: false }]);
+    await held();
+    expect((await tx(c => calculateWeek(c, key, sb.clock))).count).toBe(1);
+    await held();
+    await tx(c => allocate(c, key, sb.clock));
+    await held();
+    const [change] = await rows(`SELECT id FROM outbox WHERE event_type='qualification.changed'
+      AND aggregate_id=$1 ORDER BY aggregate_version DESC`, [f.other.orderId]);
+    const priced = await tx(c => reprice(c, key, change.id, sb.clock));
+    await held();
+    const debit = await command(f.orderId, priced.recalculationId);
+    expect(await post(debit)).toMatchObject({ created: true, makerDeltaMinor: -200 });
+    const fresh = await schedule(second);
+    expect(fresh.netMinor).toBe(8600);
+    await pay(fresh.batchId);
+    expect(await rows('SELECT proceeds_minor FROM payout_settlement_lines')).toEqual([{ proceeds_minor: 8600 }]);
+  });
+
+  it('checks prior Basic co-qualifiers even when they are outside the beneficiary week', async () => {
+    await db.query(`INSERT INTO entitlement_facts(source,source_event_id,entitlement_ref,revision,
+      maker_id,plan,effective_from,recorded_at) VALUES('fixture',gen_random_uuid(),'plan',2,$1,'basic',$2,$3)`,
+    [makerId, origin, now()]);
+    const prior = await sale(5000);
+    sb.clock.set('2026-12-15T15:00Z');
+    await tx(c => calculateWeek(c, key, sb.clock));
+    const earning = await sale(10000);
+    const next = { makerId, localStart: '2026-12-14' };
+    sb.clock.set('2026-12-21T15:00Z');
+    const week = await tx(c => calculateWeek(c, next, sb.clock));
+    const [event] = await rows("SELECT id FROM outbox WHERE event_type='tier.week_closed' AND aggregate_id=$1", [week.id]);
+    const priced = await tx(c => reprice(c, next, event.id, sb.clock));
+    const reward = await command(earning.orderId, priced.recalculationId);
+    expect(await post(reward)).toMatchObject({ created: true, plan: 'basic', makerDeltaMinor: 100 });
+    await fund(earning.payableId, 8500);
+    expect((await desk()).availableMinor).toBe(8500);
+    await fullReturn(prior.orderId);
+    expect(await desk()).toMatchObject({ availableMinor: 0, scheduleReason: 'finance_review' });
+    expect(await schedule(second)).toBeNull();
+  });
+
+  it('waits for a co-qualifier lock and sees the decision committed during the wait', async () => {
+    const f = await plan();
+    const holder = await db.connect();
+    let waiting: Promise<unknown> | undefined;
+    let blocked = false;
+    try {
+      await holder.query('BEGIN');
+      await holder.query('SELECT id FROM seller_orders WHERE id=$1 FOR UPDATE', [f.other.orderId]);
+      const after = { schemaVersion: 1, makerId, actorId: fin, finding: 'record_only', evidenceRef: randomUUID(), version: 1 };
+      await recordAudit(holder, { action: 'qualification.adjudicated', actorId: fin,
+        subjectType: 'seller_order', subjectId: f.other.orderId, marketId: pilot, after, reason: 'record_only', at: now() });
+      await holder.query(`INSERT INTO outbox(event_type,aggregate_type,aggregate_id,aggregate_version,market_id,payload,occurred_at)
+        VALUES('qualification.adjudicated','qualification_case',$1,1,$2,$3,$4)`, [f.other.orderId, pilot, after, now()]);
+      let done = false;
+      waiting = post(f.credit).catch((error: Error) => error).finally(() => { done = true; });
+      for (let i = 0; i < 400 && !done && !blocked; ++i) {
+        blocked = !!(await holder.query(`SELECT 1 FROM pg_locks WHERE NOT granted
+          AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`)).rowCount;
+        if (!blocked) await new Promise(resolve => setTimeout(resolve, 10));
+      }
+      await holder.query('COMMIT');
+    } finally {
+      try { await holder.query('ROLLBACK'); } finally {
+        holder.release();
+        await waiting;
+      }
+    }
+    expect(blocked).toBe(true);
+    expect(await waiting).toMatchObject({ message: expect.stringMatching(/stale/) });
+    expect(await rows('SELECT * FROM correction_postings')).toEqual([]);
+  });
+
+  it('blocks queueing a sealed credit on an unprojected co-qualifier refund', async () => {
+    const f = await plan();
+    await fund(f.payableId, 8800);
+    await post(f.credit);
+    const frozen = await schedule();
+    await fullReturn(f.other.orderId);
+    await expect(service().queue(fin, send(frozen.batchId))).rejects.toThrow(/tier/i);
+    expect(await rows("SELECT * FROM jobs WHERE kind='payout.send'")).toEqual([]);
+    expect(await rows('SELECT net_minor FROM payout_batches')).toEqual([{ net_minor: 8800 }]);
+  });
+
+  it('rechecks a co-qualifier before dispatch and preserves the frozen amount after repricing', async () => {
+    const f = await plan();
+    await fund(f.payableId, 8800);
+    await post(f.credit);
+    const frozen = await schedule();
+    const queued = send(frozen.batchId);
+    await service().queue(fin, queued);
+    const event = await reversalEvent(f.other.orderId);
+    await tick();
+    expect(fake.lookup('payout.send:' + queued.attemptId)).toBeUndefined();
+    await tx(c => reprice(c, key, event, sb.clock));
+    await tick();
+    expect(fake.lookup('payout.send:' + queued.attemptId)?.instruction.amountMinor).toBe(8800);
   });
 
   it('holds a pending debit before any approval attempt and refuses to seal a stale credit', async () => {

@@ -1,6 +1,7 @@
 import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
 import { safeMinor } from '../journals';
+import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
 import { payoutWindow } from './calendar';
 import { lockPayoutScope, scopeArgs, type CycleVersion, type PayoutScope } from './inputs';
@@ -62,22 +63,25 @@ export async function payoutCaptures(tx: Tx, scope: PayoutScope, orderIds: strin
   return captures;
 }
 
-async function unpaidOrders(tx: Tx, scope: PayoutScope) {
+async function unpaidOrders(tx: Tx, scope: PayoutScope, cohort: string[]) {
   // P05-10 locks each marketplace sale before planning a difference. Include
   // earlier paid sales in the same ascending lock order even when there is no
-  // adjustment yet. Keep those extra locks out of the payout source set.
+  // adjustment yet. Include the cohort under these same ordered locks.
+  // A sale locked only for its weekly contribution is never a payout source.
   const { rows } = await tx.query<{ id: string; candidate: boolean }>(
-    `SELECT o.id,c.candidate FROM seller_orders o JOIN payables p ON p.seller_order_id=o.id
+    `SELECT o.id,p.id IS NOT NULL AND c.candidate AS candidate FROM seller_orders o
+     LEFT JOIN payables p ON p.seller_order_id=o.id AND p.maker_id=$1 AND p.currency=$3
+       AND o.market_id=$2 AND o.currency=$3
      CROSS JOIN LATERAL (SELECT NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)
          OR EXISTS (SELECT 1 FROM maker_adjustments a WHERE a.seller_order_id=o.id AND a.reason='tier_correction'
            AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.adjustment_id=a.id)) AS candidate) c
-     WHERE o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3 AND p.maker_id=$1 AND p.currency=$3
-       AND (c.candidate OR EXISTS (SELECT 1 FROM commission_snapshots s
-         WHERE s.seller_order_id=o.id AND s.source='marketplace'))
-     ORDER BY o.id FOR UPDATE OF o`, scopeArgs(scope),
+     WHERE o.maker_id=$1 AND (o.id=ANY($4::uuid[]) OR (p.id IS NOT NULL AND (c.candidate OR EXISTS (
+       SELECT 1 FROM commission_snapshots s WHERE s.seller_order_id=o.id AND s.source='marketplace'))))
+     ORDER BY o.id FOR UPDATE OF o`, [...scopeArgs(scope), cohort],
   );
   const ids = rows.filter(r => r.candidate).map(r => r.id);
-  await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [ids]);
+  await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
+    [[...ids, ...cohort]]);
   // A paid import can commit while the first SELECT waits for the sale lock.
   // Keep its original payable out of the run. Only an unallocated, proven
   // tier difference is eligible to follow a verified earlier settlement.
@@ -167,8 +171,9 @@ export async function inspectLockedPayout(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
   account: string | null = null,
 ) {
-  const receipts = await tierReceipts(tx, scope, null, clock);
-  const { ids, historical } = await unpaidOrders(tx, scope);
+  const { verified: receipts, targets, cohort } = await tierReceipts(tx, scope, null, clock);
+  const { ids, historical } = await unpaidOrders(tx, scope, cohort);
+  const fresh = await currentTier(tx, scope.makerId, targets, cohort, clock);
   const now = clock();
   const { rows: [cycle] } = await tx.query<CycleVersion & { timezone: string }>(
     `SELECT version, effective_at AS "effectiveAt", timezone, plan, cadence, anchor::text,
@@ -214,7 +219,7 @@ export async function inspectLockedPayout(
   for (const a of adjustments) {
     if (a.reason !== tierReason) continue;
     const line = a.orderId && byOrder.get(a.orderId);
-    if (!account || !line || !a.backed || a.journalKind !== tierReason || a.createdAt > now) {
+    if (!fresh || !account || !line || !a.backed || a.journalKind !== tierReason || a.createdAt > now) {
       reviewAdjustments.push(a);
       continue;
     }
