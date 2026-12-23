@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T04:50:53.704Z",
+  "updatedAt": "2026-12-23T04:52:21.432Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -120,29 +120,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T04:44:31.229Z",
       "evidence": "Founder asked for Lina and Nabil on P03-06; recheck after fixes"
-    },
-    {
-      "id": "qa-trace22p-01a25dc5",
-      "ownerToken": "qa-trace22p-01a25dc5-owner",
-      "ticketId": "P05-12-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-12-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/moderate21",
-      "parentReservationId": "atlas-p05-resume22p-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-trace22p-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T04:46:38.277Z",
-      "task": "Independent QA current base diff and validation evidence. P1 independent FIN trace and review recheck QA 2764cf85 on c70d7954. Isolated tests.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
       "id": "cx3-fixtrace22p-01a25dc5",
@@ -23004,6 +22981,33 @@
       "releasedAt": "2026-12-23T04:48:29.128Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. #257 accepted exact 8f3cdd93, isolated drill passed plus tsc."
+    },
+    {
+      "id": "qa-trace22p-01a25dc5",
+      "ownerToken": "qa-trace22p-01a25dc5-owner",
+      "ticketId": "P05-12-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-12-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/moderate21",
+      "parentReservationId": "atlas-p05-resume22p-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-trace22p-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T04:46:38.277Z",
+      "task": "Independent QA current base diff and validation evidence. P1 independent FIN trace and review recheck QA 2764cf85 on c70d7954. Isolated tests.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-23T04:52:21.432Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Changes requested four evidence or historical failures #258."
     }
   ],
   "ticketOwners": {
