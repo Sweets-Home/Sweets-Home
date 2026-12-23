@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-23T04:26:49.988Z",
+  "updatedAt": "2026-12-23T04:27:13.771Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -169,6 +169,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T04:24:44.774Z",
       "task": "P1 CX3 after integrated P05-11, statements, review and reconstruction per plan on c70d7954. Test first isolated PostgreSQL, API tsc, independent QA and owner signoff.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx3-trust22p-01a25dc5",
+      "ownerToken": "cx3-trust22p-01a25dc5-owner",
+      "ticketId": "P05-16A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-16A",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume22p-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/plan05/trust-drill.test.ts",
+        "docs/delivery/handoffs/P05-16A.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T04:27:13.771Z",
+      "task": "P1 CX3 integrated trust drill E4 prerequisite for P05-17 after 13-16 on c70d7954. Test only real review to success, tier and ledger invariance, badge and privacy. Isolated synthetic, independent QA.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -24308,6 +24332,14 @@
       "reservationId": "cx3-trace22p-01a25dc5",
       "ownerToken": "cx3-trace22p-01a25dc5-owner",
       "branch": "codex/P05-12",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-16A": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx3-trust22p-01a25dc5",
+      "ownerToken": "cx3-trust22p-01a25dc5-owner",
+      "branch": "codex/P05-16A",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
