@@ -1124,8 +1124,9 @@ describe('P03-06 amendment approvals', () => {
       const cakes = () => ({ lines: twoCakes.lines.map((line) => ({ ...line, listingVersionId: cake })) });
 
       it.each([
-        ['the maker is restricted', restricted, 'maker_unavailable'],
-        ['the market is paused', marketPaused, 'maker_unavailable'],
+        // P03-FIX-4: the customer, who approves last here, is not told that it is about the maker.
+        ['the maker is restricted', restricted, 'change_not_available'],
+        ['the market is paused', marketPaused, 'change_not_available'],
         ['the listing is paused', paused, 'listing_unavailable'],
         ['the listing is published again with other allergens', republished, 'listing_version_changed'],
       ] as const)('not a swap for equal work once %s', async (_when, change, code) => {
@@ -1134,7 +1135,7 @@ describe('P03-06 amendment approvals', () => {
       });
 
       it('not a new address once the maker is restricted, or no longer delivers there', async () => {
-        for (const [change, code] of [[restricted, 'maker_unavailable'], [delivering({ postalCodes: ['21128'] }), 'delivery_unavailable']] as const) {
+        for (const [change, code] of [[restricted, 'change_not_available'], [delivering({ postalCodes: ['21128'] }), 'delivery_unavailable']] as const) {
           const { orderId } = await deliveryOrder();
           await refusedThenAgreed(orderId, { deltaMinor: 0, address: elsewhere }, change, code);
         }
@@ -1155,18 +1156,17 @@ describe('P03-06 amendment approvals', () => {
         }
       });
 
-      it('nor a higher price alone: a restricted maker may propose it and both may agree', async () => {
+      // P03-FIX-4: Abdulrahman Ibrahim's decision 8 of 2026-12-24 replaced "a restricted maker may". The rest is in change-restrictions.test.ts.
+      it('and a higher price alone is asked about too: a restricted maker may not propose it, nor may both agree on it', async () => {
         const { orderId } = await datedOrder();
         const { changeId } = await expectStatus(ask(orderId), 201);
         const undo = await restricted();
-        try {
-          const revision = await expectStatus(propose(orderId, { changeId, deltaMinor: 212 }), 201);
-          await expectStatus(vote(orderId, revision, P.makerA), 200);
-          expect(await expectStatus(vote(orderId, revision, P.buyer1), 200)).toMatchObject({ state: 'settling' });
-        } finally { await undo(); }
+        try { await refused(propose(orderId, { changeId, deltaMinor: 212 }), 409, 'maker_restricted'); } finally { await undo(); }
+        const again = await datedOrder();
+        await refusedThenAgreed(again.orderId, { deltaMinor: 212 }, restricted, 'change_not_available');
       });
 
-      it('nor more of a product already in the order after it is paused, while there is room', async () => {
+      it('but not more of a product already in the order after its maker paused it, while there is room', async () => {
         const { orderId, slotId } = await datedOrder();
         const { changeId } = await expectStatus(ask(orderId), 201);
         const undo = await paused();
