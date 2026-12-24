@@ -70,6 +70,19 @@ describe('mixed sandbox purchase', () => {
     return orderId;
   };
 
+  /** The buyer asks, the maker prices it and both approve (P03-07). */
+  const agreeChange = async (orderId: string, deltaMinor: number) => {
+    const at = '/v1/orders/' + orderId;
+    const change = await api(sb, P.buyer1, 'POST', at + '/changes', { expectedVersion: 1, note: 'Synthetic change' });
+    const revision = await api(sb, P.makerA, 'POST', at + '/revisions', { expectedVersion: 1, changeId: change.body.changeId, deltaMinor });
+    expect(revision.status, JSON.stringify(revision.body)).toBe(201);
+    for (const person of [P.buyer1, P.makerA]) {
+      expect((await api(sb, person, 'POST', at + '/revisions/' + revision.body.revisionId + '/votes',
+        { expectedVersion: revision.body.version, decision: 'approve' })).status).toBe(200);
+    }
+    return at + '/revisions/' + revision.body.revisionId + '/settlement';
+  };
+
   it('resumes after a waiting worker and posts only net card clearing while keeping maker economics', async () => {
     const id = await applied(true);
     await drain(sb);
@@ -190,6 +203,39 @@ describe('mixed sandbox purchase', () => {
       .toEqual([{ provider_object_id: null, status: 'settled' }]);
     expect(await accountBalance(sb.deps.pool, ACCOUNTS.refundObligation)).toBe(0);
     expect(sb.fake.calls.createRefund).toHaveLength(2);
+  });
+
+  it('returns an agreed reduction card first and then credit, and counts it when the maker cancels', async () => {
+    const id = await applied();
+    await drain(sb);
+    const settlement = await agreeChange(id, -1700);
+    await drain(sb);
+    expect((await api(sb, P.buyer1, 'GET', settlement)).body).toMatchObject({ state: 'succeeded', deltaMinor: -1700 });
+    expect(await rows('SELECT amount_minor, credit_minor, reason FROM refund_reservations'))
+      .toEqual([{ amount_minor: 1700, credit_minor: 80, reason: 'order_change_reduction' }]);
+    expect(await wallet()).toMatchObject({ availableMinor: 1880, spentMinor: 420 });
+    expect((await api(sb, P.makerA, 'POST', '/v1/orders/' + id + '/maker-cancel',
+      { expectedVersion: (await order(id)).version, reason: 'Synthetic outage', disposition: 'waste' })).status).toBe(200);
+    await drain(sb);
+    expect(sb.fake.calls.createRefund.map(r => r.amountMinor)).toEqual([1620]);
+    expect(await wallet()).toMatchObject({ availableMinor: 2300, spentMinor: 0 });
+    expect(await accountBalance(sb.deps.pool, ACCOUNTS.refundObligation)).toBe(0);
+    expect(await accountBalance(sb.deps.pool, ACCOUNTS.revisionUnapplied)).toBe(0);
+  });
+
+  it('takes an agreed increase from the card alone and leaves the applied credit as it was', async () => {
+    const id = await applied();
+    await drain(sb);
+    const settlement = await agreeChange(id, 300);
+    await drain(sb);
+    expect((await api(sb, P.buyer1, 'GET', settlement)).body).toMatchObject({ state: 'succeeded', deltaMinor: 300 });
+    expect(sb.fake.calls.createCharge.map(c => c.amountMinor)).toEqual([3816, 1620, 300]);
+    expect(await wallet()).toMatchObject({ availableMinor: 1800, spentMinor: 500 });
+    await complete(id); // the change is not the agreement yet, so the extra payment goes back to the card
+    await drain(sb);
+    expect(sb.fake.calls.createRefund.map(r => r.amountMinor)).toEqual([300]);
+    expect(await wallet()).toMatchObject({ availableMinor: 1800, spentMinor: 500 });
+    expect(await accountBalance(sb.deps.pool, ACCOUNTS.revisionUnapplied)).toBe(0);
   });
 
   it('unwinds before dispatch and cannot also be refunded by Finance', async () => {

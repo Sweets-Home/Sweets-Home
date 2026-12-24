@@ -109,7 +109,9 @@ export async function sources(
            AND o.status='completed' AND o.payment_status='succeeded') AS handoff,
        (EXISTS (SELECT 1 FROM reconciliation_exceptions e WHERE e.seller_order_id=p.seller_order_id AND e.status='open')
         OR EXISTS (SELECT 1 FROM payment_reconciliation_exceptions e
-          WHERE e.seller_order_id=p.seller_order_id AND e.status='open')) AS exception,
+          WHERE e.seller_order_id=p.seller_order_id AND e.status='open')
+        -- What the maker earns is not final while an agreed change waits for its money or its new terms (P03-07).
+        OR EXISTS (SELECT 1 FROM order_revisions r WHERE r.seller_order_id=p.seller_order_id AND r.state='settling')) AS exception,
        CASE WHEN s.kind='available' THEN s.reference END AS "availabilityRef",
        LEAST(s.amount_minor, later.floor_minor) AS "fundsMinor", s.observed_at AS "fundsAt"
      FROM payables p LEFT JOIN LATERAL (

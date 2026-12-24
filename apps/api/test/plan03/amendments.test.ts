@@ -58,6 +58,8 @@ describe('P03-06 amendment approvals', () => {
     expect(await rows(`SELECT h.id FROM revision_holds h JOIN order_revisions r ON r.id = h.revision_id
       WHERE (h.state = 'held' AND r.state NOT IN ('proposed', 'settling')) OR (r.state = 'settling' AND h.state <> 'held')
         OR (h.state = 'held' AND (h.expires_at IS NULL) <> (r.state = 'settling'))`)).toEqual([]);
+    // One settlement for each agreed change, and none for any other (P03-07).
+    expect(await rows(`SELECT r.id FROM order_revisions r WHERE (SELECT count(*) FROM revision_settlements s WHERE s.revision_id = r.id) <> CASE WHEN r.state IN ('settling', 'failed', 'activated') THEN 1 ELSE 0 END`)).toEqual([]);
   }
 
   // ---- orders ----
@@ -136,11 +138,14 @@ describe('P03-06 amendment approvals', () => {
     slotHolds: 'SELECT * FROM slot_holds WHERE seller_order_id = $1 ORDER BY id',
     reservations: 'SELECT * FROM reservations WHERE seller_order_id = $1 ORDER BY stock_item_id',
     movements: 'SELECT * FROM stock_movements WHERE seller_order_id = $1 ORDER BY id',
-    payments: 'SELECT * FROM payment_attempts WHERE seller_order_id = $1 ORDER BY id',
+    // P03-07: the difference is its own payment and its own journals. The original ones stay as they were; settlement.test.ts proves the rest.
+    payments: 'SELECT * FROM payment_attempts WHERE seller_order_id = $1 AND revision_settlement_id IS NULL ORDER BY id',
     refunds: 'SELECT * FROM refund_reservations WHERE seller_order_id = $1 ORDER BY id',
     payables: 'SELECT * FROM payables WHERE seller_order_id = $1 ORDER BY id',
-    journals: 'SELECT j.id, p.account, p.amount_minor FROM journals j JOIN postings p ON p.journal_id = j.id WHERE j.seller_order_id = $1 ORDER BY 1, 2, 3',
-    settlements: 'SELECT * FROM revision_settlements WHERE seller_order_id = $1',
+    journals: `SELECT j.id, p.account, p.amount_minor FROM journals j JOIN postings p ON p.journal_id = j.id WHERE j.seller_order_id = $1
+      AND NOT EXISTS (SELECT 1 FROM payment_attempts a WHERE a.revision_settlement_id IS NOT NULL AND j.economic_event_key LIKE '%' || a.id) ORDER BY 1, 2, 3`,
+    settlementsNobodyAgreed: `SELECT s.* FROM revision_settlements s JOIN order_revisions r ON r.id = s.revision_id
+      WHERE s.seller_order_id = $1 AND r.state NOT IN ('settling', 'failed', 'activated')`,
     invoices: 'SELECT * FROM order_invoices WHERE seller_order_id = $1',
     agreements: 'SELECT * FROM order_agreements WHERE seller_order_id = $1',
   };
@@ -816,6 +821,8 @@ describe('P03-06 amendment approvals', () => {
       const revision = await open(orderId);
       await expectStatus(vote(orderId, revision, P.buyer1), 200);
       await expectStatus(vote(orderId, revision, P.makerA), 200);
+      sb.fake.scriptCharges('processing');
+      await drain(sb); // sent, and the bank has not answered (P03-07)
       for (const wait of [15 * MIN, 24 * HOUR, Date.parse(revision.deadlineAt) - sb.clock.now().getTime()]) {
         sb.clock.advance(wait);
         await db.query(`UPDATE jobs SET status = 'ready', due_at = $2 WHERE operation_key = ANY($1)`, [['expiry', 'extras_release'].map((k) => `order.change_${k}:${revision.revisionId}`), sb.clock.now()]);
@@ -869,6 +876,7 @@ describe('P03-06 amendment approvals', () => {
       expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
       expect(await extras(orderId)).toEqual([{ version: 2, units: 1, state: 'held', open: true }]);
       expect((await review(orderId, revision)).extras).toEqual({ needed: true, held: true, heldUntil: null });
+      await drain(sb); // the difference is paid within its own 5 minutes (P03-07); after that no timer touches the extras
       sb.clock.advance(48 * HOUR);
       await drain(sb);
       expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });

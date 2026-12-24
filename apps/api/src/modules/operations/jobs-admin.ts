@@ -38,6 +38,10 @@ export async function deadJobs(db: Queryable, actor: Actor, marketId: string) {
       LEFT JOIN seller_orders o ON o.id::text = CASE
         WHEN j.kind IN ('order.release_buffer', 'order.response_expiry')
           AND j.operation_key = j.kind || ':' || (j.payload->>'orderId') THEN j.payload->>'orderId'
+        WHEN j.kind IN ('revision.settle', 'revision.review') AND EXISTS (SELECT 1 FROM revision_settlements rs
+          WHERE rs.id::text = j.payload->>'settlementId' AND rs.seller_order_id::text = j.payload->>'orderId'
+            AND (j.operation_key LIKE 'revision.settle:' || rs.id || ':%'
+              OR j.operation_key = 'revision.review:' || COALESCE(j.payload->>'attemptId', j.payload->>'reservationId'))) THEN j.payload->>'orderId'
         WHEN op.id IS NOT NULL AND (predecessor.id IS NOT NULL OR
           (j.payload->>'attemptNo' = '1' AND jsonb_typeof(j.payload->'predecessorId') = 'null')) THEN op.subject_id::text
         ELSE COALESCE(a.seller_order_id, expiry.seller_order_id, rr.seller_order_id,

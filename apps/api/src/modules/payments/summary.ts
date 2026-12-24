@@ -8,7 +8,8 @@ export async function paymentSummary(db: Queryable, orderId: string, isCustomer 
        CASE WHEN $2 THEN a.provider_object_id ELSE NULL END AS "providerRef",
        CASE WHEN $2 OR a.credit_reservation_id IS NULL THEN a.amount_minor ELSE o.total_minor END AS "amountMinor"
      FROM payment_attempts a JOIN seller_orders o ON o.id = a.seller_order_id AND o.currency = a.currency
-     WHERE o.id = $1 AND ($2 OR NOT EXISTS (
+     -- The extra payment of an agreed change is shown by its settlement, never as an attempt to pay for the order (P03-07).
+     WHERE o.id = $1 AND to_jsonb(a)->>'revision_settlement_id' IS NULL AND ($2 OR NOT EXISTS (
        SELECT 1 FROM refund_reservations rr
        WHERE rr.payment_attempt_id = a.id AND rr.remedy_key = 'return-capture:' || a.id::text
      ))
@@ -22,6 +23,7 @@ export async function paymentSummary(db: Queryable, orderId: string, isCustomer 
      JOIN LATERAL (SELECT r.status, r.settled_at FROM refunds r WHERE r.reservation_id = rr.id
        ORDER BY r.attempt_no DESC LIMIT 1) latest ON true
      WHERE o.id = $1 AND ($2 OR rr.remedy_key <> 'return-capture:' || rr.payment_attempt_id::text)
+       AND NOT EXISTS (SELECT 1 FROM payment_attempts extra WHERE extra.id = rr.payment_attempt_id AND to_jsonb(extra)->>'revision_settlement_id' IS NOT NULL)
      ORDER BY rr.created_at, rr.id`, [orderId, isCustomer],
   );
   return { attempts: attempts.rows, refunds: refunds.rows.map(({ cardMinor, creditMinor, ...row }) =>

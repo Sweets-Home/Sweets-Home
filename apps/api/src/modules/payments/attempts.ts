@@ -22,6 +22,7 @@ import { expirePaymentWindow, onActionRequired, onDefiniteFailure, paymentWindow
 import { recordActualFee } from './fees';
 import { ProviderUnavailableError, type ChargeRequest, type ChargeSnapshot, type PaymentProvider, type ProviderScope } from './provider';
 import { requestRefund } from './refunds';
+import { applyTopupSnapshot, decideTopup, topupFailed, topupUnknown } from './revision-settlement';
 import { checkoutTender, matchesTender } from './tender';
 
 export type AttemptStatus = 'processing' | 'succeeded' | 'definite_failure' | 'unknown' | 'action_required' | 'suppressed';
@@ -47,13 +48,17 @@ export interface AttemptRow {
   dispatchedAt: Date | null;
   replayWindowMs: number | null;
   creditReservationId?: string | null;
+  /** Set on the extra payment of an agreed change (P03-07); null on a payment for the order itself. */
+  revisionSettlementId?: string | null;
 }
 
+// The settlement is read through the row because the upgrade suite runs this code on a database from before migration 037.
 const attemptColumns = `id, seller_order_id AS "sellerOrderId", attempt_no AS "attemptNo", predecessor_id AS "predecessorId",
   operation_key AS "operationKey", operation_id AS "operationId", provider, provider_account AS account, environment,
   provider_object_id AS "providerObjectId", customer_ref AS "customerRef", payment_method_ref AS "paymentMethodRef",
   amount_minor AS "amountMinor", currency, status, failure_code AS "failureCode", fee_minor AS "feeMinor",
-  dispatched_at AS "dispatchedAt", replay_window_ms AS "replayWindowMs", credit_reservation_id AS "creditReservationId"`;
+  dispatched_at AS "dispatchedAt", replay_window_ms AS "replayWindowMs", credit_reservation_id AS "creditReservationId",
+  (to_jsonb(payment_attempts)->>'revision_settlement_id') AS "revisionSettlementId"`;
 
 export async function getAttempt(db: Queryable, id: string, lock = false): Promise<AttemptRow> {
   const { rows: [attempt] } = await db.query<AttemptRow>(
@@ -189,6 +194,7 @@ async function decideDispatch(tx: Tx, attemptId: string, clock: () => Date, deps
   const order = await lockOrder(tx, prior.sellerOrderId);
   const attempt = await lockCharge(tx, attemptId);
   if (terminalAttempt(attempt)) return null;
+  if (attempt.revisionSettlementId) return decideTopup(tx, order, attempt, clock());
   if (attempt.commissionEnabled) await requireCommissionFixture(tx, deps, attempt);
   // A held success gets one dedicated lookup. Never let another pending job submit, cancel or
   // replay it. The review key cannot be used to dispatch an unrelated or unsent attempt.
@@ -255,6 +261,7 @@ export async function markAttemptUnknown(tx: Tx, input: {
   const attempt = await lockCharge(tx, input.attemptId);
   if (terminalAttempt(attempt) || attempt.commissionReview) return;
   const now = typeof input.now === 'function' ? input.now() : input.now;
+  if (attempt.revisionSettlementId) return topupUnknown(tx, order, attempt, input.error, now);
   const current = order.status === 'accepted' && order.paymentOperationId === attempt.operationId;
   const preserveAction = input.preserveActionFor?.name === 'stripe' && providerMatches(attempt, input.preserveActionFor)
     && attempt.status === 'action_required' && attempt.failureCode === 'authentication_required'
@@ -303,6 +310,7 @@ async function applyNotDispatched(tx: Tx, deps: AppDeps, attempt: AttemptRow): P
   const order = await lockOrder(tx, attempt.sellerOrderId);
   const current = await getAttempt(tx, attempt.id, true);
   if (terminalAttempt(current) || current.providerObjectId || current.status === 'action_required') return 'duplicate';
+  if (current.revisionSettlementId) return topupFailed(tx, order, current, { status: 'failed', failureCode: 'payment_not_dispatched' }, deps.clock.now());
   if (order.status === 'accepted' && order.paymentOperationId === current.operationId
       && (order.cancelRequestedAt || current.attemptNo > PAYMENT_POLICY.maxRetries || order.retryDeadlineAt)) {
     await lockCaptureHold(tx, order.id);
@@ -349,7 +357,9 @@ export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?:
     } else if (scoped) {
       // An enrolled attempt that might have left this worker must be found, never recreated.
       snapshot = await recover(provider, attempt, (!canReplay || attempt.commissionEnabled) && mode === 'replay' ? 'reconcile' : mode);
-      if (snapshot && decision.canceled && (snapshot.status === 'processing' || snapshot.status === 'requires_action')) {
+      // The bank step of an extra payment also ends with its time limit; a payment the bank is already processing does not.
+      const stepEnded = 'stepEnded' in decision && decision.stepEnded === true && snapshot?.status === 'requires_action';
+      if (snapshot && ((decision.canceled && (snapshot.status === 'processing' || snapshot.status === 'requires_action')) || stepEnded)) {
         if (chargeMismatch(attempt, snapshot)) {
           return local(tx => applyChargeSnapshot(tx, deps, { attemptId: attempt.id, snapshot: snapshot! }));
         }
@@ -422,6 +432,7 @@ export async function applyChargeSnapshot(tx: Tx, deps: Pick<AppDeps, 'clock' | 
   const order = await lockOrder(tx, original.sellerOrderId);
   const attempt = await lockCharge(tx, input.attemptId);
   const { snapshot } = input;
+  if (attempt.revisionSettlementId) return applyTopupSnapshot(tx, deps, order, attempt, snapshot);
   if (attempt.creditReservationId) requireSandbox(deps);
   if (attempt.commissionEnabled) await requireCommissionFixture(tx, deps, attempt);
   const wrongOrderAmount = !await matchesTender(tx, order, attempt);

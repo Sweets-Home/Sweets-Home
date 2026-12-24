@@ -15,6 +15,7 @@ import { requireSandbox } from '../operations/credit/scope';
 import { lockOrder } from '../orders/repo';
 import { chargeRecoveryMode, getAttempt, providerMatches, recordPaymentException, type AttemptRow } from './attempts';
 import { ProviderReplayUnavailableError, ProviderUnavailableError, type ProviderScope, type RefundSnapshot } from './provider';
+import { assertReductionOwed, changeRefundFailed, reductionSettled } from './revision-settlement';
 import { matchesTender, restoreSettledCredit } from './tender';
 
 interface Reservation {
@@ -120,7 +121,8 @@ export async function requestRefund(tx: Tx, input: {
       'SELECT kind FROM journals WHERE economic_event_key=$1 AND seller_order_id=$2 AND currency=$3 AND provider_ref=$4',
       ['capture:' + capture.id, sale.id, sale.currency, capture.providerObjectId]);
     if (journal?.kind === 'capture') {
-      if (!['missing_item', 'manual_refund', 'maker_canceled', 'customer_delivery_canceled_before_dispatch'].includes(input.reason)) {
+      if (!['missing_item', 'manual_refund', 'maker_canceled', 'customer_delivery_canceled_before_dispatch',
+        'order_change_reduction'].includes(input.reason)) {
         throw err.conflict('credit_refund_unsupported');
       }
       limit = sale.totalMinor;
@@ -170,6 +172,7 @@ async function replaceFailedRefund(tx: Tx, first: RefundRow, now: Date) {
   const { rows: [successor] } = await tx.query<{ id: string }>('SELECT id FROM refunds WHERE retry_of = $1', [current.id]);
   if (successor) return { refundId: successor.id, created: false };
   if (current.status !== 'failed' || current.reservationSettledAt || !current.amountMinor) throw err.conflict('refund_resend_not_available');
+  await assertReductionOwed(tx, current.reservationId);
   await tx.query("UPDATE refunds SET status = 'superseded', updated_at = $2 WHERE id = $1", [current.id, now]);
   return newRefundAttempt(tx, current.reservationId, capture, current.attemptNo + 1, current.id, now);
 }
@@ -309,7 +312,10 @@ async function applyRefundToAttempt(
     subjectId: refund.id, marketId: order.marketId, at: now });
   await appendOutbox(tx, { eventType: `refund.${status}`, aggregateType: 'refund', aggregateId: refund.id,
     aggregateVersion: 1, marketId: order.marketId, payload: { orderId: order.id }, occurredAt: now });
-  if (status === 'failed') return status;
+  if (status === 'failed') {
+    await changeRefundFailed(tx, order, refund.reservationId, now);
+    return status;
+  }
   if (refund.reservationSettledAt) throw new Error('refund reservation has already settled');
   if (!refund.creditMinor) {
     await tx.query('UPDATE refund_reservations SET settled_at = $2 WHERE id = $1', [refund.reservationId, now]);
@@ -318,6 +324,7 @@ async function applyRefundToAttempt(
   await postRefundSettlement(tx, { refundId: refund.reservationId, sellerOrderId: refund.orderId,
     currency: refund.currency, amountMinor: refund.amountMinor, providerRef: snapshot.objectId, now });
   await restoreSettledCredit(tx, order, capture, now);
+  await reductionSettled(tx, order, now);
   await notify(tx, { recipientId: order.customerId, eventKey: `refund.settled:${refund.reservationId}`,
     kind: 'refund.settled', payload: { orderId: order.id, amountMinor: refund.amountMinor }, now });
   return status;

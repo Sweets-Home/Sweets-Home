@@ -8,6 +8,7 @@ import { reversePayable } from '../ledger/payables';
 import { chargeMakerProcessorCost, postMakerCancelReversal } from '../ledger/postings';
 import { effectiveProcessingFee } from '../payments/fees';
 import { requestRefund } from '../payments/refunds';
+import { coverReduction } from '../payments/revision-settlement';
 import { requireMakerOrderAccess } from './maker-actions';
 import { lockOrder, updateOrder, type OrderRow } from './repo';
 
@@ -40,16 +41,18 @@ export async function cancelByMaker(ctx: TxContext, input: {
   });
   if (!recorded) throw err.conflict('maker_cancel_stock_unavailable');
   if (!await reversePayable(tx, { sellerOrderId: order.id, now })) throw err.conflict('maker_cancel_payable_unavailable');
-  await postMakerCancelReversal(tx, { order, now });
+  // An agreed reduction already on its way back is part of this full refund, not on top of it.
+  const { coveredMinor, returnMinor } = await coverReduction(tx, order, order.totalMinor, now);
+  await postMakerCancelReversal(tx, { order, now, coveredMinor });
   if (feeMinor !== null) await chargeMakerProcessorCost(tx, { order, feeMinor, now });
   await requestRefund(tx, {
     remedyKey: `maker-cancel:${order.id}`, sellerOrderId: order.id, attemptId: capture.id,
-    amountMinor: order.totalMinor, currency: order.currency, reason: 'maker_canceled', now,
+    amountMinor: returnMinor, currency: order.currency, reason: 'maker_canceled', now,
   });
   const updated = await updateOrder(tx, order.id, { status: 'canceled', cancel_reason: 'maker_canceled', terminal_at: now });
   await notify(tx, {
     recipientId: order.customerId, eventKey: `order.canceled_by_maker:${order.id}`, kind: 'order.canceled_by_maker',
-    payload: { orderId: order.id, refundMinor: order.totalMinor }, now,
+    payload: { orderId: order.id, refundMinor: returnMinor }, now,
   });
   await appendOutbox(tx, {
     eventType: 'order.canceled', aggregateType: 'seller_order', aggregateId: order.id, aggregateVersion: updated.version,

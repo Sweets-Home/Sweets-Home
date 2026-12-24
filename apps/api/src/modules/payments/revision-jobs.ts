@@ -1,0 +1,85 @@
+import { isDeepStrictEqual } from 'node:util';
+import { z } from 'zod';
+import { withTx } from '../../db/pool';
+import { accepted, command, query, requirePerson } from '../../http/command';
+import { err } from '../../platform/errors';
+import type { JobHandler, JobLease } from '../../platform/jobs';
+import type { RouteModule } from '../../routes';
+import type { AppDeps } from '../../worker-deps';
+import { chargeMismatch, getAttempt, markAttemptUnknown, transmitAndApply, type AttemptRow } from './attempts';
+import { chargeLease } from './jobs';
+import type { PaymentActionRead } from './provider';
+import { advanceSettlement, changePaymentAction, completeChangePaymentAction, payDifference, readSettlement, reviewSettlement } from './revision-settlement';
+
+// P03-07 · The worker and the routes of a change's settlement. What may happen is decided in revision-settlement.ts.
+
+/** A result that does not match what was sent is unknown, never a success and never a reason to charge again. */
+async function send(deps: AppDeps, attempt: AttemptRow, lease: JobLease) {
+  if (await transmitAndApply(deps, attempt, lease) !== 'mismatch') return;
+  await lease.withLease((tx) => markAttemptUnknown(tx, { attemptId: attempt.id, error: 'provider_identity_mismatch', now: deps.clock.now() }));
+}
+
+const settlePayload = z.strictObject({ orderId: z.uuid(), settlementId: z.uuid() });
+export const handleRevisionSettle: JobHandler = async (job, jobDeps, claim) => {
+  const deps = jobDeps as AppDeps;
+  const lease = chargeLease(job, deps, claim);
+  const { settlementId } = settlePayload.parse(job.payload);
+  const attempt = await lease.withLease((tx) => advanceSettlement(tx, deps, settlementId));
+  if (attempt) await send(deps, attempt, lease);
+};
+
+const reviewPayload = settlePayload.extend({ attemptId: z.uuid().optional(), reservationId: z.uuid().optional() });
+/** One last look, and then a person. */
+export const handleRevisionReview: JobHandler = async (job, jobDeps, claim) => {
+  const deps = jobDeps as AppDeps;
+  const lease = chargeLease(job, deps, claim);
+  const { settlementId, attemptId, reservationId } = reviewPayload.parse(job.payload);
+  if (attemptId) await send(deps, await getAttempt(deps.pool, attemptId), lease);
+  await lease.withLease((tx) => reviewSettlement(tx, settlementId, attemptId ? { attemptId } : { reservationId: z.uuid().parse(reservationId) }, deps.clock));
+};
+
+const PayBody = z.strictObject({ expectedVersion: z.int().positive(), paymentMethodRef: z.string().trim().min(1).max(255) });
+const at = '/v1/orders/:orderId/revisions/:revisionId';
+const ids = (params: unknown) => z.object({ orderId: z.uuid(), revisionId: z.uuid() }).parse(params);
+
+export const revisionSettlementRoutes: RouteModule = (app, deps) => {
+  app.get(`${at}/settlement`, query(deps, (ctx, { params }) => {
+    const { orderId, revisionId } = ids(params);
+    return readSettlement(ctx, orderId, revisionId);
+  }));
+  app.post(`${at}/payment`, command(deps, 'order.change_pay', PayBody, async (ctx, { params, body }) => {
+    const { orderId, revisionId } = ids(params);
+    return accepted(await payDifference(ctx, orderId, revisionId, body));
+  }));
+  app.post(`${at}/payment-action/complete`, command(deps, 'order.change_pay_action', z.strictObject({}), async (ctx, { params }) => {
+    const { orderId, revisionId } = ids(params);
+    return accepted(await completeChangePaymentAction(ctx, orderId, revisionId));
+  }));
+  // The same checks as the order's own bank step in payments/routes.ts. The secret is never stored.
+  app.get(`${at}/payment-action`, async (req, reply) => {
+    reply.header('cache-control', 'no-store');
+    const personId = requirePerson(req);
+    const input = { ...ids(req.params), personId, clock: deps.clock, provider: deps.payments };
+    const before = await withTx(deps.pool, (tx) => changePaymentAction(tx, input));
+    const { attempt } = before;
+    const action: PaymentActionRead | undefined = attempt.provider === 'stripe' ? {
+      kind: 'buyer_payment_action', provider: attempt.provider, account: attempt.account, environment: attempt.environment, providerObjectId: attempt.providerObjectId,
+      attemptId: attempt.id, sellerOrderId: attempt.sellerOrderId, operationId: attempt.operationId, operationKey: attempt.operationKey, customerRef: attempt.customerRef,
+      paymentMethodRef: attempt.paymentMethodRef, amountMinor: attempt.amountMinor, currency: attempt.currency,
+      recordedAuthentication: attempt.failureCode === 'authentication_required',
+    } : undefined;
+    let snapshot;
+    try { snapshot = await deps.payments.retrievePayment(attempt.providerObjectId, action); }
+    catch { throw err.conflict('payment_action_unavailable'); }
+    const after = await withTx(deps.pool, (tx) => changePaymentAction(tx, input));
+    if (!isDeepStrictEqual(after, before) || chargeMismatch(attempt, snapshot) || snapshot.status !== 'requires_action' || !snapshot.clientSecret) {
+      throw err.conflict('payment_action_unavailable');
+    }
+    if (action) {
+      // Loaded only where Stripe is the provider, so a fake or restored process never resolves it.
+      await (await import('./stripe-routes')).recheckStripeBuyer(req, deps, personId);
+      if (!(deps.clock.now() < after.until)) throw err.conflict('payment_action_unavailable');
+    }
+    return { provider: deps.payments.name, clientSecret: snapshot.clientSecret, paymentMethodRef: attempt.paymentMethodRef, until: after.until };
+  });
+};

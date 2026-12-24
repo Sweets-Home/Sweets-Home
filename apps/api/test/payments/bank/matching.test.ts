@@ -35,6 +35,19 @@ async function one() {
   return fixture([line(id, charge)], charge.netMinor);
 }
 
+/** The buyer asks, the maker prices it and both approve (P03-07). */
+async function agreeChange(orderId: string, deltaMinor: number) {
+  const at = '/v1/orders/' + orderId;
+  const change = await api(sb, P.buyer1, 'POST', at + '/changes', { expectedVersion: 1, note: 'Synthetic change' });
+  const revision = await api(sb, P.makerA, 'POST', at + '/revisions', { expectedVersion: 1, changeId: change.body.changeId, deltaMinor });
+  expect(revision.status, JSON.stringify(revision.body)).toBe(201);
+  for (const person of [P.buyer1, P.makerA]) {
+    expect((await api(sb, person, 'POST', at + '/revisions/' + revision.body.revisionId + '/votes',
+      { expectedVersion: revision.body.version, decision: 'approve' })).status).toBe(200);
+  }
+  return at + '/revisions/' + revision.body.revisionId + '/settlement';
+}
+
 // Full synthetic checkout exercises the real split, journal, payable and provider reporting paths.
 async function f8() {
   sb.fake.feeBps = 0;
@@ -134,6 +147,34 @@ describe('R20.04 synthetic bank settlement', () => {
     const result = await submit(fixture(entries.map((t) => line(id, t)), -91));
     expect(result).toMatchObject({ status: 'matched', processorNetMinor: -91, bankMinor: -91, internalNetMinor: -91 });
     expect(result.lines.find((item) => item.kind === 'refund')).toMatchObject({ internalGrossMinor: -2120, issues: [] });
+  });
+
+  it('matches the extra payment and the reduction of agreed changes as their own movements', async () => {
+    const more = await one();
+    const orderId = more.lines[0].orderId;
+    await agreeChange(orderId, 300);
+    await drain(sb);
+    const entries = await report();
+    expect(entries.map((t) => t.amountMinor)).toEqual([2120, 300]);
+    expect((await run()).body).toMatchObject({ matched: 2, openExceptions: [] });
+    const total = entries.reduce((sum, t) => sum + t.netMinor, 0);
+    const result = await submit(fixture(entries.map((t) => line(orderId, t)), total));
+    expect(result).toMatchObject({ status: 'matched', bankMinor: total, internalNetMinor: total });
+    expect(result.lines.map((item) => [item.internalGrossMinor, item.issues])).toEqual([[2120, []], [300, []]]);
+    // Only the order's own payment stands behind what the maker is owed, and the maker never pays the bank's cost of the extra one.
+    expect(await accountBalance(sb.deps.pool, ACCOUNTS.makerPayable, C.makers.a, 'USD')).toBe(-1680);
+  });
+
+  it('matches the refund of an agreed reduction', async () => {
+    const orderId = (await one()).lines[0].orderId;
+    await agreeChange(orderId, -300);
+    await drain(sb);
+    const entries = await report();
+    expect((await run()).body).toMatchObject({ matched: 2, openExceptions: [] });
+    const total = entries.reduce((sum, t) => sum + t.netMinor, 0);
+    const result = await submit(fixture(entries.map((t) => line(orderId, t)), total));
+    expect(result).toMatchObject({ status: 'matched', internalNetMinor: total });
+    expect(result.lines.find((item) => item.kind === 'refund')).toMatchObject({ internalGrossMinor: -300, issues: [] });
   });
 
   it('persists missing evidence, permits late proof once and reopens on a newer conflicting report', async () => {

@@ -16,6 +16,7 @@ import { evaluateCoverage, normalizeAddress, type CoverageDeps, type NormalizedA
 import { DeliveryAddress } from '../fulfillment/fulfillment';
 import { addressDigest, locateAhead } from '../fulfillment/pricing';
 import { holdRevisionExtras, liveRevisionHolds, lockRevisionResources, releaseRevisionHolds, revisionResources, secureRevisionHolds } from '../inventory/slots';
+import { readSettlementState, startSettlement } from '../payments/revision-settlement';
 import { isWellFormed, MESSAGE_MAX_CHARS, screenMessage, screenOrRefuse } from './messages';
 import { pickOption } from './preorder';
 import { priceQuote, QUOTED_ORDER_TYPES } from './quotes';
@@ -571,6 +572,7 @@ export async function voteOnRevision({ tx, actor, deps }: TxContext, orderId: st
   await tx.query(`UPDATE order_revisions SET state = 'settling' WHERE id = $1 AND state = 'proposed'`, [revisionId]);
   await recordAudit(tx, { actorId: actor.personId, action: 'order.change_agreed', subjectType: 'order_revision', subjectId: revisionId, marketId: order.marketId,
     after: { orderId, version: revision.version, deltaMinor: revision.deltaMinor }, at: now });
+  await startSettlement(tx, order, revision, { actorId: actor.personId, now }); // durable here; no money moves inside this transaction
   for (const recipientId of [order.customerId, maker]) {
     await notify(tx, { recipientId, eventKey: `order.change_agreed:${revisionId}`, kind: 'order.change_agreed', payload: ids(orderId, revision), now });
   }
@@ -707,7 +709,7 @@ export async function pendingChange(db: Queryable, order: OrderRow, now: Date) {
   if (!revision || stateAt(revision, now) === 'expired') return null;
   const votes = await votesOn(db, [revision.id]);
   return { revisionId: revision.id, version: revision.version, state: revision.state, deltaMinor: revision.deltaMinor, awaiting: awaiting(revision.state, votes),
-    ...(revision.state === 'proposed' ? { deadlineAt: revision.deadlineAt } : {}) };
+    ...(revision.state === 'proposed' ? { deadlineAt: revision.deadlineAt } : { settlement: await readSettlementState(db, revision.id) }) };
 }
 
 // ---- routes --------------------------------------------------------------------------------------------------------------

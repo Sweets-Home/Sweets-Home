@@ -1,9 +1,10 @@
 import { allocateLargestRemainder, applyBps, MAKER_RATE_SCHEDULE_VERSION, rateFor, type MakerPlan } from '@sah/domain';
 import { isDeepStrictEqual } from 'node:util';
 import type { Queryable, Tx } from '../../db/pool';
-import { ORDER_POLICY } from '../../policy';
+import { ORDER_POLICY, PAYMENT_POLICY } from '../../policy';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
+import { enqueueJob } from '../../platform/jobs';
 import type { Actor } from '../identity/actor';
 import { releaseRevisionHolds } from '../inventory/slots';
 import { lockPair } from '../ledger/tiers/qualification';
@@ -58,8 +59,21 @@ export async function updateOrder(tx: Tx, id: string, fields: Record<string, unk
   if (fields.status === 'confirmed') await linkInquiry(tx, order);
   // An order that ends, leaves or is being cancelled cannot change any more, so an open proposal ends with it (P03-06).
   const ended = fields.terminal_at ?? fields.dispatched_at ?? fields.cancel_requested_at;
-  if (ended && order.confirmedAt && await revisionsReady(tx)) await closeProposal(tx, order, 'canceled', { actorId: null, now: ended as Date });
+  if (ended && order.confirmedAt && await revisionsReady(tx)) {
+    await closeProposal(tx, order, 'canceled', { actorId: null, now: ended as Date });
+    await wakeSettlement(tx, order, ended as Date);
+  }
   return order;
+}
+
+/** An agreed change is judged again when its order ends, leaves or is being cancelled (P03-07). The worker decides; nothing is sent here. */
+async function wakeSettlement(tx: Tx, order: OrderRow, now: Date): Promise<void> {
+  const { rows } = await tx.query<{ id: string }>(
+    `SELECT s.id FROM revision_settlements s JOIN order_revisions r ON r.id = s.revision_id WHERE s.seller_order_id = $1 AND r.state = 'settling'`, [order.id]);
+  for (const { id } of rows) {
+    await enqueueJob(tx, { kind: 'revision.settle', operationKey: `revision.settle:${id}:order:${order.version}`,
+      payload: { orderId: order.id, settlementId: id }, dueAt: now, now, maxAttempts: PAYMENT_POLICY.reconcileMaxAttempts });
+  }
 }
 
 /** False only on a database from before migration 028, on which the P03-01 upgrade suite runs today's code. */

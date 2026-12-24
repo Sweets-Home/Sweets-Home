@@ -53,14 +53,16 @@ async function ledger(tx: Tx, item: Item, order: OrderRow, attempt: Attempt, iss
      ORDER BY j.id`, [order.id, order.currency, attempt.journalKey, feeKey, charge ? attempt.id : null]);
   const principal = journals.find((j) => j.key === attempt.journalKey);
   const payableCapture = charge && principal?.kind === 'capture';
-  const accounts: Record<string, number> = payableCapture ? {
+  // The extra payment of an agreed change is apart from the order's split until the change is the agreement (P03-07).
+  const topup = charge && principal?.kind === 'revision_topup';
+  const accounts: Record<string, number> = topup ? { [ACCOUNTS.processorClearing]: attempt.gross, [ACCOUNTS.revisionUnapplied]: -attempt.gross } : payableCapture ? {
     [ACCOUNTS.processorClearing]: attempt.gross, [ACCOUNTS.makerPayable]: -order.makerPayableMinor,
     'liability:platform_purchase_credit': attempt.credit,
     [ACCOUNTS.commissionRevenue]: -order.commissionMinor, [ACCOUNTS.serviceFeeRevenue]: -order.serviceFeeMinor,
     [ACCOUNTS.taxPayable]: -order.taxMinor,
   } : { [ACCOUNTS.processorClearing]: attempt.gross, [ACCOUNTS.refundObligation]: -attempt.gross };
   if (principal?.providerRef !== item.objectId || (payableCapture && attempt.gross + attempt.credit !== order.totalMinor)
-    || (!payableCapture && principal.kind !== (charge ? 'capture_to_return' : 'refund_settled'))
+    || (!payableCapture && !topup && principal.kind !== (charge ? 'capture_to_return' : 'refund_settled'))
     || !exact(principal, accounts, order.makerId, order.customerId)) issues.push('journal_mismatch');
 
   const { rows: [payable] } = await tx.query<{ id: string; amount: number }>(
