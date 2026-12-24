@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T08:58:02.917Z",
+  "updatedAt": "2026-12-24T09:18:35.067Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -43,46 +43,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T16:13:04.134Z",
       "evidence": "Founder: Yes, start it; Yes, fix both now. Continues kareem-p03-fix-2-my07dmt6; adds two existing test files that migration 036 changes"
-    },
-    {
-      "id": "maya-p03-07-my1bv1gd",
-      "ownerToken": "maya-p03-07-my1bv1gd",
-      "ticketId": "P03-07",
-      "branch": "cx3/P03-07-revision-settlement",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "maya",
-      "task": "P03-07 settle the price difference of an approved order change, with Plan 05 compatibility",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_0ae64f88-ac71-45c5-9b31-684ac932d2df",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/037_revision_settlement.sql",
-        "apps/api/src/modules/payments/revision-settlement.ts",
-        "apps/api/src/modules/payments/revision-jobs.ts",
-        "apps/api/src/modules/payments/refunds.ts",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/modules/payments/events.ts",
-        "apps/api/src/modules/payments/jobs.ts",
-        "apps/api/src/modules/payments/tender/index.ts",
-        "apps/api/src/modules/orders/amendments.ts",
-        "apps/api/src/modules/orders/repo.ts",
-        "apps/api/src/modules/ledger/postings.ts",
-        "apps/api/src/modules/reconciliation/money-trail.ts",
-        "apps/api/src/jobs/registry.ts",
-        "apps/api/src/routes.ts",
-        "packages/contracts/src/economics.ts",
-        "apps/api/test/plan03/settlement.test.ts",
-        "apps/api/test/plan03/amendments.test.ts",
-        "docs/delivery/handoffs/P03-07.md",
-        "docs/delivery/qa/p03-order-change-decisions-2026-12-24.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-24T08:58:02.917Z",
-      "evidence": "Founder Ahmed Salah said start 07 on 2026-12-24 after Abdulrahman Ibrahim's written design approval. Paths may be widened after the design note."
     }
   ],
   "releases": [
@@ -25527,6 +25487,50 @@
       "releasedAt": "2026-12-24T06:27:10.330Z",
       "releaseReason": "QA round 3 finished: ACCEPT, no blocking findings",
       "releaseEvidence": "PR  head eaed855117cfad365da95b14d16bb7c06f37e6ea: Lina's final report received by the coordinator; nothing committed."
+    },
+    {
+      "id": "maya-p03-07-my1bv1gd",
+      "ownerToken": "maya-p03-07-my1bv1gd",
+      "ticketId": "P03-07",
+      "branch": "cx3/P03-07-revision-settlement",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "P03-07 settle the price difference of an approved order change, with Plan 05 compatibility",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_0ae64f88-ac71-45c5-9b31-684ac932d2df",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/037_revision_settlement.sql",
+        "apps/api/src/modules/payments/revision-settlement.ts",
+        "apps/api/src/modules/payments/revision-jobs.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/payments/events.ts",
+        "apps/api/src/modules/payments/jobs.ts",
+        "apps/api/src/modules/payments/tender/index.ts",
+        "apps/api/src/modules/orders/amendments.ts",
+        "apps/api/src/modules/orders/repo.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/modules/reconciliation/money-trail.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/routes.ts",
+        "packages/contracts/src/economics.ts",
+        "apps/api/test/plan03/settlement.test.ts",
+        "apps/api/test/plan03/amendments.test.ts",
+        "docs/delivery/handoffs/P03-07.md",
+        "docs/delivery/qa/p03-order-change-decisions-2026-12-24.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T08:58:02.917Z",
+      "evidence": "Founder Ahmed Salah said start 07 on 2026-12-24 after Abdulrahman Ibrahim's written design approval. Paths may be widened after the design note.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-24T09:18:35.067Z",
+      "releaseReason": "Replaced by a new reservation of the same ticket, branch and session with the paths from the design note",
+      "releaseEvidence": "PR none head 947f5a740df3e99d4401b327a2fca28bd9b36402: Same session continues; no commits yet."
     }
   ],
   "ticketOwners": {
@@ -27128,7 +27132,7 @@
       "ownerToken": "maya-p03-07-my1bv1gd",
       "branch": "cx3/P03-07-revision-settlement",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
