@@ -52,7 +52,11 @@ export async function payoutCaptures(tx: Tx, scope: PayoutScope, orderIds: strin
           ) e ON true WHERE c.seller_order_id=o.id AND (e.state->'decision'->>'outcome'='maker_debit'
             AND NOT coalesce((e.state->'decision'->>'reversed')::boolean,false)))
         OR ($2::text IS NOT NULL AND EXISTS (
-          SELECT 1 FROM refund_reservations r WHERE r.payment_attempt_id=a.id AND r.settled_at IS NULL))) AS blocked
+          SELECT 1 FROM refund_reservations r WHERE r.payment_attempt_id=a.id AND r.settled_at IS NULL
+            -- The refund of an agreed reduction that failed and is no longer owed: its obligation was reversed (P03-07).
+            AND NOT EXISTS (SELECT 1 FROM revision_settlement_links l JOIN revision_settlements s ON s.id=l.settlement_id AND s.state='failed'
+              JOIN journals d ON d.economic_event_key='revision-dropped:' || s.revision_id AND d.kind='revision_reduction_dropped'
+              WHERE l.refund_reservation_id=r.id)))) AS blocked
      FROM seller_orders o JOIN payment_attempts a ON a.seller_order_id=o.id
      JOIN payment_customers c ON c.person_id=o.customer_id AND c.provider='fake' AND c.customer_ref=a.customer_ref
      JOIN journals j ON j.economic_event_key='capture:' || a.id::text AND j.kind='capture'

@@ -135,8 +135,12 @@ describe('earned payable allocation in PostgreSQL', () => {
     await sale.deliver();
     expect(await query('SELECT state FROM order_revisions')).toEqual([{ state: 'failed' }]);
     await signal({ ...available(sale.id), amountMinor: 1680 * sale.quantity });
-    expect((await preview()).lines).toEqual([expect.objectContaining({ payableId: sale.id, state: 'available' })]);
-    expect(await allocate()).toMatchObject({ netMinor: 1680 * sale.quantity });
+    // Also for a payout through a provider account, which waits for every refund that is still owed.
+    for (const account of [null, sb.fake.account]) {
+      expect((await tx(client => inspectPayout(client, scope, cycle.anchor, clock, account))).lines)
+        .toEqual([expect.objectContaining({ payableId: sale.id, state: 'available' })]);
+    }
+    expect(await tx(client => schedulePayout(client, scope, cycle.anchor, clock, undefined, sb.fake.account))).toMatchObject({ netMinor: 1680 * sale.quantity });
   });
 
   it.each([
