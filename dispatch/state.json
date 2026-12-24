@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T19:54:40.309Z",
+  "updatedAt": "2026-12-24T20:01:41.814Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -63,6 +63,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-24T14:36:47.969Z",
       "evidence": "Fix round after security REJECT at c338bb7c. Continues maya-p03-07-my1iokyy."
+    },
+    {
+      "id": "lina-p03-07-qa2-my1zm8gf",
+      "ownerToken": "lina-p03-07-qa2-my1zm8gf",
+      "ticketId": "P03-07-QA2",
+      "branch": "cl1/P03-07-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent re-review of P03-07 at 3a77a3ea on main f8cd2acf",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-07-review-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T20:01:41.814Z",
+      "evidence": "Founder approved both reviewers for P03-07 on 2026-12-24; re-review of the fixed version"
     }
   ],
   "releases": [
