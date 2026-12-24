@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T03:26:48.162Z",
+  "updatedAt": "2026-12-24T06:27:10.330Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -43,28 +43,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-23T16:13:04.134Z",
       "evidence": "Founder: Yes, start it; Yes, fix both now. Continues kareem-p03-fix-2-my07dmt6; adds two existing test files that migration 036 changes"
-    },
-    {
-      "id": "lina-p03-fix-2-qa3-my0xa3my",
-      "ownerToken": "lina-p03-fix-2-qa3-my0xa3my",
-      "ticketId": "P03-FIX-2-QA3",
-      "branch": "cl1/P03-FIX-2-QA3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA of P03-FIX-2, round 3",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-2-review-3/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-24T02:08:43.750Z",
-      "evidence": "Round 3 at head eaed855117cfad365da95b14d16bb7c06f37e6ea, base df9e0884715c2bdf295b85886765901f7b7436ce; founder agreed to both reviewers for this ticket."
     }
   ],
   "releases": [
@@ -25483,6 +25461,32 @@
       "releasedAt": "2026-12-24T03:26:48.162Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. Verified 947f5a74 CI and 76/76 exact candidate. #273 #275 postmerge QA. #271 renewed pair and #274 corrected head independent review pending due platform errors. #274 draft with both checks passed. No activation."
+    },
+    {
+      "id": "lina-p03-fix-2-qa3-my0xa3my",
+      "ownerToken": "lina-p03-fix-2-qa3-my0xa3my",
+      "ticketId": "P03-FIX-2-QA3",
+      "branch": "cl1/P03-FIX-2-QA3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-FIX-2, round 3",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-2-review-3/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T02:08:43.750Z",
+      "evidence": "Round 3 at head eaed855117cfad365da95b14d16bb7c06f37e6ea, base df9e0884715c2bdf295b85886765901f7b7436ce; founder agreed to both reviewers for this ticket.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-24T06:27:10.330Z",
+      "releaseReason": "QA round 3 finished: ACCEPT, no blocking findings",
+      "releaseEvidence": "PR  head eaed855117cfad365da95b14d16bb7c06f37e6ea: Lina's final report received by the coordinator; nothing committed."
     }
   ],
   "ticketOwners": {
