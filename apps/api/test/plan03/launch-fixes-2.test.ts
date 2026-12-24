@@ -1145,6 +1145,20 @@ describe('P03-FIX-2 with a running market', () => {
       }
     });
 
+    it.each(['a fresh purchase', 'new terms'] as const)('is not held back by an old finished purchase because a repeat of that was just refused: %s', async (which) => {
+      const old = await expectStatus(submit(await basket(A)), 201);
+      await cancel(old.orders[0].sellerOrderId);
+      sb.clock.advance(31 * MIN);
+      const late = await basket(A);
+      const other = await whollyRefused(A);
+      await refused(submit(late, { repeatOf: old.clientIntentId }), 409, 'checkout_rejected');
+      const receipt = await expectStatus(which === 'new terms' ? revise(other, A) : submit(await basket(A)), 201);
+      expect(receipt.orders).toHaveLength(1);
+      expect(receipt.claimedBy).toBeUndefined();
+      await cancel(receipt.orders[0].sellerOrderId);
+      sb.clock.advance(31 * MIN);
+    });
+
     describe('a long chain of refused tries', () => {
       const LINKS = 300;
       const LIMIT = 5000; // milliseconds; far above the measured times, far below what a walk for each link takes
