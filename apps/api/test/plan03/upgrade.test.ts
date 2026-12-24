@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { basketDigest } from '@sah/domain';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { migrate } from '../../src/db/migrate';
 import { createPool, withTx, type Pool, type Tx } from '../../src/db/pool';
 import { api, createSandbox, drain, placeConfirmedOrder, releaseToMaker, setupPayment, checkoutOne, type Sandbox } from '../../src/sandbox/driver';
@@ -1160,6 +1160,77 @@ describe('P03-01 constraints', () => {
       await tx.query('UPDATE capacity_slots SET held = held - 1 WHERE id = $1', [target.id]);
     });
     await change('starts_at = $2, ends_at = $3', [at(48), at(50)]);
+  });
+
+  it('retires a slot for good, only when nothing but dead quotes refers to it, and lets nothing new refer to it (P03-FIX-2)', async () => {
+    const retire = (id: string, when = AT) => db.query('UPDATE capacity_slots SET retired_at = $2, limit_units = 0 WHERE id = $1', [id, when]);
+    const dead = await slot();
+    const asked = await inquiry();
+    await quote(asked, { slot_id: dead.id });
+    await withTx(db, async (tx) => {
+      await tx.query('UPDATE inquiries SET current_quote_version = 1 WHERE id = $1', [asked.id]);
+    });
+    await refused(retire(dead.id, at(23)), 'still in use'); // current until 24 hours after AT
+    const room = db.query('UPDATE capacity_slots SET retired_at = $2 WHERE id = $1', [dead.id, at(24)]);
+    await refused(room, 'capacity_slots_retired_empty');
+    await retire(dead.id, at(24));
+    for (const assignment of ['retired_at = NULL', 'limit_units = 4', 'version = version + 1']) {
+      await refused(db.query(`UPDATE capacity_slots SET ${assignment} WHERE id = $1`, [dead.id]), 'is retired');
+    }
+
+    // Everything that can name a slot: refused on a retired one, and each alone keeps a slot from retiring.
+    const { rows: [{ version }] } = await db.query('SELECT COALESCE(max(version), 1) + 1 AS version FROM order_revisions WHERE seller_order_id = $1', [orderC.id]);
+    const change = await revision(orderC, { version });
+    const attempt = await insert(db, 'handoff_attempts', { seller_order_id: orderC.id, ...makerA(), sequence: 90, result: 'failed', resolved_at: AT, created_at: AT, updated_at: AT });
+    const names: Record<string, (slotId: string) => Promise<unknown>> = {
+      slot_holds: (slot_id) => insert(db, 'slot_holds', { slot_id, seller_order_id: orderC.id, ...makerA(), units: 1, state: 'released', resolved_at: AT, ...by(P.buyer2) }),
+      revision_holds: (slot_id) => insert(db, 'revision_holds', {
+        slot_id, revision_id: change.id, seller_order_id: orderC.id, ...makerA(), resource: 'retiring', units: 1, state: 'released', resolved_at: AT, ...by(P.buyer2),
+      }),
+      order_schedule_terms: (slot_id) => insert(db, 'order_schedule_terms', { slot_id, seller_order_id: orderC.id, ...makerA(), policy_version: 'sandbox-fixture-v1', snapshot: {}, created_at: AT }),
+      window_proposals: (slot_id) => insert(db, 'window_proposals', {
+        slot_id, seller_order_id: orderC.id, ...makerA(), sequence: 90, old_starts_at: at(0), old_ends_at: at(1), starts_at: at(2), ends_at: at(3), expires_at: at(1), ...by(P.makerA),
+      }),
+      redelivery_terms: (slot_id) => insert(db, 'redelivery_terms', {
+        slot_id, attempt_id: attempt.id, seller_order_id: orderC.id, ...makerA(), version: 1, currency: 'USD', fee_minor: 0, starts_at: at(2), ends_at: at(3), terms_digest: DIGEST,
+        policy_version: 'sandbox-fixture-v1', ...by(P.makerA),
+      }),
+      quote_versions: async (slot_id) => {
+        const row = await inquiry();
+        await quote(row, { slot_id });
+        await db.query('UPDATE inquiries SET current_quote_version = 1 WHERE id = $1', [row.id]);
+      },
+    };
+    for (const [table, name] of Object.entries(names)) {
+      await refused(name(dead.id), 'is retired');
+      const used = await slot();
+      await name(used.id);
+      await refused(retire(used.id), 'still in use');
+      expect((await db.query('SELECT retired_at FROM capacity_slots WHERE id = $1', [used.id])).rows[0].retired_at, table).toBeNull();
+    }
+  });
+
+  it('makes a plain update that retires a slot wait for a new reference, and then refuses it (P03-FIX-2)', async () => {
+    const used = await slot();
+    const [holder, retiring] = [await db.connect(), await db.connect()];
+    try {
+      await holder.query('BEGIN');
+      await insert(holder as unknown as Pool, 'slot_holds', {
+        slot_id: used.id, seller_order_id: orderC.id, ...makerA(), units: 1, state: 'released', resolved_at: AT, ...by(P.buyer2),
+      });
+      const { rows: [{ pid }] } = await retiring.query('SELECT pg_backend_pid() AS pid');
+      const update = refused(retiring.query('UPDATE capacity_slots SET retired_at = $2, limit_units = 0 WHERE id = $1', [used.id, AT]), 'still in use');
+      await Promise.race([update, vi.waitFor(async () => {
+        expect((await db.query('SELECT cardinality(pg_blocking_pids($1)) AS n', [pid])).rows[0].n).toBe(1);
+      }, { timeout: 8000, interval: 10 })]);
+      await holder.query('COMMIT');
+      await update;
+    } finally {
+      await holder.query('ROLLBACK');
+      holder.release();
+      retiring.release();
+    }
+    expect((await db.query('SELECT retired_at FROM capacity_slots WHERE id = $1', [used.id])).rows[0].retired_at).toBeNull();
   });
 
   it('keeps slot counters right when two connections race', async () => {

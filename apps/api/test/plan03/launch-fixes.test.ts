@@ -154,7 +154,7 @@ describe('inquiry receipts saved before P03-05', () => {
       const triggers = async () => (await pool.query(`SELECT tgrelid::regclass::text AS t, tgname, tgenabled FROM pg_trigger WHERE NOT tgisinternal ORDER BY 1, 2`)).rows;
       const before = await triggers();
       expect(before.filter((row) => row.t === 'commands')).toEqual([]);
-      expect(await migrate(pool)).toContain(FILE); // an empty database
+      await pool.query(await readFile(path.join(migrationsDir, FILE), 'utf8')); // 035 alone, on an empty database: later files may add triggers
       expect(await triggers()).toEqual(before);
     });
   }, 120_000);
