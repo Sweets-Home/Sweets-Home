@@ -4,33 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T03:06:16.707Z",
+  "updatedAt": "2026-12-24T03:26:48.162Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "atlas-p05-resume23e-01a25dc5",
-      "ownerToken": "atlas-p05-resume23e-01a25dc5-owner",
-      "ticketId": "P05-RESUME23E",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-RESUME23E",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P05-RESUME23C",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p05-resume23e/",
-        "docs/delivery/handoffs/P05-RESUME23E.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-23T11:08:21.856Z",
-      "task": "P1 Atlas verify #268 and refresh #269 and coordinate P05-20 independent acceptance and fixes and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
     {
       "id": "kareem-p03-fix-2-my0c039v",
       "ownerToken": "kareem-p03-fix-2-my0c039v",
@@ -25479,6 +25455,34 @@
       "releasedAt": "2026-12-24T03:06:16.707Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit QA surrender postmerge #273 and #275 on actual parents PASS, verified 76/76 tree. Excludes 271/274."
+    },
+    {
+      "id": "atlas-p05-resume23e-01a25dc5",
+      "ownerToken": "atlas-p05-resume23e-01a25dc5-owner",
+      "ticketId": "P05-RESUME23E",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-RESUME23E",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P05-RESUME23C",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p05-resume23e/",
+        "docs/delivery/handoffs/P05-RESUME23E.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-23T11:08:21.856Z",
+      "task": "P1 Atlas verify #268 and refresh #269 and coordinate P05-20 independent acceptance and fixes and coordinate Plan 05 continuation, protected review. High requested, inherited unconfirmed. Separate QA before merge.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-24T03:26:48.162Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit Atlas surrender. Verified 947f5a74 CI and 76/76 exact candidate. #273 #275 postmerge QA. #271 renewed pair and #274 corrected head independent review pending due platform errors. #274 draft with both checks passed. No activation."
     }
   ],
   "ticketOwners": {
