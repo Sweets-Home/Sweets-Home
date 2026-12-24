@@ -56,6 +56,20 @@ async function target(tx: Tx, id: string, review: boolean, lock: boolean) {
   return rows[0];
 }
 
+// Use the same order and maker locks, market scope and self-review checks
+// as the HTTP producer. The recheck must retain its original signing grant.
+export async function lockRecheckTarget(tx: Tx, reviewId: string) {
+  const scope = await target(tx, reviewId, true, true);
+  return {
+    scope,
+    async verify(actorId: string, grantId: string, clock: () => Date) {
+      const { actor, now } = await lockActorAuthority(tx, actorId, clock);
+      authorize(actor, scope, grantId);
+      return now;
+    },
+  };
+}
+
 // Called only under the same order lock used by qualification, correction
 // generation and posting. A read can append evidence, never a journal.
 async function openIssues(tx: Tx, scope: Scope, issues: string[], now: Date) {
