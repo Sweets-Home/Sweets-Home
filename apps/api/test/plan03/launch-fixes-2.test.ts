@@ -1400,6 +1400,28 @@ describe('P03-FIX-2 with a running market', () => {
         expect((await expectStatus((await again(second))(), 201)).orders).toHaveLength(2);
       });
 
+      it('is stopped by the rest that is still open, also when what it repeats was finished long ago', async () => {
+        await whollyRefused(A, B);
+        const open = await expectStatus(submit(await basket(rest)), 201);
+        sb.clock.advance(1000);
+        const finished = await expectStatus(submit(await basket(part)), 201);
+        await end(finished, 'canceled');
+        sb.clock.advance(31 * MIN);
+        await stopped((await again(finished))(), open);
+        expect((await expectStatus((await again(open))(), 201)).orders).toHaveLength(2);
+      });
+
+      it('goes through, for the rest once, when only the same part was bought since', async () => {
+        const old = await whollyRefused(A, B);
+        const first = await expectStatus(submit(await basket(part)), 201);
+        sb.clock.advance(1000);
+        await expectStatus(submit(await basket(part), { repeatOf: first.clientIntentId }), 201);
+        sb.clock.advance(1000);
+        const receipt = await expectStatus((await again(first))(), 201);
+        expect(receipt.orders).toHaveLength(2);
+        await replaced(revise(old, rest), receipt);
+      });
+
       it('names what can be repeated when one maker sold by the old terms and the other by itself', async () => {
         const old = await whollyRefused(A, B);
         const terms = await expectStatus(revise(old, part), 201);

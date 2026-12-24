@@ -297,7 +297,7 @@ function repeatInstead(known: History, repeated: Purchase, standing: string | un
   const newest = () => [...known.purchases.values()].filter(({ id }) => known.inProgress.has(id)).map(({ id }) => known.anyFood.get(id)).find((found) => found)?.id;
   if (repeated.contents === contents) {
     const other = repeated.bought ? undefined : boughtElsewhere(known, repeated, makers, 'repeat');
-    return other && (other.contents === contents ? other.id : standing ?? newest() ?? other.id);
+    return other && (standing ?? newest() ?? other.id);
   }
   // Of another basket: only if it bought food in this one, and this one was tried before. That is what the refusals here and above name.
   if (standing !== repeated.id && !(generation && repeated.food.length)) throw err.conflict('checkout_repeat_mismatch');
