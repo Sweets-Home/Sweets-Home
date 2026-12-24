@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T02:08:30.359Z",
+  "updatedAt": "2026-12-24T02:08:36.974Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -128,7 +128,7 @@
       "employeeId": "lina",
       "task": "Independent QA of P03-FIX-2, round 3",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -138,7 +138,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-24T02:08:30.359Z",
+      "observedAt": "2026-12-24T02:08:36.974Z",
       "evidence": "Round 3 at head eaed855117cfad365da95b14d16bb7c06f37e6ea, base df9e0884715c2bdf295b85886765901f7b7436ce; founder agreed to both reviewers for this ticket."
     }
   ],
