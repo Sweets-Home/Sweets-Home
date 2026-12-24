@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T15:13:28.628Z",
+  "updatedAt": "2026-12-24T15:48:31.236Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -112,28 +112,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-24T14:36:47.969Z",
       "evidence": "Fix round after security REJECT at c338bb7c. Continues maya-p03-07-my1iokyy."
-    },
-    {
-      "id": "nabil-p03-fix-3-sec1-my1pba9c",
-      "ownerToken": "nabil-p03-fix-3-sec1-my1pba9c",
-      "ticketId": "P03-FIX-3-SEC1",
-      "branch": "cl1/P03-FIX-3-SEC1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Independent security review of P03-FIX-3 at 4815c8d64097c2d20026061e74073d12542ac5d1",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-3-security/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-24T15:13:28.628Z",
-      "evidence": "Founder approved Nabil for this ticket on 2026-12-24"
     }
   ],
   "releases": [
@@ -25865,6 +25843,32 @@
       "releasedAt": "2026-12-24T14:36:25.501Z",
       "releaseReason": "Re-reserving the same ticket and branch with one more path",
       "releaseEvidence": "PR none (not opened) head c338bb7c5908ca86d416303792de50304dbf7405: Nabil M1 needs operations/remedy-cash.ts"
+    },
+    {
+      "id": "nabil-p03-fix-3-sec1-my1pba9c",
+      "ownerToken": "nabil-p03-fix-3-sec1-my1pba9c",
+      "ticketId": "P03-FIX-3-SEC1",
+      "branch": "cl1/P03-FIX-3-SEC1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Independent security review of P03-FIX-3 at 4815c8d64097c2d20026061e74073d12542ac5d1",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-3-security/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T15:13:28.628Z",
+      "evidence": "Founder approved Nabil for this ticket on 2026-12-24",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-24T15:48:31.236Z",
+      "releaseReason": "Security review complete: ACCEPT",
+      "releaseEvidence": "PR none head 4815c8d64097c2d20026061e74073d12542ac5d1: Nabil ACCEPT on main f8cd2acf; four Low points, none blocking"
     }
   ],
   "ticketOwners": {
