@@ -35,7 +35,8 @@ Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/
   - If the repeat was refused too, the terms of either can be accepted, but not of both.
   - Repeating a purchase that had gone through still makes a deliberate second order. If such a repeat is refused, its new terms can still be accepted, once.
   - What counts is whether the purchase had gone through when the repeat was sent. A repeat also counts against purchases it is not linked to.
-- **Speed.** The check first picks the purchases still in progress and compares only those. Measured on this PC for a customer with 5,000 past purchases at the same two makers, and as many of another customer: 0.15 to 0.28 seconds for the whole registration, against 0.29 to 0.51 for `edf72716`, and 0.07 to 0.10 with no history. Nothing in it reads the purchases of all customers.
+- **Speed (H2, found by Nabil).** Up to `6022bd1c` the checks walked a customer's whole chain of refused repeats or revisions again for every purchase in it. One customer could make a request take many seconds and keep the database connections busy for everyone. Now the purchases in progress, what they revise or repeat, and the revisions of those are read once, in one query, and judged in one pass (`history` in `registration.ts`). A purchase revises or repeats at most one other, so whether two belong together is decided by where their links lead. The rules did not change. The check of a **fresh** purchase had the same flaw and uses the same reading now.
+- **A time limit.** No statement of a registration may take longer than 3 seconds, waiting for a lock included. If one does, the answer is 503 `checkout_busy`: nothing is registered, so nothing can be bought, and the same request can be sent again.
 - One new lock per customer and market keeps such pairs apart when they arrive together. It is taken at registration, before the basket's own lock.
 - Retrying the same request returns the same result, as before.
 
@@ -45,7 +46,22 @@ Local PostgreSQL 16 on this PC, synthetic data, `@sah/*` linked to this branch's
 
 Database files ran one at a time.
 
-Results on the final code, `2699eba6` (product code last changed in `77ad895e`):
+**After the H2 fix, on `42c9bb65`:** `launch-fixes-2` 110, `launch-fixes` 15, `quotes` 51, `slots` 16 and `preorder` 11 passed; `npm run typecheck` exit 0. **Still to run on this code:** the two upgrade files, `preorder-review`, `amendments`, `discovery`, `contracts` and `checkout`. They wait until Lina's own runs on this PC are done.
+
+**H2, red first:** all four new cases failed. After 300 chained repeats one acceptance took 35 seconds in the test; after 300 chained revisions a fresh purchase took 63 seconds; another customer waited 11 seconds behind 30 copies; and there was no time limit. Measured with the fix, on this PC, with the API's real pool of 10 connections:
+
+| Refused chain | One acceptance | 30 copies together | Another customer's order list meanwhile |
+|---|---|---|---|
+| none | 0.06 to 0.07 s | 1.9 s | 1.5 s (first round, cold) |
+| 300 repeats | 0.11 to 0.12 s | 0.7 s | 0.3 s |
+| 2,100 repeats | 0.39 to 0.45 s | 1.8 s | 0.8 s |
+| 2,100 revisions | 0.50 to 0.67 s | 1.5 s | 0.9 s |
+
+Every one of the 30 copies got the same single order; none got the 503. The tests allow 5 seconds, so a slow machine does not fail them.
+
+**Same answers as before:** a temporary test compared the old and the new checks on random histories, with chains, mixed results, orders and equal times. 3,082 questions, 2,470 of them answered with "blocked", and no difference. It did find the difference when the new code was broken on purpose in two ways. It is not in the repository.
+
+Results on `2699eba6`, before the H2 fix:
 
 | File | Result | Time |
 |---|---|---|
@@ -91,15 +107,13 @@ First version: 47 in all. 45 were caught, 2 make no difference. Each group of ca
 - **No difference (2):** without the unique start time, the overlap rule still refuses the same slots. Without the check for an order id on a refused maker, a database rule already forbids that row. Both checks were kept.
 - The first round had flaws, corrected and run again: two catches came from a test that needed an order made by another test; five faults in the migration were not valid SQL; and three faults got through because a case was missing. Those cases were added (repeat then revision, a fresh purchase that was itself refused, a purchase with no maker on record).
 
-After the last decision the rule was rewritten once more, and its faults were made again: 43. 42 were caught and 1 makes no difference.
+For H2 the checks were written anew, so their faults were made anew too: 48. 46 are caught, 1 makes no difference and 1 is not caught.
 
-- The judgement of a purchase with its revisions (10), including M1 itself.
-- The fresh purchase (3), including dropping the "recent or still open" limit.
-- The check before a revision (14), 7 of them on repeats.
-- Which purchases count as in progress (4), including those of another customer.
-- The comparison of food (12): not made at all, a refused part counted, an undecided part not counted, any slot, variant, quantity or item, an exact quantity, one matching item being enough, extra items, and the wrong purchase named.
-- **No difference (1):** not comparing the maker, because a listing belongs to one maker. The comparison was kept, because it uses an index.
-- Three got through at first and were caught once cases were added: an undecided purchase over 30 minutes old, a revision tried twice, and which purchase is named. One catch was caused by this PC going to sleep and was made again.
+- What one purchase counts as (12), including open orders, undecided purchases and other customers.
+- A purchase judged with its revisions (7), the fresh purchase (4), the check before a revision (13), the comparison of food (11), and the answer when time runs out (1).
+- Five got through at first and are caught by three new cases: an old finished purchase whose repeat was just refused holds back neither a fresh purchase nor other new terms, and a repeat stays deliberate when more of what it repeats is bought after it.
+- **Not caught (1):** it changes only which purchase `replacedBy` names when one purchase bought from two or more other makers, the first or the last. Either answer is true.
+- **No difference (1):** a fresh purchase looks for the same contents twice, once in the code and once in the query after it. One of the two is enough.
 
 Earlier, on migration 036 (3): no lock timeout, and the retirement guard with no lock or too weak a lock. All caught, and the migration has not changed since.
 
@@ -110,7 +124,7 @@ Earlier, on migration 036 (3): no lock timeout, and the retirement guard with no
 3. `plan03/launch-fixes.test.ts`, "are cleaned without a trigger in the way…": it ran 035 and everything after it, and 036 adds triggers. It now runs 035 alone and still proves that 035 changes no trigger. That 035 is applied by the migration runner is still checked by the case before it.
 4. `plan05/upgrade.test.ts`, "keeps completed, refunded and settled orders…": it now expects exactly one more change to the old tables, the new empty `retired_at` column on `capacity_slots`, stated the same way as P03-03's change. Every other column and row must still be the same. **This is the test of Abdulrahman Ibrahim's side**, so please look at this edit.
 
-New: `launch-fixes-2.test.ts` (103 cases) and two database cases in `upgrade.test.ts`.
+New: `launch-fixes-2.test.ts` (110 cases) and two database cases in `upgrade.test.ts`.
 
 ## Contract
 
@@ -124,6 +138,8 @@ No endpoint, field or schema changed.
 ← 409 {"error":{"code":"checkout_revision_not_available","replacedBy":"<clientIntentId of the purchase or revision that bought it>",…}}
 ```
 
+- `POST /v1/checkouts` can answer the new 503 `checkout_busy`. Nothing was registered; send the same request, with the same `clientIntentId`, again.
+
 ## Requests to other lanes
 
 - **Whoever runs the upgrade. Old and new API servers must never run at the same time.** In this order:
@@ -136,7 +152,7 @@ No endpoint, field or schema changed.
   Going back to old servers: stop all new ones first. Migration 036 can stay, and the column must stay once a slot has been retired. The risk of buying twice remains for customers who already hold two refusals of the same basket, because an old server accepts new terms on both.
 - **Owner of `inventory/routes.ts`:** `PUT /maker/calendar` reads the clock before it waits for the calendar. Read it after. Today a quote that runs out during the wait gives one more 409, and trying again works; nothing unsafe can happen.
 - **Owner of the checkout tables (a follow-up, already on `main`):** `checkout_children` has no index that finds the makers of a purchase by `session_id` alone. The one that exists leaves out rows without a maker, so `intentView` and others read the whole table each time. This grows with every purchase on the platform. An index on `checkout_children (session_id)` would fix it. The new check avoids the problem.
-- **CX-4:** when `replacedBy` is present, the apps could open that purchase instead of showing a general message.
+- **CX-4:** when `replacedBy` is present, the apps could open that purchase instead of showing a general message. And 503 `checkout_busy` needs a text that says to try again; it must keep the same `clientIntentId`.
 
 ## Known gaps
 
@@ -148,7 +164,12 @@ No endpoint, field or schema changed.
 - What a purchase bought is judged by what was ordered, not by later changes to the order.
 - When a basket of A and B was refused twice, accepting one maker's terms from one refusal blocks the other refusal for both makers. The customer can still accept the second maker's terms from the first refusal.
 - A refused try at new terms also restarts the 30 minutes, if something else in that purchase was bought.
-- **An accidental repeat after the terms were accepted (for tickets 17 to 19).** A basket is refused, the customer accepts the new terms (ordered), and then sends a repeat of the refused purchase. This makes a second order, as decided for a customer who repeats knowingly. The server cannot tell that from an accident, such as a second phone still showing the refusal: the request says which purchase it repeats, not whether the customer saw the order made since. Telling them apart needs a new field or a new refusal that the apps show.
+- **A repeat sent when the food was already bought (L3, for tickets 17 to 19 unless the founders decide otherwise).** `repeatOf` is taken as "I want it again", so each of these makes a second order at the same maker:
+  - a refused purchase, its new terms accepted, then a repeat of the refused one;
+  - two repeats of the same refused purchase;
+  - a fresh purchase, then a repeat of the refused one.
+
+  The server cannot tell that from an accident, such as a second phone still showing the refusal: the request says which purchase it repeats, not whether the customer saw the order made since. **Ahmed Salah is being asked whether to block these.** The check now reads everything needed for that, so it would be a small change.
 
 ## Next ticket can start (yes or no, and why)
 
