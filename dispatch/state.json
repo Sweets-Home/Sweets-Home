@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T03:03:44.850Z",
+  "updatedAt": "2026-12-24T03:03:56.269Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -98,8 +98,8 @@
       "branch": "codex/P05-12B-POST23E-QA",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rehearsal",
       "parentReservationId": "atlas-p05-resume23e-01a25dc5",
       "exclusiveWritePaths": [
         "docs/delivery/qa/qa-finalfinance23e-01a25dc5/"
