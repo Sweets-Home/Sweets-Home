@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T14:20:33.673Z",
+  "updatedAt": "2026-12-24T14:20:40.439Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,7 +121,7 @@
       "employeeId": "nabil",
       "task": "Independent review of P03-07 at c338bb7c on main f8cd2acf",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -131,7 +131,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-24T14:20:33.673Z",
+      "observedAt": "2026-12-24T14:20:40.439Z",
       "evidence": "Founder approved both reviewers on 2026-12-24"
     }
   ],
