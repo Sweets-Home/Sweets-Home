@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T02:34:24.420Z",
+  "updatedAt": "2026-12-24T02:34:30.366Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,6 +89,52 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-24T02:08:43.750Z",
       "evidence": "Round 3 at head eaed855117cfad365da95b14d16bb7c06f37e6ea, base df9e0884715c2bdf295b85886765901f7b7436ce; founder agreed to both reviewers for this ticket."
+    },
+    {
+      "id": "qa-finrepair23e-01a25dc5",
+      "ownerToken": "qa-finrepair23e-01a25dc5-owner",
+      "ticketId": "P05-12B-FIX23E-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-12B-FIX23E-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume23e-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-finrepair23e-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T02:34:30.366Z",
+      "task": "Independent QA current base diff and validation evidence. P1 xhigh rehearsal recheck repaired Finance ba7fc5f3 on df9e0884. Probe duplicates and time.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-trustpolicy23e-01a25dc5",
+      "ownerToken": "qa-trustpolicy23e-01a25dc5-owner",
+      "ticketId": "P05-15F-23E-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-15F-23E-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume23e-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-trustpolicy23e-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T02:34:30.366Z",
+      "task": "Independent QA current base diff and validation evidence. P1 xhigh acceptance review first policy authority a1015c70 on df9e0884. Independent probes.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
