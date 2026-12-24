@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Pool } from '../../src/db/pool';
+import { withTx, type Pool } from '../../src/db/pool';
+import { queueTrustRefresh } from '../../src/modules/operations/trust/refresh';
 import { FencedPaymentProvider } from '../../src/ops/fenced-provider';
-import { RetryLater } from '../../src/platform/jobs';
+import { claimJobs, RetryLater, runDueJobs } from '../../src/platform/jobs';
 import { refreshChangedStores } from '../../src/platform/projection-stores';
 import { api, drain, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
@@ -173,5 +174,65 @@ describe('P05-15E targeted store trust refresh', () => {
         expect(await jobs()).toEqual([]);
       }
     }
+  });
+
+  it('stops a stale page on an exhausted or falsely completed refresh without advancing or rewriting jobs', async () => {
+    await policy();
+    const db = sb.deps.pool;
+    await makers(b);
+    await drain(sb);
+    await db.query('UPDATE markets SET version=version+1 WHERE id=$1', [marketId]);
+    expect((await makers(b)).queued).toBe(1);
+    await db.query("UPDATE jobs SET max_attempts=1 WHERE kind='trust.refresh' AND status='ready'");
+    expect(await runDueJobs(sb.deps, { 'trust.refresh': async () => { throw new Error('worker exhausted'); } })).toBe(1);
+    const history = async () => (await db.query("SELECT * FROM jobs WHERE kind='trust.refresh' ORDER BY operation_key")).rows;
+    for (const status of ['dead', 'done']) {
+      if (status === 'done') await db.query("UPDATE jobs SET status='done' WHERE kind='trust.refresh' AND status='dead'");
+      const before = await history();
+      expect(before).toMatchObject([{ status: 'done' }, { status, attempts: 1 }]);
+      await expect(makers(b)).rejects.toThrow(/reconciliation/);
+      await expect(refreshChangedStores(sb.deps, { marketId, limit: 2 })).rejects.toThrow(/reconciliation/);
+      expect(await history()).toEqual(before);
+      expect(await snapshots()).toHaveLength(1);
+    }
+  });
+
+  it('rejects a mismatched kind or payload under the current operation key', async () => {
+    await policy();
+    await makers(b);
+    const db = sb.deps.pool;
+    const { rows: [job] } = await db.query("SELECT * FROM jobs WHERE kind='trust.refresh'");
+    for (const patch of [{ makerId: a }, { marketId: markets.london }, { source: '0'.repeat(64) },
+      { inputVersion: 2 }, { dailyBoundary: 'bad' }, { extra: true }, null]) {
+      await db.query('UPDATE jobs SET kind=$2,payload=$3 WHERE id=$1',
+        [job.id, patch ? job.kind : 'trust.sweep', { ...job.payload, ...patch }]);
+      const before = (await db.query('SELECT * FROM jobs WHERE id=$1', [job.id])).rows;
+      await expect(makers(a, b)).rejects.toThrow(/reconciliation/);
+      expect((await db.query('SELECT * FROM jobs WHERE id=$1', [job.id])).rows).toEqual(before);
+      expect(await jobs()).toHaveLength(1);
+    }
+  });
+
+  it('coalesces valid daily, backoff, leased and reclaimable work until the worker publishes', async () => {
+    await policy();
+    const db = sb.deps.pool;
+    const now = sb.clock.now();
+    expect(await withTx(db, tx => queueTrustRefresh(tx, { makerId: a, marketId }, now, now))).toBe(true);
+    expect((await makers(a)).queued).toBe(0);
+    expect(await runDueJobs(sb.deps, { 'trust.refresh': async () => { throw new RetryLater('retry', 10); } })).toBe(1);
+    expect((await makers(a)).queued).toBe(0);
+    sb.clock.advance(10);
+    expect(await claimJobs(db, { now: sb.clock.now(), leaseMs: 5, includeKinds: ['trust.refresh'] })).toHaveLength(1);
+    expect((await makers(a)).queued).toBe(0);
+    sb.clock.advance(6);
+    expect((await makers(a)).queued).toBe(0);
+    expect(await drain(sb)).toBe(1);
+    expect((await makers(a)).queued).toBe(0);
+    expect(await snapshots()).toHaveLength(1);
+    expect(await jobs()).toMatchObject([{ kind: 'trust.refresh', status: 'done' }]);
+    await sb.deps.pool.query('UPDATE markets SET version=version+1 WHERE id=$1', [marketId]);
+    expect((await makers(a)).queued).toBe(1);
+    await sb.deps.pool.query("UPDATE jobs SET status='done' WHERE kind='trust.refresh' AND status='ready'");
+    await expect(refreshChangedStores(sb.deps, { marketId, limit: 1 })).rejects.toThrow(/reconciliation/);
   });
 });
