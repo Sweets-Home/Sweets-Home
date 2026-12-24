@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T15:55:18.190Z",
+  "updatedAt": "2026-12-24T15:55:24.745Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,8 +100,8 @@
       "employeeId": "lina",
       "task": "Independent QA of P03-FIX-3 at 4815c8d6 on main f8cd2acf",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-fix-3-review/"
@@ -110,7 +110,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-24T15:55:18.190Z",
+      "observedAt": "2026-12-24T15:55:24.745Z",
       "evidence": "Standing founder rule: Lina reviews every ticket"
     }
   ],
