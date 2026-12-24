@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T12:09:25.062Z",
+  "updatedAt": "2026-12-24T12:09:30.882Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -72,7 +72,7 @@
       "employeeId": "kareem",
       "task": "P03-FIX-3 one order per repeat wish, checkout_children index, repeatInstead test",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -87,7 +87,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-24T12:09:25.062Z",
+      "observedAt": "2026-12-24T12:09:30.882Z",
       "evidence": "Founder chose the small server ticket on 2026-12-24 after P03-FIX-2 merged as f8cd2acf"
     }
   ],
