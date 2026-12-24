@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T20:01:41.814Z",
+  "updatedAt": "2026-12-24T20:01:48.520Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,7 +73,7 @@
       "employeeId": "lina",
       "task": "Independent re-review of P03-07 at 3a77a3ea on main f8cd2acf",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -83,7 +83,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-24T20:01:41.814Z",
+      "observedAt": "2026-12-24T20:01:48.520Z",
       "evidence": "Founder approved both reviewers for P03-07 on 2026-12-24; re-review of the fixed version"
     }
   ],
