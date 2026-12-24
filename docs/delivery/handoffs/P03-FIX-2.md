@@ -35,8 +35,13 @@ Lane CX-2. Built by a Claude session at Ahmed Salah's direction, on branch `cx2/
   - The other way round, the refused purchase's new terms get 409 `checkout_revision_not_available` once a repeat of it was bought.
   - If the repeat was refused too, trying again works, by its terms, the older terms or another repeat, until one goes through.
   - Found while building this and blocked too: the same food bought in a **bigger basket**, and then a repeat of the refused smaller one.
-  - A repeat of a purchase that went through, also in part, still makes a second order. If that repeat is refused, its new terms can be accepted, once. Whether a repeat is deliberate depends only on whether the purchase it names went through itself, not on what was bought from its terms later.
-- **The server leaves nobody stuck** (the apps still have to offer it, see the request to CX-4). The 409 names the purchase that went through, and repeating **that one** works at once, also when its order was declined or cancelled. For this, two things changed. A fresh purchase that is held back by accepted terms is now told the acceptance, not the refused purchase before it. And a purchase can be repeated with another basket if it bought one maker's whole part of that basket and the customer has tried exactly that basket before. Otherwise `checkout_repeat_mismatch` stays as it was.
+  - A repeat of a purchase that went through, also in part, still makes a second order. If that repeat is refused, its new terms can be accepted, once. Whether a repeat of the same basket is deliberate depends only on whether the purchase it names went through itself, not on what was bought from its terms later.
+  - **A repeat with another basket is deliberate only for the makers whose food the named purchase bought (M3, found by Nabil).** A and B are refused, A's terms are accepted, and the whole basket is sent again as a repeat of that acceptance: A is bought a second time on purpose, B for the first time. B's old terms are then refused, with `replacedBy` naming the repeat. The other way round, if B's terms were accepted first, the repeat gets 409 `purchase_in_progress` naming that acceptance. Also when both arrive together. If the repeat was refused too, B can be bought once, by either terms or by another repeat.
+  - **If exactly that basket was bought since, a repeat of another purchase with it is refused (L4, found by Nabil)**, with 409 `purchase_in_progress` naming the purchase of that basket. The same if only the rest of it was bought since, by itself.
+- **The server leaves nobody stuck** (the apps still have to offer it, see the request to CX-4). A 409 `purchase_in_progress` names a purchase that went through, and repeating **that one** with the same basket works at once, also when its order was declined or cancelled.
+  - So that the customer is not sent from one purchase to the next, every such answer for one basket names the same purchase: the newest with exactly that basket (or what was bought from its terms), else the newest that bought food in it. If A's and B's terms were both accepted, that is the later of the two, and repeating it buys both again. That is on purpose, because the customer was told of it.
+  - A fresh purchase that is held back by accepted terms is told the acceptance, not the refused purchase before it.
+  - A purchase can be repeated with another basket if it bought one maker's whole part of that basket and the customer has tried exactly that basket before. Otherwise `checkout_repeat_mismatch` stays as it was.
 - **Speed (H2, found by Nabil).** Up to `6022bd1c` the checks walked a customer's whole chain of refused repeats or revisions again for every purchase in it. One customer could make a request take many seconds and keep the database connections busy for everyone. Now the purchases in progress, what they revise or repeat, and the revisions of those are read once, in one query, and judged in one pass (`history` in `registration.ts`). A purchase revises or repeats at most one other, so whether two belong together is decided by where their links lead. The check of a **fresh** purchase had the same flaw and uses the same reading now.
 - **A time limit.** No statement of a registration may take longer than 3 seconds, waiting for a lock included. If one does, the answer is 503 `checkout_busy`: nothing is registered, so nothing can be bought, and the same request can be sent again.
 - One new lock per customer and market keeps such pairs apart when they arrive together. It is taken at registration, before the basket's own lock.
@@ -48,27 +53,27 @@ Local PostgreSQL 16 on this PC, synthetic data, `@sah/*` linked to this branch's
 
 Database files ran one at a time.
 
-Results on the final code, `06281174`:
+Results on the final code, `30254a3f`:
 
 | File | Result | Time |
 |---|---|---|
-| `plan03/launch-fixes-2.test.ts` (new) | 132 passed | 88 s |
-| `plan03/launch-fixes.test.ts` | 15 passed | 50 s |
-| `plan03/slots.test.ts` | 16 passed | 15 s |
-| `plan03/quotes.test.ts` | 51 passed | 22 s |
-| `plan03/upgrade.test.ts` | 25 passed | 60 s |
-| `plan05/upgrade.test.ts` | 17 passed | 42 s |
-| `plan03/preorder.test.ts` | 11 passed | 15 s |
-| `plan03/preorder-review.test.ts` | 33 passed | 33 s |
-| `plan03/amendments.test.ts` | 88 passed | 52 s |
-| `plan03/discovery.test.ts` | 43 passed | 141 s |
-| `contracts.test.ts` | 15 passed | 64 s |
-| `checkout.test.ts` | 146 passed | 966 s |
+| `plan03/launch-fixes-2.test.ts` (new) | 160 passed | 345 s |
+| `plan03/launch-fixes.test.ts` | 15 passed | 116 s |
+| `plan03/quotes.test.ts` | 51 passed | 51 s |
+| `plan03/preorder.test.ts` | 11 passed | 31 s |
+| `plan03/preorder-review.test.ts` | 33 passed | 77 s |
+| `plan03/amendments.test.ts` | 88 passed | 141 s |
+| `contracts.test.ts` | 15 passed | 133 s |
+| `checkout.test.ts` | 145 passed, **1 failed**, see below | 1,101 s |
 | `npm run typecheck` (repository root, all workspaces) | exit 0 | |
+
+**Not run again:** after `06281174` only `registration.ts` and `launch-fixes-2.test.ts` changed. These four do not touch that code, and passed there: `plan03/slots.test.ts` (16), `plan03/upgrade.test.ts` (25), `plan05/upgrade.test.ts` (17), `plan03/discovery.test.ts` (43).
+
+**M3 and L4, red first:** `24 failed | 132 passed (156)`. In 20 of the 24 new cases the server sold or named the wrong thing. The other 4 failed on a mistake in the test itself, corrected. They cover A and B in both roles, both click orders, both requests together, repeats refused wholly and in part, orders open, declined and cancelled, and count orders per maker and charges. They include the gap Lina found: when two revisions of one purchase both bought, the 409 names the later one.
 
 **Repeats, red first:** the new cases gave a second order for two repeats, for a fresh purchase and then a repeat, and for accepted terms and then a repeat, with one maker and with two, also when both arrived together.
 
-**Random histories:** a temporary test sent random mixes of fresh purchases, acceptances and repeats, singly and in pairs at the same moment, for one and two makers. In 331 histories with 3,480 requests no maker sold twice, nobody was refused while nothing had been bought or was undecided, and repeating the named purchase worked every time. With the new check taken out, it found 21 double orders in 90 histories. It is not in the repository.
+**Random histories:** a temporary test sent random mixes of fresh purchases, acceptances and repeats, singly and in pairs at the same moment, for one and two makers. On `06281174`, in 331 histories with 3,480 requests, no maker sold twice, nobody was refused while nothing had been bought or was undecided, and repeating the named purchase worked every time. With the new check taken out, it found 21 double orders in 90 histories. It never repeated a purchase that had sold only a part, so it missed M3. A new one does, and after every 409 `purchase_in_progress` it also tries the repeat of the named purchase: in 200 histories with 1,000 requests, 230 tries all worked and no maker sold more than was asked for. (One line that chooses between two repeatable purchases to name was simplified after that; the test file covers it.) On `eaed8551` the same test found M3 twice in 35 histories. Neither is in the repository.
 
 **H2, red first:** all four new cases failed. After 300 chained repeats one acceptance took 35 seconds in the test; after 300 chained revisions a fresh purchase took 63 seconds; another customer waited 11 seconds behind 30 copies; and there was no time limit. Measured with the fix, on this PC, with the API's real pool of 10 connections:
 
@@ -80,11 +85,13 @@ Results on the final code, `06281174`:
 | 2,100 repeats | 0.10 s | 0.09 to 0.13 s | 0.10 to 0.12 s | 0.5 s | 0.2 s |
 | 2,100 revisions | 0.10 to 0.12 s | 0.10 s | 0.10 s | 0.5 s | 0.2 s |
 
-Every one of the 30 copies got the same single order; none got the 503. The tests allow 5 seconds, so a slow machine does not fail them.
+Every one of the 30 copies got the same single order. None got the 503 here, but that depends on the machine: in Lina's run on a chain of 2,000 revisions, 4 of the 30 did, without harm. The tests allow 5 seconds, so a slow machine does not fail them.
+
+The table is from `06281174`. The check maker by maker made no measurable difference: measured one after the other on a slower day, the old and the new code took 0.38 to 0.50 s and 0.40 to 0.53 s with a chain of 2,100, and both 0.09 to 0.16 s with 300.
 
 **Same answers after the H2 rewrite:** before the rule for repeats was added, a temporary test compared the old and the new checks on random histories, with chains, mixed results, orders and equal times: 3,082 questions, 2,470 of them answered with "blocked", and no difference.
 
-**A tight time limit in `checkout.test.ts`.** "answers a busy maker with a bounded 202…" must finish within 2,500 ms and now and then misses that by a little. It is not caused by this ticket: Lina measured 3 misses in 24 runs on the base and 2 in 24 here. It may fail now and then in CI. The test was not changed.
+**The one failure: a tight time limit in `checkout.test.ts`.** "answers a busy maker with a bounded 202…" must finish in under 2,500 ms. In the last full run it took exactly 2,500. The other 145 passed. It is not caused by this ticket: run by itself afterwards, in turns, it missed the limit in 3 of 6 runs here (up to 2,640 ms) and in 4 of 6 with the `registration.ts` of the base (up to 2,606 ms). This PC was slower that day; Lina measured 2 in 24 here and 3 in 24 on the base. It may fail now and then in CI. The test was not changed.
 
 **The same food in another basket, red first:** the old terms were taken and gave a second order in all of these: another maker added, an extra item added, more of it, both requests at once, an undecided maker, and a purchase made by accepting new terms. The tests count orders and charges and also cover: the maker refusing inside the bigger basket, only the other maker accepted, over 30 minutes and still open, another customer, less of it, one of two items, another day, another variant, and a deliberate repeat of a bigger basket.
 
@@ -112,15 +119,17 @@ First version: 47 in all. 45 were caught, 2 make no difference. Each group of ca
 - **No difference (2):** without the unique start time, the overlap rule still refuses the same slots. Without the check for an order id on a refused maker, a database rule already forbids that row. Both checks were kept.
 - The first round had flaws, corrected and run again: two catches came from a test that needed an order made by another test; five faults in the migration were not valid SQL; and three faults got through because a case was missing. Those cases were added (repeat then revision, a fresh purchase that was itself refused, a purchase with no maker on record).
 
-For H2 and the rule for repeats the checks were written anew, so their faults were made anew too: 58. 57 are caught and 1 makes no difference.
+For H2, the rule for repeats, and M3 and L4 the checks were written anew, so their faults were made anew too: 74. 73 are caught and 1 makes no difference.
 
 - What one purchase counts as (12), including open orders, undecided purchases and other customers.
 - A purchase judged with its revisions (5) and the fresh purchase (5).
 - One wish (15), including Lina's case: A and B ordered, only A sells, it is repeated on purpose, and B's terms from the first purchase can still be accepted.
-- A repeat (9), including which other basket may be repeated.
+- A repeat with another basket, judged maker by maker (7), and which repeats are checked or allowed at all (8).
+- Which purchase the 409 names, and that this one can be repeated (9); the later of two revisions (1).
 - The check before a revision, and its lock (2); the comparison of food (9); the answer when time runs out (1).
-- Five got through at first and are caught by cases added for them: which of two purchases is named, a purchase that sold itself and also from its terms, a repeat judged by one maker only, a repeat held back by the other maker's sale, and a basket that was never tried.
+- Those that got through at first are caught by cases added for them. In the last round there were four. Three showed two missing cases: the rest is still open while what is repeated was finished long ago, and only the same part was bought since. The fourth showed a condition that was not needed; it was taken out.
 - **No difference (1):** reading all the customer's purchases instead of those in progress. It is only slower.
+- 56 of these were run on the code with M3 and L4. The other 18 (what one purchase counts as, its revisions, the time limit) change lines that M3 and L4 did not touch, and were run before.
 
 Earlier, on migration 036 (3): no lock timeout, and the retirement guard with no lock or too weak a lock. All caught, and the migration has not changed since.
 
@@ -131,7 +140,7 @@ Earlier, on migration 036 (3): no lock timeout, and the retirement guard with no
 3. `plan03/launch-fixes.test.ts`, "are cleaned without a trigger in the way…": it ran 035 and everything after it, and 036 adds triggers. It now runs 035 alone and still proves that 035 changes no trigger. That 035 is applied by the migration runner is still checked by the case before it.
 4. `plan05/upgrade.test.ts`, "keeps completed, refunded and settled orders…": it now expects exactly one more change to the old tables, the new empty `retired_at` column on `capacity_slots`, stated the same way as P03-03's change. Every other column and row must still be the same. **This is the test of Abdulrahman Ibrahim's side**, so please look at this edit.
 
-New: `launch-fixes-2.test.ts` (132 cases) and two database cases in `upgrade.test.ts`.
+New: `launch-fixes-2.test.ts` (160 cases) and two database cases in `upgrade.test.ts`.
 
 ## Contract
 
@@ -145,7 +154,7 @@ No endpoint, field or schema changed.
 ← 409 {"error":{"code":"checkout_revision_not_available","replacedBy":"<clientIntentId of the purchase or revision that bought it>",…}}
 ```
 
-- `POST /v1/checkouts` with `repeatOf` naming a wholly refused purchase can answer the existing 409 `purchase_in_progress`, with `purchase` and `differs` as in the contract. `purchase` is what went through. It can have another basket than the request.
+- `POST /v1/checkouts` with `repeatOf` naming a wholly refused purchase, or one of another basket, can answer the existing 409 `purchase_in_progress`, with `purchase` and `differs` as in the contract. `purchase` is what went through and can be repeated. It can have another basket than the request.
 - The same 409 for a fresh purchase names the acceptance instead of the refused purchase when only the acceptance bought.
 - `POST /v1/checkouts` can answer the new 503 `checkout_busy`. Nothing was registered; send the same request, with the same `clientIntentId`, again.
 
@@ -161,7 +170,11 @@ No endpoint, field or schema changed.
   Going back to old servers: stop all new ones first. Migration 036 can stay, and the column must stay once a slot has been retired. The risk of buying twice remains for customers who already hold two refusals of the same basket, because an old server accepts new terms on both.
 - **Owner of `inventory/routes.ts`:** `PUT /maker/calendar` reads the clock before it waits for the calendar. Read it after. Today a quote that runs out during the wait gives one more 409, and trying again works; nothing unsafe can happen.
 - **Owner of the checkout tables (a follow-up, already on `main`):** `checkout_children` has no index that finds the makers of a purchase by `session_id` alone. The one that exists leaves out rows without a maker, so `intentView` and others read the whole table each time. This grows with every purchase on the platform. An index on `checkout_children (session_id)` would fix it. The new check avoids the problem.
-- **CX-4, to do before launch:** the apps show "send a new request" only when the purchase in a 409 `purchase_in_progress` has the same basket as the cart (`matchesClaim` in `checkout-binding.ts`, read, not run). When it differs, they show only the general message. The common case: A and B refused, A's terms accepted, and then the whole basket sent again. Until now that button worked by repeating the refused purchase. The server accepts a repeat of the purchase it names; the apps have to offer it. Until then such a customer can accept B's terms, change the basket, or wait until 30 minutes after the first order is finished.
+- **CX-4, a dead end to fix before launch,** in `matchesClaim` in `packages/contracts/src/checkout-binding.ts` (read, not run). On a 409 `purchase_in_progress` the apps offer "send a new request" only when the named purchase has the same basket as the cart. Otherwise they show only the general message. **The app should offer a repeat of the named purchase**; the server accepts it at once. This makes the apps worse to use than on `main`, where the refused purchase was named and the button worked.
+  - The common case: A and B refused, A's terms accepted, and then the whole basket sent again.
+  - The worst case: the same, and A's order was then declined or cancelled. The customer holds nothing and sees only the general message.
+  - Also when the named purchase is a bigger basket, and when it is an acceptance of the same basket whose terms have changed again. By reading, a fresh purchase already hits the last one on `main`.
+  - Until it is fixed the customer can accept B's terms, change the basket, or wait. The wait ends 30 minutes after the last submission, or when the maker answers if that is later. Lina confirmed that buying works after 31 minutes with an accepted order.
 - **CX-4:** when `replacedBy` is present, the apps could open that purchase instead of showing a general message. And 503 `checkout_busy` needs a text that says to try again; it must keep the same `clientIntentId`.
 
 ## Known gaps
@@ -174,7 +187,7 @@ No endpoint, field or schema changed.
 - What a purchase bought is judged by what was ordered, not by later changes to the order.
 - When a basket of A and B was refused twice, accepting one maker's terms from one refusal blocks the other refusal for both makers. The customer can still accept the second maker's terms from the first refusal.
 - A refused try at new terms also restarts the 30 minutes, if something else in that purchase was bought.
-- **A purchase that went through can be repeated more than once.** Each `repeatOf` naming it is taken as a wish for one more, so two devices that both choose "send again" make two more orders. Only the same request sent twice is recognised.
+- **A purchase that went through can be repeated more than once.** Each `repeatOf` naming it is taken as a wish for one more, so two devices that both choose "send again" make two more orders. Only the same request sent twice is recognised. With another basket the second one is stopped, because that basket was then bought already.
 
 ## Next ticket can start (yes or no, and why)
 
