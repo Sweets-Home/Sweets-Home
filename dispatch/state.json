@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T12:07:38.123Z",
+  "updatedAt": "2026-12-24T12:07:44.619Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -16,7 +16,7 @@
       "employeeId": "maya",
       "task": "P03-07 settle the price difference of an approved order change",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -60,7 +60,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-24T12:07:38.123Z",
+      "observedAt": "2026-12-24T12:07:44.619Z",
       "evidence": "Paths widened after P03-FIX-2 merged as f8cd2acf. Continues maya-p03-07-my1cncey."
     }
   ],
