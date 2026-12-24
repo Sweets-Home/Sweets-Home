@@ -655,6 +655,22 @@ describe('P03-07 revision settlement', () => {
       expect(await refundsOf(orderId)).toMatchObject([{ amount_minor: 300, settled: true }]);
     });
 
+    it('records and tells Finance once when the bank refuses the refund a second time', async () => {
+      const orderId = await readyOrder();
+      const revision = await agreed(orderId, { deltaMinor: -300 });
+      sb.fake.scriptRefunds('fail', 'fail');
+      await drain(sb);
+      const alerts = await financeAlerts(revision);
+      const [failed] = await rows(`SELECT r.id FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id WHERE rr.seller_order_id = $1`, orderId);
+      await expectStatus(call(P.founderA, 'POST', `/v1/ops/refunds/${failed.id}/retry`, { reason: 'Verified failed send' }), 201);
+      await drain(sb);
+      expect(await rows(`SELECT r.status FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id WHERE rr.seller_order_id = $1`, orderId))
+        .toEqual(expect.arrayContaining([{ status: 'superseded' }, { status: 'failed' }]));
+      expect(await look(orderId, revision)).toMatchObject({ state: 'action_required' });
+      expect(await rows(`SELECT reason FROM audit_events WHERE action = 'order.change_settlement_review' AND subject_id = $1`, revision.revisionId)).toEqual([{ reason: 'refund_failed' }]);
+      expect(await financeAlerts(revision)).toHaveLength(alerts.length);
+    });
+
     it('tells Finance once when a refund stays unresolved for 15 minutes', async () => {
       const orderId = await readyOrder();
       const revision = await agreed(orderId, { deltaMinor: -300 });
