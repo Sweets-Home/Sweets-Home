@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T20:55:02.506Z",
+  "updatedAt": "2026-12-24T20:55:08.260Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,8 +95,8 @@
       "employeeId": "nabil",
       "task": "Confirm P03-07 at 6bab1bcd on main e519a9b7",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-agent:af795ae3751872e55",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-07-security-3/"
@@ -105,7 +105,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-24T20:55:02.506Z",
+      "observedAt": "2026-12-24T20:55:08.260Z",
       "evidence": "Founder approved both reviewers for P03-07 on 2026-12-24; confirmation after main moved"
     }
   ],
