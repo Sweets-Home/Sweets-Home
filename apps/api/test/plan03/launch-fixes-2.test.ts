@@ -1159,6 +1159,19 @@ describe('P03-FIX-2 with a running market', () => {
       sb.clock.advance(31 * MIN);
     });
 
+    it('keeps a repeat deliberate when more of what it repeats is bought after it', async () => {
+      const late = await basket(A, B);
+      const old = await whollyRefused(A, B);
+      await expectStatus(revise(old, B), 201); // so it had gone through, in part
+      sb.clock.advance(1000);
+      const again = (await expectStatus(submit(late, { repeatOf: old.clientIntentId }), 409)).error as Row;
+      sb.clock.advance(1000);
+      await expectStatus(revise(old, A), 201);
+      expect((await expectStatus(revise(again, A), 201)).orders).toHaveLength(1);
+      for (const { id } of await rows(`SELECT id FROM seller_orders WHERE status = 'held'`)) await cancel(id);
+      sb.clock.advance(31 * MIN);
+    });
+
     describe('a long chain of refused tries', () => {
       const LINKS = 300;
       const LIMIT = 5000; // milliseconds; far above the measured times, far below what a walk for each link takes
