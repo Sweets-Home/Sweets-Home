@@ -4,36 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T17:54:20.764Z",
+  "updatedAt": "2026-12-24T19:54:40.309Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "kareem-p03-fix-3-my1iqvyj",
-      "ownerToken": "kareem-p03-fix-3-my1iqvyj",
-      "ticketId": "P03-FIX-3",
-      "branch": "cx2/P03-FIX-3-server-fixes",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "kareem",
-      "task": "P03-FIX-3 one order per repeat wish, checkout_children index, repeatInstead test",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_0a957a78-12d9-476d-8dcc-936601eb8363",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/registration.ts",
-        "apps/api/src/db/migrations/038_checkout_children_session.sql",
-        "apps/api/test/plan03/launch-fixes-3.test.ts",
-        "apps/api/test/plan03/launch-fixes-2.test.ts",
-        "apps/api/test/plan03/upgrade.test.ts",
-        "docs/delivery/handoffs/P03-FIX-3.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-24T12:10:09.112Z",
-      "evidence": "Founder chose the small server ticket on 2026-12-24 after P03-FIX-2 merged as f8cd2acf"
-    },
     {
       "id": "maya-p03-07-my1o031d",
       "ownerToken": "maya-p03-07-my1o031d",
@@ -25899,6 +25872,43 @@
       "releasedAt": "2026-12-24T17:54:20.764Z",
       "releaseReason": "Independent QA of P03-FIX-3 finished and reported",
       "releaseEvidence": "PR none (not opened yet) head 4815c8d64097c2d20026061e74073d12542ac5d1: ACCEPT on base f8cd2acfdca6426a8bc5793cd7cefa8e3074e17d, merge tree 20bdb8775db568818c1339bd9caf4f67268e2339; 620 tests in 11 files and typecheck pass; two low notes"
+    },
+    {
+      "id": "kareem-p03-fix-3-my1iqvyj",
+      "ownerToken": "kareem-p03-fix-3-my1iqvyj",
+      "ticketId": "P03-FIX-3",
+      "branch": "cx2/P03-FIX-3-server-fixes",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "P03-FIX-3 one order per repeat wish, checkout_children index, repeatInstead test",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_0a957a78-12d9-476d-8dcc-936601eb8363",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/registration.ts",
+        "apps/api/src/db/migrations/038_checkout_children_session.sql",
+        "apps/api/test/plan03/launch-fixes-3.test.ts",
+        "apps/api/test/plan03/launch-fixes-2.test.ts",
+        "apps/api/test/plan03/upgrade.test.ts",
+        "docs/delivery/handoffs/P03-FIX-3.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T12:10:09.112Z",
+      "evidence": "Founder chose the small server ticket on 2026-12-24 after P03-FIX-2 merged as f8cd2acf",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-24T19:54:40.309Z",
+      "releaseReason": "P03-FIX-3 built, accepted by independent QA and security review, PR opened; awaiting human sign-off",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/277 head 4815c8d64097c2d20026061e74073d12542ac5d1: base f8cd2acfdca6426a8bc5793cd7cefa8e3074e17d; QA1 and SEC1 ACCEPT; label needs-human-signoff",
+      "submission": {
+        "sessionId": "local_0a957a78-12d9-476d-8dcc-936601eb8363",
+        "sourceCommit": "4815c8d64097c2d20026061e74073d12542ac5d1",
+        "observedAt": "2026-12-24T19:54:40.309Z",
+        "branch": "cx2/P03-FIX-3-server-fixes"
+      }
     }
   ],
   "ticketOwners": {
@@ -27508,7 +27518,7 @@
       "ownerToken": "kareem-p03-fix-3-my1iqvyj",
       "branch": "cx2/P03-FIX-3-server-fixes",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
