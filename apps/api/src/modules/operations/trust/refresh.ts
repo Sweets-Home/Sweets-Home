@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { recordAudit } from '../../../platform/audit';
-import { enqueueJob, LeaseLost, type Job, type JobHandler } from '../../../platform/jobs';
+import { enqueueJob, LeaseLost, RetryLater, type Job, type JobHandler } from '../../../platform/jobs';
 import { hexDigest, uuid } from '../../orders/validation';
 import { calculateBadge, day, trustState, type Scope } from './badge';
 
@@ -34,14 +34,67 @@ export async function queueTrustEvent(tx: Tx, eventId: string, now: Date) {
   return scope ? queueTrustRefresh(tx, scope, now) : false;
 }
 
+class RefreshConflict extends Error {
+  constructor(readonly jobId: string, readonly inputVersion: number) {
+    super('Store refresh requires reconciliation');
+  }
+}
+
 // Also invoked on a store/restriction change. Never enqueue from a reader.
-export async function queueTrustRefresh(tx: Tx, scope: Scope, now: Date, dailyBoundary?: Date) {
-  const state = await trustState(tx, scope, now);
-  if (!needsRefresh(state, now, dailyBoundary)) return false;
-  const inputVersion = (state.prior?.inputVersion ?? 0) + 1;
-  return enqueueJob(tx, {
-    kind: 'trust.refresh', operationKey: ['trust.refresh', scope.makerId, scope.marketId, inputVersion, state.source].join(':'),
-    payload: { ...scope, inputVersion, source: state.source, dailyBoundary: dailyBoundary?.toISOString() }, now, dueAt: now,
+export async function queueTrustRefresh(tx: Tx, rawScope: Scope, now: Date, dailyBoundary?: Date) {
+  // The scope contributes to the digest. Extra fields or UUID casing must
+  // never give the same store revision a second operation key.
+  const scope = scopeSchema.parse(rawScope);
+  let state = await trustState(tx, scope, now);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!needsRefresh(state, now, dailyBoundary)) return false;
+    const inputVersion = (state.prior?.inputVersion ?? 0) + 1;
+    const operationKey = ['trust.refresh', scope.makerId, scope.marketId, inputVersion, state.source].join(':');
+    const inserted = await enqueueJob(tx, {
+      kind: 'trust.refresh', operationKey, now, dueAt: now,
+      payload: { ...scope, inputVersion, source: state.source, dailyBoundary: dailyBoundary?.toISOString() },
+    });
+    if (inserted) return true;
+
+    // Do not lock jobs after makers. A worker may already hold the job lock
+    // and be waiting on the maker. Expired leases remain reclaimable.
+    const { rows: [job] } = await tx.query<{ id: string; payload: unknown; pending: boolean }>(`
+      SELECT id,payload,kind='trust.refresh' AND isfinite(due_at) AND (
+        (status='ready' AND attempts>=0 AND attempts<max_attempts AND lease_token IS NULL AND lease_expires_at IS NULL)
+        OR (status='leased' AND attempts>0 AND lease_token IS NOT NULL AND isfinite(lease_expires_at))
+      ) AS pending FROM jobs WHERE operation_key=$1`, [operationKey]);
+    if (!job) throw new RetryLater('Refresh receipt unavailable');
+    const saved = request.safeParse(job.payload);
+    if (job.pending && saved.success) {
+      const payload = saved.data;
+      const boundary = payload.dailyBoundary ? new Date(payload.dailyBoundary) : undefined;
+      if (payload.makerId === scope.makerId && payload.marketId === scope.marketId &&
+          payload.inputVersion === inputVersion && payload.source === state.source &&
+          needsRefresh(state, now, boundary)) return false;
+    }
+
+    // A concurrent worker may have published between the state read and
+    // the conflict. Only a genuinely new revision can need a different key.
+    const current = await trustState(tx, scope, now);
+    if (!needsRefresh(current, now, dailyBoundary)) return false;
+    if (current.source === state.source && current.prior?.inputVersion === state.prior?.inputVersion) {
+      throw new RefreshConflict(job.id, inputVersion);
+    }
+    state = current;
+  }
+  throw new RetryLater('Trust revision changed during delivery');
+}
+
+async function recordConflict(tx: Tx, scope: Scope, conflict: RefreshConflict, now: Date) {
+  // Overlapping daily and policy sweeps may visit the same failed job.
+  // Keep a single service record, without the payload or worker error.
+  const action = 'trust.refresh_reconciliation_required';
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [action + ':' + conflict.jobId]);
+  const seen = await tx.query(`SELECT 1 FROM audit_events WHERE subject_type='job'
+    AND subject_id=$1 AND action=$2 AND actor_kind='service' LIMIT 1`, [conflict.jobId, action]);
+  if (!seen.rowCount) await recordAudit(tx, {
+    actorId: null, action, subjectType: 'job', subjectId: conflict.jobId, marketId: scope.marketId,
+    after: { makerId: scope.makerId, inputVersion: conflict.inputVersion }, at: now,
   });
 }
 
@@ -113,7 +166,14 @@ export const handleTrustSweep: JobHandler = async (job, deps, lease) => {
       const { rows } = await tx.query<Scope>(`SELECT id AS "makerId",market_id AS "marketId" FROM makers
         WHERE $1::uuid IS NULL OR id>$1 ORDER BY id LIMIT 25`, [after]);
       const now = deps.clock.now();
-      for (const scope of rows) await queueTrustRefresh(tx, scope, now, daily ? job.dueAt : undefined);
+      for (const scope of rows) {
+        try {
+          await queueTrustRefresh(tx, scope, now, daily ? job.dueAt : undefined);
+        } catch (error) {
+          if (!(error instanceof RefreshConflict)) throw error;
+          await recordConflict(tx, scope, error, now);
+        }
+      }
       if (daily && rows.length < 25) {
         const elapsed = Math.floor((+now - +job.dueAt) / day);
         await scheduleTrustSweep(tx, now, new Date(+job.dueAt + (elapsed + 1) * day));
