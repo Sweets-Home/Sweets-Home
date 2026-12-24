@@ -4,6 +4,8 @@ import { withTx, type Tx } from '../../src/db/pool';
 import { pilotThresholds } from '../../src/modules/operations/trust/badge';
 import { recordPilotTrustPolicy } from '../../src/modules/operations/trust/policy';
 import { FencedPaymentProvider } from '../../src/ops/fenced-provider';
+import * as auditLog from '../../src/platform/audit';
+import { runIdempotent } from '../../src/platform/idempotency';
 import type { Sandbox } from '../../src/sandbox/driver';
 import { SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
@@ -151,5 +153,75 @@ describe('P05-15F first Recommended policy', () => {
     await expect(blocked(tx => tx.query('LOCK TABLE commands IN SHARE MODE'), () => record(a, randomUUID()),
       () => { sb.deps.config.RESTORE_FENCE = '1'; })).rejects.toThrow(/fenced/);
     expect(await counts()).toEqual(none);
+  });
+
+  it('rejects a first publication one millisecond before the signing grant even if time recovers', async () => {
+    const db = sb.deps.pool;
+    await db.query("INSERT INTO role_grants(person_id,role,granted_at) VALUES($1,'OWN',$2)", [support, sb.clock.now()]);
+    const write = auditLog.recordAudit;
+    vi.spyOn(auditLog, 'recordAudit').mockImplementationOnce(async (tx, entry) => {
+      await write(tx, entry);
+      sb.clock.advance(1);
+    });
+    await expect(blocked(tx => tx.query('LOCK TABLE trust_policies IN SHARE MODE'),
+      () => record(support, randomUUID()), () => sb.clock.advance(-1))).rejects.toMatchObject(denied);
+    expect(await counts()).toEqual(none);
+  });
+
+  it.each(['first', 'replay'])('rejects a future policy after a %s wait', async mode => {
+    const key = randomUUID();
+    sb.clock.advance(1000);
+    if (mode === 'replay') await record(a, key);
+    const hold = mode === 'first' ? (tx: Tx) => tx.query('LOCK TABLE commands IN SHARE MODE') : receiptLock(key);
+    await expect(blocked(hold, () => record(a, key), () => sb.clock.advance(-1))).rejects.toMatchObject(denied);
+    expect(await counts()).toEqual(mode === 'first' ? none : one);
+    sb.clock.advance(1);
+    await expect(record(a, key)).resolves.toMatchObject({ replayed: mode === 'replay' });
+    expect(await counts()).toEqual(one);
+  });
+
+  it('rejects two first publication audits and rolls back the policy and command', async () => {
+    const write = auditLog.recordAudit;
+    vi.spyOn(auditLog, 'recordAudit').mockImplementationOnce(async (tx, entry) => {
+      await write(tx, entry);
+      await write(tx, { ...entry, actorId: b });
+    });
+    await expect(record(a, randomUUID())).rejects.toMatchObject(denied);
+    expect(await counts()).toEqual(none);
+  });
+
+  it('rejects a duplicate from another actor committed while a retry waits for authority', async () => {
+    const key = randomUUID();
+    await record(a, key);
+    await expect(blocked(tx => tx.query("SELECT id FROM role_grants WHERE person_id=$1 AND role='OWN' FOR UPDATE", [a]),
+      () => record(a, key), tx => tx.query(`INSERT INTO audit_events(actor_id,actor_kind,action,subject_type,subject_id,after,reason,at)
+        SELECT $1,actor_kind,action,subject_type,subject_id,after,reason,at FROM audit_events
+        WHERE action='trust_policy.recorded'`, [b]))).rejects.toMatchObject(denied);
+    expect(await counts()).toEqual({ ...one, audits: 2 });
+  });
+
+  it.each(['incomplete', 'extra', 'audit criteria', 'audit reason', 'policy criteria', 'different effective time',
+    'before grant'])('rejects retained receipt evidence with %s', async mode => {
+    const key = randomUUID();
+    const now = sb.clock.now();
+    const created = new Date(+now - (mode === 'before grant' ? 1 : 0));
+    const valid = new Date(+created + (mode === 'different effective time' ? 1 : 0));
+    const grantId = randomUUID();
+    const body = { policyId: randomUUID(), version: 1, validFrom: valid.toISOString() };
+    await withTx(sb.deps.pool, async tx => {
+      await tx.query("INSERT INTO role_grants(id,person_id,role,granted_at) VALUES($1,$2,'OWN',$3)", [grantId, support, now]);
+      await tx.query(`INSERT INTO trust_policies(id,version,min_orders,min_reviews,min_success_bps,min_rating_tenths,
+        window_days,valid_from,author_id,reason,created_at) VALUES($1,1,$2,10,9500,48,90,$3,$4,$5,$6)`,
+      [body.policyId, mode === 'policy criteria' ? 19 : 20, valid, support, reason, created]);
+      const thresholds = mode === 'audit criteria' ? { ...pilotThresholds, minReviews: 9 } : pilotThresholds;
+      await auditLog.recordAudit(tx, { actorId: support, action: 'trust_policy.recorded', subjectType: 'trust_policy',
+        subjectId: body.policyId, reason: mode === 'audit reason' ? 'Other reason' : reason, at: created,
+        after: mode === 'incomplete' ? { grantId } : { ...body, thresholds, grantId, ...(mode === 'extra' ? { extra: 1 } : {}) } });
+      await runIdempotent(tx, { actorId: support, verb: 'trust_policy.record', key, body: { reason }, now: created },
+        async () => ({ statusCode: 201, body }));
+    });
+    sb.clock.advance(10);
+    await expect(record(support, key)).rejects.toMatchObject(denied);
+    expect(await counts()).toEqual(one);
   });
 });

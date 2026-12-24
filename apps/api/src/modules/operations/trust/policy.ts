@@ -4,7 +4,7 @@ import { assertRunIdentity, ownRun } from '../../../ops/truncate';
 import { recordAudit } from '../../../platform/audit';
 import type { Deps } from '../../../platform/deps';
 import { DomainError, err } from '../../../platform/errors';
-import { runIdempotent } from '../../../platform/idempotency';
+import { digest, runIdempotent } from '../../../platform/idempotency';
 import { fakeSandboxEnabled } from '../../../sandbox/offset-clock';
 import { loadActor, lockActorAuthority, type Grant } from '../../identity/actor';
 import { uuid } from '../../orders/validation';
@@ -41,15 +41,17 @@ export async function recordPilotTrustPolicy(deps: Deps, personId: string, input
     const clock = () => deps.clock.now();
     const initial = (await loadActor(tx, actorId, clock())).grants.filter(platformOwner);
     if (!initial.length) throw err.forbidden('trust_policy_owner_required');
-    let grant = initial[0];
+    const grant = initial[0];
 
     // Leave revocation free to finish during command and insert waits. Lock and
     // recheck the original authority before any result can commit or be disclosed.
-    async function current() {
-      const { actor } = await lockActorAuthority(tx, actorId, clock);
+    async function current(replay = false) {
+      const { actor, now } = await lockActorAuthority(tx, actorId, clock);
       assertEnabled();
-      if (!actor.grants.some(g => platformOwner(g) && g.id === grant.id &&
-        g.expiresAt?.getTime() === grant.expiresAt?.getTime())) throw err.forbidden('trust_policy_owner_required');
+      const owners = actor.grants.filter(g => platformOwner(g) && (replay || g.id === grant.id) &&
+        initial.some(p => p.id === g.id && p.expiresAt?.getTime() === g.expiresAt?.getTime()));
+      if (!owners.length) throw err.forbidden('trust_policy_owner_required');
+      return { owners, now };
     }
 
     const command = { actorId, verb: 'trust_policy.record', key, body: { reason }, now: clock() };
@@ -73,18 +75,37 @@ export async function recordPilotTrustPolicy(deps: Deps, personId: string, input
           after: { ...body, grantId: grant.id, thresholds } });
         return { statusCode: 201, body };
       });
-      const saved = receipt.parse(result.body);
-      if (result.replayed) {
-        const { rows } = await tx.query<{ grantId: string }>(`
-          SELECT a.after->>'grantId' AS "grantId" FROM audit_events a JOIN trust_policies p ON p.id=a.subject_id
-          WHERE a.action=$1 AND a.subject_type='trust_policy' AND a.actor_id=$2 AND p.author_id=$2
-            AND p.id=$3 AND p.version=1 AND p.reason=$4 AND p.valid_from=$5 AND p.created_at=a.at`,
-        [action, actorId, saved.policyId, reason, saved.validFrom]);
-        const original = initial.find(g => g.id === rows[0]?.grantId);
-        if (rows.length !== 1 || !original) throw err.forbidden('trust_policy_owner_required');
-        grant = original;
-      }
-      await current();
+      const { owners, now } = await current(result.replayed);
+      const parsed = receipt.safeParse(result.body);
+      if (!parsed.success || result.statusCode !== 201) throw err.forbidden('trust_policy_owner_required');
+      const saved = parsed.data;
+      const validFrom = new Date(saved.validFrom);
+      if (!(validFrom <= now) || validFrom.toISOString() !== saved.validFrom) throw err.forbidden('trust_policy_owner_required');
+
+      // Reconstruct the complete publication after the last lock wait. Keep
+      // every audit for this action in the result, even an invalid duplicate.
+      // Compare grant, publication and command timestamps at database precision.
+      const { rows } = await tx.query<{ verified: boolean; expiresAt: Date | null }>(`
+        SELECT g.expires_at AS "expiresAt",
+          p.version=1 AND p.author_id=$2 AND p.reason=$3 AND p.created_at=p.valid_from AND p.valid_from=$4
+          AND jsonb_build_object('minOrders',p.min_orders,'minReviews',p.min_reviews,'minSuccessBps',p.min_success_bps,
+            'minRatingTenths',p.min_rating_tenths,'windowDays',p.window_days)=$5::jsonb
+          AND a.actor_kind='person' AND a.actor_id=p.author_id AND a.market_id IS NULL AND a.before IS NULL
+          AND a.reason=p.reason AND a.at=p.created_at
+          AND a.after=$6::jsonb || jsonb_build_object('grantId',g.id,'thresholds',$5::jsonb)
+          AND g.id=ANY($7::uuid[]) AND g.person_id=p.author_id AND g.role='OWN' AND g.market_id IS NULL
+          AND g.revoked_at IS NULL AND g.granted_at<=p.created_at AND (g.expires_at IS NULL OR g.expires_at>$8)
+          AND c.created_at=p.created_at AND c.body_digest=$9 AND c.status_code=201 AND c.response=$6::jsonb AS verified
+        FROM trust_policies p JOIN commands c ON c.actor_id=$2 AND c.verb=$10 AND c.idempotency_key=$11
+        JOIN audit_events a ON a.subject_type='trust_policy' AND a.subject_id=p.id AND a.action=$12
+        LEFT JOIN role_grants g ON g.id::text=a.after->>'grantId'
+        WHERE p.id=$1`,
+      [saved.policyId, actorId, reason, validFrom, thresholds, saved, owners.map(g => g.id), now,
+        digest(command.body), command.verb, key, action]);
+      const checkedAt = clock();
+      assertEnabled();
+      if (rows.length !== 1 || !rows[0].verified || !(validFrom <= checkedAt) ||
+          (rows[0].expiresAt && checkedAt >= rows[0].expiresAt)) throw err.forbidden('trust_policy_owner_required');
       return { ...saved, replayed: result.replayed };
     } catch (error) {
       if (error instanceof DomainError && error.httpStatus === 409) await current();
