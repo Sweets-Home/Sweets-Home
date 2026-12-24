@@ -133,8 +133,8 @@ interface Purchase {
    */
   bought: boolean;
   /**
-   * It bought, or still may, the food in the wanted offer: its part from that maker was not refused and holds everything in the offer. More of
-   * it, other items and other makers make no difference; less of it, another slot or another variant is not the same food.
+   * It bought, or still may, the food in one of the wanted offers: its part from that maker was not refused and holds everything in the
+   * offer. More of it, other items and other makers make no difference; less of it, another slot or another variant is not the same food.
    */
   food: boolean;
 }
@@ -143,10 +143,9 @@ interface Purchase {
 interface History {
   purchases: Map<string, Purchase>;
   inProgress: Map<string, Purchase>;
-  /** The first and the last thing bought. */
-  boughtFirst: Map<string, Purchase>;
-  boughtLast: Map<string, Purchase>;
-  foodLast: Map<string, Purchase>;
+  /** The last thing bought, and the last that was the wanted food. */
+  bought: Map<string, Purchase>;
+  food: Map<string, Purchase>;
 }
 
 /**
@@ -154,7 +153,7 @@ interface History {
  * customer can make long chains of refused purchases, so each purchase is read once and judged in one pass. Nothing here may walk a chain
  * again for each purchase in it.
  */
-async function history(tx: Tx, customerId: string, marketId: string, now: Date, from?: string, wantedOffer?: string): Promise<History> {
+async function history(tx: Tx, customerId: string, marketId: string, now: Date, wanted: string[], from?: string): Promise<History> {
   const { rows } = await tx.query<Purchase & { makers: number }>(
     `WITH RECURSIVE ordered AS MATERIALIZED (
        SELECT session_id AS id, bool_or(status IN ('held', 'maker_pending')) AS open FROM seller_orders WHERE customer_id = $1 GROUP BY session_id
@@ -173,7 +172,7 @@ async function history(tx: Tx, customerId: string, marketId: string, now: Date, 
        SELECT count(*) AS n, COALESCE(bool_or(c.status <> 'rejected' OR c.seller_order_id IS NOT NULL), false) AS bought,
          COALESCE(bool_or(c.status <> 'rejected' AND EXISTS (
            SELECT 1 FROM checkout_offers wanted JOIN checkout_offers got ON got.id = c.offer_id
-           WHERE wanted.id = $5 AND wanted.maker_id = c.maker_id AND got.terms->>'slotId' IS NOT DISTINCT FROM wanted.terms->>'slotId'
+           WHERE wanted.id = ANY($5) AND wanted.maker_id = c.maker_id AND got.terms->>'slotId' IS NOT DISTINCT FROM wanted.terms->>'slotId'
              AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(wanted.terms->'lines') w WHERE NOT EXISTS (
                SELECT 1 FROM jsonb_array_elements(got.terms->'lines') g WHERE g->>'listingId' = w->>'listingId'
                  AND g->>'optionKey' IS NOT DISTINCT FROM w->>'optionKey' AND (g->>'quantity')::int >= (w->>'quantity')::int)))), false) AS food
@@ -181,7 +180,7 @@ async function history(tx: Tx, customerId: string, marketId: string, now: Date, 
        FROM checkout_children c WHERE c.session_id = s.id AND c.maker_id IS NOT NULL
      ) makers
      ORDER BY s.created_at DESC, s.id`,
-    [customerId, marketId, addMs(now, -ORDER_POLICY.duplicateWindowMs), from ?? null, wantedOffer ?? null],
+    [customerId, marketId, addMs(now, -ORDER_POLICY.duplicateWindowMs), from ?? null, wanted],
   );
   // Without any maker: refused if it has rows that say so, and in doubt if it has none.
   const without = rows.filter((row) => !row.makers && !row.bought);
@@ -203,7 +202,7 @@ async function history(tx: Tx, customerId: string, marketId: string, now: Date, 
   const bought = rows.filter((row) => row.bought); // the newest first
   return {
     purchases, inProgress: carried(rows.filter((row) => row.inProgress)),
-    boughtFirst: carried([...bought].reverse()), boughtLast: carried(bought), foodLast: carried(bought.filter((row) => row.food)),
+    bought: carried(bought), food: carried(bought.filter((row) => row.food)),
   };
 }
 
@@ -228,46 +227,45 @@ function origins(purchases: Map<string, Purchase>, follows: (link: Purchase) => 
 /**
  * The newest purchase of these contents that still stands in the way of another: something in it, or in a revision made from it, may have
  * bought, and something in it, the same or another, is in progress. So one that was wholly refused never does, and the time of a finished
- * one runs from the last time the customer submitted anything in it.
+ * one runs from the last time the customer submitted anything in it. If only a revision bought, that is the answer, because to get the
+ * same again on purpose the customer has to repeat what went through.
  */
 async function activeFamily(tx: Tx, customerId: string, marketId: string, contents: string, generation: number, now: Date) {
-  const { purchases, inProgress, boughtLast } = await history(tx, customerId, marketId, now);
-  const inTheWay = [...purchases.values()].filter(({ id, contents: its }) => its === contents && inProgress.has(id) && boughtLast.has(id));
+  const { purchases, inProgress, bought } = await history(tx, customerId, marketId, now, []);
+  const inTheWay = [...purchases.values()].filter(({ id, contents: its }) => its === contents && inProgress.has(id) && bought.has(id));
   if (!inTheWay.length) return undefined;
-  const { rows } = await tx.query<SessionRow>(
-    `SELECT ${SESSION_COLUMNS}
-     FROM purchase_claims pc JOIN checkout_sessions s ON s.id = pc.session_id
-     WHERE pc.customer_id = $1 AND pc.market_id = $2 AND pc.basket_contents_digest = $3 AND pc.generation <= $4
-       AND pc.session_id = ANY($5) ORDER BY pc.generation DESC LIMIT 1`,
+  const { rows } = await tx.query<{ id: string }>(
+    `SELECT session_id AS id FROM purchase_claims
+     WHERE customer_id = $1 AND market_id = $2 AND basket_contents_digest = $3 AND generation <= $4 AND session_id = ANY($5)
+     ORDER BY generation DESC LIMIT 1`,
     [customerId, marketId, contents, generation, inTheWay.map(({ id }) => id)],
   );
-  return rows[0];
+  if (!rows.length) return undefined;
+  const { id } = rows[0];
+  return loadSession(tx, purchases.get(id)!.bought ? id : bought.get(id)!.id);
 }
 
 /**
- * What already bought the food that a revision is about to buy. Since a wholly refused purchase no longer blocks the next one, a customer can
- * hold several refusals of the same food, each offering new terms, or have bought it afresh beside one. So this looks at every other purchase
- * in progress, older or newer, that bought the same food from this maker, or that has the same contents as the basket the revision comes from.
+ * What already bought the food that is about to be bought from `from`, by accepting its new terms or by repeating it. A wholly refused
+ * purchase and everything the customer does from it is one wish, and only one of that may become an order. So this looks at every other
+ * purchase in progress, older or newer, that bought the same food from the same maker, or that has the same contents.
  *
- * Two kinds of purchase are left out. This one's own revisions are the caller's business. And a deliberate repeat says that the customer
- * wants both, but only if what it repeats had gone through by then: repeating a purchase that was wholly refused is the same wish tried
- * again, and just one of the two may become an order.
+ * Purchases on the far side of a deliberate repeat are left out, because there the customer wants both. A repeat is deliberate if what it
+ * repeats went through itself. Repeating a purchase that was wholly refused is the same wish tried again, also when a revision of that was
+ * bought. For a revision, the rest of its own purchase is left out too: its other makers can still be bought, and its own terms only once.
  */
-async function boughtElsewhere(tx: Tx, parent: SessionRow, offerId: string, now: Date): Promise<Purchase | undefined> {
-  const { purchases, inProgress, boughtFirst, boughtLast, foodLast } = await history(tx, parent.customerId, parent.marketId, now, parent.id, offerId);
-  const deliberate = (link: Purchase) => !link.revises && (boughtFirst.get(link.up!)?.createdAt ?? link.createdAt) < link.createdAt;
+function boughtElsewhere({ purchases, inProgress, bought, food }: History, from: Purchase, as: 'revision' | 'repeat'): Purchase | undefined {
   const own = origins(purchases, (link) => link.revises);
-  const wish = origins(purchases, (link) => !deliberate(link));
+  const wish = origins(purchases, (link) => link.revises || !purchases.get(link.up!)!.bought);
   const linked = origins(purchases, () => true);
-  const line = new Set<string>();
-  for (let at = purchases.get(parent.id); at; at = at.revises ? purchases.get(at.up!) : undefined) line.add(at.contents);
+  const line = new Set([from.contents]);
+  if (as === 'revision') for (let at: Purchase | undefined = from; at; at = at.revises ? purchases.get(at.up!) : undefined) line.add(at.contents);
 
   for (const { id, contents } of purchases.values()) { // the newest first
     if (!inProgress.has(id)) continue;
-    const bought = foodLast.get(id) ?? (line.has(contents) ? boughtLast.get(id) : undefined);
-    if (!bought) continue;
-    const sameWish = wish.get(id) === wish.get(parent.id) && own.get(id) !== own.get(parent.id);
-    if (sameWish || linked.get(id) !== linked.get(parent.id)) return bought;
+    const found = food.get(id) ?? (line.has(contents) ? bought.get(id) : undefined);
+    if (!found || (as === 'revision' && own.get(id) === own.get(from.id))) continue;
+    if (wish.get(id) === wish.get(from.id) || linked.get(id) !== linked.get(from.id)) return found;
   }
   return undefined;
 }
@@ -291,6 +289,12 @@ async function detailedDifferences(tx: Tx, prior: SessionRow, differences: Diffe
   }
   if (!hasSpecificChange) detailed.add('terms');
   return [...detailed];
+}
+
+async function inProgress(tx: Tx, existing: SessionRow, differences: Difference[], current: ReturnType<typeof material>) {
+  return err.conflict('purchase_in_progress', {
+    differs: await detailedDifferences(tx, existing, differences, current), purchase: await intentView(tx, existing),
+  });
 }
 
 async function existingReceipt(tx: Tx, session: SessionRow, flags: Omit<RegisteredCheckout, 'receipt' | 'childIds'> = {}) {
@@ -383,7 +387,7 @@ async function register({ tx, actor, deps }: TxContext, input: SubmitInput) {
   if (input.repeatOf) {
     repeat = await findIntent(tx, customerId, input.repeatOf);
     if (!repeat || repeat.marketId !== input.marketId) throw err.notFound('intent_not_found');
-    if (repeat.basketContentsDigest !== current.contents || !current.offers.length) throw err.conflict('checkout_repeat_mismatch');
+    if (!current.offers.length) throw err.conflict('checkout_repeat_mismatch');
   }
   if (parent && input.revises) {
     const { rows } = await tx.query<SessionRow>(
@@ -394,9 +398,7 @@ async function register({ tx, actor, deps }: TxContext, input: SubmitInput) {
     const successor = rows[0];
     if (successor) {
       const differences = compareMaterial(successor, current, input.marketId, paymentMethodRef);
-      if (differences.length) throw err.conflict('purchase_in_progress', {
-        differs: await detailedDifferences(tx, successor, differences, current), purchase: await intentView(tx, successor),
-      });
+      if (differences.length) throw await inProgress(tx, successor, differences, current);
       return existingReceipt(tx, successor, { claimedBy: successor.clientIntentId });
     }
     if (paymentMethodRef !== parent.paymentMethodRef) {
@@ -415,16 +417,28 @@ async function register({ tx, actor, deps }: TxContext, input: SubmitInput) {
     if (existing) {
       const differences = compareMaterial(existing, current, input.marketId, paymentMethodRef);
       if (existing.revisesSessionId && !differences.includes('terms')) differences.push('terms');
-      if (differences.length) throw err.conflict('purchase_in_progress', {
-        differs: await detailedDifferences(tx, existing, differences, current), purchase: await intentView(tx, existing),
-      });
+      if (differences.length) throw await inProgress(tx, existing, differences, current);
       return existingReceipt(tx, existing, { claimedBy: existing.clientIntentId });
     }
   }
 
+  const offerIds = current.offers.map((offer) => offer.id);
   if (parent) {
-    const replacement = await boughtElsewhere(tx, parent, current.offers[0].id, now);
+    const known = await history(tx, customerId, input.marketId, now, offerIds, parent.id);
+    const replacement = boughtElsewhere(known, known.purchases.get(parent.id)!, 'revision');
     if (replacement) throw err.conflict('checkout_revision_not_available', { replacedBy: replacement.clientIntentId });
+  }
+  if (repeat) {
+    const known = await history(tx, customerId, input.marketId, now, offerIds, repeat.id);
+    const repeated = known.purchases.get(repeat.id)!;
+    // Of the same basket. Or of one that bought food in it, if this basket was tried before: that is what the refusals here and above name.
+    if (repeated.contents !== current.contents && !(generation && repeated.food)) throw err.conflict('checkout_repeat_mismatch');
+    const other = repeated.bought ? undefined : boughtElsewhere(known, repeated, 'repeat');
+    if (other) {
+      const existing = await loadSession(tx, other.id);
+      const differences = compareMaterial(existing, current, input.marketId, paymentMethodRef);
+      throw await inProgress(tx, existing, differences.length ? differences : ['terms'], current); // the contract wants at least one
+    }
   }
 
   const pending = candidates.some((candidate) => !candidate.rejection);
