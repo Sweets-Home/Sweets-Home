@@ -137,11 +137,17 @@ interface Purchase {
    * of it, other items and other makers make no difference; less of it, another slot or another variant is not the same food.
    */
   food: string[];
+  /** Its place in the order in which purchases were taken. Those with the same contents were numbered under a lock, so no clock can turn them round. */
+  takenAt: Date;
+  generation: number;
 }
 
 /** What a purchase bought is judged together with every revision made from it. These are those judgements, by the id of a purchase. */
 interface History {
+  /** The newest first. */
   purchases: Map<string, Purchase>;
+  /** The same in the order in which they were taken, the oldest first. */
+  taken: Purchase[];
   inProgress: Map<string, Purchase>;
   /** The last thing bought, the last that was any of the wanted food, and the last that was the wanted food of one maker. */
   bought: Map<string, Purchase>;
@@ -168,8 +174,10 @@ async function history(tx: Tx, customerId: string, marketId: string, now: Date, 
      SELECT s.id, s.client_intent_id AS "clientIntentId", s.basket_contents_digest AS contents, s.created_at AS "createdAt",
        COALESCE(s.revises_session_id, s.repeat_of_session_id) AS up, s.revises_session_id IS NOT NULL AS revises,
        s.market_id = $2 AND (s.created_at > $3 OR s.status <> 'complete' OR COALESCE(o.open, false)) AS "inProgress",
-       makers.n AS makers, o.id IS NOT NULL OR makers.bought AS bought, makers.food
-     FROM related JOIN checkout_sessions s ON s.id = related.id LEFT JOIN ordered o ON o.id = s.id CROSS JOIN LATERAL (
+       makers.n AS makers, o.id IS NOT NULL OR makers.bought AS bought, makers.food, COALESCE(claim.generation, 0) AS generation,
+       max(s.created_at) OVER (PARTITION BY s.basket_contents_digest ORDER BY claim.generation) AS "takenAt"
+     FROM related JOIN checkout_sessions s ON s.id = related.id LEFT JOIN ordered o ON o.id = s.id
+     LEFT JOIN purchase_claims claim ON claim.session_id = s.id CROSS JOIN LATERAL (
        SELECT count(*) AS n, COALESCE(bool_or(c.status <> 'rejected' OR c.seller_order_id IS NOT NULL), false) AS bought,
          COALESCE(array_agg(c.maker_id::text) FILTER (WHERE c.status <> 'rejected' AND EXISTS (
            SELECT 1 FROM checkout_offers wanted JOIN checkout_offers got ON got.id = c.offer_id
@@ -200,9 +208,21 @@ async function history(tx: Tx, customerId: string, marketId: string, now: Date, 
     }
     return by;
   };
+  const taken: Purchase[] = [];
+  const placed = new Set<string>();
+  for (const one of [...rows].sort((a, b) => a.takenAt.getTime() - b.takenAt.getTime() || a.generation - b.generation)) {
+    // What a purchase revises or repeats was there before it, whatever the clocks say.
+    const chain: Purchase[] = [];
+    for (let at: Purchase | undefined = one; at && !placed.has(at.id); at = at.up ? purchases.get(at.up) : undefined) {
+      placed.add(at.id);
+      chain.push(at);
+    }
+    for (const next of chain.reverse()) taken.push(next);
+  }
   const bought = rows.filter((row) => row.bought); // the newest first
   return {
-    purchases, inProgress: carried(rows.filter((row) => row.inProgress)),
+    purchases, taken,
+    inProgress: carried(rows.filter((row) => row.inProgress)),
     bought: carried(bought), anyFood: carried(bought.filter((row) => row.food.length)),
     food: new Map(wanted.map(({ makerId }) => [makerId, carried(bought.filter((row) => row.food.includes(makerId)))])),
   };
@@ -224,6 +244,48 @@ function origins(purchases: Map<string, Purchase>, follows: (link: Purchase) => 
     for (const id of passed) by.set(id, origin);
   }
   return by;
+}
+
+/**
+ * Whether a purchase is the same wish as the one it revises or repeats. A repeat is not, but deliberate, if what it repeats went through
+ * itself: the customer has that and wants one more. Repeating a purchase that was wholly refused is the same wish tried again, also when a
+ * revision of that was bought. For one maker, a repeat with another basket is deliberate only if the repeated purchase bought that maker's
+ * food: the rest is still the old wish.
+ */
+const triesAgain = (purchases: Map<string, Purchase>, maker?: string) => (link: Purchase) => {
+  if (link.revises) return true;
+  const repeated = purchases.get(link.up!)!;
+  return !repeated.bought || (maker !== undefined && link.contents !== repeated.contents && !repeated.food.includes(maker));
+};
+
+/**
+ * The wish that each purchase belongs to, named by the purchase it began with. With `maker`, for the wanted food of that maker.
+ *
+ * One more order is one wish as well, until it is bought. So a deliberate repeat joins the one before it in the same line of purchases if
+ * nothing had come of that yet: then the customer is trying again, whichever purchase in the line the repeat names. Once something was
+ * bought, the next deliberate repeat asks for one more again.
+ */
+function wishes({ purchases, taken }: History, maker?: string): Map<string, string> {
+  const began = origins(purchases, triesAgain(purchases, maker));
+  const line = origins(purchases, () => true);
+  const joined = new Map<string, string>();
+  /** The last wish in each line, and what was bought for it so far. */
+  const last = new Map<string, { wish: string; contents: Set<string>; food: boolean }>();
+  for (const { id, contents, bought, food } of taken) {
+    const start = began.get(id)!;
+    const before = last.get(line.get(id)!);
+    if (start === id) {
+      const done = before && (maker === undefined ? before.contents.size > 0 : before.food || before.contents.has(contents));
+      if (before && !done) joined.set(id, before.wish);
+      else last.set(line.get(id)!, { wish: id, contents: new Set(), food: false });
+    }
+    const current = last.get(line.get(id)!);
+    if (bought && current?.wish === (joined.get(start) ?? start)) {
+      current.contents.add(contents);
+      current.food ||= maker !== undefined && food.includes(maker);
+    }
+  }
+  return new Map([...began].map(([id, start]) => [id, joined.get(start) ?? start]));
 }
 
 /**
@@ -251,28 +313,21 @@ async function activeFamily(tx: Tx, customerId: string, marketId: string, { purc
  * refused purchase and everything the customer does from it is one wish, and only one of that may become an order. So this looks at every
  * other purchase in progress, older or newer, that bought the same food from the same maker, or that has the same contents.
  *
- * Purchases on the far side of a deliberate repeat are left out, because there the customer wants both. A repeat is deliberate if what it
- * repeats went through itself. Repeating a purchase that was wholly refused is the same wish tried again, also when a revision of that was
- * bought. A repeat with another basket is deliberate only for the makers whose food the repeated purchase bought: the customer has that
- * and wants more of it, and the rest is still the old wish.
+ * Purchases on the far side of a deliberate repeat are left out, because there the customer wants both. See `wishes`.
  *
  * For a revision, the rest of its own purchase is left out too: its other makers can still be bought, and its own terms only once.
  */
-function boughtElsewhere({ purchases, inProgress, bought, food }: History, from: Purchase, makers: string[], as: 'revision' | 'repeat'): Purchase | undefined {
+function boughtElsewhere(known: History, from: Purchase, makers: string[], as: 'revision' | 'repeat'): Purchase | undefined {
+  const { purchases, inProgress, bought, food } = known;
   const own = origins(purchases, (link) => link.revises);
   const linked = origins(purchases, () => true);
-  const wish = (maker?: string) => origins(purchases, (link) => {
-    if (link.revises) return true;
-    const repeated = purchases.get(link.up!)!;
-    return !repeated.bought || (maker !== undefined && link.contents !== repeated.contents && !repeated.food.includes(maker));
-  });
   // The contents of a purchase that sold something itself say nothing about the makers whose part it did not sell.
   const line = new Set(as === 'revision' || !from.bought ? [from.contents] : []);
   if (as === 'revision') for (let at: Purchase | undefined = from; at; at = at.revises ? purchases.get(at.up!) : undefined) line.add(at.contents);
 
   const checks = [
-    ...makers.map((maker) => ({ found: ({ id }: Purchase) => food.get(maker)!.get(id), same: wish(maker) })),
-    { found: ({ id, contents }: Purchase) => line.has(contents) ? bought.get(id) : undefined, same: wish() },
+    ...makers.map((maker) => ({ found: ({ id }: Purchase) => food.get(maker)!.get(id), same: wishes(known, maker) })),
+    { found: ({ id, contents }: Purchase) => line.has(contents) ? bought.get(id) : undefined, same: wishes(known) },
   ];
   for (const purchase of purchases.values()) { // the newest first
     const { id } = purchase;
@@ -286,6 +341,22 @@ function boughtElsewhere({ purchases, inProgress, bought, food }: History, from:
 }
 
 /**
+ * Whether another repeat of `repeated`, which went through, only tries again what a refused repeat already led to. `standing` is the newest
+ * purchase of the basket. If that is a deliberate repeat that went through itself, the customer asks for one more after it. But if it was
+ * bought from a refused one, by its terms or by repeating it, or afresh after one was refused, then the customer already has that one more.
+ * If a repeat was refused after that, nothing has come of the last wish yet, and this may be the one that is bought for it.
+ */
+function alreadyRetried({ purchases, taken, inProgress }: History, repeated: Purchase, standing: string): boolean {
+  const line = origins(purchases, () => true);
+  const refused = (some: Purchase[]) => some.filter((one) => !one.bought && one.contents === repeated.contents && line.get(one.id) === line.get(repeated.id));
+  const at = taken.findIndex(({ id }) => id === standing);
+  if (refused(taken.slice(at + 1)).length) return false;
+  if (line.get(standing) !== line.get(repeated.id)) return refused(taken.slice(0, at)).some(({ id }) => inProgress.has(id));
+  const began = purchases.get(origins(purchases, triesAgain(purchases)).get(standing)!)!;
+  return began.id !== standing && began.up !== null;
+}
+
+/**
  * The purchase that has to be repeated instead of `repeated`, if any, to buy this basket on purpose.
  *
  * Whatever this names can itself be repeated at once with this basket, or the customer would be sent from one to the next. So every answer
@@ -296,11 +367,13 @@ function boughtElsewhere({ purchases, inProgress, bought, food }: History, from:
 function repeatInstead(known: History, repeated: Purchase, standing: string | undefined, contents: string, generation: number, makers: string[]): string | undefined {
   const newest = () => [...known.purchases.values()].filter(({ id }) => known.inProgress.has(id)).map(({ id }) => known.anyFood.get(id)).find((found) => found)?.id;
   if (repeated.contents === contents) {
-    const other = repeated.bought ? undefined : boughtElsewhere(known, repeated, makers, 'repeat');
+    if (repeated.bought) return standing && standing !== repeated.id && alreadyRetried(known, repeated, standing) ? standing : undefined;
+    const other = boughtElsewhere(known, repeated, makers, 'repeat');
     return other && (standing ?? newest() ?? other.id);
   }
-  // Of another basket: only if it bought food in this one, and this one was tried before. That is what the refusals here and above name.
-  if (standing !== repeated.id && !(generation && repeated.food.length)) throw err.conflict('checkout_repeat_mismatch');
+  // Of another basket: only if it bought food in this one, and this one was tried before. That is what the refusals here and above name. It
+  // always holds for `standing`, which then is a revision: that sells what its maker was asked for in this basket, with new terms.
+  if (!(generation && repeated.food.length)) throw err.conflict('checkout_repeat_mismatch');
   if (standing) return standing === repeated.id ? undefined : standing;
   if (!boughtElsewhere(known, repeated, makers.filter((maker) => !repeated.food.includes(maker)), 'repeat')) return undefined;
   const named = newest();
