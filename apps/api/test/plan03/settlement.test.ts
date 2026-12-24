@@ -1455,6 +1455,14 @@ describe('P03-07 migration 037 on a database with orders', () => {
     }
   }
 
+  /** This run applies 037, first and once. Later migrations may follow it. */
+  async function applies037(pool: Parameters<typeof migrate>[0]) {
+    const applied = await migrate(pool);
+    expect(applied[0]).toBe('037_revision_settlement.sql');
+    expect(applied.filter((file) => file.startsWith('037'))).toHaveLength(1);
+    expect((await pool.query("SELECT count(*)::int AS n FROM schema_migrations WHERE id = '037_revision_settlement.sql'")).rows).toEqual([{ n: 1 }]);
+  }
+
   it('ends changes agreed before it, without charging or refunding anybody', async () => {
     await before037(async (pool, sb) => {
       const P = SANDBOX_IDS.people;
@@ -1484,7 +1492,7 @@ describe('P03-07 migration 037 on a database with orders', () => {
       const heldBefore = await held();
       const sent = [sb.fake.calls.createCharge.length, sb.fake.calls.createRefund.length];
 
-      expect(await migrate(pool)).toEqual(['037_revision_settlement.sql']);
+      await applies037(pool);
       await drain(sb);
 
       expect([sb.fake.calls.createCharge.length, sb.fake.calls.createRefund.length]).toEqual(sent);
@@ -1516,7 +1524,8 @@ describe('P03-07 migration 037 on a database with orders', () => {
         await reader.query('ROLLBACK');
         reader.release();
       }
-      expect(await migrate(pool)).toEqual(['037_revision_settlement.sql']);
+      await applies037(pool);
+      expect(await migrate(pool)).toEqual([]);
     });
   }, 120_000);
 });
