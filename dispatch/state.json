@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T02:27:40.059Z",
+  "updatedAt": "2026-12-24T02:31:17.105Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -113,29 +113,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-24T02:26:33.321Z",
       "task": "P1 xhigh FIN replay receipt and concurrent evidence correction. TDD isolated. Independent rehearsal.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-trustguard23e-01a25dc5",
-      "ownerToken": "qa-trustguard23e-01a25dc5-owner",
-      "ticketId": "P05-15G-E-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-15G-E-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/rehearsal",
-      "parentReservationId": "atlas-p05-resume23e-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-trustguard23e-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-24T02:27:21.238Z",
-      "task": "Independent QA current base diff and validation evidence. P1 xhigh independent rehearsal shared guard review and sweeps 2178264e against df9e0884",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -25268,6 +25245,33 @@
       "releasedAt": "2026-12-24T02:27:14.985Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender P1 fail duplicate and receipt time shape"
+    },
+    {
+      "id": "qa-trustguard23e-01a25dc5",
+      "ownerToken": "qa-trustguard23e-01a25dc5-owner",
+      "ticketId": "P05-15G-E-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-15G-E-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/rehearsal",
+      "parentReservationId": "atlas-p05-resume23e-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-trustguard23e-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T02:27:21.238Z",
+      "task": "Independent QA current base diff and validation evidence. P1 xhigh independent rehearsal shared guard review and sweeps 2178264e against df9e0884",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-24T02:31:17.105Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender PASS shared guard 2178264e and 2 PG probes."
     }
   ],
   "ticketOwners": {
