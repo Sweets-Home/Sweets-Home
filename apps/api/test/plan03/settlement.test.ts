@@ -542,6 +542,21 @@ describe('P03-07 revision settlement', () => {
       for (const key of ['step', 'until', 'returned']) expect(maker).not.toHaveProperty(key);
     });
 
+    it('never counts an extra payment in what the checkout charged, whether it settled or went back', async () => {
+      const orderId = await readyOrder();
+      const [{ intent }] = await rows('SELECT s.client_intent_id AS intent FROM checkout_sessions s JOIN seller_orders o ON o.session_id = s.id WHERE o.id = $1', orderId);
+      const charged = async () => (await expectStatus(call(P.buyer1, 'GET', `/v1/checkout-intents/${intent}`), 200)).orders.map((o: Row) => [o.totalMinor, o.chargedMinor]);
+      expect(await charged()).toEqual([[1908, 1908]]);
+      const revision = await agreed(orderId, { deltaMinor: 300 });
+      await drain(sb);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
+      expect(await charged()).toEqual([[1908, 1908]]);
+      await handOver(orderId);
+      await drain(sb);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'failed', returned: true });
+      expect(await charged()).toEqual([[1908, 1908]]);
+    });
+
     it('settles one change at a time, and a later change after a declined one', async () => {
       const orderId = await readyOrder();
       const before = await original(orderId);

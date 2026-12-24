@@ -95,12 +95,14 @@ interface ChildViewRow {
 }
 
 export async function intentView(db: Queryable, session: SessionRow): Promise<IntentView> {
+  // What was charged for the order itself. An extra payment of an agreed change is shown with that change (P03-07).
   const { rows } = await db.query<ChildViewRow>(
     `SELECT c.maker_id AS "makerId", c.status, c.outcome, o.id AS "orderId",
       o.status AS "currentStatus", o.total_minor AS "totalMinor", o.buffer_ends_at AS "bufferEndsAt",
       o.order_type AS "orderType", o.response_deadline_at AS "responseDeadlineAt", o.retry_deadline_at AS "retryDeadlineAt",
       COALESCE((SELECT sum(amount_minor) FROM payment_attempts
-        WHERE seller_order_id = o.id AND status = 'succeeded' AND currency = o.currency), 0) AS "chargedMinor"
+        WHERE seller_order_id = o.id AND status = 'succeeded' AND currency = o.currency
+          AND to_jsonb(payment_attempts)->>'revision_settlement_id' IS NULL), 0) AS "chargedMinor"
      FROM checkout_children c LEFT JOIN seller_orders o ON o.id = c.seller_order_id
      WHERE c.session_id = $1 ORDER BY c.maker_id, c.child_key`,
     [session.id],
