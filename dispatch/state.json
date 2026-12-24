@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T14:36:32.877Z",
+  "updatedAt": "2026-12-24T14:36:40.899Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -65,7 +65,7 @@
       "employeeId": "maya",
       "task": "P03-07 settle the price difference of an approved order change",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -110,7 +110,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-24T14:36:32.877Z",
+      "observedAt": "2026-12-24T14:36:40.899Z",
       "evidence": "Fix round after security REJECT at c338bb7c. Continues maya-p03-07-my1iokyy."
     }
   ],
