@@ -151,13 +151,17 @@ describe('P05-01 upgrade', () => {
         expect(planned(applied)).toEqual(PLAN05); // each exactly once, in order
         expect([...applied].sort()).toEqual((await migrationFiles()).filter((f) => f >= '031')); // everything after 030
         expect(await migrate(pool)).toEqual([]);
-        // A later file may change an old table on purpose. The one such change is P03-03's 034, which lets a dated order line omit
-        // its stock item. Everything else, definitions and rows, must be exactly as before.
+        // A later file may change an old table on purpose. There are two such changes: P03-03's 034 lets a dated order line omit its
+        // stock item, and P03-FIX-2's 036 adds retired_at to capacity_slots. Everything else, definitions and rows, must be exactly as before.
         const stockColumn = (tables: typeof before) =>
           (tables.item_snapshots as unknown as { columns: Row[] }).columns.find((c) => c.column_name === 'stock_item_id')!;
         expect(stockColumn(before).is_nullable).toBe('NO');
         const expected = structuredClone(before);
         stockColumn(expected).is_nullable = 'YES';
+        const slots = expected.capacity_slots as unknown as { columns: Row[]; rows: string[] };
+        expect(slots.columns.map((c) => c.column_name)).not.toContain('retired_at');
+        slots.columns.push({ column_name: 'retired_at', data_type: 'timestamp with time zone', is_nullable: 'YES', column_default: null });
+        expect(slots.rows).toEqual([]); // so the new column shows in the definition only
         expect(await snapshot(pool, legacy)).toEqual(expected);
         expect(await read()).toStrictEqual(readsBefore);
         // History stays unknown: no referral, qualification, benefit or badge is inferred for an old order.
