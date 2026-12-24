@@ -1277,12 +1277,51 @@ describe('P03-FIX-2 with a running market', () => {
       const again = (await expectStatus(submit(late, { repeatOf: old.clientIntentId }), 409)).error as Row; // refused for its price, not for the other customer
       expect(again.code).toBe('checkout_rejected');
       await expectStatus(call(P.buyer2, 'POST', `/v1/orders/${theirs}/cancel`, { expectedVersion: (await orderRow(theirs)).version }), 200);
-      const part = await expectStatus(submit(await basket(A)), 201);
-      const error = await stopped(submit(await basket(A, B), { repeatOf: old.clientIntentId }), part);
-      expect((await expectStatus(submit(await basket(A, B), { repeatOf: error.purchase.clientIntentId }), 201)).orders).toHaveLength(2);
+      for (const maker of [A, B]) {
+        const part = await expectStatus(submit(await basket(maker)), 201);
+        const error = await stopped(submit(await basket(A, B), { repeatOf: old.clientIntentId }), part);
+        const whole = await expectStatus(submit(await basket(A, B), { repeatOf: error.purchase.clientIntentId }), 201);
+        expect(whole.orders).toHaveLength(2);
+        for (const id of [...orderIds(part), ...orderIds(whole)]) await cancel(id);
+        sb.clock.advance(31 * MIN);
+      }
+    });
+
+    it('lets a refused purchase of one maker be repeated when that maker did not sell the bigger basket it came from either', async () => {
+      const first = await basket(A, B);
+      const old = await whollyRefused(A, B);
+      const { offers, over } = revising(old, A);
+      await reprice(A);
+      const part = (await expectStatus(submit(offers, over), 409)).error as Row; // A's terms, refused as well
+      const [current] = await basket(B);
+      const other = await expectStatus(submit([first.find((offer) => offer.makerId === A.makerId)!, current]), 201); // only B sells
+      expect(other).toMatchObject({ orders: [{ makerId: B.makerId }], rejected: [{ makerId: A.makerId }] });
+      expect((await expectStatus(submit(await basket(A), { repeatOf: part.clientIntentId }), 201)).orders).toHaveLength(1);
+    });
+
+    it('names the newest purchase that sold the basket, and that itself rather than what was bought from its terms later', async () => {
+      const once = await expectStatus(submit(await basket(A)), 201);
+      sb.clock.advance(1000);
+      const twice = await expectStatus(submit(await basket(A), { repeatOf: once.clientIntentId }), 201);
+      await reprice(A);
+      expect(await refused(submit(await basket(A)), 409, 'purchase_in_progress')).toMatchObject({ purchase: { clientIntentId: twice.clientIntentId } });
+
+      const offers = await basket(A, B);
+      await reprice(B);
+      const mixed = await expectStatus(submit(offers), 201); // only A sells
+      sb.clock.advance(1000);
+      await expectStatus(revise(mixed, B), 201);
+      expect(await refused(submit(await basket(A, B)), 409, 'purchase_in_progress')).toMatchObject({ purchase: { clientIntentId: mixed.clientIntentId } });
     });
 
     it('still takes a repeat only for the same basket when nothing of that basket was refused', async () => {
+      const large = async (...makers: Basket[]) => offersFor([
+        { makerId: A.makerId, lines: [{ listingVersionId: await published(A.lines[0].listingId), quantity: 7 }] }, // an amount that no other case buys
+        ...await Promise.all(makers.map(async (maker) => ({ makerId: maker.makerId, lines: [{ listingVersionId: await published(maker.lines[0].listingId), quantity: 1 }] }))),
+      ]);
+      const big = await expectStatus(submit(await large(B)), 201);
+      await refused(submit(await large(), { repeatOf: big.clientIntentId }), 409, 'checkout_repeat_mismatch');
+
       const whole = await expectStatus(submit(await basket(A, B)), 201);
       const swapped = await offersFor([{ makerId: A.makerId, lines: [{ listingVersionId: await published(cookies), quantity: 1 }] }]);
       await refused(submit(swapped, { repeatOf: whole.clientIntentId }), 409, 'checkout_repeat_mismatch');
@@ -1350,8 +1389,8 @@ describe('P03-FIX-2 with a running market', () => {
         await new Promise((resolve) => { setTimeout(resolve, 200); });
         const other = await timed(call(P.buyer2, 'GET', '/v1/orders'));
         expect(other.status).toBe(200);
-        // A copy that waited too long is told to try again. None makes a second order.
-        for (const reply of await Promise.all(copies)) if (reply.status !== 503) await expectStatus(reply, 201);
+        // On a slow machine a copy may be told to try again, or that the purchase is still being placed. None makes a second order.
+        for (const reply of await Promise.all(copies)) expect([201, 202, 503], JSON.stringify(reply.body)).toContain(reply.status);
         await settleAdmissions();
         expect(await total('seller_orders')).toBe(before + 1);
       }, 120_000);
