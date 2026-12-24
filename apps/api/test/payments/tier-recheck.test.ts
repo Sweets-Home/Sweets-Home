@@ -143,30 +143,90 @@ describe('P05-12B explicit economics recheck', () => {
     expect(await audits()).toEqual([]);
   });
 
-  it('rolls back the receipt if the signer expires while waiting to write the audit', async () => {
-    const { grantId, eventId } = await queued();
+  async function duringAuditWait(eventId: string, change: () => Promise<void>) {
     const db = sb.deps.pool;
-    await db.query('UPDATE role_grants SET expires_at=$1 WHERE id=$2', [new Date(+sb.clock.now() + 1000), grantId]);
-    const before = await unchanged();
     const blocker = await db.connect();
-    let blocked = false;
     let pending: Promise<unknown> | undefined;
     try {
       await blocker.query('BEGIN');
       await blocker.query('LOCK TABLE audit_events IN SHARE MODE');
       pending = consume(eventId).catch(error => error);
-      for (let i = 0; i < 250 && !blocked; i++) {
-        blocked = !!(await blocker.query(`SELECT 1 FROM pg_locks WHERE NOT granted
-          AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`)).rowCount;
-        if (!blocked) await new Promise(resolve => setTimeout(resolve, 10));
-      }
-      sb.clock.advance(1000);
+      await expect.poll(async () => !!(await blocker.query(`SELECT 1 FROM pg_locks WHERE NOT granted
+        AND relation='audit_events'::regclass AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`)).rowCount,
+      { timeout: 5000 }).toBe(true);
+      await change();
     } finally {
       try { await blocker.query('ROLLBACK'); } finally { blocker.release(); }
     }
-    expect(blocked).toBe(true);
+    return pending;
+  }
+
+  it('rolls back the receipt if the signer expires while waiting to write the audit', async () => {
+    const { grantId, eventId } = await queued();
+    await sb.deps.pool.query('UPDATE role_grants SET expires_at=$1 WHERE id=$2', [new Date(+sb.clock.now() + 1000), grantId]);
+    const before = await unchanged();
+    const pending = duringAuditWait(eventId, async () => { sb.clock.advance(1000); });
     expect(await pending).toMatchObject({ httpStatus: 403 });
     expect(await audits()).toEqual([]);
+    expect(await unchanged()).toEqual(before);
+  });
+
+  it('rejects a second committed producer event arriving during the audit wait and rolls back', async () => {
+    const { eventId } = await queued();
+    let before;
+    const result = await duringAuditWait(eventId, async () => {
+      await sb.deps.pool.query(`INSERT INTO outbox(event_type,aggregate_type,aggregate_id,aggregate_version,market_id,payload,occurred_at)
+        SELECT event_type,aggregate_type,aggregate_id,aggregate_version,market_id,payload,occurred_at FROM outbox WHERE id=$1`,
+      [eventId]);
+      before = await unchanged();
+    });
+    expect(result).toMatchObject({ httpStatus: 409, code: 'invalid_recheck_evidence' });
+    await expect(consume(eventId)).rejects.toThrow('invalid_recheck_evidence');
+    expect(await audits()).toEqual([]);
+    expect(await unchanged()).toEqual(before);
+  });
+
+  it('rolls back when the clock moves behind the result during the audit wait', async () => {
+    const { eventId } = await queued();
+    const before = await unchanged();
+    sb.clock.advance(1000);
+    const result = await duringAuditWait(eventId, async () => { sb.clock.advance(-1); });
+    expect(result).toMatchObject({ httpStatus: 409 });
+    expect(await audits()).toEqual([]);
+    expect(await unchanged()).toEqual(before);
+  });
+
+  it('refuses a future receipt until its time, even when its request is already current', async () => {
+    const { eventId } = await queued();
+    sb.clock.advance(1000);
+    const result = await consume(eventId);
+    sb.clock.advance(-1);
+    await expect(consume(eventId)).rejects.toMatchObject({ httpStatus: 409 });
+    sb.clock.advance(1);
+    expect(await consume(eventId)).toEqual(result);
+    expect(await audits()).toHaveLength(1);
+  });
+
+  it.each([
+    ['before the request', -1, { findingCount: 2 }],
+    ['after the clock', 1, { findingCount: 2 }],
+    ['missing count', 0, {}],
+    ['extra field', 0, { findingCount: 2, extra: 'unexpected' }],
+    ['string count', 0, { findingCount: '2' }],
+    ['fractional count', 0, { findingCount: 1.5 }],
+    ['impossible count', 0, { findingCount: 4 }],
+  ] as const)('refuses a malformed service receipt with %s', async (_, offsetMicros, fields) => {
+    const { eventId, reviewId } = await queued();
+    await sb.deps.pool.query(`WITH successor AS (
+      INSERT INTO economics_reviews(issue,reference,version,maker_id,market_id,status,reason,evidence_ref,action,recorded_at)
+      SELECT issue,reference,version+1,maker_id,market_id,'open','authoritative_recheck',evidence_ref,'investigate',
+        recorded_at + ($2::int * interval '1 microsecond') FROM economics_reviews WHERE id=$1 RETURNING *
+    ) INSERT INTO audit_events(actor_kind,action,subject_type,subject_id,market_id,after,at)
+      SELECT 'service','economics.rechecked','economics_review',id,market_id,$3,recorded_at FROM successor`,
+    [reviewId, offsetMicros, { eventId, requestId: reviewId, version: 3, ...fields }]);
+    const before = await unchanged();
+    await expect(consume(eventId)).rejects.toMatchObject({ httpStatus: 409 });
+    expect(await audits()).toHaveLength(1);
     expect(await unchanged()).toEqual(before);
   });
 
