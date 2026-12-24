@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T15:55:24.745Z",
+  "updatedAt": "2026-12-24T17:54:20.764Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -90,28 +90,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-24T14:36:47.969Z",
       "evidence": "Fix round after security REJECT at c338bb7c. Continues maya-p03-07-my1iokyy."
-    },
-    {
-      "id": "lina-p03-fix-3-qa1-my1qt7sn",
-      "ownerToken": "lina-p03-fix-3-qa1-my1qt7sn",
-      "ticketId": "P03-FIX-3-QA1",
-      "branch": "cl1/P03-FIX-3-QA1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA of P03-FIX-3 at 4815c8d6 on main f8cd2acf",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-3-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-24T15:55:24.745Z",
-      "evidence": "Standing founder rule: Lina reviews every ticket"
     }
   ],
   "releases": [
@@ -25895,6 +25873,32 @@
       "releasedAt": "2026-12-24T15:55:03.874Z",
       "releaseReason": "Independent QA complete: REJECT",
       "releaseEvidence": "PR none head c338bb7c5908ca86d416303792de50304dbf7405: Three money defects reproduced; fixes with the implementer"
+    },
+    {
+      "id": "lina-p03-fix-3-qa1-my1qt7sn",
+      "ownerToken": "lina-p03-fix-3-qa1-my1qt7sn",
+      "ticketId": "P03-FIX-3-QA1",
+      "branch": "cl1/P03-FIX-3-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-FIX-3 at 4815c8d6 on main f8cd2acf",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-3-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T15:55:24.745Z",
+      "evidence": "Standing founder rule: Lina reviews every ticket",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-24T17:54:20.764Z",
+      "releaseReason": "Independent QA of P03-FIX-3 finished and reported",
+      "releaseEvidence": "PR none (not opened yet) head 4815c8d64097c2d20026061e74073d12542ac5d1: ACCEPT on base f8cd2acfdca6426a8bc5793cd7cefa8e3074e17d, merge tree 20bdb8775db568818c1339bd9caf4f67268e2339; 620 tests in 11 files and typecheck pass; two low notes"
     }
   ],
   "ticketOwners": {
