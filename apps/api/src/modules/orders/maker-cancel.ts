@@ -1,8 +1,10 @@
+import type { Tx } from '../../db/pool';
 import type { TxContext } from '../../http/command';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
 import { notify } from '../../platform/notifications';
 import { appendOutbox } from '../../platform/outbox';
+import { lockRevisionResources } from '../inventory/slots';
 import { recordDisposition } from '../inventory/stock';
 import { reversePayable } from '../ledger/payables';
 import { chargeMakerProcessorCost, postMakerCancelReversal } from '../ledger/postings';
@@ -10,7 +12,16 @@ import { effectiveProcessingFee } from '../payments/fees';
 import { requestRefund } from '../payments/refunds';
 import { coverReduction } from '../payments/revision-settlement';
 import { requireMakerOrderAccess } from './maker-actions';
-import { lockOrder, updateOrder, type OrderRow } from './repo';
+import { lockOrder, revisionsReady, updateOrder, type OrderRow } from './repo';
+
+/** The order's stock and what an open or agreed change holds, in one sorted step. Two steps could wait for another order in a circle. */
+async function lockEverythingHeld(tx: Tx, orderId: string) {
+  if (!await revisionsReady(tx)) return;
+  const { rows } = await tx.query<{ stockItemId: string | null; slotId: string | null }>(
+    `SELECT stock_item_id AS "stockItemId", NULL::uuid AS "slotId" FROM reservations WHERE seller_order_id = $1
+     UNION SELECT h.stock_item_id, h.slot_id FROM revision_holds h JOIN order_revisions r ON r.id = h.revision_id WHERE r.seller_order_id = $1 AND h.state = 'held'`, [orderId]);
+  await lockRevisionResources(tx, { stockItemIds: rows.flatMap((row) => row.stockItemId ?? []), slotIds: rows.flatMap((row) => row.slotId ?? []) });
+}
 
 export async function cancelByMaker(ctx: TxContext, input: {
   orderId: string; expectedVersion: number; reason: string; disposition: 'return_to_stock' | 'waste';
@@ -36,6 +47,7 @@ export async function cancelByMaker(ctx: TxContext, input: {
   const [capture] = captures;
   const feeMinor = await effectiveProcessingFee(tx, capture);
   const now = ctx.deps.clock.now();
+  await lockEverythingHeld(tx, order.id);
   const recorded = await recordDisposition(tx, {
     sellerOrderId: order.id, disposition: input.disposition, actorId: actor.personId, reason: input.reason, now,
   });

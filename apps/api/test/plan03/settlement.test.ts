@@ -1,13 +1,22 @@
 import { basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { withTx, type Pool } from '../../src/db/pool';
+import { migrate } from '../../src/db/migrate';
+import { createPool, withTx, type Pool, type Tx } from '../../src/db/pool';
 import { ACCOUNTS } from '../../src/modules/ledger/journals';
+import { lockRemedyCapture, remainingCash } from '../../src/modules/operations/remedy-cash';
 import { settleAdmissions } from '../../src/modules/orders/checkout';
-import { applyChargeSnapshot } from '../../src/modules/payments/attempts';
-import { requestRefund } from '../../src/modules/payments/refunds';
+import { lockOrder } from '../../src/modules/orders/repo';
+import { applyChargeSnapshot, getAttempt } from '../../src/modules/payments/attempts';
+import { applyRefundSnapshot, requestRefund } from '../../src/modules/payments/refunds';
+import { advanceSettlement, decideTopup } from '../../src/modules/payments/revision-settlement';
 import { accept, api, createSandbox, deliverEvent, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
-import { CATALOG_IDS as C, SANDBOX_IDS, STOCK_IDS } from '../../src/sandbox/seed';
+import { FakeClock } from '../../src/platform/clock';
+import { CATALOG_IDS as C, SANDBOX_IDS, seedWorld, STOCK_IDS } from '../../src/sandbox/seed';
+import { createRunDatabase, dropRunDatabase } from '../helpers/run-db';
 import { freshWorld } from '../helpers/sandbox';
 
 // P03-07 · The price difference of an agreed change (R11.02, R11.03). Synthetic people and food, fake payments.
@@ -122,6 +131,19 @@ describe('P03-07 revision settlement', () => {
   /** One ready box for pickup: 1800 product and 108 service fee, 1908 in all. */
   const readyOrder = (quantity = 1) => placeConfirmedOrder(sb, P.buyer1, {
     makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 * quantity, quantity });
+  /** Ready boxes the maker delivers: 1908 each and 450 for the delivery. */
+  async function readyDelivery(quantity = 2) {
+    const offer = await expectStatus(call(P.buyer1, 'POST', '/v1/checkout/preview', { marketId: MARKET, sellers: [
+      { makerId: C.makers.a, lines: [{ listingVersionId: C.versions.maamoul, quantity }], fulfillment: { method: 'delivery', address } }] }), 200);
+    const submitted = await expectStatus(call(P.buyer1, 'POST', '/v1/checkouts', { marketId: MARKET, clientIntentId: randomUUID(), basketDigest: basketDigest(offer.offers),
+      offers: offer.offers.map((o: Row) => ({ offerId: o.offerId, digest: o.digest })) }), 201);
+    const orderId = submitted.orders[0].sellerOrderId as string;
+    await releaseToMaker(sb);
+    expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
+    await drain(sb);
+    expect(await orderRow(orderId)).toMatchObject({ status: 'confirmed', total_minor: 1908 * quantity + 450 });
+    return orderId;
+  }
   const boxes = (quantity: number) => ({ lines: [{ listingVersionId: C.versions.maamoul, quantity }] });
   const versionOf = async (orderId: string) => (await orderRow(orderId)).version;
   const command = async (orderId: string, verb: string, person: string, body: Row = {}) =>
@@ -155,6 +177,17 @@ describe('P03-07 revision settlement', () => {
   const pay = (orderId: string, revision: Row, body: Row = {}, person: string | null = P.buyer1, key?: string) =>
     call(person, 'POST', `${at(orderId, revision)}/payment`, { expectedVersion: revision.version, paymentMethodRef: OTHER_CARD, ...body }, key);
   const financeAlerts = (revision: Row) => rows(`SELECT recipient_id, payload FROM notifications WHERE kind = 'finance.change_settlement_review' AND payload->>'revisionId' = $1`, revision.revisionId);
+  /** The last send of the order's refund with this reason. */
+  const refundRow = async (orderId: string, reason = 'order_change_reduction') => (await rows(`SELECT r.id, r.status, r.provider_object_id FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id
+    WHERE rr.seller_order_id = $1 AND rr.reason = $2 ORDER BY r.attempt_no DESC LIMIT 1`, orderId, reason))[0];
+  const retryRefund = (id: string) => call(P.founderA, 'POST', `/v1/ops/refunds/${id}/retry`, { reason: 'Verified failed send' });
+  async function bankAnswers(refundRef: string, answer: 'succeeded' | 'failed') {
+    sb.fake.settleRefund(refundRef, answer);
+    expect((await deliverEvent(sb, 'refund.updated', refundRef)).status).toBe(200);
+    await drain(sb);
+  }
+  const returned = async (orderId: string) => (await refundsOf(orderId)).filter((r) => r.settled).reduce((sum, r) => sum + r.amount_minor, 0);
+  const alertReasons = async (revision: Row) => [...new Set((await financeAlerts(revision)).map((a) => a.payload.reason))].sort();
   const later = async (ms: number) => { sb.clock.advance(ms); await drain(sb); };
 
   /** The bank reports the first payment as declined, and corrects itself later. */
@@ -214,7 +247,10 @@ describe('P03-07 revision settlement', () => {
     await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.maamoul}/stock`, { quantity: 100, reason: 'Synthetic batch for this suite' }), 200);
   }, 240_000);
   afterAll(async () => { await sb?.app.close(); });
-  beforeEach(() => { sb.clock.advance(31 * MIN); }); // past the duplicate-basket window of the case before
+  beforeEach(async () => {
+    sb.clock.advance(31 * MIN); // past the duplicate-basket window of the case before
+    await expectStatus(call(P.makerA, 'POST', `/v1/listings/${C.listings.maamoul}/stock`, { quantity: 6, reason: 'Synthetic batch for this case' }), 200);
+  });
   afterEach(booksAddUp);
 
   describe('the customer owes more', () => {
@@ -517,6 +553,55 @@ describe('P03-07 revision settlement', () => {
   });
 
   describe('what each side sees', () => {
+    it('refuses an increase the bank would not charge before anyone approves it', async () => {
+      const orderId = await readyOrder();
+      const { changeId } = await expectStatus(call(P.buyer1, 'POST', `/v1/orders/${orderId}/changes`, { expectedVersion: 1, note: 'Synthetic change' }), 201);
+      const propose = (deltaMinor: number) => call(P.makerA, 'POST', `/v1/orders/${orderId}/revisions`, { expectedVersion: 1, changeId, deltaMinor });
+      for (const deltaMinor of [1, 49]) expect(await refused(propose(deltaMinor), 422, 'increase_below_minimum')).toMatchObject({ minimumMinor: 50, currency: 'USD' });
+      expect(await rows('SELECT 1 FROM order_revisions WHERE seller_order_id = $1', orderId)).toEqual([]);
+      const revision = await expectStatus(propose(50), 201);
+      for (const person of [P.buyer1, P.makerA]) await expectStatus(vote(orderId, revision, person), 200);
+      await drain(sb);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded', deltaMinor: 50 });
+    });
+
+    it('ends a change below the minimum cleanly when it was agreed before the rule', async () => {
+      const orderId = await readyOrder();
+      const revision = await halfAgreed(orderId, { deltaMinor: 60 });
+      await db.query('ALTER TABLE order_revisions DISABLE TRIGGER USER');
+      try { await db.query('UPDATE order_revisions SET delta_minor = 30 WHERE id = $1', [revision.revisionId]); }
+      finally { await db.query('ALTER TABLE order_revisions ENABLE TRIGGER USER'); }
+      await expectStatus(vote(orderId, revision, P.makerA), 200);
+      const sent = sb.fake.calls.createCharge.length;
+      await drain(sb);
+      expect(sb.fake.calls.createCharge).toHaveLength(sent);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'failed', reason: 'increase_below_minimum' });
+      expect(await revisionState(revision)).toBe('failed');
+    });
+
+    it.each(['payment_failed', 'payment_window_ended', 'original_payment_returned', 'original_payment_under_review', 'refund_exceeds_payment'])('gives the maker one neutral reason for %s', async (reason) => {
+      const orderId = await readyOrder();
+      const [capture] = await rows('SELECT id FROM payment_attempts WHERE seller_order_id = $1', orderId);
+      const revision = await agreed(orderId, { deltaMinor: reason === 'refund_exceeds_payment' ? -300 : 300 });
+      const refundFirst = (amountMinor: number) => withTx(db, (tx) => requestRefund(tx, { remedyKey: `synthetic:${orderId}`, sellerOrderId: orderId, attemptId: capture.id, amountMinor,
+        currency: 'USD', reason: 'manual_refund', now: sb.clock.now() }));
+      if (reason === 'payment_failed') sb.fake.scriptCharges('fail', 'fail');
+      if (reason === 'payment_window_ended') sb.fake.scriptCharges('fail');
+      if (reason === 'original_payment_returned') await refundFirst(1908);
+      if (reason === 'refund_exceeds_payment') await refundFirst(1700);
+      if (reason === 'original_payment_under_review') await db.query(`INSERT INTO payment_reconciliation_exceptions (exception_key, provider, provider_account, environment, provider_object_id, seller_order_id, reason, opened_at)
+        VALUES ($1, 'fake', $2, 'test', 'pi_synthetic', $3, 'charge_amount_mismatch', $4)`, [randomUUID(), sb.fake.account, orderId, sb.clock.now()]);
+      await drain(sb);
+      if (reason === 'payment_failed') { await pay(orderId, revision); await drain(sb); }
+      if (reason === 'payment_window_ended') await later(6 * MIN);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'failed', reason });
+      expect(await look(orderId, revision, P.makerA)).toMatchObject({ state: 'failed', reason: 'payment_not_completed' });
+      const { operation_id: operation } = await settlement(revision);
+      for (const person of [P.buyer1, P.makerA]) {
+        expect((await expectStatus(call(person, 'GET', `/v1/operations/${operation}`), 200)).result).toMatchObject({ code: 'payment_not_completed' });
+      }
+    });
+
     it('shows the settlement on the order, and never lists the extra payment as a payment for the order', async () => {
       const orderId = await readyOrder();
       const paid = (await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}`), 200)).payment;
@@ -861,6 +946,198 @@ describe('P03-07 revision settlement', () => {
       expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
     });
 
+    // What stays owed depends on what the cancellation counted, never on whether the bank answers before or after it.
+    describe.each([['before', 'refused'], ['after', 'refused'], ['before', 'paid'], ['after', 'paid']] as const)('the bank answers %s the cancellation: %s', (when, answer) => {
+      it.each([
+        ['maker', 'before', 'less food', -1908], ['maker', 'after', 'less food', -1908], ['customer', 'before', 'less food', -1908], ['customer', 'after', 'less food', -1908],
+        ['maker', 'before', 'a lower price', -303], ['maker', 'after', 'a lower price', -303], ['customer', 'before', 'a lower price', -303], ['customer', 'after', 'a lower price', -303],
+      ] as const)('the %s cancels %s departure, %s', async (who, departure, what, deltaMinor) => {
+        const orderId = await readyDelivery();
+        const revision = await agreed(orderId, { ...(what === 'less food' ? boxes(1) : {}), deltaMinor });
+        sb.fake.scriptRefunds('pending');
+        await drain(sb);
+        if (departure === 'after') await depart(orderId);
+        await drain(sb);
+        const sent = await refundRow(orderId);
+        const bank = () => bankAnswers(sent.provider_object_id, answer === 'paid' ? 'succeeded' : 'failed');
+        if (when === 'before') await bank();
+        if (who === 'maker') await makerCancel(orderId); else await expectStatus(command(orderId, 'cancel', P.buyer1), 200);
+        await drain(sb);
+        if (when === 'after') await bank();
+
+        const lessFoodLeft = what === 'less food' && departure === 'after';
+        const dropped = answer === 'refused' && lessFoodLeft && (who === 'customer' || when === 'before');
+        if (answer === 'refused') {
+          if (dropped) await refused(retryRefund(sent.id), 409, 'refund_no_longer_owed');
+          else {
+            expect(await alertReasons(revision)).toContain('refund_failed');
+            await expectStatus(retryRefund(sent.id), 201);
+          }
+          await drain(sb);
+        }
+        const reduction = dropped ? 0 : -deltaMinor;
+        const counted = who === 'maker' ? 4266 : departure === 'before' ? 450 : 0;
+        expect(await returned(orderId)).toBe(Math.max(reduction, counted));
+        const left = await balances(orderId);
+        expect(left[ACCOUNTS.revisionUnapplied] ?? 0).toBe(Math.max(0, reduction - counted));
+        expect(left).not.toHaveProperty(ACCOUNTS.refundObligation);
+        expect(await look(orderId, revision)).toMatchObject({ state: dropped || counted >= reduction ? 'failed' : 'succeeded' }); // counted in full: the change is closed
+      });
+    });
+
+    it.each([['a lower price', -303, 303], ['less food', -1908, 0], ['a higher price', 303, 0]] as const)('%s, not sent yet when the customer cancels after departure', async (what, deltaMinor, given) => {
+      const orderId = await readyDelivery();
+      const revision = await agreed(orderId, { ...(what === 'less food' ? boxes(1) : {}), deltaMinor });
+      await depart(orderId);
+      await expectStatus(command(orderId, 'cancel', P.buyer1), 200);
+      await drain(sb);
+      expect(await returned(orderId)).toBe(given);
+      expect(await topups(revision)).toEqual([]);
+      expect(await look(orderId, revision)).toMatchObject({ state: given ? 'succeeded' : 'failed' });
+      expect((await balances(orderId))[ACCOUNTS.revisionUnapplied] ?? 0).toBe(given);
+      expect(await alertReasons(revision)).toEqual(given ? ['refunded_before_cancellation'] : []);
+    });
+
+    it('gives everything back when the maker cancels after a refund for less food was dropped', async () => {
+      const orderId = await readyDelivery();
+      const revision = await agreed(orderId, { ...boxes(1), deltaMinor: -1908 });
+      sb.fake.scriptRefunds('fail');
+      await drain(sb);
+      await depart(orderId);
+      await drain(sb);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'failed', reason: 'order_left' });
+      await makerCancel(orderId);
+      await drain(sb);
+      expect(await returned(orderId)).toBe(4266);
+      for (const account of [ACCOUNTS.revisionUnapplied, ACCOUNTS.refundObligation]) expect(await balances(orderId)).not.toHaveProperty(account);
+      await refused(retryRefund((await refundRow(orderId)).id), 409, 'refund_no_longer_owed');
+    });
+
+    it('lets Finance return the whole payment after a refund for less food was dropped, and never more', async () => {
+      const orderId = await readyOrder(2);
+      await agreed(orderId, { ...boxes(1), deltaMinor: -1908 });
+      sb.fake.scriptRefunds('fail');
+      await drain(sb);
+      await handOver(orderId);
+      await drain(sb);
+      const order = (tx: Tx) => lockOrder(tx, orderId);
+      expect(await withTx(db, async (tx) => remainingCash(tx, await order(tx), await lockRemedyCapture(tx, await order(tx)), 'all'))).toBe(3816);
+      const [capture] = await rows('SELECT id FROM payment_attempts WHERE seller_order_id = $1', orderId);
+      const ask = (key: string, amountMinor: number) => withTx(db, (tx) => requestRefund(tx, { remedyKey: `synthetic:${key}:${orderId}`, sellerOrderId: orderId, attemptId: capture.id, amountMinor,
+        currency: 'USD', reason: 'manual_refund', now: sb.clock.now() }));
+      await ask('all', 3816);
+      await expect(ask('more', 1)).rejects.toMatchObject({ code: 'refund_exceeds_capture' });
+    });
+
+    it('counts a dropped refund again when the bank reports it as paid after all', async () => {
+      const orderId = await readyDelivery();
+      const revision = await agreed(orderId, { ...boxes(1), deltaMinor: -1908 });
+      sb.fake.scriptRefunds('fail');
+      await drain(sb);
+      await depart(orderId);
+      await drain(sb);
+      const { provider_object_id: ref } = await refundRow(orderId);
+      const snapshot = { ...await sb.fake.retrieveRefund(ref), status: 'succeeded' as const };
+      expect(await withTx(db, (tx) => applyRefundSnapshot(tx, { snapshot, now: sb.clock.now() }))).toBe('mismatch');
+      expect(await rows('SELECT reason, status FROM payment_reconciliation_exceptions WHERE seller_order_id = $1', orderId)).toEqual([{ reason: 'refund_success_after_failure', status: 'open' }]);
+      await refused(command(orderId, 'maker-cancel', P.makerA, { reason: 'Oven broken', disposition: 'waste' }), 409, 'refund_exceeds_capture');
+      expect(await orderRow(orderId)).toMatchObject({ status: 'confirmed' });
+      const [capture] = await rows('SELECT id FROM payment_attempts WHERE seller_order_id = $1', orderId);
+      expect(await withTx(db, async (tx) => remainingCash(tx, await lockOrder(tx, orderId), { id: capture.id, amountMinor: 4266 }, 'all'))).toBe(2358);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'failed' });
+    });
+
+    it.each([['at once', 'failed'], ['at once', 'succeeded'], ['after a look-up', 'failed'], ['after a look-up', 'succeeded']] as const)('returns a first payment the bank corrected to paid while the second was open (order ends %s, second payment %s)', async (when, answer) => {
+      const orderId = await readyOrder();
+      const revision = await agreed(orderId, { ...boxes(2), deltaMinor: 1908 });
+      const extras = () => rows('SELECT state FROM revision_holds WHERE revision_id = $1', revision.revisionId);
+      expect(await extras()).toEqual([{ state: 'held' }]);
+      const first = await wronglyDeclined(revision);
+      sb.fake.scriptCharges('processing');
+      await expectStatus(pay(orderId, revision), 202);
+      await drain(sb);
+      const second = (await topups(revision))[1];
+      const uncertain = vi.spyOn(sb.fake, 'cancelPayment').mockResolvedValue('uncertain');
+      try {
+        await later(6 * MIN);
+        sb.fake.settleCharge(first.provider_object_id, 'succeeded');
+        await deliverEvent(sb, 'charge.updated', first.provider_object_id);
+        await drain(sb);
+        expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
+        if (when !== 'at once') await later(20 * MIN);
+        await handOver(orderId);
+        await drain(sb);
+      } finally { uncertain.mockRestore(); }
+      // The order's end is enough: none of this waits for the second payment. A change that is not settling does not hold the payout.
+      const back = async () => (await refundsOf(orderId)).map((r) => [r.payment_attempt_id, r.amount_minor, r.settled]).sort();
+      expect(await back()).toEqual([[first.id, 1908, true]]);
+      expect(await revisionState(revision)).toBe('failed');
+      expect(await extras()).toEqual([{ state: 'released' }]);
+      sb.fake.settleCharge(second.provider_object_id, answer);
+      await deliverEvent(sb, 'charge.updated', second.provider_object_id);
+      for (let i = 0; i < 4; i++) await later(12 * HOUR);
+      expect(await back()).toEqual([[first.id, 1908, true], ...(answer === 'succeeded' ? [[second.id, 1908, true]] : [])].sort());
+      expect(await look(orderId, revision)).toMatchObject({ state: 'failed', reason: 'order_ended', returned: true });
+      expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.revisionUnapplied);
+    });
+
+    it('ends the change and frees the extra food with a payment that is no longer sent', async () => {
+      const orderId = await readyOrder();
+      const revision = await agreed(orderId, { ...boxes(2), deltaMinor: 1908 });
+      const [{ id }] = await rows('SELECT id FROM revision_settlements WHERE revision_id = $1', revision.revisionId);
+      const attempt = (await withTx(db, (tx) => advanceSettlement(tx, sb.deps, id)))!;
+      await handOver(orderId);
+      const sent = sb.fake.calls.createCharge.length;
+      // Nothing else runs here: the payment that is not sent must end the change by itself.
+      expect(await withTx(db, async (tx) => decideTopup(tx, await lockOrder(tx, orderId), await getAttempt(tx, attempt.id, true), sb.clock.now()))).toBeNull();
+      expect((await topups(revision)).map((a) => a.status)).toEqual(['suppressed']);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'failed', reason: 'order_ended' });
+      expect(await revisionState(revision)).toBe('failed');
+      expect(await rows('SELECT state FROM revision_holds WHERE revision_id = $1', revision.revisionId)).toEqual([{ state: 'released' }]);
+      await drain(sb);
+      expect(sb.fake.calls.createCharge).toHaveLength(sent);
+    });
+
+    it('judges a settled change again when a later payment of it ends without being sent', async () => {
+      const orderId = await readyOrder();
+      const revision = await agreed(orderId, { deltaMinor: 300 });
+      const first = await wronglyDeclined(revision);
+      await expectStatus(pay(orderId, revision), 202);
+      sb.fake.settleCharge(first.provider_object_id, 'succeeded');
+      const snapshot = await sb.fake.retrievePayment(first.provider_object_id);
+      expect(await withTx(db, (tx) => applyChargeSnapshot(tx, sb.deps, { attemptId: first.id, snapshot }))).toBe('settled');
+      await handOver(orderId);
+      await db.query(`UPDATE jobs SET status = 'dead' WHERE kind = 'revision.settle' AND status = 'ready' AND payload->>'orderId' = $1`, [orderId]);
+      const second = (await topups(revision))[1];
+      expect(await withTx(db, async (tx) => decideTopup(tx, await lockOrder(tx, orderId), await getAttempt(tx, second.id, true), sb.clock.now()))).toBeNull();
+      await drain(sb);
+      expect((await topups(revision)).map((a) => a.status)).toEqual(['succeeded', 'suppressed']);
+      expect((await refundsOf(orderId)).map((r) => [r.payment_attempt_id, r.settled])).toEqual([[first.id, true]]);
+      expect(await revisionState(revision)).toBe('failed');
+    });
+
+    it.each(['failed', 'succeeded'] as const)('judges a settled change again when a later payment of it ends (%s), even if the order\'s own wake-up was lost', async (answer) => {
+      const orderId = await readyOrder();
+      const revision = await agreed(orderId, { deltaMinor: 300 });
+      const first = await wronglyDeclined(revision);
+      sb.fake.scriptCharges('processing');
+      await expectStatus(pay(orderId, revision), 202);
+      await drain(sb);
+      const second = (await topups(revision))[1];
+      sb.fake.settleCharge(first.provider_object_id, 'succeeded');
+      await deliverEvent(sb, 'charge.updated', first.provider_object_id);
+      await drain(sb);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
+      await handOver(orderId);
+      await db.query(`UPDATE jobs SET status = 'dead' WHERE kind = 'revision.settle' AND status = 'ready' AND payload->>'orderId' = $1`, [orderId]);
+      sb.fake.settleCharge(second.provider_object_id, answer);
+      await deliverEvent(sb, 'charge.updated', second.provider_object_id);
+      await drain(sb);
+      expect((await refundsOf(orderId)).map((r) => [r.payment_attempt_id, r.settled]).sort()).toEqual([[first.id, true], ...(answer === 'succeeded' ? [[second.id, true]] : [])].sort());
+      expect(await revisionState(revision)).toBe('failed');
+      expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.revisionUnapplied);
+    });
+
     it('counts a sent reduction against a cancellation by the maker', async () => {
       const orderId = await readyOrder();
       const revision = await agreed(orderId, { deltaMinor: -300 });
@@ -996,4 +1273,250 @@ describe('P03-07 revision settlement', () => {
       await expect(db.query('UPDATE payment_attempts SET revision_settlement_id = NULL WHERE id = $1', [paid.id])).rejects.toThrow(/immutable/);
     });
   });
+
+  // Random orders of events, checked only when nothing is left to happen. A failure names its seed: SETTLEMENT_SEED=<seed> repeats it alone.
+  describe('any order of endings, payments and refunds', () => {
+    const only = process.env.SETTLEMENT_SEED;
+    const seeds = only ? [Number(only)] : Array.from({ length: Number(process.env.SETTLEMENT_WALKS ?? 40) }, (_, i) => i + 1);
+
+    it.each(seeds)('leaves nobody short and nothing held (seed %i)', async (seed) => {
+      let state = seed * 2654435761 % 2147483648;
+      const pick = <T>(options: readonly T[]): T => {
+        state = (state * 1103515245 + 12345) % 2147483648;
+        return options[Math.floor(state / 65536) % options.length];
+      };
+      const scripts = sb.fake as unknown as { chargeScript: unknown[]; refundScript: unknown[] };
+      const delivery = pick([true, true, false]);
+      const orderId = delivery ? await readyDelivery() : await readyOrder(2);
+      const total = (await orderRow(orderId)).total_minor as number;
+      const terms = pick([{ deltaMinor: 301 }, { ...boxes(3), deltaMinor: 1908 }, { deltaMinor: -303 }, { deltaMinor: -1202 }, { ...boxes(1), deltaMinor: -1908 }, { ...boxes(1), deltaMinor: -1908 }]);
+      const lessFood = 'lines' in terms && terms.deltaMinor < 0;
+      const revision = await agreed(orderId, terms);
+      if (terms.deltaMinor > 0) sb.fake.scriptCharges(...[1, 2, 3].map(() => pick(['succeed', 'fail', 'requires_action', 'processing', 'processing', 'lost_response'] as const)));
+      sb.fake.scriptRefunds(...[1, 2, 3].map(() => pick(['succeed', 'pending', 'pending', 'fail', 'fail', 'lost_response', 'lost_pending_response'] as const)));
+      const log: string[] = [`${delivery ? 'delivery' : 'pickup'} ${JSON.stringify(terms)}`];
+      let wronglyCorrected = false;
+
+      const openAtBank = async () => (await Promise.all((await topups(revision)).filter((a) => a.provider_object_id).map(async (a) =>
+        ({ ref: a.provider_object_id as string, id: a.id as string, recorded: a.status as string, now: await sb.fake.retrievePayment(a.provider_object_id) })))).filter((a) => ['processing', 'requires_action'].includes(a.now.status));
+      const refundsAtBank = async () => (await Promise.all((await rows(`SELECT r.id, r.provider_object_id AS ref FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id
+        WHERE rr.seller_order_id = $1 AND r.provider_object_id IS NOT NULL`, orderId)).map(async (r) => ({ ref: r.ref as string, now: await sb.fake.retrieveRefund(r.ref) })))).filter((r) => r.now.status === 'pending');
+      /** The customer, the maker or Finance may be refused; the server may not fail. */
+      const ask = async (what: string, request: Promise<Reply>) => {
+        const { status, body } = await request;
+        log.push(`${what} ${status}${body?.error ? ` ${body.error.code}` : ''}`);
+        expect(status, JSON.stringify(body)).toBeLessThan(500);
+      };
+      const events: Record<string, () => Promise<unknown>> = {
+        work: () => drain(sb),
+        minute: () => later(MIN),
+        window: () => later(6 * MIN),
+        review: () => later(16 * MIN),
+        pay: () => ask('pay', pay(orderId, revision)),
+        depart: () => ask('depart', command(orderId, 'start-delivery', P.makerA)),
+        makerCancel: () => ask('maker cancel', command(orderId, 'maker-cancel', P.makerA, { reason: 'Oven broken', disposition: pick(['waste', 'return_to_stock']) })),
+        customerCancel: () => ask('customer cancel', command(orderId, 'cancel', P.buyer1)),
+        handOver: async () => {
+          const code = await call(P.buyer1, 'GET', `/v1/orders/${orderId}/handoff-code`);
+          if (code.status === 200) await ask('hand over', call(P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/code`, { code: code.body.code }));
+        },
+        bankCharge: async () => {
+          for (const { ref } of await openAtBank()) {
+            const answer = pick(['succeeded', 'failed'] as const);
+            log.push(`bank charge ${answer}`);
+            sb.fake.settleCharge(ref, answer);
+            expect((await deliverEvent(sb, 'charge.updated', ref)).status).toBe(200);
+          }
+        },
+        // The bank reports a payment as declined and has not finished with it.
+        bankWrong: async () => {
+          for (const open of (await openAtBank()).filter((a) => a.recorded === 'processing')) {
+            wronglyCorrected = true;
+            log.push('bank wrongly declines');
+            await withTx(db, (tx) => applyChargeSnapshot(tx, sb.deps, { attemptId: open.id, snapshot: { ...open.now, status: 'failed', failureCode: 'card_declined' } }));
+          }
+        },
+        bankRefund: async () => {
+          for (const { ref } of await refundsAtBank()) {
+            const answer = pick(['succeeded', 'failed', 'failed'] as const);
+            log.push(`bank refund ${answer}`);
+            sb.fake.settleRefund(ref, answer);
+            expect((await deliverEvent(sb, 'refund.updated', ref)).status).toBe(200);
+          }
+        },
+        retry: async () => {
+          for (const { id } of await rows(`SELECT r.id FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id WHERE rr.seller_order_id = $1 AND r.status = 'failed'`, orderId)) await ask('retry', retryRefund(id));
+        },
+      };
+      const endings = delivery ? ['makerCancel', 'customerCancel', 'handOver'] : ['makerCancel', 'handOver'];
+      const steps = ['work', 'work', 'minute', 'window', 'review', 'pay', 'pay', 'bankCharge', 'bankWrong', 'bankRefund', 'bankRefund', 'retry', ...(delivery ? ['depart', 'depart'] : []), ...endings];
+      const run = async (name: string) => { log.push(name); await events[name](); };
+      try {
+        if (pick([true, true, false])) await run('work');
+        for (let i = 0; i < 9; i++) {
+          if (pick([true, false, false])) { // two at the same moment, while the worker runs
+            const pair = [pick(steps), pick(steps)].filter((name) => !['minute', 'window', 'review'].includes(name));
+            await Promise.all([...pair.map(run), drain(sb)]);
+            await settleAdmissions();
+          } else await run(pick(steps));
+        }
+        while ((await orderRow(orderId)).status === 'confirmed') { // a delivery has to leave before it can be handed over
+          if (delivery && !(await orderRow(orderId)).dispatched_at && pick([true, false])) await run('depart');
+          await run(pick(endings));
+        }
+        log.push('settle');
+        scripts.chargeScript.length = 0;
+        for (let round = 0; round < 6; round++) {
+          if (round === 3) scripts.refundScript.length = 0; // Finance's retries succeed in the end
+          await events.bankCharge();
+          await events.bankRefund();
+          await drain(sb);
+          await events.retry();
+          await later(HOUR);
+        }
+        for (const { ref } of await refundsAtBank()) { sb.fake.settleRefund(ref, 'succeeded'); await deliverEvent(sb, 'refund.updated', ref); }
+        await later(HOUR);
+
+        // ---- at rest ----
+        const order = await orderRow(orderId);
+        const settled = await settlement(revision);
+        const attempts = await rows('SELECT * FROM payment_attempts WHERE seller_order_id = $1', orderId);
+        const refunds = await refundsOf(orderId);
+        const reduction = refunds.find((r) => r.reason === 'order_change_reduction');
+        const dropped = refunds.filter((r) => !r.settled);
+        const sent = reduction?.settled ? -terms.deltaMinor : 0;
+        // Only less food can be dropped, and only where the customer got the original food or a full refund.
+        expect(dropped).toEqual(dropped.length ? [reduction] : []);
+        if (dropped.length) {
+          expect(lessFood).toBe(true);
+          expect(order.status === 'completed' || !!order.dispatched_at).toBe(true);
+          expect(settled).toMatchObject({ state: 'failed' });
+        }
+        // What the customer is out of, by the bank's own records and by ours.
+        const cancelled = order.cancel_reason as string | null;
+        const fee = delivery ? 450 : 0;
+        const deliveryReturned = cancelled === 'customer_delivery_cancel_before_dispatch' ? fee : 0;
+        const owed = cancelled === 'maker_canceled' ? 0 : total - Math.max(sent, deliveryReturned);
+        let atBank = 0;
+        for (const a of attempts) if (a.provider_object_id && (await sb.fake.retrievePayment(a.provider_object_id)).status === 'succeeded') atBank += a.amount_minor;
+        for (const r of await rows(`SELECT r.provider_object_id AS ref FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id WHERE rr.seller_order_id = $1 AND r.provider_object_id IS NOT NULL`, orderId)) {
+          const { status, amountMinor } = await sb.fake.retrieveRefund(r.ref);
+          if (status === 'succeeded') atBank -= amountMinor;
+        }
+        expect(atBank).toBe(owed);
+        expect(attempts.filter((a) => a.status === 'succeeded').reduce((sum, a) => sum + a.amount_minor, 0) - await returned(orderId)).toBe(owed);
+        // An agreed discount is always given once the food was handed over, or the customer cancelled after it left.
+        if ((order.status === 'completed' || cancelled === 'customer_delivery_cancel_after_dispatch') && terms.deltaMinor < 0 && !lessFood) expect(sent).toBe(-terms.deltaMinor);
+        // Nothing is still open, and nothing waits without a documented reason.
+        expect(attempts.filter((a) => ['processing', 'unknown', 'action_required'].includes(a.status))).toEqual([]);
+        const waiting = cancelled === 'maker_canceled' ? 0 : Math.max(0, sent - deliveryReturned);
+        const left = await balances(orderId);
+        expect(left[ACCOUNTS.revisionUnapplied] ?? 0).toBe(waiting);
+        expect(left).not.toHaveProperty(ACCOUNTS.refundObligation);
+        expect(await revisionState(revision)).toBe(waiting ? 'settling' : 'failed');
+        if (waiting) {
+          expect(settled).toMatchObject({ state: 'succeeded' });
+          const reasons = await alertReasons(revision);
+          if (cancelled) expect(reasons).toContain('refunded_before_cancellation');
+          else if (lessFood) expect(reasons).toContain('refunded_before_handover');
+        }
+        expect(await rows(`SELECT kind, last_error FROM jobs WHERE status = 'dead' AND (payload->>'orderId' = $1 OR payload->>'settlementId' = $2)`, orderId, settled.id)).toEqual([]);
+        expect(await rows(`SELECT reason FROM payment_reconciliation_exceptions WHERE seller_order_id = $1`, orderId)).toEqual([]);
+      } catch (error) {
+        throw new Error(`seed ${seed}${wronglyCorrected ? ' (with a corrected decline)' : ''}: ${log.join(' > ')}\n${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      } finally {
+        scripts.chargeScript.length = 0;
+        scripts.refundScript.length = 0;
+      }
+    }, 60_000);
+  });
+});
+
+describe('P03-07 migration 037 on a database with orders', () => {
+  /** A database at migration 036, with the sandbox's people and food. */
+  async function before037(run: (pool: Pool, sb: Sandbox) => Promise<void>) {
+    const database = await createRunDatabase();
+    const pool = createPool(database.url, 10);
+    try {
+      const dir = fileURLToPath(new URL('../../src/db/migrations/', import.meta.url));
+      await pool.query('CREATE TABLE schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
+      for (const file of (await readdir(dir)).filter((f) => f.endsWith('.sql') && f < '037').sort()) {
+        await withTx(pool, async (tx) => {
+          await tx.query(await readFile(path.join(dir, file), 'utf8'));
+          await tx.query('INSERT INTO schema_migrations (id) VALUES ($1)', [file]);
+        });
+      }
+      await withTx(pool, seedWorld);
+      const sb = await createSandbox({ pool, clock: new FakeClock('2026-12-07T15:00:00.000Z') });
+      try { await run(pool, sb); } finally { await sb.app.close(); }
+    } finally {
+      await pool.end();
+      await dropRunDatabase(database.dbName, database);
+    }
+  }
+
+  it('ends changes agreed before it, without charging or refunding anybody', async () => {
+    await before037(async (pool, sb) => {
+      const P = SANDBOX_IDS.people;
+      const ok = async (request: ReturnType<typeof api>, status: number): Promise<Row> => {
+        const { status: got, body } = await request;
+        expect(got, JSON.stringify(body)).toBe(status);
+        return body as Row;
+      };
+      await setupPayment(sb, P.buyer1);
+      const agreedBefore = [];
+      for (const [quantity, change] of [[1, { deltaMinor: 1908, lines: [{ listingVersionId: C.versions.maamoul, quantity: 2 }] }], [1, { deltaMinor: -300 }], [1, { deltaMinor: 0, description: 'Two smaller boxes' }]] as const) {
+        const orderId = await placeConfirmedOrder(sb, P.buyer1, { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.maamoul, quantity, expectedTotalMinor: 1908 });
+        const { changeId } = await ok(api(sb, P.buyer1, 'POST', `/v1/orders/${orderId}/changes`, { expectedVersion: 1, note: 'Synthetic change' }), 201);
+        const revision = await ok(api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/revisions`, { expectedVersion: 1, changeId, ...change }), 201);
+        await ok(api(sb, P.buyer1, 'POST', `/v1/orders/${orderId}/revisions/${revision.revisionId}/votes`, { expectedVersion: revision.version, decision: 'approve' }), 200);
+        // What the last approval wrote before this ticket: the vote, the state and a hold without an end. No settlement.
+        await withTx(pool, async (tx) => {
+          await tx.query(`INSERT INTO revision_votes (revision_id, seller_order_id, market_id, party, decision, terms_digest, decided_at, actor_id, created_at)
+            SELECT id, seller_order_id, market_id, 'maker', 'approve', terms_digest, $2, $3, $2 FROM order_revisions WHERE id = $1`, [revision.revisionId, sb.clock.now(), P.makerA]);
+          await tx.query("UPDATE order_revisions SET state = 'settling' WHERE id = $1", [revision.revisionId]);
+          await tx.query('UPDATE revision_holds SET expires_at = NULL WHERE revision_id = $1', [revision.revisionId]);
+        });
+        agreedBefore.push({ orderId, revision, version: revision.version });
+        sb.clock.advance(31 * 60_000);
+      }
+      const held = async () => (await pool.query('SELECT held FROM stock_items WHERE id = $1', [STOCK_IDS.maamoul])).rows[0].held;
+      const heldBefore = await held();
+      const sent = [sb.fake.calls.createCharge.length, sb.fake.calls.createRefund.length];
+
+      expect(await migrate(pool)).toEqual(['037_revision_settlement.sql']);
+      await drain(sb);
+
+      expect([sb.fake.calls.createCharge.length, sb.fake.calls.createRefund.length]).toEqual(sent);
+      expect((await pool.query('SELECT count(*)::int AS n FROM refund_reservations')).rows).toEqual([{ n: 0 }]);
+      expect((await pool.query("SELECT state FROM revision_holds")).rows).toEqual([{ state: 'released' }]);
+      expect(heldBefore - await held()).toBe(1);
+      const reasons = [];
+      for (const { orderId, revision, version } of agreedBefore) {
+        const seen = await ok(api(sb, P.buyer1, 'GET', `/v1/orders/${orderId}/revisions/${revision.revisionId}/settlement`), 200);
+        reasons.push([seen.deltaMinor, seen.state, seen.reason]);
+        expect((await pool.query('SELECT state FROM order_revisions WHERE id = $1', [revision.revisionId])).rows).toEqual([{ state: 'failed' }]);
+        expect((await pool.query(`SELECT recipient_id FROM notifications WHERE kind = 'order.change_failed' AND payload->>'orderId' = $1`, [orderId])).rows).toHaveLength(2);
+        await ok(api(sb, P.buyer1, 'POST', `/v1/orders/${orderId}/changes`, { expectedVersion: version, note: 'Again' }), 201);
+      }
+      expect(reasons).toEqual([[1908, 'failed', 'payment_window_ended'], [-300, 'failed', 'change_expired'], [0, 'failed', 'change_expired']]);
+      expect(await migrate(pool)).toEqual([]);
+    });
+  }, 120_000);
+
+  it('gives up after 5 seconds behind a long read, changes nothing, and works the next time', async () => {
+    await before037(async (pool) => {
+      const reader = await pool.connect();
+      try {
+        await reader.query('BEGIN');
+        await reader.query('SELECT count(*) FROM payment_attempts');
+        await expect(migrate(pool)).rejects.toThrow('lock timeout');
+        expect((await pool.query("SELECT 1 FROM information_schema.columns WHERE table_name = 'revision_settlements' AND column_name = 'retry_deadline_at'")).rowCount).toBe(0);
+      } finally {
+        await reader.query('ROLLBACK');
+        reader.release();
+      }
+      expect(await migrate(pool)).toEqual(['037_revision_settlement.sql']);
+    });
+  }, 120_000);
 });

@@ -4,7 +4,7 @@ import { err } from '../../../platform/errors';
 import type { AppDeps } from '../../../worker-deps';
 import { ACCOUNTS, postJournal } from '../../ledger/journals';
 import { requireSandbox } from '../../operations/credit/scope';
-import type { OrderRow } from '../../orders/repo';
+import { withoutDropped, type OrderRow } from '../../orders/repo';
 import type { AttemptRow } from '../attempts';
 
 interface Contribution {
@@ -111,7 +111,7 @@ export async function restoreSettledCredit(tx: Tx, order: OrderRow, capture: Att
      WHERE rr.payment_attempt_id=$1 AND rr.credit_minor>0 AND rr.settled_at IS NULL
        AND (r.status='settled' OR (r.provider='credit' AND r.status='due'))
        AND NOT EXISTS (SELECT 1 FROM refund_reservations other WHERE other.payment_attempt_id=$1
-         AND other.amount_minor>other.credit_minor AND NOT EXISTS
+         AND other.amount_minor>other.credit_minor ${await withoutDropped(tx, 'other.id')} AND NOT EXISTS
            (SELECT 1 FROM refunds x WHERE x.reservation_id=other.id AND x.status='settled'))
      ORDER BY rr.id FOR UPDATE OF rr,r`, [capture.id]);
   if (!rows.length) return;

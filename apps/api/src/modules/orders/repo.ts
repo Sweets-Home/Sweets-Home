@@ -82,6 +82,15 @@ export async function revisionsReady(db: Queryable): Promise<boolean> {
 }
 
 /**
+ * SQL that leaves out a refund for less food that failed at the bank and is no longer owed (`refund_dropped`, migration 037). Empty on a
+ * database from before that migration.
+ */
+export async function withoutDropped(db: Queryable, reservationId: string): Promise<string> {
+  const { rows: [{ ready }] } = await db.query<{ ready: boolean }>("SELECT to_regprocedure('refund_dropped(uuid)') IS NOT NULL AS ready");
+  return ready ? `AND NOT refund_dropped(${reservationId})` : '';
+}
+
+/**
  * Ends the order's open proposal, if it has one, and gives back exactly the extra work and stock it held (P03-06). One past its deadline
  * is recorded as expired. A version both sides approved is `settling` and is never touched here: its extras stay until the result of its
  * payment is known. The caller holds the order.

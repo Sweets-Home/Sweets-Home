@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { accountBalance, ACCOUNTS } from '../src/modules/ledger/journals';
 import { getAvailability } from '../src/modules/inventory/stock';
 import { api, checkoutOne, deliverEvent, drain, getOrderAs, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../src/sandbox/driver';
-import { CATALOG_IDS as C, SANDBOX_IDS } from '../src/sandbox/seed';
+import { CATALOG_IDS as C, SANDBOX_IDS, STOCK_IDS } from '../src/sandbox/seed';
 import { freshWorld } from './helpers/sandbox';
 
 const P = SANDBOX_IDS.people;
@@ -64,6 +64,39 @@ describe('confirmed maker cancellation and owed refunds', () => {
     expect(await rows("SELECT action FROM audit_events WHERE subject_id = $1 AND action = 'order.canceled_by_maker'", [id])).toHaveLength(1);
   });
 
+
+  it('locks its own stock and what an agreed change holds in one sorted step', async () => {
+    const { deps: { pool } } = world();
+    const id = await placeConfirmedOrder(world(), P.buyer1, { ...brownies, listingVersionId: C.versions.maamoul, expectedTotalMinor: 1908 });
+    const at = `/v1/orders/${id}`;
+    const change = await api(world(), P.buyer1, 'POST', `${at}/changes`, { expectedVersion: 1, note: 'Synthetic change' });
+    const revision = await api(world(), P.makerA, 'POST', `${at}/revisions`, { expectedVersion: 1, changeId: change.body.changeId, deltaMinor: 2120,
+      lines: [{ listingVersionId: C.versions.maamoul, quantity: 1, unitPriceMinor: 1800 }, { listingVersionId: C.versions.brownies, quantity: 1, unitPriceMinor: 2000 }] });
+    expect(revision.status, JSON.stringify(revision.body)).toBe(201);
+    for (const person of [P.buyer1, P.makerA]) {
+      expect((await api(world(), person, 'POST', `${at}/revisions/${revision.body.revisionId}/votes`, { expectedVersion: revision.body.version, decision: 'approve' })).status).toBe(200);
+    }
+    const { body: { version } } = await getOrderAs(world(), P.makerA, id);
+    // The extra tray comes first in id order. While somebody else holds it, the cancellation must not already hold the order's own stock.
+    const holder = await pool.connect();
+    let canceled: ReturnType<typeof cancel>;
+    try {
+      await holder.query('BEGIN');
+      await holder.query('SELECT 1 FROM stock_items WHERE id = $1 FOR UPDATE', [STOCK_IDS.brownies]);
+      canceled = cancel(id, version);
+      await vi.waitFor(async () => {
+        const { rows: [{ waiting }] } = await pool.query("SELECT count(*)::int AS waiting FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'");
+        expect(waiting).toBe(1);
+      }, { timeout: 8000, interval: 10 });
+      await holder.query('SELECT 1 FROM stock_items WHERE id = $1 FOR UPDATE NOWAIT', [STOCK_IDS.maamoul]);
+    } finally {
+      await holder.query('ROLLBACK');
+      holder.release();
+    }
+    expect((await canceled).status).toBe(200);
+    await drain(world());
+    expect(await rows('SELECT id FROM stock_items WHERE held <> 0')).toEqual([]);
+  });
 
   it('allows one cancellation when the maker races two independent request keys', async () => {
     const id = await confirmed();

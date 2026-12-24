@@ -71,10 +71,10 @@ describe('mixed sandbox purchase', () => {
   };
 
   /** The buyer asks, the maker prices it and both approve (P03-07). */
-  const agreeChange = async (orderId: string, deltaMinor: number) => {
+  const agreeChange = async (orderId: string, deltaMinor: number, extra: { description?: string } = {}) => {
     const at = '/v1/orders/' + orderId;
     const change = await api(sb, P.buyer1, 'POST', at + '/changes', { expectedVersion: 1, note: 'Synthetic change' });
-    const revision = await api(sb, P.makerA, 'POST', at + '/revisions', { expectedVersion: 1, changeId: change.body.changeId, deltaMinor });
+    const revision = await api(sb, P.makerA, 'POST', at + '/revisions', { expectedVersion: 1, changeId: change.body.changeId, deltaMinor, ...extra });
     expect(revision.status, JSON.stringify(revision.body)).toBe(201);
     for (const person of [P.buyer1, P.makerA]) {
       expect((await api(sb, person, 'POST', at + '/revisions/' + revision.body.revisionId + '/votes',
@@ -221,6 +221,31 @@ describe('mixed sandbox purchase', () => {
     expect(await wallet()).toMatchObject({ availableMinor: 2300, spentMinor: 0 });
     expect(await accountBalance(sb.deps.pool, ACCOUNTS.refundObligation)).toBe(0);
     expect(await accountBalance(sb.deps.pool, ACCOUNTS.revisionUnapplied)).toBe(0);
+  });
+
+  it.each([0, 100])('returns the whole card part and the whole credit after a refund for less food was dropped (%i asked for before)', async (before) => {
+    const id = await applied();
+    await drain(sb);
+    sb.fake.scriptRefunds('pending');
+    await agreeChange(id, -1700, { description: 'A smaller tray' });
+    await drain(sb);
+    const [capture] = await rows("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'", [id]);
+    const refund = (key: string, amountMinor: number) => run(tx => requestRefund(tx, { remedyKey: 'synthetic:' + key, sellerOrderId: id, attemptId: capture.id,
+      amountMinor, currency: 'USD', reason: 'manual_refund', now: sb.clock.now() }));
+    if (before) await refund('before', before); // card first, and the refused refund still counts: this is store credit
+    expect(await wallet()).toMatchObject({ spentMinor: 500 });
+    await complete(id);
+    const [sent] = await rows("SELECT provider_object_id FROM refunds WHERE provider='fake'");
+    sb.fake.settleRefund(sent.provider_object_id, 'failed');
+    await deliverEvent(sb, 'refund.updated', sent.provider_object_id);
+    await drain(sb);
+    expect(await wallet()).toMatchObject({ spentMinor: 500 - before });
+    await refund('rest', 2120 - before);
+    await drain(sb);
+    expect(sb.fake.calls.createRefund.map(r => r.amountMinor)).toEqual([1620, 1620]);
+    expect(await wallet()).toMatchObject({ spentMinor: 0, availableMinor: 2300 });
+    await expect(refund('more', 1)).rejects.toMatchObject({ code: 'refund_exceeds_capture' });
+    expect(await rows('SELECT reason FROM refund_reservations WHERE settled_at IS NULL')).toEqual([{ reason: 'order_change_reduction' }]);
   });
 
   it('takes an agreed increase from the card alone and leaves the applied credit as it was', async () => {

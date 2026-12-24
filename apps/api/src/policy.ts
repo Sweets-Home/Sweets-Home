@@ -31,5 +31,9 @@ export const REVISION_PAYMENT_POLICY = {
   reviewAfterMs: 15 * 60_000, // DL-51
 } as const;
 
+/** The smallest payment the bank accepts, by currency (docs.stripe.com/currencies, read 2026-12-24). A market in another currency needs its own line. */
+const MINIMUM_CHARGE_MINOR: Readonly<Record<string, number>> = { USD: 50 };
+export const minimumChargeMinor = (currency: string): number => MINIMUM_CHARGE_MINOR[currency] ?? 0;
+
 export const HANDOFF_POLICY = { codeMaxFailures: 5, codeLockMs: 15 * 60_000 } as const; // DL-11
 export const PAYABLE_POLICY = { eligibilityMs: 48 * 3600_000 } as const; // DL-10

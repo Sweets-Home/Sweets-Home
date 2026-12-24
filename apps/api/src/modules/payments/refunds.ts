@@ -12,7 +12,7 @@ import { requireAnyRole, type Actor } from '../identity/actor';
 import { postRefundSettlement } from '../ledger/postings';
 import { assertCaseRefundDispatch, type CaseAuthorityCheck } from '../operations/cases/execution';
 import { requireSandbox } from '../operations/credit/scope';
-import { lockOrder } from '../orders/repo';
+import { lockOrder, withoutDropped } from '../orders/repo';
 import { chargeRecoveryMode, getAttempt, providerMatches, recordPaymentException, type AttemptRow } from './attempts';
 import { ProviderReplayUnavailableError, ProviderUnavailableError, type ProviderScope, type RefundSnapshot } from './provider';
 import { assertReductionOwed, changeRefundFailed, reductionSettled } from './revision-settlement';
@@ -75,6 +75,14 @@ async function newRefundAttempt(tx: Tx, reservationId: string, capture: AttemptR
   return { refundId: id, created: true };
 }
 
+/** What refunds already take from a payment: in all, and from the card alone. The caller holds the payment. */
+export async function reservedOn(tx: Tx, attemptId: string): Promise<{ total: string; card: string }> {
+  const { rows: [reserved] } = await tx.query<{ total: string; card: string }>(
+    `SELECT COALESCE(sum(rr.amount_minor), 0)::text AS total, COALESCE(sum(rr.amount_minor - rr.credit_minor), 0)::text AS card
+     FROM refund_reservations rr WHERE rr.payment_attempt_id = $1 ${await withoutDropped(tx, 'rr.id')}`, [attemptId]);
+  return reserved;
+}
+
 export async function requestRefund(tx: Tx, input: {
   remedyKey: string; sellerOrderId: string; attemptId: string; amountMinor: number; currency: string; reason: string; now: Date;
 }): Promise<{ refundId: string; created: boolean }> {
@@ -111,9 +119,7 @@ export async function requestRefund(tx: Tx, input: {
 
   const prior = await existing();
   if (prior) return prior;
-  const { rows: [balance] } = await tx.query<{ reserved: string }>(
-    'SELECT COALESCE(sum(amount_minor), 0)::text AS reserved FROM refund_reservations WHERE payment_attempt_id = $1', [capture.id],
-  );
+  const reserved = await reservedOn(tx, capture.id);
   let limit = capture.amountMinor;
   if (sale) {
     if (!await matchesTender(tx, sale, capture)) throw err.invalid('refund_capture_mismatch');
@@ -130,10 +136,11 @@ export async function requestRefund(tx: Tx, input: {
       throw err.invalid('refund_capture_mismatch');
     }
   }
-  if (BigInt(balance.reserved) + BigInt(input.amountMinor) > BigInt(limit)) throw err.conflict('refund_exceeds_capture');
+  if (BigInt(reserved.total) + BigInt(input.amountMinor) > BigInt(limit)) throw err.conflict('refund_exceeds_capture');
   // All reservations consume their original allocation, including failed
   // and uncertain sends. A replacement attempt never allocates again.
-  const cardRemaining = Math.max(0, capture.amountMinor - Number(balance.reserved));
+  // One that is no longer owed gives its card part back (reservedOn).
+  const cardRemaining = Math.max(0, capture.amountMinor - Number(reserved.card));
   const creditMinor = Math.max(0, input.amountMinor - cardRemaining);
 
   const { rows: [reservation] } = await tx.query<{ id: string }>(

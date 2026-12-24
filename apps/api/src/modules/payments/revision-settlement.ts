@@ -1,7 +1,7 @@
 import { addMs, isOpen } from '@sah/domain';
 import type { Queryable, Tx } from '../../db/pool';
 import type { TxContext } from '../../http/command';
-import { PAYMENT_POLICY, REVISION_PAYMENT_POLICY } from '../../policy';
+import { minimumChargeMinor, PAYMENT_POLICY, REVISION_PAYMENT_POLICY } from '../../policy';
 import { recordAudit } from '../../platform/audit';
 import type { Clock } from '../../platform/clock';
 import { err } from '../../platform/errors';
@@ -20,6 +20,7 @@ import { chargeMismatch, getAttempt, ownedPaymentMethod, providerMatches, queueP
 import { recordActualFee } from './fees';
 import type { ChargeSnapshot, PaymentProvider } from './provider';
 import { requestRefund } from './refunds';
+import { restoreSettledCredit } from './tender';
 
 // P03-07 · The price difference of an agreed change (R11.02, R11.03).
 //
@@ -115,6 +116,10 @@ function stopReason(order: OrderRow, settlement: Settlement): string | null {
   return order.dispatchedAt && !priceOnly(settlement) ? 'order_left' : null;
 }
 
+const leftFirst = (order: OrderRow) => order.cancelReason === 'customer_delivery_cancel_after_dispatch';
+/** The customer cancelled after departure and so pays for the food, at the price that was agreed. Sent or not makes no difference. */
+const discountStillOwed = (order: OrderRow, settlement: Settlement) => leftFirst(order) && settlement.revisionState === 'settling' && settlement.amountMinor < 0 && priceOnly(settlement);
+
 /** The payment this order was confirmed with, what can still be returned from it, and why nothing may move against it, if so. */
 async function originalPayment(tx: Tx, order: OrderRow) {
   const { rows } = await tx.query<{ id: string; paymentMethodRef: string; review: boolean }>(
@@ -126,6 +131,10 @@ async function originalPayment(tx: Tx, order: OrderRow) {
   const refundableMinor = await remainingCash(tx, order, { id: rows[0].id, amountMinor: order.totalMinor }, 'approved');
   return { problem: refundableMinor > 0 ? null : 'original_payment_returned', attemptId: rows[0].id, paymentMethodRef: rows[0].paymentMethodRef, refundableMinor };
 }
+
+/** Why money did not move is the customer's own business. The maker, and the operation both sides can read, get one neutral reason. */
+const PRIVATE_REASONS = new Set(['payment_failed', 'payment_window_ended', 'original_payment_under_review', 'original_payment_returned', 'refund_exceeds_payment']);
+const sharedReason = (reason: string | null) => reason && PRIVATE_REASONS.has(reason) ? 'payment_not_completed' : reason;
 
 // ---- outcomes ------------------------------------------------------------------------------------------------------------
 
@@ -143,7 +152,7 @@ async function closeChange(tx: Tx, order: OrderRow, settlement: Settlement, reas
 async function fail(tx: Tx, order: OrderRow, settlement: Settlement, reason: string, now: Date) {
   if (settlement.state === 'succeeded' || settlement.state === 'failed') return;
   await save(tx, settlement, now, { state: 'failed' }, { reason });
-  await settleOperation(tx, { operationId: settlement.operationId, status: 'failed', result: { ...pointer(settlement), code: reason }, now });
+  await settleOperation(tx, { operationId: settlement.operationId, status: 'failed', result: { ...pointer(settlement), code: sharedReason(reason) }, now });
   await closeChange(tx, order, settlement, reason, now);
 }
 async function succeed(tx: Tx, order: OrderRow, settlement: Settlement, now: Date, proof: Record<string, unknown>, evidence: Record<string, unknown>) {
@@ -178,25 +187,25 @@ export async function advanceSettlement(tx: Tx, deps: AppDeps, settlementId: str
   const { order, settlement } = await lockSettlement(tx, settlementId);
   const attempt = settlement.amountMinor > 0 ? await latestTopup(tx, settlement.id) : null;
   const now = deps.clock.now(); // after the locks
+  await judgeSettled(tx, order, settlement.id, now); // first: another payment that is still open must not use up this wake-up
   if (attempt && isLive(attempt)) return attempt; // judged again when it is sent
-  if (settlement.revisionState !== 'settling') return null;
+  if (settlement.revisionState !== 'settling' || settlement.state === 'succeeded') return null;
   const stop = stopReason(order, settlement);
-  if (settlement.state === 'succeeded') {
-    if (stop) await endAfterSuccess(tx, order, settlement, stop, now);
-    return null;
-  }
   const sent = settlement.amountMinor < 0 ? await reductionOf(tx, order.id, settlement.id) : null;
   if (sent) { // its result decides
     if (stop) await dropFailedReduction(tx, order, settlement, sent, stop, now);
     return null;
   }
-  if (stop) return fail(tx, order, settlement, stop, now).then(() => null);
+  if (stop && !discountStillOwed(order, settlement)) return fail(tx, order, settlement, stop, now).then(() => null);
+  // Only an increase has a time limit, and a change agreed before migration 037, whose terms are too old to act on.
+  if (windowEnded(settlement, now)) return fail(tx, order, settlement, settlement.amountMinor > 0 ? 'payment_window_ended' : 'change_expired', now).then(() => null);
   if (settlement.amountMinor === 0) {
     await succeed(tx, order, settlement, now, {}, { receipt: 'no_charge' });
     return null;
   }
-  if (windowEnded(settlement, now)) return fail(tx, order, settlement, 'payment_window_ended', now).then(() => null);
   if (attempt || settlement.state === 'action_required') return null; // declined, or no card: the customer's turn
+  // Refused when it is proposed. One agreed before that rule ends here, because the bank would refuse it without a clear answer.
+  if (settlement.amountMinor > 0 && settlement.amountMinor < minimumChargeMinor(settlement.currency)) return fail(tx, order, settlement, 'increase_below_minimum', now).then(() => null);
   const original = await originalPayment(tx, order);
   if (original.problem) return fail(tx, order, settlement, original.problem, now).then(() => null);
   if (settlement.amountMinor < 0) {
@@ -208,6 +217,14 @@ export async function advanceSettlement(tx: Tx, deps: AppDeps, settlementId: str
   if (card) return createTopup(tx, deps, order, settlement, card, null, now);
   await askCustomer(tx, order, settlement, 'pay', now);
   return null;
+}
+
+/** A settled change is judged whenever its order ends or leaves, and whenever another payment of it ends. */
+async function judgeSettled(tx: Tx, order: OrderRow, settlementId: string, now: Date) {
+  const settlement = await getSettlement(tx, settlementId);
+  if (settlement.state !== 'succeeded' || settlement.revisionState !== 'settling') return;
+  const stop = stopReason(order, settlement);
+  if (stop) await endAfterSuccess(tx, order, settlement, stop, now);
 }
 
 /** The order ended, or left with its original food, before the settled change became the agreement. */
@@ -269,6 +286,7 @@ export async function decideTopup<A extends AttemptRow>(tx: Tx, order: OrderRow,
   if (problem) {
     await tx.query(`UPDATE payment_attempts SET status = 'suppressed', updated_at = $2, resolved_at = $2 WHERE id = $1`, [attempt.id, now]);
     await fail(tx, order, settlement, problem, now);
+    await judgeSettled(tx, order, settlement.id, now);
     return null;
   }
   if (attempt.replayWindowMs === null) return decision;
@@ -290,7 +308,10 @@ export async function topupFailed(tx: Tx, order: OrderRow, attempt: AttemptRow, 
   const settlement = await settlementOf(tx, attempt);
   const code = failure.status === 'canceled' ? 'payment_canceled' : failure.failureCode ?? 'payment_failed';
   await tx.query(`UPDATE payment_attempts SET status = 'definite_failure', failure_code = $2, resolved_at = $3, updated_at = $3 WHERE id = $1`, [attempt.id, code, now]);
-  if (settlement.state === 'succeeded' || settlement.state === 'failed') return 'failed'; // an earlier payment already decided it
+  if (settlement.state === 'succeeded' || settlement.state === 'failed') { // an earlier payment already decided it
+    await judgeSettled(tx, order, settlement.id, now);
+    return 'failed';
+  }
   await recordAudit(tx, { actorId: null, action: 'order.change_payment_failed', subjectType: 'order_revision', subjectId: settlement.revisionId, marketId: order.marketId,
     reason: code, after: { orderId: order.id, attemptNo: attempt.attemptNo }, at: now });
   const { rows: [{ tries }] } = await tx.query<{ tries: number }>('SELECT count(*)::int AS tries FROM payment_attempts WHERE revision_settlement_id = $1', [settlement.id]);
@@ -332,6 +353,7 @@ export async function applyTopupSnapshot(tx: Tx, deps: Pick<AppDeps, 'payments' 
     await fee();
     await returnTopup(tx, order, settlement, paid, now);
     await fail(tx, order, settlement, stop, now);
+    await judgeSettled(tx, order, settlement.id, now);
     return 'refund_queued';
   }
   if (!isLive(attempt)) return 'duplicate';
@@ -396,8 +418,7 @@ export async function reductionSettled(tx: Tx, order: OrderRow, now: Date) {
     const { rows: [sent] } = await tx.query<Record<string, unknown>>(`SELECT provider, provider_account, environment, provider_object_id AS provider_ref FROM refunds
       WHERE reservation_id = $1 AND status = 'settled' AND provider_object_id IS NOT NULL`, [reservationId]);
     await succeed(tx, order, settlement, now, sent ?? {}, { reservationId });
-    const stop = stopReason(order, settlement);
-    if (stop && settlement.revisionState === 'settling') await endAfterSuccess(tx, order, settlement, stop, now);
+    await judgeSettled(tx, order, id, now);
   }
 }
 
@@ -419,16 +440,19 @@ export async function changeRefundFailed(tx: Tx, order: OrderRow, reservationId:
 }
 
 /**
- * The bank confirmed that a reduction was not returned, and the order has gone on with its original food. The original price stays, and
- * the refund can no longer be sent. A cancellation before departure is left alone: it has already counted the reduction.
+ * The bank confirmed that a refund for less food was not returned, and the original food was handed over or has left (`stopReason`). The
+ * original price stays, and the refund can no longer be sent. That includes a customer who cancels after departure: that cancellation
+ * returns nothing, so it counted nothing. Any other cancellation counted the refund, which stays owed. So does an agreed discount.
  */
 async function dropFailedReduction(tx: Tx, order: OrderRow, settlement: Settlement, sent: Reduction, reason: string, now: Date): Promise<boolean> {
-  if (order.status !== 'completed' && !order.dispatchedAt) return false;
-  await getAttempt(tx, sent.attemptId, true); // as the retry command locks them
+  const counted = order.status === 'canceled' && !leftFirst(order);
+  if (priceOnly(settlement) || counted) return false;
+  const capture = await getAttempt(tx, sent.attemptId, true); // as the retry command locks them
   const { rows: [last] } = await tx.query<{ status: string }>('SELECT status FROM refunds WHERE reservation_id = $1 ORDER BY attempt_no DESC LIMIT 1 FOR UPDATE', [sent.reservationId]);
   if (last.status !== 'failed') return false;
   await postRevisionReductionDropped(tx, { order, revisionId: settlement.revisionId, amountMinor: sent.amountMinor, now });
   await fail(tx, order, settlement, reason, now);
+  await restoreSettledCredit(tx, order, capture, now); // store credit that waited for this refund
   return true;
 }
 /** Read by the retry commands after they lock the refund. */
@@ -545,7 +569,7 @@ export async function readSettlement({ tx, actor, now }: TxContext, orderId: str
   const returned = async () => (await tx.query('SELECT 1 FROM revision_settlement_compensations WHERE settlement_id = $1', [settlement.id])).rowCount ? { returned: true } : {};
   return {
     operationId: settlement.operationId, revisionId, version: settlement.version, state, currency: settlement.currency, deltaMinor: settlement.amountMinor,
-    label: labelOf(state, settlement.amountMinor), ...(state === 'failed' ? { reason: settlement.reason } : {}),
+    label: labelOf(state, settlement.amountMinor), ...(state === 'failed' ? { reason: role === 'maker' ? sharedReason(settlement.reason) : settlement.reason } : {}),
     ...(settlement.amountMinor === 0 && state === 'succeeded' ? { receipt: 'no_charge' } : {}),
     ...(role === 'customer' ? { ...await step(), ...await returned() } : {}), serverNow: now,
   };
