@@ -54,3 +54,7 @@ Object.assign(jobHandlers, {
   'trust.refresh': sandboxProjection(trustHandlers['trust.refresh']),
   'trust.sweep': sandboxProjection(trustHandlers['trust.sweep']),
 });
+
+import { handleRevisionReview, handleRevisionSettle } from '../modules/payments/revision-jobs';
+
+Object.assign(jobHandlers, { 'revision.settle': handleRevisionSettle, 'revision.review': handleRevisionReview });

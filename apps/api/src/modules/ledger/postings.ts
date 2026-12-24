@@ -71,8 +71,28 @@ export async function postRefundSettlement(tx: Tx, { refundId, sellerOrderId, cu
   });
 }
 
-/** Reverse the original order split into one full refund obligation. */
-export function postMakerCancelReversal(tx: Tx, { order, now }: { order: OrderRow; now: Date }) {
+interface RevisionMoney { order: OrderRow; amountMinor: number; now: Date }
+const revisionJournal = (tx: Tx, { order, now }: RevisionMoney, economicEventKey: string, kind: string, debit: string, credit: string, amountMinor: number, providerRef: string | null = null) => {
+  assertMinor(amountMinor, 'change difference');
+  if (amountMinor <= 0) throw new RangeError('change difference must be positive');
+  return postJournal(tx, { economicEventKey, kind, sellerOrderId: order.id, currency: order.currency, providerRef, now,
+    postings: [{ account: debit, amountMinor }, { account: credit, amountMinor: -amountMinor }] });
+};
+/** A captured extra payment is owed to nobody in particular until its change is the agreement. It is not revenue and no maker payable. */
+export const postRevisionTopup = (tx: Tx, input: RevisionMoney & { attemptId: string; providerRef: string }) =>
+  revisionJournal(tx, input, `capture:${input.attemptId}`, 'revision_topup', ACCOUNTS.processorClearing, ACCOUNTS.revisionUnapplied, input.amountMinor, input.providerRef);
+/** The change of a captured extra payment never took effect: the whole of it is owed back. */
+export const postRevisionReturn = (tx: Tx, input: RevisionMoney & { attemptId: string }) =>
+  revisionJournal(tx, input, `revision-return:${input.attemptId}`, 'revision_return', ACCOUNTS.revisionUnapplied, ACCOUNTS.refundObligation, input.amountMinor);
+/** An agreed reduction is owed to the customer before the maker, commission and fee shares of it are worked out. */
+export const postRevisionReduction = (tx: Tx, input: RevisionMoney & { revisionId: string }) =>
+  revisionJournal(tx, input, `revision:${input.revisionId}`, 'revision_reduction', ACCOUNTS.revisionUnapplied, ACCOUNTS.refundObligation, input.amountMinor);
+/** The bank never returned an agreed reduction and it is no longer owed: the exact reverse. */
+export const postRevisionReductionDropped = (tx: Tx, input: RevisionMoney & { revisionId: string }) =>
+  revisionJournal(tx, input, `revision-dropped:${input.revisionId}`, 'revision_reduction_dropped', ACCOUNTS.refundObligation, ACCOUNTS.revisionUnapplied, input.amountMinor);
+
+/** Reverse the original order split into one full refund obligation, less an agreed reduction that has already gone back. */
+export function postMakerCancelReversal(tx: Tx, { order, now, coveredMinor = 0 }: { order: OrderRow; now: Date; coveredMinor?: number }) {
   return postJournal(tx, {
     economicEventKey: `maker-cancel:${order.id}`, kind: 'maker_cancel_reversal',
     sellerOrderId: order.id, currency: order.currency, now,
@@ -81,7 +101,8 @@ export function postMakerCancelReversal(tx: Tx, { order, now }: { order: OrderRo
       { account: ACCOUNTS.commissionRevenue, amountMinor: order.commissionMinor },
       { account: ACCOUNTS.serviceFeeRevenue, amountMinor: order.serviceFeeMinor },
       { account: ACCOUNTS.taxPayable, amountMinor: order.taxMinor },
-      { account: ACCOUNTS.refundObligation, amountMinor: -order.totalMinor },
+      { account: ACCOUNTS.revisionUnapplied, amountMinor: -coveredMinor },
+      { account: ACCOUNTS.refundObligation, amountMinor: coveredMinor - order.totalMinor },
     ],
   });
 }

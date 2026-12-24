@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import type { Queryable, Tx } from '../../db/pool';
 import { command, created, ok, query, requirePerson, type TxContext } from '../../http/command';
-import { ORDER_POLICY } from '../../policy';
+import { minimumChargeMinor, ORDER_POLICY } from '../../policy';
 import { recordAudit } from '../../platform/audit';
 import { DomainError, err } from '../../platform/errors';
 import { digest } from '../../platform/idempotency';
@@ -16,6 +16,7 @@ import { evaluateCoverage, normalizeAddress, type CoverageDeps, type NormalizedA
 import { DeliveryAddress } from '../fulfillment/fulfillment';
 import { addressDigest, locateAhead } from '../fulfillment/pricing';
 import { holdRevisionExtras, liveRevisionHolds, lockRevisionResources, releaseRevisionHolds, revisionResources, secureRevisionHolds } from '../inventory/slots';
+import { readSettlementState, startSettlement } from '../payments/revision-settlement';
 import { isWellFormed, MESSAGE_MAX_CHARS, screenMessage, screenOrRefuse } from './messages';
 import { pickOption } from './preorder';
 import { priceQuote, QUOTED_ORDER_TYPES } from './quotes';
@@ -469,6 +470,9 @@ export async function proposeRevision({ tx, actor, deps }: TxContext, orderId: s
   const listed = current.lines.reduce((sum, line) => sum + line.unitPriceMinor * line.quantity, 0);
   if (current.totals.taxMinor !== 0 || listed !== current.totals.productMinor) throw err.conflict('change_not_available', { status: order.status, reason: 'tax_or_discount' });
 
+  const minimumMinor = minimumChargeMinor(order.currency); // the bank would not take a smaller payment
+  if (input.deltaMinor > 0 && input.deltaMinor < minimumMinor) throw err.invalid('increase_below_minimum', { minimumMinor, currency: order.currency });
+
   // Screened once, before any stock or slot is locked: a long text can take a while.
   const asked = input.description === undefined ? input : { ...input, description: cleanText(input.description, deps.clock.now()) };
   // Read once to learn what to lock, then again under the locks, whose answer is the one used.
@@ -571,6 +575,7 @@ export async function voteOnRevision({ tx, actor, deps }: TxContext, orderId: st
   await tx.query(`UPDATE order_revisions SET state = 'settling' WHERE id = $1 AND state = 'proposed'`, [revisionId]);
   await recordAudit(tx, { actorId: actor.personId, action: 'order.change_agreed', subjectType: 'order_revision', subjectId: revisionId, marketId: order.marketId,
     after: { orderId, version: revision.version, deltaMinor: revision.deltaMinor }, at: now });
+  await startSettlement(tx, order, revision, { actorId: actor.personId, now }); // durable here; no money moves inside this transaction
   for (const recipientId of [order.customerId, maker]) {
     await notify(tx, { recipientId, eventKey: `order.change_agreed:${revisionId}`, kind: 'order.change_agreed', payload: ids(orderId, revision), now });
   }
@@ -707,7 +712,7 @@ export async function pendingChange(db: Queryable, order: OrderRow, now: Date) {
   if (!revision || stateAt(revision, now) === 'expired') return null;
   const votes = await votesOn(db, [revision.id]);
   return { revisionId: revision.id, version: revision.version, state: revision.state, deltaMinor: revision.deltaMinor, awaiting: awaiting(revision.state, votes),
-    ...(revision.state === 'proposed' ? { deadlineAt: revision.deadlineAt } : {}) };
+    ...(revision.state === 'proposed' ? { deadlineAt: revision.deadlineAt } : { settlement: await readSettlementState(db, revision.id) }) };
 }
 
 // ---- routes --------------------------------------------------------------------------------------------------------------

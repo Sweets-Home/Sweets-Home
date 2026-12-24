@@ -7,6 +7,7 @@ import { ACCOUNTS, postJournal } from '../ledger/journals';
 import { reversePayable } from '../ledger/payables';
 import { lockRemedyCapture, remainingCash } from '../operations/remedy-cash';
 import { requestRefund } from '../payments/refunds';
+import { coverReduction } from '../payments/revision-settlement';
 import { requireMakerOrderAccess } from './maker-actions';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from './repo';
 
@@ -44,10 +45,12 @@ export async function cancelConfirmedDelivery(ctx: TxContext, order: OrderRow) {
   if (order.method !== 'delivery' || order.status !== 'confirmed' || order.paymentStatus !== 'succeeded' || order.cancelRequestedAt) throw err.conflict('delivery_cancel_not_available');
   if (order.taxMinor !== 0) throw err.conflict('delivery_cancel_tax_review_required');
   const capture = await lockRemedyCapture(tx, order);
-  const returnMinor = order.dispatchedAt ? 0 : order.deliveryMinor;
-  if (returnMinor > await remainingCash(tx, order, capture, 'approved')) throw err.conflict('delivery_cancel_refund_review_required');
-  const retainedMakerMinor = order.makerPayableMinor - returnMinor;
+  const owedMinor = order.dispatchedAt ? 0 : order.deliveryMinor;
   const now = ctx.deps.clock.now();
+  // An agreed reduction already on its way back counts towards the delivery fee returned here.
+  const { coveredMinor, returnMinor } = await coverReduction(tx, order, owedMinor, now);
+  if (returnMinor > await remainingCash(tx, order, capture, 'approved')) throw err.conflict('delivery_cancel_refund_review_required');
+  const retainedMakerMinor = order.makerPayableMinor - owedMinor;
   // Reclassify the immutable original allocation into explicitly retained cancellation proceeds.
   // This neither asserts a verified handoff nor invents payout eligibility.
   if (!await reversePayable(tx, { sellerOrderId: order.id, now })) throw err.conflict('delivery_cancel_payable_unavailable');
@@ -57,6 +60,7 @@ export async function cancelConfirmedDelivery(ctx: TxContext, order: OrderRow) {
     postings: [
       { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: order.makerPayableMinor },
       { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: -retainedMakerMinor },
+      ...(coveredMinor ? [{ account: ACCOUNTS.revisionUnapplied, amountMinor: -coveredMinor }] : []),
       ...(returnMinor ? [{ account: ACCOUNTS.refundObligation, amountMinor: -returnMinor }] : []),
     ],
   });

@@ -8,7 +8,10 @@ import { handoffCodeFor } from '../../../src/modules/handoff/code';
 import {
   inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout, type PayoutSignal, type ReserveOffset,
 } from '../../../src/modules/ledger/payouts';
-import { api, getOrderAs, placeConfirmedOrder, setupPayment, type Sandbox } from '../../../src/sandbox/driver';
+import { projectQualification } from '../../../src/modules/ledger/tiers/events';
+import { investigation } from '../../../src/modules/ledger/tiers/trace';
+import { enableSandboxCommission } from '../../../src/modules/payments/commission-snapshot';
+import { accept, api, checkoutOne, drain, getOrderAs, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../../src/sandbox/seed';
 import { freshWorld } from '../../helpers/sandbox';
 
@@ -76,6 +79,146 @@ describe('earned payable allocation in PostgreSQL', () => {
     const next = await tx(client => schedulePayout(client, scope, '2026-12-30', () => new Date('2026-12-30T05:00Z')));
     expect(next).toMatchObject({ netMinor: 1680 });
     expect(await query('SELECT payable_id FROM payout_items WHERE batch_id=$1', [next!.batchId])).toEqual([{ payable_id: a.id }]);
+  });
+
+  /** One sale with an agreed change, at the step before its money moves. */
+  async function changed(deltaMinor: number, smaller = false) {
+    await setupPayment(sb, P.buyer1);
+    const quantity = smaller ? 2 : 1;
+    const orderId = await placeConfirmedOrder(sb, P.buyer1, {
+      makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 * quantity, quantity });
+    return { ...await agree(orderId, deltaMinor, smaller), quantity };
+  }
+  async function agree(orderId: string, deltaMinor: number, smaller = false) {
+    const at = `/v1/orders/${orderId}`;
+    const change = await api(sb, P.buyer1, 'POST', at + '/changes', { expectedVersion: 1, note: 'Synthetic change' });
+    const revision = await api(sb, P.makerA, 'POST', at + '/revisions', { expectedVersion: 1, changeId: change.body.changeId, deltaMinor,
+      ...(smaller ? { lines: [{ listingVersionId: C.versions.brownies, quantity: 1 }] } : {}) });
+    expect(revision.status, JSON.stringify(revision.body)).toBe(201);
+    for (const person of [P.buyer1, P.makerA]) {
+      expect((await api(sb, person, 'POST', `${at}/revisions/${revision.body.revisionId}/votes`,
+        { expectedVersion: revision.body.version, decision: 'approve' })).status).toBe(200);
+    }
+    const [{ id }] = await query('SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
+    const deliver = async () => {
+      const code = handoffCodeFor(sb.deps.config.HANDOFF_CODE_SECRET, orderId);
+      expect((await api(sb, P.makerA, 'POST', `${at}/handoffs/code`, { code })).status).toBe(200);
+      await drain(sb);
+    };
+    return { id: id as string, at: `${at}/revisions/${revision.body.revisionId}`, version: revision.body.version, deliver };
+  }
+
+  type Changed = Awaited<ReturnType<typeof changed>>;
+  it.each<[string, number, boolean, (sale: Changed) => Promise<unknown>]>([
+    ['an extra payment that was declined twice', 300, false, async (sale) => {
+      sb.fake.scriptCharges('fail', 'fail');
+      await drain(sb);
+      const [{ ref }] = await query('SELECT payment_method_ref AS ref FROM payment_attempts ORDER BY attempt_no DESC LIMIT 1');
+      expect((await api(sb, P.buyer1, 'POST', sale.at + '/payment', { expectedVersion: sale.version, paymentMethodRef: ref })).status).toBe(202);
+      await drain(sb);
+    }],
+    ['an extra payment nobody made in time', 300, false, async () => {
+      sb.fake.scriptCharges('fail');
+      await drain(sb);
+      sb.clock.advance(5 * 60_000);
+      await drain(sb);
+    }],
+    ['an extra payment returned after the handover', 300, false, () => drain(sb)],
+    ['less food, handed over before its refund was sent', -2120, true, async () => undefined],
+    ['less food, whose refund the bank refused', -2120, true, async () => {
+      sb.fake.scriptRefunds('fail');
+      await drain(sb);
+    }],
+  ])('pays the maker the original amount after %s', async (_name, deltaMinor, smaller, settle) => {
+    const sale = await changed(deltaMinor, smaller);
+    await settle(sale);
+    await sale.deliver();
+    expect(await query('SELECT state FROM order_revisions')).toEqual([{ state: 'failed' }]);
+    await signal({ ...available(sale.id), amountMinor: 1680 * sale.quantity });
+    // Also for a payout through a provider account, which waits for every refund that is still owed.
+    for (const account of [null, sb.fake.account]) {
+      expect((await tx(client => inspectPayout(client, scope, cycle.anchor, clock, account))).lines)
+        .toEqual([expect.objectContaining({ payableId: sale.id, state: 'available' })]);
+    }
+    expect(await tx(client => schedulePayout(client, scope, cycle.anchor, clock, undefined, sb.fake.account))).toMatchObject({ netMinor: 1680 * sale.quantity });
+  });
+
+  it.each([
+    ['an extra payment that settled', 300, false, 'revision_topup'],
+    ['a reduction that settled', -300, true, 'revision_reduction'],
+    ['an extra payment that was returned', 300, true, 'revision_return'],
+  ] as const)('sees no mismatch and nothing to review in a sale with %s', async (_name, deltaMinor, complete, kind) => {
+    const origin = new Date('2026-11-02T05:00:00Z');
+    await query(`INSERT INTO tier_policies(scope_type,scope_id,version,first_threshold,second_threshold,effective_at,timezone,immediate_exception,author_id,reason,created_at)
+      VALUES('global','global',1,1,2,$1,'America/New_York',false,$2,'SANDBOX FIXTURE',$1)`, [origin, P.founderA]);
+    await query(`INSERT INTO policy_notices(policy_id,maker_id,channel,created_at) SELECT id,$1,'in_app',$2 FROM tier_policies`, [C.makers.a, origin]);
+    await query(`INSERT INTO entitlement_facts(source,source_event_id,entitlement_ref,revision,maker_id,plan,effective_from,recorded_at)
+      VALUES('fixture',gen_random_uuid(),'plan',1,$1,'premium',$2,$2)`, [C.makers.a, origin]);
+    await setupPayment(sb, P.buyer1);
+    const checkout = await checkoutOne(sb, P.buyer1, { makerId: C.makers.a, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 });
+    const orderId = checkout.body.orders[0].sellerOrderId as string;
+    await tx(client => enableSandboxCommission(client, sb.deps, orderId));
+    await releaseToMaker(sb);
+    expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
+    await drain(sb);
+
+    const scoped = { ...scope, orderId };
+    const issues = async () => (await tx(client => investigation(client, scoped, sb.fake.account))).issues;
+    const statement = async () => (await api(sb, P.makerA, 'GET', '/v1/maker/statement')).body;
+    expect(await issues()).toEqual([]);
+    const before = await statement();
+    const sale = await agree(orderId, deltaMinor);
+    await drain(sb);
+    expect((await api(sb, P.buyer1, 'GET', sale.at + '/settlement')).body).toMatchObject({ state: 'succeeded', deltaMinor });
+    expect(await statement()).toEqual(before);
+    if (complete) {
+      await sale.deliver();
+      const [event] = await query("SELECT id FROM outbox WHERE event_type='order.completed' AND aggregate_id=$1", [orderId]);
+      await tx(client => projectQualification(client, sb.clock, event.id));
+      expect(await query('SELECT counts, retained_product_minor FROM qualification_events')).toEqual([{ counts: true, retained_product_minor: 2000 }]);
+    }
+
+    const trail = await api(sb, P.founderA, 'GET', `/v1/ops/orders/${orderId}/money-trail`);
+    expect(trail.status).toBe(200);
+    expect(trail.body).toMatchObject({ openExceptions: [], adjustments: [], makerPayable: { amountMinor: 1680, status: complete ? 'earned' : 'pending' } });
+    expect(trail.body.journals.map((j: { kind: string }) => j.kind)).toContain(kind);
+    expect(await issues()).toEqual([]);
+    expect(await query('SELECT * FROM economics_reviews')).toEqual([]);
+    expect(await query("SELECT * FROM payment_reconciliation_exceptions WHERE status='open'")).toEqual([]);
+    expect((await statement()).totals).toMatchObject({ [complete ? 'earnedMinor' : 'pendingMinor']: 1680, adjustmentsMinor: 0, ledgerOwedToMakerMinor: 1680 });
+    const week = await api(sb, P.makerA, 'GET', '/v1/maker/economics?week=2026-12-07');
+    expect(week.status, JSON.stringify(week.body)).toBe(200);
+    expect(week.body.orders).toEqual(complete ? [expect.objectContaining({ orderId, requiresReview: false, originalCommissionMinor: 320, correctedCommissionMinor: 320 })] : []);
+
+    await signal(available(sale.id));
+    if (!complete) return expect((await preview()).lines).toEqual([expect.objectContaining({ state: 'pending', reason: 'not_earned' })]);
+    if (deltaMinor < 0) {
+      // Held on purpose, and by nothing else. STAND-IN for P03-08, which ends the change.
+      expect((await preview()).lines).toEqual([expect.objectContaining({ state: 'held', reason: 'reconciliation' })]);
+      await query("UPDATE order_revisions SET state='activated', resolved_at=now()");
+    }
+    expect((await preview()).lines).toEqual([expect.objectContaining({ payableId: sale.id, state: 'available' })]);
+  });
+
+  it('holds only the sale whose agreed change is not finished', async () => {
+    const a = await prepare(P.buyer1, false);
+    const b = await prepare(P.buyer2);
+    const at = `/v1/orders/${a.orderId}`;
+    const change = await api(sb, P.buyer1, 'POST', at + '/changes', { expectedVersion: 1, note: 'Synthetic discount' });
+    const revision = await api(sb, P.makerA, 'POST', at + '/revisions', { expectedVersion: 1, changeId: change.body.changeId, deltaMinor: -300 });
+    for (const person of [P.buyer1, P.makerA]) {
+      expect((await api(sb, person, 'POST', `${at}/revisions/${revision.body.revisionId}/votes`,
+        { expectedVersion: revision.body.version, decision: 'approve' })).status).toBe(200);
+    }
+    await drain(sb);
+    const code = handoffCodeFor(sb.deps.config.HANDOFF_CODE_SECRET, a.orderId);
+    expect((await api(sb, P.makerA, 'POST', `${at}/handoffs/code`, { code })).status).toBe(200);
+    await drain(sb);
+    await signal(available(a.id));
+    await signal(available(b.id, 'unaffected'));
+    expect((await preview()).lines).toContainEqual(expect.objectContaining({ payableId: a.id, state: 'held', reason: 'reconciliation' }));
+    expect(await allocate()).toMatchObject({ netMinor: 1680 });
+    expect(await query('SELECT payable_id FROM payout_items')).toEqual([{ payable_id: b.id }]);
   });
 
   it('preserves pre-cutoff evidence through an unchanged availability refresh', async () => {

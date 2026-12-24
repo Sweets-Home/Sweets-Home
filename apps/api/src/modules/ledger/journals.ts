@@ -13,6 +13,8 @@ export const ACCOUNTS = {
   makerCostRecovery: 'contra_expense:maker_processor_cost',
   platformRemedyExpense: 'expense:platform_funded_remedy',
   customerCredit: 'liability:customer_credit',
+  /** The settled difference of an agreed change, until the change becomes the agreement or the order ends without it (P03-07). */
+  revisionUnapplied: 'liability:revision_unapplied',
 } as const;
 
 export interface PostingInput {

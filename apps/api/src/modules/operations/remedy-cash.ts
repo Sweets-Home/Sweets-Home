@@ -2,7 +2,7 @@ import type { Tx } from '../../db/pool';
 import { err } from '../../platform/errors';
 import { safeMinor } from '../ledger/journals';
 import type { OrderRow } from '../orders/repo';
-import { requestRefund } from '../payments/refunds';
+import { requestRefund, reservedOn } from '../payments/refunds';
 
 interface Capture {
   id: string;
@@ -30,14 +30,13 @@ export async function lockRemedyCapture(tx: Tx, order: OrderRow): Promise<Captur
 export async function remainingCash(tx: Tx, order: OrderRow, capture: Capture,
   requests: 'none' | 'approved' | 'all' = 'none', excludeRequestId: string | null = null,
 ): Promise<number> {
-  const { rows: [{ reserved }] } = await tx.query<{ reserved: string }>(
-    `SELECT (COALESCE((SELECT sum(amount_minor) FROM refund_reservations WHERE payment_attempt_id = $1), 0)
-      + COALESCE((SELECT sum(amount_minor) FROM approval_requests WHERE subject_id = $2 AND action = 'manual_refund'
-        AND executed_at IS NULL AND $3::text <> 'none' AND ($4::uuid IS NULL OR id <> $4)
-        AND (status = 'approved' OR ($3 = 'all' AND status = 'pending'))), 0))::text AS reserved`,
-    [capture.id, order.id, requests, excludeRequestId],
+  const { rows: [{ asked }] } = await tx.query<{ asked: string }>(
+    `SELECT COALESCE(sum(amount_minor), 0)::text AS asked FROM approval_requests WHERE subject_id = $1 AND action = 'manual_refund'
+        AND executed_at IS NULL AND $2::text <> 'none' AND ($3::uuid IS NULL OR id <> $3)
+        AND (status = 'approved' OR ($2 = 'all' AND status = 'pending'))`,
+    [order.id, requests, excludeRequestId],
   );
-  return Math.max(0, capture.amountMinor - safeMinor(reserved));
+  return Math.max(0, capture.amountMinor - safeMinor(asked) - safeMinor((await reservedOn(tx, capture.id)).total));
 }
 
 export async function allocateRemedyCash(tx: Tx, order: OrderRow, capture: Capture, input: {

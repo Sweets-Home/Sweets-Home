@@ -151,8 +151,9 @@ describe('P05-01 upgrade', () => {
         expect(planned(applied)).toEqual(PLAN05); // each exactly once, in order
         expect([...applied].sort()).toEqual((await migrationFiles()).filter((f) => f >= '031')); // everything after 030
         expect(await migrate(pool)).toEqual([]);
-        // A later file may change an old table on purpose. There are two such changes: P03-03's 034 lets a dated order line omit its
-        // stock item, and P03-FIX-2's 036 adds retired_at to capacity_slots. Everything else, definitions and rows, must be exactly as before.
+        // A later file may change an old table on purpose. There are three such changes: P03-03's 034 lets a dated order line omit
+        // its stock item, P03-FIX-2's 036 adds retired_at to capacity_slots, and P03-07's 037 adds the two columns below. Everything else,
+        // definitions and rows, must be exactly as before.
         const stockColumn = (tables: typeof before) =>
           (tables.item_snapshots as unknown as { columns: Row[] }).columns.find((c) => c.column_name === 'stock_item_id')!;
         expect(stockColumn(before).is_nullable).toBe('NO');
@@ -162,7 +163,18 @@ describe('P05-01 upgrade', () => {
         expect(slots.columns.map((c) => c.column_name)).not.toContain('retired_at');
         slots.columns.push({ column_name: 'retired_at', data_type: 'timestamp with time zone', is_nullable: 'YES', column_default: null });
         expect(slots.rows).toEqual([]); // so the new column shows in the definition only
-        expect(await snapshot(pool, legacy)).toEqual(expected);
+        // An extra payment names its settlement. Every payment made before 037 has none, and keeps everything else it had.
+        const attempts = expected.payment_attempts as unknown as { columns: Row[]; rows: string[] };
+        expect(attempts.columns.map((c) => c.column_name)).not.toContain('revision_settlement_id');
+        attempts.columns.push({ column_name: 'revision_settlement_id', data_type: 'uuid', is_nullable: 'YES', column_default: null });
+        const settlements = expected.revision_settlements as unknown as { columns: Row[]; rows: string[] };
+        expect(settlements.columns.map((c) => c.column_name)).not.toContain('retry_deadline_at');
+        settlements.columns.push({ column_name: 'retry_deadline_at', data_type: 'timestamp with time zone', is_nullable: 'YES', column_default: null });
+        expect(settlements.rows).toEqual([]);
+        const after = await snapshot(pool, legacy) as typeof before;
+        const values = (rows: string[]) => rows.map((row) => JSON.parse(row) as Row);
+        expect(values(after.payment_attempts.rows)).toEqual(values(before.payment_attempts.rows).map((row) => ({ ...row, revision_settlement_id: null })));
+        expect({ ...after, payment_attempts: { ...after.payment_attempts, rows: [] } }).toEqual({ ...expected, payment_attempts: { ...attempts, rows: [] } });
         expect(await read()).toStrictEqual(readsBefore);
         // History stays unknown: no referral, qualification, benefit or badge is inferred for an old order.
         for (const table of TABLES) {
