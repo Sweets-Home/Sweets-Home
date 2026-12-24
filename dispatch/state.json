@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-24T02:21:56.414Z",
+  "updatedAt": "2026-12-24T02:26:26.962Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,31 +89,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-24T02:08:43.750Z",
       "evidence": "Round 3 at head eaed855117cfad365da95b14d16bb7c06f37e6ea, base df9e0884715c2bdf295b85886765901f7b7436ce; founder agreed to both reviewers for this ticket."
-    },
-    {
-      "id": "cx3-trustguard23e-01a25dc5",
-      "ownerToken": "cx3-trustguard23e-01a25dc5-owner",
-      "ticketId": "P05-15G",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-15G",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/acceptance",
-      "parentReservationId": "atlas-p05-resume23e-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/operations/trust/refresh.ts",
-        "apps/api/test/payments/trust-refresh-guard.test.ts",
-        "docs/delivery/handoffs/P05-15G.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-24T02:18:03.366Z",
-      "task": "P1 shared trust queue guard for exhausted or inconsistent operations. No activation or retry bypass. TDD isolated PG, independent rehearsal review.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
       "id": "qa-recheck23e-01a25dc5",
@@ -25205,6 +25180,41 @@
         "sourceCommit": "a1015c70f54fb435c2be60f370cb67aaaf978a2c",
         "observedAt": "2026-12-24T02:21:27.708Z"
       }
+    },
+    {
+      "id": "cx3-trustguard23e-01a25dc5",
+      "ownerToken": "cx3-trustguard23e-01a25dc5-owner",
+      "ticketId": "P05-15G",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-15G",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/acceptance",
+      "parentReservationId": "atlas-p05-resume23e-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/operations/trust/refresh.ts",
+        "apps/api/test/payments/trust-refresh-guard.test.ts",
+        "docs/delivery/handoffs/P05-15G.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T02:18:03.366Z",
+      "task": "P1 shared trust queue guard for exhausted or inconsistent operations. No activation or retry bypass. TDD isolated PG, independent rehearsal review.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-24T02:26:26.962Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender 10/10 and restore passed",
+      "submission": {
+        "sessionId": "/root/acceptance",
+        "branch": "codex/P05-15G",
+        "sourceCommit": "2178264e844038d822915eb1789ced956d8654aa",
+        "observedAt": "2026-12-24T02:26:26.962Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -26794,7 +26804,7 @@
     },
     "P05-15G": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-trustguard23e-01a25dc5",
       "ownerToken": "cx3-trustguard23e-01a25dc5-owner",
       "branch": "codex/P05-15G",
