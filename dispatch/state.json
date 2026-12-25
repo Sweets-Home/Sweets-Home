@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T08:13:19.459Z",
+  "updatedAt": "2026-12-25T08:21:51.779Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -154,31 +154,6 @@
       "observedAt": "2026-12-25T08:11:45.165Z",
       "task": "P1 Atlas Plan05 verify integrated main, acceptance gaps, CI and protected review after 284. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx3-restart25b-01a25dc5",
-      "ownerToken": "cx3-restart25b-01a25dc5-owner",
-      "ticketId": "P05-20C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-20C",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rehearsal",
-      "parentReservationId": "atlas-p05-resume25b-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/test/payments/tier-post-restart.test.ts",
-        "apps/api/test/payments/tier-post-worker.ts",
-        "docs/delivery/handoffs/P05-20C.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T08:12:40.557Z",
-      "task": "P1 CX3 Rami xhigh Plan05 E3.6 TDD isolated durable posting before lost acknowledgement, restart replay payout holds. No runtime. Independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -26953,6 +26928,41 @@
       "releasedAt": "2026-12-25T07:55:39.180Z",
       "releaseReason": "Surrendered to reserve the same ticket with two test files added",
       "releaseEvidence": "PR  head 7ef93b26805cef9c1d1f44bc8d9f77c145538255: Builder asked on 2026-12-25; work continues in the same session and branch, nothing committed yet"
+    },
+    {
+      "id": "cx3-restart25b-01a25dc5",
+      "ownerToken": "cx3-restart25b-01a25dc5-owner",
+      "ticketId": "P05-20C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-20C",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rehearsal",
+      "parentReservationId": "atlas-p05-resume25b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/payments/tier-post-restart.test.ts",
+        "apps/api/test/payments/tier-post-worker.ts",
+        "docs/delivery/handoffs/P05-20C.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T08:12:40.557Z",
+      "task": "P1 CX3 Rami xhigh Plan05 E3.6 TDD isolated durable posting before lost acknowledgement, restart replay payout holds. No runtime. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-25T08:21:51.779Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit rehearsal surrender, isolated crash control, 2 green runs, typecheck and whitespace.",
+      "submission": {
+        "sessionId": "/root/rehearsal",
+        "branch": "codex/P05-20C",
+        "sourceCommit": "4d170cb7efe3c6680889f6f25c0a9d81863168eb",
+        "observedAt": "2026-12-25T08:21:51.779Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -28638,7 +28648,7 @@
     },
     "P05-20C": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-restart25b-01a25dc5",
       "ownerToken": "cx3-restart25b-01a25dc5-owner",
       "branch": "codex/P05-20C",
