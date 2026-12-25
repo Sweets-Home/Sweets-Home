@@ -18,7 +18,9 @@ import { allocateRemedyCash, lockRemedyCapture } from './remedy-cash';
  */
 export async function assertOriginalPrices(tx: Tx, orderId: string): Promise<void> {
   if (!await revisionsReady(tx)) return;
-  const prices = (side: string) => `ROW(${side}->'totals', jsonb_path_query_array(${side}, '$.lines[*].unitPriceMinor'))`;
+  // Which food, how many and at what price, in any order. Another line layout counts as a difference: the refund works line by line.
+  const prices = (side: string) => `ROW(${side}->'totals', (SELECT jsonb_agg(f.food ORDER BY f.food) FROM jsonb_array_elements(${side}->'lines') l
+    CROSS JOIN LATERAL jsonb_build_array(l->>'listingId', l->>'optionKey', l->'quantity', l->'unitPriceMinor') f(food)))`;
   const { rowCount } = await tx.query(
     `SELECT 1 FROM order_revisions v WHERE v.seller_order_id = $1 AND ((v.state IN ('settling', 'activated')
          AND (v.delta_minor <> 0 OR ${prices('v.base_agreement')} IS DISTINCT FROM ${prices('v.proposed_snapshot')}))

@@ -538,6 +538,25 @@ describe('P05-17 independent review corrections', () => {
       { adjustmentEvidence: [] }, { priceChange: undefined }, { invoices: [original] },
       { journals: [capture, journal, { ...journal, journalId: uid(726), commissionMinor: 0, makerMinor: 0 }] },
     ]) expect(EconomicsTrace.safeParse({ ...view, ...wrong }).success, JSON.stringify(wrong)).toBe(false);
+
+    // Two changes in force, one of them without a correct posting: Finance still sees the sale, marked for review.
+    const [, second] = view.invoices;
+    const third = { ...second, invoiceId: uid(727), version: 3, basisMinor: 1894, totalMinor: 2008 };
+    const words = { ...second, invoiceId: uid(728), version: 3 };
+    const under = { requiresReview: true, reviews: [{ id: uid(729), issue: 'unreconciled_totals', reference: view.orderId, version: 1, status: 'open',
+      action: null, reason: 'Synthetic', evidenceRef: null, recordedAt: closed.asOf, actorId: null }] };
+    const early = [original, { ...original, invoiceId: uid(730), version: 2, basisMinor: 1611, totalMinor: 1708 }, { ...third, basisMinor: 1894, totalMinor: 2008 }];
+    for (const invoices of [[...view.invoices, third], early]) {
+      expect(EconomicsTrace.safeParse({ ...view, ...under, invoices }).success).toBe(true);
+      expect(EconomicsTrace.safeParse({ ...view, invoices }).success).toBe(false); // a real step without its change needs a review
+    }
+    // New words have an invoice and no posting. A moved total counts even when the product does not change.
+    expect(EconomicsTrace.safeParse({ ...view, invoices: [...view.invoices, words] }).success).toBe(true);
+    expect(EconomicsTrace.safeParse({ ...view, invoices: [...view.invoices, { ...words, totalMinor: 2300 }] }).success).toBe(false);
+    for (const wrong of [
+      { invoices: [original, { ...second, basisMinor: 2082 }] }, { invoices: [original, { ...second, basisMinor: 1800, totalMinor: 1908 }] },
+      { invoices: view.invoices, priceChange: undefined }, { invoices: view.invoices, correctedCommissionMinor: 334 },
+    ]) expect(EconomicsTrace.safeParse({ ...view, ...under, ...wrong }).success, JSON.stringify(wrong)).toBe(false);
   });
 
   it('binds qualifications, correction applications and verified evidence to their own records', () => {

@@ -109,10 +109,18 @@ export const appliedChanges = `(
       ELSE EXISTS (SELECT 1 FROM order_invoices i WHERE i.seller_order_id=o.id AND i.version=v.base_version AND ${invoice('i')}=${five('was')}) END
     -- New terms have their invoice. An agreed price that is owed without new terms never becomes activated.
     AND CASE v.state WHEN 'activated' THEN EXISTS (SELECT 1 FROM order_invoices i WHERE i.revision_id=v.id AND ${invoice('i')}=${five('now')})
-      WHEN 'settling' THEN v.delta_minor<0 AND o.status IN ('completed','canceled') ELSE false END
+      WHEN 'settling' THEN v.delta_minor<0 AND (o.status='completed' OR (o.status='canceled'
+        -- Any other cancellation already counts a part of the discount, or all of it, in what it returns.
+        AND o.cancel_reason='customer_delivery_cancel_after_dispatch')) ELSE false END
     -- The money itself moved.
     AND (v.delta_minor=0 OR EXISTS (SELECT 1 FROM journals c WHERE c.id=s.journal_id AND c.seller_order_id=o.id
       AND c.kind=CASE WHEN v.delta_minor>0 THEN 'revision_topup' ELSE 'revision_reduction' END))
+    -- Nothing of this change's own money is left over or used twice. A cancellation takes from the change that was still open.
+    AND 0=(SELECT coalesce(sum(p.amount_minor),0) FROM journals c JOIN postings p ON p.journal_id=c.id AND p.account='${ACCOUNTS.revisionUnapplied}'
+      WHERE c.seller_order_id=o.id AND (c.economic_event_key IN ('revision:'||v.id,'revision-dropped:'||v.id,'revision-applied:'||v.id)
+        OR (v.state='settling' AND c.economic_event_key='customer-delivery-cancel:'||o.id)
+        OR EXISTS (SELECT 1 FROM revision_settlement_links l WHERE l.settlement_id=s.id
+          AND c.economic_event_key IN ('capture:'||l.payment_attempt_id,'revision-return:'||l.payment_attempt_id))))
     -- Exactly these lines, and the maker's own record of the difference.
     AND j.posting_count>0 AND j.posting_count=(SELECT count(*) FROM postings p WHERE p.journal_id=j.id)
     AND j.posting_count=num_nonnulls(nullif(v.delta_minor,0),nullif(m.maker,0),nullif(d.commission,0),nullif(d.fee,0),nullif(d.tax,0))
@@ -122,7 +130,7 @@ export const appliedChanges = `(
         ('${ACCOUNTS.serviceFeeRevenue}',NULL,-d.fee),('${ACCOUNTS.taxPayable}',NULL,-d.tax)) line(account,owner,amount) WHERE line.amount<>0
       EXCEPT SELECT p.account,p.owner_id,p.amount_minor::bigint FROM postings p WHERE p.journal_id=j.id)
     AND CASE m.maker WHEN 0 THEN a.id IS NULL ELSE coalesce(a.journal_id=j.id AND a.reason='${orderChangeReason}' AND a.amount_minor=m.maker
-      AND a.seller_order_id=o.id AND a.maker_id=o.maker_id AND a.currency=o.currency,false) END
+      AND a.seller_order_id=o.id AND a.maker_id=o.maker_id AND a.currency=o.currency AND a.created_at=j.posted_at,false) END
 )`;
 
 /** Internal IDs only. A later posting, allocation or settlement may have the

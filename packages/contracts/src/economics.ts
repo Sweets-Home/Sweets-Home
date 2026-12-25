@@ -273,7 +273,15 @@ export const EconomicsTrace = trace.refine(s => {
   if (s.invoices.length && s.basisMinor !== null && s.invoices[0].basisMinor !== s.basisMinor) return false;
   const invoiced = s.invoices.at(-1)?.basisMinor ?? s.basisMinor;
   const activated = s.priceChange?.changes.filter(c => c.outcome === 'activated') ?? [];
-  if (activated.length && s.basisMinor !== null && sum([s.basisMinor, ...activated.map(c => c.basisDeltaMinor)]) !== BigInt(invoiced!)) return false;
+  // Each explained change is one step from an invoice to the next, in order. A price step that no change explains needs a review.
+  const steps = s.invoices.slice(1).map((next, i) => ({ basis: next.basisMinor - s.invoices[i].basisMinor, total: next.totalMinor - s.invoices[i].totalMinor }))
+    .filter(step => step.basis || step.total);
+  let step = 0;
+  for (const c of activated) {
+    while (step < steps.length && steps[step].basis !== c.basisDeltaMinor) step++;
+    if (step++ >= steps.length) return false;
+  }
+  if (steps.length !== activated.length && !s.requiresReview) return false;
   // A discount without new terms has no invoice, and moving a price from delivery to product can raise the product.
   const activeBasis = invoiced === null ? null : Math.max(invoiced, s.priceChange?.revisedBasisMinor ?? 0);
   if (activeBasis !== null && s.retainedBasisMinor !== null && s.retainedBasisMinor > activeBasis) return false;

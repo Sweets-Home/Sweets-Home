@@ -6,6 +6,7 @@ import { withTx, type Tx } from '../../src/db/pool';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
 import { recordPayoutDestination, sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import { ACCOUNTS, postJournal } from '../../src/modules/ledger/journals';
+import { postRevisionReturn } from '../../src/modules/ledger/postings';
 import { inspectPayout, recordPayoutCycle, recordPayoutSignal } from '../../src/modules/ledger/payouts';
 import { dispatchBatch } from '../../src/modules/ledger/payouts/batch';
 import { applyRecovery, readRecovery, type RecoveryEvent } from '../../src/modules/ledger/recovery';
@@ -13,6 +14,7 @@ import { projectQualification } from '../../src/modules/ledger/tiers/events';
 import { investigation, saleTrace } from '../../src/modules/ledger/tiers/trace';
 import { evidenceIds } from '../../src/modules/reconciliation/money-trail';
 import { assertCaseRefundDispatch } from '../../src/modules/operations/cases/execution';
+import { addStock } from '../../src/modules/inventory/stock';
 import { lockOrder } from '../../src/modules/orders/repo';
 import { enableSandboxCommission } from '../../src/modules/payments/commission-snapshot';
 import { applyRefundSnapshot } from '../../src/modules/payments/refunds';
@@ -255,6 +257,60 @@ describe('refunds at the original line price, on an order whose price was change
     expect(await rows("SELECT amount_minor FROM refund_reservations WHERE reason='missing_item' AND settled_at IS NOT NULL")).toEqual([{ amount_minor: 1908 }]);
   });
 
+  it.each<[string, [number, number], [number, number], number, [number, number]?]>([
+    ['2A + 1B to 1A + 2B', [2, 1], [1, 2], 1800],
+    ['3A + 1B to 1A + 3B', [3, 1], [1, 3], 1800],
+    ['1A replaced by 1B', [1, 0], [0, 1], 1800],
+    ['1A at 18.00 + 3B at 9.00 to 2A + 1B', [1, 3], [2, 1], 900],
+    ['1A at 18.00 + 1B at 9.00 to 1A at 9.00 + 1B at 18.00', [1, 1], [1, 1], 900, [900, 1800]],
+  ])('stops a refund when another number or price of each product was agreed at the same total: %s', async (_name, first, second, brownies, prices = [1800, brownies]) => {
+    await tx(async (c) => {
+      await c.query("SET LOCAL session_replication_role='replica'"); // the seeded prices differ; two products at one price is what this needs
+      await c.query('UPDATE listing_versions SET price_minor=$2 WHERE id=$1', [C.versions.brownies, brownies]);
+    });
+    await tx(c => addStock(c, { personId: P.makerA, grants: [] }, { listingId: C.listings.brownies, quantity: 3, now: sb.clock.now(), reason: 'synthetic batch' }));
+    const lines = ([a, b]: [number, number], priced = false) => [
+      { listingVersionId: C.versions.maamoul, quantity: a, ...(priced && { unitPriceMinor: prices[0] }) },
+      { listingVersionId: C.versions.brownies, quantity: b, ...(priced && { unitPriceMinor: prices[1] }) }].filter(l => l.quantity);
+    const { offers } = await ok(api(sb, P.buyer1, 'POST', '/v1/checkout/preview', { marketId: M.pilot, sellers: [
+      { makerId: C.makers.a, lines: lines(first), fulfillment: { method: 'pickup' } }] }));
+    const checkout = await ok(api(sb, P.buyer1, 'POST', '/v1/checkouts', { marketId: M.pilot, clientIntentId: randomUUID(),
+      basketDigest: basketDigest(offers), offers: [{ offerId: offers[0].offerId, digest: offers[0].digest }] }), 201);
+    const orderId = checkout.orders[0].sellerOrderId as string;
+    await releaseToMaker(sb);
+    expect((await accept(sb, P.makerA, orderId)).status).toBe(202);
+    await drain(sb);
+    await agree(orderId, { deltaMinor: 0, lines: lines(second, true) });
+    await drain(sb);
+    await applyChange(orderId);
+    await handOver(orderId);
+    expect(await states(orderId)).toEqual([['activated', 'succeeded']]);
+    const before = await money();
+    await refused(missing(orderId), STOP);
+    expect(await money()).toEqual(before);
+  });
+
+  it.each<[string, string, boolean]>([
+    ['the same line, with other words', `jsonb_set(l,'{title}','"Another name"')`, true],
+    ['another product', `jsonb_set(l,'{listingId}',to_jsonb(gen_random_uuid()::text))`, false],
+    ['another option of the product', `jsonb_set(l,'{optionKey}','"large"')`, false],
+    ['the same food in two lines', `jsonb_set(l,'{quantity}','1') FROM generate_series(1,2)`, false], // no route can agree this; refused on purpose
+  ])('compares the food of a change: %s', async (_name, line, allowed) => {
+    const orderId = await boxes(2);
+    await agree(orderId, { deltaMinor: 0, description: 'Gift wrapped' });
+    await drain(sb);
+    await applyChange(orderId);
+    await tx(async (c) => {
+      await c.query("SET LOCAL session_replication_role='replica'");
+      const [select, from = ''] = line.split(' FROM ');
+      expect((await c.query(`UPDATE order_revisions r SET proposed_snapshot=jsonb_set(proposed_snapshot,'{lines}',
+        (SELECT jsonb_agg(${select}) FROM jsonb_array_elements(r.proposed_snapshot->'lines') l${from && ` CROSS JOIN ${from}`}))`)).rowCount).toBe(1);
+    });
+    await handOver(orderId);
+    if (allowed) expect(await ok(missing(orderId))).toMatchObject({ amountMinor: 3816 });
+    else await refused(missing(orderId), STOP);
+  });
+
   it('ignores a replaced proposal', async () => {
     const orderId = await boxes();
     await propose(orderId, { deltaMinor: 300 });
@@ -465,6 +521,47 @@ describe('one order whose price was changed, in the money trail, the trace and t
     expect(paper.totals.ledgerOwedToMakerMinor).toBe(paper.lines[0].revised.makerPayableMinor);
   });
 
+  it('keeps the first change explained while a second one is open', async () => {
+    const orderId = await sale();
+    await agree(orderId, { deltaMinor: 300 });
+    await drain(sb);
+    await applyChange(orderId);
+    await agree(orderId, { deltaMinor: -200 });
+    const first = async () => {
+      expect(await issues(orderId)).toEqual([]);
+      expect(await trace(orderId)).toMatchObject({ requiresReview: false, priceChange: { changes: [{ version: 2, makerDeltaMinor: 238 }], revisedBasisMinor: 2083 } });
+    };
+    await first(); // agreed, no money moved
+    await drain(sb);
+    expect(await states(orderId)).toEqual([['activated', 'succeeded'], ['settling', 'succeeded']]);
+    expect(await balance(orderId, ACCOUNTS.revisionUnapplied)).toBe(-200); // the second change's own money
+    await first();
+  });
+
+  it.each<[string, number, Apply, number?]>([
+    ['the first of two changes has a wrong posting', 0, { spoil: (p) => { p.adjusted += 1; } }],
+    ['the second of two changes has a wrong posting', 1, { spoil: (p) => { p.adjusted += 1; } }],
+    ['the second of two changes has one cent of commission too much', 1, { spoil: (p) => {
+      p.lines.find(l => l.account === ACCOUNTS.commissionRevenue)!.amountMinor -= 1; p.lines.find(l => l.account === ACCOUNTS.makerPayable)!.amountMinor += 1;
+    } }],
+    ['the second change takes the first one back and has no posting', 1, { unposted: true }, -300],
+    ['the first of two changes has no posting', 0, { unposted: true }],
+    ['the second of two changes has no posting', 1, { unposted: true }],
+  ])('still shows Finance and the maker the sale when %s', async (_name, bad, options, then = -200) => {
+    const orderId = await sale();
+    for (const [index, deltaMinor] of [300, then].entries()) {
+      await agree(orderId, { deltaMinor });
+      await drain(sb);
+      await applyChange(orderId, index === bad ? options : {});
+    }
+    await complete(orderId);
+    expect(await issues(orderId)).toContain('unreconciled_totals');
+    const finance = await trace(orderId);
+    expect(finance).toMatchObject({ requiresReview: true, priceChange: { changes: [{ version: bad ? 2 : 3 }] } });
+    expect(finance.invoices).toHaveLength(3);
+    expect((await week()).orders).toMatchObject([{ orderId, requiresReview: true, priceChange: { changes: [{ version: bad ? 2 : 3 }] } }]);
+  });
+
   it.each<[string, number, Row, boolean]>([
     ['a discount paid back after the handover', 1, { deltaMinor: -300 }, true],
     ['less food paid back, when all the food was handed over', 2, { ...oneBox, deltaMinor: -1908 }, false],
@@ -499,6 +596,12 @@ describe('one order whose price was changed, in the money trail, the trace and t
     const paper = await statement();
     expect(paper.lines[0]).toMatchObject({ payableStatus: 'reversed', payableMinor: 0, makerPayableMinor: 1962, revised: { makerPayableMinor: 1724 } });
     expect(paper.totals).toMatchObject({ earnedMinor: 0, adjustmentsMinor: 1724, ledgerOwedToMakerMinor: 1724 });
+    // Only this way of ending the order leaves the whole discount to post.
+    await tx(async (c) => {
+      await c.query("SET LOCAL session_replication_role='replica'");
+      await c.query("UPDATE seller_orders SET cancel_reason='customer_delivery_cancel_before_dispatch' WHERE id=$1", [orderId]);
+      expect((await investigation(c, { ...makerA, orderId }, sb.fake.account)).issues).toContain('unreconciled_totals');
+    });
   });
 
   it('still flags every posting that is not exactly the agreed one', async () => {
@@ -562,6 +665,12 @@ describe('one order whose price was changed, in the money trail, the trace and t
     wrong('another starting price, with the same difference', await forged(revision('base_agreement'), revision('proposed_snapshot'), invoice));
     wrong('an increase that was never activated, after the order ended', await forge({ moneyOnly: true },
       `UPDATE seller_orders SET status='canceled' WHERE id='${orderId}'`));
+    wrong('a maker adjustment recorded a second later', await forged("UPDATE maker_adjustments SET created_at=created_at+interval '1 second'"));
+    wrong('an extra payment that was given back although the change is in force', await after(async (c) => {
+      await apply(c, orderId, {});
+      const { rows: [{ id }] } = await c.query('SELECT payment_attempt_id AS id FROM revision_settlement_links WHERE payment_attempt_id IS NOT NULL');
+      await postRevisionReturn(c, { order: await lockOrder(c, orderId), attemptId: id, amountMinor: 300, now: sb.clock.now() });
+    }));
     wrong('money that did not settle', await forged("UPDATE revision_settlements SET state='failed',settled_at=NULL"));
     wrong('another journal for the money itself', await forged(
       `UPDATE revision_settlements SET journal_id=(SELECT id FROM journals WHERE kind='capture' AND seller_order_id='${orderId}')`));
@@ -785,6 +894,39 @@ describe('payouts and recovery of a sale whose price was changed', () => {
     await other();
     expect(await inspect(first)).toMatchObject({ requiresReview: true, reviewAdjustments: [{ reason: 'order_change', amountMinor: -238 }] });
     expect(await schedule(first)).toBeNull();
+  });
+
+  it.each<[string, number, Row, number]>([
+    ['a discount of 6.00', 1, { deltaMinor: -600 }, 150],
+    ['one box less', 2, { ...oneBox, deltaMinor: -1908 }, 1458],
+  ])('does not explain all of %s when the cancellation before departure already used a part of it, and pays the other sales', async (_name, quantity, terms, left) => {
+    const orderId = await sale(quantity, true);
+    await agree(orderId, terms);
+    await drain(sb);
+    const [{ version }] = await rows('SELECT version FROM seller_orders WHERE id=$1', orderId);
+    await ok(api(sb, P.buyer1, 'POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: version }));
+    await drain(sb);
+    expect(await states(orderId)).toEqual([['settling', 'succeeded']]);
+    const unapplied = async (c: Tx) => Number((await c.query(`SELECT sum(p.amount_minor) AS n FROM postings p JOIN journals j ON j.id=p.journal_id
+      WHERE j.seller_order_id=$1 AND p.account=$2`, [orderId, ACCOUNTS.revisionUnapplied])).rows[0].n);
+    // 4.50 of what went back stands for the delivery fee. The rest waits for a decision and holds nothing else.
+    expect(await tx(unapplied)).toBe(left);
+    expect((await tx(c => investigation(c, { ...makerA, orderId }, sb.fake.account))).issues).toEqual([]);
+    await other();
+    for (const account of [null, sb.fake.account]) expect(await inspect(first, account)).toMatchObject({ requiresReview: false, availableMinor: 1512 });
+    await tx(async (c) => {
+      await apply(c, orderId, { moneyOnly: true });
+      expect(await unapplied(c)).toBe(-450);
+      const seen = await investigation(c, { ...makerA, orderId }, sb.fake.account);
+      expect(seen.issues).toContain('unreconciled_totals');
+      expect(seen.finance.priceChange).toBeUndefined();
+      // The money alone shows it too, whatever reason the order has.
+      await c.query("SET LOCAL session_replication_role='replica'");
+      await c.query("UPDATE seller_orders SET cancel_reason='customer_delivery_cancel_after_dispatch' WHERE id=$1", [orderId]);
+      expect((await investigation(c, { ...makerA, orderId }, sb.fake.account)).issues).toContain('unreconciled_totals');
+      throw new Error('undo');
+    }).catch((e: Error) => { if (e.message !== 'undo') throw e; });
+    expect(await schedule(first)).toMatchObject({ netMinor: 1512 });
   });
 
   it('refuses an imported payout of the original amount and counts the paid-back discount in a dispute', async () => {
