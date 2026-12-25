@@ -4,38 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T07:00:36.731Z",
+  "updatedAt": "2026-12-25T07:01:38.723Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "maya-p03-fix-5-my2e2nv2",
-      "ownerToken": "maya-p03-fix-5-my2e2nv2",
-      "ticketId": "P03-FIX-5",
-      "branch": "cx3/P03-FIX-5-restricted-before-charge",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "maya",
-      "task": "Do not charge the extra payment of an order change when the maker is restricted between the last approval and the charge",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_2e823040-2bcf-4ff9-8f7b-130ed2764a47",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/revision-settlement.ts",
-        "apps/api/src/modules/payments/revision-jobs.ts",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/modules/orders/amendments.ts",
-        "apps/api/test/plan03/settlement.test.ts",
-        "apps/api/test/plan03/change-restrictions.test.ts",
-        "apps/api/test/plan03/settlement-restrictions.test.ts",
-        "docs/delivery/handoffs/P03-FIX-5.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T02:47:55.398Z",
-      "evidence": "Founder Ahmed Salah asked for this fix and the Plan 05 compatibility work on 2026-12-25; stacked on PR 280"
-    },
     {
       "id": "maya-p03-fix-6-my2edzvj",
       "ownerToken": "maya-p03-fix-6-my2edzvj",
@@ -26621,6 +26592,45 @@
       "releasedAt": "2026-12-25T06:56:58.322Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit independent surrender. #283 rehearsal on 1d733a74 passed twice on isolated synthetic fixtures."
+    },
+    {
+      "id": "maya-p03-fix-5-my2e2nv2",
+      "ownerToken": "maya-p03-fix-5-my2e2nv2",
+      "ticketId": "P03-FIX-5",
+      "branch": "cx3/P03-FIX-5-restricted-before-charge",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "Do not charge the extra payment of an order change when the maker is restricted between the last approval and the charge",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_2e823040-2bcf-4ff9-8f7b-130ed2764a47",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/revision-settlement.ts",
+        "apps/api/src/modules/payments/revision-jobs.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/orders/amendments.ts",
+        "apps/api/test/plan03/settlement.test.ts",
+        "apps/api/test/plan03/change-restrictions.test.ts",
+        "apps/api/test/plan03/settlement-restrictions.test.ts",
+        "docs/delivery/handoffs/P03-FIX-5.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T02:47:55.398Z",
+      "evidence": "Founder Ahmed Salah asked for this fix and the Plan 05 compatibility work on 2026-12-25; stacked on PR 280",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-25T07:01:38.723Z",
+      "releaseReason": "Pull request opened and merged by Ahmed Salah",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/282 head 5528310b2d11063d52ce38a81aa9d328426e3edd: PR 282 merged as c1d29f17 on 2026-12-25; builder session finished",
+      "submission": {
+        "sessionId": "local_2e823040-2bcf-4ff9-8f7b-130ed2764a47",
+        "sourceCommit": "5528310b2d11063d52ce38a81aa9d328426e3edd",
+        "observedAt": "2026-12-25T07:01:38.723Z",
+        "branch": "cx3/P03-FIX-5-restricted-before-charge"
+      }
     }
   ],
   "ticketOwners": {
@@ -28262,7 +28272,7 @@
       "ownerToken": "maya-p03-fix-5-my2e2nv2",
       "branch": "cx3/P03-FIX-5-restricted-before-charge",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P03-FIX-6": {
       "epoch": 2,
