@@ -370,6 +370,17 @@ function assertExtraWorkAllowed(limits: Limits, now: Date): void {
   if (REFUSE_EXTRA_WORK_AFTER_CLOSING && [limits.cutoffAt, limits.latestStart].some((at) => at !== null && !isOpen(now, at))) throw err.conflict('change_window_closed');
 }
 
+/**
+ * Less food for the same money is a higher price too (Ahmed Salah, 2026-12-25, awaiting Abdulrahman Ibrahim). No product that stays may cost
+ * more by the piece, and a smaller agreed size may keep at most its share of the old product total, rounded down to the cent. Both compare
+ * with the agreement in force, so half as many pieces for half the size may cost half, not a quarter.
+ */
+function foodCostsMore(before: AgreementTerms, after: AgreementTerms): boolean {
+  if (after.lines.some((line) => before.lines.some((old) => sameProduct(old, line) && line.unitPriceMinor > old.unitPriceMinor))) return true;
+  if (before.portions === null || after.portions === null || after.portions >= before.portions) return false;
+  return after.totals.productMinor * before.portions > before.totals.productMinor * after.portions; // whole numbers: the same as rounding down
+}
+
 /** What a change sells that the agreement does not already cover. Anything here must be allowed when it is proposed and at the last approval. */
 function newlySold(before: AgreementTerms, after: AgreementTerms) {
   const extras = extrasNeeded(before, after);
@@ -381,8 +392,8 @@ function newlySold(before: AgreementTerms, after: AgreementTerms) {
   const more = after.lines.filter((line) => before.lines.some((old) => sameProduct(old, line) && (bigger || line.quantity > old.quantity))).map((line) => line.listingId);
   return {
     extras, products, more, any: extras.slots.length > 0 || extras.stock.length > 0 || products.length > 0 || moved || more.length > 0,
-    /** The customer pays more in all, or more of it goes to the delivery fee, which is the maker's without commission. */
-    dearer: after.totals.totalMinor > before.totals.totalMinor || after.totals.deliveryMinor > before.totals.deliveryMinor,
+    /** The customer pays more in all, more goes to the delivery fee, which is the maker's without commission, or the food itself costs more. */
+    dearer: after.totals.totalMinor > before.totals.totalMinor || after.totals.deliveryMinor > before.totals.deliveryMinor || foodCostsMore(before, after),
     /** Listings that go somewhere they were not going before. */
     delivered: after.address ? (moved ? after.lines : products).map((line) => line.listingId) : [],
   };

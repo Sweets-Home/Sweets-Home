@@ -84,10 +84,12 @@ describe('P03-FIX-4 changes under a restriction', () => {
   const boxes = (quantity: number, unitPriceMinor = 1000) => ({ listingVersionId: box, optionKey: 'box', quantity, unitPriceMinor });
   /** Two cakes and one box, a thousand each: 3180 to pay. */
   const mixedOrder = () => datedOrder({ priceMinor: 3000, lines: [cakes(2), boxes(1)] });
-  const readyOrder = () => submit([{ makerId: C.makers.a, lines: [{ listingVersionId: box, quantity: 1 }] }]);
+  const readyOrder = (quantity = 1) => submit([{ makerId: C.makers.a, lines: [{ listingVersionId: box, quantity }] }]);
+  /** Bought from the calendar, without a quote, so without an agreed size. */
+  const preorder = async (quantity: number) => ({ orderId: await submit([{ makerId: C.makers.a, kind: 'preorder', slotId: await newSlot(), lines: [{ listingVersionId: cake, optionKey: 'cake', quantity }] }]) });
 
   // ---- changes ----
-  const ask = async (orderId: string) => (await expectStatus(call(P.buyer1, 'POST', `/v1/orders/${orderId}/changes`, { expectedVersion: 1, note: 'A change, please' }), 201)).changeId as string;
+  const ask = async (orderId: string, expectedVersion = 1) => (await expectStatus(call(P.buyer1, 'POST', `/v1/orders/${orderId}/changes`, { expectedVersion, note: 'A change, please' }), 201)).changeId as string;
   const propose = (orderId: string, changeId: string, body: Row) => call(P.makerA, 'POST', `/v1/orders/${orderId}/revisions`, { expectedVersion: 1, changeId, ...body });
   const vote = (orderId: string, revision: Row, person: string, decision = 'approve') =>
     call(person, 'POST', `/v1/orders/${orderId}/revisions/${revision.revisionId}/votes`, { expectedVersion: revision.version, decision });
@@ -159,7 +161,7 @@ describe('P03-FIX-4 changes under a restriction', () => {
     const hours = Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri'].map((d) => [d, [{ start: '09:00', end: '13:00', limitUnits: 4 }, { start: '14:00', end: '18:00', limitUnits: 4 }]]));
     await expectStatus(call(P.makerA, 'PUT', '/v1/maker/calendar', { expectedVersion: 0, zone: 'America/New_York', weeklyHours: hours, leadMinutes: 120, cutoffRule: { daysBefore: 1, localTime: '20:00' } }), 200);
     const variant = (optionKey: string) => ({ optionKey, label: `${optionKey} (synthetic)`, priceMinor: 2000, ingredients: ['flour', 'eggs'], allergensDeclared: ['egg'], crossContact: ['sesame'],
-      allergenInfoComplete: true, enabled: true, methods: ['pickup', 'delivery'], orderTypes: ['custom'], workUnits: 1 });
+      allergenInfoComplete: true, enabled: true, methods: ['pickup', 'delivery'], orderTypes: ['custom', 'preorder'], workUnits: 1 });
     const dated = async (listingId: string, title: string, keys: string[]) => {
       const revised = await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${listingId}`, { title }), 200);
       await expectStatus(call(P.makerA, 'PUT', `/v1/listings/${listingId}/options`, { expectedVersion: revised.version, options: keys.map(variant) }), 200);
@@ -217,13 +219,96 @@ describe('P03-FIX-4 changes under a restriction', () => {
       ['a lower delivery fee', deliveryOrder, () => ({ deltaMinor: -100, deliveryMinor: 400 })],
       ['less food', mixedOrder, () => ({ deltaMinor: -1060, lines: [cakes(1), boxes(1)] })],
       ['one product less', mixedOrder, () => ({ deltaMinor: -1060, lines: [cakes(2)] })],
-      ['fewer portions', datedOrder, () => ({ deltaMinor: -106, portions: 6 })],
-      ['the same total split over the products another way', mixedOrder, () => ({ deltaMinor: 0, lines: [cakes(2, 1100), boxes(1, 800)] })],
       ['an allergen the customer must know of', datedOrder, () => ({ deltaMinor: 0, lines: [{ ...cakes(1, 2000), addedAllergens: ['walnut'] }] })],
     ])('but still %s', async (_what, make, terms) => {
       const body = terms();
       const { orderId } = await make();
       await during(suspended, () => agreed(orderId, body));
+    });
+
+    // ---- less food (Ahmed Salah, 2026-12-25): no product may cost more by the piece, and a smaller size must lower the price with it ----
+    const readyBoxes = (quantity: number, unitPriceMinor?: number) => ({ listingVersionId: box, quantity, ...(unitPriceMinor === undefined ? {} : { unitPriceMinor }) });
+    const solved = (quantity: number) => [{ listingVersionId: cake, optionKey: 'cake', quantity }]; // the server finds the price
+    const twoBoxes = async () => ({ orderId: await readyOrder(2) });
+    const twoPreordered = () => preorder(2);
+    const twoForSixteen = () => datedOrder({ portions: 16, lines: [cakes(2)] });
+    const forSeven = () => datedOrder({ portions: 7 });
+    const LESS_FOR_THE_SAME: [string, () => Promise<{ orderId: string }>, () => Row][] = [
+      ['one box for the price of two, ready', twoBoxes, () => ({ deltaMinor: 0, lines: [readyBoxes(1)] })],
+      ['one box a cent dearer by the piece, ready', twoBoxes, () => ({ deltaMinor: -1907, lines: [readyBoxes(1, 1801)] })],
+      ['one cake for the price of two, preordered', twoPreordered, () => ({ deltaMinor: 0, lines: solved(1) })],
+      ['one cake a cent dearer by the piece, preordered', twoPreordered, () => ({ deltaMinor: -2119, lines: solved(1) })],
+      ['one cake for the price of two, custom', twoForSixteen, () => ({ deltaMinor: 0, lines: solved(1) })],
+      ['the price moved to one product and the other removed', mixedOrder, () => ({ deltaMinor: 0, lines: [cakes(2, 1500)] })],
+      ['the same total split over the products another way', mixedOrder, () => ({ deltaMinor: 0, lines: [cakes(2, 1100), boxes(1, 800)] })],
+      ['one product a cent dearer for a lower total', mixedOrder, () => ({ deltaMinor: -104, lines: [cakes(2, 1001), boxes(1, 900)] })],
+      ['a smaller cake for the same total', datedOrder, () => ({ deltaMinor: 0, portions: 6 })],
+      ['a smaller cake a cent above its share', datedOrder, () => ({ deltaMinor: -529, portions: 6 })],
+      ['a smaller cake at its share rounded up', forSeven, () => ({ deltaMinor: -1211, portions: 3, lines: [cakes(1, 858)] })],
+      ['a smaller cake above its share, counting the unchanged delivery fee', deliveryOrder, () => ({ deltaMinor: -1059, portions: 4, lines: [cakes(1, 1001)] })],
+      ['half the size with both cakes a cent above half', twoForSixteen, () => ({ deltaMinor: -1058, portions: 8, lines: [cakes(2, 501)] })],
+      ['one of two cakes and a quarter of the size, for half the price', twoForSixteen, () => ({ deltaMinor: -1060, portions: 4, lines: [cakes(1)] })],
+    ];
+    it.each(LESS_FOR_THE_SAME)('nor give %s', async (_what, make, terms) => {
+      const body = terms();
+      const { orderId } = await make();
+      const changeId = await ask(orderId);
+      const before = await binding(orderId);
+      await during(suspended, () => refused(propose(orderId, changeId, body), 409, 'maker_restricted'));
+      expect(await states(orderId)).toEqual([]);
+      // Proposed before the suspension, and approved after it by either side.
+      const first = await expectStatus(propose(orderId, changeId, body), 201);
+      await expectStatus(vote(orderId, first, P.makerA), 200);
+      expect(told(await during(suspended, () => vote(orderId, first, P.buyer1)))).toEqual({ http: 409, error: NEUTRAL });
+      const second = await expectStatus(propose(orderId, changeId, { ...body, expectedVersion: 2 }), 201);
+      await expectStatus(vote(orderId, second, P.buyer1), 200);
+      await during(suspended, () => refused(vote(orderId, second, P.makerA), 409, 'maker_restricted'));
+      expect([await states(orderId), await votesOn(first), await votesOn(second)]).toEqual([['superseded', 'proposed'], ['maker'], ['customer']]);
+      expect(await binding(orderId)).toEqual(before);
+      expect(await expectStatus(vote(orderId, second, P.makerA), 200)).toMatchObject({ state: 'settling' }); // a maker who is not restricted may
+    });
+
+    it.each<[string, () => Promise<{ orderId: string }>, () => Row]>([
+      ['one box of two at its price, ready', twoBoxes, () => ({ deltaMinor: -1908, lines: [readyBoxes(1)] })],
+      ['one cake of two at its price, preordered', twoPreordered, () => ({ deltaMinor: -2120, lines: solved(1) })],
+      ['one product removed and the other at its price', mixedOrder, () => ({ deltaMinor: -2120, lines: [boxes(1)] })],
+      ['a smaller cake for exactly its share', datedOrder, () => ({ deltaMinor: -530, portions: 6 })],
+      ['a smaller cake at its share rounded down', forSeven, () => ({ deltaMinor: -1212, portions: 3, lines: [cakes(1, 857)] })],
+      ['a smaller cake at its share with the delivery fee unchanged', deliveryOrder, () => ({ deltaMinor: -1060, portions: 4 })],
+      ['two cakes for 16 becoming one for 8 at half the price, not a quarter', twoForSixteen, () => ({ deltaMinor: -1060, portions: 8, lines: [cakes(1)] })],
+    ])('but still %s, and the customer gets the difference back', async (_what, make, terms) => {
+      const body = terms();
+      const { orderId } = await make();
+      await during(suspended, async () => {
+        await agreed(orderId, body);
+        await drain(sb);
+      });
+      expect(await rows('SELECT state, amount_minor FROM revision_settlements WHERE seller_order_id = $1', orderId)).toEqual([{ state: 'succeeded', amount_minor: body.deltaMinor }]);
+      expect(await rows('SELECT amount_minor, settled_at IS NOT NULL AS settled FROM refund_reservations WHERE seller_order_id = $1', orderId)).toEqual([{ amount_minor: -body.deltaMinor, settled: true }]);
+    });
+
+    it('compares with the agreement in force, change after change', async () => {
+      const { orderId } = await datedOrder({ portions: 16, priceMinor: 3000, lines: [cakes(2), boxes(1)] });
+      let version = 1;
+      const next = async (body: Row) => propose(orderId, await ask(orderId, version), { ...body, expectedVersion: version });
+      async function inForce(body: Row) {
+        const revision = await expectStatus(next(body), 201);
+        for (const person of [P.makerA, P.buyer1]) await expectStatus(vote(orderId, revision, person), 200);
+        await drain(sb);
+        await db.query(`UPDATE order_revisions SET state = 'activated' WHERE id = $1`, [revision.revisionId]); // STAND-IN for P03-08
+        version = revision.version;
+      }
+      await during(suspended, async () => {
+        // A proposal nobody agreed on is not the agreement: a later one may ask for more than it did.
+        const low = await expectStatus(next({ deltaMinor: -424, lines: [cakes(2, 800), boxes(1)] }), 201);
+        version = low.version;
+        await inForce({ deltaMinor: -212, lines: [cakes(2, 900), boxes(1)] });
+        await refused(next({ deltaMinor: 0, lines: [cakes(2, 1000), boxes(1, 800)] }), 409, 'maker_restricted'); // 1000 was the first price, not the one in force
+        await inForce({ deltaMinor: -1484, portions: 8, lines: [cakes(1, 900), boxes(1, 500)] }); // half of 2800
+        await refused(next({ deltaMinor: -741, portions: 4, lines: [cakes(1, 701)] }), 409, 'maker_restricted'); // half again is 700
+        await inForce({ deltaMinor: -742, portions: 4, lines: [cakes(1, 700)] });
+      });
+      expect(await states(orderId)).toEqual(['superseded', 'activated', 'activated', 'activated']);
     });
 
     it('a paused market does not stop a price that both agree on', async () => {
@@ -370,7 +455,7 @@ describe('P03-FIX-4 changes under a restriction', () => {
       return () => decide(P.founderB);
     }
     const lift = () => db.query(`UPDATE makers SET status = 'active', suspension_request_id = NULL WHERE id = $1`, [C.makers.a]);
-    const CHANGES: [string, () => Row][] = [['a higher price', () => ({ deltaMinor: 212 })], ['more food for the same total', () => ({ deltaMinor: 0, lines: [cakes(2, 1000)] })]];
+    const CHANGES: [string, () => Row][] = [['a higher price', () => ({ deltaMinor: 212 })], ['a smaller cake for the same total', () => ({ deltaMinor: 0, portions: 6 })], ['more food for the same total', () => ({ deltaMinor: 0, lines: [cakes(2, 1000)] })]];
 
     it.each(CHANGES)('a suspension that is first wins over %s', async (_what, body) => {
       const { orderId } = await datedOrder();
