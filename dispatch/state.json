@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T07:53:47.421Z",
+  "updatedAt": "2026-12-25T07:53:55.168Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,6 +95,40 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T07:52:08.247Z",
       "evidence": "Founder Ahmed Salah said 'do it' in the P03-FIX-6 session on 2026-12-25; coordinator read it there"
+    },
+    {
+      "id": "maya-p03-fix-7-my2p25mk",
+      "ownerToken": "maya-p03-fix-7-my2p25mk",
+      "ticketId": "P03-FIX-7",
+      "branch": "cx3/P03-FIX-7-stuck-payment",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "Part A: the server safely ends an order change whose extra payment never reached the bank; built on the P03-FIX-5 clean-up 403d4280",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/test/plan03/settlement-closing.test.ts",
+        "docs/delivery/handoffs/P03-FIX-7.md",
+        "apps/api/src/modules/payments/provider.ts",
+        "apps/api/src/modules/payments/fake-provider.ts",
+        "apps/api/src/modules/payments/stripe-provider.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/payments/revision-jobs.ts",
+        "apps/api/src/ops/fenced-provider.ts",
+        "apps/api/test/checkout.test.ts",
+        "apps/api/test/platform/resilience.node.ts",
+        "apps/api/test/payments/fake-provider.test.ts",
+        "apps/api/test/payments/stripe-provider.test.ts",
+        "apps/api/src/modules/payments/revision-settlement.ts"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T07:53:55.168Z",
+      "evidence": "Design in fbd51d53 agreed by the coordinator on 2026-12-25; human sign-off required at the pull request"
     }
   ],
   "releases": [
@@ -28478,12 +28512,12 @@
       "status": "released"
     },
     "P03-FIX-7": {
-      "epoch": 2,
-      "reservationId": "maya-p03-fix-7-my2onovy",
-      "ownerToken": "maya-p03-fix-7-my2onovy",
+      "epoch": 3,
+      "reservationId": "maya-p03-fix-7-my2p25mk",
+      "ownerToken": "maya-p03-fix-7-my2p25mk",
       "branch": "cx3/P03-FIX-7-stuck-payment",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P03-FIX-8": {
       "epoch": 1,
