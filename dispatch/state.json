@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T02:55:25.514Z",
+  "updatedAt": "2026-12-25T03:20:09.278Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,6 +95,53 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T02:55:25.514Z",
       "evidence": "Founder Ahmed Salah asked for it on 2026-12-25; same session continues with operations/remedies.ts added"
+    },
+    {
+      "id": "cx3-basis24c-01a25dc5",
+      "ownerToken": "cx3-basis24c-01a25dc5-owner",
+      "ticketId": "P05-07D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-07D",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume24a-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/payments/payouts/batches.test.ts",
+        "docs/delivery/handoffs/P05-07D.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T03:20:09.278Z",
+      "task": "P1 xhigh CX3 #281 payout regression CI update. Test exact changed price, preserve invoice and payout holds. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-refresh24c-01a25dc5",
+      "ownerToken": "qa-refresh24c-01a25dc5-owner",
+      "ticketId": "P05-11D-REFRESH",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-11D-REFRESH",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume24a-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-refresh24c-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T03:20:09.278Z",
+      "task": "P1 xhigh independent QA #279 after #280, compare exact base, retest PostGIS. Read only.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -28022,10 +28069,10 @@
       "repository": "Sweets-Home/Sweets-Home"
     },
     "P05-07D": {
-      "epoch": 1,
-      "status": "released",
-      "reservationId": "cx3-basis24b-01a25dc5",
-      "ownerToken": "cx3-basis24b-01a25dc5-owner",
+      "epoch": 2,
+      "status": "active",
+      "reservationId": "cx3-basis24c-01a25dc5",
+      "ownerToken": "cx3-basis24c-01a25dc5-owner",
       "branch": "codex/P05-07D",
       "repository": "Sweets-Home/Sweets-Home"
     },
