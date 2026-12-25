@@ -1,6 +1,6 @@
 # P03-FIX-5 · No extra payment when the maker is restricted after the last approval
 
-Lane CX-3. Built by a Claude session acting as Maya, at Ahmed Salah's direction, on branch `cx3/P03-FIX-5-restricted-before-charge` from `c47047af`, the head of P03-FIX-4 (PR 280). Reservation `maya-p03-fix-5-my2e2nv2`. The author does not accept this work; it needs independent review by QA (Lina) and security (Nabil).
+Lane CX-3. Built by a Claude session acting as Maya, at Ahmed Salah's direction, on branch `cx3/P03-FIX-5-restricted-before-charge` from `c47047af`, the head of P03-FIX-4 (PR 280), then moved onto `main` `cb27d347` once that was merged, without conflicts. Reservation `maya-p03-fix-5-my2e2nv2`. The author does not accept this work; it needs independent review by QA (Lina) and security (Nabil).
 
 **Label `needs-human-signoff`** (rule 6), for Abdulrahman Ibrahim: this decides when a customer is charged and when money goes back.
 
@@ -89,7 +89,7 @@ PostgreSQL 16, synthetic data and the fake payment provider, one database test f
 - **Random walks:** the 40 of P03-07 are unchanged. 20 more also suspend the maker and lift it again at random moments. They check the bank's records and the ledger at the end, and that no charge starts during a suspension.
 - **The small missing case** from Lina's review: a restricted maker who raises the price of only the second product is refused, for more in all and for the same total.
 
-**Not run:** the full API suite and unrelated suites. This PC has little memory; CI runs them. These results are on `c47047af`, not on the newer `main`.
+**Not run:** the full API suite and unrelated suites. This PC has little memory; CI runs them. These results are on `c47047af`. **After the move onto `cb27d347`:** `plan03/settlement-restrictions` 45 and `payments/tender/tender` 14 passed, and the root typecheck is clean. The others were not run again there: no file of this ticket differs between the two bases, and CI runs them all.
 
 ## Contract
 
@@ -120,4 +120,4 @@ No endpoint or field changed. For CX-4:
 
 ## Next ticket can start (yes or no, and why)
 
-Yes for tickets that do not build on this. P03-08 can start after review, sign-off and merge, and it must build the rule in point 5. PR 280 was merged while this was tested, so this commit must first move onto the new `main`.
+Yes for tickets that do not build on this. P03-08 can start after review, sign-off and merge, and it must build the rule in point 5. PR 280 is merged and this is on top of it.
