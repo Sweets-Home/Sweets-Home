@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T02:26:05.744Z",
+  "updatedAt": "2026-12-25T02:26:37.888Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -103,6 +103,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T02:25:27.265Z",
       "task": "P1 CX3 xhigh after #278. Qualifying product basis for proven late discounts and DL-52 sales. TDD isolated PostGIS incl fallback and replay. Independent acceptance review.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-basis24b-01a25dc5",
+      "ownerToken": "qa-basis24b-01a25dc5-owner",
+      "ticketId": "P05-07D-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-07D-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume24a-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-basis24b-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T02:26:37.888Z",
+      "task": "P1 xhigh independent acceptance of late discount and DL52 qualifying basis. Isolated PostGIS, no implementation.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
