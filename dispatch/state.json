@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T07:44:43.612Z",
+  "updatedAt": "2026-12-25T07:50:12.951Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -120,28 +120,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T07:44:23.002Z",
-      "evidence": "Plan for P03-FIX-6 shown to founder Ahmed Salah on 2026-12-25: independent QA and security review before the pull request"
-    },
-    {
-      "id": "nabil-p03-fix-6-sec1-my2oq1rc",
-      "ownerToken": "nabil-p03-fix-6-sec1-my2oq1rc",
-      "ticketId": "P03-FIX-6-SEC1",
-      "branch": "cl1/P03-FIX-6-SEC1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security review of P03-FIX-6 at 7ef93b26805cef9c1d1f44bc8d9f77c145538255 on base 1d733a74414e17dd3e7260b6b1bf694561b79c2e",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-6-security/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T07:44:43.612Z",
       "evidence": "Plan for P03-FIX-6 shown to founder Ahmed Salah on 2026-12-25: independent QA and security review before the pull request"
     }
   ],
@@ -26767,6 +26745,32 @@
       "releasedAt": "2026-12-25T07:42:32.794Z",
       "releaseReason": "Test and design finished; surrendered to reserve the same ticket with the product files of part A",
       "releaseEvidence": "PR  head fbd51d5337c8bc834551ef5cfb151c09abb9f6f4: fbd51d53: 4 failing tests and the design; no product code changed"
+    },
+    {
+      "id": "nabil-p03-fix-6-sec1-my2oq1rc",
+      "ownerToken": "nabil-p03-fix-6-sec1-my2oq1rc",
+      "ticketId": "P03-FIX-6-SEC1",
+      "branch": "cl1/P03-FIX-6-SEC1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security review of P03-FIX-6 at 7ef93b26805cef9c1d1f44bc8d9f77c145538255 on base 1d733a74414e17dd3e7260b6b1bf694561b79c2e",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-6-security/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T07:44:43.612Z",
+      "evidence": "Plan for P03-FIX-6 shown to founder Ahmed Salah on 2026-12-25: independent QA and security review before the pull request",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T07:50:12.951Z",
+      "releaseReason": "Security review finished: REJECT for this head and base",
+      "releaseEvidence": "PR  head 7ef93b26805cef9c1d1f44bc8d9f77c145538255: Nabil P03-FIX-6-SEC1 final report: REJECT, M1 and M2 before the pull request, M3 and M4 before P03-08, M5 and M6 before real payments; read-only, no repository files changed"
     }
   ],
   "ticketOwners": {
