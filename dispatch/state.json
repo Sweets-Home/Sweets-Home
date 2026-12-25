@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T07:53:38.836Z",
+  "updatedAt": "2026-12-25T07:53:47.421Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -42,39 +42,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T02:55:25.514Z",
       "evidence": "Founder Ahmed Salah asked for it on 2026-12-25; same session continues with operations/remedies.ts added"
-    },
-    {
-      "id": "maya-p03-fix-7-my2onovy",
-      "ownerToken": "maya-p03-fix-7-my2onovy",
-      "ticketId": "P03-FIX-7",
-      "branch": "cx3/P03-FIX-7-stuck-payment",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "maya",
-      "task": "Part A: the server safely ends an order change whose extra payment never reached the bank, by using up the idempotency key without a charge. revision-settlement.ts follows after P03-FIX-5-CLEANUP",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_c6f3fdde-4bbb-4a1e-9c3d-75babbaa3d0e",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/test/plan03/settlement-closing.test.ts",
-        "docs/delivery/handoffs/P03-FIX-7.md",
-        "apps/api/src/modules/payments/provider.ts",
-        "apps/api/src/modules/payments/fake-provider.ts",
-        "apps/api/src/modules/payments/stripe-provider.ts",
-        "apps/api/src/modules/payments/attempts.ts",
-        "apps/api/src/modules/payments/revision-jobs.ts",
-        "apps/api/src/ops/fenced-provider.ts",
-        "apps/api/test/checkout.test.ts",
-        "apps/api/test/platform/resilience.node.ts",
-        "apps/api/test/payments/fake-provider.test.ts",
-        "apps/api/test/payments/stripe-provider.test.ts"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T07:42:54.233Z",
-      "evidence": "Design in fbd51d53 agreed by the coordinator on 2026-12-25; Stripe's idempotency documentation checked; human sign-off required at the pull request"
     },
     {
       "id": "lina-p03-fix-6-qa1-my2opmnq",
@@ -26806,6 +26773,43 @@
       "releasedAt": "2026-12-25T07:53:38.836Z",
       "releaseReason": "Clean-up committed; review and pull request follow together with P03-FIX-7",
       "releaseEvidence": "PR  head 403d42800049a2d5891cadab250929e0f7ca3901: 403d4280 on 1d733a74: settlement-restrictions 48, settlement 166, typecheck 0, 4 of 4 faults caught (builder's report); diff read by the coordinator"
+    },
+    {
+      "id": "maya-p03-fix-7-my2onovy",
+      "ownerToken": "maya-p03-fix-7-my2onovy",
+      "ticketId": "P03-FIX-7",
+      "branch": "cx3/P03-FIX-7-stuck-payment",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "Part A: the server safely ends an order change whose extra payment never reached the bank, by using up the idempotency key without a charge. revision-settlement.ts follows after P03-FIX-5-CLEANUP",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_c6f3fdde-4bbb-4a1e-9c3d-75babbaa3d0e",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/test/plan03/settlement-closing.test.ts",
+        "docs/delivery/handoffs/P03-FIX-7.md",
+        "apps/api/src/modules/payments/provider.ts",
+        "apps/api/src/modules/payments/fake-provider.ts",
+        "apps/api/src/modules/payments/stripe-provider.ts",
+        "apps/api/src/modules/payments/attempts.ts",
+        "apps/api/src/modules/payments/revision-jobs.ts",
+        "apps/api/src/ops/fenced-provider.ts",
+        "apps/api/test/checkout.test.ts",
+        "apps/api/test/platform/resilience.node.ts",
+        "apps/api/test/payments/fake-provider.test.ts",
+        "apps/api/test/payments/stripe-provider.test.ts"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T07:42:54.233Z",
+      "evidence": "Design in fbd51d53 agreed by the coordinator on 2026-12-25; Stripe's idempotency documentation checked; human sign-off required at the pull request",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T07:53:47.421Z",
+      "releaseReason": "Surrendered to reserve the same ticket with revision-settlement.ts added",
+      "releaseEvidence": "PR  head fbd51d5337c8bc834551ef5cfb151c09abb9f6f4: Clean-up 403d4280 released the file; work continues in the same session and branch"
     }
   ],
   "ticketOwners": {
@@ -28479,7 +28483,7 @@
       "ownerToken": "maya-p03-fix-7-my2onovy",
       "branch": "cx3/P03-FIX-7-stuck-payment",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P03-FIX-8": {
       "epoch": 1,
