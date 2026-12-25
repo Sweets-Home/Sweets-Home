@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T00:52:28.765Z",
+  "updatedAt": "2026-12-25T01:16:13.733Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -32,28 +32,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-24T22:40:46.701Z",
       "evidence": "Founder said to start this ticket on 2026-12-25; needed before P03-08"
-    },
-    {
-      "id": "lina-p03-fix-4-qa1-my29ga3s",
-      "ownerToken": "lina-p03-fix-4-qa1-my29ga3s",
-      "ticketId": "P03-FIX-4-QA1",
-      "branch": "cl1/P03-FIX-4-QA1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA of P03-FIX-4 at 305aca305cbfc369671863d60aebaf9820143a7d on base 4c3410779d5442f14e03662cf40aeb50a7988f24",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-4-review/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T00:37:32.031Z",
-      "evidence": "Founder Ahmed Salah started P03-FIX-4; builder reported a local commit ready for independent review"
     }
   ],
   "releases": [
@@ -26071,6 +26049,32 @@
       "releasedAt": "2026-12-25T00:52:28.765Z",
       "releaseReason": "Security review finished: ACCEPT for this head and base",
       "releaseEvidence": "PR  head 305aca305cbfc369671863d60aebaf9820143a7d: Nabil P03-FIX-4-SEC1 final report: ACCEPT, change-restrictions 41/41, amendments 88/88, API typecheck 0, own probes passed; no files changed"
+    },
+    {
+      "id": "lina-p03-fix-4-qa1-my29ga3s",
+      "ownerToken": "lina-p03-fix-4-qa1-my29ga3s",
+      "ticketId": "P03-FIX-4-QA1",
+      "branch": "cl1/P03-FIX-4-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-FIX-4 at 305aca305cbfc369671863d60aebaf9820143a7d on base 4c3410779d5442f14e03662cf40aeb50a7988f24",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-4-review/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T00:37:32.031Z",
+      "evidence": "Founder Ahmed Salah started P03-FIX-4; builder reported a local commit ready for independent review",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T01:16:13.733Z",
+      "releaseReason": "Independent QA finished: ACCEPT for this head and base",
+      "releaseEvidence": "PR  head 305aca305cbfc369671863d60aebaf9820143a7d: Lina P03-FIX-4-QA1 final report: ACCEPT, 784 tests in 12 files, root typecheck 0, 493 random changes, 44 concurrency rounds, 12/12 faults; no repository files changed"
     }
   ],
   "ticketOwners": {
