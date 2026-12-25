@@ -1,8 +1,12 @@
 # P03-FIX-7 · Close an extra payment that never reached the bank
 
-Lane CX-3. A Claude session acting as Maya, at Ahmed Salah's direction, on branch `cx3/P03-FIX-7-stuck-payment` from `main` `1d733a74`. Reservation `maya-p03-fix-7-my2o7y00`.
+Lane CX-3. Built by a Claude session acting as Maya, at Ahmed Salah's direction, on branch `cx3/P03-FIX-7-stuck-payment`. Reservations `maya-p03-fix-7-my2o7y00` (design) and `maya-p03-fix-7-my2onovy` (part A). The author does not accept this work; it needs independent review by QA (Lina) and security (Nabil), together with the P03-FIX-5 clean-up.
 
-**Status: design for agreement. No product code is changed.** The ticket will need the label `needs-human-signoff` (Abdulrahman Ibrahim) and independent review by Lina and Nabil.
+**Label `needs-human-signoff`** (rule 6), for Abdulrahman Ibrahim: this decides when a payment counts as failed, which frees stock and a payout.
+
+> **Before real payments, two things must be finished.**
+> 1. **Part B** (its own later ticket): the Finance command for what the server cannot close.
+> 2. **A founder runs part A once in Stripe test mode** before Stripe is used for order changes. The adapter is tested only with recorded answers. Steps are under "Release step".
 
 ## The defect
 
@@ -27,37 +31,52 @@ So a suspension is only one way in. A server or bank outage of 5 minutes, or a q
 
 The run was probably at the same time as another session's test run on this PC (an error in my wait check). Each run has its own database, and the failures are differences in stored state, not timeouts.
 
-## Design
+## Done (part A)
 
-### 1. What the bank can prove
+Once an extra payment may **never** be sent again (its 5 minutes are over, or the order ended or left) and a lookup finds nothing, the worker uses the same key at the bank for a payment that cannot charge: same amount, currency, customer and references, **not confirmed and without a card**. It cancels that payment and reads it back. If the bank reports it as `canceled`, the original can no longer charge under that key, and the change ends on the existing path for a cancelled payment.
+
+| Rule | How |
+|---|---|
+| Only our own payment is proof | `blockCharge` accepts an answer only with our marker, amount, currency, customer and all references, no card, no charge and nothing received. After that it must be read back as `canceled` |
+| Everything else closes nothing | Other parameters, 409, 429, failed validation, a saved error 500, no answer: look it up again, else stay `unknown` |
+| An interrupted block is finished | The lookup finds it by its references and cancels it. A repeated request gets the saved answer, which is recognised as ours |
+| 23 hours | Counted from `dispatched_at`, less 10 minutes, and read from the clock right before the request, after the lookup |
+| Never while it may still be sent | It needs the time limit or the order to be over. A suspension alone is not enough |
+| An order's own payment | Never blocked (`mayBlockKey` needs a settlement) |
+| A longer outage | After Finance is told at 15 minutes, the review job looks again every hour, at most 20 tries and never past the limit above |
+
+### What the bank can prove
 
 | Question | Fake provider | Stripe test mode, from its documentation |
 |---|---|---|
 | Is there a payment for this attempt? | Yes, exactly | Yes, if one is found. The list has no search delay. Our scan stops after 2,000 payments and then says "uncertain" |
 | Does "not found" prove that none will come? | In the fake only | **No.** The request may still be on its way |
 | Can we ask by idempotency key without sending? | No such call | **No.** Repeating the request either returns the saved answer or **charges** |
-| Can we make sure that the key can never charge? | Must be added to the fake | **Yes, for at least 24 hours after the key was first used**, see below |
+| Can we make sure that the key can never charge? | Yes, added to the fake | **Yes, for at least 24 hours after the key was first used**, see below |
 
 Sources, read 2026-12-25: [idempotent requests](https://docs.stripe.com/api/idempotent_requests), [low-level errors](https://docs.stripe.com/error-low-level), [cancel a PaymentIntent](https://docs.stripe.com/api/payment_intents/cancel), [list](https://docs.stripe.com/api/payment_intents/list).
 
-### 2. Part A: the server closes it by itself ("block the key")
+## Tests run
 
-Once the payment may **never** be sent again (the 5 minutes are over, or the order ended or left), and a lookup finds nothing, the worker uses the same key for a payment that cannot charge: the same amount and references, but **not confirmed** (`confirm: false`), and cancels it at once. A PaymentIntent that is not confirmed takes no money.
+RESULTS
 
-| Stripe's answer | Meaning | What we do |
-|---|---|---|
-| A new, unconfirmed payment, then `canceled` | The original never ran. The key is used up, so a late original is refused as "different parameters" | Existing path for a cancelled payment: attempt failed, change `failed`, extras and payout free |
-| "Same key, different parameters" | The original **did** arrive | Look it up again; close nothing |
-| "Key in use", no answer, or anything else | Not known | Close nothing; try again later |
+## Contract
 
-- It never runs during a suspension while the 5 minutes are open, because a lifted suspension may still send the payment.
-- It runs only within 23 hours of sending (the existing `createReplayWindowMs`), because Stripe may forget the key after 24.
-- The 15-minute review job then keeps trying once an hour, for at most 20 tries and never past the 23 hours. Today everything stops after about 15 minutes, so a longer bank outage would need a person. Finance is still told once, after 15 minutes.
-- **Limit of the proof:** this rests on Stripe's documentation. The adapter tests use recorded answers and no keys. A founder should run it once in Stripe test mode before Stripe is used for order changes.
+None. No endpoint, response or text changes. The provider port has one new method, `blockCharge`, and a payment snapshot has an optional `block` mark.
 
-### 3. Part B: the Finance command, for the rest
+## Release step: once in Stripe test mode, by a founder
 
-What is left: the bank could not be reached for 23 hours; the original arrived but Stripe shows no payment (for example a saved error 500); payments that are already stuck on the day of release; an account that no longer matches.
+Not run. No agent handles keys. Before Stripe is used for order changes, check in test mode that:
+
+1. an unconfirmed payment under a new key is created, cancelled, and shows no charge;
+2. the original request under that key is then refused as "different parameters", and charges nothing;
+3. the other way round, the unconfirmed request is refused after a real test charge under the same key.
+
+## Part B, a later ticket that must be finished before real payments
+
+What is left: the bank could not be reached for almost 23 hours; the original arrived but Stripe shows no payment (for example a saved error 500); payments that were stuck before this release and are too old to block; an account that no longer matches.
+
+### Design (not built)
 
 - **Find it:** the existing alert, and a new list `stuckChangePayments` in the Finance payment review, with order, amount, time sent and whether it can be closed.
 - **Step 1, Finance:** `POST /v1/ops/change-payments/:attemptId/closings` with the date and time of the check at the bank, a reference (Stripe request or support case number; no card or personal data) and a reason.
@@ -68,54 +87,25 @@ What is left: the bank could not be reached for 23 hours; the original arrived b
 - **Replays:** idempotency keys as in every staff command, one open request per payment, one decision per person. Everything is in the audit log.
 - **Why not the existing `approval_requests` table:** it is for refunds and credit on completed orders, and its amounts count towards the refund limits. The signing, permission and replay code is reused; the record gets a small table of its own.
 
-### 4. The bank reports success after closing
+### Decisions for part B
 
-The existing path already does this: the whole amount goes back once, to the same card, the change stays ended and the customer is told. New: Finance is told (`paid_after_closing`). After part A this should be impossible; after part B it can happen.
+1. **Who may close the rest?** (Abdulrahman) *Recommended: two people, Finance and then another Finance person or an Owner.* A wrong closing costs the customer nothing, since late money goes back, but it frees a payout.
+2. **How long must Finance wait?** (Abdulrahman) *Recommended: 24 hours from sending*, because until then Stripe can still accept the original request under its key.
 
-### 5. Races
+## Decision at the sign-off of part A
 
-Every step locks the order, then the payment, and reads the clock last.
-
-| Together with closing | Result |
-|---|---|
-| A late success | First success: applied or returned as today, closing does nothing. First closing: returned in full |
-| The customer tries again | Refused as today, `attempt_in_progress` before and `change_closed` after |
-| The suspension is lifted | Within the 5 minutes the payment is sent as today, and closing is not allowed yet. After them nothing changes |
-| The 5 minutes end | One clock reading decides between sending and closing |
-| An old worker sends after the key was blocked | The bank refuses it |
-| The maker cancels | The order's own refund is separate. Closing then only frees the extras |
-| Two Finance people, or two approvals | One request and one result; the other gets 409 |
-
-### 6. What each side sees
-
-- **Customer:** "Change not applied", reason `payment_window_ended`, or the existing reason if the order ended. Nothing about Finance, the bank or a suspension.
-- **Maker:** the existing neutral `payment_not_completed`. The payout is free under its normal rules.
-- Both get the existing message `order.change_failed` once. No new texts for the apps.
-
-### 7. Files
-
-- **Part A:** `payments/provider.ts`, `fake-provider.ts`, `stripe-provider.ts`, `attempts.ts`, `revision-settlement.ts`, `revision-jobs.ts`, `ops/fenced-provider.ts`, and the test doubles of the provider in `test/checkout.test.ts` and `test/platform/resilience.node.ts`. No migration.
-- **Part B:** a new `payments/revision-closing.ts`, one line each in `routes.ts` and `jobs/registry.ts`, `operations/inbox.ts`, `operations/jobs-admin.ts` (so that a failed closing job shows in its market), and migration **039** (one new append-only table; no old table changes).
-- Tests: `test/plan03/settlement-closing.test.ts`, the fake and Stripe provider tests.
-
-## Decisions needed
-
-Example for all: an order of 19.08 and an agreed extra box for 19.08 more. The request is lost, and the maker is suspended for 5 minutes.
-
-1. **May the server close it by itself with part A?** (Abdulrahman) *Recommended: yes.* The change ends a few minutes after the time limit, the box can be sold again and the payout is not delayed. The other choice is that Finance does every case by hand after a day. This is not closing on "not found": the bank confirms a cancelled payment, which fits DL-51 ("a confirmed failure").
-2. **Who may close the rest?** (Abdulrahman) *Recommended: two people, Finance and then another Finance person or an Owner.* Example: Ahmed, or whoever has the Finance role, records what Stripe says; the other founder approves. For comparison, sending a failed refund again needs one Finance person, and a refund above 75.00 needs two. A wrong closing costs the customer nothing, since late money goes back, but it frees a payout.
-3. **How long must Finance wait?** (Abdulrahman) *Recommended: 24 hours from sending*, because until then Stripe can still accept the original request under its key.
-4. **Build both parts now?** (Ahmed) *Recommended: yes, as two commits in one ticket.* Part A alone solves the usual case, but payments that are already stuck, or a day-long outage, would still have no way out.
+**May the server close it by itself?** (Abdulrahman Ibrahim) Example: an order of 19.08 and an agreed extra box for 19.08 more. The request is lost and the maker is suspended for 5 minutes. *Recommended: yes.* The change ends right after the time limit, the box can be sold again and the payout is not delayed. This is not closing on "not found": the bank confirms a cancelled payment, which fits DL-51 ("a confirmed failure"). The other choice is that Finance does every case by hand after a day.
 
 ## Known gaps
 
-- An order's **first** payment has the same kind of lookup (DL-05 is open). I did not test it; it is outside this ticket.
+- An order's **first** payment has the same kind of lookup (DL-05 is open). It is outside this ticket.
+- If the bank saves an error 500 as the answer to our cancellation, each repeat returns that error. The payment then stays open for Finance (part B).
 - Only the fake provider is used today.
 
 ## Requests to other lanes
 
-None yet. If part B is agreed, CX-4 will need the two Finance commands and the list.
+None for part A. Part B will need two Finance commands and a list from CX-4.
 
 ## Next ticket can start (yes or no, and why)
 
-No. This design needs agreement first.
+No. Part A needs the reviews and the sign-off first; part B builds on it.

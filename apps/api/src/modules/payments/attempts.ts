@@ -104,6 +104,21 @@ export function chargeRecoveryMode(
   return age >= 0 && age < Math.min(attempt.replayWindowMs, providerWindowMs) ? 'replay' : 'reconcile';
 }
 
+/** Time kept free before the provider may forget a key, so that a slow request cannot arrive after that. */
+const BLOCK_MARGIN_MS = 10 * 60_000;
+/**
+ * Whether the key of a sent payment may still be blocked. Only for the extra payment of an agreed change, and only without a known
+ * payment. Counted from the first moment it could have been sent, never from a later try.
+ */
+export function mayBlockKey(
+  attempt: Pick<AttemptRow, 'revisionSettlementId' | 'providerObjectId' | 'dispatchedAt' | 'replayWindowMs'>, providerWindowMs: number, now: Date,
+): boolean {
+  if (!attempt.revisionSettlementId || attempt.providerObjectId || !attempt.dispatchedAt
+    || !replayWindowKnown(attempt.replayWindowMs) || !replayWindowKnown(providerWindowMs)) return false;
+  const age = now.getTime() - attempt.dispatchedAt.getTime();
+  return age >= 0 && age < Math.min(attempt.replayWindowMs, providerWindowMs) - BLOCK_MARGIN_MS;
+}
+
 export async function ownedPaymentMethod(tx: Tx, order: OrderRow, provider: PaymentProvider['name'], reference?: string | null) {
   const { rows: [method] } = await tx.query<{ customerRef: string; paymentMethodRef: string }>(
     `SELECT p.customer_ref AS "customerRef", pm.payment_method_ref AS "paymentMethodRef"
@@ -357,9 +372,18 @@ export async function transmitAndApply(deps: AppDeps, prior: AttemptRow, lease?:
     } else if (scoped) {
       // An enrolled attempt that might have left this worker must be found, never recreated.
       snapshot = await recover(provider, attempt, (!canReplay || attempt.commissionEnabled) && mode === 'replay' ? 'reconcile' : mode);
+      const timeOver = 'stepEnded' in decision && decision.stepEnded === true;
+      if (!snapshot && (decision.canceled || timeOver)) {
+        // It may never be sent again and was not found. That alone proves nothing, so its key is used up by a payment that cannot charge.
+        await lease?.assertLease();
+        if (mayBlockKey(attempt, provider.createReplayWindowMs, deps.clock.now())) {
+          snapshot = await provider.blockCharge(chargeRequestFor(attempt)) ?? await reconcile(provider, attempt);
+        }
+      }
       // The bank step of an extra payment also ends with its time limit; a payment the bank is already processing does not.
-      const stepEnded = 'stepEnded' in decision && decision.stepEnded === true && snapshot?.status === 'requires_action';
-      if (snapshot && ((decision.canceled && (snapshot.status === 'processing' || snapshot.status === 'requires_action')) || stepEnded)) {
+      const stepEnded = timeOver && snapshot?.status === 'requires_action';
+      const openBlock = snapshot?.block && snapshot.status === 'processing'; // also one that an earlier try left behind
+      if (snapshot && ((decision.canceled && (snapshot.status === 'processing' || snapshot.status === 'requires_action')) || stepEnded || openBlock)) {
         if (chargeMismatch(attempt, snapshot)) {
           return local(tx => applyChargeSnapshot(tx, deps, { attemptId: attempt.id, snapshot: snapshot! }));
         }

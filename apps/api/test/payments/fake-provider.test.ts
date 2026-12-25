@@ -326,6 +326,47 @@ describe('payment recovery', () => {
     expect(fake.chargeCount()).toBe(0);
   });
 
+  it('blocks the key of a payment that never arrived, so that the original can never charge', async () => {
+    const fake = new FakePaymentProvider();
+    const req = request('pay:block:1');
+    const block = (await fake.blockCharge(req))!;
+    expect(block).toMatchObject({ status: 'processing', block: true, amountMinor: 2120, currency: 'USD', operationKey: req.operationKey, clientSecret: null, feeMinor: null });
+    await expect(fake.createCharge(req)).rejects.toBeInstanceOf(ProviderReplayUnavailableError);
+    await expect(fake.replayCreate(req, req.operationKey)).rejects.toBeInstanceOf(ProviderReplayUnavailableError);
+    expect(await fake.blockCharge(req)).toEqual(block); // the same answer again, not a second one
+    expect(await fake.reconcilePayment({ provider: fake.name, account: fake.account, environment: fake.environment, attemptId: req.metadata.attempt_id })).toEqual({ status: 'found', payment: block });
+    expect(() => fake.settleCharge(block.objectId, 'succeeded')).toThrow(/never confirmed/);
+    expect(() => fake.requireAction(block.objectId)).toThrow(/never confirmed/);
+    expect(await fake.cancelPayment(block.objectId)).toBe('canceled');
+    expect(await fake.retrievePayment(block.objectId)).toEqual({ ...block, status: 'canceled' });
+    await expect(fake.createCharge(req)).rejects.toBeInstanceOf(ProviderReplayUnavailableError);
+    expect([fake.chargeCount(), await fake.listTransactions({ from: new Date(0), to: new Date('2100-01-01') })]).toEqual([0, []]);
+  });
+
+  it('blocks nothing when the original arrived, the bank gives no clear answer, or the answer is lost', async () => {
+    const fake = new FakePaymentProvider();
+    const paid = request('pay:block:2');
+    const payment = await fake.createCharge(paid);
+    expect(await fake.blockCharge(paid)).toBeNull();
+    expect(await fake.retrievePayment(payment.objectId)).toEqual(payment);
+    const req = request('pay:block:3');
+    fake.scriptBlocks('uncertain', 'lost_response');
+    expect(await fake.blockCharge(req)).toBeNull();
+    const lookup = { provider: fake.name, account: fake.account, environment: fake.environment, attemptId: req.metadata.attempt_id };
+    expect(await fake.reconcilePayment(lookup)).toEqual({ status: 'uncertain' });
+    expect(await fake.blockCharge(req)).toBeNull();
+    expect(await fake.reconcilePayment(lookup)).toMatchObject({ status: 'found', payment: { status: 'processing', block: true } });
+  });
+
+  it('blocks a key whose original request is known not to have reached the provider', async () => {
+    const fake = new FakePaymentProvider();
+    const req = request('pay:block:4');
+    fake.scriptCharges('transport_error');
+    await expect(fake.createCharge(req)).rejects.toBeInstanceOf(ProviderUnavailableError);
+    expect(await fake.blockCharge(req)).toMatchObject({ status: 'processing', block: true });
+    await expect(fake.createCharge(req)).rejects.toBeInstanceOf(ProviderReplayUnavailableError);
+  });
+
   it('reports uncertain cancellation, idempotent cancellation and already-captured payments', async () => {
     const fake = new FakePaymentProvider();
     fake.scriptCharges('requires_action');

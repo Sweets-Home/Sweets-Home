@@ -30,6 +30,8 @@ export interface ChargeSnapshot {
   operationKey: string | null;
   /** Present only while the customer can finish bank verification on this charge. Never log it. */
   clientSecret: string | null;
+  /** Set only on a payment that blockCharge created: it was never confirmed and has no card and no charge. */
+  block?: true;
 }
 
 export interface PaymentReconciliationRequest extends ProviderScope {
@@ -140,6 +142,13 @@ export interface PaymentProvider {
    * use reconciliation. An uncertain reconciliation never authorizes another create.
    */
   replayCreate(request: ChargeRequest, key: string): Promise<ChargeSnapshot>;
+  /**
+   * Uses the original key for a payment that is not confirmed and has no card, so that the original request can never charge
+   * under it. For a payment that may not be sent again and was not found, while the provider still keeps its keys.
+   * Returns that payment, marked as a block. It proves nothing until the caller has cancelled it and read it back as canceled.
+   * Null: nothing is proven (the original arrived, a conflict, no answer, another error). Look the payment up; do not close it.
+   */
+  blockCharge(request: ChargeRequest): Promise<ChargeSnapshot | null>;
   reconcilePayment(request: PaymentReconciliationRequest): Promise<PaymentReconciliation>;
   cancelPayment(objectId: string): Promise<PaymentCancellation>;
   /** Reuse an attempt key on an unknown outcome. A verified failure can start a new attempt. */

@@ -21,10 +21,22 @@ const chargeQuery = () => new URLSearchParams({ 'expand[]': captureExpansion });
 const refundQuery = () => new URLSearchParams({ 'expand[]': 'payment_intent.latest_charge' });
 const reconcilePageLimit = 20;
 const signatureToleranceSeconds = 300;
+/** metadata.purpose of a payment that only uses up the key of one that never arrived. */
+const blockPurpose = 'block_unsent_charge';
 
 function requireRef(prefix: string, value: string) {
   if (!stripeId(prefix).safeParse(value).success) throw new ProviderUnavailableError('Invalid Stripe object reference', 'not_dispatched');
   return value;
+}
+
+/** A block is reported as one only while nothing has touched it. A cancelled one with a card or a charge is not reported at all. */
+function paymentSnapshot(payment: ReturnType<typeof paymentIntent.parse>, account: string): ChargeSnapshot {
+  const snapshot = chargeSnapshot(payment, account);
+  if (payment.metadata.purpose !== blockPurpose) return snapshot;
+  if ((payment.status === 'requires_payment_method' || payment.status === 'canceled') && payment.payment_method === null
+    && payment.latest_charge === null && payment.amount_received === 0 && !payment.last_payment_error) return { ...snapshot, block: true };
+  if (payment.status === 'canceled') throw new ProviderUnavailableError('Stripe cancellation of a blocked payment could not be verified');
+  return snapshot;
 }
 
 function cancelOutcome(snapshot: ChargeSnapshot): PaymentCancellation {
@@ -132,7 +144,7 @@ export class StripePaymentProvider implements PaymentProvider {
       throw new ProviderUnavailableError('Stripe bank action scope could not be verified', 'not_dispatched');
     }
     const payment = await this.loadPayment(objectId);
-    return action ? chargeActionSnapshot(payment, this.account, action) : chargeSnapshot(payment, this.account);
+    return action ? chargeActionSnapshot(payment, this.account, action) : paymentSnapshot(payment, this.account);
   }
 
   async retrieveCharge(objectId: string): Promise<ChargeSnapshot> {
@@ -145,6 +157,28 @@ export class StripePaymentProvider implements PaymentProvider {
     }
     // The caller owns the persisted dispatch time and only calls within createReplayWindowMs.
     return this.createCharge(request);
+  }
+
+  async blockCharge(request: ChargeRequest): Promise<ChargeSnapshot | null> {
+    const { operationKey, amountMinor, customerRef } = request;
+    const requestCurrency = currency.safeParse(request.currency);
+    if (!key.safeParse(operationKey).success || !positiveMinor.safeParse(amountMinor).success || !requestCurrency.success
+      || !stripeId('cus').safeParse(customerRef).success) return null;
+    const metadata: Record<string, string> = { ...request.metadata, operation_key: operationKey, purpose: blockPurpose };
+    try {
+      // Stripe answers a repeat of this request with the saved answer, and the original with an error, for as long as it keeps the key.
+      const payment = stripeResponse(paymentIntent, await this.transport.post(chargesPath, {
+        amount: amountMinor, currency: requestCurrency.data.toLowerCase(), customer: customerRef, confirm: false, capture_method: 'automatic',
+        allowed_payment_method_types: ['card'], metadata, expand: [captureExpansion],
+      }, operationKey));
+      if (payment.amount !== amountMinor || payment.currency !== requestCurrency.data || payment.customer !== customerRef
+        || Object.entries(metadata).some(([name, value]) => payment.metadata[name] !== value)) return null;
+      const snapshot = paymentSnapshot(payment, this.account);
+      return snapshot.block ? snapshot : null;
+    } catch {
+      // Other parameters, a conflict, a limit, a saved error or no answer: none of them says that the original can no longer charge.
+      return null;
+    }
   }
 
   async reconcilePayment(request: PaymentReconciliationRequest): Promise<PaymentReconciliation> {
@@ -164,7 +198,7 @@ export class StripePaymentProvider implements PaymentProvider {
       if (!match) return uncertain;
       const payment = await this.loadPayment(match.id);
       if (payment.metadata.attempt_id !== request.attemptId || payment.metadata.operation_key !== match.metadata.operation_key) return uncertain;
-      return { status: 'found', payment: chargeSnapshot(payment, this.account) };
+      return { status: 'found', payment: paymentSnapshot(payment, this.account) };
     } catch {
       return uncertain;
     }
@@ -176,7 +210,7 @@ export class StripePaymentProvider implements PaymentProvider {
       const payment = stripeResponse(paymentIntent, await this.post(`${chargesPath}/${id}/cancel`,
         { expand: [captureExpansion] }, `payment.cancel:${id}`));
       if (payment.id === id) {
-        const outcome = cancelOutcome(chargeSnapshot(payment, this.account));
+        const outcome = cancelOutcome(paymentSnapshot(payment, this.account));
         if (outcome !== 'uncertain') return outcome;
       }
     } catch {

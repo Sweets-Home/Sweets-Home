@@ -101,7 +101,7 @@ describe('checkout with owned PostgreSQL', () => {
     const payments: PaymentProvider = {
       name: 'stripe', account: 'acct_stripe_checkout_test', environment: 'test', createReplayWindowMs: 0,
       createPaymentSetup: providerCall, completePaymentSetup: providerCall, createCharge: providerCall,
-      retrievePayment: providerCall, retrieveCharge: providerCall, replayCreate: providerCall,
+      retrievePayment: providerCall, retrieveCharge: providerCall, replayCreate: providerCall, blockCharge: providerCall,
       reconcilePayment: providerCall, cancelPayment: providerCall, createRefund: providerCall,
       retrieveRefund: providerCall, verifyEvent: providerCall, listTransactions: providerCall,
     };

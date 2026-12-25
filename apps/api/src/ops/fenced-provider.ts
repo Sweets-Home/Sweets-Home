@@ -20,7 +20,7 @@ export class FencedPaymentProvider implements PaymentProvider {
   readonly networkCalls = 0;
   readonly attempted: Record<Method, number> = {
     createPaymentSetup: 0, completePaymentSetup: 0, createCharge: 0, retrievePayment: 0,
-    retrieveCharge: 0, replayCreate: 0, reconcilePayment: 0, cancelPayment: 0,
+    retrieveCharge: 0, replayCreate: 0, blockCharge: 0, reconcilePayment: 0, cancelPayment: 0,
     createRefund: 0, retrieveRefund: 0, verifyEvent: 0, listTransactions: 0,
   };
 
@@ -36,6 +36,7 @@ export class FencedPaymentProvider implements PaymentProvider {
   async retrievePayment(): Promise<never> { return this.refuse('retrievePayment'); }
   async retrieveCharge(): Promise<never> { return this.refuse('retrieveCharge'); }
   async replayCreate(): Promise<never> { return this.refuse('replayCreate'); }
+  async blockCharge(): Promise<never> { return this.refuse('blockCharge'); }
   async reconcilePayment(): Promise<never> { return this.refuse('reconcilePayment'); }
   async cancelPayment(): Promise<never> { return this.refuse('cancelPayment'); }
   async createRefund(): Promise<never> { return this.refuse('createRefund'); }
