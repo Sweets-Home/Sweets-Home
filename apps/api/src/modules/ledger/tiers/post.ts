@@ -5,6 +5,7 @@ import { RetryLater } from '../../../platform/jobs';
 import type { AppDeps } from '../../../worker-deps';
 import { lockActorAuthority } from '../../identity/actor';
 import { selectSigningGrant } from '../../operations/approval-signatures';
+import { withoutDropped } from '../../orders/repo';
 import { uuid } from '../../orders/validation';
 import { requireCommissionFixture } from '../../payments/commission-snapshot';
 import { ACCOUNTS, postJournal } from '../journals';
@@ -226,7 +227,8 @@ async function readiness(tx: Tx, l: Line, account: string, now: Date) {
         OR EXISTS (SELECT 1 FROM reconciliation_exceptions WHERE seller_order_id=o.id AND status='open')
         OR EXISTS (SELECT 1 FROM payment_reconciliation_exceptions WHERE seller_order_id=o.id AND status='open')
         OR EXISTS (SELECT 1 FROM payment_attempts t WHERE t.seller_order_id=o.id AND manual_refund_disputed(t.id))
-        OR EXISTS (SELECT 1 FROM refund_reservations b WHERE b.seller_order_id=o.id AND b.settled_at IS NULL)
+        OR EXISTS (SELECT 1 FROM refund_reservations b WHERE b.seller_order_id=o.id
+          AND b.settled_at IS NULL ${await withoutDropped(tx, 'b.id')})
         OR EXISTS (SELECT 1 FROM maker_adjustments a JOIN payout_items i ON i.adjustment_id=a.id
           WHERE a.seller_order_id=o.id AND NOT EXISTS (SELECT 1 FROM payout_settlements s WHERE s.batch_id=i.batch_id))) AS held
     FROM payables p JOIN seller_orders o ON o.id=p.seller_order_id WHERE p.id=$1 FOR UPDATE OF p`,

@@ -6,7 +6,7 @@ import { digest } from '../../../platform/idempotency';
 import { SANDBOX_IDS } from '../../../sandbox/seed';
 import type { AppDeps } from '../../../worker-deps';
 import { lockActorAuthority, requireAnyRole } from '../../identity/actor';
-import { lockOrder, makerPersonId } from '../../orders/repo';
+import { lockOrder, makerPersonId, withoutDropped } from '../../orders/repo';
 import { hexDigest, uuid } from '../../orders/validation';
 import { nonCaseRemediesMinor } from '../approval-terms';
 import { lockRemedyCapture } from '../remedy-cash';
@@ -99,7 +99,8 @@ export async function automationEligibility(tx: Tx, deps: AppDeps, personId: str
        NOT EXISTS (SELECT 1 FROM payment_attempts WHERE id=$2 AND provider='fake' AND environment='test' AND provider_account=$3)
        OR EXISTS (SELECT 1 FROM payout_recovery_events WHERE seller_order_id=$1 AND event->>'kind'='dispute')
        OR EXISTS (SELECT 1 FROM approval_requests WHERE subject_id=$1 AND status <> 'rejected' AND executed_at IS NULL)
-       OR EXISTS (SELECT 1 FROM refund_reservations WHERE seller_order_id=$1 AND settled_at IS NULL)
+       OR EXISTS (SELECT 1 FROM refund_reservations rr WHERE rr.seller_order_id=$1
+         AND rr.settled_at IS NULL ${await withoutDropped(tx, 'rr.id')})
        OR EXISTS (SELECT 1 FROM payment_reconciliation_exceptions WHERE seller_order_id=$1 AND status='open')
        OR EXISTS (SELECT 1 FROM reconciliation_exceptions WHERE (seller_order_id=$1 OR payment_attempt_id=$2) AND status='open')`,
     [order.id, capture.id, deps.payments.account]);
