@@ -60,7 +60,7 @@ export async function withBrowserSandbox(action: (input: {
   assert.ok(modulePath && isAbsolute(modulePath), 'Set PLAYWRIGHT_MODULE to the installed Playwright entry file');
   const axePath = process.env.AXE_CORE_PATH;
   assert.ok(axePath && isAbsolute(axePath), 'Set AXE_CORE_PATH to installed axe-core axe.min.js');
-  const { chromium } = await import(pathToFileURL(modulePath).href);
+  const { chromium }: typeof import('playwright') = await import(pathToFileURL(modulePath).href);
   const args = JSON.parse(process.env.W6_CHROMIUM_ARGS ?? '[]');
   assert.ok(Array.isArray(args) && args.every(x => typeof x === 'string'), 'W6_CHROMIUM_ARGS must be a JSON string array');
   const build = `w6-${randomUUID()}`;
@@ -86,7 +86,7 @@ export async function withBrowserSandbox(action: (input: {
     await withTx(deps.pool, seedWorld);
     api = await buildServer(deps);
     const apiUrl = await api.listen({ host: '127.0.0.1', port: 0 });
-    const childEnvironment = { ...process.env, NEXT_TELEMETRY_DISABLED: '1', SAH_WEB_BACKEND: 'real',
+    const childEnvironment: NodeJS.ProcessEnv = { ...process.env, NEXT_TELEMETRY_DISABLED: '1', SAH_WEB_BACKEND: 'real',
       SAH_WEB_API_URL: apiUrl, SAH_WEB_MARKET_ID: SANDBOX_IDS.markets.pilot };
     // Only the explicitly fake API is used; no Stripe settings are passed to Next.
     for (const key of Object.keys(childEnvironment)) if (key.startsWith('STRIPE_')) delete childEnvironment[key];
