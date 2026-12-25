@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T07:44:10.487Z",
+  "updatedAt": "2026-12-25T07:44:16.798Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -109,7 +109,7 @@
       "employeeId": "lina",
       "task": "Independent QA of P03-FIX-6 at 7ef93b26805cef9c1d1f44bc8d9f77c145538255 on base 1d733a74414e17dd3e7260b6b1bf694561b79c2e",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -119,7 +119,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-25T07:44:10.487Z",
+      "observedAt": "2026-12-25T07:44:16.798Z",
       "evidence": "Plan for P03-FIX-6 shown to founder Ahmed Salah on 2026-12-25: independent QA and security review before the pull request"
     }
   ],
