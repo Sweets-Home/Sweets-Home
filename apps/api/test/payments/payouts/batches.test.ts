@@ -167,6 +167,17 @@ describe('earned payable allocation in PostgreSQL', () => {
     const statement = async () => (await api(sb, P.makerA, 'GET', '/v1/maker/statement')).body;
     expect(await issues()).toEqual([]);
     const before = await statement();
+    // This checkout keeps invoice v1 in the confirmed order until a replacement is issued.
+    const invoice = () => query(`SELECT o.net_product_minor,o.service_fee_minor,o.delivery_minor,o.tax_minor,o.total_minor,
+        s.basis_minor,s.commission_minor,p.id AS payable_id,p.amount_minor,coalesce(a.active_invoice_version,1) AS version,
+        to_jsonb(i) AS issued_invoice
+      FROM seller_orders o JOIN commission_snapshots s ON s.seller_order_id=o.id
+      JOIN payables p ON p.seller_order_id=o.id
+      LEFT JOIN order_agreements a ON a.seller_order_id=o.id
+      LEFT JOIN order_invoices i ON i.seller_order_id=o.id WHERE o.id=$1`, [orderId]);
+    const original = await invoice();
+    expect(original).toMatchObject([{ net_product_minor: 2000, service_fee_minor: 120, delivery_minor: 0, tax_minor: 0,
+      total_minor: 2120, basis_minor: 2000, commission_minor: 320, amount_minor: 1680, version: 1 }]);
     const sale = await agree(orderId, deltaMinor);
     await drain(sb);
     expect((await api(sb, P.buyer1, 'GET', sale.at + '/settlement')).body).toMatchObject({ state: 'succeeded', deltaMinor });
@@ -175,8 +186,13 @@ describe('earned payable allocation in PostgreSQL', () => {
       await sale.deliver();
       const [event] = await query("SELECT id FROM outbox WHERE event_type='order.completed' AND aggregate_id=$1", [orderId]);
       await tx(client => projectQualification(client, sb.clock, event.id));
-      expect(await query('SELECT counts, retained_product_minor FROM qualification_events')).toEqual([{ counts: true, retained_product_minor: 2000 }]);
+      // A $3 discount returns $2.83 of product and $0.17 of fees. Refunding an extra payment leaves the sale intact.
+      const reduced = kind === 'revision_reduction';
+      expect(await query('SELECT seller_order_id, counts, retained_product_minor, reason FROM qualification_events'))
+        .toEqual([{ seller_order_id: orderId, counts: true, retained_product_minor: reduced ? 1717 : 2000,
+          reason: reduced ? 'partial_product_retained' : 'completed' }]);
     }
+    expect(await invoice()).toEqual(original);
 
     const trail = await api(sb, P.founderA, 'GET', `/v1/ops/orders/${orderId}/money-trail`);
     expect(trail.status).toBe(200);
@@ -194,7 +210,9 @@ describe('earned payable allocation in PostgreSQL', () => {
     if (!complete) return expect((await preview()).lines).toEqual([expect.objectContaining({ state: 'pending', reason: 'not_earned' })]);
     if (deltaMinor < 0) {
       // Held on purpose, and by nothing else. STAND-IN for P03-08, which ends the change.
-      expect((await preview()).lines).toEqual([expect.objectContaining({ state: 'held', reason: 'reconciliation' })]);
+      expect((await preview()).lines).toEqual([expect.objectContaining({ payableId: sale.id, state: 'held', reason: 'reconciliation' })]);
+      expect(await allocate()).toBeNull();
+      expect(await query('SELECT * FROM payout_items')).toEqual([]);
       await query("UPDATE order_revisions SET state='activated', resolved_at=now()");
     }
     expect((await preview()).lines).toEqual([expect.objectContaining({ payableId: sale.id, state: 'available' })]);
