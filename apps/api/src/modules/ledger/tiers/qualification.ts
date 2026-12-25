@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { RetryLater } from '../../../platform/jobs';
 import { ACCOUNTS } from '../journals';
+import { reductionExists, settledReduction } from './revision-basis';
 
 interface Order {
   id: string; makerId: string; customerId: string; marketId: string; currency: string;
@@ -11,13 +12,23 @@ interface Order {
 
 interface Pair { id: string; version: number; makerId: string; customerId: string }
 
-export async function lockOrder(tx: Tx, id: string) {
+async function readOrder(tx: Tx, id: string, lock: boolean) {
   const { rows: [order] } = await tx.query<Order>(`
     SELECT id,maker_id AS "makerId",customer_id AS "customerId",market_id AS "marketId",currency,
       status,version,completed_at AS "completedAt",confirmed_at AS "confirmedAt",payment_status AS "paymentStatus"
-    FROM seller_orders WHERE id=$1 FOR UPDATE`, [id]);
+    FROM seller_orders WHERE id=$1 ${lock ? 'FOR UPDATE' : ''}`, [id]);
   if (!order) throw new RetryLater('missing qualification order');
   return order;
+}
+
+export function lockOrder(tx: Tx, id: string) {
+  return readOrder(tx, id, true);
+}
+
+// The beneficiary reader already holds the qualification projection lock.
+// Do not acquire the seller order behind it in the opposite order to projection.
+export async function readBeneficiaryQualification(tx: Tx, id: string, now: Date) {
+  return classify(tx, await readOrder(tx, id, false), now);
 }
 
 async function currentPair(tx: Tx, account: string) {
@@ -72,13 +83,14 @@ async function decision(tx: Tx, order: Order, now: Date) {
 
 interface Facts {
   source: 'acquired' | 'marketplace' | null; timezone: string; paid: boolean; handedOver: boolean; noShow: boolean;
-  basis: number; invoiceValid: boolean; invoiceVersion: number;
+  basis: number; invoiceValid: boolean; invoiceVersion: number; reduction: boolean;
 }
 
 async function readFacts(tx: Tx, order: Order) {
   const { rows: [facts] } = await tx.query<Facts>(`
     SELECT s.source,m.timezone,COALESCE(i.net_product_minor,o.net_product_minor) AS basis,
       COALESCE(i.version,1) AS "invoiceVersion",
+      ${reductionExists} AS reduction,
       (i.id IS NULL OR (i.version=1 AND i.net_product_minor=o.net_product_minor AND i.total_minor=o.total_minor)
         OR (v.state='activated' AND rs.state='succeeded' AND rs.settled_at<=o.completed_at
           AND v.resolved_at<=o.completed_at AND i.issued_at<=o.completed_at)) AS "invoiceValid",
@@ -107,8 +119,8 @@ async function readFacts(tx: Tx, order: Order) {
 }
 
 // A manual platform-funded refund has no product allocation. Only a proven return of
-// the entire unamended, single-tender sale establishes zero retained product. Use the
-// same capture and settlement identities as Finance, counting each obligation once.
+// the entire original single-tender capture establishes zero retained product.
+// Count its linked reductions once. A returned top-up has a different capture.
 async function fullyReturned(tx: Tx, order: Order) {
   const { rows: [proof] } = await tx.query<{ complete: boolean }>(`
     SELECT COUNT(DISTINCT p.id)=1 AND SUM(b.amount_minor)=o.total_minor
@@ -129,7 +141,10 @@ async function fullyReturned(tx: Tx, order: Order) {
       AND capture.seller_order_id=o.id AND capture.currency=o.currency AND capture.provider_ref=p.provider_object_id
     LEFT JOIN journals settlement ON settlement.economic_event_key='refund:'||b.id AND settlement.kind='refund_settled'
       AND settlement.seller_order_id=o.id AND settlement.currency=o.currency AND settlement.provider_ref=r.provider_object_id
-    WHERE o.id=$1 AND b.settled_at IS NOT NULL GROUP BY o.id`, [order.id, ACCOUNTS.processorClearing]);
+    WHERE o.id=$1 AND b.settled_at IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM revision_settlement_compensations x
+        WHERE x.refund_reservation_id=b.id AND x.payment_attempt_id=p.id)
+    GROUP BY o.id`, [order.id, ACCOUNTS.processorClearing]);
   return !!proof?.complete;
 }
 
@@ -188,17 +203,22 @@ export async function classify(tx: Tx, order: Order, now: Date) {
     : !completedAt || !confirmedAt || order.status !== 'completed' || !facts.handedOver
       || completedAt < confirmedAt || completedAt > now ? 'unfulfilled'
     : order.paymentStatus !== 'succeeded' || !facts.paid ? 'unpaid' : null;
-  const refund = failure ? { total: 0, atCompletion: 0 } : await refunds(tx, order, facts);
-  const retainedProductMinor = facts.basis - refund.total;
+  // Linked refunds are already excluded from ordinary remedies. Apply the
+  // approved product total once, independently of the signed gross change.
+  const change = !failure && facts.reduction ? await settledReduction(tx, order.id, now) : null;
+  const basis = change?.productMinor ?? facts.basis;
+  const refund = failure ? { total: 0, atCompletion: 0 } : await refunds(tx, order, { ...facts, basis });
+  const retainedProductMinor = basis - refund.total;
+  const originalProductMinor = (change?.before ? basis : facts.basis) - refund.atCompletion;
   if (retainedProductMinor < 0) throw new RetryLater('refund exceeds product basis');
   const excluded = outcome && outcome.finding !== 'cleared' ? outcome.finding : null;
   const reason = failure ?? excluded ?? (retainedProductMinor === 0 ? 'full_product_refund'
-    : refund.total > 0 ? 'partial_product_retained' : 'completed');
+    : refund.total > 0 || basis < facts.basis ? 'partial_product_retained' : 'completed');
   return {
     counts: !failure && !excluded && retainedProductMinor > 0, reason, completedAt,
     retainedProductMinor, timezone: facts.timezone, source: facts.source, invoiceVersion: facts.invoiceVersion,
-    decisionRef: outcome?.ref, originalProductMinor: facts.basis - refund.atCompletion,
-    anchorEligible: !failure && (!excluded || excluded === 'qualifying_reversal') && facts.basis > refund.atCompletion,
+    decisionRef: outcome?.ref, originalProductMinor,
+    anchorEligible: !failure && (!excluded || excluded === 'qualifying_reversal') && originalProductMinor > 0,
   };
 }
 

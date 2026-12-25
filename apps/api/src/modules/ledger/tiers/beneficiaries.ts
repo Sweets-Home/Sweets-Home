@@ -5,6 +5,8 @@ import type { Clock } from '../../../platform/clock';
 import { digest } from '../../../platform/idempotency';
 import { RetryLater } from '../../../platform/jobs';
 import { uuid } from '../../orders/validation';
+import { readBeneficiaryQualification } from './qualification';
+import { reductionExists } from './revision-basis';
 import { summarize, weekScope, type WeekKey } from './weeks';
 
 const keySchema = z.strictObject({ makerId: uuid, localStart: z.iso.date() });
@@ -44,25 +46,24 @@ interface Sale {
 // Read the live retained amount, not the original week member's amount. P05-08 deliberately
 // reuses its version when only the retained product changes. Include lost beneficiaries too.
 async function sales(tx: Tx, week: Interval & { localStart: string; currency: string }, now: Date) {
-  const { rows } = await tx.query<Sale>(`
+  const { rows } = await tx.query<Sale & { invoice: number | null; reduction: boolean }>(`
     SELECT o.id AS "orderId",s.id AS "snapshotId",s.currency,s.source,s.policy_id AS "policyId",
       s.applied_bps AS "originalBps",q.retained_product_minor AS "retainedBasisMinor",q.id AS "eventId",
       q.counts,q.reason,old.id IS NOT NULL AS "previouslyApplied",
+      ${reductionExists} AS reduction,
+      CASE
+        WHEN a.seller_order_id IS NULL THEN o.net_product_minor
+        WHEN i.version=1 AND i.net_product_minor=o.net_product_minor AND i.total_minor=o.total_minor
+          THEN o.net_product_minor
+        WHEN i.version>1 AND original.net_product_minor=o.net_product_minor AND original.total_minor=o.total_minor
+          AND v.state='activated' AND v.resolved_at<=o.completed_at AND i.issued_at<=o.completed_at
+          AND rs.state='succeeded' AND rs.settled_at<=o.completed_at THEN i.net_product_minor
+      END AS invoice,
       (q.id IS NOT NULL AND q.recorded_at<=$4 AND q.occurred_at<=$4 AND c.updated_at<=$4
         AND q.completed_at=o.completed_at AND q.completed_at<=$4 AND q.completed_at>=$2 AND q.completed_at<$3
         AND q.currency=s.currency AND q.maker_id=s.maker_id AND q.market_id=s.market_id
         AND s.recorded_at<=$4 AND s.decided_at=o.confirmed_at AND s.decided_at<=q.completed_at
         AND s.rate_schedule_version=$5 AND s.policy_id IS NOT NULL AND s.basis_minor=o.net_product_minor
-        -- A projection can reduce the retained amount. Only a verified active revision
-        -- can change its ceiling. Missing or late settlement evidence yields NULL and holds.
-        AND q.retained_product_minor <= CASE
-          WHEN a.seller_order_id IS NULL THEN o.net_product_minor
-          WHEN i.version=1 AND i.net_product_minor=o.net_product_minor AND i.total_minor=o.total_minor
-            THEN o.net_product_minor
-          WHEN i.version>1 AND original.net_product_minor=o.net_product_minor AND original.total_minor=o.total_minor
-            AND v.state='activated' AND v.resolved_at<=o.completed_at AND i.issued_at<=o.completed_at
-            AND rs.state='succeeded' AND rs.settled_at<=o.completed_at THEN i.net_product_minor
-        END
         AND f.recorded_at<=s.decided_at AND f.effective_from<=s.decided_at AND (f.effective_to IS NULL OR f.effective_to>s.decided_at)
         AND (NOT q.counts OR (o.status='completed' AND o.payment_status='succeeded' AND q.retained_product_minor>0))
       ) AS verified
@@ -80,10 +81,22 @@ async function sales(tx: Tx, week: Interval & { localStart: string; currency: st
     WHERE s.maker_id=$1 AND ((o.completed_at>=$2 AND o.completed_at<$3) OR (q.completed_at>=$2 AND q.completed_at<$3)
       OR old.candidates->0->>'benefitWeek'=$6)
     ORDER BY o.id`, [week.makerId, week.startsAt, week.endsAt, now, MAKER_RATE_SCHEDULE_VERSION, week.localStart]);
-  if (rows.some(r => !r.verified || r.currency !== week.currency || (r.source === 'marketplace' && r.originalBps !== 1600))) {
-    throw new RetryLater('missing verified beneficiary evidence');
+  const sales: Sale[] = [];
+  for (const { invoice, reduction, ...sale } of rows) {
+    if (!sale.verified || invoice === null || sale.currency !== week.currency ||
+        (sale.source === 'marketplace' && sale.originalBps !== 1600) || (!reduction && sale.retainedBasisMinor > invoice)) {
+      throw new RetryLater('missing verified beneficiary evidence');
+    }
+    // A cheaper delivery can raise the product component. A ceiling alone
+    // cannot verify that increase or catch a stale lower projection.
+    if (reduction) {
+      const live = await readBeneficiaryQualification(tx, sale.orderId, now);
+      if (live.counts !== sale.counts || live.source !== sale.source || live.reason !== sale.reason ||
+          live.retainedProductMinor !== sale.retainedBasisMinor) throw new RetryLater('stale beneficiary reduction');
+    }
+    sales.push(sale);
   }
-  return rows;
+  return sales;
 }
 
 async function evidence(tx: Tx, key: WeekKey, now: Date, preview: boolean) {
