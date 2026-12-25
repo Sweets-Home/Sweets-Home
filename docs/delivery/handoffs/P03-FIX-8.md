@@ -1,6 +1,6 @@
 # P03-FIX-8 · The payout pages understand a changed price
 
-Maya, lane CX-4 work, reservation `maya-p03-fix-8-my2p4k2q`, on top of P03-FIX-6 (`7ef93b26`). It must be moved onto the corrected P03-FIX-6 commit and merged after it, and before P03-08 goes live. Independent review still has to happen.
+Maya, lane CX-4 work, reservation `maya-p03-fix-8-my2p4k2q`, on top of the corrected P03-FIX-6 (`fd27017a`). It must be merged after that ticket and before P03-08 goes live. Independent review still has to happen.
 
 ## Done
 
@@ -16,7 +16,7 @@ An agreed price change can add to or take from the maker's pay. P03-FIX-6 lets t
 
 ## Tests run (commands and results)
 
-Local PC, real PostgreSQL, fake payments. One database run at a time.
+Local PC, real PostgreSQL, fake payments. One database run at a time. All results in the table are on top of `fd27017a`. The deliberate faults ran before the move; this ticket's code did not change.
 
 | Folder and command | Result |
 |---|---|
@@ -57,7 +57,7 @@ An older app does not know this item and shows its existing error for such a pay
 
 ## Requests to other lanes
 
-- **CX-4, `packages/contracts/CHANGELOG.md`:** the line for this ticket goes in with the next P03-FIX-6 commit, because that ticket holds the file: "P03-FIX-8: payout statements accept the maker's share of an agreed price change (`order_change`), with either sign and `includedInPreview`."
+- **CX-4, `packages/contracts/CHANGELOG.md`:** the line for this ticket is still missing. P03-FIX-6 holds the file until it is submitted. Then this ticket adds: "P03-FIX-8: payout statements accept the maker's share of an agreed price change (`order_change`), with either sign and `includedInPreview`."
 
 ## Known gaps
 
@@ -67,4 +67,4 @@ An older app does not know this item and shows its existing error for such a pay
 
 ## Next ticket can start
 
-No. First P03-FIX-6 is corrected and accepted, then this branch is moved onto it and reviewed.
+No. First P03-FIX-6 is accepted and this ticket is reviewed.
