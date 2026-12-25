@@ -4,35 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T02:35:15.458Z",
+  "updatedAt": "2026-12-25T02:39:14.632Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "kareem-p03-fix-4-my259ks9",
-      "ownerToken": "kareem-p03-fix-4-my259ks9",
-      "ticketId": "P03-FIX-4",
-      "branch": "cx2/P03-FIX-4-change-restrictions",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "kareem",
-      "task": "Order changes respect a maker's restriction and a product stopped for safety (decisions 8 and 9)",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_5cb54a0e-85f3-4277-89f7-4d54a1d8d605",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/amendments.ts",
-        "apps/api/src/modules/catalog/readiness.ts",
-        "apps/api/test/plan03/amendments.test.ts",
-        "apps/api/test/plan03/change-restrictions.test.ts",
-        "docs/delivery/handoffs/P03-FIX-4.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-24T22:40:46.701Z",
-      "evidence": "Founder said to start this ticket on 2026-12-25; needed before P03-08"
-    },
     {
       "id": "atlas-p05-resume24a-01a25dc5",
       "ownerToken": "atlas-p05-resume24a-01a25dc5-owner",
@@ -26266,6 +26240,42 @@
       "releasedAt": "2026-12-25T02:35:15.458Z",
       "releaseReason": "QA recheck finished: ACCEPT for this head and base",
       "releaseEvidence": "PR  head c47047af26c9d1391139b2e13e34f07d2f5cb674: Lina P03-FIX-4-QA2 final report: ACCEPT, 408 tests in 8 files, root typecheck 0, 272 random changes, 41 concurrency rounds, 7/8 faults (gap recorded); no repository files changed"
+    },
+    {
+      "id": "kareem-p03-fix-4-my259ks9",
+      "ownerToken": "kareem-p03-fix-4-my259ks9",
+      "ticketId": "P03-FIX-4",
+      "branch": "cx2/P03-FIX-4-change-restrictions",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "kareem",
+      "task": "Order changes respect a maker's restriction and a product stopped for safety (decisions 8 and 9)",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_5cb54a0e-85f3-4277-89f7-4d54a1d8d605",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/amendments.ts",
+        "apps/api/src/modules/catalog/readiness.ts",
+        "apps/api/test/plan03/amendments.test.ts",
+        "apps/api/test/plan03/change-restrictions.test.ts",
+        "docs/delivery/handoffs/P03-FIX-4.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-24T22:40:46.701Z",
+      "evidence": "Founder said to start this ticket on 2026-12-25; needed before P03-08",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-25T02:39:14.632Z",
+      "releaseReason": "Pull request opened after independent QA and security ACCEPT; awaiting CI and human sign-off",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/280 head c47047af26c9d1391139b2e13e34f07d2f5cb674: PR 280, head c47047af on base 4c341077; Lina QA2 and Nabil SEC2 ACCEPT; label needs-human-signoff",
+      "submission": {
+        "sessionId": "local_5cb54a0e-85f3-4277-89f7-4d54a1d8d605",
+        "sourceCommit": "c47047af26c9d1391139b2e13e34f07d2f5cb674",
+        "observedAt": "2026-12-25T02:39:14.632Z",
+        "branch": "cx2/P03-FIX-4-change-restrictions"
+      }
     }
   ],
   "ticketOwners": {
@@ -27883,7 +27893,7 @@
       "ownerToken": "kareem-p03-fix-4-my259ks9",
       "branch": "cx2/P03-FIX-4-change-restrictions",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P05-11D": {
       "epoch": 1,
