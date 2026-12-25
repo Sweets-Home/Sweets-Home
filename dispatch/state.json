@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T02:24:09.444Z",
+  "updatedAt": "2026-12-25T02:25:27.265Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -99,6 +99,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T02:13:18.565Z",
       "task": "P1 xhigh independent acceptance reviewer. Check new Plan 03 dropped refund compatibility and regressions, then current exact head and base. No implementation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx3-basis24b-01a25dc5",
+      "ownerToken": "cx3-basis24b-01a25dc5-owner",
+      "ticketId": "P05-07D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-07D",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume24a-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/tiers/qualification.ts",
+        "apps/api/src/modules/ledger/tiers/beneficiaries.ts",
+        "apps/api/src/modules/ledger/tiers/revision-basis.ts",
+        "apps/api/test/payments/revision-basis.test.ts",
+        "docs/delivery/handoffs/P05-07D.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T02:25:27.265Z",
+      "task": "P1 CX3 xhigh after #278. Qualifying product basis for proven late discounts and DL-52 sales. TDD isolated PostGIS incl fallback and replay. Independent acceptance review.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -27833,6 +27860,14 @@
       "reservationId": "cx3-drop24a-01a25dc5",
       "ownerToken": "cx3-drop24a-01a25dc5-owner",
       "branch": "codex/P05-11D",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P05-07D": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx3-basis24b-01a25dc5",
+      "ownerToken": "cx3-basis24b-01a25dc5-owner",
+      "branch": "codex/P05-07D",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
