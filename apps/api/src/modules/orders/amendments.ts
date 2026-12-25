@@ -421,7 +421,7 @@ async function assertMaySell(tx: Tx, order: OrderRow, sold: Sold): Promise<void>
 }
 
 /** Reasons that say something about the maker or a stopped product. The customer gets one answer for all of them. */
-const MAKER_ONLY = ['maker_unavailable', 'maker_restricted', 'listing_stopped'];
+export const MAKER_ONLY = ['maker_unavailable', 'maker_restricted', 'listing_stopped'];
 const refusalFor = (party: 'customer' | 'maker', order: OrderRow, refusal: DomainError) =>
   (party === 'customer' && MAKER_ONLY.includes(refusal.code) ? err.conflict('change_not_available', { status: order.status }) : refusal);
 
@@ -446,6 +446,27 @@ async function refusalToSell(tx: Tx, deps: AppDeps, order: OrderRow, before: Agr
     return null;
   } catch (error) {
     if (error instanceof DomainError) return error;
+    throw error;
+  }
+}
+
+/**
+ * Whether the extra payment of an agreed change may still be taken, asked again each time one is made or sent. Returns the reason why not, or
+ * null. A restriction is named first, whatever else is wrong. A product the change adds must not be stopped either; one its maker has only
+ * paused was already agreed. `restriction` asks about the maker alone, for money that has arrived. The caller holds the order and its
+ * payment and reads the clock after this. The change's stock and slots come first, because ending it gives them back.
+ */
+export async function extraPaymentRefusal(tx: Tx, order: OrderRow, change: { revisionId: string; base: AgreementTerms; proposed: AgreementTerms },
+  ask: 'everything' | 'restriction'): Promise<string | null> {
+  const sold = newlySold(change.base, change.proposed);
+  await lockRevisionResources(tx, await revisionResources(tx, change.revisionId));
+  try {
+    if (ask === 'everything') await lockListings(tx, change.proposed);
+    await assertMaySell(tx, order, { ...sold, any: false, more: [] });
+    if (ask === 'everything') await assertMaySell(tx, order, { ...sold, more: [...sold.more, ...sold.products.map((line) => line.listingId)] });
+    return null;
+  } catch (error) {
+    if (error instanceof DomainError) return error.code;
     throw error;
   }
 }

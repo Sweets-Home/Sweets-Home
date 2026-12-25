@@ -1277,7 +1277,9 @@ describe('P03-07 revision settlement', () => {
   // Random orders of events, checked only when nothing is left to happen. A failure names its seed: SETTLEMENT_SEED=<seed> repeats it alone.
   describe('any order of endings, payments and refunds', () => {
     const only = process.env.SETTLEMENT_SEED;
-    const seeds = only ? [Number(only)] : Array.from({ length: Number(process.env.SETTLEMENT_WALKS ?? 40) }, (_, i) => i + 1);
+    const RESTRICTED = 1000; // P03-FIX-5: from here on the maker is also suspended and allowed again on the way
+    const walks = Number(process.env.SETTLEMENT_WALKS ?? 40);
+    const seeds = only ? [Number(only)] : [...Array.from({ length: walks }, (_, i) => i + 1), ...Array.from({ length: Math.ceil(walks / 2) }, (_, i) => RESTRICTED + i + 1)];
 
     it.each(seeds)('leaves nobody short and nothing held (seed %i)', async (seed) => {
       let state = seed * 2654435761 % 2147483648;
@@ -1348,16 +1350,31 @@ describe('P03-07 revision settlement', () => {
           for (const { id } of await rows(`SELECT r.id FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id WHERE rr.seller_order_id = $1 AND r.status = 'failed'`, orderId)) await ask('retry', retryRefund(id));
         },
       };
+      // While the maker is suspended no charge starts. Checked where the suspension and its end were each alone, not in the middle of a send.
+      const charges = () => sb.fake.chargeCount();
+      let sentBefore: number | null = null;
+      const maker = async (status: string) => {
+        if (sentBefore !== null) expect(charges()).toBe(sentBefore);
+        await db.query('UPDATE makers SET status = $2 WHERE id = $1', [C.makers.a, status]);
+        sentBefore = status === 'restricted' && alone ? charges() : null;
+      };
+      let alone = true;
+      events.suspend = () => maker('restricted');
+      events.lift = () => maker('active');
       const endings = delivery ? ['makerCancel', 'customerCancel', 'handOver'] : ['makerCancel', 'handOver'];
-      const steps = ['work', 'work', 'minute', 'window', 'review', 'pay', 'pay', 'bankCharge', 'bankWrong', 'bankRefund', 'bankRefund', 'retry', ...(delivery ? ['depart', 'depart'] : []), ...endings];
+      const steps = ['work', 'work', 'minute', 'window', 'review', 'pay', 'pay', 'bankCharge', 'bankWrong', 'bankRefund', 'bankRefund', 'retry', ...(delivery ? ['depart', 'depart'] : []), ...endings,
+        ...(seed > RESTRICTED ? ['suspend', 'suspend', 'suspend', 'lift', 'lift'] : [])];
       const run = async (name: string) => { log.push(name); await events[name](); };
       try {
         if (pick([true, true, false])) await run('work');
         for (let i = 0; i < 9; i++) {
           if (pick([true, false, false])) { // two at the same moment, while the worker runs
             const pair = [pick(steps), pick(steps)].filter((name) => !['minute', 'window', 'review'].includes(name));
+            alone = false;
+            if (pair.includes('lift')) sentBefore = null;
             await Promise.all([...pair.map(run), drain(sb)]);
             await settleAdmissions();
+            alone = true;
           } else await run(pick(steps));
         }
         while ((await orderRow(orderId)).status === 'confirmed') { // a delivery has to leave before it can be handed over
@@ -1425,6 +1442,7 @@ describe('P03-07 revision settlement', () => {
       } catch (error) {
         throw new Error(`seed ${seed}${wronglyCorrected ? ' (with a corrected decline)' : ''}: ${log.join(' > ')}\n${error instanceof Error ? error.message : String(error)}`, { cause: error });
       } finally {
+        await db.query(`UPDATE makers SET status = 'active' WHERE id = $1`, [C.makers.a]);
         scripts.chargeScript.length = 0;
         scripts.refundScript.length = 0;
       }

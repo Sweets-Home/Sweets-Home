@@ -194,7 +194,7 @@ async function decideDispatch(tx: Tx, attemptId: string, clock: () => Date, deps
   const order = await lockOrder(tx, prior.sellerOrderId);
   const attempt = await lockCharge(tx, attemptId);
   if (terminalAttempt(attempt)) return null;
-  if (attempt.revisionSettlementId) return decideTopup(tx, order, attempt, clock());
+  if (attempt.revisionSettlementId) return decideTopup(tx, order, attempt, clock);
   if (attempt.commissionEnabled) await requireCommissionFixture(tx, deps, attempt);
   // A held success gets one dedicated lookup. Never let another pending job submit, cancel or
   // replay it. The review key cannot be used to dispatch an unrelated or unsent attempt.
