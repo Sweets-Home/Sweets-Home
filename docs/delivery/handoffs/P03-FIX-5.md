@@ -26,7 +26,7 @@ It is not interrupted; its result decides. If the result is unknown, it is only 
 
 **Money that arrives while the maker is restricted goes back to the customer in full, and the original order stays.** It uses P03-07's existing return. If the restriction was lifted before the money arrives, the change continues. **This awaits Abdulrahman Ibrahim's confirmation.** The question is asked under the maker's lock when the success is recorded.
 
-If only the **market is paused** or the **product is stopped** when the money arrives, nothing changed: the money is kept and the change goes on. That is a question below, not a decision.
+If only the **market is paused** or the **product is stopped** when the money arrives, nothing changed: the money is kept and the change goes on. Ahmed Salah decided on 2026-12-25 to keep this (point 3 below).
 
 ### 3. What did not change
 
@@ -53,11 +53,14 @@ Order, payment, stock, slots, listings, maker, market, and the clock last. This 
 1. **Money that arrives after the maker was restricted goes back to the customer, and the original order stays.** If the restriction was lifted by then, the change continues.
 2. The change ends for good when the check says no. If the suspension is lifted later, the two sides must agree on a new change.
 
-**Questions, not decided here**
+**Decided by Ahmed Salah, 2026-12-25 ("keep them as they are"), also for Abdulrahman Ibrahim to confirm**
 
-3. The money arrives while only the market is paused or the product is stopped. Today it is kept and the change goes on. Should it go back too?
-4. A customer is in the middle of a bank step (3DS) when the maker is suspended. Today they can finish it, are charged, and get the money back. Should the bank step be cancelled at the suspension instead?
-5. The maker is restricted **after** the extra payment has settled. Nothing decides this today: the money stays in `liability:revision_unapplied`. **P03-08 needs a rule before it makes such a change the agreement.**
+3. Money that arrives while only the market is paused or the product is stopped is kept, and the change goes on.
+4. An open bank step (3DS) is not cancelled when the maker is suspended. The customer can finish it, is charged, and gets the money back.
+
+**A question, not decided here**
+
+5. The maker is restricted **after** the extra payment has settled. Today the restriction changes nothing: the money waits in `liability:revision_unapplied` and the change stays `settling`, because P03-08 does not exist yet. When the order is handed over or cancelled, P03-07 returns the extra payment in full. **P03-08 needs a rule before it makes such a change the agreement.**
 
 ## Tests run
 
