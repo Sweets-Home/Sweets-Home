@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T06:45:33.139Z",
+  "updatedAt": "2026-12-25T06:46:48.641Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -94,6 +94,53 @@
       "observedAt": "2026-12-25T06:45:23.700Z",
       "task": "P1 Atlas Plan05 verify integrated main, acceptance gaps, CI and protected review after 281. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "cx1-drill25a-01a25dc5",
+      "ownerToken": "cx1-drill25a-01a25dc5-owner",
+      "ticketId": "P05-20R",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-20R",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume25a-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/platform/plan05-integrated.test.ts",
+        "docs/delivery/handoffs/P05-20R.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T06:46:48.641Z",
+      "task": "P1 CX1 Zain xhigh after #281. Isolated integrated relay and registry rehearsal, TDD synthetic PostGIS. No runtime or producers. Independent acceptance review.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-drill25a-01a25dc5",
+      "ownerToken": "qa-drill25a-01a25dc5-owner",
+      "ticketId": "P05-20R-QA25A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-20R-QA25A",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-resume25a-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-drill25a-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T06:46:48.641Z",
+      "task": "P1 xhigh independent QA review of P05-20R, verify merged #281 on #282 with PostGIS, no writes or activation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -28187,6 +28234,14 @@
       "branch": "cx3/P03-FIX-6-change-economics",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
+    },
+    "P05-20R": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "cx1-drill25a-01a25dc5",
+      "ownerToken": "cx1-drill25a-01a25dc5-owner",
+      "branch": "codex/P05-20R",
+      "repository": "Sweets-Home/Sweets-Home"
     }
   },
   "quarantinedBranches": [
