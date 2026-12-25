@@ -1,5 +1,6 @@
 import type { Tx } from '../../db/pool';
 import { hasRole, lockActorAuthority, requireAnyRole, type Actor } from '../identity/actor';
+import { withoutDropped } from '../orders/repo';
 import { listExceptions } from '../reconciliation/reconcile';
 import { reviewCheckoutAttention } from './checkout-recovery';
 import { deadJobs, jobAdminRoles } from './jobs-admin';
@@ -42,7 +43,8 @@ export async function reviewPaymentOperations(tx: Tx, actor: Actor, marketId: st
     `SELECT r.id, rr.seller_order_id AS "sellerOrderId", r.status, rr.amount_minor AS "amountMinor", r.updated_at AS since
      FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id JOIN seller_orders o ON o.id = rr.seller_order_id
      WHERE o.market_id = $1 AND NOT EXISTS (SELECT 1 FROM refunds next WHERE next.retry_of = r.id)
-       AND (r.status = 'failed' OR (r.status IN ('due', 'processing') AND r.updated_at < $2))
+       AND ((r.status = 'failed' ${await withoutDropped(tx, 'rr.id')})
+         OR (r.status IN ('due', 'processing') AND r.updated_at < $2))
      ORDER BY r.updated_at, r.id LIMIT 100`, [marketId, staleBefore],
   )).rows;
   const jobs = await deadJobs(tx, actor, marketId);
