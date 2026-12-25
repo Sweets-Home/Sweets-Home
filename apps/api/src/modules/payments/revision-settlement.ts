@@ -1,11 +1,11 @@
 import { addMs, isOpen } from '@sah/domain';
 import type { Queryable, Tx } from '../../db/pool';
-import type { TxContext } from '../../http/command';
+import { accepted, type TxContext } from '../../http/command';
 import { minimumChargeMinor, PAYMENT_POLICY, REVISION_PAYMENT_POLICY } from '../../policy';
 import { recordAudit } from '../../platform/audit';
 import type { Clock } from '../../platform/clock';
 import { err } from '../../platform/errors';
-import { digest } from '../../platform/idempotency';
+import { digest, type CommandResult } from '../../platform/idempotency';
 import { enqueueJob } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import { createOperation, settleOperation } from '../../platform/operations';
@@ -14,7 +14,7 @@ import type { AppDeps } from '../../worker-deps';
 import { releaseRevisionHolds } from '../inventory/slots';
 import { postReturnableCaptureJournal, postRevisionReduction, postRevisionReductionDropped, postRevisionReturn, postRevisionTopup } from '../ledger/postings';
 import { remainingCash } from '../operations/remedy-cash';
-import type { AgreementTerms } from '../orders/amendments';
+import { extraPaymentRefusal, MAKER_ONLY, type AgreementTerms } from '../orders/amendments';
 import { getOrder, lockOrder, makerPersonId, resolveViewer, revisionsReady, type OrderRow } from '../orders/repo';
 import { chargeMismatch, getAttempt, ownedPaymentMethod, providerMatches, queuePaymentReconciliation, recordPaymentException, type AttemptRow } from './attempts';
 import { recordActualFee } from './fees';
@@ -31,6 +31,9 @@ import { restoreSettledCredit } from './tender';
 //
 // A charge is sent only while the change can still take effect. Once sent, its result is always applied: a success the order can no
 // longer use is returned in full, once. An unknown result keeps the extra food reserved and is never charged again.
+//
+// P03-FIX-5: the questions of the last approval (`extraPaymentRefusal`) are asked again when an extra payment is made and when it is first
+// sent. A no ends the change and charges nothing. Money that arrives while the maker is restricted goes back (awaiting Abdulrahman Ibrahim).
 
 type SettlementState = 'pending' | 'processing' | 'action_required' | 'succeeded' | 'failed' | 'unknown';
 export interface Settlement {
@@ -132,9 +135,12 @@ async function originalPayment(tx: Tx, order: OrderRow) {
   return { problem: refundableMinor > 0 ? null : 'original_payment_returned', attemptId: rows[0].id, paymentMethodRef: rows[0].paymentMethodRef, refundableMinor };
 }
 
-/** Why money did not move is the customer's own business. The maker, and the operation both sides can read, get one neutral reason. */
+/** Why money did not move is the customer's own business, and what stopped the maker is the maker's. The other side gets a neutral reason. */
 const PRIVATE_REASONS = new Set(['payment_failed', 'payment_window_ended', 'original_payment_under_review', 'original_payment_returned', 'refund_exceeds_payment']);
-const sharedReason = (reason: string | null) => reason && PRIVATE_REASONS.has(reason) ? 'payment_not_completed' : reason;
+const reasonForMaker = (reason: string | null) => reason && PRIVATE_REASONS.has(reason) ? 'payment_not_completed' : reason;
+const reasonForCustomer = (reason: string | null) => reason && MAKER_ONLY.includes(reason) ? 'change_not_available' : reason;
+/** For the operation, which both sides can read. */
+const sharedReason = (reason: string | null) => reasonForMaker(reasonForCustomer(reason));
 
 // ---- outcomes ------------------------------------------------------------------------------------------------------------
 
@@ -213,9 +219,13 @@ export async function advanceSettlement(tx: Tx, deps: AppDeps, settlementId: str
     else await reduce(tx, order, settlement, original.attemptId!, now);
     return null;
   }
+  const refusal = await extraPaymentRefusal(tx, order, settlement, 'everything');
+  const asked = deps.clock.now(); // it may have waited for the maker
+  const problem = windowEnded(settlement, asked) ? 'payment_window_ended' : refusal;
+  if (problem) return fail(tx, order, settlement, problem, asked).then(() => null);
   const card = await ownedPaymentMethod(tx, order, deps.payments.name, original.paymentMethodRef);
-  if (card) return createTopup(tx, deps, order, settlement, card, null, now);
-  await askCustomer(tx, order, settlement, 'pay', now);
+  if (card) return createTopup(tx, deps, order, settlement, card, null, asked);
+  await askCustomer(tx, order, settlement, 'pay', asked);
   return null;
 }
 
@@ -276,13 +286,18 @@ async function askCustomer(tx: Tx, order: OrderRow, settlement: Settlement, step
 }
 
 /** What may be done with an extra payment now. The caller holds the order and the attempt. Null: it was never sent and never will be. */
-export async function decideTopup<A extends AttemptRow>(tx: Tx, order: OrderRow, attempt: A, now: Date) {
+export async function decideTopup<A extends AttemptRow>(tx: Tx, order: OrderRow, attempt: A, clock: Date | (() => Date)) {
   const settlement = await settlementOf(tx, attempt);
   const stop = settlement.state === 'succeeded' ? 'already_settled' : stopReason(order, settlement);
+  const unsent = !attempt.dispatchedAt && !attempt.providerObjectId && attempt.status === 'processing';
+  const original = stop || !unsent ? null : (await originalPayment(tx, order)).problem;
+  // Also for one that was sent and has no known payment: sending it again could be what makes the bank charge. It is still looked up.
+  const refusal = stop || original || attempt.providerObjectId ? null : await extraPaymentRefusal(tx, order, settlement, 'everything');
+  const now = typeof clock === 'function' ? clock() : clock; // after the locks
   const ended = windowEnded(settlement, now);
-  const decision = { attempt, canceled: stop !== null, stepEnded: ended, maySend: !stop && !ended, deadline: settlement.until, first: false };
-  if (attempt.dispatchedAt || attempt.providerObjectId || attempt.status !== 'processing') return decision;
-  const problem = stop ?? (ended ? 'payment_window_ended' : (await originalPayment(tx, order)).problem);
+  const decision = { attempt, canceled: stop !== null, stepEnded: ended, maySend: !stop && !ended && !refusal, deadline: settlement.until, first: false };
+  if (!unsent) return decision;
+  const problem = stop ?? (ended ? 'payment_window_ended' : original ?? refusal);
   if (problem) {
     await tx.query(`UPDATE payment_attempts SET status = 'suppressed', updated_at = $2, resolved_at = $2 WHERE id = $1`, [attempt.id, now]);
     await fail(tx, order, settlement, problem, now);
@@ -324,7 +339,7 @@ export async function topupFailed(tx: Tx, order: OrderRow, attempt: AttemptRow, 
 
 /** Every answer about an extra payment ends here, from the worker and from the bank's own messages. The caller holds the order and the attempt. */
 export async function applyTopupSnapshot(tx: Tx, deps: Pick<AppDeps, 'payments' | 'clock'>, order: OrderRow, attempt: AttemptRow, snapshot: ChargeSnapshot): Promise<string> {
-  const now = deps.clock.now();
+  let now = deps.clock.now();
   const invalid = !providerMatches(attempt, deps.payments) ? 'charge_scope_mismatch' : chargeMismatch(attempt, snapshot) ?? (attempt.dispatchedAt ? null : 'charge_without_dispatch');
   if (invalid) {
     await recordPaymentException(tx, { provider: attempt.provider, account: snapshot.account, environment: snapshot.environment, objectId: snapshot.objectId,
@@ -339,9 +354,11 @@ export async function applyTopupSnapshot(tx: Tx, deps: Pick<AppDeps, 'payments' 
     return 'duplicate';
   }
   if (snapshot.status === 'succeeded') {
-    await tx.query(`UPDATE payment_attempts SET status = 'succeeded', failure_code = NULL, last_error = NULL, resolved_at = $2, updated_at = $2 WHERE id = $1`, [attempt.id, now]);
     const settlement = await settlementOf(tx, attempt);
-    const stop = settlement.state === 'succeeded' ? 'already_settled' : stopReason(order, settlement);
+    const stop = settlement.state === 'succeeded' ? 'already_settled'
+      : stopReason(order, settlement) ?? await extraPaymentRefusal(tx, order, settlement, 'restriction');
+    now = deps.clock.now(); // it may have waited for the maker
+    await tx.query(`UPDATE payment_attempts SET status = 'succeeded', failure_code = NULL, last_error = NULL, resolved_at = $2, updated_at = $2 WHERE id = $1`, [attempt.id, now]);
     if (!stop) {
       const { journalId } = await postRevisionTopup(tx, { order, attemptId: attempt.id, amountMinor: attempt.amountMinor, providerRef: snapshot.objectId, now });
       await fee();
@@ -495,26 +512,35 @@ async function ownSettlement(tx: Tx, order: OrderRow, revisionId: string): Promi
   throw err.notFound(known.rowCount ? 'settlement_not_found' : 'revision_not_found');
 }
 
-/** One more try, by the customer, with one of their saved cards. The amount is the agreed one; nothing about it can be sent. */
-export async function payDifference({ tx, actor, deps }: TxContext, orderId: string, revisionId: string, input: { expectedVersion: number; paymentMethodRef: string }) {
+/**
+ * One more try, by the customer, with one of their saved cards. The amount is the agreed one; nothing about it can be sent. If the maker may
+ * no longer sell the change, it ends here, and the answer is the one every closed change gives. That answer is returned, not thrown, so the
+ * end of the change is kept.
+ */
+export async function payDifference({ tx, actor, deps }: TxContext, orderId: string, revisionId: string, input: { expectedVersion: number; paymentMethodRef: string }): Promise<CommandResult> {
   const order = await lockOrder(tx, orderId);
   if (order.customerId !== actor.personId) throw err.notFound('order_not_found');
   const settlement = await ownSettlement(tx, order, revisionId);
   const last = await latestTopup(tx, settlement.id);
-  const now = deps.clock.now(); // after the locks
   if (input.expectedVersion !== settlement.version) throw err.conflict('revision_changed', { currentVersion: settlement.version });
   if (settlement.amountMinor <= 0) throw err.conflict('nothing_to_pay');
   if (settlement.state === 'succeeded') throw err.conflict('already_paid');
   if (settlement.state === 'failed' || stopReason(order, settlement)) throw err.conflict('change_closed');
   if (settlement.state !== 'action_required' || (last && last.status !== 'definite_failure')) throw err.conflict('attempt_in_progress');
+  const refusal = await extraPaymentRefusal(tx, order, settlement, 'everything');
+  const now = deps.clock.now(); // after the locks
   if (windowEnded(settlement, now)) throw err.gone('payment_window_expired', { until: settlement.until });
+  if (refusal) {
+    await fail(tx, order, settlement, refusal, now);
+    return { statusCode: 409, body: { error: { code: 'change_closed', messageKey: 'errors.change_closed' } } };
+  }
   const card = await ownedPaymentMethod(tx, order, deps.payments.name, input.paymentMethodRef);
   if (!card) throw err.invalid('payment_method_not_owned');
   const attempt = await createTopup(tx, deps, order, settlement, card, last?.id ?? null, now);
   await queueSettlement(tx, settlement, `pay:${attempt.attemptNo}`, now, now);
   await recordAudit(tx, { actorId: actor.personId, action: 'order.change_payment_requested', subjectType: 'order_revision', subjectId: revisionId, marketId: order.marketId,
     after: { orderId, attemptNo: attempt.attemptNo }, at: now });
-  return { operationId: settlement.operationId, state: 'processing' as const };
+  return accepted({ operationId: settlement.operationId, state: 'processing' });
 }
 
 /** The bank step the customer can finish now. Read before and after the bank is asked, so a change in between is refused. */
@@ -569,7 +595,7 @@ export async function readSettlement({ tx, actor, now }: TxContext, orderId: str
   const returned = async () => (await tx.query('SELECT 1 FROM revision_settlement_compensations WHERE settlement_id = $1', [settlement.id])).rowCount ? { returned: true } : {};
   return {
     operationId: settlement.operationId, revisionId, version: settlement.version, state, currency: settlement.currency, deltaMinor: settlement.amountMinor,
-    label: labelOf(state, settlement.amountMinor), ...(state === 'failed' ? { reason: role === 'maker' ? sharedReason(settlement.reason) : settlement.reason } : {}),
+    label: labelOf(state, settlement.amountMinor), ...(state === 'failed' ? { reason: role === 'maker' ? reasonForMaker(settlement.reason) : reasonForCustomer(settlement.reason) } : {}),
     ...(settlement.amountMinor === 0 && state === 'succeeded' ? { receipt: 'no_charge' } : {}),
     ...(role === 'customer' ? { ...await step(), ...await returned() } : {}), serverNow: now,
   };

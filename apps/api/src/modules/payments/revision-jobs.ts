@@ -49,7 +49,7 @@ export const revisionSettlementRoutes: RouteModule = (app, deps) => {
   }));
   app.post(`${at}/payment`, command(deps, 'order.change_pay', PayBody, async (ctx, { params, body }) => {
     const { orderId, revisionId } = ids(params);
-    return accepted(await payDifference(ctx, orderId, revisionId, body));
+    return payDifference(ctx, orderId, revisionId, body);
   }));
   app.post(`${at}/payment-action/complete`, command(deps, 'order.change_pay_action', z.strictObject({}), async (ctx, { params }) => {
     const { orderId, revisionId } = ids(params);
