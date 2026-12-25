@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Pool } from '../../src/db/pool';
 import { sources } from '../../src/modules/ledger/payouts/eligibility';
-import { chargeRequestFor, getAttempt, mayBlockKey, transmitAndApply } from '../../src/modules/payments/attempts';
+import { applyChargeSnapshot, chargeRequestFor, getAttempt, mayBlockKey, transmitAndApply } from '../../src/modules/payments/attempts';
 import { ProviderReplayUnavailableError, ProviderUnavailableError } from '../../src/modules/payments/provider';
 import { accept, api, checkoutOne, deliverEvent, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS, STOCK_IDS } from '../../src/sandbox/seed';
@@ -130,6 +130,11 @@ describe('P03-FIX-7 an extra payment that never reached the bank', () => {
       .toEqual([{ n: 2, people: 2 }]);
     expect(await rows('SELECT 1 FROM refund_reservations WHERE seller_order_id = $1', orderId)).toEqual([]);
     expect(await exceptions(orderId)).toEqual([]);
+    // The number of the blocking payment is in the audit record once, and not on the attempt.
+    const used = await found(attempt.id);
+    expect((await rows(`SELECT after FROM audit_events WHERE action = 'order.change_payment_blocked' AND subject_id = $1`, attempt.id)).map(({ after }) => after))
+      .toEqual([{ orderId, providerObjectId: used.status === 'found' && used.payment.objectId, operationKey: attempt.operationKey }]);
+    expect((await topup(revision)).provider_object_id).toBeNull();
     await expect(sb.fake.createCharge(chargeRequestFor(attempt))).rejects.toBeInstanceOf(ProviderReplayUnavailableError);
     expect(sb.fake.chargeCount()).toBe(charged);
     expect(await found(attempt.id)).toMatchObject({ status: 'found', payment: { status: 'canceled', block: true } });
@@ -156,6 +161,8 @@ describe('P03-FIX-7 an extra payment that never reached the bank', () => {
 
   it('never blocks while the payment may still be sent, on both sides of the 5 minutes', async () => {
     const block = vi.spyOn(sb.fake, 'blockCharge');
+    // As at Stripe, a repeat of a request that the bank has never seen is a new payment.
+    vi.spyOn(sb.fake, 'replayCreate').mockImplementation((request) => sb.fake.createCharge(request));
     /** The worker looks at 0:59, 1:29 and so on until 4:29, all during the suspension. */
     const suspended = async () => { await setMaker('restricted'); await later(59 * SEC); for (let i = 0; i < 7; i++) await later(30 * SEC); };
     try {
@@ -299,6 +306,51 @@ describe('P03-FIX-7 an extra payment that never reached the bank', () => {
     for (let i = 0; i < 2; i++) { await deliverEvent(sb, 'charge.updated', objectId); await drain(sb); }
     await expectClosed(c);
     expect(await events(c.revision, 'order.change_failed')).toEqual(['payment_window_ended']);
+  });
+
+  it('returns a real payment that arrives after the close, in full and once, and tells Finance once', async () => {
+    const c = await stuck();
+    await later(6 * MIN);
+    await untilNothingRuns(c.revision);
+    await expectClosed(c);
+    const block = await found(c.attempt.id);
+    if (block.status !== 'found') throw new Error('no block');
+
+    // The bank has forgotten the key, and the original request arrives after all: a payment with another number.
+    sb.clock.advance(48 * HOUR);
+    sb.fake.forgetKey(c.attempt.operationKey);
+    const paid = await sb.fake.createCharge(chargeRequestFor(c.attempt));
+    expect(paid.objectId).not.toBe(block.payment.objectId);
+    // The same message twice and a second worker, all at once; then messages about the block and the payment again.
+    const [first, second] = [await deliverEvent(sb, 'charge.updated', paid.objectId, 'evt_late_a'), await deliverEvent(sb, 'charge.updated', paid.objectId, 'evt_late_a')];
+    expect([first.status, second.status]).toEqual([200, 200]);
+    const apply = () => withTx(db, (tx) => applyChargeSnapshot(tx, sb.deps, { attemptId: c.attempt.id, snapshot: paid }));
+    expect((await Promise.all([apply(), apply()])).sort()).toEqual(['duplicate', 'refund_queued']);
+    await drain(sb);
+    for (const id of [block.payment.objectId, paid.objectId]) { await deliverEvent(sb, 'charge.updated', id); await drain(sb); }
+    await untilNothingRuns(c.revision);
+
+    expect(await rows('SELECT remedy_key, amount_minor, settled_at IS NOT NULL AS settled FROM refund_reservations WHERE seller_order_id = $1', c.orderId))
+      .toEqual([{ remedy_key: `return-capture:${c.attempt.id}`, amount_minor: c.attempt.amountMinor, settled: true }]);
+    expect(await alerts(c.revision)).toEqual(['paid_after_closing']);
+    expect(await rows(`SELECT recipient_id, count(*)::int AS n FROM notifications WHERE kind = 'finance.change_settlement_review' AND payload->>'revisionId' = $1 GROUP BY 1`, c.revision.revisionId))
+      .toEqual([{ recipient_id: P.founderA, n: 1 }]);
+    expect(await exceptions(c.orderId)).toEqual([]);
+    expect(await rows('SELECT status, provider_object_id FROM payment_attempts WHERE id = $1', c.attempt.id)).toEqual([{ status: 'succeeded', provider_object_id: paid.objectId }]);
+    expect(await now(c.orderId, c.revision)).toMatchObject({ change: 'failed', extraBox: ['released'], stockHeld: c.held });
+    expect(await events(c.revision, 'order.change_failed')).toEqual(['payment_window_ended']);
+  });
+
+  it('applies the real payment and not the block when a lookup finds both', async () => {
+    const c = await stuck();
+    sb.clock.advance(6 * MIN);
+    await sb.fake.blockCharge(chargeRequestFor(c.attempt)); // left open by a worker that stopped
+    sb.fake.forgetKey(c.attempt.operationKey);
+    const paid = await sb.fake.createCharge(chargeRequestFor(c.attempt));
+    await drain(sb);
+    expect(await settled(c.revision)).toEqual(['succeeded', 'succeeded']);
+    expect((await topup(c.revision)).provider_object_id).toBe(paid.objectId);
+    expect(await exceptions(c.orderId)).toEqual([]);
   });
 
   it('is closed by the bank\'s message when no worker comes back', async () => {

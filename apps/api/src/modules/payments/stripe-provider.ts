@@ -188,13 +188,17 @@ export class StripePaymentProvider implements PaymentProvider {
     try {
       // Search API indexing is eventually consistent. Complete a bounded List scan before
       // accepting a single attempt_id match. An incomplete scan must remain uncertain.
+      // A payment that tried to charge counts before a block of the same attempt.
       let match: ReturnType<typeof listedPayment.parse> | null = null;
+      let block: ReturnType<typeof listedPayment.parse> | null = null;
       for await (const row of this.transport.list(chargesPath, new URLSearchParams(), reconcilePageLimit)) {
         const candidate = stripeResponse(listedPayment, row);
         if (candidate.metadata.attempt_id !== request.attemptId) continue;
-        if (match || !candidate.metadata.operation_key) return uncertain;
-        match = candidate;
+        const isBlock = candidate.metadata.purpose === blockPurpose;
+        if ((isBlock ? block : match) || !candidate.metadata.operation_key) return uncertain;
+        if (isBlock) block = candidate; else match = candidate;
       }
+      match ??= block;
       if (!match) return uncertain;
       const payment = await this.loadPayment(match.id);
       if (payment.metadata.attempt_id !== request.attemptId || payment.metadata.operation_key !== match.metadata.operation_key) return uncertain;

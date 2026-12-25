@@ -388,6 +388,14 @@ describe('Stripe: blocking the key of a payment that never arrived', () => {
     await expect(provider.reconcilePayment({ provider: 'stripe', ...scope, attemptId: 'attempt-one' })).resolves.toEqual({ status: 'found', payment: expected });
   });
 
+  it.each([['first', true], ['last', false]])('finds the real payment when the list also has a block, listed %s', async (_where, blockFirst) => {
+    const { provider, fetch } = await offline();
+    const listed = [block({ id: 'pi_block', status: 'canceled' }), payment()];
+    fetch.mockResolvedValueOnce(json(page(blockFirst ? listed : listed.reverse()))).mockResolvedValueOnce(json(payment()));
+    await expect(provider.reconcilePayment({ provider: 'stripe', ...scope, attemptId: 'attempt-one' }))
+      .resolves.toMatchObject({ status: 'found', payment: { objectId: paymentId, status: 'succeeded' } });
+  });
+
   it.each<[string, () => Response]>([
     ['other parameters under this key', () => apiError(400, 'idempotency_error')],
     ['another request with this key is running', () => apiError(409, 'idempotency_error', { code: 'idempotency_key_in_use' })],

@@ -358,6 +358,16 @@ describe('payment recovery', () => {
     expect(await fake.reconcilePayment(lookup)).toMatchObject({ status: 'found', payment: { status: 'processing', block: true } });
   });
 
+  it('finds the real payment and not the block when the provider has both', async () => {
+    const fake = new FakePaymentProvider();
+    const req = request('pay:block:5');
+    await fake.blockCharge(req);
+    fake.forgetKey(req.operationKey);
+    const real = await fake.createCharge(req);
+    expect(await fake.reconcilePayment({ provider: fake.name, account: fake.account, environment: fake.environment, attemptId: req.metadata.attempt_id })).toEqual({ status: 'found', payment: real });
+    expect(fake.chargeCount()).toBe(1);
+  });
+
   it('blocks a key whose original request is known not to have reached the provider', async () => {
     const fake = new FakePaymentProvider();
     const req = request('pay:block:4');

@@ -220,7 +220,9 @@ export class FakePaymentProvider implements PaymentProvider {
     if (provider !== this.name || account !== this.account || environment !== this.environment || !attemptId) {
       return { status: 'uncertain' };
     }
-    const matches = [...this.charges.values()].filter((charge) => charge.attemptId === attemptId);
+    const all = [...this.charges.values()].filter((charge) => charge.attemptId === attemptId);
+    const real = all.filter(({ snapshot }) => !snapshot.block);
+    const matches = real.length ? real : all; // a payment that tried to charge counts before a block
     if (matches.length !== 1) return { status: 'uncertain' };
     return { status: 'found', payment: this.chargeSnapshot(matches[0].snapshot.objectId) };
   }
@@ -236,6 +238,9 @@ export class FakePaymentProvider implements PaymentProvider {
     charge.clientSecret = null;
     return outcome === 'lost_response' ? 'uncertain' : 'canceled';
   }
+
+  /** The provider removes a key after its retention, so that a request with it is new again. */
+  forgetKey(operationKey: string): void { this.chargeDispatches.delete(operationKey); }
 
   /** Simulates the final bank result for an in-flight charge. */
   settleCharge(objectId: string, status: 'succeeded' | 'failed'): void {
