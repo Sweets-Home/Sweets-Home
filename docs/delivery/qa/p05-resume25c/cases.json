@@ -1,0 +1,351 @@
+{
+  "e12": [
+    {
+      "acquired": true,
+      "environment": {
+        "db": "sah_test_aed3fd6dc7b5",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "recorded": "2026-12-25T10:35:50.339Z",
+      "sold": [
+        {
+          "id": "85def45c-0111-4dd1-8774-6e1f19b4536f",
+          "rate": 800,
+          "source": "acquired",
+          "policy": "00000000-0000-4000-8000-000000000901",
+          "commission": 144,
+          "fee": 108
+        },
+        {
+          "id": "f4e3c971-4cbc-4e8f-b97d-982ce2b02a05",
+          "rate": 1600,
+          "source": "marketplace",
+          "policy": "00000000-0000-4000-8000-000000000901",
+          "commission": 240,
+          "fee": 90
+        }
+      ]
+    },
+    {
+      "acquired": false,
+      "environment": {
+        "db": "sah_test_aed3fd6dc7b5",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "recorded": "2026-12-25T10:35:57.257Z",
+      "sold": [
+        {
+          "id": "d61ed72b-f1a5-4a5e-9ded-39df99526158",
+          "rate": 1600,
+          "source": "marketplace",
+          "policy": "00000000-0000-4000-8000-000000000901",
+          "commission": 288,
+          "fee": 108
+        },
+        {
+          "id": "aec8142e-b661-4f13-8625-394bba49a898",
+          "rate": 1600,
+          "source": "marketplace",
+          "policy": "00000000-0000-4000-8000-000000000901",
+          "commission": 240,
+          "fee": 90
+        }
+      ]
+    }
+  ],
+  "e14": [
+    {
+      "orderId": "8e10badf-f345-43bb-af2a-749061d23a94",
+      "policy": "9f28ec3e-ec5c-419c-99f0-50b286dd99da",
+      "batch": "347f445d-ece3-4ce9-8762-78d2f1a371a0",
+      "line": "67f13896-c5d8-43ef-a8ed-90e6e8144da8",
+      "post": [
+        {
+          "id": "d1721475-9646-4ead-bee9-da565ee41fa4",
+          "kind": "capture"
+        },
+        {
+          "id": "d499497c-e6bf-4d90-afa9-230e28e34ec1",
+          "kind": "processing_fee"
+        },
+        {
+          "id": "d1ce83b8-f136-433a-870f-1761882b0358",
+          "kind": "tier_correction"
+        }
+      ],
+      "plan": "basic",
+      "count": 3,
+      "bps": 1500,
+      "commission": 600,
+      "payableMinor": 4200,
+      "platformGross": 840
+    },
+    {
+      "orderId": "4980b368-ae52-41a7-80b5-c76e466db258",
+      "policy": "7c95f386-2c57-434b-9615-0d082e136023",
+      "batch": "1e314f27-73f6-40de-bc00-e4e6ad63a061",
+      "line": "7b75a8b5-a0ea-4adf-9431-49fad6069487",
+      "post": [
+        {
+          "id": "0fd726a7-b77f-4f7c-9830-e756532f6d6d",
+          "kind": "capture"
+        },
+        {
+          "id": "ee551bbc-64e3-496d-b88a-c0b6f4aa6c70",
+          "kind": "processing_fee"
+        },
+        {
+          "id": "befec0d2-bb33-4409-a782-6498d980e35b",
+          "kind": "tier_correction"
+        }
+      ],
+      "plan": "basic",
+      "count": 5,
+      "bps": 1400,
+      "commission": 560,
+      "payableMinor": 4240,
+      "platformGross": 800
+    },
+    {
+      "orderId": "93cbf0cc-6123-482c-a577-031a17b1214e",
+      "policy": "28ce4dbf-c02e-4763-b727-a21310cc3646",
+      "batch": "59784de4-317c-46ef-9df6-0decb423e38b",
+      "line": "de434e82-fc85-46e2-9b21-e4765841b02d",
+      "post": [
+        {
+          "id": "2d0f9194-1e38-448f-b623-2f99a6a6be0e",
+          "kind": "capture"
+        },
+        {
+          "id": "04eb3230-b39f-4e33-87f5-3b169f45e5fe",
+          "kind": "processing_fee"
+        },
+        {
+          "id": "260f22fe-b6f4-4038-88ed-7321b9f8a485",
+          "kind": "tier_correction"
+        }
+      ],
+      "plan": "premium",
+      "count": 3,
+      "bps": 1400,
+      "commission": 560,
+      "payableMinor": 4240,
+      "platformGross": 800
+    },
+    {
+      "orderId": "5a184079-4664-477c-8b73-cd85b1409c3a",
+      "policy": "2c1e0279-d837-44f2-8a7f-d047187fcfa4",
+      "batch": "d2e454a1-9f25-44ec-91b6-20e2a8dc83bd",
+      "line": "0ef57e39-6c3e-41e3-a6f5-62f6ed7d6b22",
+      "post": [
+        {
+          "id": "40519346-fb39-4bbb-b87d-f785fbd5bc19",
+          "kind": "capture"
+        },
+        {
+          "id": "49a36f55-b22c-4f15-807e-454cca11d97c",
+          "kind": "processing_fee"
+        },
+        {
+          "id": "6680fe83-227f-4ff3-bfda-30f6454e1bdc",
+          "kind": "tier_correction"
+        }
+      ],
+      "plan": "premium",
+      "count": 5,
+      "bps": 1200,
+      "commission": 480,
+      "payableMinor": 4320,
+      "platformGross": 720
+    }
+  ],
+  "e34": [
+    {
+      "orderId": "4cf3bb93-c705-418d-84ee-66394b6417aa",
+      "policy": "72463b4a-2997-4bed-84a2-3c80d672d14e",
+      "plan": "basic",
+      "creditFirst": true,
+      "retainedCredit": 60,
+      "amounts": {
+        "asset:processor_clearing": -3804,
+        "expense:processing": -176,
+        "liability:maker_payable": 3380,
+        "liability:refund_obligation": 0,
+        "revenue:commission": 420,
+        "revenue:service_fee": 180
+      },
+      "lines": [
+        [
+          "937cb246-a28b-4970-82a3-ba606b18f99b",
+          80
+        ],
+        [
+          "2a6d9079-e068-49ce-a572-6f11f813ee91",
+          -20
+        ]
+      ]
+    },
+    {
+      "orderId": "ef584248-b124-4126-a769-51cdbd5bad6a",
+      "policy": "00a36af9-3f72-4ff4-a503-9c1cda98a93d",
+      "plan": "basic",
+      "creditFirst": false,
+      "retainedCredit": 60,
+      "amounts": {
+        "asset:processor_clearing": -3804,
+        "expense:processing": -176,
+        "liability:maker_payable": 3380,
+        "liability:refund_obligation": 0,
+        "revenue:commission": 420,
+        "revenue:service_fee": 180
+      },
+      "lines": [
+        [
+          "1fb0ec9d-2a4c-41e5-a664-92cf76a2a2e0",
+          60
+        ]
+      ]
+    },
+    {
+      "orderId": "caa2140c-c8a1-4256-91d2-2928640bfb7b",
+      "policy": "1eec9a2c-571c-4237-b7fb-2d05c7a7ca8c",
+      "plan": "premium",
+      "creditFirst": true,
+      "retainedCredit": 120,
+      "amounts": {
+        "asset:processor_clearing": -3804,
+        "expense:processing": -176,
+        "liability:maker_payable": 3440,
+        "liability:refund_obligation": 0,
+        "revenue:commission": 360,
+        "revenue:service_fee": 180
+      },
+      "lines": [
+        [
+          "f7eda26e-e8f5-446d-96b3-759da87e6bd7",
+          160
+        ],
+        [
+          "9f52b284-65b7-4512-8ccb-bbdbebc90211",
+          -40
+        ]
+      ]
+    },
+    {
+      "orderId": "0874074f-cd45-4fa0-8b18-9c64b8633ab1",
+      "policy": "83ec7772-2db0-4a16-a07e-65b79ffd5e69",
+      "plan": "premium",
+      "creditFirst": false,
+      "retainedCredit": 120,
+      "amounts": {
+        "asset:processor_clearing": -3804,
+        "expense:processing": -176,
+        "liability:maker_payable": 3440,
+        "liability:refund_obligation": 0,
+        "revenue:commission": 360,
+        "revenue:service_fee": 180
+      },
+      "lines": [
+        [
+          "f78f5e0e-e8af-4503-b857-4fc9d9948940",
+          120
+        ]
+      ]
+    }
+  ],
+  "e3r": [
+    {
+      "plan": "basic",
+      "policy": "d4d2b75c-772a-4e82-953c-7ed7d00901dd",
+      "lost": "e2a54c28-d645-4056-9d59-a69a7d68c88b",
+      "orderId": "24fabf60-5e0e-4a00-a3d2-7bdff08a7fac",
+      "credits": [
+        {
+          "id": "80da401a-bbff-42f6-9049-65e851db290f",
+          "amount_minor": 200,
+          "journal_id": "4f746cb7-e0a8-426b-b193-b5b36aecc531",
+          "balance": 0
+        },
+        {
+          "id": "5eed1f71-343f-4b79-bdd5-4a7b995eec03",
+          "amount_minor": -100,
+          "journal_id": "db8ee4a2-c21d-4d4b-96ec-712bd4399fca",
+          "balance": 0
+        },
+        {
+          "id": "1552b8d8-088f-4d7a-ac64-cc5c937de227",
+          "amount_minor": 100,
+          "journal_id": "f1862292-f25c-46be-88c1-097b909849c4",
+          "balance": 0
+        }
+      ]
+    },
+    {
+      "plan": "premium",
+      "policy": "ffb2e690-6101-4656-ad5a-abc0efdaa394",
+      "lost": "8d3537ca-415b-41f3-8013-0ebe40e712e8",
+      "orderId": "302099ab-0dd4-43da-8765-14c5ac0b191f",
+      "credits": [
+        {
+          "id": "2b436520-18e5-448e-8e13-89b53b25d758",
+          "amount_minor": 400,
+          "journal_id": "31fefde3-6a43-4d8d-9290-e02b97e7aaa0",
+          "balance": 0
+        },
+        {
+          "id": "6564e0a7-94ae-4362-8258-f5755ec008fa",
+          "amount_minor": -200,
+          "journal_id": "a11fa627-4336-4671-8a04-13f1a7fcb15c",
+          "balance": 0
+        },
+        {
+          "id": "30061202-67b6-4cde-8f9f-9c4fb1258e88",
+          "amount_minor": 200,
+          "journal_id": "fb732e98-5618-4a27-b89f-ac0216e5493d",
+          "balance": 0
+        }
+      ]
+    },
+    {
+      "policy": "3ccd4fd0-bec9-4a83-8d7b-e681c1e2e156",
+      "orderId": "8ca4457b-ddf9-48b1-90ab-6b0b1c971865",
+      "refund": {
+        "refund_id": "ff8a98ae-72da-4f35-9bef-e3fcc568bd06",
+        "amount_minor": 1060
+      },
+      "amounts": {
+        "asset:processor_clearing": -3804,
+        "expense:processing": -176,
+        "liability:maker_payable": 3320,
+        "liability:refund_obligation": 0,
+        "revenue:commission": 480,
+        "revenue:service_fee": 180
+      }
+    },
+    {
+      "policy": "31e6b318-3d4c-4711-a56c-e31d0ee664d2",
+      "s": {
+        "id": "1a058db7-cac9-48e5-b9d5-17f8d84166c4",
+        "net_product_minor": 3667,
+        "service_fee_minor": 220,
+        "commission_minor": 587
+      },
+      "l": [
+        {
+          "gross_minor": 2500,
+          "discount_minor": 208,
+          "net_minor": 2292,
+          "commission_minor": 367
+        },
+        {
+          "gross_minor": 1500,
+          "discount_minor": 125,
+          "net_minor": 1375,
+          "commission_minor": 220
+        }
+      ]
+    }
+  ]
+}
