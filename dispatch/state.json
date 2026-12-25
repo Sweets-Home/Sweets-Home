@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T01:55:49.465Z",
+  "updatedAt": "2026-12-25T01:55:56.339Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -64,8 +64,8 @@
       "employeeId": "nabil",
       "task": "Security recheck of P03-FIX-4 at c47047af26c9d1391139b2e13e34f07d2f5cb674 on base 4c3410779d5442f14e03662cf40aeb50a7988f24",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-agent:af795ae3751872e55",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-fix-4-security/"
@@ -74,7 +74,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-25T01:55:49.465Z",
+      "observedAt": "2026-12-25T01:55:56.339Z",
       "evidence": "Founder Ahmed Salah approved the rule and both rechecks on 2026-12-25"
     }
   ],
