@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T08:51:17.421Z",
+  "updatedAt": "2026-12-25T08:53:57.322Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -133,28 +133,6 @@
       "task": "P1 Atlas Plan05 verify integrated main, acceptance gaps, CI and protected review after 284. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "nabil-p03-fix-7-sec1-my2r3p1d",
-      "ownerToken": "nabil-p03-fix-7-sec1-my2r3p1d",
-      "ticketId": "P03-FIX-7-SEC1",
-      "branch": "cl1/P03-FIX-7-SEC1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security review of P03-FIX-7 and the P03-FIX-5 clean-up at 04b4b639fb3716719bdf7ae9ba436902d1cc92b6 on base 1d733a74414e17dd3e7260b6b1bf694561b79c2e",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-7-security/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T08:51:17.421Z",
-      "evidence": "Review by Lina and Nabil before the pull request, as told to founder Ahmed Salah on 2026-12-25"
     }
   ],
   "releases": [
@@ -27115,6 +27093,32 @@
       "releasedAt": "2026-12-25T08:48:15.642Z",
       "releaseReason": "Independent QA finished: REJECT for this head and base",
       "releaseEvidence": "PR  head 7ef93b26805cef9c1d1f44bc8d9f77c145538255: Lina P03-FIX-6-QA1 final report: M1, M2 and M3 confirmed by running; 122 orders over 61 weeks paid exactly once; new file 47, contracts 313, typecheck 0; no repository files changed"
+    },
+    {
+      "id": "nabil-p03-fix-7-sec1-my2r3p1d",
+      "ownerToken": "nabil-p03-fix-7-sec1-my2r3p1d",
+      "ticketId": "P03-FIX-7-SEC1",
+      "branch": "cl1/P03-FIX-7-SEC1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security review of P03-FIX-7 and the P03-FIX-5 clean-up at 04b4b639fb3716719bdf7ae9ba436902d1cc92b6 on base 1d733a74414e17dd3e7260b6b1bf694561b79c2e",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-7-security/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T08:51:17.421Z",
+      "evidence": "Review by Lina and Nabil before the pull request, as told to founder Ahmed Salah on 2026-12-25",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T08:53:57.322Z",
+      "releaseReason": "Security review finished: ACCEPT WITH NOTES for this head and base",
+      "releaseEvidence": "PR  head 04b4b639fb3716719bdf7ae9ba436902d1cc92b6: Nabil P03-FIX-7-SEC1 final report by reading: no critical, high or medium finding; handoff results and a release note required before the pull request; the moved branch needs a short check"
     }
   ],
   "ticketOwners": {
