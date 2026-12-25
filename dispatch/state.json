@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T08:41:50.302Z",
+  "updatedAt": "2026-12-25T08:48:15.642Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -42,28 +42,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T02:55:25.514Z",
       "evidence": "Founder Ahmed Salah asked for it on 2026-12-25; same session continues with operations/remedies.ts added"
-    },
-    {
-      "id": "lina-p03-fix-6-qa1-my2opmnq",
-      "ownerToken": "lina-p03-fix-6-qa1-my2opmnq",
-      "ticketId": "P03-FIX-6-QA1",
-      "branch": "cl1/P03-FIX-6-QA1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA of P03-FIX-6 at 7ef93b26805cef9c1d1f44bc8d9f77c145538255 on base 1d733a74414e17dd3e7260b6b1bf694561b79c2e",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-6-qa/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T07:44:23.002Z",
-      "evidence": "Plan for P03-FIX-6 shown to founder Ahmed Salah on 2026-12-25: independent QA and security review before the pull request"
     },
     {
       "id": "maya-p03-fix-7-my2p25mk",
@@ -27089,6 +27067,32 @@
       "releasedAt": "2026-12-25T08:41:50.302Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit reviewer surrender on #287. Strict E2E checks and combined #286 strict check passed, identical emitted behavior."
+    },
+    {
+      "id": "lina-p03-fix-6-qa1-my2opmnq",
+      "ownerToken": "lina-p03-fix-6-qa1-my2opmnq",
+      "ticketId": "P03-FIX-6-QA1",
+      "branch": "cl1/P03-FIX-6-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-FIX-6 at 7ef93b26805cef9c1d1f44bc8d9f77c145538255 on base 1d733a74414e17dd3e7260b6b1bf694561b79c2e",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-6-qa/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T07:44:23.002Z",
+      "evidence": "Plan for P03-FIX-6 shown to founder Ahmed Salah on 2026-12-25: independent QA and security review before the pull request",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T08:48:15.642Z",
+      "releaseReason": "Independent QA finished: REJECT for this head and base",
+      "releaseEvidence": "PR  head 7ef93b26805cef9c1d1f44bc8d9f77c145538255: Lina P03-FIX-6-QA1 final report: M1, M2 and M3 confirmed by running; 122 orders over 61 weeks paid exactly once; new file 47, contracts 313, typecheck 0; no repository files changed"
     }
   ],
   "ticketOwners": {
