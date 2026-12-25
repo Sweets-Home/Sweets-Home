@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T08:36:12.992Z",
+  "updatedAt": "2026-12-25T08:39:46.767Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -157,49 +157,25 @@
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
-      "id": "qa-web25b-01a25dc5",
-      "ownerToken": "qa-web25b-01a25dc5-owner",
-      "ticketId": "P05-20W-QA25B",
+      "id": "qa-strict25b-01a25dc5",
+      "ownerToken": "qa-strict25b-01a25dc5-owner",
+      "ticketId": "P05-20T-QA25B",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-20W-QA25B",
+      "branch": "codex/P05-20T-QA25B",
       "employeeId": "qa",
       "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/acceptance",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p05-resume25b-01a25dc5",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-web25b-01a25dc5/"
+        "docs/delivery/qa/qa-strict25b-01a25dc5/"
       ],
       "requestedModel": "inherited",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-25T08:24:59.187Z",
-      "task": "P1 xhigh independent two-context recovery and browser QA. No tracked writes.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx4-strict25b-01a25dc5",
-      "ownerToken": "cx4-strict25b-01a25dc5-owner",
-      "ticketId": "P05-20T",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-20T",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rehearsal",
-      "parentReservationId": "atlas-p05-resume25b-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/web/e2e/sandbox.mts",
-        "docs/delivery/handoffs/P05-20T.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T08:35:32.710Z",
-      "task": "P1 CX4 Rami high, E2E harness diagnostics blocking strict verification of P05-20W. Narrow types only. Red then green strict check, fake browser with #286. Independent QA.",
+      "observedAt": "2026-12-25T08:39:46.767Z",
+      "task": "P1 high independent QA strict E2E harness annotations and compatibility with #286. No tracked changes.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -27048,6 +27024,67 @@
         "sourceCommit": "0001c4f3c31bc71f2ce7ef23d2fb8eaef025227b",
         "observedAt": "2026-12-25T08:35:10.070Z"
       }
+    },
+    {
+      "id": "qa-web25b-01a25dc5",
+      "ownerToken": "qa-web25b-01a25dc5-owner",
+      "ticketId": "P05-20W-QA25B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-20W-QA25B",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/acceptance",
+      "parentReservationId": "atlas-p05-resume25b-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-web25b-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T08:24:59.187Z",
+      "task": "P1 xhigh independent two-context recovery and browser QA. No tracked writes.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T08:39:46.767Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit QA surrender on #286, two isolated web runs passed."
+    },
+    {
+      "id": "cx4-strict25b-01a25dc5",
+      "ownerToken": "cx4-strict25b-01a25dc5-owner",
+      "ticketId": "P05-20T",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-20T",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rehearsal",
+      "parentReservationId": "atlas-p05-resume25b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/e2e/sandbox.mts",
+        "docs/delivery/handoffs/P05-20T.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T08:35:32.710Z",
+      "task": "P1 CX4 Rami high, E2E harness diagnostics blocking strict verification of P05-20W. Narrow types only. Red then green strict check, fake browser with #286. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-25T08:39:46.767Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit rehearsal surrender after strict and normal tsc, unchanged emitted JS and isolated browser pass.",
+      "submission": {
+        "sessionId": "/root/rehearsal",
+        "branch": "codex/P05-20T",
+        "sourceCommit": "2521c979480e49f29b0a5ccd1b7ade38bb441894",
+        "observedAt": "2026-12-25T08:39:46.767Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -28749,7 +28786,7 @@
     },
     "P05-20T": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx4-strict25b-01a25dc5",
       "ownerToken": "cx4-strict25b-01a25dc5-owner",
       "branch": "codex/P05-20T",
