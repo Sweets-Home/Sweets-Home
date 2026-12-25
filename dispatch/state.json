@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T02:55:04.031Z",
+  "updatedAt": "2026-12-25T02:55:11.945Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -59,6 +59,42 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T02:47:55.398Z",
       "evidence": "Founder Ahmed Salah asked for this fix and the Plan 05 compatibility work on 2026-12-25; stacked on PR 280"
+    },
+    {
+      "id": "maya-p03-fix-6-my2edzvj",
+      "ownerToken": "maya-p03-fix-6-my2edzvj",
+      "ticketId": "P03-FIX-6",
+      "branch": "cx3/P03-FIX-6-change-economics",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "Plan 05 compatibility for changed orders: money trail, sale trace, statements, payouts, recovery, cases, economics contract; stop missing-item refunds on changed orders until their own ticket. Excludes P05-07D and P05-11D files",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/reconciliation/money-trail.ts",
+        "apps/api/src/modules/ledger/tiers/trace.ts",
+        "apps/api/src/modules/ledger/statement.ts",
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/batch.ts",
+        "apps/api/src/modules/ledger/payouts/inputs.ts",
+        "apps/api/src/modules/ledger/recovery/evidence.ts",
+        "apps/api/src/modules/operations/cases/execution.ts",
+        "apps/api/src/modules/operations/cases/decisions.ts",
+        "apps/api/src/modules/operations/remedies.ts",
+        "packages/contracts/src/economics.ts",
+        "packages/contracts/CHANGELOG.md",
+        "packages/contracts/test/plan05.test.ts",
+        "apps/api/test/payments/order-change-economics.test.ts",
+        "docs/delivery/handoffs/P03-FIX-6.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T02:55:11.945Z",
+      "evidence": "Founder Ahmed Salah asked for it on 2026-12-25; same session continues with operations/remedies.ts added"
     }
   ],
   "releases": [
@@ -28002,12 +28038,12 @@
       "status": "active"
     },
     "P03-FIX-6": {
-      "epoch": 1,
-      "reservationId": "maya-p03-fix-6-my2e2yrt",
-      "ownerToken": "maya-p03-fix-6-my2e2yrt",
+      "epoch": 2,
+      "reservationId": "maya-p03-fix-6-my2edzvj",
+      "ownerToken": "maya-p03-fix-6-my2edzvj",
       "branch": "cx3/P03-FIX-6-change-economics",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
