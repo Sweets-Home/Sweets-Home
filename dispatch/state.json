@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T03:23:08.738Z",
+  "updatedAt": "2026-12-25T03:25:59.739Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,30 +95,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T02:55:25.514Z",
       "evidence": "Founder Ahmed Salah asked for it on 2026-12-25; same session continues with operations/remedies.ts added"
-    },
-    {
-      "id": "cx3-basis24c-01a25dc5",
-      "ownerToken": "cx3-basis24c-01a25dc5-owner",
-      "ticketId": "P05-07D",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-07D",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rehearsal",
-      "parentReservationId": "atlas-p05-resume24a-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/test/payments/payouts/batches.test.ts",
-        "docs/delivery/handoffs/P05-07D.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T03:20:09.278Z",
-      "task": "P1 xhigh CX3 #281 payout regression CI update. Test exact changed price, preserve invoice and payout holds. Independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
       "id": "qa-basis24c-01a25dc5",
@@ -26468,6 +26444,40 @@
       "releasedAt": "2026-12-25T03:22:45.036Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender after 7/7 independent acceptance of #279 d023bb72 on 5070964a."
+    },
+    {
+      "id": "cx3-basis24c-01a25dc5",
+      "ownerToken": "cx3-basis24c-01a25dc5-owner",
+      "ticketId": "P05-07D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-07D",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rehearsal",
+      "parentReservationId": "atlas-p05-resume24a-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/payments/payouts/batches.test.ts",
+        "docs/delivery/handoffs/P05-07D.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T03:20:09.278Z",
+      "task": "P1 xhigh CX3 #281 payout regression CI update. Test exact changed price, preserve invoice and payout holds. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-25T03:25:59.739Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit implementation surrender after CI reproduction, 39/39 payout and reduction checks and typecheck.",
+      "submission": {
+        "sessionId": "/root/rehearsal",
+        "branch": "codex/P05-07D",
+        "sourceCommit": "887be7ceba5a081a2b6c73953bfd4ffd37d2569d",
+        "observedAt": "2026-12-25T03:25:59.739Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -28097,7 +28107,7 @@
     },
     "P05-07D": {
       "epoch": 2,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx3-basis24c-01a25dc5",
       "ownerToken": "cx3-basis24c-01a25dc5-owner",
       "branch": "codex/P05-07D",
