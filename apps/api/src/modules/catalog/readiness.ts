@@ -38,6 +38,27 @@ export async function getMakerReadiness(db: Queryable, makerId: string): Promise
   return assessMakerReadiness(db, await getMaker(db, makerId));
 }
 
+/**
+ * Whether the maker may raise what an order they already have costs (Abdulrahman Ibrahim, 2026-12-24, decision 8). A restriction may allow
+ * it only when its reason and scope say so. The one restriction there is, a suspension by both founders, keeps its reason as free text and
+ * has no scope, so none says so and all refuse it. A typed reason and scope would be decided here.
+ */
+export const mayRaiseOrderPrice = (status: MakerRow['status']): boolean => status === 'active';
+
+/**
+ * The listing states in which an order can get more of a product it already has (as above, decision 9). `paused` is the maker's own, voluntary
+ * pause and nothing else. A stop for food safety, a recall, an administrative reason or the law must be `restricted`. `archived` is a
+ * product that was withdrawn for good, not paused. Nothing in the product sets these three yet; whoever builds that must keep them apart.
+ */
+const MORE_ALLOWED: readonly string[] = ['active', 'paused'];
+
+/** The first of these listings that is stopped, or null. The caller holds them. */
+export async function firstStoppedListing(db: Queryable, listingIds: readonly string[]): Promise<string | null> {
+  if (!listingIds.length) return null;
+  const { rows } = await db.query<{ id: string; status: string }>('SELECT id, status FROM listings WHERE id = ANY($1::uuid[]) ORDER BY id', [listingIds]);
+  return rows.find((listing) => !MORE_ALLOWED.includes(listing.status))?.id ?? null;
+}
+
 export async function activateMaker(tx: Tx, actor: Actor, now: Date): Promise<Readiness> {
   const maker = await requireOwnMaker(tx, actor, 'update');
   if (maker.status === 'restricted') throw err.conflict('maker_restricted');

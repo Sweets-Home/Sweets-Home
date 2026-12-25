@@ -11,7 +11,9 @@ import { digest } from '../../platform/idempotency';
 import { enqueueJob, RetryLater, type JobHandler } from '../../platform/jobs';
 import { notify } from '../../platform/notifications';
 import type { AppDeps } from '../../worker-deps';
+import type { MakerRow } from '../catalog/makers';
 import { listVersionOptions } from '../catalog/options';
+import { firstStoppedListing, mayRaiseOrderPrice } from '../catalog/readiness';
 import { evaluateCoverage, normalizeAddress, type CoverageDeps, type NormalizedAddress } from '../fulfillment/coverage';
 import { DeliveryAddress } from '../fulfillment/fulfillment';
 import { addressDigest, locateAhead } from '../fulfillment/pricing';
@@ -368,13 +370,30 @@ function assertExtraWorkAllowed(limits: Limits, now: Date): void {
   if (REFUSE_EXTRA_WORK_AFTER_CLOSING && [limits.cutoffAt, limits.latestStart].some((at) => at !== null && !isOpen(now, at))) throw err.conflict('change_window_closed');
 }
 
+/**
+ * Less food for the same money is a higher price too (Ahmed Salah, 2026-12-25, awaiting Abdulrahman Ibrahim). No product that stays may cost
+ * more by the piece, and a smaller agreed size may keep at most its share of the old product total, rounded down to the cent. Both compare
+ * with the agreement in force, so half as many pieces for half the size may cost half, not a quarter.
+ */
+function foodCostsMore(before: AgreementTerms, after: AgreementTerms): boolean {
+  if (after.lines.some((line) => before.lines.some((old) => sameProduct(old, line) && line.unitPriceMinor > old.unitPriceMinor))) return true;
+  if (before.portions === null || after.portions === null || after.portions >= before.portions) return false;
+  return after.totals.productMinor * before.portions > before.totals.productMinor * after.portions; // whole numbers: the same as rounding down
+}
+
 /** What a change sells that the agreement does not already cover. Anything here must be allowed when it is proposed and at the last approval. */
 function newlySold(before: AgreementTerms, after: AgreementTerms) {
   const extras = extrasNeeded(before, after);
   const products = after.lines.filter((line) => !before.lines.some((old) => sameProduct(old, line)));
   const moved = after.address !== null && before.address !== null && addressDigest(after.address) !== addressDigest(before.address);
+  // Counted by the piece, so fewer of another product, or a lower price, does not hide it. The agreed size belongs to no line, so a bigger
+  // one, or one where none was agreed, is more of every product.
+  const bigger = (after.portions ?? 0) > (before.portions ?? 0);
+  const more = after.lines.filter((line) => before.lines.some((old) => sameProduct(old, line) && (bigger || line.quantity > old.quantity))).map((line) => line.listingId);
   return {
-    extras, products, any: extras.slots.length > 0 || extras.stock.length > 0 || products.length > 0 || moved,
+    extras, products, more, any: extras.slots.length > 0 || extras.stock.length > 0 || products.length > 0 || moved || more.length > 0,
+    /** The customer pays more in all, more goes to the delivery fee, which is the maker's without commission, or the food itself costs more. */
+    dearer: after.totals.totalMinor > before.totals.totalMinor || after.totals.deliveryMinor > before.totals.deliveryMinor || foodCostsMore(before, after),
     /** Listings that go somewhere they were not going before. */
     delivered: after.address ? (moved ? after.lines : products).map((line) => line.listingId) : [],
   };
@@ -385,13 +404,26 @@ type Sold = ReturnType<typeof newlySold>;
 const lockListings = (tx: Tx, terms: AgreementTerms) =>
   tx.query('SELECT id FROM listings WHERE id = ANY($1::uuid[]) ORDER BY id FOR SHARE', [terms.lines.map((line) => line.listingId)]);
 
-/** Whether this maker may sell anything more now. Locks the maker and the market, so the answer holds until the transaction ends. */
+/**
+ * Whether this maker may sell anything more, or ask more for it, now. Locks the maker and the market, so the answer holds until the
+ * transaction ends. The caller holds the listings.
+ */
 async function assertMaySell(tx: Tx, order: OrderRow, sold: Sold): Promise<void> {
-  if (!sold.any) return;
-  const { rows: [maker] } = await tx.query<{ status: string }>('SELECT status FROM makers WHERE id = $1 FOR SHARE', [order.makerId]);
-  const { rows: [market] } = await tx.query<{ state: string }>('SELECT state FROM markets WHERE id = $1 FOR SHARE', [order.marketId]);
-  if (maker.status !== 'active' || market.state !== 'active') throw err.conflict('maker_unavailable');
+  if (!sold.any && !sold.dearer) return;
+  const { rows: [maker] } = await tx.query<Pick<MakerRow, 'status'>>('SELECT status FROM makers WHERE id = $1 FOR SHARE', [order.makerId]);
+  if (sold.any) {
+    const { rows: [market] } = await tx.query<{ state: string }>('SELECT state FROM markets WHERE id = $1 FOR SHARE', [order.marketId]);
+    if (maker.status !== 'active' || market.state !== 'active') throw err.conflict('maker_unavailable');
+  }
+  if (sold.dearer && !mayRaiseOrderPrice(maker.status)) throw err.conflict('maker_restricted');
+  const listingId = await firstStoppedListing(tx, sold.more);
+  if (listingId) throw err.conflict('listing_stopped', { listingId });
 }
+
+/** Reasons that say something about the maker or a stopped product. The customer gets one answer for all of them. */
+const MAKER_ONLY = ['maker_unavailable', 'maker_restricted', 'listing_stopped'];
+const refusalFor = (party: 'customer' | 'maker', order: OrderRow, refusal: DomainError) =>
+  (party === 'customer' && MAKER_ONLY.includes(refusal.code) ? err.conflict('change_not_available', { status: order.status }) : refusal);
 
 async function assertDelivered(tx: Tx, deps: AppDeps, order: OrderRow, sold: Sold, address: NormalizedAddress | null): Promise<void> {
   if (!address) return;
@@ -569,7 +601,7 @@ export async function voteOnRevision({ tx, actor, deps }: TxContext, orderId: st
   // Both have approved this version. The comparison they saw must still start from the terms in force.
   const { terms: current, limits } = await currentAgreement(tx, order);
   if (digest(current) !== digest(revision.base)) throw err.conflict('agreement_changed');
-  if (refusal) throw refusal; // the maker could not propose this now, so it cannot be agreed now either
+  if (refusal) throw refusalFor(party, order, refusal); // the maker could not propose this now, so it cannot be agreed now either
   if (resources.slotIds.length) assertExtraWorkAllowed(limits, now);
   await secureRevisionHolds(tx, { revisionId, now }); // throws, and so records no vote, when released extras are gone
   await tx.query(`UPDATE order_revisions SET state = 'settling' WHERE id = $1 AND state = 'proposed'`, [revisionId]);
