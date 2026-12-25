@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T08:26:05.592Z",
+  "updatedAt": "2026-12-25T08:35:10.070Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -154,30 +154,6 @@
       "observedAt": "2026-12-25T08:11:45.165Z",
       "task": "P1 Atlas Plan05 verify integrated main, acceptance gaps, CI and protected review after 284. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx4-review25b-01a25dc5",
-      "ownerToken": "cx4-review25b-01a25dc5-owner",
-      "ticketId": "P05-20W",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-20W",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rehearsal",
-      "parentReservationId": "atlas-p05-resume25b-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/web/e2e/review-recovery.mts",
-        "docs/delivery/handoffs/P05-20W.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T08:24:59.187Z",
-      "task": "P1 CX4 Rami xhigh P05-18/20. Reproducible two-context lost review response and restart, English and Arabic. Test only. Isolated browser QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -27014,6 +26990,40 @@
       "releasedAt": "2026-12-25T08:24:26.701Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit reviewer surrender after #285 on efa05d2c, independent test, supplemental lease and fence probes."
+    },
+    {
+      "id": "cx4-review25b-01a25dc5",
+      "ownerToken": "cx4-review25b-01a25dc5-owner",
+      "ticketId": "P05-20W",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-20W",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rehearsal",
+      "parentReservationId": "atlas-p05-resume25b-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/web/e2e/review-recovery.mts",
+        "docs/delivery/handoffs/P05-20W.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T08:24:59.187Z",
+      "task": "P1 CX4 Rami xhigh P05-18/20. Reproducible two-context lost review response and restart, English and Arabic. Test only. Isolated browser QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-25T08:35:10.070Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit rehearsal surrender after two Chromium sessions, web typecheck and whitespace. Existing harness strict errors tracked separately.",
+      "submission": {
+        "sessionId": "/root/rehearsal",
+        "branch": "codex/P05-20W",
+        "sourceCommit": "0001c4f3c31bc71f2ce7ef23d2fb8eaef025227b",
+        "observedAt": "2026-12-25T08:35:10.070Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -28707,7 +28717,7 @@
     },
     "P05-20W": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx4-review25b-01a25dc5",
       "ownerToken": "cx4-review25b-01a25dc5-owner",
       "branch": "codex/P05-20W",
