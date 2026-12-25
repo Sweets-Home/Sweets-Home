@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T10:41:17.918Z",
+  "updatedAt": "2026-12-25T10:41:41.115Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -133,6 +133,28 @@
       "task": "P1 Atlas Plan05 verify integrated main, acceptance gaps, CI and protected review after 287. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "lina-p03-fix-6-qa2-my2v1wgc",
+      "ownerToken": "lina-p03-fix-6-qa2-my2v1wgc",
+      "ticketId": "P03-FIX-6-QA2",
+      "branch": "cl1/P03-FIX-6-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "QA of P03-FIX-6 at fd27017a9fbdf215d869f7b8a1540fd7c32cc8d6 on base 938a45c99efd883b5034e052250f6d737eb5c7ef, and base check of P03-FIX-7 at 70917ef4",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-6-qa-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T10:41:41.115Z",
+      "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only"
     }
   ],
   "releases": [
