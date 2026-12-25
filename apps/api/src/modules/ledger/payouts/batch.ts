@@ -2,13 +2,14 @@ import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { digest } from '../../../platform/idempotency';
 import { lockActorAuthority } from '../../identity/actor';
+import { orderChangeReason } from '../../reconciliation/money-trail';
 import { selectSigningGrant } from '../../operations/approval-signatures';
 import { safeMinor } from '../journals';
 import { readRecovery, type RecoveryScope } from '../recovery';
 import { check } from '../recovery/replay';
 import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
-import { classify, isSaleAdjustment, payoutCaptures, sources } from './eligibility';
+import { changeMinor, classify, isSaleAdjustment, payoutCaptures, sources } from './eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from './inputs';
 
 const ref = z.string().regex(/^[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,199}$/);
@@ -96,37 +97,42 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   const now = clock();
   const { payables, holds, adjustments } = await sources(tx, b, orderIds, now, b.cutoffAt, batchId);
   const corrections = items.filter(i => i.adjustmentId);
-  // Old missing-item debits remain under refund recovery. Only the tier
-  // correction travels from a previously paid sale into this allocation.
-  const relevant = adjustments.filter(a => !a.orderId || current.has(a.orderId) || a.reason === tierReason);
+  const allocated = new Set(corrections.map(i => i.adjustmentId));
+  // Old missing-item debits remain under refund recovery. Only a tier correction or a price change
+  // travels from a previously paid sale into this allocation. A price change that was posted after
+  // the money left belongs to the next run and does not impede this reconciliation.
+  const relevant = adjustments.filter(a => a.reason === orderChangeReason ? sending || allocated.has(a.adjustmentId)
+    : !a.orderId || current.has(a.orderId) || a.reason === tierReason);
   check(corrections.length === relevant.length, 'Payout adjustments changed');
   let schedulerExpiresAt: Date | null = null;
   let carried = 0n;
-  const tierOrders = new Set<string>();
+  const carriedOrders = new Set<string>();
   for (const item of corrections) {
     const a = relevant.find(a => a.adjustmentId === item.adjustmentId);
     check(a && a.orderId === item.orderId && a.amountMinor === item.amountMinor, 'Payout adjustment mismatch');
-    if (a.reason !== tierReason) {
-      check(current.has(item.orderId) && isSaleAdjustment(a, now) && a.settledMissingItem,
-        'Unsupported or unsettled payout adjustment');
-      continue;
-    }
-    const evidence = await postedTier(tx, b, a.adjustmentId, account, clock(), receipts?.verified ?? null);
-    check(evidence.batch === b.batchId && evidence.amount === item.amountMinor && evidence.orderId === item.orderId
-      && evidence.posted < b.cutoffAt, 'Tier allocation not sealed in this batch');
-    if (sending && (!schedulerExpiresAt || evidence.deadline < schedulerExpiresAt)) schedulerExpiresAt = evidence.deadline;
     const old = !current.has(item.orderId);
+    if (a.reason !== tierReason) {
+      check(isSaleAdjustment(a, now) && (a.settledOrderChange || (!old && a.settledMissingItem)),
+        'Unsupported or unsettled payout adjustment');
+      if (!old) continue;
+      check(a.createdAt < b.cutoffAt, 'Price change not sealed in this batch');
+    } else {
+      const evidence = await postedTier(tx, b, a.adjustmentId, account, clock(), receipts?.verified ?? null);
+      check(evidence.batch === b.batchId && evidence.amount === item.amountMinor && evidence.orderId === item.orderId
+        && evidence.posted < b.cutoffAt, 'Tier allocation not sealed in this batch');
+      if (sending && (!schedulerExpiresAt || evidence.deadline < schedulerExpiresAt)) schedulerExpiresAt = evidence.deadline;
+    }
     const p = payables.find(p => p.orderId === item.orderId);
     const capture = captures.filter(c => c.orderId === item.orderId);
     check(p && p.captured && p.handoff && p.status === 'earned' && capture.length === 1 &&
-      await payableStage(tx, b, p.payableId, account, batchId) === (old ? 'paid' : 'open'), 'Unverified original tier sale');
+      await payableStage(tx, b, p.payableId, account, batchId) === (old ? 'paid' : 'open'), 'Unverified original sale');
     if (sending) {
       const held = holds.some(h => !h.payableId || h.payableId === p.payableId);
-      check(!capture[0].blocked && classify(p, held, market.enabled, b.cutoffAt, clock()).state === 'available',
-        'Tier sale held or unavailable');
+      check(!capture[0].blocked && classify(p, held, market.enabled, b.cutoffAt, clock(),
+        old ? 0 : changeMinor(item.orderId, adjustments, now)).state === 'available', 'Corrected sale held or unavailable');
     }
     if (old) carried += BigInt(item.amountMinor);
-    tierOrders.add(item.orderId);
+    carriedOrders.add(item.orderId);
   }
   const lines = payableItems.map(item => {
     const matches = captures.filter(c => c.orderId === item.orderId);
@@ -138,7 +144,8 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
     if (sending) {
       const held = holds.some(h => !h.payableId || h.payableId === item.payableId);
       check(!capture.blocked && p.availabilityRef === item.availabilityRef &&
-        classify(p, held, market.enabled, b.cutoffAt, now).state === 'available', 'Payout source held or unavailable');
+        classify(p, held, market.enabled, b.cutoffAt, now,
+          changeMinor(item.orderId, adjustments, now)).state === 'available', 'Payout source held or unavailable');
     }
     const proceedsMinor = safeMinor(corrections.filter(c => c.orderId === item.orderId)
       .reduce((sum, c) => sum + BigInt(c.amountMinor), BigInt(item.amountMinor)));
@@ -150,7 +157,7 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   // An old, settled payable stays in its original batch. The bridge settles
   // only the newly funded payables. Distribute the signed difference in
   // sealed position order, preserving at least one cent per settlement line.
-  if (tierOrders.size) {
+  if (carriedOrders.size) {
     if (sending) {
       const coverage = payables.filter(p => current.has(p.orderId)).reduce((n, p) => n + BigInt(p.fundsMinor ?? 0), 0n);
       check(coverage >= BigInt(b.netMinor) + BigInt(b.offsetMinor), 'Tier funding coverage reduced');

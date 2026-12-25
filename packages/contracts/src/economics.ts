@@ -149,6 +149,13 @@ function coherentCorrection(c: Correction) {
     && (c.state === 'zero') === (c.makerDeltaMinor === 0)
     && c.targetCommissionMinor <= c.retainedBasisMinor;
 }
+// An agreed price change that is settled and posted. `price_only` is an agreed discount that is owed although the new terms never applied.
+const priceChange = z.strictObject({
+  revisionId: id, version: version.min(2), outcome: z.enum(['activated', 'price_only']), appliedAt: instant,
+  basisDeltaMinor: signed, commissionDeltaMinor: signed, deliveryDeltaMinor: signed, makerDeltaMinor: signed,
+});
+// Null when the sale has no commission record to add the difference to.
+const revisedFigures = { revisedBasisMinor: count.nullable(), revisedCommissionMinor: count.nullable() };
 const sale = z.strictObject({
   orderId: id, source: source.nullable(), currency, snapshotId: id.nullable(), confirmedAt: instant.nullable(),
   originalBps: bps.nullable(), originalCommissionMinor: count.nullable(), estimateBps: bps.nullable(),
@@ -156,8 +163,22 @@ const sale = z.strictObject({
   policyId: id.nullable(), confirmationPlan: plan.nullable(), qualified: z.boolean().nullable(),
   correctedCommissionMinor: signed.nullable(), postedAdjustmentMinor: signed, plannedCommissionMinor: count.nullable(),
   requiresReview: z.boolean(), corrections: z.array(correction),
+  priceChange: z.strictObject({ changes: z.array(priceChange).min(1), ...revisedFigures }).optional(),
 });
 type Sale = z.infer<typeof sale>;
+function coherentChange(s: Sale) {
+  if (!s.priceChange) return true;
+  const { changes, revisedBasisMinor, revisedCommissionMinor } = s.priceChange;
+  if (s.basisMinor === null || s.originalCommissionMinor === null) {
+    if (revisedBasisMinor !== null || revisedCommissionMinor !== null) return false;
+  } else if (revisedBasisMinor === null || revisedCommissionMinor === null || revisedCommissionMinor > revisedBasisMinor
+    || sum([s.basisMinor, ...changes.map(c => c.basisDeltaMinor)]) !== BigInt(revisedBasisMinor)
+    || sum([s.originalCommissionMinor, ...changes.map(c => c.commissionDeltaMinor)]) !== BigInt(revisedCommissionMinor)) return false;
+  return unique(changes.map(c => c.revisionId))
+    && changes.every((c, i) => (!i || changes[i - 1].version < c.version)
+      && sum([c.basisDeltaMinor, -c.commissionDeltaMinor, c.deliveryDeltaMinor]) === BigInt(c.makerDeltaMinor)
+      && (c.outcome === 'activated' || c.basisDeltaMinor < 0 || c.deliveryDeltaMinor < 0));
+}
 function coherentSale(s: Sale) {
   const original = [s.source, s.confirmedAt, s.originalBps, s.originalCommissionMinor, s.estimateBps, s.estimateCommissionMinor, s.basisMinor];
   if (original.some(v => (v === null) !== (s.snapshotId === null))) return false;
@@ -170,11 +191,13 @@ function coherentSale(s: Sale) {
     && (s.requiresReview || (c.state !== 'disputed' && c.state !== 'finance_review')))) return false;
   if ((s.corrections.at(-1)?.targetCommissionMinor ?? null) !== s.plannedCommissionMinor) return false;
   if (sum(s.corrections.filter(posted).map(c => c.makerDeltaMinor)) !== BigInt(s.postedAdjustmentMinor)) return false;
+  if (!coherentChange(s)) return false;
   // A settled missing-item remedy can reduce the original commission independently of a tier posting.
+  // Only a recorded price change can raise it.
   // Only Finance receives the journals needed to check the exact reduction.
   if (s.correctedCommissionMinor !== null) {
     const retained = BigInt(s.correctedCommissionMinor) + BigInt(s.postedAdjustmentMinor);
-    if (s.originalCommissionMinor === null || retained < 0n || retained > BigInt(s.originalCommissionMinor)) return false;
+    if (s.originalCommissionMinor === null || retained < 0n || retained > BigInt(s.priceChange?.revisedCommissionMinor ?? s.originalCommissionMinor)) return false;
   }
   return true;
 }
@@ -226,6 +249,7 @@ const journal = z.strictObject({
 });
 const trace = sale.extend({
   makerId: id, marketId: id, entitlementId: id.nullable(), qualificationId: id.nullable(), qualificationReason: text.nullable(),
+  priceChange: z.strictObject({ changes: z.array(priceChange.extend({ journalId: id })).min(1), ...revisedFigures }).optional(),
   corrections: z.array(financeCorrection), weeks: z.array(financeWeek), reviews: z.array(review), journals: z.array(journal),
   adjustmentEvidence: z.array(z.strictObject({ adjustmentId: id, journalId: id.nullable(), verified: z.boolean() })
     .refine(a => !a.verified || a.journalId !== null)),
@@ -247,7 +271,11 @@ export const EconomicsTrace = trace.refine(s => {
   if (!unique(s.refunds.map(r => r.refundId)) || !unique(s.invoices.map(i => i.invoiceId))
     || s.invoices.some((invoice, index) => invoice.version !== index + 1 || invoice.totalMinor < invoice.basisMinor)) return false;
   if (s.invoices.length && s.basisMinor !== null && s.invoices[0].basisMinor !== s.basisMinor) return false;
-  const activeBasis = s.invoices.at(-1)?.basisMinor ?? s.basisMinor;
+  const invoiced = s.invoices.at(-1)?.basisMinor ?? s.basisMinor;
+  const activated = s.priceChange?.changes.filter(c => c.outcome === 'activated') ?? [];
+  if (activated.length && s.basisMinor !== null && sum([s.basisMinor, ...activated.map(c => c.basisDeltaMinor)]) !== BigInt(invoiced!)) return false;
+  // A discount without new terms has no invoice, and moving a price from delivery to product can raise the product.
+  const activeBasis = invoiced === null ? null : Math.max(invoiced, s.priceChange?.revisedBasisMinor ?? 0);
   if (activeBasis !== null && s.retainedBasisMinor !== null && s.retainedBasisMinor > activeBasis) return false;
   // Historical weeks can retain earlier qualifications or omit the target sale.
   // When the same evidence ID recurs, it must still identify the same sale.
@@ -280,6 +308,13 @@ export const EconomicsTrace = trace.refine(s => {
     || sum(s.snapshotLines.map(l => l.basisMinor)) !== BigInt(s.basisMinor!)
     || sum(s.snapshotLines.map(l => l.commissionMinor)) !== BigInt(s.originalCommissionMinor!))) return false;
   const linked = new Set<string>();
+  for (const c of s.priceChange?.changes ?? []) {
+    const j = s.journals.find(j => j.journalId === c.journalId);
+    if (!j?.verified || j.kind !== 'revision_applied' || j.makerMinor !== c.makerDeltaMinor || j.commissionMinor !== c.commissionDeltaMinor
+      || linked.has(j.journalId) || (c.makerDeltaMinor !== 0 && !s.adjustmentEvidence.some(a => a.verified && a.journalId === j.journalId))) return false;
+    linked.add(j.journalId);
+  }
+  if (s.journals.some(j => j.kind === 'revision_applied' && j.verified && !linked.has(j.journalId))) return false;
   for (const c of s.corrections) {
     if (!s.requiresReview && (!c.producerVerified || ![c.qualifyingWeekId, c.benefitWeekId].every(k => s.weeks.some(w => w.weekId === k)))) return false;
     if (!posted(c)) continue;

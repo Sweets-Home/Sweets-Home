@@ -4,10 +4,10 @@ import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
 import type { AppDeps } from '../../../worker-deps';
 import { lockActorAuthority, requireAnyRole, type Actor } from '../../identity/actor';
-import { lockOrder, type OrderRow } from '../../orders/repo';
+import { lockOrder, withoutDropped, type OrderRow } from '../../orders/repo';
 import { getAttempt, providerMatches } from '../../payments/attempts';
 import { allocateMissing } from '../partial-refunds/allocation';
-import { postMissingObligation } from '../remedies';
+import { assertOriginalPrices, postMissingObligation } from '../remedies';
 import { lockRemedyCapture } from '../remedy-cash';
 import { existingRemedy, requireSigners, revalidateDebit, signer } from './decisions';
 import { decisionAuthorities, decisionParticipants, isNamedFounder, type CaseRow, type Decision } from './model';
@@ -58,7 +58,7 @@ async function checkCapture(tx: Tx, deps: AppDeps, order: OrderRow, id: string) 
        OR EXISTS (SELECT 1 FROM payment_reconciliation_exceptions WHERE seller_order_id=$2 AND status='open')
        OR EXISTS (SELECT 1 FROM reconciliation_exceptions WHERE (seller_order_id=$2 OR payment_attempt_id=$1) AND status='open')
        OR EXISTS (SELECT 1 FROM refund_reservations r WHERE r.payment_attempt_id=$1
-         AND NOT EXISTS (SELECT 1 FROM owed_remedies m WHERE m.reservation_id=r.id))`, [id, order.id, attempt.providerObjectId])).rowCount) {
+         AND NOT EXISTS (SELECT 1 FROM owed_remedies m WHERE m.reservation_id=r.id) ${await withoutDropped(tx, 'r.id')})`, [id, order.id, attempt.providerObjectId])).rowCount) {
     throw err.conflict('case_payment_review_required');
   }
 }
@@ -75,6 +75,7 @@ export async function executeDebit(tx: Tx, deps: GuardedDeps, order: OrderRow, r
   }
   requireGuard(deps);
   const clock = () => deps.clock.now();
+  await assertOriginalPrices(tx, order.id);
   const { capture } = await revalidateDebit(tx, order, row, decision, clock);
   await checkCapture(tx, deps, order, capture.id);
   const input = { orderId: order.id, lineId: row.lineIds[0] };

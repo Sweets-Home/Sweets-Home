@@ -3,7 +3,7 @@ import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
 import { digest } from '../../../platform/idempotency';
 import { RetryLater } from '../../../platform/jobs';
-import { evidenceIds, tierJournalTrail, type EvidenceIds } from '../../reconciliation/money-trail';
+import { appliedChanges, evidenceIds, tierJournalTrail, type EvidenceIds } from '../../reconciliation/money-trail';
 import { safeMinor } from '../journals';
 import { beneficiaries } from './beneficiaries';
 import { weekBounds, type WeekKey } from './weeks';
@@ -201,6 +201,20 @@ async function history(tx: Tx, ids: EvidenceIds) {
   return rows;
 }
 
+interface PriceChange {
+  revisionId: string; version: number; outcome: 'activated' | 'price_only'; appliedAt: Date; journalId: string;
+  basisDeltaMinor: number; commissionDeltaMinor: number; deliveryDeltaMinor: number; makerDeltaMinor: number;
+}
+
+/** The agreed price changes posted within this evidence, in the order they were agreed. */
+async function priceChanges(tx: Tx, ids: EvidenceIds) {
+  const { rows } = await tx.query<PriceChange>(`
+    SELECT x.revision_id AS "revisionId",x.version,x.outcome,x.applied_at AS "appliedAt",x.journal_id AS "journalId",
+      x.product AS "basisDeltaMinor",x.commission AS "commissionDeltaMinor",x.delivery AS "deliveryDeltaMinor",x.maker AS "makerDeltaMinor"
+    FROM ${appliedChanges} x WHERE x.order_id=$1 AND x.journal_id=ANY($2::uuid[]) ORDER BY x.version`, [ids.orderId, ids.journals]);
+  return rows;
+}
+
 interface Snapshot {
   source: string | null; originalCommissionMinor: number | null; originalBps: number | null;
   basisMinor: number | null; estimateBps: number | null; estimateCommissionMinor: number | null;
@@ -227,6 +241,13 @@ export async function saleTrace(tx: Tx, ids: EvidenceIds, makerId: string, accou
   if (!s) throw err.notFound('economics_not_found');
   const { journals, correctedCommissionMinor, adjustments: adjustmentEvidence, disputed } = await tierJournalTrail(tx, ids, account);
   const corrections = await history(tx, ids);
+  const changes = await priceChanges(tx, ids);
+  const revised = (original: number | null, delta: 'basisDeltaMinor' | 'commissionDeltaMinor') =>
+    original === null ? null : safeMinor(changes.reduce((n, c) => n + BigInt(c[delta]), BigInt(original)));
+  // Next to the original figures, never instead of them. A sale without a change has no such field.
+  const priceChange = <T>(shown: (c: PriceChange) => T) => changes.length ? { priceChange: { changes: changes.map(shown),
+    revisedBasisMinor: revised(s.basisMinor, 'basisDeltaMinor'),
+    revisedCommissionMinor: revised(s.originalCommissionMinor, 'commissionDeltaMinor') } } : {};
   const issues: string[] = [];
   if (!s.sourceVerified) issues.push('ambiguous_source');
   if (correctedCommissionMinor === null) issues.push('unreconciled_totals');
@@ -245,12 +266,13 @@ export async function saleTrace(tx: Tx, ids: EvidenceIds, makerId: string, accou
     state: !c.valid ? 'disputed' : c.payoutRef ? 'paid' : c.batchId ? 'allocated' : c.journalId ? 'awaiting_next_payout'
       : ids.holds.includes(c.lineId) ? 'finance_review' : c.makerDeltaMinor ? 'planned' : 'zero' }));
   return { issues, adjustments: posted.map(c => c.makerDeltaMinor),
-    maker: { ...summary, corrections: lines.map(c => ({ lineId: c.lineId, version: c.version, plan: c.plan,
+    maker: { ...summary, ...priceChange(({ journalId: _journal, ...c }) => c), corrections: lines.map(c => ({
+      lineId: c.lineId, version: c.version, plan: c.plan,
       qualifyingWeekId: c.qualifyingWeekId, benefitWeekId: c.benefitWeekId, policyId: c.policyId,
       retainedBasisMinor: c.retainedBasisMinor, targetBps: c.targetBps, targetCommissionMinor: c.targetCommissionMinor,
       makerDeltaMinor: c.makerDeltaMinor, state: c.state, batchId: c.batchId, scheduledAt: c.scheduledAt,
       runAt: c.runAt, actualBankArrivalAt: null })) },
-    finance: { ...summary, entitlementId: s.entitlementId, qualificationId: ids.qualificationId,
+    finance: { ...summary, ...priceChange(c => c), entitlementId: s.entitlementId, qualificationId: ids.qualificationId,
       qualificationReason: s.qualificationReason, corrections: lines, journals, adjustmentEvidence,
       providerReferences: journals.flatMap(j => j.providerRef ? [j.providerRef] : []) } };
 }
@@ -288,6 +310,12 @@ export async function investigation(tx: Tx, scope: Scope, account: string) {
   const verified = await producerEvidence(tx, scope, result.finance.corrections);
   const corrections = result.finance.corrections.map(c => ({ ...c, producerVerified: verified.has(c.recalculationId) }));
   if (corrections.some(c => !c.producerVerified)) result.issues.push('disputed_allocation');
+  // A new price without its posting leaves the split of that money unexplained.
+  if ((await tx.query(`SELECT 1 FROM order_revisions v WHERE v.seller_order_id=$1 AND v.state='activated'
+      AND v.base_agreement->'totals'<>v.proposed_snapshot->'totals'
+      AND NOT EXISTS (SELECT 1 FROM ${appliedChanges} x WHERE x.revision_id=v.id)`, [scope.orderId])).rowCount) {
+    result.issues.push('unreconciled_totals');
+  }
   const linked = corrections.flatMap(c => [c.qualifyingWeekId, c.benefitWeekId]);
   const { rows } = await tx.query<{ id: string }>(`SELECT w.id FROM maker_weeks w
     WHERE w.maker_id=$1 AND w.market_id=$2 AND w.currency=$3 AND w.state='closed'

@@ -5,10 +5,28 @@ import { err } from '../../platform/errors';
 import { notify } from '../../platform/notifications';
 import { ACCOUNTS, postJournal } from '../ledger/journals';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
-import { lockOrder, type OrderRow } from '../orders/repo';
+import { lockOrder, revisionsReady, withoutDropped, type OrderRow } from '../orders/repo';
 import { refreshRelatedApprovals, relatedRemediesMinor } from './approval-terms';
 import { allocateMissing, type Allocation, type Claim } from './partial-refunds/allocation';
 import { allocateRemedyCash, lockRemedyCapture } from './remedy-cash';
+
+/**
+ * Does an agreed change affect this order's prices? A missing item is refunded at the line's original price, so an order whose price
+ * changed, may still change, or was refunded for less food needs a person first (P03-FIX-6). It ends here with nothing written, and the
+ * customer's case stays open. A change that ended without moving money, or whose money was all returned, does not count. The caller holds
+ * the order. A refund that already exists never asks.
+ */
+export async function assertOriginalPrices(tx: Tx, orderId: string): Promise<void> {
+  if (!await revisionsReady(tx)) return;
+  const prices = (side: string) => `ROW(${side}->'totals', jsonb_path_query_array(${side}, '$.lines[*].unitPriceMinor'))`;
+  const { rowCount } = await tx.query(
+    `SELECT 1 FROM order_revisions v WHERE v.seller_order_id = $1 AND ((v.state IN ('settling', 'activated')
+         AND (v.delta_minor <> 0 OR ${prices('v.base_agreement')} IS DISTINCT FROM ${prices('v.proposed_snapshot')}))
+       -- The original price stayed because the refund for less food failed, and then the bank reported that refund as paid.
+       OR (v.state = 'failed' AND EXISTS (SELECT 1 FROM revision_settlements s JOIN revision_settlement_links l ON l.settlement_id = s.id
+         WHERE s.revision_id = v.id AND l.refund_reservation_id IS NOT NULL ${await withoutDropped(tx, 'l.refund_reservation_id')})))`, [orderId]);
+  if (rowCount) throw err.conflict('order_change_refund_review_required');
+}
 
 function responseAllocation(allocation: Allocation) {
   const { quantity, productMinor, discountMinor, serviceFeeMinor, commissionMinor, productTaxMinor, feeTaxMinor } = allocation;
@@ -57,6 +75,7 @@ export async function confirmMissingItem(tx: Tx, personId: string, clock: () => 
       ...(input.eventId ? { allocation: responseAllocation(existing) } : {}) };
   }
 
+  await assertOriginalPrices(tx, order.id);
   const line = await allocateMissing(tx, config, order, input);
   const capture = await lockRemedyCapture(tx, order);
   if ((input.eventId || order.taxMinor) && (config?.PAYMENT_PROVIDER !== 'fake' || !(await tx.query(

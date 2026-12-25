@@ -1,5 +1,6 @@
 import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
+import { appliedChanges, orderChangeReason } from '../../reconciliation/money-trail';
 import { safeMinor } from '../journals';
 import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
@@ -28,12 +29,19 @@ interface Adjustment {
   journalKind: string | null;
   backed: boolean;
   settledMissingItem: boolean;
+  settledOrderChange: boolean;
   createdAt: Date;
 }
 
 export function isSaleAdjustment(a: Adjustment, now: Date) {
-  return a.backed && a.amountMinor < 0 && a.reason === 'missing_item' &&
-    a.journalKind === 'missing_item_refund' && a.createdAt <= now;
+  return a.backed && a.createdAt <= now && (a.reason === orderChangeReason ? a.settledOrderChange
+    : a.amountMinor < 0 && a.reason === 'missing_item' && a.journalKind === 'missing_item_refund');
+}
+
+/** What verified price changes add to a sale that is paid out together with them. */
+export function changeMinor(orderId: string, adjustments: Adjustment[], now: Date) {
+  return safeMinor(adjustments.filter(a => a.orderId === orderId && a.reason === orderChangeReason && isSaleAdjustment(a, now))
+    .reduce((sum, a) => sum + BigInt(a.amountMinor), 0n));
 }
 
 interface Capture {
@@ -77,7 +85,7 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope, cohort: string[]) {
      LEFT JOIN payables p ON p.seller_order_id=o.id AND p.maker_id=$1 AND p.currency=$3
        AND o.market_id=$2 AND o.currency=$3
      CROSS JOIN LATERAL (SELECT NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)
-         OR EXISTS (SELECT 1 FROM maker_adjustments a WHERE a.seller_order_id=o.id AND a.reason='tier_correction'
+         OR EXISTS (SELECT 1 FROM maker_adjustments a WHERE a.seller_order_id=o.id AND a.reason IN ('tier_correction','${orderChangeReason}')
            AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.adjustment_id=a.id)) AS candidate) c
      WHERE o.maker_id=$1 AND (o.id=ANY($4::uuid[]) OR (p.id IS NOT NULL AND (c.candidate OR EXISTS (
        SELECT 1 FROM commission_snapshots s WHERE s.seller_order_id=o.id AND s.source='marketplace'))))
@@ -88,7 +96,7 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope, cohort: string[]) {
     [[...ids, ...cohort]]);
   // A paid import can commit while the first SELECT waits for the sale lock.
   // Keep its original payable out of the run. Only an unallocated, proven
-  // tier difference is eligible to follow a verified earlier settlement.
+  // tier or price difference is eligible to follow a verified earlier settlement.
   const { rows: unpaid } = await tx.query<{ orderId: string; historical: boolean }>(
     `SELECT p.seller_order_id AS "orderId",
        (EXISTS (SELECT 1 FROM journals j WHERE j.economic_event_key='payout-paid:' || p.id::text)
@@ -114,8 +122,10 @@ export async function sources(
        (EXISTS (SELECT 1 FROM reconciliation_exceptions e WHERE e.seller_order_id=p.seller_order_id AND e.status='open')
         OR EXISTS (SELECT 1 FROM payment_reconciliation_exceptions e
           WHERE e.seller_order_id=p.seller_order_id AND e.status='open')
-        -- What the maker earns is not final while an agreed change waits for its money or its new terms (P03-07).
-        OR EXISTS (SELECT 1 FROM order_revisions r WHERE r.seller_order_id=p.seller_order_id AND r.state='settling')) AS exception,
+        -- What the maker earns is not final while an agreed change waits for its money or its new terms (P03-07). An agreed
+        -- price without new terms stays in this state, and is final as soon as its difference is posted (P03-FIX-6).
+        OR EXISTS (SELECT 1 FROM order_revisions r WHERE r.seller_order_id=p.seller_order_id AND r.state='settling'
+          AND NOT EXISTS (SELECT 1 FROM ${appliedChanges} x WHERE x.revision_id=r.id))) AS exception,
        CASE WHEN s.kind='available' THEN s.reference END AS "availabilityRef",
        LEAST(s.amount_minor, later.floor_minor) AS "fundsMinor", s.observed_at AS "fundsAt"
      FROM payables p LEFT JOIN LATERAL (
@@ -146,7 +156,9 @@ export async function sources(
          JOIN refund_reservations r ON r.id=m.reservation_id AND r.seller_order_id=m.seller_order_id
          WHERE m.remedy_key=a.adjustment_key AND a.seller_order_id=m.seller_order_id AND m.kind='missing_item'
            AND m.product_minor-m.commission_minor=-a.amount_minor::bigint AND r.amount_minor=m.amount_minor
-           AND r.settled_at IS NOT NULL AND r.reason='missing_item') AS "settledMissingItem"
+           AND r.settled_at IS NOT NULL AND r.reason='missing_item') AS "settledMissingItem",
+       (a.reason='${orderChangeReason}' AND EXISTS (SELECT 1 FROM ${appliedChanges} x WHERE x.order_id=a.seller_order_id AND x.adjustment_id=a.id
+         AND x.journal_id=j.id)) AS "settledOrderChange"
      FROM maker_adjustments a LEFT JOIN journals j ON j.id=a.journal_id
      WHERE a.maker_id=$1 AND a.currency=$2 AND a.amount_minor<>0
        AND (a.seller_order_id IS NULL OR a.seller_order_id=ANY($3::uuid[]))
@@ -156,14 +168,15 @@ export async function sources(
   return { payables, holds, adjustments };
 }
 
-export function classify(p: Payable, held: boolean, enabled: boolean, cutoffAt: Date, now: Date) {
+/** `changeMinor` is what a price change adds. The money for an increase must be there too. */
+export function classify(p: Payable, held: boolean, enabled: boolean, cutoffAt: Date, now: Date, changeMinor = 0) {
   if (p.status !== 'earned' || !p.eligibleAt || !p.amountMinor) return { state: 'pending', reason: 'not_earned' };
   if (held) return { state: 'held', reason: 'financial_hold' };
   if (!enabled) return { state: 'held', reason: 'destination_unverified' };
   if (!p.captured || !p.handoff || p.exception) return { state: 'held', reason: 'reconciliation' };
   if (p.eligibleAt >= cutoffAt || p.eligibleAt > now) return { state: 'pending', reason: 'eligibility_window' };
   if (!p.availabilityRef || !p.fundsAt || p.fundsAt >= cutoffAt || p.fundsAt > now ||
-      p.fundsMinor === null || p.fundsMinor < p.amountMinor) return { state: 'pending', reason: 'provider_unavailable' };
+      p.fundsMinor === null || p.fundsMinor < p.amountMinor + Math.max(0, changeMinor)) return { state: 'pending', reason: 'provider_unavailable' };
   return { state: 'available', reason: null };
 }
 
@@ -198,7 +211,8 @@ export async function inspectLockedPayout(
     const relevant = holds.filter(h => !h.payableId || h.payableId === p.payableId)
       .map(({ reference, reason, reviewAt }) => ({ reference, reason, reviewAt }));
     const source = { ...p, exception: p.exception || blocked };
-    return { ...source, holds: relevant, ...classify(source, relevant.length > 0, market.enabled, window.cutoffAt, now) };
+    return { ...source, holds: relevant, ...classify(source, relevant.length > 0, market.enabled, window.cutoffAt, now,
+      historical.has(p.orderId) ? 0 : changeMinor(p.orderId, adjustments, now)) };
   });
   const lines = all.filter(line => !historical.has(line.orderId));
   const byOrder = new Map(all.map(line => [line.orderId, line]));
@@ -254,14 +268,25 @@ export async function inspectLockedPayout(
       reviewAdjustments.push(a);
     }
   }
+  // A price change posted after the sale was paid out travels to the next run like a tier difference (P03-FIX-6).
+  for (const a of adjustments) {
+    if (a.reason !== orderChangeReason || !a.orderId || !historical.has(a.orderId)) continue;
+    const line = byOrder.get(a.orderId);
+    if (!account || !line || line.status !== 'earned' || !isSaleAdjustment(a, now)
+      || await payableStage(tx, scope, line.payableId, account, null) !== 'paid') reviewAdjustments.push(a);
+    else if (line.state === 'available' && a.createdAt < window.cutoffAt) verified.add(a.adjustmentId);
+    else if (a.amountMinor < 0) reviewAdjustments.push(a);
+  }
   const candidates = adjustments.filter(a => {
     if (a.reason === tierReason) return verified.has(a.adjustmentId);
-    if (a.orderId && historical.has(a.orderId)) return false;
+    if (a.orderId && historical.has(a.orderId)) return verified.has(a.adjustmentId);
     const line = a.orderId && byOrder.get(a.orderId);
     if (line && line.status === 'earned' && isSaleAdjustment(a, now)) {
       if (line.state !== 'available') return false;
-      if (account === null || a.settledMissingItem) return true;
+      if (account === null || a.settledMissingItem || a.reason === orderChangeReason) return true;
     }
+    // A change of a sale that is not handed over yet waits with it.
+    if (line && line.status === 'pending' && a.reason === orderChangeReason && isSaleAdjustment(a, now)) return false;
     // Only the standalone scheduler carries cancellation costs across sales.
     // The provider bridge requires an earned payable for each correction.
     if (account === null && line && line.status === 'reversed' && a.backed && a.createdAt <= now &&
@@ -270,7 +295,8 @@ export async function inspectLockedPayout(
       return !line.holds.length && !line.exception && (a.amountMinor < 0 || a.createdAt < window.cutoffAt);
     }
     // Never silently omit a debit or seal an allocation with unmatched evidence.
-    if (a.amountMinor < 0 || (account !== null && (!line || line.state === 'available'))) reviewAdjustments.push(a);
+    if (a.amountMinor < 0 || a.reason === orderChangeReason ||
+        (account !== null && (!line || line.state === 'available'))) reviewAdjustments.push(a);
     return false;
   });
 
@@ -297,5 +323,6 @@ export async function inspectLockedPayout(
   return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total),
     reviewAdjustments, requiresReview: !!pendingDebit.rowCount || reviewAdjustments.length > 0 || total > backed ||
       deadlines.some(expiry => expiry <= clock()) ||
-      (included.some(a => a.reason === tierReason && a.amountMinor < 0) && total < BigInt(available.length)) };
+      (included.some(a => a.amountMinor < 0 && (a.reason === tierReason || (a.orderId !== null && historical.has(a.orderId)))) &&
+        total < BigInt(available.length)) };
 }
