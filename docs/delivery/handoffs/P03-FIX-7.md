@@ -1,12 +1,13 @@
 # P03-FIX-7 · Close an extra payment that never reached the bank
 
-Lane CX-3. Built by a Claude session acting as Maya, at Ahmed Salah's direction, on branch `cx3/P03-FIX-7-stuck-payment`. Reservations `maya-p03-fix-7-my2o7y00` (design) and `maya-p03-fix-7-my2onovy` (part A). The author does not accept this work; it needs independent review by QA (Lina) and security (Nabil), together with the P03-FIX-5 clean-up.
+Lane CX-3. Built by a Claude session acting as Maya, at Ahmed Salah's direction, on branch `cx3/P03-FIX-7-stuck-payment`. Reservations `maya-p03-fix-7-my2o7y00` (design), `maya-p03-fix-7-my2onovy` (part A) and `maya-p03-fix-7-my2p25mk` (with `revision-settlement.ts`). It stands on the P03-FIX-5 clean-up commit, which is part of the same pull request. The author does not accept this work; it needs independent review by QA (Lina) and security (Nabil), together with the P03-FIX-5 clean-up.
 
 **Label `needs-human-signoff`** (rule 6), for Abdulrahman Ibrahim: this decides when a payment counts as failed, which frees stock and a payout.
 
-> **Before real payments, two things must be finished.**
+> **Before real payments, these must be finished.**
 > 1. **Part B** (its own later ticket): the Finance command for what the server cannot close.
-> 2. **A founder runs part A once in Stripe test mode** before Stripe is used for order changes. The adapter is tested only with recorded answers. Steps are under "Release step".
+> 2. **A founder runs part A once in Stripe test mode** before Stripe is used for order changes. The adapter is tested only with recorded answers. Steps are under "Release steps".
+> 3. **The two later tickets** under "Before real payments, for later tickets".
 
 ## The defect
 
@@ -43,6 +44,10 @@ Once an extra payment may **never** be sent again (its 5 minutes are over, or th
 | 23 hours | Counted from `dispatched_at`, less 10 minutes, and read from the clock right before the request, after the lookup |
 | Never while it may still be sent | It needs the time limit or the order to be over. A suspension alone is not enough |
 | An order's own payment | Never blocked (`mayBlockKey` needs a settlement) |
+| Money that still arrives | The attempt keeps no number of the blocking payment, so a real payment with another number is accepted, returned in full once, and Finance is told once (`paid_after_closing`) |
+| Which number blocked it | In the audit record `order.change_payment_blocked`, saved together with the close. Between creating and cancelling it, the number is durable **only at the bank**, with our attempt and key in its references; the next run finds it by those |
+| Both a block and a real payment | The lookup chooses the real one |
+| The bank's messages about the block | Recognised by the key and the mark. After the close they change nothing: no exception and no second notice |
 | A longer outage | After Finance is told at 15 minutes, the review job looks again every hour, at most 20 tries and never past the limit above |
 
 ### What the bank can prove
@@ -64,13 +69,19 @@ RESULTS
 
 None. No endpoint, response or text changes. The provider port has one new method, `blockCharge`, and a payment snapshot has an optional `block` mark.
 
-## Release step: once in Stripe test mode, by a founder
+## Release steps
 
-Not run. No agent handles keys. Before Stripe is used for order changes, check in test mode that:
+1. **Stop all old servers and workers before this version starts.** An old process does not know the mark of a blocking payment and could save its number on the attempt. Then the change stays open, or a later real payment is not returned automatically.
+2. **A founder runs it once in Stripe test mode**, before Stripe is used for order changes. Not run; no agent handles keys. Check that:
+   1. an unconfirmed payment under a new key is created, cancelled, and shows no charge;
+   2. the original request under that key is then refused as "different parameters", and charges nothing;
+   3. the other way round, the unconfirmed request is refused after a real test charge under the same key;
+   4. when the block is cancelled and the block request is then repeated, Stripe returns the old saved answer (not cancelled), and our code still reads the payment back as `canceled`.
 
-1. an unconfirmed payment under a new key is created, cancelled, and shows no charge;
-2. the original request under that key is then refused as "different parameters", and charges nothing;
-3. the other way round, the unconfirmed request is refused after a real test charge under the same key.
+## Before real payments, for later tickets
+
+- `reconcilePayment` gives up after 2,000 payments. Limit the list by creation time around `dispatched_at`.
+- `revision.settle` and `revision.review` call the bank but are missing from `EXTERNAL_EFFECT_JOB_KINDS` in `platform/jobs.ts`.
 
 ## Part B, a later ticket that must be finished before real payments
 
@@ -92,11 +103,16 @@ What is left: the bank could not be reached for almost 23 hours; the original ar
 1. **Who may close the rest?** (Abdulrahman) *Recommended: two people, Finance and then another Finance person or an Owner.* A wrong closing costs the customer nothing, since late money goes back, but it frees a payout.
 2. **How long must Finance wait?** (Abdulrahman) *Recommended: 24 hours from sending*, because until then Stripe can still accept the original request under its key.
 
-## Decision at the sign-off of part A
+## Decisions at the sign-off, for Abdulrahman Ibrahim
 
-**May the server close it by itself?** (Abdulrahman Ibrahim) Example: an order of 19.08 and an agreed extra box for 19.08 more. The request is lost and the maker is suspended for 5 minutes. *Recommended: yes.* The change ends right after the time limit, the box can be sold again and the payout is not delayed. This is not closing on "not found": the bank confirms a cancelled payment, which fits DL-51 ("a confirmed failure"). The other choice is that Finance does every case by hand after a day.
+1. **May the server close it by itself?** Example: an order of 19.08 and an agreed extra box for 19.08 more. The request is lost and the maker is suspended for 5 minutes. *Recommended: yes.* The change ends right after the time limit, the box can be sold again and the payout is not delayed. This is not closing on "not found": the bank confirms a cancelled payment, which fits DL-51 ("a confirmed failure"). The other choice is that Finance does every case by hand after a day.
+
+2. **The card is checked before the maker** (`payDifference`, from the clean-up commit `403d4280`). When a customer tries the extra payment again with a card that is not theirs, they get the usual error 422 and the change stays open. Before, if the maker was restricted at that moment, the change ended. With a valid card nothing changes: a restricted maker still ends the change and nothing is charged. *Recommended: yes.* See `P03-FIX-5.md`.
 
 ## Known gaps
+
+- **Accepted remaining risk:** after Stripe has forgotten the key (24 hours or more), a very late original request could still charge. The money is then returned in full and Finance is told.
+- If two payments of the same change arrive after the close, both are returned but only one alert is sent.
 
 - An order's **first** payment has the same kind of lookup (DL-05 is open). It is outside this ticket.
 - If the bank saves an error 500 as the answer to our cancellation, each repeat returns that error. The payment then stays open for Finance (part B).
