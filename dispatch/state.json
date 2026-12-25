@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T10:36:24.305Z",
+  "updatedAt": "2026-12-25T10:41:17.918Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,29 +132,6 @@
       "observedAt": "2026-12-25T10:26:20.565Z",
       "task": "P1 Atlas Plan05 verify integrated main, acceptance gaps, CI and protected review after 287. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-exit25c-01a25dc5",
-      "ownerToken": "qa-exit25c-01a25dc5-owner",
-      "ticketId": "P05-EXIT25C-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-EXIT25C-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/exit25c",
-      "parentReservationId": "atlas-p05-resume25c-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-exit25c-01a25dc5/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T10:27:15.918Z",
-      "task": "P1 xhigh independent current main Plan 05 financial acceptance audit E1-E3 and remaining sandbox blockers, separate from founders review. Verify final evidence revision, no source changes.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -27275,6 +27252,33 @@
       "releasedAt": "2026-12-25T10:36:24.304Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender independent scoped QA. E4 46 plus 5, mobile 34, web 31 contracts 30. No device verdict."
+    },
+    {
+      "id": "qa-exit25c-01a25dc5",
+      "ownerToken": "qa-exit25c-01a25dc5-owner",
+      "ticketId": "P05-EXIT25C-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-EXIT25C-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/exit25c",
+      "parentReservationId": "atlas-p05-resume25c-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-exit25c-01a25dc5/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T10:27:15.918Z",
+      "task": "P1 xhigh independent current main Plan 05 financial acceptance audit E1-E3 and remaining sandbox blockers, separate from founders review. Verify final evidence revision, no source changes.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T10:41:17.918Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender independent finance and evidence QA #288 332b2ed7 on 938a45c9. Evidence accepted, plan partial."
     }
   ],
   "ticketOwners": {
