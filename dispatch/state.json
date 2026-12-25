@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T02:46:36.963Z",
+  "updatedAt": "2026-12-25T02:46:43.521Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -119,7 +119,7 @@
       "employeeId": "maya",
       "task": "Plan 05 compatibility for changed orders: money trail, sale trace, statements, payouts, recovery, cases, economics contract. Excludes P05-07D and P05-11D (qualification, beneficiaries, recompute, post, credit automation, inbox)",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -142,7 +142,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-25T02:46:36.963Z",
+      "observedAt": "2026-12-25T02:46:43.521Z",
       "evidence": "Founder Ahmed Salah asked for it on 2026-12-25; list in P03-07 handoff, Requests to other lanes; complements active P05-07D and PR 279"
     }
   ],
