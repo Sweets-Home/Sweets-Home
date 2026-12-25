@@ -58,9 +58,9 @@ Order, payment, stock, slots, listings, maker, market, and the clock last. This 
 3. Money that arrives while only the market is paused or the product is stopped is kept, and the change goes on.
 4. An open bank step (3DS) is not cancelled when the maker is suspended. The customer can finish it, is charged, and gets the money back.
 
-**A question, not decided here**
+5. **A rule for P03-08, not built here** (Ahmed Salah, 2026-12-25). P03-08 asks once more, under the maker's lock, just before it makes a paid change the agreement. If the maker is restricted, the extra payment goes back in full and the original order stays. Once the change is the agreement, a later suspension does not undo it.
 
-5. The maker is restricted **after** the extra payment has settled. Today the restriction changes nothing: the money waits in `liability:revision_unapplied` and the change stays `settling`, because P03-08 does not exist yet. When the order is handed over or cancelled, P03-07 returns the extra payment in full. **P03-08 needs a rule before it makes such a change the agreement.**
+   Why it is needed: the maker is restricted **after** the extra payment has settled. Today the restriction changes nothing: the money waits in `liability:revision_unapplied` and the change stays `settling`, because P03-08 does not exist yet. When the order is handed over or cancelled, P03-07 returns the extra payment in full. Without the rule, P03-08 would give the money to a maker who was suspended a moment earlier.
 
 ## Tests run
 
@@ -105,7 +105,7 @@ No endpoint or field changed. For CX-4:
 
 ## Requests to other lanes
 
-- **P03-08:** question 5 above. A change without a price difference also settles without asking about the maker; P03-08 is where it takes effect, so it must ask.
+- **P03-08:** build the rule in point 5 above. A change without a price difference also settles without asking about the maker; P03-08 is where it takes effect, so it must ask.
 - **CX-4:** a text in English and Arabic for the reason `change_not_available` that does not mention the maker. After a return the customer also sees `returned: true`.
 - **Coordinator:** the gap named in the P03-FIX-4 and P03-07 handoffs is closed by this ticket once it is merged.
 
@@ -120,4 +120,4 @@ No endpoint or field changed. For CX-4:
 
 ## Next ticket can start (yes or no, and why)
 
-Yes for tickets that do not build on this. P03-08 can start after review, sign-off and merge, and it needs an answer to question 5. PR 280 was merged while this was tested, so this commit must first move onto the new `main`.
+Yes for tickets that do not build on this. P03-08 can start after review, sign-off and merge, and it must build the rule in point 5. PR 280 was merged while this was tested, so this commit must first move onto the new `main`.
