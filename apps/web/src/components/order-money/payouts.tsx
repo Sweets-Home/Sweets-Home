@@ -107,7 +107,8 @@ function PayoutDetails({ marketId, makerId, timezone, currency }: PayoutTarget &
       {data.adjustments.map(item => <div key={item.adjustmentId} className="line">
         {item.orderId && <OrderLink id={item.orderId}/>}
         <MoneyRow amount={item.amountMinor} currency={currency} label={item.reason === 'missing_item'
-          ? say('Missing item', 'منتج مفقود') : item.reason === 'unrecovered_processor_cost'
+          ? say('Missing item', 'منتج مفقود') : item.reason === 'order_change'
+          ? say('Price change', 'تغيير السعر') : item.reason === 'unrecovered_processor_cost'
           ? say('Unrecovered processor cost', 'تكلفة معالجة لم تُسترد') : say('Adjustment', 'تسوية')}/>
         {item.batchId && <Ref label={say('Batch', 'المجموعة')} value={item.batchId}/>}
       </div>)}

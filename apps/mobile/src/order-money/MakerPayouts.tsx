@@ -119,7 +119,7 @@ function PayoutDetails() {
     </View>)}
     {data.adjustments.map(adjustment => <View key={adjustment.adjustmentId} style={styles.item}>
       <LocalizedText>{adjustment.reason === 'missing_item' ? text('Missing item adjustment', 'تسوية صنف مفقود')
-        : text('Payout adjustment', 'تسوية الدفعة')} · {money(adjustment.amountMinor)}</LocalizedText>
+        : adjustment.reason === 'order_change' ? text('Price change', 'تغيير السعر') : text('Payout adjustment', 'تسوية الدفعة')} · {money(adjustment.amountMinor)}</LocalizedText>
       {adjustment.orderId && <LocalizedText selectable>{text('Order', 'الطلب')} · {isolate(adjustment.orderId)}</LocalizedText>}
       {adjustment.batchId && <LocalizedText selectable>{text('Batch', 'المجموعة')} · {isolate(adjustment.batchId)}</LocalizedText>}
     </View>)}

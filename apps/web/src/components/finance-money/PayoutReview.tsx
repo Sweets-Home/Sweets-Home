@@ -65,7 +65,7 @@ export function PayoutReview({ statement: s }: { statement: FinancePayouts }) {
     {!!s.adjustments.length && <details className="resolution-history">
       <summary>{say('Adjustments', 'التسويات')} · {s.adjustments.length}</summary>
       {s.adjustments.map(a => <div key={a.adjustmentId}>
-        <p><bdi>{a.reason}</bdi> · {amount(a.amountMinor)}</p>
+        <p><bdi>{a.reason === 'order_change' ? say('Price change', 'تغيير السعر') : a.reason}</bdi> · {amount(a.amountMinor)}</p>
         {a.orderId && <Ref label={label('orderId')} value={a.orderId}/>}
       </div>)}
     </details>}

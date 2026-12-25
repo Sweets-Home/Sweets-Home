@@ -327,3 +327,120 @@ it.each(payoutSchemas)('%s requires a paid carry source to be eligible strictly 
     for (const delta of [0, 1]) expect(schema.safeParse(imported(delta)).success).toBe(false);
   }
 });
+
+const oid = (n: number) => '00000000-0000-4000-8000-000000000' + n;
+/** The fixture's paid sale, one sale that can be paid out now, and the difference of an agreed price change on either. */
+function changeRun(view: 'maker' | 'finance') {
+  const fixture = tierPreview();
+  const { paid, available, tier } = fixture;
+  const change = { ...tier, reason: 'order_change', orderId: available.orderId, amountMinor: 238 };
+  const show = (adjustments: object[], availableMinor: number, patch: object = {}) =>
+    ({ ...fixture[view], adjustments, availableMinor, ...patch });
+  const status = { batchId: oid(977), state: 'scheduled', reason: null, nextAction: 'await_run', providerRef: null,
+    expectedBankArrivalAt: null, actualBankArrivalAt: null };
+  function sealed(orderId: string, amountMinor: number) {
+    const { nextRun, cycle, batches } = fixture[view];
+    const batch = { ...nextRun, ...status, scheduledAt: nextRun.cutoffAt, version: cycle.version, attempts: [],
+      netMinor: 4200 + amountMinor, offsetMinor: 0, items: [
+        { payableId: available.payableId, adjustmentId: null, orderId: available.orderId, amountMinor: 4200 },
+        { payableId: null, adjustmentId: change.adjustmentId, orderId, amountMinor }] };
+    return show([{ ...change, orderId, amountMinor, batchId: status.batchId, includedInPreview: false }], 0,
+      { lines: [paid, { ...available, ...status }], batches: [...batches, batch], scheduleReason: 'below_minimum' });
+  }
+  return { paid, available, tier, change, show, sealed };
+}
+
+it.each(payoutSchemas)('%s adds a price change of either sign to its own sale or to a later payout, and refuses a wrong total', (view, schema) => {
+  const { paid, available, change, show } = changeRun(view);
+  for (const { orderId } of [available, paid]) {
+    for (const amountMinor of [238, -238]) {
+      const adjustments = [{ ...change, orderId, amountMinor }];
+      const valid = show(adjustments, 4200 + amountMinor);
+      expect(schema.parse(valid)).toEqual(valid);
+      for (const wrong of [0, 4200, 4200 - amountMinor, 4200 + amountMinor + 1]) {
+        expect(schema.safeParse(show(adjustments, wrong)).success).toBe(false);
+      }
+    }
+  }
+  // A discount cannot take a sale, or the whole payout, down to nothing.
+  for (const { orderId } of [available, paid]) {
+    expect(schema.safeParse(show([{ ...change, orderId, amountMinor: -4200 }], 0, { scheduleReason: 'below_minimum' })).success).toBe(false);
+  }
+});
+
+it.each(payoutSchemas)('%s adds a price change, a missing item and weekly bonuses exactly once', (view, schema) => {
+  const { paid, available, tier, change, show } = changeRun(view);
+  const adjustments = [change, { ...change, adjustmentId: oid(981), orderId: paid.orderId, amountMinor: -100 },
+    { ...tier, adjustmentId: oid(982), orderId: available.orderId, amountMinor: 120 }, { ...tier, adjustmentId: oid(983) },
+    { adjustmentId: oid(984), orderId: available.orderId, amountMinor: -840, reason: 'missing_item', batchId: null }];
+  const valid = show(adjustments, 3418);
+  expect(schema.parse(valid)).toEqual(valid);
+  for (const wrong of [3180, 3298, 3417, 3419, 3518, 3618, 4258]) expect(schema.safeParse(show(adjustments, wrong)).success).toBe(false);
+});
+
+it.each(payoutSchemas)('%s ties a price change to a sale and an amount, and does not let one be left out unseen', (view, schema) => {
+  const { paid, available, change, show } = changeRun(view);
+  const { includedInPreview, ...unflagged } = change;
+  expect(includedInPreview).toBe(true);
+  for (const bad of [unflagged, { ...change, orderId: null }, { ...change, orderId: other }, { ...change, amountMinor: 0 },
+    { ...change, amountMinor: 1.5 }, { ...change, includedInPreview: null }, { ...change, revisionId: other }]) {
+    for (const total of [4200, 4438]) expect(schema.safeParse(show([bad], total)).success).toBe(false);
+  }
+  // Left out of the total without a Finance review: only a paid sale's increase can wait for a later run.
+  const out = { ...change, includedInPreview: false };
+  for (const [orderId, amountMinor, accepted] of [[available.orderId, 238, false], [available.orderId, -238, false],
+    [paid.orderId, -238, false], [paid.orderId, 238, true]] as const) {
+    expect(schema.safeParse(show([{ ...out, orderId, amountMinor }], 4200)).success).toBe(accepted);
+  }
+  const review = show([{ ...out, amountMinor: -238 }], 0, { scheduleReason: 'finance_review',
+    lines: [paid, { ...available, nextAction: 'finance_review' }] });
+  expect(schema.parse(review)).toEqual(review);
+  // Nothing else to pay yet: the difference waits and is not a payout of its own.
+  for (const amountMinor of [238, -238]) {
+    const waiting = show([{ ...out, orderId: paid.orderId, amountMinor }], 0, { lines: [paid], scheduleReason: 'below_minimum' });
+    expect(schema.parse(waiting)).toEqual(waiting);
+  }
+  expect(schema.safeParse(show([{ ...change, orderId: paid.orderId }], 238, { lines: [paid], scheduleReason: null })).success).toBe(false);
+});
+
+it.each(payoutSchemas)('%s lets a price change wait with a sale that is not ready, but not a debit on a reversed sale', (view, schema) => {
+  const { paid, available, change, show } = changeRun(view);
+  const waiting = { ...available, payableId: oid(985), orderId: oid(986) };
+  const out = { ...change, orderId: waiting.orderId, amountMinor: -238, includedInPreview: false };
+  for (const state of [{ state: 'pending', reason: 'not_earned', nextAction: 'await_eligibility' },
+    { state: 'held', reason: 'reconciliation', nextAction: 'finance_review' }]) {
+    const lines = [paid, available, { ...waiting, ...state }];
+    expect(schema.safeParse(show([out], 4200, { lines })).success).toBe(true);
+    expect(schema.safeParse(show([{ ...out, includedInPreview: true }], 3962, { lines })).success).toBe(false);
+  }
+  const lines = [paid, available, { ...waiting, amountMinor: 0, state: 'reversed', reason: 'order_reversed', nextAction: null }];
+  expect(schema.safeParse(show([out], 4200, { lines })).success).toBe(false);
+  expect(schema.safeParse(show([out], 0, { scheduleReason: 'finance_review',
+    lines: [paid, { ...available, nextAction: 'finance_review' }, lines[2]] })).success).toBe(true);
+});
+
+it.each(payoutSchemas)('%s reconciles a sealed price change with its own sale or an earlier paid one', (view, schema) => {
+  const { paid, available, sealed } = changeRun(view);
+  for (const { orderId } of [paid, available]) {
+    for (const amountMinor of [238, -238]) {
+      const history = sealed(orderId, amountMinor);
+      expect(schema.parse(history)).toEqual(history);
+      for (const wrong of [{ includedInPreview: true }, { batchId: null }, { amountMinor: amountMinor + 1 }]) {
+        expect(schema.safeParse({ ...history, adjustments: [{ ...history.adjustments[0], ...wrong }] }).success).toBe(false);
+      }
+    }
+    expect(schema.safeParse(sealed(orderId, -4200)).success).toBe(false);
+  }
+});
+
+it.each(payoutSchemas)('%s accepts a price change that is already in a payout, or has no schedule yet', (view, schema) => {
+  const { paid, available, change, show, sealed } = changeRun(view);
+  const history = sealed(paid.orderId, -238);
+  const next = { ...history, lines: [...history.lines, { ...available, payableId: oid(987), orderId: oid(988) }],
+    availableMinor: 4200, scheduleReason: null };
+  expect(schema.parse(next)).toEqual(next);
+  const reversed = { ...available, amountMinor: 0, state: 'reversed', reason: 'order_reversed', nextAction: null };
+  const unscheduled = show([{ ...change, amountMinor: -238, includedInPreview: false }], 0,
+    { lines: [paid, reversed], cycle: null, nextRun: null, scheduleReason: 'cycle_required' });
+  expect(schema.parse(unscheduled)).toEqual(unscheduled);
+});
