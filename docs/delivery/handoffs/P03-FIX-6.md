@@ -1,6 +1,6 @@
 # P03-FIX-6 · What reads an order's money understands a changed price
 
-Lane CX-3. Built by a Claude session acting as Maya, at Ahmed Salah's direction (2026-12-25), on branch `cx3/P03-FIX-6-change-economics`. Cut from `origin/main` `4c341077`, then moved onto `main` as PR 279, P03-FIX-5 and PR 281 were merged. The base is now `1d733a74`. Reservation `maya-p03-fix-6-my2edzvj`. The author does not accept this work; it needs independent review by QA (Lina) and security (Nabil).
+Lane CX-3. Built by a Claude session acting as Maya, at Ahmed Salah's direction (2026-12-25), on branch `cx3/P03-FIX-6-change-economics`. The base is `origin/main` `efa05d2c`. Reservation `maya-p03-fix-6-my2edzvj`. The author does not accept this work; it needs independent review by QA (Lina) and security (Nabil).
 
 **Label `needs-human-signoff`** (rule 6), for Abdulrahman Ibrahim: this decides what a payout pays and which refunds are refused.
 
@@ -78,25 +78,23 @@ A refund that the bank dropped no longer blocks the execution of a case (`cases/
 
 Local PC, real PostgreSQL, fake payments, one database file at a time. From `apps/api`: `node ../../node_modules/vitest/vitest.mjs run <file>`. From the root: `npm run typecheck`.
 
-**Red first:** refusals 19 failed of 23, readers 8 failed of 9, payouts 11 failed of 14 (8 for the missing feature, 3 for a mistake in a test helper), shared schema failed. The one recovery test passed at once, so that file is unchanged.
+All results below are from this head's code on `efa05d2c`.
 
-**New file** `payments/order-change-economics`: **47 passed**. Contracts package: **313 passed** in 20 files. Typecheck: clean.
-
-**Existing suites that this may affect, on `cb27d347`: 36 files, 777 passed, none failed.**
+**API: 28 files, 696 passed, none failed. Contracts package: 313 passed in 20 files. Root typecheck: clean.**
 
 | Folder | Files and tests |
 |---|---|
-| `payments/` | payouts/batches 28, run/run 14, recovery/recovery 9, recovery/tier 7, recovery/dispatch 6, case-execution/execution 23, case-execution/mixed 8, cases/cases 28, partial-refunds/refunds 14, maker-privacy/receipts 5, bank/matching 12, bridge/settlement 20, desk/desk 13, credit/credit 10, guard/dispatch 13, tender/tender 14, dropped-refunds 6 |
-| `plan05/` | trace 17, postings 30, qualification 21, recompute 19, benefits 18, upgrade 17, trust-drill 1 |
-| `plan03/` | settlement 146, upgrade 25, change-restrictions 63, amendments 88 |
-| `platform/` | case-wire/binding 11, governance/governance 15, plan04/wiring 4 |
-| `test/` | ledger 12, reconciliation 19, remedies 4, approvals 22, contracts 15 |
+| `payments/` | order-change-economics 65, payouts/batches 28, run/run 14, recovery/recovery 9, recovery/tier 7, recovery/dispatch 6, case-execution/execution 23, case-execution/mixed 8, cases/cases 28, partial-refunds/refunds 14, maker-privacy/receipts 5, desk/desk 13, bridge/settlement 20, dropped-refunds 6, revision-basis 11 |
+| `plan03/` | settlement-restrictions 45, settlement 166, change-restrictions 65 |
+| `plan05/` | trace 17, postings 30, qualification 21, recompute 19, benefits 18 |
+| `platform/` | plan05-integrated 1 |
+| `test/` | ledger 12, reconciliation 19, remedies 4, approvals 22 |
 
-**After the move to `c1d29f17` (P03-FIX-5):** no conflict. New file 47 passed, change-restrictions 65 passed, typecheck clean.
+**Red first, first version:** refusals 19 failed of 23, readers 8 of 9, payouts 11 of 14 (8 for the missing feature, 3 for a mistake in a test helper), shared schema failed. The one recovery test passed at once, so that file is unchanged.
 
-**Together with P05-07D (`887be7ce`, PR 281):** it was a trial merge at first. PR 281 has since been merged, so this is now the code of this branch: no conflict, typecheck clean, 11 files, 408 passed: the new file 47, revision-basis 11, payouts/batches 28, trace 17, postings 30, qualification 21, recompute 19, benefits 18, settlement 166, settlement-restrictions 45, dropped-refunds 6. The first run of the new file failed in 2 tests. The test helper projected only the completion, before the Finance notice existed. The real worker also reads the refund's event, and retries. The helper now does the same; no assertion changed. PR 279 is already in `main`.
+**After the two reviews of the first version** (Nabil and Lina: M1, M2, M3, L1): the contract test failed first. The new database tests were written before the fixes but first ran after them, because the PC was busy. Taking each new condition out again makes them fail.
 
-**Deliberate faults:** 33, one line each. The first run caught 29. The other four showed checks without a test: an unverified maker adjustment, extra lines that cancel out, an increase never activated on an ended order, and an earlier payout still open. A case was added for each, and all 33 are caught now.
+**Deliberate faults:** 33 in the first version, one line each. Four were not caught at first, and a case was added for each. 16 more for the review fixes. The unit price had no test of its own, so that case was added too. All are caught. The first 33 were not repeated after the review fixes.
 
 **Not run:** the full API suite, the web, mobile and `*.node.ts` suites, and a real or test-mode Stripe payment. CI must run the full suite before the merge.
 
@@ -126,6 +124,7 @@ Local PC, real PostgreSQL, fake payments, one database file at a time. From `app
 - **`price_only`** (only a lower total): the revision stays `settling`, no invoice. The payout hold ends with the posting. Only on an order that is `completed`, or `canceled` with the reason `customer_delivery_cancel_after_dispatch`.
 - **Any other cancelled order: post nothing.** The cancellation already counted the discount, or a part of it, in what it returned. If it counted all of it, the change is closed. If a part is left, it stays in `revision_unapplied`, the change stays `settling`, and Finance has its existing notice. Example: 19.08 plus 4.50 delivery, discount 6.00, cancelled before departure. 4.50 counts for the delivery fee and 1.50 is left. A full posting would take too much from the maker. It is flagged and not paid out. **What happens with the 1.50 is Abdulrahman's decision, not an automatic one.**
 - **The change's own money ends at zero** in `liability:revision_unapplied`: its extra payments and their returns, its refund, this posting and, for `price_only`, the cancellation of the order.
+- **Check before the commit:** when a posting was written, P03-08 reads `appliedChanges` in the same transaction and rolls everything back if its own change is not listed. A change without a price difference has no posting and is not listed.
 - Checked against migrations 007, 017, 024, 032 and 037: no new migration is needed.
 
 Example, one box at 18.00 with a 1.08 fee and 2.88 commission, after +3.00: unapplied +300, maker payable −238, commission −45, service fee −17. Adjustment +238.
@@ -156,7 +155,7 @@ New error: 409 `order_change_refund_review_required`.
 4. **A dispute of the extra payment must hold the payout.** Today it does not: the dispute check reads only the first payment.
 5. **An order that is cancelled after its change was posted must not stop the maker's other payouts.** Today it does, for an increase and a discount, whoever cancels. Every `order_change` adjustment on a cancelled sale asks for a Finance review of the whole maker, and nothing ends that review. A Finance hold and its release do not help. See the proposal below.
 6. **A maker cancellation after activation must reverse the revised amounts.** `orders/maker-cancel.ts` reverses only the original ones. After +3.00 the customer gets 19.08 of 22.08 back, and the maker keeps 2.38. After −3.00 the maker cannot cancel at all: 409 `refund_exceeds_capture`.
-7. **The delivery fee can be returned twice.** A change removes the fee of 4.50 and is posted. Then the customer cancels before departure, and `cancelConfirmedDelivery` returns the original 4.50 again. The maker's 15.12 becomes 10.62, and no check shows it. P03-08 or that command must use the fee of the active invoice.
+7. **The delivery fee can be returned twice.** A change removes the fee of 4.50 and is posted. Then the customer cancels before departure, and `cancelConfirmedDelivery` returns the original 4.50 again. The maker's 15.12 becomes 10.62, and no check shows it. A raised fee goes wrong the other way: after 4.50 to 6.00, the same cancellation returns 1.50 too little. P03-08 or that command must use the fee of the active invoice. That fixes both directions.
 8. **The weekly bonus must accept the posting** (point 3 for Abdulrahman). Until then one posted change stops the maker's whole weekly bonus.
 9. **Apps first.** A client from before this contract refuses any answer with `priceChange`, because its schema allows no unknown field. Web and phone must be updated before P03-08 goes live. The same is true for `order_change` in payouts (P03-FIX-8).
 
@@ -177,7 +176,7 @@ The cancelled sale stays out of the payout and out of the review, and the maker'
 
 | Who cancelled | Extra condition | What happens to that sale |
 |---|---|---|
-| Customer, a delivery | It has a backed `customer_late_cancel_retained` adjustment, and that plus all its price changes is not below zero. Up: 19.62 + 2.38 = 22.00. Down: 19.62 − 2.38 = 17.24. | It waits. |
+| Customer, a delivery | It has a backed `customer_late_cancel_retained` adjustment, and the sum of **all** open adjustments of that sale is not below zero. That includes any other debt, for example a missing-item refund, so none is hidden. Up: 19.62 + 2.38 = 22.00. Down: 19.62 − 2.38 = 17.24. | It waits. |
 | Maker | The cancellation has also reversed the maker's share of the change, in its own backed adjustment, and the two add up to exactly zero. | Nothing is owed for the change. |
 
 Everything else stays a Finance review, as today.
