@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T07:50:12.951Z",
+  "updatedAt": "2026-12-25T07:51:52.080Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,6 +121,37 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T07:44:23.002Z",
       "evidence": "Plan for P03-FIX-6 shown to founder Ahmed Salah on 2026-12-25: independent QA and security review before the pull request"
+    },
+    {
+      "id": "maya-p03-fix-8-my2ozies",
+      "ownerToken": "maya-p03-fix-8-my2ozies",
+      "ticketId": "P03-FIX-8",
+      "branch": "cx4/P03-FIX-8-payout-pages",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "Payout pages accept and show an agreed price change (reason order_change); no money moves; builds on P03-FIX-6",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/payout-client.test.ts",
+        "apps/api/src/modules/ledger/desk/statement.ts",
+        "apps/api/test/payments/desk/desk.test.ts",
+        "apps/web/src/components/finance-money/run/review.ts",
+        "apps/web/src/components/finance-money/run/run.test.tsx",
+        "apps/web/src/components/finance-money/PayoutReview.tsx",
+        "apps/web/src/components/order-money/payouts.tsx",
+        "apps/mobile/src/order-money/MakerPayouts.tsx",
+        "docs/delivery/handoffs/P03-FIX-8.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T07:51:52.080Z",
+      "evidence": "Founder Ahmed Salah said 'do it' in the P03-FIX-6 session on 2026-12-25; coordinator read it there"
     }
   ],
   "releases": [
@@ -28443,6 +28474,14 @@
       "reservationId": "maya-p03-fix-7-my2onovy",
       "ownerToken": "maya-p03-fix-7-my2onovy",
       "branch": "cx3/P03-FIX-7-stuck-payment",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
+    },
+    "P03-FIX-8": {
+      "epoch": 1,
+      "reservationId": "maya-p03-fix-8-my2ozies",
+      "ownerToken": "maya-p03-fix-8-my2ozies",
+      "branch": "cx4/P03-FIX-8-payout-pages",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
