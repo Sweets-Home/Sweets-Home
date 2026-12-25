@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T03:25:59.739Z",
+  "updatedAt": "2026-12-25T03:27:00.403Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,29 +95,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T02:55:25.514Z",
       "evidence": "Founder Ahmed Salah asked for it on 2026-12-25; same session continues with operations/remedies.ts added"
-    },
-    {
-      "id": "qa-basis24c-01a25dc5",
-      "ownerToken": "qa-basis24c-01a25dc5-owner",
-      "ticketId": "P05-07D-REFRESH",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-07D-REFRESH",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/acceptance",
-      "parentReservationId": "atlas-p05-resume24a-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-basis24c-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T03:22:45.036Z",
-      "task": "P1 xhigh review of #281 revised payout regression, fresh PostGIS, current base 5070964a, independent evidence.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -26478,6 +26455,33 @@
         "sourceCommit": "887be7ceba5a081a2b6c73953bfd4ffd37d2569d",
         "observedAt": "2026-12-25T03:25:59.739Z"
       }
+    },
+    {
+      "id": "qa-basis24c-01a25dc5",
+      "ownerToken": "qa-basis24c-01a25dc5-owner",
+      "ticketId": "P05-07D-REFRESH",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-07D-REFRESH",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/acceptance",
+      "parentReservationId": "atlas-p05-resume24a-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-basis24c-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T03:22:45.036Z",
+      "task": "P1 xhigh review of #281 revised payout regression, fresh PostGIS, current base 5070964a, independent evidence.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T03:27:00.403Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit independent reviewer surrender after #281 corrected head 887be7ce on 5070964a, 16 probes and three payout tests."
     }
   ],
   "ticketOwners": {
