@@ -527,15 +527,21 @@ export async function payDifference({ tx, actor, deps }: TxContext, orderId: str
   if (settlement.state === 'succeeded') throw err.conflict('already_paid');
   if (settlement.state === 'failed' || stopReason(order, settlement)) throw err.conflict('change_closed');
   if (settlement.state !== 'action_required' || (last && last.status !== 'definite_failure')) throw err.conflict('attempt_in_progress');
+  const inTime = () => {
+    const now = deps.clock.now();
+    if (windowEnded(settlement, now)) throw err.gone('payment_window_expired', { until: settlement.until });
+    return now;
+  };
+  inTime();
+  // Before the stock, products and maker are locked: a card that cannot be used ends nothing and keeps nobody waiting.
+  const card = await ownedPaymentMethod(tx, order, deps.payments.name, input.paymentMethodRef);
+  if (!card) throw err.invalid('payment_method_not_owned');
   const refusal = await extraPaymentRefusal(tx, order, settlement, 'everything');
-  const now = deps.clock.now(); // after the locks
-  if (windowEnded(settlement, now)) throw err.gone('payment_window_expired', { until: settlement.until });
+  const now = inTime(); // again after the locks
   if (refusal) {
     await fail(tx, order, settlement, refusal, now);
     return { statusCode: 409, body: { error: { code: 'change_closed', messageKey: 'errors.change_closed' } } };
   }
-  const card = await ownedPaymentMethod(tx, order, deps.payments.name, input.paymentMethodRef);
-  if (!card) throw err.invalid('payment_method_not_owned');
   const attempt = await createTopup(tx, deps, order, settlement, card, last?.id ?? null, now);
   await queueSettlement(tx, settlement, `pay:${attempt.attemptNo}`, now, now);
   await recordAudit(tx, { actorId: actor.personId, action: 'order.change_payment_requested', subjectType: 'order_revision', subjectId: revisionId, marketId: order.marketId,

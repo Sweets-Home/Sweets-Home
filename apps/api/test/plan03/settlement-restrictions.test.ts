@@ -250,6 +250,40 @@ describe('P03-FIX-5 a restriction between the last approval and the charge', () 
       await maySettleAgain(orderId);
     });
 
+    it.each<[string, () => Promise<Undo>, string]>([
+      ['the market is paused', marketPaused, 'maker_unavailable'], ['the product is stopped', listingIs('restricted'), 'listing_stopped'],
+    ])('when %s before a prepared payment is sent, or when the customer tries again', async (_what, stop, reason) => {
+      const prepared = await readyOrder();
+      const first = await agreed(prepared, ANOTHER_BOX);
+      await advance(first);
+      const sent = charges();
+      await during(stop, () => drain(sb));
+      expect([charges() - sent, await statuses(first)]).toEqual([0, ['suppressed']]);
+      await ended(prepared, first, reason);
+      sb.clock.advance(31 * MIN);
+      const declined = await readyOrder();
+      const second = await agreed(declined, ANOTHER_BOX);
+      sb.fake.scriptCharges('fail');
+      await drain(sb);
+      const tried = charges();
+      await during(stop, () => refused(pay(declined, second), 409, 'change_closed'));
+      expect([charges() - tried, await statuses(second)]).toEqual([0, ['definite_failure']]);
+      await ended(declined, second, reason);
+    });
+
+    it('but a card that is not the customer\'s is refused first, and ends nothing', async () => {
+      const orderId = await readyOrder();
+      const revision = await agreed(orderId, DEARER);
+      sb.fake.scriptCharges('fail');
+      await drain(sb);
+      const wrongCard = () => call(P.buyer1, 'POST', `${at(orderId, revision)}/payment`, { expectedVersion: revision.version, paymentMethodRef: 'pm_fake_stranger' });
+      await during(suspended, () => refused(wrongCard(), 422, 'payment_method_not_owned'));
+      expect(await look(orderId, revision)).toMatchObject({ state: 'action_required', step: 'pay' });
+      await expectStatus(pay(orderId, revision), 202); // the restriction was lifted in time
+      await drain(sb);
+      expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
+    });
+
     it('when the maker is restricted after the customer asked to try again and before it is sent', async () => {
       const orderId = await readyOrder();
       const revision = await agreed(orderId, DEARER);
@@ -568,6 +602,7 @@ describe('P03-FIX-5 a restriction between the last approval and the charge', () 
         sb.fake.scriptCharges('fail');
         await drain(sb);
         await refused(whileWaiting(5 * MIN, () => pay(orderId, revision)), 410, 'payment_window_expired');
+        await refused(call(P.buyer1, 'POST', `${at(orderId, revision)}/payment`, { expectedVersion: revision.version, paymentMethodRef: 'pm_fake_stranger' }), 410, 'payment_window_expired');
         await drain(sb);
         expect(await statuses(revision)).toEqual(['definite_failure']);
       } else {
