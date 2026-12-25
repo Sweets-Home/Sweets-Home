@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T06:47:33.931Z",
+  "updatedAt": "2026-12-25T06:53:50.700Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -94,30 +94,6 @@
       "observedAt": "2026-12-25T06:45:23.700Z",
       "task": "P1 Atlas Plan05 verify integrated main, acceptance gaps, CI and protected review after 281. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "cx1-drill25a-01a25dc5",
-      "ownerToken": "cx1-drill25a-01a25dc5-owner",
-      "ticketId": "P05-20R",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-20R",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rehearsal",
-      "parentReservationId": "atlas-p05-resume25a-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/test/platform/plan05-integrated.test.ts",
-        "docs/delivery/handoffs/P05-20R.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T06:46:48.641Z",
-      "task": "P1 CX1 Zain xhigh after #281. Isolated integrated relay and registry rehearsal, TDD synthetic PostGIS. No runtime or producers. Independent acceptance review.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -26584,6 +26560,40 @@
       "releasedAt": "2026-12-25T04:00:11.705Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. Verified cb27d347 CI. #279 merged. #281 887be7ce ready with QA 16/16 plus 45/45 against cb27d347, hosted checks green, founder approval. GitHub review pending. No activation."
+    },
+    {
+      "id": "cx1-drill25a-01a25dc5",
+      "ownerToken": "cx1-drill25a-01a25dc5-owner",
+      "ticketId": "P05-20R",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-20R",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rehearsal",
+      "parentReservationId": "atlas-p05-resume25a-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/platform/plan05-integrated.test.ts",
+        "docs/delivery/handoffs/P05-20R.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T06:46:48.641Z",
+      "task": "P1 CX1 Zain xhigh after #281. Isolated integrated relay and registry rehearsal, TDD synthetic PostGIS. No runtime or producers. Independent acceptance review.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-25T06:53:50.700Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender from rehearsal. Isolated integration twice, typecheck, whitespace checks.",
+      "submission": {
+        "sessionId": "/root/rehearsal",
+        "branch": "codex/P05-20R",
+        "sourceCommit": "9dfdb2aafc6e05b7c552b3c9dbb3eb631cee2fb4",
+        "observedAt": "2026-12-25T06:53:50.700Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -28237,7 +28247,7 @@
     },
     "P05-20R": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "cx1-drill25a-01a25dc5",
       "ownerToken": "cx1-drill25a-01a25dc5-owner",
       "branch": "codex/P05-20R",
