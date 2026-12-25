@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T09:10:08.874Z",
+  "updatedAt": "2026-12-25T09:16:27.061Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -109,30 +109,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T07:56:03.046Z",
       "evidence": "Founder Ahmed Salah said 'do it' in the P03-FIX-6 session on 2026-12-25; two test files added at the builder's request"
-    },
-    {
-      "id": "atlas-p05-resume25b-01a25dc5",
-      "ownerToken": "atlas-p05-resume25b-01a25dc5-owner",
-      "ticketId": "P05-RESUME25B",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-RESUME25B",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "/root/foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P05-RESUME25B",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p05-resume25b/",
-        "docs/delivery/handoffs/P05-RESUME25B.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T08:11:45.165Z",
-      "task": "P1 Atlas Plan05 verify integrated main, acceptance gaps, CI and protected review after 284. No activation. Independent QA required.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -27145,6 +27121,34 @@
       "releasedAt": "2026-12-25T09:10:08.874Z",
       "releaseReason": "Security recheck finished: ACCEPT WITH NOTES for this head and base",
       "releaseEvidence": "PR  head e9df61ceea477e69562593d029c55f73a7b6aa69: Nabil P03-FIX-6-SEC2 final report by reading: M1, M2, M3 and L1 fixed; one changelog line and the handoff numbers to correct; no new look needed if only those texts change"
+    },
+    {
+      "id": "atlas-p05-resume25b-01a25dc5",
+      "ownerToken": "atlas-p05-resume25b-01a25dc5-owner",
+      "ticketId": "P05-RESUME25B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-RESUME25B",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "/root/foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P05-RESUME25B",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p05-resume25b/",
+        "docs/delivery/handoffs/P05-RESUME25B.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T08:11:45.165Z",
+      "task": "P1 Atlas Plan05 verify integrated main, acceptance gaps, CI and protected review after 284. No activation. Independent QA required.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T09:16:27.061Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit Atlas surrender. Verified merged efa05d2c #283 #284 including independent post-merge evidence review. #285 #286 #287 green and ready on efa05d2c. Await eligible GitHub reviews and refresh after base changes. No activation."
     }
   ],
   "ticketOwners": {
