@@ -63,7 +63,38 @@ Sources, read 2026-12-25: [idempotent requests](https://docs.stripe.com/api/idem
 
 ## Tests run
 
-RESULTS
+2026-12-25, one database file at a time. From `apps/api`, with `DATABASE_URL_TEST_ADMIN` from `.env.example`: `node ../../../../../node_modules/vitest/vitest.mjs run test/<file>.test.ts`.
+
+**On `main` `efa05d2c`, with the final code:**
+
+| Test | Result |
+|---|---|
+| `plan03/settlement-closing` | 19 passed |
+| `payments/fake-provider` and `payments/stripe-provider` | 134 passed |
+| `npm run typecheck` in the root | clean |
+
+**The same code before the move from `1d733a74`** (the move brought only documents and one platform test):
+
+| Test | Passed |
+|---|---|
+| `plan03/settlement`, `plan03/settlement-restrictions` | 166, 48 |
+| `checkout`, `payments-confirm`, `payments-recovery` | 146, 27, 26 |
+| `payments/retry`, `payments/refund-retention`, `payments/revision-basis`, `platform/payment-factory` | 4, 10, 11, 3 |
+| `payments/tender/tender`, `payments/payouts/batches`, `payments/bank/matching` | 14, 28, 12 |
+| `payments/recovery/dispatch`, `payments/recovery/recovery` | 6, 9 |
+| `payments/stripe-routes`, `payments/stripe-contract` | 18, 35 |
+| `node --import tsx --test test/platform/resilience.node.ts` | 6 |
+
+The full suite was not run here; CI runs it.
+
+**18 one-line faults, all caught:**
+
+- Worker: no 10-minute margin; the clock read before the lookup; the key blocked while the payment may still be sent; also allowed for an order's own payment (caught by the rule's own test); an open block not cancelled; no hourly look.
+- Settlement: a block handled as a normal payment; an uncancelled block closes the change; a block message acts again after the close; a block compared with the real payment's number; no alert after the close.
+- Stripe adapter: the block is confirmed; its card, charge, amount or references are not checked; the block is chosen before the real payment.
+- Fake provider: the key is not used up.
+
+The provider tests were written before the code, but their first run was with the code in place. The faults show that they fail without it.
 
 ## Contract
 
