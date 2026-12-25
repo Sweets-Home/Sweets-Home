@@ -1,12 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
+import { addMs } from '@sah/domain';
 import { z } from 'zod';
 import { withTx } from '../../db/pool';
 import { accepted, command, query, requirePerson } from '../../http/command';
 import { err } from '../../platform/errors';
-import type { JobHandler, JobLease } from '../../platform/jobs';
+import { RetryLater, type JobHandler, type JobLease } from '../../platform/jobs';
 import type { RouteModule } from '../../routes';
 import type { AppDeps } from '../../worker-deps';
-import { chargeMismatch, getAttempt, markAttemptUnknown, transmitAndApply, type AttemptRow } from './attempts';
+import { chargeMismatch, getAttempt, markAttemptUnknown, mayBlockKey, transmitAndApply, type AttemptRow } from './attempts';
 import { chargeLease } from './jobs';
 import type { PaymentActionRead } from './provider';
 import { advanceSettlement, changePaymentAction, completeChangePaymentAction, payDifference, readSettlement, reviewSettlement } from './revision-settlement';
@@ -29,13 +30,20 @@ export const handleRevisionSettle: JobHandler = async (job, jobDeps, claim) => {
 };
 
 const reviewPayload = settlePayload.extend({ attemptId: z.uuid().optional(), reservationId: z.uuid().optional() });
-/** One last look, and then a person. */
+/** Between two more looks after Finance has been told. The job's number of tries and the provider's memory of the key both end them. */
+const REVIEW_AGAIN_MS = 60 * 60_000;
+/** One look, and then a person. A payment that never arrived can still be closed for most of a day, for example after an outage at the bank. */
 export const handleRevisionReview: JobHandler = async (job, jobDeps, claim) => {
   const deps = jobDeps as AppDeps;
   const lease = chargeLease(job, deps, claim);
   const { settlementId, attemptId, reservationId } = reviewPayload.parse(job.payload);
   if (attemptId) await send(deps, await getAttempt(deps.pool, attemptId), lease);
   await lease.withLease((tx) => reviewSettlement(tx, settlementId, attemptId ? { attemptId } : { reservationId: z.uuid().parse(reservationId) }, deps.clock));
+  if (!attemptId || job.attempts >= job.maxAttempts) return;
+  const attempt = await getAttempt(deps.pool, attemptId);
+  if (attempt.status === 'unknown' && mayBlockKey(attempt, deps.payments.createReplayWindowMs, addMs(deps.clock.now(), REVIEW_AGAIN_MS))) {
+    throw new RetryLater('extra payment not found yet', REVIEW_AGAIN_MS);
+  }
 };
 
 const PayBody = z.strictObject({ expectedVersion: z.int().positive(), paymentMethodRef: z.string().trim().min(1).max(255) });

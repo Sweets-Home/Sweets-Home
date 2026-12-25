@@ -41,6 +41,7 @@ test('the restore adapter refuses the full current payment port', async () => {
     retrievePayment: () => port.retrievePayment('fixture-charge'),
     retrieveCharge: () => port.retrieveCharge('fixture-charge'),
     replayCreate: () => port.replayCreate(charge, charge.operationKey),
+    blockCharge: () => port.blockCharge(charge),
     reconcilePayment: () => port.reconcilePayment({ provider: 'fake', account: 'fixture', environment: 'test', attemptId: 'fixture-attempt' }),
     cancelPayment: () => port.cancelPayment('fixture-charge'),
     createRefund: () => port.createRefund({ remedyKey: 'fixture-refund', chargeObjectId: 'fixture-charge', amountMinor: 100 }),

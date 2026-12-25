@@ -340,12 +340,13 @@ export async function topupFailed(tx: Tx, order: OrderRow, attempt: AttemptRow, 
 /** Every answer about an extra payment ends here, from the worker and from the bank's own messages. The caller holds the order and the attempt. */
 export async function applyTopupSnapshot(tx: Tx, deps: Pick<AppDeps, 'payments' | 'clock'>, order: OrderRow, attempt: AttemptRow, snapshot: ChargeSnapshot): Promise<string> {
   let now = deps.clock.now();
-  const invalid = !providerMatches(attempt, deps.payments) ? 'charge_scope_mismatch' : chargeMismatch(attempt, snapshot) ?? (attempt.dispatchedAt ? null : 'charge_without_dispatch');
+  const invalid = !providerMatches(attempt, deps.payments) ? 'charge_scope_mismatch' : chargeMismatch(snapshot.block ? { ...attempt, providerObjectId: null } : attempt, snapshot) ?? (attempt.dispatchedAt ? null : 'charge_without_dispatch');
   if (invalid) {
     await recordPaymentException(tx, { provider: attempt.provider, account: snapshot.account, environment: snapshot.environment, objectId: snapshot.objectId,
       sellerOrderId: order.id, reason: invalid, now });
     return 'mismatch';
   }
+  if (snapshot.block) return applyBlock(tx, order, attempt, snapshot, now);
   if (!attempt.providerObjectId) await tx.query('UPDATE payment_attempts SET provider_object_id = $2, updated_at = $3 WHERE id = $1', [attempt.id, snapshot.objectId, now]);
   const paid = { ...attempt, providerObjectId: snapshot.objectId };
   const fee = async () => { if (snapshot.feeMinor !== null) await recordActualFee(tx, { order, attemptId: attempt.id, feeMinor: snapshot.feeMinor, now }); };
@@ -358,6 +359,7 @@ export async function applyTopupSnapshot(tx: Tx, deps: Pick<AppDeps, 'payments' 
     const stop = settlement.state === 'succeeded' ? 'already_settled'
       : stopReason(order, settlement) ?? await extraPaymentRefusal(tx, order, settlement, 'restriction');
     now = deps.clock.now(); // it may have waited for the maker
+    if (settlement.state === 'failed') await alertFinance(tx, order, settlement, 'paid_after_closing', now);
     await tx.query(`UPDATE payment_attempts SET status = 'succeeded', failure_code = NULL, last_error = NULL, resolved_at = $2, updated_at = $2 WHERE id = $1`, [attempt.id, now]);
     if (!stop) {
       const { journalId } = await postRevisionTopup(tx, { order, attemptId: attempt.id, amountMinor: attempt.amountMinor, providerRef: snapshot.objectId, now });
@@ -383,6 +385,21 @@ export async function applyTopupSnapshot(tx: Tx, deps: Pick<AppDeps, 'payments' 
     if (settlement.state !== 'succeeded' && !stopReason(order, settlement)) await askCustomer(tx, order, settlement, 'authenticate', now);
   }
   return 'action_required';
+}
+
+/**
+ * Our own payment that only uses up the key of one that never arrived (blockCharge). Cancelled, it proves that the original cannot charge.
+ * Its number goes in the audit record and never on the attempt: a real payment that still arrives has another number, and must be returned.
+ */
+async function applyBlock(tx: Tx, order: OrderRow, attempt: AttemptRow, block: ChargeSnapshot, now: Date) {
+  if (!isLive(attempt)) return 'duplicate';
+  if (attempt.providerObjectId || block.status !== 'canceled') { // a known payment decides, or the block must still be cancelled
+    await queuePaymentReconciliation(tx, attempt.id, now);
+    return 'pending';
+  }
+  await recordAudit(tx, { actorId: null, action: 'order.change_payment_blocked', subjectType: 'payment_attempt', subjectId: attempt.id, marketId: order.marketId,
+    after: { orderId: order.id, providerObjectId: block.objectId, operationKey: attempt.operationKey }, at: now });
+  return topupFailed(tx, order, attempt, block, now);
 }
 
 /** One refund of the whole extra payment, on that payment, the way it was paid. */
@@ -527,15 +544,21 @@ export async function payDifference({ tx, actor, deps }: TxContext, orderId: str
   if (settlement.state === 'succeeded') throw err.conflict('already_paid');
   if (settlement.state === 'failed' || stopReason(order, settlement)) throw err.conflict('change_closed');
   if (settlement.state !== 'action_required' || (last && last.status !== 'definite_failure')) throw err.conflict('attempt_in_progress');
+  const inTime = () => {
+    const now = deps.clock.now();
+    if (windowEnded(settlement, now)) throw err.gone('payment_window_expired', { until: settlement.until });
+    return now;
+  };
+  inTime();
+  // Before the stock, products and maker are locked: a card that cannot be used ends nothing and keeps nobody waiting.
+  const card = await ownedPaymentMethod(tx, order, deps.payments.name, input.paymentMethodRef);
+  if (!card) throw err.invalid('payment_method_not_owned');
   const refusal = await extraPaymentRefusal(tx, order, settlement, 'everything');
-  const now = deps.clock.now(); // after the locks
-  if (windowEnded(settlement, now)) throw err.gone('payment_window_expired', { until: settlement.until });
+  const now = inTime(); // again after the locks
   if (refusal) {
     await fail(tx, order, settlement, refusal, now);
     return { statusCode: 409, body: { error: { code: 'change_closed', messageKey: 'errors.change_closed' } } };
   }
-  const card = await ownedPaymentMethod(tx, order, deps.payments.name, input.paymentMethodRef);
-  if (!card) throw err.invalid('payment_method_not_owned');
   const attempt = await createTopup(tx, deps, order, settlement, card, last?.id ?? null, now);
   await queueSettlement(tx, settlement, `pay:${attempt.attemptNo}`, now, now);
   await recordAudit(tx, { actorId: actor.personId, action: 'order.change_payment_requested', subjectType: 'order_revision', subjectId: revisionId, marketId: order.marketId,

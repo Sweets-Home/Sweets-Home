@@ -22,6 +22,7 @@ import {
 export type ChargeScript = 'succeed' | 'fail' | 'requires_action' | 'processing' | 'transport_error' | 'lost_response';
 export type RefundScript = 'succeed' | 'pending' | 'fail' | 'transport_error' | 'lost_response' | 'lost_pending_response';
 export type CancellationScript = 'uncertain' | 'lost_response';
+export type BlockScript = 'succeed' | 'uncertain' | 'lost_response';
 
 interface StoredCharge {
   snapshot: Omit<ChargeSnapshot, 'feeMinor'>;
@@ -33,7 +34,7 @@ interface Dispatch<Request> {
   objectId?: string;
 }
 
-type ChargeDispatch = Dispatch<ChargeRequest> & { dispatchedAt: number };
+type ChargeDispatch = Dispatch<ChargeRequest> & { dispatchedAt: number; /** The answer to blockCharge, saved under the key. */ block?: ChargeSnapshot };
 
 interface Options {
   account?: string;
@@ -88,6 +89,7 @@ export class FakePaymentProvider implements PaymentProvider {
   private readonly chargeScript: ChargeScript[] = [];
   private readonly refundScript: RefundScript[] = [];
   private readonly cancellationScript: CancellationScript[] = [];
+  private readonly blockScript: BlockScript[] = [];
   private readonly transactions = new Map<string, ProviderTransaction>();
   private readonly hiddenFees = new Set<string>();
   private readonly netOverrides = new Map<string, number>();
@@ -104,8 +106,10 @@ export class FakePaymentProvider implements PaymentProvider {
   scriptCharges(...outcomes: ChargeScript[]): void { this.chargeScript.push(...outcomes); }
   scriptRefunds(...outcomes: RefundScript[]): void { this.refundScript.push(...outcomes); }
   scriptCancellations(...outcomes: CancellationScript[]): void { this.cancellationScript.push(...outcomes); }
+  scriptBlocks(...outcomes: BlockScript[]): void { this.blockScript.push(...outcomes); }
 
-  chargeCount(): number { return this.charges.size; }
+  /** Payments that tried to charge. A block never does. */
+  chargeCount(): number { return [...this.charges.values()].filter(({ snapshot }) => !snapshot.block).length; }
 
   async createPaymentSetup(customerRef: string | null, _email: string): Promise<PaymentSetup> {
     const id = ++this.seq;
@@ -192,12 +196,33 @@ export class FakePaymentProvider implements PaymentProvider {
     return this.createCharge(request);
   }
 
+  async blockCharge(request: ChargeRequest): Promise<ChargeSnapshot | null> {
+    assertMinor(request.amountMinor);
+    const outcome = this.blockScript.shift() ?? 'succeed';
+    if (outcome === 'uncertain') return null;
+    const known = this.chargeDispatches.get(request.operationKey);
+    if (known?.block) return isDeepStrictEqual(known.request, request) ? { ...known.block } : null;
+    if (known?.objectId) return null; // the original arrived
+    const objectId = `pi_fake_${this.objectIdNamespace}_${++this.seq}`;
+    const snapshot: StoredCharge['snapshot'] = {
+      objectId, status: 'processing', amountMinor: request.amountMinor, currency: request.currency, failureCode: null,
+      account: this.account, environment: this.environment, operationKey: request.operationKey, clientSecret: null, block: true,
+    };
+    this.charges.set(objectId, { snapshot, attemptId: request.metadata.attempt_id ?? null });
+    const block = this.chargeSnapshot(objectId);
+    this.chargeDispatches.set(request.operationKey, { request: { ...request, metadata: { ...request.metadata } },
+      dispatchedAt: this.now().getTime(), objectId, block });
+    return outcome === 'lost_response' ? null : { ...block };
+  }
+
   async reconcilePayment(request: PaymentReconciliationRequest): Promise<PaymentReconciliation> {
     const { provider, account, environment, attemptId } = request;
     if (provider !== this.name || account !== this.account || environment !== this.environment || !attemptId) {
       return { status: 'uncertain' };
     }
-    const matches = [...this.charges.values()].filter((charge) => charge.attemptId === attemptId);
+    const all = [...this.charges.values()].filter((charge) => charge.attemptId === attemptId);
+    const real = all.filter(({ snapshot }) => !snapshot.block);
+    const matches = real.length ? real : all; // a payment that tried to charge counts before a block
     if (matches.length !== 1) return { status: 'uncertain' };
     return { status: 'found', payment: this.chargeSnapshot(matches[0].snapshot.objectId) };
   }
@@ -214,9 +239,12 @@ export class FakePaymentProvider implements PaymentProvider {
     return outcome === 'lost_response' ? 'uncertain' : 'canceled';
   }
 
+  /** The provider removes a key after its retention, so that a request with it is new again. */
+  forgetKey(operationKey: string): void { this.chargeDispatches.delete(operationKey); }
+
   /** Simulates the final bank result for an in-flight charge. */
   settleCharge(objectId: string, status: 'succeeded' | 'failed'): void {
-    const charge = this.mustCharge(objectId);
+    const charge = this.mustConfirmed(objectId);
     if (charge.status === status) return;
     if (charge.status !== 'processing' && charge.status !== 'requires_action') {
       throw new Error('fake: only an in-flight charge can settle');
@@ -228,7 +256,7 @@ export class FakePaymentProvider implements PaymentProvider {
   }
 
   requireAction(objectId: string): void {
-    const charge = this.mustCharge(objectId);
+    const charge = this.mustConfirmed(objectId);
     if (charge.status !== 'processing' && charge.status !== 'requires_action') {
       throw new Error('fake: only an in-flight charge can require verification');
     }
@@ -382,7 +410,14 @@ export class FakePaymentProvider implements PaymentProvider {
     return entries;
   }
 
+  private mustConfirmed(objectId: string): StoredCharge['snapshot'] {
+    const charge = this.mustCharge(objectId);
+    if (charge.block) throw new Error('fake: this payment was never confirmed');
+    return charge;
+  }
+
   private assertReplayable(request: ChargeRequest, dispatch: ChargeDispatch): void {
+    if (dispatch.block) throw new ProviderReplayUnavailableError('fake: charge key used with a different request');
     if (!isDeepStrictEqual(dispatch.request, request)) throw new Error('fake: charge key used with a different request');
     const age = this.now().getTime() - dispatch.dispatchedAt;
     if (!(age >= 0 && age < this.createReplayWindowMs)) {

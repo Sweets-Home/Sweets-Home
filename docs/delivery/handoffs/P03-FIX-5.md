@@ -18,6 +18,8 @@ They are one function, `extraPaymentRefusal` in `orders/amendments.ts`. It calls
 
 One rule is a little wider than `assertMaySell`: a product that the change **adds** must not be stopped either. At the last approval another check covers that (`productOnSale`).
 
+**Not asked again:** whether the maker still delivers to the address (`assertDelivered`), and the rest of `productOnSale` for an added product, such as its published version, its options and a voluntary pause. Both were asked at the last approval. So a change that was agreed is still charged if the maker narrows the delivery area in the customer's 5 minutes to pay.
+
 **If the answer is no:** the change ends as `failed`, nothing is charged, and the extra stock or time is given back. The original order stays binding, can be handed over and is paid out. Another change is possible later. Both sides are told once (`order.change_failed`).
 
 ### 2. A payment that was already sent
@@ -47,6 +49,18 @@ A customer who tries again gets the ordinary 409 `change_closed`. The notificati
 Order, payment, stock, slots, listings, maker, market, and the clock last. This is the order the last approval and checkout use. The time limit is judged after the wait for the maker. I read every place that locks a maker, listing or market row to change it: none of them then waits for an order or for stock. The suspension route locks the market (shared) and then the maker.
 
 `payDifference` now returns its refusal instead of throwing it. A thrown error would undo the end of the change.
+
+### 6. After the review (branch `cx3/P03-FIX-5-cleanup`)
+
+Lina and Nabil accepted the merged code with notes. Three small points are done here:
+
+- **The customer's card is checked before the maker is.** A card that is not theirs gets its usual 422 `payment_method_not_owned`, also during a restriction. Before, that try ended the change. It also no longer locks the stock, products and maker first. An expired time limit still answers first, with 410.
+- **Two missing tests:** a stopped product and a paused market, just before a prepared payment is sent and when the customer tries again. The code was already right.
+- **"Not asked again"** in section 1.
+
+Tests on `1d733a74`: `plan03/settlement-restrictions` 48 and `plan03/settlement` 166 passed, and the root typecheck is clean. The card test failed on the old code (409 instead of 422). Four one-line faults are all caught: the two that Lina found uncaught, and the time limit judged only before or only after the locks. Reservation `maya-p03-fix-5c-my2o7gv2`. The change to `payDifference` needs Abdulrahman Ibrahim's approval.
+
+Their other points: a change that stays open when a payment request never reached the bank is P03-FIX-7. A time limit on waiting for locks, and `revision.settle` and `revision.review` missing from `EXTERNAL_EFFECT_JOB_KINDS` (`platform/jobs.ts`), are for the platform lane.
 
 ## For Abdulrahman Ibrahim to confirm
 
@@ -105,7 +119,7 @@ No endpoint or field changed. For CX-4:
 
 ## Requests to other lanes
 
-- **P03-08:** build the rule in point 5 above. A change without a price difference also settles without asking about the maker; P03-08 is where it takes effect, so it must ask.
+- **P03-08:** build the rule in point 5 above. A change without a price difference also settles without asking about the maker, even when it adds food; P03-08 is where it takes effect, so it must ask for those too.
 - **CX-4:** a text in English and Arabic for the reason `change_not_available` that does not mention the maker. After a return the customer also sees `returned: true`.
 - **Coordinator:** the gap named in the P03-FIX-4 and P03-07 handoffs is closed by this ticket once it is merged.
 

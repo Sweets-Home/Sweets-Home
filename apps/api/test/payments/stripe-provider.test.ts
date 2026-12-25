@@ -353,6 +353,95 @@ describe('Stripe charge identity and recovery', () => {
   });
 });
 
+describe('Stripe: blocking the key of a payment that never arrived', () => {
+  const blockMetadata = { ...chargeMetadata, purpose: 'block_unsent_charge' };
+  /** What Stripe answers to our own unconfirmed request: no card, no charge, nothing received. */
+  const block = (overrides: Record<string, unknown> = {}) => payment({ status: 'requires_payment_method', amount_received: 0, payment_method: null,
+    latest_charge: null, metadata: blockMetadata, ...overrides });
+  const expected = { objectId: paymentId, status: 'processing', block: true, amountMinor: 2120, currency: 'USD', operationKey: chargeRequest.operationKey,
+    ...scope, failureCode: null, feeMinor: null, clientSecret: null };
+
+  it('sends one unconfirmed payment without a card under the original key', async () => {
+    const { provider, fetch, requests } = await offline();
+    fetch.mockResolvedValueOnce(json(block()));
+    await expect(provider.blockCharge(chargeRequest)).resolves.toEqual(expected);
+    const [, sent] = requests();
+    expect([requests().length, sent.method, sent.url.pathname, sent.headers.get('idempotency-key')]).toEqual([2, 'POST', '/v1/payment_intents', chargeRequest.operationKey]);
+    expect(Object.fromEntries(sent.params)).toEqual({ amount: '2120', currency: 'usd', customer, confirm: 'false', capture_method: 'automatic',
+      'allowed_payment_method_types[0]': 'card', 'expand[0]': 'latest_charge.balance_transaction',
+      ...Object.fromEntries(Object.entries(blockMetadata).map(([name, value]) => [`metadata[${name}]`, value])) });
+  });
+
+  it('recognises its own answer when Stripe replays it, and its cancellation', async () => {
+    const { provider, fetch } = await offline();
+    fetch.mockResolvedValueOnce(json(block(), 200, { 'idempotent-replayed': 'true' }))
+      .mockResolvedValueOnce(json(block({ status: 'canceled' })))
+      .mockResolvedValueOnce(json(block({ status: 'canceled' })));
+    await expect(provider.blockCharge(chargeRequest)).resolves.toEqual(expected);
+    await expect(provider.cancelPayment(paymentId)).resolves.toBe('canceled');
+    await expect(provider.retrievePayment(paymentId)).resolves.toEqual({ ...expected, status: 'canceled' });
+  });
+
+  it('is found by the ordinary lookup when it was created and not yet cancelled', async () => {
+    const { provider, fetch } = await offline();
+    fetch.mockResolvedValueOnce(json(page([block()]))).mockResolvedValueOnce(json(block()));
+    await expect(provider.reconcilePayment({ provider: 'stripe', ...scope, attemptId: 'attempt-one' })).resolves.toEqual({ status: 'found', payment: expected });
+  });
+
+  it.each([['first', true], ['last', false]])('finds the real payment when the list also has a block, listed %s', async (_where, blockFirst) => {
+    const { provider, fetch } = await offline();
+    const listed = [block({ id: 'pi_block', status: 'canceled' }), payment()];
+    fetch.mockResolvedValueOnce(json(page(blockFirst ? listed : listed.reverse()))).mockResolvedValueOnce(json(payment()));
+    await expect(provider.reconcilePayment({ provider: 'stripe', ...scope, attemptId: 'attempt-one' }))
+      .resolves.toMatchObject({ status: 'found', payment: { objectId: paymentId, status: 'succeeded' } });
+  });
+
+  it.each<[string, () => Response]>([
+    ['other parameters under this key', () => apiError(400, 'idempotency_error')],
+    ['another request with this key is running', () => apiError(409, 'idempotency_error', { code: 'idempotency_key_in_use' })],
+    ['a saved error 500', () => json({ error: { type: 'api_error', message: 'saved' } }, 500, { 'idempotent-replayed': 'true' })],
+    ['too many requests', () => apiError(429, 'rate_limit_error')],
+    ['failed validation', () => apiError(400, 'invalid_request_error')],
+    ['a card error', () => apiError(402, 'card_error', { payment_intent: block() })],
+    ['the original payment', () => json(payment())],
+    ['the original, cancelled', () => json(payment({ status: 'canceled', amount_received: 0, latest_charge: null }))],
+    ['another amount', () => json(block({ amount: 2121 }))],
+    ['another currency', () => json(block({ currency: 'cad' }))],
+    ['another customer', () => json(block({ customer: 'cus_other' }))],
+    ['another attempt', () => json(block({ metadata: { ...blockMetadata, attempt_id: 'attempt-two' } }))],
+    ['another key', () => json(block({ metadata: { ...blockMetadata, operation_key: 'payment.create:attempt-two' } }))],
+    ['a payment with a card', () => json(block({ payment_method: card }))],
+    ['a payment that was charged', () => json(block({ latest_charge: charge() }))],
+    ['a payment that received money', () => json(block({ amount_received: 1 }))],
+    ['a payment that was confirmed', () => json(block({ status: 'processing' }))],
+    ['a payment ready to be confirmed', () => json(block({ status: 'requires_confirmation' }))],
+    ['a success', () => json(block({ status: 'succeeded', amount_received: 2120, latest_charge: charge() }))],
+    ['another account', () => json(block(), 200, { 'stripe-account': 'acct_other' })],
+  ])('proves nothing when Stripe answers with %s', async (_what, answer) => {
+    const { provider, fetch, requests } = await offline();
+    fetch.mockResolvedValueOnce(answer());
+    await expect(provider.blockCharge(chargeRequest)).resolves.toBeNull();
+    expect(requests()).toHaveLength(2);
+  });
+
+  it('proves nothing without an answer, and sends nothing for an invalid request', async () => {
+    const { provider, fetch } = await offline();
+    fetch.mockRejectedValueOnce(new Error('synthetic: connection lost'));
+    await expect(provider.blockCharge(chargeRequest)).resolves.toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    for (const wrong of [{ amountMinor: 0 }, { currency: 'US' }, { operationKey: '' }, { customerRef: 'other' }]) {
+      await expect(provider.blockCharge({ ...chargeRequest, ...wrong })).resolves.toBeNull();
+    }
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('never reports a marked payment as cancelled when it was charged after all', async () => {
+    const { provider, fetch } = await offline();
+    fetch.mockResolvedValueOnce(json(block({ status: 'canceled', latest_charge: charge() })));
+    await expect(provider.retrievePayment(paymentId)).rejects.toBeInstanceOf(ProviderUnavailableError);
+  });
+});
+
 describe('Stripe refund identity', () => {
   it.each([0, 1])('rechecks retention after the capture read at the boundary plus %i ms', async (over) => {
     const { provider, fetch, requests } = await offline();
