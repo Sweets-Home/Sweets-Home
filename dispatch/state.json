@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-25T11:14:16.559Z",
+  "updatedAt": "2026-12-25T12:03:17.699Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -130,28 +130,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T10:41:54.914Z",
-      "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only"
-    },
-    {
-      "id": "nabil-p03-fix-6-sec3-my2v2cqp",
-      "ownerToken": "nabil-p03-fix-6-sec3-my2v2cqp",
-      "ticketId": "P03-FIX-6-SEC3",
-      "branch": "cl1/P03-FIX-6-SEC3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Base check of P03-FIX-6 at fd27017a and P03-FIX-7 at 70917ef4 on 938a45c99efd883b5034e052250f6d737eb5c7ef",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-6-security-3/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T10:42:16.261Z",
       "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only"
     }
   ],
@@ -27327,6 +27305,32 @@
       "releasedAt": "2026-12-25T11:14:16.559Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit Atlas surrender. #288 332b2ed7 on 938a45c9 independent evidence QA accepted. Main and both PR CI green. Ready for founder review. Plan partial, human checks and Plan03 remain."
+    },
+    {
+      "id": "nabil-p03-fix-6-sec3-my2v2cqp",
+      "ownerToken": "nabil-p03-fix-6-sec3-my2v2cqp",
+      "ticketId": "P03-FIX-6-SEC3",
+      "branch": "cl1/P03-FIX-6-SEC3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Base check of P03-FIX-6 at fd27017a and P03-FIX-7 at 70917ef4 on 938a45c99efd883b5034e052250f6d737eb5c7ef",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-6-security-3/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T10:42:16.261Z",
+      "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-25T12:03:17.699Z",
+      "releaseReason": "Security base check finished: ACCEPT for both heads on 5f9817a9",
+      "releaseEvidence": "PR  head fd27017a9fbdf215d869f7b8a1540fd7c32cc8d6: Nabil P03-FIX-6-SEC3 final report from git: ACCEPT for P03-FIX-7 70917ef4 and P03-FIX-6 fd27017a on 5f9817a9; combined tree 799934e7; no findings"
     }
   ],
   "ticketOwners": {
