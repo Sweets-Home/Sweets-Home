@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-26T01:19:29.851Z",
+  "updatedAt": "2026-12-26T01:41:19.962Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -97,30 +97,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T10:41:54.914Z",
       "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only"
-    },
-    {
-      "id": "atlas-p05-verify25e-01a25dc5",
-      "ownerToken": "atlas-p05-verify25e-01a25dc5-owner",
-      "ticketId": "P05-VERIFY25E",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-VERIFY25E",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "/root/foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P05-VERIFY25E",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p05-verify25e/",
-        "docs/delivery/handoffs/P05-VERIFY25E.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-26T01:06:52.824Z",
-      "task": "P1 Atlas Plan05 merged #290 audit and current financial integration verification, report open exit evidence. No activation. Independent QA required.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -27474,6 +27450,34 @@
       "releasedAt": "2026-12-26T01:19:29.851Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender independent financial QA fe5c6697. 113 selected tests passed, 44 finance assertions and 18 digest comparisons verified. No blanket milestone acceptance."
+    },
+    {
+      "id": "atlas-p05-verify25e-01a25dc5",
+      "ownerToken": "atlas-p05-verify25e-01a25dc5-owner",
+      "ticketId": "P05-VERIFY25E",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-VERIFY25E",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "/root/foreground:01a25dc5-d9b4-7ef3-9ff6-63ff35977834:/root:P05-VERIFY25E",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p05-verify25e/",
+        "docs/delivery/handoffs/P05-VERIFY25E.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-26T01:06:52.824Z",
+      "task": "P1 Atlas Plan05 merged #290 audit and current financial integration verification, report open exit evidence. No activation. Independent QA required.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-26T01:41:19.962Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit Atlas surrender. #290 merged fe5c6697, main CI passed. 113 targeted tests, 44 finance checks and 18 digest matches. Local Plan05-fe5c6697-3ab83f.zip. #271 and #274 retrospective human reports received. Human device and cross-plan gates remain."
     }
   ],
   "ticketOwners": {
