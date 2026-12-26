@@ -1,0 +1,20 @@
+--- a/drill.test.ts.txt
++++ b/drill.test.ts.txt
+@@ -282,8 +282,10 @@ it('replays the same acquisition, captures, weekly benefit, refund, allocation a
+       expect((await submit()).body.orders.map((o: any) => o.sellerOrderId).sort()).toEqual([first, other].sort());
+       expect((await publish()).body.policyId).toBe(change.body.policyId);
+       for (const id of [...completions].reverse()) await project(id);
+-      expect((await missing()).status).toBe(200);
+-      await project(settled);
++      // Temporary acceptance probe. Invoke all three on the same turn before awaiting any response.
++      const [replayed, , closing] = await Promise.all([missing(), project(settled), close()]);
++      expect(replayed.status).toBe(200);
++      expect(closing.count).toBe(4);
+       expect((await price(opened)).replay).toBe(true);
+       expect((await price(removal)).replay).toBe(true);
+       expect((await close()).count).toBe(4);
+@@ -304,3 +306,4 @@ it('replays the same acquisition, captures, weekly benefit, refund, allocation a
+     await writeFile(join(process.env.QA_OUTPUT!, process.env.QA_SET + '-' + plan + '.json'), JSON.stringify(output, null, 2));
+   } finally { await sb.app.close(); }
+ }, 180000);
++

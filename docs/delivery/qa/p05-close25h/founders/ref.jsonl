@@ -1,0 +1,4 @@
+{"path":"/v1/referrals/resolve","status":200,"seen":1,"count":0,"A":false,"B":false}
+{"path":"/v1/referrals/resolve","status":200,"seen":2,"count":0,"A":false,"B":false}
+{"path":"/v1/auth/signup","status":201,"seen":2,"count":1,"A":true,"B":false}
+{"path":"/v1/referrals/resolve","status":200,"seen":2,"count":0,"A":false,"B":false}
