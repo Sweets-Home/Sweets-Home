@@ -1,0 +1,323 @@
+[
+  {
+    "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+    "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+    "recorded": "2026-12-26T01:13:05.288Z",
+    "environment": {
+      "db": "sah_test_5929f4963022",
+      "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+      "postgis": "3.4.3"
+    },
+    "driver": "v24.24.0",
+    "plan": "basic",
+    "qualifyingWeek": "2026-11-30",
+    "saleWeek": "2026-12-07",
+    "start": "2026-11-30T15:00:00.000Z",
+    "end": "2026-12-16T06:00:00.000Z",
+    "first": "c96d4ffb-98ce-4265-af30-32ddc3ff2a6d",
+    "other": "29e7aedb-d26a-434b-8c08-10a9f475b6c7",
+    "orderId": "5dec0f5d-b878-4e1d-84a7-2e1debaa33e6",
+    "policy": "8f06ecc7-294e-4950-b7dc-22516219aa89",
+    "trustPolicy": "1891ac9f-a600-40fd-81da-6fa9080ea0ae",
+    "refund": "3cedd3a6-4364-47fe-9dc6-4a7bb2ebc350",
+    "opened": "069d1d7b-a3e7-4928-b3d4-eff25e20eed7",
+    "removal": "54085c0f-281b-412b-ac98-13056fc4c01b",
+    "batch": "5ecca49a-99fb-45dd-9332-b1d9ad3b0e56",
+    "netMinor": 8500,
+    "pair": "c0a4869f-1ccb-4896-8237-72fc74f8fdc6",
+    "snapshots": [
+      {
+        "id": "19b48b9d-3b48-4b6f-a07e-8d6d432f4502",
+        "rate": 800,
+        "source": "acquired",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 144,
+        "fee": 108,
+        "journal": "17fbcb87-ec39-4c4a-8270-996da00f151c"
+      },
+      {
+        "id": "29e7aedb-d26a-434b-8c08-10a9f475b6c7",
+        "rate": 1600,
+        "source": "marketplace",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 240,
+        "fee": 90,
+        "journal": "bdfafc6b-4192-4134-907c-69d42a7d4ac0"
+      },
+      {
+        "id": "5dec0f5d-b878-4e1d-84a7-2e1debaa33e6",
+        "rate": 1600,
+        "source": "marketplace",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 1600,
+        "fee": 600,
+        "journal": "c2950efb-0977-466e-ad11-49aa2242828e"
+      },
+      {
+        "id": "a26b3f5a-1804-4245-a95c-d69e984afdb7",
+        "rate": 800,
+        "source": "acquired",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 144,
+        "fee": 108,
+        "journal": "bd66495a-6252-4188-b040-856d03fd7ff0"
+      },
+      {
+        "id": "b1784920-c651-42e2-aec7-c77171473c14",
+        "rate": 800,
+        "source": "acquired",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 144,
+        "fee": 108,
+        "journal": "a23c0a82-f198-486a-ad70-96c458014bdd"
+      },
+      {
+        "id": "bd37ee07-7356-4d0d-b16a-00fb2056757a",
+        "rate": 800,
+        "source": "acquired",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 144,
+        "fee": 108,
+        "journal": "4be261dd-9779-4f8d-b5cc-8f496e50ca8b"
+      },
+      {
+        "id": "c96d4ffb-98ce-4265-af30-32ddc3ff2a6d",
+        "rate": 800,
+        "source": "acquired",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 144,
+        "fee": 108,
+        "journal": "a72ff30a-8463-4e95-b181-2e3aeb78f5b6"
+      }
+    ],
+    "adjustments": [
+      {
+        "line": "7739d555-e6dd-497c-bcbd-3e98cdc74127",
+        "id": "f28889b5-ef1d-41df-8b7d-ce8d96dd8ad1",
+        "maker": "00000000-0000-4000-8000-000000000501",
+        "delta": 200,
+        "journal": "6cbb87ce-51ca-4c60-9602-ca7de3505477",
+        "balance": 0,
+        "bps": 1400
+      },
+      {
+        "line": "ebfa4368-dea6-41c2-b1b4-36c5fb3c2b4e",
+        "id": "6bb14e80-44ac-4a48-99a0-d7a99300bf25",
+        "maker": "00000000-0000-4000-8000-000000000501",
+        "delta": -100,
+        "journal": "e6fbb8f7-5142-462c-82d9-25256a647027",
+        "balance": 0,
+        "bps": 1500
+      }
+    ],
+    "balances": [
+      {
+        "account": "asset:processor_clearing",
+        "balance": 18984
+      },
+      {
+        "account": "expense:processing",
+        "balance": 838
+      },
+      {
+        "account": "liability:maker_payable",
+        "balance": -16384
+      },
+      {
+        "account": "liability:refund_obligation",
+        "balance": 0
+      },
+      {
+        "account": "revenue:commission",
+        "balance": -2316
+      },
+      {
+        "account": "revenue:service_fee",
+        "balance": -1122
+      }
+    ],
+    "counts": {
+      "journals": 18,
+      "postings": 52,
+      "payables": 7,
+      "badges": 1,
+      "reviews": 10,
+      "members": 10,
+      "allocations": 3,
+      "sends": 0
+    },
+    "notifications": 2,
+    "statement": "e3e71ef499b156d8efa84c8564a54a7a5030e3eadaaa3658c55aef40320ac006",
+    "economics": "39a8c05c5dd0e4526882c6c058aecc43d01288386b3c7a351d97a92f5b9ad0d9",
+    "metrics": {
+      "orders": 20,
+      "points": 190000,
+      "count": 10,
+      "sum": 48,
+      "recommended": true
+    },
+    "scoreMembers": "d0b7ecae84a0c29fe2226b0960fa9795dd766c3a971d9f4000ce03ca57cd7b60",
+    "reviews": "db6bfcdc191b4a5c237569033d5fb4a4ea18b6e018019bcdb7fb64ed8765b482",
+    "checksums": [
+      "fdff37504552317c213e2fffaf64bc8f71e35f79481db9e133e6c558729629c4",
+      "fdff37504552317c213e2fffaf64bc8f71e35f79481db9e133e6c558729629c4",
+      "fdff37504552317c213e2fffaf64bc8f71e35f79481db9e133e6c558729629c4"
+    ]
+  },
+  {
+    "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+    "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+    "recorded": "2026-12-26T01:14:11.026Z",
+    "environment": {
+      "db": "sah_test_5be4005fc9c5",
+      "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+      "postgis": "3.4.3"
+    },
+    "driver": "v24.24.0",
+    "plan": "premium",
+    "qualifyingWeek": "2026-12-07",
+    "saleWeek": "2026-12-07",
+    "start": "2026-12-07T15:00:00.000Z",
+    "end": "2026-12-16T06:00:00.000Z",
+    "first": "625b1b3f-e47c-4567-82bf-b363a993d84c",
+    "other": "45313011-79cd-4651-9783-962d32692ac9",
+    "orderId": "6dd8bc01-e466-463c-8a20-6f328319cd93",
+    "policy": "10320fb8-0d2f-468c-95ed-51bfdd783834",
+    "trustPolicy": "f31ad8cc-019d-4049-9800-748a1657fed0",
+    "refund": "87d11f45-9a88-4eca-aa67-5ebb9bc72c2e",
+    "opened": "f6a07605-4791-45c8-a37c-4cd1a96d5291",
+    "removal": "fed2c2e7-a616-40e9-972a-6571cbe68823",
+    "batch": "c7c94086-bcbc-4a08-8fda-64d5d0e7b81a",
+    "netMinor": 8600,
+    "pair": "87159bbe-68e4-4ce0-849d-1a0224c79134",
+    "snapshots": [
+      {
+        "id": "45313011-79cd-4651-9783-962d32692ac9",
+        "rate": 1600,
+        "source": "marketplace",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 240,
+        "fee": 90,
+        "journal": "bbc91647-54d0-40db-b10e-9c8d89edfee1"
+      },
+      {
+        "id": "604befac-e34c-4d52-9daf-dd83d1c1b923",
+        "rate": 800,
+        "source": "acquired",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 144,
+        "fee": 108,
+        "journal": "13d599ae-ae8d-4804-97d2-13539a7d4d23"
+      },
+      {
+        "id": "625b1b3f-e47c-4567-82bf-b363a993d84c",
+        "rate": 800,
+        "source": "acquired",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 144,
+        "fee": 108,
+        "journal": "4622f89d-cd87-4c95-8eac-b234e9e47c9a"
+      },
+      {
+        "id": "693f10bb-cc3f-4470-a237-520e227bf115",
+        "rate": 800,
+        "source": "acquired",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 144,
+        "fee": 108,
+        "journal": "f208eb90-ef60-47b8-8301-81880a21882b"
+      },
+      {
+        "id": "6dd8bc01-e466-463c-8a20-6f328319cd93",
+        "rate": 1600,
+        "source": "marketplace",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 1600,
+        "fee": 600,
+        "journal": "2557c6e0-c2e7-44da-a3ff-bb3f235d8aa7"
+      },
+      {
+        "id": "edbd7f35-891c-4c76-a9a2-691f127fce32",
+        "rate": 800,
+        "source": "acquired",
+        "policy": "00000000-0000-4000-8000-000000000901",
+        "commission": 144,
+        "fee": 108,
+        "journal": "b756bf57-da0d-4386-bf82-cc9ce7ec9cca"
+      }
+    ],
+    "adjustments": [
+      {
+        "line": "073ad939-6621-43c4-8362-71c4d4554177",
+        "id": "49dd54cc-99d8-44c3-a732-593d4ad2e432",
+        "maker": "00000000-0000-4000-8000-000000000501",
+        "delta": 400,
+        "journal": "53410d1f-cbdb-4d6a-b8fa-8111d654086f",
+        "balance": 0,
+        "bps": 1200
+      },
+      {
+        "line": "b0f78820-e561-45c0-98a2-dc964640f630",
+        "id": "bc2e962c-db96-4ec8-8fc1-47207c6653b4",
+        "maker": "00000000-0000-4000-8000-000000000501",
+        "delta": -200,
+        "journal": "caaf8b17-a8b3-4a87-8811-b3c28dccdc1e",
+        "balance": 0,
+        "bps": 1400
+      }
+    ],
+    "balances": [
+      {
+        "account": "asset:processor_clearing",
+        "balance": 17161
+      },
+      {
+        "account": "expense:processing",
+        "balance": 753
+      },
+      {
+        "account": "liability:maker_payable",
+        "balance": -14828
+      },
+      {
+        "account": "liability:refund_obligation",
+        "balance": 0
+      },
+      {
+        "account": "revenue:commission",
+        "balance": -2072
+      },
+      {
+        "account": "revenue:service_fee",
+        "balance": -1014
+      }
+    ],
+    "counts": {
+      "journals": 16,
+      "postings": 46,
+      "payables": 6,
+      "badges": 1,
+      "reviews": 10,
+      "members": 9,
+      "allocations": 3,
+      "sends": 0
+    },
+    "notifications": 2,
+    "statement": "4adf24fcfdb03301c92793a78c9c0f58609c603ff8588ba15c26c31e49a58e85",
+    "economics": "6b39cdb450fcbd5a0c5d3e5dba09cab4d1eb2b40c9909dbc0565e5abc0c84446",
+    "metrics": {
+      "orders": 20,
+      "points": 190000,
+      "count": 10,
+      "sum": 48,
+      "recommended": true
+    },
+    "scoreMembers": "b62d1bde145ed0830aa9c0c19857298f91182b629c191e229878298937564546",
+    "reviews": "248e20266c6774acf11b66947f5835110cba82a48384a997e630c1c26c074e80",
+    "checksums": [
+      "f403cb612fc8eb37d72e858e8172ec458536a638c0310ab96537efb26652827e",
+      "f403cb612fc8eb37d72e858e8172ec458536a638c0310ab96537efb26652827e",
+      "f403cb612fc8eb37d72e858e8172ec458536a638c0310ab96537efb26652827e"
+    ]
+  }
+]

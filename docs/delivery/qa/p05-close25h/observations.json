@@ -1,0 +1,942 @@
+{
+  "fixtureHash": "SHA-256, UTF-8 with LF",
+  "fixtures": {
+    "drill.test.ts.txt": "0a6d2aeb16c2e11babc196a894b189e0db23689326a092d024c2c0daad72e7db",
+    "verify.mjs": "5e9360c7dc8f3b32b009cfc062c29a8ee1c07091af7bb3bd6dd7d71ef5f9f40e",
+    "controls.test.mjs": "dfed075c77f36036d3208ffdb6db46a2dda6dbdfc849e037f800dae5805de080",
+    "../plan04-integrated/finance.ts.txt": "4f90ead576cea09be806cb84471383d56c9c3a879c86f1632564a0e8a019871c",
+    "../plan04-final/finance.ts.txt": "9350353ced40f926400fda8582319b026ad4e1b2d9d0ecacfec7544e13e06521",
+    "../plan04/delivery-proof.ts.txt": "d1ff17c98710dc9a30468df24ec123b1198bcdfb22c05cd176289981caace973",
+    "../plan04/fee-proof.ts.txt": "4fb5c9629a12a4e8ec9deedb118b86c90e8035ac9d5026ce28548d215cdb29fc"
+  },
+  "samples": [
+    {
+      "id": "A-basic",
+      "checksums": [
+        "a17d74e3b8bff20c7bd298e9e5aa71df55b483034f50cc5d577a037274667689",
+        "a17d74e3b8bff20c7bd298e9e5aa71df55b483034f50cc5d577a037274667689",
+        "a17d74e3b8bff20c7bd298e9e5aa71df55b483034f50cc5d577a037274667689"
+      ]
+    },
+    {
+      "id": "B-basic",
+      "checksums": [
+        "f556d03b4b9cd137f1330f54081d98df60d71f5c856cd37d0633efdac001b697",
+        "f556d03b4b9cd137f1330f54081d98df60d71f5c856cd37d0633efdac001b697",
+        "f556d03b4b9cd137f1330f54081d98df60d71f5c856cd37d0633efdac001b697"
+      ]
+    },
+    {
+      "id": "A-premium",
+      "checksums": [
+        "ec792e3f585324a162e7905e9950c883544aef1ffda2b22415f7bbf2ad647d63",
+        "ec792e3f585324a162e7905e9950c883544aef1ffda2b22415f7bbf2ad647d63",
+        "ec792e3f585324a162e7905e9950c883544aef1ffda2b22415f7bbf2ad647d63"
+      ]
+    },
+    {
+      "id": "B-premium",
+      "checksums": [
+        "afa131e768386e36911ea552ddd47d323cc0b6ed21d837bb0af537a6898de80d",
+        "afa131e768386e36911ea552ddd47d323cc0b6ed21d837bb0af537a6898de80d",
+        "afa131e768386e36911ea552ddd47d323cc0b6ed21d837bb0af537a6898de80d"
+      ]
+    }
+  ],
+  "currency": "USD",
+  "amounts": "minor units",
+  "baseline": {
+    "tree": "40aa6df50600c25d089d307f2d6047d157b7dc70",
+    "passed": 22,
+    "checks": [
+      "F1 delivery ledger and payment outcome",
+      "settles F2 once and preserves the captured receipt, earned delivery, tax liability and processing cost",
+      "F8 reconciles a real fake-provider $50.40 delivery charge without shifting a fee correction to the maker"
+    ],
+    "payout": {
+      "order": "deec4a65-6685-404c-82e5-2db1e82b08d0",
+      "allocation": "eb3546b0-e9bd-4f6e-8006-f4a1e272036b",
+      "paid": "2ac7bb7f-a76a-464a-9c34-e0c46f2649c7",
+      "net": 4160,
+      "journalCount": 1,
+      "outstanding": 0,
+      "retries": 1
+    },
+    "recovery": {
+      "order": "9227ef39-8be9-4ffc-b9c4-f672455208db",
+      "refund": "4b7e25ef-a061-4fbd-bbd1-5689838c551a",
+      "paid": 4160,
+      "corrected": 3320,
+      "collected": 840,
+      "remaining": 0,
+      "unreconciled": 0,
+      "nextNet": 1160
+    }
+  },
+  "candidate": {
+    "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+    "passed": 22,
+    "checks": [
+      "F1 delivery ledger and payment outcome",
+      "settles F2 once and preserves the captured receipt, earned delivery, tax liability and processing cost",
+      "F8 reconciles a real fake-provider $50.40 delivery charge without shifting a fee correction to the maker"
+    ],
+    "payout": {
+      "order": "ac8bd393-0c6d-4b58-9a22-c2d247cf8ac7",
+      "allocation": "fcb7b3f7-3629-49f7-a8ac-d4eda3c06f1b",
+      "paid": "c7a8647b-fa3e-48ca-9589-4e2645487da1",
+      "net": 4160,
+      "journalCount": 1,
+      "outstanding": 0,
+      "retries": 1
+    },
+    "recovery": {
+      "order": "b0868c93-5942-46be-a6ea-b0f0177b49fd",
+      "refund": "a9b2c1bc-cddb-4b38-8784-6dc96efe57e7",
+      "paid": 4160,
+      "corrected": 3320,
+      "collected": 840,
+      "remaining": 0,
+      "unreconciled": 0,
+      "nextNet": 1160
+    }
+  },
+  "economics": [
+    {
+      "id": "A-basic",
+      "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+      "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+      "recorded": "2026-12-26T01:13:46.520Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_bedf9053a5ac",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "REPORT.md",
+        "replay.diff"
+      ],
+      "scenario": "E1–E3 · recomputed before allocation",
+      "role": "buyer, makers A/B, founder FIN",
+      "expected": {
+        "notices": 2,
+        "qualifying": [
+          5,
+          4
+        ],
+        "netMinor": 8500
+      },
+      "observed": {
+        "plan": "basic",
+        "qualifyingWeek": "2026-11-30",
+        "saleWeek": "2026-12-07",
+        "start": "2026-11-30T15:00:00.000Z",
+        "end": "2026-12-16T06:00:00.000Z",
+        "first": "804cd88b-8c56-4a8c-a9fa-b5d9fb8bad27",
+        "other": "405b7778-19e2-44a7-bc36-c6c834976900",
+        "orderId": "0a45bd3c-79d8-43fd-a8c8-edb57182842b",
+        "policy": "20d81324-d022-4ba5-9c88-79244160028b",
+        "refund": "19b98a8d-e9d8-47a0-90c1-d904c31dbe76",
+        "opened": "19d9bfb0-6fb1-45a7-a53e-0d4ccab36e94",
+        "removal": "22bee061-8f0d-46d6-a7e5-17dc4e3ee9fc",
+        "batch": "637772c5-02b0-4b25-a371-17ab59460bdb",
+        "netMinor": 8500,
+        "pair": "17ff30ef-e4fc-48cf-9981-7e0a550fa1fe",
+        "snapshots": [
+          {
+            "id": "0a45bd3c-79d8-43fd-a8c8-edb57182842b",
+            "rate": 1600,
+            "source": "marketplace",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 1600,
+            "fee": 600,
+            "journal": "76f0f0ef-0066-42a4-977a-ca625afcc9f1"
+          },
+          {
+            "id": "405b7778-19e2-44a7-bc36-c6c834976900",
+            "rate": 1600,
+            "source": "marketplace",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 240,
+            "fee": 90,
+            "journal": "783621b2-cabf-4f14-ae6e-3841d981969d"
+          },
+          {
+            "id": "804cd88b-8c56-4a8c-a9fa-b5d9fb8bad27",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "124062f5-d797-49ac-9c6d-44eadaeff412"
+          },
+          {
+            "id": "941a076b-1a43-40a5-ab08-bca4537cc775",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "fe69593e-1829-499b-b655-12796ddf4307"
+          },
+          {
+            "id": "c4960628-3551-403f-8c45-35f696aa9769",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "46ab0645-f6c9-4b5f-832d-f23e8c6d6518"
+          },
+          {
+            "id": "cc939a52-7052-4e35-a349-8b01fb20cf31",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "1c1d62ba-784b-4bff-bb82-8cb8bd7c0959"
+          },
+          {
+            "id": "f5b0b095-1100-4853-bdb1-a05b11f77ec7",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "5528bfa5-435a-438a-a109-c492aea8252b"
+          }
+        ],
+        "adjustments": [
+          {
+            "line": "729937a6-47c1-4f7d-b5ff-93c9659aa826",
+            "id": "ef3f89a0-9314-45bc-9ae2-f9adc0c3ea7f",
+            "maker": "00000000-0000-4000-8000-000000000501",
+            "delta": 200,
+            "journal": "fa7a2f6e-4660-4f30-a890-a54f2c85e246",
+            "balance": 0,
+            "bps": 1400
+          },
+          {
+            "line": "91fd4fb9-3249-4287-8ba6-a2928e72cc09",
+            "id": "d83130e3-7258-4389-92f9-2f87546fe065",
+            "maker": "00000000-0000-4000-8000-000000000501",
+            "delta": -100,
+            "journal": "b59a28d3-7b08-45dc-9365-6a6ffa9ac743",
+            "balance": 0,
+            "bps": 1500
+          }
+        ],
+        "balances": [
+          {
+            "account": "asset:processor_clearing",
+            "balance": 18984
+          },
+          {
+            "account": "expense:processing",
+            "balance": 838
+          },
+          {
+            "account": "liability:maker_payable",
+            "balance": -16384
+          },
+          {
+            "account": "liability:refund_obligation",
+            "balance": 0
+          },
+          {
+            "account": "revenue:commission",
+            "balance": -2316
+          },
+          {
+            "account": "revenue:service_fee",
+            "balance": -1122
+          }
+        ],
+        "counts": {
+          "journals": 18,
+          "postings": 52,
+          "payables": 7,
+          "badges": 1,
+          "reviews": 10,
+          "members": 10,
+          "allocations": 3,
+          "sends": 0
+        },
+        "notifications": 2,
+        "statement": "372397af0bd79650f0d17bf9ee46a8489be1f127492bfa3f65576804e05314d8",
+        "economics": "1fa09c9d55da74353392151f068da894ead7038668c3afa2abc4f90b2bc8cd4b"
+      },
+      "gap": "Ordered replay only. See REPORT.md for stale-source regressions."
+    },
+    {
+      "id": "B-basic",
+      "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+      "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+      "recorded": "2026-12-26T01:15:14.638Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_a85fb12a3c0c",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "REPORT.md",
+        "replay.diff"
+      ],
+      "scenario": "E1–E3 · recomputed before allocation",
+      "role": "buyer, makers A/B, founder FIN",
+      "expected": {
+        "notices": 2,
+        "qualifying": [
+          5,
+          4
+        ],
+        "netMinor": 8500
+      },
+      "observed": {
+        "plan": "basic",
+        "qualifyingWeek": "2026-11-30",
+        "saleWeek": "2026-12-07",
+        "start": "2026-11-30T15:00:00.000Z",
+        "end": "2026-12-16T06:00:00.000Z",
+        "first": "09a92b4f-f111-4ad1-88ab-c4f19e6f91f6",
+        "other": "fe59260d-4d43-4e6a-a9f3-58f6e70b5ae3",
+        "orderId": "f346d3d8-ac4b-4d23-90ff-426d62bb65e3",
+        "policy": "59580fc5-2724-4730-9a7a-c0323ba53b76",
+        "refund": "03daf5ca-dc01-4a4d-a014-c0fa5d8f5846",
+        "opened": "3bc985f9-3f36-422a-b7e6-c89cf8729c15",
+        "removal": "26fb2e6a-0524-4bbc-b48c-aeaada23652c",
+        "batch": "6d7af686-48e7-4af1-870c-0cfa05b9fb60",
+        "netMinor": 8500,
+        "pair": "31e3bcd5-73d0-4714-a13e-132bb43f9e70",
+        "snapshots": [
+          {
+            "id": "015a7e19-bc8b-489c-8cf4-8b4b0256f907",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "65c3bb82-0566-4e47-8c4d-84471e3636ae"
+          },
+          {
+            "id": "09a92b4f-f111-4ad1-88ab-c4f19e6f91f6",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "f8eeb274-48ed-4672-9d06-59421fd3da3f"
+          },
+          {
+            "id": "6e21bd0d-2d28-4273-8059-4081ee16a16b",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "1a7b6c33-f7fd-4f89-8734-76baed1d085b"
+          },
+          {
+            "id": "b764cf4e-5608-437c-b0fd-0c500b02974b",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "f7db55f0-237b-471e-972a-9d3495c0ffbe"
+          },
+          {
+            "id": "cfe7adda-955c-44a9-8583-334982384548",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "e8b27f13-9d7e-42f1-b666-faf5659c9bf3"
+          },
+          {
+            "id": "f346d3d8-ac4b-4d23-90ff-426d62bb65e3",
+            "rate": 1600,
+            "source": "marketplace",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 1600,
+            "fee": 600,
+            "journal": "dc0eb791-0383-4d79-bc13-cab4f1126956"
+          },
+          {
+            "id": "fe59260d-4d43-4e6a-a9f3-58f6e70b5ae3",
+            "rate": 1600,
+            "source": "marketplace",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 240,
+            "fee": 90,
+            "journal": "8469ac43-5fb4-4112-86f9-0b4d99f2c80c"
+          }
+        ],
+        "adjustments": [
+          {
+            "line": "672cba89-dc0d-45b9-bcee-fc074f2063e4",
+            "id": "87260ad8-67e0-4db0-b162-bbe7acead423",
+            "maker": "00000000-0000-4000-8000-000000000501",
+            "delta": 200,
+            "journal": "d9b026b4-44a0-4833-a15b-4a631739459b",
+            "balance": 0,
+            "bps": 1400
+          },
+          {
+            "line": "178cf12e-ba65-492f-8594-d52a410a390e",
+            "id": "8ba2a583-46b8-4970-a2d9-486b593ee6de",
+            "maker": "00000000-0000-4000-8000-000000000501",
+            "delta": -100,
+            "journal": "7270fbe0-5d4d-42fe-a990-517a0bd3a8f3",
+            "balance": 0,
+            "bps": 1500
+          }
+        ],
+        "balances": [
+          {
+            "account": "asset:processor_clearing",
+            "balance": 18984
+          },
+          {
+            "account": "expense:processing",
+            "balance": 838
+          },
+          {
+            "account": "liability:maker_payable",
+            "balance": -16384
+          },
+          {
+            "account": "liability:refund_obligation",
+            "balance": 0
+          },
+          {
+            "account": "revenue:commission",
+            "balance": -2316
+          },
+          {
+            "account": "revenue:service_fee",
+            "balance": -1122
+          }
+        ],
+        "counts": {
+          "journals": 18,
+          "postings": 52,
+          "payables": 7,
+          "badges": 1,
+          "reviews": 10,
+          "members": 10,
+          "allocations": 3,
+          "sends": 0
+        },
+        "notifications": 2,
+        "statement": "873256c110d0a99e0be8e10e31bf8f8f657d2dea3bb0394414b38e3873793242",
+        "economics": "c16a4fc0f125a954f358927024960920dc83751277edf913fe4757b18e658856"
+      },
+      "gap": "Ordered replay only. See REPORT.md for stale-source regressions."
+    },
+    {
+      "id": "A-premium",
+      "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+      "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+      "recorded": "2026-12-26T01:14:27.705Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_a8fd069aa58a",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "REPORT.md",
+        "replay.diff"
+      ],
+      "scenario": "E1–E3 · recomputed before allocation",
+      "role": "buyer, makers A/B, founder FIN",
+      "expected": {
+        "notices": 2,
+        "qualifying": [
+          5,
+          4
+        ],
+        "netMinor": 8600
+      },
+      "observed": {
+        "plan": "premium",
+        "qualifyingWeek": "2026-12-07",
+        "saleWeek": "2026-12-07",
+        "start": "2026-12-07T15:00:00.000Z",
+        "end": "2026-12-16T06:00:00.000Z",
+        "first": "896554ff-f8b8-48bd-b0fe-2ff899f20c68",
+        "other": "f6c63492-18ee-4c74-a769-b5617af8165b",
+        "orderId": "917bc818-7464-40ea-bfd6-2ea2acefe3f0",
+        "policy": "6f576aad-6835-482e-b251-3a897ab12985",
+        "refund": "1021fccf-454d-499d-a946-5b5bc7bf0faf",
+        "opened": "ccf8caed-958b-470c-a525-7b95f4544e4f",
+        "removal": "250e1962-4099-46a4-af96-40d369935a5d",
+        "batch": "18f9ae5f-f48d-48a6-aa63-376ec3241447",
+        "netMinor": 8600,
+        "pair": "72ae536d-6473-4721-bcfc-9f51b8016b5f",
+        "snapshots": [
+          {
+            "id": "7d14b0c1-8136-4cfa-b508-7c8cf959fb90",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "66e5e8e6-c8b4-494c-af73-dc09b68daab2"
+          },
+          {
+            "id": "896554ff-f8b8-48bd-b0fe-2ff899f20c68",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "c98f05de-a37f-4de5-b2b8-a4091ae036d2"
+          },
+          {
+            "id": "8be234d0-5cdd-4230-a920-774b8e5efc0c",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "4d1e4124-9f2f-4824-94c5-0813809b3f91"
+          },
+          {
+            "id": "917bc818-7464-40ea-bfd6-2ea2acefe3f0",
+            "rate": 1600,
+            "source": "marketplace",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 1600,
+            "fee": 600,
+            "journal": "3c94d287-663f-4115-acd3-ee4b513089dc"
+          },
+          {
+            "id": "e3305849-8d64-4817-9f6f-2e3954fba64c",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "07b78555-88b6-4b2b-ab1f-eabfb79991cf"
+          },
+          {
+            "id": "f6c63492-18ee-4c74-a769-b5617af8165b",
+            "rate": 1600,
+            "source": "marketplace",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 240,
+            "fee": 90,
+            "journal": "729b7339-5bf9-4aa8-93ab-83bd1099373a"
+          }
+        ],
+        "adjustments": [
+          {
+            "line": "179feb25-259d-4576-aab4-d8690cba522f",
+            "id": "ea527c82-e2c3-4654-9ee9-9da5a57c9f89",
+            "maker": "00000000-0000-4000-8000-000000000501",
+            "delta": 400,
+            "journal": "cafe5f2a-7d46-42e4-b950-bb866741322c",
+            "balance": 0,
+            "bps": 1200
+          },
+          {
+            "line": "36cff354-a364-4728-8115-08af3763af0e",
+            "id": "a550eab5-9e83-4c66-a0dd-ba11edd9b98c",
+            "maker": "00000000-0000-4000-8000-000000000501",
+            "delta": -200,
+            "journal": "9ba3adfc-6a28-4497-ac7f-64da7baed4e0",
+            "balance": 0,
+            "bps": 1400
+          }
+        ],
+        "balances": [
+          {
+            "account": "asset:processor_clearing",
+            "balance": 17161
+          },
+          {
+            "account": "expense:processing",
+            "balance": 753
+          },
+          {
+            "account": "liability:maker_payable",
+            "balance": -14828
+          },
+          {
+            "account": "liability:refund_obligation",
+            "balance": 0
+          },
+          {
+            "account": "revenue:commission",
+            "balance": -2072
+          },
+          {
+            "account": "revenue:service_fee",
+            "balance": -1014
+          }
+        ],
+        "counts": {
+          "journals": 16,
+          "postings": 46,
+          "payables": 6,
+          "badges": 1,
+          "reviews": 10,
+          "members": 9,
+          "allocations": 3,
+          "sends": 0
+        },
+        "notifications": 2,
+        "statement": "3807f40708cd70f247db5844fff4aecaa26ac968433e5ff86e8996157ee09385",
+        "economics": "c83ca5ddad934e023b52c6c7cc2442f2f96836d20cb877dc24833f0a312bb3d9"
+      },
+      "gap": "Ordered replay only. See REPORT.md for stale-source regressions."
+    },
+    {
+      "id": "B-premium",
+      "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+      "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+      "recorded": "2026-12-26T01:16:12.347Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_7129c126af3d",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "REPORT.md",
+        "replay.diff"
+      ],
+      "scenario": "E1–E3 · recomputed before allocation",
+      "role": "buyer, makers A/B, founder FIN",
+      "expected": {
+        "notices": 2,
+        "qualifying": [
+          5,
+          4
+        ],
+        "netMinor": 8600
+      },
+      "observed": {
+        "plan": "premium",
+        "qualifyingWeek": "2026-12-07",
+        "saleWeek": "2026-12-07",
+        "start": "2026-12-07T15:00:00.000Z",
+        "end": "2026-12-16T06:00:00.000Z",
+        "first": "38e7c9d7-a271-476e-bd45-ebaeeb9ef26d",
+        "other": "1202c9c7-55b9-4e5d-a919-ce78872fbbd4",
+        "orderId": "44016326-d79d-42fa-b26b-5c5f0de2abe2",
+        "policy": "ae0bf4b6-7303-4b64-b87a-32c9e90e6965",
+        "refund": "ff7de695-53ee-4861-a10d-8e405f38f89a",
+        "opened": "fbbf07ca-c180-48a4-90e9-d2dff1f57524",
+        "removal": "eafe3de4-21ad-495b-8de9-024a0a967f5b",
+        "batch": "06f07145-f18b-46c7-a976-cae0d45257c1",
+        "netMinor": 8600,
+        "pair": "3f90cfc1-0400-4d27-8c7f-67d956eaa72a",
+        "snapshots": [
+          {
+            "id": "1202c9c7-55b9-4e5d-a919-ce78872fbbd4",
+            "rate": 1600,
+            "source": "marketplace",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 240,
+            "fee": 90,
+            "journal": "7b210c7b-89ac-4198-97f3-fd43e5787d12"
+          },
+          {
+            "id": "225566ef-10f7-48d3-91d2-e72e90936f59",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "73f05fc8-b9b6-4046-93fd-9524fafd2b7a"
+          },
+          {
+            "id": "257c85b2-8d61-47d4-b96f-c79c54865b24",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "f7ce732e-9b3f-48a6-8e09-6f8cf0c2a42e"
+          },
+          {
+            "id": "38e7c9d7-a271-476e-bd45-ebaeeb9ef26d",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "9aa87497-44eb-497f-a67f-587093dc12dd"
+          },
+          {
+            "id": "44016326-d79d-42fa-b26b-5c5f0de2abe2",
+            "rate": 1600,
+            "source": "marketplace",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 1600,
+            "fee": 600,
+            "journal": "a8e7e681-9cf2-4dfa-ac4b-68fb4fd1a28a"
+          },
+          {
+            "id": "b6714155-5bd0-401d-855e-bcdf8ff066f2",
+            "rate": 800,
+            "source": "acquired",
+            "policy": "00000000-0000-4000-8000-000000000901",
+            "commission": 144,
+            "fee": 108,
+            "journal": "3a6b905c-7a1f-4660-b8f8-93b053606f06"
+          }
+        ],
+        "adjustments": [
+          {
+            "line": "030c368b-e3dc-4e3a-b89f-b1cd36bb28aa",
+            "id": "7190f4b2-db5d-4bf1-838d-f0a0cdf22652",
+            "maker": "00000000-0000-4000-8000-000000000501",
+            "delta": 400,
+            "journal": "e2e2cd54-cfab-476b-82c7-0f7ec923c076",
+            "balance": 0,
+            "bps": 1200
+          },
+          {
+            "line": "01ca1c35-191c-4ad2-81a5-7669f6a905e9",
+            "id": "a747ef1c-aa02-48ee-83f0-41e1f498f99a",
+            "maker": "00000000-0000-4000-8000-000000000501",
+            "delta": -200,
+            "journal": "8c7ccf9c-7364-4eab-ac04-10effc8d9744",
+            "balance": 0,
+            "bps": 1400
+          }
+        ],
+        "balances": [
+          {
+            "account": "asset:processor_clearing",
+            "balance": 17161
+          },
+          {
+            "account": "expense:processing",
+            "balance": 753
+          },
+          {
+            "account": "liability:maker_payable",
+            "balance": -14828
+          },
+          {
+            "account": "liability:refund_obligation",
+            "balance": 0
+          },
+          {
+            "account": "revenue:commission",
+            "balance": -2072
+          },
+          {
+            "account": "revenue:service_fee",
+            "balance": -1014
+          }
+        ],
+        "counts": {
+          "journals": 16,
+          "postings": 46,
+          "payables": 6,
+          "badges": 1,
+          "reviews": 10,
+          "members": 9,
+          "allocations": 3,
+          "sends": 0
+        },
+        "notifications": 2,
+        "statement": "282a6fb3ff3941987c9d478e7d8cff0dfc6c4dce98206f5855e7e938d42617fe",
+        "economics": "08a713d8263add1fc673b8e1d6963fbf5a4d00df07e89bace57b5ded114e7824"
+      },
+      "gap": "Ordered replay only. See REPORT.md for stale-source regressions."
+    }
+  ],
+  "trust": [
+    {
+      "id": "A-basic",
+      "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+      "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+      "recorded": "2026-12-26T01:13:46.520Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_bedf9053a5ac",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "REPORT.md",
+        "replay.diff"
+      ],
+      "scenario": "E4 · D5 active unrestricted store at the threshold",
+      "role": "buyer, maker A, guest",
+      "expected": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true
+      },
+      "observed": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true,
+        "trustPolicy": "558021a7-426f-4f0c-bbac-c7f9020b04bb",
+        "scoreMembers": "a903272e08d89c3dff13012da8829eec6e2b5c118524dc2381c91cd0813d5d81",
+        "reviews": "f32be79ba373678165a8cae32cb8b294ffec43e11c02763554459760c1440f5e",
+        "asOf": "2026-12-16T06:00:00.000Z"
+      },
+      "gap": "Historical decisions are fixtures. Installed client and adjudication evidence are separate."
+    },
+    {
+      "id": "B-basic",
+      "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+      "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+      "recorded": "2026-12-26T01:15:14.638Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_a85fb12a3c0c",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "REPORT.md",
+        "replay.diff"
+      ],
+      "scenario": "E4 · D5 active unrestricted store at the threshold",
+      "role": "buyer, maker A, guest",
+      "expected": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true
+      },
+      "observed": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true,
+        "trustPolicy": "985d8a89-923a-4ec0-a117-bffaded02d39",
+        "scoreMembers": "3198fe7b5c8709ba4a2dc4797ae4b9459c2049466f6e1ff672124678a53e8aa6",
+        "reviews": "62b4e551d37f12c1dfc62d011cc356fb209e769fd54f48dad2afbbd5f05916da",
+        "asOf": "2026-12-16T06:00:00.000Z"
+      },
+      "gap": "Historical decisions are fixtures. Installed client and adjudication evidence are separate."
+    },
+    {
+      "id": "A-premium",
+      "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+      "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+      "recorded": "2026-12-26T01:14:27.705Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_a8fd069aa58a",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "REPORT.md",
+        "replay.diff"
+      ],
+      "scenario": "E4 · D5 active unrestricted store at the threshold",
+      "role": "buyer, maker A, guest",
+      "expected": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true
+      },
+      "observed": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true,
+        "trustPolicy": "82b1384a-5fe0-4ca4-ba91-ec5c5221f1a3",
+        "scoreMembers": "6d0cc67d76351ec73dcbbcecca041002d7fe4bdf445f661cbdaa5c37622b53ac",
+        "reviews": "63af7c5ef1351d8fcbf6febf0ddd9bbd64f9ae86b8e0958d87850e6fc56cdfa2",
+        "asOf": "2026-12-16T06:00:00.000Z"
+      },
+      "gap": "Historical decisions are fixtures. Installed client and adjudication evidence are separate."
+    },
+    {
+      "id": "B-premium",
+      "build": "fe5c66971c74c4736129e1bcf10536d684d9eab4",
+      "tree": "add159f236e5222ac7d0377cbe2f533a96b90dd4",
+      "recorded": "2026-12-26T01:16:12.347Z",
+      "driver": "v24.24.0",
+      "environment": {
+        "db": "sah_test_7129c126af3d",
+        "pg": "16.4 (Debian 16.4-1.pgdg110+2)",
+        "postgis": "3.4.3"
+      },
+      "mode": "isolated",
+      "provider": "fake",
+      "locale": "API",
+      "status": "PASS",
+      "artifacts": [
+        "REPORT.md",
+        "replay.diff"
+      ],
+      "scenario": "E4 · D5 active unrestricted store at the threshold",
+      "role": "buyer, maker A, guest",
+      "expected": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true
+      },
+      "observed": {
+        "orders": 20,
+        "points": 190000,
+        "count": 10,
+        "sum": 48,
+        "recommended": true,
+        "trustPolicy": "006e67ec-30fb-4b3f-bcb3-b883b121ba41",
+        "scoreMembers": "dabc04f6fea38615048b933a56de2b93c1042211534bf77ab9304e42289f9544",
+        "reviews": "cc113f198a5e188863b3197d9ae21197e88d0c227e5be0798f05909d0b8a47d6",
+        "asOf": "2026-12-16T06:00:00.000Z"
+      },
+      "gap": "Historical decisions are fixtures. Installed client and adjudication evidence are separate."
+    }
+  ]
+}

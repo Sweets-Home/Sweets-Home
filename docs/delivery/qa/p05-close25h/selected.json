@@ -1,0 +1,169 @@
+[
+  {
+    "file": "test/checkout.test.ts",
+    "passed": [
+      "checkout with owned PostgreSQL checkout preview and submission asks again when a maker changes the price after the preview, says by how much, and keeps the other maker (A07)",
+      "checkout with owned PostgreSQL checkout preview and submission asks again when only an allergen changes after the preview, though the total is the same (A07)",
+      "checkout with owned PostgreSQL checkout preview and submission asks again when the pickup locality changes, with the old and new place (A07, R2)",
+      "checkout with owned PostgreSQL checkout preview and submission requires fresh consent for a changed private pickup address within the same locality",
+      "checkout with owned PostgreSQL checkout preview and submission keeps a half-admitted checkout visible as processing on another device and finishes it once (A01, DL-34)",
+      "checkout with owned PostgreSQL checkout preview and submission keeps the original card when the buyer accepts a revised offer, and leaves the other maker alone (R2)",
+      "checkout with owned PostgreSQL checkout preview and submission returns the original result when the same intent is sent again, even under a new key and with spare stock (A01)",
+      "checkout with owned PostgreSQL checkout preview and submission admits one checkout when two tabs send the same purchase with their own previews (A01, R2)",
+      "checkout with owned PostgreSQL five-minute buffer cancels free during the buffer and after release, releasing the hold once",
+      "checkout with owned PostgreSQL five-minute buffer resolves a cancel/release race to one consistent outcome, and a replay changes nothing",
+      "checkout with owned PostgreSQL five-minute buffer never shows the order to another customer or another maker",
+      "checkout with owned PostgreSQL binding checkout cases keeps the logical claim across a republished price/allergen and reports typed fresh-consent differences",
+      "checkout with owned PostgreSQL binding checkout cases links one successor per rejected maker across devices and refuses revisions of accepted or foreign portions",
+      "checkout with owned PostgreSQL binding checkout cases keeps a revision linked and returns its own newly changed terms when rejected again",
+      "checkout with owned PostgreSQL binding checkout cases keeps the consented card when a linked revision omits it after the default changed"
+    ],
+    "other": 131
+  },
+  {
+    "file": "test/payments-confirm.test.ts",
+    "passed": [
+      "payment recovery decision (unit) only replays within both recorded and current retention",
+      "payment recovery decision (unit) interprets a verified pre-dispatch transport failure from first create",
+      "payment recovery decision (unit) interprets a verified pre-dispatch transport failure from replay",
+      "payment recovery decision (unit) verifies exact raw bytes before persisting a normalized event and rejects event ID conflicts",
+      "payment protocol with owned PostgreSQL posts and confirms the accepted full $21.20 order once with the original payment method",
+      "payment protocol with owned PostgreSQL replays the identical request when the provider captures but loses the actual worker reply",
+      "payment protocol with owned PostgreSQL keeps cancellation requested after an uncertain provider result and refunds one verified late capture",
+      "payment protocol with owned PostgreSQL retries an unknown refund on the same identity after the original reply is lost",
+      "payment protocol with owned PostgreSQL uses the clock after the actual stock wait and returns a capture arriving at the retry cutoff"
+    ],
+    "other": 18
+  },
+  {
+    "file": "test/payments-recovery.test.ts",
+    "passed": [
+      "definite failure and retry keeps stock for five minutes and confirms a linked retry with a new operation and stable key",
+      "definite failure and retry releases stock when the window ends without a retry",
+      "definite failure and retry opens the window when the first create verifies it never reached the provider",
+      "definite failure and retry releases immediately when the only retry fails",
+      "definite failure and retry uses now < deadline at the exact boundary",
+      "definite failure and retry uses the clock after an actual order lock wait for retry eligibility",
+      "definite failure and retry allows two simultaneous retry requests to create only one pending operation and replays the committed command",
+      "definite failure and retry accepts only the order owner and a verified method owned by that customer",
+      "definite failure and retry abandons an expired queued retry with zero provider calls: expiry first",
+      "definite failure and retry abandons an expired queued retry with zero provider calls: start first",
+      "definite failure and retry abandons an expired queued retry with zero provider calls: prepared dispatch waits",
+      "definite failure and retry reconciles a prior dispatch marker after the deadline without issuing or replaying create",
+      "unknown payment and late captures keeps an unknown attempt and recovers using its original economic identity",
+      "unknown payment and late captures turns an in-flight cancellation into a single refund of the original charge",
+      "unknown payment and late captures returns one late retry capture when expiry wins",
+      "unknown payment and late captures returns one late retry capture when expiry delayed",
+      "unknown payment and late captures returns one late retry capture when actual order lock wait",
+      "unknown payment and late captures does not open another bank verification window for a retry after expiry",
+      "bank verification shows only the owner the live bank step and completes the same intent once",
+      "bank verification keeps the original bank window and accepts a verified replacement card before its cutoff",
+      "bank verification cancels the original intent without a prompt after cancellation: cancel first",
+      "bank verification cancels the original intent without a prompt after cancellation: action first",
+      "bank verification keeps an uncertain action cancellation pending and retries cancellation against the same intent",
+      "bank verification runs already_captured through the one-refund path when a bank capture wins the cancellation call",
+      "bank verification returns 409 with no client secret when cancellation wins during a slow read",
+      "bank verification returns 409 with no client secret when deadline wins during a slow read"
+    ],
+    "other": 0
+  },
+  {
+    "file": "test/payments/failure-deadline.test.ts",
+    "passed": [
+      "QA-PAYMENT-02 original verification deadline preserves the first deadline after bank authentication is canceled",
+      "QA-PAYMENT-02 original verification deadline preserves the first deadline after bank authentication is failed",
+      "QA-PAYMENT-02 original verification deadline opens the initial five-minute window on the first failure without a deadline",
+      "QA-PAYMENT-02 original verification deadline does not reopen a window at or after the cutoff (+0ms)",
+      "QA-PAYMENT-02 original verification deadline does not reopen a window at or after the cutoff (+1ms)",
+      "QA-PAYMENT-02 original verification deadline does not advertise another window after a customer cancellation request"
+    ],
+    "other": 0
+  },
+  {
+    "file": "test/payments/retry.test.ts",
+    "passed": [
+      "bank-action secret response only returns a secret after a fresh scoped check: unchanged",
+      "bank-action secret response only returns a secret after a fresh scoped check: changed payment identity",
+      "bank-action secret response only returns a secret after a fresh scoped check: cutoff crossed",
+      "bank-action secret response only returns a secret after a fresh scoped check: mismatched provider reply"
+    ],
+    "other": 0
+  },
+  {
+    "file": "test/plan03/settlement-closing.test.ts",
+    "passed": [
+      "P03-FIX-7 an extra payment that never reached the bank does not stay open for good when the maker is suspended until the 5 minutes are over",
+      "P03-FIX-7 an extra payment that never reached the bank does not stay open for good when nobody is restricted, and no worker runs until the 5 minutes are over",
+      "P03-FIX-7 an extra payment that never reached the bank does not stay open for good when nobody is restricted, and the bank cannot be reached until the 5 minutes are over",
+      "P03-FIX-7 an extra payment that never reached the bank does not stay open for good when nobody is restricted, and the order is handed over at once",
+      "P03-FIX-7 an extra payment that never reached the bank never blocks while the payment may still be sent, on both sides of the 5 minutes",
+      "P03-FIX-7 an extra payment that never reached the bank closes nothing without a clear answer, tells Finance once, and still closes by itself after a long outage",
+      "P03-FIX-7 an extra payment that never reached the bank stops trying before the bank may forget the key, also when a lookup is slow",
+      "P03-FIX-7 an extra payment that never reached the bank counts from the first sending and only for an extra payment without a known object",
+      "P03-FIX-7 an extra payment that never reached the bank finishes a block that was left behind when the answer to the block is lost",
+      "P03-FIX-7 an extra payment that never reached the bank finishes a block that was left behind when the cancellation is not confirmed",
+      "P03-FIX-7 an extra payment that never reached the bank finishes a block that was left behind when the answer to the cancellation is lost",
+      "P03-FIX-7 an extra payment that never reached the bank finishes a block that was left behind when the worker stops right after the block",
+      "P03-FIX-7 an extra payment that never reached the bank leaves the change open when the original did arrive, and applies what the bank then shows",
+      "P03-FIX-7 an extra payment that never reached the bank refuses the request of an older worker that wakes up after the block",
+      "P03-FIX-7 an extra payment that never reached the bank is not disturbed by the bank's messages about the blocked payment, before, during and after",
+      "P03-FIX-7 an extra payment that never reached the bank returns a real payment that arrives after the close, in full and once, and tells Finance once",
+      "P03-FIX-7 an extra payment that never reached the bank applies the real payment and not the block when a lookup finds both",
+      "P03-FIX-7 an extra payment that never reached the bank is closed by the bank's message when no worker comes back",
+      "P03-FIX-7 an extra payment that never reached the bank is never used for the payment of an order itself"
+    ],
+    "other": 0
+  },
+  {
+    "file": "test/plan03/settlement-restrictions.test.ts",
+    "passed": [
+      "P03-FIX-5 a restriction between the last approval and the charge nothing is charged when the customer tries again, and the refusal ends the change at once",
+      "P03-FIX-5 a restriction between the last approval and the charge nothing is charged when the market is paused before a prepared payment is sent, or when the customer tries again",
+      "P03-FIX-5 a restriction between the last approval and the charge nothing is charged when the product is stopped before a prepared payment is sent, or when the customer tries again",
+      "P03-FIX-5 a restriction between the last approval and the charge nothing is charged but a card that is not the customer's is refused first, and ends nothing",
+      "P03-FIX-5 a restriction between the last approval and the charge nothing is charged when the maker is restricted after the customer asked to try again and before it is sent",
+      "P03-FIX-5 a restriction between the last approval and the charge a payment that was already sent is found and returned when its answer was lost, and never charged again"
+    ],
+    "other": 42
+  },
+  {
+    "file": "test/plan05/capture.test.ts",
+    "passed": [
+      "P05-06 isolated confirmation and payment recovery keeps ordinary checkout unchanged without opt-in and rejects enrollment after dispatch",
+      "P05-06 isolated confirmation and payment recovery binds two seller orders independently, freezes the accepted terms, and survives a worker restart and duplicate success",
+      "P05-06 isolated confirmation and payment recovery rejects a restore fence and missing evidence before dispatch, including direct claims",
+      "P05-06 isolated confirmation and payment recovery refuses enrollment without a transaction and an existing capture before first submission",
+      "P05-06 isolated confirmation and payment recovery resolves again at confirmation, even if the plan changed after the only submission",
+      "P05-06 isolated confirmation and payment recovery reconciles a lost response by attempt metadata even within the replay window and never re-creates a charge",
+      "P05-06 isolated confirmation and payment recovery holds the verified original on a entitlement conflict and never downgrades or retries it",
+      "P05-06 isolated confirmation and payment recovery holds the verified original on a payable conflict and never downgrades or retries it",
+      "P05-06 isolated confirmation and payment recovery holds the verified original on a journal conflict and never downgrades or retries it",
+      "P05-06 isolated confirmation and payment recovery holds the verified original on a other capture conflict and never downgrades or retries it",
+      "P05-06 isolated confirmation and payment recovery earns no commission or payable on a failed charge",
+      "P05-06 isolated confirmation and payment recovery earns no commission or payable on a returned charge",
+      "P05-06 isolated confirmation and payment recovery reverses the actual maker split on maker cancellation and keeps its original snapshot",
+      "P05-06 isolated confirmation and payment recovery uses only the net card contribution and keeps the full acquired basis on mixed credit",
+      "P05-06 isolated confirmation and payment recovery requires projection of the first paid completion, then uses its local anniversary and confirmation entitlement",
+      "P05-06 isolated confirmation and payment recovery does not reprice or recapture an amended original on delivery of the first success again",
+      "P05-06 isolated confirmation and payment recovery rolls back the dispatch marker if the lease expires behind a publication lock",
+      "P05-06 isolated confirmation and payment recovery rolls back an expired reconciliation worker before posting a verified success",
+      "P05-06 isolated confirmation and payment recovery rolls back an expired provider event worker before posting a verified success",
+      "P05-06 isolated confirmation and payment recovery rereads a conflict discovered during ordinary reconciliation after restart and keeps the hold",
+      "P05-06 isolated confirmation and payment recovery refuses a mismatched review key before it can dispatch another order",
+      "P05-06 isolated confirmation and payment recovery does not complete a review reread on a stale provider result",
+      "P05-06 isolated confirmation and payment recovery preserves original enrollment on retry after a confirmed decline"
+    ],
+    "other": 0
+  },
+  {
+    "file": "test/payments/maker-privacy/receipts.test.ts",
+    "passed": [
+      "maker payment receipts keeps the buyer receipt private on maker cancel, detail and queue (mixed=true)",
+      "maker payment receipts keeps the buyer receipt private on maker cancel, detail and queue (mixed=false)",
+      "maker payment receipts retains retry history and exact partial remedies without revealing either funding source",
+      "maker payment receipts keeps an unfulfilled late capture and its card-only return buyer-only (mixed=true)",
+      "maker payment receipts keeps an unfulfilled late capture and its card-only return buyer-only (mixed=false)"
+    ],
+    "other": 0
+  }
+]
