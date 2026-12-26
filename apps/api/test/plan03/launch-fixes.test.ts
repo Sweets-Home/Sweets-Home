@@ -106,8 +106,26 @@ describe('inquiry receipts saved before P03-05', () => {
 
         const before = await receipts(pool);
         const elsewhere = await everyRow(pool);
+        // migrate() also applies 039. Its only additions to this snapshot must be these empty tables.
+        const additions039 = {
+          subscription_offers: [],
+          subscription_publications: [],
+          subscription_agreements: [],
+          subscription_invoices: [],
+          subscription_consents: [],
+          subscription_attempts: [],
+          subscription_results: [],
+          subscription_allocations: [],
+          subscription_periods: [],
+          subscription_closures: [],
+          subscription_events: [],
+          subscription_exceptions: [],
+        };
+        for (const table of Object.keys(additions039)) expect(elsewhere).not.toHaveProperty(table);
         const oldDigests = [noted, plain].map((key) => before.get(`${P.buyer1}:inquiry.create:${key}`)!.body_digest as string);
-        expect(await migrate(pool)).toContain(FILE);
+        const applied = await migrate(pool);
+        expect(applied).toContain(FILE);
+        expect(applied).toContain('039_subscription_records.sql');
         const after = await receipts(pool);
 
         const expected = new Map(before);
@@ -118,7 +136,7 @@ describe('inquiry receipts saved before P03-05', () => {
         expected.set(damagedKey, { ...before.get(damagedKey), response: { inquiryId: null }, body_digest: RETIRED });
         expected.set(oddKey, { ...before.get(oddKey), response: { inquiryId: namedInquiry }, body_digest: RETIRED });
         expect(after).toEqual(expected);
-        expect(await everyRow(pool)).toEqual(elsewhere);
+        expect(await everyRow(pool)).toStrictEqual({ ...elsewhere, ...additions039 });
         const text = JSON.stringify([...after.values()]);
         expect(text).not.toContain(NOTE);
         for (const old of oldDigests) expect(text).not.toContain(old);
