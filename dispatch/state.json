@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-26T03:44:57.156Z",
+  "updatedAt": "2026-12-26T04:11:42.213Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -97,30 +97,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T10:41:54.914Z",
       "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only"
-    },
-    {
-      "id": "atlas-p05-close25h-01a25dc5",
-      "ownerToken": "atlas-p05-close25h-01a25dc5-owner",
-      "ticketId": "P05-CLOSE25H",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P05-CLOSE25H",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "/root//root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p05-close25h/",
-        "docs/delivery/handoffs/P05-CLOSE25H.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-26T03:41:15.754Z",
-      "task": "P1 Atlas Plan05 final evidence and sandbox closure PR, high, verify trace and QA at fe5c6697. No activation. Independent QA required.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -27585,6 +27561,34 @@
       "releasedAt": "2026-12-26T03:44:57.155Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Observed independent QA complete PASS #291 de0599eb vs fe5c6697 in issuecomment-8083782540. Explicit reviewer surrender."
+    },
+    {
+      "id": "atlas-p05-close25h-01a25dc5",
+      "ownerToken": "atlas-p05-close25h-01a25dc5-owner",
+      "ticketId": "P05-CLOSE25H",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-CLOSE25H",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "/root//root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p05-close25h/",
+        "docs/delivery/handoffs/P05-CLOSE25H.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-26T03:41:15.754Z",
+      "task": "P1 Atlas Plan05 final evidence and sandbox closure PR, high, verify trace and QA at fe5c6697. No activation. Independent QA required.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-26T04:11:42.213Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit clean surrender after publishing #291 at de0599ebc4799eafb38fed9f76c27e894d9c20b2 against fe5c66971c74c4736129e1bcf10536d684d9eab4. Independent PASS and both CI runs passed. Founders own GitHub approval and merge."
     }
   ],
   "ticketOwners": {
