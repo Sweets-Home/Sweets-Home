@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-26T05:35:03.289Z",
+  "updatedAt": "2026-12-26T08:38:03.818Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -97,6 +97,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T10:41:54.914Z",
       "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only"
+    },
+    {
+      "id": "atlas-p06-approval26b-01a25dc5",
+      "ownerToken": "atlas-p06-approval26b-01a25dc5-owner",
+      "ticketId": "P06-PLAN26A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-APPROVAL26B",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/decision-log.md",
+        "docs/superpowers/plans/2026-12-26-06-subscriptions-and-growth.md",
+        "docs/delivery/handoffs/P06-PLAN26A.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-26T08:38:03.818Z",
+      "task": "P1 Atlas Plan06 planning only, high. CX-1 record founder approval D1-D7 for #292 head codex/P06-PLAN26A via approval branch, policy docs only, no implementation. No activation. Independent QA required.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
