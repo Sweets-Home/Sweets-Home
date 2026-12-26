@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-26T01:07:03.183Z",
+  "updatedAt": "2026-12-26T01:08:13.541Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -120,6 +120,52 @@
       "observedAt": "2026-12-26T01:06:52.824Z",
       "task": "P1 Atlas Plan05 merged #290 audit and current financial integration verification, report open exit evidence. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-merge25e-01a25dc5",
+      "ownerToken": "qa-merge25e-01a25dc5-owner",
+      "ticketId": "P05-MERGE25E-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-MERGE25E-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-verify25e-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-merge25e-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-26T01:08:13.541Z",
+      "task": "P1 independent integrated final QA of fe5c6697 finance and changed offer regression after #289. Verify fresh rehearsal and scoped verdict. Read-only, isolated tests only, Atlas handoff.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-matrix25e-01a25dc5",
+      "ownerToken": "qa-matrix25e-01a25dc5-owner",
+      "ticketId": "P05-MATRIX25E-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P05-MATRIX25E-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p05-verify25e-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-matrix25e-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-26T01:08:13.541Z",
+      "task": "P1 independent A01-12 and P05-01 through P05-20 traceability and acceptance audit at fe5c6697, read-only. Identify concrete gaps, Atlas handoff.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
