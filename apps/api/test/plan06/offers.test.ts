@@ -192,7 +192,7 @@ describe('P06-02 offer lifecycle', () => {
     const request = act(s, 'publish');
     try {
       await expect.poll(async () => (await db.query(
-        "SELECT 1 FROM pg_locks WHERE relation='outbox'::regclass AND NOT granted")).rowCount).toBe(1);
+        "SELECT 1 FROM pg_locks WHERE relation='outbox'::regclass AND NOT granted")).rowCount, { timeout: 5000 }).toBe(1);
       clock.set(opensAt);
     } finally {
       await lock.query('ROLLBACK');
@@ -200,5 +200,70 @@ describe('P06-02 offer lifecycle', () => {
     }
     await expect(request).rejects.toMatchObject(status(403));
     expect((await db.query('SELECT * FROM subscription_publications')).rows).toHaveLength(0);
+  });
+
+  it('admits another version when the former qualification ends before its enrollment closes', async () => {
+    const target = scope();
+    const boundary = '2027-01-16T00:00:00Z';
+    await published(target, { ...paid, qualifiesUntil: boundary });
+    clock.set(boundary);
+    await draft(target, { ...paid, qualifiesFrom: boundary }, 1);
+    await act(target, 'approve', 2);
+    const current = await act(target, 'publish', 2);
+    expect((await read(makerA, boundary))?.offerId).toBe(current.body.offerId);
+  });
+
+  it('forces a fresh preview if the maker gets a grant instead of the discounted price', async () => {
+    const target = scope(pilot, a);
+    const paidVersion = await published(target);
+    await act(target, 'retire');
+    await draft(target, grant, 1);
+    await act(target, 'approve', 2);
+    await act(target, 'publish', 2);
+    clock.set(opensAt);
+    await expect(accept(makerA, paidVersion.offerId)).rejects.toMatchObject(status(409));
+    expect(await read(makerA)).toMatchObject({ version: 2, terms: { freeMonths: 1, renewal: 'basic_unless_opt_in' } });
+  });
+
+  it('rejects a quote that closes during a read lock wait', async () => {
+    const first = await published(scope());
+    clock.set(opensAt);
+    const lock = await db.connect();
+    await lock.query('BEGIN');
+    await lock.query('LOCK subscription_offers IN ACCESS EXCLUSIVE MODE');
+    const attempt = accept(makerA, first.offerId);
+    try {
+      await expect.poll(async () => (await db.query(
+        "SELECT 1 FROM pg_locks WHERE relation='subscription_offers'::regclass AND NOT granted")).rowCount,
+        { timeout: 5000 }).toBe(1);
+      clock.set(endsAt);
+    } finally {
+      await lock.query('ROLLBACK');
+      lock.release();
+    }
+    await expect(attempt).rejects.toMatchObject(status(409));
+  });
+
+  it('serializes agreement insertion against a retirement that commits during the attempt', async () => {
+    const target = scope();
+    const first = await published(target);
+    clock.set(opensAt);
+    const tx = await db.connect();
+    await tx.query('BEGIN');
+    await subscriptionOfferCommand(tx, owner, clock, randomUUID(), { ...target, action: 'retire', expectedVersion: 1 });
+    const attempt = db.query(
+      "INSERT INTO subscription_agreements(offer_id,kind,maker_id,market_id,currency,actor_id,locale,terms,anchor_local,timezone,accepted_at) " +
+      "VALUES ($1,'paid',$2,$3,'USD',$4,'en',$5,'2027-01-01','America/New_York',$6)",
+      [first.offerId, a, pilot, makerA, paid, clock.now()]);
+    try {
+      await expect.poll(async () => (await db.query(
+        "SELECT 1 FROM pg_locks WHERE locktype='advisory' AND NOT granted AND database=(SELECT oid FROM pg_database WHERE datname=current_database())"
+      )).rowCount, { timeout: 5000 }).toBe(1);
+    } finally {
+      await tx.query('COMMIT');
+      tx.release();
+    }
+    await expect(attempt).rejects.toMatchObject({ code: '23514' });
+    expect((await db.query('SELECT * FROM subscription_agreements')).rowCount).toBe(0);
   });
 });

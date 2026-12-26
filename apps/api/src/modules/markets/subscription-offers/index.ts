@@ -83,8 +83,10 @@ async function publish(tx: Tx, c: Command, offer: Revision, ownerId: string, now
   const conflicts = await tx.query(
     `SELECT 1 FROM subscription_offers o JOIN subscription_publications p ON p.offer_id=o.id
      WHERE o.market_id IS NOT DISTINCT FROM $1 AND o.maker_id IS NOT DISTINCT FROM $2 AND o.currency=$3
-       AND o.opens_at < $5 AND $4 < o.ends_at AND NOT ${retired} LIMIT 1`,
-    [c.marketId, c.makerId, t.currency, t.opensAt, t.endsAt]);
+       AND greatest(o.opens_at,(o.terms->>'qualifiesFrom')::timestamptz) < $5::timestamptz
+       AND $4::timestamptz < least(o.ends_at,(o.terms->>'qualifiesUntil')::timestamptz)
+       AND NOT ${retired} LIMIT 1`,
+    [c.marketId, c.makerId, t.currency, t.opensAt > t.qualifiesFrom ? t.opensAt : t.qualifiesFrom, cutoff(t)]);
   if (conflicts.rowCount) throw err.conflict('overlapping_offer');
   await tx.query(
     `INSERT INTO subscription_publications(offer_id,approver_id,approved_at,reason,recorded_at)
