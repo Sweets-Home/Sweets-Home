@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-26T09:43:19.218Z",
+  "updatedAt": "2026-12-26T09:47:29.302Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,6 +121,54 @@
       "observedAt": "2026-12-26T09:43:08.791Z",
       "task": "P0 Atlas high Plan06 verify #292 and coordinate scoped CX1 admission, migration numbers, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "zain-p06-01-26e-01a25dc5",
+      "ownerToken": "zain-p06-01-26e-01a25dc5-owner",
+      "ticketId": "P06-01",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-01",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-start26e-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/039_subscription_records.sql",
+        "apps/api/test/plan06/upgrade.test.ts",
+        "docs/delivery/handoffs/P06-01.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-26T09:47:29.302Z",
+      "task": "P0 Zain CX1 xhigh after #292. Add 039 durable subscription records. Test first isolated PG16 upgrade, interruption and invariant proofs. Read-only QA26e independent. Six shared authorized. No activation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-p06-01-26e-01a25dc5",
+      "ownerToken": "qa-p06-01-26e-01a25dc5-owner",
+      "ticketId": "P06-01-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-01-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-start26e-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-p06-01-26e-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-26T09:47:29.302Z",
+      "task": "P0 xhigh independent database QA after #292. Plan 06-01 audit invariants, independent PG probes and exact candidate vs current base review. Report verdict to Atlas. No publication.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -29489,6 +29537,14 @@
       "reservationId": "cx4-strict25b-01a25dc5",
       "ownerToken": "cx4-strict25b-01a25dc5-owner",
       "branch": "codex/P05-20T",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P06-01": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "zain-p06-01-26e-01a25dc5",
+      "ownerToken": "zain-p06-01-26e-01a25dc5-owner",
+      "branch": "codex/P06-01",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
