@@ -1,0 +1,387 @@
+{
+  "native": {
+    "adj-en": {
+      "utc": "2026-12-26 00:17:30.516975+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "Adjustment · #1",
+        "Assigned to payout · +$4.00",
+        "Premium · Volume benefit · 12%",
+        "Policy · v1",
+        "Scheduled run · 2026-12-16 09:00 (-05:00) America/New_York",
+        "Adjustment · #2",
+        "Assigned to payout · -$2.00",
+        "Premium · Volume benefit · 14%",
+        "Qualifying week · 2026-12-07 – 2026-12-13",
+        "Acquired customer · Premium",
+        "Original sale · $18.00",
+        "Original commission · 8% · $1.44",
+        "Retained products · $18.00",
+        "Counts toward progress when eligible. The referral rate stays separate.",
+        "Best applicable rate · 8%",
+        "Planned commission · Not available yet"
+      ]
+    },
+    "after-cancel": {
+      "utc": "2026-12-26 00:18:00.965886+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "An on-time handoff earns one point. Partial outcomes can earn less. Pending cases, verified no-shows and buyer-caused problems are excluded. Customer ratings are separate.",
+        "Pilot minimums over 90 days · 20 eligible orders, 95% success, 10 verified reviews and 4.8 out of 5.",
+        "Share my store",
+        "Maker A Sweets (sandbox)",
+        "Perry Hall, MD"
+      ]
+    },
+    "basic-ar": {
+      "utc": "2026-12-26 00:27:31.169379+00:00",
+      "labels": [
+        "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+        "إصدار الخادم p05-basic-938a45c9 · Maryland pilot (sandbox)",
+        "العمولة",
+        "السوق · الأساسية",
+        "البيع الأصلي · 100.00 US$",
+        "العمولة الأصلية · 16% · 16.00 US$",
+        "المنتجات المحتفظ بها · 100.00 US$",
+        "أفضل نسبة منطبقة · 15%",
+        "العمولة المرتقبة · 15.00 US$",
+        "العمولة المسجّلة · 15.00 US$",
+        "تسوية · #1",
+        "أُدرجت في دفعة · +2.00 US$",
+        "الأساسية · ميزة حجم الطلبات · 14%",
+        "أسبوع التأهل · 2026-11-30 – 2026-12-06",
+        "السياسة · v1",
+        "موعد تنفيذ الدفعة · 2026-12-16 09:00 (-05:00) America/New_York",
+        "تسوية · #2",
+        "أُدرجت في دفعة · -1.00 US$",
+        "الأساسية · ميزة حجم الطلبات · 15%"
+      ]
+    },
+    "basic-en": {
+      "utc": "2026-12-26 00:27:01.969959+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-basic-938a45c9 · Maryland pilot (sandbox)",
+        "Marketplace · Basic",
+        "Original sale · $100.00",
+        "Original commission · 16% · $16.00",
+        "Retained products · $100.00",
+        "Best applicable rate · 15%",
+        "Planned commission · $15.00",
+        "Posted commission · $15.00",
+        "Adjustment · #1",
+        "Assigned to payout · +$2.00",
+        "Basic · Volume benefit · 14%",
+        "Qualifying week · 2026-11-30 – 2026-12-06",
+        "Policy · v1",
+        "Scheduled run · 2026-12-16 09:00 (-05:00) America/New_York",
+        "Adjustment · #2",
+        "Assigned to payout · -$1.00",
+        "Basic · Volume benefit · 15%"
+      ]
+    },
+    "double-en": {
+      "utc": "2026-12-26 00:22:37.018889+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "Back",
+        "Review this order",
+        "Verified purchase",
+        "★★★★☆",
+        "Edit review",
+        "For a missing item or a refund, report the issue separately on your order."
+      ]
+    },
+    "empty-ar": {
+      "utc": "2026-12-26 00:19:24.645193+00:00",
+      "labels": [
+        "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+        "إصدار الخادم p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "رجوع",
+        "التقدم الأسبوعي",
+        "2026-12-21 – 2026-12-27",
+        "الأسبوع السابق",
+        "تحديث",
+        "هذا الأسبوع غير متاح. حدّث الصفحة للمحاولة مجددًا.",
+        "نسبة نجاح الطاهي",
+        "غير متاح بعد",
+        "0 نقطة موزونة من 0 طلبات مؤهلة",
+        "2026-09-17 02:15 (-04:00) America/New_York – 2026-12-16 01:15 (-05:00) America/New_York",
+        "التقييمات الموثّقة",
+        "لا توجد تقييمات بعد",
+        "سجل غير كافٍ",
+        "نحتاج إلى طلبات مؤهلة أكثر."
+      ]
+    },
+    "empty-en": {
+      "utc": "2026-12-26 00:19:32.456450+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "Back",
+        "Weekly progress",
+        "2026-12-21 – 2026-12-27",
+        "Previous week",
+        "Refresh",
+        "This week is unavailable. Refresh to check again.",
+        "Cook Success Rate",
+        "Not available yet",
+        "0 weighted points across 0 eligible orders",
+        "2026-09-17 02:15 (-04:00) America/New_York – 2026-12-16 01:15 (-05:00) America/New_York",
+        "Verified reviews",
+        "No reviews yet",
+        "Insufficient history",
+        "More eligible orders are needed.",
+        "More verified reviews are needed.",
+        "An on-time handoff earns one point. Partial outcomes can earn less. Pending cases, verified no-shows and buyer-caused problems are excluded. Customer ratings are separate."
+      ]
+    },
+    "lost-native": {
+      "utc": "2026-12-26 00:25:09.270167+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-basic-938a45c9 · Maryland pilot (sandbox)",
+        "Back",
+        "Review this order",
+        "Verified purchase",
+        "★★★☆☆",
+        "Edit review",
+        "For a missing item or a refund, report the issue separately on your order."
+      ]
+    },
+    "reopened-native": {
+      "utc": "2026-12-26 00:25:29.136746+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-basic-938a45c9 · Maryland pilot (sandbox)",
+        "Back",
+        "Review this order",
+        "Verified purchase",
+        "★★★☆☆",
+        "Edit review",
+        "For a missing item or a refund, report the issue separately on your order."
+      ]
+    },
+    "restart-en": {
+      "utc": "2026-12-26 00:21:18.470882+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "Back",
+        "Review this order",
+        "Verified purchase",
+        "★★★★★",
+        "Edit review",
+        "For a missing item or a refund, report the issue separately on your order."
+      ]
+    },
+    "review-ar": {
+      "utc": "2026-12-26 00:26:02.930033+00:00",
+      "labels": [
+        "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+        "إصدار الخادم p05-basic-938a45c9 · Maryland pilot (sandbox)",
+        "رجوع",
+        "قيّم هذا الطلب",
+        "شراء موثّق",
+        "★★★☆☆",
+        "تعديل التقييم",
+        "إذا فقدت صنفًا أو أردت طلب استرداد، بلّغ عن المشكلة من صفحة الطلب بشكل منفصل."
+      ]
+    },
+    "review-en": {
+      "utc": "2026-12-26 00:20:33.822451+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "Back",
+        "Review this order",
+        "Verified purchase",
+        "★★★★★",
+        "Edit review",
+        "For a missing item or a refund, report the issue separately on your order."
+      ]
+    },
+    "sale-ar": {
+      "utc": "2026-12-26 00:18:59.622329+00:00",
+      "labels": [
+        "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+        "إصدار الخادم p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "العمولة الأصلية · 16% · 16.00 US$",
+        "المنتجات المحتفظ بها · 100.00 US$",
+        "أفضل نسبة منطبقة · 14%",
+        "العمولة المرتقبة · 14.00 US$",
+        "العمولة المسجّلة · 14.00 US$",
+        "تسوية · #1",
+        "أُدرجت في دفعة · +4.00 US$",
+        "المميزة · ميزة حجم الطلبات · 12%",
+        "السياسة · v1",
+        "موعد تنفيذ الدفعة · 2026-12-16 09:00 (-05:00) America/New_York",
+        "تسوية · #2",
+        "أُدرجت في دفعة · -2.00 US$",
+        "المميزة · ميزة حجم الطلبات · 14%",
+        "أسبوع التأهل · 2026-12-07 – 2026-12-13"
+      ]
+    },
+    "sale-en": {
+      "utc": "2026-12-26 00:17:34.339716+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "Best applicable rate · 8%",
+        "Planned commission · Not available yet",
+        "Posted commission · $1.44",
+        "Marketplace · Premium",
+        "Original sale · $100.00",
+        "Original commission · 16% · $16.00",
+        "Retained products · $100.00",
+        "Best applicable rate · 14%",
+        "Planned commission · $14.00",
+        "Posted commission · $14.00",
+        "Adjustment · #1",
+        "Assigned to payout · +$4.00",
+        "Premium · Volume benefit · 12%",
+        "Policy · v1",
+        "Scheduled run · 2026-12-16 09:00 (-05:00) America/New_York",
+        "Adjustment · #2",
+        "Assigned to payout · -$2.00",
+        "Premium · Volume benefit · 14%"
+      ]
+    },
+    "trust-ar": {
+      "utc": "2026-12-26 00:18:35.710594+00:00",
+      "labels": [
+        "بيئة تجريبية: بيانات ومدفوعات اختبارية فقط",
+        "إصدار الخادم p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "رجوع",
+        "التقدم الأسبوعي",
+        "2026-12-21 – 2026-12-27",
+        "الأسبوع السابق",
+        "تحديث",
+        "هذا الأسبوع غير متاح. حدّث الصفحة للمحاولة مجددًا.",
+        "نسبة نجاح الطاهي",
+        "95%",
+        "19 نقطة موزونة من 20 طلبات مؤهلة",
+        "2026-09-17 02:15 (-04:00) America/New_York – 2026-12-16 01:15 (-05:00) America/New_York",
+        "خروج السجل التالي من الفترة · 2027-03-16 02:00 (-04:00) America/New_York",
+        "التقييمات الموثّقة",
+        "4.80 / 5  ·  10 تقييمات",
+        "موصى به"
+      ]
+    },
+    "trust-en": {
+      "utc": "2026-12-26 00:18:05.025602+00:00",
+      "labels": [
+        "Sandbox: test data and test payments only",
+        "API build p05-human-938a45c9 · Maryland pilot (sandbox)",
+        "Best applicable rate · 8%",
+        "Planned commission · Not available yet",
+        "Posted commission · $1.44",
+        "Cook Success Rate",
+        "95%",
+        "19 weighted points across 20 eligible orders",
+        "2026-09-17 02:15 (-04:00) America/New_York – 2026-12-16 01:15 (-05:00) America/New_York",
+        "Next record leaves the window · 2027-03-16 02:00 (-04:00) America/New_York",
+        "Verified reviews",
+        "4.80 / 5  ·  10 ratings",
+        "Recommended",
+        "An on-time handoff earns one point. Partial outcomes can earn less. Pending cases, verified no-shows and buyer-caused problems are excluded. Customer ratings are separate.",
+        "Pilot minimums over 90 days · 20 eligible orders, 95% success, 10 verified reviews and 4.8 out of 5."
+      ]
+    }
+  },
+  "trace": [
+    {
+      "ts": "2026-12-26T00:24:55.528Z",
+      "verb": "GET",
+      "http": 404,
+      "writes": 0,
+      "drop": false,
+      "withheld": false,
+      "total": 0,
+      "stars": null
+    },
+    {
+      "ts": "2026-12-26T00:25:04.763Z",
+      "verb": "POST",
+      "http": 201,
+      "writes": 1,
+      "drop": true,
+      "withheld": true,
+      "total": 1,
+      "stars": 3
+    },
+    {
+      "ts": "2026-12-26T00:25:04.799Z",
+      "verb": "POST",
+      "http": 201,
+      "writes": 2,
+      "drop": false,
+      "withheld": true,
+      "total": 1,
+      "stars": 3
+    },
+    {
+      "ts": "2026-12-26T00:25:04.823Z",
+      "verb": "GET",
+      "http": 200,
+      "writes": 2,
+      "drop": false,
+      "withheld": true,
+      "total": 1,
+      "stars": 3
+    },
+    {
+      "ts": "2026-12-26T00:25:04.935Z",
+      "verb": "GET",
+      "http": 200,
+      "writes": 2,
+      "drop": false,
+      "withheld": true,
+      "total": 1,
+      "stars": 3
+    },
+    {
+      "ts": "2026-12-26T00:25:25.722Z",
+      "verb": "GET",
+      "http": 200,
+      "writes": 2,
+      "drop": false,
+      "withheld": true,
+      "total": 1,
+      "stars": 3
+    },
+    {
+      "ts": "2026-12-26T00:25:28.570Z",
+      "verb": "GET",
+      "http": 200,
+      "writes": 2,
+      "drop": false,
+      "withheld": true,
+      "total": 1,
+      "stars": 3
+    },
+    {
+      "ts": "2026-12-26T00:25:31.681Z",
+      "verb": "GET",
+      "http": 200,
+      "writes": 2,
+      "drop": false,
+      "withheld": true,
+      "total": 1,
+      "stars": 3
+    },
+    {
+      "ts": "2026-12-26T00:25:59.504Z",
+      "verb": "GET",
+      "http": 200,
+      "writes": 2,
+      "drop": false,
+      "withheld": true,
+      "total": 1,
+      "stars": 3
+    }
+  ]
+}
