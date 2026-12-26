@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-26T09:48:17.540Z",
+  "updatedAt": "2026-12-26T09:59:43.481Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,31 +121,6 @@
       "observedAt": "2026-12-26T09:43:08.791Z",
       "task": "P0 Atlas high Plan06 verify #292 and coordinate scoped CX1 admission, migration numbers, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "zain-p06-01-26e-01a25dc5",
-      "ownerToken": "zain-p06-01-26e-01a25dc5-owner",
-      "ticketId": "P06-01",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-01",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/zain26e",
-      "parentReservationId": "atlas-p06-start26e-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/039_subscription_records.sql",
-        "apps/api/test/plan06/upgrade.test.ts",
-        "docs/delivery/handoffs/P06-01.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-26T09:47:29.302Z",
-      "task": "P0 Zain CX1 xhigh after #292. Add 039 durable subscription records. Test first isolated PG16 upgrade, interruption and invariant proofs. Read-only QA26e independent. Six shared authorized. No activation.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -27832,6 +27807,41 @@
       "releasedAt": "2026-12-26T09:10:45.813Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit coordinator surrender. #292 marked ready 3433a3d1 vs c8f0c86b. Independent PASS 6513445366, both CI successful. GitHub approving review and merge left to founders. No implementation."
+    },
+    {
+      "id": "zain-p06-01-26e-01a25dc5",
+      "ownerToken": "zain-p06-01-26e-01a25dc5-owner",
+      "ticketId": "P06-01",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-01",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/zain26e",
+      "parentReservationId": "atlas-p06-start26e-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/039_subscription_records.sql",
+        "apps/api/test/plan06/upgrade.test.ts",
+        "docs/delivery/handoffs/P06-01.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-26T09:47:29.302Z",
+      "task": "P0 Zain CX1 xhigh after #292. Add 039 durable subscription records. Test first isolated PG16 upgrade, interruption and invariant proofs. Read-only QA26e independent. Six shared authorized. No activation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-26T09:59:43.481Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Observed Zain final submission, 10 author passes and typecheck. Delivery to Atlas for exact-scope P06-01 integration.",
+      "submission": {
+        "sessionId": "/root/zain26e",
+        "branch": "codex/P06-01",
+        "sourceCommit": "d29ec17cd75a5a383f8090ce96ea38ebc9ce1d9a",
+        "observedAt": "2026-12-26T09:59:43.481Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -29541,7 +29551,7 @@
     },
     "P06-01": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "zain-p06-01-26e-01a25dc5",
       "ownerToken": "zain-p06-01-26e-01a25dc5-owner",
       "branch": "codex/P06-01",
