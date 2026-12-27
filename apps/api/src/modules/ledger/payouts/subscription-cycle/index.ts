@@ -1,6 +1,5 @@
 import type { Tx } from '../../../../db/pool';
 import type { Clock } from '../../../../platform/clock';
-import { recordAudit } from '../../../../platform/audit';
 import { err } from '../../../../platform/errors';
 import { coverage } from '../../../orders/subscription-entitlements/history';
 import { transitionState } from '../../../payments/subscriptions/transitions';
@@ -87,29 +86,24 @@ export function checkWindow(window:Window,at:Date) {
   if (!(at.getTime()>=window.observed && at.getTime()<window.until)) throw stale();
 }
 
-const source='subscription.payout_allocated';
-
 /** Only an account-bound freeze is eligible for the fake bridge. The legacy
  * scheduler can still simulate an allocation but cannot upgrade it to a send. */
-export async function sealWindow(tx:Tx,scope:PayoutScope,batchId:string,account:string|null,version:string,at:Date) {
+export async function sealWindow(tx:Tx,batchId:string,account:string|null) {
   if (account===null) return;
   // A first enrollment can commit at exactly the same wall time as the
   // preceding reservation. Seal its provenance even without an agreement.
-  await recordAudit(tx,{actorId:null,action:source,subjectType:'payout_batch',subjectId:batchId,
-    marketId:scope.marketId,after:{makerId:scope.makerId,currency:scope.currency,account,version},at});
+  await tx.query('INSERT INTO payout_subscription_checks(batch_id,account) VALUES ($1,$2)',[batchId,account]);
 }
 
 export async function verifyWindow(tx:Tx,batchId:string,account:string) {
   const mismatch=await tx.query(`
-    SELECT FROM payout_batches b WHERE b.id=$1 AND (
-      EXISTS(SELECT FROM payout_items i JOIN subscription_allocations a ON a.payable_id=i.payable_id
+    SELECT FROM payout_batches b LEFT JOIN payout_subscription_checks c ON c.batch_id=b.id
+    WHERE b.id=$1 AND (
+      c.account<>$2 OR EXISTS(SELECT FROM payout_items i JOIN subscription_allocations a ON a.payable_id=i.payable_id
         WHERE i.batch_id=b.id)
       OR (EXISTS(SELECT FROM subscription_agreements a WHERE a.maker_id=b.maker_id
         AND a.market_id=b.market_id AND a.currency=b.currency AND a.accepted_at<=b.scheduled_at)
-        AND NOT EXISTS(SELECT FROM audit_events e WHERE e.action=$2 AND e.subject_type='payout_batch'
-          AND e.subject_id=b.id AND e.market_id=b.market_id AND e.actor_id IS NULL AND e.at=b.scheduled_at
-          AND e.after->>'account'=$3 AND e.after->>'version'=b.version
-          AND e.after->>'makerId'=b.maker_id::text AND e.after->>'currency'=b.currency))
-    )`,[batchId,source,account]);
+        AND c.batch_id IS NULL)
+    )`,[batchId,account]);
   if (mismatch.rowCount) throw stale();
 }

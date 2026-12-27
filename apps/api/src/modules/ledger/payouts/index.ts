@@ -118,7 +118,7 @@ export async function schedulePayout(
      FROM unnest($2::uuid[], $3::text[], $4::uuid[], $5::int[]) WITH ORDINALITY AS t(payable,availability,adjustment,amount,position)`,
     [batchId, items.map(i => i.payableId), items.map(i => i.availability), items.map(i => i.adjustmentId), items.map(i => i.amount)],
   );
-  await sealWindow(tx,scope,batchId,account,cycle.version,scheduledAt);
+  await sealWindow(tx,batchId,account);
   const saved=await existingBatch(tx, scope, runDate);
   const check=()=>{
     const at=clock();
