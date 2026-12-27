@@ -71,3 +71,6 @@ export async function confirmSubscriptionFunding(tx: Tx, personId: string, clock
   if (!result.replayed) timely(receipt,clock);
   return receipt;
 }
+
+export { enrollSubscription, grantActive } from './enrollment';
+export type { Enrollment, FirstCharge, FakeEnrollmentGateway } from './first-charge';
