@@ -8,6 +8,7 @@ import { err } from '../../../platform/errors';
 import { runIdempotent } from '../../../platform/idempotency';
 import { appendOutbox } from '../../../platform/outbox';
 import { getMakerByPerson } from '../../catalog/makers';
+import { lockPayoutScope, type PayoutScope } from '../../ledger/payouts/inputs';
 import { requireCurrentSubscriptionOffer, resolveSubscriptionOffer } from '../subscription-offers';
 import { premiumSchedule, type Offer, type SandboxQuotePolicy } from './schedule';
 
@@ -33,13 +34,17 @@ function inputs(personId: string, policy: SandboxQuotePolicy) {
 }
 
 async function scope(tx: Tx, actorId: string) {
-  // Same lock order as offer revalidation. Enrollment must hold the maker funding lock first.
+  // Resolve the maker without any row locks. Use the same first lock as settlement and payout.
+  const { rows: [initial] } = await tx.query<PayoutScope>(
+    `SELECT k.id AS "makerId", k.market_id AS "marketId", m.currency
+     FROM makers k JOIN markets m ON m.id=k.market_id WHERE k.person_id=$1`, [actorId]);
+  if (!initial) throw err.notFound('maker_not_found');
+  const { timezone } = await lockPayoutScope(tx, initial);
+  // Recheck ownership after waiting. The market and maker are now locked for share.
+  const maker = await getMakerByPerson(tx, actorId);
+  if (maker?.id !== initial.makerId) throw err.notFound('maker_not_found');
   await tx.query("SELECT pg_advisory_xact_lock_shared(hashtextextended('subscription_offer_catalog', 0))");
-  const maker = await getMakerByPerson(tx, actorId, 'share');
-  if (!maker) throw err.notFound('maker_not_found');
-  const { rows: [market] } = await tx.query<{ timezone: string; currency: string }>(
-    'SELECT timezone,currency FROM markets WHERE id=$1 FOR SHARE', [maker.marketId]);
-  return { makerId: maker.id, marketId: maker.marketId, currency: market.currency, timezone: market.timezone };
+  return { ...initial, timezone };
 }
 
 /** Settled paid history follows the maker across offers and markets. A failed attempt does not
@@ -48,12 +53,12 @@ async function history(tx: Tx, makerId: string, at: Date) {
   const { rows: [facts] } = await tx.query<{ alreadyPaid: boolean; blocked: boolean }>(
     `WITH invoices AS (
        SELECT a.kind AS agreement_kind, i.kind, i.id, i.deadline_at, coalesce(p.closed_at,i.ends_at) AS ends_at,
-              last.outcome, o.terms->>'grantEndsAt' AS grant_end
+              last.attempt_id, last.outcome, o.terms->>'grantEndsAt' AS grant_end
        FROM subscription_agreements a JOIN subscription_offers o ON o.id=a.offer_id
        LEFT JOIN subscription_invoices i ON i.agreement_id=a.id
        LEFT JOIN subscription_periods p ON p.invoice_id=i.id
        LEFT JOIN LATERAL (
-         SELECT r.outcome FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id
+         SELECT t.id AS attempt_id, r.outcome FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id
          WHERE t.invoice_id=i.id ORDER BY t.number DESC LIMIT 1
        ) last ON true
        WHERE a.maker_id=$1
@@ -61,7 +66,7 @@ async function history(tx: Tx, makerId: string, at: Date) {
      SELECT EXISTS (SELECT FROM invoices WHERE outcome='settled') AS "alreadyPaid",
        EXISTS (SELECT FROM invoices WHERE
          (agreement_kind='grant' AND coalesce(ends_at,grant_end::timestamptz,'infinity')>$2)
-         OR (agreement_kind='paid' AND (id IS NULL OR (kind='first' AND outcome IS NULL)
+         OR (agreement_kind='paid' AND (id IS NULL OR ((kind='first' OR attempt_id IS NOT NULL) AND outcome IS NULL)
            OR (outcome='settled' AND ends_at>$2)
            OR (kind='renewal' AND outcome IS DISTINCT FROM 'settled' AND deadline_at>$2)))) AS blocked`,
     [makerId, at]);
