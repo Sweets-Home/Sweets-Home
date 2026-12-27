@@ -141,6 +141,12 @@ export async function materializeRenewal(tx: Tx, agreementId: string, expectedDu
   const stopped = await tx.query(`SELECT FROM subscription_consents WHERE agreement_id=$1 AND invoice_id IS NULL
     AND route='cancel' AND terms#>>'{choice,action}'='cancel' AND recorded_at>=$2 AND recorded_at<$3`,[id,due,deadline]);
   if (stopped.rowCount) return {status:'canceled'} as const;
+  // A delayed worker may carry a clock sampled before another worker closed grace.
+  // The durable end fences all routes, including direct earnings retries. A pending
+  // or already settled claim above still retains its own evidence for reconciliation.
+  if (found && (await tx.query(`SELECT FROM subscription_events
+      WHERE invoice_id=$1 AND source='subscription.grace' AND kind IN ('closed','fallback')`,
+      [found.id])).rowCount) return {status:'expired'} as const;
   const now = clock.now();
   if (now>=deadline) return {status:'expired'} as const;
   if (now<due) return {status:'early'} as const;
