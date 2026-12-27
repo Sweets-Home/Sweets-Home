@@ -74,3 +74,4 @@ export async function confirmSubscriptionFunding(tx: Tx, personId: string, clock
 
 export { enrollSubscription, grantActive } from './enrollment';
 export type { Enrollment, FirstCharge, FakeEnrollmentGateway } from './first-charge';
+export { materializeRenewal } from './invoice';
