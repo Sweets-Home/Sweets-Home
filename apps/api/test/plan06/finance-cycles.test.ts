@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx } from '../../src/db/pool';
-import { api, type Sandbox } from '../../src/sandbox/driver';
+import { recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
+import { api, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { subscriptionOfferCommand } from '../../src/modules/markets/subscription-offers';
 import { subscriptionQuote } from '../../src/modules/markets/subscription-quotes';
@@ -89,7 +90,7 @@ describe('P06-12B · Finance calendars use coverage at the effective instant', (
     expect((await api(sb, founderA, 'GET', desk(makerId))).body).toMatchObject({ cycle: end, nextCycle: null });
   });
 
-  it('keeps grace weekly and permits Basic at the deadline without creating a payment', async () => {
+  async function grace() {
     const { agreementId } = await enroll();
     const db = sb.deps.pool;
     const preview = await withTx(db, tx => previewSubscriptionFunding(tx, makerA, sb.clock, policy,
@@ -99,12 +100,70 @@ describe('P06-12B · Finance calendars use coverage at the effective instant', (
     sb.clock.set(feb);
     const bill = await withTx(db, tx => materializeRenewal(tx, agreementId, new Date(feb), sb.clock, policy));
     expect(bill.status).toBe('issued');
+    return agreementId;
+  }
+
+  it('keeps grace weekly and permits Basic at the deadline without creating a payment', async () => {
+    await grace();
     const anchor = '2027-02-06';
     expect((await post({ ...basic, effectiveAt: feb, anchor })).status).toBe(409);
     expect((await post({ ...premium, effectiveAt: feb, anchor })).status).toBe(201);
     expect((await post({ ...basic, effectiveAt: deadline, anchor })).status).toBe(201);
     expect(await sql("SELECT 1 FROM subscription_attempts t JOIN subscription_invoices i ON i.id=t.invoice_id WHERE i.kind='renewal'")).toEqual([]);
     expect(await sql('SELECT 1 FROM payout_batches')).toEqual([]);
+  });
+
+  it.each([0, 1])('rechecks grace after a cancellation wins the payout lock at due plus %i ms', async offset => {
+    const agreementId = await grace();
+    sb.clock.advance(offset);
+    const effectiveAt = sb.clock.now().toISOString();
+    const db = sb.deps.pool;
+    const preview = await withTx(db, tx => previewSubscriptionFunding(tx, makerA, sb.clock, policy,
+      { agreementId, action: 'cancel' }));
+    const first = await db.connect();
+    try {
+      await first.query('BEGIN');
+      await confirmSubscriptionFunding(first, makerA, sb.clock, policy, randomUUID(), { preview, accepted: true });
+      const { rows: [{ pid }] } = await first.query('SELECT pg_backend_pid() AS pid');
+      const pending = post({ ...premium, effectiveAt, anchor: '2027-02-03' });
+      await blocked(pid);
+      await first.query('COMMIT');
+      expect((await pending).status).toBe(409);
+      await noCycle();
+      expect((await post({ ...basic, effectiveAt, anchor: '2027-02-03' })).status).toBe(201);
+    } finally {
+      await first.query('ROLLBACK');
+      first.release();
+    }
+  });
+
+  it('does not redate or recompute an existing batch on a signed Basic transition', async () => {
+    const buyer = SANDBOX_IDS.people.buyer1;
+    const scope = { marketId, makerId, currency: 'USD' };
+    sb.clock.set('2026-12-07T15:00:00.000Z');
+    await setupPayment(sb, buyer);
+    const orderId = await placeConfirmedOrder(sb, buyer, {
+      makerId, makerPersonId: makerA, listingVersionId: CATALOG_IDS.versions.brownies, expectedTotalMinor: 2120,
+    });
+    const { body } = await api(sb, buyer, 'GET', `/v1/orders/${orderId}/handoff-code`);
+    expect((await api(sb, makerA, 'POST', `/v1/orders/${orderId}/handoffs/code`, { code: body.code })).status).toBe(200);
+    const [{ id }] = await sql('SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
+    sb.clock.set(jan);
+    await withTx(sb.deps.pool, tx => recordPayoutSignal(tx, scope, {
+      kind: 'available', payableId: id, reference: randomUUID(), observedAt: sb.clock.now(), amountMinor: 1680,
+    }));
+    await enroll();
+    expect((await post(premium)).status).toBe(201);
+    const schedule = () => withTx(sb.deps.pool, tx =>
+      schedulePayout(tx, scope, premium.anchor, () => sb.clock.now(), undefined, 'acct_fake_platform'));
+    sb.clock.set('2027-01-05T06:00:00.000Z');
+    const batch = await schedule();
+    expect(batch).toMatchObject({ version: premium.version, runDate: premium.anchor, netMinor: 1680 });
+    expect((await post({ ...basic, effectiveAt: feb, anchor: '2027-02-03' })).status).toBe(201);
+    sb.clock.set(feb);
+    expect(await schedule()).toEqual(batch);
+    expect(await sql('SELECT 1 FROM payout_batches')).toHaveLength(1);
+    expect(await sql("SELECT 1 FROM jobs WHERE kind='payout.send'")).toEqual([]);
   });
 
   it('records one signed calendar and replays only for the same current signer', async () => {
@@ -156,9 +215,7 @@ async function stalled(table: 'commands' | 'payout_cycles', advance: () => void,
     await blocker.query('LOCK TABLE ' + table + ' IN SHARE MODE');
     const { rows: [{ pid }] } = await blocker.query('SELECT pg_backend_pid() AS pid');
     const pending = post(body);
-    await vi.waitFor(async () => {
-      expect(await sql('SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).toHaveLength(1);
-    }, { timeout: 5000 });
+    await blocked(pid);
     advance();
     await blocker.query('COMMIT');
     return await pending;
@@ -166,4 +223,10 @@ async function stalled(table: 'commands' | 'payout_cycles', advance: () => void,
     await blocker.query('ROLLBACK');
     blocker.release();
   }
+}
+
+async function blocked(pid: number) {
+  await vi.waitFor(async () => {
+    expect(await sql('SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).toHaveLength(1);
+  }, { timeout: 5000 });
 }
