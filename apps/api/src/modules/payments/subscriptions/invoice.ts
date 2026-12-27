@@ -146,6 +146,20 @@ export async function materializeRenewal(tx: Tx, agreementId: string, expectedDu
   if (now<due) return {status:'early'} as const;
   if (found) return {status:found.outcome==='failed' ? 'declined' : 'existing',invoiceId:found.id,...terms} as const;
 
+  // A missed run leaves a window for a fresh enrollment to commit first. Check the entire
+  // would-be month (including scheduled grants), not just the 72 hours when payment is due.
+  // A definitive failure carries no coverage, but a pending first claim can still settle.
+  if (spans.some(s=>s.from<ends.getTime() && s.to>due.getTime())) return review;
+  const competing = await tx.query(`
+    SELECT FROM subscription_invoices i
+    LEFT JOIN LATERAL (
+      SELECT t.id,r.outcome FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id
+      WHERE t.invoice_id=i.id ORDER BY t.number DESC LIMIT 1
+    ) last ON true
+    WHERE i.maker_id=$1 AND i.agreement_id<>$2 AND last.outcome IS NULL
+      AND (i.kind='first' OR last.id IS NOT NULL) LIMIT 1`,[who.makerId,id]);
+  if (competing.rowCount) return review;
+
   await tx.query('SAVEPOINT issue_renewal');
   const {rows:[bill]} = await tx.query<{id:string}>(`
     INSERT INTO subscription_invoices

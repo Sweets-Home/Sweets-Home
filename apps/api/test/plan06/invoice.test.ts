@@ -196,4 +196,93 @@ describe('P06-07 renewal invoices',()=>{
     expect(await renew(agreementId,feb,{...policy,agreementVersion:'v2'})).toMatchObject({status:'review'});
     expect(await renew(agreementId)).toMatchObject({status:'issued',consentId:final.consentId,route:'website'});
   });
+
+  async function replacement(grant=false) {
+    if (grant) {
+      const start='2027-02-10T05:00:00.000Z';
+      const scope = {marketId,makerId,offerRef:randomUUID(),reason:'replacement grant'};
+      const terms = {opensAt:feb,endsAt:start,qualifiesFrom:feb,qualifiesUntil:start,currency:'USD',regularMinor:2999,
+        kind:'grant',freeMonths:1,grantStartsAt:start,grantEndsAt:'2027-03-10T05:00:00.000Z'};
+      for (const action of ['draft','approve','publish']) {
+        await withTx(db,tx=>subscriptionOfferCommand(tx,action==='draft'?founderA:founderB,clock,randomUUID(),
+          {...scope,action,...(action==='draft'?{terms,expectedVersion:0}:{expectedVersion:1})}));
+      }
+    }
+    const quote = await withTx(db, tx=>subscriptionQuote(tx,makerA,clock,policy.quote,randomUUID()));
+    return withTx(db,tx=>acceptSubscriptionQuote(tx,makerA,clock,policy,randomUUID(),{
+      quote,agreementVersion:policy.agreementVersion,route:grant?'grant':'website',accepted:true,
+    }));
+  }
+
+  it.each(['settled','unknown','failed','grant'])('checks a competing %s enrollment after a missed run',async outcome=>{
+    const {agreementId} = await enroll();
+    await choose(agreementId);
+    clock.set(feb);
+    clock.advance(5000);
+    const accepted = await replacement(outcome==='grant');
+    const other = await enrollSubscription(db,makerA,clock,policy,randomUUID(),{acceptanceId:accepted.id},{
+      mode:'fake',charge:async r=>({...r,outcome,evidenceRef:randomUUID(),decidedAt:r.startedAt}),
+    });
+    expect(other.status).toBe(outcome==='unknown'?'reconcile':outcome==='grant'?'granted':outcome);
+    clock.advance(5000);
+    const decision = await renew(agreementId);
+    expect(decision.status).toBe(outcome==='failed'?'issued':'review');
+    expect(await bills()).toHaveLength(outcome==='failed'?1:0);
+  });
+
+  it('blocks a competing accepted quote if the old renewal commits first',async()=>{
+    const {agreementId} = await enroll();
+    await choose(agreementId);
+    clock.set(feb);
+    clock.advance(3000);
+    const accepted = await replacement();
+    expect(await renew(agreementId)).toMatchObject({status:'issued'});
+    await expect(enrollSubscription(db,makerA,clock,policy,randomUUID(),{acceptanceId:accepted.id},{
+      mode:'fake',charge:async()=>{throw new Error('unexpected dispatch');},
+    })).rejects.toMatchObject({httpStatus:409});
+    expect((await db.query('SELECT 1 FROM subscription_attempts')).rowCount).toBe(1);
+  });
+
+  it('preserves a historical election after immediate revocation during grace without starting a debit',async()=>{
+    const {agreementId} = await enroll();
+    const pref = await choose(agreementId,'earnings');
+    clock.set(feb);
+    const invoice = await renew(agreementId);
+    expect(invoice).toMatchObject({status:'issued',consentId:pref.consentId});
+    clock.advance(1);
+    await choose(agreementId,'revoke');
+    expect(await renew(agreementId)).toMatchObject({status:'existing',consentId:pref.consentId});
+    expect((await db.query('SELECT 1 FROM subscription_attempts')).rowCount).toBe(1);
+  });
+
+  it('rolls back issuance if an outbox wait crosses the original deadline',async()=>{
+    const {agreementId} = await enroll();
+    await choose(agreementId);
+    clock.set(deadline);
+    clock.advance(-1);
+    const lock = await db.connect();
+    try {
+      await lock.query('BEGIN');
+      await lock.query('LOCK TABLE outbox IN SHARE MODE');
+      const action = renew(agreementId).catch(e=>e);
+      let waited = false;
+      for (let n=0;n<200;n++) {
+        if ((await lock.query(`SELECT 1 FROM pg_locks WHERE relation='outbox'::regclass
+          AND database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND NOT granted`)).rowCount) {
+          waited = true;
+          break;
+        }
+        await new Promise(resolve=>setTimeout(resolve,10));
+      }
+      clock.advance(1);
+      await lock.query('COMMIT');
+      expect(await action).toMatchObject({status:'expired'});
+      expect(waited).toBe(true);
+      expect(await bills()).toHaveLength(0);
+      expect((await db.query("SELECT 1 FROM subscription_events WHERE kind='renewal_issued'")).rowCount).toBe(0);
+    } finally {
+      await lock.query('ROLLBACK');
+      lock.release();
+    }
+  });
 });
