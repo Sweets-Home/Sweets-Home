@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-27T02:02:01.217Z",
+  "updatedAt": "2026-12-27T02:05:50.684Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,29 +121,6 @@
       "observedAt": "2026-12-27T01:47:24.597Z",
       "task": "P0 Atlas high Plan06 verify #296 and coordinate scoped CX3 admission, subscription enrollment, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-p06-05-26j-01a25dc5",
-      "ownerToken": "qa-p06-05-26j-01a25dc5-owner",
-      "ticketId": "P06-05-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-05-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa26j",
-      "parentReservationId": "atlas-p06-enroll26j-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-p06-05-26j-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-27T01:48:18.792Z",
-      "task": "P0 independent xhigh financial settlement, grants, timing and concurrency D1 D2 D6 exact head/base. No implementation.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -28268,6 +28245,33 @@
         "sourceCommit": "0b3f1e3b2dcb305f3e72e17a514e4ecc7040f5d1",
         "observedAt": "2026-12-27T02:02:01.217Z"
       }
+    },
+    {
+      "id": "qa-p06-05-26j-01a25dc5",
+      "ownerToken": "qa-p06-05-26j-01a25dc5-owner",
+      "ticketId": "P06-05-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-05-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa26j",
+      "parentReservationId": "atlas-p06-enroll26j-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-p06-05-26j-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T01:48:18.792Z",
+      "task": "P0 independent xhigh financial settlement, grants, timing and concurrency D1 D2 D6 exact head/base. No implementation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-27T02:05:50.684Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Observed explicit surrender, independent PASS 57 probes #297 9cb6cc2249ba1e505ae004c8c65d85290ab79e5f vs e684728f0706da0e33944b5ddc72df4e8e207055"
     }
   ],
   "ticketOwners": {
