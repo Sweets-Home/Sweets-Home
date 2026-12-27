@@ -103,7 +103,7 @@ async function run(tx:Tx,invoiceId:string,clock:Clock,policy:ConsentPolicy,accou
   if (!bill) return review;
   await lockPayoutScope(tx,bill);
   const {rows:[prior]}=await tx.query<{payload:Settlement}>(`
-    SELECT e.payload FROM subscription_events e JOIN subscription_results r ON r.invoice_id=e.invoice_id
+    SELECT e.payload-'knownRefunds' AS payload FROM subscription_events e JOIN subscription_results r ON r.invoice_id=e.invoice_id
     WHERE e.invoice_id=$1 AND e.source=$2 AND e.kind='settled' AND r.outcome='settled'
       AND e.payload->>'settlementId'=r.id::text AND e.payload->>'journalId'=r.journal_id::text`,[invoiceId,source]);
   if (prior) return prior.payload;
@@ -133,7 +133,7 @@ async function run(tx:Tx,invoiceId:string,clock:Clock,policy:ConsentPolicy,accou
     (id,invoice_id,consent_id,number,route,amount_minor,currency,request_ref,started_at,recorded_at)
     VALUES ($1,$2,$3,$4,'earnings',$5,$6,$7,$8,$8)`,
     [attempt,invoiceId,consent.id,consent.number,bill.amount,bill.currency,ref,at]);
-  const journal=await postJournal(tx,{economicEventKey:'subscription:'+invoiceId,kind:'subscription_collection',
+  const journal=await postJournal(tx,{economicEventKey:'subscription:'+invoiceId,kind:'subscription_collection',sellerOrderId:null,
     currency:bill.currency,now:at,postings:[
       {account:ACCOUNTS.makerPayable,ownerId:bill.makerId,amountMinor:bill.amount},
       {account:ACCOUNTS.taxPayable,amountMinor:-bill.tax},
@@ -148,7 +148,12 @@ async function run(tx:Tx,invoiceId:string,clock:Clock,policy:ConsentPolicy,accou
     [invoiceId,result.id,at]);
   const receipt:Settlement={...balance,status:'settled',settlementId:result.id,journalId:journal.journalId,
     remainingMinor:eligibleMinor-bill.amount,portions};
-  await event(tx,bill,invoiceId,'settled',ref,receipt,at);
+  // A refund can sample its clock before blocking on our capture lock and commit later.
+  // Snapshot the exact reservations we already considered. Never order commits by created_at.
+  const {rows:known}=await tx.query<{id:string}>(`
+    SELECT r.id FROM refund_reservations r JOIN payables p ON p.seller_order_id=r.seller_order_id
+    WHERE p.id=ANY($1::uuid[]) ORDER BY r.id`,[portions.map(p=>p.payableId)]);
+  await event(tx,bill,invoiceId,'settled',ref,{...receipt,knownRefunds:known.map(r=>r.id)},at);
   await tx.query('SET CONSTRAINTS subscription_settlement_totals, subscription_allocation_totals IMMEDIATE');
   await tx.query('SET CONSTRAINTS subscription_settlement_totals, subscription_allocation_totals DEFERRED');
   const completed=clock.now();
@@ -182,7 +187,10 @@ export async function reviewSubscriptionRefund(tx:Tx,reservationId:string,clock:
     FROM payables p JOIN subscription_allocations x ON x.payable_id=p.id
     JOIN subscription_results s ON s.id=x.settlement_id JOIN subscription_invoices i ON i.id=s.invoice_id
     JOIN subscription_agreements a ON a.id=i.agreement_id JOIN refund_reservations r ON r.seller_order_id=p.seller_order_id
-    WHERE p.seller_order_id=$1 AND r.id=$2 AND r.created_at>=s.decided_at`,[scope.orderId,reservationId]);
+    WHERE p.seller_order_id=$1 AND r.id=$2 AND NOT EXISTS (
+      SELECT FROM subscription_events e WHERE e.invoice_id=i.id AND e.source=$3 AND e.kind='settled'
+        AND e.payload->>'settlementId'=s.id::text AND (e.payload->'knownRefunds') ? r.id::text
+    )`,[scope.orderId,reservationId,source]);
   for (const row of rows) {
     const ref='refund:'+reservationId+':'+row.invoiceId;
     if ((await tx.query('SELECT FROM subscription_events WHERE source=$1 AND event_ref=$2',[source,ref])).rowCount) continue;

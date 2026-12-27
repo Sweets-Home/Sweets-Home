@@ -14,7 +14,8 @@ import {
 
 import { reviseListing, publishListing } from '../../src/modules/catalog/listings';
 import { addStock } from '../../src/modules/inventory/stock';
-import { recordPayoutSignal } from '../../src/modules/ledger/payouts';
+import { requestRefund } from '../../src/modules/payments/refunds';
+import { recordPayoutSignal, schedulePayout, recordPayoutCycle } from '../../src/modules/ledger/payouts';
 import { postJournal, ACCOUNTS } from '../../src/modules/ledger/journals';
 import { api, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
 import { handoffCodeFor } from '../../src/modules/handoff/code';
@@ -151,7 +152,7 @@ describe('P06-08 · eligible earnings only',()=>{
     await hold((await sell(2500)).payableId);
     await sell(2400,true,true);
     await sell(2300,false);
-    await withTx(db,tx=>postJournal(tx,{economicEventKey:randomUUID(),kind:'synthetic_tax',currency:'USD',now:clock.now(),
+    await withTx(db,tx=>postJournal(tx,{economicEventKey:randomUUID(),kind:'synthetic_tax',sellerOrderId:null,currency:'USD',now:clock.now(),
       postings:[{account:ACCOUNTS.taxPayable,amountMinor:-9999},{account:ACCOUNTS.processorClearing,amountMinor:9999}]}));
     expect(await collect(invoiceId)).toMatchObject({status:'short',eligibleMinor:first,shortfallMinor:1999-first,
       deadlineAt:deadline});
@@ -202,6 +203,65 @@ describe('P06-08 · eligible earnings only',()=>{
     if (bill.status!=='issued') throw Error(bill.status);
     expect(await collect(bill.invoiceId)).toMatchObject({remainingMinor:202});
     expect(await query('SELECT offset_minor FROM subscription_allocations ORDER BY 1')).toEqual([{offset_minor:0},{offset_minor:1999}]);
+  });
+
+  async function schedule() {
+    return withTx(db,async tx=>{
+      const date='2027-02-01';
+      await recordPayoutCycle(tx,scope,{version:'sandbox',plan:'premium',cadence:'weekly',anchor:date,
+        effectiveAt:new Date(jan),cutoffDaysBefore:0,cutoffTime:'00:00',runTime:'09:00',minimumMinor:1});
+      return schedulePayout(tx,scope,date,()=>clock.now());
+    });
+  }
+
+  it('fences an allocated payable against legacy scheduling and honors a further hold',async()=>{
+    const {invoiceId,agreementId}=await issue();
+    const {payableId}=await sell(4200);
+    expect(await collect(invoiceId)).toMatchObject({status:'settled',remainingMinor:2201});
+    expect(await schedule()).toBeNull();
+    await hold(payableId);
+    clock.set(mar);
+    const next=await renew(agreementId,mar);
+    if (next.status!=='issued') throw Error(next.status);
+    expect(await collect(next.invoiceId)).toMatchObject({status:'short',eligibleMinor:0});
+  });
+
+  it('excludes an already scheduled sale and never spends elsewhere in its place',async()=>{
+    const {invoiceId}=await issue();
+    await sell(2100);
+    expect(await schedule()).toMatchObject({netMinor:2100});
+    expect(await collect(invoiceId)).toMatchObject({status:'short',eligibleMinor:0});
+    expect(await query('SELECT 1 FROM subscription_allocations')).toHaveLength(0);
+  });
+
+  it.each([true,false])('serializes customer refund and subscription, refund first %s',async refundFirst=>{
+    const {invoiceId}=await issue();
+    const {order}=await sell(2300);
+    const [{id:attemptId}]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[order]);
+    const input={attemptId,sellerOrderId:order,remedyKey:randomUUID(),reason:'manual_refund',currency:'USD',amountMinor:1,now:clock.now()};
+    const first=await db.connect(), second=await db.connect();
+    clock.advance(1000);
+    try {
+      await first.query('BEGIN');
+      if (refundFirst) await requestRefund(first,input);
+      else expect(await collectRenewalEarnings(first,invoiceId,clock,policy,account)).toMatchObject({status:'settled'});
+      await second.query('BEGIN');
+      const {rows:[{pid}]}=await second.query('SELECT pg_backend_pid() AS pid');
+      const waiter=refundFirst ? collectRenewalEarnings(second,invoiceId,clock,policy,account) : requestRefund(second,input);
+      await expect.poll(async()=> (await first.query('SELECT cardinality(pg_blocking_pids($1)) AS n',[pid])).rows[0].n)
+        .toBeGreaterThan(0);
+      await first.query('COMMIT');
+      const result=await waiter;
+      if (refundFirst) expect(result).toMatchObject({status:'short',eligibleMinor:0});
+      await second.query('COMMIT');
+    } finally {
+      await first.query('ROLLBACK');
+      await second.query('ROLLBACK');
+      first.release();second.release();
+    }
+    const [{id}]=await query('SELECT id FROM refund_reservations WHERE seller_order_id=$1',[order]);
+    expect(await withTx(db,tx=>reviewSubscriptionRefund(tx,id,clock))).toEqual(refundFirst?[]:[invoiceId]);
+    expect(await query('SELECT 1 FROM subscription_allocations')).toHaveLength(refundFirst?0:1);
   });
 
   it('keeps later refund evidence and settlement separate, with one review on replay',async()=>{
