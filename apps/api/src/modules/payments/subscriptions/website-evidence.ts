@@ -9,6 +9,7 @@ import { coverage } from '../../orders/subscription-entitlements/history';
 import type { WebsiteGateway, WebsiteRequest } from '../provider';
 import { uuid } from './acceptance';
 import { settleWebsite } from './first-charge';
+import { closeCanceledGrace } from './grace';
 import { event, invoice, reviewOpen, type WebsiteReceipt } from './website-records';
 
 const reference=z.string().regex(/^fake:[A-Za-z0-9_-]{1,120}$/);
@@ -132,6 +133,7 @@ export function observe(db:Pool,attemptId:string,clock:Clock,body:unknown):Promi
       return quarantine('coverage_conflict');
     }
     await event(tx,bill,attemptId,outcome,{resultId,observed},at,decision);
+    if (outcome==='failed' && prior.stopped) await closeCanceledGrace(tx,invoiceId,clock);
     if (outcome==='settled' && (prior.fallback || (deadline && at>=deadline))) {
       await event(tx,bill,attemptId,'correction',{resultId,fallbackId:prior.fallback,effectiveAt:decidedAt},at,decision);
     }

@@ -7,6 +7,9 @@ import { err } from '../../../platform/errors';
 import { runIdempotent } from '../../../platform/idempotency';
 import { owner, record, stale, uuid, validKey, type ConsentPolicy } from './acceptance';
 import { describe, parseChoice } from './funding';
+import { closeCanceledGrace } from './grace';
+
+export { readSubscriptionTransition } from './transitions';
 
 export { acceptSubscriptionQuote, requireEnrollmentConsent, type Acceptance, type ConsentPolicy } from './acceptance';
 export { renewalPreference } from './funding';
@@ -25,8 +28,9 @@ function timely(preview: Preview, clock: Clock) {
 export async function previewSubscriptionFunding(tx: Tx, personId: string, clock: Clock, policy: ConsentPolicy,
   choice: unknown): Promise<Preview> {
   const who = await owner(tx,personId);
-  const preview = { id:randomUUID(), ...await describe(tx, who, clock, policy, parseChoice(choice)) };
-  await record(tx, who, previewEvent, preview.id, 1, preview, clock.now());
+  const at = clock.now();
+  const preview = { id:randomUUID(), ...await describe(tx, who, clock, policy, parseChoice(choice), at) };
+  await record(tx, who, previewEvent, preview.id, 1, preview, at);
   timely(preview,clock);
   return preview;
 }
@@ -50,14 +54,17 @@ export async function confirmSubscriptionFunding(tx: Tx, personId: string, clock
     if (!stored) throw err.notFound();
     if (!isDeepStrictEqual(stored.after,input)) throw stale();
     const choice = parseChoice(ref.data.choice);
-    const preview = { id, ...await describe(tx,who,clock,policy,choice) };
+    const preview = { id, ...await describe(tx,who,clock,policy,choice,stored.at) };
     if (!isDeepStrictEqual(stored.after,preview)) throw stale();
     const at = clock.now();
     if (at < stored.at) throw stale();
     const effectiveAt = preview.effective === 'immediate' ? at.toISOString() : preview.effective;
     const version = preview.expectedVersion + 1;
     const consentId = randomUUID();
-    const receipt = { ...preview, consentId, version, effectiveAt, recordedAt:at.toISOString() };
+    const { coverageAfter } = preview.transition;
+    const transition = { ...preview.transition, effectiveAt,
+      coverageAfter:coverageAfter==='immediate' ? effectiveAt : coverageAfter };
+    const receipt = { ...preview, transition, consentId, version, effectiveAt, recordedAt:at.toISOString() };
     await tx.query(
       `INSERT INTO subscription_consents
        (id,agreement_id,maker_id,actor_id,version,route,invoice_id,terms,effective_at,recorded_at)
@@ -65,6 +72,9 @@ export async function confirmSubscriptionFunding(tx: Tx, personId: string, clock
       [consentId,choice.agreementId,makerId,actorId,version,preview.route,
         choice.action === 'invoice' ? choice.invoiceId : null,receipt,effectiveAt,at]);
     await record(tx,who,event,consentId,version,receipt,at);
+    if (choice.action==='cancel' && preview.affectedInvoiceId) {
+      await closeCanceledGrace(tx,preview.affectedInvoiceId,clock);
+    }
     return { statusCode:201, body:receipt };
   });
   const receipt = result.body as Receipt;
