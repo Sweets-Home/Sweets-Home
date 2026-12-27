@@ -16,6 +16,7 @@ import { reviseListing, publishListing } from '../../src/modules/catalog/listing
 import { addStock } from '../../src/modules/inventory/stock';
 
 import { recordPayoutSignal, schedulePayout, recordPayoutCycle } from '../../src/modules/ledger/payouts';
+import { applyRecovery } from '../../src/modules/ledger/recovery';
 
 import { api, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
 import { handoffCodeFor } from '../../src/modules/handoff/code';
@@ -393,6 +394,30 @@ describe('P06-12 · payout and subscription serialization',()=>{
     await sell(2200);
     expect(await withTx(db,tx=>inspectPayout(tx,scope,runDate,()=>clock.now(),account))).toMatchObject({
       availableMinor:0,requiresReview:true});
+  });
+
+  it.each([true,false])('serializes a standalone paid import and a subscription in either order, import first=%s',async first=>{
+    const {invoiceId}=await issue();
+    const {order,payableId}=await sell(2200);
+    const [charge]=await query("SELECT * FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[order]);
+    const pay=(tx:Tx)=>applyRecovery(tx,{...scope,sellerOrderId:order,paymentAttemptId:charge.id,account,
+      chargeRef:charge.provider_object_id},{kind:'paid',actor:founderA,id:'payment',payableId,amountMinor:2200,
+      payoutMinor:2200,payoutRef:'paid_1',allocationRef:'import_1',paidAt:clock.now().toISOString()},()=>clock.now());
+    const tx=await db.connect();
+    try {
+      await tx.query('BEGIN');
+      if (first) {
+        await pay(tx);
+        expect(await waiting(tx,collect(invoiceId))).toMatchObject({status:'short',eligibleMinor:0});
+      } else {
+        await collectRenewalEarnings(tx,invoiceId,clock,policy,account);
+        const result=await waiting(tx,withTx(db,pay).then(()=>null,e=>e));
+        expect(result).toMatchObject({code:'23514',message:'payable already allocated to subscription'});
+      }
+      expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toHaveLength(first?1:0);
+      expect(await query('SELECT 1 FROM subscription_allocations')).toHaveLength(first?0:1);
+      expect(await query('SELECT 1 FROM payout_recovery_groups')).toHaveLength(first?1:0);
+    } finally {await tx.query('ROLLBACK');tx.release();}
   });
 
   it('preserves an earlier Finance allocation even when the first enrollment has the same timestamp',async()=>{
