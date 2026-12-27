@@ -53,6 +53,10 @@ async function history(tx: Tx, makerId: string, at: Date) {
   const { rows: [facts] } = await tx.query<{ alreadyPaid: boolean; blocked: boolean }>(
     `WITH invoices AS (
        SELECT a.kind AS agreement_kind, i.kind, i.id, i.deadline_at, coalesce(p.closed_at,i.ends_at) AS ends_at,
+              EXISTS (SELECT FROM subscription_events e
+                WHERE e.invoice_id=i.id AND e.agreement_id=a.id AND e.source='subscription.grace'
+                  AND e.kind='closed' AND e.payload->>'reason'='canceled'
+                  AND e.occurred_at<=$2 AND e.recorded_at<=$2 AND i.starts_at<$2) AS canceled,
               last.attempt_id, last.outcome, o.terms->>'grantEndsAt' AS grant_end
        FROM subscription_agreements a JOIN subscription_offers o ON o.id=a.offer_id
        LEFT JOIN subscription_invoices i ON i.agreement_id=a.id
@@ -68,7 +72,7 @@ async function history(tx: Tx, makerId: string, at: Date) {
          (agreement_kind='grant' AND coalesce(ends_at,grant_end::timestamptz,'infinity')>$2)
          OR (agreement_kind='paid' AND (id IS NULL OR ((kind='first' OR attempt_id IS NOT NULL) AND outcome IS NULL)
            OR (outcome='settled' AND ends_at>$2)
-           OR (kind='renewal' AND outcome IS DISTINCT FROM 'settled' AND deadline_at>$2)))) AS blocked`,
+           OR (kind='renewal' AND outcome IS DISTINCT FROM 'settled' AND deadline_at>$2 AND NOT canceled)))) AS blocked`,
     [makerId, at]);
   return facts;
 }

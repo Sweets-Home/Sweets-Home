@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import type { Clock } from '../../../platform/clock';
 import { err } from '../../../platform/errors';
+import { transitionPreview, transitionState } from './transitions';
 import { billingDue } from '../../markets/subscription-quotes';
 import { acceptedTerms, stale, uuid, type Acceptance, type ConsentPolicy, type Owner } from './acceptance';
 
@@ -87,7 +88,8 @@ async function openInvoice(tx: Tx, agreementId: string, due: Date) {
   return invoice;
 }
 
-export async function describe(tx: Tx, who: Owner, clock: Clock, policy: ConsentPolicy, input: Choice) {
+export async function describe(tx: Tx, who: Owner, clock: Clock, policy: ConsentPolicy, input: Choice,
+  previewedAt: Date) {
   const { agreementId, action } = input;
   const term = await paidTerm(tx, who, agreementId);
   const { premium, terms, ends: due } = term;
@@ -96,12 +98,17 @@ export async function describe(tx: Tx, who: Owner, clock: Clock, policy: Consent
   const stopped = (await tx.query(
     `SELECT 1 FROM subscription_consents WHERE agreement_id=$1 AND route='cancel'
      AND terms->'choice'->>'action'='cancel' AND recorded_at >= $2 LIMIT 1`, [agreementId, due])).rowCount;
+  const state = await transitionState(tx, who, clock, agreementId);
   const now = clock.now();
   if (now < term.starts) throw stale();
   const grace = now >= due;
   const deadline = new Date(due.getTime() + 72 * 3600_000);
-  if (grace && (!preference || stopped || now >= deadline)) throw stale();
   const authorizing = action === 'future' || action === 'invoice';
+  // An on-time payment can be verified after grace. A maker must still be able to
+  // stop future renewal while that claim is outstanding, without opening collection.
+  const pendingStop = !authorizing && now >= deadline && state.canStillSettle==='reconcile';
+  if (grace && (!preference || stopped || (now >= deadline && !pendingStop))) throw stale();
+  const validUntil = pendingStop ? new Date(previewedAt.getTime()+policy.quote.ttlMs) : grace ? deadline : due;
   if (authorizing && (terms.agreementVersion !== policy.agreementVersion ||
       !isDeepStrictEqual(terms.quote.policy, policy.quote))) throw stale();
   if (action === 'invoice') {
@@ -125,13 +132,15 @@ export async function describe(tx: Tx, who: Owner, clock: Clock, policy: Consent
     startsAt: billingDue(anchor,month).toISOString(), endsAt: ends.toISOString(),
     currency: who.currency, amountMinor:amount.amountMinor, taxMinor:amount.taxMinor, totalMinor:amount.totalMinor,
   };
+  const effective=action==='future' ? period.startsAt : 'immediate';
+  const transition=transitionPreview(state,action,'route' in input ? input.route : null,effective);
   return {
-    choice:input, expectedVersion: term.version, agreementVersion:terms.agreementVersion,
+    transition, choice:input, expectedVersion: term.version, agreementVersion:terms.agreementVersion,
     acceptanceId:terms.id, locale:terms.quote.locale, quoteId:terms.quote.quoteId, frequency:premium.frequency,
     period, grace, expectedAttempt: action === 'invoice' ? current.attempt : null,
     affectedInvoiceId:grace && action !== 'future' ? current?.id ?? null : null,
-    deadlineAt:grace ? deadline.toISOString() : null, validUntil:(grace ? deadline : due).toISOString(),
-    effective:action==='future' ? period.startsAt : 'immediate',
+    deadlineAt:grace ? deadline.toISOString() : null, validUntil:validUntil.toISOString(),
+    effective,
     route:'route' in input ? input.route : 'cancel' as const,
   };
 }

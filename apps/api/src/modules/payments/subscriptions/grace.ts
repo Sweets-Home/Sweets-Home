@@ -99,6 +99,25 @@ async function stopped(tx:Tx,b:Bill) {
     ORDER BY version LIMIT 1`,[b.agreementId,b.due,b.deadline])).rows[0]?.at;
 }
 
+/** In the same transaction as cancellation or its eventual failed claim, close only
+ * an issued, confirmed-unpaid renewal. Pending claims must retain their evidence. */
+export async function closeCanceledGrace(tx:Tx,invoiceId:string,clock:Clock) {
+  const b=await load(tx,invoiceId);
+  if (!b || b.kind!=='renewal') return;
+  const end=await stopped(tx,b);
+  if (!end) return;
+  const {rows:[claim]}=await tx.query<{id:string;outcome:string|null}>(`
+    SELECT t.id,r.outcome FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id
+    WHERE t.invoice_id=$1 ORDER BY t.number DESC LIMIT 1`,[invoiceId]);
+  if (claim?.outcome==='settled') return;
+  if (claim && !claim.outcome) {
+    await note(tx,b,'reconcile',claim.id,clock.now(),clock);
+    if (!await fellBack(tx,b)) await note(tx,b,'fallback','unresolved',end,clock);
+  } else {
+    await close(tx,b,clock,'canceled',end);
+  }
+}
+
 async function balance(tx:Tx,b:Bill,clock:Clock,policy:ConsentPolicy,account:string,collect:boolean) {
   const result=await (collect ? collectRenewalEarnings : previewRenewalEarnings)(tx,b.invoiceId,clock,policy,account);
   if (result.status==='settled' || result.status==='available' || result.status==='expired') return result;
