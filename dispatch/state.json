@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-27T11:16:20.242Z",
+  "updatedAt": "2026-12-27T11:17:26.485Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -122,29 +122,6 @@
       "observedAt": "2026-12-27T10:58:55.464Z",
       "task": "P0 Atlas high Plan06 verify #304 and coordinate scoped CX3 admission, payout races, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "qa-p06-12b-26r-01a25dc5",
-      "ownerToken": "qa-p06-12b-26r-01a25dc5-owner",
-      "ticketId": "P06-12B-QA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12B-QA",
-      "employeeId": "qa",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa26r",
-      "parentReservationId": "atlas-p06-cycle26r-01a25dc5",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/qa-p06-12b-26r-01a25dc5/"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-27T11:00:02.713Z",
-      "task": "P0 independent xhigh D5 Finance calendar races, role, cycle, replay and current head and base. No implementation.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -29104,6 +29081,33 @@
         "sourceCommit": "034a581c851f8537fa7deeefc11b2de4bfe87c96",
         "observedAt": "2026-12-27T11:16:20.242Z"
       }
+    },
+    {
+      "id": "qa-p06-12b-26r-01a25dc5",
+      "ownerToken": "qa-p06-12b-26r-01a25dc5-owner",
+      "ticketId": "P06-12B-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12B-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa26r",
+      "parentReservationId": "atlas-p06-cycle26r-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-p06-12b-26r-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T11:00:02.713Z",
+      "task": "P0 independent xhigh D5 Finance calendar races, role, cycle, replay and current head and base. No implementation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-27T11:17:26.484Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Observed surrender. Independent scoped PASS 54 checks #305 5a51b589b2d2075afa6b6a768de7395ee5674536 vs 7b52f0ccb468293cc072feb750f79ded252f8b97. Full ticket partial."
     }
   ],
   "ticketOwners": {
