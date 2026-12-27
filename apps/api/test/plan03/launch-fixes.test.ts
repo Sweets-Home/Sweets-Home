@@ -106,8 +106,8 @@ describe('inquiry receipts saved before P03-05', () => {
 
         const before = await receipts(pool);
         const elsewhere = await everyRow(pool);
-        // migrate() also applies 039. Its only additions to this snapshot must be these empty tables.
-        const additions039 = {
+        // Migrations 039 and 041 add only these empty tables to the row snapshot.
+        const expectedNewTables = {
           subscription_offers: [],
           subscription_publications: [],
           subscription_agreements: [],
@@ -120,12 +120,14 @@ describe('inquiry receipts saved before P03-05', () => {
           subscription_closures: [],
           subscription_events: [],
           subscription_exceptions: [],
+          payout_subscription_checks: [],
         };
-        for (const table of Object.keys(additions039)) expect(elsewhere).not.toHaveProperty(table);
+        for (const table of Object.keys(expectedNewTables)) expect(elsewhere).not.toHaveProperty(table);
         const oldDigests = [noted, plain].map((key) => before.get(`${P.buyer1}:inquiry.create:${key}`)!.body_digest as string);
         const applied = await migrate(pool);
         expect(applied).toContain(FILE);
         expect(applied).toContain('039_subscription_records.sql');
+        expect(applied).toContain('041_subscription_payouts.sql');
         const after = await receipts(pool);
 
         const expected = new Map(before);
@@ -136,7 +138,7 @@ describe('inquiry receipts saved before P03-05', () => {
         expected.set(damagedKey, { ...before.get(damagedKey), response: { inquiryId: null }, body_digest: RETIRED });
         expected.set(oddKey, { ...before.get(oddKey), response: { inquiryId: namedInquiry }, body_digest: RETIRED });
         expect(after).toEqual(expected);
-        expect(await everyRow(pool)).toStrictEqual({ ...elsewhere, ...additions039 });
+        expect(await everyRow(pool)).toStrictEqual({ ...elsewhere, ...expectedNewTables });
         const text = JSON.stringify([...after.values()]);
         expect(text).not.toContain(NOTE);
         for (const old of oldDigests) expect(text).not.toContain(old);
