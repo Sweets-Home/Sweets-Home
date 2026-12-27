@@ -10,6 +10,7 @@ import {
   acceptSubscriptionQuote, enrollSubscription, confirmSubscriptionFunding,
   previewSubscriptionFunding, materializeRenewal,
   runSubscriptionGrace, currentGraceReminder, graceCandidates,
+  collectRenewalEarnings, previewRenewalEarnings,
 } from '../../src/modules/payments/subscriptions';
 
 import { reviseListing, publishListing } from '../../src/modules/catalog/listings';
@@ -255,6 +256,8 @@ describe('P06-09 · effective grace and bounded recovery',()=>{
 
   it('closes a reconciled failure without a second fallback',async()=>{
     const {invoiceId,agreementId}=await issue('website');
+    const initial=await run(invoiceId);
+    if (initial.status!=='grace') throw Error(initial.status);
     const preview=await withTx(db,tx=>previewSubscriptionFunding(tx,makerA,clock,policy,
       {agreementId,invoiceId,route:'website',action:'invoice'}));
     const consent=await withTx(db,tx=>confirmSubscriptionFunding(tx,makerA,clock,policy,
@@ -268,7 +271,15 @@ describe('P06-09 · effective grace and bounded recovery',()=>{
     clock.advance(100);
     await db.query(`INSERT INTO subscription_results(attempt_id,outcome,evidence_ref,decided_at,recorded_at)
       VALUES ($1,'failed',$2,$3,$3)`,[attempt.id,randomUUID(),clock.now()]);
-    expect.soft(await due()).toEqual([invoiceId]);
+    expect(await due()).toEqual([invoiceId]);
+    clock.advance(-101);
+    expect(await reminder(initial.reminderId)).toBeNull();
+    for (const operation of [previewRenewalEarnings,collectRenewalEarnings]) {
+      expect(await withTx(db,tx=>operation(tx,invoiceId,clock,policy,account))).toMatchObject({status:'expired'});
+    }
+    expect(await run(invoiceId)).toMatchObject({status:'expired',plan:'basic'});
+    expect(await events('closed')).toHaveLength(0);
+    clock.advance(101);
     expect(await run(invoiceId)).toMatchObject({status:'expired',plan:'basic'});
     expect(await due()).toEqual([]);
     expect(await events('closed')).toHaveLength(1);
@@ -303,5 +314,32 @@ describe('P06-09 · effective grace and bounded recovery',()=>{
       await lock.query('ROLLBACK');
       lock.release();
     }
+  });
+
+  it('picks up a grant closed early under review without waiting for its original end',async()=>{
+    const {invoiceId}=await enroll(true);
+    clock.set('2027-02-15T05:00:00.000Z');
+    await db.query(`INSERT INTO subscription_closures(period_id,closed_at,reviewer_id,reason,evidence_ref,recorded_at)
+      SELECT id,$2,$3,'reviewed',$4,$2 FROM subscription_periods WHERE invoice_id=$1`,
+      [invoiceId,clock.now(),founderB,randomUUID()]);
+    expect(await due()).toEqual([invoiceId]);
+    expect(await run(invoiceId)).toMatchObject({status:'grant_expired',plan:'basic',endedAt:clock.now().toISOString()});
+    expect(await due()).toEqual([]);
+    expect(await events('fallback')).toHaveLength(1);
+  });
+
+  it('recalculates reminder shortfall and suppresses the old reason when earnings are revoked',async()=>{
+    const {invoiceId,agreementId}=await issue();
+    const first=await run(invoiceId);
+    if (first.status!=='grace') throw Error(first.status);
+    await sell(900);
+    expect(await reminder(first.reminderId)).toMatchObject({shortfallMinor:1099,route:'earnings'});
+    await choose(agreementId,'revoke');
+    expect(await reminder(first.reminderId)).toBeNull();
+    const next=await run(invoiceId);
+    expect(next).toMatchObject({status:'grace',route:'website',shortfallMinor:1999});
+    expect(await run(invoiceId)).toEqual(next);
+    expect(await events('reminder')).toHaveLength(2);
+    expect(await query('SELECT * FROM subscription_attempts WHERE invoice_id=$1',[invoiceId])).toHaveLength(0);
   });
 });
