@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-27T00:05:44.346Z",
+  "updatedAt": "2026-12-27T00:21:17.747Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,31 +121,6 @@
       "observedAt": "2026-12-27T00:04:15.369Z",
       "task": "P0 Atlas high Plan06 verify #294 and coordinate scoped CX1 admission, subscription quotes, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "zain-p06-03-26h-01a25dc5",
-      "ownerToken": "zain-p06-03-26h-01a25dc5-owner",
-      "ticketId": "P06-03",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-03",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/zain26h",
-      "parentReservationId": "atlas-p06-quote26h-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/markets/subscription-quotes/",
-        "apps/api/test/plan06/quotes.test.ts",
-        "docs/delivery/handoffs/P06-03.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-27T00:05:12.666Z",
-      "task": "P1 Zain CX1 xhigh financial prerequisite after #294 test-first D1 D3 quote and calendar, isolated PostgreSQL. No billing. Independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -28076,6 +28051,41 @@
       "releasedAt": "2026-12-26T11:50:10.055Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit coordinator surrender. Main verified. #294 ready after independent QA, named signoff and CI. Founder GitHub review and merge pending. P06-03 awaits integration."
+    },
+    {
+      "id": "zain-p06-03-26h-01a25dc5",
+      "ownerToken": "zain-p06-03-26h-01a25dc5-owner",
+      "ticketId": "P06-03",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-03",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/zain26h",
+      "parentReservationId": "atlas-p06-quote26h-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/markets/subscription-quotes/",
+        "apps/api/test/plan06/quotes.test.ts",
+        "docs/delivery/handoffs/P06-03.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T00:05:12.666Z",
+      "task": "P1 Zain CX1 xhigh financial prerequisite after #294 test-first D1 D3 quote and calendar, isolated PostgreSQL. No billing. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-27T00:21:17.747Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Observed explicit surrender. Author 27 checks and typecheck passed, no activation.",
+      "submission": {
+        "sessionId": "/root/zain26h",
+        "branch": "codex/P06-03",
+        "sourceCommit": "82a06130051b5dcfdfd007cf16e3f49e7934b369",
+        "observedAt": "2026-12-27T00:21:17.747Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -29801,7 +29811,7 @@
     },
     "P06-03": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "zain-p06-03-26h-01a25dc5",
       "ownerToken": "zain-p06-03-26h-01a25dc5-owner",
       "branch": "codex/P06-03",
