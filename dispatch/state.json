@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-27T07:39:29.951Z",
+  "updatedAt": "2026-12-27T07:56:01.552Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -97,32 +97,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T10:41:54.914Z",
       "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only"
-    },
-    {
-      "id": "noor-p06-11-26p-01a25dc5",
-      "ownerToken": "noor-p06-11-26p-01a25dc5-owner",
-      "ticketId": "P06-11",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-11",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor26p",
-      "parentReservationId": "atlas-p06-switch26p-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/subscriptions/",
-        "apps/api/src/modules/markets/subscription-quotes/index.ts",
-        "apps/api/test/plan06/transitions.test.ts",
-        "docs/delivery/handoffs/P06-11.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-27T07:31:08.598Z",
-      "task": "P0 Noor CX3 xhigh D1-D4 transitions after #302. Test first isolated PG. Fake only, independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
       "id": "qa-p06-11-26p-01a25dc5",
@@ -28840,6 +28814,42 @@
       "releasedAt": "2026-12-27T07:39:09.517Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "I explicitly surrender this coordinator reservation after local scoped assignment 75702012. Re-admit with CX1 delegation file on distinct branch. Preserve both workers."
+    },
+    {
+      "id": "noor-p06-11-26p-01a25dc5",
+      "ownerToken": "noor-p06-11-26p-01a25dc5-owner",
+      "ticketId": "P06-11",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-11",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor26p",
+      "parentReservationId": "atlas-p06-switch26p-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/subscriptions/",
+        "apps/api/src/modules/markets/subscription-quotes/index.ts",
+        "apps/api/test/plan06/transitions.test.ts",
+        "docs/delivery/handoffs/P06-11.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T07:31:08.598Z",
+      "task": "P0 Noor CX3 xhigh D1-D4 transitions after #302. Test first isolated PG. Fake only, independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-27T07:56:01.552Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Observed explicit surrender after 41 cases and typecheck. No activation.",
+      "submission": {
+        "sessionId": "/root/noor26p",
+        "branch": "codex/P06-11",
+        "sourceCommit": "3137da6f46de21554c1272b243a906ea4a6cab36",
+        "observedAt": "2026-12-27T07:56:01.552Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -30629,7 +30639,7 @@
     },
     "P06-11": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "noor-p06-11-26p-01a25dc5",
       "ownerToken": "noor-p06-11-26p-01a25dc5-owner",
       "branch": "codex/P06-11",
