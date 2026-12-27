@@ -67,9 +67,17 @@ async function invoices(tx: Tx, makerId: string, now: Date) {
     LEFT JOIN subscription_periods p ON p.invoice_id=i.id
     LEFT JOIN subscription_closures c ON c.period_id=p.id
     LEFT JOIN subscription_results r ON r.invoice_id=i.id AND r.outcome='settled'
+    JOIN subscription_offers o ON o.id=a.offer_id
+    JOIN subscription_publications pub ON pub.offer_id=o.id
     LEFT JOIN subscription_events g ON g.invoice_id=i.id AND g.agreement_id=a.id AND g.kind='granted'
       AND g.source='subscription.enroll' AND g.actor_id=a.actor_id AND g.recorded_at<=$2
-      AND g.payload->>'acceptanceId'=a.terms->>'id'
+      AND g.event_ref='granted:'||i.id::text AND g.occurred_at=g.recorded_at AND g.occurred_at=i.recorded_at
+      AND o.kind='grant' AND o.maker_id=i.maker_id AND o.market_id=i.market_id
+      AND g.payload->>'acceptanceId'=a.terms->>'id' AND g.payload->>'issuerId'=o.author_id::text
+      AND g.payload->>'approvalId'=pub.id::text AND g.payload->>'approverId'=pub.approver_id::text
+      AND g.payload->>'approvedAt'=to_char(pub.approved_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+      AND g.payload->>'startsAt'=a.terms#>>'{quote,premium,coverage,startsAt}'
+      AND g.payload->>'endsAt'=a.terms#>>'{quote,premium,coverage,endsAt}'
     LEFT JOIN LATERAL (
       SELECT id,route,terms,recorded_at FROM subscription_consents
       WHERE agreement_id=a.id AND invoice_id IS NULL AND effective_at<=i.due_at AND recorded_at<i.due_at
@@ -86,6 +94,9 @@ async function invoices(tx: Tx, makerId: string, now: Date) {
 
 /** Return null for a broken chain. Future fallback is bounded by known dates, never polling time. */
 export async function coverage(tx: Tx, makerId: string, now: Date) {
+  if ((await tx.query(`SELECT FROM subscription_agreements a WHERE a.maker_id=$1 AND NOT EXISTS
+      (SELECT FROM subscription_invoices i WHERE i.agreement_id=a.id AND i.kind IN ('first','grant')) LIMIT 1`,
+    [makerId])).rowCount) return null;
   const spans: Segment[] = [];
   const prior = new Map<string, { end:number; month:number }>();
   for (const bill of await invoices(tx,makerId,now)) {

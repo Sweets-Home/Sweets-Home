@@ -57,22 +57,34 @@ export async function projectSubscriptionEntitlements(tx: Tx, makerId: string, c
   const intervals = timeline(maker,previous,spans);
   if (!intervals) return review;
 
-  let written = 0;
-  const corrections:string[] = [];
+  const changes: {interval:Interval; revision:number; affected:number}[] = [];
   for (const interval of intervals) {
     const prior = previous.get(interval.from);
     const sameBasis = prior && isDeepStrictEqual(prior.basis,interval.basis);
     if (sameBasis && prior.to===interval.to) continue;
-    const id = await appendFact(tx,maker,interval,(prior?.revision ?? 0)+1,now);
-    written++;
     // Shortening a predecessor affects decisions only from the new boundary onwards.
     const affected = sameBasis ? Math.min(prior.to ?? Infinity,interval.to ?? Infinity) : interval.from;
-    if (affected<now.getTime()) corrections.push(id);
+    changes.push({interval, revision:(prior?.revision ?? 0)+1, affected});
+  }
+
+  // knownAt is inclusive. A projection tied with a prior correction or order confirmation
+  // would rewrite its as-known decision. Wait for a fresh tick rather than inventing a timestamp.
+  const time = now.getTime();
+  if (changes.some(c=>c.affected<=time)) {
+    if (changes.some(c=>c.affected<time) && [...previous.values()].some(f=>f.recorded.getTime()===time)) return review;
+    if ((await tx.query('SELECT FROM commission_snapshots WHERE maker_id=$1 AND decided_at>=$2 LIMIT 1',
+      [maker.makerId,now])).rowCount) return review;
+  }
+
+  const corrections:string[] = [];
+  for (const {interval,revision,affected} of changes) {
+    const id = await appendFact(tx,maker,interval,revision,now);
+    if (affected<time) corrections.push(id);
   }
   if (corrections.length) await appendOutbox(tx,{
     eventType:'subscription.entitlement_recheck_requested', aggregateType:'entitlement',
     aggregateId:corrections[0], aggregateVersion:1, marketId:maker.marketId,
     payload:{makerId:maker.makerId,factIds:corrections}, occurredAt:now,
   });
-  return { status:'projected', written, recheck:corrections.length>0 } as const;
+  return { status:'projected', written:changes.length, recheck:corrections.length>0 } as const;
 }

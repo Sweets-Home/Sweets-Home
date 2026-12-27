@@ -54,10 +54,10 @@ export async function provisionBasic(tx: Tx, makerId: string, marketId: string, 
     {from:at.getTime(),to:null,basis:{kind:'provision',evidence:{draft:draft.id}}},1,at);
 }
 
-export interface Current extends Interval { revision:number; id:string }
+export interface Current extends Interval { revision:number; recorded:Date }
 
 export async function history(tx: Tx, maker: Maker, now: Date) {
-  const { rows } = await tx.query<{ id:string; starts:Date; ends:Date|null; revision:number; basis:Basis; intact:boolean }>(`
+  const { rows } = await tx.query<{ recorded:Date; starts:Date; ends:Date|null; revision:number; basis:Basis; intact:boolean }>(`
     WITH revisions AS (
       SELECT f.*, a.after->'basis' AS basis,
         lag(f.recorded_at,1,f.recorded_at) OVER (PARTITION BY f.source,f.entitlement_ref ORDER BY revision) AS prior,
@@ -67,7 +67,7 @@ export async function history(tx: Tx, maker: Maker, now: Date) {
         AND a.subject_type='entitlement' AND a.market_id=$3
       WHERE f.maker_id=$1
     )
-    SELECT DISTINCT ON (source,entitlement_ref) id,effective_from AS starts,effective_to AS ends,revision,basis,
+    SELECT DISTINCT ON (source,entitlement_ref) recorded_at AS recorded,effective_from AS starts,effective_to AS ends,revision,basis,
       bool_and(coalesce(verified,false) AND prior<=recorded_at AND recorded_at<=$4 AND source=$5
         AND date_trunc('milliseconds',effective_from)=effective_from
         AND (effective_to IS NULL OR date_trunc('milliseconds',effective_to)=effective_to))
@@ -81,7 +81,7 @@ export async function history(tx: Tx, maker: Maker, now: Date) {
     const from = row.starts.getTime();
     if (!row.intact || from!==next || !row.basis) return null;
     next = row.ends?.getTime() ?? null;
-    latest.set(from,{ id:row.id,revision:row.revision,from,to:next,basis:row.basis });
+    latest.set(from,{ recorded:row.recorded,revision:row.revision,from,to:next,basis:row.basis });
   }
   return next===null ? latest : null;
 }

@@ -32,7 +32,7 @@ function provision(enabled = true) {
   }, enabled ? { subscriptionEntitlements:true } : undefined));
 }
 
-async function enroll(grant = false, outcome = 'settled') {
+async function acceptance(grant = false) {
   const scope = { marketId, makerId:grant ? makerId : null, offerRef:randomUUID(), reason:'synthetic' };
   const until = grant ? feb : '2028-01-01T05:00:00Z';
   const terms = { opensAt:jan, endsAt:until, qualifiesFrom:jan, qualifiesUntil:until,
@@ -46,6 +46,11 @@ async function enroll(grant = false, outcome = 'settled') {
   const q = await withTx(db, tx => subscriptionQuote(tx, actor, clock, policy.quote, randomUUID()));
   const a = await withTx(db, tx => acceptSubscriptionQuote(tx, actor, clock, policy, randomUUID(),
     { quote:q, agreementVersion:policy.agreementVersion, route:grant ? 'grant' : 'website', accepted:true }));
+  return a;
+}
+
+async function enroll(grant = false, outcome = 'settled') {
+  const a = await acceptance(grant);
   return enrollSubscription(db, actor, clock, policy, randomUUID(), { acceptanceId:a.id }, {
     mode:'fake', charge:async r => ({ ...r, outcome, evidenceRef:randomUUID(), decidedAt:r.startedAt }),
   });
@@ -152,6 +157,80 @@ describe('P06-06 effective subscription facts', () => {
     await bill(agreementId);
     expect(await project()).toMatchObject({status:'review'});
     await check(feb,'premium','basic');
+  });
+
+  it.each(['missing','foreign','mismatch'])('rejects %s grant evidence without modifying the timeline',async scenario => {
+    makerId = await provision();
+    const a = await acceptance(true);
+    const p = a.quote.premium!;
+    const agreement = randomUUID();
+    await db.query(`INSERT INTO subscription_agreements
+      (id,offer_id,kind,maker_id,market_id,currency,actor_id,locale,terms,anchor_local,timezone,accepted_at,recorded_at)
+      VALUES ($1,$2,'grant',$3,$4,'USD',$5,$6,$7,$8,$9,$10,$10)`,
+      [agreement,p.offerId,makerId,marketId,actor,a.quote.locale,a,p.anchor.anchorLocal,p.anchor.timezone,a.acceptedAt]);
+    if (scenario!=='missing') {
+      const invoice = randomUUID();
+      await db.query(`INSERT INTO subscription_invoices
+        (id,agreement_id,maker_id,market_id,currency,kind,amount_minor,terms,starts_at,ends_at,due_at,recorded_at)
+        VALUES ($1,$2,$3,$4,'USD','grant',0,$5,$6,$7,$6,$8)`,[invoice,agreement,makerId,marketId,a,feb,mar,jan]);
+      await db.query('INSERT INTO subscription_periods(invoice_id,recorded_at) VALUES ($1,$2)',[invoice,jan]);
+      await db.query(`INSERT INTO subscription_events
+        (source,event_ref,agreement_id,invoice_id,actor_id,kind,payload,occurred_at,recorded_at)
+        VALUES ($1,$2,$3,$4,$5,'granted',$6,$7,$7)`,[scenario==='foreign' ? 'unrelated' : 'subscription.enroll',
+        'granted:'+invoice,agreement,invoice,actor,{acceptanceId:a.id,issuerId:founderB,approverId:founderA},jan]);
+    }
+    expect(await project()).toMatchObject({status:'review'});
+    expect((await db.query("SELECT * FROM entitlement_facts WHERE maker_id=$1",[makerId])).rowCount).toBe(1);
+  });
+
+  it('does not replace a recorded decision with a correction at the same clock instant',async () => {
+    makerId = await provision();
+    const grant = await enroll(true);
+    clock.set(mar);
+    await project();
+    await db.query(`INSERT INTO subscription_closures(period_id,closed_at,reviewer_id,reason,evidence_ref,recorded_at)
+      SELECT id,$2,$3,'reviewed',$4,$5 FROM subscription_periods WHERE invoice_id=$1`,
+      [grant.invoiceId,'2027-02-15T05:00:00Z',founderB,randomUUID(),clock.now()]);
+    expect(await project()).toMatchObject({status:'review'});
+    await check('2027-02-16T05:00:00Z','premium','premium');
+    clock.advance(1);
+    expect(await project()).toMatchObject({status:'projected',recheck:true});
+    await check('2027-02-16T05:00:00Z','basic','basic');
+  });
+
+  it('uses settled renewal evidence after grace without a duplicate or coverage gap',async () => {
+    makerId = await provision();
+    const {agreementId} = await enroll();
+    await choose(agreementId);
+    await bill(agreementId);
+    await project();
+    clock.set('2027-02-02T05:00:00Z');
+    const {rows:[invoice]} = await db.query("SELECT id FROM subscription_invoices WHERE agreement_id=$1 AND kind='renewal'",[agreementId]);
+    const preview = await withTx(db,tx=>previewSubscriptionFunding(tx,actor,clock,policy,
+      {agreementId,action:'invoice',route:'website',invoiceId:invoice.id}));
+    const consent = await withTx(db,tx=>confirmSubscriptionFunding(tx,actor,clock,policy,randomUUID(),{preview,accepted:true}));
+    const attempt = randomUUID();
+    const journal = randomUUID();
+    const result = randomUUID();
+    const now = clock.now();
+    await withTx(db,async tx=>{
+      await tx.query(`INSERT INTO subscription_attempts
+        (id,invoice_id,consent_id,number,route,amount_minor,currency,request_ref,started_at,recorded_at)
+        VALUES ($1,$2,$3,1,'website',1999,'USD',$4,$5,$5)`, [attempt,invoice.id,consent.consentId,randomUUID(),now]);
+      await tx.query(`INSERT INTO journals(id,kind,economic_event_key,currency,posting_count,posted_at)
+        VALUES ($1,'subscription_collection',$2,'USD',2,$3)`, [journal,'subscription:' + invoice.id,now]);
+      await tx.query(`INSERT INTO postings(journal_id,account,amount_minor,currency) VALUES
+        ($1,'asset:processor_clearing',1999,'USD'),($1,'revenue:subscription',-1999,'USD')`, [journal]);
+      await tx.query(`INSERT INTO subscription_results(id,attempt_id,outcome,journal_id,evidence_ref,decided_at,recorded_at)
+        VALUES ($1,$2,'settled',$3,$4,$5,$5)`, [result,attempt,journal,randomUUID(),now]);
+      await tx.query('INSERT INTO subscription_periods(invoice_id,settlement_id,recorded_at) VALUES ($1,$2,$3)', [invoice.id,result,now]);
+    });
+    expect(await project()).toMatchObject({status:'projected'});
+    await check(now.toISOString(),'premium','premium');
+    await check(end,'premium','premium');
+    await check(mar,'premium','basic');
+    expect(await entitlementAt(db,makerId,new Date(end),new Date(feb))).toMatchObject({plan:'basic'});
+    expect(await project()).toMatchObject({status:'projected',written:0});
   });
 
   it('does not replace synthetic fixture history even when it is Basic',async () => {
