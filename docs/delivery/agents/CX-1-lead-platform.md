@@ -146,3 +146,7 @@ Both assignments request the inherited model with xhigh reasoning for permission
 ## P06-03 · Subscription quotes and billing calendar
 
 After #294 on f658f43c, Atlas (/root) assigns Zain (/root/zain26h) only `apps/api/src/modules/markets/subscription-quotes/`, `apps/api/test/plan06/quotes.test.ts` and `docs/delivery/handoffs/P06-03.md`. P1 financial correctness requires test-first D1/D3 history, Basic, offer refresh, calendar, time zone and disclosure checks in isolation. No activation or payments. Independent QA (/root/qa26h) checks exact head and base, including boundary and stale quote probes. Both use inherited model with xhigh requested for pricing and calendar risk. Runtime confirmation unavailable. Six shared slots authorized with three Plan 03 reservations retained. Founders handle merges.
+
+## P06-11 · Temporary quote eligibility delegation
+
+Atlas delegates only `apps/api/src/modules/markets/subscription-quotes/index.ts` from CX-1 to Noor (/root/noor26p) for the P06-11 cancellation and reactivation eligibility change on ee09dd36. The CX-3 assignment records the rest of the scope and independent review. CX-1 retains ownership after this ticket.
