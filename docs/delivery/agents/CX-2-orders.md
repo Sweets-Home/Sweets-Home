@@ -141,3 +141,7 @@ The historical preparation/repair assignments above are closed. Final source7157
 ## P06-06 · Subscription history for commissions
 
 After #297 on 5174b484, Atlas (/root) assigns Rami (/root/rami26k) only `apps/api/src/modules/orders/subscription-entitlements/`, `apps/api/src/modules/orders/plan-facts.ts`, `apps/api/src/modules/catalog/makers.ts`, `apps/api/test/plan06/entitlements.test.ts` and `docs/delivery/handoffs/P06-06.md`. P0 financial integrity requires test-first D2 evidenced provisioning, dated transitions, replay, corrections, controlled recheck and disabled behavior on isolated PostgreSQL. No activation or shared data changes. Independent QA (/root/qa26k) checks exact head and base, historical selection, boundaries and races. Both request inherited model with xhigh reasoning for financial integrity. Runtime confirmation unavailable. Six shared slots authorized with three Plan 03 reservations retained. Founders handle merges.
+
+### P06-12 · Upgrade test correction
+
+After #304 CI on f947b70a, Atlas assigns Noor (/root/noor26q) the exact migration 041 snapshot in `apps/api/test/plan03/launch-fixes.test.ts` and `docs/delivery/handoffs/P06-12.md` only. P0 test-first verification must preserve every strict row comparison, reject missing or populated tables and pass on isolated PostgreSQL 16. Independent reviewer /root/qa26q checks the corrected head against 33b9c71e. Both use inherited model and requested xhigh for migration integrity, runtime confirmation unavailable. Plan 03 retains all other paths. No application changes.
