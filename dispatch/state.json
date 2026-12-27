@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-27T01:01:18.034Z",
+  "updatedAt": "2026-12-27T01:02:04.113Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,6 +121,54 @@
       "observedAt": "2026-12-27T01:01:07.383Z",
       "task": "P0 Atlas high Plan06 verify #295 and coordinate scoped CX3 admission, subscription consent, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "noor-p06-04-26i-01a25dc5",
+      "ownerToken": "noor-p06-04-26i-01a25dc5-owner",
+      "ticketId": "P06-04",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-04",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-consent26i-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/subscriptions/",
+        "apps/api/test/plan06/consent.test.ts",
+        "docs/delivery/handoffs/P06-04.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T01:02:04.113Z",
+      "task": "P0 Noor CX3 xhigh maker consent and funding scope after #295. Isolated PG tests first D2 D4. No activation. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "qa-p06-04-26i-01a25dc5",
+      "ownerToken": "qa-p06-04-26i-01a25dc5-owner",
+      "ticketId": "P06-04-QA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-04-QA",
+      "employeeId": "qa",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-consent26i-01a25dc5",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/qa-p06-04-26i-01a25dc5/"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T01:02:04.113Z",
+      "task": "P0 independent xhigh financial authority, replay, grace and revocation tests D2 D4. Exact head/base. No implementation.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
@@ -29848,6 +29896,14 @@
       "reservationId": "zain-p06-03-26h-01a25dc5",
       "ownerToken": "zain-p06-03-26h-01a25dc5-owner",
       "branch": "codex/P06-03",
+      "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P06-04": {
+      "epoch": 1,
+      "status": "active",
+      "reservationId": "noor-p06-04-26i-01a25dc5",
+      "ownerToken": "noor-p06-04-26i-01a25dc5-owner",
+      "branch": "codex/P06-04",
       "repository": "Sweets-Home/Sweets-Home"
     }
   },
