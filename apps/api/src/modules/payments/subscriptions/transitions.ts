@@ -134,7 +134,14 @@ export function transitionPreview(state:Awaited<ReturnType<typeof transitionStat
   action:'future'|'invoice'|'revoke'|'cancel',methodAfter:Method|null,effectiveAt:string) {
   const {coverageEndsAt,activeInvoice,futureRoute}=state;
   let canStillSettle=state.canStillSettle;
-  if (action==='invoice' && (!activeInvoice || canStillSettle==='reconcile')) throw stale();
+  // describe rejects any pending or settled claim before this point. A definitive
+  // failure followed by conflicting evidence may record a website choice only.
+  // The check at dispatch still returns the held receipt without another attempt.
+  if (action==='invoice') {
+    if (!activeInvoice) throw stale();
+    if (canStillSettle==='reconcile' &&
+        (activeInvoice.status!=='review' || !activeInvoice.attempt || methodAfter!=='website')) throw stale();
+  }
   if ((activeInvoice || state.status==='awaiting_invoice') && canStillSettle!=='reconcile') {
     if (action==='cancel') canStillSettle='none';
     if (action==='revoke') canStillSettle='manual';

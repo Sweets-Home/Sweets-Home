@@ -273,6 +273,28 @@ describe('P06-11 · maker transitions',()=>{
     expect((await quote()).premium?.dueNow.totalMinor).toBe(2999);
   });
 
+  it('shows a review hold after contradictory evidence and never turns a later choice into payment',async()=>{
+    const {agreementId:id,invoiceId}=await issue('website');
+    let calls=0;
+    const provider:WebsiteGateway={mode:'fake',account:'fake-subscriptions',
+      charge:async r=>{
+        calls++;
+        return {...r,evidenceRef:'fake:'+randomUUID(),outcome:'failed',decidedAt:r.startedAt};
+      },
+      lookup:async r=>({...r,evidenceRef:'fake:'+randomUUID(),outcome:'settled',decidedAt:r.startedAt})};
+    const original=await pay(id,invoiceId,provider);
+    expect(original.status).toBe('failed');
+    const disputed=await reconcileSubscriptionWebsite(db,original.attemptId,clock,provider);
+    expect(disputed.status).toBe('review');
+    const receipt=await choose(id,{action:'invoice',route:'website',invoiceId});
+    expect(receipt.transition).toMatchObject({canStillSettle:'reconcile',activeInvoice:{status:'review'}});
+    expect(await paySubscriptionWebsite(db,makerA,clock,policy,randomUUID(),{
+      invoiceId,consentId:receipt.consentId,
+    },provider)).toEqual(disputed);
+    expect(calls).toBe(1);
+    expect((await db.query('SELECT FROM subscription_attempts WHERE invoice_id=$1',[invoiceId])).rowCount).toBe(1);
+  });
+
   it('requires a new preview when a pending attempt resolves while reviewing cancellation',async()=>{
     const {agreementId:id,invoiceId}=await issue('website');
     const provider:WebsiteGateway={mode:'fake',account:'fake-subscriptions',charge:async()=>null,
