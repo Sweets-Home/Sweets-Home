@@ -224,6 +224,24 @@ describe('P06-12 · payout and subscription serialization',()=>{
     expect(await withTx(db,tx=>schedulePayout(tx,scope,'2027-02-08',()=>clock.now(),undefined,account))).toBeNull();
   });
 
+  it('rejects a calendar insert blocked past its effective time',async()=>{
+    await issue('website');
+    const next:CycleVersion={...premium,version:'delayed',anchor:'2027-02-08',
+      effectiveAt:new Date(clock.now().getTime()+1)};
+    const blocker=await db.connect();
+    try {
+      await blocker.query('BEGIN');
+      await blocker.query('LOCK TABLE payout_cycles IN SHARE MODE');
+      const pending=withTx(db,tx=>recordSubscriptionCycle(tx,scope,next,clock)).then(()=>null,e=>e);
+      const {rows:[{pid}]}=await blocker.query('SELECT pg_backend_pid() pid');
+      await vi.waitFor(async()=>expect(await query("SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)) AND query ILIKE '%INSERT INTO payout_cycles%'",[pid])).toHaveLength(1));
+      clock.advance(2);
+      await blocker.query('COMMIT');
+      expect(await pending).toMatchObject({message:'payout_subscription_changed'});
+      expect(await query("SELECT 1 FROM payout_cycles WHERE version='delayed'")).toHaveLength(0);
+    } finally {await blocker.query('ROLLBACK');blocker.release();}
+  });
+
   it.each([true,false])('uses one seller lock when renewal and batch race, collection first=%s',async first=>{
     const {invoiceId}=await issue();
     await sell(2200);

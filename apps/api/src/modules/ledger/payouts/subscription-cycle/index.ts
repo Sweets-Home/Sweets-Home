@@ -27,6 +27,7 @@ export async function recordSubscriptionCycle(tx:Tx, scope:PayoutScope, cycle:Cy
   }
   // The existing writer verifies identical retries even after the effective date.
   await recordPayoutCycle(tx,scope,cycle);
+  if (!prior.rowCount && cycle.effectiveAt < clock.now()) throw stale();
 }
 
 /** The maker lock is held. Preserve P04 reservation identity, with an extra guard
