@@ -137,3 +137,7 @@ Epoch2 source5bbb7268 resolved the six isolated fake drains and initial ambiguou
 ## CTO14 F6 closeout
 
 The historical preparation/repair assignments above are closed. Final source7157257c/PR58headc370cc94/basecdda6612 passed separate Orders and Platform QA, currentPG16CI430API+3TODO and finite-plan founder authorization7334380868, then expected-head merged1c930924. No F6 writer remains active under those old tokens. F7 source has separate fresh Finance ownership; future Orders review requires fresh shared admission. Current main/liveness come from GitHub and exact shared state, not prior frozen snapshots.
+
+## P06-06 · Subscription history for commissions
+
+After #297 on 5174b484, Atlas (/root) assigns Rami (/root/rami26k) only `apps/api/src/modules/orders/subscription-entitlements/`, `apps/api/src/modules/orders/plan-facts.ts`, `apps/api/src/modules/catalog/makers.ts`, `apps/api/test/plan06/entitlements.test.ts` and `docs/delivery/handoffs/P06-06.md`. P0 financial integrity requires test-first D2 evidenced provisioning, dated transitions, replay, corrections, controlled recheck and disabled behavior on isolated PostgreSQL. No activation or shared data changes. Independent QA (/root/qa26k) checks exact head and base, historical selection, boundaries and races. Both request inherited model with xhigh reasoning for financial integrity. Runtime confirmation unavailable. Six shared slots authorized with three Plan 03 reservations retained. Founders handle merges.
