@@ -3,6 +3,7 @@ import type { Queryable, Tx } from '../../db/pool';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
 import type { Actor } from '../identity/actor';
+import { provisionBasic } from '../orders/subscription-entitlements/facts';
 import { getMarket } from '../markets/markets';
 
 export interface MakerRow {
@@ -61,7 +62,7 @@ export async function getOwnPrivateDetails(tx: Tx, actor: Actor): Promise<MakerP
 
 export async function createMakerDraft(tx: Tx, actor: Actor, input: {
   marketId: string; publicName: string; locality: string; kitchenType: string | null; now: Date;
-}): Promise<string> {
+}, options?: { subscriptionEntitlements:boolean }): Promise<string> {
   await getMarket(tx, input.marketId);
   const { rows } = await tx.query<{ id: string }>(
     `INSERT INTO makers (person_id, market_id, public_name, locality, kitchen_type, created_at)
@@ -74,6 +75,7 @@ export async function createMakerDraft(tx: Tx, actor: Actor, input: {
     actorId: actor.personId, action: 'maker.draft_created', subjectType: 'maker', subjectId: id,
     marketId: input.marketId, at: input.now,
   });
+  if (options?.subscriptionEntitlements === true) await provisionBasic(tx,id,input.marketId,input.now);
   return id;
 }
 
