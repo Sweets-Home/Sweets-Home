@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-27T09:17:04.212Z",
+  "updatedAt": "2026-12-27T09:48:54.918Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -122,38 +122,6 @@
       "observedAt": "2026-12-27T09:14:39.967Z",
       "task": "P0 Atlas high Plan06 verify #303 and coordinate scoped CX3 admission, payout races, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "noor-p06-12-26q-01a25dc5",
-      "ownerToken": "noor-p06-12-26q-01a25dc5-owner",
-      "ticketId": "P06-12",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor26q",
-      "parentReservationId": "atlas-p06-payout26q-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/index.ts",
-        "apps/api/src/modules/ledger/payouts/calendar.ts",
-        "apps/api/src/modules/ledger/payouts/subscription-earnings/",
-        "apps/api/src/modules/ledger/payouts/subscription-cycle/",
-        "apps/api/src/modules/ledger/payout-retry.ts",
-        "apps/api/src/modules/ledger/execution/",
-        "apps/api/src/modules/payments/subscriptions/",
-        "apps/api/src/db/migrations/041_subscription_payouts.sql",
-        "apps/api/test/plan06/payout-races.test.ts",
-        "docs/delivery/handoffs/P06-12.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-27T09:16:30.276Z",
-      "task": "P0 Noor CX3 xhigh D5 payout races after #303. Red-green isolated PG16. Fake only. Independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -28939,6 +28907,48 @@
       "releasedAt": "2026-12-27T08:42:33.424Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. #302 verified on ee09dd36. CI passed, bypass observed. #303 afadd3e6 ready after independent QA, signoff and CI. Founders handle review and merge. P06-12 awaits integration and Plan 03 path release. No activation."
+    },
+    {
+      "id": "noor-p06-12-26q-01a25dc5",
+      "ownerToken": "noor-p06-12-26q-01a25dc5-owner",
+      "ticketId": "P06-12",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor26q",
+      "parentReservationId": "atlas-p06-payout26q-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/index.ts",
+        "apps/api/src/modules/ledger/payouts/calendar.ts",
+        "apps/api/src/modules/ledger/payouts/subscription-earnings/",
+        "apps/api/src/modules/ledger/payouts/subscription-cycle/",
+        "apps/api/src/modules/ledger/payout-retry.ts",
+        "apps/api/src/modules/ledger/execution/",
+        "apps/api/src/modules/payments/subscriptions/",
+        "apps/api/src/db/migrations/041_subscription_payouts.sql",
+        "apps/api/test/plan06/payout-races.test.ts",
+        "docs/delivery/handoffs/P06-12.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T09:16:30.276Z",
+      "task": "P0 Noor CX3 xhigh D5 payout races after #303. Red-green isolated PG16. Fake only. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-27T09:48:54.918Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Observed explicit surrender after 41 cases and typecheck. No activation. Partial P06-12.",
+      "submission": {
+        "sessionId": "/root/noor26q",
+        "branch": "codex/P06-12",
+        "sourceCommit": "8c2dcb29e75099358ac5513aab4d34ae39a08500",
+        "observedAt": "2026-12-27T09:48:54.918Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -30736,7 +30746,7 @@
     },
     "P06-12": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "noor-p06-12-26q-01a25dc5",
       "ownerToken": "noor-p06-12-26q-01a25dc5-owner",
       "branch": "codex/P06-12",
