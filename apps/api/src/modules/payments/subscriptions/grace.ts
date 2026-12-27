@@ -99,22 +99,31 @@ async function stopped(tx:Tx,b:Bill) {
     ORDER BY version LIMIT 1`,[b.agreementId,b.due,b.deadline])).rows[0]?.at;
 }
 
+async function reconcilePending(tx:Tx,b:Bill,clock:Clock,claimId:string,end:Date) {
+  await note(tx,b,'reconcile',claimId,clock.now(),clock);
+  const prior=await fellBack(tx,b);
+  const ended=prior || clock.now()>=end;
+  if (ended && !prior) await note(tx,b,'fallback','unresolved',end,clock);
+  return {...summary(b),status:'pending',plan:ended?'basic':'premium'} as const;
+}
+
 /** In the same transaction as cancellation or its eventual failed claim, close only
  * an issued, confirmed-unpaid renewal. Pending claims must retain their evidence. */
 export async function closeCanceledGrace(tx:Tx,invoiceId:string,clock:Clock) {
   const b=await load(tx,invoiceId);
   if (!b || b.kind!=='renewal') return;
-  const end=await stopped(tx,b);
-  if (!end) return;
+  const cancellation=await stopped(tx,b);
+  // A late cancellation cannot grant extra access if the deadline worker missed its run.
+  const end=cancellation ?? b.deadline;
+  if (clock.now()<end) return;
   const {rows:[claim]}=await tx.query<{id:string;outcome:string|null}>(`
     SELECT t.id,r.outcome FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id
     WHERE t.invoice_id=$1 ORDER BY t.number DESC LIMIT 1`,[invoiceId]);
   if (claim?.outcome==='settled') return;
   if (claim && !claim.outcome) {
-    await note(tx,b,'reconcile',claim.id,clock.now(),clock);
-    if (!await fellBack(tx,b)) await note(tx,b,'fallback','unresolved',end,clock);
+    await reconcilePending(tx,b,clock,claim.id,end);
   } else {
-    await close(tx,b,clock,'canceled',end);
+    await close(tx,b,clock,cancellation?'canceled':'expired',end);
   }
 }
 
@@ -156,11 +165,7 @@ export async function runSubscriptionGrace(tx:Tx,invoiceId:string,clock:Clock,po
     const {rows:[claim]}=await tx.query<{id:string}>(`
       SELECT id FROM subscription_attempts WHERE invoice_id=$1 ORDER BY number DESC LIMIT 1`,[b.invoiceId]);
     const end=await stopped(tx,b) ?? b.deadline;
-    await note(tx,b,'reconcile',claim.id,clock.now(),clock);
-    const prior=await fellBack(tx,b);
-    const ended=prior || clock.now()>=end;
-    if (ended && !prior) await note(tx,b,'fallback','unresolved',end,clock);
-    return {...summary(b),status:'pending',plan:ended?'basic':'premium'} as const;
+    return reconcilePending(tx,b,clock,claim.id,end);
   }
   const paid={...summary(b),status:'settled',plan:'premium',collectedMinor:b.amount} as const;
   if (state.status==='settled') return paid;

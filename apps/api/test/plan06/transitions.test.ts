@@ -216,6 +216,22 @@ describe('P06-11 · maker transitions',()=>{
     expect(await renew(id,mar)).toEqual({status:'canceled'});
   });
 
+  it('closes an overdue failed claim at its deadline, even if the grace worker missed it',async()=>{
+    const {agreementId:id,invoiceId}=await issue();
+    const provider:WebsiteGateway={mode:'fake',account:'fake-subscriptions',charge:async()=>null,
+      lookup:async r=>({...r,evidenceRef:'fake:'+randomUUID(),outcome:'failed',decidedAt:r.startedAt})};
+    const result=await pay(id,invoiceId,provider);
+    clock.set(deadline);
+    clock.advance(1000);
+    await choose(id,cancel);
+    expect(await events(invoiceId,'reconcile')).toHaveLength(1);
+    expect(await events(invoiceId,'closed')).toHaveLength(0);
+    expect((await reconcileSubscriptionWebsite(db,result.attemptId,clock,provider)).status).toBe('failed');
+    expect(await events(invoiceId,'closed')).toEqual([{occurred_at:new Date(deadline)}]);
+    expect(await events(invoiceId,'fallback')).toHaveLength(1);
+    expect((await quote()).premium?.dueNow.totalMinor).toBe(2999);
+  });
+
   it('does not invent an invoice to cancel when the worker was delayed',async()=>{
     const {agreementId:id}=await enroll();
     await choose(id,future('earnings'));
