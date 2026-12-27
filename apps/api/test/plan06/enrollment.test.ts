@@ -68,7 +68,11 @@ describe('P06-05 sandbox enrollment', () => {
   it('commits one claim before the call, takes no lock over it and settles one exact taxed invoice', async () => {
     const a = await accept();
     const visible:boolean[] = [];
+    let replayReturned!: () => void;
+    const replay = new Promise<void>(resolve => { replayReturned = resolve; });
     const gateway = fake(async request => {
+      // Observe the outbound call only once the duplicate has released its own transaction.
+      await replay;
       const {rows:[row]} = await db.query(
         `SELECT pg_try_advisory_xact_lock(hashtextextended('payout:'||$1,0)) AS free
          FROM subscription_attempts WHERE id=$2 AND request_ref=$3`, [makerId,request.attemptId,request.requestRef]);
@@ -76,7 +80,9 @@ describe('P06-05 sandbox enrollment', () => {
       return success(request);
     });
     const key = randomUUID();
-    const pair = await Promise.all([enroll(a.id,gateway,key), enroll(a.id,gateway)]);
+    const pair = await Promise.all([
+      enroll(a.id,gateway,key).finally(replayReturned), enroll(a.id,gateway).finally(replayReturned),
+    ]);
     expect(new Set(pair.map(r => r.invoiceId)).size).toBe(1);
     expect(visible).toEqual([true]);
     const done = await enroll(a.id,gateway,key);
@@ -179,5 +185,86 @@ describe('P06-05 sandbox enrollment', () => {
     clock.advance(1);
     await expect(enroll(a.id)).rejects.toMatchObject({httpStatus:409});
     expect(await count('attempts')).toBe(0);
+  });
+  it('does not post or grant when the settlement write crosses the preview cutoff', async () => {
+    const a = await accept();
+    const gateway = fake();
+    const lock = await db.connect();
+    await lock.query('BEGIN');
+    try {
+      await lock.query('LOCK TABLE subscription_periods IN SHARE MODE');
+      const action = enroll(a.id,gateway).catch(e => e);
+      let waited = false;
+      for (let n=0; n<200; n++) {
+        const wait = await lock.query(`SELECT 1 FROM pg_locks WHERE relation='subscription_periods'::regclass
+          AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+          AND NOT granted AND mode='RowExclusiveLock'`);
+        if (wait.rowCount) { waited = true; break; }
+        await new Promise(resolve => setTimeout(resolve,10));
+      }
+      clock.advance(policy.quote.ttlMs);
+      await lock.query('COMMIT');
+      const result = await action;
+      expect(waited).toBe(true);
+      expect(result).toMatchObject({status:'reconcile'});
+      expect(await count('results')).toBe(0);
+      expect(await count('periods')).toBe(0);
+      expect((await db.query("SELECT 1 FROM journals WHERE kind='subscription_collection'")).rowCount).toBe(0);
+      expect((await enroll(a.id,gateway)).status).toBe('reconcile');
+      expect(gateway.charge).toHaveBeenCalledTimes(1);
+    } finally {
+      await lock.query('ROLLBACK');
+      lock.release();
+    }
+  });
+
+  it('creates only one enrollment for concurrent accepted previews with distinct keys', async () => {
+    const a = await accept(), b = await accept();
+    const gateway = fake();
+    const pair = await Promise.allSettled([enroll(a.id,gateway),enroll(b.id,gateway)]);
+    expect(pair.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+    expect(pair.find(r => r.status==='rejected')).toMatchObject({reason:{httpStatus:409}});
+    expect(await count('agreements')).toBe(1);
+    expect(gateway.charge).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not dispatch after an approval expires while the grant write is waiting', async () => {
+    await publish(true);
+    const a = await accept();
+    await db.query("UPDATE role_grants SET expires_at=$2 WHERE person_id=$1 AND role='OWN'", [founderB,new Date(Date.parse(jan)+1)]);
+    const lock = await db.connect();
+    await lock.query('BEGIN');
+    try {
+      await lock.query('LOCK TABLE subscription_periods IN SHARE MODE');
+      const action = enroll(a.id).catch(e => e);
+      let waited = false;
+      for (let n=0; n<200; n++) {
+        if ((await lock.query(`SELECT 1 FROM pg_locks WHERE relation='subscription_periods'::regclass
+          AND database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND NOT granted`)).rowCount) {
+          waited = true;
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve,10));
+      }
+      clock.advance(2);
+      await lock.query('COMMIT');
+      const result = await action;
+      expect(waited).toBe(true);
+      expect(result).toMatchObject({httpStatus:403});
+      expect(await count('periods')).toBe(0);
+      expect(await count('agreements')).toBe(0);
+    } finally {
+      await lock.query('ROLLBACK');
+      lock.release();
+    }
+  });
+
+  it('coalesces two concurrent confirmations of the same acceptance', async () => {
+    const a = await accept();
+    const gateway = fake();
+    const pair = await Promise.all([enroll(a.id,gateway),enroll(a.id,gateway)]);
+    expect(new Set(pair.map(r => r.invoiceId)).size).toBe(1);
+    expect(await count('attempts')).toBe(1);
+    expect(gateway.charge).toHaveBeenCalledTimes(1);
   });
 });

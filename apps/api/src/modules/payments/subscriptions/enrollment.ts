@@ -136,11 +136,12 @@ export async function enrollSubscription(db: Pool, personId: string, clock: Cloc
   });
   if (!claim.request) return claim.receipt;
   let proof: unknown;
-  if (clock.now().toISOString() === claim.request.startedAt) {
+  const dispatched = clock.now().toISOString() === claim.request.startedAt;
+  if (dispatched) {
     try { proof = await provider.charge({ ...claim.request }); }
     catch { /* No raw provider errors, retries or assumed failures. */ }
   }
-  return withTx(db, tx => completeFirstCharge(tx, claim.who, claim.receipt, claim.request!, proof, clock));
+  return withTx(db, tx => completeFirstCharge(tx, claim.who, claim.receipt, claim.request!, dispatched, proof, clock));
 }
 
 export async function grantActive(tx: Tx, personId: string, clock: Clock) {

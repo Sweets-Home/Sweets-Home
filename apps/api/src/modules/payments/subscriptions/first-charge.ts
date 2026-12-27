@@ -89,7 +89,7 @@ async function settleWebsite(tx: Tx, charge: FirstCharge, taxMinor: number,
 }
 
 export async function completeFirstCharge(tx: Tx, who: Owner, receipt: Enrollment, charge: FirstCharge,
-  response: unknown, clock: Clock): Promise<Enrollment> {
+  dispatched: boolean, response: unknown, clock: Clock): Promise<Enrollment> {
   if (!isDeepStrictEqual(await owner(tx, who.actorId), who)) throw stale();
   const { rows:[invoice] } = await tx.query<{ tax:number; starts:Date; expires:Date; outcome:'settled'|'failed'|null }>(
     `SELECT i.tax_minor AS tax, i.starts_at AS starts, (a.terms->'quote'->>'expiresAt')::timestamptz AS expires,
@@ -107,6 +107,7 @@ export async function completeFirstCharge(tx: Tx, who: Owner, receipt: Enrollmen
   if (!invoice) throw stale();
   if (invoice.outcome) return { ...receipt, status:invoice.outcome };
   const hold = (reason:string) => reconcile(tx, who, receipt, charge.attemptId, clock.now(), reason);
+  if (!dispatched) return hold('anchor_changed_before_dispatch');
   const parsed = evidence.safeParse(response);
   if (!parsed.success) return hold('unverified_response');
   const { outcome, evidenceRef, decidedAt, ...details } = parsed.data;
@@ -120,7 +121,17 @@ export async function completeFirstCharge(tx: Tx, who: Owner, receipt: Enrollmen
   const at = clock.now();
   if (decision > at || (outcome === 'settled' &&
       (decision.getTime() !== invoice.starts.getTime() || at >= invoice.expires))) return hold('review_timing');
+  // Include waits on the journal, coverage, deferred posting checks, audit and outbox.
+  // Roll back only these effects so the original claim can still be reconciled.
+  await tx.query('SAVEPOINT subscription_result');
   const resultId = await settleWebsite(tx, charge, invoice.tax, parsed.data, at);
   await enrollmentEvent(tx, who, receipt, 'first_'+outcome, { attemptId:charge.attemptId, resultId }, at);
+  if (outcome === 'settled') {
+    await tx.query('SET CONSTRAINTS subscription_settlement_totals IMMEDIATE');
+    if (clock.now() >= invoice.expires) {
+      await tx.query('ROLLBACK TO SAVEPOINT subscription_result');
+      return hold('review_timing');
+    }
+  }
   return { ...receipt, status:outcome };
 }
