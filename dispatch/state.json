@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-27T02:43:26.880Z",
+  "updatedAt": "2026-12-27T02:57:33.842Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,33 +121,6 @@
       "observedAt": "2026-12-27T02:41:58.513Z",
       "task": "P0 Atlas high Plan06 verify #297 and coordinate scoped CX2 admission, subscription facts, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "rami-p06-06-26k-01a25dc5",
-      "ownerToken": "rami-p06-06-26k-01a25dc5-owner",
-      "ticketId": "P06-06",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-06",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami26k",
-      "parentReservationId": "atlas-p06-facts26k-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/subscription-entitlements/",
-        "apps/api/src/modules/orders/plan-facts.ts",
-        "apps/api/src/modules/catalog/makers.ts",
-        "apps/api/test/plan06/entitlements.test.ts",
-        "docs/delivery/handoffs/P06-06.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-27T02:42:54.190Z",
-      "task": "P0 Rami CX2 xhigh entitlement facts after #297. Isolated PG test first, D2 boundaries and replay. No activation. Independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -28351,6 +28324,43 @@
       "releasedAt": "2026-12-27T02:39:53.928Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender. Main #296 e684728f verified, CI passed, ruleset bypass observed. #297 ready after independent QA, signoff and CI. Founders review/merge. P06-06 waits for integration, payment-time confirmation required before activation."
+    },
+    {
+      "id": "rami-p06-06-26k-01a25dc5",
+      "ownerToken": "rami-p06-06-26k-01a25dc5-owner",
+      "ticketId": "P06-06",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-06",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami26k",
+      "parentReservationId": "atlas-p06-facts26k-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/subscription-entitlements/",
+        "apps/api/src/modules/orders/plan-facts.ts",
+        "apps/api/src/modules/catalog/makers.ts",
+        "apps/api/test/plan06/entitlements.test.ts",
+        "docs/delivery/handoffs/P06-06.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T02:42:54.190Z",
+      "task": "P0 Rami CX2 xhigh entitlement facts after #297. Isolated PG test first, D2 boundaries and replay. No activation. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-27T02:57:33.842Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender observed. 13 PG tests and tsc passed. No activation.",
+      "submission": {
+        "sessionId": "/root/rami26k",
+        "branch": "codex/P06-06",
+        "sourceCommit": "dd5dbdd484bfbda4ce859fcd20a42e7e1ff3a90d",
+        "observedAt": "2026-12-27T02:57:33.842Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -30100,7 +30110,7 @@
     },
     "P06-06": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "rami-p06-06-26k-01a25dc5",
       "ownerToken": "rami-p06-06-26k-01a25dc5-owner",
       "branch": "codex/P06-06",
