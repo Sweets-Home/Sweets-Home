@@ -1,6 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
+import { digest } from '../../../platform/idempotency';
+import { event, invoice as paymentInvoice, reviewOpen } from './website-records';
 import { recordAudit } from '../../../platform/audit';
 import type { Clock } from '../../../platform/clock';
 import { appendOutbox } from '../../../platform/outbox';
@@ -61,7 +63,7 @@ async function reconcile(tx: Tx, who: Owner, receipt: Enrollment, attemptId: str
 
 /** Settle against the original invoice, never amounts taken from a callback. Caller owns the payout lock.
  * All payment evidence, journal, coverage and notifications commit together. */
-async function settleWebsite(tx: Tx, charge: FirstCharge, taxMinor: number,
+export async function settleWebsite(tx: Tx, charge: FirstCharge, taxMinor: number,
   proof: z.infer<typeof evidence>, now: Date) {
   let journalId: string | null = null;
   if (proof.outcome === 'settled') {
@@ -91,9 +93,10 @@ async function settleWebsite(tx: Tx, charge: FirstCharge, taxMinor: number,
 export async function completeFirstCharge(tx: Tx, who: Owner, receipt: Enrollment, charge: FirstCharge,
   dispatched: boolean, response: unknown, clock: Clock): Promise<Enrollment> {
   if (!isDeepStrictEqual(await owner(tx, who.actorId), who)) throw stale();
-  const { rows:[invoice] } = await tx.query<{ tax:number; starts:Date; expires:Date; outcome:'settled'|'failed'|null }>(
+  const { rows:[invoice] } = await tx.query<{ tax:number; starts:Date; expires:Date;
+    outcome:'settled'|'failed'|null; evidenceRef:string|null; decidedAt:Date|null }>(
     `SELECT i.tax_minor AS tax, i.starts_at AS starts, (a.terms->'quote'->>'expiresAt')::timestamptz AS expires,
-       r.outcome
+       r.outcome,r.evidence_ref AS "evidenceRef",r.decided_at AS "decidedAt"
      FROM subscription_agreements a JOIN subscription_invoices i ON i.agreement_id=a.id
      JOIN subscription_attempts t ON t.invoice_id=i.id
      JOIN subscription_consents c ON c.id=t.consent_id
@@ -105,7 +108,19 @@ export async function completeFirstCharge(tx: Tx, who: Owner, receipt: Enrollmen
     [receipt.agreementId, receipt.invoiceId, charge.attemptId, charge.requestRef, charge.amountMinor,
       charge.startedAt, who.makerId, who.marketId, who.actorId, charge.currency]);
   if (!invoice) throw stale();
-  if (invoice.outcome) return { ...receipt, status:invoice.outcome };
+  // An independent lookup can finish while the original call is outside our transaction.
+  // Do not discard a distinct successful reply or post against a disputed first claim.
+  if (invoice.outcome || await reviewOpen(tx,who)) {
+    const prior={...charge,outcome:invoice.outcome,evidenceRef:invoice.evidenceRef,decidedAt:invoice.decidedAt?.toISOString()};
+    const parsed=evidence.safeParse(response);
+    if (response!=null && (!parsed.success || !isDeepStrictEqual(prior,parsed.data))) {
+      const reason=invoice.outcome?'contradictory_result':'review_pending';
+      const fingerprint=digest(parsed.success?{...parsed.data,account:'fake-subscriptions'}:{reason:'invalid_evidence'});
+      await event(tx,await paymentInvoice(tx,receipt.invoiceId),charge.attemptId,'review',{},clock.now(),undefined,
+        {reason,fingerprint});
+    }
+    return { ...receipt, status:invoice.outcome??'reconcile' };
+  }
   const hold = (reason:string) => reconcile(tx, who, receipt, charge.attemptId, clock.now(), reason);
   if (!dispatched) return hold('anchor_changed_before_dispatch');
   const parsed = evidence.safeParse(response);

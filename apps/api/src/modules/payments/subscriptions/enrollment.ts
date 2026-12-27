@@ -4,6 +4,7 @@ import { withTx, type Pool, type Tx } from '../../../db/pool';
 import type { Clock } from '../../../platform/clock';
 import { err } from '../../../platform/errors';
 import { runIdempotent } from '../../../platform/idempotency';
+import { reviewOpen } from './website-records';
 import { lockActorAuthority, requireAnyRole } from '../../identity/actor';
 import {
   owner, requireEnrollmentConsent, stale, uuid, validKey, type Acceptance, type ConsentPolicy, type Owner,
@@ -53,6 +54,7 @@ function timely(a: Acceptance, at: Date) {
 async function prepare(tx: Tx, who: Owner, a: Acceptance, clock: Clock) {
   const p = a.quote.premium!;
   const grant = a.route === 'grant';
+  if (!grant && await reviewOpen(tx,who)) throw stale();
   const proof = grant ? await grantAuthority(tx, who, p.offerId, clock) : null;
   const now = clock.now();
   timely(a, now);

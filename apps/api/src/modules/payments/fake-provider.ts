@@ -6,6 +6,8 @@ import {
   ProviderReplayUnavailableError,
   ProviderUnavailableError,
   type ChargeRequest,
+  type WebsiteRequest,
+  type WebsiteGateway,
   type ChargeSnapshot,
   type PaymentCancellation,
   type PaymentProvider,
@@ -491,5 +493,48 @@ export class FakePaymentProvider implements PaymentProvider {
       transactionId, objectId, kind, amountMinor, feeMinor, netMinor: amountMinor - feeMinor, currency,
       createdAt: new Date(this.now()),
     });
+  }
+}
+
+/** Isolated per sandbox instance. A lost reply never authorizes a second debit.
+ * Missing records are unknown, including after restarting this in-memory adapter. */
+export class FakeSubscriptionGateway implements WebsiteGateway {
+  readonly mode = 'fake';
+  readonly account = 'fake-subscriptions';
+  private readonly receipts = new Map<string, { request:WebsiteRequest; evidenceRef:string; decidedAt:string }>();
+
+  constructor(private readonly clock: { now():Date }) {}
+
+  readonly enrollment = {
+    mode:'fake' as const,
+    charge: async (request:Omit<WebsiteRequest,'account'>) => {
+      const proof=await this.issue({...request,account:this.account},'fake:first:'+request.invoiceId);
+      if (!proof) return;
+      const {account:_, ...enrollment}=proof;
+      return enrollment;
+    },
+  };
+
+  async charge(request:WebsiteRequest) {
+    return this.issue(request,'fake:website:'+request.attemptId);
+  }
+
+  private async issue(request:WebsiteRequest,expected:string) {
+    if (request.account !== this.account || request.requestRef !== expected) {
+      throw new Error('invalid subscription scope');
+    }
+    if (!this.receipts.has(request.requestRef)) {
+      this.receipts.set(request.requestRef,{
+        request:{ ...request }, evidenceRef:'fake:'+randomUUID(), decidedAt:this.clock.now().toISOString(),
+      });
+    }
+    return this.lookup(request);
+  }
+
+  async lookup(request:WebsiteRequest) {
+    const item = this.receipts.get(request.requestRef);
+    if (!item) return;
+    if (!isDeepStrictEqual(request,item.request)) throw new Error('subscription request mismatch');
+    return { ...item.request, evidenceRef:item.evidenceRef, decidedAt:item.decidedAt, outcome:'settled' as const };
   }
 }

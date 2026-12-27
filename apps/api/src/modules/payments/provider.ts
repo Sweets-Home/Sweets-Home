@@ -170,3 +170,21 @@ export class ProviderUnavailableError extends Error {
 export class ProviderReplayUnavailableError extends ProviderUnavailableError {}
 
 export class InvalidSignatureError extends Error {}
+
+/** Segregated sandbox port. No order payment methods, transfers or browser-supplied amounts. */
+export interface WebsiteRequest {
+  account: 'fake-subscriptions';
+  attemptId: string;
+  invoiceId: string;
+  requestRef: string;
+  amountMinor: number;
+  currency: string;
+  startedAt: string;
+}
+
+export interface WebsiteGateway {
+  mode: 'fake';
+  account: WebsiteRequest['account'];
+  charge(request: WebsiteRequest): Promise<unknown>;
+  lookup(request: WebsiteRequest): Promise<unknown>;
+}
