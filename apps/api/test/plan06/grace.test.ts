@@ -238,5 +238,70 @@ describe('P06-09 · effective grace and bounded recovery',()=>{
     expect(await query('SELECT * FROM subscription_attempts')).toHaveLength(0);
     expect(await query('SELECT * FROM subscription_invoices')).toHaveLength(1);
   });
-});
 
+  it('fences stale pre-deadline work and reminder reads after a durable closure',async()=>{
+    const {invoiceId}=await issue();
+    const before=await run(invoiceId);
+    if (before.status!=='grace') throw Error(before.status);
+    await sell(2000);
+    clock.set(deadline);
+    expect(await run(invoiceId)).toMatchObject({status:'expired'});
+    clock.advance(-1);
+    expect(await run(invoiceId)).toMatchObject({status:'expired'});
+    expect(await reminder(before.reminderId)).toBeNull();
+    expect(await events('closed')).toHaveLength(1);
+    expect(await query('SELECT * FROM subscription_attempts WHERE invoice_id=$1',[invoiceId])).toHaveLength(0);
+  });
+
+  it('closes a reconciled failure without a second fallback',async()=>{
+    const {invoiceId,agreementId}=await issue('website');
+    const preview=await withTx(db,tx=>previewSubscriptionFunding(tx,makerA,clock,policy,
+      {agreementId,invoiceId,route:'website',action:'invoice'}));
+    const consent=await withTx(db,tx=>confirmSubscriptionFunding(tx,makerA,clock,policy,
+      randomUUID(),{preview,accepted:true}));
+    const {rows:[attempt]}=await db.query(`INSERT INTO subscription_attempts
+      (invoice_id,consent_id,number,route,amount_minor,currency,request_ref,started_at,recorded_at)
+      VALUES ($1,$2,1,'website',1999,'USD',$3,$4,$4) RETURNING id`,[invoiceId,consent.consentId,randomUUID(),clock.now()]);
+    clock.set(deadline);
+    expect(await run(invoiceId)).toMatchObject({status:'pending',plan:'basic'});
+    expect(await due()).toEqual([]);
+    clock.advance(100);
+    await db.query(`INSERT INTO subscription_results(attempt_id,outcome,evidence_ref,decided_at,recorded_at)
+      VALUES ($1,'failed',$2,$3,$3)`,[attempt.id,randomUUID(),clock.now()]);
+    expect.soft(await due()).toEqual([invoiceId]);
+    expect(await run(invoiceId)).toMatchObject({status:'expired',plan:'basic'});
+    expect(await due()).toEqual([]);
+    expect(await events('closed')).toHaveLength(1);
+    expect(await events('fallback')).toHaveLength(1);
+  });
+  it('rolls back the reminder when the outbox write passes the deadline',async()=>{
+    const {invoiceId}=await issue('website');
+    clock.set(deadline);
+    clock.advance(-1);
+    const lock=await db.connect();
+    try {
+      await lock.query('BEGIN');
+      await lock.query('LOCK TABLE outbox IN SHARE MODE');
+      const action=run(invoiceId).catch(e=>e);
+      let waited=false;
+      for(let n=0;n<200;n++){
+        if ((await lock.query(`SELECT FROM pg_locks WHERE relation='outbox'::regclass
+          AND database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND NOT granted`)).rowCount) {
+          waited=true;
+          break;
+        }
+        await new Promise(resolve=>setTimeout(resolve,10));
+      }
+      clock.advance(1);
+      await lock.query('COMMIT');
+      expect(await action).toMatchObject({status:'expired'});
+      expect(waited).toBe(true);
+      expect(await events('reminder')).toEqual([]);
+      expect(await events('fallback')).toHaveLength(1);
+      expect(await query("SELECT FROM audit_events WHERE action='subscription.grace.reminder'")).toEqual([]);
+    } finally {
+      await lock.query('ROLLBACK');
+      lock.release();
+    }
+  });
+});

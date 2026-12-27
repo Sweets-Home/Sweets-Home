@@ -78,10 +78,18 @@ function summary(b:Bill) {
 }
 
 async function close(tx:Tx,b:Bill,clock:Clock,reason:'canceled'|'expired'|'grant_expired',end=b.deadline) {
-  if (b.kind==='renewal') await note(tx,b,'closed',reason,end,clock);
-  await note(tx,b,'fallback',reason,end,clock);
+  // A stale worker can observe an existing fallback but must not backdate a closure.
+  if (b.kind==='renewal' && clock.now()>=end) await note(tx,b,'closed',reason,end,clock);
+  // An uncertain attempt may already have ended the benefit. Its definitive failure
+  // closes the debt without publishing a second fallback under a different reason.
+  if (!await fellBack(tx,b)) await note(tx,b,'fallback',reason,end,clock);
   // This event ends only this invoice's entitlement. Plan 05 resolves any successor independently.
   return {...summary(b),status:reason,plan:'basic',collectedMinor:0,endedAt:end.toISOString()} as const;
+}
+
+async function fellBack(tx:Tx,b:Bill) {
+  return !!(await tx.query(`SELECT FROM subscription_events
+    WHERE invoice_id=$1 AND source=$2 AND kind='fallback'`,[b.invoiceId,source])).rowCount;
 }
 
 async function stopped(tx:Tx,b:Bill) {
@@ -114,7 +122,9 @@ export async function runSubscriptionGrace(tx:Tx,invoiceId:string,clock:Clock,po
     const spans=await coverage(tx,b.makerId,clock.now());
     const grant=spans?.find(s=>s.kind==='grant' && s.evidence.invoice===b.invoiceId);
     if (!grant) return review;
-    if (clock.now().getTime()>=grant.to) return close(tx,b,clock,'grant_expired',new Date(grant.to));
+    if (await fellBack(tx,b) || clock.now().getTime()>=grant.to) {
+      return close(tx,b,clock,'grant_expired',new Date(grant.to));
+    }
     return {...summary(b),status:'grant',plan:'premium',collectedMinor:0} as const;
   }
   const state=await materializeRenewal(tx,b.agreementId,b.due,clock,policy);
@@ -128,8 +138,9 @@ export async function runSubscriptionGrace(tx:Tx,invoiceId:string,clock:Clock,po
       SELECT id FROM subscription_attempts WHERE invoice_id=$1 ORDER BY number DESC LIMIT 1`,[b.invoiceId]);
     const end=await stopped(tx,b) ?? b.deadline;
     await note(tx,b,'reconcile',claim.id,clock.now(),clock);
-    const ended=clock.now()>=end;
-    if (ended) await note(tx,b,'fallback','unresolved',end,clock);
+    const prior=await fellBack(tx,b);
+    const ended=prior || clock.now()>=end;
+    if (ended && !prior) await note(tx,b,'fallback','unresolved',end,clock);
     return {...summary(b),status:'pending',plan:ended?'basic':'premium'} as const;
   }
   const paid={...summary(b),status:'settled',plan:'premium',collectedMinor:b.amount} as const;
@@ -174,9 +185,12 @@ export async function graceCandidates(tx:Tx,makerId:string,clock:Clock,limit:num
     || !Number.isInteger(limit) || limit<1 || limit>100) throw RangeError('invalid grace page');
   return (await tx.query<{id:string}>(`
     SELECT i.id FROM subscription_invoices i WHERE i.maker_id=$1 AND ($2::uuid IS NULL OR i.id>$2)
-      AND ((i.kind='renewal' AND i.due_at<=$3) OR (i.kind='grant' AND i.ends_at<=$3))
+      AND ((i.kind='renewal' AND i.due_at<=$3) OR (i.kind='grant' AND EXISTS (
+        SELECT FROM subscription_periods p WHERE p.invoice_id=i.id AND coalesce(p.closed_at,p.ends_at)<=$3)))
       AND NOT EXISTS (SELECT FROM subscription_results r WHERE r.invoice_id=i.id AND r.outcome='settled')
       AND NOT EXISTS (SELECT FROM subscription_events e WHERE e.invoice_id=i.id AND e.source=$4
-        AND e.kind IN ('closed','fallback'))
+        AND (e.kind='closed' OR (e.kind='fallback' AND (i.kind='grant' OR EXISTS (
+          SELECT FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id
+          WHERE t.invoice_id=i.id AND r.id IS NULL)))))
     ORDER BY i.id LIMIT $5`,[makerId,afterId ?? null,clock.now(),source,limit])).rows.map(row=>row.id);
 }
