@@ -77,3 +77,7 @@ export type { Enrollment, FirstCharge, FakeEnrollmentGateway } from './first-cha
 export { materializeRenewal } from './invoice';
 export { collectRenewalEarnings, previewRenewalEarnings, reviewSubscriptionRefund } from './earnings';
 export { runSubscriptionGrace, currentGraceReminder, graceCandidates } from './grace';
+export { paySubscriptionWebsite } from './website';
+export { reconcileSubscriptionWebsite } from './website-evidence';
+export type { WebsiteReceipt } from './website-records';
+export type { WebsiteGateway, WebsiteRequest } from '../provider';
