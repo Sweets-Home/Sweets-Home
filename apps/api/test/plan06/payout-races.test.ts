@@ -139,6 +139,36 @@ async function waiting<T>(first:Tx,pending:Promise<T>) {
   return pending;
 }
 
+async function raceSend<T>(invoiceId:string,renewalFirst:boolean,
+  table:'payout_execution_events'|'payout_execution_commands',send:()=>Promise<T>) {
+  const tx=await db.connect();
+  try {
+    await tx.query('BEGIN');
+    if (renewalFirst) {
+      expect(await collectRenewalEarnings(tx,invoiceId,clock,policy,account)).toMatchObject({status:'short',eligibleMinor:0});
+      return await waiting(tx,send());
+    }
+    // Stop the Finance transaction at its final insert while it owns the
+    // maker lock. Confirm the renewal is actually blocked behind that writer.
+    await tx.query('LOCK TABLE '+table+' IN SHARE MODE');
+    const {rows:[{pid}]}=await tx.query('SELECT pg_backend_pid() pid');
+    const sending=send();
+    const writer=await vi.waitFor(async()=>{
+      const locked=await query('SELECT pid FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)) AND query ILIKE $2',
+        [pid,'%INSERT INTO '+table+'%']);
+      expect(locked).toHaveLength(1);
+      return locked[0].pid;
+    },{timeout:5000});
+    const renewing=collect(invoiceId);
+    await vi.waitFor(async()=>expect(await query('SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))',[writer]))
+      .not.toHaveLength(0),{timeout:5000});
+    await tx.query('COMMIT');
+    const [result,paid]=await Promise.all([sending,renewing]);
+    expect(paid).toMatchObject({status:'short',eligibleMinor:0});
+    return result;
+  } finally {await tx.query('ROLLBACK');tx.release();}
+}
+
 describe('P06-12 · payout and subscription serialization',()=>{
   beforeEach(async()=>{
     ({sb}=await freshWorld());
@@ -343,7 +373,7 @@ describe('P06-12 · payout and subscription serialization',()=>{
     } finally {await blocker.query('ROLLBACK');blocker.release();}
   });
 
-  it('keeps a pre-due seal through uncertain dispatch, verified return, retry and payment',async()=>{
+  it.each([true,false])('keeps a pre-due seal through uncertain dispatch, verified return, retry and payment, renewal first=%s',async first=>{
     const {agreementId}=await enroll();
     await choose(agreementId,'earnings');
     await sell(2200);
@@ -359,7 +389,7 @@ describe('P06-12 · payout and subscription serialization',()=>{
     const original=command(b!.batchId);
     const one=await bridge().queue(founderA,original);
     fake.loseNextResponse=true;
-    await tick();
+    await raceSend(invoice.invoiceId,first,'payout_execution_events',tick);
     const issued=fake.lookup(one);
     expect(issued?.instruction.amountMinor).toBe(2200);
     await check();
@@ -377,7 +407,7 @@ describe('P06-12 · payout and subscription serialization',()=>{
     expect(state.availableMinor).toBe(2200);
     expect(state.history.filter(h=>h.kind==='returned')).toHaveLength(1);
     await check();
-    const replacement=await bridge().queue(founderA,next);
+    const replacement=await raceSend(invoice.invoiceId,first,'payout_execution_commands',()=>bridge().queue(founderA,next));
     await tick();
     expect(fake.lookup(one)?.payoutRef).toEqual(issued?.payoutRef);
     expect(fake.lookup(replacement)?.instruction).toMatchObject(next);
