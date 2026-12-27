@@ -94,7 +94,7 @@ export const deskRoutes: RouteModule = (app, deps) => {
   app.get(desk, staffRead(false));
   app.get(desk + '/safeguards/:holdId', staffRead(true));
   app.post(desk + '/cycles', action(deps, 'cycle', cycle, async (tx, scope, body, _params, _actor, authorize) =>
-    setCycle(tx, scope, body, await authorize())));
+    setCycle(tx, scope, body, await authorize(), deps.clock)));
   app.post(desk + '/safeguards', action(deps, 'hold', safeguard, (tx, scope, body, _params, actor, authorize) =>
     changeHold(tx, scope, body, actor, authorize)));
   app.post(desk + '/safeguards/:holdId/release', action(deps, 'release', release, (tx, scope, body, params, actor, authorize) =>
