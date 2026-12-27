@@ -7,6 +7,7 @@ import { selectSigningGrant } from '../../operations/approval-signatures';
 import { schedulePayout, type PayoutScope } from '../payouts';
 import { bindBatch, dispatchBatch, lockSources, offsetSource } from '../payouts/batch';
 import { lockPayoutScope } from '../payouts/inputs';
+import { verifyWindow } from '../payouts/subscription-cycle';
 import { applyRecovery, reserveOffset, type RecoveryScope } from '../recovery';
 import { fakeRef, FakePayoutProvider } from './fake';
 import { sandboxPayouts, type BoundPayoutGrant, type PrepareSettlement } from './index';
@@ -82,7 +83,11 @@ function settlement(clock: () => Date): PrepareSettlement {
 export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider) {
   const clock = () => deps.clock.now();
   const account = deps.payments.account;
-  const operations = sandboxPayouts(deps, (tx, id) => dispatchBatch(tx, id, account, clock),
+  const operations = sandboxPayouts(deps, async (tx, id) => {
+    const batch=await dispatchBatch(tx, id, account, clock);
+    await verifyWindow(tx,id,account);
+    return batch;
+  },
     provider, settlement(clock));
 
   async function authorize(tx: Tx, personId: string, marketId: string, original?: BoundPayoutGrant) {
@@ -101,12 +106,14 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
     return withTx(deps.pool, async tx => {
       await lockPayoutScope(tx, scope);
       const grant = await authorize(tx, personId, scope.marketId, original);
+      let finalCheck:(()=>void)|undefined;
       const batch = await schedulePayout(tx, scope, runDate, clock, offset ? async (c, input) => {
         requirePayout(offset.scope.account === account, 'Wrong offset account');
         const { id, authorizationRef, amountMinor, refundId } = offset;
         return reserveOffset(c, offset.scope, { id, authorizationRef, amountMinor, refundId, actor: personId }, input, clock);
-      } : undefined, account);
+      } : undefined, account,check=>{finalCheck=check;});
       if (batch) {
+        await verifyWindow(tx,batch.batchId,account);
         const stored = await offsetSource(tx, { ...scope, ...batch }, account);
         const expected = stored && { scope: stored.scope, id: batch.offsetRef, authorizationRef: stored.authorizationRef,
           amountMinor: batch.offsetMinor, refundId: stored.refundId };
@@ -115,6 +122,7 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
         await bindBatch(tx, batch.batchId);
       }
       await authorize(tx, personId, scope.marketId, original ?? { grantId: grant.id, expiresAt: grant.expiresAt });
+      finalCheck?.();
       return batch;
     });
   }
