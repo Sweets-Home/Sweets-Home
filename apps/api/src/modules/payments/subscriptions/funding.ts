@@ -31,6 +31,7 @@ export async function renewalPreference(tx: Tx, agreementId: string, due: Date) 
 }
 
 interface Agreement {
+  offerId: string;
   terms: Acceptance;
   version: number;
   ends: Date;
@@ -42,7 +43,7 @@ interface Agreement {
 
 async function paidTerm(tx: Tx, who: Owner, id: string) {
   const { rows: [row] } = await tx.query<Agreement>(
-    `SELECT a.terms, a.timezone, a.locale,
+    `SELECT a.terms, a.timezone, a.locale, a.offer_id AS "offerId",
       to_char(a.anchor_local,'YYYY-MM-DD"T"HH24:MI:SS.MS') AS anchor,
       coalesce((SELECT max(version) FROM subscription_consents WHERE agreement_id=a.id),0) AS version,
       p.starts_at AS starts, p.ends_at AS ends
@@ -57,7 +58,7 @@ async function paidTerm(tx: Tx, who: Owner, id: string) {
   if (!row.ends || !row.terms.id) throw stale();
   const receipt = await acceptedTerms(tx, who, row.terms.id);
   const p = receipt.quote.premium;
-  if (!p || p.kind !== 'paid' || !isDeepStrictEqual(receipt,row.terms) ||
+  if (!p || p.kind !== 'paid' || p.offerId !== row.offerId || !isDeepStrictEqual(receipt,row.terms) ||
       receipt.quote.locale !== row.locale || row.timezone !== p.anchor.timezone || row.anchor !== p.anchor.anchorLocal) {
     throw stale();
   }
@@ -72,11 +73,13 @@ interface Invoice {
   deadline: Date;
   terms: unknown;
   blocked: boolean;
+  attempt: number;
 }
 
 async function openInvoice(tx: Tx, agreementId: string, due: Date) {
   const { rows: [invoice] } = await tx.query<Invoice>(
     `SELECT i.id,i.amount_minor AS amount,i.tax_minor AS tax,i.ends_at AS ends,i.deadline_at AS deadline,i.terms,
+       coalesce((SELECT max(t.number) FROM subscription_attempts t WHERE t.invoice_id=i.id),0) AS attempt,
        EXISTS (SELECT FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id
          WHERE t.invoice_id=i.id AND r.outcome IS DISTINCT FROM 'failed') AS blocked
      FROM subscription_invoices i
@@ -125,7 +128,8 @@ export async function describe(tx: Tx, who: Owner, clock: Clock, policy: Consent
   return {
     choice:input, expectedVersion: term.version, agreementVersion:terms.agreementVersion,
     acceptanceId:terms.id, locale:terms.quote.locale, quoteId:terms.quote.quoteId, frequency:premium.frequency,
-    period, grace, affectedInvoiceId:grace && action !== 'future' ? current?.id ?? null : null,
+    period, grace, expectedAttempt: action === 'invoice' ? current.attempt : null,
+    affectedInvoiceId:grace && action !== 'future' ? current?.id ?? null : null,
     deadlineAt:grace ? deadline.toISOString() : null, validUntil:(grace ? deadline : due).toISOString(),
     effective:action==='future' ? period.startsAt : 'immediate',
     route:'route' in input ? input.route : 'cancel' as const,

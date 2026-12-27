@@ -57,7 +57,7 @@ function confirm(p: unknown, key: string = randomUUID(), person: string = makerA
 }
 
 // P06-05 fixture only. The consent module never issues an invoice, settles or grants access.
-async function enrolled() {
+async function enrolled(substituteOffer?: string) {
   const a = await accept(await proposal());
   const p = a.quote.premium!;
   const agreementId = randomUUID();
@@ -70,7 +70,7 @@ async function enrolled() {
     await tx.query(`INSERT INTO subscription_agreements
       (id,offer_id,kind,maker_id,market_id,currency,actor_id,locale,terms,anchor_local,timezone,accepted_at)
       VALUES ($1,$2,'paid',$3,$4,'USD',$5,'ar',$6,$7,$8,$9)`,
-      [agreementId,p.offerId,makerId,marketId,makerA,a,p.anchor.anchorLocal,p.anchor.timezone,jan]);
+      [agreementId,substituteOffer ?? p.offerId,makerId,marketId,makerA,a,p.anchor.anchorLocal,p.anchor.timezone,jan]);
     await tx.query(`INSERT INTO subscription_invoices
       (id,agreement_id,maker_id,market_id,currency,kind,amount_minor,terms,starts_at,ends_at,due_at)
       VALUES ($1,$2,$3,$4,'USD','first',1999,$5,$6,$7,$6)`, [invoiceId,agreementId,makerId,marketId,a,jan,feb]);
@@ -186,5 +186,89 @@ describe('P06-04 maker consent', () => {
     const cancel = await preview({ agreementId, action:'cancel' });
     clock.advance(72 * 3600_000);
     await expect(confirm(cancel)).rejects.toMatchObject({ httpStatus:409 });
+  });
+});
+
+async function targeted(grant: boolean) {
+  const ref = randomUUID();
+  const scope = { marketId,makerId,offerRef:ref,reason:'synthetic targeted' };
+  const common = { opensAt:jan,endsAt:feb,qualifiesFrom:jan,qualifiesUntil:feb,currency:'USD',regularMinor:2999 };
+  const terms = grant ? { ...common,kind:'grant',freeMonths:1,grantStartsAt:feb,grantEndsAt:mar }
+    : { ...common,kind:'paid',introMinor:1999,introMonths:3 };
+  for (const action of ['draft','approve','publish']) {
+    await withTx(db, tx => subscriptionOfferCommand(tx, action === 'draft' ? founderA : founderB, clock,
+      randomUUID(), { ...scope, action, ...(action === 'draft' ? { terms, expectedVersion:0 } : { expectedVersion:1 }) }));
+  }
+}
+
+describe('P06-04 binding across enrollment and renewal', () => {
+  beforeEach(setup);
+  afterEach(async () => { await close(); });
+
+  it('requires the actual published offer referenced by the maker receipt', async () => {
+    const original = await proposal();
+    await targeted(false);
+    const agreementId = await enrolled(original.quote.premium!.offerId);
+    await expect(preview({ agreementId,action:'future',route:'earnings' })).rejects.toMatchObject({ httpStatus:409 });
+  });
+
+  it('requires a fresh invoice decision after a failed claim and blocks an uncertain attempt', async () => {
+    const agreementId = await enrolled();
+    const pref = await confirm(await preview({ agreementId, action:'future', route:'earnings' }));
+    const invoiceId = await grace(agreementId);
+    const choice = { agreementId,action:'invoice',invoiceId,route:'website' };
+    const stale = await preview(choice);
+    const claim = randomUUID();
+    await db.query(`INSERT INTO subscription_attempts
+      (id,invoice_id,consent_id,number,route,amount_minor,currency,request_ref,started_at)
+      VALUES ($1,$2,$3,1,'earnings',1999,'USD',$4,$5)`, [claim,invoiceId,pref.consentId,randomUUID(),feb]);
+    await expect(confirm(stale)).rejects.toMatchObject({ httpStatus:409 });
+    await db.query(`INSERT INTO subscription_results(attempt_id,outcome,evidence_ref,decided_at)
+      VALUES ($1,'failed',$2,$3)`, [claim,randomUUID(),feb]);
+    await expect(confirm(stale)).rejects.toMatchObject({ httpStatus:409 });
+    expect(await confirm(await preview(choice))).toMatchObject({ version:3, route:'website' });
+  });
+
+  it('binds a dated grant without any route for collections', async () => {
+    await targeted(true);
+    const body = await proposal();
+    await expect(accept(body)).rejects.toMatchObject({ httpStatus:409 });
+    const a = await accept({ ...body,route:'grant' });
+    expect(a.quote.premium).toMatchObject({ kind:'grant',coverage:{startsAt:feb,endsAt:mar},schedule:[] });
+    expect((await db.query('SELECT 1 FROM subscription_consents')).rowCount).toBe(0);
+  });
+
+  it('invalidates a preview after an agreement revision but permits cancellation', async () => {
+    const agreementId = await enrolled();
+    const change = { ...policy,agreementVersion:'v2' };
+    const choice = { agreementId,action:'future',route:'earnings' };
+    const p = await preview(choice);
+    await expect(withTx(db,tx => confirmSubscriptionFunding(tx,makerA,clock,change,randomUUID(),
+      {preview:p,accepted:true}))).rejects.toMatchObject({ httpStatus:409 });
+    const cancellation = await withTx(db,tx => previewSubscriptionFunding(tx,makerA,clock,change,
+      { agreementId,action:'cancel' }));
+    expect(await withTx(db,tx => confirmSubscriptionFunding(tx,makerA,clock,change,randomUUID(),
+      { preview:cancellation,accepted:true }))).toMatchObject({ version:2,route:'cancel' });
+  });
+
+  it('never carries acceptance past expiration while waiting for the maker payout lock', async () => {
+    const body = await proposal();
+    const lock = await db.connect();
+    await lock.query('BEGIN');
+    try {
+      await lock.query("SELECT pg_advisory_xact_lock(hashtextextended('payout:' || $1::uuid::text, 0))", [makerId]);
+      const held = accept(body).catch(e => e);
+      for (let i=0; i<100; i++) {
+        if ((await lock.query("SELECT 1 FROM pg_locks WHERE locktype='advisory' AND NOT granted AND database=(SELECT oid FROM pg_database WHERE datname=current_database())")).rowCount) break;
+        await new Promise(resolve => setTimeout(resolve,10));
+      }
+      clock.advance(policy.quote.ttlMs);
+      await lock.query('COMMIT');
+      expect(await held).toMatchObject({ httpStatus:409 });
+      expect((await db.query("SELECT 1 FROM audit_events WHERE action='subscription_quote.accepted'")).rowCount).toBe(0);
+    } finally {
+      await lock.query('ROLLBACK');
+      lock.release();
+    }
   });
 });

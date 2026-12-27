@@ -69,7 +69,8 @@ export async function acceptedTerms(tx: Tx, who: Owner, id: string): Promise<Acc
     `SELECT after FROM audit_events WHERE subject_type='subscription_consent'
      AND action=$1 AND subject_id=$2 AND actor_id=$3 AND market_id=$4`,
     [event, id, who.actorId, who.marketId]);
-  if (!row || row.after.quote.makerId !== who.makerId) throw err.notFound();
+  if (!row || row.after.actorId !== who.actorId || row.after.quote.makerId !== who.makerId ||
+      row.after.quote.marketId !== who.marketId || row.after.quote.currency !== who.currency) throw err.notFound();
   return row.after;
 }
 
