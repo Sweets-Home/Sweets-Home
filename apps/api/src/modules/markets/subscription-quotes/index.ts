@@ -83,7 +83,8 @@ function build(quoteId: string, issued: Date, locale: 'en' | 'ar', policy: Sandb
   const limit = new Date(issued.getTime() + policy.ttlMs);
   if (!Number.isFinite(limit.getTime())) throw err.invalid('invalid_quote_lifetime');
   const expiry = premium
-    ? Math.min(limit.getTime(), Date.parse(premium.offerClosesAt), Date.parse(premium.qualifiesUntil))
+    ? Math.min(limit.getTime(), Date.parse(premium.offerClosesAt), Date.parse(premium.qualifiesUntil),
+      Date.parse(premium.coverage.endsAt))
     : limit.getTime();
   return {
     quoteId, version: 1, locale, policy, ...context,

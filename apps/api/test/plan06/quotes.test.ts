@@ -98,6 +98,15 @@ describe('P06-03 quote receipts', () => {
     expect((await db.query('SELECT 1 FROM subscription_agreements')).rows).toEqual([]);
   });
 
+  it('does not carry a long-lived preview past its first coverage boundary', async () => {
+    await publish();
+    const policyWithLongTtl = { ...policy, ttlMs: 40 * 86_400_000 };
+    const quote = await preview(makerA, policyWithLongTtl);
+    expect(quote.expiresAt).toBe(feb);
+    clock.set(feb);
+    await expect(check(quote, makerA, policyWithLongTtl)).rejects.toMatchObject({ httpStatus: 409 });
+  });
+
   it('bounds last-minute quotes by exclusive qualification close but preserves the individual schedule', async () => {
     await publish({ ...paid, qualifiesUntil: feb });
     clock.set('2027-02-01T04:59:59.999Z');
