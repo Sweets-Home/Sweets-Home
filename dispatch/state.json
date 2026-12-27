@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-27T05:45:20.892Z",
+  "updatedAt": "2026-12-27T06:16:13.186Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -97,31 +97,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T10:41:54.914Z",
       "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only"
-    },
-    {
-      "id": "atlas-p06-grace26n-01a25dc5",
-      "ownerToken": "atlas-p06-grace26n-01a25dc5-owner",
-      "ticketId": "P06-GRACE26N",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-GRACE26N",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/agents/CX-3-payments-finance.md",
-        "docs/delivery/handoffs/P06-GRACE26N.md",
-        "docs/delivery/qa/p06-grace26n/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-27T05:28:55.239Z",
-      "task": "P0 Atlas high Plan06 verify #300 and coordinate scoped CX3 admission, subscription grace, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
   ],
   "releases": [
@@ -28639,6 +28614,35 @@
       "releasedAt": "2026-12-27T05:45:20.892Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Observed explicit surrender, independent PASS 82 probes #301 69edc6a1814e9f86d93bbcc138d3ee6cbca805b6 vs 3dc1e74b5efe992c28de6863e0c3b596b5df478a"
+    },
+    {
+      "id": "atlas-p06-grace26n-01a25dc5",
+      "ownerToken": "atlas-p06-grace26n-01a25dc5-owner",
+      "ticketId": "P06-GRACE26N",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-GRACE26N",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/agents/CX-3-payments-finance.md",
+        "docs/delivery/handoffs/P06-GRACE26N.md",
+        "docs/delivery/qa/p06-grace26n/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T05:28:55.239Z",
+      "task": "P0 Atlas high Plan06 verify #300 and coordinate scoped CX3 admission, subscription grace, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-27T06:16:13.186Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. Main #300 3dc1e74b verified CI passed, ruleset bypass observed. #301 ready after QA signoff and CI. Founders review and merge. P06-10 waits for integration. No activation."
     }
   ],
   "ticketOwners": {
