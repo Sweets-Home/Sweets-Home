@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-27T01:48:52.493Z",
+  "updatedAt": "2026-12-27T02:02:01.217Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -121,31 +121,6 @@
       "observedAt": "2026-12-27T01:47:24.597Z",
       "task": "P0 Atlas high Plan06 verify #296 and coordinate scoped CX3 admission, subscription enrollment, isolated QA and PRs. Founder merges. No activation. Independent QA required.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "noor-p06-05-26j-01a25dc5",
-      "ownerToken": "noor-p06-05-26j-01a25dc5-owner",
-      "ticketId": "P06-05",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-05",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor26j",
-      "parentReservationId": "atlas-p06-enroll26j-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/subscriptions/",
-        "apps/api/test/plan06/enrollment.test.ts",
-        "docs/delivery/handoffs/P06-05.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-27T01:48:18.792Z",
-      "task": "P0 Noor CX3 xhigh enrollment D1 D2 D6 after #296. Isolated PG test first. Fake only and independent QA.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
@@ -28258,6 +28233,41 @@
       "releasedAt": "2026-12-27T01:42:59.485Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "Explicit surrender after main dbcbd954 matched #295 with green CI and ruleset bypass observed. #296 ready for eligible GitHub review after independent QA, signoff and CI. Founders merge. P06-05 waits for integration."
+    },
+    {
+      "id": "noor-p06-05-26j-01a25dc5",
+      "ownerToken": "noor-p06-05-26j-01a25dc5-owner",
+      "ticketId": "P06-05",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-05",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor26j",
+      "parentReservationId": "atlas-p06-enroll26j-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/subscriptions/",
+        "apps/api/test/plan06/enrollment.test.ts",
+        "docs/delivery/handoffs/P06-05.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-27T01:48:18.792Z",
+      "task": "P0 Noor CX3 xhigh enrollment D1 D2 D6 after #296. Isolated PG test first. Fake only and independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-27T02:02:01.217Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Observed explicit surrender. 13 author checks and tsc passed. No activation.",
+      "submission": {
+        "sessionId": "/root/noor26j",
+        "branch": "codex/P06-05",
+        "sourceCommit": "0b3f1e3b2dcb305f3e72e17a514e4ecc7040f5d1",
+        "observedAt": "2026-12-27T02:02:01.217Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -29999,7 +30009,7 @@
     },
     "P06-05": {
       "epoch": 1,
-      "status": "active",
+      "status": "released",
       "reservationId": "noor-p06-05-26j-01a25dc5",
       "ownerToken": "noor-p06-05-26j-01a25dc5-owner",
       "branch": "codex/P06-05",
