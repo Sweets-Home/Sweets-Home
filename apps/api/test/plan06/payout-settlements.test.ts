@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { withTx, type Pool, type Tx } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
+import { postJournal } from '../../src/modules/ledger/journals';
 import { bindBatch } from '../../src/modules/ledger/payouts/batch';
 import * as store from '../../src/modules/ledger/execution/store';
 import { fakeRef } from '../../src/modules/ledger/execution/fake';
@@ -95,7 +96,7 @@ async function sell(amount:number, other=false) {
 
 type Item = {order:string; payableId:string; amount:number; ids?:string[]; adjustment?:{id:string;amount:number}};
 type Change = 'omit check'|'account'|'no send'|'too early'|'paid net'|'refund reference'|
-  'paid actor'|'swapped amount'|'allocation reference'|'wrong journal'|'wrong postings'|'wrong proof'|'wrong kind'|'null kind'|'late return'|'replacement'|'offset order';
+  'paid actor'|'swapped amount'|'allocation reference'|'wrong journal'|'wrong postings'|'wrong proof'|'wrong kind'|'null kind'|'late return'|'replacement'|'offset order'|'extra command'|'malformed hold';
 
 async function debit() {
   const f=await sale(sb);
@@ -164,6 +165,11 @@ async function settle(tx:Tx,batch:Awaited<ReturnType<typeof reserve>>,change?:Ch
     await log.append({...prior,id:'provider:verified',kind:'destinationVerified',destination:cmd.destination},at);
   }
   await store.reserve(tx,{...cmd,replaces},at);
+  if (change==='malformed hold') {
+    for (const kind of ['held','released']) await tx.query(`INSERT INTO payout_execution_events
+      (allocation_id,event,recorded_at) VALUES($1,$2,$3)`,[batchId,{...store.identity(exec),
+        id:'hold:'+kind,actor:'not-finance',kind,holdId:'hold_1',amountMinor:3},at]);
+  }
   if (change!=='no send') await log.append(store.sent({...cmd,replaces},exec),at);
   const paidAt=change==='too early'?new Date(+at-1):at;
   const paid={...store.identity(exec),attemptId,kind:'paid' as const,actor:'fake:test:'+account,id:'provider:'+randomUUID()};
@@ -174,6 +180,10 @@ async function settle(tx:Tx,batch:Awaited<ReturnType<typeof reserve>>,change?:Ch
     await tx.query(`INSERT INTO payout_execution_events(allocation_id,attempt_id,payout_ref,event,recorded_at)
       VALUES($1,$2,$3,$4,$5)`,[batchId,attemptId,payoutRef,paid,paidAt]);
   } else await log.append(paid,paidAt);
+  if (change==='extra command') {
+    const next=randomUUID();
+    await store.reserve(tx,{...cmd,attemptId:next,replaces:attemptId,operationKey:'payout.send:'+next},at);
+  }
   if (change==='late return') await tx.query(`INSERT INTO payout_execution_events
     (allocation_id,attempt_id,payout_ref,event,recorded_at) VALUES($1,$2,$3,$4,$5)`,
     [batchId,attemptId,payoutRef,{...paid,id:'provider:late',kind:'returned',balanceRef:'late'},at]);
@@ -196,6 +206,8 @@ async function settle(tx:Tx,batch:Awaited<ReturnType<typeof reserve>>,change?:Ch
       allocationRef:(change==='allocation reference'?randomUUID():batchId)+':'+payableId,
       payoutRef,payoutMinor:total,amountMinor:proceeds};
     if (change==='wrong journal'||change==='wrong postings'||change==='wrong proof'||change==='wrong kind'||change==='null kind') {
+      await tx.query(`INSERT INTO payout_recovery_groups(payout_ref,maker_id,market_id,currency,account,paid_at,amount_minor)
+        VALUES($1,$2,$3,'USD',$4,$5,$6)`,[payoutRef,makerId,marketId,account,paidAt,total]);
       const {rows:[{journal}]}=await tx.query(`INSERT INTO journals
         (economic_event_key,kind,seller_order_id,currency,provider_ref,posting_count,posted_at)
         VALUES($1,'payout_paid',$2,'USD',$3,2,$4) RETURNING id AS journal`,
@@ -273,7 +285,7 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
   });
 
   it.each<Change>(['omit check','account','no send','too early','paid net','paid actor','refund reference',
-    'allocation reference','wrong journal','wrong postings','wrong proof','wrong kind','null kind','late return'])('rolls back inconsistent %s',async change=>{
+    'allocation reference','wrong journal','wrong postings','wrong proof','wrong kind','null kind','late return','extra command','malformed hold'])('rolls back inconsistent %s',async change=>{
     const batch=await reserve([await cost()]);
     await expect(withTx(db,tx=>settle(tx,batch,change))).rejects.toMatchObject({code:'23514'});
     expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
@@ -289,7 +301,7 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
     expect(await query('SELECT 1 FROM payout_settlements')).toHaveLength(1);
   });
 
-  it('applies one verified $8.40 missing item debit to the same sale after the subscription',async()=>{
+  it.each([true,false])('requires the $8.40 missing item debit on its own sale, omitted=%s',async omitted=>{
     const invoice=await issue(await enroll());
     const f=await prepare(sb);
     await f.complete();
@@ -303,6 +315,12 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
     const [a]=await query('SELECT id,amount_minor FROM maker_adjustments WHERE seller_order_id=$1',[f.orderId]);
     expect(a.amount_minor).toBe(-840);
     expect(await collect(invoice)).toMatchObject({status:'settled',remainingMinor:1321});
+    if (omitted) {
+      const batch=await reserve([{order:f.orderId,payableId:p.id,amount:2161,ids:await idsFor(p.id)}]);
+      await expect(withTx(db,tx=>settle(tx,batch))).rejects.toMatchObject({code:'23514'});
+      expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+      return;
+    }
     const batch=await reserve([{order:f.orderId,payableId:p.id,amount:2161,ids:await idsFor(p.id),
       adjustment:{id:a.id,amount:a.amount_minor}}]);
     await withTx(db,tx=>settle(tx,batch));
@@ -319,6 +337,27 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
     expect(await query("SELECT 1 FROM journals WHERE kind='recovery_offset'")).toHaveLength(1);
     expect(await query("SELECT amount_minor FROM payout_recovery_groups WHERE payout_ref<>'old_group'"))
       .toEqual([{amount_minor:261}]);
+  });
+
+  it('rejects a second standalone paid event using the sealed group reference',async()=>{
+    const batch=await reserve([await cost()]);
+    await withTx(db,tx=>settle(tx,batch));
+    const {order,payableId}=await sell(201);
+    const [group]=await query('SELECT payout_ref FROM payout_settlements');
+    const [charge]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[order]);
+    await expect(withTx(db,async tx=>{
+      const j=await postJournal(tx,{economicEventKey:'payout-paid:'+payableId,kind:'payout_paid',
+        sellerOrderId:order,currency:'USD',providerRef:group.payout_ref,now:clock.now(),postings:[
+          {account:'liability:maker_payable',ownerId:makerId,amountMinor:201},
+          {account:'asset:processor_clearing',amountMinor:-201},
+        ]});
+      const event={kind:'paid',id:'other',actor:founderA,payableId,paidAt:clock.now().toISOString(),
+        allocationRef:'other',payoutRef:group.payout_ref,payoutMinor:201,amountMinor:201};
+      await tx.query(`INSERT INTO payout_recovery_events
+        (event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof,journal_id)
+        VALUES('other',$1,$2,'USD',$3,$4,$5,'{}',$6)`,[charge.id,order,founderA,clock.now(),event,j.journalId]);
+    })).rejects.toMatchObject({code:'23514'});
+    expect(await query('SELECT 1 FROM payout_recovery_events')).toHaveLength(1);
   });
 
   it('still rejects an unrelated standalone paid import after earnings collection',async()=>{

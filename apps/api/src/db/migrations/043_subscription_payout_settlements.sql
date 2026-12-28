@@ -15,6 +15,19 @@ BEGIN
      ) THEN
     RAISE EXCEPTION 'payable already allocated to subscription' USING ERRCODE='23514';
   END IF;
+  -- All 021 references use this prefix. A standalone event must not join
+  -- a sealed residual group before, during or after its reconciliation.
+  IF starts_with(NEW.event->>'payoutRef','fake_payout:') THEN
+    PERFORM pg_advisory_xact_lock(hashtextextended('subscription:paid:'||(NEW.event->>'payoutRef'),0));
+    IF EXISTS (
+      SELECT FROM payout_settlements s JOIN payout_items i ON i.batch_id=s.batch_id
+      WHERE s.payout_ref=NEW.event->>'payoutRef' AND i.subscription_allocation_ids IS NOT NULL
+        AND NOT EXISTS (SELECT FROM payout_settlement_lines l WHERE l.batch_id=s.batch_id
+          AND l.event_id=NEW.event_id AND l.payable_id=source_payable)
+    ) THEN
+      RAISE EXCEPTION 'paid import outside residual payout' USING ERRCODE='23514';
+    END IF;
+  END IF;
   RETURN NEW;
 END $$;
 
@@ -158,7 +171,14 @@ $$;
 -- posted tier corrections on the same sale before adding signed positions.
 CREATE FUNCTION subscription_adjustments_match(b payout_batches, acct text)
 RETURNS boolean LANGUAGE sql AS $$
+  -- A sealed total alone cannot prove that an existing debit was included.
   SELECT NOT EXISTS (
+    SELECT FROM payout_items i JOIN payables p ON p.id=i.payable_id
+    JOIN maker_adjustments a ON a.seller_order_id=p.seller_order_id
+    WHERE i.batch_id=b.id AND a.amount_minor<>0 AND a.created_at<=b.scheduled_at
+      AND (a.amount_minor<0 OR a.created_at<b.cutoff_at)
+      AND NOT EXISTS (SELECT FROM payout_items adj WHERE adj.batch_id=b.id AND adj.adjustment_id=a.id)
+  ) AND NOT EXISTS (
     SELECT FROM payout_items i JOIN maker_adjustments a ON a.id=i.adjustment_id
     WHERE i.batch_id=b.id AND NOT EXISTS (
       SELECT FROM payout_items same_sale JOIN payables p ON p.id=same_sale.payable_id
@@ -212,9 +232,16 @@ BEGIN
     RETURN NULL;
   END IF;
   PERFORM allocation_id FROM payout_executions WHERE allocation_id=b.id FOR NO KEY UPDATE;
+  IF EXISTS (
+    SELECT FROM payout_recovery_events r
+    WHERE r.event->>'payoutRef'=NEW.payout_ref AND r.event->>'kind'='paid'
+      AND NOT EXISTS (SELECT FROM payout_settlement_lines l WHERE l.batch_id=b.id AND l.event_id=r.event_id)
+  ) THEN
+    RAISE EXCEPTION 'additional payment on residual payout' USING ERRCODE='23514';
+  END IF;
   SELECT x.account INTO acct FROM payout_executions x JOIN payout_subscription_checks k
     ON k.batch_id=x.allocation_id AND k.account=x.account
-  WHERE x.allocation_id=b.id AND x.run_at=b.run_at;
+  WHERE x.allocation_id=b.id AND x.run_at=b.run_at AND date_trunc('milliseconds',NEW.observed_at)=NEW.observed_at;
   IF NOT FOUND OR NOT subscription_execution_matches(b,NEW::payout_settlements,acct) THEN
     RAISE EXCEPTION 'unverified subscription payout execution' USING ERRCODE='23514';
   END IF;
@@ -248,7 +275,7 @@ BEGIN
         AND l.proceeds_minor=line.proceeds AND l.offset_minor=share
         AND (o.maker_id,o.market_id,o.currency)=(b.maker_id,b.market_id,b.currency)
         AND o.status='completed' AND o.payment_status='succeeded' AND a.status='succeeded'
-        AND a.amount_minor=o.total_minor AND a.currency=b.currency AND a.provider='fake'
+        AND capture.posted_at<=o.completed_at AND a.amount_minor=o.total_minor AND a.currency=b.currency AND a.provider='fake'
         AND a.environment='test' AND a.provider_account=acct
         AND r.recorded_at>=NEW.observed_at AND EXISTS (
           SELECT FROM role_grants g WHERE g.person_id=r.actor_id AND g.role='FIN'
