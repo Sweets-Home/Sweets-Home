@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T02:37:56.738Z",
+  "updatedAt": "2026-12-28T02:47:33.619Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -122,30 +122,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T02:24:16.240Z",
       "task": "P0 xhigh independent QA D5 migration and race checks, exact head and base.",
-      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "noor-p06-12e-26ua-01a25dc5",
-      "ownerToken": "noor-p06-12e-26ua-01a25dc5-owner",
-      "ticketId": "P06-12E",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12E",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor26u",
-      "parentReservationId": "atlas-p06-slices26u-01a25dc5",
-      "exclusiveWritePaths": [
-        "apps/api/test/plan05/upgrade.test.ts",
-        "docs/delivery/handoffs/P06-12E.md"
-      ],
-      "requestedModel": "inherited",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-28T02:37:31.635Z",
-      "task": "P0 Noor CX3 xhigh precise Plan05 legacy snapshot after 042. Isolated PG16. Independent QA.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -29412,6 +29388,40 @@
         "sourceCommit": "c04649a015d7dd285c2d2bc43dc06dd129ea4810",
         "observedAt": "2026-12-28T02:37:04.303Z"
       }
+    },
+    {
+      "id": "noor-p06-12e-26ua-01a25dc5",
+      "ownerToken": "noor-p06-12e-26ua-01a25dc5-owner",
+      "ticketId": "P06-12E",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12E",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor26u",
+      "parentReservationId": "atlas-p06-slices26u-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/test/plan05/upgrade.test.ts",
+        "docs/delivery/handoffs/P06-12E.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T02:37:31.635Z",
+      "task": "P0 Noor CX3 xhigh precise Plan05 legacy snapshot after 042. Isolated PG16. Independent QA.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-28T02:47:33.619Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Observed explicit surrender after 17 upgrade tests, tsc and QA negative controls. No activation.",
+      "submission": {
+        "sessionId": "/root/noor26u",
+        "branch": "codex/P06-12E",
+        "sourceCommit": "1c3222644e8c740a627e9ab4b2007dbcdc8fef46",
+        "observedAt": "2026-12-28T02:47:33.619Z"
+      }
     }
   ],
   "ticketOwners": {
@@ -31241,7 +31251,7 @@
     },
     "P06-12E": {
       "epoch": 2,
-      "status": "active",
+      "status": "released",
       "reservationId": "noor-p06-12e-26ua-01a25dc5",
       "ownerToken": "noor-p06-12e-26ua-01a25dc5-owner",
       "branch": "codex/P06-12E",
