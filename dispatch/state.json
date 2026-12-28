@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T07:14:50.012Z",
+  "updatedAt": "2026-12-28T07:19:07.867Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -144,27 +144,29 @@
       "evidence": "Founder approved five shared for #310 only. New actual merge base requires fresh #310 verification. Local runtime max four."
     },
     {
-      "id": "qa-p06-12f-27b-01a2bad0",
-      "ownerToken": "qa-p06-12f-27b-01a2bad0-owner",
-      "ticketId": "P06-12F-QA27B",
+      "id": "noor-p06-12g-27b-01a2bad0",
+      "ownerToken": "noor-p06-12g-27b-01a2bad0-owner",
+      "ticketId": "P06-12G",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12F-QA27B",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa26z",
+      "branch": "codex/P06-12G",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify27b-01a2bad0",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12f-27b/"
+        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
+        "apps/api/test/payments/subscription-discounts.test.ts",
+        "docs/delivery/handoffs/P06-12G.md"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-28T07:14:21.138Z",
-      "task": "P0 #310 integrated accounting review after #309 changed base. Check f123662a7a39c8ab8502270b36224a261a09ebb5 applied to 135fd6eb3ac8e2336712ce127bf4ad98f59567f2 at d7e584b5213b7a0e540e00619b95d4ed0c3bdda5. Verify with isolated settlement tests, report scope and limitations.",
-      "reason": "Verify #310 integration and available P06-12 scope. No activation or merge.",
-      "evidence": "Founder approved five shared for #310 only. New actual merge base requires fresh #310 verification. Local runtime max four."
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T07:19:07.867Z",
+      "task": "P06-12G CX3 test first verified posted discount only on corresponding sale for subscription earnings, protect unverified and cancelled cases, no increased proceeds or activation. Typecheck, isolated tests. Lina independent QA.",
+      "reason": "P0 D5 accounting correctness and availability. #309 request 10 and #310 merged. Isolated PG16 fake. Founders merge.",
+      "evidence": "Founder approved five shared reservations specifically for P06-12G. Plan 03 keeps its reserved paths."
     }
   ],
   "releases": [
@@ -29980,6 +29982,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Clean surrender of 27A. No merge observed.",
       "releaseEvidence": "GitHub GraphQL #310 OPEN merged false, no merge commit, REVIEW_REQUIRED. Remote main 8433fd03 remains #308 with passing CI. 63c70aa8 is refs/pull/310/merge preview only, identical tree to approved f123662a. Both required CI checks passed. Founders retain merge. P03-FIX-6 and P03-FIX-8 still own all five integration paths. Verify actual merge, base and releases before P06-12 E2/E7. No changes to source or further work by this owner."
+    },
+    {
+      "id": "qa-p06-12f-27b-01a2bad0",
+      "ownerToken": "qa-p06-12f-27b-01a2bad0-owner",
+      "ticketId": "P06-12F-QA27B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12F-QA27B",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa26z",
+      "parentReservationId": "atlas-p06-verify27b-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12f-27b/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-28T07:14:21.138Z",
+      "task": "P0 #310 integrated accounting review after #309 changed base. Check f123662a7a39c8ab8502270b36224a261a09ebb5 applied to 135fd6eb3ac8e2336712ce127bf4ad98f59567f2 at d7e584b5213b7a0e540e00619b95d4ed0c3bdda5. Verify with isolated settlement tests, report scope and limitations.",
+      "reason": "Verify #310 integration and available P06-12 scope. No activation or merge.",
+      "evidence": "Founder approved five shared for #310 only. New actual merge base requires fresh #310 verification. Local runtime max four.",
+      "releasedAt": "2026-12-28T07:19:07.867Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Explicit surrender of independent #310 integrated QA",
+      "releaseEvidence": "Post-merge only: accepted bounded D5 at d7e584b5213b7a0e540e00619b95d4ed0c3bdda5 after #309 135fd6eb3ac8e2336712ce127bf4ad98f59567f2. 38/38 passed 174.58s, matching 13+5 files. No activation. P06-12G needed."
     }
   ],
   "ticketOwners": {
@@ -31830,6 +31859,14 @@
       "ownerToken": "atlas-p06-12f-26zb-01a2bad0-owner",
       "branch": "codex/P06-12F",
       "repository": "Sweets-Home/Sweets-Home"
+    },
+    "P06-12G": {
+      "epoch": 1,
+      "reservationId": "noor-p06-12g-27b-01a2bad0",
+      "ownerToken": "noor-p06-12g-27b-01a2bad0-owner",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12G",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
