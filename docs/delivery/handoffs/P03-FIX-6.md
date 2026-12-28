@@ -1,6 +1,6 @@
 # P03-FIX-6 · What reads an order's money understands a changed price
 
-Lane CX-3. Built by a Claude session acting as Maya, at Ahmed Salah's direction (2026-12-25), on branch `cx3/P03-FIX-6-change-economics`. The base is `origin/main` `efa05d2c`. Reservation `maya-p03-fix-6-my2edzvj`. The author does not accept this work; it needs independent review by QA (Lina) and security (Nabil).
+Lane CX-3. Built by a Claude session acting as Maya, at Ahmed Salah's direction (2026-12-25), on branch `cx3/P03-FIX-6-change-economics`. The base is `origin/main` `d637feb9`, with P03-FIX-7 and Plan 06 up to P06-12B. Reservation `maya-p03-fix-6-my2edzvj`. The author does not accept this work. QA (Lina, QA2) and security (Nabil, SEC3) accepted `fd27017a`, on base `efa05d2c`. After that only the base, one more test and this text changed; the product code of this ticket is the same.
 
 **Label `needs-human-signoff`** (rule 6), for Abdulrahman Ibrahim: this decides what a payout pays and which refunds are refused.
 
@@ -78,23 +78,26 @@ A refund that the bank dropped no longer blocks the execution of a case (`cases/
 
 Local PC, real PostgreSQL, fake payments, one database file at a time. From `apps/api`: `node ../../node_modules/vitest/vitest.mjs run <file>`. From the root: `npm run typecheck`.
 
-All results below are from this head's code on `efa05d2c`.
+All results below are from this head's code on `d637feb9`.
 
-**API: 28 files, 696 passed, none failed. Contracts package: 313 passed in 20 files. Root typecheck: clean.**
+**API: 37 files, 833 tests, all passed. Contracts package: 313 passed in 20 files. Root typecheck: clean.**
 
-| Folder | Files and tests |
+In the run of all 37 files, 832 passed and one timed out: `reconciliation`, "rejects a malformed import atomically", in its setup, while the PC was asleep for 44 minutes. That file was run again on its own right after, on the same code: 19 of 19 passed.
+
+| Folder | Files |
 |---|---|
-| `payments/` | order-change-economics 65, payouts/batches 28, run/run 14, recovery/recovery 9, recovery/tier 7, recovery/dispatch 6, case-execution/execution 23, case-execution/mixed 8, cases/cases 28, partial-refunds/refunds 14, maker-privacy/receipts 5, desk/desk 13, bridge/settlement 20, dropped-refunds 6, revision-basis 11 |
-| `plan03/` | settlement-restrictions 45, settlement 166, change-restrictions 65 |
-| `plan05/` | trace 17, postings 30, qualification 21, recompute 19, benefits 18 |
-| `platform/` | plan05-integrated 1 |
-| `test/` | ledger 12, reconciliation 19, remedies 4, approvals 22 |
+| `payments/` | order-change-economics (69 tests), payouts/batches, run/run, recovery/recovery, recovery/tier, recovery/dispatch, case-execution/execution, case-execution/mixed, cases/cases, partial-refunds/refunds, maker-privacy/receipts, desk/desk, bridge/settlement, dropped-refunds, revision-basis, tier-post-restart |
+| `plan03/` | settlement, settlement-restrictions, settlement-closing, change-restrictions |
+| `plan05/` | trace, postings, qualification, recompute, benefits |
+| `plan06/` | earnings, payout-races, finance-cycles, transitions, grace, invoice, upgrade |
+| `platform/` | plan05-integrated |
+| `test/` | ledger, reconciliation, remedies, approvals |
 
 **Red first, first version:** refusals 19 failed of 23, readers 8 of 9, payouts 11 of 14 (8 for the missing feature, 3 for a mistake in a test helper), shared schema failed. The one recovery test passed at once, so that file is unchanged.
 
 **After the two reviews of the first version** (Nabil and Lina: M1, M2, M3, L1): the contract test failed first. The new database tests were written before the fixes but first ran after them, because the PC was busy. Taking each new condition out again makes them fail.
 
-**Deliberate faults:** 33 in the first version, one line each. Four were not caught at first, and a case was added for each. 16 more for the review fixes. The unit price had no test of its own, so that case was added too. All are caught. The first 33 were not repeated after the review fixes.
+**Deliberate faults:** 33 in the first version, one line each. Four were not caught at first, and a case was added for each. 16 more for the review fixes. The unit price had no test of its own, so that case was added too. All are caught. The first 33 were not repeated after the review fixes. QA then found one more check without a test: a wrong posting that arrives after the weekly payout. Four cases were added, and taking that check out makes all four fail.
 
 **Not run:** the full API suite, the web, mobile and `*.node.ts` suites, and a real or test-mode Stripe payment. CI must run the full suite before the merge.
 
@@ -125,7 +128,7 @@ All results below are from this head's code on `efa05d2c`.
 - **Any other cancelled order: post nothing.** The cancellation already counted the discount, or a part of it, in what it returned. If it counted all of it, the change is closed. If a part is left, it stays in `revision_unapplied`, the change stays `settling`, and Finance has its existing notice. Example: 19.08 plus 4.50 delivery, discount 6.00, cancelled before departure. 4.50 counts for the delivery fee and 1.50 is left. A full posting would take too much from the maker. It is flagged and not paid out. **What happens with the 1.50 is Abdulrahman's decision, not an automatic one.**
 - **The change's own money ends at zero** in `liability:revision_unapplied`: its extra payments and their returns, its refund, this posting and, for `price_only`, the cancellation of the order.
 - **Check before the commit:** when a posting was written, P03-08 reads `appliedChanges` in the same transaction and rolls everything back if its own change is not listed. A change without a price difference has no posting and is not listed.
-- Checked against migrations 007, 017, 024, 032 and 037: no new migration is needed.
+- Checked against migrations 007, 017, 024, 032, 037 and 041: no new migration is needed.
 
 Example, one box at 18.00 with a 1.08 fee and 2.88 commission, after +3.00: unapplied +300, maker payable −238, commission −45, service fee −17. Adjustment +238.
 
@@ -149,7 +152,7 @@ New error: 409 `order_change_refund_review_required`.
 
 ### Required before P03-08 goes live and before real payments
 
-1. **Missing-item and case refunds at the revised price.** Needs a migration, `partial-refunds/allocation.ts` and `operations/remedies.ts`. While a change is settled but not activated, Ahmed Salah wants the new price to apply. Abdulrahman's agreement is still open. It then removes the stop in section 5.
+1. **Missing-item and case refunds at the revised price.** Needs a migration (042 or later), `partial-refunds/allocation.ts` and `operations/remedies.ts`. While a change is settled but not activated, Ahmed Salah wants the new price to apply. Abdulrahman's agreement is still open. It then removes the stop in section 5.
 2. **The payout pages (CX-4), ticket P03-FIX-8,** built on top of this branch and reviewed after it. In `packages/contracts/src/payouts.ts`, `validStatement` adds only `missing_item` and weekly bonus adjustments. A payout preview with an `order_change` therefore fails the client's check, and the maker and Finance payout pages do not load. `ledger/desk/statement.ts` and the web page `finance-money/run/review.ts` need the new reason too.
 3. **P03-08 itself:** replace the stand-in in `order-change-economics.test.ts` with the real command.
 4. **A dispute of the extra payment must hold the payout.** Today it does not: the dispute check reads only the first payment.
@@ -158,8 +161,20 @@ New error: 409 `order_change_refund_review_required`.
 7. **The delivery fee can be returned twice.** A change removes the fee of 4.50 and is posted. Then the customer cancels before departure, and `cancelConfirmedDelivery` returns the original 4.50 again. The maker's 15.12 becomes 10.62, and no check shows it. A raised fee goes wrong the other way: after 4.50 to 6.00, the same cancellation returns 1.50 too little. P03-08 or that command must use the fee of the active invoice. That fixes both directions.
 8. **The weekly bonus must accept the posting** (point 3 for Abdulrahman). Until then one posted change stops the maker's whole weekly bonus.
 9. **Apps first.** A client from before this contract refuses any answer with `priceChange`, because its schema allows no unknown field. Web and phone must be updated before P03-08 goes live. The same is true for `order_change` in payouts (P03-FIX-8).
+10. **A subscription paid from earnings must understand a posted discount (Plan 06).** `subscriptionEarnings` in `ledger/payouts/subscription-earnings/index.ts` deducts only a missing-item refund. Any other open deduction makes it give up for the whole maker, also a correct `order_change`. A test run showed this: after −3.00 it returns no earnings at all, although another sale is ready.
+    - **The effect:** the renewal cannot be collected. While that invoice can still be paid from earnings, `allocationWindow` also holds the maker's whole payout. The discount leaves only with a payout, so the two wait for each other until the invoice is paid another way, cancelled or expired. This second part is seen by reading, not run.
+    - **No money is wrong.** Too much is held, nothing is paid twice.
+    - **The likely fix** is small: deduct an adjustment with `settledOrderChange` too, as with `settledMissingItem`. `eligibility.ts` already supplies that field. It needs its own tests and belongs to the owner of Plan 06.
 
-Points 5 to 8 were found by QA (Lina) on `7ef93b26`. This ticket builds nothing for them.
+Points 5 to 8 were found by QA (Lina) on `7ef93b26`. This ticket builds nothing for them, nor for point 10.
+
+**What else Plan 06 changes here:** nothing in points 1 to 4 and 6 to 9.
+
+- **Point 5 becomes wider:** a discount on a cancelled sale also stops a renewal from earnings, by the same rule as in point 10. The proposal below must cover `subscription-earnings` too.
+- **An increase** is not used for a subscription. Only the original amount of the sale is. If a subscription has taken a part of a sale, its rest waits, and the increase waits with it, until Plan 06 can pay the rest.
+- **A wrong increase** still sends the payout to Finance. It does not stop a renewal from the original amount, because that code skips every positive adjustment.
+- **An unfinished change** also keeps the sale out of a subscription, through the same `sources` and `classify`.
+- **Paid import (041) and the payout calendar** do not touch price changes. Subscription journals have no order, so the money trail of an order does not contain them.
 
 ### For Abdulrahman Ibrahim
 
@@ -183,7 +198,7 @@ Everything else stays a Finance review, as today.
 
 **The maker case needs required point 6 first.** Today the cancellation writes no such reversal, so a payout rule alone cannot solve it. After an increase the 2.38 is not the maker's money, and the review is right.
 
-Files: `ledger/payouts/eligibility.ts`, `validStatement` in `packages/contracts/src/payouts.ts`, their tests and the changelog. For the maker case also `orders/maker-cancel.ts` and `ledger/postings.ts`. We expect no migration.
+Files: `ledger/payouts/eligibility.ts`, `ledger/payouts/subscription-earnings/index.ts`, `validStatement` in `packages/contracts/src/payouts.ts`, their tests and the changelog. For the maker case also `orders/maker-cancel.ts` and `ledger/postings.ts`. We expect no migration.
 
 **What stays open:**
 
