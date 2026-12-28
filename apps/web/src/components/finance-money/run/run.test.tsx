@@ -370,3 +370,52 @@ it('retains an uncertain schedule identity even after an outside-window retry', 
   expect(api.schedulePayoutRun.mock.calls).toEqual(Array(3).fill(api.schedulePayoutRun.mock.calls[0]));
   expect(api.startPayoutRun).not.toHaveBeenCalled();
 });
+
+const change = { adjustmentId: '00000000-0000-4000-8000-000000000991', orderId: ready.orderId, amountMinor: -238,
+  reason: 'order_change', batchId: null, includedInPreview: true };
+const fresh = { ...ready, payableId: '00000000-0000-4000-8000-000000000992', orderId: '00000000-0000-4000-8000-000000000993' };
+const missing = { adjustmentId: '00000000-0000-4000-8000-000000000994', orderId: ready.orderId, amountMinor: -100,
+  reason: 'missing_item', batchId: null };
+const bonus = { ...change, adjustmentId: '00000000-0000-4000-8000-000000000995', reason: 'tier_correction', amountMinor: 40 };
+const earlier = original.lines[0];
+it.each([
+  ['a discount alone', [ready], [change], netMinor - 238],
+  ['an increase alone', [ready], [{ ...change, amountMinor: 238 }], netMinor + 238],
+  ['a missing item and a weekly bonus too', [ready], [change, missing, bonus], netMinor - 298],
+  ['the difference of a sale that was paid before', [earlier, fresh], [change], netMinor - 238],
+] as const)('schedules a payout with a price change: %s', async (_name, lines, adjustments, amount) => {
+  const statement = FinancePayouts.parse({ ...eligible, lines, adjustments, availableMinor: amount,
+    nextRun: original.nextRun, batches: lines.length > 1 ? original.batches : [] });
+  const run = { ...target, ...original.nextRun, netMinor: amount };
+  const api = setup(statement);
+  api.schedulePayoutRun.mockResolvedValue({ ...scheduled, ...original.nextRun, scheduledAt: original.nextRun!.cutoffAt, netMinor: amount });
+  render(page()); await review(); request(scheduleButton);
+  await screen.findByText('Payout scheduled');
+  expect(api.schedulePayoutRun).toHaveBeenCalledExactlyOnceWith(run, key);
+});
+
+it('leaves out a price change that waits for a later payout, and stops when one is replaced', async () => {
+  const later = { ...change, amountMinor: 238, includedInPreview: false };
+  const statement = FinancePayouts.parse({ ...eligible, lines: [earlier, fresh], adjustments: [later], nextRun: original.nextRun, batches: original.batches });
+  let api = setup(statement);
+  const view = render(page()); await review(); request(scheduleButton);
+  await waitFor(() => expect(api.schedulePayoutRun).toHaveBeenCalled());
+  expect(api.schedulePayoutRun).toHaveBeenCalledExactlyOnceWith({ ...target, ...original.nextRun }, key);
+  view.unmount(); sessionStorage.clear();
+  const reviewed = FinancePayouts.parse({ ...eligible, adjustments: [change], availableMinor: netMinor - 238 });
+  const replaced = structuredClone(reviewed);
+  replaced.adjustments[0].adjustmentId = missing.adjustmentId;
+  api = setup(reviewed);
+  api.payouts.mockResolvedValueOnce(reviewed).mockResolvedValue(replaced);
+  render(page()); await review(); request(scheduleButton);
+  await screen.findByText(/Payout details changed/);
+  expect(api.schedulePayoutRun).not.toHaveBeenCalled();
+});
+
+it.each([['en', 'Price change'], ['ar', 'تغيير السعر']] as const)('names a price change for Finance in %s and leaves other reasons as they were', async (locale, label) => {
+  setup(FinancePayouts.parse({ ...eligible, adjustments: [change, missing], availableMinor: netMinor - 338 }));
+  render(page(locale)); await review(locale === 'ar');
+  expect(screen.getByText(label)).toBeTruthy();
+  expect(screen.queryByText('order_change')).toBeNull();
+  expect(screen.getByText('missing_item')).toBeTruthy();
+});

@@ -448,3 +448,20 @@ it('explains an unallocated hold, review time and next step and refreshes past h
   expect(screen.queryByText('Financial hold')).toBeNull();
   expect(writes).toEqual([]);
 });
+
+it.each([
+  { locale: 'en', open: 'Payout statement', change: /^Price change · /, missing: /^Missing item adjustment · / },
+  { locale: 'ar', open: 'كشف الدفعات', change: /^تغيير السعر · /, missing: /^تسوية صنف مفقود · / },
+] as const)('names a price change in the payout list in $locale', async ({ locale, open, change, missing }) => {
+  const { show, routes } = sandbox(locale, maker);
+  const line = { ...payouts.maker.lines[0], state: 'available', batchId: null, providerRef: null, nextAction: 'await_run' };
+  const item = { orderId: line.orderId, batchId: null };
+  routes[statement] = () => json({ ...payouts.maker, batches: [], lines: [line], scheduleReason: null, availableMinor: 1342, adjustments: [
+    { ...item, adjustmentId: '00000000-0000-4000-8000-000000000991', amountMinor: -238, reason: 'order_change', includedInPreview: true },
+    { ...item, adjustmentId: '00000000-0000-4000-8000-000000000992', amountMinor: -100, reason: 'missing_item' },
+  ] });
+  await show(<MakerStatement />);
+  await press(open);
+  expect(await screen.findByText(change)).toBeOnTheScreen();
+  expect(screen.getByText(missing)).toBeOnTheScreen();
+});

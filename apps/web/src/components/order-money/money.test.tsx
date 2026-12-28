@@ -542,3 +542,19 @@ it('refuses a Finance projection and a payout response for another maker', async
   expect(screen.queryByText('synthetic-balance')).toBeNull();
   expect(screen.queryByText('Balance returned')).toBeNull();
 });
+
+it.each([['en', 'Payouts', 'Price change', 'Missing item'], ['ar', 'الدفعات', 'تغيير السعر', 'منتج مفقود']] as const)(
+  'names a price change in the payout list in %s', async (locale, open, change, missing) => {
+    const client = session(true);
+    const line = { ...desk.maker.lines[0], state: 'available', batchId: null, providerRef: null, nextAction: 'await_run' };
+    const item = { orderId: line.orderId, batchId: null };
+    client.makerPayouts.mockResolvedValue({ ...desk.maker, batches: [], lines: [line], scheduleReason: null, availableMinor: 1342, adjustments: [
+      { ...item, adjustmentId: '00000000-0000-4000-8000-000000000991', amountMinor: -238, reason: 'order_change', includedInPreview: true },
+      { ...item, adjustmentId: '00000000-0000-4000-8000-000000000992', amountMinor: -100, reason: 'missing_item' },
+    ] });
+    render(statement(locale));
+    await press(open);
+    expect(await screen.findByText(change)).toBeTruthy();
+    expect(screen.getByText(missing)).toBeTruthy();
+    expect(screen.queryByText('order_change')).toBeNull();
+  });

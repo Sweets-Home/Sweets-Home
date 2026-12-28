@@ -100,12 +100,14 @@ const line = z.strictObject({
 const adjustmentFields = { adjustmentId: id, batchId: id.nullable() };
 const legacyAdjustment = z.strictObject({
   ...adjustmentFields, orderId: id.nullable(), amountMinor: z.int(), reason: reference,
-}).refine(a => a.reason !== 'tier_correction' && (a.reason !== 'missing_item' || (a.amountMinor <= 0 && !!a.orderId)));
+}).refine(a => !['tier_correction', 'order_change'].includes(a.reason) && (a.reason !== 'missing_item' || (a.amountMinor <= 0 && !!a.orderId)));
 const tierCorrection = z.strictObject({
   ...adjustmentFields, orderId: id, amountMinor: z.int().refine(n => n !== 0),
   reason: z.literal('tier_correction'), includedInPreview: z.boolean(),
 });
-const adjustment = z.union([legacyAdjustment, tierCorrection]);
+// The maker's share of an agreed price change, in either direction (P03-FIX-8).
+const priceChange = tierCorrection.extend({ reason: z.literal('order_change') });
+const adjustment = z.union([legacyAdjustment, tierCorrection, priceChange]);
 const statement = PayoutTarget.extend({
   currency: z.string().regex(/^[A-Z]{3}$/), timezone: zone, availableMinor: minor,
   cycle: recordedCycle.nullable(), nextCycle: recordedCycle.nullable(), nextRun: window.nullable(),
@@ -148,9 +150,9 @@ function unallocated(l: z.infer<typeof line>, s: Statement) {
   }
 }
 
-// A carried tier difference is spread across the new payables only after each
+// A carried tier or price difference is spread across the new payables only after each
 // order covers its own adjustments. Offsets are allocated after that step.
-function validTierProceeds(b: Batch) {
+function validSignedProceeds(b: Batch) {
   const proceeds = new Map<string, bigint>();
   for (const i of b.items) {
     if (i.payableId) proceeds.set(i.orderId, BigInt(i.amountMinor));
@@ -174,18 +176,18 @@ function validStatement(s: Statement) {
       batches.size !== s.batches.length || !unique(s.batches.flatMap(b => b.attempts.map(a => a.attemptId)))) return false;
   const assigned = new Set<string>();
   for (const b of s.batches) {
-    let hasTier = false;
+    let hasSigned = false;
     for (const i of b.items) {
       const key = i.payableId ?? i.adjustmentId!;
       if (assigned.has(key)) return false;
       assigned.add(key);
       const source = i.payableId ? lines.get(i.payableId) : adjustments.get(key);
       if (!source || source.orderId !== i.orderId || source.amountMinor !== i.amountMinor || source.batchId !== b.batchId) return false;
-      if ('includedInPreview' in source) hasTier = true;
+      if ('includedInPreview' in source) hasSigned = true;
       if ('state' in source && (source.state !== b.state || source.nextAction !== b.nextAction ||
         source.reason !== b.reason || source.providerRef !== b.providerRef)) return false;
     }
-    if (hasTier && !validTierProceeds(b)) return false;
+    if (hasSigned && !validSignedProceeds(b)) return false;
   }
   const available = new Map<string, bigint>();
   const reversed = new Set<string>();
@@ -210,7 +212,14 @@ function validStatement(s: Statement) {
         if (!assignedBatch || !sale.eligibleAt || Date.parse(sale.eligibleAt) >= Date.parse(assignedBatch.cutoffAt) ||
           (earlier && Date.parse(earlier.runAt) > Date.parse(assignedBatch.scheduledAt))) return false;
       }
-      if (!a.includedInPreview) continue;
+      if (!a.includedInPreview) {
+        // A price change can wait with its own sale. It cannot be missing from a total that it belongs to, and a sale
+        // that was paid already cannot leave its debit behind while another sale is paid.
+        if (a.reason === 'order_change' && !a.batchId && s.nextRun && s.scheduleReason !== 'finance_review' &&
+            (sale.state === 'available' || (a.amountMinor < 0 && (sale.state === 'reversed' ||
+              (sale.state === 'paid' && available.size))))) return false;
+        continue;
+      }
       if (a.batchId || !s.nextRun || s.scheduleReason === 'finance_review' || !available.size || sale.reviewAt) return false;
       if (sale.state === 'paid') {
         if (!sale.eligibleAt || Date.parse(sale.eligibleAt) >= Date.parse(s.nextRun.cutoffAt)) return false;

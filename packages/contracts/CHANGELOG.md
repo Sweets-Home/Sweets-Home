@@ -1,5 +1,10 @@
 # Contracts changelog
 
+## Unreleased · P03-FIX-8 agreed price changes on payout pages
+
+- Payout statements accept the maker's share of an agreed price change (`order_change`), with either sign and `includedInPreview`. The adjustment belongs to a sale in the statement and is never zero.
+- Finance can schedule a payout that contains a price change or a weekly bonus. A payout with only a weekly bonus had no schedule button before.
+
 ## Unreleased · P03-FIX-6 agreed price changes in economics
 
 - An order in `MakerEconomics` and the `EconomicsTrace` may have `priceChange`: the agreed price changes that are settled and posted, and the revised product and commission. The original figures keep their place and value. An order without such a change has no `priceChange` and its shape is unchanged.

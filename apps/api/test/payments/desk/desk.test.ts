@@ -1,10 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { FinancePayouts, MakerPayouts } from '@sah/contracts';
+import { applyBps } from '@sah/domain';
 import { withTx, type Tx } from '../../../src/db/pool';
 import { handoffCodeFor } from '../../../src/modules/handoff/code';
 import { addStock } from '../../../src/modules/inventory/stock';
 import { ACCOUNTS, postJournal } from '../../../src/modules/ledger/journals';
+import { FakePayoutProvider } from '../../../src/modules/ledger/execution';
+import { recordPayoutDestination, sandboxBatchPayouts } from '../../../src/modules/ledger/execution/bridge';
 import { bind, identity, locked, reserve, sent } from '../../../src/modules/ledger/execution/store';
+import { lockOrder } from '../../../src/modules/orders/repo';
+import { runDueJobs } from '../../../src/platform/jobs';
 import { FakePaymentProvider } from '../../../src/modules/payments/fake-provider';
 import { moveCredit } from '../../../src/modules/operations/credit';
 import { inspectPayout, recordPayoutSignal, schedulePayout } from '../../../src/modules/ledger/payouts';
@@ -471,4 +477,129 @@ it('uses the active provider account for maker and Finance previews of the same 
   } finally {
     await other.app.close();
   }
+});
+
+async function handOver(orderId: string) {
+  const code = handoffCodeFor(sb.deps.config.HANDOFF_CODE_SECRET, orderId);
+  expect((await api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/code`, { code })).status).toBe(200);
+}
+/** The bank says that the sale can be paid out, also with a higher price. */
+async function fund(orderId: string) {
+  const [{ id }] = await sql('SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
+  sb.clock.advance(1000);
+  await tx(client => recordPayoutSignal(client, scope, {
+    kind: 'available', payableId: id, reference: randomUUID(), observedAt: sb.clock.now(), amountMinor: 1918 }));
+}
+/** Both sides agree on another price for a paid order and the difference is charged or refunded. Then a STAND-IN for P03-08, which is
+ * not built yet, activates the change. `post` writes the posting and the adjustment that docs/delivery/handoffs/P03-FIX-6.md asks for. */
+async function changePrice(orderId: string, deltaMinor: number) {
+  const ask = async (who: string, path: string, body: object) => {
+    const response = await api(sb, who, 'POST', `/v1/orders/${orderId}${path}`, body);
+    expect(response.status, JSON.stringify(response.body)).toBeLessThan(300);
+    return response.body;
+  };
+  const { changeId } = await ask(P.buyer1, '/changes', { expectedVersion: 1, note: 'Synthetic change' });
+  const { revisionId, version } = await ask(P.makerA, '/revisions', { expectedVersion: 1, changeId, deltaMinor });
+  for (const who of [P.buyer1, P.makerA]) await ask(who, `/revisions/${revisionId}/votes`, { expectedVersion: version, decision: 'approve' });
+  await drain(sb);
+  const [revision] = await sql('SELECT base_agreement, proposed_snapshot FROM order_revisions WHERE id=$1', [revisionId]);
+  const [was, is] = [revision.base_agreement.totals, revision.proposed_snapshot.totals];
+  await tx(async client => {
+    const order = await lockOrder(client, orderId);
+    const now = sb.clock.now();
+    let first: string | null = null;
+    for (const [index, totals] of [was, is].entries()) {
+      const { rows: [{ id }] }: { rows: { id: string }[] } = await client.query(
+        `INSERT INTO order_invoices(seller_order_id,maker_id,market_id,customer_id,version,revision_id,previous_invoice_id,original_invoice_id,lines,currency,
+           net_product_minor,service_fee_minor,delivery_minor,tax_minor,total_minor,old_total_minor,delta_minor,issued_at,created_at)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$7,'[]',$8,$9,$10,$11,$12,$13,$14,$15,$16,$16) RETURNING id`,
+        [orderId, order.makerId, order.marketId, order.customerId, index + 1, index ? revisionId : null, first, order.currency, totals.productMinor,
+          totals.serviceFeeMinor, totals.deliveryMinor, totals.taxMinor, totals.totalMinor, index ? was.totalMinor : null, index ? deltaMinor : 0, now]);
+      first ??= id;
+    }
+    await client.query(`INSERT INTO order_agreements(seller_order_id,maker_id,market_id,customer_id,active_invoice_version,created_at,updated_at)
+      VALUES($1,$2,$3,$4,2,$5,$5)`, [orderId, order.makerId, order.marketId, order.customerId, now]);
+    await client.query("UPDATE order_revisions SET state='activated',resolved_at=$2 WHERE id=$1", [revisionId, now]);
+  });
+  return () => tx(async client => {
+    const order = await lockOrder(client, orderId);
+    const now = sb.clock.now();
+    const commission = applyBps(is.productMinor, order.commissionBps) - applyBps(was.productMinor, order.commissionBps);
+    const maker = is.productMinor - was.productMinor - commission;
+    const key = 'revision-applied:' + revisionId;
+    const { journalId } = await postJournal(client, { economicEventKey: key, kind: 'revision_applied', sellerOrderId: orderId, currency: 'USD', now, postings: [
+      { account: ACCOUNTS.revisionUnapplied, amountMinor: deltaMinor },
+      { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: -maker },
+      { account: ACCOUNTS.commissionRevenue, amountMinor: -commission },
+      { account: ACCOUNTS.serviceFeeRevenue, amountMinor: was.serviceFeeMinor - is.serviceFeeMinor },
+    ] });
+    await client.query(`INSERT INTO maker_adjustments(adjustment_key,maker_id,seller_order_id,currency,amount_minor,reason,journal_id,created_at)
+      VALUES($1,$2,$3,'USD',$4,'order_change',$5,$6)`, [key, order.makerId, orderId, maker, journalId, now]);
+  });
+}
+/** Both pages, checked the way the web and the phone check them. */
+async function pages(expected: object) {
+  const maker = await read();
+  expect(MakerPayouts.parse(maker.body)).toMatchObject(expected);
+  const finance = await api(sb, fin, 'GET', desk);
+  expect(FinancePayouts.parse(finance.body)).toMatchObject(expected);
+}
+
+it.each([[300, 238], [-300, -238]])('shows a price change of %i cents in the next payout and in the prepared one', async (deltaMinor, amountMinor) => {
+  await configure();
+  await setupPayment(sb, P.buyer1);
+  const orderId = await placeConfirmedOrder(sb, P.buyer1, {
+    makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 });
+  await (await changePrice(orderId, deltaMinor))();
+  const change = { orderId, amountMinor, reason: 'order_change', batchId: null };
+  sb.clock.set('2026-12-08T15:00:00Z');
+  await pages({ availableMinor: 0, lines: [{ state: 'pending' }], adjustments: [{ ...change, includedInPreview: false }] });
+  await handOver(orderId);
+  await fund(orderId);
+  sb.clock.set('2026-12-16T06:00:00Z');
+  await pages({ availableMinor: 1680 + amountMinor, scheduleReason: null, lines: [{ orderId, amountMinor: 1680, state: 'available' }],
+    adjustments: [{ ...change, includedInPreview: true }] });
+  const batch = await allocate();
+  await pages({ availableMinor: 0, adjustments: [{ ...change, batchId: batch!.batchId, includedInPreview: false }],
+    batches: [{ netMinor: 1680 + amountMinor, state: 'scheduled' }] });
+});
+
+it('shows a price change that joins a later payout than its sale', async () => {
+  await configure();
+  const bank = new FakePayoutProvider(sb.fake.account);
+  await tx(client => recordPayoutDestination(client, scope, { provider: 'fake', environment: 'test', account: sb.fake.account, destination: 'fake_a',
+    reference: randomUUID(), observedAt: sb.clock.now(), verified: true }));
+  await tx(client => addStock(client, { personId: P.makerA, grants: [] }, {
+    listingId: C.listings.brownies, quantity: 2, now: sb.clock.now(), reason: 'second synthetic order' }));
+  await setupPayment(sb, P.buyer1);
+  const orderId = await placeConfirmedOrder(sb, P.buyer1, {
+    makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 });
+  const post = await changePrice(orderId, -300);
+  await setupPayment(sb, P.buyer2);
+  const later = { orderId: await placeConfirmedOrder(sb, P.buyer2, {
+    makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 }) };
+  await handOver(orderId);
+  await fund(orderId);
+  const service = sandboxBatchPayouts(sb.deps, bank);
+  const tick = async () => { sb.clock.advance(300_001); await runDueJobs(sb.deps, service.handlers); };
+  sb.clock.set('2026-12-16T06:00:00Z');
+  const paid = await service.schedule(fin, scope, cycle.anchor);
+  sb.clock.set('2026-12-16T14:00:00Z');
+  const attemptId = randomUUID();
+  await service.queue(fin, { allocationId: paid!.batchId, attemptId, replaces: null });
+  await tick();
+  bank.report('payout.send:' + attemptId, { kind: 'paid', id: randomUUID() });
+  await tick();
+  await service.reconcile(fin, attemptId);
+  await post();
+  const change = { orderId, amountMinor: -238, reason: 'order_change', batchId: null };
+  // Paid with the original amount. Nothing else can be paid yet, and Finance does not have to act.
+  await pages({ availableMinor: 0, scheduleReason: 'below_minimum', adjustments: [{ ...change, includedInPreview: false }] });
+  await handOver(later.orderId);
+  await fund(later.orderId);
+  sb.clock.set('2026-12-30T06:00:00Z');
+  await pages({ availableMinor: 1680 - 238, scheduleReason: null, adjustments: [{ ...change, includedInPreview: true }] });
+  const next = await service.schedule(fin, scope, '2026-12-30');
+  expect(next).toMatchObject({ netMinor: 1680 - 238 });
+  await pages({ availableMinor: 0, adjustments: [{ ...change, batchId: next!.batchId, includedInPreview: false }] });
 });

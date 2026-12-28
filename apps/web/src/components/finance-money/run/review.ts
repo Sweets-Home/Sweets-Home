@@ -55,7 +55,10 @@ export function choices(s: FinancePayouts, saved: Memory): Choice[] {
     const items: Item[] = lines.map(({ payableId, orderId, amountMinor }) =>
       ({ payableId, orderId, amountMinor, adjustmentId: null }));
     for (const a of s.adjustments) {
-      if (!a.batchId && a.orderId && eligible.has(a.orderId) && a.reason === 'missing_item') {
+      // The server says which bonuses and price changes are in this total. They can belong to a sale that was paid before.
+      const counted = 'includedInPreview' in a ? a.includedInPreview
+        : !a.batchId && !!a.orderId && eligible.has(a.orderId) && a.reason === 'missing_item';
+      if (counted && a.orderId) {
         items.push({ orderId: a.orderId, amountMinor: a.amountMinor, adjustmentId: a.adjustmentId, payableId: null });
       }
     }
