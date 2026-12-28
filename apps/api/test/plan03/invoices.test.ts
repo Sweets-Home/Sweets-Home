@@ -1,3 +1,4 @@
+import { FinancePayouts, MakerPayouts } from '@sah/contracts';
 import { basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1017,6 +1018,42 @@ describe('P03-08 binding agreement and invoices', () => {
       expect(await rows(`SELECT coalesce(sum(amount_minor), 0)::int AS sum FROM maker_adjustments WHERE seller_order_id = $1 AND reason IN ('order_change', 'order_change_reversed')`, orderId)).toEqual([{ sum: 0 }]);
       const told = await rows('SELECT payload FROM notifications WHERE event_key = $1', `order.canceled_by_maker:${orderId}`);
       expect(told[0].payload.refundMinor).toBe(paid - changes.reduce((sum, c) => sum + Math.max(0, -c.deltaMinor), 0));
+    });
+
+    it('by the maker leaves both payout pages readable, after a higher and after a lower price', async () => {
+      const page = async (orderId: string) => {
+        const maker = MakerPayouts.parse(await expectStatus(call(P.makerA, 'GET', '/v1/maker/payouts'), 200));
+        const finance = FinancePayouts.parse(await expectStatus(call(P.founderA, 'GET', `/v1/ops/markets/${MARKET}/makers/${C.makers.a}/payouts`), 200));
+        expect(finance.adjustments).toEqual(maker.adjustments);
+        return { ...maker, lines: maker.lines.filter((l) => l.orderId === orderId), adjustments: maker.adjustments.filter((a) => a.orderId === orderId) };
+      };
+      const cancelled: [string, number][] = [];
+      for (const [deltaMinor, amountMinor] of [[300, 238], [-300, -238]]) {
+        sb.clock.advance(31 * MIN); // past the duplicate-basket window
+        const orderId = await readyOrder();
+        await activated(orderId, { deltaMinor });
+        expect((await page(orderId)).adjustments).toMatchObject([{ amountMinor, reason: 'order_change', batchId: null, includedInPreview: false }]);
+        await expectStatus(makerCancel(orderId), 200);
+        await drain(sb);
+        cancelled.push([orderId, amountMinor]);
+      }
+      const check = async () => {
+        for (const [orderId, amountMinor] of cancelled) {
+          const seen = await page(orderId);
+          expect(seen).toMatchObject({ availableMinor: 0, lines: [{ state: 'reversed', amountMinor: 0 }] });
+          expect(seen.adjustments).toEqual(expect.arrayContaining([expect.objectContaining({ amountMinor, reason: 'order_change', includedInPreview: false }),
+            expect.objectContaining({ amountMinor: -amountMinor, reason: 'order_change_reversed' })]));
+        }
+      };
+      await check();
+      // The same once there is a payout calendar, so that a next payout is worked out.
+      await withTx(sb.deps.pool, (tx) => recordPayoutCycle(tx, { makerId: C.makers.a, marketId: MARKET, currency: 'USD' }, { version: 'synthetic-v2', plan: 'basic',
+        cadence: 'fortnightly', effectiveAt: sb.clock.now(), anchor: new Date(sb.clock.now().getTime() + 7 * 24 * HOUR).toISOString().slice(0, 10),
+        cutoffDaysBefore: 0, cutoffTime: '00:00', runTime: '09:00', minimumMinor: 1 }));
+      await check();
+      const next = await page(cancelled[0][0]);
+      expect(next.nextRun).not.toBeNull();
+      expect(next.scheduleReason).toBe('finance_review');
     });
 
     it('by the maker counts a further discount that is on its way', async () => {
