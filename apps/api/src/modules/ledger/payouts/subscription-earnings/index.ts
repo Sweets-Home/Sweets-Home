@@ -76,7 +76,12 @@ export async function subscriptionResiduals(tx:Tx, scope:PayoutScope, clock:Cloc
     // reduction may be netted here. Unverified and cross-sale offsets require review.
     if (a.amountMinor>=0) continue;
     const sale=payables.find(p=>p.orderId===a.orderId);
-    if (!sale || sealed.has(sale.payableId) || !isSaleAdjustment(a,now) || !a.settledMissingItem) return null;
+    if (!sale || sealed.has(sale.payableId) || !isSaleAdjustment(a,now)) return null;
+    // A verified price-only discount can also belong to a cancelled delivery.
+    // Without an earned sale to absorb it, keep the whole scope in review.
+    if (a.settledOrderChange) {
+      if (sale.status!=='earned' || !sale.handoff || !sale.captured) return null;
+    } else if (!a.settledMissingItem) return null;
     const debit=deductions.get(sale.payableId) ?? {amount:0n,ids:[]};
     debit.amount-=BigInt(a.amountMinor);
     debit.ids.push(a.adjustmentId);
