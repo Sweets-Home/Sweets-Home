@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { FinancePayouts, MakerPayouts } from '@sah/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Pool, type Tx } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
@@ -200,12 +201,14 @@ describe('P06-12 · payout and subscription serialization',()=>{
       sb.clock.set(clock.now().toISOString());
       const before=await effects();
       const provider=await withTx(db,tx=>inspectPayout(tx,scope,runDate,()=>clock.now(),account));
-      const line={payableId,state:amount?'available':'held',reason:amount?null:'financial_hold'};
+      const maker=await api(sb,makerA,'GET','/v1/maker/payouts');
+      const finance=await api(sb,founderA,'GET',desk);
+      expect({maker:MakerPayouts.safeParse(maker.body).success,finance:FinancePayouts.safeParse(finance.body).success})
+        .toEqual({maker:true,finance:true});
+      const line={payableId,state:amount?'available':'held',reason:amount?null:'reconciliation'};
       expect(provider).toMatchObject({availableMinor:amount,requiresReview:!amount,lines:[line]});
       const expected={status:200,body:{availableMinor:amount,scheduleReason:amount?null:'finance_review',
         nextRun:{runDate},lines:[{...line,nextAction:amount?'await_run':'finance_review'}],batches:[]}};
-      const maker=await api(sb,makerA,'GET','/v1/maker/payouts');
-      const finance=await api(sb,founderA,'GET',desk);
       expect(maker).toMatchObject(expected);
       expect(finance).toMatchObject(expected);
       expect(maker.body).not.toHaveProperty('safeguards');
@@ -251,11 +254,37 @@ describe('P06-12 · payout and subscription serialization',()=>{
       expect(batch).toMatchObject({netMinor:amount});
       expect(await seal()).toEqual(batch);
       for (const [actor,path] of [[makerA,'/v1/maker/payouts'],[founderA,desk]]) {
-        expect(await api(sb,actor,'GET',path)).toMatchObject({status:200,body:{availableMinor:0,
+        const response=await api(sb,actor,'GET',path);
+        (actor===makerA?MakerPayouts:FinancePayouts).parse(response.body);
+        expect(response).toMatchObject({status:200,body:{availableMinor:0,
           lines:[{payableId,state:'scheduled',batchId:batch!.batchId}],batches:[{batchId:batch!.batchId}]}});
       }
       expect(await query('SELECT 1 FROM payout_batches')).toHaveLength(1);
       expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+    });
+
+    it('preserves a genuine Finance hold alongside a renewal review',async()=>{
+      await issue();
+      const due=await sell(2200);
+      const risk=await sell(900);
+      sb.clock.set(feb);
+      const reviewAt='2027-02-01T10:00:00.000Z';
+      const hold=await api(sb,founderA,'POST',desk+'/safeguards',{payableId:risk.payableId,
+        risk:'imminent_financial_risk',evidenceRef:randomUUID(),reason:'Synthetic risk',reviewAt});
+      expect(hold.status).toBe(201);
+      const actual={payableId:risk.payableId,state:'held',reason:'financial_hold'};
+      const renewal={payableId:due.payableId,state:'held',reason:'reconciliation'};
+      const provider=await withTx(db,tx=>inspectPayout(tx,scope,runDate,()=>clock.now(),account));
+      expect(provider.lines).toEqual(expect.arrayContaining([expect.objectContaining(actual),expect.objectContaining(renewal)]));
+      const maker=MakerPayouts.parse((await api(sb,makerA,'GET','/v1/maker/payouts')).body);
+      const finance=FinancePayouts.parse((await api(sb,founderA,'GET',desk)).body);
+      for (const view of [maker,finance]) {
+        expect(view).toMatchObject({availableMinor:0,scheduleReason:'finance_review'});
+        expect(view.lines).toContainEqual(expect.objectContaining({...actual,reviewAt,nextAction:'review_hold'}));
+        expect(view.lines).toContainEqual(expect.objectContaining({...renewal,reviewAt:null,nextAction:'finance_review'}));
+      }
+      expect(finance.safeguards).toMatchObject([{holdId:hold.body.holdId,payableId:risk.payableId}]);
+      expect(maker).not.toHaveProperty('safeguards');
     });
 
     it('rejects a public preview when its observed window expires during the coverage check',async()=>{
@@ -278,7 +307,7 @@ describe('P06-12 · payout and subscription serialization',()=>{
       } finally {await held.query('ROLLBACK');held.release();}
     });
 
-    it('reads the due instant after waiting for the payout lock',async()=>{
+    it.each(['maker','finance'])('reads the due instant after waiting for the payout lock, %s',async role=>{
       const {agreementId}=await enroll();
       await choose(agreementId,'earnings');
       const {payableId}=await sell(2200);
@@ -288,13 +317,15 @@ describe('P06-12 · payout and subscription serialization',()=>{
         await held.query('BEGIN');
         await lockPayoutScope(held,scope);
         const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() pid');
-        const pending=api(sb,founderA,'GET',desk);
+        const pending=role==='maker'?api(sb,makerA,'GET','/v1/maker/payouts'):api(sb,founderA,'GET',desk);
         await vi.waitFor(async()=>expect(await query(
           'SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))',[pid])).toHaveLength(1),{timeout:5000});
         sb.clock.set(feb);
         await held.query('COMMIT');
-        expect(await pending).toMatchObject({status:200,body:{availableMinor:0,scheduleReason:'finance_review',
-          lines:[{payableId,state:'held',reason:'financial_hold'}]}});
+        const response=await pending;
+        (role==='maker'?MakerPayouts:FinancePayouts).parse(response.body);
+        expect(response).toMatchObject({status:200,body:{availableMinor:0,scheduleReason:'finance_review',
+          lines:[{payableId,state:'held',reason:'reconciliation',nextAction:'finance_review'}]}});
       } finally {await held.query('ROLLBACK');held.release();}
     });
   });

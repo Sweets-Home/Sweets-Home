@@ -210,8 +210,9 @@ export async function inspectLockedPayout(
 ): Promise<Preview> {
   const view = await payoutCandidates(tx, scope, runDate, clock, market, account);
   if (await payoutDecision(tx, scope, clock, account, view, 'preview')) return view;
+  // Renewal priority needs Finance review. Only a real hold has a release action.
   return { ...view, requiresReview: true, available: [], adjustments: [], availableMinor: 0,
-    lines: view.lines.map(line => line.state === 'available' ? { ...line, state: 'held', reason: 'financial_hold' } : line) };
+    lines: view.lines.map(line => line.state === 'available' ? { ...line, state: 'held', reason: 'reconciliation' } : line) };
 }
 
 /** Unapproved sources for the scheduler's window, minimum and review checks.
