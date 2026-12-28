@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T13:53:02.372Z",
+  "updatedAt": "2026-12-28T13:53:09.626Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -16,8 +16,8 @@
       "employeeId": "omar",
       "task": "Binding agreement and invoices for order changes",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "local_56ca0882-b8fc-4cef-ac95-54106078cac5",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/api/src/modules/orders/invoices.ts",
@@ -53,7 +53,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-28T13:53:02.372Z",
+      "observedAt": "2026-12-28T13:53:09.626Z",
       "evidence": "Same session and branch; adds the two test files that imitate P03-08 by hand"
     }
   ],
