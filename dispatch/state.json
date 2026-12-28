@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T05:10:29.939Z",
+  "updatedAt": "2026-12-28T05:14:35.923Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -144,25 +144,25 @@
       "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4."
     },
     {
-      "id": "lina-p06-12f-26y-01a2bad0",
-      "ownerToken": "lina-p06-12f-26y-01a2bad0-owner",
-      "ticketId": "P06-12F-QA26Y",
+      "id": "qa-p06-12f-26z-01a2bad0",
+      "ownerToken": "qa-p06-12f-26z-01a2bad0-owner",
+      "ticketId": "P06-12F-QA26Z",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12F-QA26Y",
+      "branch": "codex/P06-12F-QA26Z",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina26y",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-qa26y-01a2bad0",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12f-26y/"
+        "docs/delivery/qa/p06-12f-26z/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-28T05:09:56.362Z",
-      "task": "P0 independent QA #310 after #308. Verify a0432a286ee98a71d6d9b00be13efd26844289dd on 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b. Review migration, accounting, both lock orders, five prior findings and legacy upgrades in synthetic PG16. Send verdict to Atlas, no edits to PR.",
+      "observedAt": "2026-12-28T05:14:35.923Z",
+      "task": "Independent P0 financial regression review #310 on a0432a286ee98a71d6d9b00be13efd26844289dd base 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b after #308. Review actual diff against D5 accounting, reproduce synthetic settlement and legacy tests and submit verdict and limitations to Atlas.",
       "reason": "D5 settlement integrity and concurrency on #310. No activation or merge.",
       "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4."
     }
@@ -29781,6 +29781,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Clean surrender after #310 CI verification. Independent QA awaiting capacity.",
       "releaseEvidence": "PR #310 head a0432a286ee98a71d6d9b00be13efd26844289dd base 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b verified push 52223383072 and PR 52223417693 both SUCCESS. No reviews or findings posted, draft needs-human-signoff. Atlas authored code and cannot QA. Queue independent Lina xhigh exact head/base review when shared capacity allows. Count all three external P03-FIX-6, P03-FIX-8 and P03-08 reservations. P06-12 integration paths still held. No further engineering actions by this owner."
+    },
+    {
+      "id": "lina-p06-12f-26y-01a2bad0",
+      "ownerToken": "lina-p06-12f-26y-01a2bad0-owner",
+      "ticketId": "P06-12F-QA26Y",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12F-QA26Y",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina26y",
+      "parentReservationId": "atlas-p06-qa26y-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12f-26y/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T05:09:56.362Z",
+      "task": "P0 independent QA #310 after #308. Verify a0432a286ee98a71d6d9b00be13efd26844289dd on 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b. Review migration, accounting, both lock orders, five prior findings and legacy upgrades in synthetic PG16. Send verdict to Atlas, no edits to PR.",
+      "reason": "D5 settlement integrity and concurrency on #310. No activation or merge.",
+      "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4.",
+      "releasedAt": "2026-12-28T05:14:35.923Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Observed /root/lina26y errored. No QA verdict.",
+      "releaseEvidence": "Codex thread 01a2bb0e-93bb-7502-aa49-868be2b50a30 confirmed gpt-6.3-astra xhigh, failed via automated safety flag. Observed agent errored and test process ended. Do not treat as acceptance."
     }
   ],
   "ticketOwners": {
