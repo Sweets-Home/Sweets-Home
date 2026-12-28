@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T05:26:07.188Z",
+  "updatedAt": "2026-12-28T05:26:14.590Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -151,8 +151,8 @@
       "branch": "codex/P06-12F",
       "employeeId": "atlas",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
       "parentReservationId": "atlas-p06-qa26y-01a2bad0",
       "exclusiveWritePaths": [
         "apps/api/src/db/migrations/043_subscription_payout_settlements.sql",
@@ -161,8 +161,8 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
       "observedAt": "2026-12-28T05:25:59.299Z",
       "task": "P0 CX3 Atlas direct #310 after #308 complete QA 6526266260. Match existing recovery evidence and ledger principal. Validate isolated PG16, tsc, independent xhigh review.",
       "reason": "Prior xhigh implementer stopped after red. Foreground high for bounded SQL correction to existing recovery rules. No activation.",
