@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T09:34:26.708Z",
+  "updatedAt": "2026-12-28T09:41:14.697Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,29 +132,27 @@
       "evidence": "Founder permits five shared for remaining P06-12 only, at most two Plan 06 roles. Local limit four."
     },
     {
-      "id": "noor-p06-12i-28b-01a2bad0",
-      "ownerToken": "noor-p06-12i-28b-01a2bad0-owner",
-      "ticketId": "P06-12I",
+      "id": "lina-p06-12i-28b-01a2bad0",
+      "ownerToken": "lina-p06-12i-28b-01a2bad0-owner",
+      "ticketId": "P06-12I-QA28B",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12I",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor28a",
+      "branch": "codex/P06-12I-QA28B",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify28a-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
-        "apps/api/test/plan06/payout-settlements.test.ts",
-        "docs/delivery/handoffs/P06-12I.md"
+        "docs/delivery/qa/p06-12i-28b/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-28T09:34:03.108Z",
-      "task": "P0 D5 #315 QA correction at b6c8a8690c8a3e1e505535acc78281b7be51cf00. Test previously sealed companion paid out and fully recovered later under 043 without hiding other debits. Keep existing review checks. Test first PG16, tsc and handoff. Fresh Lina review and rule 6.",
-      "reason": "Correct superseded submission after independent review. No activation, founders approve and merge.",
-      "evidence": "Founder allows five shared for P06-12 and two Plan 06. New token and epoch after explicit clean surrender."
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T09:41:14.697Z",
+      "task": "P0 D5 independent review 5c96545d62027793daf8e7fa0c31402c084f5f72 on 22c4cc8484ad75c6df7b0222527a7cd7617d0c8b. Reassess later companion debt fully recovered, unrelated earnings and partial offsets, 043, PG16 regression and replay, no activation, PG16 fake. Report to Atlas.",
+      "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
+      "evidence": "Founder allows five shared for P06-12, at most two Plan 06 roles. Plan 03 paths stay reserved."
     }
   ],
   "releases": [
@@ -30487,6 +30485,41 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after requesting changes for #315.",
       "releaseEvidence": "59/59 passed at b6c8a8690c8a3e1e505535acc78281b7be51cf00 but fully recovered later companion debit blocked April invoice. See review 6528482121."
+    },
+    {
+      "id": "noor-p06-12i-28b-01a2bad0",
+      "ownerToken": "noor-p06-12i-28b-01a2bad0-owner",
+      "ticketId": "P06-12I",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12I",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor28a",
+      "parentReservationId": "atlas-p06-verify28a-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
+        "apps/api/test/plan06/payout-settlements.test.ts",
+        "docs/delivery/handoffs/P06-12I.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-28T09:34:03.108Z",
+      "task": "P0 D5 #315 QA correction at b6c8a8690c8a3e1e505535acc78281b7be51cf00. Test previously sealed companion paid out and fully recovered later under 043 without hiding other debits. Keep existing review checks. Test first PG16, tsc and handoff. Fresh Lina review and rule 6.",
+      "reason": "Correct superseded submission after independent review. No activation, founders approve and merge.",
+      "evidence": "Founder allows five shared for P06-12 and two Plan 06. New token and epoch after explicit clean surrender.",
+      "submission": {
+        "sessionId": "/root/noor28a",
+        "sourceCommit": "5c96545d62027793daf8e7fa0c31402c084f5f72",
+        "observedAt": "2026-12-28T09:41:14.697Z",
+        "branch": "codex/P06-12I"
+      },
+      "releasedAt": "2026-12-28T09:41:14.697Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Noor submitted and explicitly surrendered. Atlas verified the clean scoped diff and published the exact commit.",
+      "releaseEvidence": "5c96545d62027793daf8e7fa0c31402c084f5f72 on 22c4cc8484ad75c6df7b0222527a7cd7617d0c8b /root/noor28a, isolated PG16 validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -32368,7 +32401,7 @@
       "ownerToken": "noor-p06-12i-28b-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12I",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
