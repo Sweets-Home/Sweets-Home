@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T01:13:46.995Z",
+  "updatedAt": "2026-12-28T01:18:10.644Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -75,28 +75,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T07:56:03.046Z",
       "evidence": "Founder Ahmed Salah said 'do it' in the P03-FIX-6 session on 2026-12-25; two test files added at the builder's request"
-    },
-    {
-      "id": "lina-p03-fix-6-qa2-my2v1wgc",
-      "ownerToken": "lina-p03-fix-6-qa2-my2v1wgc",
-      "ticketId": "P03-FIX-6-QA2",
-      "branch": "cl1/P03-FIX-6-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "QA of P03-FIX-6 at fd27017a9fbdf215d869f7b8a1540fd7c32cc8d6 on base 938a45c99efd883b5034e052250f6d737eb5c7ef, and base check of P03-FIX-7 at 70917ef4",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-6-qa-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T10:41:54.914Z",
-      "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only"
     }
   ],
   "releases": [
@@ -29205,6 +29183,32 @@
       "releasedAt": "2026-12-28T01:13:46.995Z",
       "releaseReason": "Explicit clean surrender",
       "releaseEvidence": "I explicitly surrender. #305 verified d637feb9 main CI passed bypass recorded. #306 02c50253 ready after scoped QA, founder signoff, 150 regressions and hosted CI. Full P06-12 pending Plan 3 payout/statement paths. Founders handle merges. No activation."
+    },
+    {
+      "id": "lina-p03-fix-6-qa2-my2v1wgc",
+      "ownerToken": "lina-p03-fix-6-qa2-my2v1wgc",
+      "ticketId": "P03-FIX-6-QA2",
+      "branch": "cl1/P03-FIX-6-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "QA of P03-FIX-6 at fd27017a9fbdf215d869f7b8a1540fd7c32cc8d6 on base 938a45c99efd883b5034e052250f6d737eb5c7ef, and base check of P03-FIX-7 at 70917ef4",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-6-qa-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T10:41:54.914Z",
+      "evidence": "Review before the pull requests, as told to founder Ahmed Salah on 2026-12-25; main moved to 938a45c9 with tests and documents only",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-28T01:18:10.644Z",
+      "releaseReason": "Independent QA finished: ACCEPT WITH NOTES for fd27017a on 5f9817a9",
+      "releaseEvidence": "PR  head fd27017a9fbdf215d869f7b8a1540fd7c32cc8d6: Lina P03-FIX-6-QA2 final report: 29 API files 706 tests, contracts 313, web flows 31, typecheck clean; 11 of 12 faults caught; one missing test to add; no code change needed"
     }
   ],
   "ticketOwners": {
