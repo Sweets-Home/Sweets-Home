@@ -1,9 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { withTx, type Pool, type Tx } from '../../src/db/pool';
+import { createPool, withTx, type Pool, type Tx } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
-import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
+import { seedWorld, CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
 
+import { readFile, readdir } from 'node:fs/promises';
+import { migrate } from '../../src/db/migrate';
+import { applyRecovery } from '../../src/modules/ledger/recovery';
+import { createRunDatabase, dropRunDatabase, retainRunDatabase } from '../helpers/run-db';
 import { freshWorld } from '../helpers/sandbox';
 import { subscriptionOfferCommand } from '../../src/modules/markets/subscription-offers';
 import { subscriptionQuote } from '../../src/modules/markets/subscription-quotes';
@@ -14,7 +18,7 @@ import {
 import { reviseListing, publishListing } from '../../src/modules/catalog/listings';
 import { addStock } from '../../src/modules/inventory/stock';
 import { recordPayoutSignal, recordPayoutCycle } from '../../src/modules/ledger/payouts';
-import { api, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
+import { createSandbox, api, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
 
 let sb: Sandbox;
 let db: Pool;
@@ -170,4 +174,133 @@ describe('P06-12E · exact residual reservation evidence in 042',()=>{
     await expect(write({...line,scheduledAt:new Date(+clock.now()-1)})).rejects.toMatchObject({code:'23514'});
     expect(await query('SELECT 1 FROM payout_items')).toEqual([]);
   });
+
+  it('preserves scope, immutable references and deferred batch totals',async()=>{
+    const line=await cost();
+    const other=await sell(2200,true);
+    await expect(write({...line,payableId:other.payableId})).rejects.toMatchObject({code:'23514'});
+    await expect(write({...line,reference:other.payableId})).rejects.toMatchObject({code:'23514'});
+    await expect(write({...line,total:202})).rejects.toThrow('payout batch incomplete or unbalanced');
+    expect(await query('SELECT 1 FROM payout_batches')).toEqual([]);
+    const id=await write(line);
+    await expect(query('UPDATE payout_items SET subscription_allocation_ids=NULL WHERE batch_id=$1',[id])).rejects.toThrow();
+    expect(await query('SELECT subscription_allocation_ids FROM payout_items')).toEqual([{subscription_allocation_ids:line.ids}]);
+  });
+
+  it('allows the legacy full item only with no allocation evidence',async()=>{
+    const {payableId}=await sell(2200);
+    await expect(write({payableId,amount:2200,ids:[randomUUID()]})).rejects.toMatchObject({code:'23514'});
+    await expect(write({payableId,amount:2200,ids:[]})).rejects.toMatchObject({code:'23514'});
+    await expect(write({payableId,amount:201})).rejects.toMatchObject({code:'23514'});
+    await write({payableId,amount:2200});
+    expect(await query('SELECT subscription_allocation_ids FROM payout_items')).toEqual([{subscription_allocation_ids:null}]);
+  });
+
+  async function race(first:(tx:Tx)=>Promise<unknown>,second:(tx:Tx)=>Promise<unknown>) {
+    const held=await db.connect();
+    let pending:Promise<unknown>|undefined;
+    try {
+      await held.query('BEGIN');
+      await first(held);
+      const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() AS pid');
+      pending=withTx(db,second).catch(error=>error);
+      await vi.waitFor(async()=>expect(await query(
+        'SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))',[pid])).toHaveLength(1),{timeout:5000});
+      await held.query('COMMIT');
+      return await pending;
+    } finally {
+      await held.query('ROLLBACK');
+      held.release();
+      await pending;
+    }
+  }
+
+  it.each([true,false])('conserves one payable across competing inserts, earnings first=%s',async first=>{
+    const invoice=await issue(await enroll());
+    const {payableId}=await sell(2200);
+    const batch=(tx:Tx)=>reserve(tx,{payableId,amount:2200});
+    const fund=(tx:Tx)=>collectRenewalEarnings(tx,invoice,clock,policy,account);
+    if (first) {
+      expect(await race(fund,batch)).toMatchObject({code:'23514'});
+      await write({payableId,amount:201,ids:await idsFor(payableId)});
+    } else {
+      expect(await race(batch,fund)).toMatchObject({status:'short',eligibleMinor:0});
+    }
+    expect(await query('SELECT amount_minor FROM payout_items')).toEqual([{amount_minor:first?201:2200}]);
+    expect(await query('SELECT amount_minor FROM subscription_allocations')).toEqual(first?[{amount_minor:1999}]:[]);
+  });
+
+  it.each([true,false])('serializes a standalone paid import against a full item, paid first=%s',async first=>{
+    clock.set(feb);
+    const {order,payableId}=await sell(2200);
+    const [charge]=await query("SELECT id,provider_object_id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[order]);
+    const pay=(tx:Tx)=>applyRecovery(tx,{...scope,sellerOrderId:order,paymentAttemptId:charge.id,account,
+      chargeRef:charge.provider_object_id},{kind:'paid',actor:founderA,id:'payment',payableId,amountMinor:2200,
+      payoutMinor:2200,payoutRef:'paid_1',allocationRef:'import_1',paidAt:clock.now().toISOString()},()=>clock.now());
+    const batch=(tx:Tx)=>reserve(tx,{payableId,amount:2200});
+    expect(await (first?race(pay,batch):race(batch,pay))).toMatchObject({code:'23514'});
+    expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toHaveLength(first?1:0);
+    expect(await query('SELECT 1 FROM payout_items')).toHaveLength(first?0:1);
+  });
+
+  it('blocks an allocation appended directly to the reserved remainder',async()=>{
+    const line=await cost();
+    await write(line);
+    // Check the early reservation guard before the independent 039 total check.
+    await expect(query(`INSERT INTO subscription_allocations
+      (settlement_id,maker_id,market_id,currency,payable_id,amount_minor,offset_minor)
+      SELECT settlement_id,maker_id,market_id,currency,payable_id,1,1999 FROM subscription_allocations WHERE id=$1`,
+      [line.ids[0]])).rejects.toMatchObject({code:'23514',message:'subscription source already reserved or paid'});
+  });
+
+  it('refuses a stale transaction snapshot for a new reservation',async()=>{
+    const {payableId}=await sell(2200);
+    await expect(withTx(db,async tx=>{
+      await tx.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+      return reserve(tx,{payableId,amount:2200});
+    })).rejects.toMatchObject({code:'25000'});
+  });
 });
+
+it('upgrades populated 041 once, preserving historical full items and rolling back an interrupted upgrade',async()=>{
+  const owner=await createRunDatabase();
+  db=createPool(owner.url,10);
+  const dir=new URL('../../src/db/migrations/',import.meta.url);
+  const file='042_subscription_payout_items.sql';
+  try {
+    await db.query('CREATE TABLE schema_migrations(id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
+    for (const name of (await readdir(dir)).filter(n=>n.endsWith('.sql') && n<file).sort()) {
+      const sql=await readFile(new URL(name,dir),'utf8');
+      await withTx(db,async tx=>{
+        await tx.query(sql);
+        await tx.query('INSERT INTO schema_migrations(id) VALUES ($1)',[name]);
+      });
+    }
+    await withTx(db,seedWorld);
+    sb=await createSandbox({pool:db,clock:new FakeClock('2026-12-07T15:00:00Z')});
+    try {
+      clock=new FakeClock(feb);
+      await setupPayment(sb,SANDBOX_IDS.people.buyer1);
+      await withTx(db,tx=>recordPayoutCycle(tx,scope,{version:'weekly1',plan:'premium',cadence:'weekly',anchor:runDate,
+        effectiveAt:new Date(jan),cutoffDaysBefore:1,cutoffTime:'00:00',runTime:'09:00',minimumMinor:1}));
+      const {payableId}=await sell(2200);
+      await write({payableId,amount:2200});
+      const before=await query('SELECT * FROM payout_items');
+      const rows=await query('SELECT * FROM payout_batches');
+      const sql=await readFile(new URL(file,dir),'utf8');
+      await expect(withTx(db,async tx=>{
+        await tx.query(sql);
+        throw Error('synthetic interruption');
+      })).rejects.toThrow('synthetic interruption');
+      expect(await query('SELECT * FROM payout_items')).toEqual(before);
+      expect((await migrate(db))[0]).toBe(file);
+      expect(await migrate(db)).toEqual([]);
+      expect(await query('SELECT * FROM payout_items')).toEqual([{...before[0],subscription_allocation_ids:null}]);
+      expect(await query('SELECT * FROM payout_batches')).toEqual(rows);
+    } finally {await sb.app.close();}
+  } finally {
+    await db.end();
+    if (process.env.KEEP_TEST_DB==='1') await retainRunDatabase(owner.dbName,owner);
+    else await dropRunDatabase(owner.dbName,owner);
+  }
+},120_000);
