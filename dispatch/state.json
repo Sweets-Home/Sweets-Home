@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T07:25:54.296Z",
+  "updatedAt": "2026-12-28T07:26:00.037Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -98,7 +98,7 @@
       "employeeId": "omar",
       "task": "Binding agreement and invoices for order changes",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -131,7 +131,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-28T07:25:54.296Z",
+      "observedAt": "2026-12-28T07:26:00.037Z",
       "evidence": "Re-reserved with apps/api/test/payments/order-change-economics.test.ts after PR 309 merged"
     }
   ],
