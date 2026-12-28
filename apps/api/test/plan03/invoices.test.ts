@@ -524,14 +524,14 @@ describe('P03-08 binding agreement and invoices', () => {
   });
 
   describe('work and stock', () => {
-    it('sells the extra boxes, and puts boxes that are no longer wanted back on sale', async () => {
+    it('sells the extra boxes, and keeps boxes that are no longer wanted off sale', async () => {
       const orderId = await readyOrder(2);
       const start = await stock();
       await activated(orderId, { ...boxes(3), deltaMinor: 1908 });
       expect(await stock()).toEqual({ on_hand: start.on_hand - 1, held: start.held });
       await activated(orderId, { ...boxes(1), deltaMinor: -3816 });
-      expect(await stock()).toEqual({ on_hand: start.on_hand + 1, held: start.held });
-      expect((await movements(orderId)).sort()).toEqual([['revision_return_to_stock', 2], ['revision_sale_commit', 1], ['sale_commit', 2]]);
+      expect(await stock()).toEqual({ on_hand: start.on_hand - 1, held: start.held });
+      expect((await movements(orderId)).sort()).toEqual([['revision_sale_commit', 1], ['sale_commit', 2]]);
     });
 
     it('gives a slot exactly the work of the terms in force', async () => {
@@ -542,16 +542,6 @@ describe('P03-08 binding agreement and invoices', () => {
       expect(await slotRow(slotId)).toEqual({ held: 0, committed: 2 });
       await activated(orderId, { ...cakes(4), deltaMinor: 4240 });
       expect(await slotRow(slotId)).toEqual({ held: 0, committed: 4 });
-    });
-
-    it('returns only what the maker still has when an order that was changed is cancelled', async () => {
-      const orderId = await readyOrder(2);
-      const start = await stock();
-      await activated(orderId, { ...boxes(3), deltaMinor: 1908 });
-      await activated(orderId, { ...boxes(1), deltaMinor: -3816 });
-      await expectStatus(makerCancel(orderId), 200);
-      await drain(sb);
-      expect(await stock()).toEqual({ on_hand: start.on_hand + 2, held: start.held });
     });
 
     it('keeps the extra box through a long outage', async () => {
@@ -588,6 +578,252 @@ describe('P03-08 binding agreement and invoices', () => {
       await drain(sb);
       expect(await states(orderId)).toEqual(['activated']);
       expect([(await topups(orderId)).length, (await invoiceRows(orderId)).length, (await adjustments(orderId)).length]).toEqual([1, 2, 1]);
+    });
+  });
+
+  describe('ready food that is left over (the maker decides)', () => {
+    const answer = (orderId: string, revision: Row, disposition: unknown = 'return_to_stock', person: string | null = P.makerA, key?: string) =>
+      api(sb, person, 'POST', `/v1/orders/${orderId}/revisions/${revision.revisionId}/leftover`, { disposition }, { idempotencyKey: key }) as Promise<Reply>;
+    const open = async (orderId: string) => (await orderOf(orderId, P.makerA)).leftovers as Row[] | undefined;
+    const question = (revision: Row, quantity: number) => ({ revisionId: revision.revisionId, version: revision.version,
+      items: [{ listingId: C.listings.maamoul, title: 'Date maamoul box', quantity }] });
+    const fewer = (orderId: string, from: number, to: number) => activated(orderId, { ...boxes(to), deltaMinor: 1908 * (to - from) });
+    const given = (orderId: string) => rows(`SELECT kind, quantity, revision_id, actor_id FROM stock_movements WHERE seller_order_id = $1 AND kind NOT IN ('sale_commit', 'revision_sale_commit') ORDER BY kind, quantity`, orderId);
+
+    it('asks the maker once, and only the maker', async () => {
+      const orderId = await readyOrder(3);
+      const start = await stock();
+      const revision = await fewer(orderId, 3, 1);
+      expect(await open(orderId)).toEqual([question(revision, 2)]);
+      const queue = (await expectStatus(call(P.makerA, 'GET', '/v1/maker/orders'), 200)).orders as Row[];
+      expect(queue.find((order) => order.id === orderId)!.leftovers).toEqual([question(revision, 2)]);
+      expect(await orderOf(orderId)).not.toHaveProperty('leftovers');
+      await again('asked again');
+      await later(48 * HOUR);
+      expect(await rows(`SELECT recipient_id, payload FROM notifications WHERE kind = 'order.change_leftover' AND payload->>'orderId' = $1`, orderId))
+        .toEqual([{ recipient_id: P.makerA, payload: { orderId, revisionId: revision.revisionId } }]);
+      expect([await stock(), await given(orderId)]).toEqual([start, []]); // still off sale, and not thrown away
+    });
+
+    it('asks only when the change takes effect, and not again for a later change', async () => {
+      const orderId = await readyOrder(2);
+      const revision = await settledOnly(orderId, { ...boxes(1), deltaMinor: -1908 });
+      expect(await open(orderId)).toBeUndefined();
+      expect(await answer(orderId, revision)).toMatchObject({ status: 409, body: { error: { code: 'leftover_not_available' } } });
+      await drain(sb);
+      expect(await open(orderId)).toEqual([question(revision, 1)]);
+      await activated(orderId, { deltaMinor: 300 });
+      expect(await rows(`SELECT payload->>'revisionId' AS id FROM notifications WHERE kind = 'order.change_leftover' AND payload->>'orderId' = $1`, orderId)).toEqual([{ id: revision.revisionId }]);
+    });
+
+    it('asks nothing when no ready food is left over', async () => {
+      const orderId = await readyOrder();
+      const more = await activated(orderId, { ...boxes(2), deltaMinor: 1908 });
+      const cheaper = await activated(orderId, { deltaMinor: -299 });
+      const { orderId: cakeOrder } = await deliveryOrder(2);
+      const less = await activated(cakeOrder, { ...cakes(1), deltaMinor: -2120 });
+      for (const [id, revision] of [[orderId, more], [orderId, cheaper], [cakeOrder, less]] as const) {
+        expect(await open(id)).toBeUndefined();
+        expect(await answer(id, revision)).toMatchObject({ status: 409, body: { error: { code: 'leftover_not_available' } } });
+      }
+      expect(await rows(`SELECT 1 FROM notifications WHERE kind = 'order.change_leftover' AND payload->>'orderId' = ANY($1)`, [orderId, cakeOrder])).toEqual([]);
+    });
+
+    it.each([['return_to_stock', 1], ['waste', 0]] as const)('does what the maker says, on the record: %s', async (disposition, back) => {
+      const orderId = await readyOrder(2);
+      const revision = await fewer(orderId, 2, 1);
+      const start = await stock();
+      const before = await balances(orderId);
+      const reply = await expectStatus(answer(orderId, revision, disposition), 200);
+      expect(reply).toMatchObject({ id: orderId, items: [{ quantity: 1 }] });
+      expect(reply).not.toHaveProperty('leftovers');
+      expect(await stock()).toEqual({ on_hand: start.on_hand + back, held: start.held });
+      expect(await given(orderId)).toEqual([{ kind: `revision_${disposition}`, quantity: 1, revision_id: revision.revisionId, actor_id: P.makerA }]);
+      expect(await rows(`SELECT actor_id, after FROM audit_events WHERE action = 'order.change_leftover_answered' AND subject_id = $1`, revision.revisionId))
+        .toEqual([{ actor_id: P.makerA, after: { orderId, disposition, items: [{ stockItemId: STOCK_IDS.maamoul, quantity: 1 }] } }]);
+      expect(await balances(orderId)).toEqual(before);
+    });
+
+    it('answers for every kind of food the change left out', async () => {
+      const created = await expectStatus(call(P.makerA, 'POST', '/v1/listings', { title: 'Date biscuits', description: 'Synthetic', priceMinor: 1000, portion: '6 pieces', ingredients: ['flour', 'dates'],
+        allergensDeclared: ['wheat'], crossContact: [], allergenInfoComplete: true, storage: 'Synthetic' }), 201);
+      await expectStatus(call(P.makerA, 'POST', `/v1/listings/${created.listingId}/publish`, {}), 200);
+      await expectStatus(call(P.makerA, 'POST', `/v1/listings/${created.listingId}/stock`, { quantity: 5, reason: 'Synthetic batch' }), 200);
+      const [{ v: version, s: item }] = await rows('SELECT v.id AS v, s.id AS s FROM listing_versions v JOIN listings l ON l.id = v.listing_id AND v.version = l.published_version JOIN stock_items s ON s.listing_id = l.id WHERE l.id = $1', created.listingId);
+      const biscuits = async () => (await rows('SELECT on_hand FROM stock_items WHERE id = $1', item))[0].on_hand;
+      const orderId = await readyOrder(2);
+      await activated(orderId, { lines: [{ ...boxes(2).lines[0], unitPriceMinor: 1800 }, { listingVersionId: version, quantity: 1, unitPriceMinor: 1000 }], deltaMinor: 1060 });
+      const revision = await activated(orderId, { ...boxes(1), deltaMinor: -2968 }); // one box less, and no biscuits at all
+      expect((await open(orderId))![0].items.map((line: Row) => [line.title, line.quantity]).sort()).toEqual([['Date biscuits', 1], ['Date maamoul box', 1]]);
+      const start = await stock();
+      expect(await biscuits()).toBe(4);
+      await expectStatus(answer(orderId, revision), 200);
+      expect([await stock(), await biscuits()]).toEqual([{ on_hand: start.on_hand + 1, held: start.held }, 5]);
+      expect(await open(orderId)).toBeUndefined();
+    });
+
+    it('takes one answer: the same request again repeats the reply, another one is refused', async () => {
+      const orderId = await readyOrder(2);
+      const revision = await fewer(orderId, 2, 1);
+      const start = await stock();
+      const key = randomUUID();
+      const first = await expectStatus(answer(orderId, revision, 'return_to_stock', P.makerA, key), 200);
+      expect(await expectStatus(answer(orderId, revision, 'return_to_stock', P.makerA, key), 200)).toMatchObject({ id: orderId, version: first.version });
+      for (const other of ['waste', 'return_to_stock']) {
+        expect(await answer(orderId, revision, other)).toMatchObject({ status: 409, body: { error: { code: 'leftover_already_answered', disposition: 'return_to_stock' } } });
+      }
+      expect(await stock()).toEqual({ on_hand: start.on_hand + 1, held: start.held });
+      expect(await given(orderId)).toHaveLength(1);
+    });
+
+    it('keeps the first of two answers at the same moment', async () => {
+      const orderId = await readyOrder(2);
+      const revision = await fewer(orderId, 2, 1);
+      const start = await stock();
+      const replies = await behind(orderId, [() => answer(orderId, revision, 'waste'), () => answer(orderId, revision)]) as Reply[];
+      expect(replies.map((reply) => reply.status)).toEqual([200, 409]);
+      expect([await stock(), (await given(orderId)).map((move) => move.kind)]).toEqual([start, ['revision_waste']]);
+    });
+
+    it('is only for the maker of this order, for a change of this order, in the two known words', async () => {
+      const orderId = await readyOrder(2);
+      const revision = await fewer(orderId, 2, 1);
+      const other = await readyOrder();
+      const waiting = await settledOnly(other, { deltaMinor: 300 });
+      expect((await answer(orderId, revision, 'waste', null)).status).toBe(401);
+      for (const person of [P.buyer1, P.buyer2, P.makerB]) expect(await answer(orderId, revision, 'waste', person)).toMatchObject({ status: 404, body: { error: { code: 'order_not_found' } } });
+      expect(await answer(other, revision)).toMatchObject({ status: 404, body: { error: { code: 'revision_not_found' } } });
+      expect(await answer(orderId, { revisionId: randomUUID() })).toMatchObject({ status: 404, body: { error: { code: 'revision_not_found' } } });
+      expect(await answer(other, waiting)).toMatchObject({ status: 409, body: { error: { code: 'leftover_not_available' } } });
+      for (const word of ['sold', '', null]) expect((await answer(orderId, revision, word)).status).toBe(422);
+      expect(await given(orderId)).toEqual([]);
+    });
+
+    it('holds nothing else up, and can be answered after the handover', async () => {
+      const orderId = await readyOrder(2);
+      const revision = await fewer(orderId, 2, 1);
+      await handOver(orderId);
+      await later(72 * HOUR);
+      expect(await orderRow(orderId)).toMatchObject({ status: 'completed' });
+      expect(await rows('SELECT status FROM payables WHERE seller_order_id = $1', orderId)).toEqual([{ status: 'earned' }]);
+      expect(await open(orderId)).toEqual([question(revision, 1)]);
+      const start = await stock();
+      await expectStatus(answer(orderId, revision), 200);
+      expect(await stock()).toEqual({ on_hand: start.on_hand + 1, held: start.held });
+    });
+
+    it('can be answered after the customer cancelled', async () => {
+      const orderId = await readyDelivery(2);
+      const revision = await fewer(orderId, 2, 1);
+      await expectStatus(command(orderId, 'cancel', P.buyer1), 200);
+      await drain(sb);
+      const start = await stock();
+      await expectStatus(answer(orderId, revision), 200);
+      expect(await stock()).toEqual({ on_hand: start.on_hand + 1, held: start.held });
+    });
+
+    it('asks about each of several changes on its own, answered in any order', async () => {
+      const orderId = await readyOrder(4);
+      const start = await stock();
+      const first = await fewer(orderId, 4, 2);
+      const second = await fewer(orderId, 2, 1);
+      expect(await open(orderId)).toEqual([question(first, 2), question(second, 1)]);
+      await expectStatus(answer(orderId, second, 'waste'), 200);
+      expect(await open(orderId)).toEqual([question(first, 2)]);
+      await expectStatus(answer(orderId, first), 200);
+      expect(await open(orderId)).toBeUndefined();
+      expect(await stock()).toEqual({ on_hand: start.on_hand + 2, held: start.held });
+    });
+
+    it('lets a restricted maker count what is left', async () => {
+      const orderId = await readyOrder(2);
+      const revision = await fewer(orderId, 2, 1);
+      const start = await stock();
+      await makerIs('restricted');
+      expect(await open(orderId)).toEqual([question(revision, 1)]);
+      await expectStatus(answer(orderId, revision), 200);
+      expect(await stock()).toEqual({ on_hand: start.on_hand + 1, held: start.held });
+    });
+
+    // Boxes: bought, then the changes; what the maker says before the cancellation; and what the one choice at the cancellation covers.
+    it.each<[string, number, number[], (string | null)[], number]>([
+      ['one open question', 2, [1], [null], 2],
+      ['two open questions', 4, [2, 1], [null, null], 4],
+      ['more, and then fewer', 2, [3, 1], [null, null], 3],
+      ['fewer, and then more again', 2, [1, 2], [null, null], 3],
+      ['one of two answered: sell it again', 4, [2, 1], ['return_to_stock', null], 2],
+      ['one of two answered: thrown away', 4, [2, 1], [null, 'waste'], 3],
+      ['all answered', 2, [1], ['waste'], 1],
+    ])('is covered once by the maker\'s own cancellation: %s', async (_name, bought, sizes, answers, covered) => {
+      for (const choice of ['return_to_stock', 'waste']) {
+        const orderId = await readyOrder(bought);
+        const revisions: Row[] = [];
+        let now = bought;
+        for (const size of sizes) { revisions.push(await fewer(orderId, now, size)); now = size; }
+        for (const [n, said] of answers.entries()) if (said) await expectStatus(answer(orderId, revisions[n], said), 200);
+        const start = await stock();
+        const before = await given(orderId);
+        await expectStatus(makerCancel(orderId, choice), 200);
+        await drain(sb);
+        expect(await stock()).toEqual({ on_hand: start.on_hand + (choice === 'waste' ? 0 : covered), held: start.held });
+        const after = await given(orderId);
+        const sum = (list: Row[]) => list.reduce((total, move) => total + move.quantity, 0);
+        expect(sum(after) - sum(before)).toBe(covered);
+        expect(new Set(after.slice().filter((move) => !before.some((old) => old.revision_id === move.revision_id)).map((move) => move.kind.replace('revision_', '')))).toEqual(new Set([choice]));
+        expect(await open(orderId)).toBeUndefined();
+        for (const [n, size] of sizes.entries()) if (size < (sizes[n - 1] ?? bought)) {
+          expect(await answer(orderId, revisions[n])).toMatchObject({ status: 409, body: { error: { code: 'leftover_already_answered', disposition: answers[n] ?? choice } } });
+        }
+        sb.clock.advance(31 * MIN);
+      }
+    });
+
+    it.each([['the answer', true], ['the cancellation', false]])('counts the box once when the maker answers and cancels at the same moment, first %s', async (_name, answerFirst) => {
+      const orderId = await readyOrder(2);
+      const revision = await fewer(orderId, 2, 1);
+      const start = await stock();
+      const { version } = await orderRow(orderId);
+      const cancel = () => call(P.makerA, 'POST', `/v1/orders/${orderId}/maker-cancel`, { expectedVersion: version, reason: 'Oven broken', disposition: 'return_to_stock' });
+      const say = () => answer(orderId, revision);
+      const replies = await behind(orderId, answerFirst ? [say, cancel] : [cancel, say]) as Reply[];
+      expect(replies.map((reply) => reply.status)).toEqual(answerFirst ? [200, 200] : [200, 409]);
+      expect(await stock()).toEqual({ on_hand: start.on_hand + 2, held: start.held });
+    });
+
+    it('waits for a stock count that is being changed, and reads the new one', async () => {
+      const orderId = await readyOrder(2);
+      const revision = await fewer(orderId, 2, 1);
+      const start = await stock();
+      const holder = await db.connect();
+      let reply: Promise<Reply>;
+      try {
+        await holder.query('BEGIN');
+        await holder.query('UPDATE stock_items SET on_hand = 2147483647 WHERE id = $1', [STOCK_IDS.maamoul]);
+        reply = answer(orderId, revision);
+        await blocked(1);
+        await holder.query('COMMIT');
+        expect(await reply).toMatchObject({ status: 409, body: { error: { code: 'stock_capacity_exceeded' } } });
+      } finally {
+        await holder.query('ROLLBACK');
+        holder.release();
+        await db.query('UPDATE stock_items SET on_hand = $2 WHERE id = $1', [STOCK_IDS.maamoul, start.on_hand]);
+      }
+      expect(await given(orderId)).toEqual([]);
+    });
+
+    it('changes nothing when the stock count would be too large', async () => {
+      const orderId = await readyOrder(2);
+      const revision = await fewer(orderId, 2, 1);
+      const start = await stock();
+      const set = (count: number) => db.query('UPDATE stock_items SET on_hand = $2 WHERE id = $1', [STOCK_IDS.maamoul, count]);
+      await set(2_147_483_647);
+      try {
+        expect(await answer(orderId, revision)).toMatchObject({ status: 409, body: { error: { code: 'stock_capacity_exceeded' } } });
+        await set(2_147_483_646);
+        expect(await makerCancel(orderId)).toMatchObject({ status: 409, body: { error: { code: 'stock_capacity_exceeded' } } }); // two boxes, room for one
+      } finally { await set(start.on_hand); }
+      expect(await given(orderId)).toEqual([]);
+      expect(await open(orderId)).toEqual([question(revision, 1)]);
     });
   });
 

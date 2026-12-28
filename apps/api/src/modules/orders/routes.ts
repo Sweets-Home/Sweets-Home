@@ -16,7 +16,7 @@ import { readWithin } from './budget';
 import { admitWithin, settleAdmissions } from './checkout';
 import { getIntent, intentViewById, listIntents, recentIntents, type IntentView } from './intents';
 import { cancelByCustomer } from './lifecycle';
-import { acceptOrder, declineOrder, listMakerQueue, makerOrderView, requireMakerOrderAccess } from './maker-actions';
+import { acceptOrder, answerLeftover, declineOrder, listMakerQueue, makerOrderView, requireMakerOrderAccess } from './maker-actions';
 import { cancelByMaker } from './maker-cancel';
 import { PreviewBody, previewCheckout } from './offers';
 import { registerCheckout, SubmitBody, type RegisteredCheckout } from './registration';
@@ -98,11 +98,11 @@ async function makerReplay(tx: Tx, orderId: string, verb: string, body: unknown)
 
 function makerCommand<S extends z.ZodTypeAny>(
   deps: AppDeps, verb: string, schema: S,
-  act: (ctx: TxContext, orderId: string, body: z.infer<S>) => Promise<CommandResult>,
+  act: (ctx: TxContext, orderId: string, body: z.infer<S>, params: Record<string, string>) => Promise<CommandResult>,
 ) {
   return async (req: FastifyRequest, reply: FastifyReply) => {
     const result = await executeCommand(deps, req, verb, schema, (ctx, { params, body }) =>
-      act(ctx, uuid.parse(params.orderId), body));
+      act(ctx, uuid.parse(params.orderId), body, params));
     let response = result.body;
     if (result.replayed) {
       // The idempotent command can replay without invoking the action's authority check.
@@ -207,6 +207,12 @@ export const orderRoutes: RouteModule = (app, deps) => {
   }), async (ctx, orderId, body) => {
     const order = await cancelByMaker(ctx, { orderId, ...body });
     return ok(await makerOrderView(ctx.tx, order, deps.clock.now()));
+  }));
+  app.post('/v1/orders/:orderId/revisions/:revisionId/leftover', makerCommand(deps, 'order.change_leftover', z.strictObject({
+    disposition: z.enum(['return_to_stock', 'waste']),
+  }), async (ctx, orderId, body, params) => {
+    const order = await answerLeftover(ctx, { orderId, revisionId: uuid.parse(params.revisionId), ...body });
+    return ok(await makerOrderView(ctx.tx, order, ctx.deps.clock.now()));
   }));
   app.get('/v1/operations/:operationId', query(deps, async ({ tx, actor }, { params }) => {
     const id = uuid.parse(params.operationId);

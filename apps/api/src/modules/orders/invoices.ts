@@ -9,11 +9,11 @@ import { appendOutbox } from '../../platform/outbox';
 import type { RouteModule } from '../../routes';
 import { addressDigest, recordDeliveryTerms } from '../fulfillment/pricing';
 import { commitRevisionExtras, releaseRevisionHolds, setCommittedWork } from '../inventory/slots';
-import { returnRevisionStock } from '../inventory/stock';
+import { leftoversOf } from '../inventory/stock';
 import { postRevisionApplied } from '../ledger/postings';
 import { appliedChanges } from '../reconciliation/money-trail';
 import { activeTerms, extrasNeeded, originalTerms, workOf, type AgreementTerms } from './amendments';
-import { getOrder, getOrderItems, resolveViewer, revisionsReady, type OrderRow } from './repo';
+import { getOrder, getOrderItems, makerPersonId, resolveViewer, revisionsReady, type OrderRow } from './repo';
 import { uuid } from './validation';
 
 // P03-08 · The binding agreement and its invoices (R11.02, R11.03, R14).
@@ -102,10 +102,6 @@ export async function activateChange(tx: Tx, order: OrderRow, change: PaidChange
   const extras = extrasNeeded(base, proposed);
   if (!await commitRevisionExtras(tx, { revisionId, sellerOrderId: order.id, now, ...extras })) return 'extras_not_held';
   if (proposed.schedule && workOf(proposed) < workOf(base)) await setCommittedWork(tx, { order, units: workOf(proposed), now });
-  await returnRevisionStock(tx, { sellerOrderId: order.id, revisionId, now, items: base.lines.flatMap((line) => {
-    const left = line.stockItemId ? line.quantity - (proposed.lines.find((other) => other.stockItemId === line.stockItemId)?.quantity ?? 0) : 0;
-    return left > 0 ? [{ stockItemId: line.stockItemId!, quantity: left }] : [];
-  }) });
 
   const { rows: [approved] } = await tx.query<{ customerId: string; makerPersonId: string }>(
     `SELECT (array_agg(actor_id) FILTER (WHERE party = 'customer'))[1] AS "customerId", (array_agg(actor_id) FILTER (WHERE party = 'maker'))[1] AS "makerPersonId"
@@ -121,6 +117,10 @@ export async function activateChange(tx: Tx, order: OrderRow, change: PaidChange
   await tx.query(`UPDATE order_revisions SET state = 'activated', resolved_at = $2 WHERE id = $1 AND state = 'settling'`, [revisionId, now]);
   if (posted && !await isRecognised(tx, revisionId)) return 'posting_not_recognised';
 
+  // Ready food this change leaves out stays off sale until the maker says whether to sell it again. Nothing waits for that answer.
+  if ((await leftoversOf(tx, order.id)).some((item) => item.revisionId === revisionId)) {
+    await notify(tx, { recipientId: await makerPersonId(tx, order.makerId), eventKey: `order.change_leftover:${revisionId}`, kind: 'order.change_leftover', payload: { orderId: order.id, revisionId }, now });
+  }
   await recordAudit(tx, { actorId: null, action: 'order.change_activated', subjectType: 'order_revision', subjectId: revisionId, marketId: order.marketId,
     after: { orderId: order.id, version: change.version, invoiceVersion: version, deltaMinor: change.amountMinor }, at: now });
   await appendOutbox(tx, { eventType: 'invoice.activated', aggregateType: 'order_invoice', aggregateId: invoiceId, aggregateVersion: version, marketId: order.marketId,

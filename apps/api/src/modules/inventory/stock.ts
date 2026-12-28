@@ -207,22 +207,47 @@ export async function sellRevisionStock(tx: Tx, input: { revisionId: string; sel
     await moveRevisionStock(tx, 'revision_sale_commit', { ...input, stockItemId, quantity: units, reason: 'paid order change' });
   }
 }
-/**
- * The one place that decides what happens to ready food an agreed change leaves out: it goes back on sale at once (P03-08, a founder
- * decision to confirm). To let the maker decide instead, remove `changeStock` here and record what the maker says.
- */
-export async function returnRevisionStock(tx: Tx, input: { revisionId: string; sellerOrderId: string; items: readonly ReservationItem[]; now: Date }) {
-  for (const item of input.items) {
-    await changeStock(tx, item.stockItemId, item.quantity, 0, input.now);
-    await moveRevisionStock(tx, 'revision_return_to_stock', { ...input, ...item, reason: 'less food in an agreed order change' });
+/** What an agreed change left of the ready food: still with the maker, sold to nobody and not on sale, until the maker says what became of it. */
+export interface Leftover extends ReservationItem { revisionId: string; version: number; listingId: string; title: string; disposition: 'return_to_stock' | 'waste' | null }
+/** Read from the changes that took effect and the maker's answers, so nothing else has to keep it. Without a disposition it is still an open question. */
+export async function leftoversOf(db: Queryable, sellerOrderId: string): Promise<Leftover[]> {
+  if (!await revisionsReady(db)) return [];
+  return (await db.query<Leftover>(
+    `SELECT r.id AS "revisionId", r.version, b.line->>'stockItemId' AS "stockItemId", b.line->>'listingId' AS "listingId", b.line->>'title' AS title,
+       (b.line->>'quantity')::int - coalesce(p.quantity, 0) AS quantity, replace(m.kind, 'revision_', '') AS disposition
+     FROM order_revisions r CROSS JOIN LATERAL jsonb_array_elements(r.base_agreement->'lines') b(line)
+     LEFT JOIN LATERAL (SELECT sum((n.line->>'quantity')::int)::int AS quantity FROM jsonb_array_elements(r.proposed_snapshot->'lines') n(line)
+       WHERE n.line->>'stockItemId' = b.line->>'stockItemId') p ON true
+     LEFT JOIN stock_movements m ON m.revision_id = r.id AND m.stock_item_id = (b.line->>'stockItemId')::uuid AND m.kind IN ('revision_return_to_stock', 'revision_waste')
+     WHERE r.seller_order_id = $1 AND r.state = 'activated' AND b.line->>'stockItemId' IS NOT NULL AND (b.line->>'quantity')::int > coalesce(p.quantity, 0)
+     ORDER BY r.version, "stockItemId"`, [sellerOrderId])).rows;
+}
+
+/** The maker's answer for everything one change left over. The caller holds the order and has checked the maker. */
+export async function answerLeftovers(tx: Tx, input: {
+  sellerOrderId: string; revisionId: string; disposition: 'return_to_stock' | 'waste'; actorId: string; now: Date;
+}): Promise<ReservationItem[]> {
+  const left = (await leftoversOf(tx, input.sellerOrderId)).filter((item) => item.revisionId === input.revisionId);
+  if (!left.length) throw err.conflict('leftover_not_available');
+  const answered = left.find((item) => item.disposition);
+  if (answered) throw err.conflict('leftover_already_answered', { disposition: answered.disposition });
+  const stock = await lockStockItems(tx, left.map((item) => item.stockItemId));
+  if (input.disposition === 'return_to_stock' && left.some((item) => stock.get(item.stockItemId)!.onHand > MAX_STOCK - item.quantity)) throw err.conflict('stock_capacity_exceeded');
+  await recordLeftovers(tx, left, { ...input, reason: 'left over from an agreed order change' });
+  return left.map(({ stockItemId, quantity }) => ({ stockItemId, quantity }));
+}
+async function recordLeftovers(tx: Tx, left: readonly Leftover[], input: { sellerOrderId: string; disposition: 'return_to_stock' | 'waste'; actorId: string; reason: string; now: Date }) {
+  for (const item of left) {
+    if (input.disposition === 'return_to_stock') await changeStock(tx, item.stockItemId, item.quantity, 0, input.now);
+    await moveRevisionStock(tx, `revision_${input.disposition}`, { ...input, ...item });
   }
 }
-const moveRevisionStock = (tx: Tx, kind: string, move: ReservationItem & { reason: string; sellerOrderId: string; revisionId: string; now: Date }) => tx.query(
-  `INSERT INTO stock_movements (stock_item_id, kind, quantity, reason, seller_order_id, at, revision_id) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-  [move.stockItemId, kind, move.quantity, move.reason, move.sellerOrderId, move.now, move.revisionId]);
+const moveRevisionStock = (tx: Tx, kind: string, move: ReservationItem & { reason: string; sellerOrderId: string; revisionId: string; actorId?: string; now: Date }) => tx.query(
+  `INSERT INTO stock_movements (stock_item_id, kind, quantity, reason, seller_order_id, at, revision_id, actor_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+  [move.stockItemId, kind, move.quantity, move.reason, move.sellerOrderId, move.now, move.revisionId, move.actorId ?? null]);
 
 /**
- * What the maker still has of an order: what was bought, plus what changes added, less what they gave back. An item that only a change sold
+ * What the maker still has of an order: what was bought, plus what changes added, less the left-over food they have answered for. An item that only a change sold
  * names the last change that sold it, because its disposition belongs to that change.
  */
 async function soldOnOrder(tx: Tx, sellerOrderId: string, bought: readonly ReservationItem[]): Promise<(ReservationItem & { revisionId: string | null })[]> {
@@ -257,13 +282,19 @@ export async function recordDisposition(tx: Tx, input: {
     [sellerOrderId],
   );
   const resolved = new Set(rows.map((row) => row.stockItemId));
-  const outstanding = sold.filter((row) => row.quantity > 0 && !resolved.has(row.stockItemId));
+  const held = sold.filter((row) => row.quantity > 0 && !resolved.has(row.stockItemId));
   const returning = input.disposition === 'return_to_stock';
-  if (returning && outstanding.some((row) => stock.get(row.stockItemId)!.onHand > MAX_STOCK - row.quantity)) {
+  if (returning && held.some((row) => stock.get(row.stockItemId)!.onHand > MAX_STOCK - row.quantity)) {
     throw err.conflict('stock_capacity_exceeded');
   }
 
-  let recorded = 0;
+  // This one choice also answers for food that earlier changes left over. It is recorded with its change, and only the rest with the order.
+  const left = (await leftoversOf(tx, sellerOrderId)).filter((item) => !item.disposition);
+  await recordLeftovers(tx, left, { sellerOrderId, disposition: input.disposition, actorId, reason: input.reason, now: input.now });
+  const outstanding = held.map((row) => ({ ...row, quantity: left.reduce((rest, item) => (item.stockItemId === row.stockItemId ? rest - item.quantity : rest), row.quantity) }))
+    .filter((row) => row.quantity > 0);
+
+  let recorded = left.length;
   for (const { stockItemId, quantity, revisionId } of outstanding) {
     const inserted = revisionId ? await tx.query(
       `INSERT INTO stock_movements (stock_item_id, kind, quantity, reason, seller_order_id, actor_id, at, revision_id)
