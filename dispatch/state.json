@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T03:53:07.161Z",
+  "updatedAt": "2026-12-28T03:53:21.375Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -166,6 +166,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T03:28:04.614Z",
       "task": "P0 xhigh independent QA D5 residual settlement migration exact head and base.",
+      "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
+    },
+    {
+      "id": "atlas-p06-12f-26va-01a25dc5",
+      "ownerToken": "atlas-p06-12f-26va-01a25dc5-owner",
+      "ticketId": "P06-12F",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12F",
+      "employeeId": "atlas",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-settle26v-01a25dc5",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/043_subscription_payout_settlements.sql",
+        "apps/api/test/plan06/payout-settlements.test.ts",
+        "docs/delivery/handoffs/P06-12F.md"
+      ],
+      "requestedModel": "inherited",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T03:53:21.375Z",
+      "task": "P0 Atlas direct CX3 after observed terminal author. Financial offset receipt correction and full validation; separate /root/qa26v.",
       "reason": "P1 Plan 05 money, concurrency and authority. xhigh requested.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     }
@@ -31478,10 +31503,10 @@
       "status": "active"
     },
     "P06-12F": {
-      "epoch": 1,
-      "status": "released",
-      "reservationId": "noor-p06-12f-26v-01a25dc5",
-      "ownerToken": "noor-p06-12f-26v-01a25dc5-owner",
+      "epoch": 2,
+      "status": "active",
+      "reservationId": "atlas-p06-12f-26va-01a25dc5",
+      "ownerToken": "atlas-p06-12f-26va-01a25dc5-owner",
       "branch": "codex/P06-12F",
       "repository": "Sweets-Home/Sweets-Home"
     }
