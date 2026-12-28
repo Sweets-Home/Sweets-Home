@@ -512,8 +512,9 @@ describe('P03-06 amendment approvals', () => {
       const revision = await open(orderId, { deltaMinor: 0, description: 'Two-layer cake with a green ribbon' });
       await expectStatus(vote(orderId, revision, P.makerA), 200);
       expect(await expectStatus(vote(orderId, revision, P.buyer1), 200)).toMatchObject({ state: 'settling' });
-      await drain(sb);
       expect(await binding(orderId)).toEqual(before);
+      await drain(sb);
+      expect(await states(orderId)).toEqual(['activated']); // by its own step, not by the approval (P03-08)
       expect(await extras(orderId)).toEqual([]);
     });
 
@@ -574,15 +575,7 @@ describe('P03-06 amendment approvals', () => {
       const revision = await open(orderId);
       await expectStatus(vote(orderId, revision, P.buyer1), 200);
       await expectStatus(vote(orderId, revision, P.makerA), 200);
-      // STAND-IN for P03-08, which activates.
-      const client = await db.connect();
-      try {
-        await client.query('BEGIN');
-        await client.query(`UPDATE order_revisions SET state = 'activated', resolved_at = now() WHERE id = $1`, [revision.revisionId]);
-        const { rows: [hold] } = await client.query(`UPDATE revision_holds SET state = 'committed', resolved_at = now() WHERE revision_id = $1 RETURNING slot_id, units`, [revision.revisionId]);
-        await client.query('UPDATE capacity_slots SET held = held - $2, committed = committed + $2 WHERE id = $1', [hold.slot_id, hold.units]);
-        await client.query('COMMIT');
-      } finally { client.release(); }
+      await drain(sb); // the difference is paid and the change takes effect (P03-08)
       const { changeId } = await expectStatus(ask(orderId, { expectedVersion: 2 }), 201);
       const next = await expectStatus(propose(orderId, { changeId, expectedVersion: 2, deltaMinor: 2120, lines: [{ listingVersionId: cake, optionKey: 'cake', quantity: 3 }] }), 201);
       expect(await review(orderId, next)).toMatchObject({ version: 3, current: { totals: { totalMinor: 4240 } }, proposed: { totals: { totalMinor: 6360 } } });
@@ -876,11 +869,11 @@ describe('P03-06 amendment approvals', () => {
       expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
       expect(await extras(orderId)).toEqual([{ version: 2, units: 1, state: 'held', open: true }]);
       expect((await review(orderId, revision)).extras).toEqual({ needed: true, held: true, heldUntil: null });
-      await drain(sb); // the difference is paid within its own 5 minutes (P03-07); after that no timer touches the extras
+      expect(await binding(orderId)).toEqual(before);
+      await drain(sb); // the difference is paid within its own 5 minutes (P03-07) and the extras are sold (P03-08); after that no timer touches them
       sb.clock.advance(48 * HOUR);
       await drain(sb);
-      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
-      expect(await binding(orderId)).toEqual(before);
+      expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: 2 });
     });
 
     it('are not released early by hand: a timer that runs too soon waits', async () => {
@@ -926,13 +919,15 @@ describe('P03-06 amendment approvals', () => {
       sb.clock.advance(2 * HOUR);
       const [approved] = await behind<any>(onOrder(a.orderId), [() => vote(a.orderId, a.revision, P.makerA), () => drain(sb)]);
       expect(approved.body.state).toBe('settling');
-      expect(await slotRow(a.slotId)).toMatchObject({ held: 1, committed: 1 });
+      await drain(sb);
+      expect(await slotRow(a.slotId)).toMatchObject({ held: 0, committed: 2 }); // paid and sold, once (P03-08)
       const b = await released();
       sb.clock.advance(2 * HOUR);
       const [, late] = await behind<any>(onOrder(b.orderId), [() => drain(sb), () => vote(b.orderId, b.revision, P.makerA)]);
       expect(late.body.state).toBe('settling');
-      expect(await slotRow(b.slotId)).toMatchObject({ held: 1, committed: 1 });
-      expect(await extras(b.orderId)).toEqual([{ version: 2, units: 1, state: 'held', open: true }]);
+      await drain(sb);
+      expect(await slotRow(b.slotId)).toMatchObject({ held: 0, committed: 2 });
+      expect(await extras(b.orderId)).toEqual([{ version: 2, units: 1, state: 'committed', open: true }]);
     });
 
     it('stay released when the proposal is refused, edited down or closed, and an edit holds its own', async () => {
@@ -1351,7 +1346,7 @@ describe('P03-06 amendment approvals', () => {
       expect(approved.body.state).toBe('settling');
       sb.clock.advance(HOUR);
       await drain(sb);
-      expect(await states(a.orderId)).toEqual(['settling']);
+      expect(await states(a.orderId)).toEqual(['activated']);
       const b = await halfAgreed();
       at(Date.parse(b.revision.deadlineAt));
       const [, late] = await behind<any>(onOrder(b.orderId), [() => drain(sb), finalVote(b)]);

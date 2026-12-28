@@ -11,10 +11,11 @@ import { notify } from '../../platform/notifications';
 import { createOperation, settleOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
 import type { AppDeps } from '../../worker-deps';
-import { releaseRevisionHolds } from '../inventory/slots';
+import { lockRevisionResources, releaseRevisionHolds } from '../inventory/slots';
 import { postReturnableCaptureJournal, postRevisionReduction, postRevisionReductionDropped, postRevisionReturn, postRevisionTopup } from '../ledger/postings';
 import { remainingCash } from '../operations/remedy-cash';
-import { extraPaymentRefusal, MAKER_ONLY, type AgreementTerms } from '../orders/amendments';
+import { extraPaymentRefusal, handoffBegun, MAKER_ONLY, type AgreementTerms } from '../orders/amendments';
+import { activateChange, activationResources, applyPriceOnly } from '../orders/invoices';
 import { getOrder, lockOrder, makerPersonId, resolveViewer, revisionsReady, type OrderRow } from '../orders/repo';
 import { chargeMismatch, getAttempt, ownedPaymentMethod, providerMatches, queuePaymentReconciliation, recordPaymentException, type AttemptRow } from './attempts';
 import { recordActualFee } from './fees';
@@ -34,14 +35,17 @@ import { restoreSettledCredit } from './tender';
 //
 // P03-FIX-5: the questions of the last approval (`extraPaymentRefusal`) are asked again when an extra payment is made and when it is first
 // sent. A no ends the change and charges nothing. Money that arrives while the maker is restricted goes back (awaiting Abdulrahman Ibrahim).
+//
+// P03-08: once the money has moved, a job of its own makes the change the agreement (orders/invoices.ts). It asks about the maker once more.
+// So a stop between the two leaves work that any later wake-up of the change finishes, once.
 
 type SettlementState = 'pending' | 'processing' | 'action_required' | 'succeeded' | 'failed' | 'unknown';
 export interface Settlement {
-  id: string; revisionId: string; orderId: string; version: number; currency: string; amountMinor: number; operationId: string;
+  id: string; revisionId: string; orderId: string; version: number; baseVersion: number; currency: string; amountMinor: number; operationId: string;
   state: SettlementState; until: Date | null; reason: string | null; revisionState: string; base: AgreementTerms; proposed: AgreementTerms;
 }
 
-const SELECT = `SELECT s.id, s.revision_id AS "revisionId", s.seller_order_id AS "orderId", r.version, s.currency, s.amount_minor AS "amountMinor",
+const SELECT = `SELECT s.id, s.revision_id AS "revisionId", s.seller_order_id AS "orderId", r.version, r.base_version AS "baseVersion", s.currency, s.amount_minor AS "amountMinor",
     s.operation_id AS "operationId", s.state, s.retry_deadline_at AS until, s.evidence->>'reason' AS reason, r.state AS "revisionState",
     r.base_agreement AS base, r.proposed_snapshot AS proposed
   FROM revision_settlements s JOIN order_revisions r ON r.id = s.revision_id`;
@@ -64,7 +68,7 @@ async function save(tx: Tx, settlement: Settlement, now: Date, fields: Record<st
 }
 
 /** `step` is part of the key: one start, one time limit, one per payment, one per moment the order moves on. */
-async function queueSettlement(tx: Tx, settlement: Pick<Settlement, 'id' | 'orderId'>, step: string, dueAt: Date, now: Date) {
+export async function queueSettlement(tx: Tx, settlement: Pick<Settlement, 'id' | 'orderId'>, step: string, dueAt: Date, now: Date) {
   await enqueueJob(tx, { kind: 'revision.settle', operationKey: `revision.settle:${settlement.id}:${step}`,
     payload: { orderId: settlement.orderId, settlementId: settlement.id }, dueAt, now, maxAttempts: PAYMENT_POLICY.reconcileMaxAttempts });
 }
@@ -84,12 +88,12 @@ async function tellBoth(tx: Tx, order: OrderRow, settlement: Settlement, kind: s
 }
 
 /** Tells the market's Finance staff once for each reason. The audit record remains even where nobody holds the role. */
-async function alertFinance(tx: Tx, order: OrderRow, settlement: Settlement, reason: string, now: Date) {
+async function alertFinance(tx: Tx, order: OrderRow, settlement: Settlement, reason: string, now: Date, detail: Record<string, unknown> = {}) {
   const action = 'order.change_settlement_review';
   const told = await tx.query('SELECT 1 FROM audit_events WHERE action = $1 AND subject_id = $2 AND reason = $3', [action, settlement.revisionId, reason]);
   if (told.rowCount) return;
   await recordAudit(tx, { actorId: null, action, subjectType: 'order_revision', subjectId: settlement.revisionId, marketId: order.marketId, reason,
-    after: { orderId: order.id, amountMinor: settlement.amountMinor, state: settlement.state }, at: now });
+    after: { orderId: order.id, amountMinor: settlement.amountMinor, state: settlement.state, ...detail }, at: now });
   const { rows } = await tx.query<{ id: string }>(
     `SELECT DISTINCT person_id AS id FROM role_grants WHERE role = 'FIN' AND revoked_at IS NULL AND (market_id IS NULL OR market_id = $1)
        AND granted_at <= $2 AND (expires_at IS NULL OR expires_at > $2) AND NOT (person_id = ANY($3::uuid[]))`,
@@ -168,7 +172,9 @@ async function succeed(tx: Tx, order: OrderRow, settlement: Settlement, now: Dat
     after: { orderId: order.id, deltaMinor: settlement.amountMinor, ...evidence }, at: now });
   await appendOutbox(tx, { eventType: 'order.change_settled', aggregateType: 'order_revision', aggregateId: settlement.revisionId, aggregateVersion: settlement.version,
     marketId: order.marketId, payload: { orderId: order.id }, occurredAt: now });
-  if (settlement.revisionState === 'settling') await tellBoth(tx, order, settlement, 'order.change_settled', now);
+  if (settlement.revisionState !== 'settling') return;
+  await tellBoth(tx, order, settlement, 'order.change_settled', now);
+  await queueSettlement(tx, settlement, 'activate', now, now);
 }
 
 /** The settlement and its jobs, in the transaction that records the last approval. The caller holds the order. */
@@ -194,6 +200,7 @@ export async function advanceSettlement(tx: Tx, deps: AppDeps, settlementId: str
   const attempt = settlement.amountMinor > 0 ? await latestTopup(tx, settlement.id) : null;
   const now = deps.clock.now(); // after the locks
   await judgeSettled(tx, order, settlement.id, now); // first: another payment that is still open must not use up this wake-up
+  await activateSettled(tx, deps, order, settlement.id);
   if (attempt && isLive(attempt)) return attempt; // judged again when it is sent
   if (settlement.revisionState !== 'settling' || settlement.state === 'succeeded') return null;
   const stop = stopReason(order, settlement);
@@ -233,8 +240,40 @@ export async function advanceSettlement(tx: Tx, deps: AppDeps, settlementId: str
 async function judgeSettled(tx: Tx, order: OrderRow, settlementId: string, now: Date) {
   const settlement = await getSettlement(tx, settlementId);
   if (settlement.state !== 'succeeded' || settlement.revisionState !== 'settling') return;
+  if (stands(order, settlement)) {
+    // Less food was paid back and all of it was handed over: the lower price stands, at the maker's cost, and Finance is told (DL-52).
+    if (!priceOnly(settlement)) await endAfterSuccess(tx, order, settlement, 'order_ended', now);
+    return void await orAlert(tx, order, settlement, now, () => applyPriceOnly(tx, order, settlement, now));
+  }
   const stop = stopReason(order, settlement);
   if (stop) await endAfterSuccess(tx, order, settlement, stop, now);
+}
+
+/** A lower price that was paid back for food that was handed over, or that left before the customer cancelled. Its money is split, and no new terms are made. */
+const stands = (order: OrderRow, settlement: Settlement) => settlement.amountMinor < 0 && (order.status === 'completed' || (order.status === 'canceled' && leftFirst(order)));
+
+/** Makes a settled change the agreement, if it still can be. The caller holds the order and the last extra payment, and has judged it. */
+async function activateSettled(tx: Tx, deps: Pick<AppDeps, 'clock'>, order: OrderRow, settlementId: string) {
+  const settlement = await getSettlement(tx, settlementId);
+  if (settlement.state !== 'succeeded' || settlement.revisionState !== 'settling' || order.status !== 'confirmed' || stopReason(order, settlement)) return;
+  await lockRevisionResources(tx, await activationResources(tx, order, settlement)); // everything this can touch, before the maker
+  // Food that is being handed over is the food that was made. Only its price can still change.
+  const stop = !priceOnly(settlement) && await handoffBegun(tx, order.id) ? 'order_left'
+    // A discount that has gone back is kept: refusing it would take money from the customer again.
+    : settlement.amountMinor < 0 ? null : await extraPaymentRefusal(tx, order, settlement, 'restriction');
+  const now = deps.clock.now(); // it may have waited for the maker
+  if (stop) return endAfterSuccess(tx, order, settlement, stop, now);
+  if (await orAlert(tx, order, settlement, now, () => activateChange(tx, order, settlement, now))) await tellBoth(tx, order, settlement, 'order.change_activated', now);
+}
+
+/** All of a step or none of it. What fails is left as it was for Finance, holds the payout, and is tried again at the next wake-up. */
+async function orAlert(tx: Tx, order: OrderRow, settlement: Settlement, now: Date, step: () => Promise<string | null>): Promise<boolean> {
+  await tx.query('SAVEPOINT change_activation');
+  const problem = await step(); // a database error is thrown, and the job runs again
+  if (problem) await tx.query('ROLLBACK TO SAVEPOINT change_activation');
+  await tx.query('RELEASE SAVEPOINT change_activation');
+  if (problem) await alertFinance(tx, order, settlement, 'activation_failed', now, { problem });
+  return !problem;
 }
 
 /** The order ended, or left with its original food, before the settled change became the agreement. */
@@ -260,6 +299,16 @@ const isLive = (attempt: AttemptRow) => LIVE.includes(attempt.status);
 async function latestTopup(tx: Tx, settlementId: string): Promise<AttemptRow | null> {
   const { rows: [last] } = await tx.query<{ id: string }>('SELECT id FROM payment_attempts WHERE revision_settlement_id = $1 ORDER BY attempt_no DESC LIMIT 1', [settlementId]);
   return last ? getAttempt(tx, last.id, true) : null;
+}
+
+/** The extra payments of changes that took effect. They are part of the price, and go back only with it. */
+export async function keptExtraPayments(tx: Tx, orderId: string): Promise<{ id: string; amountMinor: number }[]> {
+  // Asked first, because a database from before migration 037 has no column that names the settlement of a payment.
+  if (!await revisionsReady(tx) || !(await tx.query("SELECT 1 FROM order_revisions WHERE seller_order_id = $1 AND state = 'activated' LIMIT 1", [orderId])).rowCount) return [];
+  return (await tx.query<{ id: string; amountMinor: number }>(
+    `SELECT a.id, a.amount_minor AS "amountMinor" FROM payment_attempts a JOIN revision_settlements s ON s.id = a.revision_settlement_id JOIN order_revisions r ON r.id = s.revision_id
+     WHERE a.seller_order_id = $1 AND a.status = 'succeeded' AND r.state = 'activated'
+       AND NOT EXISTS (SELECT 1 FROM revision_settlement_compensations c WHERE c.payment_attempt_id = a.id) ORDER BY a.id FOR UPDATE OF a`, [orderId])).rows;
 }
 
 async function createTopup(tx: Tx, deps: Pick<AppDeps, 'payments'>, order: OrderRow, settlement: Settlement,

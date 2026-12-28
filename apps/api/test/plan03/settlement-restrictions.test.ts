@@ -328,7 +328,8 @@ describe('P03-FIX-5 a restriction between the last approval and the charge', () 
       const revision = await agreed(orderId, change);
       await during(stop, () => drain(sb));
       expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
-      expect(await balance(orderId, ACCOUNTS.revisionUnapplied)).toBe(-change.deltaMinor);
+      expect(await rows('SELECT state FROM order_revisions WHERE id = $1', revision.revisionId)).toEqual([{ state: 'activated' }]); // P03-08 asks about the maker only
+      expect(await balance(orderId, ACCOUNTS.revisionUnapplied)).toBe(0);
     });
 
     it.each<[string, Row]>([
@@ -472,7 +473,7 @@ describe('P03-FIX-5 a restriction between the last approval and the charge', () 
       await givenBack(orderId, revision, attempt, before);
     });
 
-    it('that settled before the restriction stays as it was', async () => { // what happens to it next is P03-08's
+    it('that settled before the restriction stays as it was', async () => { // P03-08: it is in force, and a later restriction does not undo it
       const orderId = await readyOrder();
       const revision = await agreed(orderId, DEARER);
       await drain(sb);
@@ -482,7 +483,7 @@ describe('P03-FIX-5 a restriction between the last approval and the charge', () 
         await later(6 * MIN);
       });
       expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
-      expect(await rows('SELECT state FROM order_revisions WHERE id = $1', revision.revisionId)).toEqual([{ state: 'settling' }]);
+      expect(await rows('SELECT state FROM order_revisions WHERE id = $1', revision.revisionId)).toEqual([{ state: 'activated' }]);
       expect(await refunds(orderId)).toEqual([]);
     });
   });
@@ -551,9 +552,15 @@ describe('P03-FIX-5 a restriction between the last approval and the charge', () 
         const [a, b] = await behind('makers', C.makers.a, first ? [suspend, success] : [success, suspend]);
         expect(first ? b : a).toBe(first ? 'refund_queued' : 'settled');
         await drain(sb);
-        expect(await refunds(orderId)).toHaveLength(first ? 1 : 0);
+        // P03-08 asks once more just before the change takes effect, so the second suspension also stops it.
+        expect(await refunds(orderId)).toHaveLength(1);
         if (first) await ended(orderId, revision, 'maker_restricted');
-        else expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
+        else { // the payment itself had succeeded, and its operation keeps saying so
+          expect(await look(orderId, revision)).toMatchObject({ state: 'failed', reason: NEUTRAL, returned: true });
+          expect(await look(orderId, revision, P.makerA)).toMatchObject({ state: 'failed', reason: 'maker_restricted' });
+          expect(await rows('SELECT state FROM order_revisions WHERE id = $1', revision.revisionId)).toEqual([{ state: 'failed' }]);
+          expect((await holds(revision)).filter((state) => state !== 'released')).toEqual([]);
+        }
       } finally { await lift(); }
     });
 

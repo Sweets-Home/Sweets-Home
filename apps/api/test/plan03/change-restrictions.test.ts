@@ -297,7 +297,6 @@ describe('P03-FIX-4 changes under a restriction', () => {
         const revision = await expectStatus(next(body), 201);
         for (const person of [P.makerA, P.buyer1]) await expectStatus(vote(orderId, revision, person), 200);
         await drain(sb);
-        await db.query(`UPDATE order_revisions SET state = 'activated' WHERE id = $1`, [revision.revisionId]); // STAND-IN for P03-08
         version = revision.version;
       }
       await during(suspended, async () => {

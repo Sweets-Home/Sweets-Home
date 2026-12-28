@@ -11,6 +11,7 @@ import {
 import { projectQualification } from '../../../src/modules/ledger/tiers/events';
 import { investigation } from '../../../src/modules/ledger/tiers/trace';
 import { enableSandboxCommission } from '../../../src/modules/payments/commission-snapshot';
+import { queueSettlement } from '../../../src/modules/payments/revision-settlement';
 import { accept, api, checkoutOne, drain, getOrderAs, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../../src/sandbox/seed';
 import { freshWorld } from '../../helpers/sandbox';
@@ -34,6 +35,12 @@ describe('earned payable allocation in PostgreSQL', () => {
   const signal = (event: PayoutSignal) => tx(client => recordPayoutSignal(client, scope, event));
   const preview = () => tx(client => inspectPayout(client, scope, cycle.anchor, clock));
   const allocate = (offset?: ReserveOffset) => tx(client => schedulePayout(client, scope, cycle.anchor, clock, offset));
+  /** STAND-IN for a stop just before P03-08 makes the paid change the agreement: that step's own job is lost. */
+  const notYetActive = async () => {
+    const [{ id, order_id: orderId }] = await query('SELECT id, seller_order_id AS order_id FROM revision_settlements');
+    await tx(c => queueSettlement(c, { id, orderId }, 'activate', sb.clock.now(), sb.clock.now()));
+    await query("UPDATE jobs SET status='done' WHERE operation_key LIKE 'revision.settle:%:activate'");
+  };
   const prepare = async (buyerId: string = P.buyer1, complete = true) => {
     await setupPayment(sb, buyerId);
     const orderId = await placeConfirmedOrder(sb, buyerId, {
@@ -123,7 +130,7 @@ describe('earned payable allocation in PostgreSQL', () => {
       sb.clock.advance(5 * 60_000);
       await drain(sb);
     }],
-    ['an extra payment returned after the handover', 300, false, () => drain(sb)],
+    ['an extra payment returned after the handover', 300, false, async () => { await notYetActive(); await drain(sb); }],
     ['less food, handed over before its refund was sent', -2120, true, async () => undefined],
     ['less food, whose refund the bank refused', -2120, true, async () => {
       sb.fake.scriptRefunds('fail');
@@ -179,6 +186,7 @@ describe('earned payable allocation in PostgreSQL', () => {
     expect(original).toMatchObject([{ net_product_minor: 2000, service_fee_minor: 120, delivery_minor: 0, tax_minor: 0,
       total_minor: 2120, basis_minor: 2000, commission_minor: 320, amount_minor: 1680, version: 1 }]);
     const sale = await agree(orderId, deltaMinor);
+    await notYetActive();
     await drain(sb);
     expect((await api(sb, P.buyer1, 'GET', sale.at + '/settlement')).body).toMatchObject({ state: 'succeeded', deltaMinor });
     expect(await statement()).toEqual(before);
@@ -196,25 +204,19 @@ describe('earned payable allocation in PostgreSQL', () => {
 
     const trail = await api(sb, P.founderA, 'GET', `/v1/ops/orders/${orderId}/money-trail`);
     expect(trail.status).toBe(200);
-    expect(trail.body).toMatchObject({ openExceptions: [], adjustments: [], makerPayable: { amountMinor: 1680, status: complete ? 'earned' : 'pending' } });
+    expect(trail.body).toMatchObject({ openExceptions: [], adjustments: deltaMinor < 0 ? [expect.objectContaining({ reason: 'order_change', amountMinor: -238 })] : [], makerPayable: { amountMinor: 1680, status: complete ? 'earned' : 'pending' } });
     expect(trail.body.journals.map((j: { kind: string }) => j.kind)).toContain(kind);
     expect(await issues()).toEqual([]);
     expect(await query('SELECT * FROM economics_reviews')).toEqual([]);
     expect(await query("SELECT * FROM payment_reconciliation_exceptions WHERE status='open'")).toEqual([]);
-    expect((await statement()).totals).toMatchObject({ [complete ? 'earnedMinor' : 'pendingMinor']: 1680, adjustmentsMinor: 0, ledgerOwedToMakerMinor: 1680 });
+    expect((await statement()).totals).toMatchObject({ [complete ? 'earnedMinor' : 'pendingMinor']: 1680, adjustmentsMinor: deltaMinor < 0 ? -238 : 0, ledgerOwedToMakerMinor: deltaMinor < 0 ? 1442 : 1680 });
     const week = await api(sb, P.makerA, 'GET', '/v1/maker/economics?week=2026-12-07');
     expect(week.status, JSON.stringify(week.body)).toBe(200);
-    expect(week.body.orders).toEqual(complete ? [expect.objectContaining({ orderId, requiresReview: false, originalCommissionMinor: 320, correctedCommissionMinor: 320 })] : []);
+    expect(week.body.orders).toEqual(complete ? [expect.objectContaining({ orderId, requiresReview: false, originalCommissionMinor: 320, correctedCommissionMinor: deltaMinor < 0 ? 275 : 320 })] : []);
 
     await signal(available(sale.id));
     if (!complete) return expect((await preview()).lines).toEqual([expect.objectContaining({ state: 'pending', reason: 'not_earned' })]);
-    if (deltaMinor < 0) {
-      // Held on purpose, and by nothing else. STAND-IN for P03-08, which ends the change.
-      expect((await preview()).lines).toEqual([expect.objectContaining({ payableId: sale.id, state: 'held', reason: 'reconciliation' })]);
-      expect(await allocate()).toBeNull();
-      expect(await query('SELECT * FROM payout_items')).toEqual([]);
-      await query("UPDATE order_revisions SET state='activated', resolved_at=now()");
-    }
+    // The discount was split at the handover (P03-08), so nothing holds the sale any more. An unfinished one does: see the next case.
     expect((await preview()).lines).toEqual([expect.objectContaining({ payableId: sale.id, state: 'available' })]);
   });
 
@@ -228,6 +230,7 @@ describe('earned payable allocation in PostgreSQL', () => {
       expect((await api(sb, person, 'POST', `${at}/revisions/${revision.body.revisionId}/votes`,
         { expectedVersion: revision.body.version, decision: 'approve' })).status).toBe(200);
     }
+    sb.fake.scriptRefunds('pending'); // the bank has not answered, so the change is not finished
     await drain(sb);
     const code = handoffCodeFor(sb.deps.config.HANDOFF_CODE_SECRET, a.orderId);
     expect((await api(sb, P.makerA, 'POST', `${at}/handoffs/code`, { code })).status).toBe(200);

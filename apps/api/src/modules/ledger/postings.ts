@@ -1,5 +1,6 @@
-import { assertMinor } from '@sah/domain';
+import { applyBps, assertMinor } from '@sah/domain';
 import type { Tx } from '../../db/pool';
+import type { AgreementTerms } from '../orders/amendments';
 import type { OrderRow } from '../orders/repo';
 import { ACCOUNTS, postJournal } from './journals';
 
@@ -90,6 +91,53 @@ export const postRevisionReduction = (tx: Tx, input: RevisionMoney & { revisionI
 /** The bank never returned an agreed reduction and it is no longer owed: the exact reverse. */
 export const postRevisionReductionDropped = (tx: Tx, input: RevisionMoney & { revisionId: string }) =>
   revisionJournal(tx, input, `revision-dropped:${input.revisionId}`, 'revision_reduction_dropped', ACCOUNTS.refundObligation, ACCOUNTS.revisionUnapplied, input.amountMinor);
+
+/**
+ * The settled difference of a change becomes the maker's, the commission's, the fee's and the tax's, each by the difference of its own two
+ * amounts, at the order's own rate (the contract in docs/delivery/handoffs/P03-FIX-6.md). False when no amount differs: nothing is posted.
+ */
+export async function postRevisionApplied(tx: Tx, { order, revisionId, base, proposed, now }: {
+  order: OrderRow; revisionId: string; base: AgreementTerms['totals']; proposed: AgreementTerms['totals']; now: Date;
+}): Promise<boolean> {
+  const by = (key: keyof AgreementTerms['totals']) => proposed[key] - base[key];
+  const commissionMinor = applyBps(proposed.productMinor, order.commissionBps) - applyBps(base.productMinor, order.commissionBps);
+  const makerMinor = by('productMinor') - commissionMinor + by('deliveryMinor');
+  const lines = [
+    { account: ACCOUNTS.revisionUnapplied, amountMinor: by('totalMinor') },
+    { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: -makerMinor },
+    { account: ACCOUNTS.commissionRevenue, amountMinor: -commissionMinor },
+    { account: ACCOUNTS.serviceFeeRevenue, amountMinor: -by('serviceFeeMinor') },
+    { account: ACCOUNTS.taxPayable, amountMinor: -by('taxMinor') },
+  ].filter((line) => line.amountMinor !== 0);
+  if (!lines.length) return false;
+  await postWithAdjustment(tx, order, `revision-applied:${revisionId}`, 'revision_applied', lines, makerMinor, 'order_change', now);
+  return true;
+}
+async function postWithAdjustment(tx: Tx, order: OrderRow, key: string, kind: string, postings: Parameters<typeof postJournal>[1]['postings'], makerMinor: number, reason: string, now: Date) {
+  const { journalId, created } = await postJournal(tx, { economicEventKey: key, kind, sellerOrderId: order.id, currency: order.currency, now, postings });
+  if (!created) throw new Error(`${kind} is already posted`);
+  if (makerMinor === 0) return;
+  await tx.query(`INSERT INTO maker_adjustments (adjustment_key, maker_id, seller_order_id, currency, amount_minor, reason, journal_id, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [key, order.makerId, order.id, order.currency, makerMinor, reason, journalId, now]);
+}
+
+/** What the changes that took effect added to the order's total. The caller holds the order. */
+export async function appliedDelta(tx: Tx, orderId: string): Promise<number> {
+  return (await appliedLines(tx, orderId)).filter((line) => line.account === ACCOUNTS.revisionUnapplied).reduce((sum, line) => sum + line.amountMinor, 0);
+}
+async function appliedLines(tx: Tx, orderId: string) {
+  return (await tx.query<{ account: string; ownerId: string | null; amountMinor: number }>(
+    `SELECT p.account, p.owner_id AS "ownerId", sum(p.amount_minor)::int AS "amountMinor" FROM journals j JOIN postings p ON p.journal_id = j.id
+     WHERE j.seller_order_id = $1 AND j.kind = 'revision_applied' GROUP BY 1, 2 HAVING sum(p.amount_minor) <> 0`, [orderId])).rows;
+}
+/** The maker cancels an order that was changed: every share of the changes is taken back, and what they added is owed to the customer. */
+export async function postMakerCancelChanges(tx: Tx, { order, now }: { order: OrderRow; now: Date }) {
+  const lines = await appliedLines(tx, order.id);
+  if (!lines.length) return;
+  const makerMinor = lines.filter((line) => line.account === ACCOUNTS.makerPayable).reduce((sum, line) => sum + line.amountMinor, 0);
+  await postWithAdjustment(tx, order, `maker-cancel-changes:${order.id}`, 'maker_cancel_changes', lines.map((line) => ({
+    ...line, account: line.account === ACCOUNTS.revisionUnapplied ? ACCOUNTS.refundObligation : line.account, amountMinor: -line.amountMinor })), makerMinor, 'order_change_reversed', now);
+}
 
 /** Reverse the original order split into one full refund obligation, less an agreed reduction that has already gone back. */
 export function postMakerCancelReversal(tx: Tx, { order, now, coveredMinor = 0 }: { order: OrderRow; now: Date; coveredMinor?: number }) {

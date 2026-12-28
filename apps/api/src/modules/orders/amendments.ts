@@ -150,10 +150,18 @@ async function currentAgreement(db: Queryable, order: OrderRow): Promise<{ terms
        snapshot->>'latestPreparationStart' AS "latestStart" FROM order_schedule_terms WHERE seller_order_id = $1 AND slot_id IS NOT NULL`, [order.id]);
   const schedule = dated ? { slotId: dated.slotId, startsAt: dated.startsAt.toISOString(), endsAt: dated.endsAt.toISOString(), zone: dated.zone } : null;
   const limits = { cutoffAt: dated?.cutoffAt ?? null, latestStart: dated ? new Date(dated.latestStart) : null };
-  const { rows: [active] } = await db.query<{ terms: AgreementTerms }>(
-    `SELECT proposed_snapshot AS terms FROM order_revisions WHERE seller_order_id = $1 AND state = 'activated' ORDER BY version DESC LIMIT 1`, [order.id]);
-  if (active) return { terms: { ...active.terms, schedule }, limits };
+  return { terms: { ...await activeTerms(db, order.id) ?? await originalTerms(db, order), schedule }, limits };
+}
 
+/** The terms of the last change that took effect, or null when the original order still stands. */
+export async function activeTerms(db: Queryable, orderId: string): Promise<AgreementTerms | null> {
+  const { rows: [active] } = await db.query<{ terms: AgreementTerms }>(
+    `SELECT proposed_snapshot AS terms FROM order_revisions WHERE seller_order_id = $1 AND state = 'activated' ORDER BY version DESC LIMIT 1`, [orderId]);
+  return active?.terms ?? null;
+}
+
+/** The order as it was bought, without its window. Every row read here is written once. */
+export async function originalTerms(db: Queryable, order: OrderRow): Promise<Omit<AgreementTerms, 'schedule'>> {
   const { rows: options } = await db.query<{ lineId: string; optionKey: string; workUnits: number; label: string }>(
     `SELECT line_id AS "lineId", option_key AS "optionKey", work_units AS "workUnits", snapshot->>'label' AS label FROM order_line_options WHERE seller_order_id = $1`, [order.id]);
   const { rows: [quote] } = order.terms?.quote ? await db.query<{ portions: number | null; description: string }>(
@@ -167,12 +175,9 @@ async function currentAgreement(db: Queryable, order: OrderRow): Promise<{ terms
     };
   }).sort(byListing);
   return {
-    terms: {
-      portions: quote?.portions ?? null, description: quote?.description ?? null, method: order.method ?? 'pickup',
-      address: order.terms?.fulfillment ? normalizeAddress(order.terms.fulfillment.address) : null, schedule, lines,
-      totals: { productMinor: order.netProductMinor, serviceFeeMinor: order.serviceFeeMinor, deliveryMinor: order.deliveryMinor, taxMinor: order.taxMinor, totalMinor: order.totalMinor },
-    },
-    limits,
+    portions: quote?.portions ?? null, description: quote?.description ?? null, method: order.method ?? 'pickup',
+    address: order.terms?.fulfillment ? normalizeAddress(order.terms.fulfillment.address) : null, lines,
+    totals: { productMinor: order.netProductMinor, serviceFeeMinor: order.serviceFeeMinor, deliveryMinor: order.deliveryMinor, taxMinor: order.taxMinor, totalMinor: order.totalMinor },
   };
 }
 const byListing = (a: Line, b: Line) => (a.listingId < b.listingId ? -1 : a.listingId > b.listingId ? 1 : 0);
@@ -322,10 +327,10 @@ function attentionOf(before: AgreementTerms, after: AgreementTerms) {
 
 // ---- extra capacity ------------------------------------------------------------------------------------------------------
 
-const workOf = (terms: AgreementTerms) => terms.lines.reduce((sum, line) => sum + line.quantity * line.workUnits, 0);
+export const workOf = (terms: AgreementTerms) => terms.lines.reduce((sum, line) => sum + line.quantity * line.workUnits, 0);
 
 /** Only what the new terms need beyond the terms in force. Less work or stock holds nothing and gives nothing back before activation. */
-function extrasNeeded(before: AgreementTerms, after: AgreementTerms) {
+export function extrasNeeded(before: AgreementTerms, after: AgreementTerms) {
   const work = after.schedule ? workOf(after) - workOf(before) : 0;
   const stock = after.schedule ? [] : after.lines.flatMap((line) => {
     const units = line.quantity - (before.lines.find((old) => old.stockItemId === line.stockItemId)?.quantity ?? 0);
@@ -344,13 +349,17 @@ async function assertChangeable(db: Queryable, order: OrderRow): Promise<void> {
   if (order.status !== 'confirmed' || order.paymentStatus !== 'succeeded' || order.cancelRequestedAt || order.dispatchedAt) {
     throw err.conflict('change_not_available', { status: order.status });
   }
-  const { rowCount } = await db.query(
-    `SELECT 1 FROM handoff_confirmations WHERE seller_order_id = $1 UNION ALL SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1 AND resolved_at IS NULL`, [order.id]);
-  if (rowCount) throw err.conflict('change_not_available', { status: order.status, reason: 'handoff_started' });
+  if (await handoffBegun(db, order.id)) throw err.conflict('change_not_available', { status: order.status, reason: 'handoff_started' });
   // The slot, cutoff and preparation start below are read from the order's first schedule, which can never be rewritten. After an accepted
   // move they are the old ones, and extra work would be held on the wrong slot. P03-11 supplies the new ones and lifts this.
   const moved = await db.query(`SELECT 1 FROM window_responses WHERE seller_order_id = $1 AND decision = 'accept'`, [order.id]);
   if (moved.rowCount) throw err.conflict('change_not_available', { status: order.status, reason: 'rescheduled' });
+}
+
+/** Either side has begun to confirm the handoff, or has asked for help with it. */
+export async function handoffBegun(db: Queryable, orderId: string): Promise<boolean> {
+  return !!(await db.query(
+    `SELECT 1 FROM handoff_confirmations WHERE seller_order_id = $1 UNION ALL SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1 AND resolved_at IS NULL`, [orderId])).rowCount;
 }
 
 /** Fixed when the proposal is made: 5 minutes after the agreed window starts, or 5 minutes from now once it has started. Exclusive. */
@@ -453,8 +462,8 @@ async function refusalToSell(tx: Tx, deps: AppDeps, order: OrderRow, before: Agr
 /**
  * Whether the extra payment of an agreed change may still be taken, asked again each time one is made or sent. Returns the reason why not, or
  * null. A restriction is named first, whatever else is wrong. A product the change adds must not be stopped either; one its maker has only
- * paused was already agreed. `restriction` asks about the maker alone, for money that has arrived. The caller holds the order and its
- * payment and reads the clock after this. The change's stock and slots come first, because ending it gives them back.
+ * paused was already agreed. `restriction` asks about the maker alone: for money that has arrived, and once more just before the change takes
+ * effect, also when it sells something more for the same total. The caller holds the order and its payment and reads the clock after this. The change's stock and slots come first, because ending it gives them back.
  */
 export async function extraPaymentRefusal(tx: Tx, order: OrderRow, change: { revisionId: string; base: AgreementTerms; proposed: AgreementTerms },
   ask: 'everything' | 'restriction'): Promise<string | null> {
@@ -462,7 +471,8 @@ export async function extraPaymentRefusal(tx: Tx, order: OrderRow, change: { rev
   await lockRevisionResources(tx, await revisionResources(tx, change.revisionId));
   try {
     if (ask === 'everything') await lockListings(tx, change.proposed);
-    await assertMaySell(tx, order, { ...sold, any: false, more: [] });
+    const sameTotal = change.proposed.totals.totalMinor === change.base.totals.totalMinor;
+    await assertMaySell(tx, order, { ...sold, dearer: sold.dearer || (sameTotal && sold.any), any: false, more: [] });
     if (ask === 'everything') await assertMaySell(tx, order, { ...sold, more: [...sold.more, ...sold.products.map((line) => line.listingId)] });
     return null;
   } catch (error) {
@@ -775,7 +785,8 @@ async function locateProposal(deps: AppDeps, personId: string, orderId: unknown,
   const [order, asked] = [uuid.safeParse(orderId), RevisionBody.safeParse(body ?? {})];
   if (!order.success || !asked.success) return deps; // the command refuses it
   const { rows: [row] } = await deps.pool.query<{ makerId: string; address: NormalizedAddress | null }>(
-    `SELECT o.maker_id AS "makerId", o.terms->'fulfillment'->'address' AS address FROM seller_orders o JOIN makers m ON m.id = o.maker_id
+    `SELECT o.maker_id AS "makerId", coalesce((SELECT r.proposed_snapshot->'address' FROM order_revisions r WHERE r.seller_order_id = o.id AND r.state = 'activated'
+        ORDER BY r.version DESC LIMIT 1), o.terms->'fulfillment'->'address') AS address FROM seller_orders o JOIN makers m ON m.id = o.maker_id
      WHERE o.id = $1 AND m.person_id = $2 AND o.method = 'delivery' AND o.status = 'confirmed'`, [order.data, personId]);
   const address = asked.data.address ?? row?.address;
   return row && address ? locateAhead(deps, [{ makerId: row.makerId, fulfillment: { method: 'delivery', address } }]) : deps;

@@ -3,6 +3,7 @@ import type { Queryable, Tx } from '../../db/pool';
 import { err } from '../../platform/errors';
 import { getMakerByPerson, requireOwnMaker } from '../catalog/makers';
 import type { Actor } from '../identity/actor';
+import { revisionsReady } from '../orders/repo';
 
 export interface Availability { stockItemId: string; onHand: number; held: number; available: number }
 interface ReservationItem { stockItemId: string; quantity: number }
@@ -199,6 +200,41 @@ export async function releaseReservations(tx: Tx, input: {
   return released;
 }
 
+/** A paid change sells its extra food, which was held for it. The caller has locked the items. */
+export async function sellRevisionStock(tx: Tx, input: { revisionId: string; sellerOrderId: string; items: readonly { stockItemId: string; units: number }[]; now: Date }) {
+  for (const { stockItemId, units } of input.items) {
+    await changeStock(tx, stockItemId, -units, -units, input.now);
+    await moveRevisionStock(tx, 'revision_sale_commit', { ...input, stockItemId, quantity: units, reason: 'paid order change' });
+  }
+}
+/**
+ * The one place that decides what happens to ready food an agreed change leaves out: it goes back on sale at once (P03-08, a founder
+ * decision to confirm). To let the maker decide instead, remove `changeStock` here and record what the maker says.
+ */
+export async function returnRevisionStock(tx: Tx, input: { revisionId: string; sellerOrderId: string; items: readonly ReservationItem[]; now: Date }) {
+  for (const item of input.items) {
+    await changeStock(tx, item.stockItemId, item.quantity, 0, input.now);
+    await moveRevisionStock(tx, 'revision_return_to_stock', { ...input, ...item, reason: 'less food in an agreed order change' });
+  }
+}
+const moveRevisionStock = (tx: Tx, kind: string, move: ReservationItem & { reason: string; sellerOrderId: string; revisionId: string; now: Date }) => tx.query(
+  `INSERT INTO stock_movements (stock_item_id, kind, quantity, reason, seller_order_id, at, revision_id) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+  [move.stockItemId, kind, move.quantity, move.reason, move.sellerOrderId, move.now, move.revisionId]);
+
+/**
+ * What the maker still has of an order: what was bought, plus what changes added, less what they gave back. An item that only a change sold
+ * names the last change that sold it, because its disposition belongs to that change.
+ */
+async function soldOnOrder(tx: Tx, sellerOrderId: string, bought: readonly ReservationItem[]): Promise<(ReservationItem & { revisionId: string | null })[]> {
+  const { rows: changed } = await revisionsReady(tx) ? await tx.query<ReservationItem & { revisionId: string | null }>(
+    `SELECT m.stock_item_id AS "stockItemId", sum(CASE m.kind WHEN 'revision_sale_commit' THEN m.quantity ELSE -m.quantity END)::int AS quantity,
+       (array_agg(m.revision_id ORDER BY r.version DESC) FILTER (WHERE m.kind = 'revision_sale_commit'))[1] AS "revisionId"
+     FROM stock_movements m JOIN order_revisions r ON r.id = m.revision_id WHERE m.seller_order_id = $1 GROUP BY 1`, [sellerOrderId]) : { rows: [] };
+  const own = bought.map((row) => ({ stockItemId: row.stockItemId, revisionId: null,
+    quantity: row.quantity + (changed.find((other) => other.stockItemId === row.stockItemId)?.quantity ?? 0) }));
+  return [...own, ...changed.filter((row) => !bought.some((other) => other.stockItemId === row.stockItemId))];
+}
+
 export async function recordDisposition(tx: Tx, input: {
   sellerOrderId: string; disposition: 'return_to_stock' | 'waste'; actorId: string; reason: string; now: Date;
 }): Promise<number> {
@@ -209,8 +245,9 @@ export async function recordDisposition(tx: Tx, input: {
 
   const actorId = parseId(input.actorId, 'invalid_stock_actor');
   const maker = await getMakerByPerson(tx, actorId);
-  const stock = await lockStockItems(tx, committed.map((row) => row.stockItemId));
-  if (!maker || committed.some((row) => stock.get(row.stockItemId)?.makerId !== maker.id)) {
+  const sold = await soldOnOrder(tx, sellerOrderId, committed);
+  const stock = await lockStockItems(tx, sold.map((row) => row.stockItemId));
+  if (!maker || sold.some((row) => stock.get(row.stockItemId)?.makerId !== maker.id)) {
     throw err.notFound('stock_reservation_not_found');
   }
 
@@ -220,15 +257,20 @@ export async function recordDisposition(tx: Tx, input: {
     [sellerOrderId],
   );
   const resolved = new Set(rows.map((row) => row.stockItemId));
-  const outstanding = committed.filter((row) => !resolved.has(row.stockItemId));
+  const outstanding = sold.filter((row) => row.quantity > 0 && !resolved.has(row.stockItemId));
   const returning = input.disposition === 'return_to_stock';
   if (returning && outstanding.some((row) => stock.get(row.stockItemId)!.onHand > MAX_STOCK - row.quantity)) {
     throw err.conflict('stock_capacity_exceeded');
   }
 
   let recorded = 0;
-  for (const { stockItemId, quantity } of outstanding) {
-    const inserted = await tx.query(
+  for (const { stockItemId, quantity, revisionId } of outstanding) {
+    const inserted = revisionId ? await tx.query(
+      `INSERT INTO stock_movements (stock_item_id, kind, quantity, reason, seller_order_id, actor_id, at, revision_id)
+       VALUES ($1, 'revision_' || $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (revision_id, stock_item_id) WHERE kind IN ('revision_return_to_stock', 'revision_waste') DO NOTHING`,
+      [stockItemId, input.disposition, quantity, input.reason, sellerOrderId, actorId, input.now, revisionId],
+    ) : await tx.query(
       `INSERT INTO stock_movements (stock_item_id, kind, quantity, reason, seller_order_id, actor_id, at)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (seller_order_id, stock_item_id) WHERE kind IN ('return_to_stock', 'waste') DO NOTHING`,

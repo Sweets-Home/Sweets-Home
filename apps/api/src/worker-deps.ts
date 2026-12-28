@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { channel } from 'node:diagnostics_channel';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { caseRefundDeployment, isSandboxEnvironment, type Config } from './config';
@@ -5,6 +6,7 @@ import { createPool } from './db/pool';
 import { jobHandlers } from './jobs/registry';
 import type { assertCaseRefundDispatch } from './modules/operations/cases/execution';
 import type { PaymentProvider } from './modules/payments/provider';
+import { queueRevisionBacklog } from './modules/payments/revision-jobs';
 import { FencedPaymentProvider } from './ops/fenced-provider';
 import { systemClock, type Clock } from './platform/clock';
 import type { Deps } from './platform/deps';
@@ -33,6 +35,11 @@ export async function createWorkerDeps(config: Config, clock: Clock = systemCloc
 }
 
 export async function runJobWorker(deps: AppDeps, signal: AbortSignal): Promise<void> {
+  // Paid order changes that did not take effect yet (P03-08). A restored copy must not act on them.
+  if (deps.config.RESTORE_FENCE !== '1') {
+    const now = deps.clock.now();
+    await queueRevisionBacklog(deps.pool, now, `${now.toISOString()}:${randomUUID()}`);
+  }
   while (!signal.aborted) {
     const processed = await runDueJobs(deps, jobHandlers);
     if (deps.config.RESTORE_FENCE === '1') restorePoll.publish(processed);
