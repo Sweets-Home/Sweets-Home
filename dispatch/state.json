@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T03:05:34.023Z",
+  "updatedAt": "2026-12-28T03:08:05.406Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -101,48 +101,6 @@
       "task": "P0 Atlas high verify #307, P06-12 residual allocation integrity, checks and independent review. No activation, founders merge.",
       "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
       "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
-    },
-    {
-      "id": "omar-p03-08-my6p2iwj",
-      "ownerToken": "omar-p03-08-my6p2iwj",
-      "ticketId": "P03-08",
-      "branch": "cx2/P03-08-invoices",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "omar",
-      "task": "Activate a settled order change: revised invoice, agreement, stock, ledger posting in one transaction; cancellations of a changed order",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_56ca0882-b8fc-4cef-ac95-54106078cac5",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/invoices.ts",
-        "apps/api/src/modules/orders/amendments.ts",
-        "apps/api/src/modules/orders/view.ts",
-        "apps/api/src/modules/orders/maker-cancel.ts",
-        "apps/api/src/modules/orders/lifecycle.ts",
-        "apps/api/src/modules/orders/delivery.ts",
-        "apps/api/src/modules/payments/revision-settlement.ts",
-        "apps/api/src/modules/payments/revision-jobs.ts",
-        "apps/api/src/modules/ledger/postings.ts",
-        "apps/api/test/plan03/invoices.test.ts",
-        "docs/delivery/handoffs/P03-08.md",
-        "apps/api/src/modules/inventory/slots.ts",
-        "apps/api/src/modules/inventory/stock.ts",
-        "apps/api/src/worker-deps.ts",
-        "apps/api/test/plan03/settlement.test.ts",
-        "apps/api/test/plan03/settlement-restrictions.test.ts",
-        "apps/api/test/plan03/settlement-closing.test.ts",
-        "apps/api/test/plan03/change-restrictions.test.ts",
-        "apps/api/test/plan03/amendments.test.ts",
-        "apps/api/test/payments/revision-basis.test.ts",
-        "apps/api/test/payments/payouts/batches.test.ts"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-28T03:05:34.023Z",
-      "evidence": "Founder Ahmed Salah said 'Yes, start 08' on 2026-12-28; files added after the design"
     }
   ],
   "releases": [
@@ -29504,6 +29462,52 @@
       "releasedAt": "2026-12-28T03:05:07.783Z",
       "releaseReason": "Re-reserve with added files: inventory, worker-deps and existing tests with a stand-in",
       "releaseEvidence": "PR  head dde496e6bed671b14e3400fd180877d24c1bc081: No product code written yet; same session, ticket and branch continue"
+    },
+    {
+      "id": "omar-p03-08-my6p2iwj",
+      "ownerToken": "omar-p03-08-my6p2iwj",
+      "ticketId": "P03-08",
+      "branch": "cx2/P03-08-invoices",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "Activate a settled order change: revised invoice, agreement, stock, ledger posting in one transaction; cancellations of a changed order",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_56ca0882-b8fc-4cef-ac95-54106078cac5",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/invoices.ts",
+        "apps/api/src/modules/orders/amendments.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/delivery.ts",
+        "apps/api/src/modules/payments/revision-settlement.ts",
+        "apps/api/src/modules/payments/revision-jobs.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/test/plan03/invoices.test.ts",
+        "docs/delivery/handoffs/P03-08.md",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/modules/inventory/stock.ts",
+        "apps/api/src/worker-deps.ts",
+        "apps/api/test/plan03/settlement.test.ts",
+        "apps/api/test/plan03/settlement-restrictions.test.ts",
+        "apps/api/test/plan03/settlement-closing.test.ts",
+        "apps/api/test/plan03/change-restrictions.test.ts",
+        "apps/api/test/plan03/amendments.test.ts",
+        "apps/api/test/payments/revision-basis.test.ts",
+        "apps/api/test/payments/payouts/batches.test.ts"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T03:05:34.023Z",
+      "evidence": "Founder Ahmed Salah said 'Yes, start 08' on 2026-12-28; files added after the design",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-28T03:08:05.406Z",
+      "releaseReason": "Re-reserve with orders/routes.ts and maker-actions.ts for the maker's stock choice",
+      "releaseEvidence": "PR  head dde496e6bed671b14e3400fd180877d24c1bc081: Founder Ahmed Salah chose 'Let Sara decide' on 2026-12-28; same session, ticket and branch continue"
     }
   ],
   "ticketOwners": {
@@ -31345,7 +31349,7 @@
       "ownerToken": "omar-p03-08-my6p2iwj",
       "branch": "cx2/P03-08-invoices",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
