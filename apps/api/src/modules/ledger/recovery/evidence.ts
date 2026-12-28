@@ -55,16 +55,43 @@ export async function lockSale(tx: Tx, scope: RecoveryScope, actorId: string, cl
 
 type Sale = Awaited<ReturnType<typeof lockSale>>;
 
+// 042 validates the reservation under the payable lock and prevents
+// later allocations. Read the original amount and exact slice list again for
+// the bridge and recovery, without consulting today's subscription eligibility.
+export const frozenPayables = `(
+  SELECT i.batch_id,i.payable_id,i.amount_minor,i.subscription_allocation_ids,
+    p.seller_order_id,p.amount_minor AS original_minor
+  FROM payout_items i JOIN payables p ON p.id=i.payable_id
+  CROSS JOIN LATERAL (
+    SELECT array_agg(a.id ORDER BY a.offset_minor) AS ids,coalesce(sum(a.amount_minor),0) AS used
+    FROM subscription_allocations a WHERE a.payable_id=i.payable_id
+  ) slices
+  WHERE i.subscription_allocation_ids IS NOT DISTINCT FROM slices.ids
+    AND i.amount_minor>0 AND i.amount_minor+slices.used=p.amount_minor
+)`;
+
 async function verifyPaid(tx: Tx, scope: RecoveryScope, sale: Sale, e: Extract<RecoveryEvent, {kind: 'paid'}>) {
   const paidAt = new Date(e.paidAt);
   // Only a line of the exact verified scheduler settlement may discharge an
   // adjusted payable or share its provider group with an offset.
-  const { rows: [settlement] } = await tx.query<{ batchId: string; offsetMinor: number }>(
-    `SELECT s.batch_id AS "batchId",l.offset_minor AS "offsetMinor"
+  const { rows: [settlement] } = await tx.query<{ batchId: string; offsetMinor: number; valid: boolean }>(
+    `SELECT s.batch_id AS "batchId",l.offset_minor AS "offsetMinor",
+       CASE WHEN EXISTS (SELECT FROM payout_items r WHERE r.batch_id=b.id AND r.subscription_allocation_ids IS NOT NULL)
+       THEN l.event_id='settlement:'||l.payable_id AND $7=b.id||':'||l.payable_id
+         AND EXISTS (SELECT FROM payout_executions x JOIN payout_subscription_checks k ON k.batch_id=x.allocation_id
+           WHERE x.allocation_id=b.id AND k.account=x.account AND x.account=$8)
+         AND l.proceeds_minor=i.amount_minor::bigint+coalesce((
+           SELECT sum(adj.amount_minor) FROM payout_items adj JOIN maker_adjustments a ON a.id=adj.adjustment_id
+           WHERE adj.batch_id=b.id AND a.seller_order_id=i.seller_order_id
+         ),0)
+       ELSE true END AS valid
      FROM payout_settlements s JOIN payout_settlement_lines l USING(batch_id)
      JOIN payout_batches b ON b.id=s.batch_id
+     JOIN ${frozenPayables} i ON i.batch_id=b.id AND i.payable_id=l.payable_id
      WHERE l.event_id=$1 AND l.payable_id=$2 AND s.payout_ref=$3 AND s.observed_at=$4
-       AND b.net_minor=$5 AND l.proceeds_minor=$6`, [e.id, e.payableId, e.payoutRef, paidAt, e.payoutMinor, e.amountMinor]);
+       AND b.net_minor=$5 AND l.proceeds_minor=$6`,
+    [e.id, e.payableId, e.payoutRef, paidAt, e.payoutMinor, e.amountMinor, e.allocationRef, scope.account]);
+  if (settlement) check(settlement.valid, 'Invalid subscription settlement line');
   const eligible = await tx.query(
     `SELECT 1 FROM payables p WHERE id=$1 AND seller_order_id=$2 AND maker_id=$3 AND currency=$4
        AND status='earned' AND eligible_at <= $5 AND amount_minor=$6
@@ -89,7 +116,7 @@ async function verifyPaid(tx: Tx, scope: RecoveryScope, sale: Sale, e: Extract<R
      FROM payout_recovery_events WHERE event->>'payoutRef'=$1`, [e.payoutRef]);
   const cash = e.amountMinor - (settlement?.offsetMinor ?? 0);
   check(BigInt(prior.total) + BigInt(cash) <= BigInt(e.payoutMinor), 'Payout overallocated');
-  return settlement ? { settlement } : {};
+  return settlement ? { settlement: { batchId: settlement.batchId, offsetMinor: settlement.offsetMinor } } : {};
 }
 
 export async function verifyEvidence(tx: Tx, scope: RecoveryScope, sale: Sale, e: RecoveryEvent): Promise<Proof> {
