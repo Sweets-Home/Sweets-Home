@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T07:44:09.353Z",
+  "updatedAt": "2026-12-28T07:48:52.823Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -110,30 +110,27 @@
       "evidence": "Re-reserved with apps/api/test/payments/order-change-economics.test.ts after PR 309 merged"
     },
     {
-      "id": "atlas-p06-12h-27b-01a2bad0",
-      "ownerToken": "atlas-p06-12h-27b-01a2bad0-owner",
-      "ticketId": "P06-12H",
+      "id": "qa-p06-12h-27b-01a2bad0",
+      "ownerToken": "qa-p06-12h-27b-01a2bad0-owner",
+      "ticketId": "P06-12H-QA27B",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12H",
-      "employeeId": "atlas",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "branch": "codex/P06-12H-QA27B",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify27b-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/batch.ts",
-        "apps/api/src/modules/ledger/recovery/evidence.ts",
-        "apps/api/test/plan06/payout-settlements.test.ts",
-        "docs/delivery/handoffs/P06-12H.md"
+        "docs/delivery/qa/p06-12h-27b/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-28T07:43:45.862Z",
-      "task": "P0 D5 complete and test retained P06-12H batch and recovery code after observed terminal worker, run fake PG16, tsc, handoff and publish for independent xhigh Lina QA. Founders approve and merge.",
-      "reason": "Noor xhigh completed implementation and initial red/green. Atlas foreground high adequate for bounded integration, validation and corrections with independent xhigh QA. No scheduling or activation.",
-      "evidence": "Four shared maximum. Same branch after confirmed terminal, distinct epoch and owner. No Plan 03 edits."
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T07:48:52.823Z",
+      "task": "Independent exact PR diff and synthetic PG16 QA on 89fbae3025080c910f01a4eed353a5255935e66c P0 D5 reconcile already reserved residuals through batch and recovery on d7e584b5213b7a0e540e00619b95d4ed0c3bdda5. Exact allocation IDs, digest, account and amounts, legacy compatibility. No new sends or scheduling. PG16 fake, TypeScript, handoff and rule 6.",
+      "reason": "#309 released batch and recovery. #310 verifies 043. Distinct from 12G renewal availability.",
+      "evidence": "Four shared maximum. Preserve P03 files, founders approve and merge."
     }
   ],
   "releases": [
@@ -30199,6 +30196,42 @@
       "releaseKind": "terminal",
       "releaseReason": "Observed terminal error on /root/noor27b. No submission or publication.",
       "releaseEvidence": "collaboration.list_agents confirmed errored 27B, 01a2bb85-2de3-7c03-9279-ce7d2fd5ddb5. Local uncommitted three-file changes retained for reassignment. No QA acceptance."
+    },
+    {
+      "id": "atlas-p06-12h-27b-01a2bad0",
+      "ownerToken": "atlas-p06-12h-27b-01a2bad0-owner",
+      "ticketId": "P06-12H",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12H",
+      "employeeId": "atlas",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": "atlas-p06-verify27b-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/batch.ts",
+        "apps/api/src/modules/ledger/recovery/evidence.ts",
+        "apps/api/test/plan06/payout-settlements.test.ts",
+        "docs/delivery/handoffs/P06-12H.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-28T07:43:45.862Z",
+      "task": "P0 D5 complete and test retained P06-12H batch and recovery code after observed terminal worker, run fake PG16, tsc, handoff and publish for independent xhigh Lina QA. Founders approve and merge.",
+      "reason": "Noor xhigh completed implementation and initial red/green. Atlas foreground high adequate for bounded integration, validation and corrections with independent xhigh QA. No scheduling or activation.",
+      "evidence": "Four shared maximum. Same branch after confirmed terminal, distinct epoch and owner. No Plan 03 edits.",
+      "submission": {
+        "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+        "sourceCommit": "89fbae3025080c910f01a4eed353a5255935e66c",
+        "observedAt": "2026-12-28T07:48:52.823Z",
+        "branch": "codex/P06-12H"
+      },
+      "releasedAt": "2026-12-28T07:48:52.823Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Atlas completed the retained source, verified the clean scoped diff and published the exact commit. Explicitly surrendering the implementation role only.",
+      "releaseEvidence": "89fbae3025080c910f01a4eed353a5255935e66c on d7e584b5213b7a0e540e00619b95d4ed0c3bdda5 epoch 2 foreground, synthetic tests, tsc and diff check per handoff."
     }
   ],
   "ticketOwners": {
@@ -32064,7 +32097,7 @@
       "ownerToken": "atlas-p06-12h-27b-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12H",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
