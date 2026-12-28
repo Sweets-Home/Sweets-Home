@@ -6,6 +6,7 @@ import { orderChangeReason } from '../../reconciliation/money-trail';
 import { selectSigningGrant } from '../../operations/approval-signatures';
 import { safeMinor } from '../journals';
 import { readRecovery, type RecoveryScope } from '../recovery';
+import { frozenPayables } from '../recovery/evidence';
 import { check } from '../recovery/replay';
 import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
@@ -41,6 +42,7 @@ interface Batch extends PayoutScope {
 interface Item {
   position: number; payableId: string | null; availabilityRef: string | null;
   adjustmentId: string | null; orderId: string; amountMinor: number;
+  subscriptionAllocationIds?: string[];
 }
 
 export async function offsetSource(
@@ -90,6 +92,24 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
   await tx.query('SELECT id FROM payables WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [orders]);
 
+  // Read immutable allocation evidence after the sale/capture/payable waits.
+  // Omit the optional field entirely on full items to preserve old instructions.
+  const { rows: frozen } = await tx.query<{ payableId: string; originalMinor: number; ids: string[] | null }>(
+    `SELECT payable_id AS "payableId",original_minor AS "originalMinor",subscription_allocation_ids AS ids
+     FROM ${frozenPayables} f WHERE f.batch_id=$1`, [batchId]);
+  check(frozen.length === payableItems.length, 'Invalid payout subscription allocation');
+  const originals = new Map(frozen.map(f => [f.payableId, f]));
+  const residual = frozen.some(f => f.ids);
+  if (residual) {
+    check(!sending, 'Subscription remainder dispatch disabled');
+    const { rows: [seal] } = await tx.query<{ valid: boolean }>(
+      `SELECT subscription_adjustments_match(b,$2) AS valid
+       FROM payout_batches b JOIN payout_subscription_checks k ON k.batch_id=b.id
+       WHERE b.id=$1 AND k.account=$2`, [batchId, account]);
+    check(seal, 'Unverified subscription payout account');
+    check(seal.valid, 'Unverified subscription payout correction');
+  }
+
   // A correction can land after a legitimate freeze. Require a current plan
   // before new dispatch, but never change sealed amounts or impede reconciliation.
   if (receipts) check(await currentTier(tx, b.makerId, receipts.targets, receipts.cohort, clock), 'Stale tier evidence');
@@ -101,7 +121,10 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   // Old missing-item debits remain under refund recovery. Only a tier correction or a price change
   // travels from a previously paid sale into this allocation. A price change that was posted after
   // the money left belongs to the next run and does not impede this reconciliation.
-  const relevant = adjustments.filter(a => a.reason === orderChangeReason ? sending || allocated.has(a.adjustmentId)
+  // 043 checks every required correction at the residual freeze. Later unsealed
+  // corrections never change that receipt or cross into a different sale.
+  const relevant = residual ? adjustments.filter(a => allocated.has(a.adjustmentId))
+    : adjustments.filter(a => a.reason === orderChangeReason ? sending || allocated.has(a.adjustmentId)
     : !a.orderId || current.has(a.orderId) || a.reason === tierReason);
   check(corrections.length === relevant.length, 'Payout adjustments changed');
   let schedulerExpiresAt: Date | null = null;
@@ -138,7 +161,9 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
     const matches = captures.filter(c => c.orderId === item.orderId);
     const capture = matches[0];
     const p = payables.find(p => p.payableId === item.payableId);
-    check(matches.length === 1 && p && p.orderId === item.orderId && p.amountMinor === item.amountMinor &&
+    const original = originals.get(item.payableId!);
+    if (original?.ids) item.subscriptionAllocationIds = original.ids;
+    check(matches.length === 1 && p && p.orderId === item.orderId && p.amountMinor === original?.originalMinor &&
       p.captured && p.handoff && p.status === 'earned' && p.eligibleAt && p.eligibleAt < b.cutoffAt,
     'Invalid payout capture');
     if (sending) {

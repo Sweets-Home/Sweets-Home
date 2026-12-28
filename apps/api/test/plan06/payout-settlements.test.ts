@@ -7,9 +7,11 @@ import { createPool, withTx, type Pool, type Tx } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
 import { seedWorld, CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { postJournal } from '../../src/modules/ledger/journals';
-import { bindBatch } from '../../src/modules/ledger/payouts/batch';
+import { digest } from '../../src/platform/idempotency';
+import { sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
+import { bindBatch, lockSources } from '../../src/modules/ledger/payouts/batch';
 import * as store from '../../src/modules/ledger/execution/store';
-import { fakeRef } from '../../src/modules/ledger/execution/fake';
+import { FakePayoutProvider, fakeRef } from '../../src/modules/ledger/execution/fake';
 import { applyRecovery, reserveOffset } from '../../src/modules/ledger/recovery';
 import { freshWorld } from '../helpers/sandbox';
 import { subscriptionOfferCommand } from '../../src/modules/markets/subscription-offers';
@@ -184,7 +186,7 @@ async function reserve(items:Item[],debt?:Awaited<ReturnType<typeof debit>>,rece
 // Construct synthetic immutable observations directly. The live scheduler
 // and dispatch path still require Plan 3's remainder integration.
 type Batch = Awaited<ReturnType<typeof reserve>>;
-async function send(tx:Tx,batch:Batch,change?:Change) {
+async function send(tx:Tx,batch:Batch,change?:Change,frozenDigest?:string) {
   const {batchId,total}=batch;
   const at=clock.now();
   const attemptId=randomUUID();
@@ -192,9 +194,9 @@ async function send(tx:Tx,batch:Batch,change?:Change) {
   const [grant]=(await tx.query("SELECT id FROM role_grants WHERE person_id=$1 AND role='FIN'",[founderA])).rows;
   const cmd={personId:founderA,grantId:grant.id,allocationId:batchId,attemptId,destination:'fake_dest',
     replaces:null,operationKey:'payout.send:'+attemptId};
-  const exec={...scope,allocationId:batchId,runAt:at,amountMinor:total,itemsDigest:'a'.repeat(64),
+  const exec={...scope,allocationId:batchId,runAt:at,amountMinor:total,itemsDigest:frozenDigest??'a'.repeat(64),
     account,provider:'fake',environment:'test'} as const;
-  if (change!=='omit check') {
+  if (change!=='omit check'&&!frozenDigest) {
     await tx.query('INSERT INTO payout_subscription_checks(batch_id,account) VALUES($1,$2)',
       [batchId,change==='account'?'other':account]);
   }
@@ -260,8 +262,14 @@ async function settle(tx:Tx,batch:Batch,change?:Change,sent?:Awaited<ReturnType<
     const event={kind:'paid' as const,id,actor:founderA,payableId,paidAt:paidAt.toISOString(),
       allocationRef:(change==='allocation reference'?randomUUID():batchId)+':'+payableId,
       payoutRef,payoutMinor:total,amountMinor:proceeds};
-    if (change==='wrong journal'||change==='wrong postings'||change==='wrong proof'||change==='wrong kind'||change==='null kind') {
-      await tx.query(`INSERT INTO payout_recovery_groups(payout_ref,maker_id,market_id,currency,account,paid_at,amount_minor)
+    // Also prove the immediate reader rejection. Keep the original deferred 043
+    // check by then inserting the same malformed synthetic evidence directly.
+    const rejectedByReader=change==='swapped amount'||change==='allocation reference'||change==='account'||change==='omit check';
+    if (rejectedByReader) {
+      await expect(applyRecovery(tx,sale,event,()=>at)).rejects.toThrow('Invalid subscription settlement line');
+    }
+    if (rejectedByReader||change==='wrong journal'||change==='wrong postings'||change==='wrong proof'||change==='wrong kind'||change==='null kind') {
+      if (!index) await tx.query(`INSERT INTO payout_recovery_groups(payout_ref,maker_id,market_id,currency,account,paid_at,amount_minor)
         VALUES($1,$2,$3,'USD',$4,$5,$6)`,[payoutRef,makerId,marketId,account,paidAt,total]);
       const {rows:[{journal}]}=await tx.query(`INSERT INTO journals
         (economic_event_key,kind,seller_order_id,currency,provider_ref,posting_count,posted_at)
@@ -318,6 +326,160 @@ async function setup() {
   await withTx(db,tx=>recordPayoutCycle(tx,scope,{version:'weekly1',plan:'premium',cadence:'weekly',anchor:runDate,
     effectiveAt:new Date(jan),cutoffDaysBefore:1,cutoffTime:'00:00',runTime:'09:00',minimumMinor:1}));
 }
+
+async function missingItem() {
+  const invoice=await issue(await enroll());
+  const f=await prepare(sb);
+  await f.complete();
+  const [p]=await query('SELECT id,amount_minor FROM payables WHERE seller_order_id=$1',[f.orderId]);
+  await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'available',reference:p.id,
+    payableId:p.id,observedAt:sb.clock.now(),amountMinor:p.amount_minor}));
+  const result=await api(sb,makerA,'POST','/v1/orders/'+f.orderId+'/missing-items',
+    {eventId:randomUUID(),quantity:1,lineId:f.lineId});
+  expect(result.body.amountMinor).toBe(1120);
+  await drain(sb);
+  const [a]=await query('SELECT id,amount_minor FROM maker_adjustments WHERE seller_order_id=$1',[f.orderId]);
+  expect(a.amount_minor).toBe(-840);
+  expect(await collect(invoice)).toMatchObject({status:'settled',remainingMinor:1321});
+  return {f,p,a};
+}
+
+// P06-12H exercises the production reader and reconciler. Only the already frozen
+// reservation, send marker and fake receipt are fixtures. No scheduler is enabled.
+const readFrozen = (batch:Batch, sending=false, provider=account) => withTx(db,tx =>
+  lockSources(tx,batch.batchId,provider,()=>clock.now(),sending));
+const freezeAccount = (batch:Batch, provider=account) => query(
+  'INSERT INTO payout_subscription_checks(batch_id,account) VALUES($1,$2)',[batch.batchId,provider]);
+
+// Rebuild the existing digest independently. Full payables and adjustments have
+// no subscription field, even in a batch with a partially used sale.
+async function expectedDigest(batch:Batch, source:Item[]=batch.items) {
+  const items=[];
+  const lines=[];
+  for (const {order,payableId,amount,ids,adjustment} of source) {
+    items.push({position:items.length+1,payableId,availabilityRef:payableId,adjustmentId:null,
+      orderId:order,amountMinor:amount,...(ids?{subscriptionAllocationIds:ids}:{})});
+    if (adjustment) items.push({position:items.length+1,payableId:null,availabilityRef:null,
+      adjustmentId:adjustment.id,orderId:order,amountMinor:adjustment.amount});
+    const [charge]=await query("SELECT id,provider_object_id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[order]);
+    lines.push({scope:{...scope,account,sellerOrderId:order,paymentAttemptId:charge.id,chargeRef:charge.provider_object_id},
+      payableId,proceedsMinor:amount+(adjustment?.amount??0)});
+  }
+  return digest({items,lines,version:'weekly1',cutoff:clock.now().toISOString(),
+    offsetRef:batch.debt?.claim.id??null,offsetMinor:batch.offset});
+}
+
+async function observed(batch:Batch, itemsDigest:string) {
+  const {attemptId,payoutRef}=await withTx(db,tx=>send(tx,batch,undefined,itemsDigest));
+  const fake=new FakePayoutProvider(account);
+  const {instruction,dispatched}=await withTx(db,tx=>store.loadAttempt(tx,attemptId));
+  await fake.dispatch(instruction,async()=>{expect(dispatched).toBe(true);},()=>true);
+  fake.report(instruction.operationKey,{id:'observed',kind:'paid'});
+  const service=sandboxBatchPayouts({...sb.deps,clock},fake);
+  return {attemptId,payoutRef,reconcile:()=>service.reconcile(founderA,attemptId)};
+}
+
+describe('P06-12H · reconcile frozen subscription remainders',()=>{
+  beforeEach(async()=>{
+    ({sb}=await freshWorld());
+    db=sb.deps.pool;
+    await setup();
+  });
+  afterEach(async()=>{await sb.app.close();});
+
+  it('preserves a full legacy digest without adding null allocation IDs',async()=>{
+    const batch=await reserve([{...await sell(2200),amount:2200}]);
+    expect((await readFrozen(batch)).itemsDigest).toBe(await expectedDigest(batch));
+  });
+
+  it('binds two settled slices in offset order and refuses a differently ordered receipt or new send',async()=>{
+    const item=await cost(4200);
+    expect(await collect(await issue(item.agreement,'2027-03-01T05:00:00Z'))).toMatchObject({remainingMinor:202});
+    const ids=await idsFor(item.payableId);
+    expect(ids).toHaveLength(2);
+    const batch=await reserve([{...item,amount:202,ids}],undefined,undefined,'2027-03-01');
+    await freezeAccount(batch);
+    const reversed=await expectedDigest(batch,[{...batch.items[0],ids:[...ids].reverse()}]);
+    const frozen=await readFrozen(batch);
+    expect(frozen.itemsDigest).toBe(await expectedDigest(batch));
+    expect(frozen.itemsDigest).not.toBe(reversed);
+    await expect(readFrozen(batch,true)).rejects.toThrow('Subscription remainder dispatch disabled');
+    const prior=await observed(batch,reversed);
+    await expect(prior.reconcile()).rejects.toThrow('Settlement differs from authorized payout');
+    expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+    expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toEqual([]);
+  });
+
+  it('reconciles a mixed payout and one offset despite a later hold, without touching gross earnings',async()=>{
+    const item=await cost();
+    const other={...await sell(900),amount:900};
+    const batch=await reserve([item,other],await debit());
+    await freezeAccount(batch);
+    const expected=await expectedDigest(batch);
+    expect(await readFrozen(batch)).toMatchObject({itemsDigest:expected,lines:[
+      {payableId:item.payableId,proceedsMinor:201},{payableId:other.payableId,proceedsMinor:900},
+    ]});
+    const receipt=await observed(batch,expected);
+    clock.advance(1000);
+    await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',payableId:item.payableId,reference:randomUUID(),
+      reason:'synthetic later review',observedAt:clock.now()}));
+    expect((await readFrozen(batch)).itemsDigest).toBe(expected);
+    await receipt.reconcile();
+    await receipt.reconcile();
+    expect(await query('SELECT attempt_id,payout_ref FROM payout_settlements')).toEqual([
+      {attempt_id:receipt.attemptId,payout_ref:receipt.payoutRef}]);
+    expect(await query('SELECT proceeds_minor,offset_minor FROM payout_settlement_lines ORDER BY proceeds_minor'))
+      .toEqual([{proceeds_minor:201,offset_minor:201},{proceeds_minor:900,offset_minor:639}]);
+    expect(await query('SELECT amount_minor FROM payables WHERE id=$1',[item.payableId])).toEqual([{amount_minor:2200}]);
+    expect(await query('SELECT amount_minor FROM subscription_allocations')).toEqual([{amount_minor:1999}]);
+    expect(await query("SELECT 1 FROM journals WHERE kind='recovery_offset'")).toHaveLength(1);
+    expect(await query("SELECT amount_minor FROM payout_recovery_groups WHERE payout_ref=$1",[receipt.payoutRef]))
+      .toEqual([{amount_minor:261}]);
+    expect(await query("SELECT 1 FROM payout_execution_events WHERE event->>'kind'='sent'")).toHaveLength(1);
+  });
+
+  it('subtracts a missing item once as a separate sealed position',async()=>{
+    const {f,p,a}=await missingItem();
+    const item={order:f.orderId,payableId:p.id,amount:2161,ids:await idsFor(p.id),
+      adjustment:{id:a.id,amount:a.amount_minor}};
+    const batch=await reserve([item]);
+    await freezeAccount(batch);
+    const expected=await expectedDigest(batch);
+    expect(await readFrozen(batch)).toMatchObject({itemsDigest:expected,lines:[{payableId:p.id,proceedsMinor:1321}]});
+    await (await observed(batch,expected)).reconcile();
+    expect(await query('SELECT proceeds_minor FROM payout_settlement_lines')).toEqual([{proceeds_minor:1321}]);
+    expect(await query('SELECT amount_minor FROM payout_items ORDER BY position'))
+      .toEqual([{amount_minor:2161},{amount_minor:-840}]);
+  });
+
+  it.each([false,true])('rejects an unsupported debit at freeze even if its journal balances, included=%s',async included=>{
+    const item=await cost();
+    const amount=-1;
+    const adjustment=await withTx(db,async tx=>{
+      const key=randomUUID();
+      const {journalId}=await postJournal(tx,{economicEventKey:key,kind:'synthetic_debit',sellerOrderId:item.order,
+        currency:'USD',now:clock.now(),postings:[
+          {account:'liability:maker_payable',ownerId:makerId,amountMinor:-amount},
+          {account:'asset:processor_clearing',amountMinor:amount},
+        ]});
+      const {rows:[{id}]}=await tx.query(`INSERT INTO maker_adjustments
+        (adjustment_key,maker_id,seller_order_id,currency,amount_minor,reason,journal_id,created_at)
+        VALUES($1,$2,$3,'USD',$4,'synthetic_debit',$5,$6) RETURNING id`,[key,makerId,item.order,amount,journalId,clock.now()]);
+      return {id,amount};
+    });
+    const batch=await reserve([{...item,adjustment:included?adjustment:undefined}]);
+    await freezeAccount(batch);
+    await expect(readFrozen(batch)).rejects.toThrow('Unverified subscription payout correction');
+  });
+
+  it('refuses a missing or different frozen account',async()=>{
+    const batch=await reserve([await cost()]);
+    await expect(readFrozen(batch)).rejects.toThrow('Unverified subscription payout account');
+    await freezeAccount(batch,'other');
+    await expect(readFrozen(batch)).rejects.toThrow('Unverified subscription payout account');
+    await expect(readFrozen(batch,false,'other')).rejects.toThrow();
+  });
+});
 
 describe('P06-12F · exact residual settlement evidence in 043',()=>{
   beforeEach(async()=>{
@@ -406,19 +568,7 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
   });
 
   it.each([true,false])('requires the $8.40 missing item debit on its own sale, omitted=%s',async omitted=>{
-    const invoice=await issue(await enroll());
-    const f=await prepare(sb);
-    await f.complete();
-    const [p]=await query('SELECT id,amount_minor FROM payables WHERE seller_order_id=$1',[f.orderId]);
-    await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'available',reference:p.id,
-      payableId:p.id,observedAt:sb.clock.now(),amountMinor:p.amount_minor}));
-    const result=await api(sb,makerA,'POST','/v1/orders/'+f.orderId+'/missing-items',
-      {eventId:randomUUID(),quantity:1,lineId:f.lineId});
-    expect(result.body.amountMinor).toBe(1120);
-    await drain(sb);
-    const [a]=await query('SELECT id,amount_minor FROM maker_adjustments WHERE seller_order_id=$1',[f.orderId]);
-    expect(a.amount_minor).toBe(-840);
-    expect(await collect(invoice)).toMatchObject({status:'settled',remainingMinor:1321});
+    const {f,p,a}=await missingItem();
     if (omitted) {
       const batch=await reserve([{order:f.orderId,payableId:p.id,amount:2161,ids:await idsFor(p.id)}]);
       await expect(withTx(db,tx=>settle(tx,batch))).rejects.toMatchObject({code:'23514'});
