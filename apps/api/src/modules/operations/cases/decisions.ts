@@ -6,6 +6,7 @@ import type { Actor, Grant } from '../../identity/actor';
 import type { OrderRow } from '../../orders/repo';
 import { selectSigningGrant } from '../approval-signatures';
 import { refreshApprovalsAtAggregate, relatedRemediesMinor } from '../approval-terms';
+import { assertOriginalPrices } from '../remedies';
 import { lockRemedyCapture, remainingCash } from '../remedy-cash';
 import { decisionAuthorities, hour, type Action, type CaseRow, type Decision, type Signer } from './model';
 import { caseSelect, founderGrant, type Access } from './records';
@@ -155,6 +156,7 @@ export async function decide(tx: Tx, order: OrderRow, row: CaseRow, actor: Actor
     const prior = state.decision;
     if (state.status !== 'awaiting_finance' || prior?.outcome !== 'maker_debit') throw err.conflict('case_not_pending');
     if (prior.signers.some(s => s.personId === actor.personId)) throw err.forbidden('case_self_review');
+    await assertOriginalPrices(tx, order.id);
     await revalidateDebit(tx, order, row, prior, clock);
     const now = clock();
     prior.signers.push(signer(actor, access.grant!, now));
@@ -165,6 +167,7 @@ export async function decide(tx: Tx, order: OrderRow, row: CaseRow, actor: Actor
   const decision: Decision = { outcome: action.outcome, amountMinor: 0, signers: [] };
   if (action.outcome === 'maker_debit') {
     if (row.issue === 'taste' || row.issue === 'safety') throw err.conflict('case_debit_unavailable');
+    await assertOriginalPrices(tx, order.id);
     const { roles, aggregateMinor, termsHash } = await debitTerms(tx, order, row, action.amountMinor,
       { actorId: actor.personId, now: clock() });
     access.grant = selectSigningGrant(actor, roles[0], order.marketId);

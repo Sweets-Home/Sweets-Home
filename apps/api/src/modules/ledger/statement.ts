@@ -5,7 +5,7 @@ import { recordAudit } from '../../platform/audit';
 import { digest } from '../../platform/idempotency';
 import type { MakerRow } from '../catalog/makers';
 import { uuid } from '../orders/validation';
-import { evidenceIds, type EvidenceIds } from '../reconciliation/money-trail';
+import { appliedChanges, evidenceIds, type EvidenceIds } from '../reconciliation/money-trail';
 import { makerWeek, saleTrace } from './tiers/trace';
 import { err } from '../../platform/errors';
 import type { OrderStatus } from '../orders/repo';
@@ -26,6 +26,8 @@ interface StatementLine {
   payableMinor: number;
   eligibleAt: string | null;
   providerRef: string | null;
+  /** After the agreed price changes that are settled and posted. The figures above stay the original ones. */
+  revised: Pick<StatementLine, 'productNetMinor' | 'commissionMinor' | 'deliveryMinor' | 'makerPayableMinor'> | null;
 }
 
 interface Adjustment {
@@ -54,7 +56,10 @@ export async function getMakerStatement(db: Queryable, makerId: string) {
          CASE WHEN p.status = 'reversed' THEN 0 ELSE p.amount_minor END AS "payableMinor",
          CASE WHEN p.status = 'earned' THEN p.eligible_at END AS "eligibleAt",
          (SELECT j.provider_ref FROM journals j WHERE j.seller_order_id = o.id AND j.kind = 'capture' AND j.currency = o.currency
-          ORDER BY j.posted_at, j.id LIMIT 1) AS "providerRef"
+          ORDER BY j.posted_at, j.id LIMIT 1) AS "providerRef",
+         (SELECT jsonb_build_object('productNetMinor', o.net_product_minor + sum(x.product), 'commissionMinor', o.commission_minor + sum(x.commission),
+            'deliveryMinor', o.delivery_minor + sum(x.delivery), 'makerPayableMinor', o.maker_payable_minor + sum(x.maker))
+          FROM ${appliedChanges} x WHERE x.order_id = o.id HAVING count(*) > 0) AS revised
        FROM maker_scope s JOIN payables p ON p.maker_id = s.id AND p.currency = s.currency
        JOIN seller_orders o ON o.id = p.seller_order_id AND o.maker_id = s.id AND o.currency = s.currency
      ), adjustments AS (
@@ -80,8 +85,8 @@ export async function getMakerStatement(db: Queryable, makerId: string) {
 
   return {
     currency,
-    lines: lines.map((line) => ({
-      ...line, earningReason: earningReasons[line.payableStatus],
+    lines: lines.map(({ revised, ...line }) => ({
+      ...line, ...(revised ? { revised } : {}), earningReason: earningReasons[line.payableStatus],
       createdAt: new Date(line.createdAt).toISOString(),
       eligibleAt: line.eligibleAt === null ? null : new Date(line.eligibleAt).toISOString(),
     })),

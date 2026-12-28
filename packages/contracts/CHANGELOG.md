@@ -1,5 +1,13 @@
 # Contracts changelog
 
+## Unreleased · P03-FIX-6 agreed price changes in economics
+
+- An order in `MakerEconomics` and the `EconomicsTrace` may have `priceChange`: the agreed price changes that are settled and posted, and the revised product and commission. The original figures keep their place and value. An order without such a change has no `priceChange` and its shape is unchanged.
+- `outcome` is `activated`, or `price_only` for an agreed discount that is owed although the new terms never applied. The revised figures are null when the sale has no commission record. Only the Finance trace shows a `journalId`.
+- `correctedCommissionMinor` may be above the original only up to the commission that recorded price changes explain. An unexplained increase is still refused.
+- In `EconomicsTrace` each `activated` change is one price step between two invoices, in order. A price step that no change explains is accepted only with `requiresReview`.
+- `Statement` is unchanged. The server adds an optional `revised` object to a maker statement line, which the schema drops until a client shows it.
+
 ## Unreleased · P04-RCLIENT guarded refunds, payouts and mixed credit
 
 - Existing `caseAction` accepts `execute` with the expected version and reason. The guarded Finance projection accepts `awaiting_execution`. An executed maker debit keeps its original ruling and links one refund obligation. A settled debit has no pending amount. Consumers with exhaustive event labels must add `execute`.

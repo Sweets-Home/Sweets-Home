@@ -487,6 +487,78 @@ describe('P05-17 independent review corrections', () => {
     }
   });
 
+  it('accepts a commission above the original only when a recorded price change explains it', () => {
+    const { closed, finance } = fixtureEconomics();
+    const change = { revisionId: uid(720), version: 2, outcome: 'activated', appliedAt: closed.asOf,
+      basisDeltaMinor: 283, commissionDeltaMinor: 45, deliveryDeltaMinor: 0, makerDeltaMinor: 238 };
+    const plain = { basisMinor: 1800, retainedBasisMinor: 1800, estimateCommissionMinor: 288, originalCommissionMinor: 288,
+      correctedCommissionMinor: 288, postedAdjustmentMinor: 0, plannedCommissionMinor: null, corrections: [] };
+    const priceChange = { changes: [change], revisedBasisMinor: 2083, revisedCommissionMinor: 333 };
+    const raised = { ...plain, correctedCommissionMinor: 333, priceChange };
+    const page = (order: object) => ({ ...closed, orders: [{ ...closed.orders[0], ...order }], adjustments: [] });
+    expect(MakerEconomics.parse(page(plain))).toEqual(page(plain));
+    expect(MakerEconomics.parse(page(raised))).toEqual(page(raised));
+    // A later missing item may lower it again. A discount lowers what may stay.
+    expect(MakerEconomics.safeParse(page({ ...raised, correctedCommissionMinor: 300 })).success).toBe(true);
+    const cut = { changes: [{ ...change, outcome: 'price_only', basisDeltaMinor: -283, commissionDeltaMinor: -45, makerDeltaMinor: -238 }],
+      revisedBasisMinor: 1517, revisedCommissionMinor: 243 };
+    expect(MakerEconomics.safeParse(page({ ...plain, correctedCommissionMinor: 243, priceChange: cut })).success).toBe(true);
+    for (const wrong of [
+      { ...plain, correctedCommissionMinor: 289 }, { ...plain, correctedCommissionMinor: 333 },
+      { ...raised, correctedCommissionMinor: 334 }, { ...plain, priceChange: cut },
+      { ...raised, priceChange: { ...priceChange, revisedCommissionMinor: 334 }, correctedCommissionMinor: 334 },
+      { ...raised, priceChange: { ...priceChange, revisedBasisMinor: 2084 } },
+      { ...raised, priceChange: { ...priceChange, changes: [] } },
+      { ...raised, priceChange: { ...priceChange, changes: [{ ...change, makerDeltaMinor: 239 }] } },
+      { ...raised, priceChange: { ...priceChange, changes: [{ ...change, outcome: 'price_only' }] } },
+      { ...raised, priceChange: { changes: [change, change], revisedBasisMinor: 2366, revisedCommissionMinor: 378 } },
+      { ...raised, priceChange: { ...priceChange, changes: [{ ...change, journalId: uid(721) }] } },
+    ]) expect(MakerEconomics.safeParse(page(wrong)).success, JSON.stringify(wrong)).toBe(false);
+
+    // A sale whose commission record is missing shows the difference, without figures to add it to.
+    const unknown = { ...raised, snapshotId: null, source: null, confirmedAt: null, originalBps: null, originalCommissionMinor: null, estimateBps: null,
+      estimateCommissionMinor: null, basisMinor: null, correctedCommissionMinor: null, requiresReview: true, qualified: null, policyId: null,
+      confirmationPlan: null, retainedBasisMinor: null, priceChange: { ...priceChange, revisedBasisMinor: null, revisedCommissionMinor: null } };
+    expect(MakerEconomics.parse(page(unknown))).toEqual(page(unknown));
+    expect(MakerEconomics.safeParse(page({ ...unknown, priceChange })).success).toBe(false);
+    expect(MakerEconomics.safeParse(page({ ...raised, priceChange: unknown.priceChange })).success).toBe(false);
+
+    const capture = { ...finance.journals.find(j => j.kind === 'capture')!, commissionMinor: 288, makerMinor: 1512 };
+    const journal = { journalId: uid(721), kind: 'revision_applied', providerRef: null, commissionMinor: 45, makerMinor: 238, verified: true };
+    const original = { invoiceId: uid(722), version: 1, basisMinor: 1800, totalMinor: 1908, issuedAt: closed.asOf };
+    const view = { ...finance, ...raised, priceChange: { ...priceChange, changes: [{ ...change, journalId: journal.journalId }] },
+      journals: [capture, journal], providerReferences: [capture.providerRef],
+      adjustmentEvidence: [{ adjustmentId: uid(723), journalId: journal.journalId, verified: true }],
+      snapshotLines: [{ lineId: uid(724), basisMinor: 1800, commissionMinor: 288 }],
+      invoices: [original, { ...original, invoiceId: uid(725), version: 2, basisMinor: 2083, totalMinor: 2208 }] };
+    expect(EconomicsTrace.parse(view)).toEqual(view);
+    for (const wrong of [
+      { journals: [capture, { ...journal, commissionMinor: 44, makerMinor: 239 }], correctedCommissionMinor: 332 },
+      { journals: [capture, { ...journal, kind: 'missing_item_refund' }] },
+      { adjustmentEvidence: [] }, { priceChange: undefined }, { invoices: [original] },
+      { journals: [capture, journal, { ...journal, journalId: uid(726), commissionMinor: 0, makerMinor: 0 }] },
+    ]) expect(EconomicsTrace.safeParse({ ...view, ...wrong }).success, JSON.stringify(wrong)).toBe(false);
+
+    // Two changes in force, one of them without a correct posting: Finance still sees the sale, marked for review.
+    const [, second] = view.invoices;
+    const third = { ...second, invoiceId: uid(727), version: 3, basisMinor: 1894, totalMinor: 2008 };
+    const words = { ...second, invoiceId: uid(728), version: 3 };
+    const under = { requiresReview: true, reviews: [{ id: uid(729), issue: 'unreconciled_totals', reference: view.orderId, version: 1, status: 'open',
+      action: null, reason: 'Synthetic', evidenceRef: null, recordedAt: closed.asOf, actorId: null }] };
+    const early = [original, { ...original, invoiceId: uid(730), version: 2, basisMinor: 1611, totalMinor: 1708 }, { ...third, basisMinor: 1894, totalMinor: 2008 }];
+    for (const invoices of [[...view.invoices, third], early]) {
+      expect(EconomicsTrace.safeParse({ ...view, ...under, invoices }).success).toBe(true);
+      expect(EconomicsTrace.safeParse({ ...view, invoices }).success).toBe(false); // a real step without its change needs a review
+    }
+    // New words have an invoice and no posting. A moved total counts even when the product does not change.
+    expect(EconomicsTrace.safeParse({ ...view, invoices: [...view.invoices, words] }).success).toBe(true);
+    expect(EconomicsTrace.safeParse({ ...view, invoices: [...view.invoices, { ...words, totalMinor: 2300 }] }).success).toBe(false);
+    for (const wrong of [
+      { invoices: [original, { ...second, basisMinor: 2082 }] }, { invoices: [original, { ...second, basisMinor: 1800, totalMinor: 1908 }] },
+      { invoices: view.invoices, priceChange: undefined }, { invoices: view.invoices, correctedCommissionMinor: 334 },
+    ]) expect(EconomicsTrace.safeParse({ ...view, ...under, ...wrong }).success, JSON.stringify(wrong)).toBe(false);
+  });
+
   it('binds qualifications, correction applications and verified evidence to their own records', () => {
     const { finance } = fixtureEconomics();
     const [week] = finance.weeks;

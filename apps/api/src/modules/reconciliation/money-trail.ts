@@ -76,6 +76,63 @@ export async function moneyTrail(db: Queryable, actor: Actor, orderId: string) {
   };
 }
 
+const five = (t: string) => `(${t}."productMinor",${t}."serviceFeeMinor",${t}."deliveryMinor",${t}."taxMinor",${t}."totalMinor")`;
+const invoice = (i: string) => `(${i}.net_product_minor,${i}.service_fee_minor,${i}.delivery_minor,${i}.tax_minor,${i}.total_minor)`;
+const agreedTotals = (side: string, name: string) => `CROSS JOIN LATERAL jsonb_to_record(v.${side}->'totals')
+    AS ${name}("productMinor" bigint,"serviceFeeMinor" bigint,"deliveryMinor" bigint,"taxMinor" bigint,"totalMinor" bigint)`;
+export const orderChangeReason = 'order_change';
+/**
+ * SQL for the agreed price changes whose money is final and posted, one row each: the difference of the two agreed prices, split as the
+ * order itself was (P03-FIX-6). The writer, P03-08, follows the contract in docs/delivery/handoffs/P03-FIX-6.md, and a posting that
+ * differs in any way is not listed here. So it explains no commission, is flagged by the trail and is never paid out. The order, its
+ * payment and its commission record keep their original figures.
+ */
+export const appliedChanges = `(
+  SELECT o.id AS order_id,v.id AS revision_id,v.version,j.id AS journal_id,a.id AS adjustment_id,j.posted_at AS applied_at,
+    CASE v.state WHEN 'activated' THEN 'activated' ELSE 'price_only' END AS outcome,
+    d.product,d.delivery,d.commission,m.maker
+  FROM order_revisions v
+  JOIN revision_settlements s ON s.revision_id=v.id AND s.state='succeeded' AND s.currency=v.currency AND s.amount_minor=v.delta_minor
+  JOIN seller_orders o ON o.id=v.seller_order_id AND o.currency=v.currency
+  JOIN journals j ON j.economic_event_key='revision-applied:'||v.id AND j.kind='revision_applied' AND j.seller_order_id=o.id
+    AND j.currency=o.currency AND j.provider_ref IS NULL AND j.posted_at>=s.settled_at
+  LEFT JOIN maker_adjustments a ON a.adjustment_key=j.economic_event_key
+  ${agreedTotals('base_agreement', 'was')}
+  ${agreedTotals('proposed_snapshot', 'now')}
+  CROSS JOIN LATERAL (SELECT now."productMinor"-was."productMinor" AS product,now."serviceFeeMinor"-was."serviceFeeMinor" AS fee,
+    now."deliveryMinor"-was."deliveryMinor" AS delivery,now."taxMinor"-was."taxMinor" AS tax,
+    (now."productMinor"*o.commission_bps+5000)/10000-(was."productMinor"*o.commission_bps+5000)/10000 AS commission) d
+  CROSS JOIN LATERAL (SELECT d.product-d.commission+d.delivery AS maker) m
+  WHERE v.delta_minor=now."totalMinor"-was."totalMinor" AND v.delta_minor=d.product+d.fee+d.delivery+d.tax
+    -- The price it started from is the one that was in force.
+    AND CASE v.base_version WHEN 1 THEN ${invoice('o')}=${five('was')}
+      ELSE EXISTS (SELECT 1 FROM order_invoices i WHERE i.seller_order_id=o.id AND i.version=v.base_version AND ${invoice('i')}=${five('was')}) END
+    -- New terms have their invoice. An agreed price that is owed without new terms never becomes activated.
+    AND CASE v.state WHEN 'activated' THEN EXISTS (SELECT 1 FROM order_invoices i WHERE i.revision_id=v.id AND ${invoice('i')}=${five('now')})
+      WHEN 'settling' THEN v.delta_minor<0 AND (o.status='completed' OR (o.status='canceled'
+        -- Any other cancellation already counts a part of the discount, or all of it, in what it returns.
+        AND o.cancel_reason='customer_delivery_cancel_after_dispatch')) ELSE false END
+    -- The money itself moved.
+    AND (v.delta_minor=0 OR EXISTS (SELECT 1 FROM journals c WHERE c.id=s.journal_id AND c.seller_order_id=o.id
+      AND c.kind=CASE WHEN v.delta_minor>0 THEN 'revision_topup' ELSE 'revision_reduction' END))
+    -- Nothing of this change's own money is left over or used twice. A cancellation takes from the change that was still open.
+    AND 0=(SELECT coalesce(sum(p.amount_minor),0) FROM journals c JOIN postings p ON p.journal_id=c.id AND p.account='${ACCOUNTS.revisionUnapplied}'
+      WHERE c.seller_order_id=o.id AND (c.economic_event_key IN ('revision:'||v.id,'revision-dropped:'||v.id,'revision-applied:'||v.id)
+        OR (v.state='settling' AND c.economic_event_key='customer-delivery-cancel:'||o.id)
+        OR EXISTS (SELECT 1 FROM revision_settlement_links l WHERE l.settlement_id=s.id
+          AND c.economic_event_key IN ('capture:'||l.payment_attempt_id,'revision-return:'||l.payment_attempt_id))))
+    -- Exactly these lines, and the maker's own record of the difference.
+    AND j.posting_count>0 AND j.posting_count=(SELECT count(*) FROM postings p WHERE p.journal_id=j.id)
+    AND j.posting_count=num_nonnulls(nullif(v.delta_minor,0),nullif(m.maker,0),nullif(d.commission,0),nullif(d.fee,0),nullif(d.tax,0))
+    AND NOT EXISTS (
+      SELECT line.account,line.owner,line.amount FROM (VALUES ('${ACCOUNTS.revisionUnapplied}',NULL::uuid,v.delta_minor::bigint),
+        ('${ACCOUNTS.makerPayable}',o.maker_id,-m.maker),('${ACCOUNTS.commissionRevenue}',NULL,-d.commission),
+        ('${ACCOUNTS.serviceFeeRevenue}',NULL,-d.fee),('${ACCOUNTS.taxPayable}',NULL,-d.tax)) line(account,owner,amount) WHERE line.amount<>0
+      EXCEPT SELECT p.account,p.owner_id,p.amount_minor::bigint FROM postings p WHERE p.journal_id=j.id)
+    AND CASE m.maker WHEN 0 THEN a.id IS NULL ELSE coalesce(a.journal_id=j.id AND a.reason='${orderChangeReason}' AND a.amount_minor=m.maker
+      AND a.seller_order_id=o.id AND a.maker_id=o.maker_id AND a.currency=o.currency AND a.created_at=j.posted_at,false) END
+)`;
+
 /** Internal IDs only. A later posting, allocation or settlement may have the
  * very same recorded time. Capture membership in one PostgreSQL statement. */
 export interface EvidenceIds {
@@ -98,7 +155,7 @@ export async function evidenceIds(db: Queryable, makerId: string, orderIds: stri
         AND (cut.revised IS NULL OR j.kind<>'tier_correction' OR EXISTS (
           SELECT 1 FROM correction_postings cp JOIN correction_lines l ON l.id=cp.correction_line_id
           JOIN benefit_applications v ON v.id=l.replacement_application_id WHERE cp.journal_id=j.id AND v.version<=a.version))
-        AND (j.kind IN ('capture','tier_correction','missing_item_refund') OR EXISTS (SELECT 1 FROM postings p WHERE p.journal_id=j.id AND p.account=$3))
+        AND (j.kind IN ('capture','tier_correction','missing_item_refund','revision_applied') OR EXISTS (SELECT 1 FROM postings p WHERE p.journal_id=j.id AND p.account=$3))
         ORDER BY j.id) AS journals,
       ARRAY(SELECT x.id FROM maker_adjustments x WHERE x.seller_order_id=o.id
         AND (cut.revised IS NULL OR x.created_at<=cut.revised)
@@ -183,6 +240,8 @@ export async function tierJournalTrail(db: Queryable, ids: EvidenceIds, account:
             AND a.adjustment_key=r.remedy_key AND a.amount_minor=t.maker AND a.seller_order_id=o.id
           WHERE r.seller_order_id=o.id AND r.remedy_key=j.economic_event_key AND r.kind='missing_item'
             AND coalesce(r.commission_minor,i.commission_minor)=-t.commission)
+        WHEN 'revision_applied' THEN EXISTS (SELECT 1 FROM ${appliedChanges} x WHERE x.order_id=o.id AND x.journal_id=j.id
+          AND (x.adjustment_id IS NULL OR x.adjustment_id=ANY($10::uuid[])))
         ELSE false END) AS verified
     FROM journals j JOIN seller_orders o ON o.id=j.seller_order_id
     CROSS JOIN LATERAL (SELECT coalesce(-sum(p.amount_minor) FILTER (WHERE p.account=$3 AND p.owner_id IS NULL),0)::bigint AS commission,
@@ -207,6 +266,8 @@ export async function tierJournalTrail(db: Queryable, ids: EvidenceIds, account:
             AND l.seller_order_id=o.id AND l.maker_delta_minor=a.amount_minor AND a.adjustment_key='tier-correction:'||l.id)
         WHEN 'missing_item' THEN j.kind='missing_item_refund' AND j.id=ANY($4::uuid[]) AND EXISTS (
           SELECT 1 FROM owed_remedies m WHERE m.remedy_key=a.adjustment_key AND m.seller_order_id=o.id AND m.kind='missing_item')
+        WHEN '${orderChangeReason}' THEN j.id=ANY($4::uuid[]) AND EXISTS (
+          SELECT 1 FROM ${appliedChanges} x WHERE x.order_id=o.id AND x.journal_id=j.id AND x.adjustment_id=a.id)
         WHEN 'processor_cost_correction' THEN j.kind='maker_processor_cost'
         WHEN 'unrecovered_processor_cost' THEN j.kind='maker_processor_cost'
         WHEN 'customer_late_cancel_retained' THEN j.kind='customer_delivery_cancel'
