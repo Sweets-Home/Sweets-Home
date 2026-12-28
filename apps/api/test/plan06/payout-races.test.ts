@@ -16,6 +16,7 @@ import { reviseListing, publishListing } from '../../src/modules/catalog/listing
 import { addStock } from '../../src/modules/inventory/stock';
 
 import { recordPayoutSignal, schedulePayout, recordPayoutCycle } from '../../src/modules/ledger/payouts';
+import { lockPayoutScope } from '../../src/modules/ledger/payouts/inputs';
 import { applyRecovery } from '../../src/modules/ledger/recovery';
 
 import { api, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
@@ -182,6 +183,121 @@ describe('P06-12 · payout and subscription serialization',()=>{
     await withTx(db,tx=>recordPayoutCycle(tx,scope,premium));
   });
   afterEach(async()=>{await sb.app.close();});
+
+  describe('P06-12J · maker and Finance payout previews',()=>{
+    const desk='/v1/ops/markets/'+marketId+'/makers/'+makerId+'/payouts';
+    const effects=()=>query(`SELECT
+      (SELECT count(*) FROM subscription_invoices) AS invoices,
+      (SELECT count(*) FROM subscription_attempts) AS attempts,
+      (SELECT count(*) FROM subscription_allocations) AS deductions,
+      (SELECT count(*) FROM subscription_events) AS events,
+      (SELECT count(*) FROM journals) AS journals,
+      (SELECT count(*) FROM payout_signals) AS signals,
+      (SELECT count(*) FROM payout_batches) AS batches,
+      (SELECT count(*) FROM payout_execution_commands) AS commands`);
+
+    async function checkViews(payableId:string,amount:number) {
+      sb.clock.set(clock.now().toISOString());
+      const before=await effects();
+      const provider=await withTx(db,tx=>inspectPayout(tx,scope,runDate,()=>clock.now(),account));
+      const line={payableId,state:amount?'available':'held',reason:amount?null:'financial_hold'};
+      expect(provider).toMatchObject({availableMinor:amount,requiresReview:!amount,lines:[line]});
+      const expected={status:200,body:{availableMinor:amount,scheduleReason:amount?null:'finance_review',
+        nextRun:{runDate},lines:[{...line,nextAction:amount?'await_run':'finance_review'}],batches:[]}};
+      const maker=await api(sb,makerA,'GET','/v1/maker/payouts');
+      const finance=await api(sb,founderA,'GET',desk);
+      expect(maker).toMatchObject(expected);
+      expect(finance).toMatchObject(expected);
+      expect(maker.body).not.toHaveProperty('safeguards');
+      expect(finance.body.safeguards).toEqual([]);
+      expect(await effects()).toEqual(before);
+    }
+
+    it.each([false,true])('holds due earnings without issuing or collecting an invoice, issued=%s',async issued=>{
+      const {agreementId}=await enroll();
+      await choose(agreementId,'earnings');
+      const {payableId}=await sell(2200);
+      clock.set(beforeDue);
+      await checkViews(payableId,2200);
+      clock.set(feb);
+      if (issued) expect(await renew(agreementId)).toMatchObject({status:'issued'});
+      await checkViews(payableId,0);
+      expect(await seal()).toBeNull();
+      expect(await query("SELECT 1 FROM subscription_invoices WHERE kind='renewal'")).toHaveLength(issued?1:0);
+      expect(await query('SELECT 1 FROM subscription_allocations')).toEqual([]);
+      expect(await query('SELECT 1 FROM payout_batches')).toEqual([]);
+    });
+
+    it('keeps a consumed sale held after its allocation signal is released',async()=>{
+      const {invoiceId}=await issue();
+      const {payableId}=await sell(2200);
+      const receipt=await collect(invoiceId);
+      expect(receipt).toMatchObject({status:'settled',remainingMinor:201});
+      const [{reference}]=await query("SELECT reference FROM payout_signals WHERE kind='hold'");
+      await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'release',reference:'test',holdRef:reference,
+        observedAt:clock.now(),reason:'synthetic'}));
+      await checkViews(payableId,0);
+      expect(await seal()).toBeNull();
+      expect(await collect(invoiceId)).toEqual(receipt);
+    });
+
+    it.each(['short','website','revoke'] as const)('keeps a payable available after %s',async mode=>{
+      const {agreementId}=await issue(mode==='website'?'website':'earnings');
+      if (mode==='revoke') await choose(agreementId,'revoke');
+      const amount=mode==='short'?900:2200;
+      const {payableId}=await sell(amount);
+      await checkViews(payableId,amount);
+      const batch=await seal();
+      expect(batch).toMatchObject({netMinor:amount});
+      expect(await seal()).toEqual(batch);
+      for (const [actor,path] of [[makerA,'/v1/maker/payouts'],[founderA,desk]]) {
+        expect(await api(sb,actor,'GET',path)).toMatchObject({status:200,body:{availableMinor:0,
+          lines:[{payableId,state:'scheduled',batchId:batch!.batchId}],batches:[{batchId:batch!.batchId}]}});
+      }
+      expect(await query('SELECT 1 FROM payout_batches')).toHaveLength(1);
+      expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+    });
+
+    it('rejects a public preview when its observed window expires during the coverage check',async()=>{
+      const {agreementId}=await enroll();
+      await choose(agreementId,'earnings');
+      await sell(2200);
+      clock.set(beforeDue);
+      const held=await db.connect();
+      try {
+        await held.query('BEGIN');
+        await held.query('LOCK TABLE subscription_consents IN ACCESS EXCLUSIVE MODE');
+        const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() pid');
+        const pending=withTx(db,tx=>inspectPayout(tx,scope,runDate,()=>clock.now(),account)).then(()=>null,e=>e);
+        await vi.waitFor(async()=>expect(await query(
+          'SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))',[pid])).toHaveLength(1),{timeout:5000});
+        clock.set(feb);
+        await held.query('COMMIT');
+        expect(await pending).toMatchObject({code:'payout_subscription_changed'});
+        expect(await query('SELECT 1 FROM payout_batches')).toEqual([]);
+      } finally {await held.query('ROLLBACK');held.release();}
+    });
+
+    it('reads the due instant after waiting for the payout lock',async()=>{
+      const {agreementId}=await enroll();
+      await choose(agreementId,'earnings');
+      const {payableId}=await sell(2200);
+      sb.clock.set(beforeDue);
+      const held=await db.connect();
+      try {
+        await held.query('BEGIN');
+        await lockPayoutScope(held,scope);
+        const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() pid');
+        const pending=api(sb,founderA,'GET',desk);
+        await vi.waitFor(async()=>expect(await query(
+          'SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))',[pid])).toHaveLength(1),{timeout:5000});
+        sb.clock.set(feb);
+        await held.query('COMMIT');
+        expect(await pending).toMatchObject({status:200,body:{availableMinor:0,scheduleReason:'finance_review',
+          lines:[{payableId,state:'held',reason:'financial_hold'}]}});
+      } finally {await held.query('ROLLBACK');held.release();}
+    });
+  });
 
   it.each([true,false])('prioritizes due earnings, issued=%s, without charging or creating a renewal',async issued=>{
     const {agreementId}=await enroll();

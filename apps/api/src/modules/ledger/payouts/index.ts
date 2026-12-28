@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
-import { inspectLockedPayout } from './eligibility';
+import { payoutCandidates, payoutDecision } from './eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from './inputs';
-import { allocationWindow, checkWindow, sealWindow, unallocated } from './subscription-cycle';
+import { checkWindow, sealWindow } from './subscription-cycle';
 
+export { inspectPayout } from './eligibility';
 export { recordSubscriptionCycle } from './subscription-cycle';
 
 export { payoutWindow, nextPayoutWindow, type PayoutCycle } from './calendar';
@@ -39,26 +40,6 @@ async function existingBatch(tx: Tx, scope: PayoutScope, runDate: string) {
   return rows[0];
 }
 
-type Preview = Awaited<ReturnType<typeof inspectLockedPayout>>;
-
-async function decision(tx:Tx, scope:PayoutScope, clock:()=>Date, account:string|null, view:Preview) {
-  if (!await unallocated(tx,view.available.map(p=>p.payableId))) return null;
-  return allocationWindow(tx,scope,view.cycle,{now:clock},account);
-}
-
-export async function inspectPayout(tx:Tx, scope:PayoutScope, runDate:string,
-  clock:()=>Date, account:string|null=null):Promise<Preview> {
-  const market=await lockPayoutScope(tx,scope);
-  const view=await inspectLockedPayout(tx,scope,runDate,clock,market,account);
-  const window=await decision(tx,scope,clock,account,view);
-  if (window) {
-    checkWindow(window,clock());
-    return view;
-  }
-  return {...view,requiresReview:true,available:[],adjustments:[],availableMinor:0,
-    lines:view.lines.map(line=>line.state==='available' ? {...line,state:'held',reason:'financial_hold'} : line)};
-}
-
 /**
  * Call under withTx at READ COMMITTED. One frozen result per seller, currency and local run.
  * Replay returns the historical reservation only. A future sender must independently recheck
@@ -73,19 +54,19 @@ export async function schedulePayout(
   const prior = await existingBatch(tx, scope, runDate);
   if (prior) return prior;
 
-  const view=await inspectLockedPayout(tx, scope, runDate, clock, market, account);
+  const view=await payoutCandidates(tx, scope, runDate, clock, market, account);
   const { cycle, now, cutoffAt, runAt, availableMinor, available, adjustments, requiresReview } = view;
   if (now < cutoffAt || now > runAt) throw err.conflict('outside_payout_window');
   if (requiresReview || !available.length || availableMinor < cycle.minimumMinor) return null;
-  const window=await decision(tx,scope,clock,account,view);
+  const window=await payoutDecision(tx,scope,clock,account,view,'reservation');
   if (!window) return null;
 
   const batchId = randomUUID();
   const offset = await reserveOffset?.(tx, { ...scope, batchId, availableMinor });
   if (reserveOffset) {
     if (clock()>runAt) throw err.conflict('outside_payout_window');
-    const fresh=await inspectLockedPayout(tx,scope,runDate,clock,market,account);
-    const renewed=await decision(tx,scope,clock,account,fresh);
+    const fresh=await payoutCandidates(tx,scope,runDate,clock,market,account);
+    const renewed=await payoutDecision(tx,scope,clock,account,fresh,'reservation');
     if (!renewed || fresh.requiresReview || !isDeepStrictEqual(fresh.cycle,cycle)
       || !isDeepStrictEqual(fresh.available,available) || !isDeepStrictEqual(fresh.adjustments,adjustments)) {
       throw err.conflict('payout_subscription_changed');
