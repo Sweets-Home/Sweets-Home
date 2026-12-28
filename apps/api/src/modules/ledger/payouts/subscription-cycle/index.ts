@@ -4,7 +4,7 @@ import { err } from '../../../../platform/errors';
 import { coverage } from '../../../orders/subscription-entitlements/history';
 import { transitionState } from '../../../payments/subscriptions/transitions';
 import { lockPayoutScope, recordPayoutCycle, scopeArgs, type CycleVersion, type PayoutScope } from '../inputs';
-import { subscriptionEarnings } from '../subscription-earnings';
+import { subscriptionResiduals } from '../subscription-earnings';
 
 const stale = () => err.conflict('payout_subscription_changed');
 
@@ -58,6 +58,12 @@ export async function allocationWindow(tx:Tx,scope:PayoutScope,cycle:CycleVersio
     if (s.from>observed) until=Math.min(until,s.from);
     if (s.to>observed) until=Math.min(until,s.to);
   }
+  // A whole sale must not escape a pending recovery on a previously used
+  // payable. Never pledge a partial residual to a legacy whole-payable batch.
+  const consumed=await tx.query(`SELECT FROM subscription_allocations
+    WHERE maker_id=$1 AND market_id=$2 AND currency=$3 LIMIT 1`,scopeArgs(scope));
+  const proof=consumed.rowCount ? await subscriptionResiduals(tx,scope,clock,account) : undefined;
+  if (proof===null) return null;
   for (const {id,actorId} of agreements) {
     // Use the maker's verified choice even if the invoice worker is late. Never
     // issue an invoice or create a payment as a side effect of a payout run.
@@ -65,7 +71,7 @@ export async function allocationWindow(tx:Tx,scope:PayoutScope,cycle:CycleVersio
     if (state.canStillSettle==='reconcile') return null;
     if (state.canStillSettle!=='earnings') continue;
     if (!state.activeInvoice) return null;
-    const released=await subscriptionEarnings(tx,scope,clock,account);
+    const released=proof ?? await subscriptionResiduals(tx,scope,clock,account);
     if (!released || released.eligibleMinor>=state.activeInvoice.amountMinor) return null;
     // A shortfall reserves nothing. But the next eligible sale, release or
     // balance observation can make the complete invoice payable during a wait.
