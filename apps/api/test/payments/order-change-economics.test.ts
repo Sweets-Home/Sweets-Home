@@ -19,14 +19,15 @@ import { lockOrder } from '../../src/modules/orders/repo';
 import { enableSandboxCommission } from '../../src/modules/payments/commission-snapshot';
 import { applyRefundSnapshot } from '../../src/modules/payments/refunds';
 import { runDueJobs } from '../../src/platform/jobs';
+import { queueSettlement } from '../../src/modules/payments/revision-settlement';
 import { accept, api, checkoutOne, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
 // P03-FIX-6 · What reads an order's money after its price was changed. Synthetic people and food, fake payments.
 //
-// P03-08 is not built yet. `applyChange` below is a STAND-IN for it: it writes exactly the posting and the maker adjustment that
-// docs/delivery/handoffs/P03-FIX-6.md asks P03-08 for. No route or worker can do this today. Replace it with the real command then.
+// `applyChange` runs the real activation of P03-08. `apply` writes the same by hand, only for what the real one must never write:
+// a wrong posting, an activation without its posting, or a posting that comes late.
 
 const { people: P, markets: M } = SANDBOX_IDS;
 type Row = Record<string, any>;
@@ -57,10 +58,15 @@ async function propose(orderId: string, terms: Row): Promise<Row> {
 const vote = (orderId: string, revision: Row, person: string, decision = 'approve') =>
   ok(api(sb, person, 'POST', `/v1/orders/${orderId}/revisions/${revision.revisionId}/votes`, { expectedVersion: revision.version, decision }));
 /** Agreed by both. No money has moved. */
+const settlementOf = async (revisionId: string) => (await rows('SELECT id FROM revision_settlements WHERE revision_id=$1', revisionId))[0];
 async function agree(orderId: string, terms: Row) {
   const revision = await propose(orderId, terms);
   await vote(orderId, revision, P.buyer1);
   await vote(orderId, revision, P.makerA);
+  // The activation waits here until the test asks for it: its own job is lost. The end of the order is a later wake-up.
+  const { id } = await settlementOf(revision.revisionId);
+  await tx(c => queueSettlement(c, { id, orderId }, 'activate', sb.clock.now(), sb.clock.now()));
+  await rows("UPDATE jobs SET status='done' WHERE operation_key=$1", `revision.settle:${id}:activate`);
   return revision;
 }
 async function handOver(orderId: string, buyer: string = P.buyer1) {
@@ -81,8 +87,17 @@ interface Apply {
   /** Posts what `unposted` left out, for example after the sale was already paid out. */
   late?: boolean;
 }
-/** STAND-IN for P03-08, following the contract in the handoff. */
-const applyChange = (orderId: string, options: Apply = {}) => tx(c => apply(c, orderId, options));
+async function applyChange(orderId: string, options: Apply = {}): Promise<{ maker: number; commission: number }> {
+  if (options.spoil || options.unposted || options.late) return tx(c => apply(c, orderId, options));
+  const [r] = await rows(`SELECT r.id, s.id AS settlement FROM order_revisions r JOIN revision_settlements s ON s.revision_id=r.id
+    WHERE r.seller_order_id=$1 ORDER BY r.version DESC LIMIT 1`, orderId);
+  await tx(c => queueSettlement(c, { id: r.settlement, orderId }, 'asked', sb.clock.now(), sb.clock.now()));
+  await drain(sb);
+  expect((await states(orderId)).at(-1)).toEqual([options.moneyOnly ? 'settling' : 'activated', 'succeeded']);
+  const [posted] = await rows(`SELECT coalesce(sum(-p.amount_minor) FILTER (WHERE p.account=$2),0)::int AS maker, coalesce(sum(-p.amount_minor) FILTER (WHERE p.account=$3),0)::int AS commission
+    FROM journals j JOIN postings p ON p.journal_id=j.id WHERE j.economic_event_key=$1`, `revision-applied:${r.id}`, ACCOUNTS.makerPayable, ACCOUNTS.commissionRevenue);
+  return posted as { maker: number; commission: number };
+}
 async function apply(c: Tx, orderId: string, { moneyOnly = false, spoil, unposted = false, late = false }: Apply) {
   const order = await lockOrder(c, orderId);
   const now = sb.clock.now();
@@ -430,8 +445,11 @@ async function sale(quantity = 1, delivery = false) {
   await drain(sb);
   return orderId;
 }
-async function complete(orderId: string) {
+async function complete(orderId: string, { stopBeforePosting = false, handedOver = async () => {} } = {}) {
   await handOver(orderId);
+  await handedOver();
+  // The process stops before a change that is paid back is posted: the wake-up at the end of the order is lost too.
+  if (stopBeforePosting) expect(await rows(`UPDATE jobs SET status='done' WHERE status='ready' AND operation_key LIKE 'revision.settle:%:order:%' AND payload->>'orderId'=$1 RETURNING id`, orderId)).toHaveLength(1);
   await drain(sb);
   // What the qualification worker reads: the completion, and each refund that settled.
   for (const event of await rows(`SELECT e.id FROM outbox e LEFT JOIN refunds r ON r.id=e.aggregate_id AND e.event_type='refund.settled'
@@ -569,9 +587,10 @@ describe('one order whose price was changed, in the money trail, the trace and t
     const orderId = await sale(quantity);
     await agree(orderId, terms);
     if (!afterHandover) await drain(sb);
-    await complete(orderId);
+    // The worker splits the money at its next step: after the handover, or together with the refund's own result if that comes later.
+    await complete(orderId, { handedOver: async () => { // read without the page, which opens a review for work that is still on its way
+      expect((await tx(c => investigation(c, { ...makerA, orderId }, sb.fake.account))).finance.priceChange).toBeUndefined(); } });
     expect(await states(orderId)).toEqual([['settling', 'succeeded']]);
-    expect((await trace(orderId)).priceChange).toBeUndefined();
     const { maker, commission } = await applyChange(orderId, { moneyOnly: true });
     expect(await states(orderId)).toEqual([['settling', 'succeeded']]);
     expect(await issues(orderId)).toEqual([]);
@@ -809,7 +828,8 @@ describe('payouts and recovery of a sale whose price was changed', () => {
   it('holds a sale while its change is unfinished and releases an agreed discount without new terms once it is posted', async () => {
     const orderId = await sale();
     await agree(orderId, { deltaMinor: -300 });
-    await complete(orderId);
+    await drain(sb); // paid back before the handover, so the split is a step of its own
+    await complete(orderId, { stopBeforePosting: true });
     await fund(orderId);
     expect(await states(orderId)).toEqual([['settling', 'succeeded']]);
     const free = await other();
