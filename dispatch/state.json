@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T11:53:24.330Z",
+  "updatedAt": "2026-12-28T11:53:30.980Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -51,28 +51,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T07:26:05.980Z",
       "evidence": "Re-reserved with apps/api/test/payments/order-change-economics.test.ts after PR 309 merged"
-    },
-    {
-      "id": "lina-p03-fix-8qa1-my6zgu25",
-      "ownerToken": "lina-p03-fix-8qa1-my6zgu25",
-      "ticketId": "P03-FIX-8-QA1",
-      "branch": "cl1/P03-FIX-8-QA1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "QA of P03-FIX-8 at c36abf537f6e58b9efdd6c8b703a48cbe1e68919 on base d7e584b5213b7a0e540e00619b95d4ed0c3bdda5, and a check of merged P03-FIX-6 with Plan 06 payouts",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-fix-8-qa-1/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-28T07:56:48.811Z",
-      "evidence": "Independent QA before the pull request; branch committed locally, main CI green on d7e584b5"
     }
   ],
   "releases": [
@@ -30834,6 +30812,32 @@
         "observedAt": "2026-12-28T11:53:24.330Z",
         "branch": "cx4/P03-FIX-8-payout-pages"
       }
+    },
+    {
+      "id": "lina-p03-fix-8qa1-my6zgu25",
+      "ownerToken": "lina-p03-fix-8qa1-my6zgu25",
+      "ticketId": "P03-FIX-8-QA1",
+      "branch": "cl1/P03-FIX-8-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "QA of P03-FIX-8 at c36abf537f6e58b9efdd6c8b703a48cbe1e68919 on base d7e584b5213b7a0e540e00619b95d4ed0c3bdda5, and a check of merged P03-FIX-6 with Plan 06 payouts",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-fix-8-qa-1/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T07:56:48.811Z",
+      "evidence": "Independent QA before the pull request; branch committed locally, main CI green on d7e584b5",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-28T11:53:30.980Z",
+      "releaseReason": "Independent QA finished: ACCEPT WITH NOTES for c36abf53 on d7e584b5",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/314 head c36abf537f6e58b9efdd6c8b703a48cbe1e68919: Lina final report; PR 314 was merged before the verdict"
     }
   ],
   "ticketOwners": {
