@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T09:41:27.202Z",
+  "updatedAt": "2026-12-28T09:41:42.414Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -139,16 +139,16 @@
       "branch": "codex/P06-12I-QA28B",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/qa26z",
       "parentReservationId": "atlas-p06-verify28a-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-12i-28b/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-28T09:41:14.697Z",
       "task": "P0 D5 independent review 5c96545d62027793daf8e7fa0c31402c084f5f72 on 22c4cc8484ad75c6df7b0222527a7cd7617d0c8b. Reassess later companion debt fully recovered, unrelated earnings and partial offsets, 043, PG16 regression and replay, no activation, PG16 fake. Report to Atlas.",
       "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
