@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T04:27:52.052Z",
+  "updatedAt": "2026-12-28T04:53:30.906Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -119,29 +119,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T03:08:57.601Z",
       "evidence": "Founder Ahmed Salah chose 'Let Sara decide' on 2026-12-28; same session, ticket and branch continue"
-    },
-    {
-      "id": "atlas-p06-qa26x-01a2bad0",
-      "ownerToken": "atlas-p06-qa26x-01a2bad0-owner",
-      "ticketId": "P06-QA26X",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-QA26X",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-qa26x/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-28T04:27:33.241Z",
-      "task": "P0 Plan 06 after #308. Check both CI runs for #310, reconcile Plan 03 scopes, obtain exact head/base independent Lina QA when capacity permits, return findings to CX3. No self-acceptance or merge.",
-      "reason": "Coordinate P06-12F accounting verification and active external path claims. No activation.",
-      "evidence": "Founder requested CI and independent QA. All three Plan 03 reservations counted."
     }
   ],
   "releases": [
@@ -29731,6 +29708,33 @@
       "releaseKind": "submitted",
       "releaseReason": "Clean surrender of direct implementation after observed submission of draft PR #310",
       "releaseEvidence": "Exact head a0432a286ee98a71d6d9b00be13efd26844289dd on base 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b. 32 settlement and 91 related tests passed, API tsc and diff checks passed. Required signoff label present. Two CI runs in progress. Independent QA pending capacity. No merge or activation. P03-FIX-6 and P03-FIX-8 retain integration paths. No further work by this actor."
+    },
+    {
+      "id": "atlas-p06-qa26x-01a2bad0",
+      "ownerToken": "atlas-p06-qa26x-01a2bad0-owner",
+      "ticketId": "P06-QA26X",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-QA26X",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-qa26x/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-28T04:27:33.241Z",
+      "task": "P0 Plan 06 after #308. Check both CI runs for #310, reconcile Plan 03 scopes, obtain exact head/base independent Lina QA when capacity permits, return findings to CX3. No self-acceptance or merge.",
+      "reason": "Coordinate P06-12F accounting verification and active external path claims. No activation.",
+      "evidence": "Founder requested CI and independent QA. All three Plan 03 reservations counted.",
+      "releasedAt": "2026-12-28T04:53:30.906Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Clean surrender after #310 CI verification. Independent QA awaiting capacity.",
+      "releaseEvidence": "PR #310 head a0432a286ee98a71d6d9b00be13efd26844289dd base 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b verified push 52223383072 and PR 52223417693 both SUCCESS. No reviews or findings posted, draft needs-human-signoff. Atlas authored code and cannot QA. Queue independent Lina xhigh exact head/base review when shared capacity allows. Count all three external P03-FIX-6, P03-FIX-8 and P03-08 reservations. P06-12 integration paths still held. No further engineering actions by this owner."
     }
   ],
   "ticketOwners": {
