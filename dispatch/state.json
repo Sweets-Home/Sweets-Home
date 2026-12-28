@@ -4,9 +4,59 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T13:52:45.925Z",
+  "updatedAt": "2026-12-28T13:52:54.961Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "omar-p03-08-my7c76gl",
+      "ownerToken": "omar-p03-08-my7c76gl",
+      "ticketId": "P03-08",
+      "branch": "cx2/P03-08-invoices",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "Binding agreement and invoices for order changes",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/invoices.ts",
+        "apps/api/src/modules/orders/amendments.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/delivery.ts",
+        "apps/api/src/modules/payments/revision-settlement.ts",
+        "apps/api/src/modules/payments/revision-jobs.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/test/plan03/invoices.test.ts",
+        "docs/delivery/handoffs/P03-08.md",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/modules/inventory/stock.ts",
+        "apps/api/src/worker-deps.ts",
+        "apps/api/test/plan03/settlement.test.ts",
+        "apps/api/test/plan03/settlement-restrictions.test.ts",
+        "apps/api/test/plan03/settlement-closing.test.ts",
+        "apps/api/test/plan03/change-restrictions.test.ts",
+        "apps/api/test/plan03/amendments.test.ts",
+        "apps/api/test/payments/revision-basis.test.ts",
+        "apps/api/test/payments/payouts/batches.test.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/maker-actions.ts",
+        "apps/api/test/payments/order-change-economics.test.ts",
+        "apps/api/test/payments/tender/tender.test.ts",
+        "apps/api/test/plan05/recompute.test.ts",
+        "apps/api/test/payments/subscription-discounts.test.ts",
+        "apps/api/test/payments/desk/desk.test.ts"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T13:52:54.961Z",
+      "evidence": "Same session and branch; adds the two test files that imitate P03-08 by hand"
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -32728,12 +32778,12 @@
       "repository": "Sweets-Home/Sweets-Home"
     },
     "P03-08": {
-      "epoch": 5,
-      "reservationId": "omar-p03-08-my77y4xp",
-      "ownerToken": "omar-p03-08-my77y4xp",
+      "epoch": 6,
+      "reservationId": "omar-p03-08-my7c76gl",
+      "ownerToken": "omar-p03-08-my7c76gl",
       "branch": "cx2/P03-08-invoices",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P06-12F": {
       "epoch": 5,
