@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T13:53:09.626Z",
+  "updatedAt": "2026-12-28T14:01:17.503Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -55,6 +55,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T13:53:09.626Z",
       "evidence": "Same session and branch; adds the two test files that imitate P03-08 by hand"
+    },
+    {
+      "id": "lina-p03-08-qa1-my7ci58f",
+      "ownerToken": "lina-p03-08-qa1-my7ci58f",
+      "ticketId": "P03-08-QA1",
+      "branch": "cl1/P03-08-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent review of P03-08",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-08-qa-1/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T14:01:17.503Z",
+      "evidence": "Reviews head 0a5e87dfd9440d59ef46e37f770ede9e007c2ed1 on base c0264c09d9b0e4fb2500522f17acb02c3b2e781c"
     }
   ],
   "releases": [
