@@ -189,7 +189,9 @@ describe('P06-02 offer lifecycle', () => {
     const lock = await db.connect();
     await lock.query('BEGIN');
     await lock.query('LOCK outbox IN ACCESS EXCLUSIVE MODE');
-    const request = act(s, 'publish');
+    // Observe expected rejections before releasing the lock. The waiting connection
+    // can receive its error before the unlock finishes on the other connection.
+    const request = Promise.allSettled([act(s, 'publish')]);
     try {
       await expect.poll(async () => (await db.query(
         "SELECT 1 FROM pg_locks WHERE relation='outbox'::regclass AND NOT granted")).rowCount, { timeout: 5000 }).toBe(1);
@@ -198,7 +200,7 @@ describe('P06-02 offer lifecycle', () => {
       await lock.query('ROLLBACK');
       lock.release();
     }
-    await expect(request).rejects.toMatchObject(status(403));
+    expect(await request).toMatchObject([{ status: 'rejected', reason: status(403) }]);
     expect((await db.query('SELECT * FROM subscription_publications')).rows).toHaveLength(0);
   });
 
@@ -231,7 +233,7 @@ describe('P06-02 offer lifecycle', () => {
     const lock = await db.connect();
     await lock.query('BEGIN');
     await lock.query('LOCK subscription_offers IN ACCESS EXCLUSIVE MODE');
-    const attempt = accept(makerA, first.offerId);
+    const attempt = Promise.allSettled([accept(makerA, first.offerId)]);
     try {
       await expect.poll(async () => (await db.query(
         "SELECT 1 FROM pg_locks WHERE relation='subscription_offers'::regclass AND NOT granted")).rowCount,
@@ -241,7 +243,7 @@ describe('P06-02 offer lifecycle', () => {
       await lock.query('ROLLBACK');
       lock.release();
     }
-    await expect(attempt).rejects.toMatchObject(status(409));
+    expect(await attempt).toMatchObject([{ status: 'rejected', reason: status(409) }]);
   });
 
   it('serializes agreement insertion against a retirement that commits during the attempt', async () => {
@@ -251,10 +253,10 @@ describe('P06-02 offer lifecycle', () => {
     const tx = await db.connect();
     await tx.query('BEGIN');
     await subscriptionOfferCommand(tx, owner, clock, randomUUID(), { ...target, action: 'retire', expectedVersion: 1 });
-    const attempt = db.query(
+    const attempt = Promise.allSettled([db.query(
       "INSERT INTO subscription_agreements(offer_id,kind,maker_id,market_id,currency,actor_id,locale,terms,anchor_local,timezone,accepted_at) " +
       "VALUES ($1,'paid',$2,$3,'USD',$4,'en',$5,'2027-01-01','America/New_York',$6)",
-      [first.offerId, a, pilot, makerA, paid, clock.now()]);
+      [first.offerId, a, pilot, makerA, paid, clock.now()])]);
     try {
       await expect.poll(async () => (await db.query(
         "SELECT 1 FROM pg_locks WHERE locktype='advisory' AND NOT granted AND database=(SELECT oid FROM pg_database WHERE datname=current_database())"
@@ -263,7 +265,7 @@ describe('P06-02 offer lifecycle', () => {
       await tx.query('COMMIT');
       tx.release();
     }
-    await expect(attempt).rejects.toMatchObject({ code: '23514' });
+    expect(await attempt).toMatchObject([{ status: 'rejected', reason: { code: '23514' } }]);
     expect((await db.query('SELECT * FROM subscription_agreements')).rowCount).toBe(0);
   });
 });
