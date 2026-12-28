@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Pool, type Tx } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
+import { prepare } from '../payments/partial-refunds/fixture';
 import { freshWorld } from '../helpers/sandbox';
 import { subscriptionOfferCommand } from '../../src/modules/markets/subscription-offers';
 import { subscriptionQuote } from '../../src/modules/markets/subscription-quotes';
@@ -227,5 +228,58 @@ describe('P06-12C · residual evidence under the payout lock',()=>{
       }
       expect(await query('SELECT 1 FROM subscription_allocations')).toHaveLength(first?1:0);
     } finally {await tx.query('ROLLBACK');tx.release();}
+  });
+
+  it('nets a settled item adjustment before allocation and never counts the customer tax',async()=>{
+    const bill=await issue(await enroll());
+    const f=await prepare(sb);
+    await f.complete();
+    const [p]=await query('SELECT id,amount_minor FROM payables WHERE seller_order_id=$1',[f.orderId]);
+    expect(p.amount_minor).toBe(4160);
+    await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'available',reference:randomUUID(),
+      payableId:p.id,observedAt:sb.clock.now(),amountMinor:p.amount_minor}));
+    const result=await api(sb,makerA,'POST','/v1/orders/'+f.orderId+'/missing-items',
+      {eventId:randomUUID(),quantity:1,lineId:f.lineId});
+    expect(result.body.amountMinor).toBe(1120);
+    expect(await earnings()).toBeNull();
+    await drain(sb);
+    const [adjustment]=await query('SELECT id,amount_minor FROM maker_adjustments WHERE seller_order_id=$1',[f.orderId]);
+    expect(adjustment.amount_minor).toBe(-840);
+    expect(await collect(bill)).toMatchObject({status:'settled',eligibleMinor:3320,remainingMinor:1321});
+    expect(await proof()).toMatchObject({eligibleMinor:1321,residuals:[
+      {payableId:p.id,grossMinor:4160,deductedMinor:840,allocatedMinor:1999,residualMinor:1321,
+        eligibleMinor:1321,adjustmentIds:[adjustment.id]},
+    ]});
+  });
+
+  it('requires the same provider account, currency and market for the proof',async()=>{
+    const bill=await issue(await enroll());
+    await sell(2200);
+    await collect(bill);
+    expect(await withTx(db,tx=>subscriptionResiduals(tx,scope,clock,'other-fake'))).toBeNull();
+    for (const changed of [{currency:'CAD'},{marketId:randomUUID()}]) {
+      await expect(withTx(db,tx=>subscriptionResiduals(tx,{...scope,...changed},clock,account)))
+        .rejects.toMatchObject({code:'payout_scope_mismatch'});
+    }
+  });
+
+  it('allows an unrelated whole sale but never pays a used slice in full',async()=>{
+    const bill=await issue(await enroll());
+    const first=await sell(2200);
+    await collect(bill);
+    const second=await sell(900);
+    expect(await proof()).toMatchObject({eligibleMinor:1101});
+    expect(await withTx(db,schedule)).toMatchObject({netMinor:900});
+    expect(await query('SELECT payable_id FROM payout_items')).toEqual([{payable_id:second.payableId}]);
+    expect(await proof()).toMatchObject({eligibleMinor:201,residuals:[{payableId:first.payableId,residualMinor:201}]});
+  });
+
+  it('keeps the unused cents on hold after provider backing drops',async()=>{
+    const bill=await issue(await enroll());
+    const {payableId}=await sell(2200);
+    await collect(bill);
+    await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'unavailable',reference:randomUUID(),
+      payableId,observedAt:clock.now(),amountMinor:0}));
+    expect(await proof()).toMatchObject({eligibleMinor:0,residuals:[{payableId,residualMinor:201,eligibleMinor:0}]});
   });
 });
