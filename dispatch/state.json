@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T09:05:56.815Z",
+  "updatedAt": "2026-12-28T09:06:39.898Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -130,6 +130,29 @@
       "task": "P0 verify merges 312 and 313 on new main, tests, Plan 3 releases and P06-12 delivery. Independent QA on exact revisions, founders approve and merge.",
       "reason": "Changed base and resumed P06-12 after submission.",
       "evidence": "Founder permits five shared for remaining P06-12 only, at most two Plan 06 roles. Local limit four."
+    },
+    {
+      "id": "lina-p06-verify28a-01a2bad0",
+      "ownerToken": "lina-p06-verify28a-01a2bad0-owner",
+      "ticketId": "P06-12CI-QA28A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12CI-QA28A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify28a-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12ci-28a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T09:06:39.898Z",
+      "task": "Post-merge QA of #313 at c156c0f52601654a8112a590335ce19a38d6be44 on actual c95e5091fbc8543a73f6b09b975d5d9a114660b9 after #312. Verify both trees and offers test on 22c4cc8484ad75c6df7b0222527a7cd7617d0c8b. PG16 fake. Report to Atlas.",
+      "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
+      "evidence": "Founder allows five shared for P06-12, at most two Plan 06 roles. Plan 03 paths stay reserved."
     }
   ],
   "releases": [
