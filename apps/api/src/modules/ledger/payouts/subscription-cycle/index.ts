@@ -4,6 +4,7 @@ import { err } from '../../../../platform/errors';
 import { coverage } from '../../../orders/subscription-entitlements/history';
 import { transitionState } from '../../../payments/subscriptions/transitions';
 import { lockPayoutScope, recordPayoutCycle, scopeArgs, type CycleVersion, type PayoutScope } from '../inputs';
+import { tierReceipts } from '../../tiers/post';
 import { subscriptionResiduals } from '../subscription-earnings';
 
 const stale = () => err.conflict('payout_subscription_changed');
@@ -99,6 +100,26 @@ export async function sealWindow(tx:Tx,batchId:string,account:string|null) {
   // A first enrollment can commit at exactly the same wall time as the
   // preceding reservation. Seal its provenance even without an agreement.
   await tx.query('INSERT INTO payout_subscription_checks(batch_id,account) VALUES ($1,$2)',[batchId,account]);
+}
+
+/** New commands and send markers only. A refund on an earlier, partially
+ * consumed sale can invalidate the maker's proof after a different sale
+ * was reserved. Never resize a frozen batch or block paid reconciliation. */
+export async function verifyDispatchEvidence(tx:Tx,batchId:string,account:string,clock:Clock) {
+  const {rows:[scope]}=await tx.query<PayoutScope>(`
+    SELECT maker_id AS "makerId",market_id AS "marketId",currency
+    FROM payout_batches WHERE id=$1`,[batchId]);
+  if (!scope) throw stale();
+  await lockPayoutScope(tx,scope);
+  const consumed=await tx.query(`SELECT FROM subscription_allocations
+    WHERE maker_id=$1 AND market_id=$2 AND currency=$3 LIMIT 1`,scopeArgs(scope));
+  if (!consumed.rowCount) return;
+
+  // Follow lockSources' week-before-sale order. Pin the frozen batch's
+  // week receipts before the wider sale, capture and payable locks. The
+  // normal dispatch check still verifies every item and Finance grant.
+  await tierReceipts(tx,scope,batchId,()=>clock.now());
+  if (!await subscriptionResiduals(tx,scope,clock,account)) throw stale();
 }
 
 export async function verifyWindow(tx:Tx,batchId:string,account:string) {

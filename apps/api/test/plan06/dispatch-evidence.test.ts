@@ -1,0 +1,181 @@
+import { randomUUID } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withTx, type Pool, type Tx } from '../../src/db/pool';
+import { FakeClock } from '../../src/platform/clock';
+import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
+
+import { freshWorld } from '../helpers/sandbox';
+import { subscriptionOfferCommand } from '../../src/modules/markets/subscription-offers';
+import { subscriptionQuote } from '../../src/modules/markets/subscription-quotes';
+import {
+  acceptSubscriptionQuote, enrollSubscription, confirmSubscriptionFunding, previewSubscriptionFunding,
+  materializeRenewal, collectRenewalEarnings, reviewSubscriptionRefund,
+} from '../../src/modules/payments/subscriptions';
+import { requestRefund } from '../../src/modules/payments/refunds';
+import { reviseListing, publishListing } from '../../src/modules/catalog/listings';
+import { addStock } from '../../src/modules/inventory/stock';
+import { recordPayoutSignal, recordPayoutCycle } from '../../src/modules/ledger/payouts';
+import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
+import { runDueJobs } from '../../src/platform/jobs';
+import { FakePayoutProvider } from '../../src/modules/ledger/execution';
+import { sandboxBatchPayouts, recordPayoutDestination } from '../../src/modules/ledger/execution/bridge';
+import { api, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
+import { handoffCodeFor } from '../../src/modules/handoff/code';
+
+let sb: Sandbox;
+let db: Pool;
+let clock: FakeClock;
+const account = 'acct_fake_platform';
+const jan = '2027-01-01T05:00:00.000Z';
+const feb = '2027-02-01T05:00:00.000Z';
+const { founderA, founderB, makerA } = SANDBOX_IDS.people;
+const makerId = CATALOG_IDS.makers.a;
+const marketId = SANDBOX_IDS.markets.pilot;
+const scope = {marketId,makerId,currency:'USD'};
+const policy = { agreementVersion:'v1', quote:{ taxBps:0, ttlMs:300_000, version:'test' } };
+const runDate = '2027-02-01';
+const query = async (sql:string, args:unknown[]=[]) => (await db.query(sql,args)).rows;
+const collect = (id:string) => withTx(db,tx=>collectRenewalEarnings(tx,id,clock,policy,account));
+const proof = () => withTx(db,tx=>subscriptionResiduals(tx,scope,clock,account));
+
+async function enroll() {
+  const offer = { marketId, makerId:null, offerRef:randomUUID(), reason:'synthetic' };
+  const until = '2028-01-01T05:00:00Z';
+  const terms = {
+    opensAt:jan, endsAt:until, qualifiesFrom:jan, qualifiesUntil:until,
+    currency:'USD', regularMinor:2999, kind:'paid', introMinor:1999, introMonths:3,
+  };
+  for (const action of ['draft','approve','publish']) {
+    await withTx(db, tx => subscriptionOfferCommand(tx, action==='draft' ? founderA : founderB, clock,
+      randomUUID(), { ...offer, action, ...(action==='draft' ? { terms, expectedVersion:0 } : { expectedVersion:1 }) }));
+  }
+  const quote = await withTx(db, tx => subscriptionQuote(tx, makerA, clock, policy.quote, randomUUID()));
+  const receipt = await withTx(db, tx => acceptSubscriptionQuote(tx, makerA, clock, policy, randomUUID(), {
+    quote, agreementVersion:policy.agreementVersion, route:'website', accepted:true,
+  }));
+  const {agreementId} = await enrollSubscription(db,makerA,clock,policy,randomUUID(),{acceptanceId:receipt.id},{
+    mode:'fake', charge:async r=>({...r,outcome:'settled',evidenceRef:randomUUID(),decidedAt:r.startedAt}),
+  });
+  const preview = await withTx(db,tx=>previewSubscriptionFunding(tx,makerA,clock,policy,
+    {agreementId,action:'future',route:'earnings'}));
+  await withTx(db,tx=>confirmSubscriptionFunding(tx,makerA,clock,policy,randomUUID(),{preview,accepted:true}));
+  return agreementId;
+}
+
+async function issue(agreementId:string, due=feb) {
+  clock.set(due);
+  const bill = await withTx(db,tx=>materializeRenewal(tx,agreementId,new Date(due),clock,policy));
+  if (bill.status!=='issued') throw Error(bill.status);
+  return bill.invoiceId;
+}
+
+async function sell(amount:number, other=false) {
+  sb.clock.advance(3600_000);
+  const { buyer1, makerB } = SANDBOX_IDS.people;
+  const personId = other ? makerB : makerA;
+  const actor = {personId,grants:[]};
+  const listing = other ? CATALOG_IDS.listings.ghorayeba : CATALOG_IDS.listings.brownies;
+  const priceMinor = Math.round(amount/0.84);
+  const version = await withTx(db,async tx=>{
+    await reviseListing(tx,actor,listing,{priceMinor},sb.clock.now());
+    const result = await publishListing(tx,actor,listing,sb.clock.now());
+    await addStock(tx,actor,{listingId:listing,quantity:1,now:sb.clock.now(),reason:'synthetic stock'});
+    return result.versionId;
+  });
+  const saleScope = {...scope,makerId:other ? CATALOG_IDS.makers.b : makerId};
+  const order = await placeConfirmedOrder(sb,buyer1,{makerId:saleScope.makerId,makerPersonId:personId,
+    listingVersionId:version,expectedTotalMinor:priceMinor+Math.round(priceMinor*0.06)});
+  const code = handoffCodeFor(sb.deps.config.HANDOFF_CODE_SECRET,order);
+  expect((await api(sb,personId,'POST',`/v1/orders/${order}/handoffs/code`,{code})).status).toBe(200);
+  const [row] = await query('SELECT id,amount_minor FROM payables WHERE seller_order_id=$1',[order]);
+  expect(row.amount_minor).toBe(amount);
+  const payableId:string = row.id;
+  await withTx(db,tx=>recordPayoutSignal(tx,saleScope,{kind:'available',reference:randomUUID(),
+    payableId,observedAt:sb.clock.now(),amountMinor:amount}));
+  return {order,payableId};
+}
+
+let fake: FakePayoutProvider;
+const bridge=()=>sandboxBatchPayouts(sb.deps,fake);
+const tick=async()=>{ sb.clock.advance(300001); await runDueJobs(sb.deps,bridge().handlers); };
+
+async function freeze() {
+  const invoiceId=await issue(await enroll());
+  const used=await sell(2200);
+  expect(await collect(invoiceId)).toMatchObject({status:'settled',remainingMinor:201});
+  const whole=await sell(900);
+  sb.clock.set(feb);
+  const batch=await bridge().schedule(founderA,scope,runDate);
+  expect(batch).toMatchObject({netMinor:900});
+  expect(await query('SELECT payable_id FROM payout_items')).toEqual([{payable_id:whole.payableId}]);
+  sb.clock.set('2027-02-01T14:00:00Z');
+  const command={allocationId:batch!.batchId,attemptId:randomUUID(),replaces:null};
+  const [{id:attemptId}]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[used.order]);
+  const reserve=(tx:Tx)=>requestRefund(tx,{attemptId,sellerOrderId:used.order,remedyKey:randomUUID(),
+    reason:'manual_refund',currency:'USD',amountMinor:1,now:sb.clock.now()});
+  return {invoiceId,command,reserve,order:used.order};
+}
+
+async function replacement(command:Awaited<ReturnType<typeof freeze>>['command']) {
+  const key=await bridge().queue(founderA,command);
+  await tick();
+  expect(fake.lookup(key)?.instruction.amountMinor).toBe(900);
+  fake.report(key,{id:'failed',kind:'failed'});
+  fake.report(key,{id:'returned',kind:'returned',currency:'USD',amountMinor:900,balanceRef:'returned_a'});
+  fake.report(key,{id:'verified',kind:'destinationVerified',destination:'fake_a'});
+  await bridge().reconcile(founderA,command.attemptId);
+  return {...command,replaces:command.attemptId,attemptId:randomUUID()};
+}
+
+describe('P06-12D · refund evidence between a frozen batch and a new provider send',()=>{
+  beforeEach(async()=>{
+    ({sb}=await freshWorld());
+    db=sb.deps.pool;
+    await setupPayment(sb,SANDBOX_IDS.people.buyer1);
+    clock=new FakeClock(jan);
+    fake=new FakePayoutProvider(account);
+    await withTx(db,tx=>recordPayoutDestination(tx,scope,{provider:'fake',environment:'test',
+      destination:'fake_a',account,reference:randomUUID(),observedAt:clock.now(),verified:true}));
+    await db.query("INSERT INTO role_grants(person_id,role,granted_at) VALUES ($1,'ADM',$2)",[founderA,jan]);
+    await withTx(db,tx=>recordPayoutCycle(tx,scope,{version:'weekly1',plan:'premium',cadence:'weekly',anchor:runDate,
+      effectiveAt:new Date(jan),cutoffDaysBefore:1,cutoffTime:'00:00',runTime:'09:00',minimumMinor:1}));
+  });
+  afterEach(async()=>{await sb.app.close();});
+
+  it.each([false,true])('rejects a new command after a refund on a consumed sale, replacement=%s',async retry=>{
+    const {command,reserve}=await freeze();
+    const send=retry?await replacement(command):command;
+    await withTx(db,reserve);
+    expect(await proof()).toBeNull();
+    await expect(bridge().queue(founderA,send)).rejects.toThrow('payout_subscription_changed');
+    expect(await query('SELECT 1 FROM payout_execution_commands WHERE attempt_id=$1',[send.attemptId])).toHaveLength(0);
+    expect(await query('SELECT 1 FROM payout_batches')).toHaveLength(1);
+  });
+
+  it.each([false,true])('rechecks the same evidence after queue, replacement=%s',async retry=>{
+    const {command,reserve}=await freeze();
+    const send=retry?await replacement(command):command;
+    const key=await bridge().queue(founderA,send);
+    fake.beforeDispatch=async()=>{ await withTx(db,reserve); };
+    await tick();
+    expect(await proof()).toBeNull();
+    expect(fake.lookup(key)).toBeUndefined();
+    expect(await query('SELECT 1 FROM payout_execution_events WHERE attempt_id=$1',[send.attemptId])).toHaveLength(0);
+  });
+
+  it('allows paid reconciliation using the original uncertain key after a later refund',async()=>{
+    const {command,reserve}=await freeze();
+    const key=await bridge().queue(founderA,command);
+    fake.loseNextResponse=true;
+    await tick();
+    const sent=fake.lookup(key)!;
+    expect(sent.instruction.amountMinor).toBe(900);
+    await withTx(db,reserve);
+    fake.report(key,{kind:'paid',id:'settled'});
+    await bridge().reconcile(founderA,command.attemptId);
+    await bridge().reconcile(founderA,command.attemptId);
+    expect(await query('SELECT attempt_id,payout_ref FROM payout_settlements')).toEqual([{
+      attempt_id:command.attemptId,payout_ref:sent.payoutRef}]);
+    expect(await query("SELECT 1 FROM payout_execution_events WHERE event->>'kind'='sent'")).toHaveLength(1);
+  });
+});

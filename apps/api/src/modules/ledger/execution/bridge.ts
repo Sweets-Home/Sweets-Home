@@ -7,7 +7,7 @@ import { selectSigningGrant } from '../../operations/approval-signatures';
 import { schedulePayout, type PayoutScope } from '../payouts';
 import { bindBatch, dispatchBatch, lockSources, offsetSource } from '../payouts/batch';
 import { lockPayoutScope } from '../payouts/inputs';
-import { verifyWindow } from '../payouts/subscription-cycle';
+import { verifyDispatchEvidence, verifyWindow } from '../payouts/subscription-cycle';
 import { applyRecovery, reserveOffset, type RecoveryScope } from '../recovery';
 import { fakeRef, FakePayoutProvider } from './fake';
 import { sandboxPayouts, type BoundPayoutGrant, type PrepareSettlement } from './index';
@@ -84,6 +84,7 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
   const clock = () => deps.clock.now();
   const account = deps.payments.account;
   const operations = sandboxPayouts(deps, async (tx, id) => {
+    await verifyDispatchEvidence(tx,id,account,deps.clock);
     const batch=await dispatchBatch(tx, id, account, clock);
     await verifyWindow(tx,id,account);
     return batch;
